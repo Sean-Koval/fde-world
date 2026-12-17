@@ -1,6 +1,7 @@
 // A side zone off the edge of the city. One scene serves every zone; a layout per zone says its ground, props,
 // landmark, guide and way out. The Spire (north): a question tower, its keeper, a small park and a path back south.
 // The Integration Yard (east, layout in zone-yard.js): a rail yard, the Switch House and Dex; the way out is west.
+// Decomposition Docks (south, layout in zone-docks.js): a harbour, the Harbour Master's office, a ship and Marlo; the way out is north.
 // Walking off the way-out edge returns you to the city road you left by.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
@@ -15,6 +16,7 @@ import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
+import { DOCKS_LAYOUT } from './zone-docks.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 
 export const ZW = 40, ZH = 28, T = 16;
@@ -64,7 +66,7 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note' };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
@@ -100,8 +102,10 @@ export class ZoneScene extends Phaser.Scene {
     off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
     off.push(bus.on('tower:progress', () => { if (!this.sys.isActive()) return; loadTower(); if (this.tower) this.drawWindows(); if (this.floor) this.L.refresh?.(this); }));
     off.push(bus.on('yard:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
+    off.push(bus.on('docks:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
+    off.push(bus.on('docks:sail', () => { if (this.sys.isActive()) this.L.sail?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('spire-master'); world.hud?.hush('spire-resident'); world.hud?.hush('spire-note'); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('docks-hand'); world.hud?.hush('spire-master'); world.hud?.hush('spire-resident'); world.hud?.hush('spire-note'); });
     world.zone = this;
     if (this.from !== 'inside' && !(this.floor && (this.from === 'below' || this.from === 'above'))) world.hud?.hint(this.L.hint(world.touch, this), 5000);
   }
@@ -359,7 +363,8 @@ export class ZoneScene extends Phaser.Scene {
     const p = this.player;
     if (this.arriveT > 0 || this.leaving) return;
     if (this.L.exit === 'none') { this.L.exitCheck?.(this); return; }
-    if (this.L.exit === 'west' ? (p.x < 6 && p.body.velocity.x < -5) : (p.y > ZH * T - 6 && p.body.velocity.y > 5)) this.leave();
+    const v = p.body.velocity, out = this.L.exit === 'west' ? (p.x < 6 && v.x < -5) : this.L.exit === 'north' ? (p.body.top < 3 && v.y < -5) : (p.y > ZH * T - 6 && v.y > 5);
+    if (out) this.leave();
   }
   info(spot) { return this.L.info(this, spot); }
   interact() {
@@ -445,4 +450,4 @@ const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
 };
-const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT };
+const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT, docks: DOCKS_LAYOUT };
