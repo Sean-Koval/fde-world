@@ -5,6 +5,8 @@
 //   Log Detective - three run logs; click the line where it went wrong, then pick the fix. Two of three clears it.
 //                   Each log earns up to three stars: the right line, the right fix, and no hint from Dex.
 // What you learn about each system goes in the service log (Career > Systems): seen -> used -> known -> expert.
+// Your Yard rank comes from that log: each system's level is worth that many points (36 in all), from Yard hand to
+// Yard master. Wire It Up earns a star for every line that holds.
 // Pure logic and saved state only (no DOM), so node tests can drive it.
 import { store } from './storage.js';
 import { rng } from './drills.js';
@@ -302,7 +304,7 @@ function shuffleIdx(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; 
 function pickN(r, n) { return shuffleIdx(r, SYSTEMS.length).slice(0, n).map(i => SYSTEMS[i]); }
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ sys: {}, wire: { tries: 0, best: 0, clears: 0 }, logs: { tries: 0, best: 0, clears: 0, stars: 0 } });
+const fresh = () => ({ sys: {}, wire: { tries: 0, best: 0, clears: 0, stars: 0 }, logs: { tries: 0, best: 0, clears: 0, stars: 0 } });
 export const YARD = fresh();
 export function loadYard() {
   const s = store.get('yard', null);
@@ -311,6 +313,7 @@ export function loadYard() {
     if (s.sys && typeof s.sys === 'object') for (const [id, v] of Object.entries(s.sys)) if (systemById(id) && v && typeof v === 'object') YARD.sys[id] = { seen: Math.max(0, v.seen | 0), right: Math.max(0, v.right | 0) };
     for (const g of ['wire', 'logs']) if (s[g] && typeof s[g] === 'object') YARD[g] = { tries: Math.max(0, s[g].tries | 0), best: Math.max(0, s[g].best | 0), clears: Math.max(0, s[g].clears | 0) };
     if (s.logs && typeof s.logs === 'object') YARD.logs.stars = Math.max(0, Math.min(LOG_N * 3, s.logs.stars | 0));
+    if (s.wire && typeof s.wire === 'object') YARD.wire.stars = Math.max(0, Math.min(WIRE_N, s.wire.stars | 0));
   }
   return YARD;
 }
@@ -323,6 +326,27 @@ function note(id, ok) { const v = YARD.sys[id] || (YARD.sys[id] = { seen: 0, rig
 export function levelOf(id) { const v = YARD.sys[id]; if (!v || !v.seen) return 0; return v.right >= EXPERT ? 4 : v.right >= KNOWN ? 3 : v.right >= USED ? 2 : 1; }
 export function serviceLog() { return SYSTEMS.map(s => ({ ...s, level: levelOf(s.id), seen: YARD.sys[s.id]?.seen || 0, right: YARD.sys[s.id]?.right || 0 })); }
 export const metCount = () => SYSTEMS.filter(s => levelOf(s.id) > 0).length;
+// Yard rank: the sum of your service-log levels. Each rank says what it takes, in what you know, not how long you played.
+export const RANKS = [
+  { name: 'Yard hand', at: 0, says: 'New to the yard. Meet the systems.' },
+  { name: 'Coupler', at: 6, says: 'You have met a few systems and wired some of them right.' },
+  { name: 'Signal tech', at: 14, says: 'You know where several systems bite before they do.' },
+  { name: 'Yard lead', at: 24, says: 'Most systems are known to you. Others ask you first.' },
+  { name: 'Yard master', at: 32, says: 'Nearly every system at expert. Nothing here surprises you.' },
+];
+export const MAX_POINTS = SYSTEMS.length * 4;
+export const yardPoints = () => SYSTEMS.reduce((n, s) => n + levelOf(s.id), 0);
+export function rankOf(p = yardPoints()) {
+  let i = 0; RANKS.forEach((r, k) => { if (p >= r.at) i = k; });
+  const r = RANKS[i], nx = RANKS[i + 1] || null;
+  return { i, name: r.name, says: r.says, points: p, next: nx ? nx.name : null, need: nx ? nx.at - p : 0, pct: nx ? (p - r.at) / (nx.at - r.at) : 1 };
+}
+// Rank before and after a game, for the result screen.
+function rankMove(before) {
+  const after = rankOf();
+  return { rank: after, gained: after.points - before.points, promoted: after.i > before.i ? after.name : null };
+}
+
 export function yardLine() { const m = metCount(); return m ? `${m} of ${SYSTEMS.length} systems in your service log.` : 'Nine fictional systems, each with a quirk.'; }
 
 /* ---------- Wire It Up ---------- */
@@ -339,12 +363,13 @@ export function runWire(seed, picks) {
   return { res, right, total: board.length, cleared: right >= WIRE_CLEAR };
 }
 export function finishWire(seed, picks) {
-  const out = runWire(seed, picks);
+  const out = runWire(seed, picks), before = rankOf();
   out.res.forEach(x => note(x.id, x.ok));
-  YARD.wire.tries++; YARD.wire.best = Math.max(YARD.wire.best, out.right); if (out.cleared) YARD.wire.clears++;
+  out.best = out.right > YARD.wire.stars;
+  YARD.wire.tries++; YARD.wire.best = Math.max(YARD.wire.best, out.right); YARD.wire.stars = Math.max(YARD.wire.stars, out.right); if (out.cleared) YARD.wire.clears++;
   save();
   recordDrill({ kind: 'integration', seed }, out.right, out.total, { misses: out.res.filter(x => !x.ok).map(x => x.id) });
-  return out;
+  return Object.assign(out, { stars: out.right, maxStars: out.total }, rankMove(before));
 }
 
 /* ---------- Log Detective ---------- */
@@ -371,13 +396,14 @@ export function finishLogs(seed, answers, secs = 0) {
   const items = logCase(seed);
   const res = items.map((it, i) => { const j = judgeLog(it, answers[i]?.line, answers[i]?.fix); return { id: it.id, name: it.name, ...j, hint: !!answers[i]?.hint, stars: logStars(j, answers[i]?.hint) }; });
   const right = res.filter(x => x.ok).length, cleared = right >= LOG_CLEAR, stars = res.reduce((n, x) => n + x.stars, 0);
+  const before = rankOf();
   res.forEach(x => note(x.id, x.ok));
   const best = stars > YARD.logs.stars;
   YARD.logs.tries++; YARD.logs.best = Math.max(YARD.logs.best, right); YARD.logs.stars = Math.max(YARD.logs.stars, stars); if (cleared) YARD.logs.clears++;
   save();
   recordDrill({ kind: 'integration', seed }, right, items.length, { misses: res.filter(x => !x.ok).map(x => x.id) });
   const fast = secs > 0 && secs < 60 * items.length;
-  return { res, right, total: items.length, cleared, fast, secs, stars, maxStars: items.length * 3, best };
+  return { res, right, total: items.length, cleared, fast, secs, stars, maxStars: items.length * 3, best, ...rankMove(before) };
 }
 
 export function newSeed() { return ((Date.now() ^ (Math.random() * 4294967296)) >>> 0) || 1; }
