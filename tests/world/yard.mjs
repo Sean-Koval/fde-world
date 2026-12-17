@@ -70,7 +70,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 3. you can walk in from the path (nothing blocks the way to the Switch House)
   const x0 = await page.evaluate(() => window.__world.zone.player.x);
-  await page.keyboard.down('ArrowRight'); await sleep(1400); await page.keyboard.up('ArrowRight'); await sleep(150);
+  // Hold right until you have moved, up to 5 s: on a slow software renderer the desktop size runs few frames a second.
+  await page.keyboard.down('ArrowRight');
+  for (let t = 0; t < 5000; t += 250) { await sleep(250); if (await page.evaluate(x => window.__world.zone.player.x - x, x0) > 70) break; }
+  await page.keyboard.up('ArrowRight'); await sleep(150);
   const x1 = await page.evaluate(() => window.__world.zone.player.x);
   check(x1 - x0 > 60, `walking right from the path moves you into the yard (${Math.round(x1 - x0)} px)`);
 
