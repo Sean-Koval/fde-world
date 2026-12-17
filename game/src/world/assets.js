@@ -3,6 +3,7 @@
 import { placeholderTiles, placeholderProps, placeholderBuildings, placeholderUI, placeholderPeople } from './placeholder-art.js';
 import { hash2, makeCanvas } from './util.js';
 import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
+import { initSeasons } from './seasons.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
 const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
@@ -45,8 +46,18 @@ export async function loadPeopleModule() {
   }
 }
 
+// Atlases that change with the season load under src_* and become canvas textures (art_*) in buildTextures.
+const SEASONAL = ['tiles', 'props', 'buildings'];
 export function queueArt(scene) {
-  for (const k of KINDS) if (art[k]) scene.load.image('art_' + k, art[k].url);
+  for (const k of KINDS) if (art[k]) scene.load.image((SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url);
+}
+function canvasFromImage(T, k) {
+  if (!T.exists('src_' + k) || T.exists('art_' + k)) return;
+  const img = T.get('src_' + k).getSourceImage();
+  const [c, ctx] = makeCanvas(img.width, img.height);
+  ctx.drawImage(img, 0, 0);
+  T.addCanvas('art_' + k, c);
+  T.remove('src_' + k);
 }
 
 function framesOf(json) {
@@ -60,6 +71,7 @@ function framesOf(json) {
 
 export function buildTextures(scene) {
   const T = scene.textures;
+  for (const k of SEASONAL) if (art[k]) canvasFromImage(T, k);
   // ---- tiles: art tileset first (gid 0), placeholder tileset after it; names map to the first that has them.
   const ph = placeholderTiles();
   T.addCanvas('ph_tiles', ph.canvas);
@@ -101,6 +113,7 @@ export function buildTextures(scene) {
   }
   // glow + particles + misc textures (world-owned, always generated)
   makeFxTextures(scene);
+  initSeasons(T, art.tiles?.json?.tiles);
 }
 
 export function tileGid(name, x = 0, y = 0) {
@@ -175,6 +188,15 @@ function makeFxTextures(scene) {
   pix('fx_rain', 1, 6, (ctx) => { ctx.fillStyle = 'rgba(190,210,255,0.7)'; ctx.fillRect(0, 0, 1, 6); });
   pix('fx_leaf', 3, 2, (ctx) => { ctx.fillStyle = '#e0a03f'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#b9772f'; ctx.fillRect(1, 1, 2, 1); });
   pix('fx_leaf2', 3, 2, (ctx) => { ctx.fillStyle = '#7cbf62'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#58994b'; ctx.fillRect(1, 1, 2, 1); });
+  pix('fx_leaf_red', 3, 2, (ctx) => { ctx.fillStyle = '#dc6b4e'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#b2463f'; ctx.fillRect(1, 1, 2, 1); });
+  pix('fx_leaf_gold', 3, 2, (ctx) => { ctx.fillStyle = '#f5c85a'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#e89a3c'; ctx.fillRect(1, 1, 2, 1); });
+  pix('fx_petal', 2, 2, (ctx) => { ctx.fillStyle = '#f2aebe'; ctx.fillRect(0, 0, 2, 1); ctx.fillStyle = '#d9779a'; ctx.fillRect(1, 1, 1, 1); });
+  if (!T.exists('fx_snow')) { // two flakes: 2x2 and 1x1
+    const [c, ctx] = makeCanvas(4, 2);
+    ctx.fillStyle = '#fbf7ef'; ctx.fillRect(0, 0, 2, 2); ctx.fillRect(3, 0, 1, 1);
+    ctx.fillStyle = '#e6e7ec'; ctx.fillRect(1, 1, 1, 1);
+    const t = T.addCanvas('fx_snow', c); t.add('big', 0, 0, 0, 2, 2); t.add('small', 0, 3, 0, 1, 1);
+  }
   pix('fx_sparkle', 5, 5, (ctx) => { ctx.fillStyle = '#fff6c4'; ctx.fillRect(2, 0, 1, 5); ctx.fillRect(0, 2, 5, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(2, 2, 1, 1); });
   pix('fx_confetti', 3, 3, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 3, 3); });
   pix('fx_trail', 4, 4, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(1, 0, 2, 4); ctx.fillRect(0, 1, 4, 2); });

@@ -135,3 +135,10 @@ Portrait blush uses `r1 r2 k0 k1`.
    the scene; lit-window overlays are separate same-size frames, never baked into the day sprite.
 8. **Readability at 3x.** 1 px details only where they read at 3x zoom; character features are 1-2 px clusters.
 9. **Seamless tiles.** Every 16x16 tile wraps; variants share edges so random variant picks never show seams.
+
+## Seasons
+
+Seasonal art is made at run time from these atlases (`game/src/world/seasons-art.js`): exact palette colours in named
+tiles and props (and the building roofs, in winter) are swapped for other palette colours, so the seasons stay in
+this palette. Three extra colours exist for autumn lawns only: `olive` `#7f9b48`, `olive_d` `#5c7a3c`, `straw` `#c3aa5c`.
+
