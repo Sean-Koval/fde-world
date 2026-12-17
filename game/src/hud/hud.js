@@ -6,6 +6,7 @@ import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu, drawLabels } from './gamemenu.js';
+import { speech, spriteAnchor, canvasBounds } from './speech.js';
 
 const CSS = `
 #hud { --u: 1px; }
@@ -74,8 +75,9 @@ const CSS = `
 #hud .act.show { display: grid; animation: hud-act 1.4s ease-in-out infinite; }
 #hud .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.4); animation: none; }
 @keyframes hud-act { 50% { box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 -4px 0 rgba(0,0,0,.15), 0 0 0 6px rgba(242,193,78,.28); } }
-#hud .toast { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(90vw, 460px);
-  text-align: center; font-size: 11px; line-height: 1.4; opacity: 0; transition: opacity .2s, transform .2s; }
+#hud .toast { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(90vw, 480px);
+  box-sizing: border-box; text-align: center; font-size: 12px; line-height: 1.45; white-space: normal; overflow-wrap: anywhere; padding: 8px 12px;
+  opacity: 0; transition: opacity .2s, transform .2s; }
 #hud .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 #hud .iris { position: fixed; inset: 0; pointer-events: none; z-index: 50; background: transparent; }
 #hud .iris.on { pointer-events: auto; }
@@ -215,6 +217,14 @@ export class Hud {
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
     this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
   }
+  // A line someone in the world says: a speech bubble beside them (scene, sprite), not the bottom toast. The bottom
+  // is for game information only.
+  say(scene, sprite, { key, name, text, ms, topPad } = {}) {
+    return this.speech.say({ key: key || name, name, text, ms, speaker: key, reduced: !!world.reducedMotion,
+      anchor: spriteAnchor(scene, sprite), bounds: canvasBounds(scene, topPad ?? (document.body.classList.contains('in-round') ? 0 : 52)) });
+  }
+  get speech() { return speech(); }
+  hush(key) { if (this.speech) { if (key) this.speech.close(key, true); else this.speech.clear(); } }
   toast(text, ms = 2600) {
     this.toastEl.textContent = text; this.toastEl.classList.add('show');
     clearTimeout(this._tt); this._tt = setTimeout(() => this.toastEl.classList.remove('show'), ms);

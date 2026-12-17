@@ -118,7 +118,7 @@ function strongQs(sc) {
 }
 // After a card lock: the reaction is stored, the right person speaks with a mood, and (pixel look) a bubble shows.
 async function checkReact(page, sid, kind, card, shotName) {
-  const st = await page.evaluate(card => { const C = window.__round, r = C.R.reacts && C.R.reacts[card], b = document.querySelector('.rd-react');
+  const st = await page.evaluate(card => { const C = window.__round, r = C.R.reacts && C.R.reacts[card], b = document.querySelector('.sp-bubble.sp-react .sp-text') || document.querySelector('.rd-react');
     const ev = window.__events.filter(e => e[0] === 'round:speaker' && e[1].mood).pop();
     return { r, bubble: b ? b.textContent : null, calm: document.body.classList.contains('look-calm'), plain: !!document.querySelector('#round .wrap > .react'), ev: ev && ev[1], speaker: r && C.speakerId(r.speakerId) }; }, card);
   check(!!st.r && (st.calm ? st.plain : !!st.bubble && st.bubble.includes(st.r.line)) && st.ev && st.ev.personId === st.speaker && st.ev.mood === st.r.mood,
@@ -369,7 +369,7 @@ try {
     // Calm look: no bubble; the problem card's reaction is a plain line at the top of the plan card.
     { const b = await R(page); if (b.budget > 0) await dock(page, 0); await dock(page, 0); await waitScr(page, 'framing');
       await click(page, '[data-fill="strong"]'); await sleep(50); await dock(page, 0); await waitScr(page, 'plan');
-      const c = await page.evaluate(() => ({ plain: (document.querySelector('#round .wrap > .react') || {}).textContent || '', bubble: !!document.querySelector('.rd-react'), line: window.__round.R.reacts.problem.line }));
+      const c = await page.evaluate(() => ({ plain: (document.querySelector('#round .wrap > .react') || {}).textContent || '', bubble: !!document.querySelector('.rd-react, .sp-bubble.sp-react'), line: window.__round.R.reacts.problem.line }));
       check(!c.bubble && c.plain.includes(c.line), `calm look shows the reaction as plain text ("${c.line}")`);
       await shot(page, 'calm-react'); }
     // Locked company in calm look shows the reception page.
