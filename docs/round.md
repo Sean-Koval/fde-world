@@ -18,7 +18,9 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/understand.js` | second-chance matching for the scripted referee (stems, synonyms, follow-ups, quoted numbers) |
 | `game/src/core/review.js` | Sam's review questions |
 | `game/src/core/reactions.js` | what people say when a card locks, to each review answer, and to the explain-back (feedback only) |
-| `game/src/core/scoring.js` | scripted checks, grader prompt, 60/40 blend, verdict bands |
+| `game/src/core/scoring.js` | scripted checks, grader prompt, Claude-first blend, verdict bands |
+| `game/src/core/grounding.js` | grounding check: does a card use this engagement's people, numbers and facts |
+| `game/src/core/rubric.js` | rubric (what a 4, 3, 2 and 1 look like per dimension) and per-scenario anchors for the grader |
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
 | `game/src/round/index.js` | controller: routing, events, save/resume, clock, keyboard, sheets |
 | `game/src/round/screens.js` | the round's screens, brief to debrief |
@@ -110,9 +112,45 @@ explanation.
 Scripted checks come from v1 (facts weighted by kind, pitches, red herrings, broad questions; problem card checks for
 technology, metric gaming, guardrails; plan re-plan time and recovery regex; design must-haves, red-flag regexes,
 injection handling, judge calibration, cost; exec answer to the question, length, jargon, people words, pressure
-answer). With Claude on,
-the grader's scores are blended 60% checks / 40% Claude, rounded to quarter points. Two auto-fails (a write path the
-facts rule out with no control; an LLM judge nobody checked against people) cap the average at 2.5. Verdicts:
+answer).
+
+- **Grounding check** (`core/grounding.js`, works with or without Claude). Reviewers found that one template pasted
+  into every card scored Hire on 13 of 15 scenarios: the checks reward vocabulary. So each card (problem, plan,
+  design with the answers to Sam, evals with the judge call, explanation) must use enough of *this* engagement:
+  `tools/compile_scenarios.py` builds `ground` for every scenario, the stems and numbers from its brief, cast, facts,
+  news, curveballs and answer key that few other scenarios use (in 1 scenario weighs 1, 2 weighs 0.6, 3 weighs 0.3;
+  numbers in 4 or 5 weigh 0.2 or 0.1), leaving out words every engagement uses (shadow, labeled, injection, kappa...).
+  A card scores the weight of the distinct terms it uses, numbers double; "about $640" matches a worked-out $643.50.
+  Under the bar for its dimension (problem 2.5, plan 1.2, design 2.5, evals 1.5, explanation 1.5) the card is capped
+  at 3 and its feedback reads "This card could be pasted into any engagement. Name what you learned here: ..." with a
+  hint per card that never names answer-key content. When 3 or more of the 5 cards are ungrounded the round is a
+  template, and it gets an auto-fail (average capped at 2.5). Measured on all 15 scenarios
+  (`tests/round/grading.test.mjs`): the boilerplate set went from 3.30 average and 13 Hire to 2.50 and 15 Lean no;
+  keyword stuffing from 3.26 and 11 Hire to 2.59, 1 Hire and 13 Lean no; answer-key strong, middling and
+  playtesters' own-words answers did not move.
+- **Rubric and anchors** (`core/rubric.js`). Per dimension, plain descriptors of a 4, 3, 2 and 1 in FDE terms. Per
+  scenario, anchors from data the scenario already has: the strong samples as a 4, the middling samples (the
+  problem card without baseline or guardrails, the first three plan parts, the design before the second
+  requirement, agreement-only evals) as about 3 (evals about 2), and the weak samples or the curveball's first weak
+  recovery as about 1.5. Each anchor is cut to a few hundred characters; the largest grader prompt (hc-trials-01) is
+  about 21,600 characters, roughly 6,500 tokens.
+- **Claude-first grading**. With Claude on, the grader scores each dimension against the rubric and anchors and
+  returns, per dimension, `{score, evidence, missing}`: an exact quote of 20 words or fewer from the player's own
+  text that the score rests on, and one sentence on what a 4 would add, in its own words. The blend per dimension:
+  0.7 Claude + 0.3 scripted, never more than 1.0 from the scripted score (the checks are floor and ceiling);
+  discovery stays scripted-led and Claude moves it at most 0.5. Claude is ignored for a dimension when its quote
+  isn't in the player's text (case, punctuation and spacing don't matter; an ellipsis may join two pieces), when the
+  player wrote nothing there, or when the score is outside 1 to 4. A "missing" line that repeats 8 words of the
+  answer key or anchors isn't shown. Then the grounding cap, then the auto-fail cap. The old reply shape
+  (`scores`, `gaps`) still works at 60% scripted / 40% Claude. Scripted-only rounds keep the checks plus the
+  grounding cap.
+- **Debrief**. Under each dimension: the grounding cap when it fired, "What a 4 would add" (Claude's line, or the
+  scripted gap), and "Scored on your words" with Claude's quote. "Your card beside a 4" now has the problem, the
+  design (shape, steps, tools, safety from the answer key), the eval plan and the explanation; on a phone every block
+  after the problem starts folded (`<details>`).
+
+Rounded to quarter points. Auto-fails (a write path the facts rule out with no control; an LLM judge nobody checked
+against people; a template round) cap the average at 2.5. Verdicts:
 < 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
 
 Tiers: start at 2. Up after two rounds of 3.25+ with no auto-fail on different days at or above the current tier.
@@ -182,6 +220,9 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
   loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
 - `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 15 scenarios without the DOM.
 - `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
+- `node tests/round/grading.test.mjs`: grounding targets on every scenario (boilerplate, keyword stuffing,
+  answer-key strong and middling, playtesters' own words from `grading.cases.mjs`), the Claude-first blend rules,
+  the grader prompt's size, and that no scripted gap line quotes the answer key.
 - `node tests/round/scoring.test.mjs`: the executive's question, no praise under 3, plan gap labels, red-flag scope,
   cost parsing.
 - `node tests/round/reactions.test.mjs`: strong rounds draw good or mixed reactions and weak rounds weak or mixed, for
@@ -189,4 +230,6 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
   mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;
-  (d) v1 migration and resume; (e) calm look. Screenshots: `tests/out/round-*.png`.
+  (d) v1 migration and resume; (e) calm look; (f) a template round shows the grounding cap. Part (b) plays one Claude
+  round with the old grader reply and one with the new (a wrong quote on design must be ignored). Screenshots:
+  `tests/out/round-*.png`.

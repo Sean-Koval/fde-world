@@ -4,7 +4,8 @@ import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
-import { judgeRound, DIMS, BANDS, WEAK, execWords } from '../core/scoring.js';
+import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
+import { groundGap } from '../core/grounding.js';
 import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
@@ -584,9 +585,9 @@ export function scrDebrief(C) {
   let h = `<div class="frame"><div class="tag">Debrief · ${esc(sc.company)}</div><h1>The committee's verdict</h1>
     <div class="lamps" id="lamps">${BANDS.map((b, k) => `<div data-k="${k}" class="${!animate && k <= vi ? 'lit' + (k === vi ? ' at' : '') : ''}"><i></i>${esc(b)}</div>`).join('')}</div>
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${r.judged ? 'scripted checks (60%) plus Claude\'s read (40%)' : 'from the scripted checks'}</p>
+    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}<div class="g">${esc(r.gap[k])}</div></div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r);
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r);
   if (rev >= 2) {
     h += `<div class="frame sec"><h2>Facts</h2>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
@@ -598,10 +599,10 @@ export function scrDebrief(C) {
   }
   if (rev >= 3) {
     const st = sc.samples.problem_strong, cb = sc.curveball;
-    h += `<div class="frame sec"><h2>Your card beside a 4</h2><div class="vs"><div><small>Your problem</small>${esc(R.problem.problem || '-')}<br><br><small>Your metric</small>${esc(R.problem.metric || '-')}</div><div class="four"><small>A 4</small>${esc(st.problem)}<br><br><small>Metric</small>${esc(st.metric)}</div></div>${r.problem_note ? `<p class="mute">${esc(r.problem_note)}</p>` : ''}
+    h += `<div class="frame sec"><h2>Your card beside a 4</h2>${side('Problem and metric', `<div class="vs"><div><small>Your problem</small>${esc(R.problem.problem || '-')}<br><br><small>Your metric</small>${esc(R.problem.metric || '-')}</div><div class="four"><small>A 4</small>${esc(st.problem)}<br><br><small>Metric</small>${esc(st.metric)}</div></div>${r.problem_note ? `<p class="mute">${esc(r.problem_note)}</p>` : ''}`, true)}
       <h2>The plan a 4 writes</h2><div class="vs"><div class="four" style="grid-column:1/-1">${(sc.answer_key.reference_decomposition || []).map(esc).join('<br>')}<br><br><small>After the curveball</small>${esc(cb.good_recovery)}${cb.ripple ? `<br><br><small>What it ripples into</small>${esc(cb.ripple)}` : ''}${(cb.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${cb.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>
-      ${c2Block(sc, R)}${evalBlock(sc, R, r)}
-      <h2>Your explanation beside a 4</h2><div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}</div>`;
+      ${designBlock(sc, R)}${c2Block(sc, R)}${evalBlock(sc, R, r)}
+      ${side('Your explanation beside a 4', `<div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}`)}</div>`;
   }
   if (rev >= 4) {
     // Options show in a per-round order (seeded by the company and the round's start, kept in the round so a resume
@@ -636,7 +637,38 @@ function evalBlock(sc, R, r) {
   const row = x => `<div class="miss"><div class="k${x.ok ? ' ok' : ''}">${x.ok ? 'Covered' : x.part ? 'Partly' : 'Missing'} · ${esc(x.label)}</div>${x.ok ? '' : `<div class="mute">${esc(x.tip)}</div>`}</div>`;
   const c = ev.judge_calibration;
   return `<h2>Your eval plan, part by part</h2>${parts.map(row).join('')}
-    <h2>A 4's eval plan</h2><div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`;
+    ${side('Your eval plan beside a 4', `<div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`)}`;
+}
+// A side-by-side block: open on wide screens; on a phone a closed <details> so the debrief stays short. The first
+// one (the problem card) stays open everywhere.
+const narrow = () => { try { return matchMedia('(max-width: 600px)').matches; } catch (e) { return false; } };
+function side(title, body, open) {
+  return `<details class="side"${open || !narrow() ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`;
+}
+// The design card beside the answer key's design: shape, steps, tools and safety.
+function designBlock(sc, R) {
+  const d = R.design || {}, k = sc.answer_key.design || {}; if (!k.shape && !(k.steps || []).length) return '';
+  const tools = (k.tools || []).map(t => `${t.name} (${t.access}${t.note ? ', ' + t.note : ''})`).join('; ');
+  const mine = [['Shape', d.shape], ['Flow', d.flow], ['Tools', d.tools], ['Safety', d.safety]].filter(x => String(x[1] || '').trim());
+  return side('Your design beside a 4', `<div class="vs"><div>${mine.length ? mine.map(([l, v]) => `<small>${l}</small>${esc(v)}`).join('<br><br>') : '-'}</div><div class="four"><small>Shape</small>${esc(k.shape || '')}${(k.steps || []).length ? `<br><br><small>Steps</small>${k.steps.map(esc).join('<br>')}` : ''}${tools ? `<br><br><small>Tools</small>${esc(tools)}` : ''}${(k.safety_controls || []).length ? `<br><br><small>Safety</small>${k.safety_controls.map(esc).join('<br>')}` : ''}</div></div>`);
+}
+// How the round was graded, in the debrief's own words.
+function howGraded(r) {
+  if (r.how === 'claude-first') return 'Claude graded against the rubric (70%), kept within a point of the scripted checks (30%)';
+  if (r.judged) return 'scripted checks (60%) plus Claude\'s read (40%)';
+  return 'from the scripted checks';
+}
+// Under each dimension: the grounding cap when it fired, what a 4 would add (Claude's line, or the scripted gap),
+// and the words of the player's that Claude's score rests on.
+const PRAISED = /^(Strong coverage|Solid framing|Good decomposition|Strong design|A plan a reviewer|Clear and short)/;
+function dimNotes(r, k) {
+  const add = (r.add && r.add[k]) || r.gap[k] || '', fin = r.fin[k];
+  let h = '';
+  const ug = (r.ungrounded || []).includes(k);
+  if (ug) h += `<div class="g gcap">${(r.capped || []).includes(k) ? `Capped at ${GROUND_CAP}. ` : ''}${esc(groundGap(k))}</div>`;
+  if (ug && add === groundGap(k)) { /* said above */ } else h += fin < 4 && add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : `<div class="g">${esc(add)}</div>`;
+  if (r.evidence && r.evidence[k]) h += `<div class="g mute ev">Scored on your words: "${esc(r.evidence[k])}"</div>`;
+  return h;
 }
 // Lessons for the round's lowest scores, opened in the Learning Center.
 function studyNext(r) {

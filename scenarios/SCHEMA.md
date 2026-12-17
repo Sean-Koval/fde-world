@@ -91,6 +91,14 @@ the numbers).
 
 Everything else in `answer_key` is unchanged.
 
+### Compiled only: `ground` (added Dec 17)
+
+`game/src/data/scenarios.json` carries `ground: {terms: {stem: weight}, nums: {number: weight}}` per scenario, built
+by `tools/compile_scenarios.py` from the brief, cast, facts, news, curveballs and answer key (no YAML field to write).
+It lists the words and numbers this scenario uses that few others do; the game's grounding check
+(`game/src/core/grounding.js`) caps a card that uses too few of them. A new scenario gets it on compile. Writing
+specific facts, names and numbers in the YAML is what makes good answers count as grounded.
+
 ## Rules the build checks (added Dec 16, from prototype testing)
 
 - For one person, no trigger of one item (fact, partial, follow-up, red herring) may contain a trigger of another item, so one question cannot match two things. Two different people may share a question on purpose when their answers conflict (hc-revcycle-01, F1a and F1b).

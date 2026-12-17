@@ -238,6 +238,15 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd .bar4 i.mid { background: var(--orange); } .rd .bar4 i.low { background: var(--red); }
 .rd .bar4::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), #1b172255 calc(25% - 2px) 25%); }
 .rd .g { font-size: 14px; margin-top: 3px; }
+.rd .g .lab { font-family: var(--pixel); font-size: 10px; color: var(--ink2-dim); margin-right: 4px; }
+.rd .g.gcap { border-left: 3px solid var(--red); padding-left: 6px; color: var(--red); font-weight: 600; }
+.rd .g.ev { font-style: italic; }
+.rd details.side > summary { cursor: pointer; list-style: none; }
+.rd details.side > summary::-webkit-details-marker { display: none; }
+.rd details.side > summary h2 { display: inline; }
+.rd details.side > summary h2::after { content: ' +'; color: var(--ink2-dim); }
+.rd details.side[open] > summary h2::after { content: ' -'; }
+.rd details.side { margin-top: 10px; }
 .rd .miss { padding: 6px 0; border-bottom: 1px dashed #2b243333; font-size: 14px; }
 .rd .miss .k { font-family: var(--pixel); font-size: 10px; color: var(--red); }
 .rd .miss .k.ok { color: var(--green); }
