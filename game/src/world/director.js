@@ -83,6 +83,19 @@ export function initDirector(game, hud) {
     await hud.iris('open');
   }));
 
+  // Into the Spire, between its floors and back out: the same Zone scene restarted with another floor (0 = outside).
+  bus.on('zone:goto', queue(async ({ id = 'spire', floor = 0, from = null } = {}) => {
+    if (world.mode !== 'zone') return;
+    world.hud?.hidePrompt?.();
+    if (world.look !== 'calm') await hud.iris('close', null, null, 260);
+    stopZone();
+    await nextFrame();
+    document.body.classList.add('in-zone');
+    game.scene.start('Zone', { id, floor, from });
+    await nextFrame();
+    await hud.iris('open', null, null, 360);
+  }));
+
   // Last-resort way out: whatever state the door, office or iris is in, put the player back in the city.
   bus.on('world:rescue', queue(async ({ scenarioId, placed } = {}) => {
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');

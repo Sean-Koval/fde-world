@@ -1,23 +1,71 @@
-// The Spire's sheet: the floor list, a floor's four questions (same look as a Career drill), and the result.
-// Opened from the tower door in the Spire zone (bus 'hud:tower'). Logic lives in core/tower.js.
+// The Spire's sheet: a floor master's four questions (same look as a Career drill) and the result, the lift, and
+// the plain floor list. Opened inside the tower (bus 'hud:tower' with { floor } from a master, { lift } from the lift)
+// and with no arguments for the plain list. Logic lives in core/tower.js.
 import './career.css';
 import './tower.css';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { kindOf } from '../core/drills.js';
 import { syncSoon } from '../core/team.js';
-import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, startFloor, currentRun,
+import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, startFloor, currentRun,
   answerRun, nextQuestion, finishRun, leaveRun, towerLine } from '../core/tower.js';
-import { $, $$, sfx, fx } from './dom.js';
+import { $, $$, sfx, fx, People, portraitURL } from './dom.js';
 
 const TITLE = 'The Spire';
+// How the sheet was opened: { floor: n } by floor n's master, { lift: n } at the lift on floor n, {} for the list.
+let mode = {};
 
-export function openTower(C) {
+export function openTower(C, p) {
+  if (p !== undefined) mode = p && (p.floor || p.lift) ? { ...p } : {};
   loadTower();
+  if (mode.lift) { C.openSheet('tower', 'Lift', liftHTML(mode.lift), pane => bindLift(C, pane)); return; }
+  if (mode.floor) { openFloor(C, mode.floor); return; }
   const run = currentRun();
   if (run && run.done) { C.openSheet('tower', TITLE, resultHTML(finishRun(), run), pane => bindResult(C, pane)); return; }
   if (run) { C.openSheet('tower', TITLE, runHTML(run), pane => bindRun(C, pane)); return; }
   C.openSheet('tower', TITLE, listHTML(), pane => bindList(C, pane));
+}
+
+// A floor master's challenge: resume this floor's run, show its result, or start a fresh one.
+function openFloor(C, n) {
+  let run = currentRun();
+  if (run && run.n !== n) { leaveRun(); run = null; }
+  if (!run) { if (!startFloor(n)) { C.closeSheet(); return; } run = currentRun(); }
+  const title = `Floor ${n} · ${floorOf(n).name}`;
+  if (run.done) { C.openSheet('tower', title, resultHTML(finishRun(), run), pane => bindResult(C, pane)); return; }
+  C.openSheet('tower', title, runHTML(run), pane => bindRun(C, pane));
+}
+
+// The master's face and a line: their intro, a reaction to the last answer, or their verdict.
+function masterHTML(n, line, mood) {
+  const m = masterOf(n); if (!m) return '';
+  let spec = null; try { spec = People.mod ? People.mod.lookFor(m.id, m.title, { seed: m.seed }) : null; } catch (e) { spec = null; }
+  return `<div class="tw-master"><img class="por" src="${portraitURL(spec, mood, m.name, m.id)}" alt="${esc(m.name)}">
+    <div><div class="tw-mn">${esc(m.name)} <span class="mute sm">${esc(m.title)}</span></div><div class="tw-say">${esc(line)}</div></div></div>`;
+}
+function masterLine(run) {
+  const m = masterOf(run.n); if (!m) return null;
+  const i = run.i, done = run.res[i];
+  if (!done) return i === 0 ? [m.intro, 'talk'] : [`Question ${i + 1} of ${run.questions.length}.`, 'neutral'];
+  const list = done.ok ? m.right : m.wrong;
+  return [list[(run.seed + i) % list.length], done.ok ? 'happy' : 'worried'];
+}
+
+function liftHTML(here) {
+  const rows = [...FLOORS].reverse().map(f => {
+    const open = canClimb(f.n), isHere = f.n === here, cleared = f.n <= TOWER.top;
+    const btn = isHere ? '<span class="tw-st sm">You are here</span>' : open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-ride="${f.n}">Go</button>` : '<span class="tw-st sm">Not reached</span>';
+    return `<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}${isHere ? ' here' : ''}">
+      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)}</b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
+  }).join('');
+  return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached.</p>
+    <div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
+}
+function bindLift(C, pane) {
+  $$('[data-ride]', pane).forEach(b => b.onclick = () => {
+    const n = +b.dataset.ride; sfx('door'); C.closeSheet();
+    bus.emit('zone:goto', { id: 'spire', floor: n, from: n ? 'lift' : 'inside' });
+  });
 }
 
 function bandOf(n) { return n <= 4 ? 'Basics' : n <= 8 ? 'Evals and stats' : 'Safety and judgment'; }
@@ -50,12 +98,13 @@ function runHTML(run) {
   let input;
   if (q.kind === 'mc') input = `<div class="opts2 cr-opts">${q.options.map((o, k) => `<button data-opt="${k}" class="${done ? (k === q.answer ? 'right' : k === done.given ? 'pick' : '') : ''}"${done ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
   else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span class="mute">${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
-  return `<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
+  const ml = mode.floor ? masterLine(run) : null;
+  return `${ml ? masterHTML(run.n, ml[0], ml[1]) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
     <div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss ? ` · ${esc(kind)}` : ''}</div>
-      ${i === 0 && !done ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
+      ${i === 0 && !done && !ml ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
       ${done ? `<div class="reveal cr-rev ${done.ok ? 'ok' : 'no'}"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}</div>` : ''}</div>
-    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < run.questions.length ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">Leave this floor</button></div>`;
+    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < run.questions.length ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">${mode.floor ? 'Stop for now' : 'Leave this floor'}</button></div>`;
 }
 function bindRun(C, pane) {
   const submit = (raw) => { const g = answerRun(raw); if (!g) return; sfx(g.ok ? 'success' : 'fail'); openTower(C); };
@@ -72,10 +121,11 @@ function bindRun(C, pane) {
     sfx('paper');
     if (r.more) { openTower(C); return; }
     celebrate(C, r);
+    if (mode.floor) { openTower(C); return; }
     C.openSheet('tower', TITLE, resultHTML(r, currentRun()), p => bindResult(C, p));
   };
   const lv = $('#twLeave', pane);
-  if (lv) { let armed = false; lv.onclick = () => { const r = TOWER.run; if (!armed && r && r.res.length) { armed = true; lv.textContent = 'Tap again: this try won\'t count'; return; } leaveRun(); openTower(C); }; }
+  if (lv) { let armed = false; lv.onclick = () => { const r = TOWER.run; if (!armed && r && r.res.length) { armed = true; lv.textContent = 'Tap again: this try won\'t count'; return; } leaveRun(); if (mode.floor) C.closeSheet(); else openTower(C); }; }
 }
 
 function celebrate(C, r) {
@@ -84,7 +134,7 @@ function celebrate(C, r) {
   if (r.firstClear) {
     fx('confetti'); sfx('levelup');
     bus.emit('tower:progress', { top: r.top });
-    C.toast?.(r.top >= TOP ? 'You reached the top of the Spire.' : `Floor ${r.n} cleared. Floor ${r.n + 1} is open.`);
+    C.toast?.(r.top >= TOP ? 'You reached the top of the Spire.' : `Floor ${r.n} cleared. The stairs to floor ${r.n + 1} are open.`);
   }
 }
 
@@ -95,15 +145,21 @@ function resultHTML(r, run) {
     ? (r.n >= TOP ? 'That was the top floor.' : r.firstClear ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. The questions change each climb.')
     : `You need ${CLEAR_AT} of 4. Read the explanations, then try again: the questions change.`;
   const counts = run.floor.boss ? 'Boss floors mix skills, so they don\'t move your skill map.' : `This counts toward ${esc((kindOf(run.floor.kind) || {}).label || '')} on your skill map.`;
-  return `<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>
+  const m = mode.floor ? masterOf(r.n) : null;
+  const say = m ? masterHTML(r.n, r.cleared ? m.cleared : m.failed, r.cleared ? 'happy' : 'worried') : '';
+  const buttons = m
+    ? `${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try again</button>` : ''}<button class="btn sm${r.cleared ? '' : ' ghost'}" data-back="1">Back to the floor</button>${r.cleared ? `<button class="btn ghost sm" data-go="${r.n}">Practice again</button>` : ''}`
+    : `${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
+      ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button>`;
+  return `${say}<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>
       <div class="mute sm">${r.ok} of ${r.total} right. ${esc(line)} ${counts}</div></div>
     ${run.questions.map((q, k) => `<div class="note2"><div class="q2">${run.res[k] && run.res[k].ok ? '✓' : '✗'} Question ${k + 1}</div>${esc(q.explain)}</div>`).join('')}
-    <div class="row" style="margin-top:10px">${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
-      ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button></div>`;
+    <div class="row" style="margin-top:10px">${buttons}</div>`;
 }
 function bindResult(C, pane) {
   $$('[data-go]', pane).forEach(b => b.onclick = () => { leaveRun(); if (startFloor(+b.dataset.go)) { sfx('door'); openTower(C); } });
   const ls = $('[data-list]', pane); if (ls) ls.onclick = () => { leaveRun(); openTower(C); };
+  const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { leaveRun(); C.closeSheet(); };
 }
 
 export { nextFloor };

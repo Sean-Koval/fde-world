@@ -1,5 +1,5 @@
 // Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
-// the tower sheet climbs a floor, walking off the Spire's bottom edge brings you back to the same road,
+// the tower door leads inside (floor masters, barred stairs, the lift, the front door), walking off the Spire's bottom edge brings you back to the same road,
 // closed edges (south) push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
 import puppeteer from 'puppeteer';
@@ -102,33 +102,103 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await sleep(300);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'tower'), 'standing at the tower door selects it');
   if (SHOTS) { await sleep(700); await page.screenshot({ path: `/tmp/zone-${vp.name}-door.png` }); }
+  const zsnap = () => page.evaluate(() => { const z = window.__world.zone; return z ? { floor: z.floor, active: z.active?.kind || null, gate: z.gate ? z.gate.visible : null, px: z.player.x, py: z.player.y, iris: !!window.__world.hud?.irisClosed } : null; });
+  const waitZ = async (pred, ms = 7000) => { const t0 = Date.now(); let z; while (Date.now() - t0 < ms) { z = await zsnap(); if (z && pred(z)) return z; await sleep(100); } return z; };
+  const standAt = (kind) => page.evaluate((k) => { const z = window.__world.zone; const sp = z.L.spots(z).find(x => x.kind === k); z.player.body.reset(sp.door.x, sp.door.y + 12); return !!sp; }, kind);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
-  s = await waitFor(x => x.sheet === 'The Spire', 2000);
-  check(s.sheet === 'The Spire', 'tower door opens The Spire sheet');
-  const climb = await page.evaluate(() => [...document.querySelectorAll('#round [data-floor]')].map(b => +b.dataset.floor));
-  check(climb.length === 1 && climb[0] === 1, 'only floor 1 is open at the start');
-  await page.evaluate(() => document.querySelector('#round [data-floor="1"]').click());
-  await sleep(200);
+  let zs = await waitZ(z => z.floor === 1 && !z.iris);
+  check(zs && zs.floor === 1, 'the tower door takes you inside, onto floor 1');
+  check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'going in opens no sheet');
+  await sleep(900);
+  { const gb = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'); return b ? b.textContent : ''; });
+    check(/Marisol/.test(gb), 'the floor master greets you in a bubble'); }
+  // furniture never overlaps and stays clear of the lift, stairs, lectern and door
+  const roomBad = await page.evaluate(() => {
+    const z = window.__world.zone, bad = [], spots = z.L.spots(z);
+    const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+    z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
+      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+    return bad;
+  });
+  check(roomBad.length === 0, `floor furniture stays clear${roomBad.length ? ': ' + roomBad.join(', ') : ''}`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor1.png` });
+  // the stairs are barred until you clear the floor
+  check(zs.gate === true, 'the stairs up are barred on a new floor');
+  await standAt('up'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(500);
+  zs = await zsnap();
+  check(zs.floor === 1, 'barred stairs keep you on the floor');
+  // the master runs the floor's challenge
+  await standAt('master'); await sleep(300);
+  check((await zsnap()).active === 'master', 'standing at the lectern selects the floor master');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => /^Floor 1/.test(x.sheet || ''), 2000);
+  check(/^Floor 1/.test(s.sheet || ''), `the master opens floor 1's challenge (${s.sheet})`);
+  check(await page.evaluate(() => /Marisol/.test(document.querySelector('#round .tw-master')?.textContent || '')), 'the challenge shows the master and their line');
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-master.png` });
   for (let k = 0; k < 4; k++) {
     const kind = await page.evaluate(() => document.querySelector('#round [data-opt]') ? 'mc' : document.querySelector('#round #crAns') ? 'num' : null);
     if (kind === 'mc') await page.evaluate(() => document.querySelector('#round [data-opt]').click());
     else if (kind === 'num') { await page.evaluate(() => { const i = document.querySelector('#round #crAns'); i.value = '1'; document.querySelector('#round #crCheck').click(); }); }
     await sleep(120);
     const rev = await page.evaluate(() => !!document.querySelector('#round .cr-rev'));
-    if (k === 0) check(!!kind && rev, 'a floor question takes an answer and shows the explanation');
+    if (k === 0) {
+      check(!!kind && rev, 'a floor question takes an answer and shows the explanation');
+      const said = await page.evaluate(() => document.querySelector('#round .tw-say')?.textContent || '');
+      check(said.length > 5, 'the master reacts to the answer');
+    }
     await page.evaluate(() => document.querySelector('#round #crNext')?.click());
     await sleep(150);
   }
   const res = await page.evaluate(() => document.querySelector('#round .rd-sheet .cr-title')?.textContent || '');
   check(/^Floor 1/.test(res), `floor 1 ends with a result (${res})`);
+  check(await page.evaluate(() => !!document.querySelector('#round [data-back]')), 'the result offers a way back to the floor');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-tower.png` });
-  await closeSheet(); await sleep(200);
-  // a cleared floor lights a window and opens the next floor
+  await page.evaluate(() => document.querySelector('#round [data-back]').click()); await sleep(250);
+  check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Back to the floor closes the sheet');
+  // clearing a floor opens its stairs; floors you have reached are on the lift
   await page.evaluate(() => { localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 3, tries: {}, best: { 1: 4, 2: 3, 3: 3 }, run: null })); window.__bus.emit('tower:progress', {}); });
+  await sleep(1000);
+  zs = await zsnap();
+  check(zs.gate === false, 'a cleared floor opens its stairs');
+  await standAt('up'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  zs = await waitZ(z => z.floor === 2 && !z.iris);
+  check(zs.floor === 2, 'the open stairs take you up to floor 2');
+  check(zs.py > 150, 'you arrive at the top of floor 2\'s stairs down');
+  await standAt('lift'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.sheet === 'Lift', 2000);
+  check(s.sheet === 'Lift', 'the lift opens its floor list');
+  const rides = await page.evaluate(() => [...document.querySelectorAll('#round [data-ride]')].map(b => +b.dataset.ride));
+  check(rides.includes(4) && !rides.includes(5) && rides.includes(0), 'the lift goes to every floor reached (up to 4) and the ground');
+  await page.evaluate(() => document.querySelector('#round [data-ride="4"]').click());
+  zs = await waitZ(z => z.floor === 4 && !z.iris);
+  check(zs.floor === 4, 'the lift takes you to floor 4');
+  check(zs.gate === true, 'floor 4 (the first landing) has its stairs barred');
+  await sleep(900);
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor4.png` });
+  await standAt('down'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  zs = await waitZ(z => z.floor === 3 && !z.iris);
+  check(zs.floor === 3 && zs.py < 120, 'the stairs down take you to floor 3, by its stairs up');
+  await page.evaluate(() => window.__world.zone.goFloor(11, 'lift'));
+  zs = await waitZ(z => z.floor === 11 && !z.iris); await sleep(700);
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor11.png` });
+  await page.evaluate(() => window.__world.zone.goFloor(1, 'lift'));
+  zs = await waitZ(z => z.floor === 1 && !z.iris);
+  // out of the front door: back in the park by the tower
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(192, 236); });
+  await page.keyboard.down('ArrowDown');
+  zs = await waitZ(z => z.floor === 0 && !z.iris);
+  await page.keyboard.up('ArrowDown');
+  check(zs.floor === 0, 'walking out of the front door takes you back outside');
+  check(await page.evaluate(() => { const z = window.__world.zone; return Math.abs(z.player.x - z.tower.door.x) < 20 && z.player.y > z.tower.door.y; }), 'you come out at the tower door');
+  // the plain floor list still works for the menu and plain mode
   await page.evaluate(() => window.__bus.emit('hud:tower', {}));
-  await sleep(200);
+  s = await waitFor(x => x.sheet === 'The Spire', 2000);
   const open2 = await page.evaluate(() => [...document.querySelectorAll('#round [data-floor]')].map(b => +b.dataset.floor));
-  check(open2.includes(4) && !open2.includes(5), 'with floor 3 cleared, floor 4 (the first boss) is open and 5 is not');
+  check(open2.includes(4) && !open2.includes(5), 'with floor 3 cleared, the floor list has 4 (the first boss) open and not 5');
   await closeSheet(); await sleep(200);
 
   // 6. M opens the World Map with the Spire marked
