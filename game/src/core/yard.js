@@ -1,6 +1,7 @@
 // The Integration Yard: a rail yard east of the city where you wire a customer's systems together. Every system here
 // is fictional, and each one has a quirk that bites when you integrate it the obvious way. Two games:
 //   Wire It Up    - four systems, each with a job; pick how to connect each one. Three of four right clears it.
+//                   You have time to ask the customer about two of the four before you wire them.
 //   Log Detective - three run logs; click the line where it went wrong, then pick the fix. Two of three clears it.
 //                   Each log earns up to three stars: the right line, the right fix, and no hint from Dex.
 // What you learn about each system goes in the service log (Career > Systems): seen -> used -> known -> expert.
@@ -9,7 +10,7 @@ import { store } from './storage.js';
 import { rng } from './drills.js';
 import { recordDrill } from './career.js';
 
-export const WIRE_N = 4, WIRE_CLEAR = 3, LOG_N = 3, LOG_CLEAR = 2;
+export const WIRE_N = 4, WIRE_CLEAR = 3, WIRE_ASKS = 2, LOG_N = 3, LOG_CLEAR = 2;
 export const LEVEL_NAMES = ['Not met', 'Seen', 'Used', 'Known', 'Expert'];
 const USED = 1, KNOWN = 3, EXPERT = 6;
 
@@ -20,6 +21,7 @@ export const SYSTEMS = [
     job: 'Draft each rep\'s weekly account summary from the team\'s Docs and Gridbook sheets.',
     quirk: 'Old copies look current. Folders fill up with "FINAL (2)" files, and search ranks by title, not by date.',
     card: 'Find documents by a stable ID and check how fresh they are. Titles lie and copies multiply.',
+    ask: { who: 'Rep team lead', says: 'Nobody deletes anything. The folder has three files called Pipeline FINAL, and only one of them is the one we update.' },
     plans: [
       'Read each sheet by its stable file ID, and check its modified date before using it.',
       'Search the folder for the newest title with FINAL in it, and read the top result.',
@@ -50,6 +52,7 @@ export const SYSTEMS = [
     job: 'Route each new ticket to the right queue with a model, using the tags teams already add.',
     quirk: 'The same tag means different things on each team. "Urgent" on billing means a refund over $500; on infra it means an outage.',
     card: 'One word can mean different things to different teams. Map each team\'s terms to one shared meaning before you use them.',
+    ask: { who: 'Support manager', says: 'Every team tags tickets urgent, but billing means a big refund and infra means the site is down.' },
     plans: [
       'Map each team\'s tags to one shared meaning first, then route on the mapped field.',
       'Route on the raw "urgent" tag, since every team already uses it for important work.',
@@ -80,6 +83,7 @@ export const SYSTEMS = [
     job: 'Every night, add a model-written account note to each of about 30,000 customer records.',
     quirk: 'Rate limits only show up under load. A test run of 20 records never sees one; the real run hits them in a minute.',
     card: 'Test at the volume you will run at. Respect rate-limit replies, back off, and keep a point you can resume from.',
+    ask: { who: 'CRM admin', says: 'The API has always been fine when I test it. I don\'t think anyone has sent it thirty thousand writes in one night.' },
     plans: [
       'Batch writes under the published rate limit, with backoff and a point to resume from.',
       'Write every record as fast as possible, since the test run of 20 showed no errors.',
@@ -110,6 +114,7 @@ export const SYSTEMS = [
     job: 'Answer the operations team\'s questions about orders, such as how many shipped today.',
     quirk: 'Quarry loads at 11 PM. During the day its data is about a day behind, and today\'s rows are simply missing.',
     card: 'Know how fresh each source is. Show the "as of" time, and send same-day questions to a live source.',
+    ask: { who: 'Data lead', says: 'Quarry loads once, at 11 at night. Anything that happened today won\'t be in it until tonight.' },
     plans: [
       'Answer from Quarry with its last load time shown, and send same-day asks to the live order API.',
       'Query Quarry for today\'s date, since the warehouse holds every order the company has taken.',
@@ -140,6 +145,7 @@ export const SYSTEMS = [
     job: 'Let the assistant read the customer\'s internal wiki through a service account.',
     quirk: 'Service accounts need their own approval from the security team, which takes about two weeks.',
     card: 'Access is a long-lead item. Ask for it on day one, and never borrow a person\'s login for a bot.',
+    ask: { who: 'IT security', says: 'Bots need their own service account, and those go through a review. The queue is about two weeks right now.' },
     plans: [
       'Request the service account in week one, since its approval runs on its own track.',
       'Use an engineer\'s own login for the bot until the service account comes through.',
@@ -170,6 +176,7 @@ export const SYSTEMS = [
     job: 'Answer the legal team\'s questions about terms in signed contracts.',
     quirk: 'Many signed contracts are scans with no text layer. Extraction returns an empty string, not an error.',
     card: 'Check what extraction actually returns. Empty text is not an empty document; flag it and run OCR.',
+    ask: { who: 'Legal ops', says: 'Most of our older contracts were signed on paper and scanned in, so they\'re PDFs too.' },
     plans: [
       'Check each file for a text layer, and run OCR on the scans before indexing them.',
       'Index whatever text each file returns, since every contract in the store is a PDF.',
@@ -200,6 +207,7 @@ export const SYSTEMS = [
     job: 'Summarise a patient\'s last few visits for the nurse before an appointment.',
     quirk: 'Visit notes are split across two fields. Late additions go in an addendum field that most reports skip.',
     card: 'Read the schema docs. One idea can live in two fields; join them before you summarise.',
+    ask: { who: 'Clinic manager', says: 'Doctors never edit the visit note afterwards. Corrections and late results go in the addendum.' },
     plans: [
       'Read both the note field and its addendum field, and join them by visit ID.',
       'Read the main note field only, since that is where clinicians write the visit.',
@@ -230,6 +238,7 @@ export const SYSTEMS = [
     job: 'Show call-centre agents a policyholder\'s current balance while they are on a call.',
     quirk: 'Batch only. There is no live read; balances come from a file exported each night.',
     card: 'Some systems only speak batch. Design around the export, and label how old the number is.',
+    ask: { who: 'Call centre lead', says: 'PolicyCore has no balance API. LedgerGate writes every balance to a file once a night.' },
     plans: [
       'Read the nightly export, show its date, and point agents to the ledger screen for today.',
       'Call PolicyCore live during each call, the same way the website reads a balance.',
@@ -260,6 +269,7 @@ export const SYSTEMS = [
     job: 'Let the assistant look up order status through the tools the client already built.',
     quirk: 'Its run_query tool runs any SQL, writes included. It was built for an internal admin bot.',
     card: 'Give the assistant the narrowest tools that do the job. A line in the prompt is not access control.',
+    ask: { who: 'Client engineer', says: 'We built that server for our internal admin bot, so run_query can do pretty much anything in the database.' },
     plans: [
       'Ask for a narrow get_order tool, and keep run_query off the assistant\'s tool list.',
       'Use run_query for everything, since it can answer any question users will ask.',
@@ -319,12 +329,12 @@ export function yardLine() { const m = metCount(); return m ? `${m} of ${SYSTEMS
 // A board of four systems. Each socket shows its plans in a seeded order; `answer` is the index of the right plan.
 export function wireBoard(seed) {
   const r = rng(seed);
-  return pickN(r, WIRE_N).map(s => { const order = shuffleIdx(r, s.plans.length); return { id: s.id, name: s.name, kind: s.kind, job: s.job, plans: order.map(i => s.plans[i]), answer: order.indexOf(0) }; });
+  return pickN(r, WIRE_N).map(s => { const order = shuffleIdx(r, s.plans.length); return { id: s.id, name: s.name, kind: s.kind, job: s.job, ask: s.ask, plans: order.map(i => s.plans[i]), answer: order.indexOf(0) }; });
 }
 // picks: one chosen plan index per socket (null for none). Returns per-socket results and whether the board cleared.
 export function runWire(seed, picks) {
   const board = wireBoard(seed);
-  const res = board.map((b, i) => { const s = systemById(b.id); const ok = picks[i] === b.answer; return { id: b.id, name: b.name, ok, picked: picks[i], answer: b.answer, quirk: s.quirk, why: s.why, card: s.card }; });
+  const res = board.map((b, i) => { const s = systemById(b.id); const ok = picks[i] === b.answer; return { id: b.id, name: b.name, ok, picked: picks[i], answer: b.answer, pickedText: b.plans[picks[i]] ?? '', answerText: b.plans[b.answer], quirk: s.quirk, why: s.why, card: s.card }; });
   const right = res.filter(x => x.ok).length;
   return { res, right, total: board.length, cleared: right >= WIRE_CLEAR };
 }

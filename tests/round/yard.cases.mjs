@@ -61,6 +61,10 @@ export async function run(assert) {
   ok(levelOf(id) === 4, 'six or more right makes a system Expert');
   ok(serviceLog().length === 9 && serviceLog().find(s => s.id === id).level === 4, 'the service log lists all nine with levels');
 
+  // every system has a customer's answer for Wire It Up's questions, in the customer's voice, without the plan's wording
+  ok(SYSTEMS.every(s => s.ask && s.ask.who && s.ask.says.length > 40 && !s.plans.some(p => s.ask.says.includes(p.slice(0, 30)))), 'every system has a customer answer that is not a plan');
+  ok(wireBoard(42).every(b => b.ask && b.ask.says), 'the board carries each customer answer');
+
   // Log Detective
   const c1 = logCase(7);
   ok(JSON.stringify(c1) === JSON.stringify(logCase(7)) && c1.length === LOG_N && new Set(c1.map(c => c.id)).size === LOG_N, 'a case is three seeded logs from different systems');
