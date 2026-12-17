@@ -33,6 +33,10 @@ export async function initRound({ root } = {}) {
   await Promise.all([loadPeople(), loadUIArt(root)]).catch(() => {});
   // UI art is set on root as CSS vars; also mark the shell when it exists.
   bus.on('world:enter', p => C.onEnter(p && p.scenarioId));
+  // Track whether an office is open, so the round UI can never leave you inside one with nothing to press.
+  bus.on('round:open', p => { C.closeSent = false; C.lastSid = p && p.scenarioId; });
+  bus.on('round:closed', () => { C.closeSent = true; });
+  bus.on('round:rescue', () => C.rescue());
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', () => C.menu());
   bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
@@ -102,7 +106,7 @@ function makeController(root) {
     },
     startRound(sid, practice, guided) {
       const sc = getScenario(sid); if (!sc) return;
-      C.sc = sc; C.locked = null;
+      C.sc = sc; C.locked = null; C.switching = null;
       C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
       if (guided) C.R.guided = true;
       C.newNotes = 0; C.typeNext = null; C.judging = false;
@@ -112,7 +116,7 @@ function makeController(root) {
     },
     resume() {
       const s = C.savedRound(); if (!s) return;
-      C.sc = s.sc; C.R = s.R; C.locked = null; C.newNotes = 0; C.judging = false;
+      C.sc = s.sc; C.R = s.R; C.locked = null; C.switching = null; C.newNotes = 0; C.judging = false;
       C.open();
       if (C.R.scr === 'plan' && C.R.curve === 1) setTimeout(() => S.showCurve(C), 300);
       if (C.R.scr === 'design' && C.R.curve2 === 1) setTimeout(() => S.showCurve2(C), 300);
@@ -133,13 +137,17 @@ function makeController(root) {
       C.render(); C.emitPhase();
     },
     openLocked(sc) {
-      C.sc = sc; C.R = null; C.locked = sc;
+      C.sc = sc; C.R = null; C.locked = sc; C.switching = null;
       bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
       C.render();
     },
     askSwitch(saved, sc) {
       C.sc = sc; C.R = null; C.locked = null;
       bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      C.switching = saved; C.drawSwitch();
+    },
+    drawSwitch() {
+      const saved = C.switching, sc = C.sc;
       C.ensureShell(); C.updateTop();
       C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception</div><h1>${esc(sc.company)}</h1>
         <p>You still have a round in progress at <b>${esc(saved.sc.company)}</b> (${esc(saved.R.scr)}). One engagement at a time.</p>
@@ -149,10 +157,17 @@ function makeController(root) {
         { label: `Resume ${saved.sc.company}`, ghost: true, fn: () => C.resume() }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
-      C.closeSheet(); C.closeOverlay();
+      C.closeSheet(); C.closeOverlay(); C.switching = null;
       const id = sid || (C.R && C.R.guided ? 'learn' : C.sc && C.sc.id);
       C.sc = null; C.R = null; C.locked = null;
       bus.emit('round:closed', { scenarioId: id, verdict: null });
+      C.render();
+    },
+    // The game menu's Back to HQ, from a half-way state: keep the round saved and clear the office screen.
+    rescue() {
+      if (C.R) C.save(true);
+      C.closeSheet(); C.closeOverlay();
+      C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true;
       C.render();
     },
     leaveAsk() {
@@ -239,7 +254,11 @@ function makeController(root) {
         return;
       }
       if (C.locked) { C.ensureShell(); C.updateTop(); S.scrLocked(C, C.locked); return; }
+      if (C.switching && C.sc) { C.drawSwitch(); return; }
       if (SET.look === 'calm') { C.ensureShell(); C.updateTop(); pageList(C); return; }
+      // Inside an office with nothing to show (no round, no locked or switch screen): walk back out rather than
+      // leave an empty office with no buttons.
+      if (inOffice() && !C.closeSent) { C.closeSent = true; bus.emit('round:closed', { scenarioId: C.lastSid, verdict: null }); }
       // Pixel city: #round stays empty so the canvas gets the screen (a floating sheet or resume note may stay).
       if (C.shell) { if ($('.rd-sheet', C.shell)) { C.sheet = null; document.body.classList.remove('rd-sheet-open'); } C.shell.remove(); }
       C.shell = null; C.main = null; C.dockEl = null; C.overlayEl = null;
@@ -363,7 +382,7 @@ function makeController(root) {
         if (C.sheet) { C.closeSheet(); e.preventDefault(); return; }
         if (C.overlayEl && C.overlayEl.dataset.dismiss) { C.closeOverlay(); e.preventDefault(); return; }
         if (typing) { t.blur(); return; }
-        if (C.R || C.locked || SET.look === 'calm') { C.menu(); e.preventDefault(); }
+        if (C.R || C.locked || SET.look === 'calm' || inOffice()) { C.menu(); e.preventDefault(); }
         return;
       }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !C.R || C.sheet || C.overlayEl) return;
@@ -378,5 +397,6 @@ function makeController(root) {
 }
 
 // Test hook: lets the play-through tests reach the controller without the world.
+const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
 export function _controller() { return C; }
 export { firstName };

@@ -262,7 +262,10 @@ export class CityScene extends Phaser.Scene {
     this.keys = kb.addKeys({ up: KC.UP, down: KC.DOWN, left: KC.LEFT, right: KC.RIGHT, w: KC.W, a: KC.A, s: KC.S, d: KC.D, shift: KC.SHIFT }, false);
     kb.clearCaptures();
     const onKey = (e) => {
+      // Stuck on the way through a door: Esc still opens the game menu, whose Back to HQ always gets you out.
+      if (world.mode === 'transition' && e.key === 'Escape' && !isTyping(e.target) && this.stuckInDoor()) { e.preventDefault(); world.hud?.gameMenu?.open(); return; }
       if (world.mode !== 'city' || isTyping(e.target)) return;
+      if (world.paused && !world.hud?.gameMenu?.isOpen) world.paused = false; // a pause with no menu showing is left over
       if (world.paused) return; // the game menu or full map is open and handles its own keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -360,6 +363,7 @@ export class CityScene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
     const p = this.player, body = p.body;
+    if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
       const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
       let tx = 0, ty = 0, run = inp.run;
@@ -464,15 +468,26 @@ export class CityScene extends Phaser.Scene {
   }
   backToHQ() {
     const hq = this.lots?.find(l => l.kind === 'hq'); const p = this.player;
-    if (!hq || !p || this.state !== 'city') return;
+    if (!hq || !p) return;
+    if (this.state !== 'city' || world.mode !== 'city') { this.rescue(); }
     this.cancelPath();
     p.body.reset(hq.stand.x, hq.stand.y + 6);
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
     this.cameras.main.centerOn(p.x, p.y);
   }
-  // Where you stand in the city, kept between visits.
+  // Out of any half-way state (door walk, office with nothing to press): back on the street by the door.
+  rescue() {
+    clearTimeout(this._enterTimer);
+    bus.emit('round:rescue', {});
+    bus.emit('world:rescue', { scenarioId: this.enteredLot?.id, placed: true });
+    this.returnToDoor(this.enteredLot?.id);
+    world.paused = false;
+  }
+  stuckInDoor() { return this.state === 'transition' && Date.now() - (this.doorT || 0) > 2500; }
+  // Where you stand in the city, kept between visits (never mid-door, so a reload can't start you inside one).
   savePosition() {
     const p = this.player; if (!p) return false;
+    if (this.state !== 'city' || p.alpha < 1) return true;
     store.set('fdeg2.world.pos', { x: Math.round(p.x), y: Math.round(p.y), facing: this.facing || 'down', t: Date.now() });
     return true;
   }
@@ -539,7 +554,8 @@ export class CityScene extends Phaser.Scene {
     this.enterDoor(lot);
   }
   async enterDoor(lot) {
-    this.state = 'transition'; world.mode = 'transition';
+    world.hud?.gameMenu?.close?.(); // the menu never rides along into an office
+    this.state = 'transition'; world.mode = 'transition'; this.doorT = Date.now();
     this.cancelPath(); world.hud?.hidePrompt();
     const p = this.player; p.body.setVelocity(0, 0);
     this.facing = 'up';

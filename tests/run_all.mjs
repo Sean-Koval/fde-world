@@ -15,6 +15,7 @@ const steps = [
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
   ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
+  ['never stuck inside a business', 'node tests/world/stuck.mjs --no-build'],
   ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
   ['learning center and guided round in the page', 'node tests/round/learn-ui.mjs'],
   ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
