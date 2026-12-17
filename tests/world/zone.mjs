@@ -1,5 +1,5 @@
 // Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
-// the tower door leads inside (floor masters, barred stairs, the lift, the front door), walking off the Spire's bottom edge brings you back to the same road,
+// the tower door leads inside (floor masters, residents and notes, barred stairs, the lift and stars, the front door), walking off the Spire's bottom edge brings you back to the same road,
 // closed edges (south) push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
 import puppeteer from 'puppeteer';
@@ -104,7 +104,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) { await sleep(700); await page.screenshot({ path: `/tmp/zone-${vp.name}-door.png` }); }
   const zsnap = () => page.evaluate(() => { const z = window.__world.zone; return z ? { floor: z.floor, active: z.active?.kind || null, gate: z.gate ? z.gate.visible : null, px: z.player.x, py: z.player.y, iris: !!window.__world.hud?.irisClosed } : null; });
   const waitZ = async (pred, ms = 7000) => { const t0 = Date.now(); let z; while (Date.now() - t0 < ms) { z = await zsnap(); if (z && pred(z)) return z; await sleep(100); } return z; };
-  const standAt = (kind) => page.evaluate((k) => { const z = window.__world.zone; const sp = z.L.spots(z).find(x => x.kind === k); z.player.body.reset(sp.door.x, sp.door.y + 12); return !!sp; }, kind);
+  const standAt = (kind, id) => page.evaluate((k, i) => { const z = window.__world.zone; const sp = z.L.spots(z).find(x => x.kind === k && (!i || x.id === i)); z.player.body.reset(sp.door.x, sp.door.y + 12); return !!sp; }, kind, id || null);
+  const bubbles = () => page.evaluate(() => [...document.querySelectorAll('#speech .sp-bubble')].map(b => b.textContent).join(' | '));
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   let zs = await waitZ(z => z.floor === 1 && !z.iris);
   check(zs && zs.floor === 1, 'the tower door takes you inside, onto floor 1');
@@ -128,6 +129,16 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(500);
   zs = await zsnap();
   check(zs.floor === 1, 'barred stairs keep you on the floor');
+  // the floor's resident chats, and a note on the floor can be read and is kept
+  await standAt('resident'); await sleep(300);
+  check((await zsnap()).active === 'resident', 'standing by the resident selects them');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(400);
+  check(/Dot/.test(await bubbles()), 'the resident answers in a bubble');
+  await standAt('note', 'a'); await sleep(300);
+  check((await zsnap()).active === 'note', 'standing at a note selects it');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(400);
+  check(/Visitor log/.test(await bubbles()), 'reading a note shows it in a bubble');
+  check(await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('fdeg2.tower') || '{}'); return (t.found?.[1] || []).includes('a') && window.__world.zone.notes.a.found; }), 'the note is kept as found');
   // the master runs the floor's challenge
   await standAt('master'); await sleep(300);
   check((await zsnap()).active === 'master', 'standing at the lectern selects the floor master');
@@ -135,6 +146,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(x => /^Floor 1/.test(x.sheet || ''), 2000);
   check(/^Floor 1/.test(s.sheet || ''), `the master opens floor 1's challenge (${s.sheet})`);
   check(await page.evaluate(() => /Marisol/.test(document.querySelector('#round .tw-master')?.textContent || '')), 'the challenge shows the master and their line');
+  check(await page.evaluate(() => { const t = document.querySelector('#round .tw-notes')?.textContent || ''; return /1 of 2/.test(t) && /Visitor log/.test(t); }), 'the note you found shows next to the questions');
+  check(!/Dot|Visitor log/.test(await bubbles()), 'no floor bubble is left over the challenge');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-master.png` });
   for (let k = 0; k < 4; k++) {
     const kind = await page.evaluate(() => document.querySelector('#round [data-opt]') ? 'mc' : document.querySelector('#round #crAns') ? 'num' : null);
@@ -172,12 +185,21 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(s.sheet === 'Lift', 'the lift opens its floor list');
   const rides = await page.evaluate(() => [...document.querySelectorAll('#round [data-ride]')].map(b => +b.dataset.ride));
   check(rides.includes(4) && !rides.includes(5) && rides.includes(0), 'the lift goes to every floor reached (up to 4) and the ground');
+  check(await page.evaluate(() => /Stars: \d+ of 36/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 12), 'the lift shows stars for every floor');
   await page.evaluate(() => document.querySelector('#round [data-ride="4"]').click());
   zs = await waitZ(z => z.floor === 4 && !z.iris);
   check(zs.floor === 4, 'the lift takes you to floor 4');
   check(zs.gate === true, 'floor 4 (the first landing) has its stairs barred');
   await sleep(900);
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor4.png` });
+  // the landing's boss shows how convinced they are as you answer
+  await standAt('master'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => /^Floor 4/.test(x.sheet || ''), 2000);
+  check(await page.evaluate(() => /Vance: not convinced/.test(document.querySelector('#round .tw-doubt')?.textContent || '')), 'the boss shows a doubt bar on the landing');
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-boss.png` });
+  await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(250);
+  check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
   await standAt('down'); await sleep(300);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   zs = await waitZ(z => z.floor === 3 && !z.iris);

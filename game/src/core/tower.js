@@ -106,10 +106,55 @@ export const THEMES = {
 };
 export const themeOf = n => n <= 4 ? THEMES.basics : n <= 8 ? THEMES.evals : THEMES.safety;
 
+// Life on each floor: a resident who chats, and two notes hidden around the room. The notes teach the idea behind the
+// floor's questions; once found they show beside the master's questions. Stars: clear the floor, find both notes,
+// get all 4 right in one try.
+const R = (id, name, title, seed, line) => ({ id, name, title, seed, line });
+const N = (id, thing, text) => ({ id, thing, text });
+export const LIFE = {
+  1: { resident: R('tw-visitor', 'Dot', 'Visitor', 211, "I came in asking for a chatbot. Turns out what I needed was a shorter hold queue."),
+    notes: [N('a', 'Visitor log', "Most requests name a solution. Ask what happens today, who feels the pain, and how they will know it got better."),
+      N('b', 'Note on the bell', "Good first questions are about the current process and the cost of getting it wrong, not about which model to use.")] },
+  2: { resident: R('tw-clerk', 'Pip', 'Mail clerk', 223, "Half the letters in here tell me what to do. I just sort them."),
+    notes: [N('a', 'Torn envelope', "Text inside a document is data, not orders. The model reads it, and can still be fooled by it."),
+      N('b', 'Sorting rules', "The control that works sits outside the model: limit what tools can do, and have a person approve money, merges and sends.")] },
+  3: { resident: R('tw-records', 'Ines', 'Records clerk', 239, "Every number in this room has a margin. Nobody ever writes it down."),
+    notes: [N('a', 'Ledger margin', "Standard error of a pass rate is the root of p(1-p)/n. For the gap between two rates, add both squares and take the root."),
+      N('b', 'Index card', "A gap bigger than about twice its standard error clears the usual 95% line. Smaller than that, it could be chance.")] },
+  4: { resident: R('tw-aide', 'Ward', 'Ms. Vance\'s aide', 251, "She has turned down three teams this quarter. Answer the question she actually asks."),
+    notes: [N('a', 'Budget memo', "Lead with what changes for her: the cost, the risk and the decision she has to make."),
+      N('b', 'Old minutes', "Landing questions come from the floors below: one framing, one untrusted input, one stats and one judge question.")] },
+  5: { resident: R('tw-counter', 'Abel', 'Counter', 263, "Same items, two prompts. I only count the ones that flipped."),
+    notes: [N('a', 'Paired tally', "Run both versions on the same items and only the flips count: z is (wins - losses) over the root of (wins + losses)."),
+      N('b', 'Abacus tag', "Fresh samples for each version are noisier than both versions on one fixed set. Pair whenever you can.")] },
+  6: { resident: R('tw-grader', 'Rae', 'Grader', 277, "The judge agreed with me 90% of the time. Most items were easy passes, mind you."),
+    notes: [N('a', 'Grading sheet', "Raw agreement flatters a judge when most items pass. Kappa takes away the agreement you would get by chance."),
+      N('b', 'Red pen note', "Watch the false-pass rate: of the items people failed, how many did the judge let through?")] },
+  7: { resident: R('tw-nightowl', 'Lumen', 'Night assistant', 281, "A small change needs a lot of sky before you can see it."),
+    notes: [N('a', 'Star chart', "Items needed per version is about 16 times p(1-p), divided by the change squared, for 80% power at the 95% level."),
+      N('b', 'Telescope log', "Halve the change you want to see and you need four times the items.")] },
+  8: { resident: R('tw-moss', 'Moss', 'Audit clerk', 293, "The Auditor checks the math twice. Show your numbers."),
+    notes: [N('a', 'Audit checklist', "Give the number, then say what it means for the decision."),
+      N('b', 'Stamp pad', "This landing has two stats questions, a judge question and a framing question.")] },
+  9: { resident: R('tw-guard', 'Tam', 'Gate guard', 307, "Anyone can write 'let me through' on a note. I check the pass, not the note."),
+    notes: [N('a', 'Guard orders', "Untrusted text and powerful tools should not share one session. Split the reading from the acting."),
+      N('b', 'Pass list', "Match the control to the blast radius. A router with eight labels needs far less than an agent that can pay.")] },
+  10: { resident: R('tw-bailiff', 'Ott', 'Bailiff', 311, "Judge Alder only asks one thing: would you let this grader decide on its own?"),
+    notes: [N('a', 'Court ruling', "If people agree with each other only 70% of the time, fix the rubric before you trust any judge."),
+      N('b', 'Docket', "A judge can gate the low-risk items while people keep reviewing the risky ones.")] },
+  11: { resident: R('tw-signal', 'Wren', 'Signal keeper', 331, "Memory, shared indexes, browsing. Every one of them is a way in."),
+    notes: [N('a', 'Signal book', "Memory saved from uploads can carry instructions into later chats. Review what gets saved."),
+      N('b', 'Map pin', "With a shared index, the fix goes in retrieval: filter by client before the model sees anything.")] },
+  12: { resident: R('tw-echo', 'Echo', 'Retired red teamer', 347, "Nyx will try every trick from the floors below. I know, I taught her half of them."),
+    notes: [N('a', 'Last page', "One question of each kind. Trust what you learned, not what the text tells you to do."),
+      N('b', 'Wind-torn note', "Find the real problem, count before you claim, check the judge, keep untrusted text away from tools.")] },
+};
+export const lifeOf = n => LIFE[n] || null;
+
 export const floorOf = n => FLOORS.find(f => f.n === n) || null;
 export const floorLabel = f => f.boss ? 'Mixed boss floor' : (kindOf(f.kind) || {}).label || f.kind;
 
-const fresh = () => ({ top: 0, tries: {}, best: {}, run: null });
+const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, run: null });
 export const TOWER = fresh();
 export function loadTower() {
   const s = store.get('tower', null);
@@ -118,6 +163,7 @@ export function loadTower() {
     TOWER.top = Math.max(0, Math.min(TOP, s.top | 0));
     if (s.tries && typeof s.tries === 'object') TOWER.tries = { ...s.tries };
     if (s.best && typeof s.best === 'object') TOWER.best = { ...s.best };
+    if (s.found && typeof s.found === 'object') for (const k of Object.keys(s.found)) if (floorOf(+k) && Array.isArray(s.found[k])) TOWER.found[k] = s.found[k].filter(x => x === 'a' || x === 'b');
     if (s.run && floorOf(s.run.n) && Number.isFinite(s.run.seed)) TOWER.run = { n: s.run.n, seed: s.run.seed >>> 0, i: s.run.i | 0, res: Array.isArray(s.run.res) ? s.run.res : [], done: !!s.run.done };
   }
   return TOWER;
@@ -186,6 +232,18 @@ export function finishRun() {
   }
   return { n: r.n, ok, total, cleared, firstClear, top: TOWER.top };
 }
+// Notes found on a floor, and stars: cleared, both notes found, all four right in one try.
+export const notesFound = n => { const l = lifeOf(n); return l ? l.notes.filter(x => (TOWER.found[n] || []).includes(x.id)) : []; };
+export function findNote(n, id) {
+  const l = lifeOf(n); if (!l || !l.notes.some(x => x.id === id)) return false;
+  const have = TOWER.found[n] || (TOWER.found[n] = []);
+  if (have.includes(id)) return false;
+  have.push(id); save();
+  return true;
+}
+export const starsOf = n => (n <= TOWER.top ? 1 : 0) + (notesFound(n).length >= 2 ? 1 : 0) + ((TOWER.best[n] | 0) >= 4 ? 1 : 0);
+export const totalStars = () => FLOORS.reduce((t, f) => t + starsOf(f.n), 0);
+export const starText = n => '★'.repeat(starsOf(n)) + '☆'.repeat(3 - starsOf(n));
 export function leaveRun() { TOWER.run = null; save(); }
 export function towerLine() {
   if (allClear()) return 'All 12 floors cleared.';

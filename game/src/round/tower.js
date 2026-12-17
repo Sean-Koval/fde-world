@@ -8,7 +8,7 @@ import { esc } from '../core/text.js';
 import { kindOf } from '../core/drills.js';
 import { syncSoon } from '../core/team.js';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine } from '../core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars } from '../core/tower.js';
 import { $, $$, sfx, fx, People, portraitURL } from './dom.js';
 
 const TITLE = 'The Spire';
@@ -51,14 +51,32 @@ function masterLine(run) {
   return [list[(run.seed + i) % list.length], done.ok ? 'happy' : 'worried'];
 }
 
+// Notes the player has found on this floor, folded under the master; and on a landing, how far the boss's doubt has fallen.
+function notesHTML(n) {
+  const life = lifeOf(n); if (!life) return '';
+  const got = notesFound(n);
+  const body = got.length ? got.map(x => `<p class="sm"><b>${esc(x.thing)}:</b> ${esc(x.text)}</p>`).join('') : '';
+  const left = life.notes.length - got.length;
+  const more = left ? `<p class="mute sm">${left === 2 ? 'Two notes are' : 'One note is'} still somewhere on this floor.</p>` : '';
+  return `<details class="tw-notes"${got.length ? ' open' : ''}><summary>Your notes (${got.length} of ${life.notes.length})</summary>${body}${more}</details>`;
+}
+function doubtHTML(run) {
+  if (!run.floor.boss) return '';
+  const m = masterOf(run.n); if (!m) return '';
+  const right = run.res.filter(x => x && x.ok).length, left = Math.max(0, 100 - right * 34);
+  const word = left > 66 ? 'not convinced' : left > 33 ? 'wavering' : left > 0 ? 'nearly there' : 'convinced';
+  return `<div class="tw-doubt"><span class="sm">${esc(m.name)}: ${word}</span><i><b style="width:${left}%"></b></i></div>`;
+}
+
 function liftHTML(here) {
   const rows = [...FLOORS].reverse().map(f => {
     const open = canClimb(f.n), isHere = f.n === here, cleared = f.n <= TOWER.top;
     const btn = isHere ? '<span class="tw-st sm">You are here</span>' : open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-ride="${f.n}">Go</button>` : '<span class="tw-st sm">Not reached</span>';
     return `<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}${isHere ? ' here' : ''}">
-      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)}</b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
+      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starText(f.n)}</span></b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
   }).join('');
-  return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached.</p>
+  return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}.</p>
+    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting all four right in one try.</p>
     <div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
 }
 function bindLift(C, pane) {
@@ -99,7 +117,7 @@ function runHTML(run) {
   if (q.kind === 'mc') input = `<div class="opts2 cr-opts">${q.options.map((o, k) => `<button data-opt="${k}" class="${done ? (k === q.answer ? 'right' : k === done.given ? 'pick' : '') : ''}"${done ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
   else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span class="mute">${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
   const ml = mode.floor ? masterLine(run) : null;
-  return `${ml ? masterHTML(run.n, ml[0], ml[1]) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
+  return `${ml ? masterHTML(run.n, ml[0], ml[1]) + doubtHTML(run) + notesHTML(run.n) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
     <div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss ? ` · ${esc(kind)}` : ''}</div>
       ${i === 0 && !done && !ml ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
@@ -138,6 +156,14 @@ function celebrate(C, r) {
   }
 }
 
+function starHint(n) {
+  const need = [];
+  if (n > TOWER.top) need.push(`clear the floor`);
+  if (notesFound(n).length < 2) need.push('find both notes on this floor');
+  if ((TOWER.best[n] | 0) < 4) need.push('get all four right in one try');
+  return need.length ? `For more stars: ${need.join(', ')}.` : 'All three stars on this floor.';
+}
+
 function resultHTML(r, run) {
   if (!r || !run) return listHTML();
   const head = r.cleared ? (r.firstClear ? `Floor ${r.n} cleared` : `Floor ${r.n} cleared again`) : `Floor ${r.n}: not this time`;
@@ -151,7 +177,8 @@ function resultHTML(r, run) {
     ? `${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try again</button>` : ''}<button class="btn sm${r.cleared ? '' : ' ghost'}" data-back="1">Back to the floor</button>${r.cleared ? `<button class="btn ghost sm" data-go="${r.n}">Practice again</button>` : ''}`
     : `${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
       ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button>`;
-  return `${say}<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>
+  const stars = m ? `<div class="tw-starline"><span class="tw-stars">${starText(r.n)}</span> <span class="mute sm">${starHint(r.n)}</span></div>` : '';
+  return `${say}${m ? doubtHTML(run) : ''}<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>${stars}
       <div class="mute sm">${r.ok} of ${r.total} right. ${esc(line)} ${counts}</div></div>
     ${run.questions.map((q, k) => `<div class="note2"><div class="q2">${run.res[k] && run.res[k].ok ? '✓' : '✗'} Question ${k + 1}</div>${esc(q.explain)}</div>`).join('')}
     <div class="row" style="margin-top:10px">${buttons}</div>`;
