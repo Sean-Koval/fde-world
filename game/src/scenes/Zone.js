@@ -77,7 +77,7 @@ export class ZoneScene extends Phaser.Scene {
     off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
     off.push(bus.on('tower:progress', () => { if (this.sys.isActive()) { loadTower(); this.drawWindows(); } }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); });
     world.zone = this;
     world.hud?.hint(world.touch ? 'The Spire. Walk up to the door and tap to climb. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to climb. Walk off the bottom edge to go back.', 5000);
   }
@@ -340,7 +340,7 @@ export class ZoneScene extends Phaser.Scene {
     const kp = this.keeper; const line = KEEPER_LINES[kp.line % KEEPER_LINES.length]; kp.line++;
     sfx('blip', { speaker: 'spire-keeper' });
     kp.s.play(`${kp.key}_idle_${this.player.x < kp.s.x ? 'left' : 'right'}`, true);
-    world.hud?.toast(line, 4200);
+    world.hud?.say(this, kp.s, { key: 'spire-keeper', name: 'Keeper of the Spire', text: line });
   }
   leave() {
     if (this.leaving) return;
@@ -352,7 +352,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   updateHud() {
     const hud = world.hud; if (!hud) return;
-    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open')) {
+    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(this.active.kind === 'keeper' && hud.speech?.has('spire-keeper'))) {
       const a = this.active;
       const topY = a.kind === 'tower' ? this.tower.top + 140 : a.door.y - 12;
       const [sx, sy] = this.toScreen(a.door.x, topY);

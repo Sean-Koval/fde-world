@@ -94,6 +94,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.keeper.stand.x, z.keeper.stand.y); });
   await sleep(300);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'keeper'), 'the keeper can be talked to');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(450);
+  { const kb = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'), t = b && b.querySelector('.sp-text'), r = b && b.getBoundingClientRect(), c = document.querySelector('#game canvas').getBoundingClientRect();
+      return b && { text: t.textContent, wraps: t.scrollWidth <= t.clientWidth + 1, inside: r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1, toast: (document.querySelector('#hud .toast.show') || {}).textContent || '' }; });
+    check(!!kb && kb.text.length > 10 && kb.wraps && kb.inside && !kb.toast.includes(kb.text), `the keeper speaks in a bubble beside them, wrapped and on screen${kb ? '' : ' (no bubble)'}`); }
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.tower.door.x, z.tower.door.y + 12); });
   await sleep(300);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'tower'), 'standing at the tower door selects it');

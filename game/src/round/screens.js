@@ -10,6 +10,8 @@ import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/eval
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
+import { speech, readMs } from '../hud/speech.js';
+import { world } from '../world/state.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
 import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
@@ -105,25 +107,44 @@ const reactHTML = (C, r, cls = '') => r ? `<div class="react ${r.tone}${cls ? ' 
 const calmReact = (C, key) => SET.look === 'calm' && C.R.reacts && C.R.reacts[key] ? reactHTML(C, C.R.reacts[key]) : '';
 function storeReact(C, key, r) { C.R.reacts = Object.assign({}, C.R.reacts, { [key]: r }); C.save(); return r; }
 let bubbleT = 0;
-const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); };
-// A speech bubble with a portrait, over the office band, for about 2.5 s. Non-blocking: tap it to dismiss.
-// Fast mode and reduced motion show it without animation; the calm look shows plain text instead (calmReact).
+const ROOM_KEY = 'round-react';
+const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); try { speech().close(ROOM_KEY, true); } catch (e) { /* no DOM */ } };
+// The office band, when it is big enough to hold a bubble beside someone (not the 76 px strip phones get on cards).
+function roomAnchor(C, id) {
+  const o = world.office; if (!o || !o.sys || !o.sys.isActive() || !o.anchorFor) return null;
+  const anchor = o.anchorFor(C.speakerId(id)); if (!anchor) return null;
+  const bounds = o.bubbleBounds(roomTopPad()), b = bounds();
+  if (!b || b.bottom - b.top < 150 || b.right - b.left < 240) return null;
+  return { anchor, bounds };
+}
+// The round's sound and music buttons sit along the top of the band on wide screens.
+const roomTopPad = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches ? 50 : 0; } catch (e) { return 0; } };
+// A speech bubble beside the person who reacts, in the office band, until they've had time to read it. Non-blocking:
+// tap it to dismiss. Where the band is only a strip (phones on the card screens), the bubble hangs just under the
+// band instead. The calm look shows plain text instead (calmReact). The bottom of the screen stays for toasts.
 export function bubble(C, r) {
   if (!r || !C.R) return;
+  if (C.shell) clearBubble(C);
   C.speaker(r.speakerId, MOOD_STATE[r.mood], r.mood);
   if (SET.look === 'calm' || !C.shell) return;
-  clearTimeout(bubbleT); const old = $('.rd-react', C.shell); if (old) old.remove();
+  const R = C.R, idle = () => { if (C.R === R) C.speaker(r.speakerId, 'idle'); };
+  const room = roomAnchor(C, r.speakerId);
+  if (room) {
+    speech().say({ key: ROOM_KEY, name: sayer(C, r.speakerId), text: r.line, tone: r.tone, cls: 'sp-react', speaker: r.speakerId,
+      reduced: calmMotion(), anchor: room.anchor, bounds: room.bounds, maxW: 320, onClose: idle });
+    return;
+  }
   const el = document.createElement('div'); el.className = `rd-react ${r.tone}${calmMotion() ? '' : ' anim'}`;
   el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.dataset.speaker = r.speakerId;
   el.innerHTML = reactInner(C, r);
   C.shell.appendChild(el);
-  const R = C.R, close = () => {
+  const close = () => {
     clearTimeout(bubbleT); if (!el.isConnected) return;
-    if (C.R === R) C.speaker(r.speakerId, 'idle');
+    idle();
     if (calmMotion()) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 200); }
   };
   el.onclick = close;
-  bubbleT = setTimeout(close, 2500);
+  bubbleT = setTimeout(close, readMs(r.line));
 }
 
 /* ======================= brief ======================= */

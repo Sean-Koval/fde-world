@@ -350,7 +350,7 @@ body.look-calm .rd-top .bar { padding-right: 104px; }
 .rd .say.said { font-weight: 600; }
 .rd-react { position: fixed; z-index: 45; left: 50%; top: 72px; transform: translateX(-50%); width: min(380px, calc(100vw - 24px));
   display: flex; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; background: var(--cream, #f6eedb); color: var(--ink2, #2b2433);
-  border: 3px solid var(--line, #1b1722); border-left-width: 6px; box-shadow: 0 4px 0 #0007; cursor: pointer; font-size: 15px; line-height: 1.4; }
+  border: 3px solid var(--line, #1b1722); border-left-width: 6px; box-shadow: 0 4px 0 #0007; cursor: pointer; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .rd-react p { margin: 0; }
 .rd-react b { font-family: var(--pixel); font-size: 11px; margin-right: 6px; }
 .rd-react::before { content: ''; position: absolute; left: 50%; top: -11px; margin-left: -8px; border: 8px solid transparent; border-top: 0;
@@ -366,7 +366,8 @@ body.look-calm .rd-top .bar { padding-right: 104px; }
 @keyframes rd-bubble-up { from { transform: translate(-50%, -100%) translateY(8px) scale(.85); opacity: 0; } }
 /* Wide screens: the bubble sits at the foot of the office band on the left, over the room, never over the card. */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.in-round:not(.look-calm) .rd-react { left: calc(var(--band-w, 45vw) / 2); top: auto; bottom: 28px; width: min(400px, calc(var(--band-w, 45vw) - 32px)); }
+  body.in-round:not(.look-calm) .rd-react { left: calc(var(--band-w, 45vw) / 2); top: 58px; bottom: auto; width: min(400px, calc(var(--band-w, 45vw) - 32px)); }
+  body.in-round:not(.look-calm) .rd-react::before { display: none; }
 }
 
 /* ---------- interface fixes: nothing hides under the dock, letters, news bubble, phase bar, phones ---------- */
@@ -392,10 +393,9 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 /* Phones: on the card screens the office band shrinks to a strip, so the form gets the screen. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
   body.in-round.rd-cards:not(.look-calm) { --band-h: 76px; }
-  /* A reaction bubble then sits just above the dock: the strip has no room for it beside the sound buttons and toasts. */
-  body.in-round.rd-cards:not(.look-calm) .rd-react { top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  /* The strip is too small to anchor a bubble on a speaker, so a reaction hangs just under it, at the top of the cards. */
+  body.in-round.rd-cards:not(.look-calm) .rd-react { top: calc(var(--band-h, 76px) + 10px); bottom: auto; transform: translateX(-50%); }
   body.in-round.rd-cards:not(.look-calm) .rd-react.anim { animation-name: rd-bubble; }
-  body.in-round.rd-cards:not(.look-calm) .rd-react::before { display: none; }
 }
 /* Touch screens in the city: notes and toasts sit above the joystick and the Enter button, never under them. */
 @media (pointer: coarse) {

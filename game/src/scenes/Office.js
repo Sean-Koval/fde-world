@@ -7,6 +7,7 @@ import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
 import * as FX from '../world/fx.js';
+import { spriteAnchor, canvasBounds } from '../hud/speech.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 
 const T = 16, RW = 12, RH = 10;
@@ -221,6 +222,14 @@ export class OfficeScene extends Phaser.Scene {
   stopTalk(p) {
     if (p.talk) { p.talk.remove(); p.talk = null; p.s.y = p.baseY ?? p.s.y; }
   }
+  // For a speech bubble beside someone in the room: their head and feet in page px (null while they are out of the
+  // room), and the band the bubble must stay inside.
+  anchorFor(personId) {
+    const p = this.people.get(slug(personId)); if (!p) return null;
+    const a = spriteAnchor(this, p.s);
+    return () => (p.inRoom || p.s.visible ? a() : null);
+  }
+  bubbleBounds(topPad = 0) { return canvasBounds(this, topPad); }
   onSpeaker({ personId, state } = {}) {
     const p = this.people.get(slug(personId));
     if (!p) return;
