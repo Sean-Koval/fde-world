@@ -12,6 +12,8 @@ import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, LOG_N, LOG_CLEAR, loadY
 import { $, $$, sfx, fx } from './dom.js';
 
 const TITLE = 'Integration Yard';
+// Test hook: the page tests read the current log's answer from here (the answers are in the page code anyway).
+if (typeof window !== 'undefined') window.__yard = { logCase, wireBoard };
 
 export function openYard(C) {
   loadYard();
@@ -28,7 +30,7 @@ function menuHTML() {
     <div class="yd-games">
       <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
         <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span></div></div>
-      <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong. Tap the line where it broke, then pick the fix. A log counts only if both are right. ${LOG_CLEAR} of ${LOG_N} clears it.</p>
+      <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong. Tap the line where it broke, pick the fix, then check. You can change either until you check. A log counts only if both are right. ${LOG_CLEAR} of ${LOG_N} clears it.</p>
         <div class="row"><button class="btn sm" data-game="logs">Start</button><span class="mute sm">${esc(stat(l, LOG_N))}</span></div></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-log>Open your service log</button><span class="mute sm">${metCount()} of ${SYSTEMS.length} systems met</span></div>
@@ -94,32 +96,59 @@ function logsHTML(st) {
       ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)} · ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'}</div>${esc(r.card)}</div>`).join('')}
       <div class="row" style="margin-top:10px"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
-  const i = st.i, it = items[i], a = st.answers[i] || {}, done = a.line != null && a.fix != null;
+  // Until you press Check, the line and the fix are both yours to change: tap another line or another fix.
+  const i = st.i, it = items[i], a = st.answers[i] || {}, done = !!a.done;
   const j = done ? judgeLog(it, a.line, a.fix) : null;
   const lines = it.lines.map((l, k) => {
     let cls = a.line === k ? 'sel' : '';
     if (j) cls = k === j.culprit ? 'right' : k === a.line ? 'pick wrong' : '';
-    return `<button class="yd-line ${cls}" data-line="${k}"${a.line != null ? ' disabled' : ''}><span class="yd-ln">${k + 1}</span>${esc(l)}</button>`;
+    const tag = !j && a.line === k ? '<span class="yd-mark">your pick</span>' : j && k === j.culprit ? '<span class="yd-mark">broke here</span>' : j && k === a.line ? '<span class="yd-mark">your pick</span>' : '';
+    return `<button class="yd-line ${cls}" data-line="${k}" aria-pressed="${a.line === k}"${done ? ' disabled' : ''}><span class="yd-ln">${k + 1}</span><span class="yd-lt">${esc(l)}</span>${tag}</button>`;
   }).join('');
-  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b></p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
+  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Tap another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
     let cls = a.fix === k ? 'sel' : ''; if (j) cls = k === j.fix ? 'right' : k === a.fix ? 'pick wrong' : '';
-    return `<button data-fix="${k}" class="${cls}"${done ? ' disabled' : ''}>${esc(f)}</button>`; }).join('')}</div>` : '<p class="mute sm" style="margin-top:6px">Tap the line where it went wrong.</p>';
-  return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.line != null && b.fix != null && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
+    return `<button data-fix="${k}" class="${cls}" aria-pressed="${a.fix === k}"${done ? ' disabled' : ''}>${esc(f)}</button>`; }).join('')}</div>` : '<p class="mute sm" style="margin-top:6px">Tap the line where it went wrong. You can change your pick until you check.</p>';
+  const ready = a.line != null && a.fix != null;
+  const verdict = j ? (j.ok ? 'Solved.' : j.lineOk ? 'Right line, wrong fix.' : j.fixOk ? `Right fix, but it broke on line ${j.culprit + 1}, not line ${a.line + 1}.` : `Not this time. It broke on line ${j.culprit + 1}.`) : '';
+  const foot = done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>`
+    : `<button class="btn" id="ydCheck"${ready ? '' : ' disabled'}>Check</button>`;
+  return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.done && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
     <div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length} · ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
       <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}</p>
-      <div class="yd-log" role="list">${lines}</div>${fixes}
-      ${j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><b>${j.ok ? 'Solved.' : j.lineOk ? 'Right line, wrong fix.' : j.fixOk ? 'Right fix, but the break was on another line.' : 'Not this time.'}</b> ${esc(j.why)} ${esc(j.card)}</div>` : ''}</div>
-    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
+      <div class="yd-log" role="group" aria-label="Log lines">${lines}</div>${fixes}
+      ${j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><b>${verdict}</b> ${esc(j.why)} ${esc(j.card)}</div>` : ''}</div>
+    <div class="row" style="margin-top:10px">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
 }
 function bindLogs(C, pane) {
   const st = C.yard;
   if (st.out) { bindFoot(C, pane, 'logs'); return; }
-  const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null });
-  $$('[data-line]', pane).forEach(b => b.onclick = () => { if (a.line != null) return; a.line = +b.dataset.line; sfx('click'); openYard(C); });
-  $$('[data-fix]', pane).forEach(b => b.onclick = () => {
-    if (a.fix != null) return; a.fix = +b.dataset.fix;
-    const it = logCase(st.seed)[st.i]; sfx(judgeLog(it, a.line, a.fix).ok ? 'success' : 'fail'); openYard(C);
-  });
+  const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null, done: false });
+  const it = logCase(st.seed)[st.i];
+  // Every pick redraws the sheet, so put keyboard focus back on what was just picked.
+  const redraw = (sel) => {
+    openYard(C);
+    const p = $('#round .rd-sheet .pane'); const el = p && sel ? $(sel, p) : null;
+    if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  };
+  const pickLine = (k) => { if (a.done || !(k >= 0 && k < it.lines.length)) return; if (a.line !== k) { a.line = k; sfx('click'); } redraw(`[data-line="${k}"]`); };
+  const pickFix = (k) => { if (a.done || a.line == null || !(k >= 0 && k < it.fixes.length)) return; a.fix = k; sfx('click'); redraw(`[data-fix="${k}"]`); };
+  const check = () => {
+    if (a.done || a.line == null || a.fix == null) return;
+    a.done = true; sfx(judgeLog(it, a.line, a.fix).ok ? 'success' : 'fail'); redraw('#ydNext');
+  };
+  $$('[data-line]', pane).forEach(b => b.onclick = () => pickLine(+b.dataset.line));
+  $$('[data-fix]', pane).forEach(b => b.onclick = () => pickFix(+b.dataset.fix));
+  const ck = $('#ydCheck', pane); if (ck) ck.onclick = check;
+  // Keys: up and down move your line, 1 to 3 pick a fix, Enter checks.
+  pane.onkeydown = (e) => {
+    if (a.done || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const d = e.key === 'ArrowDown' ? 1 : -1;
+      pickLine(a.line == null ? 0 : Math.max(0, Math.min(it.lines.length - 1, a.line + d)));
+    } else if (/^[1-9]$/.test(e.key) && a.line != null) { e.preventDefault(); pickFix(+e.key - 1); }
+    else if (e.key === 'Enter' && a.line != null && a.fix != null) { e.preventDefault(); check(); }
+  };
   const nx = $('#ydNext', pane);
   if (nx) nx.onclick = () => {
     sfx('paper');
