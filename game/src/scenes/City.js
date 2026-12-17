@@ -8,8 +8,9 @@ import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
-import { Pedestrians, Traffic } from '../world/life.js';
+import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
+import { Tram, drawStreetArt } from '../world/tram.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -22,7 +23,7 @@ import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL 
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'bus_stop', 'coffee_cart', 'kiosk']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk']); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8', 'public sector': '#7fa8e8' };
@@ -39,6 +40,7 @@ export class CityScene extends Phaser.Scene {
     this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = [];
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
+    this.buildStreetArt();
     this.buildBuildings();
     this.buildProps();
     this.buildDistrictSigns();
@@ -49,8 +51,9 @@ export class CityScene extends Phaser.Scene {
     this.buildInput();
     this.buildAmbience();
     this.peds = new Pedestrians(this, this.city, this.grid, this.pedMask, world.touch ? 8 : 11);
-    this.traffic = new Traffic(this, this.city, world.touch ? 6 : 8);
     this.visits = new Visits(this, this.peds, () => this.lots);
+    { const rails = new Set(this.city.tram.rails.map(([x, y]) => y * W + x)); this.peds.tiles = this.peds.tiles.filter(i => !rails.has(i)); } // people cross the rails but never stop on them
+    this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
     this.buildMinimap();
     this.refreshProgress();
 
@@ -86,6 +89,11 @@ export class CityScene extends Phaser.Scene {
     layer.setDepth(-10);
     this.map = map; this.layer = layer;
     this.physics.world.setBounds(0, 0, W * T, H * T);
+  }
+  // rails, the squares' paving and the platforms' edges, painted over the ground (world/tram.js)
+  buildStreetArt() {
+    if (!this.textures.exists('street_art')) this.textures.addCanvas('street_art', drawStreetArt(this.city));
+    this.streetArt = this.add.image(0, 0, 'street_art').setOrigin(0, 0).setDepth(-9.5);
   }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
@@ -165,16 +173,10 @@ export class CityScene extends Phaser.Scene {
     lot.signTop = top - 2;
   }
   // ------------------------------------------------------------------ edges and side zones
-  // Every road runs off the map. Paint where each one leads on the road itself (no props, so nothing to collide),
-  // and stand a map sign by HQ that opens the World Map.
+  // Every promenade runs off the map through a clear gateway. Paint where each one leads on the paving there
+  // (no props, so nothing to collide), and stand a map sign by HQ that opens the World Map.
   buildEdges() {
-    const g = this.city.ground;
-    const roadAt = (x, y) => !!g[y]?.[x]?.startsWith('road');
-    const ends = [];
-    for (let x = 0; x < W; x++) if (roadAt(x, 0) && !roadAt(x - 1, 0)) ends.push({ dir: 'north', x: x + 1.5, y: 1.6 });
-    for (let x = 0; x < W; x++) if (roadAt(x, H - 1) && !roadAt(x - 1, H - 1)) ends.push({ dir: 'south', x: x + 1.5, y: H - 1.6 });
-    for (let y = 0; y < H; y++) if (roadAt(0, y) && !roadAt(0, y - 1)) ends.push({ dir: 'west', x: 1.6, y: y + 1.5 });
-    for (let y = 0; y < H; y++) if (roadAt(W - 1, y) && !roadAt(W - 1, y - 1)) ends.push({ dir: 'east', x: W - 1.6, y: y + 1.5 });
+    const ends = this.city.ends;
     this.edgeEnds = ends;
     for (const e of ends) {
       const z = zoneByDir(e.dir); if (!z) continue;
@@ -184,7 +186,7 @@ export class CityScene extends Phaser.Scene {
         const w = Math.max(textWidth(label), 9) + 6, h = 16;
         const [c, ctx] = makeCanvas(w, h);
         const ink = z.open ? 'rgba(244,241,232,0.85)' : 'rgba(244,241,232,0.45)';
-        // a chunky arrow, then the zone's name, like road paint
+        // a chunky arrow, then the zone's name, painted on the paving
         const ax = Math.floor(w / 2);
         ctx.fillStyle = ink;
         const tri = (pts) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const q of pts.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fill(); };
@@ -361,6 +363,8 @@ export class CityScene extends Phaser.Scene {
       }
     }
     for (const lot of this.lots) { const tx = Math.floor(lot.stand.x / T), ty = Math.floor(lot.stand.y / T); if (grid.inside(tx, ty) && !grid.walkable(tx, ty)) grid.set(tx, ty, 1); }
+    // the rails are walkable, but routes prefer the walking lanes beside them
+    for (const [x, y] of this.city.tram.rails) if (grid.walkable(x, y)) grid.set(x, y, 2);
     this.grid = grid;
     this.pedMask = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -503,6 +507,9 @@ export class CityScene extends Phaser.Scene {
       const f = minimapFleck(g[y][x], season, x, y);
       if (f) { ctx.fillStyle = f; ctx.fillRect(x * S + (x + y) % 2, y * S + (x * 3 + y) % 2, 1, 1); }
     }
+    // the tram's loop and its stops
+    ctx.fillStyle = '#6a6470'; for (const [x, y] of this.city.tram.rails) ctx.fillRect(x * S, y * S, S, S);
+    ctx.fillStyle = '#2f6f5a'; for (const s of this.city.tramStops) ctx.fillRect(s.x * S - 1, s.y * S - 1, S + 2, S + 2);
     for (const lot of this.lots) {
       const bx = Math.round(lot.left / T * S), by = Math.round((lot.top + lot.h * 0.3) / T * S), bw = Math.round(lot.w / T * S), bh = Math.round(lot.h * 0.7 / T * S);
       ctx.fillStyle = '#0b0c14'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
@@ -579,7 +586,6 @@ export class CityScene extends Phaser.Scene {
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
-      this.pushOutOfCars();
       this.checkDoors();
       this.checkEdges(dt);
     } else {
@@ -594,7 +600,7 @@ export class CityScene extends Phaser.Scene {
       world.hud?.setMood?.(m, true);
       world.hud?.toast(`The town is happier: ${m.label} (${m.score} of 100). Listen to people coming out of the businesses you helped.`, 4200);
     }
-    this.traffic.update(dt, p, this.peds);
+    this.tram.update(dt, p, this.peds);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
   }
@@ -621,22 +627,6 @@ export class CityScene extends Phaser.Scene {
       if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
     }
   }
-  pushOutOfCars() {
-    const p = this.player;
-    for (const car of this.traffic.cars) {
-      if (!car.s.visible) continue;
-      const s = car.s;
-      const box = car.lane.axis === 'h' ? { x: s.x - 14, y: s.y - 11, w: 28, h: 11 } : { x: s.x - 8, y: s.y - 24, w: 16, h: 24 };
-      const fx = p.x, fy = p.y - 3;
-      if (fx > box.x && fx < box.x + box.w && fy > box.y && fy < box.y + box.h) {
-        const dl = fx - box.x, dr = box.x + box.w - fx, du = fy - box.y, dd = box.y + box.h - fy;
-        const m = Math.min(dl, dr, du, dd);
-        if (m === dl) p.x -= dl; else if (m === dr) p.x += dr; else if (m === du) p.y -= du; else p.y += dd;
-        p.body.reset(p.x, p.y);
-      }
-    }
-  }
-
   // ------------------------------------------------------------------ tap to move
   tapMove(wx, wy) {
     const lot = this.lots.find(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom);

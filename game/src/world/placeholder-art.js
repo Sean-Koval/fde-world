@@ -283,6 +283,53 @@ export function placeholderProps() {
   // world extras (not in the contract; world-only placeholders)
   add('street_sign', 14, 30, (ctx, w, h) => { r(ctx, 6, 8, 2, 21, '#3b3d4c'); r(ctx, 0, 1, 14, 7, '#2f7a4f'); r(ctx, 1, 2, 12, 1, '#5cb07e'); outline(ctx, w, h); }, { x: 5, y: 26, w: 4, h: 4 });
   add('planter', 18, 14, (ctx, w, h) => { r(ctx, 1, 5, 16, 8, '#9a8c7a'); r(ctx, 1, 5, 16, 1, '#c2b5a0'); ell(ctx, 9, 4, 7, 4, '#4f9446'); px(ctx, 6, 2, '#ee8fa0'); px(ctx, 11, 3, '#f2d15c'); outline(ctx, w, h); }, { x: 1, y: 6, w: 16, h: 7 });
+  // walkable city: tram stop shelters (along an east-west and a north-south promenade), cafe tables, bike racks,
+  // and a bench that runs north-south
+  const TRAM_GREEN = '#2f6f5a', TRAM_GREEN_L = '#4f9a7e', STEEL = '#3b3d4c';
+  const roundel = (ctx, x, y) => { ell(ctx, x, y, 3, 3, '#f4f1e8'); ell(ctx, x, y, 2, 2, TRAM_GREEN); r(ctx, x - 1, y - 1, 3, 1, '#f4f1e8'); r(ctx, x, y - 1, 1, 3, '#f4f1e8'); };
+  add('tram_stop', 44, 36, (ctx, w, h) => {
+    shadow(ctx, 22, 33, 20, 2);
+    r(ctx, 4, 8, 2, 26, STEEL); r(ctx, 38, 8, 2, 26, STEEL); // posts
+    ctx.globalAlpha = 0.45; r(ctx, 6, 10, 32, 11, P.glass); ctx.globalAlpha = 1; r(ctx, 6, 10, 32, 1, '#dff1fb'); // glass screen
+    r(ctx, 8, 22, 26, 3, P.woodL); r(ctx, 8, 25, 26, 1, P.woodD); r(ctx, 10, 26, 1, 5, STEEL); r(ctx, 31, 26, 1, 5, STEEL); // bench
+    r(ctx, 1, 3, 42, 6, TRAM_GREEN); r(ctx, 1, 3, 42, 1, TRAM_GREEN_L); r(ctx, 1, 8, 42, 1, shade(TRAM_GREEN, -0.3)); // roof
+    r(ctx, 36, 12, 4, 6, '#f2c14e'); r(ctx, 37, 14, 2, 1, P.ink); r(ctx, 37, 16, 2, 1, P.ink); // timetable
+    roundel(ctx, 5, 4);
+    outline(ctx, w, h);
+  }, { x: 3, y: 27, w: 38, h: 6 }, null, [0.5, 0.9444]);
+  add('tram_stop_v', 20, 54, (ctx, w, h) => {
+    shadow(ctx, 10, 50, 8, 3);
+    r(ctx, 4, 40, 2, 11, STEEL); r(ctx, 14, 40, 2, 11, STEEL); // front posts (the back ones hide under the roof)
+    r(ctx, 7, 42, 6, 3, P.woodL); r(ctx, 7, 45, 6, 1, P.woodD); // bench end
+    r(ctx, 2, 4, 16, 36, TRAM_GREEN); r(ctx, 2, 4, 16, 1, TRAM_GREEN_L); // roof frame, seen from above
+    for (const y of [6, 18, 30]) { r(ctx, 4, y, 12, 9, '#a9d3dc'); r(ctx, 4, y, 12, 1, '#d8eff3'); px(ctx, 6, y + 3, '#eef9fb'); px(ctx, 7, y + 2, '#eef9fb'); } // glass panes
+    r(ctx, 2, 40, 16, 2, shade(TRAM_GREEN, -0.3)); // roof's front edge
+    roundel(ctx, 10, 3);
+    outline(ctx, w, h);
+  }, { x: 6, y: 22, w: 8, h: 26 }, null, [0.5, 0.963]);
+  add('cafe_table', 24, 16, (ctx, w, h) => {
+    shadow(ctx, 12, 14, 10, 2);
+    const chair = (x) => { r(ctx, x, 4, 4, 5, '#7a5236'); r(ctx, x, 9, 4, 2, '#a87148'); r(ctx, x, 11, 1, 3, STEEL); r(ctx, x + 3, 11, 1, 3, STEEL); };
+    chair(1); chair(19);
+    r(ctx, 11, 8, 2, 6, STEEL); r(ctx, 9, 13, 6, 1, STEEL); // table leg and foot
+    ell(ctx, 12, 6, 6, 2, '#f4f1e8'); r(ctx, 7, 7, 10, 1, '#c9c4b4'); // table top
+    r(ctx, 10, 4, 2, 2, '#c8443f'); px(ctx, 14, 5, '#8a5a3a'); // a cup and a pastry
+    outline(ctx, w, h);
+  }, { x: 3, y: 9, w: 18, h: 5 }, null, [0.5, 0.9375]);
+  add('bike_rack', 22, 16, (ctx, w, h) => {
+    shadow(ctx, 11, 14, 10, 1);
+    const bike = (x, c) => { ctx.strokeStyle = P.ink; ctx.lineWidth = 1; for (const cx of [x + 2.5, x + 9.5]) { ctx.beginPath(); ctx.arc(cx, 11.5, 2.5, 0, Math.PI * 2); ctx.stroke(); } r(ctx, x + 3, 8, 6, 1, c); r(ctx, x + 5, 6, 1, 3, c); r(ctx, x + 4, 5, 3, 1, P.ink); r(ctx, x + 9, 6, 1, 5, c); r(ctx, x + 8, 5, 2, 1, P.ink); };
+    r(ctx, 2, 9, 18, 1, '#8a8798'); r(ctx, 2, 9, 1, 5, '#8a8798'); r(ctx, 19, 9, 1, 5, '#8a8798'); // the rack
+    bike(1, '#c8443f'); bike(9, '#3f6fc8');
+    outline(ctx, w, h);
+  }, { x: 2, y: 10, w: 18, h: 4 }, null, [0.5, 0.9375]);
+  add('bench_v', 12, 32, (ctx, w, h) => {
+    shadow(ctx, 6, 30, 5, 2);
+    r(ctx, 2, 4, 6, 24, P.woodL); for (let y = 7; y < 28; y += 4) r(ctx, 2, y, 6, 1, P.woodD); // seat slats, seen from above
+    r(ctx, 8, 2, 2, 27, P.wood); r(ctx, 8, 2, 2, 1, P.woodL); // backrest
+    r(ctx, 3, 28, 1, 3, STEEL); r(ctx, 7, 28, 1, 3, STEEL);
+    outline(ctx, w, h);
+  }, { x: 2, y: 4, w: 8, h: 26 }, null, [0.5, 0.9688]);
   return pack(items, 256);
 }
 

@@ -102,6 +102,12 @@ export function sfx(name, opts = {}) {
     case 'whoosh': noise(0.35, { vol: 0.1, type: 'bandpass', freq: 300, sweep: 2400, q: 0.7 }); break;
     case 'pop': tone(600, 0.08, { type: 'sine', vol: 0.12, slide: 1200 }); break;
     case 'car': noise(0.4, { vol: 0.04, type: 'lowpass', freq: 220 }); break;
+    case 'bell': { // the tram's soft two-note bell
+      const v = Math.max(0.15, Math.min(1, opts.vol ?? 1));
+      tone(1318, 0.5, { type: 'sine', vol: 0.05 * v, attack: 0.004 }); tone(2637, 0.25, { type: 'sine', vol: 0.012 * v });
+      tone(1046, 0.6, { type: 'sine', vol: 0.045 * v, at: 0.2, attack: 0.004 }); tone(2093, 0.3, { type: 'sine', vol: 0.01 * v, at: 0.2 });
+      break;
+    }
     case 'honk': tone(392, 0.12, { type: 'square', vol: 0.05 }); tone(392, 0.16, { type: 'square', vol: 0.05, at: 0.16 }); tone(494, 0.16, { type: 'square', vol: 0.03, at: 0.16 }); break;
     case 'alert': tone(880, 0.09, { vol: 0.08 }); tone(660, 0.12, { vol: 0.08, at: 0.1 }); tone(880, 0.12, { vol: 0.08, at: 0.22 }); break;
     case 'success': [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, { vol: 0.07, at: i * 0.07, type: i === 3 ? 'triangle' : 'square' })); break;
