@@ -1,0 +1,89 @@
+// Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
+import './ls-mock.mjs';
+import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK } from '../../game/src/core/drills.js';
+import { PRO, _reload } from '../../game/src/core/progress.js';
+import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
+  loadDrills, SKILLS } from '../../game/src/core/career.js';
+
+export async function run(assert) {
+  let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
+  const near = (a, b, t, m) => { assert.ok(Math.abs(a - b) <= t, `${m}: ${a} vs ${b}`); n++; };
+
+  /* maths */
+  const k = kappaStats({ a: 70, b: 9, c: 6, d: 15 });
+  near(k.po, 0.85, 1e-9, 'agreement'); near(k.pe, 0.79 * 0.76 + 0.21 * 0.24, 1e-9, 'chance agreement'); near(k.kappa, 0.5704, 0.001, 'kappa'); near(k.fpr, 9 / 24, 1e-9, 'false-pass rate');
+  eq(kappaStats({ a: 50, b: 0, c: 0, d: 50 }).kappa, 1, 'perfect kappa');
+  eq(judgeVerdict(0.8, 0.05), 0, 'gate'); eq(judgeVerdict(0.55, 0.2), 1, 'triage'); eq(judgeVerdict(0.3, 0.05), 2, 'not yet: low kappa'); eq(judgeVerdict(0.8, 0.3), 2, 'not yet: false passes');
+  near(seDiff(0.7, 0.75, 200), Math.sqrt(0.21 / 200 + 0.1875 / 200), 1e-12, 'SE diff');
+  eq(lehrN(0.8, 0.05), 1024, 'Lehr n'); near(pairedZ(30, 12), 18 / Math.sqrt(42), 1e-12, 'paired z');
+
+  /* drills: deterministic, well-formed, self-consistent */
+  for (const kd of DRILL_KINDS) for (const seed of [1, 7, 42, 99991, 123456789, 4294967295]) {
+    const a = makeDrill(kd.id, seed), b = makeDrill(kd.id, seed);
+    eq(JSON.stringify(a), JSON.stringify(b), `${kd.id} seed ${seed} deterministic`);
+    eq(a.questions.length, 4, `${kd.id} has 4 questions`);
+    for (const q of a.questions) {
+      ok(q.prompt && q.explain, `${kd.id}/${q.id} has prompt and explanation`);
+      if (q.kind === 'mc') { ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${kd.id}/${q.id} answer index`); ok(gradeAnswer(q, q.answer).ok, `${kd.id}/${q.id} right option grades right`); ok(!gradeAnswer(q, (q.answer + 1) % q.options.length).ok, `${kd.id}/${q.id} wrong option grades wrong`); }
+      else { ok(Number.isFinite(q.answer), `${kd.id}/${q.id} numeric answer`); ok(gradeAnswer(q, String(q.answer)).ok, `${kd.id}/${q.id} exact grades right`); ok(!gradeAnswer(q, String(q.answer * 3 + 10)).ok, `${kd.id}/${q.id} far off grades wrong`); }
+    }
+    if (kd.id === 'judge') {
+      const t = a.questions[0].table.rows; const s = kappaStats({ a: t[0][1], b: t[0][2], c: t[1][1], d: t[1][2] });
+      near(a.questions[1].answer, s.kappa, 0.006, 'judge drill kappa matches its table'); eq(a.questions[3].answer, judgeVerdict(s.kappa, s.fpr), 'judge drill verdict matches rule');
+    }
+  }
+  ok(makeDrill('judge', 1).questions[1].answer !== makeDrill('judge', 2).questions[1].answer || makeDrill('judge', 1).questions[0].answer !== makeDrill('judge', 2).questions[0].answer, 'different seeds differ');
+  eq(makeDrill('nope', 1), null, 'unknown kind');
+  ok(INJECTION_BANK.length >= 8 && FRAMING_BANK.length >= 8, 'banks have enough items');
+  for (const it of [...INJECTION_BANK, ...FRAMING_BANK]) ok(it.bad.length === 3 && !it.bad.includes(it.good), `bank item ${it.id} has 3 distinct wrong options`);
+
+  /* grading tolerances */
+  const pq = { kind: 'num', unit: '%', tol: 1, answer: 82.5 };
+  ok(gradeAnswer(pq, '82%').ok, '82% within 1'); ok(gradeAnswer(pq, '0.83').ok, 'share accepted for percent'); ok(!gradeAnswer(pq, '80').ok, '80 outside 1'); ok(!gradeAnswer(pq, 'abc').ok, 'text rejected');
+  const rq = { kind: 'num', unit: 'items', tol: 0.25, rel: true, answer: 1000 };
+  ok(gradeAnswer(rq, '1,200').ok, 'relative tolerance 20%'); ok(!gradeAnswer(rq, '1300').ok, 'relative tolerance 30% fails');
+  eq(parseNum(' 3.5 pts'), 3.5, 'parse with unit'); eq(drillScore(4, 4), 4, 'perfect score'); eq(drillScore(0, 4), 1, 'zero score'); eq(drillScore(2, 4), 2.5, 'half score');
+
+  /* skill levels */
+  eq(skillLevel([]).level, 0, 'no evidence');
+  eq(skillLevel([{ v: 4, w: 1, t: 1 }]).level, 4, 'one perfect score caps at 4');
+  eq(skillLevel([1, 2, 4].map((v, t) => ({ v: 4, w: 1, t }))).level, 5, 'three strong scores reach 5');
+  eq(skillLevel([{ v: 1.5, w: 1, t: 1 }]).level, 1, 'beginner'); eq(skillLevel([{ v: 2.2, w: 1, t: 1 }]).level, 2, 'developing'); eq(skillLevel([{ v: 2.8, w: 1, t: 1 }]).level, 3, 'competent');
+  ok(skillLevel([{ v: 1, w: 1, t: 1 }, { v: 1, w: 1, t: 2 }, { v: 4, w: 1, t: 3 }, { v: 4, w: 1, t: 4 }]).trend > 0, 'rising trend');
+  ok(skillLevel([{ v: 1, w: 1, t: 1 }, { v: 4, w: 1, t: 2 }]).mean > 2.5, 'recent counts more');
+
+  /* history, drills, map, badges, streak */
+  const day = i => `2026-12-${String(i).padStart(2, '0')}`;
+  PRO.tier = 2; PRO.hist = [
+    { sid: 'meridian', name: 'Meridian', tier: 2, date: day(10), verdict: 'Lean no', avg: 2.4, fin: { discovery: 2, problem: 2, plan: 3, design: 2.5, exec: 2.5 }, weak: { framing: 2, injection: 1.5, judge: 1, stats: 1, constraint: 3 }, af: 1, mode: 'scripted' },
+    { sid: 'larchmont', name: 'Larchmont', tier: 2, date: day(12), verdict: 'Hire', avg: 3.4, fin: { discovery: 3.5, problem: 3.5, plan: 3, design: 3.5, exec: 3.5 }, weak: { framing: 3.5, injection: 3.5, judge: 2, stats: 4, constraint: 3.5 }, af: 0, mode: 'claude',
+      dbf: { gap: { design: 'Name the false-pass rate.' }, afs: [], flags: [], found: 9, facts: 12, missed: ['Hidden text in pay stubs'], q: 14, curve: true, ship: true, problem: 'Verifiers spend 40 min per file', metric: 'minutes per file', pn: '', xn: '' } },
+  ];
+  DRILLS.hist.length = 0;
+  let map = skillMap(); const judge = map.find(s => s.id === 'judge');
+  ok(judge.level >= 1 && judge.level <= 2, 'judge low from rounds'); eq(suggestDrill(map).id, 'judge', 'suggests weakest drillable skill');
+  eq(map.length, SKILLS.length, 'every skill on the map');
+  for (let i = 0; i < 3; i++) recordDrill(makeDrill('judge', 10 + i), 4, 4, { date: day(13 + i), at: Date.UTC(2026, 11, 13 + i) });
+  map = skillMap(); ok(map.find(s => s.id === 'judge').level > judge.level, 'drills raise the judge level');
+  ok(suggestDrill(map).id !== 'judge', 'suggestion moves on');
+  eq(streak(day(15)), 4, 'streak 12..15 counted from today'); eq(streak(day(16)), 4, 'streak stands until today ends'); eq(streak(day(18)), 0, 'gap breaks streak');
+  const wk = thisWeek(day(15)); eq(wk, { rounds: 0, drills: 2 }, 'week of Mon Dec 14 (Dec 13 is Sunday)'); eq(thisWeek(day(12)).rounds, 2, 'week of Mon Dec 7');
+  const got = badges().filter(b => b.got).map(b => b.id);
+  for (const id of ['first', 'hire', 'perfect', 'inject']) ok(got.includes(id), `badge ${id}`);
+  for (const id of ['strong', 'drill5', 'alldrills', 'streak7', 'clean3']) ok(!got.includes(id), `no badge ${id}`);
+  eq(titleOf(2), 'FDE', 'title'); eq(nextUnlock().tier, 3, 'next unlock is tier 3'); ok(nextUnlock().companies.length >= 1, 'tier 3 opens companies');
+
+  /* save file round trip */
+  const text = exportText(); const p = parseSave(text);
+  ok(p.ok, 'export parses'); eq(p.summary.rounds, 2, 'summary rounds'); eq(p.summary.drills, 3, 'summary drills');
+  const before = JSON.stringify({ hist: PRO.hist.map(h => h.name), dbf: PRO.hist[1].dbf, drills: DRILLS.hist.map(d => d.seed) });
+  globalThis.localStorage.clear(); _reload(); loadDrills();
+  eq(PRO.hist.length, 0, 'wiped'); eq(DRILLS.hist.length, 0, 'drills wiped');
+  const r = importSave(text); ok(r.ok, 'import ok');
+  eq(JSON.stringify({ hist: PRO.hist.map(h => h.name), dbf: PRO.hist[1].dbf, drills: DRILLS.hist.map(d => d.seed) }), before, 'round trip keeps rounds, debriefs and drills');
+  eq(JSON.parse(globalThis.localStorage.getItem('fdeg2.pro')).hist.length, 2, 'import persisted to storage');
+  ok(!parseSave('{oops').ok, 'bad JSON rejected'); ok(!parseSave('{"app":"other","pro":{}}').ok, 'foreign file rejected');
+  const evil = JSON.parse(text); evil.pro.tier = 99; evil.pro.hist.push({ sid: 'x', date: 'yesterday' }, '<script>'); evil.drills.push({ kind: 'hack', date: day(1) }); evil.settings.look = 'javascript:';
+  const pe = parseSave(JSON.stringify(evil)); ok(pe.ok, 'messy file still parses'); eq(pe.data.pro.tier, 5, 'tier clamped'); eq(pe.data.pro.hist.length, 2, 'bad rounds dropped'); eq(pe.data.drills.length, 3, 'bad drills dropped'); ok(!('look' in pe.data.settings), 'bad setting dropped');
+  return n;
+}

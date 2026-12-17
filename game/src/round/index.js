@@ -13,6 +13,9 @@ import { PH, PHNAME, PHMIN, newRound, upgradeRound, curveOn, person } from '../c
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
+import { openCareer, afterRound } from './career.js';
+import { earnedIds, titleOf, loadDrills } from '../core/career.js';
+import index from '../data/index.json';
 
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
   review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
@@ -154,17 +157,19 @@ function makeController(root) {
     },
     closeRound() {
       const sc = C.sc, R = C.R; if (!sc || !R || !R.res) return;
+      const badgesBefore = earnedIds();
       const moved = recordRound(sc, R);
       C.dropSaved();
       C.R = null; C.sc = null;
       bus.emit('round:closed', { scenarioId: sc.id, verdict: R.res.verdict });
       C.render();
-      if (moved === 'up') { sfx('levelup'); fx('levelup'); C.toast(`Tier ${PRO.tier}: ${TIERS[PRO.tier - 1]}. New companies are open.`); }
+      if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); C.toast(`Promoted to ${titleOf(PRO.tier)} (tier ${PRO.tier}). Now open: ${open.join(', ') || 'new companies'}.`); }
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
       else C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.`);
+      afterRound(C, { moved, badgesBefore });
     },
     resetAll() {
-      resetProgress(); C.closeSheet();
+      resetProgress(); store.del('drills'); store.del('drill'); loadDrills(); C.drill = null; C.closeSheet();
       if (C.R) { const id = C.sc.id; C.R = null; C.sc = null; bus.emit('round:closed', { scenarioId: id, verdict: null }); }
       C.render(); C.toast('Progress reset');
     },
@@ -317,7 +322,8 @@ function makeController(root) {
       C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => $$('[data-tab]', pane).forEach(b => b.onclick = () => C.notebook(b.dataset.tab)));
     },
     menu() { C.openSheet('menu', 'Menu', menuHTML(C), pane => bindMenu(C, pane)); },
-    progress() { C.openSheet('progress', 'Progress', progressHTML()); },
+    progress() { C.career('overview'); },
+    career(tab) { openCareer(C, tab); },
     enter(sid) { C.onEnter(sid); },
 
     /* ---------- keyboard ---------- */
