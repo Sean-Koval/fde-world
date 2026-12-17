@@ -110,3 +110,19 @@ If ROUND's `round/index.js` is missing, `world/stub-round.js` stands in with a m
 - Particles and glows are pooled; night overlay is a single MULTIPLY rectangle. Office and city never update at the
   same time (City sleeps during a round). Audio is pure WebAudio synthesis, no files.
 - The single-file build inlines everything (art as data URIs); currently about 2.3 MB.
+
+## Townspeople and the town mood
+
+Townspeople visit businesses near you (`game/src/world/visits.js`): one walks to a door, goes in for a few seconds,
+comes out and says what they think of the place in a speech bubble. Until you finish an engagement there it is a
+complaint about the company's visible problem (red edge); after a weak finish (Lean no or Strong no) a mixed line
+(yellow); after Lean hire or better a happy one (green), with a little hop.
+
+The lines are in `game/src/data/townsfolk.json`, keyed by scenario id: `who` (the kind of customer), `before`, `mixed`
+and `after`. A new business needs no code: add an entry under `companies` with its scenario id. Until then it uses the
+lines for its `vertical`, then `default`, with `{company}` filled in. Lines come only from the public brief: no hidden
+fact, trap, discovered number or design hint. `tests/round/town.test.mjs` checks every business in the index has
+lines and that complaints only use numbers from the public brief.
+
+The town mood (`game/src/core/town.js`) is 10 to 100: each business is worth 1 when fixed and 0.5 after a weak
+finish. It shows as the Town chip under the week chip, and flashes with a toast when it rises.
