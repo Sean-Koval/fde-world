@@ -118,6 +118,7 @@ try {
 
   // save file: export, wipe, import, reload
   await click(page, '[data-crtab="save"]');
+  check(await page.$eval('#svDl', b => !b.hidden), 'download button shown when opened as a plain file');
   const saved = await page.$eval('#svOut', el => el.value);
   let parsed = null; try { parsed = JSON.parse(saved); } catch (e) { /* fail below */ }
   check(parsed && parsed.app === 'fde-world' && parsed.pro.hist.length === 1 && parsed.drills.length === 1, 'export holds the round and the drill');

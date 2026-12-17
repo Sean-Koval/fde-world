@@ -223,7 +223,19 @@ function saveHTML(C) {
 function bindSave(C, pane) {
   const out = $('#svOut', pane), msg = $('#svMsg', pane), inp = $('#svIn', pane), load = $('#svLoad', pane);
   const name = () => `fde-world-save-${new Date().toISOString().slice(0, 10)}.json`;
-  $('#svDl', pane).onclick = () => {
+  // On claude.ai the page can't start a download itself: it asks the downloads capability, and the button shows only
+  // once that answers. Opened as a plain file, a blob link does the job.
+  const dl = $('#svDl', pane), hasClaude = typeof window !== 'undefined' && window.claude && typeof window.claude.use === 'function';
+  if (!C.dlP) C.dlP = hasClaude ? Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null) : Promise.resolve('blob');
+  dl.hidden = true;
+  C.dlP.then(d => { if (d && dl.isConnected) dl.hidden = false; });
+  dl.onclick = async () => {
+    const d = await C.dlP;
+    if (d && d !== 'blob') {
+      try { await d.save({ filename: name(), data: out.value }); C.toast('Save file downloaded'); }
+      catch (e) { C.toast('No file saved. Copy the text instead.'); }
+      return;
+    }
     try {
       const url = URL.createObjectURL(new Blob([out.value], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = name(); document.body.appendChild(a); a.click(); a.remove();
