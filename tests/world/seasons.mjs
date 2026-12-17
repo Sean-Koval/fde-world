@@ -4,7 +4,7 @@
 //   node tests/world/seasons.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -36,7 +36,10 @@ async function open(settings) {
   return { page, errors };
 }
 // in-page: a checksum per atlas, and colour counts inside named tiles/frames
-const PROBE = () => {
+// tile indices for the street-layout tiles (lush lawn, pond edge) from the atlas index
+const TILES = JSON.parse(readFileSync(path.join(ROOT, 'game/src/assets/tiles.json'), 'utf8')).tiles;
+const XT = { lush: [].concat(TILES.grass_lush ?? [])[0], edge: [].concat(TILES.water_n ?? [])[0] };
+const PROBE = (xt) => {
   const w = window.__world, T = w.city.textures;
   const data = (k) => { const c = T.get(k).getSourceImage(); return c.getContext('2d').getImageData(0, 0, c.width, c.height); };
   const sum = (k) => { const d = data(k).data; let h = 2166136261; for (let i = 0; i < d.length; i += 3) { h ^= d[i]; h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -47,7 +50,10 @@ const PROBE = () => {
   return {
     season: w.season, weather: w.weatherNow, art: w.seasonArt,
     sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: sum('art_buildings') },
-    grass: colours('art_tiles', 0, 0, 16, 16), water: colours('art_tiles', (53 % 16) * 16, Math.floor(53 / 16) * 16, 16, 16),
+    grass: colours('art_tiles', 0, 0, 16, 16),
+    lush: xt.lush == null ? null : colours('art_tiles', (xt.lush % 16) * 16, Math.floor(xt.lush / 16) * 16, 16, 16),
+    edge: xt.edge == null ? null : colours('art_tiles', (xt.edge % 16) * 16, Math.floor(xt.edge / 16) * 16, 16, 16),
+    water: colours('art_tiles', (53 % 16) * 16, Math.floor(53 / 16) * 16, 16, 16),
     tree: colours('art_props', ...fr('art_props', 'tree_round')), pine: colours('art_props', ...fr('art_props', 'tree_pine')),
     rain: w.city.rain.emitting, snow: w.city.snow.emitting, fog: w.city.fog.visible, label,
   };
@@ -59,7 +65,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
 // ---- one page: switch through every season at run time
 {
   const { page, errors } = await open({ season: 'summer', weather: 'clear' });
-  const base = await page.evaluate(PROBE);
+  const base = await page.evaluate(PROBE, XT);
   check(base.season === 'summer' && base.weather === 'clear', `settings pick summer + clear at load (${base.season}, ${base.weather})`);
   check(base.art.tiles === 'summer' && base.art.props === 'summer' && base.art.buildings === 'summer', 'summer uses the art as drawn');
   check(/Summer/.test(base.label), `HUD shows the season (${base.label})`);
@@ -67,7 +73,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const seen = {};
   for (const [s, wx] of [['winter', 'snow'], ['fall', 'rain'], ['spring', 'fog'], ['summer', 'clear']]) {
     await setSeason(page, s, wx); await sleep(300);
-    const p = await page.evaluate(PROBE); seen[s] = p;
+    const p = await page.evaluate(PROBE, XT); seen[s] = p;
     check(p.season === s && p.weather.startsWith(wx), `${s}: season and weather applied (${p.season}, ${p.weather})`);
     check(p.rain === (wx === 'rain') && p.snow === (wx === 'snow') && p.fog === (wx === 'fog'), `${s}: only the ${wx} effect runs (rain ${p.rain}, snow ${p.snow}, fog ${p.fog})`);
     if (s !== 'summer') {
@@ -80,6 +86,8 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   check(share(w.grass, ['#e6e7ec', '#fbf7ef', '#c4c7d3']) > 0.7, `winter grass is mostly snow (${(share(w.grass, ['#e6e7ec', '#fbf7ef', '#c4c7d3']) * 100).toFixed(0)}%)`);
   check(share(w.grass, ['#2d5e3e', '#6aa84f']) > 0.02, 'winter grass still shows some grass');
   check(!w.water['#3f7cba'], 'winter pond is frozen (no open water colour)');
+  if (w.lush) check(share(w.lush, ['#e6e7ec', '#fbf7ef', '#c4c7d3']) > 0.6, 'winter covers the lush lawn patches too');
+  if (w.edge) check(!w.edge['#3f7cba'], 'winter freezes the pond edge tiles too');
   check(share(w.pine, ['#fbf7ef', '#e6e7ec']) > 0.1, 'winter pines carry snow');
   check(!f.tree['#6aa84f'] && !f.tree['#3f8443'] && share(f.tree, ['#e89a3c', '#f5c85a', '#c06a2b', '#dc6b4e', '#b2463f']) > 0.4, 'fall round trees turned orange, gold and red');
   check(f.pine['#3f8443'] > 0, 'fall pines stay green');
@@ -88,10 +96,10 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   await setSeason(page, 'summer', null);
   await page.evaluate(() => document.querySelector('canvas').focus());
   await page.keyboard.press('r'); await sleep(200);
-  let r = await page.evaluate(PROBE);
+  let r = await page.evaluate(PROBE, XT);
   check(r.weather === 'rain' && r.rain, 'R starts rain');
   await page.keyboard.press('r'); await sleep(200);
-  r = await page.evaluate(PROBE);
+  r = await page.evaluate(PROBE, XT);
   check(r.weather !== 'rain' && !r.rain, 'R stops it again');
   // reduced motion: no flakes
   await setSeason(page, 'winter', 'snow');
@@ -107,7 +115,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const { page, errors } = await open(null);
   const month = new Date().getMonth();
   const want = month === 11 || month <= 1 ? 'winter' : month <= 4 ? 'spring' : month <= 7 ? 'summer' : 'fall';
-  let p = await page.evaluate(PROBE);
+  let p = await page.evaluate(PROBE, XT);
   check(p.season === want, `Auto follows the month (${p.season}, want ${want})`);
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(150);
   await page.evaluate(() => document.querySelector('.gm-panel [data-a="settings"]').click()); await sleep(300);
@@ -116,7 +124,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   if (has) {
     await page.evaluate(() => document.querySelector('[data-set="season"][data-v="fall"]').click()); await sleep(200);
     await page.evaluate(() => document.querySelector('[data-set="weather"][data-v="snow"]').click()); await sleep(300);
-    p = await page.evaluate(PROBE);
+    p = await page.evaluate(PROBE, XT);
     check(p.season === 'fall' && p.weather.startsWith('snow') && p.snow, `Settings switch season and weather at once (${p.season}, ${p.weather})`);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.settings') || '{}'));
     check(saved.season === 'fall' && saved.weather === 'snow', 'the choices are saved');
@@ -124,7 +132,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
     await sleep(100);
     await page.evaluate(() => { document.querySelector('[data-set="weather"][data-v="auto"]').click(); });
     await sleep(200);
-    p = await page.evaluate(PROBE);
+    p = await page.evaluate(PROBE, XT);
     check(p.season === want, 'Auto again follows the month');
   }
   check(errors.length === 0, `no console errors (${errors.slice(0, 3).join(' | ')})`);
@@ -135,7 +143,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
 {
   const { page, errors } = await open({ season: 'winter', weather: 'snow' });
   await page.evaluate(() => { window.__world.forceNight = 0.7; window.__world.city.updateDarkness(true); });
-  const p = await page.evaluate(PROBE);
+  const p = await page.evaluate(PROBE, XT);
   check(p.art.tiles === 'winter' && p.art.buildings === 'winter', 'winter art from a saved setting at load');
   check(p.art.props === (new Date().getMonth() === 11 ? 'winter_holiday' : 'winter'), `lamp wreaths only in December (${p.art.props})`);
   await shot(page, 'winter_night');

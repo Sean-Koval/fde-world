@@ -55,9 +55,11 @@ function tileRects(json, cols, names) {
   }
   return out;
 }
-const GRASS = ['grass', 'grass_flowers'];
+const GRASS = ['grass', 'grass_flowers', 'grass_lush'];
 const PAVED = ['sidewalk', 'sidewalk_edge_n', 'sidewalk_edge_s', 'sidewalk_edge_e', 'sidewalk_edge_w', 'sidewalk_corner_ne',
   'sidewalk_corner_nw', 'sidewalk_corner_se', 'sidewalk_corner_sw', 'plaza', 'plaza_trim'];
+// tile families added with the street layout: curb ramps and tree pits are paving, pond edges are water
+const family = (json, prefix) => Object.keys(json).filter((n) => n.startsWith(prefix));
 const LEAVES = ['y1', 'r3', 'y0', 'r2', 'w3', 'y2'];
 const FLOWERS = [['k1', 'white'], ['white', 'y2'], ['y3', 'y2'], ['k1', 'y3'], ['u4', 'white']];
 
@@ -94,9 +96,9 @@ function tilesWinter(px, json, cols) {
   for (const r of tileRects(json, cols, ['fence_h', 'fence_v'])) remap(px, r, { g3: snow(r.i), g2: 's4', g4: 's5', g1: 's4' });
   for (const r of tileRects(json, cols, ['hedge'])) remap(px, r, { g4: 'white', g3: 's5' });
   for (const r of tileRects(json, cols, ['path'])) remap(px, r, { c2: 's4', c1: 's3', c3: 's5', c4: 'white' });
-  for (const r of tileRects(json, cols, ['water'])) remap(px, r, { u2: 'u4', u1: 'u3', u3: 's5', u4: 'white' }); // frozen pond
+  for (const r of tileRects(json, cols, family(json, 'water'))) remap(px, r, { u2: 'u4', u1: 'u3', u3: 's5', u4: 'white' }); // frozen pond
   // sidewalks are cleared: a few flecks of snow, a weed buried, slush banked along each curb
-  for (const r of tileRects(json, cols, PAVED)) {
+  for (const r of tileRects(json, cols, [...PAVED, 'sidewalk_pit', ...family(json, 'sidewalk_ramp')])) {
     remap(px, r, { c3: (x, y) => rnd(x, y, r.i + 9) < 0.02 ? 's5' : null, g2: 'c2', g3: 'c3' });
     const sides = (r.name.match(/_(?:edge|corner)_([nsew]+)$/) || [])[1] || '';
     const band = { n: [[0, 16], [4, 6]], s: [[0, 16], [10, 12]], w: [[4, 6], [0, 16]], e: [[10, 12], [0, 16]] };
@@ -123,7 +125,7 @@ function tilesFall(px, json, cols) {
   for (const r of tileRects(json, cols, [...GRASS, 'fence_h', 'fence_v'])) { litter(px, r, 'g3', 0.035, 11); remap(px, r, { g3: 'olive', g2: 'olive_d', g4: 'straw' }); }
   for (const r of tileRects(json, cols, ['grass_dark'])) { litter(px, r, 'g2', 0.05, 12); remap(px, r, { g2: 'olive_d', g3: 'olive' }); }
   for (const r of tileRects(json, cols, ['hedge'])) remap(px, r, { g4: 'straw' });
-  for (const r of tileRects(json, cols, PAVED)) litter(px, r, 'c3', 0.012, 13);
+  for (const r of tileRects(json, cols, [...PAVED, 'sidewalk_pit', ...family(json, 'sidewalk_ramp')])) litter(px, r, 'c3', 0.012, 13);
   for (const r of tileRects(json, cols, ['path'])) litter(px, r, 'c2', 0.03, 14);
 }
 function tilesSpring(px, json, cols) {
