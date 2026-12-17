@@ -72,6 +72,33 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
    such as "Inc" are dropped first if the sign is still too narrow.
 
+## Side zones: Decomposition Docks (south)
+
+Walk off a south road end to enter (`zones.js`, `open: true`); walk off the top edge to come back to the same road.
+Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, the sheet in `game/src/round/docks.js`.
+
+- Map (40 x 28): grass and a tree line with the path down from the north edge (columns 19 to 21), a stone quay
+  (rows 9 to 17), water below with a long pier (columns 20 and 21) and a short one (7 and 8). The Harbour Master's
+  office (west) opens the sheet; the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
+  to load); a crane stands over the berth. Office, crane and ship use the occluders, so you can walk behind them.
+- Marlo, the dock hand, stands by the long pier with seven lines about decomposition and scoping.
+- The east edge stays open on rows 12 to 14 (`HARBOR_PARK` in zone-docks.js) with a "Harbor Park" sign that only
+  shows a note for now, ready to lead to a second business park.
+- The ship carries one pennant per job, lit once you clear it (two stars or more); after a sailed job (`docks:sail`)
+  the ship sails off east and a fresh one comes in. `docks:progress` redraws the pennants.
+- Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Load the v1
+  crates, leave the decoys (gold-plating, out of scope, premature optimisation, needs a customer decision), load
+  each crate after what it needs, and fit the hold in days. Levels 1 and 2 show what each crate needs; level 3 jobs
+  change when you first press Sail (the hold shrinks, crates are cut, blocked or added); level 4 jobs hide one
+  dependency that one of Marlo's three questions reveals. Stars: no mistakes 3, one mistake 2, more 1. A level opens
+  when two jobs of the level before have two stars or more. Keys: crates are buttons (Tab, Enter), S sails,
+  Backspace unloads the last crate.
+- First Crate: eight quick picks, "which of these two crates loads first?", from the jobs' dependencies.
+- Saved in `fdeg2.docks` (best stars per job, First Crate best). Both games add `decomp` entries to the skill map's
+  "Decomposition and first slice".
+- Tests: `node tests/round/docks.test.mjs` (every job solvable, the reference earns three stars, decoys, order,
+  changes and hidden dependencies caught) and `node tests/world/docks.mjs` (desktop and phone play-through).
+
 ## Day, night, weather
 
 - Darkness follows the local clock: full night 20:30 to 6:00 (0.78), dusk and dawn ramp in between. At night lamp
