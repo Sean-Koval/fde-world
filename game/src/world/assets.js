@@ -3,6 +3,8 @@
 import { placeholderTiles, placeholderProps, placeholderBuildings, placeholderUI, placeholderPeople } from './placeholder-art.js';
 import { hash2, makeCanvas } from './util.js';
 import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
+import { worn as wornItems, wornKey } from '../core/cosmetics.js';
+import { dressSheet, wornSpec } from '../art/cosmetics.js';
 import { initSeasons } from './seasons.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
@@ -150,13 +152,30 @@ const DIRS = ['down', 'left', 'right', 'up'];
 // The player's sprite, built from their profile's look (a new texture key per look, so a change shows at once).
 export function ensurePlayer(scene) {
   if (A.people.placeholder || A.people.PLAYER_SPEC.placeholder) return ensurePerson(scene, 'ppl_player', A.people.PLAYER_SPEC);
-  const spec = playerSpec(A.people.PLAYER_SPEC);
-  return ensurePerson(scene, PROFILE.p ? 'ppl_player_' + lookKey(PROFILE.p.look) : 'ppl_player', spec);
+  const { key, spec, dress } = playerLook();
+  return ensurePerson(scene, key, spec, dress);
 }
-export function ensurePerson(scene, key, spec) {
+// The player's texture key, body spec and how to dress it with what is worn (badge rewards). Also used by the
+// Wardrobe preview: playerSheet(w) draws the dressed 96x128 sheet without Phaser.
+export function playerLook(w) {
+  let spec = playerSpec(A.people.PLAYER_SPEC);
+  const key = PROFILE.p ? 'ppl_player_' + lookKey(PROFILE.p.look) : 'ppl_player';
+  if (!w) { try { w = wornItems(); } catch (e) { w = {}; } }
+  const wk = wornKey(w);
+  if (!wk) return { key, spec, dress: null };
+  spec = wornSpec(spec, w);
+  return { key: key + '__' + wk, spec, dress: base => dressSheet(base, w) };
+}
+export function playerSheet(w) {
+  const { spec, dress } = playerLook(w);
+  const base = A.people.drawSpritesheet(spec);
+  return dress ? dress(base) : base;
+}
+export function ensurePerson(scene, key, spec, dress = null) {
   if (!scene.textures.exists(key)) {
     let canvas;
     try { canvas = A.people.drawSpritesheet(spec); } catch (e) { console.warn('[world] drawSpritesheet failed', e); canvas = placeholderPeople.drawSpritesheet(placeholderPeople.lookFor(key)); }
+    if (dress) { try { canvas = dress(canvas); } catch (e) { console.warn('[world] dressing the player failed', e); } }
     const tex = scene.textures.addCanvas(key, canvas);
     for (let d = 0; d < 4; d++) for (let p = 0; p < 6; p++) tex.add(d * 6 + p, 0, p * 16, d * 32, 16, 32);
   }

@@ -15,6 +15,7 @@ const steps = [
   ['town mood and townspeople lines', 'node tests/round/town.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
+  ['badge rewards: ladder, wardrobe and unlocks', 'node tests/round/cosmetics.test.mjs'],
   ['team board and points', 'node tests/round/team.test.mjs'],
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
