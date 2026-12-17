@@ -132,7 +132,7 @@ missing, fall back to coloured rectangles).
 
 - Source of truth: `scenarios/*.yaml` (schema in `scenarios/SCHEMA.md`). Never edit them; send fixes as notes.
 - `game/src/data/index.json` (lead): light index for the city (id, company, vertical, tier, cast names).
-- `game/src/data/scenarios.json` (round owner): compiled full rounds for **all 14 scenarios**, from
+- `game/src/data/scenarios.json` (round owner): compiled full rounds for **all 15 scenarios**, from
   `tools/compile_scenarios.py`. Larchmont (fs-onboard-01) and Meridian (ins-claims-00) keep their hand-tuned keyword
   lists from v1 (`tools/legacy_build_v1_data.py`, `legacy/prototype-v1/data/*.json`) as overrides; the other 11 get
   keyword lists derived from triggers and sample questions, and are best played in Claude mode.

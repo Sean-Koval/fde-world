@@ -460,6 +460,41 @@
     "name": "Laura Kim",
     "role": "Client General Counsel"
    }
+  },
+  {
+   "id": "hc-trials-01",
+   "company": "Halvorsen Health Research",
+   "title": "Halvorsen Health Research, clinical trial prescreening",
+   "vertical": "healthcare",
+   "tier": 4,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "diane",
+     "name": "Diane Mercer",
+     "role": "VP of Research Operations"
+    },
+    {
+     "id": "nadia",
+     "name": "Nadia Rahman",
+     "role": "Lead Clinical Research Coordinator"
+    },
+    {
+     "id": "okafor",
+     "name": "Dr. Samuel Okafor",
+     "role": "Principal Investigator"
+    },
+    {
+     "id": "marco",
+     "name": "Marco Ruiz",
+     "role": "Research Data Platform Lead"
+    }
+   ],
+   "executive": {
+    "name": "Diane Mercer",
+    "role": "VP of Research Operations"
+   }
   }
  ]
 }
