@@ -12285,6 +12285,148 @@
     "src": "partial"
    },
    {
+    "who": "pete",
+    "q": "After threading, how long are the longest documents, and what happened when a tool hit one last time?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "If a screening job runs for days, what cuts it off, and how would it pick up again?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about long email threads?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about the longest documents?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about documents too long for the model?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about context window?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about what happens when a job is cut off?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about session timeouts?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about document length?",
+    "found": [],
+    "want": [
+     "partial",
+     "F7"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how long the documents are?",
+    "found": [],
+    "want": [
+     "partial",
+     "F7"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about where the advice was in the thread?",
+    "found": [
+     "F1",
+     "F7"
+    ],
+    "want": [
+     "follow",
+     "F7"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about who joins a thread late?",
+    "found": [
+     "F1",
+     "F7"
+    ],
+    "want": [
+     "follow",
+     "F7"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "helen",
     "q": "Why all 2.1 million? Where do you see the cost going?",
     "found": [],
@@ -13243,25 +13385,25 @@
   },
   "legal-priv-01": {
    "quality": "auto",
-   "pass": 91,
-   "cases": 94,
+   "pass": 103,
+   "cases": 106,
    "rate": 97,
    "by": {
     "sample": [
-     15,
-     16
+     17,
+     18
     ],
     "trigger": [
-     27,
-     28
+     33,
+     34
     ],
     "partial": [
-     12,
-     12
+     14,
+     14
     ],
     "follow_up": [
-     4,
-     5
+     6,
+     7
     ],
     "generic": [
      20,
@@ -13277,8 +13419,8 @@
     ]
    },
    "heldout": [
-    16,
-    21
+    18,
+    23
    ]
   }
  }

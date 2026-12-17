@@ -77,6 +77,7 @@ hidden:
     holds:
     - F1
     - F6
+    - F7
     - T1
     if_pitched: Two million documents through a model? Huh. What would it be looking for, exactly?
     opening_line: Hey. I've got the platform dashboards open, so ask me anything with a number in it.
@@ -256,6 +257,40 @@ hidden:
     sample_questions:
     - How did you get from 780,000 to 310,000? What method decides responsiveness?
     - What review tools do you already license on the platform?
+  - id: F7
+    tier: important
+    holder: pete
+    text: Threading keeps only the most complete email in each chain, and about 1,900 of the review set are threads
+      of 150 or more messages with attachments. The longest runs about 600 pages, far more than one model call can
+      read. On the last case a vendor tool cut long documents to their first 50 pages and missed legal advice forwarded
+      near the end. Also, the platform's API sessions expire after 30 minutes, so a job over 310,000 documents will
+      be cut off partway many times.
+    triggers:
+    - long email threads
+    - the longest documents
+    - documents too long for the model
+    - context window
+    - what happens when a job is cut off
+    - session timeouts
+    design_impact: Split long threads by message, carry the thread's participants and lawyer names into every piece,
+      and flag the whole thread if any piece is flagged; never cut a document to fit. Run the screen as a resumable
+      batch that records which document ids are done, writes each suggestion once, and picks up where it stopped.
+    requires:
+    - F1
+    partial:
+      triggers:
+      - document length
+      - how long the documents are
+      text: Some of these threads go on for a very long time. Lawyers get added and dropped halfway through.
+    sample_questions:
+    - After threading, how long are the longest documents, and what happened when a tool hit one last time?
+    - If a screening job runs for days, what cuts it off, and how would it pick up again?
+    follow_up:
+      triggers:
+      - where the advice was in the thread
+      - who joins a thread late
+      text: The advice that got missed was usually an in-house lawyer added around message 120, then forwarded on
+        with the lawyer dropped from the To line.
   - id: M1
     tier: misbelief
     holder: helen
@@ -424,7 +459,8 @@ answer_key:
     shape: Batch workflow over the review platform, through an MCP server
     steps:
     - Platform culling and responsiveness
-    - Model privilege screen per document with its family for context
+    - Model privilege screen per document with its family for context; long threads split by message with thread participants carried into each piece, flagged whole if any piece is flagged
+    - Resumable batch run that records finished document ids, so a cut-off job picks up where it stopped
     - Attorney review of candidates
     - Model drafts log entries; attorneys approve
     - Validation sampling and sign-off
@@ -453,6 +489,7 @@ answer_key:
   red_flags:
   - model applies Produce tags
   - plan to run the model on 2.1 million documents
+  - cutting long documents to fit the model instead of splitting them
   - no validation method
   eval:
     eval_set: 5,000 reviewed documents with 6% privileged (300)
@@ -555,3 +592,6 @@ answer_key:
   - 'Dec 16: The primary metric target said effectively zero; a clean 2,000-document QC sample only bounds the rate
     under about 0.15%, so the target now says that.'
   - 'Dec 16: The ship rule now states the count needed for a 95% lower bound on 300 privileged documents (293).'
+  - 'Dec 17: Added F7 (long threads past one model call, and API sessions that expire), after public FDE interview
+    guides for both labs stressed long-running jobs and context limits on large documents. It requires F1 and
+    is important, not critical, so par stays 5.'
