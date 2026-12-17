@@ -22,6 +22,7 @@
 // Walking: paved mid-block walks cut between twin buildings, the park paths join the sidewalks at both ends, and
 // the plaza opens to the curb on all four sides, so any door reaches any other along sidewalks and crossings.
 import { hash2 } from './util.js';
+import { groundBase } from './occlude.js';
 
 export const W = 72, H = 55, T = 16;
 export const ROAD_ROWS = [13, 32, 49];
@@ -345,13 +346,17 @@ export function propBoxes(name, x, y) {
   const left = x - m.a[0] * m.w, top = y - m.a[1] * m.h;
   return { sprite: { x: left, y: top, w: m.w, h: m.h }, base: { x: left + m.c[0], y: top + m.c[1], w: m.c[2], h: m.c[3] } };
 }
-// A lot's building: its solid footprint, and the space in front of the door that must stay clear.
+// A lot's building: the ground it covers as drawn (no street furniture goes there), the base strip at its
+// front that actually blocks you (you can walk behind the rest), and the space in front of the door that must stay clear.
 export function lotBoxes(lot) {
   const m = BUILDING_META[lot.kind === 'learn' ? 'hq' : lot.style]; if (!m) return null;
   const left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
   const [dx, dy, dw, dh] = m.door, door = { x: left + dx, y: top + dy };
+  const footprint = { x: left + m.fp[0], y: top + m.fp[1], w: m.fp[2], h: m.fp[3] };
   return {
-    footprint: { x: left + m.fp[0], y: top + m.fp[1], w: m.fp[2], h: m.fp[3] },
+    footprint,
+    base: groundBase(footprint),
+    sprite: { x: left, y: top, w: m.w, h: m.h },
     apron: { x: door.x - dw / 2 - 8, y: door.y - dh, w: dw + 16, h: dh + 28 },
   };
 }
