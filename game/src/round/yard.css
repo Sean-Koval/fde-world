@@ -13,10 +13,14 @@
 .yd-job { margin: 4px 0; }
 .yd-res.ok { border-color: rgba(120,200,140,.6); }
 .yd-log { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; background: #0e1018; border-radius: 6px; padding: 6px; }
-.yd-line { display: flex; gap: 8px; text-align: left; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d8dbe8; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere; }
+.rd .yd-line { display: flex; align-items: baseline; width: 100%; gap: 8px; text-align: left; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d8dbe8; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere; }
 .yd-line:hover:not(:disabled) { background: rgba(127,168,232,.12); }
 .yd-line:disabled { cursor: default; }
-.yd-line.sel { border-color: rgba(127,168,232,.7); background: rgba(127,168,232,.12); }
+.yd-line.sel { border-color: #f2c14e; background: rgba(242,193,78,.16); box-shadow: inset 4px 0 0 #f2c14e; }
+.yd-line:focus-visible { outline: 2px solid #7fa8e8; outline-offset: 1px; }
+.yd-lt { flex: 1; min-width: 0; }
+.yd-mark { flex: 0 0 auto; align-self: center; font: 10px/1 var(--pixel, monospace); padding: 3px 5px; border-radius: 3px; background: #f2c14e; color: #0b0c14; white-space: nowrap; }
+.yd-line.right .yd-mark { background: #6cc48a; } .yd-line.wrong .yd-mark { background: #e06e5a; }
 .yd-line.right { border-color: rgba(120,200,140,.8); background: rgba(120,200,140,.14); }
 .yd-line.pick, .yd-line.wrong { border-color: rgba(232,110,90,.8); background: rgba(232,110,90,.12); }
 .yd-ln { flex: 0 0 auto; opacity: .5; }

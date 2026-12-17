@@ -35,6 +35,12 @@ const GAP = 10;   // between the speaker's head and the bubble's tail tip
 const TAIL = 11;
 const PAD = 6;    // from the bounds' edges
 
+function sheetRect() {
+  if (typeof document === 'undefined' || !document.body.classList.contains('rd-sheet-open')) return null;
+  const el = document.querySelector('#round .rd-sheet .pane');
+  return el ? el.getBoundingClientRect() : null;
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // How long a line stays up: long enough to read it, never forever.
@@ -132,6 +138,10 @@ export class SpeechLayer {
       it.el.style.left = p.left + 'px'; it.el.style.top = p.top + 'px';
       it.el.classList.toggle('above', p.side === 'above'); it.el.classList.toggle('below', p.side === 'below');
       const tail = it.el.lastElementChild; if (tail) tail.style.left = p.tailX + 'px';
+      // An open sheet (the Yard, the tower, the notebook) wins: a bubble that would cover it hides, so it never
+      // sits over buttons and swallows their clicks.
+      const pane = sheetRect();
+      if (pane && p.left < pane.right && p.left + w > pane.left && p.top < pane.bottom && p.top + h > pane.top) { it.el.style.visibility = 'hidden'; continue; }
       taken.push({ left: p.left, top: p.top, width: w, height: h });
       if (!it.shown) { it.shown = true; it.el.classList.add('on'); if (!it.o.reduced) it.el.classList.add('pop'); }
     }

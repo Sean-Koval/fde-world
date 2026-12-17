@@ -107,15 +107,60 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(lit === 4, `the four systems you met light their wagons (${lit})`);
   await click('#round [data-back]'); await sleep(150);
 
-  // 6. Log Detective: line, then fix, three times
-  await click('#round [data-game="logs"]'); await sleep(200);
+  // 6. Log Detective, with real mouse clicks or taps (not el.click()), and with Dex's speech bubble up over the sheet
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.dex.stand.x, z.dex.stand.y); });
+  await sleep(250);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(250);  // Dex starts talking
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.house.door.x, z.house.door.y + 12); });
+  await sleep(250);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  await waitFor(x => x.sheet === 'Integration Yard', 2000);
+  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(120); return true; };
+  await press('#round [data-game="logs"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round .yd-line').length >= 5 && !document.querySelector('#round [data-fix]')), 'a log shows its lines, and the fixes wait for a line');
-  for (let k = 0; k < 3; k++) {
-    await click('#round [data-line="2"]'); await sleep(100);
-    await click('#round [data-fix="0"]'); await sleep(120);
-    if (k === 0) check(await page.evaluate(() => !!document.querySelector('#round .cr-rev')), 'picking a line and a fix shows the answer and why');
-    await click('#round #ydNext'); await sleep(150);
+  const reach = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].map((b, k) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? null : `line ${k + 1} under ${e?.className || e?.tagName}`; }).filter(Boolean));
+  check(reach.length === 0, `every log line can be clicked, even with Dex talking${reach.length ? ': ' + reach.join(', ') : ''}`);
+  const cur = () => page.evaluate(() => { const C = window.__round, st = C.yard, it = window.__yard.logCase(st.seed)[st.i]; return { culprit: it.culprit, fix: it.fix, n: it.lines.length, sel: [...document.querySelectorAll('#round .yd-line.sel')].map(b => +b.dataset.line) }; });
+  // log 1: pick a line, change your mind twice, then a wrong fix and the right one; the line you end on is the one judged
+  let L = await cur();
+  const other = (L.culprit + 2) % L.n;
+  await press(`#round [data-line="${other}"]`);
+  check((await cur()).sel.join() === String(other), `tapping line ${other + 1} selects it`);
+  await press(`#round [data-line="${L.culprit === 0 ? 1 : 0}"]`);
+  await press(`#round [data-line="${L.culprit}"]`);
+  check((await cur()).sel.join() === String(L.culprit), `tapping another line moves your pick there (line ${L.culprit + 1}), not back to the first`);
+  check(await page.evaluate(() => document.querySelector('#round #ydCheck')?.disabled === true), 'Check waits for a fix');
+  await press(`#round [data-fix="${(L.fix + 1) % 3}"]`);
+  await press(`#round [data-fix="${L.fix}"]`);
+  check(await page.evaluate(() => !document.querySelector('#round .cr-rev') && !document.querySelector('#round #ydCheck')?.disabled), 'a fix can be changed too, and nothing is judged before Check');
+  await press('#round #ydCheck');
+  const rev1 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
+  check(/^Solved\./.test(rev1), `the right line and the right fix are marked solved (${rev1.slice(0, 40)})`);
+  await press('#round #ydNext');
+  // log 2: keyboard. Down arrows move your line, a number picks the fix, Enter checks
+  L = await cur();
+  if (!vp.hasTouch) {
+    await page.focus('#round .yd-line');
+    for (let k = 0; k <= L.culprit; k++) { await page.keyboard.press('ArrowDown'); await sleep(60); }
+    await page.keyboard.press('ArrowUp'); await sleep(60);
+    check((await cur()).sel.join() === String(L.culprit - 1 >= 0 ? L.culprit - 1 : 0), 'up and down arrows move your line');
+    await page.keyboard.press('ArrowDown'); await sleep(60);
+    if (L.culprit === 0) { await page.keyboard.press('ArrowUp'); await sleep(60); }
+    await page.keyboard.press(String(L.fix + 1)); await sleep(80);
+    await page.keyboard.press('Enter'); await sleep(120);
+    const rev2 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
+    check(/^Solved\./.test(rev2), `arrows, a number and Enter solve a log (${rev2.slice(0, 40)})`);
+  } else {
+    await press(`#round [data-line="${L.culprit}"]`); await press(`#round [data-fix="${L.fix}"]`); await press('#round #ydCheck');
   }
+  await press('#round #ydNext');
+  // log 3: the wrong line with the right fix says which line it broke on and which you picked
+  L = await cur();
+  const wrongLine = (L.culprit + 1) % L.n;
+  await press(`#round [data-line="${wrongLine}"]`); await press(`#round [data-fix="${L.fix}"]`); await press('#round #ydCheck');
+  const rev3 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
+  check(rev3.includes(`broke on line ${L.culprit + 1}, not line ${wrongLine + 1}`), `a wrong line names both lines (${rev3.slice(0, 60)})`);
+  await press('#round #ydNext');
   const logs = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
   check(/logs solved/.test(logs), `three logs end in a result (${logs})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-logs.png` });
