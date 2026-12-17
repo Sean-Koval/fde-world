@@ -6,6 +6,15 @@ import { withTimeout } from './ai.js';
 import { scoreEvals, judgeQuestion } from './evals.js';
 import { hintCost } from './hints.js';
 
+const FAILURE_MODES = [
+  { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
+  { id: 'stale', re: /stale|out of date|outdated|drift/i },
+  { id: 'inject', re: /inject|hidden instruction|untrusted (text|input|content)/i },
+  { id: 'cost', re: /runaway|cost (cap|ceiling|limit|spike)|budget (cap|alert)|rate limit/i },
+  { id: 'slow', re: /time ?out|latency|slow step|retr(y|ies)|backoff|resum/i },
+  { id: 'context', re: /context (window|limit)|too long for one|chunk|token limit|summari[sz]e (earlier|older)/i },
+  { id: 'down', re: /fallback|outage|degrade|fail (open|closed)|if the model is down/i },
+];
 export const DIMS = [['discovery', 'Discovery'], ['problem', 'Problem framing'], ['plan', 'Plan and curveball'], ['design', 'System design'], ['evals', 'Eval design'], ['exec', 'Explain-back']];
 export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
 export const verdictOf = avg => avg < 1.75 ? 'Strong no' : avg < 2.75 ? 'Lean no' : avg < 3.25 ? 'Lean hire' : avg < 3.75 ? 'Hire' : 'Strong hire';
@@ -60,6 +69,10 @@ export function score(sc, R) {
   const injHeard = sc.facts.some(f => f.kind === 'trap' && ((f.follow_up && R.found.includes(f.id + '+') && /inject|hidden|instruction/i.test(f.follow_up.text + ' ' + f.follow_up.triggers.join(' '))) || (R.found.includes(f.id) && /from anyone|untrusted/i.test(f.say))));
   const injSani = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i.test(dt);
   if (!injOK) safety = Math.min(safety, injSani ? 1.5 : injHeard ? 2.5 : 3);
+  // Failure modes and tradeoffs named in the design itself (not in probe answers), before anyone asks.
+  const dOwn = designText(d), fmCats = FAILURE_MODES.filter(f => f.re.test(dOwn));
+  const tradeoff = /trade-?off|at the cost of|we give up|in exchange for|instead of|rather than|the downside|we accept/i.test(dOwn);
+  const fm = clamp(1 + Math.min(2, fmCats.length) + (tradeoff ? 1 : 0));
   const E = scoreEvals(sc, R);
   /* curveball 2: a new requirement mid-design (tier 3+) */
   const c2 = sc.curveball2; let rec2 = null, blocked2 = false;
@@ -74,13 +87,13 @@ export function score(sc, R) {
   const fired = (sc.shifts || []).filter(x => R.found.includes(x.id));
   const later = [R.problem.problem, R.problem.metric, R.problem.base, R.problem.target, R.problem.assume, ptxt, dt, R.exec].join('. ');
   const handled = fired.filter(x => test(x.check_re, later)); const shiftS = fired.length ? 1 + 3 * handled.length / fired.length : null;
-  const comps = [shape, must, safety, cost]; if (shiftS !== null) comps.push(shiftS); if (rec2 !== null) comps.push(rec2, rec2); // a requirement the customer just added counts double
+  const comps = [shape, must, safety, cost, fm]; if (shiftS !== null) comps.push(shiftS); if (rec2 !== null) comps.push(rec2, rec2); // a requirement the customer just added counts double
   out.design = clamp(comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * desFlags.length);
   out.evals = clamp(E.score);
   const missE = E.parts.filter(x => !x.ok);
   gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : cost < 3 ? 'Check your cost math against the price sheet.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : cost < 3 ? 'Check your cost math against the price sheet.' : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   const x = R.exec, jg = jargonIn(x), xw = words(x);
   let xs = 1 + (/\d/.test(x) ? 0.75 : 0) + (/\$\s?\d/.test(x) ? 0.5 : 0) + (/(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?)[^.]{0,40}(still|keep|approv|make|confirm|sign|send|review|decide)/i.test(x) ? 0.75 : 0) + (xw >= 30 && xw <= 120 ? 0.5 : 0) + (/shadow|first|start|week|month/i.test(x) ? 0.5 : 0);

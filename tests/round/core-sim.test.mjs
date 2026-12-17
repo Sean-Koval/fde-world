@@ -40,6 +40,8 @@ export function playStrong(sc) {
   fireShifts(sc, R, 'decomposition'); fireShifts(sc, R, 'design');
   const d = sc.samples.design_strong; Object.assign(R.design, d);
   R.design.shape = /agent/i.test(d.shape) && !/not an agent/i.test(d.shape) ? 'Agent with tools' : 'Fixed workflow';
+  // A strong player names how it breaks and one tradeoff before anyone asks (scored as its own design part).
+  R.design.safety = (R.design.safety || '') + ' If the model gives a wrong answer, a person catches it in review; a step that times out retries with backoff and resumes where it stopped. Tradeoff: we give up full automation in exchange for a person on every risky step.';
   if (sc.curveball2 && sc.tier >= 3) { R.curve2 = 2; R.designBefore = {}; R.redesignSecs = 120; }
   R.probes = scriptedProbes(sc, R); R.probeAns = R.probes.map(() => '');
   if (judgeCard(sc)) R.judgeCall = judgeSamples(sc).strong;
