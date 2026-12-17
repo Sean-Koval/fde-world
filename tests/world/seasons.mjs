@@ -47,6 +47,17 @@ const PROBE = (xt) => {
   const colours = (k, x0, y0, wd, ht) => { const img = data(k), out = {}; for (let y = y0; y < y0 + ht; y++) for (let x = x0; x < x0 + wd; x++) { const i = (y * img.width + x) * 4; if (img.data[i + 3] !== 255) continue; const c = hex(img.data, i); out[c] = (out[c] || 0) + 1; } return out; };
   const fr = (k, n) => { const f = T.get(k).get(n); return [f.cutX, f.cutY, f.cutWidth, f.cutHeight]; };
   const label = document.querySelector('#hud .clock em')?.textContent || '';
+  // the minimap base: the colour at the first plain lawn tile and the first open-water tile (2 px per tile)
+  const mini = (() => {
+    const b = w.hud?.miniBase; if (!b) return null;
+    const g = w.city.city.ground, md = b.getContext('2d').getImageData(0, 0, b.width, b.height);
+    const at = (pred) => { for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (pred(g[y][x])) { const i = ((y * 2 + 1) * b.width + x * 2) * 4; return hex(md.data, i); } return null; };
+    // lawn: the most common colour over every plain lawn tile (a few carry a one-pixel fleck)
+    const cnt = {};
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'grass') for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = hex(md.data, ((y * 2 + dy) * b.width + x * 2 + dx) * 4); cnt[c] = (cnt[c] || 0) + 1; }
+    const grass = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+    return { season: w.miniSeason, grass, water: at(n => n.startsWith('water')) };
+  })();
   return {
     season: w.season, weather: w.weatherNow, art: w.seasonArt,
     sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: sum('art_buildings') },
@@ -55,7 +66,7 @@ const PROBE = (xt) => {
     edge: xt.edge == null ? null : colours('art_tiles', (xt.edge % 16) * 16, Math.floor(xt.edge / 16) * 16, 16, 16),
     water: colours('art_tiles', (53 % 16) * 16, Math.floor(53 / 16) * 16, 16, 16),
     tree: colours('art_props', ...fr('art_props', 'tree_round')), pine: colours('art_props', ...fr('art_props', 'tree_pine')),
-    rain: w.city.rain.emitting, snow: w.city.snow.emitting, fog: w.city.fog.visible, label,
+    rain: w.city.rain.emitting, snow: w.city.snow.emitting, fog: w.city.fog.visible, label, mini,
   };
 };
 const setSeason = (page, s, wx) => page.evaluate((s, wx) => { const w = window.__world; w.forceSeason = s; w.forceWeather = wx; w.city.refreshWeather(); }, s, wx);
@@ -76,6 +87,9 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
     const p = await page.evaluate(PROBE, XT); seen[s] = p;
     check(p.season === s && p.weather.startsWith(wx), `${s}: season and weather applied (${p.season}, ${p.weather})`);
     check(p.rain === (wx === 'rain') && p.snow === (wx === 'snow') && p.fog === (wx === 'fog'), `${s}: only the ${wx} effect runs (rain ${p.rain}, snow ${p.snow}, fog ${p.fog})`);
+    const MINI_GRASS = { spring: '#5c9a4a', summer: '#4f8a43', fall: '#7f9b48', winter: '#e6e7ec' };
+    check(p.mini && p.mini.season === s && p.mini.grass === MINI_GRASS[s], `${s}: the minimap follows the season (lawn ${p.mini?.grass})`);
+    if (p.mini?.water) check((p.mini.water === '#b6e1f0') === (s === 'winter'), `${s}: minimap pond ${s === 'winter' ? 'frozen' : 'open'} (${p.mini.water})`);
     if (s !== 'summer') {
       check(p.sums.tiles !== base.sums.tiles && p.sums.props !== base.sums.props, `${s}: tiles and props differ from summer`);
       check((p.sums.buildings !== base.sums.buildings) === (s === 'winter'), `${s}: buildings ${s === 'winter' ? 'get snow on the roofs' : 'keep the summer art'}`);

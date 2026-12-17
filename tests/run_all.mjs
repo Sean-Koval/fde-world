@@ -1,4 +1,4 @@
-// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, street props, pedestrians, traffic jam test.
+// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, traffic jam test.
 import { execSync } from 'node:child_process';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
@@ -34,7 +34,8 @@ const steps = [
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['people walk round office furniture', 'node tests/world/officewalk.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
-  ['seasons and weather: art, settings, R key, motion', 'node tests/world/seasons.mjs --no-build'],
+  ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
+  ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
   ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
   ['learning center and guided round in the page', 'node tests/round/learn-ui.mjs'],
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
