@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { attachFlair } from '../world/flair.js';
 import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
@@ -32,6 +33,7 @@ export class OfficeScene extends Phaser.Scene {
     this.buildRoom();
     this.buildFurniture();
     this.buildCast(d);
+    if (this.player) this.flair = attachFlair(this, { mode: 'office', keys: false });
     this.buildExterior();
     this.buildCamera();
     const off = [];

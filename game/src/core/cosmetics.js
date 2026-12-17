@@ -1,0 +1,155 @@
+// Badge rewards (no UI, no Phaser): the unlock ladder, what is unlocked, and what the player wears. Each reward is
+// earned by badges, Spire floors or Integration Yard systems; rarer rewards ask for harder things. What is worn is
+// kept under fdeg2.wardrobe. Art lives in art/cosmetics.js, effects and emotes in world/flair.js.
+import { store } from './storage.js';
+import { badges, BADGES } from './career.js';
+import { PRO } from './progress.js';
+import { TOP as SPIRE_TOP } from './tower.js';
+import { SYSTEMS } from './yard.js';
+
+export const RARITY = {
+  common: { label: 'Common', color: '#d6d3c8', rank: 0 },
+  rare: { label: 'Rare', color: '#6fb7e8', rank: 1 },
+  epic: { label: 'Epic', color: '#c08ae0', rank: 2 },
+  legendary: { label: 'Legendary', color: '#f2c14e', rank: 3 },
+};
+// Slots you wear one item in. Emotes are not worn: every unlocked emote can be used.
+export const SLOTS = ['avatar', 'hat', 'face', 'back', 'ride', 'aura', 'trail'];
+export const SLOT_LABELS = { avatar: 'Avatar', hat: 'Hat', face: 'Face', back: 'Back', ride: 'Ride', aura: 'Aura', trail: 'Trail', emote: 'Emotes' };
+
+const badge = id => ({ t: 'badge', id });
+const nBadges = n => ({ t: 'badges', n });
+const spire = n => ({ t: 'spire', n }); // n = 'top' for the top floor
+const yard = n => ({ t: 'yard', n });   // n systems known (3+ right); 'all' for every system
+const strongAt = tier => ({ t: 'strong', tier });
+
+// The ladder. Common: your first steps. Rare: one specific skill shown. Epic: sustained or hard results.
+// Legendary: the hardest things in the game.
+export const ITEMS = [
+  // emotes
+  { id: 'wave', slot: 'emote', label: 'Wave', rarity: 'common', req: null, desc: 'A friendly wave.' },
+  { id: 'thumbs', slot: 'emote', label: 'Thumbs up', rarity: 'common', req: badge('first'), desc: 'Nice work, team.' },
+  { id: 'heart', slot: 'emote', label: 'Heart', rarity: 'common', req: nBadges(2), desc: 'A little pixel heart floats up.' },
+  { id: 'idea', slot: 'emote', label: 'Bright idea', rarity: 'rare', req: badge('judged'), desc: 'A lightbulb flicks on over your head.' },
+  { id: 'dance', slot: 'emote', label: 'Dance', rarity: 'rare', req: badge('curve'), desc: 'A short victory dance, with music notes.' },
+  { id: 'confetti', slot: 'emote', label: 'Confetti', rarity: 'epic', req: nBadges(6), desc: 'A burst of confetti.' },
+  { id: 'backflip', slot: 'emote', label: 'Backflip', rarity: 'legendary', req: strongAt(4), desc: 'A full backflip with a star landing.' },
+  // hats
+  { id: 'beanie', slot: 'hat', label: 'Knit beanie', rarity: 'common', req: badge('first'), desc: 'Red knit with a pom-pom.' },
+  { id: 'headphones', slot: 'hat', label: 'Headphones', rarity: 'common', req: badge('drill5'), desc: 'For heads-down drill sessions.' },
+  { id: 'cap', slot: 'hat', label: 'Team cap', rarity: 'rare', req: badge('hire'), desc: 'Blue cap with a gold button.' },
+  { id: 'hardhat', slot: 'hat', label: 'Hard hat', rarity: 'rare', req: badge('inject'), desc: 'Safety first, untrusted input second.' },
+  { id: 'crown', slot: 'hat', label: 'Spire crown', rarity: 'legendary', req: spire('top'), desc: 'Gold crown for whoever clears the top of the Spire.' },
+  // face
+  { id: 'shades', slot: 'face', label: 'Sunglasses', rarity: 'rare', req: badge('clean3'), desc: 'Cool under pressure.' },
+  // back
+  { id: 'backpack', slot: 'back', label: 'Field backpack', rarity: 'rare', req: badge('verticals'), desc: 'Packed for three industries.' },
+  { id: 'cape', slot: 'back', label: 'Hero cape', rarity: 'epic', req: badge('strong'), desc: 'Red cape with a gold clasp. It flutters when you walk.' },
+  // rides
+  { id: 'skateboard', slot: 'ride', label: 'Skateboard', rarity: 'epic', req: badge('alldrills'), desc: 'Ride instead of walk, and a little faster.' },
+  { id: 'hoverboard', slot: 'ride', label: 'Hoverboard', rarity: 'legendary', req: yard('all'), desc: 'Floats on a glow. The fastest way round town.' },
+  // avatars
+  { id: 'chicken', slot: 'avatar', label: 'Chicken', rarity: 'epic', req: badge('streak7'), desc: 'Seven days of practice earns you feathers.' },
+  { id: 'robot', slot: 'avatar', label: 'Robot', rarity: 'epic', req: yard(5), desc: 'Boxy, blinky and fluent in five systems.' },
+  { id: 'wizard', slot: 'avatar', label: 'Wizard', rarity: 'legendary', req: { t: 'allbadges' }, desc: 'Robe, staff, starry hat. Every badge in the game.' },
+  // auras
+  { id: 'glow', slot: 'aura', label: 'Green glow', rarity: 'rare', req: badge('perfect'), desc: 'A soft green glow follows you.' },
+  { id: 'sparkle', slot: 'aura', label: 'Sparkles', rarity: 'epic', req: spire(8), desc: 'Sparkles drift round you.' },
+  { id: 'golden', slot: 'aura', label: 'Golden aura', rarity: 'legendary', req: spire('top'), desc: 'A gold halo of light with rising motes.' },
+  // trails
+  { id: 'footprints', slot: 'trail', label: 'Glow steps', rarity: 'rare', req: nBadges(4), desc: 'Your steps glow for a moment.' },
+  { id: 'rainbow', slot: 'trail', label: 'Rainbow trail', rarity: 'legendary', req: nBadges(10), desc: 'A rainbow streams behind you.' },
+];
+export const itemById = id => ITEMS.find(i => i.id === id) || null;
+export const EMOTES = ITEMS.filter(i => i.slot === 'emote');
+
+// What the game knows about your progress, read fresh each time (cheap). Tests pass their own.
+export function progressFacts() {
+  const b = badges();
+  const t = store.get('tower', null), y = store.get('yard', null);
+  const known = y && y.sys && typeof y.sys === 'object' ? Object.values(y.sys).filter(v => v && (v.right | 0) >= 3).length : 0;
+  return {
+    got: b.filter(x => x.got).map(x => x.id), total: b.length,
+    spire: t && Number.isFinite(+t.top) ? Math.max(0, Math.min(SPIRE_TOP, t.top | 0)) : 0, spireTop: SPIRE_TOP,
+    yard: known, yardAll: SYSTEMS.length,
+    strongTier: Math.max(0, ...(PRO.hist || []).filter(h => h.avg >= 3.75 && !h.af).map(h => h.tier | 0)),
+  };
+}
+const badgeLabel = id => (BADGES.find(b => b.id === id) || {}).label || id;
+
+// {ok, how, have, need} for one requirement: how is the plain sentence shown on a locked item.
+export function check(req, f = progressFacts()) {
+  if (!req) return { ok: true, how: 'Yours from the start.', have: 1, need: 1 };
+  if (req.t === 'badge') return { ok: f.got.includes(req.id), how: `Earn the ${badgeLabel(req.id)} badge.`, have: f.got.includes(req.id) ? 1 : 0, need: 1 };
+  if (req.t === 'badges') return { ok: f.got.length >= req.n, how: `Earn any ${req.n} badges.`, have: Math.min(f.got.length, req.n), need: req.n };
+  if (req.t === 'allbadges') return { ok: f.got.length >= f.total, how: `Earn every badge (${f.total}).`, have: f.got.length, need: f.total };
+  if (req.t === 'spire') {
+    const n = req.n === 'top' ? f.spireTop : Math.min(req.n, f.spireTop);
+    return { ok: f.spire >= n, how: req.n === 'top' ? `Clear the top floor of the Spire (floor ${n}).` : `Clear floor ${n} of the Spire.`, have: Math.min(f.spire, n), need: n };
+  }
+  if (req.t === 'yard') {
+    const n = req.n === 'all' ? f.yardAll : Math.min(req.n, f.yardAll);
+    return { ok: f.yard >= n, how: req.n === 'all' ? `Know every system in the Integration Yard (${n}, three right answers each).` : `Know ${n} Integration Yard systems (three right answers each).`, have: Math.min(f.yard, n), need: n };
+  }
+  if (req.t === 'strong') return { ok: f.strongTier >= req.tier, how: `Get a Strong hire verdict at tier ${req.tier} or above.`, have: f.strongTier >= req.tier ? 1 : 0, need: 1 };
+  return { ok: false, how: 'Not available yet.', have: 0, need: 1 };
+}
+
+let FORCE_ALL = false; // tests and previews
+export function _forceAll(v = true) { FORCE_ALL = !!v; notify(); }
+export function isUnlocked(id, f) { const it = itemById(id); if (!it) return false; return FORCE_ALL || check(it.req, f).ok; }
+export function catalog(f = progressFacts()) {
+  return ITEMS.map(it => { const c = check(it.req, f); return { ...it, ok: FORCE_ALL || c.ok, how: c.how, have: c.have, need: c.need }; });
+}
+export const unlockedIds = (f = progressFacts()) => catalog(f).filter(i => i.ok).map(i => i.id);
+
+/* ---------- what you wear ---------- */
+function cleanWorn(w) {
+  const out = {};
+  if (w && typeof w === 'object') for (const s of SLOTS) { const it = itemById(w[s]); if (it && it.slot === s) out[s] = it.id; }
+  return out;
+}
+export const WARDROBE = { worn: cleanWorn((store.get('wardrobe', {}) || {}).worn) };
+function save() { const v = store.get('wardrobe', {}) || {}; store.set('wardrobe', { ...v, worn: WARDROBE.worn }); }
+// What is worn and still unlocked (a reset can take an unlock away; the choice comes back when it is earned again).
+export function worn(f) {
+  const out = {}; for (const [s, id] of Object.entries(WARDROBE.worn)) if (isUnlocked(id, f)) out[s] = id;
+  return out;
+}
+export function equip(id) {
+  const it = itemById(id); if (!it || it.slot === 'emote') return { ok: false, error: 'Nothing to wear.' };
+  if (!isUnlocked(id)) return { ok: false, error: check(it.req).how };
+  WARDROBE.worn[it.slot] = id; save(); notify(); return { ok: true };
+}
+export function unequip(slot) { if (WARDROBE.worn[slot]) { delete WARDROBE.worn[slot]; save(); notify(); } return { ok: true }; }
+export function setWorn(w) { WARDROBE.worn = cleanWorn(w); save(); notify(); }
+export function reloadWardrobe() { WARDROBE.worn = cleanWorn((store.get('wardrobe', {}) || {}).worn); notify(); return WARDROBE.worn; }
+// Short stable key for what is worn, for texture names. Only the slots drawn into the sprite count.
+export const SPRITE_SLOTS = ['avatar', 'hat', 'face', 'back', 'ride'];
+export function wornKey(w = worn()) { return SPRITE_SLOTS.map(s => w[s] || '').join('.').replace(/^\.+$/, ''); }
+
+/* ---------- new unlocks ---------- */
+// Unlocks not yet announced. The first call in a browser announces what is already earned as one count.
+export function freshUnlocks(f) {
+  const now = unlockedIds(f).filter(id => itemById(id).req), v = store.get('wardrobe', {}) || {};
+  const first = !Array.isArray(v.seen), seen = first ? [] : v.seen;
+  const fresh = now.filter(id => !seen.includes(id));
+  if (fresh.length) store.set('wardrobe', { ...v, seen: [...new Set([...seen, ...fresh])] });
+  else if (first) store.set('wardrobe', { ...v, seen: [] });
+  return { items: fresh.map(itemById), first };
+}
+export function unlockToast(r) {
+  if (!r.items.length) return '';
+  if (r.items.length === 1) { const it = r.items[0]; return `Unlocked: ${it.label} (${RARITY[it.rarity].label}). Try it in the Wardrobe.`; }
+  return r.first ? `You've unlocked ${r.items.length} rewards for your FDE. Open the Wardrobe in the menu.` : `Unlocked ${r.items.length} rewards: ${r.items.map(i => i.label).join(', ')}. Try them in the Wardrobe.`;
+}
+// What the badge list shows under each badge: the rewards it unlocks.
+export function rewardsForBadge(id) { return ITEMS.filter(i => i.req && i.req.t === 'badge' && i.req.id === id); }
+// The next few rewards to aim for: locked, closest to done first, then the lowest rarity.
+export function nextGoals(n = 3, f = progressFacts()) {
+  return catalog(f).filter(i => !i.ok).sort((a, b) => (b.have / b.need) - (a.have / a.need) || RARITY[a.rarity].rank - RARITY[b.rarity].rank).slice(0, n);
+}
+
+const fns = new Set();
+export function onWardrobe(fn) { fns.add(fn); return () => fns.delete(fn); }
+function notify() { for (const fn of fns) { try { fn(WARDROBE.worn); } catch (e) { console.error(e); } } }

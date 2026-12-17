@@ -1,0 +1,33 @@
+/* Wardrobe tab: badge rewards. Lives on the dark career sheet. */
+.rd .wd-top { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; }
+.rd .wd-stage { display: flex; flex-direction: column; align-items: center; gap: 6px; background: #1f3b2a; border: 2px solid var(--line); padding: 6px 4px;
+  background-image: linear-gradient(#ffffff0d 2px, transparent 2px), linear-gradient(90deg, #ffffff0d 2px, transparent 2px); background-size: 12px 12px; }
+.rd .wd-stage canvas, .rd .wd-thumb, .rd .wd-emote canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+.rd .wd-side p { margin: 4px 0 8px; }
+.rd .wd-trynote { color: var(--gold); }
+.rd .wd-goal { margin: 6px 0; }
+.rd .wd-goal small, .rd .wd-item small { display: block; font-size: 11px; color: var(--ink-dim, #b9b5c8); line-height: 1.3; }
+.rd .wd-meter { height: 8px; margin: 3px 0 0; }
+.rd .wd-rar { font-family: var(--pixel); font-size: 8px; padding: 1px 4px; border: 1px solid currentColor; text-transform: uppercase; vertical-align: 1px; }
+.rd .wd-rar.r-common { color: #d6d3c8; } .rd .wd-rar.r-rare { color: #6fb7e8; } .rd .wd-rar.r-epic { color: #c08ae0; } .rd .wd-rar.r-legendary { color: #f2c14e; }
+.rd .wd-worn { font-family: var(--pixel); font-size: 8px; color: #1b1726; background: var(--good, #6cc489); padding: 1px 4px; vertical-align: 1px; }
+.rd .wd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.rd .wd-item { display: grid; grid-template-columns: 36px 1fr; gap: 8px; border: 2px solid #ffffff1f; background: #2c2d47; padding: 6px; }
+.rd .wd-item.on { border-color: var(--good, #6cc489); }
+.rd .wd-item.trying { border-color: var(--gold); }
+.rd .wd-item.locked .wd-thumb { filter: grayscale(.85) brightness(.75); }
+.rd .wd-item.locked.trying .wd-thumb { filter: none; }
+.rd .wd-item b { font-family: var(--pixel); font-size: 10px; }
+.rd .wd-item .lk { color: #e8c98a; margin-top: 2px; }
+.rd .wd-item .row { margin-top: 6px; }
+.rd .wd-thumb { width: 32px; height: 64px; background: #1f3b2a; border: 1px solid #ffffff22; }
+.rd .wd-emotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.rd .wd-emote { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid #ffffff22; background: #2c2d47; color: inherit; padding: 6px 4px; cursor: pointer; min-height: 44px; }
+.rd .wd-emote:hover, .rd .wd-emote:focus-visible { border-color: var(--gold); }
+.rd .wd-emote b { font-family: var(--pixel); font-size: 9px; }
+.rd .wd-emote small { font-size: 10px; color: var(--ink-dim, #b9b5c8); text-align: center; line-height: 1.25; }
+.rd .wd-emote.locked { opacity: .55; }
+.rd .wd-emote.locked canvas { filter: grayscale(1); }
+.rd .wd h2 small { font-family: inherit; font-size: 12px; font-weight: normal; }
+.rd .cr-badge .cr-rw { display: block; font-size: 10px; color: #c08ae0; margin-top: 2px; }
+@media (max-width: 420px) { .rd .wd-top { grid-template-columns: 96px 1fr; } .rd .wd-grid { grid-template-columns: 1fr; } }

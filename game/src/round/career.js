@@ -15,8 +15,10 @@ import { profileHTML, bindProfile, teamHTML, bindTeam } from './team.js';
 import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile } from '../core/profile.js';
 import { serviceLogHTML } from './yard.js';
+import { wardrobeHTML, bindWardrobe } from './wardrobe.js';
+import { rewardsForBadge } from '../core/cosmetics.js';
 
-export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
+export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['wardrobe', 'Wardrobe'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
 const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane'], ['public sector', 'Civic center']];
 const vcls = v => /strong hire/i.test(v) ? 'g2' : /^hire/i.test(v) ? 'g1' : /lean hire/i.test(v) ? 'm' : v ? 'b' : '';
 const lvBar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -63,6 +65,7 @@ function tabHTML(C, tab) {
   if (tab === 'drills') return drillsHTML(C);
   if (tab === 'save') return saveHTML(C);
   if (tab === 'profile') return profileHTML(C);
+  if (tab === 'wardrobe') return wardrobeHTML(C);
   if (tab === 'team') return teamHTML(C);
   return overviewHTML(C);
 }
@@ -73,6 +76,7 @@ function bindTab(C, tab, pane) {
   else if (tab === 'save') bindSave(C, pane);
   else if (tab === 'profile') bindProfile(C, pane, () => redrawBody(C, 'profile'));
   else if (tab === 'team') bindTeam(C, pane, () => redrawBody(C, 'team'));
+  else if (tab === 'wardrobe') bindWardrobe(C, pane, () => redrawBody(C, 'wardrobe'));
   else if (tab === 'skills') $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
 }
 
@@ -94,8 +98,9 @@ function overviewHTML(C) {
     <div class="cr-card"><div class="cr-tag">Five minutes now?</div><p class="sm" style="margin:4px 0 8px">${esc(sug.label)}: ${esc(sug.blurb)}</p><button class="btn sm" data-drill="${sug.id}">Start ${esc(sug.label)} drill</button></div>
     <h2>The city</h2>${cityMapHTML(C)}
     <h2>Ladder</h2><div class="ladder">${ladder}</div>
-    <h2>Badges · ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}" title="${esc(b.how)}"><span>${b.got ? '★' : '☆'}</span><b>${esc(b.label)}</b><small>${esc(b.how)}</small></div>`).join('')}</div>`;
+    <h2>Badges · ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}" title="${esc(b.how)}"><span>${b.got ? '★' : '☆'}</span><b>${esc(b.label)}</b><small>${esc(b.how)}</small>${rewardLine(b.id)}</div>`).join('')}</div>`;
 }
+const rewardLine = id => { const r = rewardsForBadge(id); return r.length ? `<span class="cr-rw">Unlocks: ${r.map(i => esc(i.label)).join(', ')}</span>` : ''; };
 function cityMapHTML(C) {
   const list = listCompanies();
   const sel = C.mapSel ? list.find(c => c.id === C.mapSel) : null;

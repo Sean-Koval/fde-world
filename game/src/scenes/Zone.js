@@ -5,6 +5,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { attachFlair } from '../world/flair.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -89,6 +90,7 @@ export class ZoneScene extends Phaser.Scene {
     if (this.props.some(p => p.name === 'signpost')) this.buildSigns();
     this.L.guide(this);
     this.buildPlayer();
+    this.flair = attachFlair(this, { mode: 'zone' });
     this.buildCamera();
     this.buildInput();
     this.night = this.add.rectangle(0, 0, this.W * T, this.H * T, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
@@ -313,7 +315,7 @@ export class ZoneScene extends Phaser.Scene {
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
-    const speed = run ? RUN : WALK;
+    const speed = (run ? RUN : WALK) * (world.ride || 1);
     const k = 1 - Math.exp(-((tx || ty) ? 14 : 22) * dt);
     let vx = body.velocity.x + (tx * speed - body.velocity.x) * k, vy = body.velocity.y + (ty * speed - body.velocity.y) * k;
     if (!(tx || ty) && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }

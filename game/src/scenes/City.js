@@ -6,6 +6,7 @@ import { townMood } from '../core/town.js';
 import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
 import { Visits } from '../world/visits.js';
@@ -63,6 +64,7 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => off.forEach(f => f && f()));
     this.events.on('wake', () => { this.input.keyboard.resetKeys(); this.lastT = 0; });
     this.applyMotion();
+    this.flair = attachFlair(this, { mode: 'city' });
     world.city = this;
     bus.emit('world:ready', {});
     world.hud?.hint(world.touch ? 'Drag the stick or tap to walk. Tap a door bubble to enter.' : 'WASD / arrows to walk, Shift to run, E to enter. Click to walk there.', 6000);
@@ -566,7 +568,7 @@ export class CityScene extends Phaser.Scene {
         if (this.pathStuck > 0.8) this.cancelPath();
         for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
       }
-      const speed = run ? RUN : WALK;
+      const speed = (run ? RUN : WALK) * (world.ride || 1);
       const vx0 = body.velocity.x, vy0 = body.velocity.y;
       const moving = tx || ty;
       const k = 1 - Math.exp(-(moving ? 14 : 22) * dt);

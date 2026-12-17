@@ -1,6 +1,6 @@
 // Game menu (pause menu) and the full city map. World-owned DOM, drawn over the canvas in the pixel city.
 // Opened by the Menu button, Esc, or (map only) the M key.
-// Emits on the bus: hud:career {tab} (team | profile | save | overview), hud:menu (settings sheet), hud:learn, hud:reset, hud:save.
+// Emits on the bus: hud:career {tab} (team | profile | wardrobe | save | overview), hud:menu (settings sheet), hud:learn, hud:reset, hud:save.
 // Reads the city through world.city (lots, player, walkToLot) and the minimap base through the HUD.
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
@@ -104,6 +104,7 @@ export class GameMenu {
       <p class="gm-sub">${saved ? 'Last saved ' + esc(fmtTime(saved)) + '. ' : ''}Your rounds and drills save as you play.</p>
       <div class="gm-grid">
         <button class="gm-item wide primary" data-a="resume">Resume</button>
+        <button class="gm-item wide" data-a="wardrobe">Wardrobe<small>Outfits, avatars, emotes and effects your badges unlock</small></button>
         <button class="gm-item" data-a="map">Map<small>The whole city, with every company</small></button>
         <button class="gm-item" data-a="world">World map<small>The zones past the ends of the roads</small></button>
         <button class="gm-item" data-a="board">Leaderboard<small>Your team's points</small></button>
@@ -129,6 +130,7 @@ export class GameMenu {
       if (a === 'map') return this.openMap(true);
       if (a === 'world') { this.close(); return bus.emit('hud:worldmap', {}); }
       if (a === 'board') { this.close(); return bus.emit('hud:career', { tab: 'team' }); }
+      if (a === 'wardrobe') { this.close(); return bus.emit('hud:career', { tab: 'wardrobe' }); }
       if (a === 'character') { this.close(); return bus.emit('hud:career', { tab: 'profile' }); }
       if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
       if (a === 'settings') { this.close(); return bus.emit('hud:menu', {}); }
