@@ -1,4 +1,4 @@
-// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, traffic jam test.
+// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, street props, pedestrians, traffic jam test.
 import { execSync } from 'node:child_process';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
@@ -14,6 +14,7 @@ const steps = [
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
+  ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
@@ -27,6 +28,7 @@ const steps = [
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
   ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
   ['learning center and guided round in the page', 'node tests/round/learn-ui.mjs'],
+  ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
 ];
 let failed = 0;
