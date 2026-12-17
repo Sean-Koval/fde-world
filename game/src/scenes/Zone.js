@@ -12,6 +12,7 @@ import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
 import { YARD_LAYOUT } from './zone-yard.js';
+import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -22,11 +23,11 @@ const POND = { x0: 4, x1: 8, y0: 14, y1: 18 };
 const TOWER_BASE = { x: 20 * T + 8, y: 12 * T }; // centre x, bottom y
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 const KEEPER_LINES = [
-  'I keep the Spire. Get three of four questions right on a floor and the stairs open.',
+  'I keep the Spire. Each floor has a master with four questions. Get three right and the stairs open.',
   'Floors 1 to 4 are basics. 5 to 8 are evals and stats. 9 to 12 are safety and judgment.',
-  'Every fourth floor is a landing with a mixed boss: one question from each kind of drill.',
-  'Missed a floor? Come back any time. The questions change each time you climb.',
-  'Normal floors count toward your skill map, the same as a drill in your Career.',
+  'Every fourth floor is a landing with a boss: one question from each kind of drill.',
+  'There is a lift just inside. It goes to any floor you have reached, so you never climb twice.',
+  'Missed a floor? Talk to its master again. The questions change each time.',
 ];
 
 // Ground for one tile of the zone.
@@ -58,35 +59,44 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master' };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
 
-  init(data) { this.zoneId = (data && data.id) || 'spire'; this.L = LAYOUTS[this.zoneId] || LAYOUTS.spire; }
+  // data: { id, floor, from }. floor > 0 inside the Spire is a room per floor (zone-spire.js); from says where you came from.
+  init(data) {
+    this.zoneId = (data && data.id) || 'spire';
+    this.floor = this.zoneId === 'spire' ? Math.max(0, Math.min(TOP, (data && data.floor) | 0)) : 0;
+    this.from = (data && data.from) || null;
+    this.L = this.floor ? SPIRE_FLOOR_LAYOUT : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
+    this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
+    this.tower = null; this.gate = null; this.master = null; this.cheer = false;
+  }
 
   create() {
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
-    this.buildGround();
+    if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
+    else this.buildGround();
     this.L.landmark(this);
     this.buildProps();
-    this.buildSigns();
+    if (this.props.some(p => p.name === 'signpost')) this.buildSigns();
     this.L.guide(this);
     this.buildPlayer();
     this.buildCamera();
     this.buildInput();
-    this.night = this.add.rectangle(0, 0, ZW * T, ZH * T, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = this.add.rectangle(0, 0, this.W * T, this.H * T, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
     off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
-    off.push(bus.on('tower:progress', () => { if (this.sys.isActive() && this.tower) { loadTower(); this.drawWindows(); } }));
+    off.push(bus.on('tower:progress', () => { if (!this.sys.isActive()) return; loadTower(); if (this.tower) this.drawWindows(); if (this.floor) this.L.refresh?.(this); }));
     off.push(bus.on('yard:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('spire-master'); });
     world.zone = this;
-    world.hud?.hint(this.L.hint(world.touch), 5000);
+    if (this.from !== 'inside' && !(this.floor && (this.from === 'below' || this.from === 'above'))) world.hud?.hint(this.L.hint(world.touch, this), 5000);
   }
 
   // ------------------------------------------------------------------ build
@@ -169,7 +179,7 @@ export class ZoneScene extends Phaser.Scene {
     this.litCount = TOWER.top;
   }
   buildProps() {
-    this.props = this.L.props();
+    this.props = this.L.props(this);
     for (const p of this.props) {
       const f = frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -211,20 +221,20 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildPlayer() {
     const key = ensurePlayer(this);
-    const { x, y, facing } = this.L.spawn;
+    const { x, y, facing } = typeof this.L.spawn === 'function' ? this.L.spawn(this, this.from) : this.L.spawn;
     const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
     p.body.setSize(10, 6).setOffset(3, 25);
     p.setCollideWorldBounds(true);
     p.play(`${key}_idle_${facing}`);
     this.player = p; this.pkey = key; this.facing = facing;
     this.physics.add.collider(p, this.colliders);
-    this.physics.add.collider(p, this.layer);
+    if (this.layer) this.physics.add.collider(p, this.layer);
     this.target = null;
   }
   buildCamera() {
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, ZW * T, ZH * T);
     cam.setRoundPixels(true);
+    if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
     cam.centerOn(this.player.x, this.player.y);
@@ -234,7 +244,12 @@ export class ZoneScene extends Phaser.Scene {
   onResize() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    cam.setZoom(chooseZoom(width, height, 'city'));
+    const zoom = chooseZoom(width, height, 'city');
+    cam.setZoom(zoom);
+    // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
+    const ww = this.W * T, wh = this.H * T, vw = width / zoom, vh = height / zoom;
+    const bx = ww < vw ? (ww - vw) / 2 : 0, by = wh < vh ? (wh - vh) / 2 : 0;
+    cam.setBounds(bx, by, Math.max(ww, vw), Math.max(wh, vh));
   }
   buildInput() {
     const KC = Phaser.Input.Keyboard.KeyCodes;
@@ -303,6 +318,7 @@ export class ZoneScene extends Phaser.Scene {
     p.setDepth(p.y);
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
+    this.L.update?.(this, dt);
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
@@ -335,6 +351,7 @@ export class ZoneScene extends Phaser.Scene {
   checkExit() {
     const p = this.player;
     if (this.arriveT > 0 || this.leaving) return;
+    if (this.L.exit === 'none') { this.L.exitCheck?.(this); return; }
     if (this.L.exit === 'west' ? (p.x < 6 && p.body.velocity.x < -5) : (p.y > ZH * T - 6 && p.body.velocity.y > 5)) this.leave();
   }
   info(spot) { return this.L.info(this, spot); }
@@ -350,12 +367,21 @@ export class ZoneScene extends Phaser.Scene {
     world.hud?.say(this, g.s, { key: speaker, name, text: line });
   }
   spireInfo(spot) {
-    if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO CLIMB' : 'E / ENTER' };
+    if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO GO IN' : 'E TO GO IN' };
     return { title: 'Keeper of the Spire', status: 'Has a word about the tower.', cls: 'done', key: world.touch ? 'TAP TO TALK' : 'E TO TALK' };
   }
   spireInteract(spot) {
-    if (spot.kind === 'tower') { sfx('door'); this.player.body.setVelocity(0, 0); this.target = null; bus.emit('hud:tower', {}); return; }
+    if (spot.kind === 'tower') { this.goFloor(1, 'outside'); return; }
     this.talk(this.keeper, KEEPER_LINES, 'spire-keeper', 'Keeper of the Spire');
+  }
+  stopMoving() { this.player.body.setVelocity(0, 0); this.target = null; }
+  // Into the tower, between its floors, and back out (floor 0 is the park outside). The director does the iris.
+  goFloor(n, from) {
+    if (this.leaving) return;
+    this.leaving = true; this.stopMoving();
+    world.hud?.hidePrompt(); world.hud?.hush('spire-master'); world.hud?.hush('spire-keeper');
+    sfx(from === 'outside' || from === 'inside' ? 'door' : 'step', { vol: 0.5 });
+    bus.emit('zone:goto', { id: 'spire', floor: n, from });
   }
   leave() {
     if (this.leaving) return;
@@ -382,14 +408,15 @@ export class ZoneScene extends Phaser.Scene {
   }
   // Same light as the city: the city keeps world.darkness up to date from the clock.
   updateDarkness() {
-    const dark = Math.min(0.85, world.darkness || 0);
+    const dark = Math.min(0.85, world.darkness || 0) * (this.L.indoor ? 0.5 : 1);
     const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
     let c;
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
     this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
-    for (const l of this.lamps) { l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
+    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
   }
   applyMotion() {
@@ -400,13 +427,13 @@ export class ZoneScene extends Phaser.Scene {
 // The Spire's layout. The methods that draw it live on the scene (buildTower, buildKeeper) so tests can reach them.
 const SPIRE_LAYOUT = {
   exit: 'south',
-  spawn: { x: 20 * T + 8, y: ZH * T - 18, facing: 'up' },
+  spawn: (z, from) => from === 'inside' ? { x: TOWER_BASE.x, y: TOWER_BASE.y + 14, facing: 'down' } : { x: 20 * T + 8, y: ZH * T - 18, facing: 'up' },
   setup: () => loadTower(),
   tile: zoneTile,
   props: zoneProps,
   landmark: z => z.buildTower(),
   guide: z => z.buildKeeper(),
-  hint: touch => touch ? 'The Spire. Walk up to the door and tap to climb. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to climb. Walk off the bottom edge to go back.',
+  hint: touch => touch ? 'The Spire. Walk up to the door and tap to go in. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to go in. Walk off the bottom edge to go back.',
   spots: z => [{ kind: 'tower', door: z.tower.door, top: z.tower.top + 140 }, { kind: 'keeper', door: z.keeper.door }],
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),

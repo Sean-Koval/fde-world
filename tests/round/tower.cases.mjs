@@ -1,7 +1,7 @@
 // The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine } from '../../game/src/core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf } from '../../game/src/core/tower.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -23,6 +23,17 @@ export async function run(assert) {
     if (f.boss) ok(f.kinds.length === 4 && f.kinds.every(k => kinds.has(k)) && new Set(f.kinds).size >= 3, `boss ${f.n} mixes known drill kinds`);
     else ok(kinds.has(f.kind), `floor ${f.n} uses a known drill kind`);
   }
+  // every floor has a master with all their lines, and boss floors have boss masters
+  const ids = new Set();
+  for (const f of FLOORS) {
+    const m = masterOf(f.n);
+    ok(m && m.id && m.name && m.title && m.greet && m.intro && m.cleared && m.failed, `floor ${f.n} has a master with every line`);
+    ok(m.right.length === 3 && m.wrong.length === 3, `floor ${f.n}'s master reacts three ways to right and wrong answers`);
+    ok(!!m.boss === !!f.boss, `floor ${f.n}'s master is a boss only on a boss floor`);
+    ok(themeOf(f.n) && themeOf(f.n).wall, `floor ${f.n} has a theme`);
+    ids.add(m.id);
+  }
+  ok(ids.size === 12 && Object.keys(MASTERS).length === 12, 'twelve different masters');
   ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 

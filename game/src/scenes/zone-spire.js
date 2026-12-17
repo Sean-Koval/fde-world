@@ -1,0 +1,377 @@
+// Inside the Spire: one room per floor, the same Zone scene with a baked room instead of a tile map.
+// Each floor has a floor master behind a lectern (talk to them to take the floor's four questions), a lift to any
+// floor you have reached, stairs up (barred until you clear the floor) and stairs down (floor 1 has the front door).
+// The look follows the band (basics, evals, safety) and the windows show the view rising as you climb.
+import Phaser from 'phaser';
+import { bus } from '../bus.js';
+import { A, ensurePerson } from '../world/assets.js';
+import { world } from '../world/state.js';
+import { sfx } from '../audio/audio.js';
+import { makeCanvas, hash2, shade, mulberry32 } from '../world/util.js';
+import { drawText, textWidth } from '../world/pixelfont.js';
+import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun } from '../core/tower.js';
+
+const T = 16;
+export const ROOM = { w: 24, h: 16 };              // tiles: 384 x 256 px
+const RW = ROOM.w * T, RH = ROOM.h * T;
+const NIGHT_DEPTH = 9000;
+const WALL = 64;                                     // back wall height in px
+const SIDE = 12;                                     // side wall width
+const FRONT = RH - 12;                               // top of the front wall
+const CX = RW / 2;
+export const SPOTS = {
+  lift: { x: 44, y: WALL + 2 },
+  up: { x: 336, y: WALL + 2 },
+  down: { x: 44, y: 170 },
+  master: { x: CX, y: 118 },
+  door: { x: CX, y: FRONT - 18 },
+};
+const LIFT = { x0: 22, x1: 66 };
+const STAIRS_UP = { x0: 312, x1: 360, y0: 10 };
+const WELL = { x0: 20, x1: 68, y0: 196 };
+const DOOR_GAP = { x0: CX - 16, x1: CX + 16 };
+const WINDOWS = [{ x: 88, y: 14, w: 40, h: 32 }, { x: 256, y: 14, w: 40, h: 32 }];
+const SCONCES = [{ x: 142, y: 24 }, { x: 242, y: 24 }];
+const MASTER_AT = { x: CX, y: 104 };
+const greeted = new Set();                           // floors whose master has said hello this session
+
+const rectOn = (ctx) => (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+
+function drawFloor(ctx, th) {
+  const rect = rectOn(ctx);
+  const y0 = WALL, y1 = FRONT;
+  if (th.floorKind === 'planks') {
+    for (let y = y0, row = 0; y < y1; y += 8, row++) {
+      let x = SIDE - ((row * 13) % 40);
+      while (x < RW - SIDE) {
+        const len = 32 + (hash2(x + 3, row) % 3) * 8;
+        const base = (hash2(x, row) % 2) ? th.floorA : th.floorB;
+        rect(shade(base, ((hash2(row, x) % 5) - 2) * 0.03), x, y, len, 8);
+        rect(shade(base, 0.12), x, y, len, 1);
+        rect(shade(base, -0.35), x + len - 1, y, 1, 8);
+        x += len;
+      }
+      rect(shade(th.floorB, -0.4), SIDE, y + 7, RW - SIDE * 2, 1);
+    }
+  } else if (th.floorKind === 'parquet') {
+    for (let y = y0; y < y1; y += 16) for (let x = SIDE; x < RW - SIDE; x += 16) {
+      const flip = ((x / 16) + (y / 16)) % 2;
+      for (let k = 0; k < 4; k++) {
+        const col = shade(k % 2 ? th.floorA : th.floorB, ((hash2(x + k, y) % 3) - 1) * 0.04);
+        if (flip) { rect(col, x + k * 4, y, 4, 16); rect(shade(col, -0.3), x + k * 4 + 3, y, 1, 16); }
+        else { rect(col, x, y + k * 4, 16, 4); rect(shade(col, -0.3), x, y + k * 4 + 3, 16, 1); }
+      }
+    }
+  } else {
+    for (let y = y0, row = 0; y < y1; y += 16, row++) for (let x = SIDE - (row % 2) * 8; x < RW - SIDE; x += 16) {
+      const col = shade((hash2(x, y) % 2) ? th.floorA : th.floorB, ((hash2(y, x) % 5) - 2) * 0.04);
+      rect(col, x, y, 16, 16); rect(shade(col, 0.14), x + 1, y + 1, 14, 1);
+      rect(shade(th.floorB, -0.45), x, y + 15, 16, 1); rect(shade(th.floorB, -0.45), x + 15, y, 1, 16);
+    }
+  }
+  // soft shadow under the back wall
+  for (let k = 0; k < 6; k++) rect(`rgba(11,12,20,${0.28 - k * 0.045})`, SIDE, y0 + k, RW - SIDE * 2, 1);
+}
+
+function drawRug(ctx, th, boss) {
+  const rect = rectOn(ctx);
+  const x = CX - 48, y = 90, w = 96, h = 92;
+  rect('#0b0c14', x - 1, y - 1, w + 2, h + 2); rect(th.rug, x, y, w, h);
+  rect(th.trim, x + 3, y + 3, w - 6, 1); rect(th.trim, x + 3, y + h - 4, w - 6, 1); rect(th.trim, x + 3, y + 3, 1, h - 6); rect(th.trim, x + w - 4, y + 3, 1, h - 6);
+  for (let yy = y + 8; yy < y + h - 8; yy += 8) for (let xx = x + 8 + ((yy - y) % 16 ? 4 : 0); xx < x + w - 8; xx += 8) rect(shade(th.rug, 0.22), xx, yy, 2, 2);
+  for (let xx = x + 2; xx < x + w - 2; xx += 4) { rect(shade(th.trim, -0.2), xx, y - 3, 2, 2); rect(shade(th.trim, -0.2), xx, y + h + 1, 2, 2); } // fringe
+  if (boss) { // the landing's emblem: a ring with a star
+    const cx = CX, cy = y + h / 2 + 8;
+    for (let a = 0; a < 64; a++) { const t = (a / 64) * Math.PI * 2; rect(th.trim, Math.round(cx + Math.cos(t) * 22), Math.round(cy + Math.sin(t) * 14), 2, 2); }
+    rect(th.trim, cx - 1, cy - 8, 2, 16); rect(th.trim, cx - 8, cy - 1, 16, 2); rect(shade(th.trim, 0.3), cx - 3, cy - 3, 6, 6);
+  }
+}
+
+// What a window shows: the city close by on the lower floors, rooftops and clouds in the middle, sky at the top.
+function drawView(ctx, wx, wy, w, h, n, salt) {
+  const rect = rectOn(ctx);
+  const high = n >= 10;
+  const sky = high ? ['#1d2a5e', '#2c3f86', '#4a62b0'] : n >= 7 ? ['#6fa8e8', '#92c0f0', '#bcdcf8'] : ['#8fc4f4', '#acd4f6', '#d2e8fa'];
+  for (let i = 0; i < h; i++) rect(sky[Math.min(2, Math.floor(i / h * 3))], wx, wy + i, w, 1);
+  const r = mulberry32(n * 97 + salt);
+  if (high) {
+    for (let i = 0; i < 9; i++) rect(r() < 0.3 ? '#ffe9a8' : '#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.6), 1, 1);
+    if (n === TOP && salt) { rect('#f6e7b0', wx + w - 12, wy + 5, 6, 6); rect('#fff7d6', wx + w - 11, wy + 6, 3, 3); }
+    // a sea of cloud below
+    for (let x = 0; x < w; x += 6) { const cy = wy + h - 9 + Math.floor(r() * 3); rect('#e6ecf8', wx + x, cy, 8, wy + h - cy); rect('#ffffff', wx + x + 1, cy, 5, 1); }
+    return;
+  }
+  // skyline: the horizon sinks as you climb
+  const base = wy + h, top = wy + Math.round(h * (0.25 + Math.min(0.7, (n - 1) * 0.11)));
+  const cols = ['#5b5f78', '#6a6e8a', '#4e5268', '#7a6e8a', '#5e6e7e'];
+  for (let x = 0; x < w;) {
+    const bw = 4 + Math.floor(r() * 6), bh = Math.max(2, Math.floor((base - top) * (0.4 + r() * 0.6)));
+    const col = cols[Math.floor(r() * cols.length)];
+    rect(col, wx + x, base - bh, Math.min(bw, w - x), bh); rect(shade(col, 0.15), wx + x, base - bh, Math.min(bw, w - x), 1);
+    for (let yy = base - bh + 2; yy < base - 1; yy += 3) for (let xx = x + 1; xx < Math.min(x + bw, w) - 1; xx += 2) if (r() < 0.35) rect('#f2d68a', wx + xx, yy, 1, 1);
+    x += bw;
+  }
+  if (n >= 4) { // clouds drifting past
+    const cy = wy + 4 + Math.floor(r() * 8), cx = wx + Math.floor(r() * (w - 14));
+    rect('#ffffff', cx, cy, 12, 3); rect('#ffffff', cx + 3, cy - 2, 6, 2); rect('#dfe9f6', cx, cy + 3, 12, 1);
+    if (n >= 7) { const c2 = wx + Math.floor(r() * (w - 16)); rect('#f4f8ff', c2, wy + h - 10, 16, 3); rect('#f4f8ff', c2 + 4, wy + h - 12, 7, 2); }
+  }
+}
+
+function drawBackWall(ctx, n, th, f) {
+  const rect = rectOn(ctx);
+  rect('#0b0c14', 0, 0, RW, 6);
+  rect(th.wall, 0, 6, RW, WALL - 6);
+  for (let x = SIDE; x < RW; x += 24) rect(shade(th.wall, -0.08), x, 6, 1, WALL - 26); // panel seams
+  rect(shade(th.wall, 0.12), 0, 6, RW, 2);
+  rect(th.wallDark, 0, WALL - 20, RW, 16);                                          // wainscot
+  rect(shade(th.wallDark, 0.15), 0, WALL - 20, RW, 1);
+  for (let x = SIDE + 6; x < RW; x += 24) rect(shade(th.wallDark, -0.15), x, WALL - 17, 14, 10);
+  rect(th.trim, 0, WALL - 21, RW, 1);
+  rect('#2a1e16', 0, WALL - 4, RW, 4);                                              // skirting
+  // windows
+  WINDOWS.forEach((wd, i) => {
+    rect('#0b0c14', wd.x - 2, wd.y - 2, wd.w + 4, wd.h + 4);
+    drawView(ctx, wd.x, wd.y, wd.w, wd.h, n, i);
+    rect('#0b0c14', wd.x + wd.w / 2 - 1, wd.y, 2, wd.h); rect('#0b0c14', wd.x, wd.y + wd.h / 2 - 1, wd.w, 2);
+    rect('rgba(255,255,255,0.18)', wd.x + 2, wd.y + 2, 3, 8);
+    rect(th.trim, wd.x - 3, wd.y + wd.h + 2, wd.w + 6, 2); rect(shade(th.trim, -0.35), wd.x - 3, wd.y + wd.h + 4, wd.w + 6, 1);
+  });
+  // name plate
+  const l1 = `FLOOR ${n}`, l2 = f.name.toUpperCase();
+  const pw = Math.max(textWidth(l1), textWidth(l2)) + 14, px = Math.round(CX - pw / 2), py = 10;
+  rect('#0b0c14', px - 1, py - 1, pw + 2, 22); rect('#23243a', px, py, pw, 20); rect(th.trim, px, py, pw, 2);
+  drawText(ctx, l1, Math.round(CX - textWidth(l1) / 2), py + 5, th.trim);
+  drawText(ctx, l2, Math.round(CX - textWidth(l2) / 2), py + 12, '#f4f1e8');
+  if (f.boss) { // banners either side of the plate on a landing
+    for (const bx of [px - 16, px + pw + 6]) { rect('#0b0c14', bx - 1, 8, 12, 30); rect('#a8323c', bx, 9, 10, 26); rect(th.trim, bx, 9, 10, 2); rect('#0b0c14', bx + 4, 31, 2, 4); rect(th.trim, bx + 3, 17, 4, 4); }
+  }
+  // sconces (their glow is added by the scene)
+  for (const s of SCONCES) { rect('#0b0c14', s.x - 3, s.y, 6, 8); rect('#3b3d4c', s.x - 2, s.y + 1, 4, 6); rect('#f2c14e', s.x - 1, s.y - 3, 2, 3); rect('#fff1b8', s.x, s.y - 2, 1, 1); }
+  // the lift
+  rect('#0b0c14', LIFT.x0, 12, LIFT.x1 - LIFT.x0, WALL - 12);
+  rect('#5f6378', LIFT.x0 + 1, 13, LIFT.x1 - LIFT.x0 - 2, WALL - 14);
+  rect('#0b0c14', LIFT.x0 + 4, 22, LIFT.x1 - LIFT.x0 - 8, WALL - 22);
+  const dw = (LIFT.x1 - LIFT.x0 - 10) / 2;
+  for (const dx of [LIFT.x0 + 5, LIFT.x0 + 5 + dw]) { rect('#9aa0b8', dx, 23, dw, WALL - 24); rect('#b9bfd4', dx + 1, 24, 2, WALL - 27); rect('#7a7f95', dx + dw - 2, 23, 1, WALL - 24); }
+  rect('#0b0c14', CXof(LIFT) - 7, 14, 14, 7); drawText(ctx, String(n), CXof(LIFT) - Math.floor(textWidth(String(n)) / 2), 15, '#f08a4b');
+  rect('#0b0c14', LIFT.x1 + 1, 34, 5, 9); rect('#c9c3b0', LIFT.x1 + 2, 35, 3, 7); rect('#f08a4b', LIFT.x1 + 3, 36, 1, 2); rect('#8fd0ff', LIFT.x1 + 3, 39, 1, 2);
+  // stairs up, or the top floor's alcove
+  const s = STAIRS_UP;
+  rect('#0b0c14', s.x0 - 2, s.y0 - 2, s.x1 - s.x0 + 4, WALL - s.y0 + 2);
+  if (n < TOP) {
+    const steps = 6, sh = (WALL - s.y0) / steps;
+    for (let i = 0; i < steps; i++) {
+      const y = WALL - (i + 1) * sh, k = i / steps;
+      rect(shade(th.floorA, -0.1 - k * 0.55), s.x0, y, s.x1 - s.x0, sh);
+      rect(shade(th.floorA, 0.1 - k * 0.55), s.x0, y, s.x1 - s.x0, 2);
+    }
+    rect('#2a1e16', s.x0, s.y0, 3, WALL - s.y0); rect('#2a1e16', s.x1 - 3, s.y0, 3, WALL - s.y0);       // rails
+    rect(th.trim, s.x0 + 1, s.y0, 1, WALL - s.y0); rect(th.trim, s.x1 - 2, s.y0, 1, WALL - s.y0);
+  } else {
+    drawView(ctx, s.x0, s.y0, s.x1 - s.x0, WALL - s.y0 - 4, TOP, 7);
+    rect(th.trim, s.x0, WALL - 6, s.x1 - s.x0, 2);
+    const lab = 'TOP'; drawText(ctx, lab, Math.round((s.x0 + s.x1) / 2 - textWidth(lab) / 2), WALL - 14, '#0b0c14');
+  }
+}
+function CXof(r) { return Math.round((r.x0 + r.x1) / 2); }
+
+function drawShell(ctx, n, th) {
+  const rect = rectOn(ctx);
+  rect('#0b0c14', 0, 0, SIDE, RH); rect(shade(th.wallDark, -0.35), 2, 6, SIDE - 4, RH - 8);
+  rect('#0b0c14', RW - SIDE, 0, SIDE, RH); rect(shade(th.wallDark, -0.35), RW - SIDE + 2, 6, SIDE - 4, RH - 8);
+  rect('#0b0c14', 0, FRONT, RW, RH - FRONT); rect(shade(th.wallDark, -0.25), 2, FRONT + 2, RW - 4, RH - FRONT - 4);
+  rect(th.trim, SIDE, FRONT, RW - SIDE * 2, 1);
+  if (n === 1) { // the front door: a gap with a mat and daylight on the floor
+    rect(shade(th.floorA, 0.05), DOOR_GAP.x0, FRONT, DOOR_GAP.x1 - DOOR_GAP.x0, RH - FRONT);
+    rect('rgba(255,236,170,0.18)', DOOR_GAP.x0, FRONT - 22, DOOR_GAP.x1 - DOOR_GAP.x0, 22);
+    rect('#0b0c14', DOOR_GAP.x0 - 2, FRONT - 1, 2, RH - FRONT + 1); rect('#0b0c14', DOOR_GAP.x1, FRONT - 1, 2, RH - FRONT + 1);
+    rect('#5a3a26', CX - 12, FRONT - 10, 24, 9); rect('#6e4a30', CX - 11, FRONT - 9, 22, 7);
+    for (let x = CX - 10; x < CX + 10; x += 3) rect('#4a2e1e', x, FRONT - 8, 1, 5);
+  }
+  if (n > 1) { // the stairwell down
+    const w = WELL;
+    rect('#0b0c14', w.x0 - 2, w.y0 - 2, w.x1 - w.x0 + 4, FRONT - w.y0 + 2);
+    const steps = 6, sh = (FRONT - w.y0) / steps;
+    for (let i = 0; i < steps; i++) { const y = w.y0 + i * sh, k = i / steps; rect(shade(th.floorA, -0.05 - k * 0.6), w.x0, y, w.x1 - w.x0, sh); rect(shade(th.floorA, 0.12 - k * 0.6), w.x0, y, w.x1 - w.x0, 1); }
+    rect('#2a1e16', w.x0 - 4, w.y0 - 6, w.x1 - w.x0 + 8, 4); rect(th.trim, w.x0 - 4, w.y0 - 6, w.x1 - w.x0 + 8, 1);   // railing
+    rect('#2a1e16', w.x1 + 1, w.y0 - 6, 3, FRONT - w.y0 + 6); rect(th.trim, w.x1 + 1, w.y0 - 6, 1, FRONT - w.y0 + 6);
+    for (let x = w.x0; x < w.x1; x += 8) rect('#2a1e16', x, w.y0 - 2, 2, 3);
+  }
+}
+
+function roomTexture(z, n) {
+  const key = `spire_room_${n}`;
+  if (z.textures.exists(key)) return key;
+  const th = themeOf(n), f = floorOf(n);
+  const [c, ctx] = makeCanvas(RW, RH);
+  drawFloor(ctx, th);
+  drawRug(ctx, th, !!f.boss);
+  drawShell(ctx, n, th);
+  drawBackWall(ctx, n, th, f);
+  z.textures.addCanvas(key, c);
+  return key;
+}
+
+function lecternTexture(z, n) {
+  const th = themeOf(n), key = `spire_lectern_${th.floorKind}`;
+  if (z.textures.exists(key)) return key;
+  const [c, ctx] = makeCanvas(30, 18); const rect = rectOn(ctx);
+  rect('#0b0c14', 0, 0, 30, 18); rect('#6e4a30', 1, 1, 28, 16); rect('#8a5a36', 1, 1, 28, 3); rect(th.trim, 1, 4, 28, 1);
+  rect('#5a3a26', 4, 7, 22, 8); rect('#0b0c14', 14, 8, 2, 6); rect('#f4f1e8', 6, 1, 8, 2); rect('#e8e0c8', 16, 1, 8, 2);
+  z.textures.addCanvas(key, c);
+  return key;
+}
+
+function gateTexture(z) {
+  const key = 'spire_gate';
+  if (z.textures.exists(key)) return key;
+  const w = STAIRS_UP.x1 - STAIRS_UP.x0, h = WALL - STAIRS_UP.y0;
+  const [c, ctx] = makeCanvas(w, h); const rect = rectOn(ctx);
+  rect('#0b0c14', 0, 0, w, 3); rect('#0b0c14', 0, h - 3, w, 3);
+  rect('#3b3d4c', 1, 1, w - 2, 1); rect('#3b3d4c', 1, h - 2, w - 2, 1);
+  for (let x = 2; x < w - 1; x += 6) { rect('#0b0c14', x, 0, 3, h); rect('#7a7f95', x + 1, 1, 1, h - 2); }
+  rect('#0b0c14', w / 2 - 5, h / 2 - 5, 10, 10); rect('#b8902e', w / 2 - 4, h / 2 - 4, 8, 8); rect('#0b0c14', w / 2 - 1, h / 2 - 2, 2, 4);
+  z.textures.addCanvas(key, c);
+  return key;
+}
+
+// Furniture from the props atlas, by band. Kept clear of the lift, stairs, lectern and door (the test checks this).
+export function roomProps(n) {
+  const out = [];
+  const add = (name, x, y) => out.push({ name, x, y });
+  add('plant_pot', 80, WALL + 14); add('plant_pot', 304, WALL + 14);
+  if (n <= 4) { add('bookshelf', 30, 126); add('water_cooler', 356, 128); add('bench', 346, 180); }
+  else if (n <= 8) { add('bookshelf', 30, 126); add('desk_computer', 348, 126); add('chair', 348, 146); add('whiteboard', 348, 196); }
+  else { add('whiteboard', 32, 128); add('sofa', 346, 140); add('plant_pot', 360, 196); }
+  if (n === 1) { add('sofa', 46, 232); add('plant_pot', CX - 28, 238); add('plant_pot', CX + 28, 238); add('bench', 290, 236); }
+  else { add('bench', 112, 236); add('bench', 272, 236); }
+  return out;
+}
+
+function buildMaster(z, n) {
+  const m = masterOf(n);
+  let spec; try { spec = A.people.lookFor(m.id, m.title, { seed: m.seed }); } catch (e) { spec = null; }
+  const key = ensurePerson(z, `ppl_${m.id}`, spec || A.people.lookFor(m.id, ''));
+  const s = z.add.sprite(MASTER_AT.x, MASTER_AT.y, key, 0).setOrigin(0.5, 1).setDepth(MASTER_AT.y);
+  s.play(`${key}_idle_down`);
+  z.master = { s, key, m, line: 0, door: SPOTS.master };
+  z.add.image(CX, MASTER_AT.y + 14, lecternTexture(z, n)).setOrigin(0.5, 1).setDepth(MASTER_AT.y + 14);
+  z.addStatic(CX - 15, MASTER_AT.y - 4, 30, 18);
+}
+
+function masterSay(z, text) {
+  const g = z.master; if (!g) return;
+  sfx('blip', { speaker: 'spire-master' });
+  g.s.play(`${g.key}_idle_${Math.abs(z.player.x - g.s.x) < 24 ? 'down' : z.player.x < g.s.x ? 'left' : 'right'}`, true);
+  world.hud?.say(z, g.s, { key: 'spire-master', name: `${g.m.name}, ${g.m.title}`, text });
+}
+
+function drawGate(z) {
+  loadTower();
+  const n = z.floor, open = n <= TOWER.top || n >= TOP;
+  if (n >= TOP) return;
+  if (!z.gate) {
+    z.gate = z.add.image(STAIRS_UP.x0, STAIRS_UP.y0, gateTexture(z)).setOrigin(0, 0).setDepth(-9);
+    z.gateBody = z.addStatic(STAIRS_UP.x0, WALL - 2, STAIRS_UP.x1 - STAIRS_UP.x0, 4);
+  }
+  if (open && z.gate.visible && z.gateShut) {
+    z.gateShut = false;
+    if (world.reducedMotion || !z.sys.isActive()) z.gate.setVisible(false);
+    else z.tweens.add({ targets: z.gate, y: STAIRS_UP.y0 - 40, alpha: 0, duration: 700, ease: 'Sine.easeIn', onComplete: () => z.gate.setVisible(false) });
+  } else if (!open) { z.gateShut = true; z.gate.setVisible(true).setAlpha(1).setY(STAIRS_UP.y0); }
+  else z.gate.setVisible(false);
+}
+
+export const SPIRE_FLOOR_LAYOUT = {
+  size: ROOM,
+  exit: 'none',
+  indoor: true,
+  setup: z => loadTower(),
+  spawn(z, from) {
+    if (from === 'outside') return { x: CX, y: FRONT - 6, facing: 'up' };
+    if (from === 'below') return { x: SPOTS.down.x, y: SPOTS.down.y + 14, facing: 'right' };
+    if (from === 'above') return { x: SPOTS.up.x, y: WALL + 20, facing: 'down' };
+    return { x: SPOTS.lift.x, y: WALL + 20, facing: 'down' };
+  },
+  ground(z) {
+    const n = z.floor;
+    z.add.image(0, 0, roomTexture(z, n)).setOrigin(0, 0).setDepth(-10);
+    z.addStatic(0, 0, RW, WALL - 2);                       // back wall
+    z.addStatic(0, 0, SIDE, RH); z.addStatic(RW - SIDE, 0, SIDE, RH);
+    if (n === 1) { z.addStatic(0, FRONT + 2, DOOR_GAP.x0, RH - FRONT); z.addStatic(DOOR_GAP.x1, FRONT + 2, RW - DOOR_GAP.x1, RH - FRONT); }
+    else { z.addStatic(0, FRONT + 2, RW, RH - FRONT); z.addStatic(WELL.x0 - 4, WELL.y0 - 4, WELL.x1 - WELL.x0 + 8, FRONT - WELL.y0 + 6); }
+  },
+  props: z => roomProps(z.floor),
+  landmark(z) {
+    drawGate(z);
+    for (const s of SCONCES) {
+      const glow = z.add.image(s.x, s.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.6).setAlpha(0);
+      z.lamps.push({ glow, pool: null, sconce: true });
+    }
+  },
+  guide(z) {
+    buildMaster(z, z.floor);
+    const n = z.floor;
+    if (!greeted.has(n)) {
+      greeted.add(n);
+      z.time.delayedCall(world.reducedMotion ? 200 : 650, () => { if (z.sys.isActive() && !document.body.classList.contains('rd-sheet-open')) masterSay(z, z.master.m.greet); });
+    }
+  },
+  refresh(z) {
+    const wasShut = z.gateShut;
+    drawGate(z);
+    if (wasShut && !z.gateShut) { sfx('levelup'); z.cheer = true; }
+  },
+  update(z) {
+    if (z.cheer && !document.body.classList.contains('rd-sheet-open')) {
+      z.cheer = false;
+      masterSay(z, z.floor >= TOP ? 'That is the top. The whole Spire is yours.' : `The stairs are open. Floor ${z.floor + 1} is waiting.`);
+    }
+  },
+  exitCheck(z) { // floor 1: walking out of the front door
+    const p = z.player;
+    if (z.floor === 1 && p.y > RH - 5 && p.body.velocity.y > 5 && p.x > DOOR_GAP.x0 && p.x < DOOR_GAP.x1) z.goFloor(0, 'inside');
+  },
+  hint(touch, z) {
+    const m = masterOf(z.floor), f = floorOf(z.floor);
+    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's four questions.`;
+  },
+  spots(z) {
+    const n = z.floor;
+    const out = [{ kind: 'master', door: SPOTS.master, top: MASTER_AT.y - 30 }, { kind: 'lift', door: SPOTS.lift, top: 20 }];
+    if (n < TOP) out.push({ kind: 'up', door: SPOTS.up, top: 20 });
+    if (n > 1) out.push({ kind: 'down', door: SPOTS.down, top: WELL.y0 - 26 });
+    else out.push({ kind: 'door', door: SPOTS.door, top: FRONT - 30 });
+    return out;
+  },
+  info(z, spot) {
+    const n = z.floor, tap = world.touch, m = masterOf(n), f = floorOf(n);
+    if (spot.kind === 'master') {
+      const run = currentRun(), best = TOWER.best[n];
+      const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
+        : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of 4` : ''}. Ask again for practice.`
+          : `${floorLabel(f)}. Get ${CLEAR_AT} of 4 right to open the stairs.`;
+      return { title: `${m.name}, ${m.title}`, status, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+    }
+    if (spot.kind === 'lift') return { title: 'Lift', status: 'Rides to any floor you have reached.', cls: 'done', key: tap ? 'TAP TO RIDE' : 'E TO RIDE' };
+    if (spot.kind === 'up') {
+      if (n <= TOWER.top) return { title: `Stairs up to floor ${n + 1}`, status: floorOf(n + 1).name, cls: 'ok', key: tap ? 'TAP TO CLIMB' : 'E TO CLIMB' };
+      return { title: 'Stairs up', status: `Barred. Get ${CLEAR_AT} of 4 right with ${m.name} to open them.`, cls: 'done', key: tap ? 'TAP' : 'E' };
+    }
+    if (spot.kind === 'down') return { title: `Stairs down to floor ${n - 1}`, status: floorOf(n - 1).name, cls: 'done', key: tap ? 'TAP TO GO DOWN' : 'E TO GO DOWN' };
+    return { title: 'Front door', status: 'Back out to the park.', cls: 'done', key: tap ? 'TAP TO LEAVE' : 'E TO LEAVE' };
+  },
+  interact(z, spot) {
+    const n = z.floor;
+    if (spot.kind === 'master') { world.hud?.hush('spire-master'); sfx('blip'); z.stopMoving(); bus.emit('hud:tower', { floor: n }); return; }
+    if (spot.kind === 'lift') { sfx('door'); z.stopMoving(); bus.emit('hud:tower', { lift: n }); return; }
+    if (spot.kind === 'up') {
+      if (n <= TOWER.top) { z.goFloor(n + 1, 'below'); return; }
+      masterSay(z, `Not yet. The stairs open when you get ${CLEAR_AT} of my 4 questions right. Come and talk to me.`);
+      return;
+    }
+    if (spot.kind === 'down') { z.goFloor(n - 1, 'above'); return; }
+    z.goFloor(0, 'inside');
+  },
+};

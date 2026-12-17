@@ -19,3 +19,8 @@
 .wm-dir { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
 .wm-here { font-size: 11px; color: #f2c14e; }
 @media (max-width: 520px) { .wm-grid { grid-template-columns: 1fr; } .wm-cell.empty { display: none; } .wm-cell { min-height: 0; } }
+/* Inside the tower: the floor master above the question card. */
+.tw-master { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
+.tw-mn { font-weight: 700; }
+.tw-say { margin-top: 2px; line-height: 1.35; }
+.tw-floor.here { border-color: rgba(242,193,78,.7); }
