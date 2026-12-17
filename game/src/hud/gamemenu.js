@@ -84,7 +84,7 @@ export class GameMenu {
     window.addEventListener('keydown', this.onKey, true);
   }
   get isOpen() { return !!this.view; }
-  canOpen() { return (world.mode === 'city' || (world.mode === 'transition' && !!world.city?.stuckInDoor?.())) && world.look !== 'calm' && !!world.city && !document.body.classList.contains('rd-sheet-open'); }
+  canOpen() { return (world.mode === 'city' || world.mode === 'zone' || (world.mode === 'transition' && !!world.city?.stuckInDoor?.())) && world.look !== 'calm' && !!world.city && !document.body.classList.contains('rd-sheet-open'); }
   toggle() { if (this.view) this.close(); else this.open(); }
   close() {
     if (!this.view) return;
@@ -105,6 +105,7 @@ export class GameMenu {
       <div class="gm-grid">
         <button class="gm-item wide primary" data-a="resume">Resume</button>
         <button class="gm-item" data-a="map">Map<small>The whole city, with every company</small></button>
+        <button class="gm-item" data-a="world">World map<small>The zones past the ends of the roads</small></button>
         <button class="gm-item" data-a="board">Leaderboard<small>Your team's points</small></button>
         <button class="gm-item" data-a="character">Character<small>Change your name and look</small></button>
         <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
@@ -126,6 +127,7 @@ export class GameMenu {
       const a = b.dataset.a;
       if (a === 'resume') return this.close();
       if (a === 'map') return this.openMap(true);
+      if (a === 'world') { this.close(); return bus.emit('hud:worldmap', {}); }
       if (a === 'board') { this.close(); return bus.emit('hud:career', { tab: 'team' }); }
       if (a === 'character') { this.close(); return bus.emit('hud:career', { tab: 'profile' }); }
       if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
@@ -156,6 +158,7 @@ export class GameMenu {
   // ---------------------------------------------------------------- full map
   openMap(fromMenu = false) {
     if (!this.canOpen()) return;
+    if (world.mode === 'zone') { this.close(); bus.emit('hud:worldmap', {}); return; }
     const city = world.city;
     const labels = this.hud.miniLabels || [];
     const base = this.hud.miniBase;

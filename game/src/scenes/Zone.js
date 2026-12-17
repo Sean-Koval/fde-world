@@ -1,0 +1,383 @@
+// A side zone off the edge of the city. The first one is The Spire, north of the city: a question tower, its keeper,
+// a small park, and a path back south. Walking off the bottom edge returns you to the city road you left by.
+import Phaser from 'phaser';
+import { bus } from '../bus.js';
+import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { world, chooseZoom } from '../world/state.js';
+import { sfx } from '../audio/audio.js';
+import { makeCanvas, hash2 } from '../world/util.js';
+import { drawText, textWidth } from '../world/pixelfont.js';
+import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
+import * as FX from '../world/fx.js';
+
+export const ZW = 40, ZH = 28, T = 16;
+const WALK = 74, RUN = 128;
+const NIGHT_DEPTH = 9000;
+const PATH_X0 = 19, PATH_X1 = 21;        // the path from the south edge up to the plaza
+const PLAZA = { x0: 13, x1: 27, y0: 12, y1: 16 };
+const POND = { x0: 4, x1: 8, y0: 14, y1: 18 };
+const TOWER_BASE = { x: 20 * T + 8, y: 12 * T }; // centre x, bottom y
+const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
+const KEEPER_LINES = [
+  'I keep the Spire. Get three of four questions right on a floor and the stairs open.',
+  'Floors 1 to 4 are basics. 5 to 8 are evals and stats. 9 to 12 are safety and judgment.',
+  'Every fourth floor is a landing with a mixed boss: one question from each kind of drill.',
+  'Missed a floor? Come back any time. The questions change each time you climb.',
+  'Normal floors count toward your skill map, the same as a drill in your Career.',
+];
+
+// Ground for one tile of the zone.
+export function zoneTile(x, y) {
+  if (x >= PATH_X0 && x <= PATH_X1 && y > PLAZA.y1) return 'path';
+  if (x >= PLAZA.x0 && x <= PLAZA.x1 && y >= PLAZA.y0 && y <= PLAZA.y1) return (x === PLAZA.x0 || x === PLAZA.x1 || y === PLAZA.y1) ? 'plaza_trim' : 'plaza';
+  if (x >= POND.x0 && x <= POND.x1 && y >= POND.y0 && y <= POND.y1 && !((x === POND.x0 || x === POND.x1) && (y === POND.y0 || y === POND.y1))) return 'water';
+  if (x < 2 || x > ZW - 3 || y < 2) return 'grass_dark';
+  return hash2(x, y) % 9 === 0 ? 'grass_flowers' : 'grass';
+}
+
+// Props, one per tile, never two on the same tile or touching (the test checks this too).
+export function zoneProps() {
+  const out = [];
+  const add = (name, tx, ty) => out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 });
+  // a tree line round the edge, leaving the path open at the bottom
+  for (let x = 1; x < ZW - 1; x += 2) { add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1); }
+  for (let y = 4; y < ZH - 1; y += 3) { add('tree_round', 1, y); add('tree_pine', ZW - 2, y); }
+  for (let x = 4; x < ZW - 3; x += 3) if (x < PATH_X0 - 3 || x > PATH_X1 + 5) add(x % 2 ? 'tree_round' : 'tree_pine', x, ZH - 1);
+  // a few trees in the park
+  [[6, 7], [10, 4], [30, 5], [34, 9], [29, 21], [11, 23], [33, 24], [6, 22], [25, 3], [15, 6]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
+  // lamps along the path, on the grass either side
+  [[PATH_X0 - 1, 19], [PATH_X1 + 1, 19], [PATH_X0 - 1, 24], [PATH_X1 + 1, 24]].forEach(([x, y]) => add('lamp', x, y));
+  // plaza: benches at the corners, flower beds either side of the door
+  add('bench', 15, 15); add('bench', 25, 15); add('flower_bed', 16, 12); add('flower_bed', 24, 12); add('bin', 27, 17);
+  add('bush', 9, 13); add('bush', 10, 19);
+  add('signpost', PATH_X1 + 3, ZH - 2); // drawn by the scene, not from the props atlas
+  return out;
+}
+
+export class ZoneScene extends Phaser.Scene {
+  constructor() { super('Zone'); }
+
+  init(data) { this.zoneId = (data && data.id) || 'spire'; }
+
+  create() {
+    loadTower();
+    this.colliders = []; this.lamps = [];
+    this.buildGround();
+    this.buildTower();
+    this.buildProps();
+    this.buildSigns();
+    this.buildKeeper();
+    this.buildPlayer();
+    this.buildCamera();
+    this.buildInput();
+    this.night = this.add.rectangle(0, 0, ZW * T, ZH * T, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.updateDarkness();
+    this.arriveT = 0.7; this.leaving = false; this.active = null;
+    const off = [];
+    off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
+    off.push(bus.on('tower:progress', () => { if (this.sys.isActive()) { loadTower(); this.drawWindows(); } }));
+    off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); });
+    world.zone = this;
+    world.hud?.hint(world.touch ? 'The Spire. Walk up to the door and tap to climb. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to climb. Walk off the bottom edge to go back.', 5000);
+  }
+
+  // ------------------------------------------------------------------ build
+  buildGround() {
+    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: ZW, height: ZH });
+    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
+    const layer = map.createBlankLayer('ground', sets, 0, 0);
+    this.ground = [];
+    for (let y = 0; y < ZH; y++) { this.ground.push([]); for (let x = 0; x < ZW; x++) { const n = zoneTile(x, y); this.ground[y].push(n); layer.putTileAt(tileGid(n, x, y), x, y); } }
+    layer.setCollision(tileGidsFor('water'));
+    for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) if (zoneTile(x, y) === 'water') { const t = layer.getTileAt(x, y); if (t) t.setCollision(true); }
+    layer.setDepth(-10);
+    this.layer = layer;
+    this.physics.world.setBounds(0, 0, ZW * T, ZH * T);
+  }
+  addStatic(x, y, w, h) {
+    const z = this.add.zone(x + w / 2, y + h / 2, w, h);
+    this.physics.add.existing(z, true);
+    this.colliders.push(z);
+    return z;
+  }
+  // The tower is drawn here, in the game's own pixel style: stone, a slate roof with a beacon, 12 windows (one per floor).
+  buildTower() {
+    const w = 72, h = 184, key = 'zone_spire';
+    if (!this.textures.exists(key)) {
+      const [c, ctx] = makeCanvas(w, h);
+      const rect = (col, x, y, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
+      rect('#0b0c14', 7, 26, 58, 158);                 // outline
+      rect('#8e8aa3', 8, 27, 56, 156);                 // stone
+      rect('#a4a0b8', 8, 27, 6, 156);                  // lit edge
+      rect('#6e6a84', 58, 27, 6, 156);                 // shade
+      for (let y = 30; y < 182; y += 6) for (let x = 8 + ((y / 6) % 2 ? 0 : 5); x < 64; x += 10) rect('rgba(11,12,20,0.18)', x, y, 1, 5);
+      for (let y = 32; y < 182; y += 6) rect('rgba(11,12,20,0.14)', 8, y, 56, 1);
+      rect('#5f5b75', 4, 176, 64, 8); rect('#0b0c14', 3, 175, 66, 1);  // plinth
+      // roof: a stepped point
+      for (let i = 0; i < 26; i++) { const half = Math.round(4 + i * 1.25); rect(i === 25 ? '#0b0c14' : '#4b3f7a', 36 - half, 2 + i, half * 2, 1); rect('#6b5aa8', 36 - half, 2 + i, Math.max(1, Math.round(half * 0.55)), 1); }
+      rect('#0b0c14', 35, 0, 2, 3);
+      // the sign plate over the door
+      const label = 'THE SPIRE', tw = textWidth(label);
+      rect('#0b0c14', 36 - tw / 2 - 4, 147, tw + 8, 11); rect('#23243a', 36 - tw / 2 - 3, 148, tw + 6, 9); rect('#f2c14e', 36 - tw / 2 - 3, 148, tw + 6, 2);
+      drawText(ctx, label, Math.round(36 - tw / 2), 151, '#f4f1e8');
+      // door: an arch
+      rect('#0b0c14', 26, 160, 20, 24); rect('#5a3a26', 27, 163, 18, 21); rect('#6e4a30', 27, 161, 18, 2); rect('#0b0c14', 35, 163, 1, 21);
+      rect('#f2c14e', 32, 173, 2, 2); rect('#f2c14e', 38, 173, 2, 2);
+      // window frames (dark until lit)
+      for (const wnd of this.windowRects()) { rect('#0b0c14', wnd.x - 1, wnd.y - 1, wnd.w + 2, wnd.h + 2); rect('#24273e', wnd.x, wnd.y, wnd.w, wnd.h); rect('#3a3f5e', wnd.x, wnd.y, wnd.w, 2); }
+      this.textures.addCanvas(key, c);
+    }
+    const left = Math.round(TOWER_BASE.x - w / 2), top = TOWER_BASE.y - h;
+    this.tower = { left, top, w, h, door: { x: TOWER_BASE.x, y: TOWER_BASE.y - 1 } };
+    const sh = this.add.graphics().setDepth(-5);
+    sh.fillStyle(0x0b0c14, 0.22).fillPoints([{ x: left + 64, y: top + 40 }, { x: left + 78, y: top + 54 }, { x: left + 78, y: TOWER_BASE.y + 6 }, { x: left + 18, y: TOWER_BASE.y + 6 }, { x: left + 8, y: TOWER_BASE.y }, { x: left + 64, y: TOWER_BASE.y }], true);
+    this.towerImg = this.add.image(left, top, key).setOrigin(0, 0).setDepth(TOWER_BASE.y);
+    this.addStatic(left + 6, top + 140, 60, h - 140);
+    this.addStatic(left + 10, top + 30, 52, 110); // the body, so you can't walk behind the tower's middle
+    this.winLayer = this.add.graphics().setDepth(TOWER_BASE.y + 0.5);
+    this.winGlow = this.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+    this.beacon = this.add.image(TOWER_BASE.x, top + 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 2).setScale(0.45).setAlpha(0.5);
+    if (!world.reducedMotion) this.tweens.add({ targets: this.beacon, alpha: 0.95, scale: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.drawWindows();
+  }
+  // Twelve windows, two per row, floor 1 bottom left, floor 12 top right.
+  windowRects() {
+    const out = [];
+    for (let n = 1; n <= TOP; n++) { const row = Math.floor((n - 1) / 2), col = (n - 1) % 2; out.push({ n, x: col ? 42 : 24, y: 128 - row * 19, w: 6, h: 9 }); }
+    return out;
+  }
+  drawWindows() {
+    loadTower();
+    const g = this.winLayer, glow = this.winGlow, { left, top } = this.tower;
+    g.clear(); glow.clear();
+    const next = Math.min(TOP, TOWER.top + 1);
+    for (const r of this.windowRects()) {
+      const lit = r.n <= TOWER.top, isNext = r.n === next && TOWER.top < TOP;
+      if (!lit && !isNext) continue;
+      g.fillStyle(lit ? 0xf2c14e : 0x8fd0ff, lit ? 1 : 0.85).fillRect(left + r.x, top + r.y, r.w, r.h);
+      g.fillStyle(lit ? 0xfff1b8 : 0xd8f0ff, 1).fillRect(left + r.x + 1, top + r.y + 1, 2, 3);
+      glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.35).fillRect(left + r.x - 2, top + r.y - 2, r.w + 4, r.h + 4);
+    }
+    this.litCount = TOWER.top;
+  }
+  buildProps() {
+    this.props = zoneProps();
+    for (const p of this.props) {
+      const f = frame('props', p.name); if (!f) continue;
+      const m = f.meta; const [ox, oy] = originOf(m);
+      const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y);
+      const left = p.x - ox * m.w, top = p.y - oy * m.h;
+      if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
+      else if (p.name.startsWith('tree')) this.addStatic(p.x - 4, p.y - 6, 8, 6);
+      if (p.name === 'lamp') {
+        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
+        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
+        this.lamps.push({ obj, glow, pool });
+      }
+    }
+  }
+  // A post by the path that says the way back.
+  buildSigns() {
+    const label = 'TO THE CITY', key = 'zone_sign_city';
+    const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 12;
+    if (!this.textures.exists(key)) {
+      const [c, ctx] = makeCanvas(bw, H2);
+      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
+      ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
+      ctx.fillStyle = '#f08a4b'; ctx.fillRect(1, bh - 3, bw - 2, 2);
+      drawText(ctx, label, 5, 3, '#f4f1e8');
+      this.textures.addCanvas(key, c);
+    }
+    const sp = this.props.find(p => p.name === 'signpost'); const x = sp.x, y = sp.y;
+    this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
+    this.addStatic(x - 2, y - 4, 4, 4);
+  }
+  buildKeeper() {
+    let spec; try { spec = A.people.lookFor('spire-keeper', 'Tower keeper', { seed: 12 }); } catch (e) { spec = null; }
+    const key = ensurePerson(this, 'ppl_spire_keeper', spec || A.people.lookFor('keeper', ''));
+    const x = TOWER_BASE.x + 40, y = TOWER_BASE.y + 10;
+    this.keeper = { s: this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y), key, line: 0, door: { x, y: y - 12 }, stand: { x, y: y + 12 } };
+    this.keeper.s.play(`${key}_idle_left`);
+    this.addStatic(x - 5, y - 5, 10, 5);
+  }
+  buildPlayer() {
+    const key = ensurePlayer(this);
+    const x = 20 * T + 8, y = ZH * T - 18;
+    const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
+    p.body.setSize(10, 6).setOffset(3, 25);
+    p.setCollideWorldBounds(true);
+    p.play(`${key}_idle_up`);
+    this.player = p; this.pkey = key; this.facing = 'up';
+    this.physics.add.collider(p, this.colliders);
+    this.physics.add.collider(p, this.layer);
+    this.target = null;
+  }
+  buildCamera() {
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, ZW * T, ZH * T);
+    cam.setRoundPixels(true);
+    this.onResize();
+    cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
+    cam.centerOn(this.player.x, this.player.y);
+    this.scale.on('resize', this.onResize, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
+  }
+  onResize() {
+    const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
+    cam.setSize(width, height);
+    cam.setZoom(chooseZoom(width, height, 'city'));
+  }
+  buildInput() {
+    const KC = Phaser.Input.Keyboard.KeyCodes;
+    const kb = this.input.keyboard;
+    this.keys = kb.addKeys({ up: KC.UP, down: KC.DOWN, left: KC.LEFT, right: KC.RIGHT, w: KC.W, a: KC.A, s: KC.S, d: KC.D, shift: KC.SHIFT }, false);
+    kb.clearCaptures();
+    const onKey = (e) => {
+      if (world.mode !== 'zone' || isTyping(e.target) || !this.sys.isActive()) return;
+      if (document.body.classList.contains('rd-sheet-open')) return; // the tower or map sheet has the keys
+      if (world.paused && !world.hud?.gameMenu?.isOpen) world.paused = false;
+      if (world.paused) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'e' || k === ' ' || k === 'enter') this.interact();
+      else if (k === 'm') bus.emit('hud:worldmap', {});
+      else if (k === 'escape' && !e.defaultPrevented) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
+      else if (k === 'n') bus.emit('hud:notes', {});
+    };
+    window.addEventListener('keydown', onKey);
+    this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
+    this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
+    this.input.on('pointerup', (p) => {
+      if (!this.down || world.paused || world.mode !== 'zone') { this.down = null; return; }
+      const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
+      if (moved < 12 && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
+      this.down = null;
+    });
+  }
+
+  // ------------------------------------------------------------------ play
+  readInput() {
+    const k = this.keys;
+    let x = 0, y = 0;
+    if (k.left.isDown || k.a.isDown) x -= 1;
+    if (k.right.isDown || k.d.isDown) x += 1;
+    if (k.up.isDown || k.w.isDown) y -= 1;
+    if (k.down.isDown || k.s.isDown) y += 1;
+    let run = k.shift.isDown, analog = 1;
+    const j = world.hud?.joyState;
+    if ((!x && !y) && j && j.active && j.mag > 0.18) { x = j.x; y = j.y; run = j.run; analog = Math.min(1, j.mag / 0.7); }
+    const len = Math.hypot(x, y);
+    if (len > 0) { x /= len; y /= len; }
+    return { x, y, run, analog, active: len > 0 };
+  }
+  update(time, delta) {
+    const dt = Math.min(0.05, delta / 1000);
+    const p = this.player, body = p.body;
+    if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false;
+    const blocked = world.paused || world.mode !== 'zone' || this.leaving || document.body.classList.contains('rd-sheet-open');
+    const inp = blocked ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
+    let tx = 0, ty = 0, run = inp.run;
+    if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
+    else if (this.target && !blocked) {
+      const dx = this.target.x - p.x, dy = this.target.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 3) this.target = null; else { tx = dx / d; ty = dy / d; }
+      this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
+      if (this.stuck > 0.8) this.target = null;
+    }
+    const speed = run ? RUN : WALK;
+    const k = 1 - Math.exp(-((tx || ty) ? 14 : 22) * dt);
+    let vx = body.velocity.x + (tx * speed - body.velocity.x) * k, vy = body.velocity.y + (ty * speed - body.velocity.y) * k;
+    if (!(tx || ty) && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+    body.setVelocity(vx, vy);
+    this.animate(vx, vy);
+    p.setDepth(p.y);
+    this.arriveT = Math.max(0, this.arriveT - dt);
+    if (!blocked) { this.checkTargets(); this.checkExit(); }
+    this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
+    this.updateHud();
+  }
+  animate(vx, vy) {
+    const p = this.player, spd = Math.hypot(vx, vy);
+    if (spd > 10) {
+      let dir = this.facing; const ax = Math.abs(vx), ay = Math.abs(vy);
+      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
+      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver; else if (dir !== hor && dir !== ver) dir = hor;
+      this.facing = dir;
+      const key = `${this.pkey}_walk_${dir}`;
+      if (p.anims.currentAnim?.key !== key) p.play(key, true);
+      p.anims.timeScale = Math.max(0.6, spd / WALK);
+      this.stepDist = (this.stepDist || 0) + spd / 60;
+      if (this.stepDist > 15) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
+    } else {
+      const key = `${this.pkey}_idle_${this.facing}`;
+      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
+    }
+  }
+  checkTargets() {
+    const p = this.player; let best = null, bd = 1e9;
+    const spots = [{ kind: 'tower', door: this.tower.door }, { kind: 'keeper', door: this.keeper.door }];
+    for (const s of spots) {
+      const dx = p.x - s.door.x, dy = p.y - s.door.y;
+      if (Math.abs(dx) < 18 && dy > -2 && dy < 30) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = s; } }
+    }
+    if ((best && best.kind) !== (this.active && this.active.kind)) { this.active = best; if (best) sfx('pop'); }
+  }
+  checkExit() {
+    const p = this.player;
+    if (this.arriveT > 0 || this.leaving) return;
+    if (p.y > ZH * T - 6 && p.body.velocity.y > 5) this.leave();
+  }
+  info(spot) {
+    if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO CLIMB' : 'E / ENTER' };
+    return { title: 'Keeper of the Spire', status: 'Has a word about the tower.', cls: 'done', key: world.touch ? 'TAP TO TALK' : 'E TO TALK' };
+  }
+  interact() {
+    if (world.mode !== 'zone' || !this.active || this.leaving) return;
+    if (this.active.kind === 'tower') { sfx('door'); this.player.body.setVelocity(0, 0); this.target = null; bus.emit('hud:tower', {}); return; }
+    const kp = this.keeper; const line = KEEPER_LINES[kp.line % KEEPER_LINES.length]; kp.line++;
+    sfx('blip', { speaker: 'spire-keeper' });
+    kp.s.play(`${kp.key}_idle_${this.player.x < kp.s.x ? 'left' : 'right'}`, true);
+    world.hud?.toast(line, 4200);
+  }
+  leave() {
+    if (this.leaving) return;
+    this.leaving = true; this.target = null;
+    this.player.body.setVelocity(0, 0);
+    world.hud?.hidePrompt();
+    sfx('whoosh');
+    bus.emit('zone:leave', { id: this.zoneId });
+  }
+  updateHud() {
+    const hud = world.hud; if (!hud) return;
+    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open')) {
+      const a = this.active;
+      const topY = a.kind === 'tower' ? this.tower.top + 140 : a.door.y - 12;
+      const [sx, sy] = this.toScreen(a.door.x, topY);
+      const [, by] = this.toScreen(a.door.x, a.door.y + 26);
+      hud.showPrompt(sx, sy, this.info(a), by);
+    } else hud.hidePrompt();
+  }
+  toScreen(wx, wy) {
+    const cam = this.cameras.main;
+    const r = this.game.canvas.getBoundingClientRect();
+    return [r.left + (wx - cam.worldView.x) * cam.zoom * (r.width / this.scale.width), r.top + (wy - cam.worldView.y) * cam.zoom * (r.height / this.scale.height)];
+  }
+  // Same light as the city: the city keeps world.darkness up to date from the clock.
+  updateDarkness() {
+    const dark = Math.min(0.85, world.darkness || 0);
+    const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
+    let c;
+    if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
+    else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
+    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01);
+    const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    for (const l of this.lamps) { l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    this.winGlow?.setAlpha(0.3 + lit * 0.7);
+  }
+  applyMotion() {
+    const cam = this.cameras.main; const l = world.reducedMotion ? 1 : 0.12; cam.setLerp(l, l);
+  }
+}

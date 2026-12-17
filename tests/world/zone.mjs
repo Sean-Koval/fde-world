@@ -1,0 +1,166 @@
+// Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
+// the tower sheet climbs a floor, walking off the Spire's bottom edge brings you back to the same road,
+// closed edges push you back with a note, and Back to HQ always gets you out. Desktop and phone.
+//   node tests/world/zone.mjs [--no-build]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
+const SHOTS = process.argv.includes('--shots');
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+  console.log(`--- ${vp.name}`);
+  const page = await browser.newPage();
+  await page.setViewport(vp);
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setRequestInterception(true);
+  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
+  await sleep(600);
+
+  const snap = () => page.evaluate(() => {
+    const w = window.__world, sc = w.game?.scene;
+    return { mode: w.mode, cityState: w.city?.state, cityActive: sc?.isActive('City'), citySleeping: sc?.isSleeping('City'),
+      zone: sc?.isActive('Zone'), inZone: document.body.classList.contains('in-zone'), sheet: document.querySelector('#round .rd-sheet .top b')?.textContent || null,
+      iris: !!w.hud?.irisClosed, px: w.city?.player?.x, py: w.city?.player?.y };
+  });
+  const waitFor = async (pred, ms = 7000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
+  const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
+
+  // 1. map sign
+  const sign = await page.evaluate(() => {
+    const c = window.__world.city, m = c.mapSign; if (!m) return null;
+    const near = c.city.props.filter(p => Math.abs(p.x - m.door.x) < 20 && Math.abs(p.y - (m.door.y - 2)) < 16).map(p => p.name);
+    c.cancelPath(); c.player.body.reset(m.stand.x, m.stand.y); return { near, x: m.door.x, y: m.door.y };
+  });
+  check(!!sign, 'map sign stands near HQ');
+  check(sign && sign.near.length === 0, `no street prop under the map sign${sign && sign.near.length ? ' (' + sign.near.join(', ') + ')' : ''}`);
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.city.active?.kind === 'mapsign'), 'standing at the sign selects it');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  let s = await waitFor(x => x.sheet === 'World map', 2000);
+  check(s.sheet === 'World map', 'map sign opens the World Map');
+  check(await page.evaluate(() => /You are here/.test(document.querySelector('#round .wm-cell.city')?.textContent || '')), 'World Map marks the city as where you are');
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
+  await closeSheet(); await sleep(200);
+
+  // 2. closed edge (east) pushes you back with a note
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(e.x * 16 - 24, e.y * 16 + 6); });
+  await page.keyboard.down('ArrowRight'); await sleep(900); await page.keyboard.up('ArrowRight'); await sleep(200);
+  s = await snap();
+  check(s.mode === 'city' && s.cityState === 'city' && !s.zone, 'east edge (coming soon) keeps you in the city');
+  check(s.px < 72 * 16 - 8, 'east edge pushes you back onto the road');
+
+  // 3. walk off the north road into The Spire
+  if (SHOTS) {
+    await page.evaluate(() => { const c = window.__world.city, m = c.mapSign; c.player.body.reset(m.stand.x - 30, m.stand.y + 10); });
+    await sleep(900); await page.screenshot({ path: `/tmp/zone-${vp.name}-sign.png` });
+  }
+  const exitX = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 70); return e.x * 16; });
+  await page.keyboard.down('ArrowUp');
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowUp');
+  check(s.mode === 'zone' && s.zone, 'walking off the north road enters The Spire');
+  check(s.citySleeping && !s.cityActive, 'the city sleeps while you are in a zone');
+  check(s.inZone, 'body marked in-zone (minimap hidden)');
+  await sleep(500);
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-spire.png` });
+
+  // 4. zone props never share or touch a tile, and none sit on water or the path
+  const props = await page.evaluate(() => {
+    const z = window.__world.zone; const ps = z.props; const bad = [];
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
+    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && p.name !== 'bench' && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
+    return { n: ps.length, bad, onBad };
+  });
+  check(props.n > 20 && props.bad.length === 0, `Spire props never touch (${props.n} props)${props.bad.length ? ': ' + props.bad.slice(0, 3).join('; ') : ''}`);
+  check(props.onBad.length === 0, `no tree or lamp on the path or in the pond${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
+
+  // 5. keeper talks, tower door opens the floor list, a floor plays through to a result
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.keeper.stand.x, z.keeper.stand.y); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'keeper'), 'the keeper can be talked to');
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.tower.door.x, z.tower.door.y + 12); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'tower'), 'standing at the tower door selects it');
+  if (SHOTS) { await sleep(700); await page.screenshot({ path: `/tmp/zone-${vp.name}-door.png` }); }
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.sheet === 'The Spire', 2000);
+  check(s.sheet === 'The Spire', 'tower door opens The Spire sheet');
+  const climb = await page.evaluate(() => [...document.querySelectorAll('#round [data-floor]')].map(b => +b.dataset.floor));
+  check(climb.length === 1 && climb[0] === 1, 'only floor 1 is open at the start');
+  await page.evaluate(() => document.querySelector('#round [data-floor="1"]').click());
+  await sleep(200);
+  for (let k = 0; k < 4; k++) {
+    const kind = await page.evaluate(() => document.querySelector('#round [data-opt]') ? 'mc' : document.querySelector('#round #crAns') ? 'num' : null);
+    if (kind === 'mc') await page.evaluate(() => document.querySelector('#round [data-opt]').click());
+    else if (kind === 'num') { await page.evaluate(() => { const i = document.querySelector('#round #crAns'); i.value = '1'; document.querySelector('#round #crCheck').click(); }); }
+    await sleep(120);
+    const rev = await page.evaluate(() => !!document.querySelector('#round .cr-rev'));
+    if (k === 0) check(!!kind && rev, 'a floor question takes an answer and shows the explanation');
+    await page.evaluate(() => document.querySelector('#round #crNext')?.click());
+    await sleep(150);
+  }
+  const res = await page.evaluate(() => document.querySelector('#round .rd-sheet .cr-title')?.textContent || '');
+  check(/^Floor 1/.test(res), `floor 1 ends with a result (${res})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-tower.png` });
+  await closeSheet(); await sleep(200);
+  // a cleared floor lights a window and opens the next floor
+  await page.evaluate(() => { localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 3, tries: {}, best: { 1: 4, 2: 3, 3: 3 }, run: null })); window.__bus.emit('tower:progress', {}); });
+  await page.evaluate(() => window.__bus.emit('hud:tower', {}));
+  await sleep(200);
+  const open2 = await page.evaluate(() => [...document.querySelectorAll('#round [data-floor]')].map(b => +b.dataset.floor));
+  check(open2.includes(4) && !open2.includes(5), 'with floor 3 cleared, floor 4 (the first boss) is open and 5 is not');
+  await closeSheet(); await sleep(200);
+
+  // 6. M opens the World Map with the Spire marked
+  await page.keyboard.press('m'); await sleep(250);
+  check(await page.evaluate(() => /You are here/.test([...document.querySelectorAll('#round .wm-cell.open')].map(c => c.textContent).join(' '))), 'M in the Spire opens the World Map, marked "You are here"');
+  await closeSheet(); await sleep(200);
+
+  // 7. walk off the bottom edge: back on the same north road
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(20 * 16 + 8, 28 * 16 - 30); });
+  await page.keyboard.down('ArrowDown');
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowDown');
+  check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Spire\'s bottom edge returns to the city');
+  check(Math.abs(s.px - exitX) < 40 && s.py < 6 * 16, 'you come back on the road you left by');
+  await sleep(1400);
+  s = await snap();
+  check(s.mode === 'city' && !s.zone, 'arriving does not bounce you straight back out');
+
+  // 8. Back to HQ from inside the zone always gets you out
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 60); });
+  await page.keyboard.down('ArrowUp');
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowUp');
+  check(s.mode === 'zone', 'entered the Spire again');
+  await page.evaluate(() => window.__world.hud.gameMenu.open());
+  await sleep(200);
+  check(await page.evaluate(() => !!document.querySelector('[data-a="hq"]')), 'game menu opens inside the Spire');
+  await page.evaluate(() => document.querySelector('[data-a="hq"]').click());
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Spire puts you in the city');
+  const hq = await page.evaluate(() => { const c = window.__world.city, h = c.lots.find(l => l.kind === 'hq'); return Math.hypot(c.player.x - h.stand.x, c.player.y - h.stand.y); });
+  check(hq < 30, 'and at HQ');
+
+  check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+  await page.close();
+}
+await browser.close();
+console.log(fails ? `\n${fails} failure(s)` : '\nall zone checks passed');
+process.exit(fails ? 1 : 0);

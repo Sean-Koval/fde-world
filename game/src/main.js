@@ -8,6 +8,7 @@ import { Hud } from './hud/hud.js';
 import { BootScene } from './scenes/Boot.js';
 import { CityScene } from './scenes/City.js';
 import { OfficeScene } from './scenes/Office.js';
+import { ZoneScene } from './scenes/Zone.js';
 import { initDirector } from './world/director.js';
 
 const ROUND = import.meta.glob('./round/index.js');
@@ -30,7 +31,7 @@ async function start() {
     render: { powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },
     banner: false,
-    scene: [BootScene, CityScene, OfficeScene],
+    scene: [BootScene, CityScene, OfficeScene, ZoneScene],
   });
   world.game = game;
   window.__world = world;
