@@ -14,6 +14,7 @@ import * as FX from '../world/fx.js';
 
 const NIGHT_DEPTH = 9000;
 const WALK = 74, RUN = 128;
+const LEARN_COLOR = '#8fd694';
 const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8' };
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 
@@ -82,7 +83,7 @@ export class CityScene extends Phaser.Scene {
     // soft cast shadows: one graphics layer under everything that stands, light from the upper left
     const sh = this.add.graphics().setDepth(-5);
     for (const lot of this.city.lots) {
-      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
+      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['hq_b', 'hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
       const f = frame('buildings', ...names);
       if (!f) continue;
       const m = f.meta, w = m.w, h = m.h;
@@ -107,6 +108,7 @@ export class CityScene extends Phaser.Scene {
       lot.doorFx.setScale(lot.ds[0], lot.ds[1]);
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, VERT_COLOR[lot.company.vertical]);
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
+      if (lot.kind === 'learn') this.makeSign(lot, 'Learning Center', LEARN_COLOR);
       this.lots.push(lot);
     }
   }
@@ -308,7 +310,7 @@ export class CityScene extends Phaser.Scene {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = col(g[y][x]); ctx.fillRect(x * S, y * S, S, S); }
     for (const lot of this.lots) {
       ctx.fillStyle = '#0b0c14'; ctx.fillRect(Math.round(lot.left / T * S) - 1, Math.round((lot.top + lot.h * 0.3) / T * S) - 1, Math.round(lot.w / T * S) + 2, Math.round(lot.h * 0.7 / T * S) + 2);
-      ctx.fillStyle = lot.kind === 'company' ? (VERT_COLOR[lot.company.vertical] || '#ccc') : lot.kind === 'hq' ? '#f08a4b' : '#8a8798';
+      ctx.fillStyle = lot.kind === 'company' ? (VERT_COLOR[lot.company.vertical] || '#ccc') : lot.kind === 'hq' ? '#f08a4b' : lot.kind === 'learn' ? LEARN_COLOR : '#8a8798';
       ctx.fillRect(Math.round(lot.left / T * S), Math.round((lot.top + lot.h * 0.3) / T * S), Math.round(lot.w / T * S), Math.round(lot.h * 0.7 / T * S));
     }
     this.miniScale = S / T;
@@ -491,6 +493,7 @@ export class CityScene extends Phaser.Scene {
       // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
       const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
       if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
+      if (lot.kind === 'learn') { out.push({ id: 'learn', name: 'Learning Center', short: 'Learn', x, y, w: lot.w, top, bottom, state: 'learn', tier: 0 }); continue; }
       const c = lot.company || {}; const name = c.company || lot.id;
       const state = c.weekly ? 'weekly' : c.verdict ? 'played' : c.unlocked ? 'open' : 'locked';
       out.push({ id: lot.id, name, short: name.split(/\s+/)[0].replace(/[,&]+$/, ''), x, y, w: lot.w, top, bottom, state, tier: c.tier || 1, district: lot.district });
@@ -518,6 +521,7 @@ export class CityScene extends Phaser.Scene {
     if (best !== this.active) { this.active = best; if (best) sfx('pop'); }
   }
   lotInfo(lot) {
+    if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weekly ? `Home base. This week: ${this.weekly.company.company}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
     const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
@@ -529,6 +533,7 @@ export class CityScene extends Phaser.Scene {
   interact() {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
+    if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weekly ? `Your team is out on client work. This week's engagement is ${this.weekly.company.company}.` : 'Your team is out on client work.'); return; }
     if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} is a tier ${lot.company.tier} engagement. Clear a tier ${Math.max(1, lot.company.tier - 1)} engagement to unlock it.`, 3600); FX.shake(this, 100, 0.002); return; }
     this.enterDoor(lot);

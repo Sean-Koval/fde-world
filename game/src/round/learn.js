@@ -1,0 +1,142 @@
+// Learning Center (round owner, DOM only): the lesson list, one lesson at a time with its check, the guided first
+// engagement with Sam, the coach card inside a guided round, the first-launch offer, and lesson links for the debrief.
+// Opened with C.learn(id) from the city's Learning Center door (bus hud:learn), the game menu, the settings sheet and
+// the calm list.
+import './learn.css';
+import { esc } from '../core/text.js';
+import { SET } from '../core/settings.js';
+import { PRO } from '../core/progress.js';
+import { getScenario } from '../core/scenarios.js';
+import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, setGuide, progressLine } from '../core/lessons.js';
+import { coachFor, GUIDE_SID } from '../core/coach.js';
+import { kindOf } from '../core/drills.js';
+import { $, $$, sfx, fx } from './dom.js';
+import { startDrill } from './career.js';
+
+const guideCo = () => getScenario(GUIDE_SID);
+const tick = id => LEARN.check[id] ? (LEARN.check[id].ok ? 'Check passed' : 'Check missed') : LEARN.read[id] ? 'Read' : 'New';
+
+/* ---------- the Learning Center sheet ---------- */
+export function openLearn(C, id) {
+  const l = id && lessonOf(id);
+  if (l) markRead(l.id);
+  C.openSheet('learn', 'Learning Center', l ? lessonHTML(C, l) : listHTML(C), pane => (l ? bindLesson(C, l, pane) : bindList(C, pane)));
+  const pane = typeof document !== 'undefined' && document.querySelector('.rd-sheet .pane'); if (pane) pane.scrollTop = 0;
+}
+function guideCard(C) {
+  const co = guideCo(); if (!co) return '';
+  const inGuide = C.R && C.R.guided;
+  return `<div class="lc-card lc-guide"><div class="lc-tag">Guided engagement</div><b class="lc-h">Play one round with Sam beside you</b>
+    <p class="sm">Sam, a senior FDE, walks you through ${esc(co.company)} step by step: which question to ask next and why, what each answer means, how to write the problem card, plan, thin slice and design, and how to read the debrief. Suggestions are free. It is practice, so it does not change your tier.</p>
+    ${inGuide ? '<p class="sm mute">You are in the guided round now. Close this to carry on.</p>' : `<button class="btn" id="lcGuide">${LEARN.guide === 'done' ? 'Play the guided round again' : 'Start the guided round'}</button>`}</div>`;
+}
+function listHTML(C) {
+  return `<div class="lc">${guideCard(C)}
+    <h2>Lessons <span class="mute sm">${esc(progressLine())}</span></h2>
+    <p class="sm mute">Five minutes each: tips, a worked example, the common mistake and a one-question check.</p>
+    <div class="lc-list">${LESSONS.map((l, k) => `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${esc(l.short)}</span></span><span class="lc-st ${LEARN.check[l.id]?.ok ? 'ok' : LEARN.read[l.id] ? 'rd' : ''}">${tick(l.id)}</span></button>`).join('')}</div>
+    <p class="foot">Written for this game from public descriptions of forward deployed engineer interviews. Companies in the examples are made up.</p></div>`;
+}
+function bindList(C, pane) {
+  $$('[data-l]', pane).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.l); });
+  bindGuide(C, pane);
+}
+function bindGuide(C, pane) {
+  const g = $('#lcGuide', pane); if (!g) return;
+  let armed = false;
+  g.onclick = () => {
+    const saved = C.R && !C.R.guided ? { sc: C.sc } : (!C.R && C.savedRound());
+    if (saved && !(saved.R && saved.R.guided) && !armed) { armed = true; g.textContent = `Tap again to drop your round at ${saved.sc.company}`; g.classList.add('danger'); return; }
+    startGuided(C);
+  };
+}
+function lessonHTML(C, l) {
+  const k = LESSONS.indexOf(l), next = LESSONS[k + 1], ans = LEARN.check[l.id], dk = l.drill && kindOf(l.drill);
+  return `<div class="lc"><button class="btn ghost sm" id="lcBack">All lessons</button>
+    <div class="lc-tag" style="margin-top:10px">Lesson ${k + 1} of ${LESSONS.length}</div><h2 class="lc-title">${esc(l.title)}</h2><p class="sm mute">${esc(l.short)}</p>
+    <h2>Tips</h2><ul class="lc-tips">${l.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <h2>Worked example</h2><div class="lc-card"><p class="sm">${esc(l.example.setup)}</p>
+      <div class="lc-ex weak"><span class="lc-tag">Weak</span>${esc(l.example.weak)}</div>
+      <div class="lc-ex strong"><span class="lc-tag">Strong</span>${esc(l.example.strong)}</div>
+      <p class="sm mute">${esc(l.example.why)}</p></div>
+    <h2>Common mistake</h2><p class="sm">${esc(l.mistake)}</p>
+    <h2>Check yourself</h2><div class="lc-card" id="lcCheck"><p>${esc(l.check.q)}</p>
+      <div class="lc-opts">${l.check.options.map((o, i) => `<button class="lc-opt${ans ? (i === l.check.correct ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+      ${ans ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(l.check.why)}</p><button class="btn ghost sm" id="lcRetry">Try it again</button>` : ''}</div>
+    ${dk ? `<div class="lc-card"><div class="lc-tag">Practice it</div><p class="sm"><b>${esc(dk.label)} drill:</b> ${esc(dk.blurb)}</p><button class="btn ghost sm" id="lcDrill">Start a 5-minute drill</button></div>` : ''}
+    <div class="row" style="margin-top:12px">${next ? `<button class="btn" id="lcNext">Next: ${esc(next.title)}</button>` : ''}<button class="btn ghost" id="lcBack2">All lessons</button></div>
+    ${!C.R && LEARN.guide !== 'done' ? `<p class="sm mute" style="margin-top:10px">Ready to try it? <button class="btn ghost sm" id="lcGuide">Start the guided round</button></p>` : ''}</div>`;
+}
+function bindLesson(C, l, pane) {
+  const back = () => { sfx('click'); openLearn(C); };
+  $('#lcBack', pane).onclick = back; $('#lcBack2', pane).onclick = back;
+  $$('[data-o]', pane).forEach(b => b.onclick = () => { const r = answerCheck(l.id, +b.dataset.o); if (!r) return; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id); });
+  const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { clearCheck(l.id); sfx('click'); openLearn(C, l.id); };
+  const n = $('#lcNext', pane); if (n) n.onclick = () => { sfx('paper'); openLearn(C, LESSONS[LESSONS.indexOf(l) + 1].id); };
+  const d = $('#lcDrill', pane); if (d) d.onclick = () => startDrill(C, l.drill);
+  bindGuide(C, pane);
+}
+
+/* ---------- the guided round ---------- */
+export function startGuided(C) {
+  const sc = guideCo(); if (!sc) return;
+  C.closeSheet(true); C.closeOverlay();
+  $$('.rd-guide-pill', C.root).forEach(e => e.closest('.rd-float')?.remove());
+  if (C.R && !C.R.guided) C.R = null;
+  C.dropSaved(); setGuide('started');
+  C.startRound(sc.id, true, true);
+}
+
+// Sam's card inside a guided round. Discovery shows it under the conversation; other screens show it on top.
+export function mountCoach(C) {
+  const R = C.R, sc = C.sc; if (!R || !R.guided || !C.main) return;
+  const c = coachFor(sc, R); if (!c) return;
+  const wrap = $('.wrap', C.main) || C.main;
+  const box = document.createElement('div'); box.className = 'frame coach' + (R.coachOff ? ' off' : ''); box.id = 'coach';
+  const sg = c.suggest;
+  box.innerHTML = `<div class="coach-h"><img class="por" src="${C.portrait('teammate', 'talk')}" alt="Sam Reyes"><div><div class="tag">Sam, your guide</div><b>${esc(c.title || 'Sam')}</b></div>
+      <button class="btn ghost sm" id="coachT" aria-expanded="${!R.coachOff}">${R.coachOff ? 'Show tips' : 'Hide'}</button></div>
+    ${R.coachOff ? '' : `${c.say.map(s => `<p class="sm">${esc(s)}</p>`).join('')}
+    ${c.list.length ? `<ul class="coach-list">${c.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+    ${sg ? `<div class="coach-sg"><div class="tag">Try asking ${esc(sg.name)}, ${esc(sg.role)}</div><p class="say" style="min-height:0">“${esc(sg.q)}”</p><p class="sm mute">Why: ${esc(sg.why)}</p>
+      <div class="row"><button class="btn sm" id="coachUse">Ask ${esc(sg.name)} this</button><span class="sm mute">or write your own in your words</span></div></div>` : ''}
+    ${c.lessons.length ? `<div class="row coach-ls">${c.lessons.map(id => `<button class="btn ghost sm" data-lesson="${id}">Lesson: ${esc(lessonOf(id).title)}</button>`).join('')}</div>` : ''}`}`;
+  if (R.scr === 'discovery') {
+    wrap.appendChild(box);
+    // The card sits under the conversation, so a slim line on top says it is there.
+    if (!R.coachOff && sg) {
+      const peek = document.createElement('button'); peek.className = 'coach-peek'; peek.id = 'coachPeek';
+      peek.innerHTML = `<b>Sam:</b> try asking ${esc(sg.name)} next. <span>See the tip</span>`;
+      peek.onclick = () => { sfx('click'); try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); } };
+      wrap.insertBefore(peek, wrap.firstChild);
+    }
+  } else wrap.insertBefore(box, wrap.firstChild);
+  $('#coachT', box).onclick = () => { R.coachOff = !R.coachOff; sfx('click'); C.save(); C.render(); };
+  $$('[data-lesson]', box).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.lesson); });
+  const use = $('#coachUse', box);
+  if (use && sg) use.onclick = () => {
+    if (R.with !== sg.who) C.pickPerson(sg.who);
+    R.draft = sg.q; C.save();
+    const q = $('#q', C.main); if (q) { q.value = sg.q; try { q.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    sfx('click');
+  };
+}
+
+/* ---------- first launch ---------- */
+export function offerGuide(C) {
+  if (LEARN.guide || PRO.hist.length || C.R || C.savedRound() || !guideCo()) return false;
+  setGuide('offered');
+  if (SET.look === 'calm') return true; // the calm list shows its own card
+  const host = document.createElement('div'); host.className = 'rd rd-float';
+  host.innerHTML = `<div class="rd-pill frame rd-guide-pill" role="dialog" aria-label="A guided first round"><span><b>New here?</b> Sam, a senior FDE, can walk you through your first engagement step by step. Or explore the city and visit the Learning Center any time.</span>
+    <span class="row"><button class="btn sm" data-a="go">Walk me through it</button><button class="btn ghost sm" data-a="x">I'll explore</button></span></div>`;
+  C.root.appendChild(host);
+  $('[data-a="go"]', host).onclick = () => { host.remove(); startGuided(C); };
+  $('[data-a="x"]', host).onclick = () => { host.remove(); setGuide('skipped'); C.toast('The Learning Center is on the plaza, and in the menu.'); };
+  return true;
+}
+// The calm list's version of the offer.
+export function calmGuideHTML() {
+  if (!(LEARN.guide === 'offered' || LEARN.guide == null) || PRO.hist.length || !guideCo()) return '';
+  return `<div class="frame resume"><div class="tag">New here?</div><p style="margin:4px 0 8px">Sam, a senior FDE, can walk you through your first engagement step by step.</p><div class="row"><button class="btn" id="calmGuide">Walk me through it</button><button class="btn ghost" id="calmLearn">Learning Center</button></div></div>`;
+}

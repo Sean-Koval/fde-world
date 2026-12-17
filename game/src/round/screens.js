@@ -4,7 +4,8 @@ import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
-import { judgeRound, DIMS, BANDS } from '../core/scoring.js';
+import { judgeRound, DIMS, BANDS, WEAK } from '../core/scoring.js';
+import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
@@ -26,6 +27,7 @@ const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">
 function bindFields(C, o, after) { $$('[data-k]', C.main).forEach(el => el.addEventListener('input', () => { o[el.dataset.k] = el.value; C.save(); after && after(); })); }
 // Hints that know what you've found. Easy: as many as you need, each sharper than the last. Hard: one a round.
 function hintPanel(sc, R) {
+  if (R.guided) return ''; // Sam's card does this job in the guided round, for free
   const mode = SET.hints === 'hard' ? 'hard' : 'easy', st = hintState(sc, R, mode), shown = hintsShown(sc, R).map((h, i) => ({ ...h, n: i + 1 }));
   if (!shown.length && !st.can) return '';
   // Older targets keep only their most specific hint, so the list stays short; the current target keeps its steps.
@@ -35,7 +37,8 @@ function hintPanel(sc, R) {
   const note = st.can ? '' : st.why === 'hard' ? 'Hard mode gives one hint a round.' : st.why === 'done' ? "You've found everything worth finding here. Finish discovery when you're ready." : '';
   return `<div class="hints" id="hints">${earlier.map(line).join('')}
     ${last ? `<div class="hint${last.found ? ' got' : ''}"><b>Hint ${shown.length}</b> ${esc(last.text)}${last.found ? ' <span class="hint-got">Found</span>' : ''}</div>` : ''}
-    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div></div>`;
+    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
+    ${shown.length ? `<div class="hint-row hint-lc"><span class="mute">Stuck on what to ask?</span><button class="btn ghost sm" data-lesson="discovery">Lesson: ${esc(lessonOf('discovery').title)}</button></div>` : ''}</div>`;
 }
 const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
 function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
@@ -106,6 +109,7 @@ export function scrDiscovery(C) {
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
   const h = $('#hint', C.main); if (h) h.onclick = () => { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } };
+  bindLessons(C);
   const hm = $('#hintMode', C.main); if (hm) hm.onclick = () => { sfx('click'); C.setSetting('hints', SET.hints === 'hard' ? 'easy' : 'hard'); };
   let armed = false;
   C.dock([{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = 'Tap again to finish'; return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
@@ -412,7 +416,7 @@ export function scrDebrief(C) {
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
     <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${r.judged ? 'scripted checks (60%) plus Claude\'s read (40%)' : 'from the scripted checks'}</p>
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}<div class="g">${esc(r.gap[k])}</div></div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>`;
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}<div class="g">${esc(r.gap[k])}</div></div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r);
   if (rev >= 2) {
     h += `<div class="frame sec"><h2>Facts</h2>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
@@ -439,6 +443,7 @@ export function scrDebrief(C) {
     fx('reveal');
     lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi <= 1 ? 'fail' : 'stamp'); if (vi >= 3) fx('confetti'); } }, 380 * (k + 1)); });
   } else lit();
+  bindLessons(C);
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
@@ -458,6 +463,13 @@ function evalBlock(sc, R, r) {
   return `<h2>Your eval plan, part by part</h2>${parts.map(row).join('')}
     <h2>A 4's eval plan</h2><div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`;
 }
+// Lessons for the round's lowest scores, opened in the Learning Center.
+function studyNext(r) {
+  const rows = lessonsForRound(r); if (!rows.length) return '';
+  const lab = Object.fromEntries([...DIMS, ...WEAK]);
+  return `<div class="frame sec lc-next"><h2>Study next</h2><p class="mute">Lessons for your lowest scores this round. Each takes about five minutes.</p>${rows.map(x => `<div class="miss"><div class="k">${esc(lab[x.key] || x.key)} · ${x.v.toFixed(2)}</div><button class="btn ghost sm" data-lesson="${x.id}">Lesson: ${esc(lessonOf(x.id).title)}</button></div>`).join('')}</div>`;
+}
+function bindLessons(C) { $$('[data-lesson]', C.main).forEach(b => { b.onclick = () => { sfx('paper'); C.learn(b.dataset.lesson); }; }); }
 function selfNote(R, k) { if (!R.self || !R.self[k]) return ''; const d = R.self[k] - R.res.fin[k]; return `<div class="g mute">You gave yourself ${R.self[k]}. ${Math.abs(d) <= 0.5 ? 'Close to the committee.' : d > 0 ? 'Higher than the committee.' : 'Lower than the committee.'}</div>`; }
 
 /* ======================= locked company ======================= */
