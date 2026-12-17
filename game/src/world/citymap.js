@@ -7,7 +7,7 @@
 //   roads:   rows 13-15, 32-34, 49-51 (east-west); cols 22-24, 47-49 (north-south); 2-tile sidewalks on both sides
 //
 //   +----------------------+---------------------+----------------------+
-//   | A1 Financial  F  F   | B1 Homes  apt LEARN | C1 Healthcare  H  H  |
+//   | A1 Financial  F  F   | B1 Civic  CIV LEARN | C1 Healthcare  H  H  |
 //   |======================#=====================#======================|  road 13-15
 //   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H cafe|
 //   |======================#=====================#======================|  road 32-34
@@ -27,15 +27,16 @@ export const ZONE_BOTTOM = { 1: 10, 2: 29, 3: 46 };
 export const SOLID_TILES = new Set(['water', 'hedge', 'fence_h', 'fence_v']);
 export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path']);
 
-const STYLE_BY_VERTICAL = { 'financial services': 'bank', healthcare: 'clinic', insurance: 'insurer', legal: 'lawfirm' };
+const STYLE_BY_VERTICAL = { 'financial services': 'bank', healthcare: 'clinic', insurance: 'insurer', legal: 'lawfirm', 'public sector': 'bank' };
 // Slots per district, nearest-to-plaza first. Each slot = [block, zone, index 0|1].
 const DISTRICT_SLOTS = {
   'financial services': [['A', 2, 1], ['A', 1, 1], ['A', 2, 0], ['A', 1, 0]],
   healthcare: [['C', 2, 0], ['C', 1, 0], ['C', 1, 1]],
   insurance: [['B', 3, 0], ['B', 3, 1], ['A', 3, 1], ['A', 3, 0]],
   legal: [['C', 3, 0], ['C', 3, 1]],
+  'public sector': [['B', 1, 0]],
 };
-const DECOR_SLOTS = [['B', 1, 0, 'apartments_a'], ['C', 2, 1, 'cafe_a']];
+const DECOR_SLOTS = [['C', 2, 1, 'cafe_a']];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
@@ -43,6 +44,7 @@ export const DISTRICTS = [
   { name: 'Health Row', vertical: 'healthcare', x: 50, y: 18, color: '#6fd0c4' },
   { name: 'Insurance Quarter', vertical: 'insurance', x: 17, y: 37, color: '#e8866b' },
   { name: 'Legal Lane', vertical: 'legal', x: 50, y: 37, color: '#b49ae8' },
+  { name: 'Civic Center', vertical: 'public sector', x: 27, y: 12, color: '#7fa8e8' },
 ];
 
 function slotCenterX(block, idx) { return (BLOCKS[block] + 4.5 + idx * 9) * T; }

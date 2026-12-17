@@ -132,6 +132,41 @@
    }
   },
   {
+   "id": "gov-records-01",
+   "company": "Pell County",
+   "title": "Pell County, public records requests",
+   "vertical": "public sector",
+   "tier": 3,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "greg",
+     "name": "Greg Pham",
+     "role": "County Administrator"
+    },
+    {
+     "id": "rosa",
+     "name": "Rosa Delgado",
+     "role": "Records Supervisor"
+    },
+    {
+     "id": "ken",
+     "name": "Ken Ostrowski",
+     "role": "Contractor Program Manager (Northgate)"
+    },
+    {
+     "id": "aisha",
+     "name": "Aisha Bello",
+     "role": "Deputy County Attorney"
+    }
+   ],
+   "executive": {
+    "name": "Greg Pham",
+    "role": "County Administrator"
+   }
+  },
+  {
    "id": "hc-priorauth-01",
    "company": "Summit Health Plan",
    "title": "Summit Health Plan, prior authorization",

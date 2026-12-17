@@ -306,3 +306,28 @@ scenarios:
   - decomposition_under_constraint
   ask_matches_problem: false
   monthly_model_cost_usd: 474.3
+- id: gov-records-01
+  title: Pell County, public records requests
+  vertical: public sector
+  tier: 3
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 563.16
