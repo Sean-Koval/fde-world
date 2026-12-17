@@ -13,7 +13,7 @@ export function pageList(C) {
   const saved = C.savedRound();
   const byTier = [1, 2, 3, 4, 5].map(t => [t, list.filter(c => c.tier === t)]).filter(([, l]) => l.length);
   C.main.innerHTML = `<div class="wrap"><div class="hero"><h1>Forward Deployed</h1><p class="mute">Tier ${PRO.tier}, ${TIERS[PRO.tier - 1]}. Pick a company to start an engagement.</p>
-    <div class="row"><button class="btn ghost sm" id="goProg">${icon('icon_star')} Progress</button><button class="btn ghost sm" id="goMenu">${icon('icon_menu')} Menu</button></div></div>
+    <div class="row"><button class="btn ghost sm" id="goProg">${icon('icon_star')} Career</button><button class="btn ghost sm" id="goDrill">5-minute drill</button><button class="btn ghost sm" id="goMenu">${icon('icon_menu')} Menu</button></div></div>
     ${saved ? `<div class="frame resume"><div class="tag">Round in progress</div><p style="margin:4px 0 8px"><b>${esc(saved.sc.company)}</b>, ${esc(saved.R.scr)} phase.</p><div class="row"><button class="btn" id="resume">Resume</button><button class="btn ghost" id="drop">Leave it</button></div></div>` : ''}
     ${byTier.map(([t, l]) => `<h2>Tier ${t} · ${TIERS[t - 1]}</h2><div class="co-list" role="list">${l.map(c => `<button role="listitem" class="co-item${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''}" data-id="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', last verdict ' + esc(c.verdict) : ''}">
       <span class="tier">T${c.tier}</span><span><span class="nm">${esc(c.company)}</span><br><span class="sub">${esc(c.title.replace(c.company + ', ', ''))} · ${esc(c.vertical)}${getScenario(c.id)?.quality === 'auto' ? ' · best with Claude' : ''}</span></span>
@@ -21,6 +21,7 @@ export function pageList(C) {
     <p class="foot">Companies, people and numbers are made up. Plain list look: no animation, no canvas. Switch to the pixel city in the menu.</p></div>`;
   $$('.co-item', C.main).forEach(b => b.onclick = () => { sfx('door'); C.enter(b.dataset.id); });
   $('#goProg', C.main).onclick = () => C.progress();
+  $('#goDrill', C.main).onclick = () => C.career('drills');
   $('#goMenu', C.main).onclick = () => C.menu();
   const r = $('#resume', C.main); if (r) r.onclick = () => C.resume();
   const d = $('#drop', C.main); if (d) { let armed = false; d.onclick = () => { if (!armed) { armed = true; d.textContent = 'Tap again to drop it'; return; } C.dropSaved(); C.render(); }; }
@@ -65,7 +66,8 @@ export function notebookHTML(C, tab) {
 
 const tog = (label, key, opts, note) => `<div class="tog"><div class="lab">${label}${note ? `<small>${note}</small>` : ''}</div><span class="opt" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button role="radio" aria-checked="${String(SET[key]) === String(v)}" data-set="${key}" data-v="${v}" class="${String(SET[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
 export function menuHTML(C) {
-  return `${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.')}
+  return `<div class="row cr-menu" style="margin-bottom:12px"><button class="btn sm" data-cr="overview">Career</button><button class="btn ghost sm" data-cr="drills">Drills</button><button class="btn ghost sm" data-cr="history">Past rounds</button><button class="btn ghost sm" data-cr="skills">Skills</button><button class="btn ghost sm" data-cr="save">Save file</button></div>
+    ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.')}
     ${tog('Stakeholders', 'mode', [['claude', 'Claude'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
     ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
     ${tog('Reduced motion', 'reducedMotion', [['true', 'On'], ['false', 'Off']], 'No stamps, envelopes or screen shake.')}
@@ -73,7 +75,7 @@ export function menuHTML(C) {
     ${tog('Curveball at tier 2', 'curveT2', [['true', 'On'], ['false', 'Off']])}
     ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 13 companies.')}
     ${tog('Testing tools', 'testing', [['true', 'On'], ['false', 'Off']], 'Sample answers and quick questions, for trying the round.')}
-    <div class="row" style="margin-top:14px"><button class="btn ghost" id="mProg">Progress</button>${C.R ? '<button class="btn ghost" id="mLeave">Leave this round</button>' : ''}<button class="btn ghost" id="mReset">Reset progress</button></div>
+    <div class="row" style="margin-top:14px">${C.R ? '<button class="btn ghost" id="mLeave">Leave this round</button>' : ''}<button class="btn ghost" id="mReset">Reset progress</button></div>
     <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. Your text goes to Claude only in Claude mode.</p>`;
 }
 export function bindMenu(C, pane) {
@@ -82,9 +84,9 @@ export function bindMenu(C, pane) {
     if (k === 'mode' && v === 'claude' && AI.state === 'refused') AI.state = AI.fn ? 'on' : 'unavailable';
     sfx('click'); C.setSetting(k, val); C.menu();
   });
-  const p = $('#mProg', pane); if (p) p.onclick = () => C.progress();
+  $$('[data-cr]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.career(b.dataset.cr); });
   const l = $('#mLeave', pane); if (l) l.onclick = () => { C.closeSheet(); C.leaveAsk(); };
   let armed = false; const r = $('#mReset', pane);
-  r.onclick = () => { if (!armed) { armed = true; r.textContent = 'Tap again to erase all rounds'; r.classList.add('danger'); return; } C.resetAll(); };
+  r.onclick = () => { if (!armed) { armed = true; r.textContent = 'Tap again to erase all rounds and drills'; r.classList.add('danger'); return; } C.resetAll(); };
 }
 export { lastPlay };

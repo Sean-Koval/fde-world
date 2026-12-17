@@ -13,6 +13,11 @@ The built game is one self-contained file, `game/dist/index.html`. Open it in a 
 claude.ai, where Claude plays the stakeholders, referee and grader. Without Claude it falls back to scripted
 stakeholders (hand-tuned for Larchmont and Meridian, automatic for the other 11).
 
+Between rounds, open Career (menu, or the button on the plain list): your title and tier ladder, a city map of all 13
+companies with what's locked and what you scored, a skill map driven by your debrief scores and drills, every past
+debrief, and five-minute drills on judge trust, eval statistics, untrusted input and diagnose-first questions. Progress
+stays in the browser across reloads; Career > Save exports and imports it as a JSON file.
+
 Controls: arrows or WASD to walk, Shift to run, click or tap to walk to a spot (a building means its door), E, Space or
 Enter at a door, M map, N notebook, Esc menu. Touch: on-screen stick and an Enter button.
 
@@ -32,8 +37,8 @@ npm test            # scenario validation, core simulation, UI play-throughs and
 |---|---|
 | `scenarios/` | 13 rounds as YAML (schema in `scenarios/SCHEMA.md`) |
 | `game/src/scenes`, `game/src/world`, `game/src/hud`, `game/src/audio` | Phaser 3 city and office scenes, movement, pathfinding, traffic, day and night, synthesized sound |
-| `game/src/core` | Round logic with no UI: referee, actor, scoring, judge, tiers, storage |
-| `game/src/round` | The round's screens (DOM) |
+| `game/src/core` | Round logic with no UI: referee, actor, scoring, judge, tiers, storage, drills, career (skills, badges, save file) |
+| `game/src/round` | The round's screens and the career sheet (DOM) |
 | `game/src/art`, `game/src/assets`, `tools/art` | Original pixel art: generators, atlases and the paper-doll people generator |
 | `tools/compile_scenarios.py`, `tools/overrides` | Scenario compiler and the hand-tuned keyword overrides |
 | `tests/` | Headless Chrome and jsdom suites |

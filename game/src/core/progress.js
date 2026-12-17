@@ -41,7 +41,7 @@ export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
   PRO.hist.push({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
     weak: Object.assign({}, r.weak, { stats: R.ship === sc.ship.correct ? 4 : 1 }), self: R.self, take: R.take, af: r.af.length,
-    mode: R.mode, judged: r.judged });
+    mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) });
   let moved = '';
   PRO.up = PRO.up || []; PRO.down = PRO.down || 0;
   if (r.avg >= 3.25 && !r.af.length && sc.tier >= PRO.tier) { if (!PRO.up.includes(d)) PRO.up.push(d); }
@@ -50,5 +50,20 @@ export function recordRound(sc, R, extra = {}) {
   else if (PRO.down >= 2 && PRO.tier > 1) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
   savePro();
   return moved;
+}
+// What the history screen needs to show a past debrief without the round: gaps, auto-fails, missed facts, cards.
+export function debriefSnapshot(sc, R) {
+  const r = R.res || {}, cut = (s, n) => String(s || '').slice(0, n);
+  const facts = (sc.facts || []);
+  return {
+    gap: Object.fromEntries(Object.entries(r.gap || {}).map(([k, v]) => [k, cut(v, 400)])),
+    afs: (r.af || []).map(x => cut(x, 300)), flags: (r.flags || []).map(x => cut(x, 200)),
+    found: facts.filter(f => (R.found || []).includes(f.id)).length, facts: facts.length,
+    missed: facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !(R.found || []).includes(f.id)).map(f => cut(f.short, 300)).slice(0, 8),
+    q: (R.log || []).filter(l => l.q).length, curve: !!R.curve,
+    ship: R.ship === null || R.ship === undefined || !sc.ship ? null : R.ship === sc.ship.correct,
+    problem: cut(R.problem && R.problem.problem, 600), metric: cut(R.problem && R.problem.metric, 300),
+    pn: cut(r.problem_note, 400), xn: cut(r.exec_note, 400),
+  };
 }
 export const selfGradeDue = () => PRO.hist.length % 10 === 0;
