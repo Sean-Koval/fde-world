@@ -107,9 +107,10 @@ function drawHall(z) {
   z.hall.base = groundBase({ x: left + 4, y: top + 36, w: w - 8, h: h - 36 });
   z.addStatic(z.hall.base.x, z.hall.base.y, z.hall.base.w, z.hall.base.h);
   z.occ?.add({ id: 'drafting-hall', rect: { x: left, y: top, w, h }, front: HALL.bottom, parts: [img] });
-  z.hallGlow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
-  z.hallGlow.fillStyle(0xffc870, 0.35);
-  for (const r of winRects) z.hallGlow.fillRect(left + r.x - 2, top + r.y - 2, 14, 18);
+  // window light at night: the scene fades winGlow with the dark (Zone.updateDarkness)
+  z.winGlow = z.winGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+  z.winGlow.fillStyle(0xffc870, 0.35);
+  for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 14, 18);
 }
 
 // The Test Rig: a wind tunnel on legs with a fan at one end. Traffic streams through it as packets.
@@ -153,8 +154,8 @@ function drawRig(z) {
   z.rigBase = groundBase({ x: left + 2, y: top + 8, w: w - 4, h: h - 8 }, 22);
   z.addStatic(z.rigBase.x, z.rigBase.y, z.rigBase.w, z.rigBase.h);
   z.occ?.add({ id: 'test-rig', rect: { x: left, y: top, w, h }, front: RIG.bottom, parts: () => [img, z.rigFan, z.packets] });
-  z.rigGlow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
-  z.rigGlow.fillStyle(0x6db1dc, 0.25).fillRect(z.rig.tube.x0, z.rig.tube.y0 - 2, z.rig.tube.x1 - z.rig.tube.x0, 22);
+  z.winGlow = z.winGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+  z.winGlow.fillStyle(0x6db1dc, 0.25).fillRect(z.rig.tube.x0, z.rig.tube.y0 - 2, z.rig.tube.x1 - z.rig.tube.x0, 22);
   // packets: each runs left to right; now and then one turns red and drops out of the tube
   z.flow = Array.from({ length: 9 }, (_, i) => ({ x: i / 9, lane: i % 3, bad: false, drop: 0 }));
 }
@@ -201,8 +202,7 @@ const levelStars = n => BRIEFS.filter(b => b.level === n).reduce((s, b) => s + s
 const levelMax = n => BRIEFS.filter(b => b.level === n).length * 3;
 function drawTables(z) {
   loadWorks();
-  z.tables = z.tables || [];
-  for (const t of z.tables) t.img.destroy();
+  for (const t of z.tables || []) t.img.destroy();
   z.tables = [];
   LEVELS.forEach((L, i) => {
     const x = TABLE_X[i] * T + 8, bottom = (TABLE_ROW + 1) * T - 1, open = levelOpen(L.n);
@@ -219,6 +219,8 @@ export const WORKS_LAYOUT = {
   spawn: { x: 37 * T, y: 14 * T + 10, facing: 'left' },
   setup(z) {
     loadWorks();
+    // One scene serves every zone, so clear what a visit before this one left on it.
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) drawTables(z); });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },

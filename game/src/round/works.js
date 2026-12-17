@@ -18,6 +18,7 @@ const TITLE = 'Blueprint Works';
 // Test hook: the page tests read designs and answers from here (they are in the page code anyway).
 if (typeof window !== 'undefined') window.__works = { simulate, refDesign, briefById, breakCase, cleanDesign };
 
+const finePointer = () => { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return true; } };
 const calm = () => !!(SET.reducedMotion || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
 const starRow = (n, max = 3) => `<span class="yd-stars" aria-label="${n} of ${max} stars">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
 const secs = ms => ms >= 60000 ? (ms >= 3600000 ? 'an hour' : 'minutes') : `${(ms / 1000).toFixed(1)} s`;
@@ -111,7 +112,7 @@ function draftHTML(st) {
   const pal = lane => PARTS.filter(p => p.lane === lane).map(p => `<button class="wk-chip wk-c-${p.color}${st.sel === p.id ? ' sel' : ''}${isPlaced(d, p.id) ? ' used' : ''}" data-part="${p.id}" aria-pressed="${st.sel === p.id}"${isPlaced(d, p.id) ? ' disabled' : ''}><b>${esc(p.short)}</b><span>${esc(p.name)}</span></button>`).join('');
   const sp = st.sel && partById(st.sel);
   const does = st.curveNow && b.curve ? `<p class="sm wk-does wk-msg"><b>New requirement from ${esc(b.curve.from)}.</b> ${esc(b.curve.says)} Check your design against it.</p>` : st.msg ? `<p class="sm wk-does wk-msg">${esc(st.msg)}</p>` : sp ? `<p class="sm wk-does"><b>${esc(sp.name)}:</b> ${esc(sp.does)} <span class="mute">Now tap a ${sp.lane === 'path' ? 'path' : 'rail'} slot.</span></p>`
-    : `<p class="sm wk-does mute">${placedCount(d) ? 'Tap a placed part to move it. Drag works too.' : 'Pick a part, then tap a slot. Or drag it onto the board.'}</p>`;
+    : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   return `${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
     ${meterHTML(B, d)}
@@ -176,8 +177,11 @@ function bindDraft(C, pane) {
 // Drag a part from the palette or the board onto a slot (mouse, pen or touch). A short press is still a tap.
 function bindDrag(pane, { from, drop }) {
   let drag = null;
+  const off = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); };
+  // The browser took the gesture (a scroll on a touch screen): drop nothing, move nothing.
+  const cancel = () => { off(); if (drag && drag.ghost) drag.ghost.remove(); drag = null; $$('.wk-slot.over', pane).forEach(s => s.classList.remove('over')); };
   const up = (e) => {
-    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    off();
     if (!drag) return;
     const d = drag; drag = null;
     if (!d.ghost) return;
@@ -204,7 +208,7 @@ function bindDrag(pane, { from, drop }) {
     if (e.button !== 0) return;
     const id = from(el); if (!id) return;
     drag = { id, src: el, x: e.clientX, y: e.clientY, ghost: null };
-    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
   }));
 }
 

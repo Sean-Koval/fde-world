@@ -66,8 +66,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     const inside = ps.filter(p => inBox(p, z.hall) || inBox(p, z.rig)).map(p => `${p.name}@${p.tx},${p.ty}`);
     const nearTable = ps.filter(p => z.tables.some(t => Math.abs(p.x - t.door.x) < 30 && p.y > t.door.y - 30 && p.y < t.door.y + 18)).map(p => `${p.name}@${p.tx},${p.ty}`);
     const nearWren = ps.filter(p => Math.abs(p.x - z.wren.s.x) < 20 && Math.abs(p.y - z.wren.s.y) < 16).map(p => p.name);
-    return { n: ps.length, bad, onPath, inside, nearTable, nearWren, tables: z.tables.length, open: z.tables.filter(t => t.open).length };
+    return { n: ps.length, bad, onPath, inside, nearTable, nearWren, tables: z.tables.length, open: z.tables.filter(t => t.open).length, colliders: z.colliders.length };
   });
+  const firstColliders = lay.colliders;
   check(lay.n > 20 && lay.bad.length === 0, `Works props never touch (${lay.n} props)${lay.bad.length ? ': ' + lay.bad.slice(0, 3).join('; ') : ''}`);
   check(lay.onPath.length === 0, `no prop on the path in${lay.onPath.length ? ': ' + lay.onPath.join(', ') : ''}`);
   check(lay.inside.length === 0 && lay.nearTable.length === 0 && lay.nearWren.length === 0, `nothing overlaps the hall, the rig, a table or Wren ${[...lay.inside, ...lay.nearTable, ...lay.nearWren].join(', ')}`);
@@ -212,6 +213,16 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await sleep(1400);
   s = await snap();
   check(s.mode === 'city' && !s.zone, 'arriving does not bounce you straight back out');
+
+  // 11. a second visit builds the same works (one scene serves every zone)
+  const before = lay.n;
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'west'); c.player.body.reset(e.x * 16 + 30, e.y * 16 + 6); });
+  await page.keyboard.down('ArrowLeft');
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  await page.keyboard.up('ArrowLeft');
+  const again = await page.evaluate(() => { const z = window.__world.zone; return { id: z.zoneId, props: z.props.length, tables: z.tables.length, open: z.tables.filter(t => t.open).length, glow: !!(z.winGlow && z.winGlow.scene), colliders: z.colliders.length }; });
+  check(again.id === 'works' && again.props === before && again.tables === 4 && again.open === 4 && again.glow, `a second visit rebuilds the works, with every table now open (${again.open})`);
+  check(again.colliders === firstColliders, `and the same solid parts (${again.colliders} of ${firstColliders})`);
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();
