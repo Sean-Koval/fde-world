@@ -1,7 +1,7 @@
 // The Integration Yard's rules, run by yard.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { SYSTEMS, WIRE_N, WIRE_CLEAR, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
-  wireBoard, runWire, finishWire, logCase, judgeLog, finishLogs } from '../../game/src/core/yard.js';
+  wireBoard, runWire, finishWire, logCase, judgeLog, finishLogs, logStars } from '../../game/src/core/yard.js';
 import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -75,6 +75,15 @@ export async function run(assert) {
   ok(lo.cleared && lo.right === LOG_CLEAR && lo.fast, 'two of three clears the logs; under a minute a log counts as fast');
   ok(!finishLogs(7, [right[0], {}, {}], 0).cleared, 'one of three does not');
   ok(YARD.logs.tries === 2 && YARD.logs.clears === 1, 'log tries and clears are counted');
+  // stars: right line, right fix, no hint; the best total is kept
+  ok(lo.stars === 7 && lo.maxStars === 9, `two solved without hints and one right fix make 7 of 9 stars (${lo.stars})`);
+  ok(YARD.logs.stars === 7, 'the best star total is kept');
+  const jr = judgeLog(it, it.culprit, it.fix);
+  ok(logStars(jr, false) === 3 && logStars(jr, true) === 2 && logStars(judgeLog(it, it.culprit, (it.fix + 1) % 3), false) === 1, 'a hint costs one star; a half-right log earns one');
+  // every log names a loud symptom line that is not the cause, says why, and Dex's shortlist keeps the cause in play
+  ok(SYSTEMS.every(s => Number.isInteger(s.log.trap) && s.log.trap !== s.log.culprit && s.log.trap >= 0 && s.log.trap < s.log.lines.length && s.log.trapWhy.length > 40), 'every log has a symptom line that is not where it broke, with a reason');
+  let short = true; for (let sd = 1; sd < 40; sd++) logCase(sd).forEach(c => { if (c.shortlist.length !== 3 || new Set(c.shortlist).size !== 3 || !c.shortlist.includes(c.culprit) || !c.shortlist.includes(c.trap)) short = false; });
+  ok(short, "Dex's hint leaves three different lines, including where it broke and the symptom");
   // the save file keeps integration entries
   const ps = parseSave(exportText()); ok(ps.ok && ps.data.drills.some(d => d.kind === 'integration'), 'the save file keeps Yard results');
 

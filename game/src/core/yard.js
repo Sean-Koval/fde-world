@@ -2,6 +2,7 @@
 // is fictional, and each one has a quirk that bites when you integrate it the obvious way. Two games:
 //   Wire It Up    - four systems, each with a job; pick how to connect each one. Three of four right clears it.
 //   Log Detective - three run logs; click the line where it went wrong, then pick the fix. Two of three clears it.
+//                   Each log earns up to three stars: the right line, the right fix, and no hint from Dex.
 // What you learn about each system goes in the service log (Career > Systems): seen -> used -> known -> expert.
 // Pure logic and saved state only (no DOM), so node tests can drive it.
 import { store } from './storage.js';
@@ -35,6 +36,7 @@ export const SYSTEMS = [
         '09:00:04 drafts sent to reviewer',
       ],
       culprit: 2,
+      trap: 1, trapWhy: 'Three hits is normal. It went wrong on the next line, when it took an August copy without checking the date.',
       fixes: [
         'Pin the sheet by its file ID, and fail the run if it is more than a week old.',
         'Add "v2" to the search words so the newer copy ranks first in the results.',
@@ -64,6 +66,7 @@ export const SYSTEMS = [
         '10:16 on-call note: "this is a refund, not an outage"',
       ],
       culprit: 2,
+      trap: 3, trapWhy: 'Waking the on-call engineer is what a P1 does. The mistake came one line earlier, when a refund was labelled an outage.',
       fixes: [
         'Translate billing\'s "urgent" into "refund over limit" before the router sees it.',
         'Tell the on-call engineer to ignore any page that comes from the billing team.',
@@ -93,6 +96,7 @@ export const SYSTEMS = [
         '02:14:56 job status=success',
       ],
       culprit: 3,
+      trap: 2, trapWhy: 'A 429 is not a failure. It is RelayDesk asking you to wait 30 seconds; the run went wrong when it skipped instead.',
       fixes: [
         'On a 429, wait for the retry-after time, then retry the same record again.',
         'Spread the job across ten parallel workers so it finishes before morning.',
@@ -122,6 +126,7 @@ export const SYSTEMS = [
         '11:03 quarry last_load = yesterday 23:00',
       ],
       culprit: 3,
+      trap: 2, trapWhy: 'Zero is the right count for data loaded last night. The next line is the mistake: it states that count as today\'s truth.',
       fixes: [
         'Check the last load time first, and say the data only runs through last night.',
         'Rewrite the query to use ship_date of yesterday or later so it returns rows.',
@@ -151,6 +156,7 @@ export const SYSTEMS = [
         'auth: svc-wiki-bot approval status=pending',
       ],
       culprit: 4,
+      trap: 2, trapWhy: 'The 403 is honest: the bot\'s access is still pending. The mistake is the reply that turns it into "nothing found".',
       fixes: [
         'Report access errors as access errors, and chase the pending security approval.',
         'Retry the forbidden calls with a longer timeout until the wiki finally answers.',
@@ -180,6 +186,7 @@ export const SYSTEMS = [
         'a: "The Corran contract has no termination clause."',
       ],
       culprit: 1,
+      trap: 5, trapWhy: 'That answer is only as good as the index. The fact fell out earlier, where a 22-page file indexed zero characters.',
       fixes: [
         'Flag any file that returns no text, and send it through OCR before indexing.',
         'Split long PDFs into smaller chunks before they go into the search index.',
@@ -209,6 +216,7 @@ export const SYSTEMS = [
         'nurse: "v-902\'s addendum lists a new penicillin allergy"',
       ],
       culprit: 3,
+      trap: 4, trapWhy: 'This line is wrong, but only because the summary was built without the addendum one line earlier.',
       fixes: [
         'Join each addendum to its note by visit ID before the summary is written.',
         'Ask the model to be extra careful whenever it writes about allergies.',
@@ -238,6 +246,7 @@ export const SYSTEMS = [
         'caller: "I paid the $412 this morning"',
       ],
       culprit: 4,
+      trap: 1, trapWhy: 'There is no live route, so falling back to the export is right. The mistake is calling last night\'s number "right now".',
       fixes: [
         'Say the balance is as of last night, and that payments made today may not show.',
         'Keep retrying the live balance route until PolicyCore starts to answer it.',
@@ -267,6 +276,7 @@ export const SYSTEMS = [
         'run_query -> 1,204 rows affected',
       ],
       culprit: 4,
+      trap: 3, trapWhy: 'Customers can write anything in a note, and you can\'t stop that. The harm starts when the model acts on it with a write tool.',
       fixes: [
         'Take run_query off the assistant\'s list, and give it read-only order tools.',
         'Add a line to the prompt that tells it to ignore notes written inside orders.',
@@ -282,7 +292,7 @@ function shuffleIdx(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; 
 function pickN(r, n) { return shuffleIdx(r, SYSTEMS.length).slice(0, n).map(i => SYSTEMS[i]); }
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ sys: {}, wire: { tries: 0, best: 0, clears: 0 }, logs: { tries: 0, best: 0, clears: 0 } });
+const fresh = () => ({ sys: {}, wire: { tries: 0, best: 0, clears: 0 }, logs: { tries: 0, best: 0, clears: 0, stars: 0 } });
 export const YARD = fresh();
 export function loadYard() {
   const s = store.get('yard', null);
@@ -290,6 +300,7 @@ export function loadYard() {
   if (s && typeof s === 'object') {
     if (s.sys && typeof s.sys === 'object') for (const [id, v] of Object.entries(s.sys)) if (systemById(id) && v && typeof v === 'object') YARD.sys[id] = { seen: Math.max(0, v.seen | 0), right: Math.max(0, v.right | 0) };
     for (const g of ['wire', 'logs']) if (s[g] && typeof s[g] === 'object') YARD[g] = { tries: Math.max(0, s[g].tries | 0), best: Math.max(0, s[g].best | 0), clears: Math.max(0, s[g].clears | 0) };
+    if (s.logs && typeof s.logs === 'object') YARD.logs.stars = Math.max(0, Math.min(LOG_N * 3, s.logs.stars | 0));
   }
   return YARD;
 }
@@ -329,25 +340,34 @@ export function finishWire(seed, picks) {
 /* ---------- Log Detective ---------- */
 export function logCase(seed) {
   const r = rng((seed ^ 0x51ed) >>> 0);
-  return pickN(r, LOG_N).map(s => { const order = shuffleIdx(r, s.log.fixes.length); return { id: s.id, name: s.name, job: s.job, lines: s.log.lines.slice(), culprit: s.log.culprit, fixes: order.map(i => s.log.fixes[i]), fix: order.indexOf(0) }; });
+  return pickN(r, LOG_N).map(s => {
+    const order = shuffleIdx(r, s.log.fixes.length);
+    // Dex's hint keeps three lines in play: where it broke, the loud symptom, and one more by seed.
+    const rest = [...s.log.lines.keys()].filter(k => k !== s.log.culprit && k !== s.log.trap);
+    const shortlist = [s.log.culprit, s.log.trap, rest[Math.floor(r() * rest.length)]].sort((a, b) => a - b);
+    return { id: s.id, name: s.name, job: s.job, lines: s.log.lines.slice(), culprit: s.log.culprit, trap: s.log.trap, shortlist, fixes: order.map(i => s.log.fixes[i]), fix: order.indexOf(0) };
+  });
 }
+// Stars for one log: the right line, the right fix, and solving it without Dex's hint.
+export const logStars = (j, hint) => (j.lineOk ? 1 : 0) + (j.fixOk ? 1 : 0) + (j.ok && !hint ? 1 : 0);
 // One log: right only if both the culprit line and the fix are right.
 export function judgeLog(item, line, fix) {
   const s = systemById(item.id);
   const lineOk = line === item.culprit, fixOk = fix === item.fix;
-  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, why: s.log.why, quirk: s.quirk, card: s.card };
+  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, trap: s.log.trap, trapWhy: s.log.trapWhy, why: s.log.why, quirk: s.quirk, card: s.card };
 }
-// answers: [{line, fix}] per log. secs: time taken; under a minute a log earns a speed bonus (shown, not scored).
+// answers: [{line, fix, hint}] per log. secs: time taken; under a minute a log earns a speed bonus (shown, not scored).
 export function finishLogs(seed, answers, secs = 0) {
   const items = logCase(seed);
-  const res = items.map((it, i) => ({ id: it.id, name: it.name, ...judgeLog(it, answers[i]?.line, answers[i]?.fix) }));
-  const right = res.filter(x => x.ok).length, cleared = right >= LOG_CLEAR;
+  const res = items.map((it, i) => { const j = judgeLog(it, answers[i]?.line, answers[i]?.fix); return { id: it.id, name: it.name, ...j, hint: !!answers[i]?.hint, stars: logStars(j, answers[i]?.hint) }; });
+  const right = res.filter(x => x.ok).length, cleared = right >= LOG_CLEAR, stars = res.reduce((n, x) => n + x.stars, 0);
   res.forEach(x => note(x.id, x.ok));
-  YARD.logs.tries++; YARD.logs.best = Math.max(YARD.logs.best, right); if (cleared) YARD.logs.clears++;
+  const best = stars > YARD.logs.stars;
+  YARD.logs.tries++; YARD.logs.best = Math.max(YARD.logs.best, right); YARD.logs.stars = Math.max(YARD.logs.stars, stars); if (cleared) YARD.logs.clears++;
   save();
   recordDrill({ kind: 'integration', seed }, right, items.length, { misses: res.filter(x => !x.ok).map(x => x.id) });
   const fast = secs > 0 && secs < 60 * items.length;
-  return { res, right, total: items.length, cleared, fast, secs };
+  return { res, right, total: items.length, cleared, fast, secs, stars, maxStars: items.length * 3, best };
 }
 
 export function newSeed() { return ((Date.now() ^ (Math.random() * 4294967296)) >>> 0) || 1; }
