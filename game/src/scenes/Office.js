@@ -7,6 +7,7 @@ import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
 import * as FX from '../world/fx.js';
+import { Grid, astar, simplify } from '../world/pathfind.js';
 
 const T = 16, RW = 12, RH = 10;
 const DOOR = { x: 2 * T + 8, y: 9 * T + 14 };
@@ -25,6 +26,7 @@ export class OfficeScene extends Phaser.Scene {
     this.company = co?.company || '';
     this.layoutDef = layoutFor(this.vertical);
     this.people = new Map();
+    this.nav = null; // the scene object is reused between offices, so the walk grid is rebuilt per room
     ensureInteriorTextures(this);
     this.buildRoom();
     this.buildFurniture();
@@ -57,10 +59,12 @@ export class OfficeScene extends Phaser.Scene {
   }
   buildFurniture() {
     const L = this.layoutDef;
-    for (const [n, x, y, dp] of L.props) this.put(n, x, y, dp);
+    this.blockers = [];
+    const keep = (img) => { if (img && img.displayWidth && img.name !== 'door_mat') this.blockers.push(img); };
+    for (const [n, x, y, dp] of L.props) { const img = this.put(n, x, y, dp); if (img && n !== 'door_mat') keep(img); }
     // small per-company variation: where the plants go
     const alt = hashStr(String(this.payload.scenarioId || this.company)) & 1;
-    for (const [n, x, y, dp] of (alt && L.decorB ? L.decorB : L.decor) || []) this.put(n, x, y, dp);
+    for (const [n, x, y, dp] of (alt && L.decorB ? L.decorB : L.decor) || []) keep(this.put(n, x, y, dp));
     const wb = L.whiteboard;
     this.whiteboardAt = { x: wb.x + (wb.w >> 1), y: wb.y + (wb.h >> 1) };
   }
@@ -142,12 +146,53 @@ export class OfficeScene extends Phaser.Scene {
     const dx = tx - p.s.x, dy = ty - p.s.y;
     this.face(p, Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
   }
+  // Walkable floor on an 8px grid: furniture footprints (the bottom strip of each prop) are blocked.
+  navGrid() {
+    if (this.nav) return this.nav;
+    const C = 8, g = new Grid(Math.ceil(RW * T / C), Math.ceil(RH * T / C));
+    for (let x = 0; x < g.w; x++) { g.set(x, 0, 0); g.set(x, 1, 0); g.set(x, 2, 0); } // back wall
+    for (const img of this.blockers || []) {
+      // block each cell whose centre sits on the footprint, padded 3px so walkers keep clear of edges
+      const b = img.getBounds(), foot = Math.min(b.height, 12), pad = 3;
+      const L = b.left - pad, R = b.right + pad, Tp = b.bottom - foot - pad, B = b.bottom + pad;
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+        const cx = x * C + C / 2, cy = y * C + C / 2;
+        if (cx >= L && cx <= R && cy >= Tp && cy <= B) g.set(x, y, 0);
+      }
+    }
+    this.nav = { g, C };
+    return this.nav;
+  }
+  // Points from (fx,fy) to (tx,ty) that go round furniture; falls back to the straight line.
+  route(fx, fy, tx, ty) {
+    try {
+      const { g, C } = this.navGrid();
+      const s = g.nearestWalkable(Math.floor(fx / C), Math.floor(fy / C));
+      // a spot at a workstation sits on its desk's footprint: approach it from the aisle behind (above), then in front
+      const gx = Math.floor(tx / C), gy = Math.floor(ty / C);
+      let e = g.walkable(gx, gy) ? [gx, gy] : null;
+      for (let k = 1; !e && k <= 4; k++) if (g.walkable(gx, gy - k)) e = [gx, gy - k];
+      for (let k = 1; !e && k <= 4; k++) if (g.walkable(gx, gy + k)) e = [gx, gy + k];
+      if (!e) e = g.nearestWalkable(gx, gy);
+      if (!s || !e) return [[tx, ty]];
+      const path = simplify(astar(g, s[0], s[1], e[0], e[1]));
+      if (!path) return [[tx, ty]];
+      const pts = path.slice(1).map(([x, y]) => [x * C + C / 2, y * C + C / 2]);
+      pts.push([tx, ty]);
+      return pts;
+    } catch (err) { return [[tx, ty]]; }
+  }
   walk(p, pts, speed = 48) {
+    // One walk at a time per person: a newer walk cancels the older one so two chains never fight over x/y.
+    const token = (p.walkToken = (p.walkToken || 0) + 1);
+    this.stopTalk(p);
+    this.tweens.killTweensOf(p.s);
     return new Promise((res) => {
       const rm = world.reducedMotion;
       const step = (i) => {
-        if (i >= pts.length) { res(); return; }
-        if (!this.sys.isActive() || !p.s.active || !p.s.anims) { res(); return; }
+        if (p.walkToken !== token) { res(false); return; }
+        if (i >= pts.length) { res(true); return; }
+        if (!this.sys.isActive() || !p.s.active || !p.s.anims) { res(false); return; }
         const [x, y] = pts[i];
         const dx = x - p.s.x, dy = y - p.s.y, d = Math.hypot(dx, dy);
         const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
@@ -162,14 +207,16 @@ export class OfficeScene extends Phaser.Scene {
     p.inRoom = true;
     p.s.setVisible(true).setPosition(OUTSIDE.x, OUTSIDE.y);
     FX.emote(this, p.s, 'new_fact', 900);
-    await this.walk(p, [[DOOR.x, DOOR.y - 4], [DOOR.x + 14, DOOR.y - 14], [home.x, home.y]]);
-    this.faceToward(p, this.player.x, this.player.y - 8);
+    const inside = [DOOR.x + 14, DOOR.y - 14];
+    const done = await this.walk(p, [[DOOR.x, DOOR.y - 4], inside, ...this.route(inside[0], inside[1], home.x, home.y)]);
+    if (done && p.inRoom) { p.baseY = p.s.y; this.faceToward(p, this.player.x, this.player.y - 8); }
   }
   async leave(p) {
     if (!p.inRoom) return;
     p.inRoom = false;
-    await this.walk(p, [[DOOR.x + 14, DOOR.y - 14], [DOOR.x, DOOR.y - 2], [OUTSIDE.x, OUTSIDE.y]]);
-    p.s.setVisible(false);
+    const inside = [DOOR.x + 14, DOOR.y - 14];
+    const done = await this.walk(p, [...this.route(p.s.x, p.s.y, inside[0], inside[1]), [DOOR.x, DOOR.y - 2], [OUTSIDE.x, OUTSIDE.y]]);
+    if (done && !p.inRoom) p.s.setVisible(false);
   }
   stopTalk(p) {
     if (p.talk) { p.talk.remove(); p.talk = null; p.s.y = p.baseY ?? p.s.y; }
@@ -206,7 +253,7 @@ export class OfficeScene extends Phaser.Scene {
     if (phase === 'exec' && this.execPerson) {
       const e = this.execPerson;
       if (!e.inRoom || !e.s.visible) this.arrive(e);
-      else this.walk(e, [[e.home.x, e.home.y]]).then(() => this.faceToward(e, this.player.x, this.player.y));
+      else this.walk(e, this.route(e.s.x, e.s.y, e.home.x, e.home.y)).then((ok) => { if (ok) this.faceToward(e, this.player.x, this.player.y); });
       for (const q of new Set(this.people.values())) if (q !== e && q.id !== 'player' && q.inRoom) this.faceToward(q, e.home.x, e.home.y - 6);
     }
     if (phase === 'review') {
