@@ -1052,6 +1052,133 @@ def check_curves(sc):
             out['curve_problems'].append('curveball_2: recovery_re credits a weak recovery: ' + w[:60])
     return out
 
+# ------------------------------------------------------------------ grounding terms (added Dec 17)
+# A card is "grounded" when it uses words and numbers that belong to this engagement: names, numbers and terms from
+# the scenario's brief, cast, facts, news, curveballs and answer key that few other scenarios use. A card that could
+# be pasted into any engagement uses none of them, and the game caps that dimension (game/src/core/grounding.js).
+# Mirrors gstem() and gnums() in game/src/core/text.js; tests/round/grading.test.mjs checks they agree.
+
+G_SUFFIX = ['ations', 'ation', 'ments', 'ment', 'ings', 'ing', 'ions', 'ion', 'ers', 'ies', 'ied', 'able', 'ible', 'es',
+            'ed', 'er', 'ly', 's']
+# Words every engagement uses, whatever its industry: the FDE's own vocabulary is not evidence of listening.
+G_GENERIC = set("""about after again against already also always among another answer answers anything approve approved
+approves approval around asked automate automated automatic automation average backlog baseline because before being below
+better between business case cases change changes check checks company confidence correct cost costs current
+customer customers daily data decide decision decisions deterministic draft drafts during each early email emails error
+errors every everything exact extract false first flow follow from full guardrail guardrails hand handle hours human
+humans input inputs instead interval items judge kappa label labeled labels launch least less level live loop manual many
+match measure median metric model models money monitor month monthly months more most never number numbers output
+outputs pass passes past people percent person pilot plan point points privilege process queue rate read real record
+records release report request requests require required review reviewed reviewer reviewers rule rules safe safety same
+sample samples scope send shadow ship show slice slices small spot staff start step steps system target team test their
+them there these they time today tool tools track true under until upload uploads using week weekly weeks when where
+which while within without work workflow would write year yearly years adversarial injection stratified drift alarm
+credential credentials separate access least-privilege only accuracy approves backstop ceiling agreement attack attacks
+untrusted instructions hidden route routes routing classify classifies sort sorts triage summary summaries summarize
+template templates field fields form forms document documents upload confirm confirms person people tokens token mid
+large cached batch price sheet dominated dominate treat eval evals detail details control controls narrow""".split())
+G_STOP = set("""that this with from into have will your they them their there then than what when where which while
+would could should about each other only also just even been being were what more most such same very much many some
+any every""".split())
+
+def gstem(w):
+    for s in G_SUFFIX:
+        if w.endswith(s) and len(w) - len(s) >= 4:
+            w = w[:-len(s)]
+            break
+    return w[:6]
+
+G_GENERIC_STEMS = {gstem(w) for w in G_GENERIC}
+
+def gwords(text):
+    out = set()
+    for w in re.findall(r"[a-z][a-z0-9]*", re.sub(r"[’']", '', str(text).lower())):
+        if len(w) >= 4 and w not in G_STOP and gstem(w) not in G_GENERIC_STEMS:
+            out.add(gstem(w))
+    return out
+
+def gnums(text):
+    """Numbers as written: commas dropped, '48k' as 48000, '2.5%' as 2.5. Years, 0 and 1 are left out."""
+    t = re.sub(r'(\d),(?=\d{3})', r'\1', str(text))
+    out = set()
+    for m in re.finditer(r'(\d+(?:\.\d+)?)\s*(k\b|thousand\b|m\b|million\b)?', t, re.I):
+        v = float(m.group(1)) * (1 if not m.group(2) else 1e3 if m.group(2).lower()[0] in 'kt' else 1e6)
+        if v < 2 or (1990 <= v <= 2040 and float(m.group(1)) == v):
+            continue
+        out.add(gnum_key(v))
+    return out
+
+def gnum_key(v):
+    return str(int(v)) if v == int(v) else ('%.2f' % v).rstrip('0').rstrip('.')
+
+def strings_of(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, dict):
+        for v in o.values():
+            yield from strings_of(v)
+    elif isinstance(o, (list, tuple)):
+        for v in o:
+            yield from strings_of(v)
+    elif isinstance(o, (int, float)) and not isinstance(o, bool):
+        yield str(o)
+
+def scenario_text(sc, for_numbers=False):
+    """What the scenario is about. For numbers, leave out the cost model's token counts and the shared price sheet,
+    which every scenario has, and keep only its estimate and notes."""
+    b, ak = sc['brief'], dict(sc.get('answer_key') or {})
+    parts = [b.get('company'), b.get('situation'), b.get('stated_ask'), *(b.get('public_numbers') or [])]
+    parts += [c.get('name', '') + ' ' + c.get('role', '') for c in sc['cast']]
+    for f in sc['facts']:
+        parts += [f.get('say'), f.get('text'), f.get('short')]
+        if f.get('follow_up'):
+            parts.append(f['follow_up'].get('text'))
+    parts += [x.get('text') for x in sc.get('shifts') or []]
+    parts += [sc['curveball'].get('text')]
+    if sc.get('curveball2'):
+        parts += [sc['curveball2'].get('text')]
+    ex = sc.get('executive') or {}
+    parts += [ex.get('name'), ex.get('role'), ex.get('opener')]
+    for k in ('ship_question', 'playtest_notes'):
+        ak.pop(k, None)
+    if for_numbers:
+        c = ak.pop('cost', None) or {}
+        e = c.get('estimate') or {}
+        parts += [c.get('notes'), str(e.get('monthly_usd') or ''), str(e.get('yearly_usd') or '')]
+    parts += list(strings_of(ak))
+    return ' '.join(str(p) for p in parts if p)
+
+def judge_nums(sc):
+    """The judge card's numbers as a player would quote them (0.92 as 92, 0.025 as 2.5)."""
+    jc = ((sc.get('answer_key') or {}).get('eval') or {}).get('judge_calibration') or {}
+    out = set()
+    for k, v in jc.items():
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            for x in ([v * 100, v] if v < 1 else [v]):
+                x = round(x, 2)
+                if x >= 2:
+                    out.add(gnum_key(x))
+    return out
+
+def make_grounding(scs):
+    """Per scenario, {terms: {stem: weight}, nums: {number: weight}}. A stem or number used by 1 scenario weighs 1,
+    by 2 weighs 0.6, by 3 weighs 0.3; more than that is common vocabulary and isn't listed. Numbers recur more by
+    chance (11 people here, 11 days there), so a number shared by 4 or 5 scenarios still weighs 0.2 or 0.1."""
+    W = {1: 1.0, 2: 0.6, 3: 0.3}
+    WN = {1: 1.0, 2: 0.6, 3: 0.3, 4: 0.2, 5: 0.1}
+    vocab = {sc['id']: gwords(scenario_text(sc)) for sc in scs}
+    nums = {sc['id']: gnums(scenario_text(sc, True)) | judge_nums(sc) for sc in scs}
+    dfw, dfn = {}, {}
+    for v in vocab.values():
+        for w in v:
+            dfw[w] = dfw.get(w, 0) + 1
+    for v in nums.values():
+        for n in v:
+            dfn[n] = dfn.get(n, 0) + 1
+    for sc in scs:
+        sc['ground'] = {'terms': {w: W[dfw[w]] for w in sorted(vocab[sc['id']]) if dfw[w] in W},
+                        'nums': {n: WN[dfn[n]] for n in sorted(nums[sc['id']], key=float) if dfn[n] in WN}}
+
 # ------------------------------------------------------------------ main
 
 def main():
@@ -1105,6 +1232,7 @@ def main():
                              'fails': [(c['who'], c['q'], c['want'], list(got)) for c, got, ok in res if not ok]}
         sc['validation'] = {'pass_rate': summary[sc['id']]['rate'], 'cases': len(res), 'heldout': heldout}
     check_ship_shared(scs)
+    make_grounding(scs)
     # report
     print(f"{'scenario':16} {'qual':5} {'pass':>9}  sample trig  part  fu   herr  gen  ideal | must  flags(s/w) inj safe met rec shifts xw")
     for sc in scs:

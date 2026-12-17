@@ -1,14 +1,17 @@
 // Round UI play-throughs in the built page (a private build of game/ in the temp dir, via file://), driven through the DOM.
-//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]
+//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e,f]
 // a: scripted strong and weak rounds for Larchmont (fs-onboard-01) and Meridian (ins-claims-00):
 //    strong must reach Hire or better, weak Lean no or worse.
 // b: Claude mode with a mocked window.claude.use('sample'): referee (quick), actor (default), Sam (default) and
-//    grader (complex) calls are routed, and the judge's scores are blended 60/40 with the checks.
+//    grader (complex) calls are routed; the old grader reply (scores, gaps) is blended 60/40 with the checks, and the
+//    new one (score, evidence, missing per dimension) Claude-first, with a quote the player never wrote ignored.
 // c: smoke play of the other 11 scenarios, scripted, to the debrief.
 // d: v1 storage migration (fdeg1.* keys -> fdeg2.*), resume of a migrated round.
 // e: calm look: the company list renders in #round and a round runs without the canvas.
+// f: a template round (one boilerplate pasted into every card): the debrief shows the grounding cap plainly.
 // Screenshots go to tests/out/round-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
+import { BOILER } from './grading.cases.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,7 +27,7 @@ mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const URL = pathToFileURL(DIST).href;
-const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e').slice(7).split(',');
+const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e,f').slice(7).split(',');
 const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
 const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
 
@@ -86,6 +89,14 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
           return { earn: ids[0] || null, pitch: false, broad: false, redirect: null };
         }
         if (k === 'sam') return { probes: ['What stops a forged document from getting through?', 'How will you know your grader agrees with your reviewers?'] };
+        if (k === 'grader' && window.__graderShape === 'new') {
+          // The new reply: per dimension a score, an exact quote of the player's words, and what a 4 would add. The
+          // quote comes from the player's own text in the prompt; design gets a quote the player never wrote, which
+          // the blend must ignore.
+          const first = (re, n = 6) => ((prompt.match(re) || [])[1] || '').split(/\s+/).filter(Boolean).slice(0, n).join(' ');
+          const ev = { discovery: first(/<questions>\nto \w+: ([^\n]*)/), problem: first(/<problem_card>[^\n]*?"problem":"([^"]*)"/), plan: first(/<plan>\{"parts":\["([^"]*)"/), design: 'we let the model pay every supplier itself', evals: first(/"evals":"([^"]*)"/), exec: first(/<explanation>"([^"]*)"/) };
+          return { dims: Object.fromEntries(Object.keys(ev).map(d => [d, { score: 3, evidence: ev[d], missing: `Mock missing for ${d}.` }])), problem_note: 'Mock problem note.', exec_note: 'Mock exec note.' };
+        }
         if (k === 'grader') return { scores: { discovery: 4, problem: 4, plan: 4, design: 4, evals: 4, exec: 4 }, gaps: { discovery: 'Mock grader gap.', problem: '', plan: '', design: '', evals: '', exec: '' }, problem_note: 'Mock problem note.', exec_note: 'Mock exec note.' };
         return {};
       };
@@ -141,7 +152,7 @@ async function askUI(page, who, q, useKeys) {
   return true;
 }
 
-async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
+async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief = null } = {}) {
   const sc = DATA.scenarios.find(s => s.id === sid);
   await page.evaluate(sid => window.__bus.emit('world:enter', { scenarioId: sid }), sid);
   await waitScr(page, 'brief');
@@ -235,6 +246,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   await sleep(2600);
   if (shots) await shot(page, `${shots}-10-verdict`);
   for (let i = 0; i < 4; i++) { await dock(page, 0); await sleep(120); }
+  if (onDebrief) await onDebrief();
   if (sc.delivery && sc.delivery.length) {
     const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });
     check(/You asked about [0-4] of 4/.test(dl) && (kind !== 'strong' || claude || /about 1 of 4/.test(dl)), `${sid} ${kind}: debrief lists delivery questions (${dl.slice(-22)})`);
@@ -315,12 +327,33 @@ try {
     check(by('grader').length === 1 && by('grader')[0].tier === 'complex', 'grader asked once, complex tier');
     const logSrc = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro')).hist[0].mode);
     check(logSrc === 'claude', 'round recorded as played with Claude');
-    check(res.judged === true, 'debrief blends the judge');
+    check(res.judged === true && res.how === 'legacy', 'debrief blends the judge (old reply shape)');
     const okBlend = Object.keys(res.fin).every(k => Math.abs(res.fin[k] - Math.round((0.6 * res.checks[k] + 0.4 * 4) * 4) / 4) < 0.26);
-    check(okBlend, `judge blended 60/40 (${JSON.stringify(res.fin)} from checks ${JSON.stringify(res.checks)})`);
+    check(okBlend, `old reply shape still blended 60/40 (${JSON.stringify(res.fin)} from checks ${JSON.stringify(res.checks)})`);
     check(res.gap.discovery === 'Mock grader gap.' && res.problem_note === 'Mock problem note.', 'judge gaps and notes shown');
     check(!!closed, 'round closed');
     await page.close();
+    // The new reply shape: Claude-first blend, evidence checked against the player's words, "what a 4 would add"
+    // under each dimension, and the design and eval plans beside a 4.
+    const pn = await openPage(browser, { label: 'b-claude-new', claude: true, settings: { mode: 'claude', fast: true, testing: true } });
+    await pn.evaluate(() => { window.__graderShape = 'new'; });
+    let dbn = null;
+    const seeDebrief = async () => {
+      dbn = await pn.evaluate(() => { const t = document.querySelector('#round').innerText; return { add: (t.match(/What a 4 would add/g) || []).length, ev: (t.match(/Scored on your words/g) || []).length, design: /Your design beside a 4/i.test(t), evals: /Your eval plan beside a 4/i.test(t), how: /Claude graded against the rubric/.test(t), mock: /Mock missing for problem\./.test(t), closed: [...document.querySelectorAll('#round details.side')].filter(d => !d.open).length, h: document.querySelector('#round .wrap').scrollHeight }; });
+      await pn.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => /Phase scores/.test(x.textContent)); if (h) h.scrollIntoView(); }); await sleep(100);
+      await shot(pn, 'claude-new-debrief-phone');
+      await pn.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => /Your card beside a 4/.test(x.textContent)); if (h) h.scrollIntoView(); }); await sleep(100);
+      await shot(pn, 'claude-new-beside-phone');
+    };
+    const rn = (await playUI(pn, 'fs-onboard-01', 'strong', { claude: true, onDebrief: seeDebrief })).res;
+    const q4 = v => Math.round(v * 4) / 4;
+    check(rn.judged === true && rn.how === 'claude-first', `new reply shape graded Claude-first (${rn.how})`);
+    check(['problem', 'plan', 'evals', 'exec'].every(k => rn.used[k] === 'claude' && rn.evidence[k] && Math.abs(rn.fin[k] - q4(Math.max(rn.checks[k] - 1, Math.min(rn.checks[k] + 1, 0.7 * 3 + 0.3 * rn.checks[k])))) < 0.01), `0.7 Claude + 0.3 checks where the quote is the player's (${JSON.stringify(rn.fin)} from ${JSON.stringify(rn.checks)})`);
+    check(!rn.used.design && rn.fin.design === q4(rn.checks.design), `a quote the player never wrote is ignored: design stays scripted (${rn.fin.design})`);
+    check(rn.add.problem === 'Mock missing for problem.' && rn.add.design !== 'Mock missing for design.', 'what a 4 would add comes from Claude only where its quote held');
+    check(!!dbn && dbn.add >= 1 && dbn.ev >= 4 && dbn.design && dbn.evals && dbn.how && dbn.mock, `debrief shows what a 4 would add (${dbn && dbn.add}), the quoted words (${dbn && dbn.ev}), design and evals beside a 4, and how it was graded (${JSON.stringify(dbn)})`);
+    check(!!dbn && dbn.closed >= 3, `on a phone the side-by-side blocks after the problem card start closed (${dbn && dbn.closed}, page ${dbn && dbn.h}px)`);
+    await pn.close();
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
     await p2.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'ins-claims-00' })); await waitScr(p2, 'brief'); await sleep(100);
@@ -390,6 +423,22 @@ try {
     await page.evaluate(() => window.__round.leaveAsk()); await click(page, '#lvSave'); await sleep(200);
     const locked = await page.evaluate(() => { const b = [...document.querySelectorAll('#round .co-item.locked')][0]; if (!b) return null; b.click(); return b.dataset.id; });
     if (locked) { await sleep(200); check(await page.evaluate(() => /practice mode/i.test(document.querySelector('#round .rd-dock').textContent)), `locked company ${locked} offers practice mode`); await shot(page, 'calm-locked'); }
+    await page.close();
+  }
+  /* ---------------- f ---------------- */
+  if (ONLY.includes('f')) {
+    const page = await openPage(browser, { label: 'f-template', settings: { mode: 'scripted', fast: true, testing: true } });
+    await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'ins-claims-00' })); await waitScr(page, 'brief');
+    // The player found every fact, then pasted the same template into every card.
+    await page.evaluate(B => { const C = window.__round, R = C.R; R.found = C.sc.facts.map(f => f.id); R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+    await waitScr(page, 'debrief', 30000); await sleep(400);
+    await dock(page, 0); await sleep(150);
+    const t = await page.evaluate(() => ({ text: document.querySelector('#round').innerText, res: window.__round.R.res }));
+    check(t.res.verdict === 'Lean no' && t.res.avg <= 2.5, `template round: ${t.res.verdict} ${t.res.avg}`);
+    check(/could be pasted into any engagement/.test(t.text) && (t.text.match(/Name what you learned here/g) || []).length >= 5 && /Auto-fail: 5 of your 5 cards could be pasted/.test(t.text), 'debrief says plainly that the cards could be pasted into any engagement, card by card');
+    check(t.res.capped.length >= 1 ? new RegExp(`Capped at 3`).test(t.text) : true, `a card the cap lowered says "Capped at 3" (${t.res.capped.join(', ') || 'none lowered'})`);
+    await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => /Phase scores/.test(x.textContent)); if (h) h.scrollIntoView(); }); await sleep(100);
+    await shot(page, 'template-debrief-phone');
     await page.close();
   }
 } catch (e) {

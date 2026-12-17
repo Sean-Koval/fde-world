@@ -94,3 +94,21 @@ const TITLE = /^(dr|mr|mrs|ms|mx|prof)\.?$/i;
 export const firstName = n => { const w = String(n || '').trim().split(/\s+/); while (w.length > 1 && TITLE.test(w[0])) w.shift(); return w[0] || ''; };
 export const clamp = v => Math.max(1, Math.min(4, v));
 export const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+// Grounding helpers, mirrored in tools/compile_scenarios.py (gstem, gnums). A word is cut to a short stem; a number
+// is read as written, commas dropped, "48k" as 48000, "2.5%" as 2.5, with 0, 1 and years left out.
+const GSUFFIX = ['ations', 'ation', 'ments', 'ment', 'ings', 'ing', 'ions', 'ion', 'ers', 'ies', 'ied', 'able', 'ible', 'es', 'ed', 'er', 'ly', 's'];
+export function gstem(w) {
+  for (const s of GSUFFIX) if (w.endsWith(s) && w.length - s.length >= 4) { w = w.slice(0, -s.length); break; }
+  return w.slice(0, 6);
+}
+export const gstems = t => new Set((lc(t).replace(/[’']/g, '').match(/[a-z][a-z0-9]*/g) || []).filter(w => w.length >= 4).map(gstem));
+const gkey = v => Number.isInteger(v) ? String(v) : String(+v.toFixed(2));
+export function gnums(t) {
+  const s = String(t || '').replace(/(\d),(?=\d{3})/g, '$1'), out = new Set(), re = /(\d+(?:\.\d+)?)\s*(k\b|thousand\b|m\b|million\b)?/gi; let m;
+  while ((m = re.exec(s))) {
+    const v = +m[1] * (!m[2] ? 1 : /^[kt]/i.test(m[2]) ? 1e3 : 1e6);
+    if (v < 2 || (!m[2] && v >= 1990 && v <= 2040 && Number.isInteger(v))) continue;
+    out.add(gkey(Math.round(v * 100) / 100));
+  }
+  return out;
+}
