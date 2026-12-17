@@ -10,6 +10,7 @@ import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { world, chooseZoom } from '../world/state.js';
+import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signName } from '../world/pixelfont.js';
@@ -540,13 +541,8 @@ export class CityScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ movement
   readInput() {
-    const k = this.keys;
-    let x = 0, y = 0;
-    if (k.left.isDown || k.a.isDown) x -= 1;
-    if (k.right.isDown || k.d.isDown) x += 1;
-    if (k.up.isDown || k.w.isDown) y -= 1;
-    if (k.down.isDown || k.s.isDown) y += 1;
-    let run = k.shift.isDown, analog = 1;
+    // keys come from world/held.js, not Phaser's key state, which can stay down forever if a release is missed
+    let { x, y, run } = held.read(), analog = 1;
     const j = world.hud?.joyState;
     if ((!x && !y) && j && j.active && j.mag > 0.18) { x = j.x; y = j.y; run = j.run; analog = Math.min(1, j.mag / 0.7); }
     const len = Math.hypot(x, y);

@@ -10,6 +10,9 @@ import { CityScene } from './scenes/City.js';
 import { OfficeScene } from './scenes/Office.js';
 import { ZoneScene } from './scenes/Zone.js';
 import { initDirector } from './world/director.js';
+import { installHeldKeys } from './world/held.js';
+
+installHeldKeys(); // before anything else listens, so no handler can hide a key release from the movement code
 
 const ROUND = import.meta.glob('./round/index.js');
 
