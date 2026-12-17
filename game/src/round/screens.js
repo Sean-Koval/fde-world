@@ -12,6 +12,7 @@ import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, 
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
 import { seededOrder, isOrder } from '../core/shuffle.js';
+import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -54,6 +55,36 @@ function stampOn(C, card, ok = true) {
   });
 }
 const shake = el => { if (!el || calmMotion()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+
+/* ---- reactions: what people say when you lock a card, answer Sam, or brief the executive (feedback only) ---- */
+const sayer = (C, id) => id === 'teammate' ? 'Sam' : firstName(person(C.sc, id).name);
+const reactInner = (C, r) => `${por(C, r.speakerId, r.mood, 'sm')}<p><b>${esc(sayer(C, r.speakerId))}</b> ${esc(r.line)}</p>`;
+// Plain text, for the calm look and for Sam's replies under each answer.
+const reactHTML = (C, r, cls = '') => r ? `<div class="react ${r.tone}${cls ? ' ' + cls : ''}">${reactInner(C, r)}</div>` : '';
+// The calm look has no bubble: the card's reaction sits as a plain line at the top of the next card.
+const calmReact = (C, key) => SET.look === 'calm' && C.R.reacts && C.R.reacts[key] ? reactHTML(C, C.R.reacts[key]) : '';
+function storeReact(C, key, r) { C.R.reacts = Object.assign({}, C.R.reacts, { [key]: r }); C.save(); return r; }
+let bubbleT = 0;
+const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); };
+// A speech bubble with a portrait, over the office band, for about 2.5 s. Non-blocking: tap it to dismiss.
+// Fast mode and reduced motion show it without animation; the calm look shows plain text instead (calmReact).
+export function bubble(C, r) {
+  if (!r || !C.R) return;
+  C.speaker(r.speakerId, MOOD_STATE[r.mood], r.mood);
+  if (SET.look === 'calm' || !C.shell) return;
+  clearTimeout(bubbleT); const old = $('.rd-react', C.shell); if (old) old.remove();
+  const el = document.createElement('div'); el.className = `rd-react ${r.tone}${calmMotion() ? '' : ' anim'}`;
+  el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.dataset.speaker = r.speakerId;
+  el.innerHTML = reactInner(C, r);
+  C.shell.appendChild(el);
+  const R = C.R, close = () => {
+    clearTimeout(bubbleT); if (!el.isConnected) return;
+    if (C.R === R) C.speaker(r.speakerId, 'idle');
+    if (calmMotion()) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 200); }
+  };
+  el.onclick = close;
+  bubbleT = setTimeout(close, 2500);
+}
 
 /* ======================= brief ======================= */
 export function scrBrief(C) {
@@ -202,9 +233,10 @@ async function lockProblem(C) {
   }
   C.R.locks.problem = C.R.act; C.dockEnable(0, false);
   await stampOn(C, card, true);
+  const r = storeReact(C, 'problem', cardReaction(C.sc, C.R, 'problem'));
   const news = fireShifts(C.sc, C.R, 'framing');
   if (news.length) { C.newNotes += news.length; sfx('alert'); C.toast(`${firstName(person(C.sc, news[0].holder).name)} has a correction`); }
-  C.go('plan');
+  C.go('plan'); bubble(C, r);
 }
 
 /* ======================= plan + curveball ======================= */
@@ -218,7 +250,7 @@ export function scrPlan(C) {
   const cb = sc.curveball;
   const parts = pl.parts.map((v, k) => `<div class="part"><label class="sr" for="pp${k}">Plan part ${k + 1}</label><input id="pp${k}" data-p="${k}" value="${esc(v)}" placeholder="Part ${k + 1}" autocomplete="off">
     <span class="seg" role="radiogroup" aria-label="Part ${k + 1} status">${ST.map(s => `<button type="button" role="radio" aria-checked="${pl.st[k] === s}" data-s="${k}" data-v="${s}" class="${pl.st[k] === s ? 'on' : ''}">${s}</button>`).join('')}</span></div>`).join('');
-  C.main.innerHTML = `<div class="wrap">${news}<div class="card" id="card">${R.curve && R.replanSecs === null ? `<div class="tag" style="color:var(--red)">Re-plan: ${esc(cb.from.name)} changed the rules</div>` : '<div class="tag">Plan card · about 10 minutes</div>'}
+  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'problem')}${news}<div class="card" id="card">${R.curve && R.replanSecs === null ? `<div class="tag" style="color:var(--red)">Re-plan: ${esc(cb.from.name)} changed the rules</div>` : '<div class="tag">Plan card · about 10 minutes</div>'}
     <h1>Break it down</h1><p class="mute">Up to five parts. Mark each Now, Blocked or Later. Then pick the first slice you'd ship and how you'd know it worked.</p>
     ${R.curve ? `<div class="memo"><div class="from">${esc(cb.from.name)}, ${esc(cb.from.role)}</div>${esc(cb.text)}</div>` : ''}
     <div id="board">${boardHTML(pl)}</div>
@@ -262,9 +294,10 @@ async function lockPlan(C) {
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
+  const r = storeReact(C, 'plan', cardReaction(C.sc, R, 'plan'));
   const news = fireShifts(C.sc, R, 'decomposition');
   if (news.length) { C.newNotes += news.length; sfx('alert'); }
-  C.go('design');
+  C.go('design'); bubble(C, r);
 }
 
 /* ======================= design ======================= */
@@ -274,7 +307,7 @@ export function scrDesign(C) {
   if (fresh.length) { C.newNotes += fresh.length; sfx('alert'); C.toast(`${firstName(person(sc, fresh[0].holder).name)} stopped by with news`); C.speaker(fresh[0].holder, 'new_fact'); C.save(); }
   const news = shiftsFor(sc, R, ['decomposition', 'design']).map(x => memo(C, x)).join('');
   const c2 = sc.curveball2, c2p = R.curve2 ? person(sc, 'curve2') : null;
-  C.main.innerHTML = `<div class="wrap">${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
+  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'plan')}${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
     ${R.curve2 ? `<div class="memo"><div class="from">${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
     <label class="l" id="shapeL">Shape</label><div class="shapes" role="radiogroup" aria-labelledby="shapeL">${SHAPES.map(([s, sub]) => `<button type="button" role="radio" aria-checked="${d.shape === s}" class="${d.shape === s ? 'on' : ''}" data-shape="${esc(s)}"><b>${esc(s)}</b><span>${esc(sub)}</span></button>`).join('')}</div>
     ${DF.map(f => fieldHTML(d, ...f)).join('')}
@@ -310,7 +343,8 @@ async function lockDesign(C) {
   if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
   R.locks.design = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
-  R.probes = []; R.probeAns = []; C.go('review');
+  const r = storeReact(C, 'design', cardReaction(C.sc, R, 'design'));
+  R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('review'); bubble(C, r);
   loadProbes(C);
 }
 export async function loadProbes(C) {
@@ -325,22 +359,36 @@ export async function loadProbes(C) {
 const jRow = (k, v) => `<tr><td style="padding:2px 6px 2px 0">${k}</td><td style="padding:2px 0;text-align:right"><b>${v}</b></td></tr>`;
 const judgeTable = j => `<table class="jtab" style="width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px">${jRow('Labeled items', esc(j.items))}${j.base ? jRow('Real failures in the set', `${esc(j.fails)} of ${esc(j.n)} (${esc(j.base)})`) : ''}${jRow('People vs people', esc(j.hh))}${jRow('Judge vs people', `${esc(j.jh)} · kappa ${esc(j.kappa)}`)}${jRow('Real failures the judge passed', `${esc(j.passed)} of ${esc(j.fails)}${j.fprCI ? ` (${esc(j.fpr)}, 95% range ${j.fprCI[0]}% to ${j.fprCI[1]}%)` : ''}`)}</table>`;
 export function scrReview(C) {
-  const R = C.R, jc = judgeCard(C.sc);
+  const R = C.R, jc = judgeCard(C.sc), said = R.reacts && R.reacts.sam, fresh = !!(said && C.samFresh); C.samFresh = false;
   if (!R.probes.length) {
-    C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="dlg">${por(C, 'teammate', 'think', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate, senior FDE</small></div><p class="say thinking"><span class="spin"></span>Sam is reading your design.</p></div></div></div></div>`;
+    C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame"><div class="dlg">${por(C, 'teammate', 'think', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate, senior FDE</small></div><p class="say thinking"><span class="spin"></span>Sam is reading your design.</p></div></div></div></div>`;
     C.speaker('teammate', 'think'); C.dock([]); return;
   }
-  C.main.innerHTML = `<div class="wrap"><div class="frame" id="dlgbox"><div class="dlg">${por(C, 'teammate', 'talk', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate · before the executive walks in</small></div>
+  // Once Sam has replied, the answers are what they are: the replies react to them, and the button brings them in.
+  const ro = said ? ' readonly aria-readonly="true"' : '', an = fresh && !calmMotion() ? ' anim' : '';
+  const reply = (r, k) => r ? reactHTML(C, r, 'reply' + an).replace('class="react', `style="animation-delay:${k * 0.35}s" class="react`) : '';
+  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame" id="dlgbox"><div class="dlg">${por(C, 'teammate', said ? said.overall.mood : 'talk', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate · before the executive walks in</small></div>
     <p class="say" id="say0"></p></div></div></div>
-    ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer">${esc(R.probeAns[k] || '')}</textarea></div>`).join('')}
-    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(judgeQuestion(C.sc, R))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?">${esc(R.judgeCall || '')}</textarea>${SET.testing ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
+    ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer"${ro}>${esc(R.probeAns[k] || '')}</textarea>${said ? reply(said.lines[k], k) : ''}</div>`).join('')}
+    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(judgeQuestion(C.sc, R))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?"${ro}>${esc(R.judgeCall || '')}</textarea>${said ? reply(said.judge, R.probes.length) : ''}${SET.testing && !said ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
   const intro = jc ? 'Before you walk this into the room, two questions and one judge check. Answer like you would to the customer.' : 'Before you walk this into the room, two questions. Answer like you would to the customer.';
   const s0 = $('#say0', C.main);
-  if (C.typeProbes) { C.typeProbes = false; C.speaker('teammate', 'talk'); typeOut(s0, intro, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('teammate', 'idle')); } else s0.textContent = intro;
-  $$('[data-a]', C.main).forEach(el => el.oninput = () => { R.probeAns[+el.dataset.a] = el.value; C.save(); });
-  const ja = $('#jca', C.main); if (ja) ja.oninput = () => { R.judgeCall = ja.value; C.save(); };
-  $$('[data-jfill]', C.main).forEach(b => b.onclick = () => { R.judgeCall = judgeSamples(C.sc)[b.dataset.jfill]; C.save(); C.render(); });
-  C.dock([{ label: 'Bring in the executive', fn: () => { sfx('door'); C.go('exec'); C.speaker('exec', 'arrive'); } }]);
+  if (said) s0.textContent = said.overall.line;
+  else if (C.typeProbes) { C.typeProbes = false; C.speaker('teammate', 'talk'); typeOut(s0, intro, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('teammate', 'idle')); } else s0.textContent = intro;
+  if (!said) {
+    $$('[data-a]', C.main).forEach(el => el.oninput = () => { R.probeAns[+el.dataset.a] = el.value; C.save(); });
+    const ja = $('#jca', C.main); if (ja) ja.oninput = () => { R.judgeCall = ja.value; C.save(); };
+    $$('[data-jfill]', C.main).forEach(b => b.onclick = () => { R.judgeCall = judgeSamples(C.sc)[b.dataset.jfill]; C.save(); C.render(); });
+  }
+  if (fresh) { const first = $('.react.reply', C.main); try { first && first.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } }
+  // First press: Sam replies to each answer. Second press: the executive walks in.
+  C.dock([{ label: said ? 'Bring them in' : 'Bring in the executive', fn: () => {
+    if (!R.reacts || !R.reacts.sam) {
+      const sr = samReactions(C.sc, R); storeReact(C, 'sam', sr); C.samFresh = true; sfx('blip'); clearBubble(C); C.render();
+      C.speaker('teammate', MOOD_STATE[sr.overall.mood], sr.overall.mood); return;
+    }
+    sfx('door'); clearBubble(C); C.go('exec'); C.speaker('exec', 'arrive');
+  } }]);
 }
 
 /* ======================= executive explain-back ======================= */
@@ -370,16 +418,30 @@ export function scrExec(C) {
   C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); up();
 }
 function finishExec(C) {
-  const n = words(C.R.exec); if (!n || n > 120) return;
-  C.R.locks.exec = C.R.act; sfx('paper');
-  C.go(selfGradeDue() ? 'selfgrade' : 'judging');
+  const R = C.R, n = words(R.exec); if (!n || n > 120 || C.execBeat) return;
+  R.locks.exec = R.act; sfx('paper');
+  const r = storeReact(C, 'exec', execReaction(C.sc, R)), next = selfGradeDue() ? 'selfgrade' : 'judging';
+  C.speaker('exec', MOOD_STATE[r.mood], r.mood);
+  // The executive answers for about two seconds before the scoring (fast mode, reduced motion and the calm look skip
+  // the wait; their line then shows on the next screen).
+  if (SET.look === 'calm' || calmMotion()) { C.go(next); return; }
+  const say = $('#say', C.main), img = $('#dlgbox .por', C.main), xa = $('#xa', C.main), push = $('.push', C.main);
+  if (img) img.src = C.portrait('exec', r.mood);
+  if (say) { say.textContent = r.line; say.className = 'say said ' + r.tone; }
+  if (push) push.hidden = true;
+  if (xa) xa.readOnly = true;
+  C.dockEnable(0, false); C.execBeat = true;
+  const box = $('#dlgbox', C.main); try { box && box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* jsdom */ }
+  setTimeout(() => { C.execBeat = false; if (C.R === R && R.scr === 'exec') C.go(next); }, 2000);
 }
+// The executive's reply, as plain text, where the two-second beat was skipped.
+const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
 
 /* ======================= self-grade ======================= */
 export function scrSelf(C) {
   const R = C.R; R.self = R.self || {};
   const draw = () => {
-    C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Before you see the scores</div><h1>Grade yourself</h1>
+    C.main.innerHTML = `<div class="wrap">${execSaid(C)}<div class="frame"><div class="tag">Before you see the scores</div><h1>Grade yourself</h1>
       <p class="mute">Once in every ten rounds you grade first. The debrief shows how close you were. 1 is weak, 4 is what a strong hire would do.</p>
       ${DIMS.map(([k, l]) => `<div class="grade"><span>${l}</span><span class="opts" role="radiogroup" aria-label="${l}">${[1, 2, 3, 4].map(n => `<button role="radio" aria-checked="${R.self[k] === n}" data-d="${k}" data-n="${n}" class="${R.self[k] === n ? 'on' : ''}">${n}</button>`).join('')}</span></div>`).join('')}</div></div>`;
     $$('[data-d]', C.main).forEach(b => b.onclick = () => { R.self[b.dataset.d] = +b.dataset.n; sfx('click'); C.save(); draw(); });
@@ -392,7 +454,7 @@ export function scrSelf(C) {
 /* ======================= judging ======================= */
 export function scrJudging(C) {
   const R = C.R, sc = C.sc, ai = useAI(SET);
-  C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Hiring committee</div><h1>Scoring your round</h1>
+  C.main.innerHTML = `<div class="wrap">${execSaid(C)}<div class="frame"><div class="tag">Hiring committee</div><h1>Scoring your round</h1>
     <div class="steps2"><div><span class="spin"></span>Running the checks</div>${ai ? '<div class="mute">Then Claude reads your cards. This can take up to a minute.</div>' : ''}</div></div></div>`;
   C.dock([]);
   if (C.judging) return;

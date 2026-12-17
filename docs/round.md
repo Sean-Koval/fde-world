@@ -17,6 +17,7 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/referee.js` | scripted referee, Claude referee and actor prompts |
 | `game/src/core/understand.js` | second-chance matching for the scripted referee (stems, synonyms, follow-ups, quoted numbers) |
 | `game/src/core/review.js` | Sam's review questions |
+| `game/src/core/reactions.js` | what people say when a card locks, to each review answer, and to the explain-back (feedback only) |
 | `game/src/core/scoring.js` | scripted checks, grader prompt, 60/40 blend, verdict bands |
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
 | `game/src/round/index.js` | controller: routing, events, save/resume, clock, keyboard, sheets |
@@ -50,6 +51,15 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
    the calibration numbers for the scenario's LLM judge (labeled items, people-vs-people agreement, judge-vs-people
    agreement and kappa, real failures the judge passed) and asks whether it can gate the release.
 7. **Executive explain-back**: 120 words or fewer, live word meter, jargon highlighted, pressure line from the exec.
+Reactions (feedback only, never scored): locking the problem card draws a line from the sponsor (first in the cast),
+the plan from whoever owns delivery, the design from Sam, as a speech bubble with a mood portrait over the office band
+for about 2.5 s (tap to dismiss; no animation in fast mode or reduced motion; plain text at the top of the next card in
+the calm look). In review, the first press of "Bring in the executive" has Sam reply under each answer and the judge
+check (answers then lock); the button reads "Bring them in" and a second press brings the executive in. After Send the
+executive answers with a mood portrait for about 2 s (skipped in fast mode, reduced motion and the calm look, where the
+line shows on the next screen). Each reaction is `{speakerId, mood, tone, line}`, saved in `R.reacts`, and emits
+`round:speaker` with `mood` (`happy` as `lean_in`, `think`, `worried` as `vague`). Lines are fixed templates that never
+quote the answer key or name a fact the player hasn't found (`tests/round/reactions.test.mjs`).
 8. **Self-grade** (first round and every tenth), **judging**, **debrief**: verdict lamps, auto-fails, phase bars,
    facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
    question, and a takeaway (required to close). Closing records the round, moves the tier, emits `round:closed`.
@@ -173,6 +183,8 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
 - `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
 - `node tests/round/scoring.test.mjs`: the executive's question, no praise under 3, plan gap labels, red-flag scope,
   cost parsing.
+- `node tests/round/reactions.test.mjs`: strong rounds draw good or mixed reactions and weak rounds weak or mixed, for
+  every card, Sam reply and the explain-back in all 14 scenarios; no line repeats fact or answer-key text; scores unchanged.
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
   mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;

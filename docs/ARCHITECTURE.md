@@ -92,7 +92,7 @@ missing, fall back to coloured rectangles).
 | `world:enter` | world | `{scenarioId}` | player walked into a company door (after the transition). Round opens the engagement. |
 | `round:open` | round | `{scenarioId, cast:[{id,name,role,spec}], executive}` | engagement UI is showing; world switches to `OfficeScene` with this cast |
 | `round:phase` | round | `{phase}` one of `brief, discovery, framing, plan, design, review, exec, selfgrade, judging, debrief` | |
-| `round:speaker` | round | `{personId, state}` state: `talk, idle, think, new_fact, vague, lean_in, pitched, redirect, leave, arrive` | office scene animates that person and shows an emote |
+| `round:speaker` | round | `{personId, state, mood?}` state: `talk, idle, think, new_fact, vague, lean_in, pitched, redirect, leave, arrive`; `mood` (`happy, think, worried`) when a person reacts to the player's work | office scene animates that person and shows an emote |
 | `round:closed` | round | `{scenarioId, verdict|null}` | engagement over; world returns to the city outside that door |
 | `fx` | any | `{type}` `stamp, shake, confetti, curveball, reveal, levelup` | visual effect, world draws it on the canvas |
 | `sfx` | any | `{name}` `blip, door, step, stamp, paper, alert, success, fail, click, type, levelup` | audio module plays it |

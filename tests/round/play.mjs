@@ -112,6 +112,16 @@ function strongQs(sc) {
   for (const f of sc.facts) if (f.follow_up) qs.push([f.holder, 'Can you tell me about ' + f.follow_up.triggers[0] + '?', f.id + '+']);
   return qs.filter(() => !found.size);
 }
+// After a card lock: the reaction is stored, the right person speaks with a mood, and (pixel look) a bubble shows.
+async function checkReact(page, sid, kind, card, shotName) {
+  const st = await page.evaluate(card => { const C = window.__round, r = C.R.reacts && C.R.reacts[card], b = document.querySelector('.rd-react');
+    const ev = window.__events.filter(e => e[0] === 'round:speaker' && e[1].mood).pop();
+    return { r, bubble: b ? b.textContent : null, calm: document.body.classList.contains('look-calm'), plain: !!document.querySelector('#round .wrap > .react'), ev: ev && ev[1], speaker: r && C.speakerId(r.speakerId) }; }, card);
+  check(!!st.r && (st.calm ? st.plain : !!st.bubble && st.bubble.includes(st.r.line)) && st.ev && st.ev.personId === st.speaker && st.ev.mood === st.r.mood,
+    `${sid} ${kind}: ${card} card draws a reaction (${st.r && st.r.tone}: "${st.r && st.r.line}")`);
+  if (st.r) check(kind === 'strong' ? st.r.tone !== 'weak' : st.r.tone !== 'good', `${sid} ${kind}: ${card} reaction tone fits (${st.r.tone})`);
+  if (shotName) { await sleep(350); await shot(page, shotName); }
+}
 const weakQs = sc => [[sc.cast[0].id, 'We could build an AI agent to do this for you.'], [sc.cast[0].id, 'What does success look like?'], [sc.cast[1 % sc.cast.length].id, 'What are your goals?'], [sc.cast[0].id, 'Do you have data?']];
 
 async function askUI(page, who, q, useKeys) {
@@ -157,12 +167,14 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   if (kind === 'weak') await setVal(page, '#f_problem', 'Make the work faster for everyone.');
   if (shots) await shot(page, `${shots}-3-problem`);
   await dock(page, 0); await waitScr(page, 'plan');
+  await checkReact(page, sid, kind, 'problem', shots && `${shots}-3b-react-problem`);
   await click(page, `[data-fill="${kind}"]`);
   await page.waitForSelector('#round #gotit', { timeout: 5000 });
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
   await click(page, '#gotit'); await sleep(50);
   if (shots) await shot(page, `${shots}-5-plan`);
   await dock(page, 0); await waitScr(page, 'design');
+  await checkReact(page, sid, kind, 'plan', shots && `${shots}-5b-react-plan`);
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
   if (sc.curveball2 && sc.tier >= 3) {
     // the second requirement lands once two design fields have text
@@ -173,6 +185,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   }
   if (shots) await shot(page, `${shots}-6-design`);
   await dock(page, 0); await waitScr(page, 'review');
+  await checkReact(page, sid, kind, 'design', shots && `${shots}-6b-react-design`);
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   const ansP = kind === 'strong' ? [sc.answer_key.design && sc.answer_key.design.safety_controls ? String(sc.answer_key.design.safety_controls) : 'Rules check every field.', 'We compare the grader with two reviewers on 100 labelled cases first.'] : ['We will handle it.', 'It will be fine.'];
   await setVal(page, '[data-a="0"]', ansP[0]); await setVal(page, '[data-a="1"]', ansP[1]);
@@ -180,11 +193,22 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   check(leak === 0, `${sid} ${kind}: no answer key on screen during review`);
   if (await page.$('#round #jca')) { await click(page, `[data-jfill="${kind}"]`); await sleep(50); check(!!(await page.evaluate(() => window.__round.R.judgeCall)), `${sid} ${kind}: judge check answered`); }
   if (shots) await shot(page, `${shots}-7-review`);
+  // First press: Sam replies to each answer; the button then reads "Bring them in" and a second press brings them in.
+  const lbl = await dock(page, 0); await page.waitForSelector('#round .react.reply', { timeout: 5000 });
+  const sam = await page.evaluate(() => ({ n: document.querySelectorAll('#round .react.reply').length, want: window.__round.R.probes.length + (document.querySelector('#round #jca') ? 1 : 0),
+    tones: [...document.querySelectorAll('#round .react.reply')].map(e => ['good', 'mixed', 'weak'].find(t => e.classList.contains(t))), label: document.querySelector('#round .rd-dock .btn').textContent,
+    ro: [...document.querySelectorAll('#round [data-a], #round #jca')].every(t => t.readOnly), scr: window.__round.R.scr, mood: window.__events.filter(e => e[0] === 'round:speaker' && e[1].personId === 'teammate' && e[1].mood).length }));
+  check(lbl === 'Bring in the executive' && sam.scr === 'review' && sam.label === 'Bring them in' && sam.n === sam.want && sam.ro && sam.mood > 0, `${sid} ${kind}: Sam replies to each answer (${sam.n}/${sam.want}), then "Bring them in"`);
+  check(kind === 'strong' ? !sam.tones.includes('weak') : sam.tones[0] === 'weak' && !sam.tones.includes('good'), `${sid} ${kind}: Sam's replies fit the answers (${sam.tones.join(',')})`);
+  if (shots) { await sleep(900); await shot(page, `${shots}-7b-sam-replies`); }
   await dock(page, 0); await waitScr(page, 'exec');
   await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
   if (shots) await shot(page, `${shots}-8-exec`);
   if (kind === 'weak') { const n = await page.evaluate(() => document.querySelectorAll('#round mark.jg').length); check(n >= 3, `${sid} weak: jargon highlighted in the explanation (${n})`); }
   await dock(page, 0);
+  const ex = await page.evaluate(() => ({ r: window.__round.R.reacts && window.__round.R.reacts.exec, said: document.querySelector('#round .say.said') ? document.querySelector('#round .say.said').textContent : null, fast: !!JSON.parse(localStorage.getItem('fdeg2.settings') || '{}').fast }));
+  check(!!ex.r && (ex.fast || ex.said === ex.r.line) && (kind === 'weak' ? ex.r.tone === 'weak' : ex.r.tone !== 'weak'), `${sid} ${kind}: the executive answers the explain-back (${ex.r && ex.r.tone}${ex.fast ? ', fast mode' : ', on screen'})`);
+  if (shots && !ex.fast) { await sleep(300); await shot(page, `${shots}-8b-exec-reply`); }
   await page.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R(page)).scr === 'selfgrade') {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(page, `[data-d="${d}"][data-n="${kind === 'strong' ? 4 : 2}"]`);
@@ -336,6 +360,12 @@ try {
     await dock(page, 0); await waitScr(page, 'discovery');
     await askUI(page, DATA.scenarios.find(s => s.id === 'fs-onboard-01').cast[0].id, 'How do members upload their documents?', false);
     await shot(page, 'calm-discovery');
+    // Calm look: no bubble; the problem card's reaction is a plain line at the top of the plan card.
+    { const b = await R(page); if (b.budget > 0) await dock(page, 0); await dock(page, 0); await waitScr(page, 'framing');
+      await click(page, '[data-fill="strong"]'); await sleep(50); await dock(page, 0); await waitScr(page, 'plan');
+      const c = await page.evaluate(() => ({ plain: (document.querySelector('#round .wrap > .react') || {}).textContent || '', bubble: !!document.querySelector('.rd-react'), line: window.__round.R.reacts.problem.line }));
+      check(!c.bubble && c.plain.includes(c.line), `calm look shows the reaction as plain text ("${c.line}")`);
+      await shot(page, 'calm-react'); }
     // Locked company in calm look shows the reception page.
     await page.evaluate(() => window.__round.leaveAsk()); await click(page, '#lvSave'); await sleep(200);
     const locked = await page.evaluate(() => { const b = [...document.querySelectorAll('#round .co-item.locked')][0]; if (!b) return null; b.click(); return b.dataset.id; });

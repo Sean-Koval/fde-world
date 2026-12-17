@@ -126,7 +126,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await p.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   for (const k of [0, 1]) await p.evaluate(k => { const e = document.querySelector(`#round [data-a="${k}"]`); e.value = 'Uploads are untrusted data; rules check every field and staff sign the decision. We compare the grader with two reviewers on 100 labelled cases.'; e.dispatchEvent(new Event('input', { bubbles: true })); }, k);
   if (await p.$('#round #jca')) await tap('#round [data-jfill="strong"]');
-  await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await dock();
+  await dock(); await p.waitForSelector('#round .react.reply', { timeout: 5000 }); await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await dock();
   await p.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R()).scr === 'selfgrade') { for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await tap(`#round [data-d="${d}"][data-n="3"]`); await dock(); }
   await waitScr('debrief', 30000); await sleep(400);

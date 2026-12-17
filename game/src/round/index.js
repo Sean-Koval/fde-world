@@ -323,7 +323,7 @@ function makeController(root) {
 
     /* ---------- people ---------- */
     speakerId(id) { if (id === 'exec') return (C.sc && C.sc.executive && C.sc.executive.id) || 'exec'; return id; },
-    speaker(id, state) { if (!C.sc) return; bus.emit('round:speaker', { personId: C.speakerId(id), state }); },
+    speaker(id, state, mood) { if (!C.sc) return; bus.emit('round:speaker', mood ? { personId: C.speakerId(id), state, mood } : { personId: C.speakerId(id), state }); },
     portrait(id, mood = 'neutral') {
       const sc = C.sc, k = (sc ? sc.id : '') + '|' + id + '|' + mood;
       if (C.pcache[k]) return C.pcache[k];
