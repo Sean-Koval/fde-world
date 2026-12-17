@@ -250,8 +250,8 @@ ${qs.join('\n') || '(none)'}
 For each dimension return:
 - score: 1 to 4, quarter points allowed, from the rubric and anchors.
 - evidence: an exact quote of 20 words or fewer, copied word for word from the player's own text for that dimension (discovery: their questions; problem: the problem card; plan: the plan; design: the design or answers to the reviewer; evals: the eval plan, judge call or answers to the reviewer; exec: the explanation), that the score rests on most. If they wrote nothing there, use "" and score 1.
-- missing: one sentence, addressed to the player as "you", on what a 4 would add. Say it in your own words; never copy the anchors or the reference text.
-Also problem_note: one sentence on how their problem statement differs from a 4; and exec_note: one sentence on their explanation.
+- missing: one sentence of 40 words or fewer, addressed to the player as "you", on the one or two things a 4 would add. Say it in your own words; never copy the anchors or the reference text.
+Also problem_note: one sentence (40 words or fewer) on how their problem statement differs from a 4; and exec_note: one sentence (40 words or fewer) on their explanation.
 Reply with JSON only: {"dims":{${DIMS.map(([k]) => k).map(k => `"${k}":{"score":0,"evidence":"","missing":""}`).join(',')}},"problem_note":"","exec_note":""}`;
 }
 
@@ -262,6 +262,13 @@ Reply with JSON only: {"dims":{${DIMS.map(([k]) => k).map(k => `"${k}":{"score":
 // reply shape (scores, gaps) still works, at 60% scripted / 40% Claude. Then the grounding cap (a card that could
 // be pasted into any engagement scores at most GROUND_CAP), then the auto-fail cap on the average (2.5).
 export const GROUND_CAP = 3;
+// Keep Claude's coaching lines whole: past n characters, cut at the last sentence end, else the last word, with an ellipsis.
+export function clip(t, n) {
+  const s = String(t || '').trim(); if (s.length <= n) return s;
+  const head = s.slice(0, n), end = Math.max(head.lastIndexOf('. '), head.lastIndexOf('; '));
+  if (end > n * 0.5) return head.slice(0, end + 1).replace(/;$/, '.');
+  return head.replace(/[\s,;:]+\S*$/, '') + '…';
+}
 const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export function blend(s, j, sc) {
   const fin = {}, gap = Object.assign({}, s.gap), add = {}, evidence = {}, used = {}, capped = [], ungrounded = [];
@@ -277,12 +284,12 @@ export function blend(s, j, sc) {
       if (jv >= 1 && jv <= 4 && !empty && (quoteFound(d.evidence, said[k]) || quoteFound(d.evidence, allSaid))) {
         v = k === 'discovery' ? sv + within(jv - sv, -0.5, 0.5) : within(0.7 * jv + 0.3 * sv, sv - 1, sv + 1);
         used[k] = 'claude'; evidence[k] = String(d.evidence).trim().slice(0, 200);
-        if (typeof d.missing === 'string' && d.missing.trim() && !quotesKey(d.missing, kt)) line = d.missing.trim().slice(0, 300);
+        if (typeof d.missing === 'string' && d.missing.trim() && !quotesKey(d.missing, kt)) line = clip(d.missing, 360);
       }
     } else if (isOld) {
       const jv = +j.scores[k];
       if (jv >= 1 && jv <= 4 && !empty) { v = k === 'discovery' ? sv + within(jv - sv, -0.5, 0.5) : within(0.6 * sv + 0.4 * jv, sv - 1, sv + 1); used[k] = 'claude-old'; }
-      if (j.gaps && typeof j.gaps[k] === 'string' && j.gaps[k].trim()) line = j.gaps[k].slice(0, 300);
+      if (j.gaps && typeof j.gaps[k] === 'string' && j.gaps[k].trim()) line = clip(j.gaps[k], 360);
     }
     if (G[k] && !G[k].ok) {
       ungrounded.push(k);
@@ -297,8 +304,8 @@ export function blend(s, j, sc) {
   return {
     fin, gap, add, evidence, used, capped, ungrounded, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
     avg: Math.round(avg * 100) / 100, verdict: verdictOf(avg), judged: !!(isNew || isOld), how: isNew ? 'claude-first' : isOld ? 'legacy' : 'scripted',
-    problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? j.problem_note.slice(0, 400) : '',
-    exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? j.exec_note.slice(0, 400) : '',
+    problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? clip(j.problem_note, 400) : '',
+    exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? clip(j.exec_note, 400) : '',
   };
 }
 

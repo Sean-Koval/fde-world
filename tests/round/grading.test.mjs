@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { playStrong, playMid, playWeak } from './core-sim.test.mjs';
-import { score, blend, judgePrompt, quoteFound, quotesKey, keyText, saidBy, DIMS, GROUND_CAP } from '../../game/src/core/scoring.js';
+import { score, blend, judgePrompt, quoteFound, quotesKey, keyText, saidBy, DIMS, GROUND_CAP, clip } from '../../game/src/core/scoring.js';
 import { grounding, groundGap, GROUND_DIMS, GROUND_HINT } from '../../game/src/core/grounding.js';
 import { anchors, anchorText, RUBRIC } from '../../game/src/core/rubric.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
@@ -115,6 +115,10 @@ check(sets.weak.after.every(r => RANK.indexOf(r.verdict) <= 1), 'weak stays Lean
   const leak = keyText(sc).split(/\s+/).slice(0, 14).join(' ');
   r = blend(s, { dims: { problem: { score: 3, evidence: quote('problem'), missing: 'You should say: ' + leak } } }, sc);
   check(r.used.problem === 'claude' && !r.add.problem.includes(leak), 'a missing line that quotes the answer key is not shown');
+  // A long missing line is cut at a sentence or word, never mid-word, and a short one is left whole.
+  const long = 'You would add slices for hard cases and attacks, read the false-pass rate against people, put intervals on every rate, set a numeric bar for amounts, add sampling after launch, and make the judge call from those numbers rather than from agreement alone, with one figure used consistently across the eval plan and the judge call, and name who reads the samples each week.';
+  r = blend(s, { dims: { problem: { score: 3, evidence: quote('problem'), missing: long } } }, sc);
+  check(r.add.problem.length <= 360 && /(\.|…)$/.test(r.add.problem) && long.startsWith(r.add.problem.replace(/…$/, '')) && clip('Short line.', 360) === 'Short line.', `a long missing line ends cleanly (${r.add.problem.slice(-24)})`);
   r = blend(s, { dims: { problem: { score: 9, evidence: quote('problem'), missing: 'x' } } }, sc);
   check(!r.used.problem && r.fin.problem === q4(s.out.problem), 'a score outside 1 to 4 is ignored');
   // Grounding cap after Claude: boilerplate that Claude rates 4 with real quotes still stops at the cap.
