@@ -1,0 +1,92 @@
+// Tram test: loads the build and drives the city's tram with a fixed clock (fast, and the same every run).
+//   node tests/world/tram.mjs [--no-build]
+// It checks that the tram
+//   1. keeps going round: it calls at every stop in turn, waits there, and makes laps;
+//   2. never runs anyone down: with the player standing on the rails ahead it stops short and waits (ringing
+//      its bell), then drives on once they step off;
+//   3. never traps anyone: with the player inside its outline it stands still and turns see-through, and the
+//      player's walk grid still lets them walk off the rails in every direction;
+//   4. moves on its own in the running game too.
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+let fails = 0;
+const check = (ok, msg) => { if (!ok) { fails++; console.error('FAIL', msg); } else console.log('  ok', msg); };
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 800 });
+await page.setRequestInterception(true);
+page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__world?.city?.tram, { timeout: 20000 });
+
+// 4. first, the running game moves it (before the fixed-clock runs take over)
+const s0 = await page.evaluate(() => { const t = window.__world.city.tram; return { s: t.s, visits: t.visits.length }; });
+await new Promise(r => setTimeout(r, 9000));
+const s1 = await page.evaluate(() => { const t = window.__world.city.tram; return { s: t.s, visits: t.visits.length }; });
+check(s1.s !== s0.s || s1.visits > s0.visits, `the running game moves the tram (along the loop ${s0.s.toFixed(0)} -> ${s1.s.toFixed(0)})`);
+
+const r = await page.evaluate(() => {
+  const city = window.__world.city, t = city.tram;
+  city.scene?.pause?.(); city.sys?.pause?.(); // the fixed clock below drives it alone
+  const far = { x: -5000, y: -5000 }, none = { list: [] }, out = {};
+  const run = (secs, player) => { for (let i = 0; i < secs * 30; i++) t.update(1 / 30, player, none); };
+  // 1. laps
+  const v0 = t.visits.length, l0 = t.laps; let maxGap = 0, gap = 0, moving = 0;
+  for (let i = 0; i < 160 * 30; i++) { const before = t.s; t.update(1 / 30, far, none); if (t.s === before) gap += 1 / 30; else { moving++; maxGap = Math.max(maxGap, gap); gap = 0; } }
+  out.visits = t.visits.slice(v0); out.laps = t.laps - l0; out.maxGap = maxGap; out.stops = t.stops.map(s => s.id); out.L = t.L;
+  // 2. the player on the rails ahead: get the tram moving, then stand 70 px in front of it
+  while (t.dwell > 0) run(0.1, far);
+  run(1.5, far);
+  const ahead = t.pointAt(t.s + 70), me = { x: ahead.x, y: ahead.y + 3 };
+  let closest = Infinity;
+  for (let i = 0; i < 10 * 30; i++) { t.update(1 / 30, me, none); const rel = t.relative(me.x, me.y - 3); if (rel !== null) closest = Math.min(closest, rel); }
+  out.ahead = { closest, v: t.v, rang: t.bellCool > 0 };
+  const sWait = t.s; me.y += 48; run(4, me); // step off the rails
+  out.ahead.movedOn = t.wrap(t.s - sWait);
+  // 3. the player inside the tram's outline
+  const mid = t.pointAt(t.s - 30), inside = { x: mid.x, y: mid.y + 3 }, sIn = t.s;
+  run(5, inside);
+  out.inside = { moved: t.wrap(t.s - sIn), alpha: t.cars[0].s.alpha };
+  run(1, far);
+  out.inside.alphaAfter = t.cars[0].s.alpha;
+  // and the walk grid lets them off the rails: every rail tile has a walkable neighbour off the rails
+  const rails = new Set(city.city.tram.rails.map(([x, y]) => `${x},${y}`)), grid = city.grid;
+  let trapped = 0, gridOk = !!grid;
+  if (grid) for (const [x, y] of city.city.tram.rails) {
+    if (!grid.walkable(x, y)) trapped++;
+    else if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !rails.has(`${x + dx},${y + dy}`) && grid.walkable(x + dx, y + dy))) trapped++;
+  }
+  out.grid = { gridOk, trapped };
+  city.scene?.resume?.(); city.sys?.resume?.();
+  return out;
+});
+
+const want = r.stops;
+check(want.length >= 3 && want.length <= 4, `${want.length} stops: ${want.join(', ')}`);
+check(want.every(id => r.visits.includes(id)), `in 160 s it calls at every stop (${r.visits.join(' > ')})`);
+const order = r.visits.every((id, i) => i === 0 || want.indexOf(id) === (want.indexOf(r.visits[i - 1]) + 1) % want.length);
+check(order, 'it calls at the stops in order round the loop');
+check(r.laps >= 2, `it makes laps (${r.laps} in 160 s on a ${r.L} px loop)`);
+check(r.maxGap < 6, `it never stands still longer than a stop's wait when nobody is in the way (longest ${r.maxGap.toFixed(1)} s)`);
+check(r.ahead.closest > 8 && r.ahead.v < 1, `with the player on the rails ahead it stops short (front ${r.ahead.closest.toFixed(0)} px away, speed ${r.ahead.v.toFixed(1)})`);
+check(r.ahead.rang, 'and rings its bell while it waits');
+check(r.ahead.movedOn > 20, `once the player steps off it drives on (${r.ahead.movedOn.toFixed(0)} px in 4 s)`);
+check(r.inside.moved < 0.5 && r.inside.alpha < 1, `with the player inside its outline it stays put and turns see-through (moved ${r.inside.moved.toFixed(1)} px, alpha ${r.inside.alpha})`);
+check(r.inside.alphaAfter === 1, 'and turns solid again once they are clear');
+check(r.grid.gridOk && r.grid.trapped === 0, `the walk grid lets the player on and off every rail tile (${r.grid.trapped} trapped)`);
+check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
+
+await browser.close();
+console.log(fails ? `FAIL ${fails} problem(s) with the tram` : 'ok   the tram keeps going and never traps or runs anyone down');
+process.exit(fails ? 1 : 0);
