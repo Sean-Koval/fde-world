@@ -5,7 +5,8 @@ import { withTimeout } from './ai.js';
 
 export function scriptedProbes(sc, R) {
   const d = R.design, t = designText(d), ck = sc.checks, out = [];
-  if (R.curve && sc.curveball.teammate_probe) out.push(sc.curveball.teammate_probe);
+  if (R.curve2 && sc.curveball2 && sc.curveball2.teammate_probe) out.push(sc.curveball2.teammate_probe);
+  else if (R.curve && sc.curveball.teammate_probe) out.push(sc.curveball.teammate_probe);
   if (!test(ck.safety_re, t) || (ck.injection_re && !test(ck.injection_re, t))) out.push(`What stops something written in a customer's message or upload from making the model do something it shouldn't?`);
   if (test(ck.write_tool_re, t) && !test(ck.safety_re, t)) out.push(`Which of your tools can write, and what's the worst thing one call could do?`);
   if (!/\d{2,}/.test(d.evals || '')) out.push(`How many examples are in your eval set, and where do the labels come from?`);
@@ -29,6 +30,7 @@ export async function aiProbes(sample, sc, R) {
   const v = await withTimeout(sample.json(probePrompt(sc, R), { modelTier: 'default', cache: false }), 40000);
   let p = (v && Array.isArray(v.probes) ? v.probes : []).map(x => String(x).slice(0, 240)).filter(Boolean).slice(0, 2);
   if (p.length < 2) return null;
-  if (R.curve && sc.curveball.teammate_probe) p = [sc.curveball.teammate_probe, p[0]];
+  const tp = R.curve2 && sc.curveball2 && sc.curveball2.teammate_probe ? sc.curveball2.teammate_probe : R.curve && sc.curveball.teammate_probe;
+  if (tp) p = [tp, p[0]];
   return p;
 }

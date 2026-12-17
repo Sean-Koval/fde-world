@@ -86,7 +86,7 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
           return { earn: ids[0] || null, pitch: false, broad: false, redirect: null };
         }
         if (k === 'sam') return { probes: ['What stops a forged document from getting through?', 'How will you know your grader agrees with your reviewers?'] };
-        if (k === 'grader') return { scores: { discovery: 4, problem: 4, plan: 4, design: 4, exec: 4 }, gaps: { discovery: 'Mock grader gap.', problem: '', plan: '', design: '', exec: '' }, problem_note: 'Mock problem note.', exec_note: 'Mock exec note.' };
+        if (k === 'grader') return { scores: { discovery: 4, problem: 4, plan: 4, design: 4, evals: 4, exec: 4 }, gaps: { discovery: 'Mock grader gap.', problem: '', plan: '', design: '', evals: '', exec: '' }, problem_note: 'Mock problem note.', exec_note: 'Mock exec note.' };
         return {};
       };
       window.claude = { use: async name => { if (name !== 'sample') throw { code: 'not_granted' }; return sample; } };
@@ -164,11 +164,21 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   if (shots) await shot(page, `${shots}-5-plan`);
   await dock(page, 0); await waitScr(page, 'design');
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
+  if (sc.curveball2 && sc.tier >= 3) {
+    // the second requirement lands once two design fields have text
+    await page.waitForSelector('#round #gotit', { timeout: 5000 });
+    if (shots) { await sleep(900); await shot(page, `${shots}-6a-requirement`); }
+    await click(page, '#gotit'); await sleep(50);
+    const st2 = await page.evaluate(() => ({ curve2: window.__round.R.curve2, designBefore: window.__round.R.designBefore })); check(st2.curve2 === 2 && !!st2.designBefore, `${sid} ${kind}: second requirement fired on the design card`);
+  }
   if (shots) await shot(page, `${shots}-6-design`);
   await dock(page, 0); await waitScr(page, 'review');
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   const ansP = kind === 'strong' ? [sc.answer_key.design && sc.answer_key.design.safety_controls ? String(sc.answer_key.design.safety_controls) : 'Rules check every field.', 'We compare the grader with two reviewers on 100 labelled cases first.'] : ['We will handle it.', 'It will be fine.'];
   await setVal(page, '[data-a="0"]', ansP[0]); await setVal(page, '[data-a="1"]', ansP[1]);
+  const leak = await page.evaluate(() => { const t = document.querySelector('#round').innerText, sc = window.__round.sc; return [sc.curveball2 && sc.curveball2.good_recovery, sc.curveball.good_recovery, (sc.answer_key.eval || {}).judge_verdict].filter(x => x && t.includes(x.slice(0, 60))).length; });
+  check(leak === 0, `${sid} ${kind}: no answer key on screen during review`);
+  if (await page.$('#round #jca')) { await click(page, `[data-jfill="${kind}"]`); await sleep(50); check(!!(await page.evaluate(() => window.__round.R.judgeCall)), `${sid} ${kind}: judge check answered`); }
   if (shots) await shot(page, `${shots}-7-review`);
   await dock(page, 0); await waitScr(page, 'exec');
   await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
@@ -177,7 +187,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   await dock(page, 0);
   await page.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R(page)).scr === 'selfgrade') {
-    for (const d of ['discovery', 'problem', 'plan', 'design', 'exec']) await click(page, `[data-d="${d}"][data-n="${kind === 'strong' ? 4 : 2}"]`);
+    for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(page, `[data-d="${d}"][data-n="${kind === 'strong' ? 4 : 2}"]`);
     if (shots) await shot(page, `${shots}-9-selfgrade`);
     await dock(page, 0);
   }
@@ -276,9 +286,12 @@ try {
     const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id));
     const page = await openPage(browser, { label: 'c-smoke', settings: { mode: 'scripted', fast: true, testing: true, practiceAll: true } });
     for (const sc of others) {
-      const { res, closed } = await playUI(page, sc.id, 'strong');
-      check(!!closed && RANK.includes(res.verdict), `${sc.id}: reached the debrief, ${res.verdict} ${res.avg.toFixed(2)}`);
-      await sleep(1500); // let the world finish its door transition before the next round
+      for (const kind of ['strong', 'weak']) {
+        const { res, closed } = await playUI(page, sc.id, kind);
+        const vi = RANK.indexOf(res.verdict);
+        check(!!closed && (kind === 'strong' ? vi >= 3 : vi <= 1), `${sc.id} ${kind}: reached the debrief, ${res.verdict} ${res.avg.toFixed(2)} [${Object.values(res.fin).join(' ')}]`);
+        await sleep(1500); // let the world finish its door transition before the next round
+      }
     }
     await shot(page, 'smoke-last-city');
     await page.close();

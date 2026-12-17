@@ -9,7 +9,7 @@ import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/s
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
-import { PH, PHNAME, PHMIN, newRound, upgradeRound, curveOn, person } from '../core/round-state.js';
+import { PH, PHNAME, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
@@ -102,6 +102,7 @@ function makeController(root) {
       C.sc = s.sc; C.R = s.R; C.locked = null; C.newNotes = 0; C.judging = false;
       C.open();
       if (C.R.scr === 'plan' && C.R.curve === 1) setTimeout(() => S.showCurve(C), 300);
+      if (C.R.scr === 'design' && C.R.curve2 === 1) setTimeout(() => S.showCurve2(C), 300);
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
       C.toast(`Resumed ${C.sc.company}`);
     },
@@ -262,6 +263,7 @@ function makeController(root) {
       }
       if (rp) {
         if (R.scr === 'plan' && R.replanStart && R.replanSecs === null) { const left = 120 - (R.act - R.replanStart) / 1000; rp.hidden = false; rp.textContent = left >= 0 ? 'Re-plan clock ' + fmtClock(left) : 'Re-plan over by ' + fmtClock(-left); }
+        else if (R.scr === 'design' && R.redesignStart && R.redesignSecs == null) { const left = 180 - (R.act - R.redesignStart) / 1000; rp.hidden = false; rp.textContent = left >= 0 ? 'Re-design clock ' + fmtClock(left) : 'Re-design over by ' + fmtClock(-left); }
         else rp.hidden = true;
       }
     },
@@ -272,6 +274,7 @@ function makeController(root) {
       if (visible && PH[R.scr] !== undefined && PH[R.scr] < 5 && R.scr !== 'brief') R.act += Math.min(d, 5000);
       C.tickTop();
       if (R.scr === 'plan' && !R.curve && curveOn(C.sc, SET) && (R.act - R.phase0) > 5 * 60000) S.fireCurve(C);
+      if (R.scr === 'design' && !R.curve2 && curve2On(C.sc, SET) && (R.act - R.phase0) > 4 * 60000) S.fireCurve2(C);
       if (((R.act / 1000) | 0) % 5 === 0) C.save();
     },
 

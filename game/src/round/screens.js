@@ -5,8 +5,9 @@ import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS } from '../core/scoring.js';
+import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
-import { curveOn, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person } from '../core/round-state.js';
+import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, UI, icon } from './dom.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
@@ -244,19 +245,42 @@ export function scrDesign(C) {
   const fresh = fireShifts(sc, R, 'design');
   if (fresh.length) { C.newNotes += fresh.length; sfx('alert'); C.toast(`${firstName(person(sc, fresh[0].holder).name)} stopped by with news`); C.speaker(fresh[0].holder, 'new_fact'); C.save(); }
   const news = shiftsFor(sc, R, ['decomposition', 'design']).map(x => memo(C, x)).join('');
-  C.main.innerHTML = `<div class="wrap">${news}<div class="card" id="card"><div class="tag">Design card · about 15 minutes</div><h1>Design the first slice</h1>
+  const c2 = sc.curveball2, c2p = R.curve2 ? person(sc, 'curve2') : null;
+  C.main.innerHTML = `<div class="wrap">${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
+    ${R.curve2 ? `<div class="memo"><div class="from">${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
     <label class="l" id="shapeL">Shape</label><div class="shapes" role="radiogroup" aria-labelledby="shapeL">${SHAPES.map(([s, sub]) => `<button type="button" role="radio" aria-checked="${d.shape === s}" class="${d.shape === s ? 'on' : ''}" data-shape="${esc(s)}"><b>${esc(s)}</b><span>${esc(sub)}</span></button>`).join('')}</div>
     ${DF.map(f => fieldHTML(d, ...f)).join('')}
     <div class="price">Price sheet for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per million tokens. Cached input reads 10% of the input price; batch is 50% off.</div>
-    <div id="perr"></div>${testingRow(C)}</div></div>`;
+    <div id="perr"></div>${testingRow(C)}
+    ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
   const ok = () => !!(d.shape && (d.flow || '').trim());
-  bindFields(C, d, () => C.dockEnable(0, ok()));
+  bindFields(C, d, () => { C.dockEnable(0, ok()); maybeCurve2(C); });
+  const f2 = $('#fireC2', C.main); if (f2) f2.onclick = () => fireCurve2(C);
+  if (designParts(R) >= 2) setTimeout(() => maybeCurve2(C), 0);
   $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); C.dockEnable(0, ok()); });
   bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = /agent/i.test(s.shape) && !/not an agent/i.test(s.shape) ? 'Agent with tools' : 'Fixed workflow'; });
   C.dock([{ label: 'Lock and show Sam', off: !ok(), fn: () => lockDesign(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
+export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) && designParts(C.R) >= 2) fireCurve2(C); }
+export function fireCurve2(C) {
+  const R = C.R; if (!R || R.curve2 || R.scr !== 'design' || !curve2On(C.sc, SET)) return;
+  R.curve2 = 1; R.curve2At = R.act; R.designBefore = JSON.parse(JSON.stringify(R.design)); C.save();
+  showCurve2(C);
+}
+export function showCurve2(C) {
+  const c2 = C.sc.curveball2, p = person(C.sc, 'curve2'); sfx('alert'); fx('curveball');
+  const env = UI.urls.envelope ? `<img class="envbox" src="${UI.urls.envelope}" alt="">` : '<span class="envbox css"></span>';
+  C.overlay(`<div class="rd-env" role="dialog" aria-modal="true" aria-label="New requirement">${env}<div class="frame letter">
+    <div class="tag">A new requirement, mid-build</div><div class="from">${C.portraitImg(p.id, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
+    <p style="font-size:16px;margin:6px 0 12px">${esc(c2.text)}</p><p class="mute" style="font-size:13px">Change the design to meet it, and check what else it breaks. The re-design clock is running: three minutes is good.</p>
+    <button class="btn" id="gotit">Got it, re-design</button></div></div>`, ov => { const b = $('#gotit', ov); b.focus(); b.onclick = () => { C.closeOverlay(); C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); }; });
+}
 async function lockDesign(C) {
-  const R = C.R; R.locks.design = R.act; C.dockEnable(0, false);
+  const R = C.R;
+  if (curve2On(C.sc, SET) && !R.curve2) { fireCurve2(C); return; }
+  if (R.curve2 === 1) { showCurve2(C); return; }
+  if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
+  R.locks.design = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
   R.probes = []; R.probeAns = []; C.go('review');
   loadProbes(C);
@@ -270,19 +294,23 @@ export async function loadProbes(C) {
 }
 
 /* ======================= Sam's review ======================= */
+const judgeTable = j => `<table class="jtab" style="width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px"><tr><td style="padding:2px 6px 2px 0">Labeled items</td><td style="padding:2px 0;text-align:right"><b>${esc(j.items)}</b></td></tr><tr><td style="padding:2px 6px 2px 0">People vs people</td><td style="padding:2px 0;text-align:right"><b>${esc(j.hh)}</b></td></tr><tr><td style="padding:2px 6px 2px 0">Judge vs people</td><td style="padding:2px 0;text-align:right"><b>${esc(j.jh)} · kappa ${esc(j.kappa)}</b></td></tr><tr><td style="padding:2px 6px 2px 0">Real failures the judge passed</td><td style="padding:2px 0;text-align:right"><b>${esc(j.passed)} of ${esc(j.fails)}</b></td></tr></table>`;
 export function scrReview(C) {
-  const R = C.R;
+  const R = C.R, jc = judgeCard(C.sc);
   if (!R.probes.length) {
     C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="dlg">${por(C, 'teammate', 'think', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate, senior FDE</small></div><p class="say thinking"><span class="spin"></span>Sam is reading your design.</p></div></div></div></div>`;
     C.speaker('teammate', 'think'); C.dock([]); return;
   }
   C.main.innerHTML = `<div class="wrap"><div class="frame" id="dlgbox"><div class="dlg">${por(C, 'teammate', 'talk', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate · before the executive walks in</small></div>
     <p class="say" id="say0"></p></div></div></div>
-    ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer">${esc(R.probeAns[k] || '')}</textarea></div>`).join('')}</div>`;
-  const intro = 'Before you walk this into the room, two questions. Answer like you would to the customer.';
+    ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer">${esc(R.probeAns[k] || '')}</textarea></div>`).join('')}
+    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(judgeQuestion(C.sc))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?">${esc(R.judgeCall || '')}</textarea>${SET.testing ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
+  const intro = jc ? 'Before you walk this into the room, two questions and one judge check. Answer like you would to the customer.' : 'Before you walk this into the room, two questions. Answer like you would to the customer.';
   const s0 = $('#say0', C.main);
   if (C.typeProbes) { C.typeProbes = false; C.speaker('teammate', 'talk'); typeOut(s0, intro, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('teammate', 'idle')); } else s0.textContent = intro;
   $$('[data-a]', C.main).forEach(el => el.oninput = () => { R.probeAns[+el.dataset.a] = el.value; C.save(); });
+  const ja = $('#jca', C.main); if (ja) ja.oninput = () => { R.judgeCall = ja.value; C.save(); };
+  $$('[data-jfill]', C.main).forEach(b => b.onclick = () => { R.judgeCall = judgeSamples(C.sc)[b.dataset.jfill]; C.save(); C.render(); });
   C.dock([{ label: 'Bring in the executive', fn: () => { sfx('door'); C.go('exec'); C.speaker('exec', 'arrive'); } }]);
 }
 
@@ -368,13 +396,15 @@ export function scrDebrief(C) {
     h += `<div class="frame sec"><h2>Facts</h2>` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     const disc = sc.discovery; if (disc && disc.ideal_path) h += `<h2>A strong path</h2>` + disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : '');
-    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); if (fired.length) h += `<h2>Mid-round changes</h2>` + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
+    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2;
+    if (fired.length || c2r) h += `<h2>Mid-round changes</h2>` + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
   }
   if (rev >= 3) {
     const st = sc.samples.problem_strong, cb = sc.curveball;
     h += `<div class="frame sec"><h2>Your card beside a 4</h2><div class="vs"><div><small>Your problem</small>${esc(R.problem.problem || '-')}<br><br><small>Your metric</small>${esc(R.problem.metric || '-')}</div><div class="four"><small>A 4</small>${esc(st.problem)}<br><br><small>Metric</small>${esc(st.metric)}</div></div>${r.problem_note ? `<p class="mute">${esc(r.problem_note)}</p>` : ''}
       <h2>The plan a 4 writes</h2><div class="vs"><div class="four" style="grid-column:1/-1">${(sc.answer_key.reference_decomposition || []).map(esc).join('<br>')}<br><br><small>After the curveball</small>${esc(cb.good_recovery)}${cb.ripple ? `<br><br><small>What it ripples into</small>${esc(cb.ripple)}` : ''}${(cb.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${cb.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>
+      ${c2Block(sc, R)}${evalBlock(sc, R, r)}
       <h2>Your explanation beside a 4</h2><div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}</div>`;
   }
   if (rev >= 4) { const sh = sc.ship; h += `<div class="frame sec"><h2>Ship question</h2><p>${esc(sh.prompt)}</p><div class="opts2">${sh.options.map((o, k) => `<button data-o="${k}" class="${R.ship === null ? '' : k === sh.correct ? 'right' : k === R.ship ? 'pick' : ''}"${R.ship !== null ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>${R.ship !== null ? `<div class="reveal">${R.ship === sh.correct ? 'Right. ' : 'Not quite. '}${esc(sh.answer_4)}</div>` : ''}</div>`; }
@@ -394,6 +424,18 @@ export function scrDebrief(C) {
   const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); setTimeout(() => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }, 40); };
   if (rev < 5) { if (rev === 4 && R.ship === null) C.dock([]); else C.dock([{ label: labels[rev], fn: next }]); }
   else C.dock([{ label: 'Close the round', off: !R.take.trim(), fn: () => C.closeRound() }]);
+}
+function c2Block(sc, R) {
+  const c2 = sc.curveball2; if (!R.curve2 || !c2) return '';
+  return `<h2>The design a 4 writes after ${esc(firstName(person(sc, 'curve2').name))}'s requirement</h2><div class="vs"><div class="four" style="grid-column:1/-1">${esc(c2.good_recovery)}${c2.ripple ? `<br><br><small>What it ripples into</small>${esc(c2.ripple)}` : ''}${(c2.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${c2.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>`;
+}
+function evalBlock(sc, R, r) {
+  const parts = r.evalParts || [], ev = sc.answer_key.eval || {}, j = judgeCard(sc);
+  if (!parts.length && !ev.eval_set) return '';
+  const row = x => `<div class="miss"><div class="k${x.ok ? ' ok' : ''}">${x.ok ? 'Covered' : x.part ? 'Partly' : 'Missing'} · ${esc(x.label)}</div>${x.ok ? '' : `<div class="mute">${esc(x.tip)}</div>`}</div>`;
+  const c = ev.judge_calibration;
+  return `<h2>Your eval plan, part by part</h2>${parts.map(row).join('')}
+    <h2>A 4's eval plan</h2><div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`;
 }
 function selfNote(R, k) { if (!R.self || !R.self[k]) return ''; const d = R.self[k] - R.res.fin[k]; return `<div class="g mute">You gave yourself ${R.self[k]}. ${Math.abs(d) <= 0.5 ? 'Close to the committee.' : d > 0 ? 'Higher than the committee.' : 'Lower than the committee.'}</div>`; }
 

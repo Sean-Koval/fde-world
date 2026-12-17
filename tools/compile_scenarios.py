@@ -656,6 +656,23 @@ def make_samples(sc):
     return {'problem_weak': problem_weak, 'problem_strong': problem_strong, 'plan': plan,
             'design_weak': design_weak, 'design_strong': design_strong, 'exec': ak.get('executive_explanation', '')}
 
+# A 4's eval plan also covers slices, noise and checks after launch. Add what the strong sample is missing,
+# using the same tests the game scores (game/src/core/evals.js).
+EV_SLICES = re.compile(r'slice|stratif|edge case|hard case|of each|oversampl|adversarial|inject|red.?team|attack', re.I)
+EV_NOISE = re.compile(r'confidence interval|plus or minus|lower bound|wilson|error bar|\d+ runs|stable across|run (each|it|them|the set)?\s?\d+ times', re.I)
+EV_MON = re.compile(r'production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|holdout|after launch', re.I)
+def add_eval_rigor(ds):
+    ev = ds.get('evals') or ''
+    add = []
+    if not EV_SLICES.search(ev):
+        add.append('Slices: each request type gets its own rows, the rare costly cases are oversampled, and messages with hidden instructions are a slice of their own.')
+    if not EV_NOISE.search(ev):
+        add.append('Noise: report the lower bound of the interval, not one number, and run the set 3 times before comparing versions.')
+    if not EV_MON.search(ev):
+        add.append('After launch: a weekly human sample of live outputs.')
+    if add:
+        ds['evals'] = (ev.rstrip() + ' ' + ' '.join(add)).strip()
+
 def make_checks(sc, samples):
     ak = sc['answer_key']
     dz = ak['design']
@@ -922,6 +939,7 @@ def main():
             make_curve_res(sc)
             make_shift_res(sc)
             sc['ship'] = make_ship(sc)
+        add_eval_rigor(sc['samples']['design_strong'])
         if sc.get('curveball2'):
             ds = sc['samples']['design_strong']
             sc['samples']['design_strong_pre_c2'] = dict(ds)
