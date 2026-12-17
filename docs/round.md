@@ -65,12 +65,20 @@ explanation.
 - **System design** averages shape, must-haves, safety (incl. injection), cost, any design news handled, and the
   second requirement (counted twice: 1 if the design still does what it rules out per `blocked_re`, 3.5 if
   `recovery_re` matches, +0.5 inside three minutes, 1.5 if ignored).
-- **Eval design** (game/src/core/evals.js) scores seven weighted parts: a labeled set with a size, slices for hard
-  cases and attacks, any LLM judge checked against people (agreement only earns part credit; kappa or false-pass plus
-  a human or deterministic backstop earns full), noise (intervals, lower bounds, repeat runs), a ship bar with a
-  number, checks after launch, and the player's call on Sam's judge check (credit for reading the false-pass number,
-  naming a backstop, and noting kappa or the human ceiling; a bare "yes" scores near zero). The debrief lists each
-  part as covered, partly or missing with a tip, beside the answer key's eval plan and judge verdict.
+- **Eval design** (game/src/core/evals.js) scores seven weighted parts: a labeled set with a size (digits or words
+  like "three hundred"), slices for hard cases and attacks, any LLM judge checked against people (agreement only earns
+  part credit; kappa or the false-pass side, written any way: "5 of 24", "6/18", "one in five", "lets about a fifth
+  through", plus a backstop action such as people reviewing, a spot-check or a deterministic check, earns full;
+  calling the judge good enough when the answer key says it can't gate caps this part), noise (intervals, lower bounds,
+  "N points either way", repeat runs), a ship bar with a number, checks after launch, and the player's call on Sam's
+  judge check. The call is scored on judgment first: the right gate comes from the answer key's judge verdict (no,
+  usable with a backstop, or yes), and the player's stance is about 0.4, reading the false-pass number 0.3, naming a
+  backstop action 0.2 ("agreement with people" is not one), kappa or the human ceiling 0.1. Saying yes to a judge the
+  key says can't gate caps the call at 0.2 however it's worded; a bare "yes" scores near zero. The judge auto-fail
+  fires only when a judge is named and nothing compares it with people. The judge card also shows the failure base
+  rate and a 95% Wilson range on the false-pass rate, and Sam only says "your judge" when the plan has one. The
+  debrief lists each part as covered, partly or missing with a tip, beside the answer key's eval plan and judge
+  verdict.
 
 Scripted checks come from v1 (facts weighted by kind, pitches, red herrings, broad questions; problem card checks for
 technology, metric gaming, guardrails; plan re-plan time and recovery regex; design must-haves, red-flag regexes,
@@ -144,6 +152,7 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
 - `node tests/round/validate.test.mjs`: JS keyword pass matches the Python compiler on every case; the second chance
   loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
 - `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 14 scenarios without the DOM.
+- `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
   mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;

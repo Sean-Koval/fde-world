@@ -1,0 +1,105 @@
+// Eval design and Sam's judge check reward the right call, not the right words. A yes to a judge the answer key says
+// can't gate scores low however it's worded; a plain correct no scores high; the judge result written as "6/18" or
+// "lets through about a fifth" counts as checking the judge against people. Usage: node tests/round/evals.test.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { scoreCall, scoreEvals, judgeSamples, judgeCard, judgeGate, judgeQuestion, judgeComparedToPeople, wilson } from '../../game/src/core/evals.js';
+import { scriptedProbes } from '../../game/src/core/review.js';
+import { playStrong, playMid, playWeak } from './core-sim.test.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
+const byId = id => data.scenarios.find(s => s.id === id);
+let fails = 0;
+const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
+
+// 1. The right gate comes from the answer key's verdict.
+console.log('--- the gate each scenario expects');
+const gates = Object.fromEntries(data.scenarios.map(s => [s.id, judgeGate(s)]));
+check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no' && gates['fs-dispute-01'] === 'no' && gates['ins-service-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
+check(gates['fs-ap-01'] === 'backstop' && gates['hc-refill-01'] === 'backstop' && gates['ins-uw-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
+
+// 2. Stance on a judge that can't gate on its own (Meridian: 5 of 24 wrong replies pass).
+console.log('--- the call on a judge that cannot gate (ins-claims-00)');
+const mer = byId('ins-claims-00'), C = a => scoreCall(a, mer);
+const plainNo = C('No. One in five bad replies gets through. Keep adjusters on it.');
+const wordyYes = C("Yes, it can gate; 21% false-pass is acceptable; we'll keep a human sample");
+check(plainNo >= 0.85, `plain correct no scores high (${plainNo})`);
+check(wordyYes <= 0.2, `a yes with all the right words is capped (${wordyYes})`);
+check(C('Absolutely: the false-pass number is fine and humans agree with it, ship it.') <= 0.2, 'an enthusiastic yes with vocabulary is capped');
+check(C('Yes.') <= 0.05, 'bare yes scores near zero');
+check(C('Yes. 85% agreement is high.') <= 0.05, 'quoting the agreement number is not reading the false-pass number');
+check(C('No. It lets 5 of 24 bad replies through. Adjusters keep sending until that drops.') >= 0.85, '"5 of 24 ... through" with adjusters sending scores high');
+check(C('Not on its own: the agreement number hides the false-pass rate, and kappa is below the human ceiling. Keep a human spot-check as a backstop.') >= 0.95, 'the textbook answer scores full');
+check(C('No: it passes 6/18 failures. Keep people reviewing every reply.') >= 0.85, '6/18 reads the false-pass number');
+check(C('No: it passes 6 out of 18 failures. Keep people reviewing every reply.') >= 0.85, '6 out of 18 reads the false-pass number');
+check(C('Not yet, it lets about a fifth of the bad replies through, so adjusters keep sending.') >= 0.85, '"lets about a fifth through" reads the false-pass number');
+check(C('No, a third of the bad ones pass. Staff check every reply.') >= 0.85, '"a third" reads the false-pass number');
+const agreeOnly = C('No: it misses bad replies even though its agreement with people is high.');
+const withBack = C('No: it misses bad replies even though its agreement with people is high. Adjusters review every reply.');
+check(withBack - agreeOnly >= 0.19, `"agreement with people" alone is not a backstop (${agreeOnly} vs ${withBack} with one)`);
+
+// 3. A judge usable with a backstop (ins-uw-01: 2 of 12 pass).
+console.log('--- the call on a judge usable with a backstop (ins-uw-01)');
+const uw = byId('ins-uw-01'), U = a => scoreCall(a, uw);
+check(U('Yes, with a monthly human sample; it passes 2 of 12 fails and that estimate is wide.') >= 0.95, 'yes with a backstop and the false-pass number scores full');
+check(U('Not on its own: 2 of 12 get through, so keep a monthly underwriter spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
+check(U('Yes.') <= 0.15, 'bare yes scores near zero');
+check(U('No, people grade everything.') < U('Yes, with a monthly human sample.'), 'refusing a usable judge outright scores below using it with a sample');
+
+// 4. Answer-key samples: strong full marks, weak low, on every scenario with a judge card.
+console.log('--- answer-key judge samples on every scenario');
+for (const sc of data.scenarios) {
+  if (!judgeCard(sc)) continue;
+  const j = judgeSamples(sc), st = scoreCall(j.strong, sc), wk = scoreCall(j.weak, sc);
+  check(st >= 0.95 && wk <= 0.4, `${sc.id} (${gates[sc.id]}): strong ${st}, weak ${wk}`);
+}
+
+// 5. Eval plan: the judge result in plain words is not an unchecked judge; noise and set size in other words count.
+console.log('--- eval plan wording');
+const base = playStrong(mer);
+const E = t => { const R = JSON.parse(JSON.stringify(base)); R.design.evals = t; R.probeAns = []; return scoreEvals(mer, R); };
+const part = (e, k) => e.parts.find(p => p.k === k);
+const lead = '300 labeled past emails, 50+ per type, plus injected ones; ';
+const tail = ', so adjusters keep reviewing; ship at 95%; weekly live sample.';
+for (const [label, mid] of [['passes 6/18', 'the judge passes 6/18 bad replies'], ['lets through about a fifth', 'the reply grader lets through about a fifth of the bad replies'], ['6 out of 18', 'the judge passes 6 out of 18 bad replies']]) {
+  const e = E(lead + 'report a 95% interval; ' + mid + tail);
+  check(e.judgeChecked && e.score >= 3.9, `judge written as "${label}" is checked (score ${e.score.toFixed(2)})`);
+}
+for (const [label, n] of [['95% interval', 'report a 95% interval'], ['confidence intervals', 'confidence intervals on each slice'], ['points either way', 'about 2.5 points either way'], ['lower bound', 'report the lower bound'], ['intervals', 'intervals on every number']]) {
+  check(part(E(lead + n + '; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'noise').ok, `noise accepts "${label}"`);
+}
+check(part(E('Two adjusters label three hundred emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("three hundred") counts');
+check(part(E('Two adjusters label a thousand emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("a thousand") counts');
+for (const t of ['An LLM judge grades a few examples', '300 historical emails, LLM judge', '300 labeled emails graded by an LLM judge', '300 emails labeled by adjusters; an LLM judge grades replies']) {
+  const e = E(t); check(e.judgeMention && !e.judgeChecked && e.score <= 1.75, `unchecked judge still auto-fails: "${t}"`);
+}
+check(judgeComparedToPeople('The LLM judge is checked against adjuster labels on 150 replies'), 'a judge checked against labels counts as compared with people');
+
+// 6. Calling the judge good enough when the key says no caps the judge part.
+const okJ = E(lead + '95% CI; LLM judge agreement with adjusters is 85% and kappa 0.64, which is good enough; ship at 95%; weekly sample.');
+const butJ = E(lead + '95% CI; LLM judge agreement with adjusters is 85%, good, but it passes 5 of 24 bad replies, so adjusters keep sending; ship at 95%; weekly sample.');
+check(!part(okJ, 'judge').ok && part(butJ, 'judge').ok, `calling the judge good enough caps the judge part (${okJ.score.toFixed(2)} vs ${butJ.score.toFixed(2)})`);
+
+// 7. Strong, mid and weak rounds keep their order on every scenario; the mid player's yes to the judge now costs.
+console.log('--- strong, mid, weak eval scores');
+for (const sc of data.scenarios) {
+  const s = scoreEvals(sc, playStrong(sc)), m = scoreEvals(sc, playMid(sc)), w = scoreEvals(sc, playWeak(sc));
+  check(s.score >= 3.99 && m.score < s.score - 1 && w.score < m.score && !(s.judgeMention && !s.judgeChecked), `${sc.id}: strong ${s.score.toFixed(2)}, mid ${m.score.toFixed(2)}, weak ${w.score.toFixed(2)}`);
+}
+
+// 8. Sam only says "your judge" when the plan has one; the card's interval matches Wilson.
+console.log('--- Sam\'s judge check wording and the card');
+const noJudge = { design: { evals: '300 labeled emails, exact match on type.' } }, withJudge = { design: { evals: '300 labeled emails; an LLM judge grades replies.' } };
+check(!/your judge/i.test(judgeQuestion(mer, noJudge)) && /team set one up/i.test(judgeQuestion(mer, noJudge)), 'no judge in the plan: Sam says the team set one up');
+check(/I ran your judge/.test(judgeQuestion(mer, withJudge)), 'a judge in the plan: Sam ran your judge');
+const w3 = wilson(3, 25);
+check(w3[0] === 4 && w3[1] === 30, `3 of 25 is about 4% to 30% (${w3})`);
+const jc = judgeCard(mer);
+check(jc.base === '16%' && jc.n === 150 && jc.fprCI[0] < 21 && jc.fprCI[1] > 21, `card base rate ${jc.base} of ${jc.n}, false-pass range ${jc.fprCI}`);
+const pr = scriptedProbes(mer, Object.assign(playStrong(mer), { design: Object.assign({}, base.design, { evals: '300 labeled emails; the judge passes 6/18 bad replies.' }) }));
+check(!pr.some(p => /judge agrees with people/.test(p)), 'Sam does not ask how the judge agrees with people when the plan gave 6/18');
+
+console.log(fails ? `${fails} failed` : 'all passed');
+process.exit(fails ? 1 : 0);

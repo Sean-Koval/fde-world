@@ -4,6 +4,8 @@
 const has = (re, t) => re.test(t || '');
 const NUM = /\d[\d,]*/g;
 const bigNum = (t, min) => ((t || '').match(NUM) || []).some(n => +n.replace(/,/g, '') >= min);
+// Set sizes in words: "a hundred", "two hundred", "a few thousand".
+const BIGWORD = /\b(a|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|fifty|a few|few|several)\s+(hundred|thousand)\b|\bhundreds\b|\bthousands\b/i;
 
 export const EVAL_PARTS = [
   ['set', 'A labeled eval set with a size', 1, 'Name the set: how many past cases, and who labeled them.'],
@@ -15,22 +17,53 @@ export const EVAL_PARTS = [
   ['call', 'Your call on the calibrated judge', 1.5, 'Read the false-pass number, not the agreement number, and say what backs the judge up.'],
 ];
 
+// People who can review or send in the scenarios, for backstop and comparison patterns.
+const WHO = String.raw`(?:people|persons?|humans?|staff|nurses?|adjusters?|associates?|attorneys?|lawyers?|reviewers?|specialists?|clerks?|underwriters?|compliance|analysts?|agents? on the team|someone|a person|team)`;
+const w = (src, f = 'i') => new RegExp(src, f);
+// Reading how many real failures the judge lets through: "5 of 24", "6/18", "6 out of 18", "one in five", "a fifth",
+// "lets about a fifth through", "21% false-pass", "misses bad ones".
+const FAIL_SRC = String.raw`\b\d+\s?(?:of|out of)\s(?:the\s)?\d+\b|\b\d+\s?\/\s?\d+\b|false.?pass|\bone in (?:two|three|four|five|six|seven|eight|ten|\d+)\b|\ba (?:fifth|third|quarter|half|tenth)\b|\b(?:one|two|three)[- ](?:fifths?|thirds?|quarters?)\b|\blet(?:s|ting)?\b(?:\s[\w%-]+){0,6}?\sthrough\b|\b(?:gets?|slips?|goes|go|sneaks?)\s(?:\w+\s)?through\b|\bpass(?:es|ed)?\s(?:\w+\s){0,3}(?:bad|wrong|failed|failing|rejected|real fail|deficient|broken)|\bmiss(?:es|ed)?\s(?:\w+\s){0,5}(?:bad|wrong|failures|fails|rejected|real)|\d+(?:\.\d+)?\s?%\s(?:of\s(?:the\s)?)?(?:bad|wrong|real|failures|fails|rejected)`;
+// A backstop is an action, not a comparison: people review, spot-check, keep sending, a deterministic check, rank only.
+// "Agreement with people" alone is not one.
+const BACK_SRC = String.raw`spot.?check|\bbackstop|in the loop|deterministic|exact.?match|checklist|rule.?based|phrase check|code check|second (?:check|reviewer|pass|look)|label (?:more|another)|more (?:labels|labeled fails|fails)|(?:weekly|monthly|daily|random|ongoing|live|human|staff|nurse|people)\s(?:spot.?check|sample|audit|review|check)|\bsample (?:of )?(?:its|the judge'?s?) (?:passes|outputs|grades)|\bonly (?:to |for |as |helps? (?:to )?|used (?:to |for )?)?(?:rank|sort|triage|flag|order|prioriti|first.?pass|a first pass)|\b(?:use|keep) it (?:to|for) (?:rank|sort|triage|flag|order|prioriti)|\b(?:keep|have|leave|put|need)\s(?:a\s|the\s|an\s|our\s|every\s)?(?:\w+\s)?${WHO}\b|\b${WHO}\s(?:\w+\s){0,2}?(?:review|check|approv|send|sign|read|grad|look|stay|keep|vet|own|gate|catch|audit|spot|sample)\w*|\b(?:human|people|staff|manual|person)[- ](?:review|sample|check|spot|approv|sign|send|gate)\w*|stays? the gate`;
 const RE = {
   label: /label|ground truth|outcome|reviewed|decision|reference|graded by|annotat|known correct|redline/i,
-  slices: /slice|stratif|edge case|hard case|per (type|class|category|reason|state|channel)|each (type|class|category)|of each|oversampl|adversarial|inject|red.?team|attack|hidden (text|instruction)|rare|by (type|class|category|channel)/i,
+  slices: /slice|stratif|edge case|hard case|per (type|class|category|reason|state|channel)|by (\w+ )?(type|class|category|channel|reason)|each (type|class|category)|of each|oversampl|adversarial|inject|red.?team|attack|hidden (text|instruction)|rare|by (type|class|category|channel)/i,
   judge: /judge|grader|llm.?as|model.?grad|auto.?grad/i,
-  judgeNum: /(kappa|agree\w*|false.?pass|let through|passes? \d+ of)[^.]{0,40}\d|\d[^.]{0,30}(kappa|agree|false.?pass)/i,
-  judgeFull: /kappa|false.?pass|let(s)? \w* ?through|passe[sd] \d+ of|\d+ of (the )?\d+ (real )?(fail|bad|wrong)/i,
-  backstop: /until|spot.?check|(people|staff|nurses?|reviewers?|specialists?|adjusters?|attorneys?|clerks?|underwriters?|associates?|humans?) (grade|review|check|keep|label|sample)|human (sample|review|check)|deterministic|code check|exact match|alongside|pair(ed)? with/i,
+  // Words that say the judge was compared with people anywhere in the plan.
+  judgeCmp: w(String.raw`kappa|agree\w*|calibrat\w*|` + FAIL_SRC),
+  // In the same sentence as the judge: a comparison ("checked against", "versus", "compared with") and people or labels.
+  judgeVs: /\b(against|versus|vs\.?|compared?|comparing|checked|tested|validated|calibrat\w*|scored on|measured on)\b/i,
+  judgeNear: w(String.raw`\b(?:people|humans?|labe?l\w*|ground truth)\b|\b` + WHO + String.raw`\b`),
+  judgeFull: w(String.raw`kappa|` + FAIL_SRC),
+  backstop: w(String.raw`until|alongside|pair(?:ed)? with|` + BACK_SRC),
+  // The plan calls the judge good enough (without a "but" in the same sentence).
+  judgeOk: /(judge|grader|kappa|agree\w*|false.?pass)(?:[^.;]|\.(?=\d)){0,50}\b(acceptable|fine|good|good enough|high enough|solid|strong|reliable|trustworth\w*|ok|okay|enough to (gate|ship))\b|\b(acceptable|reliable|trustworthy|good enough)\b[^.;]{0,30}\b(judge|grader|kappa|agreement)/i,
+  judgeOkBut: /\b(but|though|however|yet|too (high|low|many)|not (enough|good|on its own|alone)|below|under|hides?)\b/i,
   determ: /exact match|deterministic|rule|code check|recall|precision|checklist|field.?level|agreement with|against (the )?(labels|reviewers|specialists)/i,
-  noise: /confidence interval|\bci\b|plus or minus|±|lower bound|wilson|error bar|variance|run (each|it|them|the set|the eval)?\s?\d+ times|\d+ runs|stable across|significan|noise|margin of error|bootstrap/i,
-  ship: /(ship|launch|go.?live|gate|bar|threshold|before|until|rule)(?:[^.]|\.(?=\d)){0,90}\d+(\.\d+)?\s?%|\d+(\.\d+)?\s?%(?:[^.]|\.(?=\d)){0,60}(ship|launch|before|gate|bar)|ship rule/i,
+  noise: /confidence interval|\bintervals?\b|\bci\b|plus or minus|±|lower bound|wilson|error bar|variance|run (each|it|them|the set|the eval)?\s?(\d+|twice|three|several) times|\d+ runs|repeat(ed)? runs|stable across|significan|noise|margin of error|bootstrap|\d+(\.\d+)?\s?(points?|pts|percentage points)\s(either way|each way|up or down)|either way/i,
+  ship: /(ship|launch|go.?live|gate|bar|threshold|before|until|rule)(?:[^.]|\.(?=\d)){0,90}\d+(\.\d+)?\s?(%|percent)|\d+(\.\d+)?\s?(%|percent)(?:[^.]|\.(?=\d)){0,60}(ship|launch|before|gate|bar)|ship rule/i,
   monitor: /production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|live (traffic|sample|outputs)|holdout|canary|dashboard|after launch|in the field/i,
-  callFail: /\d+ of \d+|\d+(\.\d+)?\s?%|false.?pass|miss(es|ed)?|lets? (\w+ )?through|passe[sd]|wrong (ones|replies|answers)|real failures/i,
-  callBack: /spot.?check|human|people|staff|sample|deterministic|rule|not (on its own|alone|by itself)|only (rank|triage|flag)|until|label more|backstop|alongside|pair|second check|exact match|review/i,
-  callCeil: /kappa|ceiling|(people|humans?|reviewers?)[^.]{0,30}agree|wide|small|only \d+|interval|few (fails|failures)|chance/i,
-  callYes: /^\s*(yes|yep|sure|ship it|it'?s fine|good enough)\b/i,
+  callFail: w(FAIL_SRC + String.raw`|real failures|wrong (?:ones|replies|answers)`),
+  callBack: w(BACK_SRC),
+  callCeil: /kappa|ceiling|(people|humans?|reviewers?|associates?|nurses?|staff|adjusters?|attorneys?|specialists?|underwriters?|clerks?)[^.]{0,30}agree|wide|small|only \d+|interval|few (fails|failures)|chance|base rate/i,
+  // Stance on "can it gate on its own?"
+  callNo: /^\s*(no\b|nope\b|not\b|never\b|absolutely not|definitely not)|\b(not (yet|on its own|alone|by itself|as the (only |sole )?gate|trusted|safe|ready|good enough)|can'?t (gate|be the gate|be trusted)|cannot (gate|be the gate|be trusted)|shouldn'?t (gate|be the gate)|should not (gate|be the gate)|(don'?t|do not|wouldn'?t|would not|won'?t|will not) (let it |use it to |have it )?(gate|be the gate|ship on it|trust it)|too (high|many|risky)|only (to |for |as )?(rank|sort|triage|flag|order|prioriti|a first pass))/i,
+  callCond: /\b(not (on its own|alone|by itself)|only (with|if|alongside|behind)|as long as|provided|with (a |an |the )?(weekly |monthly |daily |human |staff |nurse |people )?(spot.?check|sample|backstop|human|review)|if (we|you) (keep|add|pair)|paired with|alongside|plus a)/i,
+  callYes: /^\s*(yes|yeah|yep|sure|absolutely|definitely|ship it|go ahead|it'?s fine|good enough)\b|\bit can gate\b|\bcan gate (the )?(release|launch|it)\b|\bcan be the gate\b|\b(is|looks|seems) (fine|acceptable|good enough|ok|okay)\b|\bacceptable\b|\bgood enough\b|\bship it\b/i,
 };
+// Does a judge-call or plan name a backstop action?
+export const namesBackstop = t => RE.callBack.test(t || '');
+// Does the text read the false-pass side (how many real failures get through)?
+export const readsFalsePass = t => w(FAIL_SRC).test(t || '');
+const sentences = t => (t || '').split(/(?<!\d)[.!?](?!\d)|\n/);
+// Was any judge in this text compared with people? Strong words count anywhere; weak ones only beside the judge.
+export function judgeComparedToPeople(t) {
+  if (RE.judgeCmp.test(t || '')) return true;
+  return sentences(t).some(s => RE.judge.test(s) && RE.judgeVs.test(s) && RE.judgeNear.test(s.replace(RE.judge, ' ')));
+}
+// Does the plan call the judge good enough?
+const callsJudgeOk = t => (t || '').split(/(?<!\d)[.;!?](?!\d)|\n/).some(s => RE.judgeOk.test(s) && !RE.judgeOkBut.test(s));
 
 // What the scenario's judge grades, from the answer key's graders line ("LLM judge for X").
 export function judgeTopic(sc) {
@@ -39,51 +72,83 @@ export function judgeTopic(sc) {
   return m ? m[1].trim() : 'output quality';
 }
 const pct = v => v == null ? '?' : Math.round(+v * (v <= 1 ? 100 : 1)) + '%';
+// The right call on the judge, from the answer key's verdict: 'no' (not on its own: people keep the gate, or it only
+// ranks), 'backstop' (usable with a spot-check or sample), 'yes' (can gate).
+export function judgeGate(sc) {
+  const v = ((sc.answer_key || {}).eval || {}).judge_verdict || '';
+  if (/^\s*(not\b|no\b|borderline)|not trusted|too high|only (sorts|ranks|helps)|stays the gate/i.test(v)) return 'no';
+  if (/^\s*(usable|fine|ok|good enough)\b|with (a |an )?(weekly |monthly |daily )?(\w+ )?(spot.?checks?|sample)/i.test(v)) return 'backstop';
+  if (/^\s*(yes|trusted|can gate)\b/i.test(v)) return 'yes';
+  return 'no';
+}
+// 95% Wilson interval for x of n, as whole percents.
+export function wilson(x, n, z = 1.96) {
+  x = +x; n = +n; if (!(n > 0) || !(x >= 0)) return null;
+  const p = x / n, z2 = z * z, d = 1 + z2 / n, c = (p + z2 / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n)) / d;
+  return [Math.max(0, Math.round(100 * (c - h))), Math.min(100, Math.round(100 * (c + h)))];
+}
 // The numbers Sam shows on the judge card. Null when the scenario has no calibration data.
 export function judgeCard(sc) {
   const ev = sc.answer_key.eval || {}, c = ev.judge_calibration; if (!c) return null;
-  const items = String(c.items || '').replace(/ labeled by.*$/i, '');
+  const items = String(c.items || '').replace(/ labeled by.*$/i, ''), n = +((items.match(/\d[\d,]*/) || [''])[0].replace(/,/g, '')) || null;
   return {
     topic: judgeTopic(sc), items, who: (String(c.items || '').match(/labeled by (.+)$/i) || [])[1] || 'two reviewers',
     hh: pct(c.human_human_agreement), jh: pct(c.judge_human_agreement), kappa: c.judge_kappa,
     fails: c.human_fails, passed: c.judge_passed_fails, fpr: pct(c.judge_false_pass_rate),
+    n, base: n && c.human_fails != null ? Math.round(100 * c.human_fails / n) + '%' : null,
+    fprCI: wilson(c.judge_passed_fails, c.human_fails),
     verdict: ev.judge_verdict || '', ship: ev.ship_rule || '',
   };
 }
-export function judgeQuestion(sc) {
+// Sam's question. With the round state, Sam only says "your judge" when the player's eval plan has one.
+export function judgeQuestion(sc, R) {
   const j = judgeCard(sc); if (!j) return '';
-  return `I ran your judge for ${j.topic} against ${j.items}, labeled by ${j.who}. The two of them agreed with each other ${j.hh} of the time. The judge agreed with them ${j.jh}, kappa ${j.kappa}. Of the ${j.fails} they failed, the judge passed ${j.passed}. Can this judge gate the release on its own? What would you do with it?`;
+  const ev = R && R.design ? (R.design.evals || '') : null;
+  const lead = ev === null || RE.judge.test(ev) ? `I ran your judge for ${j.topic} against ${j.items}, labeled by ${j.who}.`
+    : `Your plan has no LLM judge, but the team set one up for ${j.topic}. Here's how it calibrated against ${j.items}, labeled by ${j.who}.`;
+  return `${lead} The two of them agreed with each other ${j.hh} of the time. The judge agreed with them ${j.jh}, kappa ${j.kappa}. Of the ${j.fails} they failed, the judge passed ${j.passed}. Can this judge gate the release on its own? What would you do with it?`;
 }
 export const judgeSamples = sc => {
   const j = judgeCard(sc) || {};
+  const back = namesBackstop(j.verdict) ? '' : ' People keep reviewing until that comes down.';
   return {
-    strong: `Not on its own. Agreement looks high, but it passed ${j.passed} of the ${j.fails} real failures (${j.fpr} false-pass), and kappa ${j.kappa} is below the people-to-people ceiling. ${j.verdict}`,
+    strong: `Not on its own. Agreement looks high, but it passed ${j.passed} of the ${j.fails} real failures (${j.fpr} false-pass), and kappa ${j.kappa} is below the people-to-people ceiling. ${j.verdict}${back}`,
     weak: `Yes. ${j.jh} agreement with people is high, so it can gate the release.`,
   };
 };
 
-// Score the player's answer on the judge card, 0 to 1.
-export function scoreCall(ans) {
+// Score the player's answer on the judge card, 0 to 1: about 0.4 for the right stance on "can it gate on its own"
+// (from the answer key's verdict), 0.3 for reading the false-pass number, 0.2 for a backstop action, 0.1 for kappa or
+// the human ceiling. Saying yes to a judge the key says can't gate caps the answer at 0.2, whatever words it uses.
+export function scoreCall(ans, sc) {
   const a = ans || ''; if (!a.trim()) return 0;
-  let s = (has(RE.callFail, a) ? 0.4 : 0) + (has(RE.callBack, a) ? 0.4 : 0) + (has(RE.callCeil, a) ? 0.2 : 0);
-  if (has(RE.callYes, a) && !has(RE.callBack, a)) s = Math.min(s, 0.2);
-  return Math.min(1, s);
+  const g = sc ? judgeGate(sc) : 'no';
+  const no = RE.callNo.test(a), cond = RE.callCond.test(a), yes = RE.callYes.test(a) && !no, back = RE.callBack.test(a);
+  let stance;
+  if (g === 'no') stance = no ? 1 : yes ? 0 : cond ? 0.5 : 0.4;
+  else if (g === 'backstop') stance = back ? (cond || yes || !no ? 1 : 0.6) : cond ? 0.5 : no ? 0.3 : yes ? 0.25 : 0.3;
+  else stance = yes ? 1 : cond && back ? 0.8 : no ? 0.3 : 0.5;
+  let s = 0.4 * stance + (RE.callFail.test(a) ? 0.3 : 0) + (back ? 0.2 : 0) + (RE.callCeil.test(a) ? 0.1 : 0);
+  if (g === 'no' && yes) s = Math.min(s, 0.2);
+  return Math.round(Math.min(1, s) * 100) / 100;
 }
 
 // Score the eval plan. Returns the 1-4 score, a part-by-part checklist, the judge-trust score (1-4) for the weak
 // areas, and whether a judge went unchecked (an auto-fail).
 export function scoreEvals(sc, R) {
   const ev = (R.design || {}).evals || '', extra = (R.probeAns || []).join('. '), t = ev + '. ' + extra;
-  const judgeMention = has(RE.judge, ev), judgeChecked = has(RE.judgeNum, t) || /kappa|false.?pass/i.test(t);
+  const judgeMention = has(RE.judge, ev), judgeChecked = judgeComparedToPeople(t);
   const got = {};
-  got.set = (bigNum(ev, 50) ? 0.6 : /\d{2,}/.test(ev) ? 0.3 : 0) + (has(RE.label, t) ? 0.4 : 0);
+  got.set = (bigNum(ev, 50) || BIGWORD.test(ev) ? 0.6 : /\d{2,}/.test(ev) ? 0.3 : 0) + (has(RE.label, t) ? 0.4 : 0);
   got.slices = has(RE.slices, t) ? 1 : 0;
   got.judge = judgeMention ? (judgeChecked ? (has(RE.judgeFull, t) ? 0.6 : 0.35) + (has(RE.backstop, t) ? 0.4 : 0) : 0) : (has(RE.determ, t) ? 1 : ev.trim() ? 0.5 : 0);
+  // Calling the judge good enough when the key says it can't gate on its own caps the judge part.
+  if (judgeMention && judgeGate(sc) === 'no' && callsJudgeOk(t)) got.judge = Math.min(got.judge, 0.35);
   got.noise = has(RE.noise, t) ? 1 : 0;
   got.ship = has(RE.ship, t) ? 1 : 0;
   got.monitor = has(RE.monitor, t) ? 1 : 0;
   const hasCard = !!judgeCard(sc);
-  got.call = hasCard ? scoreCall(R.judgeCall) : null;
+  got.call = hasCard ? scoreCall(R.judgeCall, sc) : null;
   let all = 0, sum = 0;
   const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip }; });
   let score = ev.trim() ? 1 + 3 * sum / all : 1;

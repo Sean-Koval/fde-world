@@ -2,6 +2,7 @@
 import { test } from './text.js';
 import { designText } from './round-state.js';
 import { withTimeout } from './ai.js';
+import { judgeComparedToPeople } from './evals.js';
 
 export function scriptedProbes(sc, R) {
   const d = R.design, t = designText(d), ck = sc.checks, out = [];
@@ -10,7 +11,7 @@ export function scriptedProbes(sc, R) {
   if (!test(ck.safety_re, t) || (ck.injection_re && !test(ck.injection_re, t))) out.push(`What stops something written in a customer's message or upload from making the model do something it shouldn't?`);
   if (test(ck.write_tool_re, t) && !test(ck.safety_re, t)) out.push(`Which of your tools can write, and what's the worst thing one call could do?`);
   if (!/\d{2,}/.test(d.evals || '')) out.push(`How many examples are in your eval set, and where do the labels come from?`);
-  else if (/judge|grader|llm/i.test(d.evals || '') && !/kappa|agree|false.?pass/i.test(d.evals || '')) out.push(`How do you know your judge agrees with people?`);
+  else if (/judge|grader|llm/i.test(d.evals || '') && !judgeComparedToPeople(d.evals || '')) out.push(`How do you know your judge agrees with people, and how many real failures it lets through?`);
   if (!/\$\s?\d/.test(d.cost || '')) out.push(`What does this cost a month, and which part of the bill dominates?`);
   if (/agent/i.test(d.shape || '')) out.push(`Why an agent here rather than a fixed workflow?`);
   out.push(`Where does a person stay in the loop, and why there?`, `If the slice slipped two weeks, what would you cut first?`);
