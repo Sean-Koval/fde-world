@@ -12,11 +12,12 @@ import { rng } from './drills.js';
 import { recordDrill } from './career.js';
 
 export const DRILL_N = 8;
+// `needs`: whether the crates show what they need loaded first. From level 3 you work that out yourself.
 export const LEVELS = [
-  { n: 1, name: 'Deckhand', blurb: 'Pick the crates that belong in v1. Leave the extras on the dock.' },
-  { n: 2, name: 'Loader', blurb: 'Order matters now: some crates can only go in once others are aboard.' },
-  { n: 3, name: 'Mate', blurb: 'The plan changes as you go to sail. Cut crates and sail anyway.' },
-  { n: 4, name: 'Harbour master', blurb: 'A dependency nobody wrote down. Ask the dock hand the right question.' },
+  { n: 1, name: 'Deckhand', needs: true, blurb: 'Pick the crates that belong in v1. Leave the extras on the dock.' },
+  { n: 2, name: 'Loader', needs: true, blurb: 'Tighter holds, more crates, and the order matters: load what each crate needs first.' },
+  { n: 3, name: 'Mate', needs: false, blurb: 'The plan changes as you go to sail, and the crates stop saying what they need.' },
+  { n: 4, name: 'Harbour master', needs: false, blurb: 'One dependency is written nowhere. Ask the dock hand the right question.' },
 ];
 // Why a crate stays on the dock.
 export const TAGS = {
