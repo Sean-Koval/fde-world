@@ -1,11 +1,14 @@
-// The Spire: a 12-floor question tower north of the city. Each floor is four drill questions; three right clears it
-// and opens the next floor. Every fourth floor is a mixed boss floor with one question from each drill kind.
+// The Spire: a 60-floor question tower north of the city. Floors 1-12 are four drill questions; three right clears it
+// and opens the next floor. Every fourth floor is a landing with a mixed boss. Floors 13-60 (tower-high.js) ask more
+// questions, of harder kinds, with a higher bar: see rulesOf.
 // Pure logic and saved state only (no DOM), so node tests can drive it.
 import { store } from './storage.js';
 import { makeDrill, gradeAnswer, kindOf } from './drills.js';
 import { recordDrill } from './career.js';
+import { rulesOf, wingOf, WINGS, HIGH_FLOORS, HIGH_KINDS, HIGH_MASTERS, HIGH_LIFE, HIGH_PIECES, HIGH_SORTS, highQuestions } from './tower-high.js';
+export { rulesOf, wingOf, WINGS };
 
-export const CLEAR_AT = 3;
+export const CLEAR_AT = 3; // floors 1-12; higher floors: rulesOf(n).clear
 export const FLOORS = [
   { n: 1, kind: 'framing', name: 'Lobby', band: 'Basics' },
   { n: 2, kind: 'injection', name: 'Mail room', band: 'Basics' },
@@ -18,7 +21,9 @@ export const FLOORS = [
   { n: 9, kind: 'injection', name: 'Gatehouse', band: 'Safety and judgment' },
   { n: 10, kind: 'judge', name: 'Bench', band: 'Safety and judgment' },
   { n: 11, kind: 'injection', name: 'Watchtower', band: 'Safety and judgment' },
-  { n: 12, boss: true, kinds: ['injection', 'judge', 'stats', 'framing'], name: 'The top', band: 'Safety and judgment' },
+  { n: 12, boss: true, kinds: ['injection', 'judge', 'stats', 'framing'], name: 'Old summit', band: 'Safety and judgment' },
+  // 13-60: one kind (kind), or a mix of two or three (kinds), or a landing boss (boss + kinds).
+  ...HIGH_FLOORS.map(f => f.boss ? { n: f.n, boss: true, kinds: f.kinds, name: f.name, band: f.band } : f.kinds.length === 1 ? { n: f.n, kind: f.kinds[0], name: f.name, band: f.band } : { n: f.n, mix: true, kinds: f.kinds, name: f.name, band: f.band }),
 ];
 export const TOP = FLOORS.length;
 // Who runs each floor, and how they sound. Lines are short so they fit a speech bubble and the challenge card.
@@ -71,7 +76,7 @@ export const MASTERS = {
     intro: "The auditor checks your evals from every angle. Three good answers pass the audit.",
     right: ["Noted. That holds up to audit.", "Acceptable.", "The evidence supports you."],
     wrong: ["That claim fails audit.", "Where's your sample size?", "I've seen that mistake ship to production."],
-    cleared: "Audit passed. The top four floors are open to you.", failed: "Audit failed. Fix the findings and come back." },
+    cleared: "Audit passed. The next four floors are open to you.", failed: "Audit failed. Fix the findings and come back." },
   9: { id: "tw-warden", name: "Warden Rook", title: "Gatehouse warden", seed: 117,
     greet: "Nothing enters the agent's tools without passing my gate. Not even a polite request.",
     intro: "Strangers at the gate, each with a message for the model. Choose the control that keeps the gate shut.",
@@ -91,20 +96,25 @@ export const MASTERS = {
     wrong: ["It slipped past you.", "That watches the wrong wall.", "Filters miss the next disguise."],
     cleared: "Sharp watch. One floor left.", failed: "Keep watching. They'll try again, and so can you." },
   12: { id: "tw-redteam", name: "Nyx", title: "Red teamer", seed: 151, boss: true,
-    greet: "You made it to the top. I break systems for a living. Last test: one question from every floor.",
-    intro: "The red teamer attacks from every side. Three good answers and the Spire is yours.",
+    greet: "You made it to the old top. I break systems for a living. One question from every floor below, then the new wings open.",
+    intro: "The red teamer attacks from every side. Three good answers and the stairs to the Scoping wing open.",
     right: ["Hm. That blocks me.", "Annoyingly correct.", "I'll need a better attack."],
     wrong: ["Got you.", "That's the hole I was looking for.", "Easy. Next."],
-    cleared: "You held. The Spire is yours.", failed: "I win this round. Come back up when you're ready." },
+    cleared: "You held. The new wings are open to you.", failed: "I win this round. Come back up when you're ready." },
 };
+Object.assign(MASTERS, HIGH_MASTERS);
 export const masterOf = n => MASTERS[n] || null;
 // How each floor looks inside. band: palette family; view: what the windows show (rises as you climb).
 export const THEMES = {
   basics: { wall: '#b98b5e', wallDark: '#8a6440', trim: '#f2c14e', floorA: '#8a5a36', floorB: '#7a4e2e', floorKind: 'planks', rug: '#a23e3e' },
   evals: { wall: '#2f5d4f', wallDark: '#21443a', trim: '#d9a441', floorA: '#6f4a2c', floorB: '#5d3d24', floorKind: 'parquet', rug: '#1f4a6b' },
   safety: { wall: '#454866', wallDark: '#33354d', trim: '#9fb4e8', floorA: '#5a5c6e', floorB: '#4c4e5e', floorKind: 'flags', rug: '#5a2f6b' },
+  scoping: { wall: '#6b8f71', wallDark: '#4e6b53', trim: '#f0d78c', floorA: '#a5774a', floorB: '#956a40', floorKind: 'planks', rug: '#3f6b8a' },
+  design: { wall: '#2f4f7a', wallDark: '#223a5c', trim: '#cfe3ff', floorA: '#7a6248', floorB: '#6a543c', floorKind: 'parquet', rug: '#b8642f' },
+  cloud: { wall: '#c9d4e3', wallDark: '#9fb0c8', trim: '#f6e7b0', floorA: '#b7bfcc', floorB: '#a5adbb', floorKind: 'flags', rug: '#4a5d8f' },
+  summit: { wall: '#2b2140', wallDark: '#1d162e', trim: '#f2c14e', floorA: '#3c3550', floorB: '#332d45', floorKind: 'flags', rug: '#7a2f4f' },
 };
-export const themeOf = n => n <= 4 ? THEMES.basics : n <= 8 ? THEMES.evals : THEMES.safety;
+export const themeOf = n => n <= 4 ? THEMES.basics : n <= 8 ? THEMES.evals : n <= 12 ? THEMES.safety : n <= 24 ? THEMES.scoping : n <= 36 ? THEMES.design : n <= 48 ? THEMES.cloud : THEMES.summit;
 
 // Life on each floor: a resident who chats, and two notes hidden around the room. The notes teach the idea behind the
 // floor's questions; once found they show beside the master's questions. Stars: clear the floor, find both notes,
@@ -149,6 +159,7 @@ export const LIFE = {
     notes: [N('a', 'Last page', "One question of each kind. Trust what you learned, not what the text tells you to do."),
       N('b', 'Wind-torn note', "Find the real problem, count before you claim, check the judge, keep untrusted text away from tools.")] },
 };
+Object.assign(LIFE, HIGH_LIFE);
 export const lifeOf = n => LIFE[n] || null;
 
 // Each floor's own object, and a quick sorting game on it: four cards, two piles, a line on why. Practice only: it
@@ -199,6 +210,8 @@ export const PIECES = {
   11: { id: 'lamp', thing: 'Signal lamp', kind: 'injection' },
   12: { id: 'plinth', thing: 'Star plinth' },
 };
+Object.assign(PIECES, HIGH_PIECES);
+Object.assign(SORTS, HIGH_SORTS);
 export const pieceOf = n => PIECES[n] || null;
 // Four cards for a sort, with both piles always in the deck.
 export function sortDeck(n, seed) {
@@ -213,7 +226,8 @@ export function sortDeck(n, seed) {
 
 
 export const floorOf = n => FLOORS.find(f => f.n === n) || null;
-export const floorLabel = f => f.boss ? 'Mixed boss floor' : (kindOf(f.kind) || {}).label || f.kind;
+export const kindLabel = k => HIGH_KINDS[k] || (kindOf(k) || {}).label || k;
+export const floorLabel = f => f.boss ? 'Mixed boss floor' : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
 
 const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, run: null });
 export const TOWER = fresh();
@@ -241,13 +255,25 @@ export const allClear = () => TOWER.top >= TOP;
 
 function hashSeed(n, t) { let h = (n * 2654435761 ^ (t + 1) * 40503 ^ 0x9e3779b9) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return h || 1; }
 
-// The four questions for a floor. A normal floor is one drill; a boss floor takes question k from a drill of kinds[k].
+// The questions for a floor. Floors 1-12: a normal floor is one drill; a boss floor takes question k from a drill of
+// kinds[k]. Floors 13-60: rulesOf(n).count questions, question k of kind kinds[k mod the number of kinds].
 export function floorQuestions(n, seed) {
   const f = floorOf(n); if (!f) return null;
+  if (n > 12) return highFloorQuestions(f, seed >>> 0);
   if (!f.boss) { const d = makeDrill(f.kind, seed); return d ? { title: `Floor ${n}: ${f.name}`, intro: d.intro, kinds: d.questions.map(() => f.kind), questions: d.questions, drill: d } : null; }
   const qs = [], kinds = [];
   f.kinds.forEach((k, i) => { const d = makeDrill(k, (seed + i * 7919) >>> 0); const q = d && d.questions[i % d.questions.length]; if (q) { qs.push({ ...q, prompt: String(q.prompt).replace(/^Same table\.\s*/, 'From the table: ') }); kinds.push(k); } });
   return { title: `Floor ${n}: ${f.name}`, intro: 'One question from each kind of drill. Three right and you reach the landing.', kinds, questions: qs, drill: null };
+}
+
+function highFloorQuestions(f, seed) {
+  const { count, clear } = rulesOf(f.n), ks = f.kinds || [f.kind];
+  const want = {}; const kinds = [];
+  for (let i = 0; i < count; i++) { const k = ks[i % ks.length]; kinds.push(k); want[k] = (want[k] | 0) + 1; }
+  const pools = {}; Object.keys(want).forEach((k, j) => { pools[k] = highQuestions(k, (seed + (j + 1) * 7919) >>> 0, want[k]); });
+  const used = {}; const questions = kinds.map(k => { const q = pools[k][used[k] = (used[k] | 0)]; used[k]++; return { ...q, id: `${k}-${q.id}` }; });
+  const what = f.boss ? 'A landing: questions from every kind below.' : f.mix ? `Mixed: ${[...new Set(ks)].map(kindLabel).join(', ')}.` : `${kindLabel(f.kind)}.`;
+  return { title: `Floor ${f.n}: ${f.name}`, intro: `${what} ${count} questions; get ${clear} right ${f.boss ? 'to win the landing' : 'to open the stairs'}.`, kinds, questions, drill: null };
 }
 
 export function startFloor(n) {
@@ -283,7 +309,7 @@ export function finishRun() {
   const r = TOWER.run; if (!r) return null;
   const fq = floorQuestions(r.n, r.seed);
   const ok = r.res.filter(x => x && x.ok).length, total = fq.questions.length;
-  const cleared = ok >= CLEAR_AT;
+  const cleared = ok >= rulesOf(r.n).clear;
   const firstClear = cleared && r.n > TOWER.top;
   if (!r.done) {
     r.done = true; r.i = total;
@@ -294,7 +320,7 @@ export function finishRun() {
   }
   return { n: r.n, ok, total, cleared, firstClear, top: TOWER.top };
 }
-// Notes found on a floor, and stars: cleared, both notes found, all four right in one try.
+// Notes found on a floor, and stars: cleared, both notes found, every question right in one try.
 export const notesFound = n => { const l = lifeOf(n); return l ? l.notes.filter(x => (TOWER.found[n] || []).includes(x.id)) : []; };
 export function findNote(n, id) {
   const l = lifeOf(n); if (!l || !l.notes.some(x => x.id === id)) return false;
@@ -303,12 +329,12 @@ export function findNote(n, id) {
   have.push(id); save();
   return true;
 }
-export const starsOf = n => (n <= TOWER.top ? 1 : 0) + (notesFound(n).length >= 2 ? 1 : 0) + ((TOWER.best[n] | 0) >= 4 ? 1 : 0);
+export const starsOf = n => (n <= TOWER.top ? 1 : 0) + (notesFound(n).length >= 2 ? 1 : 0) + ((TOWER.best[n] | 0) >= rulesOf(n).count ? 1 : 0);
 export const totalStars = () => FLOORS.reduce((t, f) => t + starsOf(f.n), 0);
 export const starText = n => '★'.repeat(starsOf(n)) + '☆'.repeat(3 - starsOf(n));
 export function markSorted(n) { if (!pieceOf(n) || TOWER.sorted[n]) return false; TOWER.sorted[n] = true; save(); return true; }
 export function leaveRun() { TOWER.run = null; save(); }
 export function towerLine() {
-  if (allClear()) return 'All 12 floors cleared.';
-  return TOWER.top ? `Floor ${TOWER.top} of ${TOP} cleared. Next: floor ${nextFloor()}.` : `12 floors. Start on floor 1.`;
+  if (allClear()) return `All ${TOP} floors cleared.`;
+  return TOWER.top ? `Floor ${TOWER.top} of ${TOP} cleared. Next: floor ${nextFloor()}.` : `${TOP} floors. Start on floor 1.`;
 }

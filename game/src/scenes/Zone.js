@@ -24,9 +24,11 @@ const POND = { x0: 4, x1: 8, y0: 14, y1: 18 };
 const TOWER_BASE = { x: 20 * T + 8, y: 12 * T }; // centre x, bottom y
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 const KEEPER_LINES = [
-  'I keep the Spire. Each floor has a master with four questions. Get three right and the stairs open.',
-  'Floors 1 to 4 are basics. 5 to 8 are evals and stats. 9 to 12 are safety and judgment.',
-  'Every fourth floor is a landing with a boss: one question from each kind of drill.',
+  'I keep the Spire. Sixty floors now. Each floor has a master with questions; get enough right and the stairs open.',
+  'Floors 1 to 12 are the old tower: four questions, three to pass. Basics, evals and stats, safety and judgment.',
+  'Above that come the wings: scoping from 13, system design from 25, the cloud wing from 37 and the summit from 49.',
+  'It gets harder as you climb: more questions a floor, a higher bar, and from 37 up every floor mixes kinds.',
+  'Every fourth floor is a landing with a boss who asks about everything below.',
   'There is a lift just inside. It goes to any floor you have reached, so you never climb twice.',
   'Missed a floor? Talk to its master again. The questions change each time.',
 ];
@@ -162,10 +164,11 @@ export class ZoneScene extends Phaser.Scene {
     if (!world.reducedMotion) this.tweens.add({ targets: this.beacon, alpha: 0.95, scale: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.drawWindows();
   }
-  // Twelve windows, two per row, floor 1 bottom left, floor 12 top right.
+  // Twelve windows, two per row, bottom left to top right. Each stands for an equal share of the floors (5 of 60):
+  // lit once you have cleared all of its floors, blue while you are climbing them.
   windowRects() {
-    const out = [];
-    for (let n = 1; n <= TOP; n++) { const row = Math.floor((n - 1) / 2), col = (n - 1) % 2; out.push({ n, x: col ? 42 : 24, y: 128 - row * 19, w: 6, h: 9 }); }
+    const out = [], per = Math.max(1, Math.ceil(TOP / 12));
+    for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 2), col = (k - 1) % 2; out.push({ n: Math.min(TOP, k * per), lo: (k - 1) * per + 1, x: col ? 42 : 24, y: 128 - row * 19, w: 6, h: 9 }); }
     return out;
   }
   drawWindows() {
@@ -174,7 +177,7 @@ export class ZoneScene extends Phaser.Scene {
     g.clear(); glow.clear();
     const next = Math.min(TOP, TOWER.top + 1);
     for (const r of this.windowRects()) {
-      const lit = r.n <= TOWER.top, isNext = r.n === next && TOWER.top < TOP;
+      const lit = r.n <= TOWER.top, isNext = next >= r.lo && next <= r.n && TOWER.top < TOP;
       if (!lit && !isNext) continue;
       g.fillStyle(lit ? 0xf2c14e : 0x8fd0ff, lit ? 1 : 0.85).fillRect(left + r.x, top + r.y, r.w, r.h);
       g.fillStyle(lit ? 0xfff1b8 : 0xd8f0ff, 1).fillRect(left + r.x + 1, top + r.y + 1, 2, 3);

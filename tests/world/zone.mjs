@@ -201,7 +201,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(s.sheet === 'Lift', 'the lift opens its floor list');
   const rides = await page.evaluate(() => [...document.querySelectorAll('#round [data-ride]')].map(b => +b.dataset.ride));
   check(rides.includes(4) && !rides.includes(5) && rides.includes(0), 'the lift goes to every floor reached (up to 4) and the ground');
-  check(await page.evaluate(() => /Stars: \d+ of 36/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 12), 'the lift shows stars for every floor');
+  check(await page.evaluate(() => /Stars: \d+ of 180/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 60), 'the lift shows stars for every floor');
   await page.evaluate(() => document.querySelector('#round [data-ride="4"]').click());
   zs = await waitZ(z => z.floor === 4 && !z.iris);
   check(zs.floor === 4, 'the lift takes you to floor 4');
@@ -218,7 +218,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
   check(await standAt('piece'), 'the landing has a star plinth'); await sleep(300);
   await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(400);
-  check(/Star plinth/.test(await bubbles()) && /of 36 stars/.test(await bubbles()), 'the plinth tells you your stars');
+  check(/Star plinth/.test(await bubbles()) && /of 180 stars/.test(await bubbles()), 'the plinth tells you your stars');
   await standAt('down'); await sleep(300);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   zs = await waitZ(z => z.floor === 3 && !z.iris);
@@ -226,6 +226,21 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => window.__world.zone.goFloor(11, 'lift'));
   zs = await waitZ(z => z.floor === 11 && !z.iris); await sleep(700);
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor11.png` });
+  // the high wings: each tier's room keeps its furniture clear and has a master, resident and object
+  for (const hn of [13, 24, 25, 37, 48, 49, 60]) {
+    await page.evaluate((n) => window.__world.zone.goFloor(n, 'lift'), hn);
+    zs = await waitZ(z => z.floor === hn && !z.iris); await sleep(400);
+    const hi = await page.evaluate(() => {
+      const z = window.__world.zone, bad = [], spots = z.L.spots(z);
+      const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+      z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
+        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+      const kinds = new Set(spots.map(sp => sp.kind));
+      return { bad, ok: ['master', 'resident', 'piece', 'lift'].every(k => kinds.has(k)) };
+    });
+    check(zs.floor === hn && hi.ok && hi.bad.length === 0, `floor ${hn} has its people and object, furniture clear${hi.bad.length ? ': ' + hi.bad.join(', ') : ''}`);
+    if (SHOTS && (hn === 13 || hn === 37 || hn === 60)) await page.screenshot({ path: `/tmp/zone-${vp.name}-floor${hn}.png` });
+  }
   await page.evaluate(() => window.__world.zone.goFloor(1, 'lift'));
   zs = await waitZ(z => z.floor === 1 && !z.iris);
   // out of the front door: back in the park by the tower

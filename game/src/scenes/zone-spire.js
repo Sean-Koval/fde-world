@@ -1,7 +1,8 @@
 // Inside the Spire: one room per floor, the same Zone scene with a baked room instead of a tile map.
-// Each floor has a floor master behind a lectern (talk to them to take the floor's four questions), a lift to any
+// Each floor has a floor master behind a lectern (talk to them to take the floor's questions), a lift to any
 // floor you have reached, stairs up (barred until you clear the floor) and stairs down (floor 1 has the front door).
-// The look follows the band (basics, evals, safety) and the windows show the view rising as you climb.
+// The look follows the band (basics, evals, safety, then the scoping, design, cloud and summit wings) and the windows
+// show the view rising as you climb: city, clouds, sky above the clouds, dusk, then space.
 // Each floor also has a resident to chat with and two notes on the floor; the notes teach the idea behind the
 // master's questions and show beside them once found.
 import Phaser from 'phaser';
@@ -11,7 +12,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, shade, mulberry32 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars } from '../core/tower.js';
+import { TOWER, TOP, rulesOf, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars } from '../core/tower.js';
 
 const T = 16;
 export const ROOM = { w: 24, h: 16 };              // tiles: 384 x 256 px
@@ -95,13 +96,14 @@ function drawRug(ctx, th, boss) {
 // What a window shows: the city close by on the lower floors, rooftops and clouds in the middle, sky at the top.
 function drawView(ctx, wx, wy, w, h, n, salt) {
   const rect = rectOn(ctx);
+  if (n > 12) { drawHighView(rect, wx, wy, w, h, n, salt); return; }
   const high = n >= 10;
   const sky = high ? ['#1d2a5e', '#2c3f86', '#4a62b0'] : n >= 7 ? ['#6fa8e8', '#92c0f0', '#bcdcf8'] : ['#8fc4f4', '#acd4f6', '#d2e8fa'];
   for (let i = 0; i < h; i++) rect(sky[Math.min(2, Math.floor(i / h * 3))], wx, wy + i, w, 1);
   const r = mulberry32(n * 97 + salt);
   if (high) {
     for (let i = 0; i < 9; i++) rect(r() < 0.3 ? '#ffe9a8' : '#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.6), 1, 1);
-    if (n === TOP && salt) { rect('#f6e7b0', wx + w - 12, wy + 5, 6, 6); rect('#fff7d6', wx + w - 11, wy + 6, 3, 3); }
+    if (n === 12 && salt) { rect('#f6e7b0', wx + w - 12, wy + 5, 6, 6); rect('#fff7d6', wx + w - 11, wy + 6, 3, 3); }
     // a sea of cloud below
     for (let x = 0; x < w; x += 6) { const cy = wy + h - 9 + Math.floor(r() * 3); rect('#e6ecf8', wx + x, cy, 8, wy + h - cy); rect('#ffffff', wx + x + 1, cy, 5, 1); }
     return;
@@ -123,6 +125,30 @@ function drawView(ctx, wx, wy, w, h, n, salt) {
   }
 }
 
+// Above floor 12: above the clouds by day (13-24), high blue sky (25-36), dusk (37-48), then space (49-60).
+function drawHighView(rect, wx, wy, w, h, n, salt) {
+  const tier = n <= 24 ? 0 : n <= 36 ? 1 : n <= 48 ? 2 : 3;
+  const sky = [['#4f9be8', '#79b6f0', '#a8d2f8'], ['#245fc0', '#3f7ad6', '#6c9de6'], ['#3b2f6e', '#b8577a', '#f2a05a'], ['#07060f', '#0f0c22', '#1b1638']][tier];
+  for (let i = 0; i < h; i++) rect(sky[Math.min(2, Math.floor(i / h * 3))], wx, wy + i, w, 1);
+  const r = mulberry32(n * 97 + salt);
+  if (tier === 3) {
+    for (let i = 0; i < 22; i++) rect(r() < 0.25 ? '#ffe9a8' : '#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.75), 1, 1);
+    if (n === TOP && salt) { rect('#c98a4b', wx + 5, wy + 5, 7, 7); rect('#e8b26a', wx + 6, wy + 6, 4, 3); rect('#f6e7b0', wx + 2, wy + 8, 13, 1); }
+    // the curve of the earth far below, with a thin line of air
+    for (let x = 0; x < w; x++) {
+      const dx = (x - w / 2) / (w * 0.8), y0 = wy + h - 7 + Math.round(h * 0.35 * dx * dx), d = wy + h - y0;
+      if (d > 0) { rect('#2f6fb3', wx + x, y0, 1, d); rect('#8fd0ff', wx + x, y0, 1, 1); if (d > 3 && r() < 0.2) rect('#e8eef5', wx + x, y0 + 2, 1, 1); }
+    }
+    return;
+  }
+  if (tier < 2) { const sx = wx + w - 12; rect('#fff3b0', sx, wy + 4, 7, 7); rect('#ffffff', sx + 2, wy + 6, 3, 3); }
+  else { const sx = wx + 4 + Math.floor(r() * (w - 14)); rect('#ffd27a', sx, wy + h - 13, 8, 5); rect('#fff0c0', sx + 2, wy + h - 12, 4, 2); }
+  if (tier === 0) for (let i = 0; i < 2; i++) { const bx = wx + 3 + Math.floor(r() * (w - 8)), by = wy + 6 + Math.floor(r() * 8); rect('#3b3d4c', bx, by, 2, 1); rect('#3b3d4c', bx + 3, by, 2, 1); rect('#3b3d4c', bx + 2, by + 1, 1, 1); }
+  if (tier === 1) for (let i = 0; i < 4; i++) rect('#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.4), 1, 1);
+  // the cloud sea, lower and further away as you climb
+  const sea = tier === 2 ? ['#e8b0b8', '#ffd8c8'] : ['#e6ecf8', '#ffffff'], lift = tier === 0 ? 11 : 7;
+  for (let x = 0; x < w; x += 6) { const cy = wy + h - lift + Math.floor(r() * 3); rect(sea[0], wx + x, cy, 8, wy + h - cy); rect(sea[1], wx + x + 1, cy, 5, 1); }
+}
 function drawBackWall(ctx, n, th, f) {
   const rect = rectOn(ctx);
   rect('#0b0c14', 0, 0, RW, 6);
@@ -248,7 +274,11 @@ export function roomProps(n) {
   add('plant_pot', 80, WALL + 14); add('plant_pot', 304, WALL + 14);
   if (n <= 4) { add('bookshelf', 30, 126); add('water_cooler', 356, 128); add('bench', 346, 180); }
   else if (n <= 8) { add('bookshelf', 30, 126); add('desk_computer', 348, 126); add('chair', 348, 146); add('whiteboard', 348, 196); }
-  else { add('whiteboard', 32, 128); add('sofa', 346, 140); add('plant_pot', 360, 196); }
+  else if (n <= 12) { add('whiteboard', 32, 128); add('sofa', 346, 140); add('plant_pot', 360, 196); }
+  else if (n <= 24) { add('whiteboard', 32, 128); add('desk_computer', 348, 126); add('chair', 348, 146); add('plant_pot', 360, 196); }
+  else if (n <= 36) { add('bookshelf', 30, 126); add('desk_computer', 348, 126); add('chair', 348, 146); add('whiteboard', 348, 196); }
+  else if (n <= 48) { add('bookshelf', 30, 126); add('sofa', 346, 140); add('plant_pot', 360, 196); }
+  else { add('whiteboard', 32, 128); add('water_cooler', 356, 128); add('bench', 346, 180); }
   if (n === 1) { add('sofa', 46, 232); add('plant_pot', CX - 28, 238); add('plant_pot', CX + 28, 238); add('bench', 290, 236); }
   else { add('bench', 112, 236); add('bench', 272, 236); }
   return out;
@@ -320,6 +350,19 @@ function pieceTexture(z, id) {
   } else if (id === 'lamp') {     // signal lamp on a post
     r(K, 11, 10, 4, 18); r('#5a5f73', 12, 11, 2, 16); r(K, 6, 24, 14, 4); r('#5a5f73', 7, 25, 12, 2);
     r(K, 6, 0, 14, 11); r('#3b3d4c', 7, 1, 12, 9); r('#f2c14e', 9, 3, 8, 5); r('#fff6d0', 11, 4, 3, 2);
+  } else if (id === 'kanban') {   // planning board on legs, three columns of sticky notes
+    legs('#5a5f73'); r(K, 1, 2, 24, 21); r('#5a5f73', 2, 3, 22, 19); r('#e8eef5', 3, 4, 20, 17);
+    r('#9aa0b5', 9, 4, 1, 17); r('#9aa0b5', 16, 4, 1, 17);
+    for (const [x, ys, col] of [[4, [5, 10, 15], '#f2c14e'], [10, [5, 10], '#9fd0ff'], [17, [5], '#8fd08a']]) for (const y of ys) r(col, x, y, 5, 4);
+  } else if (id === 'blueprint') { // drafting table with a blueprint
+    legs('#5a3a26'); r(K, 0, 9, 26, 14); r('#2f5fa8', 1, 10, 24, 11); r('#8a5a36', 1, 21, 24, 2);
+    for (let x = 3; x < 24; x += 4) r('#4a78c0', x, 10, 1, 11);
+    r('#e8eef5', 4, 12, 7, 1); r('#e8eef5', 4, 12, 1, 6); r('#e8eef5', 10, 12, 1, 6); r('#e8eef5', 4, 17, 7, 1);
+    r('#e8eef5', 11, 14, 4, 1); r('#e8eef5', 15, 13, 6, 4); r('#2f5fa8', 16, 14, 4, 2); r('#f2c14e', 21, 7, 2, 3);
+  } else if (id === 'meter') {    // a cost meter: dial and a running total
+    r(K, 3, 1, 20, 27); r('#5a5f73', 4, 2, 18, 25); r('#7a7f95', 4, 2, 18, 2);
+    r(K, 6, 5, 14, 10); r('#f4f1e8', 7, 6, 12, 8); r('#c84a3c', 12, 8, 1, 5); r('#c84a3c', 13, 7, 1, 2); r('#9aa0b5', 8, 13, 10, 1);
+    r(K, 6, 17, 14, 6); for (let x = 7; x < 19; x += 3) r('#8fd08a', x, 18, 2, 4);
   } else {                        // plinth with a star
     r(K, 4, 12, 18, 16); r('#9aa0b5', 5, 13, 16, 14); r('#c9cddb', 5, 13, 16, 2); r(K, 2, 10, 22, 3); r('#c9cddb', 3, 10, 20, 2);
     r('#f2c14e', 12, 1, 2, 9); r('#f2c14e', 8, 4, 10, 2); r('#f2c14e', 10, 2, 6, 6); r('#fff6d0', 12, 4, 2, 2);
@@ -458,7 +501,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   hint(touch, z) {
     const m = masterOf(z.floor), f = floorOf(z.floor);
     const left = 2 - notesFound(z.floor).length;
-    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's four questions.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
+    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's ${rulesOf(z.floor).count} questions.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
   },
   spots(z) {
     const n = z.floor;
@@ -476,13 +519,13 @@ export const SPIRE_FLOOR_LAYOUT = {
     if (spot.kind === 'master') {
       const run = currentRun(), best = TOWER.best[n];
       const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
-        : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of 4` : ''}. Ask again for practice.`
-          : `${floorLabel(f)}. Get ${CLEAR_AT} of 4 right to open the stairs.`;
+        : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of ${rulesOf(n).count}` : ''}. Ask again for practice.`
+          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} right to open the stairs.`;
       return { title: `${m.name}, ${m.title}`, status: `${starText(n)} ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     }
     if (spot.kind === 'piece') {
       const pc = z.piece.pc;
-      if (!pc.kind) return { title: pc.thing, status: `Stars so far: ${totalStars()} of 36.`, cls: 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
+      if (!pc.kind) return { title: pc.thing, status: `Stars so far: ${totalStars()} of ${TOP * 3}.`, cls: 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
       return { title: pc.thing, status: TOWER.sorted[n] ? 'Sorted. Sort it again any time.' : 'A quick sort: four cards, two piles.', cls: TOWER.sorted[n] ? 'done' : 'ok', key: tap ? 'TAP TO SORT' : 'E TO SORT' };
     }
     if (spot.kind === 'resident') { const r = z.resident.r; return { title: `${r.name}, ${r.title}`, status: 'Works on this floor.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' }; }
@@ -494,7 +537,7 @@ export const SPIRE_FLOOR_LAYOUT = {
     if (spot.kind === 'lift') return { title: 'Lift', status: 'Rides to any floor you have reached.', cls: 'done', key: tap ? 'TAP TO RIDE' : 'E TO RIDE' };
     if (spot.kind === 'up') {
       if (n <= TOWER.top) return { title: `Stairs up to floor ${n + 1}`, status: floorOf(n + 1).name, cls: 'ok', key: tap ? 'TAP TO CLIMB' : 'E TO CLIMB' };
-      return { title: 'Stairs up', status: `Barred. Get ${CLEAR_AT} of 4 right with ${m.name} to open them.`, cls: 'done', key: tap ? 'TAP' : 'E' };
+      return { title: 'Stairs up', status: `Barred. Get ${rulesOf(n).clear} of ${rulesOf(n).count} right with ${m.name} to open them.`, cls: 'done', key: tap ? 'TAP' : 'E' };
     }
     if (spot.kind === 'down') return { title: `Stairs down to floor ${n - 1}`, status: floorOf(n - 1).name, cls: 'done', key: tap ? 'TAP TO GO DOWN' : 'E TO GO DOWN' };
     return { title: 'Front door', status: 'Back out to the park.', cls: 'done', key: tap ? 'TAP TO LEAVE' : 'E TO LEAVE' };
@@ -507,7 +550,7 @@ export const SPIRE_FLOOR_LAYOUT = {
       if (pc.kind) { sfx('paper'); z.stopMoving(); bus.emit('hud:tower', { sort: n }); return; }
       sfx('blip');
       const t = totalStars();
-      world.hud?.say(z, z.piece.img, { key: 'spire-note', name: pc.thing, text: t ? `You have ${t} of 36 stars. Each floor gives three: clear it, find both notes, and get all four right in one try.` : 'Empty for now. Each floor gives three stars: clear it, find both notes, and get all four right in one try.' });
+      world.hud?.say(z, z.piece.img, { key: 'spire-note', name: pc.thing, text: t ? `You have ${t} of ${TOP * 3} stars. Each floor gives three: clear it, find both notes, and get every question right in one try.` : 'Empty for now. Each floor gives three stars: clear it, find both notes, and get every question right in one try.' });
       return;
     }
     if (spot.kind === 'master') { sfx('blip'); z.stopMoving(); bus.emit('hud:tower', { floor: n }); return; }
@@ -516,7 +559,7 @@ export const SPIRE_FLOOR_LAYOUT = {
     if (spot.kind === 'note') { readNote(z, spot.id); return; }
     if (spot.kind === 'up') {
       if (n <= TOWER.top) { z.goFloor(n + 1, 'below'); return; }
-      masterSay(z, `Not yet. The stairs open when you get ${CLEAR_AT} of my 4 questions right. Come and talk to me.`);
+      masterSay(z, `Not yet. The stairs open when you get ${rulesOf(n).clear} of my ${rulesOf(n).count} questions right. Come and talk to me.`);
       return;
     }
     if (spot.kind === 'down') { z.goFloor(n - 1, 'above'); return; }
