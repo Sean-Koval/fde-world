@@ -1,0 +1,25 @@
+# Player brief for legal-priv-01. Safe to show the player.
+id: legal-priv-01
+title: Ashby Kerr LLP, privilege review for a court production
+vertical: legal
+tier: 4
+flavor: anthropic
+company: Ashby Kerr LLP, a made-up litigation firm, defending Corvane Medical, a made-up device maker, in a product
+  liability case.
+situation: A court ordered production in 10 weeks, and the client's budget is tight.
+stated_ask: Use Claude for first-pass privilege review on all 2.1 million documents.
+cast:
+- id: helen
+  role: Litigation Partner
+- id: pete
+  role: eDiscovery Manager
+- id: daniel
+  role: Privilege Counsel (senior associate)
+- id: laura
+  role: Client General Counsel
+public_numbers:
+- 2.1 million documents collected from 40 custodians
+- Court-ordered production in 10 weeks
+- Review budget capped by the client
+question_budget: 10
+time_box_minutes: 55

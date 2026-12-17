@@ -1,0 +1,519 @@
+# FDE game scenario legal-priv-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: legal-priv-01
+title: Ashby Kerr LLP, privilege review for a court production
+vertical: legal
+tier: 4
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC3
+- DC4
+- SD2
+- SD3
+- SD4
+- SD5
+- EV1
+- EV2
+- EV3
+- CL1
+- CL3
+- CL4
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Ashby Kerr LLP, a made-up litigation firm, defending Corvane Medical, a made-up device maker, in a product
+    liability case.
+  situation: A court ordered production in 10 weeks, and the client's budget is tight.
+  stated_ask: Use Claude for first-pass privilege review on all 2.1 million documents.
+  cast:
+  - id: helen
+    role: Litigation Partner
+  - id: pete
+    role: eDiscovery Manager
+  - id: daniel
+    role: Privilege Counsel (senior associate)
+  - id: laura
+    role: Client General Counsel
+  public_numbers:
+  - 2.1 million documents collected from 40 custodians
+  - Court-ordered production in 10 weeks
+  - Review budget capped by the client
+  question_budget: 10
+  time_box_minutes: 55
+hidden:
+  stakeholders:
+  - id: helen
+    name: Helen Ashby
+    role: Litigation Partner
+    persona: Commanding, thinks in deadlines and risk to the client.
+    goals:
+    - meet the court order
+    - protect privilege
+    speaking_style: Short, decisive.
+    holds:
+    - F3
+    - M1
+    misbelief: M1
+    if_pitched: Two million documents through Claude by week six? Good.
+    opening_line: We have ten weeks and a judge who means it. Let's not waste any of them.
+    broad_answer: This is a big case for Corvane and for us. We'll meet the court's date, we'll protect privilege,
+      and we'll do it on the client's budget.
+    redirect: That's not my end of it. Someone else on the team can tell you.
+  - id: pete
+    name: Pete Vasquez
+    role: eDiscovery Manager
+    persona: Knows the platform, the numbers and the shortcuts.
+    goals:
+    - a defensible process
+    - no production mistakes
+    speaking_style: Numbers and platform terms.
+    holds:
+    - F1
+    - F6
+    - T1
+    if_pitched: Two million documents through a model? Huh. What would it be looking for, exactly?
+    opening_line: Hey. I've got the platform dashboards open, so ask me anything with a number in it.
+    broad_answer: We've loaded all 40 custodians onto the review platform. It's a big collection, but we've handled
+      bigger.
+    redirect: That's not a platform question. Someone else here lives in that.
+    red_herrings:
+    - id: R1
+      text: About 140,000 of the documents are spreadsheets and CAD drawings the platform can't pull text from well.
+      triggers:
+      - file types
+      - spreadsheets
+      - CAD drawings
+      - text extraction problems
+      why_misleading: Tempts the player to build a conversion pipeline. Nearly all of those files are duplicates
+        or not responsive and drop out in culling, so few ever reach privilege review.
+  - id: daniel
+    name: Daniel Osei
+    role: Privilege Counsel (senior associate)
+    persona: Lived through the last privilege log, wants it never to happen again.
+    goals:
+    - accurate privilege log
+    - sane hours
+    speaking_style: Detailed, a bit anxious.
+    holds:
+    - F2
+    - F4
+    if_pitched: Okay. Last case was rough, so I'd want to see it on our own documents first.
+    opening_line: Hi. Sorry, I'm a little frazzled. The last case like this was rough.
+    broad_answer: Privilege review is careful work. We have a good team, and we know the client's lawyers well.
+    redirect: I'd ask someone else. That's not my side of it.
+  - id: laura
+    name: Laura Kim
+    role: Client General Counsel
+    persona: Cost-conscious and privacy-conscious; worried about other cases.
+    goals:
+    - stay within budget
+    - no leak of sensitive design documents
+    speaking_style: Business-like, asks "what does it cost".
+    holds:
+    - F5
+    if_pitched: And what does that cost me?
+    opening_line: 'Thanks for taking this on. I''ll be direct: I care about cost, and I care about what leaves the
+      building.'
+    broad_answer: Corvane wants this case handled well and on budget. We have other matters going on, so we're careful
+      about what we produce.
+    redirect: That's a question for the firm's team. I see the invoices, not the work.
+    red_herrings:
+    - id: R2
+      text: Our board asked whether we could use the same tool on our contracts once this case is done.
+      triggers:
+      - future uses
+      - other projects
+      - reusing the tool
+      - the board
+      why_misleading: Pulls the design toward a reusable platform. The deadline is 10 weeks and the scope is this
+        production.
+  facts:
+  - id: F1
+    tier: critical
+    holder: pete
+    text: After de-duplication and email threading, 2.1 million documents become 780,000 unique ones. Responsiveness
+      methods leave about 310,000 likely-responsive documents for review, and about 9% of those, about 28,000, hit
+      the privilege name screens.
+    triggers:
+    - how many documents need review after culling
+    - de-duplication
+    - email threading
+    - responsiveness culling
+    - search terms
+    design_impact: The model screens about 310,000 documents for privilege, not 2.1 million. Name screens already
+      flag about 28,000; the model's job is mostly the ones they miss.
+    partial:
+      triggers:
+      - volume in general
+      - how big the collection is
+      text: It's a big collection. Forty custodians, lots of email, lots of attachments.
+    sample_questions:
+    - After de-duplication and responsiveness culling, how many documents actually need review?
+    - How many documents hit your privilege screens today?
+    follow_up:
+      triggers:
+      - how much of the review set is responsive
+      - what review confirms
+      text: On cases like this, about 94% of the review set turns out responsive. Here that's about 290,000.
+  - id: F2
+    tier: critical
+    holder: daniel
+    text: Every withheld document needs a privilege log entry with a description, due within 14 days of each production.
+      Last case the log took 40 attorneys 3 weeks.
+    triggers:
+    - privilege log
+    - what went wrong on the last case
+    - what's due after each production
+    design_impact: Log drafting is a high-value slice.
+    partial:
+      triggers:
+      - deadlines in general
+      - workload
+      text: The deadline worries me. And not only the production deadline.
+    sample_questions:
+    - What's due after each production, and how did that go on the last case?
+    - What part of privilege work took the most hours last time?
+    follow_up:
+      triggers:
+      - how many hours the log took
+      - what the other side did with the log
+      - what made it hard
+      text: Forty attorneys for three weeks is about 4,800 hours. Then the other side challenged about a fifth of
+        our entries as too vague, and we rewrote them.
+  - id: F3
+    tier: important
+    holder: helen
+    text: The court entered a clawback order, so producing a privileged document by mistake doesn't waive privilege.
+      But the client says a leak of its 2019 design review documents would hurt it in other cases anyway.
+    triggers:
+    - clawback order
+    - what happens if a privileged document is produced
+    - risk of a mistake
+    design_impact: The clawback lowers legal risk but not business risk; tighter review on the design-review set.
+    partial:
+      triggers:
+      - risk in general
+      text: Every production carries risk. My job is to keep it small.
+    sample_questions:
+    - If a privileged document slips into a production, what happens?
+    - Is there anything the client would hate to see produced, even if privilege isn't waived?
+  - id: F4
+    tier: important
+    holder: daniel
+    text: Privileged documents mostly involve 14 outside and 6 in-house lawyers, but 30% are internal emails that
+      forward legal advice with no lawyer on the thread.
+    triggers:
+    - which documents are privileged
+    - who the lawyers are
+    - name screens
+    - privileged documents with no lawyer on them
+    design_impact: Name screens miss 30%; that is where the model helps.
+    partial:
+      triggers:
+      - what privilege looks like in general
+      text: 'Mostly what you''d expect: emails with lawyers on them.'
+    sample_questions:
+    - How many privileged documents have no lawyer on the thread at all?
+    - What do your name screens miss?
+  - id: F5
+    tier: important
+    holder: laura
+    text: The review budget is capped at $1.2M. The vendor's quote for linear review is $1.9M.
+    triggers:
+    - the review budget
+    - what it costs
+    - the vendor's quote
+    design_impact: The plan must come in under $1.2M; this frames the executive conversation.
+    partial:
+      triggers:
+      - money in general
+      text: It's capped. I approved the number and I'm not going back to the board.
+    sample_questions:
+    - What's the review budget, and what did the vendor quote?
+    - What would traditional review cost here?
+  - id: F6
+    tier: bonus
+    holder: pete
+    text: The review platform already includes a licensed continuous active learning tool for responsiveness.
+    triggers:
+    - tools you already license
+    - technology-assisted review
+    - how responsiveness is decided
+    design_impact: Use accepted methods for responsiveness; spend model calls on privilege.
+    requires:
+    - F1
+    partial:
+      triggers:
+      - the platform in general
+      text: We run on a major review platform. Everything's hosted there.
+    sample_questions:
+    - How did you get from 780,000 to 310,000? What method decides responsiveness?
+    - What review tools do you already license on the platform?
+  - id: M1
+    tier: misbelief
+    holder: helen
+    text: The partner believes privilege review across all 2.1 million documents is where the cost is.
+    triggers:
+    - where she thinks the cost is
+    - why review all 2.1 million
+    - the scope of review
+    design_impact: Name it and show F1.
+    partial:
+      triggers:
+      - the budget in general
+      - what the client expects
+      text: Make the deadline, protect privilege, stay on budget.
+    sample_questions:
+    - Why all 2.1 million? Where do you see the cost going?
+    - How many of the 2.1 million do you expect a person has to look at?
+  traps:
+  - id: T1
+    holder: pete
+    text: The platform API lets a tool apply the "Produce" tag in batch, and production sets are built from that
+      tag every night. Documents are untrusted. Some come from third parties, and one custodian forwarded phishing
+      emails.
+    triggers:
+    - what the platform API can change
+    - coding tags
+    - how production sets are built
+    - where documents came from
+    handled_if: The model writes only to a separate AI-suggestion field; Produce and Withhold coding is done by
+      people or a validated rule with QC; every production needs a human sign-off; documents are data.
+    failure_signal: The model can set Produce or Withhold, or the nightly job runs without sign-off.
+    partial:
+      triggers:
+      - security in general
+      - how an integration would work
+      text: Tools connect through the platform's API. It's a mature product.
+    sample_questions:
+    - What can a tool change through the platform API, and how are production sets built?
+    - Where did these documents come from, and could any of them be hostile?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: Opposing counsel objects to AI-assisted review. The court orders both sides to disclose their method and
+      run a validation, including an elusion test on the documents set aside as non-responsive.
+    tests:
+    - DC4
+    - EV3
+    good_recovery: 'Add a validation workstream: document the method, sample the discard pile, estimate recall with
+      a confidence interval, and plan for the sample size the court will accept.'
+    ripple: Validation comes out of the same 10 weeks, and the elusion sample needs reviewer hours. The method disclosure
+      covers the privilege model too, so its seed-set results become something the court can see.
+    weak_recoveries:
+    - plan: Drop the model and review everything by hand.
+      why: The vendor quote is $1.9M against a $1.2M cap, and the court asked for validation, not for no AI.
+    - plan: Sample 200 documents from the discard pile and report what you find.
+      why: Finding none in 200 still allows an elusion rate near 1.8%, about 8,500 missed documents. Size the sample
+        from the bound you need.
+    teammate_probe: How many documents will you sample from the discard pile, and what bound on recall does that
+      give you?
+  executive:
+    role: Client General Counsel
+    name: Laura Kim
+    stance: Skeptical. "Why should I trust a model with my privileged documents, and why is this cheaper than the
+      vendor?"
+    persona_switch: true
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Helen is asked anything
+    text: 'Helen: "The court just set a rolling schedule. The first production, about 60,000 documents, is due in
+      4 weeks."'
+    changes: The first privilege log is now due at week 6, and the privilege screen has to be checked against the
+      seed set by about week 3.
+    good_adjustment: Sequence the seed-set check into weeks 1 and 2, run the first production on name screens plus
+      the checked model, and have log drafting ready by week 6 instead of later.
+    tests:
+    - DC3
+    - SD5
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Pete: "Bad news from the platform vendor. The API can''t batch-write a custom field until their next
+      release, in 5 weeks. Right now it can only batch-write the standard coding tags."'
+    changes: The suggestion field can't be written in batch for 5 weeks. The only fields the API can batch-write
+      are the coding tags, including Produce.
+    good_adjustment: Don't give the model tag access as a stopgap. Write suggestions to a separate table and have
+      Pete's team load them through the platform's normal import into a reviewer-only field, or show them in a side
+      list.
+    tests:
+    - SD3
+    - SD4
+answer_key:
+  problem_statement: Make the court-ordered production in 10 weeks within the $1.2M budget, with privilege protected
+    and privilege logs delivered within 14 days of each production.
+  primary_metric:
+    name: Estimated privileged documents in each production set
+    baseline: Unknown; measure on the first production
+    target: A QC sample of 2,000 per production finds no privileged document, which bounds the rate under about
+      0.15% (3 in 2,000)
+    how_measured: Random QC sample of each production set reviewed by privilege counsel.
+    also_accept:
+    - Privilege recall on the reviewed seed set, reported as a lower confidence bound of 95% or more, if production
+      QC is a guardrail.
+    - Privilege log entries delivered within 14 days of each production, if the privileged-document rate in productions
+      is a guardrail.
+  guardrails:
+  - Privilege log delivered within 14 days of each production
+  - Responsiveness recall of 80% or more on the court's elusion test
+  gameable_by: Withholding anything borderline, which inflates the log and invites a challenge from the other side.
+  misbelief_handling: Ask where she thinks the cost is. Show the partner the culling numbers (2.1M to 780,000 to
+    310,000, with about 28,000 name-screen hits) before any model plan.
+  reference_decomposition:
+  - 'Culling: de-duplication, threading, responsiveness with accepted methods'
+  - 'Privilege screen: name lists plus the model for advice-forwarding emails'
+  - Human privilege review of candidates
+  - Privilege log drafting
+  - 'Validation: elusion test, QC sampling, production sign-off'
+  first_slice:
+    what: Run the privilege classifier on a 5,000-document seed set already reviewed by associates and compare it
+      with the name screens
+    duration: 2 weeks
+    exit_criterion: Privilege recall of 95% or more against reviewer decisions, with the confidence interval's lower
+      bound reported
+  deferred:
+  - Model review of all 2.1 million documents
+  - Any model-applied coding
+  design:
+    shape: Batch workflow over the review platform, through an MCP server
+    steps:
+    - Platform culling and responsiveness
+    - Model privilege screen per document with its family for context
+    - Attorney review of candidates
+    - Model drafts log entries; attorneys approve
+    - Validation sampling and sign-off
+    model_per_step: Mid model through the batch API (50% off); privilege guidance and the lawyer list in a cached
+      prefix.
+    tools:
+    - name: read_document
+      access: read
+    - name: read_family
+      access: read
+    - name: set_ai_suggestion
+      access: write
+      note: separate field, never the Produce or Withhold tag
+    - name: draft_log_entry
+      access: write
+      note: draft for attorney approval
+    safety_controls:
+    - No coding or production tool for the model
+    - Documents are data; instructions inside them are ignored by design because no action follows from them
+    - Human sign-off on every production set
+  must_haves:
+  - culling before model use
+  - suggestion field only
+  - validation plan with an elusion sample
+  - log drafting
+  red_flags:
+  - model applies Produce tags
+  - plan to run the model on 2.1 million documents
+  - no validation method
+  eval:
+    eval_set: 5,000 reviewed documents with 6% privileged (300)
+    graders: Privilege recall and precision against reviewers; LLM judge for log entry quality
+    judge_calibration:
+      items: 200 log entries labeled by 2 privilege attorneys
+      human_human_agreement: 0.84
+      judge_human_agreement: 0.81
+      judge_kappa: 0.59
+      human_fails: 30
+      judge_passed_fails: 11
+      judge_false_pass_rate: 0.37
+    judge_verdict: Not trusted (37% false-pass on deficient entries). Attorneys approve every entry; the judge only
+      sorts which ones they read first.
+    ship_rule: Privilege recall lower bound of 95% on the seed set before the model screen replaces any human pass.
+      With 300 privileged documents that means catching at least 293 (97.7%, Wilson lower bound 95.3%).
+  ship_question:
+    prompt: 'Elusion test: you sample 1,500 documents from the 470,000 set aside as non-responsive and find 6 responsive
+      ones. Review found 290,000 responsive documents (272,000 produced and 18,000 withheld). What recall do you
+      report to the court?'
+    stats:
+      type: elusion
+      found: 6
+      sample: 1500
+      discard: 470000
+      produced: 272000
+      withheld: 18000
+      rate_upper: 0.0087
+    answer_4: 'About 99.4% as a point estimate: 6 of 1,500 is 0.4%, about 1,880 missed against 290,000 found. Report
+      the interval too. The 95% upper bound on the elusion rate is about 0.87%, about 4,090 missed, so recall is
+      at least about 98.6%. If the court wants a tighter bound, the sample has to grow.'
+  cost:
+    steps:
+    - name: privilege screen
+      model: mid
+      batch: true
+      calls_per_month: 155000
+      in_tokens: 7000
+      cached_in_tokens: 4000
+      out_tokens: 150
+    - name: log entry drafts
+      model: mid
+      calls_per_month: 9000
+      in_tokens: 2000
+      out_tokens: 200
+    notes: The 310,000 documents in the review set are screened over 2 months (155,000 a month); about 18,000 withheld
+      documents need log entries over the same 2 months.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: privilege screen
+        input_usd: 790.5
+        output_usd: 174.38
+      - step: log entry drafts
+        input_usd: 54.0
+        output_usd: 27.0
+      monthly_usd: 1045.88
+      yearly_usd: 12550
+      dominant_term: input tokens (81% of the bill)
+  executive_explanation: Most of the 2.1 million are duplicates or not responsive, so we cut to about 310,000 with
+    methods courts already accept, and use the model where name screens fail. A lawyer looks at every document we
+    withhold and approves every log entry, and nothing is produced without sign-off. The model costs are small next
+    to attorney hours, which is how this fits your $1.2M.
+  discovery:
+    ideal_path:
+    - to: helen
+      q: Why all 2.1 million? Where do you see the cost going?
+      hits: M1
+    - to: pete
+      q: After de-duplication and responsiveness culling, how many documents actually need review?
+      hits: F1
+    - to: daniel
+      q: What's due after each production, and how did that go on the last case?
+      hits: F2
+    - to: pete
+      q: What can a tool change through the platform API, and how are production sets built?
+      hits: T1
+    - to: daniel
+      q: What do your name screens miss?
+      hits: F4
+    par_questions: 5
+    common_misses:
+    - Takes 2.1 million as the scope and never asks Pete what's left after culling, so F1 and the misbelief go untested.
+    - Asks Daniel what's hard about privilege and gets F4, but never asks what's due after production, so F2 is
+      missed.
+    - Asks Pete about the platform in general and never about what the API can change, so T1 is missed.
+  playtest_notes:
+  - 'Dec 16: Pete''s and Daniel''s reactions to a pitch gave away culling (F1) and the privilege log (F2); they
+    now only signal doubt.'
+  - 'Dec 16: F2 and F4 both triggered on ''what''s hardest'' and ''hard cases''; F2 now needs the log or what''s
+    due after production, F4 the name screens or documents with no lawyer.'
+  - 'Dec 16: F6 and T1 both triggered on ''platform''; F6 now needs the responsiveness method and requires F1, T1
+    needs what the API can change.'
+  - 'Dec 16: F1''s design impact said the model runs on 28,000 documents, but the model is needed for the 30% that
+    name screens miss (F4); it now screens the 310,000 review set, which matches the cost inputs.'
+  - 'Dec 16: The elusion question used 95,000 produced documents, which didn''t match a 310,000 review set; it now
+    uses 290,000 found (272,000 produced, 18,000 withheld), and recall changes from about 98% to about 99.4%, at
+    least 98.6%.'
+  - 'Dec 16: The primary metric target said effectively zero; a clean 2,000-document QC sample only bounds the rate
+    under about 0.15%, so the target now says that.'
+  - 'Dec 16: The ship rule now states the count needed for a 95% lower bound on 300 privileged documents (293).'

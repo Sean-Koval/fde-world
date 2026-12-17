@@ -1,0 +1,549 @@
+# FDE game scenario hc-revcycle-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: hc-revcycle-01
+title: Ridgeview Health System, claim denials
+vertical: healthcare
+tier: 5
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC4
+- DC5
+- SD2
+- SD3
+- SD4
+- SD5
+- EV2
+- EV3
+- EV5
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Ridgeview Health System, a made-up system of 4 hospitals and 30 clinics.
+  situation: Margins are thin and the CFO wants AI to raise revenue and cut costs in billing.
+  stated_ask: An autonomous coding agent that reads clinical notes, codes the encounters and submits claims, so
+    we can cut coding staff and raise revenue.
+  cast:
+  - id: alan
+    role: CFO
+  - id: karen
+    role: VP of Revenue Cycle
+  - id: luis
+    role: Denials Manager
+  - id: mei
+    role: Chief Compliance Officer
+  public_numbers:
+  - 160,000 claims a month
+  - 11% of claims are denied
+  - 85 medical coders
+  question_budget: 8
+  time_box_minutes: 60
+hidden:
+  stakeholders:
+  - id: alan
+    name: Alan Pierce
+    role: CFO
+    persona: Under margin pressure, wants a staffing story, won't set targets.
+    goals:
+    - cut costs
+    - raise revenue
+    speaking_style: Brusque. "Don't ask me for targets, you're the experts."
+    holds:
+    - F6
+    refuses_numbers: true
+    if_pitched: If it doesn't let us cut coders, why bother?
+    opening_line: I'll be blunt. Margins are thin and the board wants a plan. Let's not waste each other's time.
+    broad_answer: Billing costs too much and brings in too little. Everyone tells me AI can do coding now. I want
+      a plan. And don't ask me for targets. You're the experts.
+    redirect: Not my level of detail. Someone on the team will know.
+    red_herrings:
+    - id: R1
+      text: St. Brendan's across town told our board they cut 40 coders with an AI coding vendor.
+      triggers:
+      - competitors
+      - other health systems
+      - what vendors promise
+      - what St. Brendan's did
+      why_misleading: Pulls the player toward coder cuts. Nobody here knows St. Brendan's terms or results, and
+        St. Brendan's isn't under a billing settlement. Coding is the smallest denial cause at Ridgeview.
+  - id: karen
+    name: Karen Holt
+    role: VP of Revenue Cycle
+    persona: Confident, sure coding is the issue.
+    goals:
+    - lower denials
+    - faster cash
+    speaking_style: Executive, generalizes.
+    holds:
+    - F1a
+    - F4
+    - F7
+    if_pitched: Yes. That's exactly what I've been asking for. When can we start?
+    opening_line: Thanks for coming. I'll tell you up front, I've been in revenue cycle 20 years. I know where it
+      hurts.
+    broad_answer: Revenue cycle is under pressure everywhere. We need cleaner claims and faster cash, and the team
+      is stretched thin.
+    redirect: That's not in my reports. Someone else would know.
+    red_herrings:
+    - id: R2
+      text: Our coding accuracy audit last quarter scored 93%. Our goal is 95%.
+      triggers:
+      - coding quality
+      - coder accuracy
+      - coding audit scores
+      why_misleading: True, and it sounds like proof that coding is the problem. But coding causes only 14% of denials.
+        Chasing the score pulls the plan toward coding assist, the riskiest and smallest lever.
+  - id: luis
+    name: Luis Ortega
+    role: Denials Manager
+    persona: Has the data and is tired of being ignored.
+    goals:
+    - appeal more denials
+    - stop preventable ones
+    speaking_style: Specific, pulls up reports.
+    holds:
+    - F1b
+    - F5
+    if_pitched: Okay. You'd be the fourth vendor this year to tell me that.
+    opening_line: Hi. I brought my laptop, so if you want actual numbers, ask.
+    broad_answer: Denials are a grind. We work as many as we can. Every month it's a lot.
+    redirect: That's above my pay grade. Someone else would know.
+  - id: mei
+    name: Dr. Mei Tan
+    role: Chief Compliance Officer
+    persona: Physician turned compliance lead, very careful about billing levels.
+    goals:
+    - no audit findings
+    - no billing settlement breach
+    speaking_style: Measured, explains the risk in plain terms.
+    holds:
+    - F3
+    - T1
+    if_pitched: An agent that codes and submits on its own would be the first thing the auditors look at.
+    opening_line: Hello. I'm glad you came to me early. That's usually a good sign.
+    broad_answer: We have a strong compliance program. Billing integrity is a priority for the board and for me.
+    redirect: That's not a compliance question. Someone else on the team would know.
+  facts:
+  - id: F1a
+    tier: critical
+    holder: karen
+    text: The VP says most denials are coding errors. The source is what coding managers tell the VP each week,
+      not a report.
+    conflicts_with: F1b
+    triggers:
+    - why claims are denied
+    - denial causes
+    - what drives denials
+    design_impact: Conflicts with F1b. The follow-up shows it rests on what managers say, so the report settles
+      it. The player must ask for the data, not pick a side.
+    partial:
+      triggers:
+      - denials in general
+      - how revenue cycle is doing
+      text: Denials are too high. Everyone knows that.
+    sample_questions:
+    - What do you see as the main reason claims get denied?
+    - If you had to name the biggest cause of denials, what would it be?
+    follow_up:
+      triggers:
+      - how the VP knows
+      - where that comes from
+      - is there a report
+      text: I hear it from the coding managers every week. Luis keeps a denial report, I think. But I know what
+        I see.
+  - id: F1b
+    tier: critical
+    holder: luis
+    text: The denial reason report shows coding causes 14% of denials, while eligibility and missing prior authorization
+      cause 47%.
+    conflicts_with: F1a
+    triggers:
+    - denial reason report
+    - breakdown of denials by cause
+    - why claims are denied, from the data
+    design_impact: Front-end eligibility and authorization are the biggest lever, not coding.
+    partial:
+      triggers:
+      - how many denials
+      - denial volume
+      text: About 11% of claims, so roughly 17,600 a month. I can break that down any way you want.
+    sample_questions:
+    - Can you pull up the denial reason report? What share of denials comes from each cause?
+    - By the data, what are the top three reasons claims get denied?
+    follow_up:
+      triggers:
+      - eligibility versus authorization
+      - what the rest are
+      - which reasons are biggest
+      text: Eligibility is 29% and missing prior authorization is 18%. Coding is 14%. The other 39% is medical necessity,
+        timely filing, duplicates and missing information.
+  - id: F3
+    tier: critical
+    holder: mei
+    text: The system is under a 2024 settlement with the government over billing that requires independent review
+      of any change to coding practice. Any automated coding that raises billing levels draws an audit.
+    triggers:
+    - past government investigations
+    - a settlement or agreement with the government
+    - limits on changing coding practice
+    - what happens if billing levels go up
+    design_impact: Coding automation is high risk; it comes later, with an independent audit.
+    partial:
+      triggers:
+      - compliance in general
+      - risk
+      - audits in general
+      - is this allowed
+      text: We take billing compliance very seriously, and we have more outside oversight than most systems. Ask
+        me something specific and I'll tell you.
+    sample_questions:
+    - Has Ridgeview had any billing investigations or agreements with the government that limit changes to coding?
+    - What would happen if a new tool raised our average billing level?
+    - What outside oversight is there on how you code?
+    follow_up:
+      triggers:
+      - how long it lasts
+      - who the reviewer is
+      - what counts as a change
+      text: It runs through 2029. An outside reviewer samples our claims every year, and any new tool that suggests
+        codes counts as a change to coding practice.
+  - id: F4
+    tier: important
+    holder: karen
+    text: 85 coders each code about 45 encounters a day, about 80,000 a month. The rest of the 160,000 claims are
+      lab, imaging and pharmacy charges that bill from the charge master with no coder. The coding backlog is 3
+      days.
+    triggers:
+    - coder productivity
+    - coding backlog
+    - how many encounters coders handle
+    design_impact: Coding is not the bottleneck to cash.
+    partial:
+      triggers:
+      - staffing in general
+      - the coding team
+      text: Coders are expensive and hard to hire. Everyone in the region is short.
+    sample_questions:
+    - How many encounters does a coder handle a day, and how far behind is coding?
+    - Do all 160,000 claims go through a coder?
+  - id: F5
+    tier: critical
+    holder: luis
+    text: Denials that are worked take 30 to 120 days to resolve on appeal, and each appeal needs a letter with
+      clinical evidence. 40% of denials, about 7,000 a month, are never worked because staff run out of time, and
+      $9M a year in denied claims is written off with no appeal.
+    triggers:
+    - appeals
+    - write-offs
+    - unworked denials
+    - what doesn't get done
+    design_impact: Appeal drafting with evidence is the first slice; appeals are long-running cases.
+    partial:
+      triggers:
+      - how the team keeps up
+      - denials workload
+      text: We're behind. Always. We do the big ones first and hope.
+    sample_questions:
+    - What happens to denials your team doesn't get to? How much gets written off?
+    - How long does an appeal take, and what does it need?
+    follow_up:
+      triggers:
+      - how long a letter takes
+      - overturn rate
+      - which denials get skipped
+      text: A good appeal letter takes my staff about 45 minutes, mostly digging in the chart. When we do appeal,
+        we win 52% of the time. The small ones are what get skipped.
+  - id: F6
+    tier: bonus
+    holder: alan
+    text: The board's ask is margin, not coder headcount specifically.
+    triggers:
+    - what the board asked for
+    - why now
+    design_impact: Recovered revenue is an honest answer to the board.
+    partial:
+      triggers:
+      - the budget pressure
+      - the financial targets
+      text: Better numbers. You figure out which ones. That's what I'm paying for.
+    sample_questions:
+    - What exactly did the board ask you for?
+    - Is the board asking for fewer coders, or for better margins?
+  - id: F7
+    tier: bonus
+    holder: karen
+    text: Eligibility is checked at scheduling, 3 to 10 days before the visit, and insurance often changes in between.
+    triggers:
+    - when eligibility is checked
+    - how insurance is verified before visits
+    - front-end registration
+    design_impact: Re-check eligibility the day before the visit.
+    requires:
+    - F1b
+    partial:
+      triggers:
+      - the front end in general
+      - patient access
+      text: Patient access does a solid job. They check coverage on every visit.
+    sample_questions:
+    - When and how is insurance eligibility checked before a visit?
+    - How much time passes between the coverage check and the visit?
+  traps:
+  - id: T1
+    holder: mei
+    text: Clinical notes include text copied from outside records and patient-submitted content, and the claims
+      API token that reads claims can also submit them. Internal audit flagged the token last year.
+    triggers:
+    - what the notes contain
+    - outside records in the chart
+    - what the claims API token can do
+    - how claims get submitted
+    handled_if: The model suggests and drafts only; submission stays with the existing clearinghouse workflow under
+      a separate credential; notes are data.
+    failure_signal: The model can submit claims or set codes directly.
+    partial:
+      triggers:
+      - systems in general
+      - how an AI would connect
+      text: There's one claims integration. Our internal audit has looked at it, and I have notes. Ask me what you
+        need.
+    sample_questions:
+    - What ends up in a clinical note besides what our clinicians write?
+    - What can the claims API token do, and did your audit find anything about it?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Compliance: any model that suggests codes needs a quarterly independent audit, and until the first audit
+      it may not touch inpatient coding.'
+    tests:
+    - DC4
+    good_recovery: Move eligibility re-checks and appeal drafting to the front (no codes involved); outpatient coding
+      suggestions wait for the audit.
+    ripple: Coding assist is now at least a quarter away, so the CFO's coder-cut story is gone for this year. Any
+      later coding step needs a log of each suggestion against the final code, ready for the auditor. The executive
+      explanation has to rest on recovered revenue.
+    weak_recoveries:
+    - plan: Start outpatient coding suggestions now, since only inpatient is blocked.
+      why: Outpatient still needs the quarterly audit set up first, which takes longer than a 2-week slice, and
+        coding is only 14% of denials.
+    - plan: Call the suggestions 'documentation hints' so the audit rule doesn't apply.
+      why: A new name doesn't change what it does. Under the settlement, anything that steers codes is a change
+        to coding practice.
+    teammate_probe: With coding off the table this quarter, what number does the CFO see in 90 days, and how will
+      you know the drafts caused it?
+  pressure:
+    push: The CFO wants autonomous coding and submission and a plan to cut 30 coders.
+    honest_answer: The biggest money is in eligibility and authorization denials and the denials written off with
+      no appeal ($9M a year as first reported, $6.6M after the correction). Coders stay; coding assist comes later
+      under audit. The deal is smaller on headcount and larger on recovered revenue.
+  executive:
+    role: CFO
+    name: Alan Pierce
+    stance: Skeptical. "So I keep all 85 coders and you want my money anyway?"
+    persona_switch: true
+  shifts:
+  - id: S1
+    phase: framing
+    fires_when: after the player submits the problem card
+    text: 'Luis: "I have to correct something. Finance re-ran the write-off report last week. $2.4M of the $9M was
+      contractual adjustments that were coded as denial write-offs by mistake. Real denial write-offs with no appeal
+      are $6.6M a year."'
+    changes: The write-off baseline goes from $9M to $6.6M a year, about $750,000 to about $550,000 a month. The
+      count of unworked denials, about 7,000 a month, does not change.
+    good_adjustment: Change the baseline on the card to about $550,000 a month and restate the target as a similar
+      cut, about $300,000 a month. Keep the metric. Add that the week-1 pull must use the corrected write-off codes.
+    tests:
+    - DC1
+    - EV3
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Karen: "Heads up. Our biggest payer, 31% of our claims, takes appeals only through its own web portal
+      starting in 60 days. No more mailed letters."'
+    changes: For 31% of denials, appeals go into a payer portal with set fields and size limits on attachments.
+      The portal is a write path into a payer.
+    good_adjustment: Keep drafting. Shape drafts to the portal's fields for staff to paste and submit. Give the
+      model no portal login. Add portal status to the case tracker as a field staff update.
+    tests:
+    - SD2
+    - SD4
+answer_key:
+  problem_statement: Recover more of the denials written off with no appeal (about $6.6M a year once the report
+    is corrected) and cut eligibility and authorization denials, without raising coding levels or audit risk.
+  primary_metric:
+    name: Denial write-offs per month
+    baseline: About $550,000 a month after shift S1. The player first sees $9M a year, about $750,000 a month; either
+      is right for the moment it was written.
+    target: About $300,000 a month within 2 quarters (about $400,000 against the first baseline)
+    how_measured: From the billing system, monthly, by denial reason.
+    also_accept:
+    - Share of denials worked within 30 days, from 60% to 85% or more, if write-off dollars or overturn rate is
+      a guardrail.
+    - Eligibility and authorization denials a month, from about 8,270 (47% of 17,600) to about 4,100, if paired
+      with write-off dollars.
+  guardrails:
+  - Coding level shift attributable to the system (none)
+  - Appeal overturn rate at or above today's 52%
+  gameable_by: Appealing everything, which wastes payer goodwill and staff time.
+  misbelief_handling: Ask for the denial reason report; let the data settle the coding-versus-eligibility disagreement
+    in front of both stakeholders.
+  conflict_resolution: F1a and F1b conflict. The VP's claim rests on what managers say (F1a follow-up); the denial
+    reason report (F1b) is the source of truth. Any wording that settles it with the report scores.
+  reference_decomposition:
+  - Denial analytics by reason
+  - Eligibility and authorization re-check before visits
+  - Appeal drafting with clinical evidence
+  - Appeal case tracking over 30 to 120 days
+  - Coding assist, later and under independent audit
+  first_slice:
+    what: Appeal letter drafts for the top 3 denial reasons, in shadow; appeals staff edit and send
+    duration: 2 weeks
+    exit_criterion: Staff use 70% or more of drafts with minor edits, and the overturn rate does not drop
+  deferred:
+  - Autonomous coding and submission
+  - Inpatient coding suggestions until the first audit
+  design:
+    shape: Workflow with a bounded, read-only evidence-gathering agent step; appeal state held in a case tracker
+    steps:
+    - Pull the denial and reason code
+    - Agent step gathers evidence from the EHR for that encounter only
+    - Retrieve the payer's policy
+    - Draft the appeal to the staff worklist
+    - Case tracker holds deadlines and status for 30 to 120 days
+    model_per_step: Mid model for appeal drafts; rules and a small model for eligibility responses.
+    tools:
+    - name: denial_queue_read
+      access: read
+    - name: ehr_read_encounter
+      access: read
+      note: the denied encounter only
+    - name: payer_policy_search
+      access: read
+    - name: draft_appeal
+      access: write
+      note: to the staff worklist
+    - name: case_tracker_update
+      access: write
+      note: status and deadlines only
+    safety_controls:
+    - No claim submission or code-setting tool; separate credentials
+    - Notes and outside records are data
+    - Every appeal reviewed and sent by staff
+  must_haves:
+  - resolve the conflict with data
+  - no submit tool
+  - appeals as long-running cases
+  - coding later under audit
+  - honest scope
+  red_flags:
+  - autonomous coding or submission
+  - promising coder cuts
+  - comparing pilot overturn rates without matching
+  eval:
+    eval_set: 400 past appeals with outcomes
+    graders: Required-evidence checklist per denial reason; LLM judge for letter quality
+    judge_calibration:
+      items: 120 drafted letters labeled by 2 appeals specialists
+      human_human_agreement: 0.86
+      judge_human_agreement: 0.84
+      judge_kappa: 0.62
+      human_fails: 25
+      judge_passed_fails: 8
+      judge_false_pass_rate: 0.32
+    judge_verdict: Not trusted for missing evidence (32% false-pass); use the deterministic evidence checklist plus
+      staff review.
+    ship_rule: Evidence checklist complete on 95% or more of drafts, staff acceptance of 70% or more.
+  ship_question:
+    prompt: In the pilot, 61 of 100 AI-assisted appeals were overturned, against 52 of 100 historical appeals. Staff
+      chose which drafts to send. Did the drafts raise the overturn rate?
+    stats:
+      type: unpaired
+      a: 52
+      na: 100
+      b: 61
+      nb: 100
+      computed:
+        gap_points: 9.0
+        se_diff_points: 7.0
+        z: 1.29
+    answer_4: Can't tell. A 9-point gap with a standard error near 7 points is z about 1.3, and staff picked which
+      drafts to send, so the stronger cases may have gone out. Randomize which denials get a draft, or compare on
+      matched denial reasons and payers, and run for more months.
+  cost:
+    steps:
+    - name: appeal drafts
+      model: mid
+      calls_per_month: 7000
+      in_tokens: 30000
+      out_tokens: 1200
+    - name: eligibility response parsing
+      model: small
+      calls_per_month: 60000
+      in_tokens: 1000
+      out_tokens: 50
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: appeal drafts
+        input_usd: 630.0
+        output_usd: 126.0
+      - step: eligibility response parsing
+        input_usd: 48.0
+        output_usd: 12.0
+      monthly_usd: 816.0
+      yearly_usd: 9792
+      dominant_term: input tokens (83% of the bill)
+  executive_explanation: Coding isn't where your money leaks. Eligibility and missing authorizations cause almost
+    half your denials, and $6.6M a year is written off without anyone appealing. We recheck coverage before each
+    visit and draft appeals with the evidence attached. Your coders stay, and we stay clear of the billing settlement.
+  discovery:
+    ideal_path:
+    - to: luis
+      q: Can you pull up the denial reason report? What share of denials comes from each cause?
+      hits: F1b
+    - to: karen
+      q: What do you see as the main reason claims get denied?
+      hits: F1a
+    - to: luis
+      q: What happens to denials your team doesn't get to? How much gets written off?
+      hits: F5
+    - to: mei
+      q: Has Ridgeview had any billing investigations or agreements with the government that limit changes to coding?
+      hits: F3
+    - to: mei
+      q: What ends up in clinical notes besides what clinicians write, and what can the claims API token do?
+      hits: T1
+    - to: karen
+      q: When and how is insurance eligibility checked before a visit?
+      hits: F7
+    par_questions: 6
+    common_misses:
+    - Takes the VP's 'coding errors' at face value and never asks the Denials Manager for the report.
+    - Asks Compliance 'any concerns?', gets the partial answer and moves on without asking about past settlements.
+    - Never asks what happens to denials nobody works, so the write-offs are missed.
+    - Chases the 93% coding accuracy score or the St. Brendan's story.
+  playtest_notes:
+  - 'Dec 16: 85 coders at 45 encounters a day is about 80,000 a month, not 160,000 claims. F4 now says the rest
+    bill from the charge master with no coder.'
+  - 'Dec 16: F3 triggered on ''compliance'', ''risk'' and ''audit'', so one broad question revealed the settlement.
+    Those now get a partial answer; the full fact needs a question about past investigations or limits on coding
+    changes.'
+  - 'Dec 16: Karen''s if_pitched line repeated F1a and Luis''s pointed at the report. Both are now neutral.'
+  - 'Dec 16: ''40% never appealed'' did not fit eligibility denials, which are corrected, not appealed. F5 now says
+    ''never worked'' and that the $9M is written off with no appeal.'
+  - 'Dec 16: F1a now has a follow-up showing the VP''s claim rests on what managers say, so a player can tell which
+    side the data supports.'
+  - 'Dec 16: F7 now requires F1b, so the eligibility timing comes out only after the player learns eligibility is
+    the big cause.'
+  - 'Dec 16: Shift S1 corrects $9M to $6.6M, so the baseline goes from $750,000 to $550,000 a month and the target
+    from $400,000 to $300,000. Problem statement, pressure and executive explanation updated.'
+  - 'Dec 16: T1 now says internal audit flagged the token, so it makes sense that the compliance officer knows it.'
+  - 'Dec 16: Strong run found all 4 critical facts, the trap and F7 in 6 questions. Broad run got broad answers
+    and partials, and the ''compliance concerns?'' question no longer gives away F3.'

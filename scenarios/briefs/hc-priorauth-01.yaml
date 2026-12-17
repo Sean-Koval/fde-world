@@ -1,0 +1,24 @@
+# Player brief for hc-priorauth-01. Safe to show the player.
+id: hc-priorauth-01
+title: Summit Health Plan, prior authorization
+vertical: healthcare
+tier: 3
+flavor: openai
+company: Summit Health Plan, a made-up health plan with 900,000 members.
+situation: Providers complain about slow prior authorization decisions, and a new state rule tightens urgent timelines.
+stated_ask: AI that approves prior authorization requests automatically.
+cast:
+- id: paul
+  role: Chief Medical Officer
+- id: carla
+  role: Director of Utilization Management
+- id: ben
+  role: IT Integration Lead
+- id: nina
+  role: Provider Relations Manager
+public_numbers:
+- 52,000 prior authorization requests a month
+- Median 6.2 days to a decision
+- 140 nurse reviewers
+question_budget: 12
+time_box_minutes: 50

@@ -1,0 +1,24 @@
+# Player brief for ins-service-01. Safe to show the player.
+id: ins-service-01
+title: Bayline Life & Annuity, policyholder service
+vertical: insurance
+tier: 5
+flavor: openai
+company: Bayline Life & Annuity, a made-up life insurer with many older policyholders.
+situation: The board heard about AI service agents and the COO promised 70% automation.
+stated_ask: An AI agent that handles policyholder requests end to end - address changes, beneficiary changes, withdrawals
+  and surrenders - with no human in the loop. Target 70% automation.
+cast:
+- id: rachel
+  role: COO
+- id: frank
+  role: Service Director
+- id: hui
+  role: Fraud Lead
+- id: ellen
+  role: Compliance Director
+public_numbers:
+- 600,000 policyholders, many over 70
+- 45,000 service emails and web messages a month
+question_budget: 8
+time_box_minutes: 60

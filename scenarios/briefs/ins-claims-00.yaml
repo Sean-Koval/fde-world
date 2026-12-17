@@ -1,0 +1,24 @@
+# Player brief for ins-claims-00. Safe to show the player.
+id: ins-claims-00
+title: Meridian Mutual, claims inbox
+vertical: insurance
+tier: 3
+flavor: openai
+company: Meridian Mutual, a made-up regional property insurer in 12 states.
+situation: The claims inbox is backed up, claimants are unhappy, and leadership wants small claims handled without
+  adjusters.
+stated_ask: An autonomous agent that reads claim emails and pays small claims under $2,000 automatically.
+cast:
+- id: tom
+  role: VP of Claims
+- id: ana
+  role: Compliance Lead
+- id: wen
+  role: IT Architect
+- id: dana
+  role: Senior Adjuster
+public_numbers:
+- 9,000 claim emails a week
+- Average small claim is $1,100
+question_budget: 12
+time_box_minutes: 50

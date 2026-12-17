@@ -1,0 +1,8 @@
+const {JSDOM,VirtualConsole}=require('jsdom');const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');const errs=[];const vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e)));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(bld,qs){const dom=new JSDOM(html,{virtualConsole:vc,runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){w.matchMedia=()=>({matches:false});w.HTMLCanvasElement.prototype.getContext=()=>null;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};w.localStorage.setItem('fdeg1.set',JSON.stringify({fast:true,testing:true,mode:'scripted'}))}});
+ const w=dom.window,d=w.document,$=s=>d.querySelector(s);await sleep(300);
+ [...d.querySelectorAll('#panel button[data-k]')].find(b=>b.textContent.includes(bld)).click();await sleep(400);[...d.querySelectorAll('#dockIn button')][0].click();await sleep(50);
+ for(const [who,q] of qs){d.querySelector(`.chip[data-id="${who}"]`).click();await sleep(30);const t=$('#q');t.value=q;t.dispatchEvent(new w.Event('input'));$('#ask').click();await sleep(120);const l=w.__fde.R.log.slice(-1)[0];console.log(bld,who,'|',q,'->',l.kind,JSON.stringify(l.hits||''))}}
+(async()=>{await run('Meridian',[['tom','What does success look like?'],['tom','What are your goals?'],['wen','Do you have data?'],['dana','What worries you?'],['wen','What do you keep on old claims?'],['tom','How did you estimate where the savings would come from?']]);
+ await run('Larchmont',[['renee','What does success look like for you?'],['renee','Where do applications get stuck?']]);console.log('ERR',errs.length?errs:'none');process.exit(0)})();

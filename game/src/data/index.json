@@ -1,0 +1,430 @@
+{
+ "play_first": "fs-onboard-01",
+ "scenarios": [
+  {
+   "id": "fs-ap-01",
+   "company": "Tessellate Industrial",
+   "title": "Tessellate Industrial, accounts payable",
+   "vertical": "financial services",
+   "tier": 5,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "greg",
+     "name": "Greg Holloway",
+     "role": "CFO"
+    },
+    {
+     "id": "sofia",
+     "name": "Sofia Marin",
+     "role": "Controller"
+    },
+    {
+     "id": "dwayne",
+     "name": "Dwayne Fields",
+     "role": "AP Manager"
+    },
+    {
+     "id": "priya",
+     "name": "Priya Shah",
+     "role": "IT Security Lead"
+    }
+   ],
+   "executive": {
+    "name": "Greg Holloway",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "fs-dispute-01",
+   "company": "Harborview Bank",
+   "title": "Harborview Bank, card disputes",
+   "vertical": "financial services",
+   "tier": 3,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "teresa",
+     "name": "Teresa Wong",
+     "role": "VP of Card Operations"
+    },
+    {
+     "id": "andre",
+     "name": "Andre Jackson",
+     "role": "Disputes Team Lead"
+    },
+    {
+     "id": "ruth",
+     "name": "Ruth Adeyemi",
+     "role": "Compliance Officer"
+    },
+    {
+     "id": "lukas",
+     "name": "Lukas Brandt",
+     "role": "Platform Engineer"
+    }
+   ],
+   "executive": {
+    "name": "Samuel Reyes",
+    "role": "COO"
+   }
+  },
+  {
+   "id": "fs-onboard-01",
+   "company": "Larchmont Community Credit Union",
+   "title": "Larchmont Community Credit Union, online account opening",
+   "vertical": "financial services",
+   "tier": 2,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "renee",
+     "name": "Renee Alvarez",
+     "role": "Director of Member Services"
+    },
+    {
+     "id": "tom",
+     "name": "Tom Okafor",
+     "role": "BSA and Compliance Officer"
+    }
+   ],
+   "executive": {
+    "name": "Martin Hale",
+    "role": "CEO"
+   }
+  },
+  {
+   "id": "fs-wealth-01",
+   "company": "Pellham Wealth Partners",
+   "title": "Pellham Wealth Partners, client follow-ups",
+   "vertical": "financial services",
+   "tier": 4,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "michelle",
+     "name": "Michelle Grant",
+     "role": "Head of Advisory"
+    },
+    {
+     "id": "victor",
+     "name": "Victor Lang",
+     "role": "Chief Compliance Officer"
+    },
+    {
+     "id": "omar",
+     "name": "Omar Haddad",
+     "role": "Lead Advisor"
+    },
+    {
+     "id": "jess",
+     "name": "Jess Kim",
+     "role": "Operations Engineering Lead"
+    }
+   ],
+   "executive": {
+    "name": "Arthur Pellham",
+    "role": "CEO"
+   }
+  },
+  {
+   "id": "hc-priorauth-01",
+   "company": "Summit Health Plan",
+   "title": "Summit Health Plan, prior authorization",
+   "vertical": "healthcare",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "paul",
+     "name": "Dr. Paul Mendez",
+     "role": "Chief Medical Officer"
+    },
+    {
+     "id": "carla",
+     "name": "Carla Diaz",
+     "role": "Director of Utilization Management"
+    },
+    {
+     "id": "ben",
+     "name": "Ben Cho",
+     "role": "IT Integration Lead"
+    },
+    {
+     "id": "nina",
+     "name": "Nina Patel",
+     "role": "Provider Relations Manager"
+    }
+   ],
+   "executive": {
+    "name": "Ellen Park",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "hc-refill-01",
+   "company": "Brightwater Family Clinics",
+   "title": "Brightwater Family Clinics, patient portal messages",
+   "vertical": "healthcare",
+   "tier": 2,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "grace",
+     "name": "Grace Lin",
+     "role": "Director of Nursing"
+    },
+    {
+     "id": "kevin",
+     "name": "Kevin Murphy",
+     "role": "Practice Operations Manager"
+    }
+   ],
+   "executive": {
+    "name": "Dr. Hannah Brooks",
+    "role": "Chief Medical Officer"
+   }
+  },
+  {
+   "id": "hc-revcycle-01",
+   "company": "Ridgeview Health System",
+   "title": "Ridgeview Health System, claim denials",
+   "vertical": "healthcare",
+   "tier": 5,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "alan",
+     "name": "Alan Pierce",
+     "role": "CFO"
+    },
+    {
+     "id": "karen",
+     "name": "Karen Holt",
+     "role": "VP of Revenue Cycle"
+    },
+    {
+     "id": "luis",
+     "name": "Luis Ortega",
+     "role": "Denials Manager"
+    },
+    {
+     "id": "mei",
+     "name": "Dr. Mei Tan",
+     "role": "Chief Compliance Officer"
+    }
+   ],
+   "executive": {
+    "name": "Alan Pierce",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "ins-claims-00",
+   "company": "Meridian Mutual",
+   "title": "Meridian Mutual, claims inbox",
+   "vertical": "insurance",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": true,
+   "cast": [
+    {
+     "id": "tom",
+     "name": "Tom Becker",
+     "role": "VP of Claims"
+    },
+    {
+     "id": "ana",
+     "name": "Ana Ruiz",
+     "role": "Compliance Lead"
+    },
+    {
+     "id": "wen",
+     "name": "Wen Li",
+     "role": "IT Architect"
+    },
+    {
+     "id": "dana",
+     "name": "Dana Cole",
+     "role": "Senior Adjuster"
+    }
+   ],
+   "executive": {
+    "name": "Helen Ward",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "ins-service-01",
+   "company": "Bayline Life & Annuity",
+   "title": "Bayline Life & Annuity, policyholder service",
+   "vertical": "insurance",
+   "tier": 5,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "rachel",
+     "name": "Rachel Stein",
+     "role": "COO"
+    },
+    {
+     "id": "frank",
+     "name": "Frank Okoro",
+     "role": "Service Director"
+    },
+    {
+     "id": "hui",
+     "name": "Hui Chen",
+     "role": "Fraud Lead"
+    },
+    {
+     "id": "ellen",
+     "name": "Ellen Burke",
+     "role": "Compliance Director"
+    }
+   ],
+   "executive": {
+    "name": "Rachel Stein",
+    "role": "COO"
+   }
+  },
+  {
+   "id": "ins-subro-01",
+   "company": "Granite Ridge Mutual",
+   "title": "Granite Ridge Mutual, subrogation recovery",
+   "vertical": "insurance",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "linda",
+     "name": "Linda Shaw",
+     "role": "VP of Recovery"
+    },
+    {
+     "id": "marcus",
+     "name": "Marcus Bell",
+     "role": "Subrogation Unit Manager"
+    },
+    {
+     "id": "anika",
+     "name": "Anika Rao",
+     "role": "IT Architect"
+    },
+    {
+     "id": "joel",
+     "name": "Joel Fischer",
+     "role": "Compliance Counsel"
+    }
+   ],
+   "executive": {
+    "name": "Dennis Moore",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "ins-uw-01",
+   "company": "Northfield Commercial",
+   "title": "Northfield Commercial, broker submission triage",
+   "vertical": "insurance",
+   "tier": 4,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "diane",
+     "name": "Diane Foster",
+     "role": "Chief Underwriting Officer"
+    },
+    {
+     "id": "raj",
+     "name": "Raj Mehta",
+     "role": "Underwriting Manager"
+    },
+    {
+     "id": "olga",
+     "name": "Olga Petrova",
+     "role": "IT Architect"
+    },
+    {
+     "id": "chris",
+     "name": "Chris Doyle",
+     "role": "Head of Broker Relations"
+    }
+   ],
+   "executive": {
+    "name": "Hugh Barrett",
+    "role": "CFO"
+   }
+  },
+  {
+   "id": "legal-nda-01",
+   "company": "Corran & Vale LLP",
+   "title": "Corran & Vale LLP, NDA redlines",
+   "vertical": "legal",
+   "tier": 2,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "elena",
+     "name": "Elena Varga",
+     "role": "Knowledge Management Partner"
+    },
+    {
+     "id": "sam",
+     "name": "Sam Whitlock",
+     "role": "Senior Associate"
+    }
+   ],
+   "executive": {
+    "name": "Robert Kane",
+    "role": "Managing Partner"
+   }
+  },
+  {
+   "id": "legal-priv-01",
+   "company": "Ashby Kerr LLP",
+   "title": "Ashby Kerr LLP, privilege review for a court production",
+   "vertical": "legal",
+   "tier": 4,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "helen",
+     "name": "Helen Ashby",
+     "role": "Litigation Partner"
+    },
+    {
+     "id": "pete",
+     "name": "Pete Vasquez",
+     "role": "eDiscovery Manager"
+    },
+    {
+     "id": "daniel",
+     "name": "Daniel Osei",
+     "role": "Privilege Counsel (senior associate)"
+    },
+    {
+     "id": "laura",
+     "name": "Laura Kim",
+     "role": "Client General Counsel"
+    }
+   ],
+   "executive": {
+    "name": "Laura Kim",
+    "role": "Client General Counsel"
+   }
+  }
+ ]
+}

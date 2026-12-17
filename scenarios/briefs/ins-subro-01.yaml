@@ -1,0 +1,24 @@
+# Player brief for ins-subro-01. Safe to show the player.
+id: ins-subro-01
+title: Granite Ridge Mutual, subrogation recovery
+vertical: insurance
+tier: 3
+flavor: openai
+company: Granite Ridge Mutual, a made-up auto insurer in 9 states.
+situation: Leadership thinks the recovery team is too slow and wants more money back from at-fault drivers' insurers.
+stated_ask: An agent that writes and sends subrogation demand letters to other insurers.
+cast:
+- id: linda
+  role: VP of Recovery
+- id: marcus
+  role: Subrogation Unit Manager
+- id: anika
+  role: IT Architect
+- id: joel
+  role: Compliance Counsel
+public_numbers:
+- 210,000 claims a year
+- Subrogation recovers $41M a year
+- 18 recovery specialists
+question_budget: 12
+time_box_minutes: 50

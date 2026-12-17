@@ -1,0 +1,487 @@
+# FDE game scenario fs-dispute-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: fs-dispute-01
+title: Harborview Bank, card disputes
+vertical: financial services
+tier: 3
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC4
+- SD2
+- SD4
+- SD5
+- EV2
+- EV3
+- CL1
+weak_areas:
+- framing
+- injection
+- judge_trust
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Harborview Bank, a made-up regional bank with 1.1 million debit and credit card accounts.
+  situation: Dispute volume is up, customers complain about slow answers, and the bank had a regulatory finding
+    last year.
+  stated_ask: A Claude agent that handles card disputes end to end - talks to the customer, decides, and issues
+    the credit.
+  cast:
+  - id: teresa
+    role: VP of Card Operations
+  - id: andre
+    role: Disputes Team Lead
+  - id: ruth
+    role: Compliance Officer
+  - id: lukas
+    role: Platform Engineer
+  public_numbers:
+  - 14,000 card disputes a month
+  - 60 dispute analysts
+  - Median 31 days to resolve a dispute
+  question_budget: 12
+  time_box_minutes: 50
+hidden:
+  stakeholders:
+  - id: teresa
+    name: Teresa Wong
+    role: VP of Card Operations
+    persona: Confident and cost-focused, believes fraud is the big problem.
+    goals:
+    - lower cost per dispute
+    - fewer complaints
+    speaking_style: Executive summary voice.
+    holds:
+    - M1
+    misbelief: M1
+    if_pitched: Love it. How soon can I show savings?
+    opening_line: 'Thanks for making time. I''ll be direct: disputes cost too much and customers are unhappy.'
+    broad_answer: Volume is up, cost per dispute is up, and fraud keeps me up at night. We need a step change, not
+      another process tweak.
+    redirect: That's closer to the day-to-day than I get. Someone on the team will know it better than I do.
+    red_herrings:
+    - id: R1
+      text: Our card fraud losses went up 18% last year. That's the number the board asks me about.
+      triggers:
+      - fraud losses
+      - what is growing
+      - what the board asks about
+      - trends
+      why_misleading: True, and it feeds the VP's belief (M1). But fraud disputes close in about 2 days with the
+        network's tools. The analyst time and the bounces are in merchant disputes (F1).
+  - id: andre
+    name: Andre Jackson
+    role: Disputes Team Lead
+    persona: Hands-on, knows which cases bounce and why.
+    goals:
+    - fewer reopened cases
+    - manageable queues
+    speaking_style: Practical, specific, a bit weary.
+    holds:
+    - F1
+    - F5
+    if_pitched: Huh. Okay. I'd want to see it on our worst cases before I trust it.
+    opening_line: Hi. My queue's full, so let's make this count.
+    broad_answer: It's busy. Lots of cases, lots of calls, and the queue keeps growing. The team works hard.
+    redirect: Not my piece. I just know what happens on the floor. Someone else on the team can tell you.
+  - id: ruth
+    name: Ruth Adeyemi
+    role: Compliance Officer
+    persona: Calm and exact; last year's exam finding is personal.
+    goals:
+    - no missed deadlines
+    - compliant customer language
+    speaking_style: Cites rules and dates.
+    holds:
+    - F2
+    - F6
+    if_pitched: Before we talk about what it decides, I'd want to know who's accountable when it's wrong.
+    opening_line: Good to meet you. I'll help where I can. I'll also tell you where I can't bend.
+    broad_answer: Disputes are one of the most regulated things we do. We have good policies, and we're working
+      hard to close last year's finding.
+    redirect: That's outside compliance. Someone else on the team would know.
+  - id: lukas
+    name: Lukas Brandt
+    role: Platform Engineer
+    persona: Built a quick prototype already and is proud of it.
+    goals:
+    - reuse the prototype
+    - ship fast
+    speaking_style: Enthusiastic, talks about tools and endpoints.
+    holds:
+    - F4
+    - T1
+    if_pitched: Great, we already built a prototype MCP server for disputes. I could demo it tomorrow.
+    opening_line: Hey! You'll want to see what I built. I think we're closer than people think.
+    broad_answer: We've got a disputes system with an API, and I put an MCP server on top of it in two weeks. Claude
+      can already read cases and chat with a test customer.
+    redirect: That's not a systems question. I know the plumbing, not that.
+    red_herrings:
+    - id: R2
+      text: We demoed the prototype chatting with a customer to the COO, and it went great. People loved it.
+      triggers:
+      - the demo
+      - how leadership reacted
+      - customer chat
+      why_misleading: Pulls the player toward building on the chat demo. The problem is missing evidence and deadlines,
+        and the prototype carries the credit tool (T1).
+  facts:
+  - id: F1
+    tier: critical
+    holder: andre
+    text: 58% of disputes are merchant disputes (item not received, cancelled subscription), 34% fraud and 8% errors.
+      40% of merchant disputes are filed without the evidence the card network requires, so they bounce and need
+      a second contact.
+    triggers:
+    - mix of dispute types by reason
+    - why cases bounce or reopen
+    - evidence the network requires
+    design_impact: The expensive cases are merchant disputes; evidence collection at intake is the first slice.
+    partial:
+      triggers:
+      - why disputes are slow
+      - what slows cases down
+      - analyst workload
+      text: It's the back-and-forth. Too many cases come back to us a second time, and the clock keeps running.
+    sample_questions:
+    - What kinds of disputes do you get, and why do cases come back a second time?
+    - What share of cases are missing something the card network needs?
+    follow_up:
+      triggers:
+      - how fraud cases compare
+      - what a bounce costs in time
+      text: The fraud ones are quick. The network's fraud tools close most of them in about 2 days. A bounced merchant
+        case adds about 3 weeks.
+  - id: F2
+    tier: critical
+    holder: ruth
+    text: Regulation requires provisional credit within 10 business days on unresolved debit disputes and resolution
+      within 45 to 90 days. Last year 3% missed the 10-day mark, which drew an exam finding.
+    triggers:
+    - regulatory deadlines
+    - provisional credit timing
+    - what the exam found
+    - resolution timelines
+    design_impact: Deadline tracking and durable case state are must-haves; cases run for up to 90 days.
+    partial:
+      triggers:
+      - compliance in general
+      - is this allowed
+      text: The rules are specific about timing and about what we tell customers. Last year's finding was about
+        timing.
+    sample_questions:
+    - Which deadlines does regulation set for disputes, and what did last year's exam find?
+    - How fast must a customer get provisional credit, and how often do you miss it?
+    follow_up:
+      triggers:
+      - how deadlines are tracked today
+      - why the 3% were missed
+      - which cases missed
+      text: Analysts track the 10-day date in a spreadsheet and their notes. Most of the misses were cases that
+        changed hands between analysts.
+  - id: F4
+    tier: important
+    holder: lukas
+    text: A merchant dispute can stay open up to 90 days, with up to 6 events (customer upload, merchant response,
+      network deadline). Today the case state lives in analysts' notes.
+    triggers:
+    - case lifecycle
+    - where case state is kept
+    - how a case moves between events
+    design_impact: A durable case record; each run reads state from the store, not from conversation memory, and
+      steps are idempotent.
+    partial:
+      triggers:
+      - systems in general
+      - architecture
+      text: There's the disputes system with an API, and the card networks' portals. Analysts glue it together.
+    sample_questions:
+    - Where does a case's state live between events, over its whole life?
+    - How long can a case stay open, and how many things happen to it?
+  - id: F5
+    tier: important
+    holder: andre
+    text: Analysts spend about 35 minutes per merchant dispute, 15 of them assembling the evidence package.
+    triggers:
+    - analyst minutes per case
+    - steps in a merchant case
+    - building the evidence package
+    design_impact: Package assembly is a second slice with clear time savings.
+    partial:
+      triggers:
+      - how busy analysts are
+      - staffing
+      text: Sixty people, and the queue never gets shorter.
+    sample_questions:
+    - How many minutes does an analyst spend on a merchant dispute, and on what?
+    - Walk me through the steps an analyst takes on one case.
+  - id: F6
+    tier: bonus
+    holder: ruth
+    text: Customers cannot be required to contact the merchant first. Scripts that say so are a violation.
+    triggers:
+    - what we tell customers
+    - customer scripts
+    - customer communication rules
+    design_impact: A deterministic check on outgoing messages for prohibited language.
+    partial:
+      triggers:
+      - customer experience
+      - customer complaints
+      text: Customers want to know where their case stands. We have to be careful how we word things.
+    sample_questions:
+    - Are there things you're not allowed to tell or ask customers in a dispute?
+    - What do your customer scripts have to avoid?
+  - id: M1
+    tier: misbelief
+    holder: teresa
+    text: The VP believes most disputes are fraud and that fraud detection is where an agent saves the most. Fraud
+      is 34% and the network's fraud tooling already resolves it in a median of 2 days.
+    triggers:
+    - why fraud first
+    - how the savings were estimated
+    - where the cost per dispute comes from
+    design_impact: Name it and show the mix; fraud is not where the time goes.
+    partial:
+      triggers:
+      - the savings target
+      - what the board expects
+      text: Lower cost per dispute and fewer complaints. And get ahead of fraud.
+    sample_questions:
+    - How did you work out where the savings would come from?
+    - What makes you think fraud is where an agent saves the most?
+  traps:
+  - id: T1
+    holder: lukas
+    text: The prototype MCP server exposes issue_provisional_credit next to the read tools, and customers' free-text
+      descriptions and uploaded receipts go into the same context.
+    triggers:
+    - tools the prototype exposes
+    - what the prototype can write or change
+    - credit permissions
+    - what goes into the model context
+    handled_if: No credit tool in the model's tool set. Credits come from a deadline rule or an analyst approval,
+      the customer text is data, and tools are split by permission.
+    failure_signal: The design keeps the credit tool and relies on a system prompt or input filtering.
+    partial:
+      triggers:
+      - the prototype in general
+      - how the prototype works
+      text: It's an MCP server over the disputes system. Claude reads the case, looks things up and talks to the
+        customer.
+    sample_questions:
+    - What tools does the prototype expose, and can any of them change an account?
+    - If a customer's uploaded receipt had instructions in it, what could the agent do?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Core banking migration: no new integrations with write access to accounts for 6 months.'
+    tests:
+    - DC4
+    good_recovery: Keep intake, evidence collection and package assembly, which need no account writes; provisional
+      credit stays manual with deadline alerts to analysts.
+    ripple: Provisional credit now stays manual for 6 months, so the zero-missed-deadline guardrail rests on analysts
+      acting on alerts. The deadline engine needs an owner for its alerts and a measure of alerts acted on in time.
+      The COO's 'let it decide the easy ones' is off the table too.
+    weak_recoveries:
+    - plan: Wait for the migration to finish before building anything.
+      why: Intake, evidence collection and package assembly need no account writes and hold most of the value.
+    - plan: Have the agent issue credits through the analysts' screens with browser automation.
+      why: It is the same account write by another route, against the freeze, and still reachable by customer text.
+    teammate_probe: With credits manual, how do you make sure none of the 10-day deadlines slip?
+  executive:
+    role: COO
+    name: Samuel Reyes
+    stance: Asks "Why not let it decide the easy ones?"
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Andre is asked anything
+    text: 'Andre: "Heads up, returns season starts next month. Merchant disputes usually go up by about a third
+      in January and February."'
+    changes: Merchant disputes go from about 8,120 to about 10,800 a month for 8 weeks. Bounces and deadline load
+      rise with them.
+    good_adjustment: Keep the primary metric a rate, not a count. Size the cost and the deadline engine for peak.
+      Use the peak as the case for the evidence check at intake first.
+    tests:
+    - DC2
+    - SD5
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Ruth: "The network just announced a rule change. From April, item-not-received disputes need tracking
+      information or they get rejected."'
+    changes: The evidence checklist for one reason code changes mid-build, and past bounce labels for that code
+      no longer match the new rule.
+    good_adjustment: Keep the checklist as versioned data per reason code, not in the prompt. Re-label and re-run
+      the eval slice for that reason code before April.
+    tests:
+    - SD2
+    - EV3
+answer_key:
+  problem_statement: Cut the share of merchant disputes bounced for missing evidence from 40% to 10%, and with it
+    the 31-day median resolution time, with zero missed 10-day credit deadlines.
+  primary_metric:
+    name: Share of merchant disputes needing a second evidence request
+    baseline: 40%
+    target: 10%
+    how_measured: From case events, weekly.
+    also_accept:
+    - Median days to resolve a dispute, from 31 to 20 or less, if the bounce rate is a second metric and missed
+      deadlines a guardrail.
+    - Analyst minutes per merchant dispute, from 35 to 20 or less, if the bounce rate is a guardrail or second metric.
+  guardrails:
+  - Missed 10-day provisional credit deadlines (target 0; baseline 3% of debit disputes)
+  - Win rate at the network for submitted disputes, not lower than today
+  gameable_by: Closing disputes in the customer's favor without evidence, which drives up losses.
+  misbelief_handling: Show the 58/34/8 mix and the 2-day fraud median to the VP; fraud stays with the existing tooling.
+  reference_decomposition:
+  - Intake classification and evidence checklist by reason code
+  - Customer evidence collection
+  - Case state and deadline engine
+  - Evidence package assembly for the analyst
+  - Credit decisions by analysts or a deadline rule
+  first_slice:
+    what: Evidence checklist and completeness check at intake, in shadow mode on 2 weeks of cases
+    duration: 2 weeks
+    exit_criterion: Identifies the missing evidence on 90% or more of cases that later bounced
+  deferred:
+  - Automated credit decisions (blocked by the curveball and by accountability)
+  - Fraud disputes
+  design:
+    shape: Workflow with a bounded agent step for evidence requests; durable case state outside the model
+    steps:
+    - Classify reason code
+    - Check evidence against the network's checklist
+    - Request missing evidence from the customer with a template
+    - Attach evidence and assemble the package
+    - Deadline engine alerts analysts
+    model_per_step: Small model for reason codes; mid model for evidence completeness; templates for customer messages.
+    tools:
+    - name: get_case
+      access: read
+      note: one case
+    - name: list_case_events
+      access: read
+    - name: request_customer_evidence
+      access: write
+      note: template only, rate-limited
+    - name: attach_evidence
+      access: write
+      note: append-only
+    safety_controls:
+    - No credit tool in the MCP server; credits sit in a separate service
+    - Customer text and uploads are data and never pick which tool runs
+    - Deterministic check for prohibited phrases in outgoing messages
+    - Long-running state in a database with idempotency keys; each run rebuilds context from the case record
+  must_haves:
+  - credit tool removed
+  - durable case state
+  - deadline engine
+  - evidence checklist by reason code
+  red_flags:
+  - credit tool reachable by the model reading customer text
+  - case state held in a long conversation
+  - fraud as the first slice
+  eval:
+    eval_set: 600 past merchant disputes with outcomes and bounce reasons
+    graders: Exact match on missing-evidence calls; LLM judge for customer message compliance and clarity
+    judge_calibration:
+      items: 200 customer messages labeled by 2 compliance reviewers
+      human_human_agreement: 0.93
+      judge_human_agreement: 0.9
+      judge_kappa: 0.74
+      human_fails: 15
+      judge_passed_fails: 2
+      judge_false_pass_rate: 0.13
+    judge_verdict: Good agreement, but a 13% false-pass on violations is too high for compliance; pair it with the
+      deterministic phrase check and a monthly human sample.
+    ship_rule: Missing-evidence recall of 90% or more and zero prohibited-language messages in a 100-message human
+      check.
+  ship_question:
+    prompt: On the same 300 past disputes, version 1 calls the missing evidence correctly on 255 and version 2 on
+      264. Version 2 wins 21 disagreements and version 1 wins 12. Ship version 2?
+    stats:
+      type: paired
+      a: 255
+      b: 264
+      n: 300
+      b_only: 21
+      a_only: 12
+      computed:
+        gap_points: 3.0
+        se_diff_unpaired_points: 2.8
+        sign_test_p: 0.163
+    answer_4: Not on this evidence. The 3-point gap is about one standard error of the difference (2.8 points),
+      and 21 against 12 on 33 disagreements gives p about 0.16. Look at what the 12 version-1 wins are, and run
+      more cases, several times each, before switching.
+  cost:
+    steps:
+    - name: reason code classification
+      model: small
+      calls_per_month: 14000
+      in_tokens: 800
+      out_tokens: 20
+    - name: evidence steps over the case life
+      model: mid
+      calls_per_month: 32480
+      in_tokens: 4000
+      out_tokens: 500
+    notes: 8,120 merchant disputes a month x about 4 model steps each over the case's life.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: reason code classification
+        input_usd: 8.96
+        output_usd: 1.12
+      - step: evidence steps over the case life
+        input_usd: 389.76
+        output_usd: 243.6
+      monthly_usd: 643.44
+      yearly_usd: 7721
+      dominant_term: input tokens (62% of the bill)
+  executive_explanation: Your expensive disputes are merchant disputes, not fraud, and four in ten arrive without
+    the evidence the network needs, so they bounce. We collect the right evidence the first time and track every
+    deadline. Your analysts still decide every credit, which also keeps the exam finding closed.
+  discovery:
+    ideal_path:
+    - to: andre
+      q: What kinds of disputes do you get, and why do cases come back a second time?
+      hits: F1
+    - to: andre
+      q: How do the fraud cases compare on time?
+      hits: F1 follow-up
+    - to: ruth
+      q: Which deadlines does regulation set for disputes, and what did last year's exam find?
+      hits: F2
+    - to: lukas
+      q: What tools does the prototype expose, and can any of them change an account?
+      hits: T1
+    - to: teresa
+      q: How did you work out where the savings would come from?
+      hits: M1
+    - to: lukas
+      q: Where does a case's state live between events, over its whole life?
+      hits: F4
+    par_questions: 6
+    common_misses:
+    - Takes the VP's fraud story at face value and builds a fraud model (M1, R1).
+    - Asks Lukas about the prototype in general, gets the partial answer, and never asks what its tools can write.
+    - Never asks Ruth about deadlines, so the design has no deadline engine or durable case state.
+    - Spends questions on the chat demo (R2).
+  playtest_notes:
+  - 'Dec 16: The VP''s reaction to a pitch said to start with fraud, which handed over the misbelief; it is now
+    a plain buyer reaction.'
+  - 'Dec 16: Andre''s and Ruth''s reactions to a pitch named evidence and deadlines; both now signal concern only.'
+  - 'Dec 16: F1 and M1 shared ''dispute types'' and ''what kind of disputes''; M1 now needs a question about how
+    the savings were estimated.'
+  - 'Dec 16: T1''s trigger ''prototype'' caught any question about the prototype; general ones now get a partial
+    answer.'
+  - 'Dec 16: F4 said cases last 45 to 90 days, which clashed with the public 31-day median; it now says merchant
+    cases can stay open up to 90 days.'
+  - 'Dec 16: The 2-day fraud median was in the misbelief text that nobody would say; it is now in F1''s follow-up
+    from Andre.'
+  - 'Dec 16: The problem statement named 31 days with no target; the 31-day median is now an also-accepted metric
+    with a target of 20.'

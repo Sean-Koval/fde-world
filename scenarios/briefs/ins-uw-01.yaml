@@ -1,0 +1,24 @@
+# Player brief for ins-uw-01. Safe to show the player.
+id: ins-uw-01
+title: Northfield Commercial, broker submission triage
+vertical: insurance
+tier: 4
+flavor: anthropic
+company: Northfield Commercial, a made-up insurer for small businesses.
+situation: Brokers rank Northfield last for responsiveness, and growth has stalled.
+stated_ask: Claude to triage broker submissions so underwriters work the best ones first.
+cast:
+- id: diane
+  role: Chief Underwriting Officer
+- id: raj
+  role: Underwriting Manager
+- id: olga
+  role: IT Architect
+- id: chris
+  role: Head of Broker Relations
+public_numbers:
+- 6,000 broker submissions a month
+- 22 underwriters
+- 41% of submissions get a quote or decline within 48 hours
+question_budget: 10
+time_box_minutes: 55

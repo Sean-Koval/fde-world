@@ -1,0 +1,308 @@
+schema_version: 2
+play_first: fs-onboard-01
+sample_round:
+  id: ins-claims-00
+  title: Meridian Mutual, claims inbox
+  vertical: insurance
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  sample: true
+  monthly_model_cost_usd: 643.5
+scenarios:
+- id: fs-onboard-01
+  title: Larchmont Community Credit Union, online account opening
+  vertical: financial services
+  tier: 2
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC3
+  - SD1
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - judge_trust
+  - eval_stats
+  ask_matches_problem: false
+  monthly_model_cost_usd: 95.14
+- id: hc-refill-01
+  title: Brightwater Family Clinics, patient portal messages
+  vertical: healthcare
+  tier: 2
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - SD2
+  - SD5
+  - EV1
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - eval_stats
+  - decomposition
+  ask_matches_problem: false
+  monthly_model_cost_usd: 257.26
+- id: legal-nda-01
+  title: Corran & Vale LLP, NDA redlines
+  vertical: legal
+  tier: 2
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC3
+  - SD1
+  - SD3
+  - SD4
+  - EV1
+  - EV2
+  - EV3
+  - CL3
+  weak_areas:
+  - judge_trust
+  - eval_stats
+  ask_matches_problem: true
+  monthly_model_cost_usd: 6.79
+- id: fs-dispute-01
+  title: Harborview Bank, card disputes
+  vertical: financial services
+  tier: 3
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - SD2
+  - SD4
+  - SD5
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 643.44
+- id: hc-priorauth-01
+  title: Summit Health Plan, prior authorization
+  vertical: healthcare
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - DC5
+  - SD2
+  - SD3
+  - SD5
+  - EV2
+  - EV3
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 3822.0
+- id: ins-subro-01
+  title: Granite Ridge Mutual, subrogation recovery
+  vertical: insurance
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - DC5
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV3
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 196.88
+- id: fs-wealth-01
+  title: Pellham Wealth Partners, client follow-ups
+  vertical: financial services
+  tier: 4
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - SD2
+  - SD4
+  - SD5
+  - EV2
+  - EV3
+  - EV4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 432.9
+- id: ins-uw-01
+  title: Northfield Commercial, broker submission triage
+  vertical: insurance
+  tier: 4
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD2
+  - SD4
+  - SD5
+  - EV2
+  - EV3
+  - EV4
+  - CL1
+  - CL3
+  weak_areas:
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: true
+  monthly_model_cost_usd: 286.2
+- id: legal-priv-01
+  title: Ashby Kerr LLP, privilege review for a court production
+  vertical: legal
+  tier: 4
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL3
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 1045.88
+- id: fs-ap-01
+  title: Tessellate Industrial, accounts payable
+  vertical: financial services
+  tier: 5
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - DC5
+  - SD1
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV3
+  weak_areas:
+  - framing
+  - injection
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 139.68
+- id: hc-revcycle-01
+  title: Ridgeview Health System, claim denials
+  vertical: healthcare
+  tier: 5
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - DC5
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV2
+  - EV3
+  - EV5
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 816.0
+- id: ins-service-01
+  title: Bayline Life & Annuity, policyholder service
+  vertical: insurance
+  tier: 5
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC4
+  - DC5
+  - SD1
+  - SD2
+  - SD4
+  - SD5
+  - EV2
+  - EV3
+  - EV4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 474.3

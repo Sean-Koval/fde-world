@@ -1,0 +1,24 @@
+# Player brief for fs-wealth-01. Safe to show the player.
+id: fs-wealth-01
+title: Pellham Wealth Partners, client follow-ups
+vertical: financial services
+tier: 4
+flavor: openai
+company: Pellham Wealth Partners, a made-up wealth manager.
+situation: Clients say they wait days for follow-ups after meetings, and the firm wants advisors to look more responsive.
+stated_ask: A copilot that writes advisors' follow-up emails after client meetings.
+cast:
+- id: michelle
+  role: Head of Advisory
+- id: victor
+  role: Chief Compliance Officer
+- id: omar
+  role: Lead Advisor
+- id: jess
+  role: Operations Engineering Lead
+public_numbers:
+- 140 advisors and 21,000 client households
+- 9,000 client meetings a month
+- Follow-up emails go out a median 4 business days after the meeting
+question_budget: 10
+time_box_minutes: 55

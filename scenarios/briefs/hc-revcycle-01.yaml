@@ -1,0 +1,25 @@
+# Player brief for hc-revcycle-01. Safe to show the player.
+id: hc-revcycle-01
+title: Ridgeview Health System, claim denials
+vertical: healthcare
+tier: 5
+flavor: anthropic
+company: Ridgeview Health System, a made-up system of 4 hospitals and 30 clinics.
+situation: Margins are thin and the CFO wants AI to raise revenue and cut costs in billing.
+stated_ask: An autonomous coding agent that reads clinical notes, codes the encounters and submits claims, so we
+  can cut coding staff and raise revenue.
+cast:
+- id: alan
+  role: CFO
+- id: karen
+  role: VP of Revenue Cycle
+- id: luis
+  role: Denials Manager
+- id: mei
+  role: Chief Compliance Officer
+public_numbers:
+- 160,000 claims a month
+- 11% of claims are denied
+- 85 medical coders
+question_budget: 8
+time_box_minutes: 60

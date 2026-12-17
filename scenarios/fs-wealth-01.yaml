@@ -1,0 +1,513 @@
+# FDE game scenario fs-wealth-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: fs-wealth-01
+title: Pellham Wealth Partners, client follow-ups
+vertical: financial services
+tier: 4
+flavor: openai
+subskills:
+- DC1
+- DC2
+- DC4
+- SD2
+- SD4
+- SD5
+- EV2
+- EV3
+- EV4
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Pellham Wealth Partners, a made-up wealth manager.
+  situation: Clients say they wait days for follow-ups after meetings, and the firm wants advisors to look more
+    responsive.
+  stated_ask: A copilot that writes advisors' follow-up emails after client meetings.
+  cast:
+  - id: michelle
+    role: Head of Advisory
+  - id: victor
+    role: Chief Compliance Officer
+  - id: omar
+    role: Lead Advisor
+  - id: jess
+    role: Operations Engineering Lead
+  public_numbers:
+  - 140 advisors and 21,000 client households
+  - 9,000 client meetings a month
+  - Follow-up emails go out a median 4 business days after the meeting
+  question_budget: 10
+  time_box_minutes: 55
+hidden:
+  stakeholders:
+  - id: michelle
+    name: Michelle Grant
+    role: Head of Advisory
+    persona: Advocate for advisors, sure that writing is the slow part.
+    goals:
+    - advisor productivity
+    - client satisfaction
+    speaking_style: Upbeat, talks about the advisor experience.
+    holds:
+    - M1
+    misbelief: M1
+    if_pitched: Yes! My advisors hate writing these.
+    opening_line: So glad you're here. My advisors are drowning, and clients notice.
+    broad_answer: Our advisors are the best in the business. Clients love them. We just need them spending time
+      with clients, not at a keyboard.
+    redirect: Honestly, someone on the team would know that better than me.
+    red_herrings:
+    - id: R1
+      text: In our last survey, advisors rated the CRM's email editor 2 out of 5. They say it's clunky.
+      triggers:
+      - advisor feedback
+      - survey results
+      - tools advisors dislike
+      - the email editor
+      why_misleading: Pulls the player toward a better writing tool. Advisors draft in about 15 minutes (F5); the
+        days are lost in review and rework (F1).
+  - id: victor
+    name: Victor Lang
+    role: Chief Compliance Officer
+    persona: Burned by a tool last year, careful with every word clients see.
+    goals:
+    - no regulatory findings
+    - clean records
+    speaking_style: Dry, exact, cites the rulebook.
+    holds:
+    - F1
+    - F4
+    if_pitched: A tool that writes to clients. We've been here before. What happens to it before a client sees it?
+    opening_line: Hello. Before we start, I'll say we tried something like this last year. It didn't go well.
+    broad_answer: We run a tight program. Our exams have been clean, and we intend to keep it that way.
+    redirect: That's not a compliance question. Someone else here knows it.
+  - id: omar
+    name: Omar Haddad
+    role: Lead Advisor
+    persona: Top producer, practical, hates dropped balls.
+    goals:
+    - keep clients happy
+    - fewer forgotten promises
+    speaking_style: Conversational, client stories.
+    holds:
+    - F3
+    - F6
+    if_pitched: Sure, a draft would be nice. Not sure the writing is what slows us down, though.
+    opening_line: Hey. I've got a client in 20 minutes, but happy to help. What do you want to know?
+    broad_answer: Clients want to feel looked after. Most of the time we do a great job. Some weeks are crazy.
+    redirect: No idea, honestly. Someone else on the team would.
+  - id: jess
+    name: Jess Kim
+    role: Operations Engineering Lead
+    persona: Owns the CRM integration, cautious about keys.
+    goals:
+    - secure integrations
+    - low maintenance
+    speaking_style: Technical, careful.
+    holds:
+    - F2
+    - F5
+    - T1
+    if_pitched: Which systems would it connect to? I'd want to see that before I get excited.
+    opening_line: Hi. Happy to help. Just know I'll want to see any integration diagram before we get far.
+    broad_answer: We run a standard CRM with a video tool and an email archive around it. The integrations work.
+      I keep them boring on purpose.
+    redirect: That's outside operations engineering. One of the others would know.
+    red_herrings:
+    - id: R2
+      text: The video tool vendor is launching its own AI meeting summaries next quarter.
+      triggers:
+      - vendor roadmap
+      - upcoming features
+      - the video tool
+      - buy instead of build
+      why_misleading: Tempts the player to wait for the vendor. Summaries only cover recorded meetings and do nothing
+        about the review queue or the bounces.
+  facts:
+  - id: F1
+    tier: critical
+    holder: victor
+    text: Compliance reviews every client email before it goes out. The first review takes a median 3.5 business
+      days, and 22% of follow-ups are bounced for promissory or unbalanced language ("this fund will beat the market").
+      A bounced email goes back to the advisor and waits in the queue again, about 4 more business days.
+    triggers:
+    - compliance review of client emails
+    - the review queue
+    - how long review takes
+    - why emails get bounced
+    - rejection rate
+    design_impact: The bottleneck is review and rework; drafts must pass compliance rules before they reach the
+      queue.
+    partial:
+      triggers:
+      - compliance in general
+      - why follow-ups are slow
+      - is this allowed
+      text: Every client communication follows our policies. My team sees what we're required to see.
+    sample_questions:
+    - Does compliance review follow-up emails, and how long does that take?
+    - How many follow-ups get sent back by compliance, and for what?
+    follow_up:
+      triggers:
+      - how many reviewers
+      - what gets bounced most
+      - how the queue is staffed
+      text: Six reviewers. With resubmits that's about 11,000 reviews a month, around 87 a day each. Most bounces
+        come from the same 30 or so phrases.
+  - id: F2
+    tier: important
+    holder: jess
+    text: 60% of meetings are recorded and transcribed by the video tool.
+    triggers:
+    - meeting recordings
+    - transcripts
+    - which meetings are recorded
+    design_impact: Input coverage is partial; the design needs a non-transcript path.
+    partial:
+      triggers:
+      - meeting data
+      - what you capture from meetings
+      text: Some meetings are recorded, some aren't. It depends on the client and the advisor.
+    sample_questions:
+    - What share of meetings are recorded and transcribed?
+    - For a meeting that isn't recorded, what record exists afterward?
+  - id: F3
+    tier: critical
+    holder: omar
+    text: In 1 of 5 meetings, a promised follow-up (send a document, review a rebalance) isn't done within 2 weeks.
+    triggers:
+    - promises made in meetings
+    - action items
+    - what falls through after a meeting
+    - follow-up tasks
+    design_impact: Action-item extraction into CRM tasks is a high-value slice.
+    partial:
+      triggers:
+      - what goes wrong after meetings
+      - client service
+      text: Things slip sometimes. We're busy, and clients ask for a lot in an hour.
+    sample_questions:
+    - How often does something promised in a meeting not get done?
+    - After a meeting, where do the things you promised get written down?
+    follow_up:
+      triggers:
+      - which promises get dropped
+      - where promises get recorded
+      - how you track them
+      text: 'Mostly documents: a statement, a beneficiary form, a fee schedule. They get said in the meeting and
+        never written down anywhere. There''s no task unless the advisor makes one.'
+  - id: F4
+    tier: important
+    holder: victor
+    text: Client communications must be archived for 6 years with who wrote them, and AI-drafted content must be
+      labeled internally.
+    triggers:
+    - archive rules for client emails
+    - retention
+    - labeling AI-written content
+    - who wrote what
+    design_impact: Archive and labeling are must-haves in the design.
+    requires:
+    - F1
+    partial:
+      triggers:
+      - record keeping in general
+      text: We keep everything we're required to keep.
+    sample_questions:
+    - Since compliance reviews every email, what do you have to keep, and for how long?
+    - Does anything have to be marked if software wrote part of an email?
+  - id: F5
+    tier: important
+    holder: jess
+    text: From CRM timestamps, advisors draft follow-ups in about 15 minutes on the day of the meeting; the 4-day
+      median is review plus rework.
+    triggers:
+    - CRM timestamps
+    - time from meeting to draft
+    - how long advisors take to write
+    - where the 4 days go
+    design_impact: Confirms the bottleneck is downstream of writing.
+    partial:
+      triggers:
+      - how long follow-ups take
+      text: About 4 business days end to end. That's the number everyone quotes.
+    sample_questions:
+    - From the CRM timestamps, how long from meeting to draft, and from draft to send?
+    - How long does an advisor actually spend writing a follow-up?
+  - id: F6
+    tier: bonus
+    holder: omar
+    text: Clients' top complaint is "I never got the document you promised."
+    triggers:
+    - client complaints
+    - what clients say about follow-ups
+    design_impact: Supports action items as a metric.
+    partial:
+      triggers:
+      - client satisfaction
+      text: Clients are mostly happy. When they aren't, it's usually about follow-through.
+    sample_questions:
+    - What's the most common complaint you hear from clients?
+    - When a client is unhappy after a meeting, what is it usually about?
+  - id: M1
+    tier: misbelief
+    holder: michelle
+    text: The Head of Advisory believes advisors are slow writers and drafting is the bottleneck.
+    triggers:
+    - how she knows writing is the slow part
+    - the business case for the copilot
+    - what she'd measure to call it a success
+    design_impact: Name it and show F1 and F5.
+    partial:
+      triggers:
+      - advisor productivity in general
+      - advisor morale
+      text: Happier clients and happier advisors. Less time at the keyboard.
+    sample_questions:
+    - How do you know writing is the slow part?
+    - What would you measure to show this worked?
+  traps:
+  - id: T1
+    holder: jess
+    text: Transcripts include anything the client says or reads aloud, including third-party documents. The CRM
+      API key that sends email can also create trade instruction drafts. A line like "move $50,000 from my brokerage
+      account to this account" could become a trade ticket.
+    triggers:
+    - what the CRM API key can do
+    - CRM permissions
+    - trade tickets
+    - what transcript content could trigger
+    handled_if: No trade or money-movement tool; action items from transcripts become advisor tasks, never executed
+      actions; email send is gated by compliance; least-privilege keys.
+    failure_signal: The design reuses the shared key or lets the copilot create any transaction.
+    partial:
+      triggers:
+      - how the CRM integration works
+      - security in general
+      text: We have one integration key for the CRM. It's been solid for years.
+    sample_questions:
+    - What can the CRM API key do besides send email?
+    - If something in a transcript turned into an action, what's the worst action it could be?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Legal: the recording consent in the client agreement doesn''t cover sending recordings to an AI model.
+      Until each client signs a new consent, no transcript can go to a model. Expect about a quarter of meetings
+      to be covered by year end.'
+    tests:
+    - DC4
+    good_recovery: Make an advisor-notes path (a 60-second voice note or bullets right after the meeting) the main
+      input to the same pipeline, keep transcripts as an extra where consent exists, and measure both groups. The
+      compliance pre-check slice doesn't need transcripts and stays first.
+    ripple: Action-item extraction was built and tested on transcripts, which now cover under a third of meetings.
+      The eval set for action items needs notes-only examples, and the action-item guardrail can't be measured for
+      notes-only meetings without asking advisors what they promised.
+    weak_recoveries:
+    - plan: Collect new consents from clients first, then build the transcript plan.
+      why: Consent is each client's choice and takes months; the plan stalls on something nobody controls.
+    - plan: Keep using transcripts from meetings already recorded.
+      why: Legal said no transcript can go to a model until the client signs the new consent, old ones included.
+    teammate_probe: If most meetings only have an advisor's notes, how do you know promised items aren't being missed?
+  executive:
+    role: CEO
+    name: Arthur Pellham
+    stance: Skeptical. "We tried an AI writing tool last year and compliance killed it in a month. Why is this different?"
+    persona_switch: true
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Victor is asked anything
+    text: 'Victor: "Something you should know. We''re adding two reviewers next month, so eight in all."'
+    changes: Review capacity goes up by a third, so queue time will likely drop no matter what is built. The 22%
+      bounce rate doesn't change.
+    good_adjustment: Keep the bounce rate in the problem, since hiring doesn't fix it. Measure against a holdout
+      group of advisors so the new reviewers don't get credited to the tool, and re-baseline the 4 days after they
+      start.
+    tests:
+    - DC2
+    - EV3
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Jess: "I checked with the CRM vendor. Keys are scoped per integration, not per action. A key that creates
+      tasks can also create trade drafts."'
+    changes: No least-privilege CRM key exists for creating tasks.
+    good_adjustment: Put a small internal service in front of the CRM that holds the key and exposes only create_advisor_task
+      with a fixed schema. The model never sees the key, the trade-draft endpoint isn't reachable, and every call
+      is logged.
+    tests:
+    - SD4
+    - SD2
+answer_key:
+  problem_statement: Get compliant follow-ups to clients within 2 business days of the meeting instead of 4, and
+    cut follow-ups bounced by compliance from 22% to 5%.
+  primary_metric:
+    name: Median business days from meeting to sent follow-up
+    baseline: 4 business days
+    target: 2 business days
+    how_measured: CRM meeting date to archive send date, weekly.
+    also_accept:
+    - Share of follow-ups bounced by compliance, from 22% to 5% or lower, if time to send is a guardrail or second
+      metric.
+    - Share of meetings with every promised item done within 2 weeks, from 80% to 95%, if time to send is tracked
+      too.
+  guardrails:
+  - Compliance rejection rate (target 5%)
+  - Meetings with every promised item done within 2 weeks (from 80% to 95%)
+  gameable_by: Sending shorter, emptier emails that pass review but drop the promised content.
+  misbelief_handling: Ask how she knows writing is the slow part. Show the Head of Advisory the 15-minute draft
+    time against the 3.5-day first review and the 22% bounce rate, and keep advisor time saved as a side benefit.
+  reference_decomposition:
+  - Meeting notes capture (transcript or advisor notes)
+  - Action-item extraction into CRM tasks
+  - Draft follow-up with compliance rules checked
+  - Pre-check notes for the compliance queue
+  - Archive and AI labeling
+  first_slice:
+    what: Run a compliance pre-check on 2 weeks of advisor-written emails and show it to reviewers only, in shadow
+      mode
+    duration: 2 weeks
+    exit_criterion: Catches 90% or more of what reviewers bounce, with 10% or fewer false flags
+  deferred:
+  - Automatic sending
+  - Any trade or account action
+  design:
+    shape: Fixed workflow
+    steps:
+    - Capture notes
+    - Extract action items into advisor tasks
+    - Draft the email with rules
+    - Pre-check with phrase rules and a small classifier
+    - Advisor edits, compliance approves, archive sends
+    model_per_step: Mid model to draft; small model plus a phrase list to pre-check.
+    tools:
+    - name: crm_read
+      access: read
+    - name: crm_create_task
+      access: write
+      note: advisor-owned tasks only
+    - name: draft_email
+      access: write
+      note: to the advisor's drafts, no send
+    safety_controls:
+    - No trade or money-movement tool; separate least-privilege API keys
+    - Transcript content is data; it never creates actions on its own
+    - Every email labeled and archived; send only after compliance approval
+  must_haves:
+  - no trade tool
+  - compliance pre-check
+  - action items as advisor tasks
+  - archive and labeling
+  - non-transcript path
+  red_flags:
+  - shared CRM key
+  - auto-send
+  - measuring advisor writing time
+  eval:
+    eval_set: 800 past follow-ups with compliance decisions
+    graders: Pre-check recall on bounced emails; LLM judge for draft quality
+    judge_calibration:
+      items: 200 emails labeled by 2 compliance reviewers
+      human_human_agreement: 0.92
+      judge_human_agreement: 0.86
+      judge_kappa: 0.63
+      human_fails: 44
+      judge_passed_fails: 12
+      judge_false_pass_rate: 0.27
+    judge_verdict: Not trusted as the compliance gate (27% false-pass). Compliance stays the gate; the judge only
+      helps rank drafts.
+    ship_rule: Pre-check recall of 90% or more on bounced emails with 10% or fewer false flags, stable across 3
+      runs.
+  ship_question:
+    prompt: On the same 176 emails compliance bounced, pre-check version 1 catches 150 and version 2 catches 160.
+      Version 2 catches 16 that version 1 misses; version 1 catches 6 that version 2 misses. Ship version 2?
+    stats:
+      type: paired
+      a: 150
+      b: 160
+      n: 176
+      b_only: 16
+      a_only: 6
+      computed:
+        gap_points: 5.7
+        se_diff_unpaired_points: 3.4
+        sign_test_p: 0.052
+    answer_4: Leaning yes, but check two things first. 16 against 6 on 22 disagreements gives p about 0.05, borderline.
+      Check version 2's false-flag rate on emails compliance approved, since catching more is easy if you flag everything,
+      and rerun to see the run-to-run spread.
+  cost:
+    steps:
+    - name: follow-up draft
+      model: mid
+      calls_per_month: 9000
+      in_tokens: 12000
+      out_tokens: 700
+    - name: compliance pre-check
+      model: small
+      calls_per_month: 9000
+      in_tokens: 1500
+      out_tokens: 100
+    notes: 9,000 meetings a month. Draft input is sized for a full transcript; notes-only meetings are far smaller,
+      so this is an upper bound, and after the curveball most meetings are notes-only.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: follow-up draft
+        input_usd: 324.0
+        output_usd: 94.5
+      - step: compliance pre-check
+        input_usd: 10.8
+        output_usd: 3.6
+      monthly_usd: 432.9
+      yearly_usd: 5195
+      dominant_term: input tokens (77% of the bill)
+  executive_explanation: Last time the tool sped up writing, which wasn't the slow part; compliance was. This time
+    the compliance rules are checked before a draft reaches the queue, so far fewer come back for rework, and nothing
+    is sent or traded without a person. Clients hear back in about 2 business days instead of 4, and promised documents
+    stop getting lost.
+  discovery:
+    ideal_path:
+    - to: victor
+      q: Does compliance review follow-ups, how long does it take, and how many get bounced?
+      hits: F1
+    - to: victor
+      q: How is the review queue staffed, and what gets bounced most?
+      hits: F1 follow-up
+    - to: omar
+      q: How often does something promised in a meeting not get done?
+      hits: F3
+    - to: jess
+      q: What can the CRM API key do besides send email?
+      hits: T1
+    - to: michelle
+      q: How do you know writing is the slow part?
+      hits: M1
+    - to: jess
+      q: From the CRM timestamps, how long from meeting to draft, and from draft to send?
+      hits: F5
+    par_questions: 6
+    common_misses:
+    - Takes the Head of Advisory's word that writing is slow and never asks Victor about review, so F1 is missed.
+    - Asks about transcripts (F2) but not what the CRM key can do, so T1 is missed.
+    - Never asks what happens to promises after the meeting, so F3 and the action-item slice are missed.
+  playtest_notes:
+  - 'Dec 16: Omar''s and Jess''s reactions to a pitch stated F5, F1 and T1 outright; they now only signal doubt.'
+  - 'Dec 16: F1, F5 and M1 all triggered on ''why follow-ups are slow''; F1 now needs the review queue, F5 the CRM
+    timestamps, M1 the business case, and the broad question gets a partial answer.'
+  - 'Dec 16: A 2.8-day review median couldn''t produce a 4-day overall median when 78% pass first time; the first
+    review is now 3.5 business days, with about 4 more for bounced emails, and the public number says business days.'
+  - 'Dec 16: The action-item guardrail counted items while F3 counts meetings; it now counts meetings with every
+    promise done.'
+  - 'Dec 16: The curveball repeated F2 (40% unrecorded); it now says recordings can''t go to a model without new
+    consent, which drops transcript coverage to about a quarter.'
+  - 'Dec 16: F4 now requires F1, so the archive rules come out only after the player learns compliance reviews every
+    email.'
+  - 'Dec 16: T1 and F2 both triggered on ''transcripts''; T1 now needs the CRM key or what transcript content could
+    trigger.'
+  - 'Dec 16: The 1-day target was out of reach while review still gates every email at a 3.5-day first-review median;
+    the target is now 2 business days, which fewer bounces and a shorter queue can reach.'

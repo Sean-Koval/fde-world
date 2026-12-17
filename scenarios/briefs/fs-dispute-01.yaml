@@ -1,0 +1,26 @@
+# Player brief for fs-dispute-01. Safe to show the player.
+id: fs-dispute-01
+title: Harborview Bank, card disputes
+vertical: financial services
+tier: 3
+flavor: anthropic
+company: Harborview Bank, a made-up regional bank with 1.1 million debit and credit card accounts.
+situation: Dispute volume is up, customers complain about slow answers, and the bank had a regulatory finding last
+  year.
+stated_ask: A Claude agent that handles card disputes end to end - talks to the customer, decides, and issues the
+  credit.
+cast:
+- id: teresa
+  role: VP of Card Operations
+- id: andre
+  role: Disputes Team Lead
+- id: ruth
+  role: Compliance Officer
+- id: lukas
+  role: Platform Engineer
+public_numbers:
+- 14,000 card disputes a month
+- 60 dispute analysts
+- Median 31 days to resolve a dispute
+question_budget: 12
+time_box_minutes: 50

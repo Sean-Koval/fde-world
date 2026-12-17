@@ -1,0 +1,24 @@
+{
+  "name": "fde-game",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "FDE training game: discovery, scoping and system design rounds in a pixel city",
+  "scripts": {
+    "scenarios": "python3 tools/compile_scenarios.py",
+    "art": "python3 tools/art/build_art.py",
+    "dev": "vite game",
+    "build": "vite build game",
+    "test": "node tests/run_all.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.3.3",
+    "jsdom": "^25.0.1",
+    "puppeteer": "^23.11.1",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

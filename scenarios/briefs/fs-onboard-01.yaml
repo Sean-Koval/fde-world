@@ -1,0 +1,20 @@
+# Player brief for fs-onboard-01. Safe to show the player.
+id: fs-onboard-01
+title: Larchmont Community Credit Union, online account opening
+vertical: financial services
+tier: 2
+flavor: anthropic
+company: Larchmont Community Credit Union, a made-up credit union with 180,000 members and branches in two states.
+situation: Online account opening has grown fast, members complain it takes too long, and the CEO wants growth.
+stated_ask: Use Claude to read the IDs and pay stubs members upload and approve new accounts automatically.
+cast:
+- id: renee
+  role: Director of Member Services
+- id: tom
+  role: BSA and Compliance Officer
+public_numbers:
+- 2,600 online applications a month
+- 5 staff review online applications
+- Online applications grew 40% this year
+question_budget: 15
+time_box_minutes: 45

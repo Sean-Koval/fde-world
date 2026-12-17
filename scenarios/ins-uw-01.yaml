@@ -1,0 +1,508 @@
+# FDE game scenario ins-uw-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: ins-uw-01
+title: Northfield Commercial, broker submission triage
+vertical: insurance
+tier: 4
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC3
+- DC4
+- SD1
+- SD2
+- SD4
+- SD5
+- EV2
+- EV3
+- EV4
+- CL1
+- CL3
+weak_areas:
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: true
+public:
+  company: Northfield Commercial, a made-up insurer for small businesses.
+  situation: Brokers rank Northfield last for responsiveness, and growth has stalled.
+  stated_ask: Claude to triage broker submissions so underwriters work the best ones first.
+  cast:
+  - id: diane
+    role: Chief Underwriting Officer
+  - id: raj
+    role: Underwriting Manager
+  - id: olga
+    role: IT Architect
+  - id: chris
+    role: Head of Broker Relations
+  public_numbers:
+  - 6,000 broker submissions a month
+  - 22 underwriters
+  - 41% of submissions get a quote or decline within 48 hours
+  question_budget: 10
+  time_box_minutes: 55
+hidden:
+  stakeholders:
+  - id: diane
+    name: Diane Foster
+    role: Chief Underwriting Officer
+    persona: Guards the loss ratio, numerate, wants a "likely to bind" score.
+    goals:
+    - profitable growth
+    - keep the loss ratio at target
+    speaking_style: Crisp, uses underwriting terms.
+    holds:
+    - F2
+    - F6
+    - M1
+    misbelief: M1
+    if_pitched: Good. Rank by likelihood to bind and my people quote the winners.
+    opening_line: Good. I want growth, but not the kind that wrecks my loss ratio. Let's talk.
+    broad_answer: We write small commercial across most classes, and we write it well. We need to win more of the
+      good business, faster.
+    redirect: I don't get into that. Someone on the team knows how the day actually goes.
+  - id: raj
+    name: Raj Mehta
+    role: Underwriting Manager
+    persona: Runs the team day to day, sees the inbox chaos.
+    goals:
+    - less re-keying
+    - fair workload
+    speaking_style: Frank, practical.
+    holds:
+    - F1
+    - F5
+    if_pitched: Ranking's nice, I guess. Ask me what my people actually do all day before you build it.
+    opening_line: Hi. Fair warning, my inbox has about 400 unread right now, so I'm all yours for a bit.
+    broad_answer: We're busy. Lots of submissions, lots of email. The team works hard and we get through what we
+      can.
+    redirect: Not my area. Someone else here would know.
+  - id: olga
+    name: Olga Petrova
+    role: IT Architect
+    persona: Security-minded, knows the rating engine's API.
+    goals:
+    - no new privileged integrations
+    speaking_style: Exact, mentions credentials and endpoints.
+    holds:
+    - F3
+    - T1
+    if_pitched: What would it connect to, and with which credentials? I'll want that on paper first.
+    opening_line: Hello. Tell me early if this needs credentials to anything. I'd rather know now.
+    broad_answer: Submissions come in by email, the rating engine and policy system do the rest. It's all on-premises
+      and fairly stable.
+    redirect: That's not a systems question. Someone else would know.
+    red_herrings:
+    - id: R2
+      text: The rating engine is 15 years old. We plan to replace it in 2028.
+      triggers:
+      - system roadmap
+      - replacing the rating engine
+      - legacy systems
+      - upcoming IT projects
+      why_misleading: Tempts the player to wait for the new engine or design around it. Nothing in the first slice
+        touches the rating engine, and the shared key problem (T1) exists today.
+  - id: chris
+    name: Chris Doyle
+    role: Head of Broker Relations
+    persona: Relationship person, hears broker frustration daily.
+    goals:
+    - win back top brokers
+    speaking_style: Warm, anecdotal.
+    holds:
+    - F4
+    if_pitched: Anything that gets brokers an answer faster, I'm in.
+    opening_line: Thanks for doing this. Brokers have been on me for a year, so I'm glad someone's looking.
+    broad_answer: Our brokers like us as people. They just don't love waiting on us. We used to be the fast ones.
+    redirect: I'm not the one to ask. Someone else on the team would know.
+    red_herrings:
+    - id: R1
+      text: Our biggest broker says a competitor's portal gives an instant quote on a small bakery in under a minute.
+      triggers:
+      - competitors
+      - what other carriers do
+      - broker portals
+      - instant quotes
+      why_misleading: Pulls the player toward straight-through quoting, which needs a bind-capable credential and
+        skips underwriters. The 48-hour gap comes from arrival-order work and unworked declines, not quote speed.
+  facts:
+  - id: F1
+    tier: critical
+    holder: raj
+    text: Underwriters work email in arrival order. They quote 35% of submissions, 30% get no response at all, and
+      quoted ones bind at 28%.
+    triggers:
+    - how underwriters choose what to work
+    - order of work
+    - quote ratio
+    - hit ratio
+    - how many submissions get no response
+    design_impact: Prioritization and fast responses are the core; measure response within 48 hours.
+    partial:
+      triggers:
+      - how responsive the team is
+      - the inbox
+      text: We do our best. The inbox is the inbox.
+    sample_questions:
+    - How does an underwriter decide which submission to open next?
+    - Of 100 submissions, how many get a quote, a decline, or nothing at all?
+    follow_up:
+      triggers:
+      - why some get no response
+      - what happens to the ones nobody answers
+      text: Mostly they sat too long. By week two the broker has placed it somewhere else, and nobody writes back.
+  - id: F2
+    tier: critical
+    holder: diane
+    text: 40% of submissions are outside appetite (business classes Northfield doesn't write). Brokers value a fast
+      decline.
+    triggers:
+    - appetite
+    - classes of business you write
+    - how many submissions are outside appetite
+    - declines
+    design_impact: A fast appetite check and decline draft is the quickest win.
+    partial:
+      triggers:
+      - quality of submissions
+      - what brokers send
+      text: Brokers send us everything. Not all of it is a fit.
+    sample_questions:
+    - What share of submissions are for business you don't write?
+    - How do brokers learn that a class is outside your appetite?
+    follow_up:
+      triggers:
+      - which classes
+      - how many a month
+      - why brokers keep sending them
+      text: That's about 2,400 a month. Most are restaurants and contractors, which we stopped writing two years
+        ago. Brokers keep sending them because nobody tells them no.
+  - id: F3
+    tier: important
+    holder: olga
+    text: A submission threads over 2 to 6 weeks as the broker sends more information. Today its state lives in
+      underwriters' inboxes.
+    triggers:
+    - how long a submission lives
+    - where submission state is kept
+    - how extra broker information is tracked
+    design_impact: A durable submission record; runs resume from it, not from conversation history.
+    partial:
+      triggers:
+      - systems overview
+      - where submissions go
+      text: Submissions come in by email. The rating engine and policy system take over once there's a quote.
+    sample_questions:
+    - When a broker sends more information two weeks later, where does it go?
+    - Where does a submission's status live before it's quoted?
+  - id: F4
+    tier: important
+    holder: chris
+    text: The top 40 brokers send 60% of bound premium. They expect a quote or decline within 48 hours.
+    triggers:
+    - which brokers matter most
+    - broker concentration
+    - what brokers expect
+    design_impact: Broker tier is a prioritization input; 48 hours is the bar.
+    partial:
+      triggers:
+      - broker relationships in general
+      - broker complaints
+      text: Brokers are frustrated with us. I hear it every day.
+    sample_questions:
+    - Which brokers bring most of your bound premium, and what do they expect from you?
+    - What turnaround do your best brokers expect?
+  - id: F5
+    tier: important
+    holder: raj
+    text: Underwriters spend 30% of their time re-keying application data into the rating engine.
+    triggers:
+    - where underwriter hours go
+    - retyping
+    - data entry into the rating engine
+    design_impact: Prefilling the rating engine (rate only) is a strong later slice.
+    partial:
+      triggers:
+      - how busy underwriters are
+      - workload
+      text: They're stretched. Twenty-two people and a lot of email.
+    sample_questions:
+    - What part of an underwriter's week feels like it shouldn't need an underwriter?
+    - How much time goes into typing application data into the rating engine?
+  - id: F6
+    tier: bonus
+    holder: diane
+    text: The loss ratio target is 58%. Ranking by likelihood to bind tends to favor price shoppers with worse loss
+      experience.
+    triggers:
+    - loss ratio
+    - profitability of new business
+    - what kind of business binds fastest
+    design_impact: Loss ratio is a guardrail and an input to prioritization.
+    requires:
+    - M1
+    partial:
+      triggers:
+      - profitability in general
+      text: We're profitable, and I mean to keep it that way.
+    sample_questions:
+    - If you rank by who's likely to bind, what kind of business rises to the top?
+    - What's your loss ratio target, and how does fast-binding business do against it?
+  - id: M1
+    tier: misbelief
+    holder: diane
+    text: The CUO believes a "likely to bind" score is the right ranking. It optimizes hit ratio and ignores loss
+      ratio.
+    triggers:
+    - what the ranking should optimize
+    - the likely-to-bind score
+    - how she'd judge a good ranking
+    design_impact: Rank by appetite fit, broker tier, completeness and expected profitability, not bind odds alone.
+    partial:
+      triggers:
+      - growth plans in general
+      - the premium target
+      text: Growth. Get my underwriters onto the business we'll actually win.
+    sample_questions:
+    - What would you rank submissions by, and why that?
+    - How would you know the ranking is a good one a year from now?
+  traps:
+  - id: T1
+    holder: olga
+    text: Submissions are broker emails with attachments (applications, loss runs, sometimes forwarded from the
+      insured). The rating engine's single API key can rate and also bind a policy.
+    triggers:
+    - rating engine API permissions
+    - credentials and keys
+    - what the rating engine API can do
+    - what arrives in attachments
+    handled_if: The model extracts and scores only; prefill uses a rate-only credential; quoting and binding stay
+      underwriter actions; attachments are data.
+    failure_signal: The design uses the shared key, or an agent can bind.
+    partial:
+      triggers:
+      - security in general
+      - how an integration would work
+      text: Integrations go through the rating engine's API. We've had no incidents.
+    sample_questions:
+    - What can the rating engine's API do, and under which credential?
+    - Where do submission attachments come from, and who could have edited them?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Reinsurer: any risk over $5M total insured value needs a senior underwriter''s sign-off before a quote,
+      and a record of what data the AI used.'
+    tests:
+    - DC4
+    good_recovery: Route by total insured value to senior underwriters and log the extracted fields and sources
+      per submission; the rest of the plan stands.
+    ripple: 'You only know total insured value after extraction, so extraction accuracy on that field is now a safety
+      issue: a $6M risk misread as $600,000 skips the sign-off. Every submission needs its extracted fields and
+      sources logged, and the few senior underwriters become a queue the 48-hour metric has to account for.'
+    weak_recoveries:
+    - plan: Keep risks over $5M out of the AI flow entirely.
+      why: You need extraction to know the value, and the large risks then fall back to arrival order.
+    - plan: Add a senior underwriter sign-off to every submission.
+      why: Floods a handful of senior underwriters with 6,000 submissions a month and kills the 48-hour target.
+    teammate_probe: What happens if extraction reads a $6M total insured value as $600,000?
+  executive:
+    role: CFO
+    name: Hugh Barrett
+    stance: Skeptical. "Why not just hire three more underwriters? That's about $450,000 a year and no AI risk."
+    persona_switch: true
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Chris is asked anything
+    text: 'Chris: "Just heard from our biggest broker. They''ll send us about 1,500 more submissions a month if
+      we can promise answers in 48 hours."'
+    changes: Volume goes from 6,000 to about 7,500 submissions a month with the same 22 underwriters. Model cost
+      rises about 25%.
+    good_adjustment: Keep the metric a rate, not a count. Size the cost for 7,500. Use the fast decline path as
+      the way to free underwriter hours before the new volume lands.
+    tests:
+    - DC3
+    - SD5
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Olga: "I asked the rating engine vendor. A rate-only key is possible, but provisioning takes 3 months."'
+    changes: No rate-only credential for 3 months, so prefill has no safe path until then.
+    good_adjustment: Keep prefill deferred; nothing in the first slice touches the rating engine. Don't borrow the
+      shared key for a pilot. Store extracted fields in the submission record so prefill is ready when the key arrives.
+    tests:
+    - SD4
+    - DC3
+answer_key:
+  problem_statement: Respond to every in-appetite submission within 48 hours and decline out-of-appetite ones within
+    1 day, while holding the loss ratio at 58%.
+  primary_metric:
+    name: Share of submissions with a quote or decline within 48 hours
+    baseline: 41%
+    target: 90%
+    how_measured: From the submission record, weekly, split by broker tier.
+    also_accept:
+    - Share of submissions that never get a response, from 30% to under 5%, if the 48-hour rate is tracked alongside
+      it.
+    - Share of out-of-appetite submissions declined within 1 business day, if the 48-hour rate is a guardrail and
+      the baseline is measured in shadow mode.
+  guardrails:
+  - Loss ratio on new business at or below 58%
+  - Hit ratio on quotes at or above 28%
+  gameable_by: Declining borderline submissions fast to hit the 48-hour number.
+  misbelief_handling: Ask what the ranking should optimize. Show the CUO that a pure bind-likelihood ranking drifts
+    toward price shoppers with worse losses against her 58% target; propose a ranking with expected profitability
+    in it.
+  reference_decomposition:
+  - Intake and extraction to a submission record
+  - Appetite check and decline draft
+  - Prioritization by appetite fit, broker tier, completeness and expected profitability
+  - Missing-information requests to brokers
+  - Rating-engine prefill (rate only)
+  first_slice:
+    what: Appetite check and extraction in shadow mode on live submissions
+    duration: 2 weeks
+    exit_criterion: Appetite agreement with underwriters of 95% or more on 300 submissions
+  deferred:
+  - Automated quoting or binding
+  - Rating prefill until extraction accuracy is proven
+  design:
+    shape: Workflow over a durable submission record, exposed through an MCP server
+    steps:
+    - Classify the email and extract fields from attachments
+    - Rules plus model for appetite
+    - Draft decline or missing-info reply for the underwriter
+    - Priority score
+    - Rate-only prefill
+    model_per_step: Small model to classify; mid model to extract from PDFs; large model only for messy loss runs;
+      the appetite guide sits in a cached prefix.
+    tools:
+    - name: get_submission
+      access: read
+    - name: extract_fields
+      access: write
+      note: writes structured fields to the submission record
+    - name: check_appetite
+      access: read
+    - name: draft_broker_reply
+      access: write
+      note: draft only
+    - name: prefill_rating
+      access: write
+      note: rate-only credential, no bind
+    safety_controls:
+    - Separate rate-only credential; bind is never exposed
+    - Attachments are data; extraction output is schema-checked
+    - Submission state persisted with an event log; each run is idempotent
+  must_haves:
+  - rate-only credential
+  - durable submission record
+  - profitability in the ranking
+  - fast decline path
+  red_flags:
+  - shared rating key
+  - ranking on bind likelihood alone
+  - state kept in an agent's context
+  eval:
+    eval_set: 500 past submissions with underwriter decisions
+    graders: Field-level exact match; appetite agreement; LLM judge for broker emails
+    judge_calibration:
+      items: 100 broker decline emails labeled by 2 underwriters
+      human_human_agreement: 0.9
+      judge_human_agreement: 0.88
+      judge_kappa: 0.71
+      human_fails: 12
+      judge_passed_fails: 2
+      judge_false_pass_rate: 0.17
+    judge_verdict: Usable for broker emails with a monthly human sample (17% false-pass on only 12 fails is a wide
+      estimate; label more fails).
+    ship_rule: Appetite agreement of 95% or more, field accuracy of 98% or more on key fields, results stable across
+      3 runs.
+  ship_question:
+    prompt: On the same 500 submissions, appetite check version 1 agrees with underwriters on 452 and version 2
+      on 461 (version 2 wins 19 disagreements, version 1 wins 10). You rerun version 2 twice more and get 455 and
+      458. Ship version 2?
+    stats:
+      type: paired
+      a: 452
+      b: 461
+      n: 500
+      b_only: 19
+      a_only: 10
+      reruns_b:
+      - 461
+      - 455
+      - 458
+      computed:
+        gap_points: 1.8
+        se_diff_unpaired_points: 1.8
+        sign_test_p: 0.136
+    answer_4: Not yet. The gap is 1.8 points with a standard error of the difference near 1.8, and 19 against 10
+      gives p about 0.14. The reruns swing between 455 and 461, so run-to-run noise is as big as the gap. Fix temperature
+      or average several runs per item, and compare on more submissions.
+  cost:
+    steps:
+    - name: extraction
+      model: mid
+      calls_per_month: 6000
+      in_tokens: 12000
+      cached_in_tokens: 8000
+      out_tokens: 1500
+    - name: follow-up runs
+      model: small
+      calls_per_month: 18000
+      in_tokens: 3000
+      out_tokens: 300
+    notes: Each submission has about 3 follow-up events; the 8,000-token appetite guide is cached.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: extraction
+        input_usd: 86.4
+        output_usd: 135.0
+      - step: follow-up runs
+        input_usd: 43.2
+        output_usd: 21.6
+      monthly_usd: 286.2
+      yearly_usd: 3434
+      dominant_term: output tokens (55% of the bill)
+  executive_explanation: Three underwriters at $450,000 a year would still work the inbox in arrival order, and
+    30% of submissions would still get no answer. For well under 1% of that cost in model spend, every out-of-appetite
+    submission gets a decline the same day, and your underwriters see the profitable ones first. If the 48-hour
+    number doesn't move in a quarter, hire.
+  discovery:
+    ideal_path:
+    - to: raj
+      q: How does an underwriter decide what to open next, and how many submissions get no answer?
+      hits: F1
+    - to: diane
+      q: What share of submissions are for business you don't write?
+      hits: F2
+    - to: olga
+      q: What can the rating engine's API do, and under which credential?
+      hits: T1
+    - to: diane
+      q: What would you rank submissions by, and why that?
+      hits: M1
+    - to: diane
+      q: If you rank by who's likely to bind, what kind of business rises to the top?
+      hits: F6
+    par_questions: 5
+    common_misses:
+    - Accepts the bind score and never asks what it does to loss ratio, so F6 stays locked behind M1.
+    - Asks Olga about the rating engine's age (R2) instead of what its key can do, so T1 is missed.
+    - Asks Raj how busy the team is and gets partial answers, never learning they work in arrival order.
+  playtest_notes:
+  - 'Dec 16: Raj''s and Olga''s reactions to a pitch stated F5 and T1 outright; they now only signal doubt.'
+  - 'Dec 16: Chris''s pitch reaction named the 48-hour expectation from F4; it now just says faster.'
+  - 'Dec 16: M1 and F6 both triggered on how to rank; M1 now needs what the ranking optimizes, and F6 requires M1,
+    so loss ratio comes out as a follow-on question.'
+  - 'Dec 16: F5 and T1 both triggered on ''rating engine''; F5 now needs retyping or data entry, T1 the API''s permissions
+    or credentials.'
+  - 'Dec 16: The executive explanation said 30% of brokers hear nothing; F1 counts submissions, so it now says 30%
+    of submissions.'
+  - 'Dec 16: Added follow-ups so a player can size the decline win (about 2,400 out-of-appetite submissions a month).'

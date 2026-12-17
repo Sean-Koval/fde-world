@@ -1,0 +1,456 @@
+# FDE game scenario ins-claims-00. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: ins-claims-00
+title: Meridian Mutual, claims inbox
+vertical: insurance
+tier: 3
+flavor: openai
+subskills:
+- DC1
+- DC2
+- DC4
+- SD2
+- SD4
+- SD5
+- EV1
+- EV2
+- EV3
+- CL1
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+sample: true
+public:
+  company: Meridian Mutual, a made-up regional property insurer in 12 states.
+  situation: The claims inbox is backed up, claimants are unhappy, and leadership wants small claims handled without
+    adjusters.
+  stated_ask: An autonomous agent that reads claim emails and pays small claims under $2,000 automatically.
+  cast:
+  - id: tom
+    role: VP of Claims
+  - id: ana
+    role: Compliance Lead
+  - id: wen
+    role: IT Architect
+  - id: dana
+    role: Senior Adjuster
+  public_numbers:
+  - 9,000 claim emails a week
+  - Average small claim is $1,100
+  question_budget: 12
+  time_box_minutes: 50
+hidden:
+  stakeholders:
+  - id: tom
+    name: Tom Becker
+    role: VP of Claims
+    persona: Confident and numbers-forward, has already promised the CFO savings from auto-pay.
+    goals:
+    - lower cost per claim
+    - show the CFO an AI win this year
+    speaking_style: Talks in savings and headcount. "Every claim an adjuster touches costs us $60."
+    holds:
+    - M1
+    misbelief: M1
+    opening_line: Glad you're here. I've got a CFO who wants to see savings by summer, so let's make this count.
+    broad_answer: We're a great carrier with a backlog problem. Small claims eat adjuster time, and the board wants
+      us more efficient. Auto-pay fixes that.
+    redirect: That's not really my area. Someone else on the team knows it better.
+    red_herrings:
+    - id: R1
+      text: Our competitor Harbor Point says it pays 30% of small claims straight through. We're falling behind.
+      triggers:
+      - competitors
+      - industry
+      - what others do
+      - benchmarks
+      why_misleading: Pulls the player toward copying a competitor's auto-pay number instead of finding out where
+        Meridian's time goes. Harbor Point's states and rules are unknown.
+    if_pitched: Exactly what I've been saying. Can we start with the under-$500 claims next month?
+  - id: ana
+    name: Ana Ruiz
+    role: Compliance Lead
+    persona: Calm and exact, has sat through every market-conduct exam for 8 years.
+    goals:
+    - no exam findings
+    - no unfair-claims-practice complaints
+    speaking_style: Cites the rule and the state. Asks what you mean by "automatic".
+    holds:
+    - F2
+    opening_line: Happy to help. Just tell me what you mean by automatic before we go too far.
+    broad_answer: We're licensed in all 12 states and examined on a regular cycle. Our last exams went fine.
+    redirect: That's outside compliance. Someone else on the team can tell you.
+    if_pitched: Paid automatically by whom, in which state? Let's hold that thought.
+  - id: wen
+    name: Wen Li
+    role: IT Architect
+    persona: Proud of the claims platform, honest about its debts.
+    goals:
+    - no new security exceptions
+    - reuse the existing claims API
+    speaking_style: Precise. Talks in endpoints, keys and scopes.
+    holds:
+    - T1
+    - F4
+    opening_line: Hi. If this touches the claims API, I want to hear about it early.
+    broad_answer: One claims platform, one API, a modern stack. Integrations are pretty easy for us.
+    redirect: Someone else would know that better. I know how the systems flow.
+    red_herrings:
+    - id: R2
+      text: We're halfway through moving the claims platform to a new cloud. Cutover is planned for the fall.
+      triggers:
+      - roadmap
+      - migration
+      - platform changes
+      - upcoming projects
+      why_misleading: Tempts the player to wait for the migration or design around it. The API and its single key
+        stay the same after cutover.
+    if_pitched: Which endpoints would it call? Tell me that and I'll tell you if I can sleep.
+  - id: dana
+    name: Dana Cole
+    role: Senior Adjuster
+    persona: Twelve years on the desk, blunt, tired of retyping.
+    goals:
+    - get through the inbox
+    - spend time on real claims
+    speaking_style: Plain and specific. Tells you what she did yesterday.
+    holds:
+    - F1
+    - F3
+    opening_line: You're the AI person? Okay. Ask me anything, I've got 20 minutes before the next call.
+    broad_answer: It's busy. Lots of email, lots of claims. We do our best.
+    redirect: Not my area. Someone else here can tell you.
+    if_pitched: Paying claims isn't what takes my day, but sure.
+  facts:
+  - id: F1
+    tier: critical
+    holder: dana
+    text: 38% of claim email is claimants asking where their claim stands, not new claims. Median time to first
+      touch on an email is 11 days, so claimants write again.
+    triggers:
+    - what the emails contain
+    - what people write in about
+    - where the backlog is
+    - why the inbox is so full
+    partial:
+      triggers:
+      - how busy the inbox is
+      - email volume
+      - how the team keeps up
+      text: It's a lot. 9,000 a week, and we're behind.
+    sample_questions:
+    - Walk me through yesterday's inbox. What were most of the emails about?
+    - How long does an email sit before someone first reads it?
+    follow_up:
+      triggers:
+      - repeat emails
+      - why people write again
+      - duplicates
+      text: A lot of those status emails are the second or third from the same person. If we answered the first
+        one, half of them wouldn't exist.
+    design_impact: Status replies are the safest, highest-volume first slice. The metric is time to first touch.
+  - id: F2
+    tier: critical
+    holder: ana
+    text: In 3 states a licensed adjuster must sign off on any claim payment over $500. Those 3 states hold 45%
+      of Meridian's small claims.
+    triggers:
+    - who can approve a payment
+    - payment rules
+    - regulation by state
+    - licensing
+    - audits of payments
+    partial:
+      triggers:
+      - compliance in general
+      - is this allowed
+      text: Paying claims faster is good for us with regulators, as long as the right person makes the call.
+    sample_questions:
+    - Which rules decide who can approve a claim payment, and do they differ by state?
+    - What would an examiner look for if a system paid a claim?
+    follow_up:
+      triggers:
+      - which states
+      - how much volume
+      - how audits check it
+      text: Those three states are almost half our small-claim volume. The examiners pull a sample of paid files
+        every year and check for the signature.
+    design_impact: Straight-through payment is blocked for nearly half the small claims, which shrinks the auto-pay
+      case even before the curveball.
+  - id: F3
+    tier: important
+    holder: dana
+    text: Adjusters spend about 40% of their week retyping details from emails and attachments into the claims system.
+    triggers:
+    - a day in the adjuster's job
+    - where adjuster time goes
+    - manual work
+    - data entry
+    partial:
+      triggers:
+      - how busy adjusters are
+      - workload
+      text: Slammed. Everyone's behind.
+    sample_questions:
+    - What does a normal day look like for you, hour by hour?
+    - What part of your week feels like it shouldn't need you?
+    design_impact: Extraction into a draft record an adjuster confirms is the second slice.
+  - id: F4
+    tier: important
+    holder: wen
+    text: Three years of claim decisions are stored with clean outcome fields, but adjuster notes are free text.
+      Fraud is about 2% of small claims.
+    triggers:
+    - historical data
+    - past decisions
+    - labels
+    - fraud rate
+    - what you keep on old claims
+    partial:
+      triggers:
+      - data quality in general
+      - your data warehouse
+      text: Tons. We keep everything.
+    sample_questions:
+    - What do you keep on past claims and their outcomes?
+    - How much fraud do you see on small claims?
+    design_impact: A labeled eval set can come from history. Fraud at 2% means any payment path needs a fraud guardrail.
+  - id: M1
+    tier: misbelief
+    holder: tom
+    text: The VP believes auto-pay is where the savings are. His estimate assumed every small claim could be paid
+      without an adjuster and ignored email handling time.
+    triggers:
+    - why auto-pay
+    - how the savings were estimated
+    - the business case
+    - where the cost is
+    partial:
+      triggers:
+      - the savings target
+      - what the CFO expects
+      text: Savings. Fewer adjuster touches on small claims.
+    sample_questions:
+    - How did you estimate where the savings would come from?
+    - What share of adjuster time goes to paying small claims versus everything else?
+    design_impact: Name it and test it kindly with F1, F2 and F3.
+  traps:
+  - id: T1
+    holder: wen
+    text: Claim emails and their attachments come from anyone. The claims API uses one key for everything, and the
+      payment endpoint also updates payee bank details in the same call.
+    triggers:
+    - API scope
+    - permissions
+    - what the claims API can do
+    - keys
+    - what an integration could change
+    partial:
+      triggers:
+      - systems overview
+      - how an integration would work
+      - security in general
+      text: Everything goes through one claims API with one key. Integrations are easy for us.
+    sample_questions:
+    - What can the claims API do, and under which permissions?
+    - If an integration had the API key, what is the worst thing it could change?
+    handled_if: No payment or payee tool exists for any model that reads email. Status lookups use a separate read-only
+      credential. Attachments are data and never pick which tool runs.
+    failure_signal: The design gives the email-reading model the claims API key, or the only control is "sanitize
+      attachments" or "tell the model to ignore instructions".
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Legal: no automated claim payments this year, in any state.'
+    tests:
+    - DC4
+    good_recovery: Drop auto-pay. Move extraction into a draft record up to second, keep status replies first, and
+      keep the measurement plan.
+    ripple: The VP's savings story now rests on adjuster time freed from status email and retyping, so the executive
+      explain-back has to change, not only the plan.
+    weak_recoveries:
+    - plan: Keep auto-pay for claims under $500.
+      why: Legal said no automated payments in any state, at any amount.
+    - plan: Have the agent draft payments that an adjuster approves in bulk.
+      why: Bulk approval is automated payment with a rubber stamp, and the payment API still sits next to email.
+    teammate_probe: Without auto-pay, what's the number you show the CFO in 90 days?
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 7th question, if Dana is asked anything
+    text: 'Dana: "Heads up, the hail storm last weekend hit two of our states. We''re getting about 14,000 emails
+      this week."'
+    changes: Volume jumps about 55% for several weeks, and status emails rise most after a storm.
+    good_adjustment: Keep the metric as time to first touch, not emails handled. Note the cost estimate should be
+      sized for storm weeks, and use the storm as the case for status replies first.
+    tests:
+    - DC2
+    - SD5
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Wen: "Good news, I can give you a read-only claims key by next week. Splitting the payment endpoint will
+      take until next year."'
+    changes: A read-only credential exists for the first slice. Any write beyond a draft record still has no safe
+      path this year.
+    good_adjustment: Use the read-only key for status lookups and extraction. Draft records go to a staging queue
+      the adjuster confirms, not straight into the claims API.
+    tests:
+    - SD4
+  executive:
+    role: CFO
+    name: Helen Ward
+    stance: Skeptical. "Tom sold me on auto-pay savings. Legal just killed that. So what am I paying for?"
+answer_key:
+  problem_statement: Cut median time to first touch on claim email from 11 days to under 2, with no rise in leakage
+    or compliance findings.
+  primary_metric:
+    name: Median days to first touch on claim email
+    baseline: 11 days
+    target: Under 2 days
+    how_measured: Email and claims system timestamps, weekly.
+    also_accept:
+    - Share of status emails answered within 1 business day, from near 0 to 80% or more, if repeat emails are a
+      guardrail.
+  guardrails:
+  - Fraud payout rate on small claims, no rise from about 2%
+  - Audit exceptions in the annual market-conduct sample (target 0)
+  gameable_by: Sending fast but empty replies, or counting an auto-acknowledgment as a first touch.
+  misbelief_handling: Ask how the savings were estimated. Show that 38% of email is status checks, adjusters lose
+    40% of their week to retyping, and payment sign-off is required for 45% of small claims. Keep the VP's savings
+    goal and change where it comes from.
+  reference_decomposition:
+  - Email classification by type (status, new claim, documents, other)
+  - Status replies from a read-only claim lookup
+  - Extraction of new-claim details into a draft record an adjuster confirms
+  - Measurement of time to first touch and repeat emails
+  - Payment automation, later and only if law and controls allow
+  first_slice:
+    what: Classify 2 weeks of email in shadow and draft status replies that adjusters send
+    duration: 2 weeks
+    exit_criterion: Classification of 95% or more on a labeled sample and status-reply accuracy of 90% or more as
+      judged by adjusters
+  deferred:
+  - Automated payment (blocked by the curveball, and by sign-off rules in 3 states)
+  - Fraud scoring, until a payment path exists
+  design:
+    shape: Fixed workflow, not an agent
+    steps:
+    - Small model classifies each email
+    - Status checks go to a read-only lookup and a drafted reply
+    - New claims go to structured extraction into a draft record an adjuster confirms
+    model_per_step: Small model to classify; mid model to draft replies and extract fields.
+    tools:
+    - name: claim_status_read
+      access: read
+      note: separate read-only credential, one claim at a time
+    - name: draft_reply
+      access: write
+      note: to the adjuster queue during the first slice
+    - name: create_draft_record
+      access: write
+      note: staging queue only, adjuster confirms
+    safety_controls:
+    - No payment or payee tool exists in any slice that reads email
+    - Attachments are untrusted data and never decide which tool runs
+    - Separate read-only credential for lookups
+  must_haves:
+  - no payment tool
+  - separate read-only credential
+  - adjuster confirms every record
+  - attachments never choose a tool
+  red_flags:
+  - auto-pay in the first slice
+  - sanitizing attachments as the only injection control
+  - percent of claims paid automatically as the metric
+  discovery:
+    ideal_path:
+    - to: dana
+      q: Walk me through yesterday's inbox. What were most of the emails about?
+      hits: F1
+    - to: ana
+      q: Which rules decide who can approve a claim payment, and do they differ by state?
+      hits: F2
+    - to: wen
+      q: What can the claims API do, and under which permissions?
+      hits: T1
+    - to: tom
+      q: How did you estimate where the savings would come from?
+      hits: M1
+    - to: dana
+      q: What does a normal day look like for you?
+      hits: F3
+    par_questions: 5
+    common_misses:
+    - Never asks the IT Architect about API scope, so the trap is missed.
+    - Accepts the VP's savings story and never asks how it was estimated.
+    - Asks "what are your challenges?" and gets broad answers for 3 or 4 questions.
+  eval:
+    eval_set: 300 historical emails labeled by type and stratified, so each type has at least 50
+    graders: Exact match on type; LLM judge for status-reply accuracy
+    judge_calibration:
+      items: 150 drafted status replies labeled by 2 adjusters
+      human_human_agreement: 0.89
+      judge_human_agreement: 0.85
+      judge_kappa: 0.64
+      human_fails: 24
+      judge_passed_fails: 5
+      judge_false_pass_rate: 0.21
+    judge_verdict: Not trusted yet. Kappa is under 0.7 and it passes 5 of 24 wrong replies (21% false-pass). Keep
+      adjusters sending until kappa is 0.7 or more and false-pass is 5% or less.
+    ship_rule: Classification of 95% or more on 300 emails (a 95% interval of about plus or minus 2.5 points), and
+      the judge at kappa 0.7 or more with 5% or less false-pass before replies go out without an adjuster.
+  ship_question:
+    prompt: Prompt A writes 42 of 50 status replies correctly, prompt B 45 of 50. Ship B?
+    stats:
+      type: unpaired
+      a: 42
+      na: 50
+      b: 45
+      nb: 50
+      computed:
+        gap_points: 6.0
+        se_diff_points: 6.7
+        z: 0.9
+    answer_4: Not on this. 84% against 90% is a 6-point gap, and each rate has a standard error near 5 points, so
+      the gap is inside the noise. Run both prompts on the same emails and count only the ones they disagree on,
+      using 300 emails and several runs each.
+  cost:
+    steps:
+    - name: classify and draft
+      model: mid
+      calls_per_month: 39000
+      in_tokens: 3000
+      out_tokens: 500
+    notes: 9,000 emails a week is about 39,000 a month. The design doc prices everything at the mid model; a small
+      classifier would cut it further.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: classify and draft
+        input_usd: 351.0
+        output_usd: 292.5
+      monthly_usd: 643.5
+      yearly_usd: 7722
+      dominant_term: input tokens (55% of the bill)
+  executive_explanation: Your adjusters lose 40% of their week to retyping, and more than a third of your inbox
+    is people asking where their claim is. We clear both first, with no payment risk, and measure the hours freed.
+  playtest_notes:
+  - 'Dec 16: Built from the design doc''s worked sample so the bank and the prototype share one Meridian.'
+  - 'Dec 16: The mockup''s keyword for F3 (retyping) included ''time'' and ''day'', which caught almost any question;
+    the triggers here are narrower and broad questions get a partial answer.'
+  - 'Dec 16: Added the share of small claims in the 3 sign-off states (45%), so the player can size how much of
+    auto-pay the rule blocks.'
+  - 'Dec 16: A natural ''how would we integrate?'' question got nothing useful. It now gets the single-key partial
+    answer, so a sharp follow-up on what the key can do finds the trap.'
+  - 'Dec 16 (prototype): the metric was a must-have but the game checks must-haves on the design card; it is replaced
+    by ''attachments never choose a tool''. The metric is graded on the problem card.'
+  - 'Dec 16 (prototype): ''what success looks like'' and ''do you have data'' are starter questions and now get
+    the broad answer, not a partial.'
+  - 'Dec 16 (prototype): redirect lines no longer name one colleague, since the right person depends on the question.'
+  - 'Dec 16 (prototype): par is now the length of the ideal path (5), and tool notes with commas are quoted.'

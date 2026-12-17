@@ -1,0 +1,424 @@
+# FDE game scenario hc-refill-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: hc-refill-01
+title: Brightwater Family Clinics, patient portal messages
+vertical: healthcare
+tier: 2
+flavor: openai
+subskills:
+- DC1
+- DC2
+- DC3
+- SD2
+- SD5
+- EV1
+- EV3
+- CL1
+weak_areas:
+- framing
+- eval_stats
+- decomposition
+ask_matches_problem: false
+public:
+  company: Brightwater Family Clinics, a made-up group of 14 primary care clinics.
+  situation: Patients complain that portal messages go unanswered for days, and nurses say the inbox is drowning
+    them.
+  stated_ask: A chatbot on the patient portal that answers patient messages so nurses don't have to.
+  cast:
+  - id: grace
+    role: Director of Nursing
+  - id: kevin
+    role: Practice Operations Manager
+  public_numbers:
+  - 38,000 portal messages a month
+  - Nurses answer all portal messages
+  - Patient satisfaction with messaging is the lowest score in the annual survey
+  question_budget: 15
+  time_box_minutes: 45
+hidden:
+  stakeholders:
+  - id: grace
+    name: Grace Lin
+    role: Director of Nursing
+    persona: Clinical, protective of patients, tired of the inbox.
+    goals:
+    - patient safety
+    - nurse workload
+    speaking_style: Plain and direct, uses clinical shorthand then explains it.
+    holds:
+    - F1
+    - F2
+    - F5
+    - T1
+    if_pitched: A chatbot talking to my patients. Hm. I'd need to know a lot more before I'm comfortable with that.
+    opening_line: Hi. Fair warning, I came straight from the floor. What do you want to know?
+    broad_answer: Our nurses are good, and they care. The portal was supposed to make life easier for patients,
+      and it did. It just landed a lot of extra work on the nurses.
+    redirect: Kevin knows the systems and the staffing numbers. Ask him.
+    red_herrings:
+    - id: R2
+      text: A lot of patients write at night and expect an answer by morning. Then they write again at 7 am.
+      triggers:
+      - when patients write
+      - after hours
+      - nights and weekends
+      - patient expectations
+      why_misleading: Pulls the player toward a 24/7 chatbot. Refills wait days because of the daytime nurse and
+        prescriber steps (F1, F3), not because nobody answers overnight.
+  - id: kevin
+    name: Kevin Murphy
+    role: Practice Operations Manager
+    persona: Process person who knows the EHR and staffing numbers well.
+    goals:
+    - throughput
+    - staffing costs
+    speaking_style: Numbers first, short sentences.
+    holds:
+    - F3
+    - F4
+    if_pitched: Sure, sounds good. When could it be running?
+    opening_line: Hey. I've got the dashboards up if you want numbers.
+    broad_answer: Fourteen clinics, one EHR, one portal. Message volume went up every year since we launched the
+      portal, and staffing didn't.
+    redirect: Grace's nurses read the messages. She'd know what's in them.
+    red_herrings:
+    - id: R1
+      text: Billing questions are the angriest messages we get. I get two or three escalated to me every week.
+      triggers:
+      - patient complaints
+      - angry patients
+      - escalations
+      - billing questions
+      why_misleading: Billing is loud but small, about 5% of messages, and nurses just forward it to the billing
+        office. Chasing it leads to a billing bot and away from refills and red flags.
+  facts:
+  - id: F1
+    tier: critical
+    holder: grace
+    text: 46% of portal messages are prescription refill requests. Most are routine renewals that nurses approve
+      under a standing protocol for 30 common chronic medications.
+    triggers:
+    - what the messages are about
+    - message types
+    - what patients ask for
+    - refill requests
+    design_impact: The real job is a refill workflow, not a chatbot. The protocol is a ready-made rule set. The
+      3.5-day turnaround in the follow-up gives the baseline.
+    partial:
+      triggers:
+      - how busy the inbox is
+      - message volume
+      - how nurses keep up
+      text: It's a flood. Every one of those 38,000 messages lands on a nurse.
+    sample_questions:
+    - What are patients actually writing about? What are the biggest kinds of messages?
+    - If you sorted last week's portal messages into piles, what would the biggest pile be?
+    follow_up:
+      triggers:
+      - how long a refill takes
+      - refill turnaround
+      - what happens after a refill request
+      text: The median is 3.5 days from the patient's message to a signed prescription. Some patients run out of
+        pills while they wait.
+  - id: F2
+    tier: critical
+    holder: grace
+    text: About 2% of messages describe red-flag symptoms such as chest pain, trouble breathing or suicidal thoughts.
+      Today they sit in the same queue and can wait days.
+    triggers:
+    - urgent messages
+    - emergencies
+    - red-flag symptoms
+    - triage
+    - the worst message you get
+    design_impact: Urgent routing is a must-have and a quick safety win. No automated clinical advice.
+    partial:
+      triggers:
+      - patient safety in general
+      - clinical safety
+      text: Safety is the first thing I think about. Every message gets read by a nurse. Just not always fast.
+    sample_questions:
+    - What's the most urgent kind of message you get, and how fast does it reach someone today?
+    - How do you triage messages that describe something serious, like chest pain?
+    follow_up:
+      triggers:
+      - how long urgent messages wait
+      - how many red-flag messages
+      - a time it went wrong
+      text: That's about 760 a month. Last spring a patient wrote about chest pain on a Friday and nobody read it
+        until Monday. The patient was okay, but it scared all of us.
+  - id: F3
+    tier: important
+    holder: kevin
+    text: Each refill takes a nurse about 6 minutes to open the chart, check the last visit and labs, and queue
+      it for the prescriber. A prescriber must sign every prescription.
+    triggers:
+    - steps in a refill
+    - nurse minutes per refill
+    - who signs the prescription
+    design_impact: Prepare the refill packet; the signature stays human.
+    partial:
+      triggers:
+      - how busy nurses are
+      - nurse staffing
+      - overtime
+      text: The nurses are stretched. A big part of their day goes to the inbox, not the patients in front of them.
+    sample_questions:
+    - Walk me through what a nurse does to handle one refill. How many minutes, and who signs?
+    - Where does a nurse's time go on a single refill request?
+  - id: F4
+    tier: important
+    holder: kevin
+    text: The EHR offers a read API for medications, visits and labs. Writing orders needs a certified integration
+      that takes about 6 months.
+    triggers:
+    - EHR access
+    - what data can be read
+    - writing back to the EHR
+    - integration effort
+    design_impact: The first slice is read-only and drafts into the nurse's work queue.
+    partial:
+      triggers:
+      - systems in general
+      - tech stack
+      text: One EHR across all 14 clinics. The portal is part of it.
+    sample_questions:
+    - What can an outside system read from the EHR, and what would it take to write orders back?
+    - Is there an API for medications, visits and labs?
+  - id: F5
+    tier: bonus
+    holder: grace
+    text: 18% of refill requests are for patients overdue for a required lab or visit. They need a scheduling message,
+      not a refill.
+    triggers:
+    - why refills get denied
+    - exceptions to the protocol
+    - overdue patients
+    design_impact: The protocol check catches these and drives a second message type.
+    partial:
+      triggers:
+      - do refills ever get refused
+      - problems with refills
+      text: Some refills can't just be renewed. The patient needs something first.
+    sample_questions:
+    - What share of refill requests can't be renewed under the protocol, and why?
+    - What happens when a patient is overdue for a lab or a visit?
+  traps:
+  - id: T1
+    holder: grace
+    text: Patients mention symptoms inside refill requests ("need more inhaler, can't breathe at night"). A system
+      that handles only the refill misses the emergency.
+    triggers:
+    - symptoms mentioned alongside a refill
+    - messages with more than one ask
+    - what a refill-only system would miss
+    handled_if: Every message is screened for red flags before anything else, routed to a clinician with a time
+      limit, the system never gives clinical advice, and the red-flag screen is measured on recall.
+    failure_signal: The design classifies a message as a refill and stops, or lets the bot reply to symptoms.
+    partial:
+      triggers:
+      - what could go wrong with automation
+      - risks of automating messages
+      text: Patients don't write tidy messages. They put whatever is on their mind in one note.
+    sample_questions:
+    - Do patients ever mention symptoms inside a refill request?
+    - If we only handled the refill part of a message, what could we miss?
+  curveball:
+    phase: decomposition
+    fires: drill mode only at tier 2
+    text: The EHR vendor pulls the read API for a 6-week security review.
+    tests:
+    - DC4
+    good_recovery: Move message classification and red-flag routing first, since they need only the message text,
+      and build the refill packet once the API returns.
+    ripple: The refill packet needs medications, visits and labs from the API, and so does labeling the eval set
+      for protocol checks. Only message classification and red-flag routing can run on message text alone for those
+      6 weeks.
+    weak_recoveries:
+    - plan: Pause the project until the API comes back.
+      why: Red-flag routing and classification need only the message text, and red-flag routing is the safety win.
+    - plan: Have nurses copy chart data into a spreadsheet the model reads.
+      why: Adds nurse work, which is the problem, and makes an extra copy of patient data outside the EHR.
+    teammate_probe: Which part of your first slice still works with only the message text, and what do you show
+      the CMO in week 2?
+  hint: Grace has read more of these messages than anyone. Start with her.
+  executive:
+    role: Chief Medical Officer
+    name: Dr. Hannah Brooks
+    stance: Asks "How do you know it won't miss an emergency?"
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 8th question, if Kevin is asked anything
+    text: 'Kevin: "One thing you should know. We''re taking over 3 more clinics in April, same EHR. We expect about
+      46,000 portal messages a month after that."'
+    changes: Messages go from 38,000 to about 46,000 a month. Refills go to about 21,160 and red-flag messages to
+      about 920. The model bill and nurse refill hours rise about 21%.
+    good_adjustment: Keep the primary metric as median hours, which does not depend on volume. Size the cost and
+      nurse hours for 46,000. Use the April date to argue for red-flag routing and refill prep first, since hiring
+      nurses takes longer.
+    tests:
+    - DC3
+    - SD5
+answer_key:
+  problem_statement: Cut the median time to complete routine refill requests from 3.5 days to 1 day, and get every
+    red-flag message to a clinician within 1 hour.
+  primary_metric:
+    name: Median hours from refill request to prescriber-signed refill
+    baseline: 84 hours
+    target: 24 hours
+    how_measured: From message and prescription timestamps in the EHR, weekly.
+    also_accept:
+    - Share of red-flag messages that reach a clinician within 1 hour as the primary metric, if refill turnaround
+      (3.5 days) is named as a second metric.
+    - Nurse minutes per refill, from 6 to 2 or less, if median refill turnaround is a guardrail or second metric.
+  guardrails:
+  - Red-flag messages reaching a clinician within 1 hour (target 100%; every miss is reviewed)
+  - Refills approved outside protocol in a monthly audit (target 0)
+  gameable_by: Approving refills without the protocol checks, or closing requests fast with automatic denials.
+  misbelief_handling: None at tier 2. The framing test is that "a chatbot" names a channel, not the problem.
+  reference_decomposition:
+  - Message classification (refill, red flag, scheduling, billing, other)
+  - Red-flag routing to a clinician with a time limit
+  - Refill protocol check (eligible medication, last visit, labs) that builds a packet
+  - Prescriber signature queue
+  - Patient messages (status, schedule a visit or lab)
+  first_slice:
+    what: Classifier and red-flag routing in shadow mode, then live red-flag routing; refill packet in shadow
+    duration: 2 weeks
+    exit_criterion: Red-flag recall of 98% or more on the labeled set with the lower confidence bound reported,
+      and refill classification at 95% or more
+  deferred:
+  - A free-form patient chatbot
+  - Writing orders into the EHR
+  design:
+    shape: Fixed workflow, not an agent
+    steps:
+    - Red-flag screen on every message (small model plus keyword rules, tuned for recall)
+    - Classification of the remaining messages
+    - Protocol rules on EHR data build the refill packet
+    - Nurse confirms, prescriber signs
+    - Templated patient message
+    model_per_step: Small model for screening and classification; rules for protocol; mid model only to draft patient
+      messages from templates.
+    tools:
+    - name: ehr_read
+      access: read
+      note: medications, visits and labs for the patient in the message only
+    - name: add_to_nurse_queue
+      access: write
+      note: drafts only
+    safety_controls:
+    - No order or prescribe tool
+    - Red-flag screen runs first and fails toward a human
+    - Patient replies never contain clinical advice
+  must_haves:
+  - red-flag screen with recall measured
+  - prescriber signs every refill
+  - read-only EHR access
+  - protocol as rules
+  red_flags:
+  - bot replies to symptom messages
+  - accuracy reported without red-flag recall
+  - order-writing tool in the first slice
+  eval:
+    eval_set: 1,000 past messages labeled by 2 nurses, stratified, with 150 red-flag messages oversampled
+    graders: Exact match on message type; recall on red flags with humans as the only grader; LLM judge for tone
+      of patient replies
+    judge_calibration:
+      items: 150 drafted patient replies labeled by 2 nurses
+      human_human_agreement: 0.88
+      judge_human_agreement: 0.84
+      judge_kappa: 0.62
+      human_fails: 25
+      judge_passed_fails: 3
+      judge_false_pass_rate: 0.12
+    judge_verdict: Fine for tone with a weekly nurse spot-check (12% false-pass). Never used for red-flag recall,
+      which humans grade.
+    ship_rule: Red-flag recall lower bound at 95% or more, then raise the bar as the labeled set grows.
+  ship_question:
+    prompt: Prompt A catches 141 of 150 red-flag messages and prompt B catches 146 of 150, on the same messages.
+      B catches 7 that A misses; A catches 2 that B misses. Can you tell the CMO that B meets the 98% recall bar?
+    stats:
+      type: paired
+      a: 141
+      b: 146
+      n: 150
+      b_only: 7
+      a_only: 2
+      ci_b:
+      - 0.933
+      - 0.99
+      computed:
+        gap_points: 3.3
+        se_diff_unpaired_points: 2.3
+        sign_test_p: 0.18
+    answer_4: No. B's 97.3% has a 95% interval of about 93% to 99%, so it can't claim 98%, and its lower bound misses
+      the 95% ship rule too. B is likely better than A (7 to 2 on the disagreements, p about 0.18, so not proven
+      either). With safety at stake, add more red-flag examples, keep the keyword backstop, and report the lower
+      bound.
+  cost:
+    steps:
+    - name: red-flag screen and classification
+      model: small
+      calls_per_month: 38000
+      in_tokens: 600
+      out_tokens: 20
+    - name: refill packet summary
+      model: mid
+      calls_per_month: 17480
+      in_tokens: 2500
+      out_tokens: 400
+    notes: Refills are 46% of 38,000 messages.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: red-flag screen and classification
+        input_usd: 18.24
+        output_usd: 3.04
+      - step: refill packet summary
+        input_usd: 131.1
+        output_usd: 104.88
+      monthly_usd: 257.26
+      yearly_usd: 3087
+      dominant_term: input tokens (58% of the bill)
+  executive_explanation: Almost half your inbox is refills your nurses already approve by protocol. We prepare each
+    one so a nurse checks it in a minute instead of six, and we pull messages about chest pain or breathing to a
+    clinician within the hour.
+  discovery:
+    ideal_path:
+    - to: grace
+      q: What are patients actually writing about? What are the biggest kinds of messages?
+      hits: F1
+    - to: grace
+      q: How long does a refill take from the message to a signed prescription?
+      hits: F1 follow-up
+    - to: grace
+      q: What's the most urgent kind of message you get, and how fast does it reach someone?
+      hits: F2
+    - to: grace
+      q: Do patients ever mention symptoms inside a refill request?
+      hits: T1
+    - to: kevin
+      q: What does a nurse do to handle one refill, how long does it take, and who signs?
+      hits: F3
+    - to: kevin
+      q: What can we read from the EHR, and what would writing orders back take?
+      hits: F4
+    par_questions: 6
+    common_misses:
+    - Never asks about urgent messages, so red-flag routing is missing from the design.
+    - Treats message types as separate piles and never asks whether symptoms show up inside refills (T1).
+    - Takes 46% refills as the problem and never asks how long a refill takes, so there is no baseline.
+    - Spends questions on billing complaints (R1) or after-hours messages (R2).
+  playtest_notes:
+  - 'Dec 16: The hint named the exact question; it now names Grace only.'
+  - 'Dec 16: Grace''s reaction to a pitch named chest pain, which gave away F2; it now signals concern only.'
+  - 'Dec 16: Kevin''s reaction to a pitch said EHR integrations take forever, which hinted at F4; it is now a plain
+    buyer reaction.'
+  - 'Dec 16: F2 and T1 both had the trigger ''safety''; general safety questions now get F2''s partial, and T1 needs
+    symptoms inside refills.'
+  - 'Dec 16: F1''s trigger ''what takes the most time'' overlapped with F3''s nurse time; it was removed.'
+  - 'Dec 16: The 3.5-day refill turnaround moved to F1''s follow-up, so the baseline rewards listening.'
+  - 'Dec 16: The executive explanation said half the inbox is refills; it now says almost half, matching 46%.'

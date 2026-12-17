@@ -1,0 +1,89 @@
+# FDE game scenario format
+
+Every scenario is one YAML file. `src/<id>.yaml` is the source. `tools/build.py` checks it and writes:
+
+- `scenarios/<id>.yaml`: everything (public, hidden, answer_key). Game master only.
+- `scenarios/briefs/<id>.yaml`: the public part only. Safe to show the player.
+- `scenarios/index.yaml`: one row per scenario in the rotation, plus `sample_round`.
+
+## Version 2 (Dec 16)
+
+Version 2 only adds fields. Every version 1 field keeps its name, place and meaning, so a reader written for version 1
+still works. `schema_version` is now 2.
+
+### Header (unchanged, one addition)
+
+`id, title, vertical, tier, flavor, subskills, weak_areas, ask_matches_problem`.
+New, optional: `sample: true` marks the design doc's worked sample round (Meridian Mutual). It is not in the
+12-scenario rotation and does not count toward the lab split. `index.yaml` lists it under `sample_round`, not under
+`scenarios`.
+
+### public (unchanged)
+
+`company, situation, stated_ask, cast [{id, role}], public_numbers, question_budget, time_box_minutes`.
+
+### hidden.stakeholders[] (new optional fields)
+
+| Field | Meaning |
+|---|---|
+| `opening_line` | What they say when the player first addresses them. Never holds a hidden fact. |
+| `broad_answer` | Reply to a vague or "tell me everything" question: a sales-deck answer with no hidden fact. |
+| `redirect` | Reply when asked about something another stakeholder holds. Names the other person's role, never the fact. |
+| `red_herrings` | List of `{id, text, triggers, why_misleading}`. True but misleading details. Chasing one spends questions and pulls the design the wrong way. Never counts as a found fact. |
+
+Existing fields stay: `id, name, role, persona, goals, speaking_style, holds, if_pitched`, and where used
+`misbelief, refuses_numbers`.
+
+### hidden.facts[] and hidden.traps[] (new optional fields)
+
+| Field | Meaning |
+|---|---|
+| `triggers` | Unchanged: topics a question must touch to get the full fact. |
+| `partial` | `{triggers, text}`. A question on the right area that is too broad gets this answer: the shape of the problem, no number. It does not count as found. A sharper next question on the same topic gets the full fact. Partial triggers are never generic starter questions ("what does success look like", "what are your goals", "do you have data", "what worries you"); those get the person's `broad_answer`. |
+| `sample_questions` | 2 to 3 questions that get the full fact. For the referee and the GM. |
+| `follow_up` | `{triggers, text}`. Extra detail given only when the next question builds on this fact. Scored under Listening, not as a new fact. |
+| `requires` | Optional list of fact ids. The fact stays hidden until those are found. Used from tier 4 up to make question chains. |
+
+### hidden.curveball (new optional fields)
+
+Existing: `phase, fires, text, tests, good_recovery`. New:
+
+| Field | Meaning |
+|---|---|
+| `ripple` | What else the constraint breaks that a strong player notices without being told. |
+| `weak_recoveries` | Tempting re-plans that score 2 or less, each with why. |
+| `teammate_probe` | The question the teammate asks right after the re-plan. |
+
+### hidden.shifts[] (new)
+
+Changing variables. Each: `{id, phase, fires_when, text, changes, good_adjustment, tests}`.
+
+- `phase`: discovery, framing, decomposition or design.
+- `fires_when`: a plain condition, such as "after question 8" or "after the player names a first slice".
+- `text`: what the stakeholder or teammate says.
+- `changes`: which numbers or constraints are now different.
+- `good_adjustment`: what a 4 does with it.
+- `tests`: subskill ids, all from the scenario's own `subskills` list.
+
+Tier 2 has one mild shift and no live curveball (the curveball stays drill-only). Tier 3 and 4 have one or two shifts
+plus the curveball. Tier 5 has two, and at least one changes a number the player already wrote down.
+
+### answer_key (new optional fields)
+
+| Field | Meaning |
+|---|---|
+| `primary_metric.also_accept` | Other metrics that score full marks, with the condition for each. |
+| `discovery.ideal_path` | List of `{to, q, hits}`: a short question path that finds every critical fact. |
+| `discovery.par_questions` | Equals the number of steps in `ideal_path` (checked by the build). The path finds every critical fact. |
+| `discovery.common_misses` | Where players usually go wrong in discovery for this scenario. |
+| `playtest_notes` | What a playtest found and what was changed, dated. |
+
+Everything else in `answer_key` is unchanged.
+
+## Rules the build checks (added Dec 16, from prototype testing)
+
+- For one person, no trigger of one item (fact, partial, follow-up, red herring) may contain a trigger of another item, so one question cannot match two things. Two different people may share a question on purpose when their answers conflict (hc-revcycle-01, F1a and F1b).
+- Tool entries in `answer_key.design.tools` have only `name`, `access` and `note`. A note with a comma is quoted, so YAML does not turn the words after the comma into an empty key.
+- `hidden.executive` has `role` (the title, such as CFO) and `name` (such as Helen Ward) as separate fields. Before Dec 16 `role` held both.
+- `must_haves` are things the design card can show. The metric is graded on the problem card, so it is not a must-have.
+- In scenarios with 3 or more people, a `redirect` line should not name one colleague, since the right person depends on the question. Every scenario with 3 or more people now follows this (changed Dec 16), and the build checks it: a redirect that names another stakeholder fails.

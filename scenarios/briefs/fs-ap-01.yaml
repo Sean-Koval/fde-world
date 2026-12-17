@@ -1,0 +1,25 @@
+# Player brief for fs-ap-01. Safe to show the player.
+id: fs-ap-01
+title: Tessellate Industrial, accounts payable
+vertical: financial services
+tier: 5
+flavor: openai
+company: Tessellate Industrial, a made-up manufacturer with 3 plants.
+situation: The CFO wants the finance team to "run lean" and has heard competitors automate accounts payable end
+  to end.
+stated_ask: A fully autonomous AP agent - it reads invoices from the inbox, approves them, pays suppliers and handles
+  supplier emails, including bank detail changes.
+cast:
+- id: greg
+  role: CFO
+- id: sofia
+  role: Controller
+- id: dwayne
+  role: AP Manager
+- id: priya
+  role: IT Security Lead
+public_numbers:
+- 9,000 supplier invoices a month
+- AP team of 11
+question_budget: 8
+time_box_minutes: 60

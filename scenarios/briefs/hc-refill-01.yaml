@@ -1,0 +1,20 @@
+# Player brief for hc-refill-01. Safe to show the player.
+id: hc-refill-01
+title: Brightwater Family Clinics, patient portal messages
+vertical: healthcare
+tier: 2
+flavor: openai
+company: Brightwater Family Clinics, a made-up group of 14 primary care clinics.
+situation: Patients complain that portal messages go unanswered for days, and nurses say the inbox is drowning them.
+stated_ask: A chatbot on the patient portal that answers patient messages so nurses don't have to.
+cast:
+- id: grace
+  role: Director of Nursing
+- id: kevin
+  role: Practice Operations Manager
+public_numbers:
+- 38,000 portal messages a month
+- Nurses answer all portal messages
+- Patient satisfaction with messaging is the lowest score in the annual survey
+question_budget: 15
+time_box_minutes: 45
