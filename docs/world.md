@@ -153,3 +153,32 @@ lines and that complaints only use numbers from the public brief.
 
 The town mood (`game/src/core/town.js`) is 10 to 100: each business is worth 1 when fixed and 0.5 after a weak
 finish. It shows as the Town chip under the week chip, and flashes with a toast when it rises.
+
+## Blueprint Works (west zone)
+
+Walk off a west road end of the city. Files: `game/src/scenes/zone-works.js` (layout), `game/src/core/works.js`
+(rules and saved state, no DOM), `game/src/round/works.js` + `works.css` (the sheet, bus `hud:works`).
+Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
+
+- Layout (40 x 28 tiles): a paved campus with the Drafting Hall (door opens the sheet), the Test Rig (a wind tunnel
+  where packets of traffic stream through and now and then one drops; its console opens Find the Break), four blueprint
+  tables (one per level, covered until the level opens; star pips show progress) and Wren, the chief draftsperson
+  (six lines on AI system design). The way back is the path east; walking off the right edge returns you to the same
+  west road. The hall and the rig block only their ground base (walk-behind occluders), like the Yard's Switch House.
+- Draft and Test: 12 fictional customer briefs in 4 levels (Drafting basics, Load and trust, Regulated, Curveballs).
+  Each brief states requirements (live latency target, cost cap, documents, writes, approvals, untrusted input,
+  personal data, account-specific answers, public access, spikes, slow model, EU residency, audit, proof of quality).
+  The board has an 8-slot request path (order matters: users left, done right) and a 4-slot watch rail. Parts:
+  gateway, queue, batch worker, cache, router, PII redaction, injection filter, retriever, LLM call, human review,
+  tool write; rail: evals + monitoring, audit log, EU region lock, timeouts + fallback. Place by tap-then-tap, drag
+  (pointer events, works with touch), or keys (Enter on a part then a slot; Delete removes). Live meters show p95
+  latency and cents per request against the brief's targets.
+- Run traffic: the brief's events run one by one (normal day, spike, flood, timeout, two customers same words, personal
+  data, prompt injection, a write that matters, residency, audit, quality question, cost audit). Packets fly along the
+  path to DONE, or stop red at the part that failed. Each break names the weakness and the principle. Stars by distinct
+  weaknesses: none 3, one 2, more 1. A level opens when two briefs of the level before have 2+ stars. Level 4 briefs
+  drop a curveball (a new requirement) once enough parts are placed, or before the first run.
+- Find the Break: four seeded cases, each a working design with one part removed, misplaced or added where it hurts,
+  and an incident. Pick the part that fails first (often not the missing one). 3 of 4 clears it.
+- Saved in `fdeg2.works` (best stars per brief, Find the Break tries); both games count toward System design on the
+  skill map (practice kind `works`). Test hook: `window.__works`.
