@@ -1,7 +1,7 @@
 // The client team's room, shown in the top band during an engagement. Reacts to round:speaker, round:phase, fx.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
-import { A, frame, originOf, ensurePerson } from '../world/assets.js';
+import { A, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
@@ -97,7 +97,7 @@ export class OfficeScene extends Phaser.Scene {
       }
     }
     // the player stands just inside the door
-    const pk = ensurePerson(this, 'ppl_player', A.people.PLAYER_SPEC);
+    const pk = ensurePlayer(this);
     this.player = this.add.sprite(PLAYER_SPOT.x, PLAYER_SPOT.y, pk, 0).setOrigin(0.5, 1).setDepth(PLAYER_SPOT.y);
     this.player.play(`${pk}_idle_up`);
     this.pkey = pk;

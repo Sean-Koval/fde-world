@@ -6,6 +6,7 @@ import { SET, saveSettings } from './settings.js';
 import { PRO, TIERS, savePro, _reload, isUnlocked } from './progress.js';
 import { today } from './text.js';
 import { DRILL_KINDS, drillScore } from './drills.js';
+import { PROFILE, saveProfile, cleanName, cleanLook } from './profile.js';
 
 export const TITLES = ['Associate FDE', 'FDE', 'Senior FDE', 'Staff FDE', 'Principal FDE'];
 export const titleOf = tier => TITLES[Math.max(1, Math.min(5, tier || 2)) - 1];
@@ -116,7 +117,7 @@ export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 export const SAVE_APP = 'fde-world';
 export function exportSave() {
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round: store.get('round', null) };
+    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null };
 }
 export const exportText = () => JSON.stringify(exportSave(), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -130,6 +131,7 @@ function cleanHist(h) {
     fin: cleanScores(h.fin, DIMK), weak: cleanScores(h.weak, WEAKK), af: num(h.af, 0, 0, 20), mode: h.mode === 'claude' ? 'claude' : 'scripted', judged: !!h.judged, take: str(h.take, 600) };
   if (h.self && typeof h.self === 'object') e.self = cleanScores(h.self, DIMK);
   if (Number.isFinite(+h.at)) e.at = +h.at;
+  e.imp = true; // loaded from a save file: kept for your history, but it doesn't score on the team board
   if (h.dbf && typeof h.dbf === 'object') {
     const g = {}; if (h.dbf.gap && typeof h.dbf.gap === 'object') DIMK.forEach(k => { if (typeof h.dbf.gap[k] === 'string') g[k] = str(h.dbf.gap[k], 400); });
     e.dbf = { gap: g, afs: Array.isArray(h.dbf.afs) ? h.dbf.afs.map(x => str(x, 300)).slice(0, 6) : [], flags: Array.isArray(h.dbf.flags) ? h.dbf.flags.map(x => str(x, 200)).slice(0, 8) : [],
@@ -143,7 +145,7 @@ function cleanDrill(d) {
   if (!d || typeof d !== 'object' || !DRILL_KINDS.some(k => k.id === d.kind) || !DATE.test(d.date)) return null;
   const total = num(d.total, 0, 0, 20), correct = num(d.correct, 0, 0, total);
   return { kind: d.kind, seed: num(d.seed, 1, 0, 4294967295), date: d.date, at: num(d.at, 0, 0, 1e15), correct, total, score: drillScore(correct, total),
-    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [] };
+    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], imp: true };
 }
 // Parse and validate a save file. Returns {ok, error?, data?, summary?}. Does not write anything.
 export function parseSave(text) {
@@ -156,13 +158,15 @@ export function parseSave(text) {
   if (s.look === 'pixel' || s.look === 'calm') settings.look = s.look;
   if (s.mode === 'claude' || s.mode === 'scripted') settings.mode = s.mode;
   for (const k of ['sound', 'reducedMotion', 'fast', 'testing', 'curveT2', 'practiceAll']) if (typeof s[k] === 'boolean') settings[k] = s[k];
-  return { ok: true, data: { pro, drills, settings }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, exported: str(o.exported, 40) } };
+  const pf = o.profile && typeof o.profile === 'object' && cleanName(o.profile.name) ? { name: cleanName(o.profile.name), look: cleanLook(o.profile.look), board: o.profile.board !== false } : null;
+  return { ok: true, data: { pro, drills, settings, profile: pf }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, exported: str(o.exported, 40) } };
 }
 // Replace progress, drills and settings with a parsed save. The round in progress is left alone.
 export function importSave(text) {
   const r = parseSave(text); if (!r.ok) return r;
   store.set('pro', r.data.pro); store.set('drills', r.data.drills);
   Object.assign(SET, r.data.settings); saveSettings();
+  if (r.data.profile && !PROFILE.p) saveProfile(r.data.profile);
   loadDrills(); _reload();
   return r;
 }

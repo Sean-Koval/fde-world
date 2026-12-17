@@ -40,6 +40,7 @@ export async function loadUIArt(root) {
 export const icon = (name, alt = '') => UI.urls[name] ? `<img class="ic" src="${UI.urls[name]}" alt="${esc(alt)}" aria-hidden="${alt ? 'false' : 'true'}">` : '';
 
 // ---------- portraits: ART's people.js if present, else initials ----------
+import { playerSpec } from '../core/profile.js';
 const PEOPLE = import.meta.glob('../art/people.js');
 export const People = { mod: null };
 export async function loadPeople() {
@@ -50,7 +51,7 @@ export async function loadPeople() {
 }
 export function specFor(sc, id, role, exec) {
   const m = People.mod; if (!m) return null;
-  try { if (id === 'me') return m.PLAYER_SPEC; return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
+  try { if (id === 'me') return playerSpec(m.PLAYER_SPEC); return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
 }
 const PAL = ['#c0504d', '#4f81bd', '#9bbb59', '#8064a2', '#4bacc6', '#f79646', '#2c8c7c', '#b5651d'];
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

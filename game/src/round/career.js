@@ -11,8 +11,11 @@ import { DRILL_KINDS, kindOf, makeDrill, gradeAnswer } from '../core/drills.js';
 import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, streak, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills } from '../core/career.js';
 import { $, $$, sfx, fx, icon } from './dom.js';
+import { profileHTML, bindProfile, teamHTML, bindTeam } from './team.js';
+import { onTeam, syncSoon } from '../core/team.js';
+import { hasProfile } from '../core/profile.js';
 
-export const TABS = [['overview', 'Career'], ['skills', 'Skills'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
+export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['skills', 'Skills'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
 const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane']];
 const vcls = v => /strong hire/i.test(v) ? 'g2' : /^hire/i.test(v) ? 'g1' : /lean hire/i.test(v) ? 'm' : v ? 'b' : '';
 const lvBar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -41,12 +44,24 @@ export function openCareer(C, tab) {
     $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); if (b.dataset.crtab !== 'history') C.histSel = null; openCareer(C, b.dataset.crtab); });
     bindTab(C, tab, pane);
   });
+  // The team board fills in and changes live; redraw just the tab body while it is showing.
+  if (C.tmOff) { C.tmOff(); C.tmOff = null; }
+  if (tab === 'team') C.tmOff = onTeam(() => redrawBody(C, 'team'));
+}
+function redrawBody(C, tab) {
+  const body = typeof document !== 'undefined' && document.getElementById('crBody');
+  if (!body || C.sheet !== 'career' || C.crTab !== tab) { if (C.tmOff) { C.tmOff(); C.tmOff = null; } return; }
+  const y = body.closest('.pane') ? body.closest('.pane').scrollTop : 0;
+  body.innerHTML = tabHTML(C, tab); bindTab(C, tab, body.closest('.pane') || body);
+  if (body.closest('.pane')) body.closest('.pane').scrollTop = y;
 }
 function tabHTML(C, tab) {
   if (tab === 'skills') return skillsHTML();
   if (tab === 'history') return historyHTML(C);
   if (tab === 'drills') return drillsHTML(C);
   if (tab === 'save') return saveHTML(C);
+  if (tab === 'profile') return profileHTML(C);
+  if (tab === 'team') return teamHTML(C);
   return overviewHTML(C);
 }
 function bindTab(C, tab, pane) {
@@ -54,6 +69,8 @@ function bindTab(C, tab, pane) {
   else if (tab === 'history') bindHistory(C, pane);
   else if (tab === 'drills') bindDrills(C, pane);
   else if (tab === 'save') bindSave(C, pane);
+  else if (tab === 'profile') bindProfile(C, pane, () => redrawBody(C, 'profile'));
+  else if (tab === 'team') bindTeam(C, pane, () => redrawBody(C, 'team'));
   else if (tab === 'skills') $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
 }
 
@@ -188,7 +205,7 @@ function finishDrill(C) {
     const before = skillMap().find(s => s.id === (kindOf(st.d.kind) || {}).skill);
     recordDrill(st.d, ok, st.d.questions.length, { misses: st.d.questions.filter((q, k) => !st.res[k].ok).map(q => q.id) });
     const after = skillMap().find(s => s.id === (kindOf(st.d.kind) || {}).skill);
-    st.recorded = true;
+    st.recorded = true; syncSoon();
     if (ok === st.d.questions.length) fx('confetti');
     if (before && after && after.level > before.level) { sfx('levelup'); C.toast(`${after.label}: level ${after.level}, ${LEVELS[after.level]}`); }
   }
@@ -267,7 +284,7 @@ function bindSave(C, pane) {
     if (!armed) { armed = true; load.textContent = `Tap again: replace your ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'}`; load.classList.add('danger'); return; }
     const r = importSave(inp.value.trim());
     if (!r.ok) { msg.innerHTML = `<span class="cr-bad">${esc(r.error)}</span>`; return; }
-    C.drill = null; store.del('drill'); C.histSel = null; C.mapSel = null;
+    C.drill = null; store.del('drill'); C.histSel = null; C.mapSel = null; C.draft = null; C.pcache = {}; syncSoon();
     sfx('success'); C.toast(`Loaded: tier ${r.summary.tier}, ${r.summary.rounds} rounds, ${r.summary.drills} drills`);
     if (!C.R && !C.locked) C.render();
     openCareer(C, 'overview');
@@ -280,7 +297,9 @@ export function afterRound(C, { badgesBefore }) {
   const now = badges().filter(b => b.got).map(b => b.id), fresh = now.filter(id => !badgesBefore.includes(id));
   const msgs = [];
   if (fresh.length) { const b = badges().filter(x => fresh.includes(x.id)).map(x => x.label); msgs.push(`Badge${b.length > 1 ? 's' : ''}: ${b.join(', ')}`); }
+  if (!hasProfile()) msgs.push('Make your FDE in Career › Profile to join the team board');
   msgs.forEach((m, k) => setTimeout(() => C.toast(m), 2600 * (k + 1)));
+  syncSoon();
   offerDrill(C);
 }
 export function offerDrill(C) {
