@@ -218,9 +218,13 @@ export function fireCurve(C) {
   R.curve = 1; R.curveAt = R.act; R.planBefore = JSON.parse(JSON.stringify(R.plan)); C.save();
   showCurve(C);
 }
+// The envelope for a curveball: it flies in, the wax seal breaks, the flap opens and the letter slides out (CSS only).
+function mailHTML() {
+  return '<div class="rd-mail" aria-hidden="true"><div class="back"></div><div class="paper"><i></i><i></i><i></i></div><div class="front"></div><div class="flap"></div><div class="seal"></div></div>';
+}
 export function showCurve(C) {
   const cb = C.sc.curveball; sfx('alert'); fx('curveball');
-  const env = UI.urls.envelope ? `<img class="envbox" src="${UI.urls.envelope}" alt="">` : '<span class="envbox css"></span>';
+  const env = mailHTML();
   C.overlay(`<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
     <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg('curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 12px">${esc(cb.text)}</p><p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
@@ -269,7 +273,7 @@ export function fireCurve2(C) {
 }
 export function showCurve2(C) {
   const c2 = C.sc.curveball2, p = person(C.sc, 'curve2'); sfx('alert'); fx('curveball');
-  const env = UI.urls.envelope ? `<img class="envbox" src="${UI.urls.envelope}" alt="">` : '<span class="envbox css"></span>';
+  const env = mailHTML();
   C.overlay(`<div class="rd-env" role="dialog" aria-modal="true" aria-label="New requirement">${env}<div class="frame letter">
     <div class="tag">A new requirement, mid-build</div><div class="from">${C.portraitImg(p.id, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 12px">${esc(c2.text)}</p><p class="mute" style="font-size:13px">Change the design to meet it, and check what else it breaks. The re-design clock is running: three minutes is good.</p>

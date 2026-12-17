@@ -72,17 +72,89 @@ export function levelUp(scene) {
 }
 
 const EMOTE = { new_fact: 'emote_new', vague: 'emote_vague', think: 'emote_think', lean_in: 'emote_happy', pitched: 'emote_angry', redirect: 'emote_vague', happy: 'emote_happy' };
+
+// small textures drawn once: a speech bubble with 1-3 dots (someone is answering) and a burst ring
+function ensureFxTextures(scene) {
+  if (!scene.textures.exists('fx_talk1')) {
+    for (let n = 1; n <= 3; n++) {
+      const [c, ctx] = makeCanvas(17, 13);
+      ctx.fillStyle = '#0b0c14';
+      ctx.fillRect(2, 0, 13, 1); ctx.fillRect(2, 9, 13, 1); ctx.fillRect(1, 1, 1, 8); ctx.fillRect(15, 1, 1, 8);
+      ctx.fillRect(0, 2, 1, 6); ctx.fillRect(16, 2, 1, 6);
+      ctx.fillStyle = '#f4f1e8'; ctx.fillRect(2, 1, 13, 8); ctx.fillRect(1, 2, 15, 6);
+      ctx.fillStyle = '#d8d2c0'; ctx.fillRect(2, 8, 13, 1);
+      // tail
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(4, 10, 3, 1); ctx.fillRect(4, 11, 2, 1); ctx.fillRect(4, 12, 1, 1);
+      ctx.fillStyle = '#f4f1e8'; ctx.fillRect(5, 9, 2, 1); ctx.fillRect(5, 10, 1, 1);
+      ctx.fillStyle = '#1d1a24';
+      for (let i = 0; i < n; i++) ctx.fillRect(4 + i * 4, 4, 2, 2);
+      scene.textures.addCanvas('fx_talk' + n, c);
+    }
+  }
+  if (!scene.textures.exists('fx_ring')) {
+    const [c, ctx] = makeCanvas(24, 24);
+    ctx.fillStyle = '#f2c14e';
+    for (let a = 0; a < 64; a++) { const t = a / 64 * Math.PI * 2; ctx.fillRect(Math.round(11.5 + Math.cos(t) * 10), Math.round(11.5 + Math.sin(t) * 10), 1, 1); }
+    ctx.fillStyle = '#fff2b0';
+    for (let a = 0; a < 8; a++) { const t = a / 8 * Math.PI * 2; ctx.fillRect(Math.round(11 + Math.cos(t) * 11), Math.round(11 + Math.sin(t) * 11), 2, 2); }
+    scene.textures.addCanvas('fx_ring', c);
+  }
+}
+
+// a found fact: ring burst at the head and a "+FINDING" tag that floats up
+export function reveal(scene, x, y) {
+  ensureFxTextures(scene);
+  const key = textTexture(scene, 'fx_txt_finding', '+FINDING', { color: '#f2c14e' });
+  const t = scene.add.image(x, y - 6, key).setDepth(FX_DEPTH).setAlpha(0);
+  if (world.reducedMotion) { t.setAlpha(1); scene.time.delayedCall(900, () => t.destroy()); return; }
+  const ring = scene.add.image(x, y, 'fx_ring').setDepth(FX_DEPTH - 2).setScale(0.3).setBlendMode('ADD');
+  scene.tweens.add({ targets: ring, scale: 2.2, alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+  scene.tweens.add({ targets: t, y: y - 20, alpha: { from: 0, to: 1 }, duration: 380, ease: 'Back.easeOut',
+    onComplete: () => scene.tweens.add({ targets: t, y: y - 26, alpha: 0, delay: 650, duration: 320, onComplete: () => t.destroy() }) });
+  sparkle(scene, x, y, 8);
+}
+
 export function emote(scene, target, state, ms = 1800) {
+  if (state === 'talk') return talkBubble(scene, target, ms === 1800 ? 2600 : ms);
   const name = EMOTE[state];
   if (!name) return null;
   const f = frame('ui', name); if (!f) return null;
-  if (target._emote) { target._emote.destroy(); target._emote = null; }
+  clearEmote(target);
   const img = scene.add.image(target.x, target.y - 36, f.key, f.frame).setOrigin(0.5, 1).setDepth(FX_DEPTH - 1);
   target._emote = img;
-  if (!world.reducedMotion) { img.setScale(0.2); scene.tweens.add({ targets: img, scale: 1, duration: 180, ease: 'Back.easeOut' }); }
+  if (!world.reducedMotion) {
+    img.setScale(0.2);
+    scene.tweens.add({ targets: img, scale: 1, duration: 180, ease: 'Back.easeOut',
+      onComplete: () => { if (state === 'new_fact') scene.tweens.add({ targets: img, scaleY: 0.86, scaleX: 1.12, duration: 90, yoyo: true, repeat: 1 }); } });
+  }
+  if (state === 'new_fact') reveal(scene, target.x, target.y - 44);
   scene.time.delayedCall(ms, () => {
     if (target._emote !== img) return;
     scene.tweens.add({ targets: img, alpha: 0, duration: 200, onComplete: () => { img.destroy(); if (target._emote === img) target._emote = null; } });
+  });
+  return img;
+}
+
+function clearEmote(target) {
+  if (target._emoteTimer) { target._emoteTimer.remove(); target._emoteTimer = null; }
+  if (target._emote) { target._emote.destroy(); target._emote = null; }
+}
+
+// "..." bubble while someone answers; the dots count up so it reads as typing
+function talkBubble(scene, target, ms) {
+  ensureFxTextures(scene);
+  clearEmote(target);
+  const img = scene.add.image(target.x, target.y - 36, 'fx_talk3').setOrigin(0.5, 1).setDepth(FX_DEPTH - 1);
+  target._emote = img;
+  if (!world.reducedMotion) {
+    let n = 0;
+    target._emoteTimer = scene.time.addEvent({ delay: 220, loop: true, callback: () => { n = (n % 3) + 1; if (img.active) img.setTexture('fx_talk' + n); } });
+    img.setScale(0.3); scene.tweens.add({ targets: img, scale: 1, duration: 140, ease: 'Back.easeOut' });
+  }
+  scene.time.delayedCall(ms, () => {
+    if (target._emote !== img) return;
+    if (target._emoteTimer) { target._emoteTimer.remove(); target._emoteTimer = null; }
+    scene.tweens.add({ targets: img, alpha: 0, duration: 160, onComplete: () => { img.destroy(); if (target._emote === img) target._emote = null; } });
   });
   return img;
 }
