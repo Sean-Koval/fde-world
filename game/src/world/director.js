@@ -51,9 +51,42 @@ export function initDirector(game, hud) {
     await hud.iris('open');
   }));
 
+  // Side zones past the city's road ends. The city sleeps while you're out there, like it does for an office.
+  const stopZone = () => {
+    if (game.scene.isActive('Zone') || game.scene.isPaused('Zone') || game.scene.isSleeping('Zone')) game.scene.stop('Zone');
+    document.body.classList.remove('in-zone');
+  };
+  bus.on('zone:enter', queue(async ({ id } = {}) => {
+    world.hud?.gameMenu?.close?.();
+    world.hud?.hidePrompt?.();
+    if (world.look !== 'calm') await hud.iris('close', null, null, 320);
+    if (game.scene.isActive('City')) game.scene.sleep('City');
+    stopZone();
+    document.body.classList.add('in-zone');
+    world.mode = 'zone';
+    await refresh();
+    game.scene.start('Zone', { id });
+    await nextFrame();
+    await hud.iris('open');
+  }));
+  bus.on('zone:leave', queue(async ({ id } = {}) => {
+    if (world.mode !== 'zone') return;
+    world.hud?.hidePrompt?.();
+    if (world.look !== 'calm') await hud.iris('close', null, null, 320);
+    stopZone();
+    world.mode = 'city';
+    await refresh();
+    const city = game.scene.getScene('City');
+    if (game.scene.isSleeping('City') || game.scene.isPaused('City')) game.scene.wake('City');
+    city?.arriveFromZone?.(id);
+    await nextFrame();
+    await hud.iris('open');
+  }));
+
   // Last-resort way out: whatever state the door, office or iris is in, put the player back in the city.
   bus.on('world:rescue', queue(async ({ scenarioId, placed } = {}) => {
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
+    stopZone();
     document.body.classList.remove('in-round');
     world.paused = false;
     await refresh();
@@ -75,7 +108,7 @@ export function initDirector(game, hud) {
     if (!calm && !game.loop.running) { game.loop.wake(); refresh(); }
     setMusicMode(calm ? 'off' : world.mode === 'office' ? 'office' : 'city');
     // A scene that hasn't been built yet has nothing to apply to; one failing must not stop the other.
-    for (const k of ['City', 'Office']) {
+    for (const k of ['City', 'Office', 'Zone']) {
       const sc = game.scene.getScene(k);
       if (!sc || !sc.sys?.settings || sc.sys.settings.status < Phaser.Scenes.CREATING) continue;
       try { sc.applyMotion?.(); } catch (e) { console.warn('[world] applyMotion', k, e); }

@@ -11,6 +11,7 @@ import { sfx } from '../audio/audio.js';
 import { makeCanvas, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signLines } from '../world/pixelfont.js';
 import * as FX from '../world/fx.js';
+import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 
 const NIGHT_DEPTH = 9000;
 const WALK = 74, RUN = 128;
@@ -31,6 +32,7 @@ export class CityScene extends Phaser.Scene {
     this.buildBuildings();
     this.buildProps();
     this.buildDistrictSigns();
+    this.buildEdges();
     this.buildGrid();
     this.buildPlayer();
     this.buildCamera();
@@ -139,6 +141,127 @@ export class CityScene extends Phaser.Scene {
     lot.sign = this.add.image(Math.round(sx), Math.round(bottomY), key).setOrigin(0.5, 1).setDepth(lot.depth + 0.4);
     lot.signTop = bottomY - bh - 2;
   }
+  // ------------------------------------------------------------------ edges and side zones
+  // Every road runs off the map. Paint where each one leads on the road itself (no props, so nothing to collide),
+  // and stand a map sign by HQ that opens the World Map.
+  buildEdges() {
+    const g = this.city.ground;
+    const roadAt = (x, y) => !!g[y]?.[x]?.startsWith('road');
+    const ends = [];
+    for (let x = 0; x < W; x++) if (roadAt(x, 0) && !roadAt(x - 1, 0)) ends.push({ dir: 'north', x: x + 1.5, y: 1.6 });
+    for (let x = 0; x < W; x++) if (roadAt(x, H - 1) && !roadAt(x - 1, H - 1)) ends.push({ dir: 'south', x: x + 1.5, y: H - 1.6 });
+    for (let y = 0; y < H; y++) if (roadAt(0, y) && !roadAt(0, y - 1)) ends.push({ dir: 'west', x: 1.6, y: y + 1.5 });
+    for (let y = 0; y < H; y++) if (roadAt(W - 1, y) && !roadAt(W - 1, y - 1)) ends.push({ dir: 'east', x: W - 1.6, y: y + 1.5 });
+    this.edgeEnds = ends;
+    for (const e of ends) {
+      const z = zoneByDir(e.dir); if (!z) continue;
+      const key = `edge_${z.id}`;
+      const label = z.short;
+      if (!this.textures.exists(key)) {
+        const w = Math.max(textWidth(label), 9) + 6, h = 16;
+        const [c, ctx] = makeCanvas(w, h);
+        const ink = z.open ? 'rgba(244,241,232,0.85)' : 'rgba(244,241,232,0.45)';
+        // a chunky arrow, then the zone's name, like road paint
+        const ax = Math.floor(w / 2);
+        ctx.fillStyle = ink;
+        const tri = (pts) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const q of pts.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fill(); };
+        if (e.dir === 'north') tri([[ax, 0], [ax + 4, 5], [ax - 4, 5]]);
+        if (e.dir === 'south') tri([[ax, 6], [ax + 4, 1], [ax - 4, 1]]);
+        if (e.dir === 'west') tri([[ax - 5, 3], [ax, 0], [ax, 6]]);
+        if (e.dir === 'east') tri([[ax + 5, 3], [ax, 0], [ax, 6]]);
+        drawText(ctx, label, Math.floor((w - textWidth(label)) / 2), 9, ink);
+        this.textures.addCanvas(key, c);
+      }
+      this.add.image(Math.round(e.x * T), Math.round(e.y * T), key).setOrigin(0.5).setDepth(-9);
+    }
+    this.buildMapSign();
+  }
+  buildMapSign() {
+    const hq = this.lots.find(l => l.kind === 'hq'); if (!hq) return;
+    const key = 'map_sign';
+    if (!this.textures.exists(key)) {
+      const w = 22, h = 28;
+      const [c, ctx] = makeCanvas(w, h);
+      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(4, 17, 2, 11); ctx.fillRect(16, 17, 2, 11); // legs
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, w, 19);
+      ctx.fillStyle = '#e9dcb8'; ctx.fillRect(1, 1, w - 2, 17);
+      ctx.fillStyle = '#c86b3c'; ctx.fillRect(1, 1, w - 2, 6);
+      drawText(ctx, 'MAP', 5, 1, '#f4f1e8');
+      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire
+      ctx.fillStyle = '#8a8798'; ctx.fillRect(3, 12, 16, 1); ctx.fillRect(7, 8, 1, 9); ctx.fillRect(14, 8, 1, 9);
+      ctx.fillStyle = '#f2c14e'; ctx.fillRect(10, 13, 2, 2);
+      ctx.fillStyle = '#7fa8e8'; ctx.fillRect(6, 8, 3, 1);
+      this.textures.addCanvas(key, c);
+    }
+    const g = this.city.ground;
+    const clear = (x, y) => {
+      for (const [px, py] of [[x - 9, y - 2], [x + 9, y - 2], [x, y + 8]]) {
+        const n = g[Math.floor(py / T)]?.[Math.floor(px / T)];
+        if (!n || n.startsWith('road') || n.startsWith('crosswalk') || SOLID_TILES.has(n)) return false;
+      }
+      for (const p of this.city.props) if (Math.abs(p.x - x) < 22 && Math.abs(p.y - y) < 20) return false;
+      for (const r of this.blockRects) if (x + 12 > r.x && x - 12 < r.x + r.w && y + 10 > r.y && y - 22 < r.y + r.h) return false;
+      for (const l of this.lots) if (l.stand && Math.abs(l.stand.x - x) < 20 && Math.abs(l.stand.y - y) < 18) return false;
+      return true;
+    };
+    const cands = [[40, 20], [-40, 20], [44, 34], [-44, 34], [56, 18], [-56, 18], [30, 46], [-30, 46], [64, 40], [-64, 40], [80, 24], [-80, 24]];
+    let at = null;
+    for (const [dx, dy] of cands) { const x = Math.round(hq.stand.x + dx), y = Math.round(hq.stand.y + dy); if (clear(x, y)) { at = { x, y }; break; } }
+    if (!at) { console.warn('[world] no clear spot for the map sign'); return; }
+    this.add.image(at.x, at.y, key).setOrigin(0.5, 1).setDepth(at.y);
+    this.addStatic(at.x - 9, at.y - 4, 18, 4);
+    this.mapSign = { kind: 'mapsign', id: 'mapsign', door: { x: at.x, y: at.y + 2 }, stand: { x: at.x, y: at.y + 12 }, signTop: at.y - 30 };
+  }
+  // Walking off a road end: the open zone takes you in; the others say they're still being built.
+  checkEdges(dt) {
+    this.edgeCool = Math.max(0, (this.edgeCool || 0) - dt);
+    if (this.edgeCool > 0 || world.paused) return;
+    const p = this.player, v = p.body.velocity;
+    let dir = null;
+    if (p.y < 22 && v.y < -4) dir = 'north';
+    else if (p.y > H * T - 4 && v.y > 4) dir = 'south';
+    else if (p.x < 10 && v.x < -4) dir = 'west';
+    else if (p.x > W * T - 10 && v.x > 4) dir = 'east';
+    if (!dir) return;
+    const z = zoneByDir(dir); if (!z) return;
+    if (z.open) { this.enterZone(z); return; }
+    this.edgeCool = 3;
+    sfx('blip');
+    world.hud?.toast(`${z.name} is still being built. The map sign by HQ shows what's coming.`, 3200);
+    const push = { north: [0, 14], south: [0, -14], west: [14, 0], east: [-14, 0] }[dir];
+    this.cancelPath();
+    p.body.reset(p.x + push[0], p.y + push[1]);
+  }
+  enterZone(z) {
+    if (this.state !== 'city') return;
+    const p = this.player;
+    this.state = 'zone'; world.mode = 'transition';
+    this.cancelPath(); world.hud?.hidePrompt(); world.hud?.setArrow(null);
+    p.body.setVelocity(0, 0);
+    this.zoneExit = { id: z.id, x: p.x };
+    store.set('fdeg2.world.pos', { x: p.x, y: 3 * T + 10, facing: 'down' });
+    sfx('whoosh');
+    bus.emit('zone:enter', { id: z.id });
+  }
+  arriveFromZone(id) {
+    const p = this.player; if (!p) return;
+    const z = zoneById(id) || zoneById('spire');
+    let x = this.zoneExit?.x;
+    if (x == null) { const ends = (this.edgeEnds || []).filter(e => e.dir === z.dir); x = ends.length ? ends[0].x * T : W * T / 2; }
+    // land on the road just inside the edge, on a tile you can stand on
+    let tx = Math.floor(x / T); const ty = 3;
+    const ok = (a, b) => this.grid?.walkable(a, b);
+    for (let r = 0; r < 6 && !ok(tx, ty); r++) { if (ok(tx - r, ty)) { tx -= r; break; } if (ok(tx + r, ty)) { tx += r; break; } }
+    this.tweens.killTweensOf(p); p.setAlpha(1);
+    p.body.reset(tx * T + 8, ty * T + 10);
+    this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
+    this.cameras.main.centerOn(p.x, p.y);
+    this.input.keyboard.resetKeys();
+    this.state = 'city'; world.mode = 'city';
+    this.edgeCool = 1;
+    this.refreshProgress();
+  }
+
   buildProps() {
     const fountainFrames = [];
     for (const p of this.city.props) {
@@ -387,6 +510,7 @@ export class CityScene extends Phaser.Scene {
       this.animatePlayer(vx, vy, tx, ty, dt, run);
       this.pushOutOfCars();
       this.checkDoors();
+      this.checkEdges(dt);
     } else {
       body.setVelocity(0, 0);
     }
@@ -533,9 +657,12 @@ export class CityScene extends Phaser.Scene {
       const dx = p.x - lot.door.x, dy = p.y - lot.door.y;
       if (Math.abs(dx) < 17 && dy > -2 && dy < 26) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
     }
+    const m = this.mapSign;
+    if (m) { const dx = p.x - m.door.x, dy = p.y - m.door.y; if (Math.abs(dx) < 15 && dy > -4 && dy < 22) { const d = Math.abs(dx) + Math.abs(dy - 8); if (d < bd) { bd = d; best = m; } } }
     if (best !== this.active) { this.active = best; if (best) sfx('pop'); }
   }
   lotInfo(lot) {
+    if (lot.kind === 'mapsign') return { title: 'World map', status: 'The city, and the zones past the ends of its roads.', cls: 'ok' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weekly ? `Home base. This week: ${this.weekly.company.company}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
@@ -549,6 +676,7 @@ export class CityScene extends Phaser.Scene {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
+    if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
     if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weekly ? `Your team is out on client work. This week's engagement is ${this.weekly.company.company}.` : 'Your team is out on client work.'); return; }
     if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} is a tier ${lot.company.tier} engagement. Clear a tier ${Math.max(1, lot.company.tier - 1)} engagement to unlock it.`, 3600); FX.shake(this, 100, 0.002); return; }
     this.enterDoor(lot);

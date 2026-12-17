@@ -1,0 +1,90 @@
+// The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
+import './ls-mock.mjs';
+import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine } from '../../game/src/core/tower.js';
+import { DRILL_KINDS } from '../../game/src/core/drills.js';
+import { DRILLS, loadDrills } from '../../game/src/core/career.js';
+import { ZONES } from '../../game/src/world/zones.js';
+
+// Answer the current question right or wrong, without looking at how it's graded.
+function respond(q, right) {
+  if (q.kind === 'mc') return right ? q.answer : (q.answer + 1) % q.options.length;
+  if (right) return String(q.answer);
+  return String(Number(q.answer) * 3 + 1000);
+}
+
+export async function run(assert) {
+  let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+  resetTower(); loadDrills();
+  ok(TOP === 12 && FLOORS.length === 12, '12 floors');
+  ok(FLOORS.filter(f => f.boss).map(f => f.n).join() === '4,8,12', 'every fourth floor is a boss');
+  const kinds = new Set(DRILL_KINDS.map(k => k.id));
+  for (const f of FLOORS) {
+    if (f.boss) ok(f.kinds.length === 4 && f.kinds.every(k => kinds.has(k)) && new Set(f.kinds).size >= 3, `boss ${f.n} mixes known drill kinds`);
+    else ok(kinds.has(f.kind), `floor ${f.n} uses a known drill kind`);
+  }
+  ok(ZONES.filter(z => z.open).map(z => z.id).join() === 'spire', 'only the Spire is open');
+  ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
+
+  // every floor builds 4 answerable questions for many seeds; boss questions never point at a table they don't show
+  for (const f of FLOORS) for (let s = 1; s < 40; s++) {
+    const fq = floorQuestions(f.n, s * 7717);
+    assert.equal(fq.questions.length, 4, `floor ${f.n} seed ${s}: 4 questions`);
+    for (const q of fq.questions) {
+      assert.ok(q.prompt && q.explain, 'prompt and explanation');
+      if (/table/i.test(q.prompt) && f.boss) assert.ok(q.table, `boss floor ${f.n} question mentions a table and shows one: ${q.prompt.slice(0, 60)}`);
+      if (f.boss) assert.ok(!/^Same table/.test(q.prompt), 'boss floors never say "Same table"');
+    }
+    n++;
+  }
+
+  // only floor 1 at the start
+  ok(canClimb(1) && !canClimb(2) && nextFloor() === 1, 'floor 1 open, 2 locked');
+  ok(/Start on floor 1/.test(towerLine()), 'tower line at the start');
+  ok(startFloor(2) === null, 'cannot start a locked floor');
+
+  // 2 of 4 fails the floor
+  startFloor(1);
+  for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i < 2)); var last = nextQuestion(); }
+  ok(last && last.ok === 2 && !last.cleared && TOWER.top === 0, '2 of 4 does not clear');
+  ok(!canClimb(2), 'floor 2 still locked');
+  leaveRun();
+  const hist0 = DRILLS.hist.length;
+
+  // 3 of 4 clears, opens floor 2, records a drill on the skill map
+  startFloor(1);
+  for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i !== 1)); last = nextQuestion(); }
+  ok(last.cleared && last.firstClear && last.ok === 3 && TOWER.top === 1, `${CLEAR_AT} of 4 clears floor 1`);
+  ok(canClimb(2) && !canClimb(3), 'floor 2 opens, 3 stays locked');
+  ok(DRILLS.hist.length === hist0 + 1, 'a normal floor counts as a drill');
+  ok(finishRun().firstClear === false, 'finishing again changes nothing');
+  leaveRun();
+
+  // clearing again is not a first clear, and keeps the best
+  startFloor(1);
+  for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
+  ok(last.cleared && !last.firstClear && TOWER.best[1] === 4, 'second clear is practice; best is 4');
+  leaveRun();
+
+  // a run survives a reload, mid-question
+  startFloor(2);
+  const r0 = currentRun(); answerRun(respond(r0.questions[0], true));
+  loadTower();
+  const r1 = currentRun();
+  ok(r1 && r1.n === 2 && r1.res.length === 1 && r1.questions[0].prompt === r0.questions[0].prompt, 'a floor in progress survives a reload');
+  ok(answerRun(respond(r1.questions[0], true)) === null, 'cannot answer the same question twice');
+  leaveRun();
+
+  // the questions change between tries
+  const a = (startFloor(2), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
+  const b = (startFloor(2), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
+  ok(a !== b, 'a new try gets new questions');
+
+  // boss floors don't record a drill
+  TOWER.top = 3; const h = DRILLS.hist.length;
+  startFloor(4);
+  for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
+  ok(last.cleared && TOWER.top === 4 && DRILLS.hist.length === h, 'boss clears without touching the skill map');
+  leaveRun();
+  return n;
+}
