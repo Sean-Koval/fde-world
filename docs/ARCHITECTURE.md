@@ -121,3 +121,13 @@ missing, fall back to coloured rectangles).
   `tools/compile_scenarios.py`. Larchmont (fs-onboard-01) and Meridian (ins-claims-00) keep their hand-tuned keyword
   lists from v1 (`tools/legacy_build_v1_data.py`, `legacy/prototype-v1/data/*.json`) as overrides; the other 11 get
   keyword lists derived from triggers and sample questions, and are best played in Claude mode.
+
+## Wiring
+
+- `game/index.html` (world) has `<div id="game"></div>`, `<div id="hud"></div>`, `<div id="round"></div>`.
+- `game/src/round/index.js` (round) exports `initRound({ root })`; `game/src/main.js` (world) calls it once after
+  creating the Phaser game. Round code must not import Phaser; world code must not import round internals (only
+  `core/progress.js` and the bus).
+- Settings and progress keys: `fdeg2.*` in localStorage. Round owner migrates v1 keys (`fdeg1.set`, `fdeg1.pro`,
+  `fdeg1.round`) on first load so a v1 player keeps their history.
+- Nobody commits or pushes: the lead commits. Nobody publishes artifacts: the lead publishes.
