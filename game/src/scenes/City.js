@@ -448,7 +448,7 @@ export class CityScene extends Phaser.Scene {
   buildMinimap() {
     const S = 2;
     const [c, ctx] = makeCanvas(W * S, H * S);
-    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n === 'water' ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
+    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n.startsWith('water') ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
     const g = this.city.ground;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = col(g[y][x]); ctx.fillRect(x * S, y * S, S, S); }
     for (const lot of this.lots) {

@@ -15,8 +15,12 @@
 //   |======================#=====================#======================|  road 48-50
 //   +----------------------+---------------------+----------------------+
 //
-// Tile legend (names from the art contract): grass, grass_flowers, grass_dark (border), sidewalk*, road*, crosswalk_*,
-// plaza, plaza_trim, path, water, hedge. Solid tiles: water, hedge, fence_h, fence_v.
+// Tile legend (names from the art contract): grass, grass_lush, grass_flowers, grass_dark (border), sidewalk* (edges,
+// curb ramps, tree pits), road* (curbs, stop lines), crosswalk_*, plaza, plaza_trim, path, water* (coping), hedge.
+// Solid tiles: water*, hedge, fence_h, fence_v.
+//
+// Walking: paved mid-block walks cut between twin buildings, the park paths join the sidewalks at both ends, and
+// the plaza opens to the curb on all four sides, so any door reaches any other along sidewalks and crossings.
 import { hash2 } from './util.js';
 
 export const W = 72, H = 55, T = 16;
@@ -264,6 +268,15 @@ export function buildCity(companies) {
   for (const [x, y] of [[52, 20.6], [64, 18.5], [68, 18.6], [66, 21.2], [69, 21.5]]) place('tree_round', x * T + 8, y * T + 14, around);
   place('bench', 63 * T + 8, 21 * T + 12, around);
   place('flower_bed', 66 * T, 19 * T + 12, around);
+  // foundation planting: a shrub on the lawn at each front corner of a building, where the lawn has room
+  for (const lot of lots) {
+    const b = lotBoxes(lot); if (!b) continue;
+    const yb = b.footprint.y + b.footprint.h - 4;
+    for (const x of [b.footprint.x - 13, b.footprint.x + b.footprint.w + 13]) {
+      if (!g[Math.floor(yb / T)]?.[Math.floor(x / T)]?.startsWith('grass')) continue;
+      place('bush', x, yb, [[0, 0], [0, -8], [0, -16]]);
+    }
+  }
   // zone-1 backs: a bush between the buildings
   for (const b of ['A', 'B', 'C']) { const x0 = BLOCKS[b]; place('bush', (x0 + 9) * T, 10 * T + 14, around); }
   // border trees
@@ -402,6 +415,7 @@ function makePlacer(g, lots) {
     if (signs.some(r => overlaps(shrink(b.sprite, 3), r))) return null; // nothing drawn over a district sign
     if (leafy) {
       if (furniture.some(f => overlaps(b.base, f.base, 3) || overlaps(shrink(b.sprite, 3), f.sprite))) return null;
+      if (foliage.some(f => overlaps(b.base, f.base, 1))) return null;
     } else {
       const me = shrink(b.sprite, 1);
       if (furniture.some(f => overlaps(me, shrink(f.sprite, 1)))) return null;
