@@ -5,6 +5,7 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
+  ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
   ['team board and points', 'node tests/round/team.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
@@ -13,6 +14,7 @@ const steps = [
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
   ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
+  ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
   ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
 ];
 let failed = 0;

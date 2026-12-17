@@ -1,7 +1,7 @@
 // Player settings. Emitted on the bus as `settings` (full object) whenever they change.
 import { store } from './storage.js';
 const prefersReduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-export const DEFAULTS = { look: 'pixel', mode: 'claude', sound: true, reducedMotion: false, fast: false, testing: false, curveT2: true, practiceAll: false };
+export const DEFAULTS = { look: 'pixel', mode: 'claude', sound: true, reducedMotion: false, fast: false, testing: false, curveT2: true, practiceAll: false, hints: 'easy' };
 export const SET = Object.assign({}, DEFAULTS, { reducedMotion: prefersReduced() }, store.get('settings', {}));
 const fns = new Set();
 export function saveSettings() { store.set('settings', SET); for (const f of fns) { try { f(SET); } catch (e) { console.error(e); } } }

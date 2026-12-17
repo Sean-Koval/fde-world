@@ -122,6 +122,15 @@
 .rd .tr .them { max-width: 92%; background: var(--cream-2); color: var(--ink2); border: 2px solid var(--line); padding: 6px 10px; }
 .rd .tr .them .pin { margin-left: 6px; }
 .rd .hint { margin-top: 10px; padding: 8px 10px; border: 2px dashed var(--gold); color: var(--gold); font-size: 14px; }
+.rd .hints { margin-top: 10px; }
+.rd .hint b, .rd .hint-old b { font-weight: 700; margin-right: 4px; }
+.rd .hint.got { border-color: #7fd18b; color: #7fd18b; }
+.rd .hint-old { margin-top: 6px; padding: 4px 10px; font-size: 13px; color: var(--ink-dim, #b9b6c8); border-left: 3px solid #4a4c6a; }
+.rd .hint-old.got { border-left-color: var(--green); }
+.rd .hint-got { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: 11px; color: #7fd18b; border: 1px solid #7fd18b; border-radius: 3px; }
+.rd .hint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.rd .hint-row .hint-mode { margin-left: auto; }
+.rd .hint-note { font-size: 13px; }
 .rd .testing { margin-top: 12px; padding: 8px; border: 2px dashed #ffffff33; }
 
 /* ---------- cards: problem / plan / design ---------- */
