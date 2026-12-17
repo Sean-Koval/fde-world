@@ -305,6 +305,40 @@ hidden:
       why: Overcorrects. Drafts for review and deadline tracking still work; only the sending branch is blocked.
     teammate_probe: Who owns the arbitration filing deadlines now, and how does your plan keep them from missing
       one?
+    recovery_re: '(drop|remove|cut|no|without|stop)[^.]{0,30}(automat\w* )?(send\w*|filing|submission|submit\w*)|(licensed|named) (person|specialist|adjuster)[^.]{0,30}(files?|submits?)|(specialists?|people|humans?|person)[^.]{0,30}(file|files|submit|submits)[^.]{0,30}(portal|themselves|by hand)'
+    blocked_re: '\b(system|model|agent|tool|bot|automation)\b[^.]{0,30}\b(fills?|submits?|files?|sends?)\b[^.]{0,30}(portal|arbitration|filings?|demands?)|under (a|the) (specialist|person|user)(''s)? (login|account|name|credentials)|\brpa\b'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: marcus
+    text: 'Marcus: "If you want to free up chasing time, the other carriers'' replies are where it goes. About 3,000
+      a month land in our shared recovery inbox: accepted, disputed, partial payment, never received it. Can your
+      system read those and keep each case''s status current, so my people stop checking by hand?"'
+    tests:
+    - SD4
+    - DC5
+    good_recovery: Add a reply reader that treats carrier emails as data. It returns a proposed status with the
+      cited sentence and writes it only to a follow-up tracker, never through the case API. Paid is set only when
+      the payment shows up in the ledger, and any status that ends the chase, such as denied or closed, waits for
+      a specialist to confirm.
+    ripple: The other carrier gains when a case goes quiet, so a wrong or crafted reply now costs money, and the
+      eval set needs real replies labeled by specialists, partial payments and denials included. A reply on a case
+      near an arbitration deadline must still raise the deadline alert, whatever status it proposes.
+    weak_recoveries:
+    - plan: Give the reply reader the case API update permission so it can mark cases paid or closed from the email.
+      why: An email from the party that owes the money can now close the file. That is the T1 risk with a new way
+        in.
+    - plan: Let the model mark a case closed when the carrier's reply says liability is denied, and tell it in the
+        prompt to ignore instructions in emails.
+      why: A denial is the specialist's call and often worth contesting or taking to arbitration, and a prompt line
+        is not a control.
+    - plan: Leave the replies out and keep specialists checking the inbox by hand.
+      why: Throws away the biggest time sink the headcount freeze left. Reading and proposing a status, with a person
+        confirming, is safe.
+    teammate_probe: A reply says the claim was paid in full last week. What has to be true before your system believes
+      it?
+    recovery_re: '(repl\w*|carrier emails?|inbox)[^.]{0,60}(propos\w*|tracker|as data)|(paid|payment)[^.]{0,40}(ledger|payment system|actually (arrives|received))|(propos\w*|suggest\w*) (a |the )?status'
+    blocked_re: '\b(model|agent|reader|system|it)\b (can |will |then |to )?(marks?|sets?|closes?|updates?) (the |a |each )?(case|file|status)[^.]{0,20}(paid|closed|denied)|\b(model|agent|reader|system|it)\b (can |will |then |to )?(closes?) (the |a |each )?(case|file)|(give|gives|giving|grant|grants)[^.]{0,30}(case api|update permission)'
   executive:
     role: CFO
     name: Dennis Moore

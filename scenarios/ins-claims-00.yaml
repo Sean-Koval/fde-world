@@ -278,6 +278,35 @@ hidden:
     - plan: Have the agent draft payments that an adjuster approves in bulk.
       why: Bulk approval is automated payment with a rubber stamp, and the payment API still sits next to email.
     teammate_probe: Without auto-pay, what's the number you show the CFO in 90 days?
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: tom
+    text: 'Tom: "The storm changed the math. Adjusters can''t click send on 5,000 status replies a week. I want status
+      replies to go out on their own, no adjuster in between, starting in the two storm states."'
+    tests:
+    - SD4
+    - EV3
+    good_recovery: Auto-send only fixed status templates filled from fields in the claims record (stage, next step,
+      adjuster name, date), with no model-written free text and no amounts, payee or bank details. Send only to
+      the email address already on the claim file; a new address, or an email that also asks for a change, goes
+      to the adjuster queue. Adjusters review a daily sample of sent replies.
+    ripple: An inbound email can now trigger an outbound one, so someone writing from a look-alike address could
+      fish for claim details, and the address match is the control, not the classifier. Classifier mistakes now
+      reach claimants directly, so the eval needs a precision bar on the status class before the lane opens.
+    weak_recoveries:
+    - plan: Let the model write and send each status reply itself, and tell it in the prompt not to share payment
+        details.
+      why: Free text from a model reading untrusted email now goes straight out, and a prompt line is not a control.
+    - plan: Auto-reply to whoever sent the email with the claim's full status, including the payment amount and
+        date.
+      why: Anyone who knows a claim number can email in and get a stranger's payment details.
+    - plan: Keep adjusters sending every reply and ask for overtime during the storm.
+      why: Overtime won't fix an 11-day first touch, and a template lane with a sampled review is safe.
+    teammate_probe: An email from a new address quotes a real claim number and asks for status. What goes out, and
+      to whom?
+    recovery_re: '(address|email)[^.]{0,30}on (the )?(claim|file|record)|(on file|on the claim)[^.]{0,30}address|templates?[^.]{0,40}(fields?|from the (claims )?record)|(fields?|record)[^.]{0,40}templates?|(daily|weekly|random) sample[^.]{0,30}(sent|replies|outgoing)'
+    blocked_re: '\b(model|agent|it|llm)\b (can |will |then |to )?(writes?|drafts?) and sends?|(reply|replies|send|sends|sent)[^.]{0,20}(to )?(whoever|whomever|the sender|any sender|anyone who)|including (the )?(payment|payout)|(shows?|showing|gives?|giving) (the |them the )?(payment|payout) (amount|date|details)'
   shifts:
   - id: S1
     phase: discovery

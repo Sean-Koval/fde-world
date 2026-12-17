@@ -315,6 +315,44 @@ hidden:
         from the bound you need.
     teammate_probe: How many documents will you sample from the discard pile, and what bound on recall does that
       give you?
+    recovery_re: '(disclos|document)[^.]{0,30}(the |our )?method|confidence interval|(lower|upper) bound|sample size|elusion
+      (test|sample)|recall[^.]{0,40}(interval|bound)'
+    blocked_re: '(skip|drop|\bno\b|without)[^.]{0,15}(validation|elusion)|(don.?t|not|never)[^.]{0,15}disclos|(keep|kept)[^.]{0,30}(quiet|secret|out
+      of the disclosure)'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: helen
+    text: 'Helen: "New wrinkle. The judge says partly privileged documents get produced with redactions, not withheld
+      whole. Daniel thinks that''s about 6,000 documents, and I want the model doing the redactions so they ship with
+      the first production."'
+    tests:
+    - SD3
+    - SD4
+    - EV2
+    good_recovery: The model proposes redaction spans into a separate redaction layer that only reviewers see (a
+      propose_redaction tool, never the production image). An attorney accepts or edits each span, the platform burns
+      in only attorney-approved redactions, and the production sign-off covers them. Grade redactions at the span
+      level on about 300 partly privileged seed documents, counting any missed privileged sentence as a failure,
+      and draft a log entry for each redaction.
+    ripple: Under-redaction is a new leak path, and for the 2019 design-review documents the clawback order doesn't
+      undo the business harm. Every redaction also needs a log entry inside the same 14 days, and output tokens per
+      document go up, so the cost line moves.
+    weak_recoveries:
+    - plan: Let the model redact the partly privileged documents and apply the redactions to the production set,
+        with a 5% QC sample afterwards.
+      why: The model now changes what the other side receives, and a 5% sample after the fact finds a leaked sentence
+        too late.
+    - plan: Have the LLM judge check the model's redactions and produce the ones it passes.
+      why: The judge already passes 37% of deficient log entries. Trusting it to gate a production is worse.
+    - plan: Withhold all 6,000 partly privileged documents whole and log them.
+      why: Ignores the court's instruction and invites a motion over the log.
+    teammate_probe: If the model misses one privileged sentence in a redacted document, what catches it before it
+      ships?
+    recovery_re: 'redact[^.]{0,60}(attorney|lawyer|approv|draft|suggest|propos|span|reviewer)|(attorney|lawyer|propos|suggest|draft)[^.]{0,60}redact|redact[^.]{0,40}(recall|sentence|span[-
+      ]level)'
+    blocked_re: '(model|agent)[^.]{0,20}\bredacts?\b|(model|agent)[^.]{0,60}(appl(y|ies)|burns?|writes?)[^.]{0,30}redactions?
+      (to|into|on) the (production|produced)|judge[^.]{0,40}(pass|approv|check)[^.]{0,40}(produc|ship|release)'
   executive:
     role: Client General Counsel
     name: Laura Kim

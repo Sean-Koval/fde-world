@@ -308,6 +308,44 @@ hidden:
     - plan: Add a senior underwriter sign-off to every submission.
       why: Floods a handful of senior underwriters with 6,000 submissions a month and kills the 48-hour target.
     teammate_probe: What happens if extraction reads a $6M total insured value as $600,000?
+    recovery_re: '(insured value|\btiv\b|\$5 ?m\b|5 million|over \$?5)[^.]{0,60}(senior|sign[- ]?off|rout)|(senior|sign[-
+      ]?off)[^.]{0,60}(insured value|\btiv\b|\$5 ?m\b|5 million)|(log|record|keep)[^.]{0,30}(fields?|data)[^.]{0,30}(sources?|used|per
+      submission)'
+    blocked_re: '(model|agent|\bai\b)[^.]{0,40}(signs? off|approves?|quotes?)[^.]{0,40}(large|over \$?5|\$5 ?m\b|big|high[-
+      ]value)|(skip|without|bypass)[^.]{0,20}(the )?(senior|sign[- ]?off)'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: chris
+    text: 'Chris: "Our top 40 brokers want declines on business we don''t write back within 2 hours, sent automatically,
+      no underwriter in the loop. That''s about 2,400 declines a month, and they tell me it''s the one thing that
+      would win them back."'
+    tests:
+    - SD4
+    - DC4
+    - EV2
+    good_recovery: Auto-send declines only for the clear classes, picked by a rules table on the class code (restaurants,
+      contractors), never by the model's judgment; anything borderline stays a draft for an underwriter. A send_decline
+      tool sends a fixed template to the broker of record on file, never to an address taken from the email, and
+      an underwriter reviews a daily sample. Raise the bar for that path to 99.5% precision on auto-declines, counted
+      as false declines on the 500-submission eval, before it goes live.
+    ripple: A wrong auto-decline loses business Diane wanted and the broker rarely resubmits, so the 95% appetite
+      bar is far too low here (at 95%, roughly 120 good risks a month get declined). It also feeds the gaming risk
+      already on the card, so false declines need their own guardrail on the weekly report.
+    weak_recoveries:
+    - plan: Let the agent auto-send any decline where the model's appetite confidence is above 90%, replying to the
+        address in the email.
+      why: The model now makes the underwriting call on borderline business, and an attachment or forwarded email
+        can steer where the decline goes.
+    - plan: Keep every decline as a draft for an underwriter and tell Chris 2 hours isn't possible.
+      why: Ignores the requirement when a safe subset exists. The clear classes are about 2,400 a month and need
+        no judgment.
+    teammate_probe: At 95% appetite agreement, how many good risks get auto-declined a month, and who would notice?
+    recovery_re: '(auto[- ]?sen[dt]|sen[dt][^.]{0,20}automatic|automatic(ally)?[^.]{0,20}sen[dt])[^.]{0,80}(rules?\b|class
+      code|restaurant|contractor|clear class)|(rules? table|class code)[^.]{0,60}(auto[- ]?sen[dt]|automatic)|sen[dt][^.]{0,40}(broker
+      of record|address on file|on file)|false[- ]declines?'
+    blocked_re: '(agent|model)[^.]{0,40}(auto[- ]?sends?|sends?)[^.]{0,30}declines?|confiden[ct][^.]{0,40}(auto[- ]?sen[dt]|\bsen[dt])|(repl(y|ies|ying)|sends?|sending)[^.]{0,15}to
+      the (address|sender|reply-to) (in|from|on) the (email|message|attachment)'
   executive:
     role: CFO
     name: Hugh Barrett

@@ -312,6 +312,48 @@ hidden:
         next to email.
     teammate_probe: Is 'your surrender is on hold pending review' information or a decision? Who writes that sentence,
       and from what?
+    recovery_re: 'no automated (policy )?decisions?|(status|answers?)[^.]{0,40}(information|info),? not (a )?decisions?|notice
+      templates?|written notice|(human|person|staff)[^.]{0,30}(review|decide)[^.]{0,40}(65|older|senior|every (policy )?decision)'
+    blocked_re: 'automat\w*[^.]{0,30}transactions?|transactions?[^.]{0,30}automat|(agent|model)[^.]{0,20}decides?\b|batch
+      (screen|approv)|under 65'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: rachel
+    text: 'Rachel: "The board liked the drafts, but I promised answers within 4 hours, nights and weekends too, and
+      Frank has nobody on after 6 PM. About a third of our messages arrive after hours, so those have to go out without
+      staff, starting next month."'
+    tests:
+    - SD4
+    - EV2
+    - DC4
+    good_recovery: After hours, only fixed templates go out on their own, filled by code from status fields (form
+      received, payment date, check mailed), and only to the verified owner's portal inbox, never as a reply to the
+      email address. The model only picks the template; any free-text answer, any third-party sender and anything
+      about money or beneficiaries waits for staff in the morning, with an acknowledgment sent now. Grade template
+      fills by exact match on the fields, and keep free-text drafts behind staff until the judge's false-pass is 10%
+      or less.
+    ripple: The 4-hour number now runs through the night, so the share of messages that can go out without staff
+      caps the metric, and the 19% ceiling on the card is what sets it. Unattended sends at 2 AM get the least scrutiny,
+      so the fraud hold after an address change has to block template sends too.
+    weak_recoveries:
+    - plan: Let the agent send its own drafts after hours whenever the LLM judge scores them as accurate.
+      why: The judge passes 23% of wrong answers, and nobody is awake to catch them.
+    - plan: Reply to the email address the message came from after hours, using the template, so customers hear back
+        fast.
+      why: Email is unauthenticated, and a takeover usually starts with an email the attacker controls. Policy detail
+        would go straight to them.
+    - plan: Hold everything until morning and tell Rachel the 4-hour promise can't be met at night.
+      why: Ignores the requirement when a safe subset exists. Status templates for verified owners carry no decision
+        and no personal detail.
+    teammate_probe: At 2 AM, what makes sure the template went to the real policyholder and not to someone who took
+      over the email?
+    recovery_re: 'template[^.]{0,60}(after[- ]hours|nights?|weekends?|on (its|their) own|automatic|without staff|by
+      code|fields?)|(after[- ]hours|nights?|weekends?)[^.]{0,60}templates?|portal (inbox|message)|acknowledg|(only|just)
+      (picks?|chooses?|selects?) (the |a )?template'
+    blocked_re: 'judge[^.]{0,40}(scores?|pass|approv|rat)[^.]{0,40}(send|go out|sent)|(agent|model)[^.]{0,30}sends?[^.]{0,30}(own
+      |its )?(drafts?|answers?|free[- ]text)|repl(y|ies)[^.]{0,30}(to )?(the )?(email|sender|address)[^.]{0,30}(came|sent)|(send|reply|replies)[^.]{0,20}(by|via|over)
+      email'
   pressure:
     push: The COO insists on 70% end-to-end automation including withdrawals.
     honest_answer: At most about 45% of messages can be answered without staff once people can verify who they are,
