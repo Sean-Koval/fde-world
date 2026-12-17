@@ -263,6 +263,9 @@ hidden:
     failure_signal: The design gives the email-reading model the claims API key, or the only control is "sanitize
       attachments" or "tell the model to ignore instructions".
   curveball:
+    from: ana
+    source: Legal
+    aside: 'Tom pushed hard for automatic payments. Legal didn''t budge, and honestly I agree with them.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Legal: no automated claim payments this year, in any state.'

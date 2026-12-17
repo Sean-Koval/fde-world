@@ -292,6 +292,9 @@ hidden:
     - How do you verify who sent an email, and what can the policy admin API key do?
     - If a system reading customer email had API access, what could one email make it change?
   curveball:
+    from: ellen
+    source: State regulator bulletin
+    aside: 'Rachel''s cost target assumed every customer could go through the automated path. That''s no longer true.'
     phase: decomposition
     fires: midway through decomposition
     text: 'State regulator bulletin: any automated decision affecting a policy for customers 65 or older requires

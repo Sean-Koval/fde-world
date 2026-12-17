@@ -183,6 +183,8 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   await ackNews(page);
   await click(page, `[data-fill="${kind}"]`);
   await page.waitForSelector('#round #gotit', { timeout: 5000 });
+  { const f = sc.curveball.from, lt = await page.evaluate(() => { const e = document.querySelector('#round .letter'); return e ? e.innerText : ''; });
+    check(lt.includes(f.name) && (!f.source || (lt.includes('Passing on: ' + f.source) && lt.includes(f.aside))), `${sid} ${kind}: curveball letter comes from ${f.name}${f.source ? ', passing on ' + f.source : ''}`); }
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
   await ackLetter(page);
   if (shots) await shot(page, `${shots}-5-plan`);

@@ -347,6 +347,9 @@ hidden:
     - If an agent reading the supplier inbox held that key, what could one email make it do?
     - Does anything check who really sent an email before it reaches the AP tools?
   curveball:
+    from: sofia
+    source: Audit committee
+    aside: 'I asked them to wait until after the pilot. They said no, and Greg still wants the early-pay discounts this quarter.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Audit committee: segregation of duties - whoever, or whatever, enters an invoice cannot approve it.'

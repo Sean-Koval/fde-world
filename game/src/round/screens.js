@@ -319,7 +319,7 @@ export function scrPlan(C) {
     <span class="seg" role="radiogroup" aria-label="Part ${k + 1} status">${ST.map(s => `<button type="button" role="radio" aria-checked="${pl.st[k] === s}" data-s="${k}" data-v="${s}" class="${pl.st[k] === s ? 'on' : ''}">${s}</button>`).join('')}</span></div>`).join('');
   C.main.innerHTML = `<div class="wrap">${calmReact(C, 'problem')}${news}<div class="card" id="card">${R.curve && R.replanSecs === null ? `<div class="tag" style="color:var(--red)">Re-plan: ${esc(cb.from.name)} changed the rules</div>` : '<div class="tag">Plan card · about 10 minutes</div>'}
     <h1>Break it down</h1><p class="mute">Up to five parts. Mark each Now, Blocked or Later. Then pick the first slice you'd ship and how you'd know it worked.</p>
-    ${R.curve ? `<div class="memo"><div class="from">${esc(cb.from.name)}, ${esc(cb.from.role)}</div>${esc(cb.text)}</div>` : ''}
+    ${R.curve ? `<div class="memo"><div class="from">${esc(cb.from.name)}, ${esc(cb.from.role)}${cb.from.source ? ` · passing on: ${esc(cb.from.source)}` : ''}</div>${esc(cb.text)}${cb.from.aside ? `<div class="mute" style="font-style:italic;margin-top:4px">“${esc(cb.from.aside)}”</div>` : ''}</div>` : ''}
     <div id="board">${boardHTML(pl)}</div>
     <label class="l">Parts</label>${parts}
     ${fieldHTML(pl, 'slice', 'First slice you would ship', 'Smallest piece that proves value', 2)}${fieldHTML(pl, 'exit', 'Exit criteria', 'The numbers that say it worked', 2)}
@@ -352,8 +352,8 @@ export function showCurve(C) {
   const cb = C.sc.curveball; sfx('alert'); fx('curveball');
   const env = mailHTML();
   letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
-    <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg('curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}</span></div>
-    <p style="font-size:16px;margin:6px 0 12px">${esc(cb.text)}</p><p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
+    <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg(cb.from.id || 'curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}${cb.from.source ? `<br><span class="mute">Passing on: ${esc(cb.from.source)}</span>` : ''}</span></div>
+    <p style="font-size:16px;margin:6px 0 ${cb.from.aside ? 6 : 12}px">${esc(cb.text)}</p>${cb.from.aside ? `<p class="mute" style="font-size:14px;font-style:italic;margin:0 0 12px">“${esc(cb.from.aside)}”</p>` : ''}<p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
     <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); });
 }
 async function lockPlan(C) {

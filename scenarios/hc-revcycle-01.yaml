@@ -317,6 +317,9 @@ hidden:
     - What ends up in a clinical note besides what our clinicians write?
     - What can the claims API token do, and did your audit find anything about it?
   curveball:
+    from: karen
+    source: Compliance
+    aside: 'Mei''s office set this rule. Inpatient is where Alan expected most of the savings, so he''ll ask me what''s left.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Compliance: any model that suggests codes needs a quarterly independent audit, and until the first audit

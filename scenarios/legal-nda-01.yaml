@@ -223,6 +223,9 @@ hidden:
     - What can an integration do in the document system, and is saving a draft the same permission as sending?
     - How does a marked-up draft get to opposing counsel today?
   curveball:
+    from: elena
+    source: Malpractice insurer
+    aside: 'Theo will say this slows him down. The insurer doesn''t care, and neither do I.'
     phase: decomposition
     fires: drill mode only at tier 2
     text: The malpractice insurer requires every AI-assisted redline to show which playbook position supports each

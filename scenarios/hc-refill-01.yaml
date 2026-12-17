@@ -224,6 +224,9 @@ hidden:
     - Do patients ever mention symptoms inside a refill request?
     - If we only handled the refill part of a message, what could we miss?
   curveball:
+    from: kevin
+    source: EHR vendor
+    aside: 'Grace''s nurses were counting on getting time back soon. I''m the one who has to tell them.'
     phase: decomposition
     fires: drill mode only at tier 2
     text: The EHR vendor pulls the read API for a 6-week security review.

@@ -291,6 +291,9 @@ hidden:
     - What can the rating engine's API do, and under which credential?
     - Where do submission attachments come from, and who could have edited them?
   curveball:
+    from: diane
+    source: Reinsurer
+    aside: 'Chris already told brokers quotes would get faster. I''m not going to fight the reinsurer on this.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Reinsurer: any risk over $5M total insured value needs a senior underwriter''s sign-off before a quote,

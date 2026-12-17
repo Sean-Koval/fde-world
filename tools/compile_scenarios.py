@@ -389,6 +389,31 @@ def num_res(text):
 SHAPE_OF = lambda s: ('Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'not an agent|bounded', s, re.I)
                       else 'Fixed workflow')
 
+def curve_from(cb, prefix, cast, ex, sid):
+    """Who brings the first curveball. A cast member (YAML `from: <cast id>`, or a "Name:" prefix that is a cast
+    member's first name) carries it, so the news has a face and a stake in the room; `source` names the outside body
+    (Legal, the reinsurer) and `aside` is the messenger's own one-line take. Without either, the old fallback: an
+    outside name with the prefix as role, or the executive."""
+    byid = {c['id']: c for c in cast}
+    first = {c['name'].replace('Dr. ', '').split(' ')[0].lower(): c for c in cast}
+    c = byid.get(cb.get('from')) if cb.get('from') else None
+    if cb.get('from') and not c:
+        raise SystemExit(f'{sid}: curveball.from {cb.get("from")} is not in the cast')
+    if not c and prefix and not cb.get('source'):
+        c = first.get(prefix.split(' ')[0].lower())
+    if c:
+        frm = {'id': c['id'], 'name': c['name'], 'role': c['role']}
+        if c.get('place'):
+            frm['place'] = c['place']
+        if cb.get('source'):
+            frm['source'] = cb['source']
+        if cb.get('aside'):
+            frm['aside'] = cb['aside']
+        return frm
+    if prefix:
+        return {'name': NAMES[h(sid) % len(NAMES)], 'role': prefix}
+    return {'name': ex['name'], 'role': ex['role']}
+
 def build_curve2(c2, cast):
     """The layered second curveball: a new requirement that lands mid-design (tier 3 and up)."""
     if not c2:
@@ -481,10 +506,7 @@ def build_base(Y, idx):
     cb = hid['curveball']
     m = re.match(r'^([A-Z][A-Za-z ,&\'-]{2,40}):\s', cb['text'])
     ex = hid['executive']
-    if m:
-        frm = {'name': NAMES[h(sid) % len(NAMES)], 'role': m.group(1).strip()}
-    else:
-        frm = {'name': ex['name'], 'role': ex['role']}
+    frm = curve_from(cb, m.group(1).strip() if m else None, cast, ex, sid)
     q = re.findall(r'"([^"]+)"', ex.get('stance', ''))
     opener = q[-1] if q else 'So, what are we doing, and what does it get us?'
     ixe = next((x for x in idx['scenarios'] if x['id'] == sid), {})
@@ -924,7 +946,10 @@ def apply_overrides(sc, o):
         os_ = o['shifts'].get(s['id'])
         if os_:
             s.update(os_)
-    sc['curveball'].update(o.get('curveball') or {})
+    oc = dict(o.get('curveball') or {})
+    if sc['curveball']['from'].get('id'):
+        oc.pop('from', None)  # a cast messenger set in the YAML wins over an old tuned outside name
+    sc['curveball'].update(oc)
     sc['executive'].update(o.get('executive') or {})
     if o.get('hint'):
         sc['hint'] = o['hint']
