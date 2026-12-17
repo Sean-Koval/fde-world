@@ -381,6 +381,23 @@ hidden:
     tests:
     - SD4
     - SD2
+  delivery:
+    sponsor:
+      holder: michelle
+      text: Advisory pays for it. The CEO asked me to make advisors more productive this year, and this is my first project
+        for that.
+    data_access:
+      holder: jess
+      text: Meeting notes live in the CRM. A read-only API account for a pilot takes about two weeks to approve, and the
+        recordings need a separate privacy review.
+    owner:
+      holder: jess
+      text: Operations engineering would own it after launch. We support twelve tools with four people, so it has to be
+        monitored and boring.
+    go_live:
+      holder: victor
+      text: Every client communication rule is mine to enforce. Before go-live I want to see how drafts are reviewed and
+        how the archive keeps them, and I sign off in writing.
 answer_key:
   problem_statement: Get compliant follow-ups to clients within 2 business days of the meeting instead of 4, and
     cut follow-ups bounced by compliance from 22% to 5%.

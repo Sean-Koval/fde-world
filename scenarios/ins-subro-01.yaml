@@ -374,6 +374,22 @@ hidden:
     tests:
     - DC5
     - SD5
+  delivery:
+    sponsor:
+      holder: linda
+      text: It's my budget. Recovery has a target this year, and the CFO funded this because of it.
+    data_access:
+      holder: anika
+      text: Claim files and payment records are in two systems. A read-only test copy takes about three weeks, and sending
+        anything to another insurer needs a separate review.
+    owner:
+      holder: marcus
+      text: My unit would own it day to day. Anika's team owns the connections, and they'd want a runbook before they're
+        on call for it.
+    go_live:
+      holder: joel
+      text: Anything that goes to another insurer in our name needs my sign-off. I'd want to see a batch of letters reviewed
+        by my team before go-live.
 answer_key:
   problem_statement: Recover more of the estimated $14M a year lost on claims that never get referred to subrogation.
   primary_metric:

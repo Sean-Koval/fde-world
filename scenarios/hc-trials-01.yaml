@@ -405,6 +405,23 @@ hidden:
     tests:
     - SD4
     - CL1
+  delivery:
+    sponsor:
+      holder: diane
+      text: It's funded from research operations, and the hospital's innovation fund matched it for a year. I report results
+        to the research committee every quarter.
+    data_access:
+      holder: marco
+      text: Chart access for research needs IRB approval and a data use agreement. For a prescreening tool, expect six
+        to eight weeks before we can touch real records.
+    owner:
+      holder: marco
+      text: My data platform team would run it after launch. The coordinators own the workflow, so they need a way to flag
+        bad matches back to us.
+    go_live:
+      holder: okafor
+      text: I sign off on eligibility for my trials, and the IRB has to approve any change to how we find patients. They'll
+        want to see how it was checked against coordinators.
 answer_key:
   problem_statement: Contact more of the already-eligible patients before their next clinic visit by giving coordinators
     back their chart-reading hours, without enrolling anyone who meets an exclusion. Finding more candidates is

@@ -439,6 +439,23 @@ hidden:
     tests:
     - SD2
     - SD4
+  delivery:
+    sponsor:
+      holder: greg
+      text: It's my budget, out of the finance transformation line. I'll fund a pilot for one quarter, and the board sees
+        the results before anything bigger.
+    data_access:
+      holder: priya
+      text: A new ERP key goes through our change board, which meets every other Thursday. Read-only access to POs and
+        receipts takes about two weeks. Anything that writes needs an ERP vendor release.
+    owner:
+      holder: dwayne
+      text: If it lands in AP, my team lives with it. But nobody on my team can fix code, so IT has to own the integration
+        and be on call when it breaks at month-end.
+    go_live:
+      holder: sofia
+      text: Nothing touches the AP process until I've signed a control change and our external auditors have seen the test
+        results. Auditors want three months of evidence before year-end.
 answer_key:
   problem_statement: Cut invoice approval time from 18 days to under 8 so the company captures early-payment discounts,
     without adding payment-fraud risk.

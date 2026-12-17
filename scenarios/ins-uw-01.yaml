@@ -379,6 +379,21 @@ hidden:
     tests:
     - SD4
     - DC3
+  delivery:
+    sponsor:
+      holder: diane
+      text: It's my budget. The CFO approved it because we're losing good accounts to faster competitors.
+    data_access:
+      holder: olga
+      text: Past submissions and their outcomes are in the policy system and a shared drive. A test copy takes about two
+        weeks. Live broker email needs a security review.
+    owner:
+      holder: raj
+      text: My underwriting team would use it every day, so I'd own how it ranks. Olga's team would own the plumbing.
+    go_live:
+      holder: diane
+      text: I sign off on any change to how we pick risks, and our reinsurer has to be told about anything that changes
+        our underwriting process.
 answer_key:
   problem_statement: Respond to every in-appetite submission within 48 hours and decline out-of-appetite ones within
     1 day, while holding the loss ratio at 58%.

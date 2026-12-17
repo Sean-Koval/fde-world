@@ -354,6 +354,22 @@ hidden:
     tests:
     - SD2
     - EV3
+  delivery:
+    sponsor:
+      holder: teresa
+      text: I own the budget. It's on my plan for this year, and the COO wants a first result by the end of next quarter.
+    data_access:
+      holder: lukas
+      text: Masked dispute history in a sandbox takes about three weeks, because the data governance review has to approve
+        card data leaving production. Live card data needs a separate PCI review.
+    owner:
+      holder: lukas
+      text: My platform team would run it after launch, but we have no one on call for a new service. We'd need a runbook
+        and the disputes team needs a way to switch it off themselves.
+    go_live:
+      holder: ruth
+      text: Anything that touches Reg E timelines needs my sign-off and the model risk committee's. Model risk wants a
+        validation report and a monitoring plan before go-live.
 answer_key:
   problem_statement: Cut the share of merchant disputes bounced for missing evidence from 40% to 10%, and with it
     the 31-day median resolution time, with zero missed 10-day credit deadlines.

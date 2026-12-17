@@ -270,6 +270,23 @@ hidden:
     tests:
     - DC3
     - SD5
+  delivery:
+    sponsor:
+      holder: renee
+      text: It's my budget. Our CEO approved it as part of the growth plan, so I have to show more members opening accounts
+        online.
+    data_access:
+      holder: tom
+      text: Member IDs and pay stubs can't leave our systems without a vendor review. Our IT vendor says about four weeks
+        for a test copy with personal details removed.
+    owner:
+      holder: renee
+      text: My member services team would own it day to day. We're five people, so whatever we build has to be something
+        they can watch without an engineer.
+    go_live:
+      holder: tom
+      text: I sign off on anything that touches identity checks, and our examiners will ask how it was tested. I'd want
+        to see results on past applications before it goes live.
 answer_key:
   problem_statement: Cut online applications abandoned over missing or unreadable documents from about 12% of applications
     (320 a month) to 6%, while staff keep every approval decision.

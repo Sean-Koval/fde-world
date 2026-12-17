@@ -358,6 +358,23 @@ hidden:
     tests:
     - SD4
     - CL1
+  delivery:
+    sponsor:
+      holder: greg
+      text: It's funded from the county's modernization money, which the board approved for this fiscal year. Whatever
+        isn't spent by June goes back.
+    data_access:
+      holder: ken
+      text: Northgate can't load a new data source until the county security office reviews it. Plan on three to four weeks
+        per source.
+    owner:
+      holder: rosa
+      text: My records team would own it day to day. Northgate maintains the systems under the county contract, so changes
+        go through them.
+    go_live:
+      holder: aisha
+      text: The county attorney's office signs off before anything goes to the public. I'd want a test on past requests
+        and a clear rule for who reviews each release.
 answer_key:
   problem_statement: Answer public records requests within the 10-day law, using lawful extensions, without releasing
     protected information. The hours are in review and redaction of the large email requests, not in finding records.

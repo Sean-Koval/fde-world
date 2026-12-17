@@ -264,6 +264,21 @@ hidden:
     tests:
     - DC1
     - DC3
+  delivery:
+    sponsor:
+      holder: elena
+      text: Knowledge management pays for it. The managing partner approved a pilot in the corporate group first.
+    data_access:
+      holder: elena
+      text: Past NDAs are in the document system. IT needs about three weeks to pull a pilot set and approve where it's
+        stored.
+    owner:
+      holder: elena
+      text: My team would own the playbook and the tool. Associates like Theo would tell us when it gets something wrong.
+    go_live:
+      holder: elena
+      text: The corporate practice head and our general counsel sign off before associates use it on live deals. They'll
+        want to see it on past NDAs first.
 answer_key:
   problem_statement: Cut associate time per NDA from 45 to 20 minutes with no rise in partner corrections, for matters
     where the client allows AI.
