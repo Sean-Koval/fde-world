@@ -2,6 +2,8 @@
 // Each floor has a floor master behind a lectern (talk to them to take the floor's four questions), a lift to any
 // floor you have reached, stairs up (barred until you clear the floor) and stairs down (floor 1 has the front door).
 // The look follows the band (basics, evals, safety) and the windows show the view rising as you climb.
+// Each floor also has a resident to chat with and two notes on the floor; the notes teach the idea behind the
+// master's questions and show beside them once found.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
@@ -9,7 +11,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, shade, mulberry32 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun } from '../core/tower.js';
+import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText } from '../core/tower.js';
 
 const T = 16;
 export const ROOM = { w: 24, h: 16 };              // tiles: 384 x 256 px
@@ -33,6 +35,8 @@ const DOOR_GAP = { x0: CX - 16, x1: CX + 16 };
 const WINDOWS = [{ x: 88, y: 14, w: 40, h: 32 }, { x: 256, y: 14, w: 40, h: 32 }];
 const SCONCES = [{ x: 142, y: 24 }, { x: 242, y: 24 }];
 const MASTER_AT = { x: CX, y: 104 };
+export const RESIDENT_AT = { x: 296, y: 198 };       // the floor's resident stands here (feet)
+export const NOTE_AT = { a: { x: 312, y: 104 }, b: { x: 86, y: 150 } }; // two notes on the floor, clear of furniture
 const greeted = new Set();                           // floors whose master has said hello this session
 
 const rectOn = (ctx) => (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
@@ -260,6 +264,60 @@ function buildMaster(z, n) {
   z.addStatic(CX - 15, MASTER_AT.y - 4, 30, 18);
 }
 
+function noteTexture(z) {
+  if (z.textures.exists('spire_note')) return 'spire_note';
+  const [c, ctx] = makeCanvas(12, 10); const rect = rectOn(ctx);
+  rect('#0b0c14', 0, 1, 12, 9); rect('#f4f1e8', 1, 2, 10, 7); rect('#d9d2bd', 8, 2, 3, 3); rect('#0b0c14', 8, 2, 1, 1);
+  rect('#7a7f95', 3, 4, 5, 1); rect('#7a7f95', 3, 6, 6, 1);
+  z.textures.addCanvas('spire_note', c);
+  return 'spire_note';
+}
+function sparkleTexture(z) {
+  if (z.textures.exists('spire_sparkle')) return 'spire_sparkle';
+  const [c, ctx] = makeCanvas(7, 7); const rect = rectOn(ctx);
+  rect('#f2c14e', 3, 0, 1, 7); rect('#f2c14e', 0, 3, 7, 1); rect('#fff6d0', 3, 3, 1, 1);
+  z.textures.addCanvas('spire_sparkle', c);
+  return 'spire_sparkle';
+}
+function buildLife(z, n) {
+  const life = lifeOf(n); if (!life) return;
+  const r = life.resident;
+  let spec; try { spec = A.people.lookFor(r.id, r.title, { seed: r.seed }); } catch (e) { spec = null; }
+  const key = ensurePerson(z, `ppl_${r.id}`, spec || A.people.lookFor(r.id, ''));
+  const s = z.add.sprite(RESIDENT_AT.x, RESIDENT_AT.y, key, 0).setOrigin(0.5, 1).setDepth(RESIDENT_AT.y);
+  s.play(`${key}_idle_left`);
+  z.addStatic(RESIDENT_AT.x - 6, RESIDENT_AT.y - 6, 12, 6);
+  z.resident = { s, key, r, line: 0 };
+  z.notes = {};
+  const have = notesFound(n).map(x => x.id);
+  for (const note of life.notes) {
+    const at = NOTE_AT[note.id];
+    const img = z.add.image(at.x, at.y, noteTexture(z)).setOrigin(0.5, 1).setDepth(at.y - 4);
+    const spark = z.add.image(at.x + 5, at.y - 11, sparkleTexture(z)).setDepth(at.y - 3);
+    const found = have.includes(note.id);
+    if (found) { img.setAlpha(0.55); spark.setVisible(false); }
+    else if (!world.reducedMotion) z.tweens.add({ targets: spark, alpha: 0.2, scale: 0.6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    z.notes[note.id] = { img, spark, note, found };
+  }
+}
+function residentLines(z) {
+  const n = z.floor, m = masterOf(n), got = notesFound(n).length;
+  const tip = got >= 2 ? `You found both notes. ${m.name} is ready when you are.`
+    : got === 1 ? 'You found one note. The other one is somewhere in this room.'
+      : `There are two notes lying around this floor. ${m.name}'s questions go easier once you have read them.`;
+  return [z.resident.r.line, tip];
+}
+function readNote(z, id) {
+  const n = z.floor, o = z.notes && z.notes[id]; if (!o) return;
+  const fresh = findNote(n, id);
+  sfx(fresh ? 'success' : 'paper');
+  world.hud?.say(z, o.img, { key: 'spire-note', name: o.note.thing, text: o.note.text });
+  if (!fresh) return;
+  o.found = true; z.tweens.killTweensOf(o.spark); o.spark.setVisible(false); o.img.setAlpha(0.55);
+  const got = notesFound(n).length;
+  world.hud?.toast?.(got >= 2 ? `Both notes found on floor ${n}. ${starText(n)}` : `Note found (1 of 2). ${masterOf(n).name} will see it next to the questions.`, 3200);
+}
+
 function masterSay(z, text) {
   const g = z.master; if (!g) return;
   sfx('blip', { speaker: 'spire-master' });
@@ -312,6 +370,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   guide(z) {
     buildMaster(z, z.floor);
+    buildLife(z, z.floor);
     const n = z.floor;
     if (!greeted.has(n)) {
       greeted.add(n);
@@ -335,11 +394,14 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   hint(touch, z) {
     const m = masterOf(z.floor), f = floorOf(z.floor);
-    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's four questions.`;
+    const left = 2 - notesFound(z.floor).length;
+    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's four questions.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
   },
   spots(z) {
     const n = z.floor;
     const out = [{ kind: 'master', door: SPOTS.master, top: MASTER_AT.y - 30 }, { kind: 'lift', door: SPOTS.lift, top: 20 }];
+    if (z.resident) out.push({ kind: 'resident', door: { x: RESIDENT_AT.x, y: RESIDENT_AT.y }, top: RESIDENT_AT.y - 34 });
+    for (const id of Object.keys(z.notes || {})) out.push({ kind: 'note', id, door: NOTE_AT[id], top: NOTE_AT[id].y - 22 });
     if (n < TOP) out.push({ kind: 'up', door: SPOTS.up, top: 20 });
     if (n > 1) out.push({ kind: 'down', door: SPOTS.down, top: WELL.y0 - 26 });
     else out.push({ kind: 'door', door: SPOTS.door, top: FRONT - 30 });
@@ -352,7 +414,13 @@ export const SPIRE_FLOOR_LAYOUT = {
       const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of 4` : ''}. Ask again for practice.`
           : `${floorLabel(f)}. Get ${CLEAR_AT} of 4 right to open the stairs.`;
-      return { title: `${m.name}, ${m.title}`, status, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+      return { title: `${m.name}, ${m.title}`, status: `${starText(n)} ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+    }
+    if (spot.kind === 'resident') { const r = z.resident.r; return { title: `${r.name}, ${r.title}`, status: 'Works on this floor.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' }; }
+    if (spot.kind === 'note') {
+      const o = z.notes[spot.id];
+      return o.found ? { title: o.note.thing, status: 'Read. It shows next to the questions.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' }
+        : { title: o.note.thing, status: 'A note someone left here.', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' };
     }
     if (spot.kind === 'lift') return { title: 'Lift', status: 'Rides to any floor you have reached.', cls: 'done', key: tap ? 'TAP TO RIDE' : 'E TO RIDE' };
     if (spot.kind === 'up') {
@@ -364,8 +432,11 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   interact(z, spot) {
     const n = z.floor;
-    if (spot.kind === 'master') { world.hud?.hush('spire-master'); sfx('blip'); z.stopMoving(); bus.emit('hud:tower', { floor: n }); return; }
+    if (spot.kind === 'master' || spot.kind === 'lift') ['spire-master', 'spire-resident', 'spire-note'].forEach(k => world.hud?.hush(k));
+    if (spot.kind === 'master') { sfx('blip'); z.stopMoving(); bus.emit('hud:tower', { floor: n }); return; }
     if (spot.kind === 'lift') { sfx('door'); z.stopMoving(); bus.emit('hud:tower', { lift: n }); return; }
+    if (spot.kind === 'resident') { const r = z.resident.r; z.talk(z.resident, residentLines(z), 'spire-resident', `${r.name}, ${r.title}`); return; }
+    if (spot.kind === 'note') { readNote(z, spot.id); return; }
     if (spot.kind === 'up') {
       if (n <= TOWER.top) { z.goFloor(n + 1, 'below'); return; }
       masterSay(z, `Not yet. The stairs open when you get ${CLEAR_AT} of my 4 questions right. Come and talk to me.`);

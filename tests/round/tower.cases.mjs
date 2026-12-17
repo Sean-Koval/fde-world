@@ -1,7 +1,7 @@
 // The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf } from '../../game/src/core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars } from '../../game/src/core/tower.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -34,6 +34,23 @@ export async function run(assert) {
     ids.add(m.id);
   }
   ok(ids.size === 12 && Object.keys(MASTERS).length === 12, 'twelve different masters');
+  // every floor has a resident and two notes; notes are kept once found and count toward stars
+  for (const f of FLOORS) {
+    const l = lifeOf(f.n);
+    ok(l && l.resident.name && l.resident.line && l.notes.length === 2 && l.notes.every(x => x.thing && x.text.length > 20), `floor ${f.n} has a resident and two notes`);
+    ok(l.notes.map(x => x.id).join() === 'a,b', `floor ${f.n}'s notes are a and b`);
+  }
+  ok(Object.keys(LIFE).length === 12, 'life on all twelve floors');
+  resetTower();
+  ok(starsOf(1) === 0 && totalStars() === 0, 'no stars before you start');
+  ok(findNote(1, 'a') === true && findNote(1, 'a') === false && findNote(1, 'z') === false, 'a note is found once, and only real notes count');
+  ok(notesFound(1).length === 1 && starsOf(1) === 0, 'one note is not a star yet');
+  findNote(1, 'b');
+  ok(starsOf(1) === 1, 'both notes are a star');
+  ok(JSON.parse(localStorage.getItem('fdeg2.tower')).found[1].length === 2, 'found notes are saved');
+  loadTower();
+  ok(notesFound(1).length === 2, 'found notes survive a reload');
+  resetTower(); loadDrills();
   ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 

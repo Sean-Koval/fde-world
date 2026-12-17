@@ -24,3 +24,12 @@
 .tw-mn { font-weight: 700; }
 .tw-say { margin-top: 2px; line-height: 1.35; }
 .tw-floor.here { border-color: rgba(242,193,78,.7); }
+/* Notes found on the floor, the boss's doubt bar and stars. */
+.tw-notes { margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: rgba(242,193,78,.07); border: 1px solid rgba(242,193,78,.25); }
+.tw-notes summary { cursor: pointer; font-weight: 700; font-size: 13px; }
+.tw-notes p { margin: 6px 0 0; line-height: 1.35; }
+.tw-doubt { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.tw-doubt i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.tw-doubt b { display: block; height: 100%; background: #c86b3c; transition: width .4s ease; }
+.tw-stars { color: #f2c14e; font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
+.tw-starline { margin: 4px 0; }

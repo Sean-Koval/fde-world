@@ -59,7 +59,7 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master', resident: 'spire-resident', note: 'spire-note' };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
@@ -71,7 +71,7 @@ export class ZoneScene extends Phaser.Scene {
     this.from = (data && data.from) || null;
     this.L = this.floor ? SPIRE_FLOOR_LAYOUT : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
-    this.tower = null; this.gate = null; this.master = null; this.cheer = false;
+    this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.cheer = false;
   }
 
   create() {
@@ -94,7 +94,7 @@ export class ZoneScene extends Phaser.Scene {
     off.push(bus.on('tower:progress', () => { if (!this.sys.isActive()) return; loadTower(); if (this.tower) this.drawWindows(); if (this.floor) this.L.refresh?.(this); }));
     off.push(bus.on('yard:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('spire-master'); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('spire-master'); world.hud?.hush('spire-resident'); world.hud?.hush('spire-note'); });
     world.zone = this;
     if (this.from !== 'inside' && !(this.floor && (this.from === 'below' || this.from === 'above'))) world.hud?.hint(this.L.hint(world.touch, this), 5000);
   }
@@ -379,7 +379,7 @@ export class ZoneScene extends Phaser.Scene {
   goFloor(n, from) {
     if (this.leaving) return;
     this.leaving = true; this.stopMoving();
-    world.hud?.hidePrompt(); world.hud?.hush('spire-master'); world.hud?.hush('spire-keeper');
+    world.hud?.hidePrompt(); ['spire-master', 'spire-keeper', 'spire-resident', 'spire-note'].forEach(k => world.hud?.hush(k));
     sfx(from === 'outside' || from === 'inside' ? 'door' : 'step', { vol: 0.5 });
     bus.emit('zone:goto', { id: 'spire', floor: n, from });
   }
