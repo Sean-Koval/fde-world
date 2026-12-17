@@ -345,7 +345,13 @@ export class Hud {
       this.joy.classList.toggle('run', mag > 0.92); this.joy.classList.add('on');
     };
     const end = (e) => {
-      if (e.pointerId !== id) return; id = null;
+      if (e.pointerId !== id) return;
+      this.resetJoy();
+    };
+    // let go whenever the drag can no longer end normally: capture lost (the stick was hidden mid-drag, a round
+    // opened over it), the window lost focus or the page was hidden (world/held.js calls this too)
+    this.resetJoy = () => {
+      id = null;
       knob.style.transform = ''; this.joy.classList.remove('run', 'on');
       this.joyState = { x: 0, y: 0, mag: 0, active: false };
     };
@@ -358,5 +364,6 @@ export class Hud {
     this.joy.addEventListener('pointermove', move);
     this.joy.addEventListener('pointerup', end);
     this.joy.addEventListener('pointercancel', end);
+    this.joy.addEventListener('lostpointercapture', end);
   }
 }

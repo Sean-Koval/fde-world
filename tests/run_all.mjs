@@ -35,6 +35,7 @@ const steps = [
   ['the Integration Yard: east edge, games, wagons and the way back', 'node tests/world/yard.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['people walk round office furniture', 'node tests/world/officewalk.mjs --no-build'],
+  ['never stuck walking one way: lost key releases and joystick let-go', 'node tests/world/heldkeys.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
   ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
