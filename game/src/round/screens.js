@@ -11,6 +11,7 @@ import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
+import { seededOrder, isOrder } from '../core/shuffle.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -435,7 +436,11 @@ export function scrDebrief(C) {
       ${c2Block(sc, R)}${evalBlock(sc, R, r)}
       <h2>Your explanation beside a 4</h2><div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}</div>`;
   }
-  if (rev >= 4) { const sh = sc.ship; h += `<div class="frame sec"><h2>Ship question</h2><p>${esc(sh.prompt)}</p><div class="opts2">${sh.options.map((o, k) => `<button data-o="${k}" class="${R.ship === null ? '' : k === sh.correct ? 'right' : k === R.ship ? 'pick' : ''}"${R.ship !== null ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>${R.ship !== null ? `<div class="reveal">${R.ship === sh.correct ? 'Right. ' : 'Not quite. '}${esc(sh.answer_4)}</div>` : ''}</div>`; }
+  if (rev >= 4) {
+    // Options show in a per-round order (seeded by the company and the round's start, kept in the round so a resume
+    // shows the same order); each button keeps the option's own index as data-o, which is what R.ship stores.
+    const sh = sc.ship; if (!isOrder(R.shipOrder, sh.options.length)) R.shipOrder = seededOrder(sh.options.length, `${sc.id}:${R.started}`);
+    h += `<div class="frame sec"><h2>Ship question</h2><p>${esc(sh.prompt)}</p><div class="opts2">${R.shipOrder.map(k => `<button data-o="${k}" class="${R.ship === null ? '' : k === sh.correct ? 'right' : k === R.ship ? 'pick' : ''}"${R.ship !== null ? ' disabled' : ''}>${esc(sh.options[k])}</button>`).join('')}</div>${R.ship !== null ? `<div class="reveal">${R.ship === sh.correct ? 'Right. ' : 'Not quite. '}${esc(sh.answer_4)}</div>` : ''}</div>`; }
   if (rev >= 5) h += `<div class="frame sec"><h2>Your takeaway</h2><p class="mute">One thing you'll do differently next round. You need it to close the round.</p><label class="sr" for="tk">Takeaway</label><textarea id="tk" rows="3">${esc(R.take)}</textarea></div>`;
   C.main.innerHTML = `<div class="wrap" style="display:grid;gap:12px">${h}</div>`;
   // bars grow in

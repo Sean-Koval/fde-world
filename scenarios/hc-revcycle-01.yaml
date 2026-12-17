@@ -505,6 +505,14 @@ answer_key:
   ship_question:
     prompt: In the pilot, 61 of 100 AI-assisted appeals were overturned, against 52 of 100 historical appeals. Staff
       chose which drafts to send. Did the drafts raise the overturn rate?
+    options:
+      correct: Can't tell. A 9-point gap with a standard error near 7 points is z about 1.3, and staff picked which drafts
+        to send.
+      wrong:
+      - Yes. 61% against 52% is a 9-point lift, and 100 appeals in each group is a big enough sample to trust a gap that
+        size.
+      - No. z about 1.3 is under 1.96, which shows the drafts made no difference to overturns, so the pilot can be wound
+        down.
     stats:
       type: unpaired
       a: 52

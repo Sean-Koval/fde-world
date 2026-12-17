@@ -343,6 +343,13 @@ answer_key:
   ship_question:
     prompt: Across 150 NDAs and the 3 hot clauses (450 decisions), version 1 matches the associate on 389 and version
       2 on 404. Version 2 wins 27 of the disagreements and version 1 wins 12. Ship version 2?
+    options:
+      correct: Probably yes, with a caveat. 27 to 12 gives p about 0.02, but 450 decisions from 150 NDAs aren't independent;
+        test by NDA.
+      wrong:
+      - Not yet. 404 against 389 is a 3.3-point gap with a standard error near 2.2, so z is about 1.5, which is not significant.
+      - Yes, clearly. With p about 0.02 on 450 decisions the gain is proven, and the sample is big enough that no other
+        check is needed.
     stats:
       type: paired
       a: 389

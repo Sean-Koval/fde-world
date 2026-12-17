@@ -438,6 +438,14 @@ answer_key:
   ship_question:
     prompt: On 6,000 past requests, rules alone flag 410 as needing no prior auth, and 402 are right. Rules plus
       the model flag 520, and 503 are right. Which do you ship?
+    options:
+      correct: Neither outright. The precision intervals overlap, but the model clears 101 more requests correctly and lets
+        about 9 more wrong ones through.
+      wrong:
+      - Rules alone. 98.0% precision against 96.7% is a clear drop, and on prior auth any loss of precision is too much
+        to accept, whatever the volume.
+      - Rules plus the model. It clears 503 correctly against 402, about 25% more, so it wins on every measure that matters
+        here.
     stats:
       type: unpaired
       a: 402

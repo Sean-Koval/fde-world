@@ -453,6 +453,14 @@ answer_key:
   ship_question:
     prompt: Prompt A flags 200 claims and specialists confirm 118. Prompt B flags a different 200 and specialists
       confirm 131. Ship B?
+    options:
+      correct: Not yet. A 6.5-point gap with a standard error near 4.8 is z about 1.3, and the flags are different claims,
+        so it isn't paired.
+      wrong:
+      - Yes. B confirms 131 against 118, 13 more real recoveries out of 200 flags, and a 6.5-point gain in precision is
+        worth shipping.
+      - Not yet. Run a sign test on B's 13 extra confirmed flags against A's first, and if it gives p under 0.05, ship prompt
+        B.
     stats:
       type: unpaired
       a: 118

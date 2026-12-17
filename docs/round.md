@@ -53,6 +53,9 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 8. **Self-grade** (first round and every tenth), **judging**, **debrief**: verdict lamps, auto-fails, phase bars,
    facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
    question, and a takeaway (required to close). Closing records the round, moves the tier, emits `round:closed`.
+   The ship question's options are written per scenario at about the same length, and show in an order seeded by the
+   company and the round's start (`R.shipOrder`, so a resume keeps it). `tests/round/mcq-bias.test.mjs` checks that
+   no multiple choice in the game (ship questions, lesson checks, drills) can be answered by picking the longest.
 
 Leave at any time (menu or Leave): the round is saved and resumes when the player walks back in (or from the
 reload prompt). Walking into another company with a round in progress asks before dropping it.

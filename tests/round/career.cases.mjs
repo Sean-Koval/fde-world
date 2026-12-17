@@ -1,6 +1,6 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
-import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK } from '../../game/src/core/drills.js';
+import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
 import { PRO, _reload, recordRound } from '../../game/src/core/progress.js';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
   loadDrills, SKILLS } from '../../game/src/core/career.js';
@@ -29,7 +29,7 @@ export async function run(assert) {
     }
     if (kd.id === 'judge') {
       const t = a.questions[0].table.rows; const s = kappaStats({ a: t[0][1], b: t[0][2], c: t[1][1], d: t[1][2] });
-      near(a.questions[1].answer, s.kappa, 0.006, 'judge drill kappa matches its table'); eq(a.questions[3].answer, judgeVerdict(s.kappa, s.fpr), 'judge drill verdict matches rule');
+      near(a.questions[1].answer, s.kappa, 0.006, 'judge drill kappa matches its table'); eq(a.questions[3].options[a.questions[3].answer], GATE_OPTIONS[judgeVerdict(s.kappa, s.fpr)], 'judge drill verdict matches rule (options are shuffled)');
     }
   }
   ok(makeDrill('judge', 1).questions[1].answer !== makeDrill('judge', 2).questions[1].answer || makeDrill('judge', 1).questions[0].answer !== makeDrill('judge', 2).questions[0].answer, 'different seeds differ');

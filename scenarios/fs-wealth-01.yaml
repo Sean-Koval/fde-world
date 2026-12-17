@@ -464,6 +464,13 @@ answer_key:
   ship_question:
     prompt: On the same 176 emails compliance bounced, pre-check version 1 catches 150 and version 2 catches 160.
       Version 2 catches 16 that version 1 misses; version 1 catches 6 that version 2 misses. Ship version 2?
+    options:
+      correct: Leaning yes, but check first. 16 against 6 gives p about 0.05, borderline, and catching more is easy if it
+        flags everything.
+      wrong:
+      - Not yet. 160 against 150 is a 5.7-point gap with a standard error near 3.4, so z is about 1.7, short of significance.
+      - Yes, ship it. 160 of 176 is 91% of bounced emails caught, and the paired test at p about 0.05 settles it as a real
+        gain.
     stats:
       type: paired
       a: 150

@@ -196,7 +196,10 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   if (shots) await shot(page, `${shots}-10-verdict`);
   for (let i = 0; i < 4; i++) { await dock(page, 0); await sleep(120); }
   const correct = await page.evaluate(() => window.__round.sc.ship.correct);
+  const shipOrder = await page.evaluate(() => window.__round.R.shipOrder);
   await click(page, `[data-o="${correct}"]`); await sleep(80);
+  const shipSt = await page.evaluate(() => ({ ship: window.__round.R.ship, order: window.__round.R.shipOrder, right: document.querySelector('#round .opts2 button.right')?.dataset.o, shown: [...document.querySelectorAll('#round .opts2 button')].map(b => +b.dataset.o) }));
+  check(shipSt.ship === correct && +shipSt.right === correct && JSON.stringify(shipSt.order) === JSON.stringify(shipOrder) && JSON.stringify(shipSt.shown) === JSON.stringify(shipOrder), `${sid} ${kind}: ship options shown in the round's order (${(shipOrder || []).join('')}) and the right one is picked by its id`);
   if (shots) await shot(page, `${shots}-11-ship`);
   await dock(page, 0); await sleep(80);
   await setVal(page, '#tk', 'Ask the person who does the work before the person who signs off.');

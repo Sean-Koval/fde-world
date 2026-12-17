@@ -468,6 +468,13 @@ answer_key:
     prompt: On the same 500 submissions, appetite check version 1 agrees with underwriters on 452 and version 2
       on 461 (version 2 wins 19 disagreements, version 1 wins 10). You rerun version 2 twice more and get 455 and
       458. Ship version 2?
+    options:
+      correct: Not yet. The 1.8-point gap is about one standard error, 19 against 10 gives p about 0.14, and the reruns
+        swing from 455 to 461.
+      wrong:
+      - Yes. All three runs of version 2 (461, 455 and 458) beat version 1's 452, so the gain holds up from run to run.
+      - Yes. 19 against 10 is nearly two to one on the disagreements, and on the same 500 submissions that paired edge is
+        clearly real.
     stats:
       type: paired
       a: 452

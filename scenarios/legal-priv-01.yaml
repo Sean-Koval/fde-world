@@ -514,6 +514,14 @@ answer_key:
     prompt: 'Elusion test: you sample 1,500 documents from the 470,000 set aside as non-responsive and find 6 responsive
       ones. Review found 290,000 responsive documents (272,000 produced and 18,000 withheld). What recall do you
       report to the court?'
+    options:
+      correct: 'About 99.4%: 6 of 1,500 is 0.4%, about 1,880 missed against 290,000 found. Report the 95% lower bound too,
+        about 98.6%.'
+      wrong:
+      - 'About 93.8%: 272,000 produced of 290,000 responsive. The 18,000 withheld were never produced, so they count as
+        missed.'
+      - '100% in practice: 6 hits in 1,500 is a rounding error, so tell the court nothing responsive was left behind in
+        the set.'
     stats:
       type: elusion
       found: 6

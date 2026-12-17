@@ -7,13 +7,22 @@ import { esc } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { PRO } from '../core/progress.js';
 import { getScenario } from '../core/scenarios.js';
-import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, setGuide, progressLine } from '../core/lessons.js';
+import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, revealCheck, setGuide, progressLine } from '../core/lessons.js';
+import { freshOrder, isOrder } from '../core/shuffle.js';
 import { coachFor, GUIDE_SID } from '../core/coach.js';
 import { kindOf } from '../core/drills.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { startDrill } from './career.js';
 
 const guideCo = () => getScenario(GUIDE_SID);
+// Each lesson check shows its options in a fresh order every time it is asked (opened unanswered, or tried again), and
+// keeps that order while the answer is on screen. Buttons keep the option's own index as data-o.
+const ORDER = {};
+function checkOrder(l, ans) {
+  const n = l.check.options.length;
+  if (!ans || !isOrder(ORDER[l.id], n)) ORDER[l.id] = freshOrder(n, ORDER[l.id]);
+  return ORDER[l.id];
+}
 const tick = id => LEARN.check[id] ? (LEARN.check[id].ok ? 'Check passed' : 'Check missed') : LEARN.read[id] ? 'Read' : 'New';
 
 /* ---------- the Learning Center sheet ---------- */
@@ -61,8 +70,9 @@ function lessonHTML(C, l) {
       <p class="sm mute">${esc(l.example.why)}</p></div>
     <h2>Common mistake</h2><p class="sm">${esc(l.mistake)}</p>
     <h2>Check yourself</h2><div class="lc-card" id="lcCheck"><p>${esc(l.check.q)}</p>
-      <div class="lc-opts">${l.check.options.map((o, i) => `<button class="lc-opt${ans ? (i === l.check.correct ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>
-      ${ans ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(l.check.why)}</p><button class="btn ghost sm" id="lcRetry">Try it again</button>` : ''}</div>
+      <div class="lc-opts">${checkOrder(l, ans).map(i => `<button class="lc-opt${ans ? (i === l.check.correct && (ans.ok || ans.shown) ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(l.check.options[i])}</button>`).join('')}</div>
+      ${!ans ? '' : ans.ok || ans.shown ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(l.check.why)}</p><button class="btn ghost sm" id="lcRetry">Try it again</button>`
+        : `<p class="lc-why no">Not quite. Have another go, or see the answer.</p><div class="row"><button class="btn ghost sm" id="lcRetry">Try it again</button><button class="btn ghost sm" id="lcShow">Show the answer</button></div>`}</div>
     ${dk ? `<div class="lc-card"><div class="lc-tag">Practice it</div><p class="sm"><b>${esc(dk.label)} drill:</b> ${esc(dk.blurb)}</p><button class="btn ghost sm" id="lcDrill">Start a 5-minute drill</button></div>` : ''}
     <div class="row" style="margin-top:12px">${next ? `<button class="btn" id="lcNext">Next: ${esc(next.title)}</button>` : ''}<button class="btn ghost" id="lcBack2">All lessons</button></div>
     ${!C.R && LEARN.guide !== 'done' ? `<p class="sm mute" style="margin-top:10px">Ready to try it? <button class="btn ghost sm" id="lcGuide">Start the guided round</button></p>` : ''}</div>`;
@@ -72,6 +82,7 @@ function bindLesson(C, l, pane) {
   $('#lcBack', pane).onclick = back; $('#lcBack2', pane).onclick = back;
   $$('[data-o]', pane).forEach(b => b.onclick = () => { const r = answerCheck(l.id, +b.dataset.o); if (!r) return; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id); });
   const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { clearCheck(l.id); sfx('click'); openLearn(C, l.id); };
+  const sh = $('#lcShow', pane); if (sh) sh.onclick = () => { revealCheck(l.id); sfx('paper'); openLearn(C, l.id); };
   const n = $('#lcNext', pane); if (n) n.onclick = () => { sfx('paper'); openLearn(C, LESSONS[LESSONS.indexOf(l) + 1].id); };
   const d = $('#lcDrill', pane); if (d) d.onclick = () => startDrill(C, l.drill);
   bindGuide(C, pane);

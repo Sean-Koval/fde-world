@@ -77,6 +77,7 @@ plus the curveball. Tier 5 has two, and at least one changes a number the player
 | `discovery.par_questions` | Equals the number of steps in `ideal_path` (checked by the build). The path finds every critical fact. |
 | `discovery.common_misses` | Where players usually go wrong in discovery for this scenario. |
 | `playtest_notes` | What a playtest found and what was changed, dated. |
+| `ship_question.options` | `{correct, wrong: [...]}`. The debrief's multiple-choice ship question (added Dec 17). `correct` is the short form of `answer_4`; each `wrong` line is written for this scenario and is wrong for a real reason (a confident misreading of its numbers, or a sensible-sounding but unsafe shortcut). No shared templates. Keep every option about the same length: the build fails if the right one is more than 25% longer than the longest wrong one. The game shuffles the order each round. |
 
 Everything else in `answer_key` is unchanged.
 

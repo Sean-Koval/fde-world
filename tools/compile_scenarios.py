@@ -769,24 +769,44 @@ def make_shift_res(sc):
         parts = list(dict.fromkeys(nums[:5] + wds + adj))
         s['check_re'] = jsre('|'.join(parts) or 'zzzz')
 
-def make_ship(sc):
+SHIP_LEN_MAX = 1.25   # the right option may be at most 25% longer than the longest wrong one
+
+def make_ship(sc, base=None):
+    """Ship question for the debrief. The options come from answer_key.ship_question.options in the YAML: one correct
+    line and two or more wrong lines written for this scenario (a confident misreading of its numbers, or a
+    reasonable-sounding but unsafe shortcut). No shared templates, and the right one must not stand out by length.
+    The game shuffles the order per round; the order stored here is only a stable default. `base` (tuned scenarios)
+    keeps its hand-written prompt and answer_4."""
     sq = sc['answer_key']['ship_question']
-    a4 = sq['answer_4']
-    sents = re.split(r'(?<=[.!?])\s+', a4)
-    correct = sents[0]
-    for s in sents[1:]:
-        if len(correct) + len(s) > 230:
-            break
-        correct += ' ' + s
-    st = sq.get('stats') or {}
-    a, b = st.get('a'), st.get('b')
-    yes = f"Yes. Version 2 scores higher ({b} against {a}), so it is better." if a is not None and b is not None else \
-        "Yes. The new number is higher, so it is ready."
-    no = "No. Any difference this small means the old version is just as good, so there is nothing to learn here."
-    opts = [yes, no]
-    k = h(sc['id']) % 3
+    ch = sq.get('options') or {}
+    correct, wrong = str(ch.get('correct') or '').strip(), [str(w).strip() for w in ch.get('wrong') or [] if str(w).strip()]
+    if not correct or len(wrong) < 2:
+        raise SystemExit(f"{sc['id']}: answer_key.ship_question.options needs `correct` and at least two `wrong` lines "
+                         f"written for this scenario (see scenarios/SCHEMA.md)")
+    longest = max(len(w) for w in wrong)
+    if len(correct) > SHIP_LEN_MAX * longest:
+        raise SystemExit(f"{sc['id']}: the right ship option is {len(correct)} characters, more than {SHIP_LEN_MAX}x the "
+                         f"longest wrong one ({longest}). Tighten it or make the wrong ones as specific, so length "
+                         f"doesn't give the answer away.")
+    if len(set(wrong + [correct])) < len(wrong) + 1:
+        raise SystemExit(f"{sc['id']}: ship options repeat")
+    opts = list(wrong)
+    k = h(sc['id']) % (len(wrong) + 1)
     opts.insert(k, correct)
-    return {'prompt': sq['prompt'], 'options': opts, 'correct': k, 'answer_4': a4}
+    base = base or {}
+    return {'prompt': base.get('prompt') or sq['prompt'], 'options': opts, 'correct': k,
+            'answer_4': base.get('answer_4') or sq['answer_4']}
+
+def check_ship_shared(scs):
+    """No wrong ship option is shared between scenarios: each scenario's distractors are its own."""
+    seen = {}
+    for sc in scs:
+        for k, o in enumerate(sc['ship']['options']):
+            if k == sc['ship']['correct']:
+                continue
+            if o in seen and seen[o] != sc['id']:
+                raise SystemExit(f"wrong ship option shared by {seen[o]} and {sc['id']}: {o[:60]}")
+            seen[o] = sc['id']
 
 # ------------------------------------------------------------------ overrides (tuned scenarios)
 
@@ -851,7 +871,7 @@ def apply_overrides(sc, o):
     sc['checks'] = o['checks']
     for fl in sc['checks'].get('red_flags') or []:
         fl.setdefault('scope', 'all')
-    sc['ship'] = o['ship']
+    sc['ship'] = make_ship(sc, o['ship'])
     sc['samples'] = o['samples']
     sc['quality'] = 'tuned'
 
@@ -999,6 +1019,7 @@ def main():
                              'rate': round(100 * tot / max(1, len(res))), 'by': by, 'samples': sm, 'heldout': heldout,
                              'fails': [(c['who'], c['q'], c['want'], list(got)) for c, got, ok in res if not ok]}
         sc['validation'] = {'pass_rate': summary[sc['id']]['rate'], 'cases': len(res), 'heldout': heldout}
+    check_ship_shared(scs)
     # report
     print(f"{'scenario':16} {'qual':5} {'pass':>9}  sample trig  part  fu   herr  gen  ideal | must  flags(s/w) inj safe met rec shifts xw")
     for sc in scs:

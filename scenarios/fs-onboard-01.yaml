@@ -353,6 +353,14 @@ answer_key:
     prompt: On the same 200 past applications, today's rules-based check catches the missing item on 168 and the
       model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is
       wrong on 6. Ship the model check?
+    options:
+      correct: Not on this alone. Only the 20 disagreements count, and 14 to 6 is within chance (p about 0.12). Run 500
+        or more and read the 6 rules-wins.
+      wrong:
+      - Yes. The model is right on 14 of the 20 disagreements, which is 70%, and a 4-point gain on 200 applications is well
+        past noise.
+      - No. The 6 rules-wins prove the model misses items the rules catch, so it can never replace them. Keep the rules
+        check alone.
     stats:
       type: paired
       a: 168

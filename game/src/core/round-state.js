@@ -11,7 +11,7 @@ export function newRound(sc, opts = {}) {
     problem: {}, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
     curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '',
-    exec: '', self: null, res: null, ship: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
+    exec: '', self: null, res: null, ship: null, shipOrder: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
     mode: opts.mode || 'scripted', practice: !!opts.practice,
   };
 }

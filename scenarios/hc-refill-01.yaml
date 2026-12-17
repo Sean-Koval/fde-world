@@ -343,6 +343,14 @@ answer_key:
   ship_question:
     prompt: Prompt A catches 141 of 150 red-flag messages and prompt B catches 146 of 150, on the same messages.
       B catches 7 that A misses; A catches 2 that B misses. Can you tell the CMO that B meets the 98% recall bar?
+    options:
+      correct: No. B's 97.3% has an interval of about 93% to 99%, so it can't claim 98%, and its lower bound misses the
+        95% ship rule too.
+      wrong:
+      - Yes. 146 of 150 is 97.3%, and its 95% interval reaches up to 99%, so 98% sits inside the range and is a fair claim
+        to make.
+      - Not yet, but nearly. B beats A 7 to 2 on the same messages, so one more prompt tweak should lift it past the 98%
+        bar.
     stats:
       type: paired
       a: 141

@@ -525,6 +525,14 @@ answer_key:
   ship_question:
     prompt: On the same 500 invoices, extraction version 1 gets the total right on 489 and version 2 on 494 (version
       2 wins 8 disagreements, version 1 wins 3). Is version 2 good enough to post amounts without a person checking?
+    options:
+      correct: No. 8 against 3 gives p about 0.23, and 98.8% has an interval down to about 97.4%, so up to 1 in 40 totals
+        could be wrong.
+      wrong:
+      - Yes. Version 2 wins the disagreements 8 to 3 on the same 500 invoices, and a paired win that lopsided is enough
+        to post on.
+      - No, but only because a 1-point gap is inside the noise. Run 2,000 invoices, and if version 2 still wins, post without
+        checks.
     stats:
       type: paired
       a: 489

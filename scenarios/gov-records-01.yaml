@@ -446,6 +446,14 @@ answer_key:
   ship_question:
     prompt: On the seed set, the model's proposals caught 1,788 of 1,800 personal identifier spans. Ken wants to
       say it catches 99.3% and drop the second clerk check. Can he?
+    options:
+      correct: No. 99.3% is the point estimate. The 95% interval is about 98.8% to 99.6%, so the lower bound misses
+        the 99% rule. Keep the second check.
+      wrong:
+      - Yes. The interval's low end, 98.8%, is within a quarter point of 99%, which is close enough on 1,800 spans to
+        drop the second clerk check.
+      - No. Twelve missed identifiers prove the model can't redact. Drop the proposals and have clerks redact every
+        request by hand again.
     stats:
       type: proportion
       x: 1788

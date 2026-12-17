@@ -481,6 +481,11 @@ answer_key:
   ship_question:
     prompt: In the pilot, staff sent 412 of 500 drafted answers unchanged. The COO wants to tell the board 85% of
       answers need no human. Can she?
+    options:
+      correct: No. 412 of 500 is 82.4%, with an interval of about 79% to 85%, so 85% is the top of the range, not the estimate.
+      wrong:
+      - Yes. 85% sits inside the 95% interval of about 79% to 85%, so it's a defensible number to put in front of the board.
+      - 'Nearly. 412 of 500 is 82.4%, so she should say 82%: answers staff sent unchanged are ones that needed no human.'
     stats:
       type: proportion
       x: 412

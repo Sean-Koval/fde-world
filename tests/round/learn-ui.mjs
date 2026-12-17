@@ -1,13 +1,14 @@
 // Learning Center in the page: the first-launch offer, the building, the menu entry, a lesson with its check, and a
 // guided round with Sam from the brief to the debrief, where Study next links back to lessons. Desktop and phone.
-// Needs a built page (npm run build). Usage: node tests/round/learn-ui.mjs [--shots dir]
+// Needs a built page (npm run build). Usage: node tests/round/learn-ui.mjs [--shots dir] [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const URL = 'file://' + path.join(ROOT, 'game/dist/index.html');
+const DIST = process.argv.includes('--dist') ? path.resolve(process.argv[process.argv.indexOf('--dist') + 1]) : path.join(ROOT, 'game/dist/index.html');
+const URL = 'file://' + DIST;
 const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : '';
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -70,7 +71,11 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   const ok0 = first.check.discovery.ok;
   check(!!(await p.$(`.rd-sheet .lc-why.${ok0 ? 'ok' : 'no'}`)) && (await p.evaluate(() => document.querySelectorAll('.rd-sheet .lc-opt[disabled]').length)) === opts, 'answering shows the result and locks the options');
   if (!ok0) {
+    check(!(await p.$('.rd-sheet .lc-opt.right')) && !!(await p.$('.rd-sheet #lcShow')), 'a wrong answer keeps the right option hidden and offers to show it');
+    await tap('.rd-sheet #lcShow'); await sleep(250);
+    check(!!(await p.$('.rd-sheet .lc-opt.right')) && /Not quite/.test(await $t('.rd-sheet .lc-why')) && !(await p.$('.rd-sheet #lcShow')), 'Show the answer marks the right option and explains it');
     await tap('.rd-sheet #lcRetry'); await sleep(250);
+    check((await p.evaluate(() => document.querySelectorAll('.rd-sheet .lc-opt.right, .rd-sheet .lc-opt.pick, .rd-sheet .lc-opt[disabled]').length)) === 0 && !(await learn()).check.discovery, 'trying again clears the answer and reveals nothing');
     for (let k = 1; k < opts; k++) { await tap(`.rd-sheet .lc-opt[data-o="${k}"]`); await sleep(200); if ((await learn()).check.discovery.ok) break; await tap('.rd-sheet #lcRetry'); await sleep(200); }
   }
   check((await learn()).check.discovery.ok && /Right/.test(await $t('.rd-sheet .lc-why')), 'the right answer is marked right and saved');

@@ -439,6 +439,14 @@ answer_key:
       the judge at kappa 0.7 or more with 5% or less false-pass before replies go out without an adjuster.
   ship_question:
     prompt: Prompt A writes 42 of 50 status replies correctly, prompt B 45 of 50. Ship B?
+    options:
+      correct: Not on this alone. Each rate has a standard error near 5 points, so 6 points is noise. Run both on the same
+        300 emails, several times.
+      wrong:
+      - Yes. A 6-point lift is bigger than the 5-point standard error of each rate, so the gain is real and B should replace
+        A.
+      - No. 42 and 45 out of 50 are effectively the same, so keep prompt A, stop testing prompts, and move on to the next
+        feature.
     stats:
       type: unpaired
       a: 42

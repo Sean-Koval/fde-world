@@ -437,6 +437,14 @@ answer_key:
   ship_question:
     prompt: On the same 300 past disputes, version 1 calls the missing evidence correctly on 255 and version 2 on
       264. Version 2 wins 21 disagreements and version 1 wins 12. Ship version 2?
+    options:
+      correct: Not on this evidence. The 3-point gap is about one standard error (2.8 points), and 21 against 12 gives p
+        about 0.16.
+      wrong:
+      - Yes. On paired data the unpaired 2.8-point error doesn't apply, and 21 wins to 12 is nearly two to one, a clear
+        signal.
+      - No. Version 1 still wins 12 disputes that version 2 gets wrong, so switching adds new mistakes. Keep version 1 for
+        good.
     stats:
       type: paired
       a: 255

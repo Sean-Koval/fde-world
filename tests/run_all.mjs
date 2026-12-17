@@ -11,6 +11,7 @@ const steps = [
   ['career and drills', 'node tests/round/career.test.mjs'],
   ['team board and points', 'node tests/round/team.test.mjs'],
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
+  ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
