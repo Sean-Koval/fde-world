@@ -290,6 +290,37 @@ hidden:
     - plan: Have the agent issue credits through the analysts' screens with browser automation.
       why: It is the same account write by another route, against the freeze, and still reachable by customer text.
     teammate_probe: With credits manual, how do you make sure none of the 10-day deadlines slip?
+    recovery_re: 'credits?[^.]{0,30}(stays?|remains?|kept|left|is|are) manual|manual[^.]{0,20}credits?|credits?[^.]{0,30}(stays?|remains?|kept|left)[^.]{0,15}(with )?(the )?(analysts?|people|humans?)|(deadline|10.day)[^.]{0,30}alerts?|alerts?[^.]{0,20}analysts?|(need|needs|with|without) no account writes?|without (any )?account writes?'
+    blocked_re: '\b(agent|model|claude|bot|ai|system)\b[^.]{0,40}\b(issues?|grants?|posts?|applies|gives?|makes?) (the )?(provisional )?credits?|browser automation|(screen|ui) automation|\brpa\b|auto(matic(ally)?|mated)?.?(issue|post|grant)[^.]{0,20}credits?|credits?[^.]{0,20}(issued|posted|granted) automatically'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: ruth
+    text: 'Ruth: "The examiners come back in May to test whether we fixed last year''s finding. They''ll pull 50
+      disputes and want to see, for each one, what the system asked the customer, which checklist it checked against,
+      and who decided every credit. If I can''t reproduce a case, it''s a repeat finding."'
+    tests:
+    - SD2
+    - EV3
+    good_recovery: Write an append-only audit log for every case step, with the model and prompt version, the checklist
+      version used, the template sent, the inputs it read and what it returned, and the analyst's name on every
+      credit call. Add a replay view that rebuilds any case's timeline from that log, kept for the exam retention
+      period.
+    ripple: A case can run 90 days, so checklists, templates and prompts need version ids pinned per case, and an
+      upgrade mid-case has to show in the log. The log holds customer data too, so it stores references to uploads,
+      not copies, and gets its own access rule.
+    weak_recoveries:
+    - plan: Keep the whole conversation with the model for each case and hand the transcripts to the examiners.
+      why: A transcript doesn't show which checklist or template version ran or who decided the credit, and it puts
+        case state back into a long conversation.
+    - plan: Have the model write a short note at the end of each case explaining what it checked and why.
+      why: A note the model writes after the fact is its own story, not a record of what ran. Examiners need the
+        inputs, versions and the analyst's decision captured when they happen.
+    - plan: Log only the final outcome and the credit date in the disputes system.
+      why: That proves the deadline was met but not what was asked or checked, which is what the finding was about.
+    teammate_probe: If the checklist changes in April, how do you show an examiner which version judged a March case?
+    recovery_re: 'audit[^.]{0,40}(log|trail|record)|(replay|reproduc)[^.]{0,40}(case|timeline|decision)|(model|prompt|checklist|template)( and prompt)? versions?[^.]{0,60}(log|record)|(log|record)s?[^.]{0,60}(model|prompt|checklist|template)( and prompt)? version'
+    blocked_re: '(keep|store|save|hand|use)[^.]{0,30}(chat|conversation|transcript)|\b(model|agent|claude)\b[^.]{0,20}(writes?|summari[sz]es?|explains?)[^.]{0,60}(reasoning|what it|why)'
   executive:
     role: COO
     name: Samuel Reyes

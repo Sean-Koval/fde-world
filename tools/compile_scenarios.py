@@ -333,6 +333,23 @@ def num_res(text):
 SHAPE_OF = lambda s: ('Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'not an agent|bounded', s, re.I)
                       else 'Fixed workflow')
 
+def build_curve2(c2, cast):
+    """The layered second curveball: a new requirement that lands mid-design (tier 3 and up)."""
+    if not c2:
+        return None
+    frm = c2.get('from')
+    if isinstance(frm, str):
+        c = next((x for x in cast if x['id'] == frm), None)
+        frm = {'id': c['id'], 'name': c['name'], 'role': c['role']} if c else {'name': frm, 'role': ''}
+    for k in ('text', 'good_recovery', 'recovery_re', 'teammate_probe'):
+        if not c2.get(k):
+            raise SystemExit(f'curveball_2 needs {k}')
+    return {'from': frm, 'phase': c2.get('phase', 'design'), 'fires': c2.get('fires', ''), 'text': c2['text'],
+            'short': short_of(c2['text'], 150), 'tests': c2.get('tests') or [], 'good_recovery': c2['good_recovery'],
+            'ripple': c2.get('ripple', ''), 'weak_recoveries': c2.get('weak_recoveries') or [],
+            'teammate_probe': c2['teammate_probe'], 'recovery_re': jsre(c2['recovery_re']),
+            'blocked_re': jsre(c2['blocked_re']) if c2.get('blocked_re') else ''}
+
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']
     sid = Y['id']
@@ -407,7 +424,9 @@ def build_base(Y, idx):
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
                       'good_recovery': cb.get('good_recovery', ''), 'ripple': cb.get('ripple', ''),
                       'weak_recoveries': cb.get('weak_recoveries') or [], 'teammate_probe': cb.get('teammate_probe', ''),
-                      'blocked_re': '', 'recovery_re': ''},
+                      'blocked_re': cb.get('blocked_re', ''), 'recovery_re': cb.get('recovery_re', ''),
+                      'hand_res': bool(cb.get('recovery_re'))},
+        'curveball2': build_curve2(hid.get('curveball_2'), cast),
         'executive': {'id': next((c['id'] for c in cast if c['name'] == ex['name']), 'exec'), 'name': ex['name'],
                       'role': ex['role'], 'stance': ex.get('stance', ''), 'opener': opener,
                       'persona_switch': bool(ex.get('persona_switch'))},
@@ -637,6 +656,23 @@ def make_samples(sc):
     return {'problem_weak': problem_weak, 'problem_strong': problem_strong, 'plan': plan,
             'design_weak': design_weak, 'design_strong': design_strong, 'exec': ak.get('executive_explanation', '')}
 
+# A 4's eval plan also covers slices, noise and checks after launch. Add what the strong sample is missing,
+# using the same tests the game scores (game/src/core/evals.js).
+EV_SLICES = re.compile(r'slice|stratif|edge case|hard case|of each|oversampl|adversarial|inject|red.?team|attack', re.I)
+EV_NOISE = re.compile(r'confidence interval|plus or minus|lower bound|wilson|error bar|\d+ runs|stable across|run (each|it|them|the set)?\s?\d+ times', re.I)
+EV_MON = re.compile(r'production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|holdout|after launch', re.I)
+def add_eval_rigor(ds):
+    ev = ds.get('evals') or ''
+    add = []
+    if not EV_SLICES.search(ev):
+        add.append('Slices: each request type gets its own rows, the rare costly cases are oversampled, and messages with hidden instructions are a slice of their own.')
+    if not EV_NOISE.search(ev):
+        add.append('Noise: report the lower bound of the interval, not one number, and run the set 3 times before comparing versions.')
+    if not EV_MON.search(ev):
+        add.append('After launch: a weekly human sample of live outputs.')
+    if add:
+        ds['evals'] = (ev.rstrip() + ' ' + ' '.join(add)).strip()
+
 def make_checks(sc, samples):
     ak = sc['answer_key']
     dz = ak['design']
@@ -689,6 +725,9 @@ def make_checks(sc, samples):
 
 def make_curve_res(sc):
     cb = sc['curveball']
+    if cb.get('hand_res'):
+        cb['recovery_re'], cb['blocked_re'] = jsre(cb['recovery_re']), jsre(cb.get('blocked_re') or '')
+        return
     ref_txt = ' '.join(sc['answer_key'].get('reference_decomposition') or [])
     st = stems_re(cb['good_recovery'], 5, avoid=ref_txt)
     if len(st) < 2:
@@ -832,6 +871,47 @@ def check_samples(sc):
     out['shifts'] = sum(1 for x in sc['shifts'] if rx(x.get('check_re'), later))
     out['shifts_total'] = len(sc['shifts'])
     out['exec_words'] = words(s['exec'])
+    out.update(check_curves(sc))
+    return out
+
+def check_curves(sc):
+    """Both curveballs: the strong answer recovers, tempting weak re-plans neither recover nor slip past the block."""
+    s, out = sc['samples'], {'curve_problems': []}
+    pl = s['plan']
+    ptxt = '. '.join(list(pl['parts']) + [pl['slice'], pl['exit']]) + ' ' + ' '.join(pl['st'])
+    cb = sc['curveball']
+    weak1 = [w.get('plan', '') for w in cb.get('weak_recoveries') or []]
+    now_txt = '. '.join(x for x, st in zip(pl['parts'], pl['st']) if x.strip() and st == 'Now') + '. ' + pl['slice']
+    if cb.get('blocked_re') and rx(cb['blocked_re'], now_txt):
+        out['curve_problems'].append('curveball: blocked_re matches the strong plan')
+    for w in weak1:
+        if cb.get('hand_res') and rx(cb['recovery_re'], w) and not rx(cb.get('blocked_re'), w):
+            out['curve_problems'].append('curveball: recovery_re credits a weak recovery: ' + w[:60])
+    out['blocked1_weak'] = sum(1 for w in weak1 if rx(cb.get('blocked_re'), w))
+    c2 = sc.get('curveball2')
+    out['c2'] = bool(c2)
+    if not c2:
+        return out
+    dt = design_text(s['design_strong'])
+    base = design_text(s.get('design_strong_pre_c2') or s['design_strong'])
+    dw = design_text(s['design_weak'])
+    out['rec2_strong'] = rx(c2['recovery_re'], dt)
+    out['rec2_base'] = rx(c2['recovery_re'], base)
+    out['rec2_weak'] = rx(c2['recovery_re'], dw)
+    out['blocked2_strong'] = rx(c2['blocked_re'], dt)
+    weak2 = [w.get('plan', '') for w in c2.get('weak_recoveries') or []]
+    out['blocked2_weak'] = sum(1 for w in weak2 if rx(c2['blocked_re'], w))
+    if not out['rec2_strong']:
+        out['curve_problems'].append('curveball_2: recovery_re misses the strong design')
+    if out['rec2_base']:
+        out['curve_problems'].append('curveball_2: recovery_re already matches the strong design before the new requirement (free credit)')
+    if out['rec2_weak']:
+        out['curve_problems'].append('curveball_2: recovery_re matches the weak design')
+    if out['blocked2_strong']:
+        out['curve_problems'].append('curveball_2: blocked_re matches the strong design')
+    for w in weak2:
+        if rx(c2['recovery_re'], w) and not rx(c2['blocked_re'], w):
+            out['curve_problems'].append('curveball_2: recovery_re credits a weak recovery: ' + w[:60])
     return out
 
 # ------------------------------------------------------------------ main
@@ -859,6 +939,11 @@ def main():
             make_curve_res(sc)
             make_shift_res(sc)
             sc['ship'] = make_ship(sc)
+        add_eval_rigor(sc['samples']['design_strong'])
+        if sc.get('curveball2'):
+            ds = sc['samples']['design_strong']
+            sc['samples']['design_strong_pre_c2'] = dict(ds)
+            ds['flow'] = (ds.get('flow') or '') + ' After the new requirement: ' + sc['curveball2']['good_recovery']
         heldout = None
         if sc['quality'] == 'auto':
             import copy
@@ -898,8 +983,19 @@ def main():
         for sc in scs:
             for fl in summary[sc['id']]['fails']:
                 print('  FAIL', sc['id'], fl)
+            m = summary[sc['id']]['samples']
+            if m.get('c2'):
+                print(f"  C2 {sc['id']} recovery strong/base/weak {int(m['rec2_strong'])}{int(m['rec2_base'])}{int(m['rec2_weak'])}"
+                      f"  blocked strong {int(m['blocked2_strong'])} weak-recoveries blocked {m['blocked2_weak']}/{len(sc['curveball2']['weak_recoveries'])}"
+                      f"  | curveball 1 weak-recoveries blocked {m['blocked1_weak']}/{len(sc['curveball'].get('weak_recoveries') or [])}")
+            for pr in summary[sc['id']]['samples']['curve_problems']:
+                print('  CURVE', sc['id'], pr)
             if summary[sc['id']]['samples']['flags_strong']:
                 print('  STRONG FLAG', sc['id'], summary[sc['id']]['samples']['flags_strong'])
+    probs = [(k, p) for k, v in summary.items() for p in v['samples']['curve_problems']]
+    if probs and '-v' not in args:
+        for k, p in probs:
+            print('  CURVE', k, p)
     total = sum(s['pass'] for s in summary.values()), sum(s['cases'] for s in summary.values())
     print(f"overall {total[0]}/{total[1]} = {round(100 * total[0] / total[1])}%")
     if '--check' in args:

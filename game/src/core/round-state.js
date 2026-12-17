@@ -10,6 +10,7 @@ export function newRound(sc, opts = {}) {
     log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, errs: 0, draft: '',
     problem: {}, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
+    curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '',
     exec: '', self: null, res: null, ship: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
     mode: opts.mode || 'scripted', practice: !!opts.practice,
   };
@@ -24,6 +25,10 @@ export function upgradeRound(R, sc) {
   return out;
 }
 export const curveOn = (sc, SET) => !!sc && (sc.tier >= 3 || SET.curveT2);
+// The second requirement lands on the design card (tier 3+, or tier 2 with the curveball setting) once two
+// design fields have text, or after four minutes on the design card.
+export const curve2On = (sc, SET) => !!sc && !!sc.curveball2 && curveOn(sc, SET);
+export const designParts = R => ['flow', 'tools', 'safety', 'evals', 'cost'].filter(k => String((R.design || {})[k] || '').trim()).length;
 export const planParts = R => R.plan.parts.filter(p => String(p || '').trim()).length;
 
 // Discovery news fires after the Nth question, when the holder is the person being asked.
@@ -49,6 +54,7 @@ export function person(sc, id) {
     return { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, cast: !!c };
   }
   if (id === 'curve' && sc) return { id: 'curve', name: sc.curveball.from.name, role: sc.curveball.from.role };
+  if (id === 'curve2' && sc && sc.curveball2) { const f = sc.curveball2.from, c = f.id && sc.cast.find(c => c.id === f.id); return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id: 'curve2', name: f.name, role: f.role }; }
   const c = sc && sc.cast.find(c => c.id === id);
   return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id, name: id, role: '' };
 }

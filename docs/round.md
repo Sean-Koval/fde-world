@@ -40,7 +40,14 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
    lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
    re-plan clock runs. Locking fires decomposition news.
 5. **Design card**: shape (four choices), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
-6. **Sam's review**: two questions (Claude reads the design, or scripted probes aimed at the weakest parts).
+   At tier 3+ a second requirement (`curveball_2` in the scenario YAML) lands mid-build: once two design fields have
+   text, or after four minutes, a stakeholder adds something that forces a real design change (an audit trail, a
+   customer-facing chat, auto-sending, a tighter payment window). A three-minute re-design clock runs. Locking the
+   design fires it if it hasn't landed yet.
+6. **Sam's review**: two questions (Claude reads the design, or scripted probes aimed at the weakest parts; the
+   second requirement's teammate probe comes first when it fired), then a **judge check** on every scenario: Sam shows
+   the calibration numbers for the scenario's LLM judge (labeled items, people-vs-people agreement, judge-vs-people
+   agreement and kappa, real failures the judge passed) and asks whether it can gate the release.
 7. **Executive explain-back**: 120 words or fewer, live word meter, jargon highlighted, pressure line from the exec.
 8. **Self-grade** (first round and every tenth), **judging**, **debrief**: verdict lamps, auto-fails, phase bars,
    facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
@@ -51,7 +58,19 @@ reload prompt). Walking into another company with a round in progress asks befor
 
 ## Scoring
 
-Five dimensions, 1 to 4: discovery, problem framing, plan and curveball, system design, executive explanation.
+Six dimensions, 1 to 4: discovery, problem framing, plan and curveball, system design, eval design, executive
+explanation.
+
+- **System design** averages shape, must-haves, safety (incl. injection), cost, any design news handled, and the
+  second requirement (counted twice: 1 if the design still does what it rules out per `blocked_re`, 3.5 if
+  `recovery_re` matches, +0.5 inside three minutes, 1.5 if ignored).
+- **Eval design** (game/src/core/evals.js) scores seven weighted parts: a labeled set with a size, slices for hard
+  cases and attacks, any LLM judge checked against people (agreement only earns part credit; kappa or false-pass plus
+  a human or deterministic backstop earns full), noise (intervals, lower bounds, repeat runs), a ship bar with a
+  number, checks after launch, and the player's call on Sam's judge check (credit for reading the false-pass number,
+  naming a backstop, and noting kappa or the human ceiling; a bare "yes" scores near zero). The debrief lists each
+  part as covered, partly or missing with a tip, beside the answer key's eval plan and judge verdict.
+
 Scripted checks come from v1 (facts weighted by kind, pitches, red herrings, broad questions; problem card checks for
 technology, metric gaming, guardrails; plan re-plan time and recovery regex; design must-haves, red-flag regexes,
 injection handling, judge calibration, cost; exec length, jargon, people words, pressure answer). With Claude on,

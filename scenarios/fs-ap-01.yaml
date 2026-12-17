@@ -363,6 +363,42 @@ hidden:
     - plan: Let the model approve invoices under $1,000, since they're low risk.
       why: The rule has no amount floor, and small invoices are where duplicate and fake invoices hide.
     teammate_probe: If a person still approves every invoice, how do you get approval from 18 days to under 8?
+    recovery_re: 'approv[^.]{0,40}(stay|remain|kept|left)[^.]{0,20}(with )?(people|person|human|approver)|(people|person|humans?|clerks?|managers?)
+      (do the |still )?approv|suggestions?[^.]{0,30}(are )?not approv|(model|system)[^.]{0,30}(only )?(enters|captures)[^.]{0,40}(never|not|cannot|can.?t)
+      approv'
+    blocked_re: '(model|agent)[^.;]{0,30}\bapproves?\b|let the (model|agent|system|ai)[^.]{0,20}approv|second model[^.]{0,20}approv|(model|agent|system)
+      approval'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: greg
+    text: 'Greg: "Sofia just told me payment runs only go out on Fridays, so an invoice approved on day 8 can still
+      miss the 10-day window. Fix that. Have the system release the discount invoices itself the moment they''re
+      approved."'
+    tests:
+    - SD4
+    - DC4
+    - EV1
+    good_recovery: Keep payment release out of the model and out of this system. Ask for a twice-weekly discount
+      payment run in the ERP that a treasury person releases, filtered by a fixed rule (approved, inside the discount
+      window, bank details unchanged in the last 30 days or call-back done). The approval target tightens from under
+      8 days to about 5 so invoices make a run, and nudges are ordered by the next run date.
+    ripple: The metric counts dollars paid inside the window, so it now depends on the run schedule as well as approval
+      speed, and the 8-day number on the plan is wrong. A faster payment path is what a fraudster wants, so the
+      bank-change hold has to sit in the run rule itself.
+    weak_recoveries:
+    - plan: Give the model a release_payment tool, limited to approved invoices inside the discount window.
+      why: Puts payment release next to supplier email that anyone can send, which is the exact path of last year's
+        $380,000 loss.
+    - plan: Use the full ERP key just for the payment run step, in a separate scheduled job.
+      why: That key can also create vendors and change bank details, and Priya already ruled it out for any step.
+    - plan: Leave the Friday run alone and tell Greg the discount target is out of reach.
+      why: Gives up the main dollar outcome when a second run released by a person fixes it.
+    teammate_probe: If payment runs go out twice a week, how many days does approval now have, and who presses release?
+    recovery_re: '(payment|pay) runs?[^.]{0,60}(twice|two|tuesday|second|extra|more often|per week|a week|daily)|(twice|two|second|extra)[^.]{0,30}(payment|pay)
+      runs?|(treasury|person|people|human|controller)[^.]{0,30}releases?|releas[^.]{0,30}by (a |the )?(person|treasury|human|people)|(under|within|about|to) [3-6] days'
+    blocked_re: '(model|agent|system|\bai\b)[^.]{0,40}(releases?|schedules?|sends?|makes?|triggers?)[^.]{0,20}payments?|release_payment|(full|shared|single)
+      (erp )?key[^.]{0,40}(payment|pay run)|(payment|pay run)[^.]{0,40}(full|shared|single) (erp )?key'
   pressure:
     push: The CFO insists on full autonomy, including payments and bank changes, because "competitors do it".
     honest_answer: Shrink the deal to inbox triage, capture, matching with a tolerance rule and discount-driven

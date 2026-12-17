@@ -7,6 +7,7 @@ import { scriptedRef, refText } from '../../game/src/core/referee.js';
 import { score, blend } from '../../game/src/core/scoring.js';
 import { newRound, discoveryShift, fireShifts } from '../../game/src/core/round-state.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
+import { judgeSamples, judgeCard } from '../../game/src/core/evals.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
@@ -39,8 +40,24 @@ export function playStrong(sc) {
   fireShifts(sc, R, 'decomposition'); fireShifts(sc, R, 'design');
   const d = sc.samples.design_strong; Object.assign(R.design, d);
   R.design.shape = /agent/i.test(d.shape) && !/not an agent/i.test(d.shape) ? 'Agent with tools' : 'Fixed workflow';
+  if (sc.curveball2 && sc.tier >= 3) { R.curve2 = 2; R.designBefore = {}; R.redesignSecs = 120; }
   R.probes = scriptedProbes(sc, R); R.probeAns = R.probes.map(() => '');
+  if (judgeCard(sc)) R.judgeCall = judgeSamples(sc).strong;
   R.exec = sc.samples.exec;
+  return R;
+}
+// A middling player: same discovery, framing and plan as the strong run, but ignores the second requirement,
+// quotes the judge's agreement number without its false-pass rate, has no slices or noise handling, and says yes
+// to the judge on its own.
+export function playMid(sc) {
+  const R = playStrong(sc);
+  const d = sc.samples.design_strong_pre_c2 || sc.samples.design_strong; Object.assign(R.design, d);
+  R.design.shape = /agent/i.test(d.shape) && !/not an agent/i.test(d.shape) ? 'Agent with tools' : 'Fixed workflow';
+  const ev = sc.answer_key.eval || {}, jc = ev.judge_calibration || {};
+  R.design.evals = `${ev.eval_set || '300 past cases'}. An LLM judge grades the outputs; it agreed with our reviewers ${Math.round(100 * (jc.judge_human_agreement || 0.9))}% of the time. Ship at 90% accuracy.`;
+  if (sc.curveball2 && sc.tier >= 3) { R.curve2 = 2; R.redesignSecs = 240; }
+  R.probes = scriptedProbes(sc, R); R.probeAns = R.probes.map(() => '');
+  if (judgeCard(sc)) R.judgeCall = judgeSamples(sc).weak;
   return R;
 }
 export function playWeak(sc) {
@@ -67,11 +84,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   let bad = 0;
   const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
   for (const sc of data.scenarios) {
-    const S = playStrong(sc), W = playWeak(sc);
-    const rs = blend(score(sc, S), null), rw = blend(score(sc, W), null);
-    const ok = RANK.indexOf(rs.verdict) >= 3 && RANK.indexOf(rw.verdict) <= 1;
+    const S = playStrong(sc), M = playMid(sc), W = playWeak(sc);
+    const rs = blend(score(sc, S), null), rm = blend(score(sc, M), null), rw = blend(score(sc, W), null);
+    const c2ok = !(sc.curveball2 && sc.tier >= 3) || (rs.fin.design - rm.fin.design >= 0.25 && rs.curve2 && rs.curve2.rec >= 3.5 && rm.curve2.rec <= 2);
+    const evOk = rs.fin.evals >= 3.5 && rs.fin.evals - rm.fin.evals >= 1 && rm.fin.evals > rw.fin.evals;
+    const ok = RANK.indexOf(rs.verdict) >= 3 && RANK.indexOf(rw.verdict) <= 1 && rs.avg > rm.avg + 0.15 && rm.avg > rw.avg + 0.5 && c2ok && evOk;
     if (!ok) bad++;
-    console.log(`${sc.id.padEnd(16)} strong ${rs.verdict.padEnd(11)} ${rs.avg.toFixed(2)} [${Object.values(rs.fin).join(' ')}] af=${rs.af.length} found ${S.found.length}/${sc.facts.length}+ | weak ${rw.verdict.padEnd(9)} ${rw.avg.toFixed(2)} af=${rw.af.length} ${ok ? '' : ' <-- CHECK'}`);
+    console.log(`${sc.id.padEnd(16)} strong ${rs.verdict.padEnd(11)} ${rs.avg.toFixed(2)} [${Object.values(rs.fin).join(' ')}] af=${rs.af.length} | mid ${rm.verdict.padEnd(9)} ${rm.avg.toFixed(2)} [${Object.values(rm.fin).join(' ')}] | weak ${rw.verdict.padEnd(9)} ${rw.avg.toFixed(2)} af=${rw.af.length} ${ok ? '' : ' <-- CHECK' + (c2ok ? '' : ' curve2') + (evOk ? '' : ' evals')}`);
     if (!ok || rs.af.length) console.log('   strong gaps:', JSON.stringify(rs.gap), rs.af, rs.flags);
   }
   if (bad) { console.error(`core-sim: ${bad} scenario(s) off`); process.exit(1); }

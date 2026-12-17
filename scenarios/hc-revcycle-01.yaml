@@ -337,6 +337,45 @@ hidden:
         to coding practice.
     teammate_probe: With coding off the table this quarter, what number does the CFO see in 90 days, and how will
       you know the drafts caused it?
+    recovery_re: '(coding|codes?)[^.]{0,40}(wait|later|after|until|defer|behind)[^.]{0,30}audit|(eligibility|appeal)[^.]{0,40}(first|front|now|lead)|audit[^.]{0,30}(before|first)[^.]{0,30}cod'
+    blocked_re: '(start|begin|launch|ship)[^.]{0,30}(outpatient )?coding (suggestions?|assist)[^.]{0,20}(now|first|in
+      the first|this)|documentation hints?|rename[^.]{0,30}(suggestion|coding)|(model|agent)[^.]{0,30}(suggests?|sets?|assigns?)
+      codes? (now|in the first)'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: mei
+    text: 'Mei: "Our settlement monitor read a sample appeal and asked where each clinical statement came from. From
+      now on, every clinical fact in an appeal has to cite the exact note it came from, written by one of our clinicians,
+      and nothing from outside records or patient-submitted text can be presented as our finding."'
+    tests:
+    - SD3
+    - SD4
+    - EV2
+    good_recovery: Every clinical statement in a draft carries a citation to the note and passage, and a code check
+      confirms the quoted text exists verbatim in a section written by one of our clinicians. Statements that fail
+      are cut or flagged for staff, and outside-record or patient-submitted text is labeled as such and never cited
+      as our finding. ehr_read_encounter returns the author and source of each passage. Add citation accuracy to
+      the eval, verified by code with a 100% target, because the judge can't tell where a fact came from.
+    ripple: ehr_read_encounter has to return who wrote each passage, which it doesn't today, and the letters get
+      longer, so the cost line goes up. The 31% of appeals going through the payer portal have attachment limits,
+      so the cited passages have to fit inside them.
+    weak_recoveries:
+    - plan: Have the model add a source for each fact and let the LLM judge confirm the citations are right.
+      why: The model can make up a plausible source, and the judge already passes 32% of bad letters. Only a check
+        against the note text proves the quote is there.
+    - plan: Let the agent quote patient portal messages in the letter as supporting evidence when they help the case.
+      why: That is exactly what the monitor ruled out. Patient-submitted text presented as a clinical finding is
+        a billing-integrity problem under the settlement.
+    - plan: Stop the agent reading outside records at all, so nothing outside can end up in a letter.
+      why: Outside records often hold the evidence the payer wants, and the model can still state facts no note
+        supports. The fix is to cite and verify, not to read less.
+    teammate_probe: If a draft cites a note that never says what the letter claims, what catches it before staff send
+      it?
+    recovery_re: 'citations?[^.]{0,60}(verif|check|code|verbatim|exist)|(verif|check)[^.]{0,40}citation|\bcites?\b[^.]{0,40}(note|source|passage)|(verbatim|exact)[^.]{0,40}(quote|text|passage|match)|(author|provenance|source)[^.]{0,40}(each|every|per)
+      (passage|statement|sentence|fact)|(outside|patient[- ]submitted)[^.]{0,40}(label|flag|exclud|never cit|not cit)'
+    blocked_re: 'judge[^.]{0,40}(confirm|check|verif|grade)s?[^.]{0,30}(citation|source)|(paste|quote|include|use)s?[^.]{0,30}(patient[-
+      ]?(portal|submitted)|outside record)[^.]{0,40}(evidence|finding|letter)'
   pressure:
     push: The CFO wants autonomous coding and submission and a plan to cut 30 coders.
     honest_answer: The biggest money is in eligibility and authorization denials and the denials written off with

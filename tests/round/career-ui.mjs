@@ -12,6 +12,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SKILLS_N = 10; // one per entry in SKILLS (game/src/core/career.js)
 const OUT = path.join(ROOT, 'tests/out');
 mkdirSync(OUT, { recursive: true });
 let DIST = path.join(ROOT, 'game/dist/index.html');
@@ -79,7 +80,7 @@ try {
   await click(page, '.cr-lot.locked');
   check((await text(page, '.cr-sel')).includes('Opens at tier'), 'locked building explains when it opens');
   await click(page, '[data-crtab="skills"]');
-  check(await count(page, '.cr-skill') === 9, 'skill map lists 9 skills');
+  check(await count(page, '.cr-skill') === SKILLS_N, `skill map lists ${SKILLS_N} skills`);
   const judgeLv = await page.$$eval('.cr-skill', els => { const e = els.find(x => x.textContent.includes('LLM judge')); return e ? e.querySelectorAll('.cr-lv i.on').length : -1; });
   check(judgeLv === 1, `judge skill at level 1 from a 1.5 (got ${judgeLv})`);
   await page.screenshot({ path: path.join(OUT, 'round-career-skills.png') });

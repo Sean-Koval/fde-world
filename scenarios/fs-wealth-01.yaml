@@ -312,6 +312,41 @@ hidden:
     - plan: Keep using transcripts from meetings already recorded.
       why: Legal said no transcript can go to a model until the client signs the new consent, old ones included.
     teammate_probe: If most meetings only have an advisor's notes, how do you know promised items aren't being missed?
+    recovery_re: '\badvisors?.?\b[^.]{0,20}notes?|voice notes?|(bullets?|notes?)[^.]{0,40}after the meeting|notes.only|transcripts?[^.]{0,30}(where|only where|when|if) (consent|the client (has )?(signed|consented))'
+    blocked_re: '(keep|kept) using transcripts|transcripts? (from|of) (meetings )?(already|past|existing|old) (recorded|recordings|meetings)|(already|previously) recorded (meetings|transcripts)|transcripts? (for|of|from) (all|every) meetings?'
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: victor
+    text: 'Victor: "Our policy lets us review routine correspondence on a sample after it goes out, instead of before.
+      Michelle wants your pre-check to decide which follow-ups count as routine and send those straight out. She
+      thinks that''s about 35% of them."'
+    tests:
+    - EV2
+    - SD4
+    good_recovery: Compliance, not the model, defines routine in written policy as a short list of fixed templates,
+      such as scheduling and thank-you notes, with no free text about accounts or investments. Only emails built
+      from those templates with nothing added skip pre-review, a deterministic check confirms that, and compliance
+      reviews a weekly sample after they go out. Anything with model-drafted free text still waits for review, so
+      the pre-check's 10% miss rate never reaches a client unreviewed.
+    ripple: The archive now has to mark which emails were reviewed after sending, and the 2-day metric should be
+      split by path so the fast lane doesn't hide a slow review queue. When the sample finds a problem in a template,
+      compliance pulls it from the list.
+    weak_recoveries:
+    - plan: Send follow-ups straight out whenever the pre-check classifier scores them low risk, and have compliance
+        review a sample later.
+      why: The pre-check misses about 1 in 10 emails compliance would bounce, so the model ends up approving client
+        communications, which is compliance's call.
+    - plan: Use the LLM judge to approve routine emails, since it agrees with reviewers 86% of the time.
+      why: Its 27% false-pass on bad emails is the number that matters, and it would be the gate on what clients
+        receive.
+    - plan: Turn the request down and keep every email in pre-review.
+      why: The firm's own policy allows review after sending for routine mail, so a narrow template lane is a safe
+        win on the 2-day target.
+    teammate_probe: An advisor adds one sentence about a rebalance to a scheduling template. Which path does that
+      email take, and what decides it?
+    recovery_re: '(fixed|approved|compliance.approved|set) templates?[^.]{0,60}(skip|post.?review|straight|without pre.?review)|(skip\w*|post.?review\w*)[^.]{0,60}templates?|compliance[^.]{0,30}(defines?|decides?|owns?|sets?|lists?)[^.]{0,30}(routine|low.risk|which)|(weekly |random )?sample[^.]{0,30}after (they.re |they |it.s |it )?(send|sent|go out|goes out|going out)'
+    blocked_re: '\b(classifier|pre.?check|model|judge|llm)\b (scores?|rates?|clears?|passes?|marks?|decides?)\b[^.]{0,40}(send|sent|go out|goes out|skip|straight)|\b(classifier|pre.?check|model|judge|llm)\b (to |can |will |then )?approves? (the |routine |low.risk )?(emails?|follow.?ups?)|(send|sent|go out|goes out|skip\w*)[^.]{0,30}(whenever|if|when) the (classifier|pre.?check|model|judge)'
   executive:
     role: CEO
     name: Arthur Pellham
