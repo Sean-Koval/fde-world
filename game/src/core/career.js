@@ -28,7 +28,7 @@ export function recordDrill(d, correct, total, extra = {}) {
 export const SKILLS = [
   { id: 'discovery', label: 'Discovery', area: 'Scoping', fin: 'discovery', hint: 'Ask one-topic questions, reach every stakeholder, find the trap fact.' },
   { id: 'framing', label: 'Framing the real problem', area: 'Scoping', fin: 'problem', weak: 'framing', drill: 'framing', hint: 'Diagnose before you propose. Metric with a baseline, target and two guardrails.' },
-  { id: 'decomp', label: 'Decomposition and first slice', area: 'Decomposition', fin: 'plan', hint: 'Cover the reference parts; give the first slice numeric exit criteria.' },
+  { id: 'decomp', label: 'Decomposition and first slice', area: 'Decomposition', fin: 'plan', drill: 'decomp', docks: true, hint: 'Cover the reference parts; give the first slice numeric exit criteria.' },
   { id: 'constraint', label: 'Re-planning under a new constraint', area: 'Decomposition', weak: 'constraint', hint: 'When the curveball lands, take the blocked work out of Now within two minutes.' },
   { id: 'design', label: 'System design', area: 'System design', fin: 'design', hint: 'Fixed workflow before agent; must-haves; cost per month with the dominant line.' },
   { id: 'injection', label: 'Untrusted input and tools', area: 'System design', weak: 'injection', drill: 'injection', hint: 'Say what text from uploads can never do: fields checked by code, writes behind people.' },
