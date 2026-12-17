@@ -78,6 +78,8 @@ export class CityScene extends Phaser.Scene {
     return z;
   }
   buildBuildings() {
+    // soft cast shadows: one graphics layer under everything that stands, light from the upper left
+    const sh = this.add.graphics().setDepth(-5);
     for (const lot of this.city.lots) {
       const names = lot.style === 'hq' ? ['hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
       const f = frame('buildings', ...names);
@@ -88,6 +90,12 @@ export class CityScene extends Phaser.Scene {
       const fp = m.footprint || { x: 0, y: Math.round(h * 0.35), w, h: Math.round(h * 0.65) - 2 };
       lot.depth = top + fp.y + fp.h; // sort at the footprint's front edge so the player shows in front on the steps
       lot.img = this.add.image(left, top, f.key, f.frame).setOrigin(0, 0).setDepth(lot.depth);
+      { const fx0 = left + fp.x, fy1 = top + fp.y + fp.h, fx1 = fx0 + fp.w, fy0 = top + Math.round(h * 0.18);
+        const d = Math.min(14, Math.max(7, Math.round(h * 0.09)));
+        sh.fillStyle(0x0b0c14, 0.22);
+        sh.fillPoints([{ x: fx1, y: fy0 }, { x: fx1 + d, y: fy0 + d }, { x: fx1 + d, y: fy1 + d * 0.5 }, { x: fx0 + d, y: fy1 + d * 0.5 }, { x: fx0, y: fy1 }, { x: fx1, y: fy1 }], true);
+        sh.fillStyle(0x0b0c14, 0.12);
+        sh.fillRect(fx0 + 2, fy1, fp.w + d - 2, 2); }
       this.addStatic(left + fp.x, top + fp.y, fp.w, fp.h);
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
@@ -590,7 +598,8 @@ export class CityScene extends Phaser.Scene {
     if (this.state === 'city' && this.active) {
       const lot = this.active;
       const [sx, sy] = this.toScreen(lot.door.x, (lot.signTop ?? lot.door.y - 30) - 4);
-      hud.showPrompt(sx, sy, this.lotInfo(lot));
+      const [, by] = this.toScreen(lot.door.x, lot.stand.y + 14);
+      hud.showPrompt(sx, sy, this.lotInfo(lot), by);
     } else hud.hidePrompt();
     // off-screen arrow to this week's engagement
     const w = this.weekly, cam = this.cameras.main;

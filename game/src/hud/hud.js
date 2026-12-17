@@ -40,19 +40,39 @@ const CSS = `
 #hud .prompt .st.ok { color: #2f7a4f; } #hud .prompt .st.lock { color: #9a3a33; } #hud .prompt .st.done { color: #3a5fa8; }
 #hud .prompt .key { display: inline-block; margin-top: 5px; padding: 2px 6px; background: #1d1a24; color: #f4f1e8; border-radius: 3px; font-size: 10px; }
 #hud .prompt.hidden { opacity: 0; pointer-events: none; }
+#hud .prompt:not(.hidden) { animation: hud-pop .18s steps(4) both; }
+#hud .prompt.below { transform: translate(-50%, 0); }
+#hud .prompt.below::after { bottom: auto; top: -8px; border-top-color: transparent; border-bottom: 6px solid #0b0c14; border-top: 0; }
+#hud .prompt .key { animation: hud-blink 1.1s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { #hud .prompt, #hud .prompt .key, #hud .act.show { animation: none !important; } }
+@keyframes hud-pop { from { opacity: 0; margin-top: 6px; } to { opacity: 1; margin-top: 0; } }
+@keyframes hud-blink { 50% { background: #3a3446; } }
 #hud .arrow { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; display: grid; place-items: center; }
 #hud .arrow .a { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid #f2c14e;
   filter: drop-shadow(0 0 0 #0b0c14) drop-shadow(2px 0 0 #0b0c14) drop-shadow(-2px 0 0 #0b0c14) drop-shadow(0 2px 0 #0b0c14); }
 #hud .arrow.hidden { display: none; }
 #hud .joy { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 124px; height: 124px;
-  border-radius: 50%; background: rgba(20,21,31,.35); border: 2px solid rgba(244,241,232,.25); touch-action: none; }
-#hud .joy .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
-  background: rgba(244,241,232,.82); border: 3px solid #0b0c14; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
-#hud .joy.run .knob { background: #f2c14e; }
+  border-radius: 50%; touch-action: none;
+  background: radial-gradient(circle, rgba(11,12,20,.10) 0 38%, rgba(11,12,20,.42) 39% 64%, rgba(11,12,20,.55) 65% 100%);
+  border: 3px solid rgba(11,12,20,.75); box-shadow: inset 0 0 0 2px rgba(244,241,232,.22), 0 3px 0 rgba(0,0,0,.3); }
+#hud .joy i { position: absolute; width: 0; height: 0; border: 6px solid transparent; opacity: .55; pointer-events: none; }
+#hud .joy i.u { left: 50%; top: 9px; margin-left: -6px; border-bottom: 8px solid #f4f1e8; border-top: 0; }
+#hud .joy i.d { left: 50%; bottom: 9px; margin-left: -6px; border-top: 8px solid #f4f1e8; border-bottom: 0; }
+#hud .joy i.l { top: 50%; left: 9px; margin-top: -6px; border-right: 8px solid #f4f1e8; border-left: 0; }
+#hud .joy i.r { top: 50%; right: 9px; margin-top: -6px; border-left: 8px solid #f4f1e8; border-right: 0; }
+#hud .joy .knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #fffaf0 0 22%, #f4f1e8 23% 58%, #d8d2c0 59%);
+  border: 3px solid #0b0c14; box-shadow: inset 0 -5px 0 rgba(0,0,0,.16), 0 4px 0 rgba(0,0,0,.35); transition: background .12s; }
+#hud .joy.on .knob { box-shadow: inset 0 -3px 0 rgba(0,0,0,.16), 0 2px 0 rgba(0,0,0,.35); }
+#hud .joy.run .knob { background: radial-gradient(circle at 38% 34%, #fff1c2 0 22%, #f2c14e 23% 58%, #c9952a 59%); }
+#hud .joy.run { border-color: #f2c14e; }
 #hud .joy.hidden { display: none; }
 #hud .act { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(36px, env(safe-area-inset-bottom)); width: 70px; height: 70px; border-radius: 50%;
-  background: #f2c14e; color: #1d1a24; border: 3px solid #0b0c14; box-shadow: 0 4px 0 rgba(0,0,0,.4); font-family: var(--pixel); font-size: 12px; display: none; place-items: center; }
-#hud .act.show { display: grid; }
+  background: radial-gradient(circle at 38% 32%, #fff1c2 0 18%, #f2c14e 19% 60%, #c9952a 61%); color: #1d1a24; border: 3px solid #0b0c14;
+  box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 -4px 0 rgba(0,0,0,.15); font-family: var(--pixel); font-size: 12px; display: none; place-items: center; }
+#hud .act.show { display: grid; animation: hud-act 1.4s ease-in-out infinite; }
+#hud .act:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.4); animation: none; }
+@keyframes hud-act { 50% { box-shadow: 0 5px 0 rgba(0,0,0,.4), inset 0 -4px 0 rgba(0,0,0,.15), 0 0 0 6px rgba(242,193,78,.28); } }
 #hud .toast { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(90vw, 460px);
   text-align: center; font-size: 11px; line-height: 1.4; opacity: 0; transition: opacity .2s, transform .2s; }
 #hud .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
@@ -106,7 +126,7 @@ export class Hud {
     this.prompt = el('div', 'prompt hidden hud-hit city-only');
     this.prompt.addEventListener('pointerdown', (e) => { e.stopPropagation(); bus.emit('hud:interact', {}); });
     this.arrow = el('div', 'arrow hidden city-only', '<div class="a"></div>');
-    this.joy = el('div', 'joy hidden hud-hit city-only', '<div class="knob"></div>');
+    this.joy = el('div', 'joy hidden hud-hit city-only', '<i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div class="knob"></div>');
     this.act = el('button', 'act hud-hit city-only', 'ENTER');
     this.act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); bus.emit('hud:interact', {}); });
     this.toastEl = el('div', 'chip toast');
@@ -166,7 +186,7 @@ export class Hud {
     const span = this.clock.querySelector('span'); if (span.textContent !== txt) span.textContent = txt;
     this.clock.querySelector('i').className = dark > 0.4 ? 'moon' : '';
   }
-  showPrompt(x, y, info) {
+  showPrompt(x, y, info, yBelow) {
     const key = info.key || (world.touch ? 'TAP TO ENTER' : 'E / ENTER');
     const html = `<div class="nm">${esc(info.title)}</div><div class="st ${info.cls || ''}">${esc(info.status)}</div>` + (info.locked ? '' : `<span class="key">${esc(key)}</span>`);
     if (this._ph !== html) { this.prompt.innerHTML = html; this._ph = html; }
@@ -174,7 +194,11 @@ export class Hud {
     const pw = this.prompt.offsetWidth || 180, ph = this.prompt.offsetHeight || 60;
     const vw = this.root.clientWidth || window.innerWidth;
     x = Math.max(pw / 2 + 6, Math.min(vw - pw / 2 - 6, x));
-    y = Math.max(ph + 88, y);
+    // no room above the sign: hang the bubble under the player instead of covering the sign
+    const below = y < ph + 88 && yBelow != null;
+    this.prompt.classList.toggle('below', below);
+    if (below) y = Math.min((this.root.clientHeight || window.innerHeight) - 8, yBelow);
+    else y = Math.max(ph + 88, y);
     this.prompt.style.left = Math.round(x) + 'px'; this.prompt.style.top = Math.round(y) + 'px';
     this.prompt.classList.remove('hidden');
     this.hintEl.classList.remove('show'); // the bubble says what to do; don't stack the two
@@ -253,11 +277,11 @@ export class Hud {
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
       const mag = Math.min(1, d / R);
       this.joyState = { x: dx / R, y: dy / R, mag, active: true, run: mag > 0.92 };
-      this.joy.classList.toggle('run', mag > 0.92);
+      this.joy.classList.toggle('run', mag > 0.92); this.joy.classList.add('on');
     };
     const end = (e) => {
       if (e.pointerId !== id) return; id = null;
-      knob.style.transform = ''; this.joy.classList.remove('run');
+      knob.style.transform = ''; this.joy.classList.remove('run', 'on');
       this.joyState = { x: 0, y: 0, mag: 0, active: false };
     };
     this.joy.addEventListener('pointerdown', (e) => {

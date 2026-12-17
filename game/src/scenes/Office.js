@@ -1,14 +1,14 @@
 // The client team's room, shown in the top band during an engagement. Reacts to round:speaker, round:phase, fx.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
-import { A, tileGid, frame, originOf, ensurePerson } from '../world/assets.js';
+import { A, frame, originOf, ensurePerson } from '../world/assets.js';
+import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
 import * as FX from '../world/fx.js';
 
 const T = 16, RW = 12, RH = 10;
-const FLOOR = { 'financial services': 'floor_carpet_a', healthcare: 'floor_tile', insurance: 'floor_carpet_b', legal: 'floor_wood' };
 const DOOR = { x: 2 * T + 8, y: 9 * T + 14 };
 const PLAYER_SPOT = { x: 2 * T + 8, y: 8 * T + 12 };
 const OUTSIDE = { x: 2 * T + 8, y: 11 * T + 8 };
@@ -22,11 +22,14 @@ export class OfficeScene extends Phaser.Scene {
     const d = this.payload;
     let co = null; try { co = listCompanies().find(c => c.id === d.scenarioId); } catch (e) { /* progress not ready */ }
     this.vertical = co?.vertical || 'financial services';
+    this.company = co?.company || '';
+    this.layoutDef = layoutFor(this.vertical);
     this.people = new Map();
+    ensureInteriorTextures(this);
     this.buildRoom();
     this.buildFurniture();
     this.buildCast(d);
-    this.buildLabel(co?.company);
+    this.buildExterior();
     this.buildCamera();
     const off = [];
     off.push(bus.on('round:speaker', (p) => this.onSpeaker(p)));
@@ -37,59 +40,33 @@ export class OfficeScene extends Phaser.Scene {
     world.office = this;
   }
 
+  // the room itself is one baked image per company: floor, walls, windows and everything hung on the back wall
   buildRoom() {
-    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: RW, height: RH });
-    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
-    const layer = map.createBlankLayer('room', sets, 0, 0);
-    const floor = FLOOR[this.vertical] || 'floor_wood';
-    for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
-      let n = floor;
-      if (y === 0 || x === 0 || x === RW - 1) n = 'wall_top';
-      else if (y === 1) n = [2, 3, 8, 9].includes(x) ? 'wall_window' : 'wall_face';
-      else if (y === RH - 1) n = x === 2 ? floor : 'wall_top';
-      else if (y >= 6 && y <= 7 && x >= 4 && x <= 7) n = 'rug';
-      layer.putTileAt(tileGid(n, x, y), x, y);
-    }
-    layer.setDepth(-10);
-    // side and front walls: solid wall tops (a stacked tile reads as stripes)
-    const g = this.add.graphics().setDepth(-9);
-    const wall = 0x2a2b40, edge = 0x4a4c6a, shadowC = 0x17182a;
-    g.fillStyle(wall).fillRect(0, T, T, (RH - 1) * T).fillRect((RW - 1) * T, T, T, (RH - 1) * T);
-    g.fillRect(0, (RH - 1) * T, 2 * T, T).fillRect(3 * T, (RH - 1) * T, (RW - 3) * T, T);
-    g.fillStyle(edge).fillRect(T - 2, T, 2, (RH - 2) * T + 2).fillRect((RW - 1) * T, T, 2, (RH - 2) * T + 2);
-    g.fillRect(T - 2, (RH - 1) * T, T + 2, 2).fillRect(3 * T, (RH - 1) * T, (RW - 4) * T + 2, 2);
-    g.fillStyle(shadowC).fillRect(0, RH * T - 2, RW * T, 2);
-    // the company's name above the room when the band has space for it
-    // night: tint the windows a little when it is dark outside
-    const dark = world.darkness || 0;
-    if (dark > 0.3) for (const x of [2, 3, 8, 9]) this.add.rectangle(x * T, T, T, T, 0x1a2350, Math.min(0.55, dark * 0.6)).setOrigin(0).setDepth(-9);
-    // hide anything walking outside the room (below the front wall)
-    this.add.rectangle(-200, RH * T, RW * T + 400, 400, 0x0f1018).setOrigin(0).setDepth(5000);
-    this.add.rectangle(-200, -200, 200, RH * T + 400, 0x0f1018).setOrigin(0).setDepth(5000);
-    this.add.rectangle(RW * T, -200, 200, RH * T + 400, 0x0f1018).setOrigin(0).setDepth(5000);
-    this.add.rectangle(-200, -200, RW * T + 400, 200, 0x0f1018).setOrigin(0).setDepth(5000);
+    const tex = companyTextures(this, { id: this.payload.scenarioId || this.company || 'office', name: this.company, vertical: this.vertical, dark: world.darkness || 0 });
+    this.texKeys = tex;
+    this.add.image(0, 0, tex.room).setOrigin(0).setDepth(-10);
   }
   put(name, x, y, depth) {
+    if (name.startsWith('int_')) {
+      if (!this.textures.exists(name)) return null;
+      return this.add.image(x, y, name).setOrigin(0.5, 1).setDepth(depth ?? y);
+    }
     const f = frame('props', name); if (!f) return null;
     const [ox, oy] = originOf(f.meta);
     return this.add.image(x, y, f.key, f.frame).setOrigin(ox, oy).setDepth(depth ?? y);
   }
   buildFurniture() {
-    this.put('whiteboard', 6 * T, 2 * T + 2, 20);
-    this.put('bookshelf', 10 * T - 2, 3 * T + 12);
-    this.put('plant_pot', 1 * T + 8, 3 * T + 6);
-    this.put('water_cooler', 1 * T + 8, 5 * T + 8);
-    this.put('plant_pot', 10 * T + 8, 8 * T + 14);
-    this.put('desk_computer', 3 * T + 12, 5 * T + 12);
-    this.put('desk_computer', 8 * T + 4, 5 * T + 12);
-    this.put('chair', 3 * T + 4, 4 * T + 10, 4 * T + 2);
-    this.put('chair', 7 * T + 12, 4 * T + 10, 4 * T + 2);
-    this.put('door_mat', DOOR.x, 9 * T + 4, 1);
-    this.whiteboardAt = { x: 6 * T, y: 1 * T + 8 };
+    const L = this.layoutDef;
+    for (const [n, x, y, dp] of L.props) this.put(n, x, y, dp);
+    // small per-company variation: where the plants go
+    const alt = hashStr(String(this.payload.scenarioId || this.company)) & 1;
+    for (const [n, x, y, dp] of (alt && L.decorB ? L.decorB : L.decor) || []) this.put(n, x, y, dp);
+    const wb = L.whiteboard;
+    this.whiteboardAt = { x: wb.x + (wb.w >> 1), y: wb.y + (wb.h >> 1) };
   }
   spots(n) {
-    // [x, y, facing]
-    const s = [[3 * T + 2, 4 * T + 12, 'down'], [7 * T + 10, 4 * T + 12, 'down'], [4 * T + 8, 2 * T + 14, 'down'], [9 * T + 12, 7 * T + 4, 'left']];
+    // [x, y, facing]: stakeholders stand at their workstations
+    const s = this.layoutDef.spots;
     return s.slice(0, Math.max(n, 0));
   }
   addPerson(id, name, role, spec, x, y, facing = 'down', aliases = []) {
@@ -110,12 +87,13 @@ export class OfficeScene extends Phaser.Scene {
       this.addPerson(c.id, c.name, c.role, c.spec, x, y, f, [c.name]);
     });
     // extra cast beyond 4 stand near the bookshelf
-    cast.slice(4).forEach((c, i) => this.addPerson(c.id, c.name, c.role, c.spec, 9 * T + 4 - i * 12, 4 * T + 2, 'down', [c.name]));
+    const extra = this.layoutDef.extra || [];
+    cast.slice(4).forEach((c, i) => { const [ex, ey] = extra[i % Math.max(1, extra.length)] || [9 * T + 4 - i * 12, 4 * T + 2]; this.addPerson(c.id, c.name, c.role, c.spec, ex - (i >= extra.length ? 10 : 0), ey, 'down', [c.name]); });
     if (exec) {
       if (execInCast) { const p = this.people.get(slug(execInCast.id)); for (const a of [exec.id, 'exec', 'executive', exec.name]) if (a) this.people.set(slug(a), p); this.execPerson = p; }
       else {
         this.execPerson = this.addPerson(exec.id || 'exec', exec.name, exec.role || 'Executive', exec.spec, OUTSIDE.x, OUTSIDE.y, 'up', ['exec', 'executive', exec.name]);
-        this.execPerson.inRoom = false; this.execPerson.s.setVisible(false); this.execPerson.home = { x: 6 * T + 8, y: 7 * T + 12, facing: 'left' };
+        this.execPerson.inRoom = false; this.execPerson.s.setVisible(false); this.execPerson.home = { ...(this.layoutDef.exec || { x: 6 * T + 8, y: 7 * T + 12, facing: 'left' }) };
       }
     }
     // the player stands just inside the door
@@ -130,12 +108,15 @@ export class OfficeScene extends Phaser.Scene {
       this.tweens.add({ targets: this.player, y: PLAYER_SPOT.y, duration: 520, ease: 'Sine.easeOut', onComplete: () => { if (this.player?.active) this.player.play(`${pk}_idle_up`); } });
     }
   }
-  buildLabel(name) {
-    if (!name) return;
-    const key = FX.textTexture(this, 'office_lbl_' + hashStr(name), name.toUpperCase(), { color: '#f4f1e8', scale: 1 });
-    this.label = this.add.image(RW * T / 2, -8, key).setOrigin(0.5, 1).setDepth(5001);
-    const bar = this.add.rectangle(RW * T / 2, -4, Math.min(RW * T, this.label.width + 16), 2, 0xf2c14e).setDepth(5001);
-    this.labelBar = bar;
+  // the building around the room: facade + lit sign above, sky and neighbours behind, sidewalk and street below.
+  // It sits above everything in the world (but under fx) so anyone walking outside the room stays hidden.
+  buildExterior() {
+    this.add.image(EX0, EY0, this.texKeys.ext).setOrigin(0).setDepth(5000);
+    const dark = world.darkness || 0;
+    const h = hashStr(String(this.payload.scenarioId || this.company));
+    const street = [['bin', 86 + (h % 8), 182], ['flower_bed', 132 + (h % 12), 183], [dark > 0.35 ? 'lamp_lit' : 'lamp', -20, 184], [dark > 0.35 ? 'lamp_lit' : 'lamp', RW * T + 20, 184]];
+    for (const [n, x, y] of street) this.put(n, x, y, 5001 + y);
+    if (dark > 0.35) for (const x of [-20, RW * T + 20]) this.add.image(x, 150, 'fx_glow').setDepth(5300).setBlendMode('ADD').setScale(0.9).setAlpha(0.35);
   }
   buildCamera() {
     this.cameras.main.setRoundPixels(true).setBackgroundColor('#0f1018');
@@ -147,10 +128,12 @@ export class OfficeScene extends Phaser.Scene {
     cam.setSize(width, height);
     const z = Math.max(1, Math.floor(Math.min(width / (RW * T), height / (RH * T))));
     cam.setZoom(z);
-    const spare = height / z - RH * T;
-    const withLabel = spare >= 26 && this.label;
-    if (this.label) { this.label.setVisible(!!withLabel); this.labelBar.setVisible(!!withLabel); }
-    cam.centerOn(RW * T / 2, RH * T / 2 - (withLabel ? 12 : 0));
+    // the room always fits; spare height shows the building's sign first, then the sidewalk
+    const viewH = height / z, spare = Math.max(0, viewH - RH * T);
+    let top;
+    if (spare >= FACADE_H + STREET_H) top = -FACADE_H - (spare - FACADE_H - STREET_H) * 0.6;
+    else top = -Math.min(spare, FACADE_H);
+    cam.centerOn(RW * T / 2, Math.round(top + viewH / 2));
   }
 
   // ------------------------------------------------------------------ people
@@ -232,7 +215,7 @@ export class OfficeScene extends Phaser.Scene {
         const tm = this.payload.teammate || {};
         this.teammate = this.addPerson(tm.id || 'sam_fde', tm.name || 'Sam', tm.role || 'Senior FDE', tm.spec || spec, OUTSIDE.x, OUTSIDE.y, 'up', ['teammate', 'sam_fde', tm.name, ...(this.people.has('sam') ? [] : ['sam'])]);
         this.teammate.inRoom = false; this.teammate.s.setVisible(false);
-        this.teammate.home = { x: 4 * T + 8, y: 8 * T + 10, facing: 'left' };
+        this.teammate.home = { ...(this.layoutDef.teammate || { x: 4 * T + 8, y: 8 * T + 10, facing: 'left' }) };
       }
       this.arrive(this.teammate);
     }
