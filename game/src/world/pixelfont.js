@@ -43,3 +43,21 @@ export function signLines(name, maxW) {
   if (lines.length > 2) lines = [lines[0], lines.slice(1).join(' ')];
   return lines.map(l => { while (textWidth(l) > maxW && l.length > 1) l = l.slice(0, -1); return l; });
 }
+// The name a business paints on its one-line fascia: the whole name if it fits, else the longest run of its
+// leading words that does (filler like LLP or "Community" dropped first), never ending on "&" or "of".
+// Real storefronts carry the brand, not the legal name; the full name shows in the door bubble.
+const FILLER = new Set(['LLP', 'LLC', 'INC', 'COMMUNITY', 'THE']);
+export function signName(name, maxW) {
+  const full = String(name || '').replace(/\s+/g, ' ').trim();
+  if (textWidth(full) <= maxW) return full;
+  const words = full.split(' ').filter(w => !FILLER.has(w.toUpperCase().replace(/[.,]/g, '')));
+  for (let n = words.length; n >= 1; n--) {
+    const ws = words.slice(0, n);
+    while (ws.length > 1 && /^(&|of|and)$/i.test(ws[ws.length - 1])) ws.pop();
+    const t = ws.join(' ');
+    if (textWidth(t) <= maxW) return t;
+  }
+  let t = words[0] || full;
+  while (textWidth(t) > maxW && t.length > 1) t = t.slice(0, -1);
+  return t;
+}
