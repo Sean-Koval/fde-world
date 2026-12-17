@@ -8,7 +8,7 @@ import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
 import { world, chooseZoom } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hashStr } from '../world/util.js';
+import { makeCanvas, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signLines } from '../world/pixelfont.js';
 import * as FX from '../world/fx.js';
 
@@ -209,12 +209,17 @@ export class CityScene extends Phaser.Scene {
   buildPlayer() {
     const key = ensurePlayer(this);
     const hq = this.lots.find(l => l.kind === 'hq');
-    const sx = hq ? hq.stand.x : 35 * T, sy = hq ? hq.stand.y + 6 : 26 * T;
+    let sx = hq ? hq.stand.x : 35 * T, sy = hq ? hq.stand.y + 6 : 26 * T, face = 'down';
+    const saved = this.savedPosition();
+    if (saved) { sx = saved.x; sy = saved.y; face = saved.facing; }
     const p = this.physics.add.sprite(sx, sy, key, 0).setOrigin(0.5, 1);
     p.body.setSize(10, 6).setOffset(3, 25);
     p.setCollideWorldBounds(true);
-    p.play(`${key}_idle_down`);
-    this.player = p; this.pkey = key; this.facing = 'down';
+    p.play(`${key}_idle_${face}`);
+    this.player = p; this.pkey = key; this.facing = face;
+    const onHide = () => { if (this.player?.active && this.state === 'city') this.savePosition(); };
+    window.addEventListener('pagehide', onHide);
+    this.events.once('shutdown', () => window.removeEventListener('pagehide', onHide));
     this.physics.add.collider(p, this.colliders);
     this.physics.add.collider(p, this.layer);
     this.stepDist = 0;
@@ -256,13 +261,14 @@ export class CityScene extends Phaser.Scene {
     kb.clearCaptures();
     const onKey = (e) => {
       if (world.mode !== 'city' || isTyping(e.target)) return;
+      if (world.paused) return; // the game menu or full map is open and handles its own keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       // one-shot keys are read from DOM events so a very quick tap is never missed
       const k = e.key.toLowerCase();
       if (k === 'e' || k === ' ' || k === 'enter') this.interact();
-      else if (k === 'm') world.hud?.toggleMap();
-      else if (k === 'escape') bus.emit('hud:menu', {});
+      else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
+      else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
       else if (k === 'n') bus.emit('hud:notes', {});
       else if (k === 'r') { this.rainOn = !this.rainOn; world.rain = this.rainOn; }
     };
@@ -270,7 +276,7 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      if (!this.down || this.state !== 'city') return;
+      if (!this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
       if (moved < 12 && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
       this.down = null;
@@ -306,7 +312,7 @@ export class CityScene extends Phaser.Scene {
       ctx.fillRect(Math.round(lot.left / T * S), Math.round((lot.top + lot.h * 0.3) / T * S), Math.round(lot.w / T * S), Math.round(lot.h * 0.7 / T * S));
     }
     this.miniScale = S / T;
-    world.hud?.initMinimap(c);
+    world.hud?.initMinimap(c, this.miniScale);
   }
 
   // ------------------------------------------------------------------ progress + signs
@@ -324,6 +330,7 @@ export class CityScene extends Phaser.Scene {
     const weekly = this.lots.find(l => l.kind === 'company' && l.company.weekly);
     this.weekly = weekly || null;
     world.hud?.setWeekly(weekly?.company);
+    world.hud?.setMinimapLabels?.(this.mapLabels());
     if (this.marker) { this.marker.destroy(); this.markerTween?.remove(); this.marker = null; }
     if (weekly) {
       const y = weekly.signTop - 6;
@@ -352,7 +359,7 @@ export class CityScene extends Phaser.Scene {
     const dt = Math.min(0.05, delta / 1000);
     const p = this.player, body = p.body;
     if (this.state === 'city') {
-      const inp = this.readInput();
+      const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
       let tx = 0, ty = 0, run = inp.run;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
       else if (this.path) {
@@ -445,6 +452,50 @@ export class CityScene extends Phaser.Scene {
     }
     this.target.setPosition(Math.round(fx), Math.round(fy)).setVisible(true).setScale(1.6);
     if (!world.reducedMotion) { this.tweens.killTweensOf(this.target); this.tweens.add({ targets: this.target, scale: 1, duration: 260, ease: 'Back.easeOut' }); }
+  }
+  // Walk to a company or HQ by id (the full map's list and buildings use this).
+  walkToLot(id) {
+    const lot = this.lots?.find(l => l.id === id || (id === 'hq' && l.kind === 'hq'));
+    if (!lot || this.state !== 'city') return false;
+    this.tapMove(lot.left + lot.w / 2, lot.bottom - 1); // a point inside the lot, so the path ends at its door
+    return !!this.path || Math.hypot(this.player.x - lot.stand.x, this.player.y - lot.stand.y) < 24;
+  }
+  backToHQ() {
+    const hq = this.lots?.find(l => l.kind === 'hq'); const p = this.player;
+    if (!hq || !p || this.state !== 'city') return;
+    this.cancelPath();
+    p.body.reset(hq.stand.x, hq.stand.y + 6);
+    this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
+    this.cameras.main.centerOn(p.x, p.y);
+  }
+  // Where you stand in the city, kept between visits.
+  savePosition() {
+    const p = this.player; if (!p) return false;
+    store.set('fdeg2.world.pos', { x: Math.round(p.x), y: Math.round(p.y), facing: this.facing || 'down', t: Date.now() });
+    return true;
+  }
+  forgetPosition() { store.set('fdeg2.world.pos', null); }
+  savedPosition() {
+    const s = store.get('fdeg2.world.pos', null);
+    if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) return null;
+    if (s.x < T || s.y < T || s.x > (W - 1) * T || s.y > (H - 1) * T) return null;
+    const tx = Math.floor(s.x / T), ty = Math.floor((s.y - 3) / T);
+    if (this.grid && !this.grid.walkable(tx, ty)) { const n = this.grid.nearestWalkable(tx, ty, 3); if (!n) return null; return { x: n[0] * T + 8, y: n[1] * T + 11, facing: 'down' }; }
+    return { x: s.x, y: s.y, facing: ['up', 'down', 'left', 'right'].includes(s.facing) ? s.facing : 'down' };
+  }
+  // Names for the minimap and the full map, in world pixels.
+  mapLabels() {
+    const out = [];
+    for (const lot of this.lots || []) {
+      if (lot.kind === 'decor') continue;
+      // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
+      const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
+      if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
+      const c = lot.company || {}; const name = c.company || lot.id;
+      const state = c.weekly ? 'weekly' : c.verdict ? 'played' : c.unlocked ? 'open' : 'locked';
+      out.push({ id: lot.id, name, short: name.split(/\s+/)[0].replace(/[,&]+$/, ''), x, y, w: lot.w, top, bottom, state, tier: c.tier || 1, district: lot.district });
+    }
+    return out;
   }
   cancelPath() {
     if (!this.path) return;

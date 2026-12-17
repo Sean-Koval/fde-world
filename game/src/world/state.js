@@ -10,7 +10,7 @@ export const world = {
   rain: null,            // null = decided by date; true/false forced
   muted: store.get('fdeg2.world.mute', false),
   music: store.get('fdeg2.world.music', true),
-  minimap: store.get('fdeg2.world.minimap', Math.min(window.innerWidth, window.innerHeight) >= 520),
+  minimap: store.get('fdeg2.world.minimap', true),
   mode: 'city',          // city | transition | office
   game: null,
 };

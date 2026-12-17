@@ -32,7 +32,7 @@
    "greet": "Before we start: when you say approve, do you mean open the account? Words matter in my job.",
    "vague": [
     "Be specific. Which part of the process?",
-    "That depends on what you mean. Ask me about one control.",
+    "That covers a lot of ground. Ask me about one control.",
     "I can answer a narrow question. That one is too broad."
    ],
    "broad": "We run a clean program. Our policies are current, and we take our exams seriously.",
@@ -120,7 +120,7 @@
    }
   },
   "F2": {
-   "say": "Define approve. Trained staff make and sign the customer identification decision. Last year's exam finding was inconsistent notes on why documents were accepted.",
+   "say": "Trained staff make and sign the customer identification decision. Last year's exam finding was inconsistent notes on why documents were accepted.",
    "short": "Trained staff must make and sign the ID decision; last exam flagged inconsistent acceptance notes.",
    "kw": [
     "approv",

@@ -1,9 +1,11 @@
 // DOM HUD over the canvas: week marker, clock, buttons, minimap, door prompt, off-screen arrow, touch joystick,
-// toasts and the iris transition. Emits `hud:notes`, `hud:menu`, `hud:sound`, `hud:music` on the bus.
+// toasts and the iris transition. Emits `hud:notes`, `hud:menu`, `hud:sound`, `hud:music` on the bus. The game menu and
+// full map live in gamemenu.js.
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
+import { GameMenu, drawLabels } from './gamemenu.js';
 
 const CSS = `
 #hud { --u: 1px; }
@@ -26,10 +28,9 @@ const CSS = `
 #hud .clock i { width: 10px; height: 10px; display: inline-block; border-radius: 50%; background: #f2c14e; box-shadow: 0 0 0 2px #0b0c14; }
 #hud .clock i.moon { background: #dfe6ff; box-shadow: inset -3px -1px 0 #9aa4d0, 0 0 0 2px #0b0c14; }
 #hud .minimap { position: relative; padding: 4px; cursor: pointer; }
-#hud .minimap canvas { display: block; image-rendering: pixelated; width: 144px; height: 108px; }
-#hud .minimap.big canvas { width: 288px; height: 216px; }
+#hud .minimap canvas { display: block; image-rendering: pixelated; width: 240px; height: 183px; }
 #hud .minimap.hidden { display: none; }
-@media (max-width: 520px) { #hud .minimap canvas { width: 108px; height: 81px; } #hud .minimap.big canvas { width: 216px; height: 162px; }
+@media (max-width: 520px) { #hud .minimap canvas { width: 144px; height: 110px; }
   #hud .btn { width: 34px; height: 34px; } #hud .chip { font-size: 10px; padding: 5px 7px; } }
 #hud .prompt { position: absolute; transform: translate(-50%, -100%); min-width: 150px; max-width: 260px; text-align: center; cursor: pointer;
   background: #f4f1e8; color: #1d1a24; border: 2px solid #0b0c14; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 -3px 0 #d8d2c0;
@@ -106,7 +107,7 @@ export class Hud {
     const row = el('div', 'row');
     this.clock = el('div', 'chip clock city-only', '<i></i><span>--:--</span>');
     this.bNotes = this.button('Notebook', 'icon_notes', () => bus.emit('hud:notes', {})); this.bNotes.classList?.add('city-only');
-    this.bMenu = this.button('Menu', 'icon_menu', () => bus.emit('hud:menu', {})); this.bMenu.classList?.add('city-only');
+    this.bMenu = this.button('Game menu', 'icon_menu', () => this.gameMenu.toggle()); this.bMenu.classList?.add('city-only');
     this.bSound = this.button('Sound', 'icon_sound', () => this.toggleSound());
     this.bMusic = this.button('Music', null, () => this.toggleMusic(), 'MUS');
     this.bMap = this.button('Map', null, () => this.toggleMap(), 'MAP');
@@ -118,9 +119,10 @@ export class Hud {
     if (document.fullscreenEnabled && !world.touch) row.append(this.bFull);
     this.mini = el('div', 'chip minimap city-only hud-hit');
     this.miniCanvas = document.createElement('canvas');
-    this.miniDots = document.createElement('canvas');
     this.mini.append(this.miniCanvas);
-    this.mini.addEventListener('click', () => { this.mini.classList.toggle('big'); sfx('click'); });
+    this.mini.title = 'Open the city map';
+    this.mini.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.gameMenu.openMap(false); });
+    this.mini.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.tr.append(row, this.mini);
     // prompt, arrow, joystick, action button, toast, iris, tag, hint
     this.prompt = el('div', 'prompt hidden hud-hit city-only');
@@ -138,6 +140,8 @@ export class Hud {
     if (world.touch) this.setupJoystick();
     this.syncButtons();
     this.setMap(world.minimap);
+    this.gameMenu = new GameMenu(this);
+    this.miniLabels = [];
   }
   button(title, icon, fn, text = '') {
     const b = el('button', 'btn hud-hit', text);
@@ -245,24 +249,49 @@ export class Hud {
     });
   }
   // ---------------- minimap
-  initMinimap(baseCanvas) {
-    const c = this.miniCanvas; c.width = baseCanvas.width; c.height = baseCanvas.height;
+  initMinimap(baseCanvas, scale) {
     this.miniBase = baseCanvas;
-    this.miniDots.width = c.width; this.miniDots.height = c.height;
+    if (scale) this.miniScale = scale;
+    this.miniLayer = null;
+  }
+  // Company names for the minimap and the full map: [{id, name, short, x, y, w, state, tier}] in world pixels.
+  setMinimapLabels(labels) { this.miniLabels = labels || []; this.miniLayer = null; }
+  // The minimap is drawn at the screen's real pixel size (not the 2px-per-tile base), so names stay sharp.
+  miniLayerFor(cw, ch, k) {
+    if (this.miniLayer && this.miniLayer.width === cw && this.miniLayer.height === ch) return this.miniLayer;
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.miniBase, 0, 0, cw, ch);
+    const css = this.miniCanvas.clientWidth || 200;
+    const px = cw / css; // canvas pixels per CSS pixel
+    if (this.miniLabels.length && css >= 120) drawLabels(ctx, this.miniLabels, this.miniScale * k, { size: (css >= 180 ? 9 : 7.5) * px, full: false });
+    this.miniLayer = c;
+    return c;
   }
   drawMinimap(scale, player, markers, t) {
     if (!this.miniBase || !world.minimap) return;
-    const ctx = this.miniCanvas.getContext('2d');
+    if (scale) this.miniScale = scale;
+    const css = this.miniCanvas.clientWidth, cssH = this.miniCanvas.clientHeight;
+    if (!css) return;
+    const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    const cw = Math.round(css * dpr), ch = Math.round(cssH * dpr);
+    const c = this.miniCanvas;
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+    const k = cw / this.miniBase.width; // canvas pixels per base pixel
+    const s = this.miniScale * k;
+    const ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.miniBase, 0, 0);
+    ctx.drawImage(this.miniLayerFor(cw, ch, k), 0, 0);
+    const u = dpr; // one CSS pixel
     for (const m of markers) {
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(Math.round(m.x * scale) - 3, Math.round(m.y * scale) - 3, 6, 6);
-      ctx.fillStyle = m.color; ctx.fillRect(Math.round(m.x * scale) - 2, Math.round(m.y * scale) - 2, 4, 4);
-      if (m.weekly && (t % 800) < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(m.x * scale) - 5.5, Math.round(m.y * scale) - 5.5, 11, 11); }
+      const x = Math.round(m.x * s), y = Math.round(m.y * s);
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);
+      ctx.fillStyle = m.color; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
+      if (m.weekly && (t % 800) < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = u; ctx.strokeRect(x - 5.5 * u, y - 5.5 * u, 11 * u, 11 * u); }
     }
-    const px = Math.round(player.x * scale), py = Math.round(player.y * scale);
-    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3, py - 3, 6, 6);
-    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2, py - 2, 4, 4);
+    const px = Math.round(player.x * s), py = Math.round(player.y * s);
+    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);
+    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2 * u, py - 2 * u, 4 * u, 4 * u);
   }
   // ---------------- joystick
   setupJoystick() {

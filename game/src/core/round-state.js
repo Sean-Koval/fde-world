@@ -58,6 +58,21 @@ export function person(sc, id) {
   const c = sc && sc.cast.find(c => c.id === id);
   return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id, name: id, role: '' };
 }
+// Which log entry first turned up each finding: { logIndex: [{ id, kind: 'finding'|'follow-up'|'news', topic }] }.
+// Worked out from the log itself, so rounds saved before this existed get tags too.
+export function discoveries(sc, R) {
+  const seen = new Set(), out = {};
+  (R.log || []).forEach((l, i) => {
+    for (const h of l.hits || []) {
+      if (seen.has(h)) continue; seen.add(h);
+      let tag = null;
+      if (String(h).startsWith('S')) { const x = (sc.shifts || []).find(x => x.id === h); if (x) tag = { id: h, kind: 'news', topic: 'plans changed' }; }
+      else { const f = factOf(sc, String(h).replace(/\+$/, '')); if (f) tag = String(h).endsWith('+') ? { id: h, kind: 'follow-up', topic: (f.follow_up.triggers || [])[0] || '' } : { id: h, kind: 'finding', topic: (f.triggers || [])[0] || '' }; }
+      if (tag) (out[l.i ?? i] = out[l.i ?? i] || []).push(tag);
+    }
+  });
+  return out;
+}
 export function noteOf(sc, id) {
   if (String(id).startsWith('S')) { const x = (sc.shifts || []).find(x => x.id === id); if (x) return { who: x.holder, short: x.short, kind: 'change' }; }
   const f = factOf(sc, id); if (!f) return null;

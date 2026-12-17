@@ -4,6 +4,7 @@ const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
+  ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
   ['team board and points', 'node tests/round/team.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
@@ -11,6 +12,7 @@ const steps = [
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
+  ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
   ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
 ];
 let failed = 0;
