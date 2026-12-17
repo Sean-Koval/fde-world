@@ -31,6 +31,7 @@ export const SKILLS = [
   { id: 'constraint', label: 'Re-planning under a new constraint', area: 'Decomposition', weak: 'constraint', hint: 'When the curveball lands, take the blocked work out of Now within two minutes.' },
   { id: 'design', label: 'System design', area: 'System design', fin: 'design', hint: 'Fixed workflow before agent; must-haves; cost per month with the dominant line.' },
   { id: 'injection', label: 'Untrusted input and tools', area: 'System design', weak: 'injection', drill: 'injection', hint: 'Say what text from uploads can never do: fields checked by code, writes behind people.' },
+  { id: 'evaldesign', label: 'Eval design', area: 'Evals', fin: 'evals', hint: 'Labeled set with a size, slices for hard cases and attacks, intervals not one number, a ship bar, checks after launch.' },
   { id: 'judge', label: 'Trusting an LLM judge', area: 'Evals', weak: 'judge', drill: 'judge', hint: 'Labeled set of 100+, kappa and false-pass rate against people before the judge gates anything.' },
   { id: 'stats', label: 'Reading eval statistics', area: 'Evals', weak: 'stats', drill: 'stats', hint: 'Standard error, paired comparisons, and enough items to see the change you care about.' },
   { id: 'exec', label: 'Explaining to executives', area: 'Communication', fin: 'exec', hint: 'One number they care about, who stays in charge, no jargon, under 120 words.' },
@@ -122,7 +123,7 @@ const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.
 const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function cleanScores(o, keys) { const out = {}; if (o && typeof o === 'object') for (const k of keys) if (o[k] != null && Number.isFinite(+o[k])) out[k] = num(o[k], 1, 0, 4); return out; }
-const DIMK = ['discovery', 'problem', 'plan', 'design', 'exec'], WEAKK = ['framing', 'injection', 'judge', 'stats', 'constraint'];
+const DIMK = ['discovery', 'problem', 'plan', 'design', 'evals', 'exec'], WEAKK = ['framing', 'injection', 'judge', 'stats', 'constraint'];
 function cleanHist(h) {
   if (!h || typeof h !== 'object' || typeof h.sid !== 'string' || !DATE.test(h.date)) return null;
   const e = { sid: str(h.sid, 60), name: str(h.name, 120), tier: num(h.tier, 2, 1, 5), date: h.date, verdict: str(h.verdict, 30), avg: num(h.avg, 1, 0, 4),
