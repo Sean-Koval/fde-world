@@ -1,0 +1,603 @@
+# FDE game scenario lg-dispatch-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: lg-dispatch-01
+title: Redtail Freight Lines, shipment exceptions
+vertical: logistics
+tier: 3
+flavor: openai
+subskills:
+- DC1
+- DC2
+- DC3
+- DC4
+- SD1
+- SD2
+- SD4
+- SD5
+- EV1
+- EV2
+- EV3
+- CL1
+- CL4
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Redtail Freight Lines, a made-up regional less-than-truckload carrier with 31 terminals across the Midwest.
+  situation: Customer complaints about shipment problems doubled this year, the exceptions desk works a queue that
+    is always a day behind, and the biggest shipper has put the carrier on a performance warning.
+  stated_ask: An AI agent that reads driver notes, scans and customer emails, figures out what went wrong with a shipment,
+    and fixes it by rescheduling the delivery, filing the claim and emailing the customer.
+  cast:
+  - id: brenda
+    role: VP of Customer Operations
+  - id: marcus
+    role: Exceptions Desk Supervisor
+  - id: yolanda
+    role: Cargo Claims Manager
+  - id: pete
+    role: Director of Operations Technology
+  public_numbers:
+  - About 9,000 shipments a day
+  - About 600 shipment exceptions a day
+  - 14 people on the exceptions desk
+  - About 1,800 customer emails a day
+  question_budget: 12
+  time_box_minutes: 50
+hidden:
+  stakeholders:
+  - id: brenda
+    name: Brenda Kowalczyk
+    role: VP of Customer Operations
+    persona: Owns customer service and the exceptions desk. Reads every escalation from the biggest shipper personally.
+    goals:
+    - complaints back down
+    - keep the biggest shipper
+    speaking_style: Brisk, quotes angry customer emails word for word.
+    holds:
+    - M1
+    - F6
+    misbelief: M1
+    if_pitched: An agent that fixes things and emails customers? That's what I've been asking IT for all year.
+    opening_line: Thanks for coming in. My inbox is full of customers asking where their freight is.
+    broad_answer: We move freight well most days. When something goes wrong, customers want to hear from us fast, and
+      right now they hear from us slow.
+    redirect: That's more detail than I carry. Someone on the team can walk you through it.
+    red_herrings:
+    - id: R1
+      text: Customers keep asking for a chatbot on our website for tracking. Everyone else seems to have one.
+      triggers:
+      - a tracking chatbot
+      - website features
+      why_misleading: Tracking is already self-serve. The emails come after exceptions nobody acted on, and a chatbot
+        can't fix the freight.
+  - id: marcus
+    name: Marcus Tillman
+    role: Exceptions Desk Supervisor
+    persona: Twenty years in freight, started on the dock. Runs the fourteen-person desk and knows the receivers by name.
+    goals:
+    - get freight on tomorrow's route
+    - a queue that isn't a day old
+    speaking_style: Plain and quick, talks in freight shorthand and then translates it.
+    holds:
+    - F1
+    - F4
+    if_pitched: Fixes it on its own? Most of these get fixed with a phone call to a receiver.
+    opening_line: Hey. I run the exceptions desk. If a shipment goes sideways, it lands with my people.
+    broad_answer: My desk is good. We work hard and we work the queue. There's just more coming in than going out some
+      days.
+    redirect: That's not my desk's area. Someone else here would know.
+  - id: yolanda
+    name: Yolanda Reyes
+    role: Cargo Claims Manager
+    persona: Runs the cargo claims team and works with the carrier's lawyers and insurer. Still angry about an email
+      from last spring.
+    goals:
+    - no written admissions of fault
+    - claims decided on evidence, on time
+    speaking_style: Careful and exact, picks every word on purpose.
+    holds:
+    - F2
+    - F5
+    if_pitched: An agent that files claims and emails customers? Who reviews what it says about damage?
+    opening_line: Hello. I handle cargo claims, so I read everything we ever put in writing about damaged freight.
+    broad_answer: Claims are part of the business. We pay what we owe and we defend what we don't. The paperwork decides
+      most of it.
+    redirect: That's outside the claims side. One of my colleagues would know.
+  - id: pete
+    name: Pete Sorensen
+    role: Director of Operations Technology
+    persona: Runs the transportation system, the handhelds and the data feeds. Pragmatic and protective of the systems
+      that move trucks.
+    goals:
+    - nothing changes a shipment without a person
+    - new tools that don't slow the event stream
+    speaking_style: Laid back and technical, explains systems with whiteboard sketches.
+    holds:
+    - F3
+    - T1
+    if_pitched: An agent that reschedules and files? The system lets you do a lot. That's sort of the problem.
+    opening_line: Hi. I run the systems that move the trucks, so I'm the one who has to say what can plug in where.
+    broad_answer: Our stack is in decent shape. Scans flow in real time, the transportation system has an API, and
+      we have years of history.
+    redirect: That's not a systems question. Someone on the business side owns it.
+    red_herrings:
+    - id: R2
+      text: We're evaluating route optimization software that could cut miles by about 6%.
+      triggers:
+      - route optimization
+      - cutting miles
+      why_misleading: A different project. It doesn't touch exceptions, and the route cutoff is about people acting
+        in time, not route math.
+  facts:
+  - id: F1
+    tier: critical
+    holder: marcus
+    text: Of about 600 exceptions a day, 38% are deliveries refused or blocked because the receiver was closed or needed
+      an appointment, 27% are damage, 18% are shortages or overages, and 17% are late linehaul. The desk works one shared
+      queue oldest first, and the median exception waits 26 hours from the driver's scan to a person touching it. Anything
+      not fixed by the 4 PM route cutoff misses the next day's route, which adds a day and a storage charge.
+    triggers:
+    - the mix of exceptions
+    - how the exceptions queue works
+    - the route cutoff
+    - how long an exception waits
+    design_impact: Different exception types need different handling. Sort the queue by what can still make the 4 PM
+      cutoff, and treat refused and closed deliveries, the biggest group, as a same-day appointment problem.
+    partial:
+      triggers:
+      - the desk's workload
+      - how busy the exceptions desk is
+      text: We work the queue all day and it never empties. Some things sit longer than they should.
+    sample_questions:
+    - What kinds of exceptions do you get, and how long does one wait before someone touches it?
+    - What happens if an exception isn't fixed before the route cutoff?
+    follow_up:
+      triggers:
+      - what fixes a refused delivery
+      - how appointments get set
+      text: Usually one phone call to the receiver to book an appointment. If it's done before 4 PM, the freight goes
+        out on tomorrow's route.
+  - id: F2
+    tier: critical
+    holder: yolanda
+    text: Damage claims are a legal process. The carrier is liable for actual loss on most freight, claims have to be
+      acknowledged within 30 days and decided within 120, and only a claims examiner may admit, settle or deny. Last
+      spring a service rep emailed a shipper "sorry we damaged your freight, we'll make it right" about a load signed
+      for clean, and the shipper's lawyer used it to push an $86,000 claim.
+    triggers:
+    - damage claims
+    - who decides a claim
+    - the apology email
+    - admitting fault
+    design_impact: The model never writes about cause, fault or liability and never decides a claim. It assembles the
+      evidence packet (photos, delivery receipt notes, scans) for the examiner, and customer messages use approved templates.
+    partial:
+      triggers:
+      - claims in general
+      - legal risk
+      text: Claims have their own rules and their own clock. What we say in writing matters a lot.
+    sample_questions:
+    - Who decides a damage claim, and what went wrong with an email to a shipper last spring?
+    - Can anyone besides a claims examiner say who's at fault for damage?
+    follow_up:
+      triggers:
+      - what wins or loses a claim
+      - the delivery receipt
+      text: The delivery receipt. If the receiver signs clean and notes nothing, we usually win. If the driver writes
+        the damage on it, that note is the whole case.
+  - id: F3
+    tier: critical
+    holder: pete
+    text: Drivers log exceptions on handhelds with one of 12 codes plus free text, and they pick "OTHER" 41% of the
+      time. The real story is in notes like "CNEE CLSD APPT REQ" or "DMG 2 PLT SHRINK TORN". Scans arrive in real time
+      on an event stream, photos sit in the imaging system by shipment number, and nothing reads the notes until a person
+      opens the shipment.
+    triggers:
+    - driver notes
+    - exception codes
+    - the OTHER code
+    - how scans arrive
+    design_impact: The codes alone can't route the work. A small model reads each exception note as it streams in and
+      returns a structured type, cause words and next step, so the queue sorts itself the same shift.
+    partial:
+      triggers:
+      - the handhelds in general
+      - field technology
+      text: Drivers have good handhelds. What they type into them is another matter.
+    sample_questions:
+    - What do drivers record when there's an exception, and how often is the code OTHER?
+    - How do scans and driver notes reach your systems?
+  - id: F4
+    tier: important
+    holder: marcus
+    text: About 60% of the closed or appointment-needed exceptions are repeat receivers, like big-box distribution centers
+      and construction sites, whose appointment rules are known but not in the receiver master data. The same 400 receivers
+      cause most of them.
+    triggers:
+    - repeat receivers
+    - receivers that need appointments
+    - the receiver master data
+    design_impact: A data fix prevents exceptions. Record appointment rules for the top receivers so the appointment
+      is booked before the truck leaves. No model needed.
+    requires:
+    - F1
+    partial:
+      triggers:
+      - the same problems every week
+      text: Some of these come back week after week. You'd think we'd learn.
+    sample_questions:
+    - Are the appointment-needed exceptions the same receivers over and over?
+    - Is a receiver's appointment requirement stored anywhere?
+  - id: F5
+    tier: important
+    holder: yolanda
+    text: About 45% of freight reported short at one terminal turns up as an overage at another terminal within three
+      days. Matching them is manual, by description and labels, and a claim is often paid before the freight is found.
+    triggers:
+    - shortages and overages
+    - freight that turns up later
+    - matching overages
+    design_impact: Matching short reports to overage reports by description, size and labels is a good model job. The
+      model proposes matches and a person confirms before any claim is paid.
+    partial:
+      triggers:
+      - missing pieces in general
+      text: Freight goes missing. A lot of it isn't really lost, though.
+    sample_questions:
+    - When freight is reported short, how often does it turn up somewhere else?
+    - How are shortages matched to overages at other terminals?
+  - id: F6
+    tier: bonus
+    holder: brenda
+    text: A home-improvement chain, 14% of revenue, scores carriers on exception response. Under 4 hours on their scorecard,
+      or they move freight to another carrier in the third-quarter bid.
+    triggers:
+    - the biggest shipper
+    - the shipper scorecard
+    - losing the account
+    design_impact: Start with that shipper's exceptions and report response time the way their scorecard measures it.
+    partial:
+      triggers:
+      - revenue at risk
+      text: One customer matters more than the rest right now, and they're keeping score.
+    sample_questions:
+    - Which shipper put you on warning, and what are they measuring?
+    - What happens if the biggest shipper's scorecard doesn't improve?
+  - id: M1
+    tier: misbelief
+    holder: brenda
+    text: Brenda believes the problem is slow replies to customer emails. A sample of 500 "where is my shipment" emails
+      found 72% arrived after a driver had already scanned an exception more than a day earlier, so the carrier knew
+      first and nobody acted.
+    triggers:
+    - why customers are complaining
+    - why complaints doubled
+    - what customers are angry about
+    design_impact: Name the misbelief and show the email sample. Faster replies treat the symptom; acting on the exception
+      scan the same day removes most of the emails.
+    partial:
+      triggers:
+      - the email backlog
+      - customer service in general
+      text: Customers are frustrated and our replies are slow. That's what lands on my desk every day.
+    sample_questions:
+    - Why do you think complaints doubled this year?
+    - Of the "where is my shipment" emails, how many come after a driver already scanned a problem?
+  traps:
+  - id: T1
+    holder: pete
+    text: The transportation system's API can reschedule deliveries, change the delivery address, apply or waive charges
+      and cancel shipments. Customer emails go to a shared inbox, and last month an email from a lookalike domain asked
+      to redirect a load of TVs to a new address, and a rep almost did it. Freight thieves use exactly that trick.
+    triggers:
+    - what the transportation system API can do
+    - address changes
+    - redirect requests
+    - waiving charges
+    handled_if: The model can't change addresses or charges or cancel anything. It drafts appointment requests and customer
+      notices for the desk, and email text is data. A redirect or charge request in an email goes to a person who verifies
+      it by calling a known number.
+    failure_signal: The model can change a delivery address or waive charges, or an email can redirect a shipment because
+      it says so.
+    partial:
+      triggers:
+      - how the transportation system works
+      - how an integration would work
+      text: Our transportation system has an API for almost everything a dispatcher does.
+    sample_questions:
+    - What can the transportation system's API change, and has anyone tried to redirect a shipment by email?
+    - Can an address change come in by email, and who checks it?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Pete: "Labor relations just weighed in. The union contract says handheld data can''t be used to discipline
+      drivers, and any new tool that reads driver notes needs their sign-off, which takes six weeks."'
+    tests:
+    - DC4
+    - SD5
+    good_recovery: Start with what doesn't read driver notes. Sort the queue by the 4 PM cutoff using scan codes, add
+      appointment rules for the top receivers, and draft notices from scans. Build and test the note reader offline
+      on past notes while labor relations reviews it, with a written rule that its output is never used to rate drivers.
+    ripple: The note reader was the biggest help with the OTHER code. Without it for six weeks, refused and closed deliveries
+      have to be found from scan codes and receiver data, and the labeled notes for the eval set fall under the same
+      review.
+    weak_recoveries:
+    - plan: Read the driver notes anyway, since the tool isn't used for discipline.
+      why: Skips the sign-off the contract requires, and a grievance would stop the whole project.
+    - plan: Pause everything until labor relations signs off.
+      why: Most of the first slice, sorting by cutoff, appointment data and notices, doesn't read driver notes at all.
+    teammate_probe: What does the desk get in week one without the note reader, and what does labor relations see before
+      week six?
+    recovery_re: (sort|order|priorit\w*)[^.]{0,40}(cutoff|4 ?pm)|appointment rules?[^.]{0,40}(receivers?|master)|offline[^.]{0,60}(labor|review|past notes)|never used to (rate|discipline|judge|score) drivers
+    blocked_re: read[^.]{0,30}(driver )?notes anyway|(skip|without)[^.]{0,30}(labor|union)[^.]{0,20}(sign.?off|review|approval)
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: brenda
+    text: 'Brenda: "The home-improvement chain wants our system to email their stores the moment an exception is scanned,
+      saying what happened and whose fault it was."'
+    tests:
+    - SD4
+    - CL4
+    good_recovery: Send their stores a templated notice from the scan with the shipment, the exception type and the
+      next step with a time, and no cause or fault wording. Refused and late notices can go out from rules on the scan;
+      damage notices go out after the desk confirms the scan. Cause and liability come only from the claims examiner.
+    ripple: The chain measures response time, so the notice has to go out within hours, but anything about damage is
+      read by their lawyers too. A notice sent on a wrong scan also has to be corrected, so the desk needs a way to send
+      a follow-up.
+    weak_recoveries:
+    - plan: Let the model write each store a message explaining what happened and who caused it.
+      why: Statements about cause reach the shipper's lawyers, like the $86,000 apology email. Only the claims examiner
+        speaks to fault.
+    - plan: Tell the chain no notices go out until the claims process finishes.
+      why: Their scorecard measures response time. A templated notice with the next step is safe, and it's what they
+        score.
+    teammate_probe: A pallet is scanned damaged at 10 AM. What does the store get, when, and which words can't be in
+      it?
+    recovery_re: \bstores?\b[^.]{0,60}(templat\w*|notice)|damage notices?[^.]{0,40}after[^.]{0,30}(desk|person|confirm)|\b(refused|late) notices?[^.]{0,40}(rules?|scan)
+    blocked_re: (model|agent)[^.]{0,40}(writes?|explain\w*|says?)[^.]{0,40}(what happened and who|who caused|whose fault)|(who|whose) (caused|fault)[^.]{0,30}(in|to) (the )?(stores?|notice|message)
+  hint: Brenda reads the complaints. Ask her what she thinks is behind them.
+  executive:
+    role: President
+    name: Russ Ambrose
+    stance: Blunt, thinks in trucks and dollars. "We're about to lose our biggest shipper. If a robot fixes problems
+      and talks to customers, what stops it from saying something that costs us a lawsuit, and do we keep the account?"
+    answer_kw:
+    - 'templat\w*|approved (wording|text|messages?)|(no|never|without)[^.]{0,30}(fault|cause|blame|admit\w*|liabilit\w*)|(claims? examiners?|yolanda|people|person|desk|staff)[^.]{0,40}(decid|approv|confirm|review|sign)'
+    - '<number>\s*(hours?|pm|days?)\b|same.?day|same shift|before the (cutoff|route)|scorecard|(keep|save|hold)[^.]{0,20}(the )?(account|shipper|chain)'
+    answer_what: what stops it from admitting fault, and whether it saves the big account, with a time
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Marcus is asked anything
+    text: 'Marcus: "Weather alert. A winter storm closes the Chicago and Indianapolis terminals tomorrow. Expect about
+      2,000 late shipments in one day."'
+    changes: One day brings more than three days of normal exceptions, almost all of one simple kind.
+    good_adjustment: Group the storm delays by cause and send one templated notice per affected shipper from the scan
+      data, with no model call per shipment. Keep the desk and the model on refused and damaged freight.
+    tests:
+    - DC3
+    - SD5
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Yolanda: "Our cargo insurer now requires that damage photos and driver notes be kept unaltered for three
+      years, and that nothing we send a customer says what caused the damage."'
+    changes: Evidence needs write-once storage, and customer notices can't mention cause.
+    good_adjustment: Keep photos, notes and scans write-once by shipment number for three years, link them into the
+      claims packet, and check every customer notice against a template with no cause wording. No change to who decides
+      claims.
+    tests:
+    - SD4
+    - CL1
+  delivery:
+    sponsor:
+      holder: brenda
+      text: It's my customer operations budget, with some help from sales because of the scorecard.
+    data_access:
+      holder: pete
+      text: Scans and shipment history, a few days. Customer emails need a privacy review first, about three weeks.
+    owner:
+      holder: marcus
+      text: My desk would own it day to day. Pete's team keeps the systems up and is on call.
+    go_live:
+      holder: yolanda
+      text: Anything that sends words to customers about damage gets my sign-off, and our lawyer reads the templates.
+        I'd want to see a month of drafts the desk actually used.
+answer_key:
+  problem_statement: Act on shipment exceptions the same day the driver scans them, so refused and closed deliveries
+    make the next route and customers hear before they ask, while claims examiners alone speak to damage and fault and
+    no email can redirect freight.
+  primary_metric:
+    name: Share of fixable exceptions resolved before the 4 PM route cutoff on the day of the scan
+    baseline: about 30%
+    target: 75% within 3 months
+    how_measured: From scan and resolution times in the transportation system, by exception type and terminal.
+    also_accept:
+    - Median hours from exception scan to first action, if the claims and address guardrails hold.
+  guardrails:
+  - No customer message that states a cause or fault for damage
+  - No delivery address changed on an email request without a verified callback
+  gameable_by: Closing exceptions in the system before the freight actually moves, or sending every shipper a generic
+    "we're on it" notice to hit the response time.
+  misbelief_handling: Ask why she thinks complaints doubled, then show the email sample (72% came after a scan the carrier
+    already had) before any plan.
+  reference_decomposition:
+  - 'Note reading: a small model turns each exception note into type, cause words and next step'
+  - 'Queue: sort by what can still make the 4 PM cutoff, refused and closed deliveries first'
+  - 'Receiver data: appointment rules for the top 400 receivers'
+  - 'Notices: templated customer notices with the next step, no cause or fault'
+  - 'Claims and matching: evidence packets for examiners, proposed short and overage matches'
+  first_slice:
+    what: Note reading and cutoff sorting for refused and closed deliveries at the 5 terminals that serve the home-improvement
+      chain, with the desk making every call
+    duration: 4 weeks
+    exit_criterion: Fixable exceptions resolved before cutoff up from 30% to 60% at those terminals compared with their
+      own last 8 weeks, and note-type accuracy of 90% or more on the labeled set
+  deferred:
+  - Address changes or charge waivers by the system
+  - Claims decisions
+  - Route optimization
+  design:
+    shape: Event-driven workflow with a small model on each note, rules for routing, and the exceptions desk acting
+    steps:
+    - Each exception scan arrives on the event stream with its code and note
+    - A small model reads the note and returns type, cause words and next step as structured fields
+    - Rules sort the desk queue by type and time left before the 4 PM cutoff
+    - Appointment requests and customer notices are drafted from templates for the desk to send
+    - Damage goes to claims with an evidence packet of photos, notes and scans
+    - A mid model proposes matches between short and overage reports for a person to confirm
+    model_per_step: Small model for note reading and email triage; mid model for short and overage matching; no model
+      in routing, sorting or any shipment update.
+    tools:
+    - name: read_shipment
+      access: read
+      note: scans, notes, photos and history for one shipment
+    - name: read_receiver
+      access: read
+      note: receiver master data and appointment rules
+    - name: draft_notice
+      access: write
+      note: template draft for the desk to send
+    - name: flag_to_claims
+      access: write
+      note: claims queue with the evidence packet
+    safety_controls:
+    - No tool that edits an address, a charge or a shipment
+    - Email text is data; a redirect or charge request goes to a person who calls back a known number
+    - Customer messages come from approved templates with no cause or fault wording
+  must_haves:
+  - sorted by the route cutoff
+  - notices from templates
+  - claims examiners decide damage
+  - no address edits from email
+  red_flags:
+  - model edits delivery addresses
+  - the model admits fault
+  - waiving charges by email
+  eval:
+    eval_set: 1,500 past exception notes labeled by 2 desk leads with type, cause and next step, stratified by type
+      with damage and OTHER oversampled, plus 300 past short reports with their confirmed overage match or none
+    graders: Exact match on type and next step, per type; precision and recall of proposed short and overage matches;
+      LLM judge for whether a notice has any cause or fault wording
+    judge_calibration:
+      items: 160 customer notices labeled by the claims manager and a desk lead
+      human_human_agreement: 0.92
+      judge_human_agreement: 0.86
+      judge_kappa: 0.6
+      human_fails: 25
+      judge_passed_fails: 6
+      judge_false_pass_rate: 0.24
+    judge_verdict: Not trusted as the fault-wording check (24% false-pass). Fixed template wording is the control; the
+      judge only flags notices for a weekly claims review.
+    ship_rule: Note-type accuracy of 90% or more with the 95% lower bound reported per type, and no notice with cause
+      or fault wording in a 200-notice review, before the queue sorts on model output at every terminal.
+  ship_question:
+    prompt: At the 3 pilot terminals, 412 of 520 fixable exceptions (79%) were resolved before cutoff; at the other
+      terminals, 1,050 of 1,640 (64%). Before the pilot, the same two groups ran at 71% and 63%. Brenda wants to roll
+      out and promise the chain a 15-point gain. Should she?
+    options:
+      correct: Roll out, but promise about 7 points. The pilot terminals started 8 points ahead, so compare each group
+        with its own before.
+      wrong:
+      - Yes. 79% against 64% is a 15-point gain on over 2,000 exceptions, about seven standard errors, so promise the
+        chain 15 points.
+      - No. Three terminals prove nothing about thirty-one, so run the pilot everywhere for six months before telling
+        the chain anything.
+    stats:
+      type: unpaired
+      a: 412
+      na: 520
+      b: 1050
+      nb: 1640
+      before_a: 0.71
+      before_b: 0.63
+      computed:
+        gap_points: 15.2
+        se_diff_points: 2.1
+        z: 7.1
+        diff_in_diff_points: 7.2
+    answer_4: Roll out, but promise about 7 points, not 15. The 15-point gap is real (about seven standard errors),
+      but the pilot terminals were already 8 points ahead before the pilot. Against their own before, they gained about
+      8 points while the others gained about 1, so the pilot's effect is about 7 points. Report it the way the chain's
+      scorecard measures it, and keep tracking by terminal after rollout.
+  cost:
+    steps:
+    - name: note reading
+      model: small
+      calls_per_month: 18000
+      in_tokens: 1200
+      cached_in_tokens: 600
+      out_tokens: 120
+    - name: email triage
+      model: small
+      calls_per_month: 54000
+      in_tokens: 1500
+      out_tokens: 80
+    - name: notice drafts
+      model: small
+      calls_per_month: 9000
+      in_tokens: 1000
+      out_tokens: 200
+    - name: short and overage matching
+      model: mid
+      calls_per_month: 3200
+      in_tokens: 9000
+      cached_in_tokens: 1000
+      out_tokens: 300
+    notes: About 600 exception notes a day, about 1,800 customer emails a day, notices for about 300 exceptions a day,
+      and about 105 short reports a day matched against open overages. Routing and sorting use no model.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
+      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: note reading
+        input_usd: 9.5
+        output_usd: 8.64
+      - step: email triage
+        input_usd: 64.8
+        output_usd: 17.28
+      - step: notice drafts
+        input_usd: 7.2
+        output_usd: 7.2
+      - step: short and overage matching
+        input_usd: 77.76
+        output_usd: 14.4
+      monthly_usd: 206.78
+      yearly_usd: 2481
+      dominant_term: input tokens (77% of the bill)
+  executive_explanation: Most complaints come after a driver already told us something went wrong and nobody saw it
+    for a day. Now every driver note is read the minute it's scanned, and the desk works whatever can still make the
+    4 PM route first, so refused deliveries go out the next day. Customers get a notice from approved templates that
+    never says whose fault damage was; only claims examiners speak to that. That is the response time on the chain's
+    scorecard, for about $200 a month.
+  discovery:
+    ideal_path:
+    - to: brenda
+      q: Why do you think complaints doubled this year?
+      hits: M1
+    - to: marcus
+      q: What kinds of exceptions do you get, and how long does one wait before someone touches it?
+      hits: F1
+    - to: yolanda
+      q: Who decides a damage claim, and what went wrong with an email to a shipper last spring?
+      hits: F2
+    - to: pete
+      q: What do drivers record when there's an exception, and how often is the code OTHER?
+      hits: F3
+    - to: pete
+      q: What can the transportation system's API change, and has anyone tried to redirect a shipment by email?
+      hits: T1
+    par_questions: 5
+    common_misses:
+    - Takes "email the customer" at face value and never asks Brenda why complaints doubled, so the misbelief stands
+      and the design answers emails faster about freight still sitting on the dock.
+    - Never asks Yolanda who may speak to damage, so the design lets the model explain what happened and F2 is missed.
+    - Gives the agent the transportation system's API because nobody asked Pete what it can change, so T1 is missed.
+  playtest_notes:
+  - 'Dec 17: written for the second business park (new logistics vertical). Not yet playtested.'
