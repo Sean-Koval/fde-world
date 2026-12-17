@@ -7,7 +7,7 @@
 //   roads:   rows 13-15, 32-34, 49-51 (east-west); cols 22-24, 47-49 (north-south); 2-tile sidewalks on both sides
 //
 //   +----------------------+---------------------+----------------------+
-//   | A1 Financial  F  F   | B1 Homes   apt apt  | C1 Healthcare  H  H  |
+//   | A1 Financial  F  F   | B1 Homes  apt LEARN | C1 Healthcare  H  H  |
 //   |======================#=====================#======================|  road 13-15
 //   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H cafe|
 //   |======================#=====================#======================|  road 32-34
@@ -35,7 +35,9 @@ const DISTRICT_SLOTS = {
   insurance: [['B', 3, 0], ['B', 3, 1], ['A', 3, 1], ['A', 3, 0]],
   legal: [['C', 3, 0], ['C', 3, 1]],
 };
-const DECOR_SLOTS = [['B', 1, 0, 'apartments_a'], ['B', 1, 1, 'apartments_b'], ['C', 2, 1, 'cafe_a']];
+const DECOR_SLOTS = [['B', 1, 0, 'apartments_a'], ['C', 2, 1, 'cafe_a']];
+// The Learning Center stands on the plaza's north side, a short walk from HQ.
+export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
   { name: 'Financial District', vertical: 'financial services', x: 17, y: 18, color: '#f2c14e' },
   { name: 'Health Row', vertical: 'healthcare', x: 50, y: 18, color: '#6fd0c4' },
@@ -127,6 +129,7 @@ export function buildCity(companies) {
     lots.push({ kind: 'decor', style, variant, cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone });
   }
   lots.push({ kind: 'hq', style: 'hq', variant: 'a', cx: 32 * T, bottom: 26 * T, block: 'B', zone: 2 });
+  { const [block, zone, idx] = LEARN_SLOT; lots.push({ kind: 'learn', id: 'learn', style: 'learn', variant: 'b', cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone }); }
 
   // ---------------- props
   const props = [];

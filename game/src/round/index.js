@@ -14,6 +14,8 @@ import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmt
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
 import { openCareer, afterRound } from './career.js';
+import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
+import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
 import { connectTeam } from '../core/team.js';
@@ -35,6 +37,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:menu', () => C.menu());
   bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
   bus.on('hud:reset', () => C.resetAll());
+  bus.on('hud:learn', p => C.learn(p && p.lesson));
   bus.on('hud:setting', p => { if (p && p.k === 'hints' && ['easy', 'hard'].includes(p.v)) C.setSetting('hints', p.v); });
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
@@ -46,6 +49,7 @@ export async function initRound({ root } = {}) {
   C.applyLook();
   C.render();
   C.offerResume();
+  offerGuide(C);
   connectAI(window).catch(() => {});
   // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
   if (PROFILE.p) connectTeam(window).catch(() => {});
@@ -96,10 +100,11 @@ function makeController(root) {
       if (saved && saved.R.sid !== sid) { C.askSwitch(saved, sc); return; }
       C.startRound(sid);
     },
-    startRound(sid, practice) {
+    startRound(sid, practice, guided) {
       const sc = getScenario(sid); if (!sc) return;
       C.sc = sc; C.locked = null;
-      C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || sc.tier > PRO.tier });
+      C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
+      if (guided) C.R.guided = true;
       C.newNotes = 0; C.typeNext = null; C.judging = false;
       PRO.seen = true;
       C.save(true); sfx('door');
@@ -145,7 +150,7 @@ function makeController(root) {
     },
     exitOffice(sid) {
       C.closeSheet(); C.closeOverlay();
-      const id = sid || (C.sc && C.sc.id);
+      const id = sid || (C.R && C.R.guided ? 'learn' : C.sc && C.sc.id);
       C.sc = null; C.R = null; C.locked = null;
       bus.emit('round:closed', { scenarioId: id, verdict: null });
       C.render();
@@ -166,6 +171,15 @@ function makeController(root) {
     },
     closeRound() {
       const sc = C.sc, R = C.R; if (!sc || !R || !R.res) return;
+      if (R.guided) {
+        // Practice with Sam: not in the record, no tier move, back to the Learning Center.
+        C.dropSaved(); C.R = null; C.sc = null; setGuide('done');
+        bus.emit('round:closed', { scenarioId: 'learn', verdict: null });
+        C.render(); sfx('success');
+        C.toast(`Guided round done (${R.res.verdict}). It was practice, so your tier and record are unchanged.`);
+        setTimeout(() => C.toast(`Next: play ${sc.company} or any open company on your own, or read a lesson.`), 2600);
+        return;
+      }
       const badgesBefore = earnedIds();
       const moved = recordRound(sc, R);
       C.dropSaved();
@@ -219,7 +233,9 @@ function makeController(root) {
     render() {
       if (C.R) {
         C.ensureShell(); C.updateTop();
-        const f = SCREENS[C.R.scr] || S.scrBrief; f(C); C.emitPhase();
+        const f = SCREENS[C.R.scr] || S.scrBrief; f(C);
+        if (C.R && C.R.guided) mountCoach(C);
+        C.emitPhase();
         return;
       }
       if (C.locked) { C.ensureShell(); C.updateTop(); S.scrLocked(C, C.locked); return; }
@@ -336,6 +352,9 @@ function makeController(root) {
     progress() { C.career('overview'); },
     career(tab) { openCareer(C, tab); },
     enter(sid) { C.onEnter(sid); },
+    learn(id) { openLearn(C, id); },
+    startGuided() { startGuided(C); },
+    pickPerson(id) { S.pick(C, id); },
 
     /* ---------- keyboard ---------- */
     onKey(e) {

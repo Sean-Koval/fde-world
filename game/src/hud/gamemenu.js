@@ -1,6 +1,6 @@
 // Game menu (pause menu) and the full city map. World-owned DOM, drawn over the canvas in the pixel city.
 // Opened by the Menu button, Esc, or (map only) the M key.
-// Emits on the bus: hud:career {tab} (team | profile | save | overview), hud:menu (settings sheet), hud:reset, hud:save.
+// Emits on the bus: hud:career {tab} (team | profile | save | overview), hud:menu (settings sheet), hud:learn, hud:reset, hud:save.
 // Reads the city through world.city (lots, player, walkToLot) and the minimap base through the HUD.
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
@@ -56,11 +56,11 @@ const CSS = `
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const STATE_COLOR = { weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#6a6878', hq: '#f08a4b' };
+export const STATE_COLOR = { weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#6a6878', hq: '#f08a4b', learn: '#8fd694' };
 const hintsLabel = () => world.hints === 'hard'
   ? 'Hints: Hard<small>One hint a round. Tap for Easy: ask for as many as you need.</small>'
   : 'Hints: Easy<small>Ask for as many hints as you need. Tap for Hard: one hint a round.</small>';
-const STATE_TEXT = { weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base' };
+const STATE_TEXT = { weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
 
 // Last explicit or automatic save, for the menu's line.
 export function lastSaved() { return store.get('fdeg2.world.savedAt', 0); }
@@ -109,6 +109,7 @@ export class GameMenu {
         <button class="gm-item" data-a="character">Character<small>Change your name and look</small></button>
         <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
         <button class="gm-item" data-a="career">Career<small>Skills, past rounds, drills</small></button>
+        <button class="gm-item" data-a="learn">Learning Center<small>Lessons and a guided first round</small></button>
         <button class="gm-item" data-a="settings">Settings<small>Look, sound, Claude, testing</small></button>
         <button class="gm-item wide gm-hints" data-a="hints">${hintsLabel()}</button>
       </div>
@@ -129,6 +130,7 @@ export class GameMenu {
       if (a === 'character') { this.close(); return bus.emit('hud:career', { tab: 'profile' }); }
       if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
       if (a === 'settings') { this.close(); return bus.emit('hud:menu', {}); }
+      if (a === 'learn') { this.close(); return bus.emit('hud:learn', {}); }
       if (a === 'save') return this.saveNow(b);
       if (a === 'hints') { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); b.innerHTML = hintsLabel(); return; }
       if (a === 'hq') { this.close(); world.city?.backToHQ?.(); return; }
@@ -168,8 +170,9 @@ export class GameMenu {
     left.append(cv);
     left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + '<span>Tap a company to walk there</span>'));
     const legend = el('div', 'gm-panel gm-legend');
-    const cos = labels.filter(l => l.state !== 'hq').slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
-    legend.innerHTML = `<h4>${cos.length} companies</h4>` + cos.map(l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i style="background:${STATE_COLOR[l.state]}"></i><span>${esc(l.name)}</span><em>${STATE_TEXT[l.state]}${l.tier ? ' · T' + l.tier : ''}</em></button>`).join('');
+    const cos = labels.filter(l => l.state !== 'hq' && l.state !== 'learn').slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
+    const learn = labels.find(l => l.state === 'learn');
+    legend.innerHTML = (learn ? `<button class="gm-co st-learn" data-id="learn"><i style="background:${STATE_COLOR.learn}"></i><span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4>${cos.length} companies</h4>` + cos.map(l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i style="background:${STATE_COLOR[l.state]}"></i><span>${esc(l.name)}</span><em>${STATE_TEXT[l.state]}${l.tier ? ' · T' + l.tier : ''}</em></button>`).join('');
     wrap.append(left, legend);
     this.back.append(wrap);
     this.back.classList.remove('hidden');

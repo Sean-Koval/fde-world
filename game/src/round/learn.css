@@ -1,0 +1,45 @@
+/* Learning Center sheet (dark pane) and Sam's coach card in a guided round (cream frame). */
+.rd .lc h2 { margin-top: 16px; }
+.rd .lc .lc-title { margin: 2px 0 4px; font-size: 18px; }
+.rd .lc-card { background: #2c2d47; border: 2px solid #ffffff22; padding: 10px 12px; margin: 8px 0; }
+.rd .lc-card.lc-guide { border-color: #8fd694; }
+.rd .lc-tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .5px; color: #8fd694; text-transform: uppercase; }
+.rd .lc-h { display: block; margin: 4px 0; }
+.rd .lc-list { display: grid; gap: 6px; }
+.rd .lc-item { appearance: none; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; text-align: left;
+  background: #2c2d47; color: var(--ink, #f4f1e8); border: 2px solid #ffffff22; padding: 8px 10px; cursor: pointer; font: inherit; min-height: 48px; }
+.rd .lc-item:hover, .rd .lc-item:focus-visible { border-color: #8fd694; }
+.rd .lc-n { font-family: var(--pixel); font-size: 12px; color: var(--gold); text-align: center; }
+.rd .lc-st { font-size: 11px; color: var(--ink-dim, #b9b5c8); white-space: nowrap; }
+.rd .lc-st.rd { color: var(--gold); }
+.rd .lc-st.ok { color: #8fd694; }
+.rd .lc-tips { margin: 6px 0; padding-left: 20px; }
+.rd .lc-tips li { margin: 4px 0; font-size: 14px; line-height: 1.45; }
+.rd .lc-ex { margin: 8px 0; padding: 6px 10px; font-size: 14px; line-height: 1.45; border-left: 4px solid #ffffff33; }
+.rd .lc-ex .lc-tag { display: block; margin-bottom: 2px; }
+.rd .lc-ex.weak { border-left-color: var(--red); } .rd .lc-ex.weak .lc-tag { color: #e9837f; }
+.rd .lc-ex.strong { border-left-color: #8fd694; }
+.rd .lc-opts { display: grid; gap: 6px; margin-top: 8px; }
+.rd .lc-opt { appearance: none; text-align: left; background: #1f2036; color: var(--ink, #f4f1e8); border: 2px solid #ffffff33; padding: 8px 10px; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+.rd .lc-opt:not([disabled]):hover { border-color: var(--gold); }
+.rd .lc-opt.right { border-color: #8fd694; background: #22402c; }
+.rd .lc-opt.pick { border-color: var(--red); background: #44232a; }
+.rd .lc-opt[disabled] { cursor: default; }
+.rd .lc-why { margin: 10px 0 6px; font-size: 14px; }
+.rd .lc-why.ok { color: #8fd694; } .rd .lc-why.no { color: #f0b37a; }
+.rd .lc-next .miss .btn { margin-top: 4px; }
+
+.rd .frame.coach { border-color: #3f8f50; box-shadow: 0 0 0 3px #8fd69455; margin: 10px 0; }
+.rd .coach-h { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
+.rd .coach-h .por { width: 44px; height: 44px; image-rendering: pixelated; }
+.rd .coach p { margin: 8px 0; }
+.rd .coach-list { margin: 6px 0; padding-left: 20px; font-size: 14px; }
+.rd .coach-list li { margin: 3px 0; }
+.rd .coach-sg { background: #fffdf6; border: 2px dashed var(--green); padding: 8px 10px; margin: 8px 0; }
+.rd .coach-sg .say { font-size: 15px; margin: 4px 0; }
+.rd .coach-ls { margin-top: 6px; }
+.rd .frame.coach.off p, .rd .frame.coach.off .coach-list { display: none; }
+.rd-guide-pill { max-width: 520px; }
+.rd .coach-peek { appearance: none; display: block; width: 100%; text-align: left; background: #22402c; color: #e8f6ea; border: 2px solid #8fd694;
+  padding: 6px 10px; margin-bottom: 8px; font: inherit; font-size: 13px; cursor: pointer; min-height: 36px; }
+.rd .coach-peek span { text-decoration: underline; color: #8fd694; margin-left: 4px; }

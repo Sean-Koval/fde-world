@@ -7,13 +7,15 @@ import { DIMS, WEAK } from '../core/scoring.js';
 import { noteOf, person, discoveries } from '../core/round-state.js';
 import { getScenario } from '../core/scenarios.js';
 import { $, $$, sfx, icon, discTags } from './dom.js';
+import { calmGuideHTML } from './learn.js';
 
 export function pageList(C) {
   const list = listCompanies();
   const saved = C.savedRound();
   const byTier = [1, 2, 3, 4, 5].map(t => [t, list.filter(c => c.tier === t)]).filter(([, l]) => l.length);
   C.main.innerHTML = `<div class="wrap"><div class="hero"><h1>Forward Deployed</h1><p class="mute">Tier ${PRO.tier}, ${TIERS[PRO.tier - 1]}. Pick a company to start an engagement.</p>
-    <div class="row"><button class="btn ghost sm" id="goProg">${icon('icon_star')} Career</button><button class="btn ghost sm" id="goDrill">5-minute drill</button><button class="btn ghost sm" id="goTeam">Team board</button><button class="btn ghost sm" id="goMenu">${icon('icon_menu')} Menu</button></div></div>
+    <div class="row"><button class="btn ghost sm" id="goProg">${icon('icon_star')} Career</button><button class="btn ghost sm" id="goDrill">5-minute drill</button><button class="btn ghost sm" id="goLearn">Learning Center</button><button class="btn ghost sm" id="goTeam">Team board</button><button class="btn ghost sm" id="goMenu">${icon('icon_menu')} Menu</button></div></div>
+    ${saved ? '' : calmGuideHTML()}
     ${saved ? `<div class="frame resume"><div class="tag">Round in progress</div><p style="margin:4px 0 8px"><b>${esc(saved.sc.company)}</b>, ${esc(saved.R.scr)} phase.</p><div class="row"><button class="btn" id="resume">Resume</button><button class="btn ghost" id="drop">Leave it</button></div></div>` : ''}
     ${byTier.map(([t, l]) => `<h2>Tier ${t} · ${TIERS[t - 1]}</h2><div class="co-list" role="list">${l.map(c => `<button role="listitem" class="co-item${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''}" data-id="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', last verdict ' + esc(c.verdict) : ''}">
       <span class="tier">T${c.tier}</span><span><span class="nm">${esc(c.company)}</span><br><span class="sub">${esc(c.title.replace(c.company + ', ', ''))} · ${esc(c.vertical)}${getScenario(c.id)?.quality === 'auto' ? ' · best with Claude' : ''}</span></span>
@@ -23,6 +25,9 @@ export function pageList(C) {
   $('#goProg', C.main).onclick = () => C.progress();
   $('#goDrill', C.main).onclick = () => C.career('drills');
   $('#goMenu', C.main).onclick = () => C.menu();
+  $('#goLearn', C.main).onclick = () => { sfx('paper'); C.learn(); };
+  { const g = $('#calmGuide', C.main); if (g) g.onclick = () => C.startGuided(); }
+  { const g = $('#calmLearn', C.main); if (g) g.onclick = () => { sfx('paper'); C.learn(); }; }
   { const t = $('#goTeam', C.main); if (t) t.onclick = () => C.career('team'); }
   const r = $('#resume', C.main); if (r) r.onclick = () => C.resume();
   const d = $('#drop', C.main); if (d) { let armed = false; d.onclick = () => { if (!armed) { armed = true; d.textContent = 'Tap again to drop it'; return; } C.dropSaved(); C.render(); }; }
@@ -68,7 +73,7 @@ export function notebookHTML(C, tab) {
 
 const tog = (label, key, opts, note) => `<div class="tog"><div class="lab">${label}${note ? `<small>${note}</small>` : ''}</div><span class="opt" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button role="radio" aria-checked="${String(SET[key]) === String(v)}" data-set="${key}" data-v="${v}" class="${String(SET[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
 export function menuHTML(C) {
-  return `<div class="row cr-menu" style="margin-bottom:12px"><button class="btn sm" data-cr="overview">Career</button><button class="btn ghost sm" data-cr="team">Team board</button><button class="btn ghost sm" data-cr="profile">Profile</button><button class="btn ghost sm" data-cr="drills">Drills</button><button class="btn ghost sm" data-cr="history">Past rounds</button><button class="btn ghost sm" data-cr="skills">Skills</button><button class="btn ghost sm" data-cr="save">Save file</button></div>
+  return `<div class="row cr-menu" style="margin-bottom:12px"><button class="btn sm" data-cr="overview">Career</button><button class="btn ghost sm" id="mLearn">Learning Center</button><button class="btn ghost sm" data-cr="team">Team board</button><button class="btn ghost sm" data-cr="profile">Profile</button><button class="btn ghost sm" data-cr="drills">Drills</button><button class="btn ghost sm" data-cr="history">Past rounds</button><button class="btn ghost sm" data-cr="skills">Skills</button><button class="btn ghost sm" data-cr="save">Save file</button></div>
     ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.')}
     ${tog('Stakeholders', 'mode', [['claude', 'Claude'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
     ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
@@ -88,6 +93,7 @@ export function bindMenu(C, pane) {
     sfx('click'); C.setSetting(k, val); C.menu();
   });
   $$('[data-cr]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.career(b.dataset.cr); });
+  const lc = $('#mLearn', pane); if (lc) lc.onclick = () => { sfx('paper'); C.learn(); };
   const l = $('#mLeave', pane); if (l) l.onclick = () => { C.closeSheet(); C.leaveAsk(); };
   let armed = false; const r = $('#mReset', pane);
   r.onclick = () => { if (!armed) { armed = true; r.textContent = 'Tap again to erase all rounds and drills'; r.classList.add('danger'); return; } C.resetAll(); };
