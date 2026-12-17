@@ -5,6 +5,8 @@ from pix import Canvas, Rng, blob
 
 META = {
     'door': 'x,y = bottom-centre of the entrance at ground level (pixel offset in the frame); w,h = door opening size',
+    'opening': 'the door as drawn: x,y = its top-left, w,h = its size (pixels, relative to frame top-left); the game opens '
+               'the doorway here, which sits above the ground point when the door is up a flight of steps',
     'footprint': 'collision rect (pixels, relative to frame top-left)',
     'sign': 'blank plate where the game draws the company name (pixels, relative to frame top-left); centre text in it; '
             'text = suggested text colour for that plate, face = plate colour',
@@ -24,6 +26,7 @@ class B:
         self.w, self.h = w, h
         self.panes = []      # (x, y, w, h, kind)
         self.door = None
+        self.opening = None
         self.sign = None
 
     def __getattr__(self, k):
@@ -135,7 +138,13 @@ def window(b, x, y, w, h, frame, glass=('u0', 'u1', 'u3', 'u4'), mull='cross', s
             b.panes.append(p + (kind,))
 
 
+def entrance(b, x, y, w, h):
+    """Record where the building's door is drawn (meta 'opening'), from the same numbers that draw it."""
+    b.opening = {'x': x, 'y': y, 'w': w, 'h': h}
+
+
 def door_double(b, x, y, w, h, wood, dark, light, knob='y2', glass=None, transom=None):
+    entrance(b, x, y, w, h)
     b.rect(x, y, w, h, dark)                 # recess
     b.rect(x + 1, y + 1, w - 2, h - 1, wood)
     mid = x + w // 2
@@ -159,6 +168,7 @@ def door_double(b, x, y, w, h, wood, dark, light, knob='y2', glass=None, transom
 
 
 def glass_doors(b, x, y, w, h, frame, glass=('u0', 'u1', 'u3', 'u4')):
+    entrance(b, x, y, w, h)
     window(b, x, y, w, h, frame, glass, mull='v', kind='door')
     b.rect(x + w // 2 - 2, y + h // 2, 1, 3, 's1')
     b.rect(x + w // 2 + 2, y + h // 2, 1, 3, 's1')
@@ -220,6 +230,14 @@ def cornice(b, x, y, w, dark, base, light, dentils=True):
             b.rect(xx, y + 3, 2, 2, base)
             b.set(xx + 1, y + 4, dark)
         b.hline(x, y + 5, w, dark)
+
+
+def doorstep(b, x, w, top, face, lip=2):
+    """A stone step under a door that stands at street level, so the door has a sill and meets the ground
+    instead of running into the sprite's bottom edge. Two rows above the ground line, `lip` px wider each side."""
+    H = b.h
+    b.rect(x - lip, H - 3, w + 2 * lip, 2, face)
+    b.hline(x - lip, H - 3, w + 2 * lip, top)
 
 
 def ground_line(b):
@@ -371,7 +389,8 @@ def clinic(v):
     b.rect(31, 81, 50, 2, wall_lo)        # canopy shadow
     b.vline(32, 81, 37, 's2')
     b.vline(79, 81, 37, 's1')
-    glass_doors(b, 42, 86, 28, 33, 's2', ('u1', 'u2', 'u3', 'u4'))
+    glass_doors(b, 42, 86, 28, 31, 's2', ('u1', 'u2', 'u3', 'u4'))
+    doorstep(b, 42, 28, 's4', 's3')
     b.door = {'x': 56, 'y': H, 'w': 28, 'h': 33}
     # ground floor windows
     for wx in (4, 86):
@@ -430,15 +449,14 @@ def insurer(v):
     ashlar(b, 0, 112, W, 32, trim[0], trim[1], trim[2], bh=8, bw=14, seed=4)
     b.rect(0, 112, W, 3, trim[3])
     sign_plate(b, 26, 116, 60, 11, 'ink2' if v == 'a' else 'u0', trim[3], trim[2])
-    b.rect(38, 129, 36, 23, trim[3])
-    glass_doors(b, 40, 131, 32, 21, 's1', gl)
-    b.door = {'x': 56, 'y': H, 'w': 32, 'h': 21}
     for wx in (6, 88):
         window(b, wx, 130, 18, 16, trim[1], gl, mull='v')
     b.rect(0, 144, W, 8, trim[1])
     b.hline(0, 144, W, trim[2])
-    b.rect(38, 144, 36, 8, trim[1])
-    b.hline(36, 151, 40, trim[3])
+    b.rect(38, 129, 36, 20, trim[3])          # door surround, down to the step
+    glass_doors(b, 40, 131, 32, 18, 's1', gl)
+    doorstep(b, 40, 32, trim[2], trim[0], lip=3)
+    b.door = {'x': 56, 'y': H, 'w': 32, 'h': 21}
     ground_line(b)
     b.footprint = {'x': 0, 'y': 10, 'w': W, 'h': 140}
     return b
@@ -559,7 +577,9 @@ def hq(v):
     for yy in range(86, 128, 4):
         b.hline(44, yy, 40, acc[0])
         b.hline(44, yy + 1, 40, acc[2])
-    window(b, 52, 96, 24, 32, 'ink2', mull='v', kind='door')
+    window(b, 52, 96, 24, 29, 'ink2', mull='v', kind='door')
+    entrance(b, 52, 96, 24, 29)
+    doorstep(b, 52, 24, 's4', 's3')
     b.door = {'x': 64, 'y': H, 'w': 24, 'h': 32}
     # ground windows
     for wx in (6, 90):
@@ -629,12 +649,14 @@ def cafe(v):
             b.rect(sx + 2 + i * 4, 83, 3, 3, c)
             b.set(sx + 2 + i * 4, 83, 'white')
     # door
-    b.rect(62, 66, 22, 38, 'w0')
-    b.rect(64, 68, 18, 36, 'w2')
+    b.rect(62, 66, 22, 35, 'w0')
+    b.rect(64, 68, 18, 32, 'w2')
+    entrance(b, 64, 68, 18, 32)
     window(b, 66, 70, 14, 16, 'w2', mull='none', kind='door')
-    b.rect(66, 90, 14, 10, 'w3')
-    b.vline(79, 90, 10, 'w1')
+    b.rect(66, 90, 14, 8, 'w3')
+    b.vline(79, 90, 8, 'w1')
     b.set(78, 88, 'y2')
+    doorstep(b, 62, 22, 's4', 's3', lip=1)
     b.door = {'x': 73, 'y': H, 'w': 18, 'h': 36}
     # flower box under window + chalkboard
     b.rect(6, 96, 46, 4, 'w2')
@@ -707,8 +729,9 @@ def apartments(v):
     b.rect(0, 132, W, 2, trim[1])
     sign_plate(b, 28, 112 + 22, 56, 10, 'u0' if v == 'a' else 'g0', 'ink2', 'y2')
     b.rect(36, 146, 40, 2, trim[3])
-    door_double(b, 44, 146, 24, 14, 'w1', 'w0', 'w2', glass=('u1', 'u3'))
+    door_double(b, 44, 146, 24, 11, 'w1', 'w0', 'w2', glass=('u1', 'u3'))
     b.rect(40, 145, 32, 1, 'ink2')
+    doorstep(b, 44, 24, 's4', 's3')
     b.door = {'x': 56, 'y': H, 'w': 24, 'h': 14}
     for wx in (6, 86):
         window(b, wx, 140, 20, 14, trim[0], mull='v', sill=trim[2])
@@ -785,7 +808,7 @@ def build():
             b = fn(v)
             edge_outline(b)
             name = '%s_%s' % (style, v)
-            meta = {'door': b.door, 'footprint': b.footprint, 'sign': b.sign, 'windows_lit': name + '_lit'}
+            meta = {'door': b.door, 'opening': b.opening, 'footprint': b.footprint, 'sign': b.sign, 'windows_lit': name + '_lit'}
             FRAMES.append((name, b.cv, meta))
             FRAMES.append((name + '_lit', lit_overlay(b, name, seed), {'overlay_for': name}))
             seed += 1

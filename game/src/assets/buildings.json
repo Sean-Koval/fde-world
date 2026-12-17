@@ -1,6 +1,7 @@
 {
  "_meta": {
   "door": "x,y = bottom-centre of the entrance at ground level (pixel offset in the frame); w,h = door opening size",
+  "opening": "the door as drawn: x,y = its top-left, w,h = its size (pixels, relative to frame top-left); the game opens the doorway here, which sits above the ground point when the door is up a flight of steps",
   "footprint": "collision rect (pixels, relative to frame top-left)",
   "sign": "blank plate where the game draws the company name (pixels, relative to frame top-left); centre text in it; text = suggested text colour for that plate, face = plate colour",
   "windows_lit": "name of a same-size overlay frame: draw it on top at night",
@@ -15,6 +16,12 @@
    "door": {
     "x": 64,
     "y": 144,
+    "w": 20,
+    "h": 32
+   },
+   "opening": {
+    "x": 54,
+    "y": 92,
     "w": 20,
     "h": 32
    },
@@ -52,6 +59,12 @@
     "w": 20,
     "h": 32
    },
+   "opening": {
+    "x": 54,
+    "y": 92,
+    "w": 20,
+    "h": 32
+   },
    "footprint": {
     "x": 0,
     "y": 12,
@@ -85,6 +98,12 @@
     "y": 120,
     "w": 28,
     "h": 33
+   },
+   "opening": {
+    "x": 42,
+    "y": 86,
+    "w": 28,
+    "h": 31
    },
    "footprint": {
     "x": 0,
@@ -120,6 +139,12 @@
     "w": 28,
     "h": 33
    },
+   "opening": {
+    "x": 42,
+    "y": 86,
+    "w": 28,
+    "h": 31
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -153,6 +178,12 @@
     "y": 152,
     "w": 32,
     "h": 21
+   },
+   "opening": {
+    "x": 40,
+    "y": 131,
+    "w": 32,
+    "h": 18
    },
    "footprint": {
     "x": 0,
@@ -188,6 +219,12 @@
     "w": 32,
     "h": 21
    },
+   "opening": {
+    "x": 40,
+    "y": 131,
+    "w": 32,
+    "h": 18
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -219,6 +256,12 @@
    "door": {
     "x": 64,
     "y": 136,
+    "w": 20,
+    "h": 22
+   },
+   "opening": {
+    "x": 54,
+    "y": 106,
     "w": 20,
     "h": 22
    },
@@ -256,6 +299,12 @@
     "w": 20,
     "h": 22
    },
+   "opening": {
+    "x": 54,
+    "y": 106,
+    "w": 20,
+    "h": 22
+   },
    "footprint": {
     "x": 0,
     "y": 8,
@@ -289,6 +338,12 @@
     "y": 128,
     "w": 24,
     "h": 32
+   },
+   "opening": {
+    "x": 52,
+    "y": 96,
+    "w": 24,
+    "h": 29
    },
    "footprint": {
     "x": 0,
@@ -324,6 +379,12 @@
     "w": 24,
     "h": 32
    },
+   "opening": {
+    "x": 52,
+    "y": 96,
+    "w": 24,
+    "h": 29
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -357,6 +418,12 @@
     "y": 104,
     "w": 18,
     "h": 36
+   },
+   "opening": {
+    "x": 64,
+    "y": 68,
+    "w": 18,
+    "h": 32
    },
    "footprint": {
     "x": 0,
@@ -392,6 +459,12 @@
     "w": 18,
     "h": 36
    },
+   "opening": {
+    "x": 64,
+    "y": 68,
+    "w": 18,
+    "h": 32
+   },
    "footprint": {
     "x": 0,
     "y": 8,
@@ -425,6 +498,12 @@
     "y": 160,
     "w": 24,
     "h": 14
+   },
+   "opening": {
+    "x": 44,
+    "y": 146,
+    "w": 24,
+    "h": 11
    },
    "footprint": {
     "x": 0,
@@ -460,6 +539,12 @@
     "w": 24,
     "h": 14
    },
+   "opening": {
+    "x": 44,
+    "y": 146,
+    "w": 24,
+    "h": 11
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -494,6 +579,12 @@
     "w": 20,
     "h": 32
    },
+   "opening": {
+    "x": 54,
+    "y": 92,
+    "w": 20,
+    "h": 32
+   },
    "footprint": {
     "x": 0,
     "y": 12,
@@ -521,6 +612,12 @@
     "y": 120,
     "w": 28,
     "h": 33
+   },
+   "opening": {
+    "x": 42,
+    "y": 86,
+    "w": 28,
+    "h": 31
    },
    "footprint": {
     "x": 0,
@@ -550,6 +647,12 @@
     "w": 32,
     "h": 21
    },
+   "opening": {
+    "x": 40,
+    "y": 131,
+    "w": 32,
+    "h": 18
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -575,6 +678,12 @@
    "door": {
     "x": 64,
     "y": 136,
+    "w": 20,
+    "h": 22
+   },
+   "opening": {
+    "x": 54,
+    "y": 106,
     "w": 20,
     "h": 22
    },
@@ -606,6 +715,12 @@
     "w": 24,
     "h": 32
    },
+   "opening": {
+    "x": 52,
+    "y": 96,
+    "w": 24,
+    "h": 29
+   },
    "footprint": {
     "x": 0,
     "y": 10,
@@ -634,6 +749,12 @@
     "w": 18,
     "h": 36
    },
+   "opening": {
+    "x": 64,
+    "y": 68,
+    "w": 18,
+    "h": 32
+   },
    "footprint": {
     "x": 0,
     "y": 8,
@@ -661,6 +782,12 @@
     "y": 160,
     "w": 24,
     "h": 14
+   },
+   "opening": {
+    "x": 44,
+    "y": 146,
+    "w": 24,
+    "h": 11
    },
    "footprint": {
     "x": 0,

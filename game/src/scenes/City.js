@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
-import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
+import { buildCity, doorOpening, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
@@ -120,8 +120,11 @@ export class CityScene extends Phaser.Scene {
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
       if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
-      lot.doorFx = this.add.image(lot.door.x, lot.door.y, 'fx_door').setOrigin(0.5, 1).setDepth(lot.depth + 0.3).setVisible(false);
-      lot.ds = [m.door?.w ? Math.max(10, m.door.w - 4) / 14 : 1, m.door?.h ? Math.max(14, m.door.h - 4) / 20 : 1];
+      // the door as drawn: the doorway opens there, which is up the steps on the bank and the law firm
+      lot.opening = doorOpening(m, left, top, lot.door);
+      const op = lot.opening;
+      lot.doorFx = this.add.image(op.x + op.w / 2, op.y + op.h, 'fx_door').setOrigin(0.5, 1).setDepth(lot.depth + 0.3).setVisible(false);
+      lot.ds = [Math.max(4, op.w - 2) / 14, Math.max(6, op.h - 1) / 20];
       lot.doorFx.setScale(lot.ds[0], lot.ds[1]);
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, VERT_COLOR[lot.company.vertical]);
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
@@ -767,9 +770,11 @@ export class CityScene extends Phaser.Scene {
     const rm = world.reducedMotion;
     this.tweens.add({ targets: lot.doorFx, alpha: 1, scaleX: lot.ds[0], duration: rm ? 1 : 260, ease: 'Quad.easeOut' });
     p.play(`${this.pkey}_walk_up`, true);
-    await new Promise(res => this.tweens.add({ targets: p, x: lot.door.x, y: lot.door.y + 3, duration: rm ? 1 : 420, ease: 'Sine.easeInOut', onComplete: res }));
+    // walk up to the doorway as drawn (up the steps where there are some), staying in front of the building
+    const op = lot.opening, ix = op.x + op.w / 2, iy = Math.max(op.y + op.h + 1, lot.depth + 1);
+    await new Promise(res => this.tweens.add({ targets: p, x: ix, y: iy, duration: rm ? 1 : 420, ease: 'Sine.easeInOut', onComplete: res }));
     await new Promise(res => this.tweens.add({ targets: p, alpha: 0, duration: rm ? 1 : 160, onComplete: res }));
-    const [sx, sy] = this.toScreen(lot.door.x, lot.door.y - 10);
+    const [sx, sy] = this.toScreen(ix, op.y + op.h / 2);
     await world.hud?.iris('close', sx, sy);
     this.enteredLot = lot;
     bus.emit('world:enter', { scenarioId: lot.id });

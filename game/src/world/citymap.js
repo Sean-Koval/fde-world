@@ -340,6 +340,17 @@ export const BUILDING_META = {
 };
 export const FOLIAGE = new Set(['tree_round', 'tree_pine', 'bush']);
 
+// Where a building's door is drawn, in world pixels: { x, y, w, h } with x,y its top-left. `m` is the frame's
+// meta from the buildings atlas (door = the ground point you enter from; opening = the door as drawn, which is
+// up the steps on the bank and the law firm). Art without an opening falls back to the door's size above the
+// ground point. The door-opening animation and the walk in both use this, so they line up with the art.
+export function doorOpening(m, left, top, door) {
+  const o = m && m.opening;
+  if (o && o.w && o.h) return { x: left + o.x, y: top + o.y, w: o.w, h: o.h };
+  const w = m?.door?.w || 14, h = m?.door?.h || 20;
+  return { x: door.x - w / 2, y: door.y - h, w, h };
+}
+
 // Where a prop's picture and its base (the part that stands on the ground) sit, in pixels.
 export function propBoxes(name, x, y) {
   const m = PROP_META[name]; if (!m) return null;
