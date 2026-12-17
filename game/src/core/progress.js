@@ -60,7 +60,7 @@ export function debriefSnapshot(sc, R) {
     afs: (r.af || []).map(x => cut(x, 300)), flags: (r.flags || []).map(x => cut(x, 200)),
     found: facts.filter(f => (R.found || []).includes(f.id)).length, facts: facts.length,
     missed: facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !(R.found || []).includes(f.id)).map(f => cut(f.short, 300)).slice(0, 8),
-    q: (R.log || []).filter(l => l.q).length, curve: !!R.curve,
+    q: (R.log || []).filter(l => l.q && !l.free).length, curve: !!R.curve,
     ship: R.ship === null || R.ship === undefined || !sc.ship ? null : R.ship === sc.ship.correct,
     problem: cut(R.problem && R.problem.problem, 600), metric: cut(R.problem && R.problem.metric, 300),
     pn: cut(r.problem_note, 400), xn: cut(r.exec_note, 400),

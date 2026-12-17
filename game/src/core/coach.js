@@ -51,7 +51,7 @@ export function lastAnswerNote(sc, R) {
   if (l.kind === 'partial') return `${fn} stayed general. That usually means you are close. Ask a narrower question on the same subject.`;
   if (l.kind === 'vague' || l.kind === 'broad') return `That question was broad, so the answer was too. Ask about one thing: one step, one number, one risk.`;
   if (l.kind === 'redirect') return `${fn} pointed you to someone else. Follow the pointer: the other person holds that part.`;
-  if (l.kind === 'fact' || l.kind === 'follow') return `You already had that one. Look for something new.`;
+  if (l.kind === 'fact' || l.kind === 'follow') return l.free ? 'You already had that one, so it cost no question. Look for something new.' : `You already had that one. Look for something new.`;
   return null;
 }
 

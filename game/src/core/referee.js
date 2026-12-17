@@ -3,6 +3,7 @@
 import { lc, has, firstQ, isPitch, BROAD, words, firstName } from './text.js';
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
+import { overlapMatch, isFollow, expand, numberContext, briefWord, stems } from './understand.js';
 
 const reqsMet = (f, found) => (f.requires || []).every(r => found.includes(r));
 
@@ -44,9 +45,9 @@ function elabText(sc, R, ref, c) {
   }
 }
 
-export function scriptedRef(sc, R, q, who) {
-  q = firstQ(q); const t = lc(q);
-  if (isPitch(q)) return { kind: 'pitch', hits: [] };
+// Keyword pass: the hand-tuned and compiled keyword lists, exactly as tools/compile_scenarios.py's ref() reads them.
+// Returns null when nothing matched.
+function keywordRef(sc, R, t, who) {
   const mineF = sc.facts.filter(f => f.holder === who);
   const fu = mineF.find(f => f.follow_up && R.found.includes(f.id) && has(f.follow_up.kw, t));
   if (fu) return { kind: 'follow', id: fu.id, hits: [fu.id + '+'] };
@@ -59,16 +60,117 @@ export function scriptedRef(sc, R, q, who) {
   if (rh) return { kind: 'herring', id: rh.id, hits: [] };
   const other = sc.facts.find(f => f.holder !== who && has(f.kw, t));
   if (other) return { kind: 'redirect', redirect: other.holder, hits: [] };
-  if (BROAD.test(t.trim()) || words(t) < 4) return { kind: 'broad', hits: [] };
-  return { kind: 'vague', hits: [] };
+  return null;
 }
+const followRef = f => ({ kind: 'follow', id: f.id, hits: [f.id + '+'] });
+const hasNewFollow = (f, R) => !!(f && f.follow_up && !R.found.includes(f.id + '+'));
+
+// A fact matched by meaning: earned from its holder, partial if it needs another fact first, redirect if someone
+// else holds it.
+function meaningRef(sc, R, f, who) {
+  if (f.holder !== who) return { kind: 'redirect', redirect: f.holder, hits: [] };
+  if (reqsMet(f, R.found)) return { kind: 'fact', id: f.id, hits: [f.id] };
+  return f.partial ? { kind: 'partial', id: f.id, hits: [] } : null;
+}
+
+// "why?", "how many?", "is that normal?" right after an answer from this person: dig into that answer.
+function leanOnLast(sc, R, t, who, last) {
+  const f = last.id ? factOf(sc, String(last.id).replace(/\+$/, '')) : null;
+  if (last.kind === 'partial' && f && f.holder === who) return reqsMet(f, R.found) ? { kind: 'fact', id: f.id, hits: [f.id] } : { kind: 'partial', id: f.id, hits: [] };
+  if (last.kind === 'fact' && hasNewFollow(f, R)) return followRef(f);
+  if ((last.kind === 'fact' || last.kind === 'follow') && f) return { kind: 'elab', from: last.kind, id: f.id, hits: [] };
+  if (last.kind === 'redirect') return { kind: 'elab', from: 'redirect', redirect: last.redirect, hits: [] };
+  // The last question earned nothing: read the two questions together.
+  const both = expand(firstQ(last.q) + ' ' + t);
+  const k = keywordRef(sc, R, both, who); if (k && k.kind !== 'herring') return k;
+  const m = overlapMatch(sc, both); return m ? meaningRef(sc, R, m, who) : null;
+}
+
+// Second chance, only when the keyword pass found nothing (or only a red herring through brief words): lean on the
+// last exchange or a quoted number, then read the question with short forms expanded, then match by meaning.
+// factOnly keeps only a fact (used to overrule a herring).
+function secondChance(sc, R, t, who, factOnly = false) {
+  const keep = r => (r && (!factOnly || r.kind === 'fact') ? r : null);
+  const num = numberContext(sc, R, t);
+  if (!factOnly && num.said && num.said.to === who) {
+    // A number this person already said ("why 41%?"): dig into that answer.
+    const f = factOf(sc, String(num.said.id || '').replace(/\+$/, ''));
+    if (f) return hasNewFollow(f, R) ? followRef(f) : { kind: 'elab', from: num.said.kind, id: f.id, hits: [] };
+  }
+  // Short forms expanded, and any brief line holding a number the player quoted, read with the question. Words
+  // borrowed from the brief can find this person's own fact but never send the player elsewhere.
+  const q = expand(t + num.extra);
+  if (q !== t) { const k = keywordRef(sc, R, q, who); if (k && (k.kind === 'fact' || k.kind === 'follow' || k.kind === 'partial') && keep(k)) return k; }
+  if (!factOnly) {
+    const last = [...(R.log || [])].reverse().find(l => l.to === who && l.q);
+    if (last && isFollow(t)) { const r = leanOnLast(sc, R, t, who, last); if (r) return r; }
+  }
+  const m = overlapMatch(sc, q);
+  return m ? keep(meaningRef(sc, R, m, who)) : null;
+}
+
+// What the keyword pass alone decides (tests compare it with the Python compiler).
+export function keywordOnlyRef(sc, R, q, who) {
+  q = firstQ(q); const t = lc(q);
+  if (isPitch(q)) return { kind: 'pitch', hits: [] };
+  return keywordRef(sc, R, t, who) || { kind: BROAD.test(t.trim()) || words(t) < 4 ? 'broad' : 'vague', hits: [] };
+}
+
+// A fact the player already has, asked again, with nothing new behind it: a free recap (the question is refunded).
+export function isRecap(sc, R, ref) {
+  if (ref.kind === 'follow') return R.found.includes(ref.id + '+');
+  if (ref.kind !== 'fact' || !R.found.includes(ref.id)) return false;
+  return !hasNewFollow(factOf(sc, ref.id), R);
+}
+
+export function scriptedRef(sc, R, q, who) {
+  q = firstQ(q); const t = lc(q);
+  if (isPitch(q)) return { kind: 'pitch', hits: [] };
+  const k = keywordRef(sc, R, t, who);
+  if (k && k.kind === 'fact' && R.found.includes(k.id)) {
+    // Asking "why" or "how" about a fact already heard digs into its follow-up instead of repeating it.
+    const f = factOf(sc, k.id);
+    if (hasNewFollow(f, R) && digsDeeper(t, f)) return followRef(f);
+  }
+  if (k && k.kind === 'herring') {
+    // A red herring caught only by a word the whole engagement is about ("invoice" at an AP team) yields to a fact
+    // this person holds that the question matches by meaning.
+    const rh = sc.cast.find(c => c.id === who).red_herrings.find(r => r.id === k.id);
+    if ((rh.kw || []).filter(w => has([w], t)).every(w => briefWord(sc, w))) { const s = secondChance(sc, R, t, who, true); if (s) return s; }
+  }
+  if (k) return k;
+  if (BROAD.test(t.trim())) return { kind: 'broad', hits: [] };
+  const s = secondChance(sc, R, t, who);
+  if (s) return s;
+  const n = words(t);
+  if (n < 4) return { kind: 'broad', hits: [] };
+  // A question of six or more words is specific even when it earns nothing, so it is not answered as "too broad".
+  return { kind: 'vague', hits: [], specific: n >= 6 };
+}
+// Digging deeper: a why or how question, a question about the last answer, or a word from the follow-up's topic.
+const DIG = /^(why|how come|how so|how|what happens|what then)\b/;
+const digsDeeper = (t, f) => DIG.test(t.trim()) || isFollow(t) || [...stems(f.follow_up.triggers.join(' '))].some(s => s.length >= 4 && stems(t).has(s));
+
+// The answer to a specific question that earned nothing. Tier 1 and 2 name one topic this person can speak to (a
+// trigger of a fact not found yet, not a trap, with no numbers in it); tier 3 and up just say it isn't theirs.
+function nudge(sc, R, c, who) {
+  const k = R.log.filter(l => l.to === who).length;
+  if (sc.tier <= 2) {
+    const topics = sc.facts.filter(f => f.holder === who && f.kind !== 'trap' && !R.found.includes(f.id) && reqsMet(f, R.found))
+      .map(f => (f.triggers || []).find(x => !/\d/.test(x))).filter(Boolean);
+    if (topics.length) return `I don't really have an answer to that one. Ask me about ${topics[k % topics.length].replace(/[?.]$/, '')} and I can be concrete.`;
+  }
+  return ["That's not something I could tell you. Ask me about how my side of the work actually runs.", "I wouldn't know, honestly. Ask me about my own team's day-to-day and I can answer."][k % 2];
+}
+
+const recap = s => `${s} (you have this)`;
 
 export function refText(sc, R, ref, who) {
   const c = sc.cast.find(c => c.id === who);
   switch (ref.kind) {
     case 'pitch': return c.if_pitched;
-    case 'fact': { const f = factOf(sc, ref.id); return (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
-    case 'follow': return factOf(sc, ref.id).follow_up.text;
+    case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
+    case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
     case 'herring': return c.red_herrings.find(r => r.id === ref.id).text;
     case 'redirect': {
@@ -78,7 +180,7 @@ export function refText(sc, R, ref, who) {
     }
     case 'broad': return c.broad || c.vague[0];
     case 'elab': return elabText(sc, R, ref, c);
-    default: { const k = R.log.filter(l => l.to === who).length; return c.vague[k % c.vague.length]; }
+    default: { if (ref.specific) return nudge(sc, R, c, who); const k = R.log.filter(l => l.to === who).length; return c.vague[k % c.vague.length]; }
   }
 }
 

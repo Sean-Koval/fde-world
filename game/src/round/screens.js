@@ -2,7 +2,7 @@
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
-import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef } from '../core/referee.js';
+import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK } from '../core/scoring.js';
 import { lessonsForRound, lessonOf } from '../core/lessons.js';
@@ -143,7 +143,7 @@ export async function ask(C, qText) {
     const el = elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
     if (useAI(SET)) {
       ref = el || await aiRef(AI.fn, sc, R, raw, who);
-      ans = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
+      ans = isRecap(sc, R, ref) ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
     R.errs = 0;
@@ -156,7 +156,9 @@ export async function ask(C, qText) {
     return;
   }
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
-  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0 });
+  // Asking again about something you already have, with nothing new behind it, costs no question.
+  const free = isRecap(sc, R, ref); if (free) R.budget++;
+  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
   C.speaker(who, speakerState(ref.kind));

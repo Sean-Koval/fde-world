@@ -63,10 +63,14 @@ TECHW = r"\b(agent|agents|chatbot|llm|gpt|claude|rag|model|ai|automation|automat
 QSTART = r"^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|would|will|have|has|tell|walk|describe|show)\b"
 BROAD = r"^(tell me (about|more)|what do you do|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$"
 
+PURPOSE = r"\b(so( that)?|to see if)\s+$"
+
 def is_pitch(q):
     t = str(q).lower().strip()
-    if re.search(PROPOSE, t):
-        return True
+    asking = re.search(QSTART, t)
+    for m in re.finditer(PROPOSE, t):
+        if not (asking and re.search(PURPOSE, t[:m.start()])):
+            return True
     if not re.search(TECHW, t) or re.search(QSTART, t):
         return False
     return not (re.search(r'\?\s*$', t) and any(re.search(QSTART, x.strip()) for x in re.split(r'[,;:]\s*', t)))

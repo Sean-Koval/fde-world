@@ -28,7 +28,7 @@ export function score(sc, R) {
   /* discovery */
   const PTS = { critical: 2, trap: 2, important: 1, bonus: 0.5, misbelief: 1 }; let all = 0, got = 0;
   sc.facts.forEach(f => { all += PTS[f.kind] || 1; if (R.found.includes(f.id)) got += PTS[f.kind] || 1; if (f.follow_up) { all += 0.5; if (R.found.includes(f.id + '+')) got += 0.5; } });
-  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
+  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
   const eff = nf ? (q / nf <= 1.5 ? 4 : q / nf <= 2.5 ? 3 : q / nf <= 4 ? 2 : 1) : 1;
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;
@@ -117,7 +117,7 @@ export function judgePrompt(sc, R) {
 Scenario: ${sc.title}. Ask: ${sc.brief.stated_ask}
 Answer key (private): ${JSON.stringify({ problem: ak.problem_statement, metric: ak.primary_metric, guardrails: ak.guardrails, decomposition: ak.reference_decomposition, first_slice: ak.first_slice, design: ak.design, must_haves: ak.must_haves, red_flags: ak.red_flags, exec: ak.executive_explanation, pressure: sc.pressure || undefined })}
 Curveball: ${sc.curveball.text}
-${R.curve2 && sc.curveball2 ? `Second requirement, landed mid-design: ${sc.curveball2.text} A strong recovery: ${sc.curveball2.good_recovery}\n` : ''}${R.judgeCall ? `Reviewer showed the judge's calibration: ${judgeQuestion(sc)} Player's answer: ${JSON.stringify(R.judgeCall)}. Reference: ${(sc.answer_key.eval || {}).judge_verdict || ''}\n` : ''}Facts found: ${R.found.join(', ') || 'none'} of ${sc.facts.map(f => f.id + ' (' + f.kind + ')').join(', ')}. Questions asked: ${R.log.filter(l => l.q).length}. Pitches: ${R.pitches.length}.
+${R.curve2 && sc.curveball2 ? `Second requirement, landed mid-design: ${sc.curveball2.text} A strong recovery: ${sc.curveball2.good_recovery}\n` : ''}${R.judgeCall ? `Reviewer showed the judge's calibration: ${judgeQuestion(sc)} Player's answer: ${JSON.stringify(R.judgeCall)}. Reference: ${(sc.answer_key.eval || {}).judge_verdict || ''}\n` : ''}Facts found: ${R.found.join(', ') || 'none'} of ${sc.facts.map(f => f.id + ' (' + f.kind + ')').join(', ')}. Questions asked: ${R.log.filter(l => l.q && !l.free).length}. Pitches: ${R.pitches.length}.
 Player's problem card: ${JSON.stringify(R.problem)}
 Player's plan: ${JSON.stringify(R.plan)} (before curveball: ${JSON.stringify(R.planBefore)})
 Player's design: ${JSON.stringify(R.design)}. Answers to reviewer: ${JSON.stringify(R.probeAns)}

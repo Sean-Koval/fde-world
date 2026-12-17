@@ -27,9 +27,12 @@ export const firstQ = q => { q = String(q || '').trim(); const i = q.indexOf('?'
 export const PROPOSE = /\b(we could|we can|we should|i'?d|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b/;
 export const TECHW = /\b(agent|agents|chatbot|llm|gpt|claude|rag|model|ai|automation|automate)\b/;
 export const QSTART = /^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|would|will|have|has|tell|walk|describe|show)\b/;
+// "..., so we could build a test set?" and "to see if we could use it" inside a question are a reason for asking,
+// not a pitch.
+const PURPOSE = /\b(so( that)?|to see if)\s+$/;
 export function isPitch(q) {
-  const t = lc(q).trim();
-  if (PROPOSE.test(t)) return true;
+  const t = lc(q).trim(), asking = QSTART.test(t);
+  for (const m of t.matchAll(new RegExp(PROPOSE.source, 'g'))) if (!(asking && PURPOSE.test(t.slice(0, m.index)))) return true;
   if (!TECHW.test(t) || QSTART.test(t)) return false;
   return !(/\?\s*$/.test(t) && t.split(/[,;:]\s*/).some(x => QSTART.test(x.trim())));
 }

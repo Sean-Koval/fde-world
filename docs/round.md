@@ -15,6 +15,7 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/ai.js` | `window.claude.use('sample')` connection and fallbacks |
 | `game/src/core/round-state.js` | round state (plain JSON, saved and resumed), mid-round news |
 | `game/src/core/referee.js` | scripted referee, Claude referee and actor prompts |
+| `game/src/core/understand.js` | second-chance matching for the scripted referee (stems, synonyms, follow-ups, quoted numbers) |
 | `game/src/core/review.js` | Sam's review questions |
 | `game/src/core/scoring.js` | scripted checks, grader prompt, 60/40 blend, verdict bands |
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
@@ -121,15 +122,27 @@ lists generalise to a player's own wording).
 | ins-subro-01 | auto | 101/104 (97%) | 16/22 |
 | ins-uw-01 | auto | 94/97 (97%) | 10/21 |
 | legal-nda-01 | auto | 75/76 (99%) | 13/17 |
-| legal-priv-01 | auto | 91/94 (97%) | 16/21 |
+| legal-priv-01 | auto | 103/106 (97%) | 18/23 |
 
-Overall 1210/1242 (97%) in-sample; held-out about 68%. Remaining misses are questions that lean on context ("why
-now", "where does that number come from"). Auto scenarios say "best with Claude" in the list and the brief.
+Overall 1222/1254 (97%) in-sample; held-out about 68%. These figures are the keyword pass alone (`keywordOnlyRef`),
+which must match the Python compiler case for case.
+
+A second-chance layer (`game/src/core/understand.js`) runs only when the keyword pass would answer vague or broad, or
+caught a red herring only through a word the whole brief is about. It leans on the last answer ("why?", "is that
+normal?"), on a number the player quotes from the brief or an earlier answer, and on stem and synonym overlap with
+each fact's own triggers, weighted by how rare a stem is in the scenario. It passes 1232/1254 compiled cases and loses
+none the keyword pass gets right. On 65 blind, naturally worded questions that a playtester labeled by hand, facts
+found went from 22 (34%) to 35 (54%); on 1,150 off-topic questions (25 per cast member), facts given away went from
+16 (1.4%) to 18 (1.6%). Other referee rules: asking why or how about a fact already heard gives its follow-up if
+there is one; a question of six words or more is never answered as "too broad" (tier 1 and 2 name a topic the person
+can speak to, tier 3 and up just say it isn't theirs); asking again about a fact the player already has, with no
+follow-up left, gets a short recap tagged "(you have this)" and costs no question, and discovery efficiency ignores
+those recaps. Auto scenarios still say "best with Claude" in the list and the brief.
 
 ## Tests
 
-- `node tests/round/validate.test.mjs`: JS referee matches the Python compiler on every case; strong samples trip no
-  red flags; generic starters stay broad.
+- `node tests/round/validate.test.mjs`: JS keyword pass matches the Python compiler on every case; the second chance
+  loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
 - `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 14 scenarios without the DOM.
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
