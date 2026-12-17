@@ -59,7 +59,7 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master', resident: 'spire-resident', note: 'spire-note' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note' };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
@@ -71,7 +71,7 @@ export class ZoneScene extends Phaser.Scene {
     this.from = (data && data.from) || null;
     this.L = this.floor ? SPIRE_FLOOR_LAYOUT : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
-    this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.cheer = false;
+    this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.piece = null; this.cheer = false;
   }
 
   create() {

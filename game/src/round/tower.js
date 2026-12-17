@@ -8,7 +8,7 @@ import { esc } from '../core/text.js';
 import { kindOf } from '../core/drills.js';
 import { syncSoon } from '../core/team.js';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars } from '../core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars, pieceOf, sortDeck, markSorted } from '../core/tower.js';
 import { $, $$, sfx, fx, People, portraitURL } from './dom.js';
 
 const TITLE = 'The Spire';
@@ -16,8 +16,9 @@ const TITLE = 'The Spire';
 let mode = {};
 
 export function openTower(C, p) {
-  if (p !== undefined) mode = p && (p.floor || p.lift) ? { ...p } : {};
+  if (p !== undefined) mode = p && (p.floor || p.lift || p.sort) ? { ...p } : {};
   loadTower();
+  if (mode.sort) { if (p !== undefined) startSort(mode.sort); openSort(C); return; }
   if (mode.lift) { C.openSheet('tower', 'Lift', liftHTML(mode.lift), pane => bindLift(C, pane)); return; }
   if (mode.floor) { openFloor(C, mode.floor); return; }
   const run = currentRun();
@@ -84,6 +85,49 @@ function bindLift(C, pane) {
     const n = +b.dataset.ride; sfx('door'); C.closeSheet();
     bus.emit('zone:goto', { id: 'spire', floor: n, from: n ? 'lift' : 'inside' });
   });
+}
+
+// The floor's own object: a quick sort of four cards into two piles. Practice only, no score kept beyond "sorted once".
+let sort = null;
+function startSort(n) {
+  const deck = sortDeck(n, (Date.now() ^ (n * 2654435761)) >>> 0);
+  sort = deck ? { n, ...deck, i: 0, picks: [] } : null;
+}
+function openSort(C) {
+  if (!sort) { C.closeSheet(); return; }
+  const pc = pieceOf(sort.n) || {};
+  C.openSheet('tower', pc.thing || 'Sort', sortHTML(), pane => bindSort(C, pane));
+}
+function sortHTML() {
+  const s = sort, done = s.picks.length >= s.cards.length, right = s.picks.filter(x => x.ok).length;
+  const prog = `<div class="cr-prog">${s.cards.map((_, k) => `<i class="${k < s.picks.length ? (s.picks[k].ok ? 'ok' : 'no') : k === s.picks.length ? 'now' : ''}"></i>`).join('')}</div>`;
+  if (done) {
+    const line = right === s.cards.length ? 'All four in the right pile.' : right >= 3 ? 'Nearly all of them.' : 'Worth another go: the cards change each time.';
+    return `${prog}<div class="cr-card tw-sort"><div class="cr-tag">Sorted</div><div class="cr-title">${right} of ${s.cards.length} in the right pile</div>
+      <p class="mute sm">${line}</p></div>
+      ${s.cards.map((c, k) => `<div class="note2"><div class="q2">${s.picks[k].ok ? "✓" : "✗"} ${esc(c.text)}</div><b>${esc(s.piles[c.pile])}.</b> ${esc(c.why)}</div>`).join('')}
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="tsBack">Back to the floor</button><button class="btn ghost sm" id="tsAgain">Sort again</button></div>`;
+  }
+  const i = s.picks.length, c = s.cards[i], last = s.picks[i - 1], lastCard = s.cards[i - 1];
+  const was = last ? `<div class="reveal cr-rev ${last.ok ? 'ok' : 'no'}"><b>${last.ok ? 'Right.' : `That one goes in ${esc(s.piles[lastCard.pile].toLowerCase())}.`}</b> ${esc(lastCard.why)}</div>` : '';
+  return `${prog}<p class="mute sm">Put each card in a pile. Four cards, practice only.</p>${was}
+    <div class="cr-card tw-sort"><div class="cr-tag">Card ${i + 1} of ${s.cards.length}</div><p class="cr-q">${esc(c.text)}</p>
+      <div class="tw-piles">${s.piles.map((pl, k) => `<button class="btn" data-pile="${k}">${esc(pl)}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="tsBack">Stop for now</button></div>`;
+}
+function bindSort(C, pane) {
+  $$('[data-pile]', pane).forEach(b => b.onclick = () => {
+    const s = sort; if (!s || s.picks.length >= s.cards.length) return;
+    const c = s.cards[s.picks.length], ok = +b.dataset.pile === c.pile;
+    s.picks.push({ ok }); sfx(ok ? 'success' : 'fail');
+    if (s.picks.length >= s.cards.length && markSorted(s.n)) {
+      syncSoon(); bus.emit('tower:progress', { sorted: s.n });
+      C.toast?.(`${(pieceOf(s.n) || {}).thing || 'Object'} sorted. It glows now.`);
+    }
+    openSort(C);
+  });
+  const bk = $('#tsBack', pane); if (bk) bk.onclick = () => { sort = null; mode = {}; C.closeSheet(); };
+  const ag = $('#tsAgain', pane); if (ag) ag.onclick = () => { startSort(sort.n); sfx('paper'); openSort(C); };
 }
 
 function bandOf(n) { return n <= 4 ? 'Basics' : n <= 8 ? 'Evals and stats' : 'Safety and judgment'; }
