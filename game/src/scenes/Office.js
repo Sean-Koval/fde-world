@@ -259,7 +259,7 @@ export class OfficeScene extends Phaser.Scene {
       FX.sparkle(this, at.x, at.y, 16);
     }
   }
-  applyMotion() { if (world.reducedMotion) for (const q of new Set(this.people.values())) this.stopTalk(q); }
+  applyMotion() { if (world.reducedMotion && this.people) for (const q of new Set(this.people.values())) this.stopTalk(q); }
   update(time, delta) {
     for (const q of new Set(this.people.values())) if (q.s._emote) q.s._emote.setPosition(q.s.x, q.s.y - 34);
     // idle life: someone looks around now and then
