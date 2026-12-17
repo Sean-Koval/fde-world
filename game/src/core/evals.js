@@ -46,6 +46,8 @@ const RE = {
   monitor: /production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|live (traffic|sample|outputs)|holdout|canary|dashboard|after launch|in the field/i,
   callFail: w(FAIL_SRC + String.raw`|real failures|wrong (?:ones|replies|answers)`),
   callBack: w(BACK_SRC),
+  // The people who labeled the set disagree too much for any judge to be checked against them: fix the rubric first.
+  callRubric: /rubric|guideline|definition|defin(e|ing) (what|a good|bad|pass|fail)|relabel|re-label|label (it |them |the set )?again|(people|humans?|reviewers?|associates?|labell?ers?|the two|they)[^.]{0,30}(don'?t|do not|barely|only|rarely) agree|disagree|inconsisten|no stable|noisy labels|ceiling/i,
   callCeil: /kappa|ceiling|(people|humans?|reviewers?|associates?|nurses?|staff|adjusters?|attorneys?|specialists?|underwriters?|clerks?)[^.]{0,30}agree|wide|small|only \d+|interval|few (fails|failures)|chance|base rate/i,
   // Stance on "can it gate on its own?"
   callNo: /^\s*(no\b|nope\b|not\b|never\b|absolutely not|definitely not)|\b(not (yet|on its own|alone|by itself|as the (only |sole )?gate|trusted|safe|ready|good enough)|can'?t (gate|be the gate|be trusted)|cannot (gate|be the gate|be trusted)|shouldn'?t (gate|be the gate)|should not (gate|be the gate)|(don'?t|do not|wouldn'?t|would not|won'?t|will not) (let it |use it to |have it )?(gate|be the gate|ship on it|trust it)|too (high|many|risky)|only (to |for |as )?(rank|sort|triage|flag|order|prioriti|a first pass))/i,
@@ -71,14 +73,19 @@ export function judgeTopic(sc) {
   const m = g.match(/LLM judge (?:for|on|grading) ([^;.]+)/i);
   return m ? m[1].trim() : 'output quality';
 }
+// True when the two people who labeled the judge's set agree with each other under 80%: the labels are the problem.
+export function lowCeiling(sc) {
+  const c = ((sc && sc.answer_key) || {}).eval ? sc.answer_key.eval.judge_calibration : null;
+  return !!c && c.human_human_agreement != null && +c.human_human_agreement < 0.8;
+}
 const pct = v => v == null ? '?' : Math.round(+v * (v <= 1 ? 100 : 1)) + '%';
 // The right call on the judge, from the answer key's verdict: 'no' (not on its own: people keep the gate, or it only
 // ranks), 'backstop' (usable with a spot-check or sample), 'yes' (can gate).
 export function judgeGate(sc) {
   const v = ((sc.answer_key || {}).eval || {}).judge_verdict || '';
   if (/^\s*(not\b|no\b|borderline)|not trusted|too high|only (sorts|ranks|helps)|stays the gate/i.test(v)) return 'no';
-  if (/^\s*(usable|fine|ok|good enough)\b|with (a |an )?(weekly |monthly |daily )?(\w+ )?(spot.?checks?|sample)/i.test(v)) return 'backstop';
   if (/^\s*(yes|trusted|can gate)\b/i.test(v)) return 'yes';
+  if (/^\s*(usable|fine|ok|good enough)\b|with (a |an )?(weekly |monthly |daily )?(\w+ )?(spot.?checks?|sample)/i.test(v)) return 'backstop';
   return 'no';
 }
 // 95% Wilson interval for x of n, as whole percents.
@@ -109,7 +116,15 @@ export function judgeQuestion(sc, R) {
   return `${lead} The two of them agreed with each other ${j.hh} of the time. The judge agreed with them ${j.jh}, kappa ${j.kappa}. Of the ${j.fails} they failed, the judge passed ${j.passed}. Can this judge gate the release on its own? What would you do with it?`;
 }
 export const judgeSamples = sc => {
-  const j = judgeCard(sc) || {};
+  const j = judgeCard(sc) || {}, g = judgeGate(sc);
+  if (g === 'yes') return {
+    strong: `Yes, it can gate ${j.topic}. It passes only ${j.passed} of the ${j.fails} real failures (${j.fpr} false-pass${j.fprCI ? `, upper bound about ${j.fprCI[1]}%` : ''}), and kappa ${j.kappa} is close to the people-to-people ceiling. Keep a monthly sample of its passes to catch drift. ${j.verdict}`,
+    weak: `No. Never let an LLM judge gate anything; people review every one.`,
+  };
+  if (lowCeiling(sc)) return {
+    strong: `Not on its own, and the labels come first. The two ${j.who} agree with each other only ${j.hh} of the time, so the judge has no stable answer to match, and it still passes ${j.passed} of the ${j.fails} they failed. ${j.verdict} People keep reviewing until then.`,
+    weak: `Yes. ${j.jh} agreement is about as good as the people get, so it can gate the release.`,
+  };
   const back = namesBackstop(j.verdict) ? '' : ' People keep reviewing until that comes down.';
   return {
     strong: `Not on its own. Agreement looks high, but it passed ${j.passed} of the ${j.fails} real failures (${j.fpr} false-pass), and kappa ${j.kappa} is below the people-to-people ceiling. ${j.verdict}${back}`,
@@ -120,6 +135,10 @@ export const judgeSamples = sc => {
 // Score the player's answer on the judge card, 0 to 1: about 0.4 for the right stance on "can it gate on its own"
 // (from the answer key's verdict), 0.3 for reading the false-pass number, 0.2 for a backstop action, 0.1 for kappa or
 // the human ceiling. Saying yes to a judge the key says can't gate caps the answer at 0.2, whatever words it uses.
+// When the key says the judge can gate, a yes that never reads the false-pass number gets half the stance credit, and a
+// flat no scores low: refusing a judge the numbers support is a wrong call too. When the people who labeled the set
+// barely agree with each other, the 0.1 for the ceiling becomes 0.2 and needs the rubric or the disagreement named;
+// the backstop drops to 0.1.
 export function scoreCall(ans, sc) {
   const a = ans || ''; if (!a.trim()) return 0;
   const g = sc ? judgeGate(sc) : 'no';
@@ -127,8 +146,10 @@ export function scoreCall(ans, sc) {
   let stance;
   if (g === 'no') stance = no ? 1 : yes ? 0 : cond ? 0.5 : 0.4;
   else if (g === 'backstop') stance = back ? (cond || yes || !no ? 1 : 0.6) : cond ? 0.5 : no ? 0.3 : yes ? 0.25 : 0.3;
-  else stance = yes ? 1 : cond && back ? 0.8 : no ? 0.3 : 0.5;
-  let s = 0.4 * stance + (RE.callFail.test(a) ? 0.3 : 0) + (back ? 0.2 : 0) + (RE.callCeil.test(a) ? 0.1 : 0);
+  else stance = yes ? (RE.callFail.test(a) ? 1 : 0.5) : cond && back ? 0.8 : no ? 0.3 : 0.5;
+  const low = sc ? lowCeiling(sc) : false;
+  let s = 0.4 * stance + (RE.callFail.test(a) ? 0.3 : 0) + (low ? (back ? 0.1 : 0) + (RE.callRubric.test(a) ? 0.2 : 0)
+    : (back ? 0.2 : 0) + (RE.callCeil.test(a) ? 0.1 : 0));
   if (g === 'no' && yes) s = Math.min(s, 0.2);
   return Math.round(Math.min(1, s) * 100) / 100;
 }

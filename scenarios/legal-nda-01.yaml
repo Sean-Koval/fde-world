@@ -28,7 +28,7 @@ public:
   cast:
   - id: elena
     role: Knowledge Management Partner
-  - id: sam
+  - id: theo
     role: Senior Associate
   public_numbers:
   - About 1,100 NDAs a year
@@ -55,7 +55,7 @@ hidden:
       find.
     broad_answer: We have a strong corporate practice and a playbook we've invested in. Clients like the fixed fee.
       We'd like the work to be faster without being any less careful.
-    redirect: Sam does these every week. That's a better question for Sam.
+    redirect: Theo does these every week. That's a better question for Theo.
     red_herrings:
     - id: R2
       text: We trialed a contract review tool in 2024. The associates stopped using it after a month.
@@ -65,9 +65,9 @@ hidden:
       - adoption
       - why it failed last time
       why_misleading: Pulls the player toward training and change management. The old tool failed because it used
-        a generic playbook with none of the client overrides (F1), which a sharper question to Sam finds.
-  - id: sam
-    name: Sam Whitlock
+        a generic playbook with none of the client overrides (F1), which a sharper question to Theo finds.
+  - id: theo
+    name: Theo Whitlock
     role: Senior Associate
     persona: Does the work, knows where the playbook breaks, a little cynical.
     goals:
@@ -94,7 +94,7 @@ hidden:
   facts:
   - id: F1
     tier: critical
-    holder: sam
+    holder: theo
     text: The playbook dates from 2023. Partners override 4 of the 14 positions for key clients, and those overrides
       live in emails, not in the playbook.
     triggers:
@@ -147,7 +147,7 @@ hidden:
         vendors, so a yes for one tool isn't a yes for every tool.
   - id: F3
     tier: important
-    holder: sam
+    holder: theo
     text: 80% of NDAs arrive on the other side's paper as Word files, 15% as scanned PDFs and 5% as PDFs with selectable
       text.
     triggers:
@@ -185,7 +185,7 @@ hidden:
     - How long does an NDA take an associate now, and what would make it profitable?
   - id: F5
     tier: bonus
-    holder: sam
+    holder: theo
     text: Three positions cause 70% of the back-and-forth with the other side - residuals, non-solicitation and
       governing law.
     triggers:
@@ -241,7 +241,7 @@ hidden:
     - plan: Have associates add the citations by hand.
       why: Puts minutes back on every NDA, which is the problem being solved.
     teammate_probe: How do you know the cited position is the one that actually supports the change?
-  hint: Sam drafts most of these NDAs. Spend a question or two there.
+  hint: Theo drafts most of these NDAs. Spend a question or two there.
   executive:
     role: Managing Partner
     name: Robert Kane
@@ -330,16 +330,17 @@ answer_key:
     graders: Exact match on per-clause decisions (accept, modify, reject); LLM judge for drafting quality
     judge_calibration:
       items: 100 drafted clauses labeled by 2 associates
-      human_human_agreement: 0.85
-      judge_human_agreement: 0.8
-      judge_kappa: 0.58
+      human_human_agreement: 0.71
+      judge_human_agreement: 0.69
+      judge_kappa: 0.41
       human_fails: 30
       judge_passed_fails: 9
       judge_false_pass_rate: 0.3
-    judge_verdict: Not trusted. It passes 9 of 30 clauses associates rejected (30% false-pass), and its kappa of
-      0.58 is well under the associates' own agreement.
-    ship_rule: Per-clause agreement of 90% or more on the hot clauses, drafting quality judged by associates until
-      the judge reaches kappa 0.7 and false-pass of 10% or less.
+    judge_verdict: Not trusted, and the judge isn't the first problem. The two associates agree with each other only
+      71% of the time, so there is no stable answer to check it against. Write a drafting rubric with the Knowledge
+      Management Partner, relabel the set, and check the judge again once associates agree 85% or more.
+    ship_rule: Per-clause agreement of 90% or more on the hot clauses. Drafting quality is judged by associates until
+      they agree 85% or more under a written rubric and the judge then reaches kappa 0.7 and false-pass of 10% or less.
   ship_question:
     prompt: Across 150 NDAs and the 3 hot clauses (450 decisions), version 1 matches the associate on 389 and version
       2 on 404. Version 2 wins 27 of the disagreements and version 1 wins 12. Ship version 2?
@@ -389,10 +390,10 @@ answer_key:
     change, and they still review and send it. The model costs a few dollars a month; the saving is associate time.
   discovery:
     ideal_path:
-    - to: sam
+    - to: theo
       q: When do partners change what the playbook says, and where are those changes written down?
       hits: F1
-    - to: sam
+    - to: theo
       q: Which clients have their own positions, and how much of the volume do they send?
       hits: F1 follow-up
     - to: elena
@@ -407,14 +408,14 @@ answer_key:
     par_questions: 5
     common_misses:
     - Takes the ask at face value because it sounds right, and never asks which clients allow AI (F2).
-    - Asks Sam about the playbook in general, gets the partial answer, and never asks about partner overrides.
+    - Asks Theo about the playbook in general, gets the partial answer, and never asks about partner overrides.
     - Never asks what the document system's permissions allow, so the send scope (T1) stays in the design.
     - Spends questions on NDA length (R1) or the old tool (R2).
   playtest_notes:
-  - 'Dec 16: The hint named the exact question; it now names Sam only.'
+  - 'Dec 16: The hint named the exact question; it now names Theo only.'
   - 'Dec 16: Elena''s reaction to a pitch asked which clients agreed, which gave away F2; it now signals concern
     only.'
-  - 'Dec 16: Sam''s reaction to a pitch said partners override the playbook, which gave away F1; it now signals
+  - 'Dec 16: Theo''s reaction to a pitch said partners override the playbook, which gave away F1; it now signals
     doubt only.'
   - 'Dec 16: F1''s trigger ''playbook'' caught almost every question; general playbook questions now get a partial
     answer.'

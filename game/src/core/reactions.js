@@ -6,6 +6,7 @@
 // the only names they use are people already on screen (the curveball's sender, the second requirement's sender).
 import { test, words, covers, money, jargonIn, firstName, cw } from './text.js';
 import { designText, person } from './round-state.js';
+import { judgeGate, lowCeiling } from './evals.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -72,6 +73,8 @@ const LINES = {
     mixed: {
       fails: ['Look past the agreement number. What about the failures it passed?'],
       backstop: ['And when it gets one wrong, what catches it?'],
+      overcautious: ['Read those numbers again. Would a person reviewing every one do much better?'],
+      rubric: ['Before the judge: how often do the two reviewers agree with each other?'],
       _: ['Getting there. What backs it up?'],
     },
     weak: { _: ["I wouldn't gate a release on that alone.", "I'd look harder at that table before I said yes.", "That's the number it wants you to read."] },
@@ -241,8 +244,11 @@ function judgeReaction(sc, R) {
   const readsFail = /false.?pass|passe[sd] \d+|\d+ of (the )?\d+|let(s)? \w* ?through|real failures|miss(es|ed)? \d|waved through/i.test(a);
   const backstop = /spot.?check|human (review|sample|check)|(people|staff|reviewers?|specialists?|nurses?|adjusters?|attorneys?) (review|check|grade|label|sample|keep)|deterministic|rules?\b|not (on its own|alone|by itself)|until|alongside|backstop|second check|exact match|only (rank|triage|flag)/i.test(a);
   const yes = /^\s*(yes|yep|sure|ship it|it'?s fine|good enough)\b/i.test(a);
-  const tone = !a || (yes && !backstop) || (!readsFail && !backstop) ? 'weak' : readsFail && backstop ? 'good' : 'mixed';
-  const gap = !readsFail ? 'fails' : !backstop ? 'backstop' : '_';
+  const g = judgeGate(sc), refuses = /^\s*(no|nope|not|never)\b/i.test(a), rubric = lowCeiling(sc) && /rubric|guideline|relabel|disagree|(don'?t|do not|barely|only|rarely) agree|inconsisten|ceiling/i.test(a);
+  let tone = g === 'yes' ? (!a ? 'weak' : refuses ? 'mixed' : readsFail ? 'good' : 'mixed')
+    : !a || (yes && !backstop) || (!readsFail && !backstop) ? 'weak' : readsFail && backstop ? 'good' : 'mixed';
+  let gap = g === 'yes' ? (refuses ? 'overcautious' : 'fails') : !readsFail ? 'fails' : !backstop ? 'backstop' : '_';
+  if (tone === 'good' && lowCeiling(sc) && !rubric) { tone = 'mixed'; gap = 'rubric'; }
   return out('teammate', tone, tone === 'good' ? pickOf(LINES.judge.good, seed) : lineFor('judge', tone, gap, seed, sc));
 }
 // Sam's one-line wrap-up over every answer, for the header once the replies are in.

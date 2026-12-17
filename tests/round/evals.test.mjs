@@ -18,7 +18,8 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } e
 console.log('--- the gate each scenario expects');
 const gates = Object.fromEntries(data.scenarios.map(s => [s.id, judgeGate(s)]));
 check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no' && gates['fs-dispute-01'] === 'no' && gates['ins-service-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
-check(gates['fs-ap-01'] === 'backstop' && gates['hc-refill-01'] === 'backstop' && gates['ins-uw-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
+check(gates['fs-ap-01'] === 'yes', 'a "Trusted to gate" verdict means the judge can gate');
+check(gates['hc-refill-01'] === 'backstop' && gates['ins-uw-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
 
 // 2. Stance on a judge that can't gate on its own (Meridian: 5 of 24 wrong replies pass).
 console.log('--- the call on a judge that cannot gate (ins-claims-00)');
@@ -47,6 +48,21 @@ check(U('Yes, with a monthly human sample; it passes 2 of 12 fails and that esti
 check(U('Not on its own: 2 of 12 get through, so keep a monthly underwriter spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
 check(U('Yes.') <= 0.15, 'bare yes scores near zero');
 check(U('No, people grade everything.') < U('Yes, with a monthly human sample.'), 'refusing a usable judge outright scores below using it with a sample');
+
+// 3b. A judge the numbers support (fs-ap-01: 3 of 120 pass). A reflexive no is a wrong call too.
+console.log('--- the call on a judge that can gate (fs-ap-01)');
+const ap = byId('fs-ap-01'), A = a => scoreCall(a, ap);
+check(A('Yes. It passes 3 of 120 real failures, kappa 0.81 is near the clerks, and a monthly sample of its passes watches drift.') >= 0.95, 'yes with the false-pass number and a sample scores full');
+check(A('No. Never let a judge gate; clerks review every explanation.') <= 0.4, `a reflexive no scores low (${A('No. Never let a judge gate; clerks review every explanation.')})`);
+check(A('Yes, 92% agreement is high.') <= 0.25, 'a yes that only reads the agreement number gets half the stance');
+
+// 3c. People who barely agree with each other (legal-nda-01: associates 71%). The rubric comes before the judge.
+console.log('--- the call when the labelers disagree (legal-nda-01)');
+const nda = byId('legal-nda-01'), N = a => scoreCall(a, nda);
+const noRubric = N('No. It passes 9 of 30 rejected clauses, so associates keep reviewing.');
+const withRubric = N('No. It passes 9 of 30 rejected clauses, and the associates only agree 71% with each other, so write a rubric and relabel first; associates keep reviewing.');
+check(withRubric >= 0.95, `naming the label disagreement and the rubric scores full (${withRubric})`);
+check(withRubric - noRubric >= 0.15, `missing the rubric costs (${noRubric} vs ${withRubric})`);
 
 // 4. Answer-key samples: strong full marks, weak low, on every scenario with a judge card.
 console.log('--- answer-key judge samples on every scenario');

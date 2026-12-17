@@ -12969,7 +12969,7 @@
   ],
   "legal-nda-01": [
    {
-    "who": "sam",
+    "who": "theo",
     "q": "When do partners change what the playbook says, and where are those changes written down?",
     "found": [],
     "want": [
@@ -12979,7 +12979,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "How up to date is the playbook, and which clients get different positions?",
     "found": [],
     "want": [
@@ -12989,7 +12989,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how current the playbook is?",
     "found": [],
     "want": [
@@ -12999,7 +12999,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about when partners override a position?",
     "found": [],
     "want": [
@@ -13009,7 +13009,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about client-specific positions?",
     "found": [],
     "want": [
@@ -13019,7 +13019,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about where partner changes are written down?",
     "found": [],
     "want": [
@@ -13029,7 +13029,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about the playbook in general?",
     "found": [],
     "want": [
@@ -13039,7 +13039,7 @@
     "src": "partial"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how associates use the playbook?",
     "found": [],
     "want": [
@@ -13049,7 +13049,7 @@
     "src": "partial"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about which clients have overrides?",
     "found": [
      "F1"
@@ -13061,7 +13061,7 @@
     "src": "follow_up"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how much volume they are?",
     "found": [
      "F1"
@@ -13073,7 +13073,7 @@
     "src": "follow_up"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how you keep track of overrides?",
     "found": [
      "F1"
@@ -13085,7 +13085,7 @@
     "src": "follow_up"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about Which clients have their own positions, and how much of the volume do they send?",
     "found": [
      "F1"
@@ -13097,7 +13097,7 @@
     "src": "follow_up"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about Which clients have their own positions, and how much of the volume do they send?",
     "found": [
      "F1"
@@ -13225,7 +13225,7 @@
     "src": "follow_up"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "What format do inbound NDAs come in, and whose paper are they on?",
     "found": [],
     "want": [
@@ -13235,7 +13235,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "How many arrive as scans?",
     "found": [],
     "want": [
@@ -13245,7 +13245,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about file format?",
     "found": [],
     "want": [
@@ -13255,7 +13255,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about whose paper?",
     "found": [],
     "want": [
@@ -13265,7 +13265,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about scanned documents?",
     "found": [],
     "want": [
@@ -13275,7 +13275,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how NDAs come in?",
     "found": [],
     "want": [
@@ -13285,7 +13285,7 @@
     "src": "partial"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about intake process?",
     "found": [],
     "want": [
@@ -13375,7 +13375,7 @@
     "src": "partial"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Which positions cause the most back and forth with the other side?",
     "found": [],
     "want": [
@@ -13385,7 +13385,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Where do negotiations usually get stuck?",
     "found": [],
     "want": [
@@ -13395,7 +13395,7 @@
     "src": "sample"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about which clauses?",
     "found": [],
     "want": [
@@ -13405,7 +13405,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about where negotiations stall?",
     "found": [],
     "want": [
@@ -13415,7 +13415,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about hardest positions?",
     "found": [],
     "want": [
@@ -13425,7 +13425,7 @@
     "src": "trigger"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about negotiation in general?",
     "found": [],
     "want": [
@@ -13435,7 +13435,7 @@
     "src": "partial"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how long negotiations take?",
     "found": [],
     "want": [
@@ -13615,7 +13615,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about NDA length?",
     "found": [],
     "want": [
@@ -13625,7 +13625,7 @@
     "src": "herring"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about how long the documents are?",
     "found": [],
     "want": [
@@ -13635,7 +13635,7 @@
     "src": "herring"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Can you tell me about what changed lately?",
     "found": [],
     "want": [
@@ -13645,7 +13645,7 @@
     "src": "herring"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "What does success look like?",
     "found": [],
     "want": [
@@ -13655,7 +13655,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "What are your goals?",
     "found": [],
     "want": [
@@ -13665,7 +13665,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Do you have data?",
     "found": [],
     "want": [
@@ -13675,7 +13675,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "What worries you?",
     "found": [],
     "want": [
@@ -13685,7 +13685,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Tell me about your work.",
     "found": [],
     "want": [
@@ -13695,7 +13695,7 @@
     "src": "generic"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "When do partners change what the playbook says, and where are those changes written down?",
     "found": [],
     "want": [
@@ -13705,7 +13705,7 @@
     "src": "ideal_path"
    },
    {
-    "who": "sam",
+    "who": "theo",
     "q": "Which clients have their own positions, and how much of the volume do they send?",
     "found": [
      "F1"

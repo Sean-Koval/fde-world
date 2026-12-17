@@ -512,15 +512,17 @@ answer_key:
     eval_set: 1,000 past invoices with known correct fields and match outcomes
     graders: Exact match on fields; LLM judge for exception explanations
     judge_calibration:
-      items: 120 exception explanations labeled by 2 AP clerks
-      human_human_agreement: 0.9
-      judge_human_agreement: 0.88
-      judge_kappa: 0.7
-      human_fails: 20
+      items: 600 exception explanations labeled by 2 AP clerks
+      human_human_agreement: 0.93
+      judge_human_agreement: 0.92
+      judge_kappa: 0.81
+      human_fails: 120
       judge_passed_fails: 3
-      judge_false_pass_rate: 0.15
-    judge_verdict: Usable for explanations with spot checks (15% false-pass). Amounts are graded by exact match,
-      never by a judge.
+      judge_false_pass_rate: 0.025
+    judge_verdict: Trusted to gate the explanations. It passes 3 of 120 explanations clerks failed (2.5% false-pass,
+      upper bound about 7%), kappa 0.81 is close to the clerks' own agreement, and explanations only go to clerks,
+      never to suppliers. A monthly sample of its passes watches for drift. Amounts and payees are graded by exact
+      match, never by a judge.
     ship_rule: Amount and payee-reference accuracy of 99.5% or more, with every amount error reviewed.
   ship_question:
     prompt: On the same 500 invoices, extraction version 1 gets the total right on 489 and version 2 on 494 (version
