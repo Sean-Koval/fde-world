@@ -11,6 +11,7 @@ import { makeCanvas, hash2 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
+import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 
@@ -77,6 +78,7 @@ export class ZoneScene extends Phaser.Scene {
   create() {
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
+    this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else this.buildGround();
     this.L.landmark(this);
@@ -150,9 +152,11 @@ export class ZoneScene extends Phaser.Scene {
     const sh = this.add.graphics().setDepth(-5);
     sh.fillStyle(0x0b0c14, 0.22).fillPoints([{ x: left + 64, y: top + 40 }, { x: left + 78, y: top + 54 }, { x: left + 78, y: TOWER_BASE.y + 6 }, { x: left + 18, y: TOWER_BASE.y + 6 }, { x: left + 8, y: TOWER_BASE.y }, { x: left + 64, y: TOWER_BASE.y }], true);
     this.towerImg = this.add.image(left, top, key).setOrigin(0, 0).setDepth(TOWER_BASE.y);
-    this.addStatic(left + 6, top + 140, 60, h - 140);
-    this.addStatic(left + 10, top + 30, 52, 110); // the body, so you can't walk behind the tower's middle
+    // only the ground base blocks (the plinth and the door wall); you can walk round the back of the tower
+    this.tower.base = groundBase({ x: left + 6, y: top + 30, w: 60, h: h - 30 });
+    this.addStatic(this.tower.base.x, this.tower.base.y, this.tower.base.w, this.tower.base.h);
     this.winLayer = this.add.graphics().setDepth(TOWER_BASE.y + 0.5);
+    this.occ.add({ id: 'spire', rect: { x: left, y: top, w, h }, front: TOWER_BASE.y, parts: () => [this.towerImg, this.winLayer] });
     this.winGlow = this.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
     this.beacon = this.add.image(TOWER_BASE.x, top + 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 2).setScale(0.45).setAlpha(0.5);
     if (!world.reducedMotion) this.tweens.add({ targets: this.beacon, alpha: 0.95, scale: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -187,6 +191,7 @@ export class ZoneScene extends Phaser.Scene {
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       else if (p.name.startsWith('tree')) this.addStatic(p.x - 4, p.y - 6, 8, 6);
+      if (p.name.startsWith('tree')) this.occ.add({ id: `${p.name}@${p.x},${p.y}`, kind: 'prop', rect: { x: left, y: top, w: m.w, h: m.h }, front: p.y, parts: [obj] });
       if (p.name === 'lamp') {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
@@ -316,6 +321,7 @@ export class ZoneScene extends Phaser.Scene {
     body.setVelocity(vx, vy);
     this.animate(vx, vy);
     p.setDepth(p.y);
+    this.occ.update(dt, p, world.reducedMotion);
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);

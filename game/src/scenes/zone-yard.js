@@ -7,6 +7,7 @@ import { A, frame, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
+import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine } from '../core/yard.js';
 
@@ -129,8 +130,11 @@ function drawHouse(z) {
   z.house = { left, top, w, h, door: { x: HOUSE.cx, y: HOUSE.bottom - 1 } };
   const sh = z.add.graphics().setDepth(-5);
   sh.fillStyle(0x0b0c14, 0.22).fillRect(left + 8, HOUSE.bottom - 4, w, 8);
-  z.add.image(left, top, key).setOrigin(0, 0).setDepth(HOUSE.bottom);
-  z.addStatic(left + 4, top + 30, w - 8, h - 30);
+  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(HOUSE.bottom);
+  // only the ground base blocks; you can walk round the back of the Switch House
+  z.house.base = groundBase({ x: left + 4, y: top + 30, w: w - 8, h: h - 30 });
+  z.addStatic(z.house.base.x, z.house.base.y, z.house.base.w, z.house.base.h);
+  z.occ?.add({ id: 'switch-house', rect: { x: left, y: top, w, h }, front: HOUSE.bottom, parts: [img] });
   z.winGlow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
   z.winGlow.fillStyle(0xffc870, 0.35);
   for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 12, 14);
@@ -149,6 +153,8 @@ function drawWagons(z) {
     z.wagons.push({ id: s.id, img, lit, door: { x: sp.x, y: sp.bottom + 2 }, top: sp.bottom - 26, w: fw });
   });
   if (!z.wagonBodies) { z.wagonBodies = true; for (const w of z.wagons) z.addStatic(w.door.x - w.w / 2 + 2, w.door.y - 10, w.w - 4, 8); }
+  z.occ?.remove('wagon');
+  for (const w of z.wagons) z.occ?.add({ id: `wagon-${w.id}`, kind: 'wagon', rect: { x: w.door.x - w.w / 2, y: w.img.y - w.img.height, w: w.w, h: w.img.height }, front: w.img.y, parts: [w.img] });
 }
 
 export const YARD_LAYOUT = {

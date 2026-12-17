@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
+import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
@@ -16,6 +17,7 @@ import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 
 const NIGHT_DEPTH = 9000;
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'bus_stop', 'coffee_cart', 'kiosk']); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8', 'public sector': '#7fa8e8' };
@@ -30,6 +32,7 @@ export class CityScene extends Phaser.Scene {
     this.companies = listCompanies();
     this.city = buildCity(this.companies);
     this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = [];
+    this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
     this.buildBuildings();
     this.buildProps();
@@ -103,7 +106,9 @@ export class CityScene extends Phaser.Scene {
         sh.fillPoints([{ x: fx1, y: fy0 }, { x: fx1 + d, y: fy0 + d }, { x: fx1 + d, y: fy1 + d * 0.5 }, { x: fx0 + d, y: fy1 + d * 0.5 }, { x: fx0, y: fy1 }, { x: fx1, y: fy1 }], true);
         sh.fillStyle(0x0b0c14, 0.12);
         sh.fillRect(fx0 + 2, fy1, fp.w + d - 2, 2); }
-      this.addStatic(left + fp.x, top + fp.y, fp.w, fp.h);
+      // only the ground base blocks: you can walk round the back of the building (world/occlude.js)
+      lot.base = groundBase({ x: left + fp.x, y: top + fp.y, w: fp.w, h: fp.h });
+      this.addStatic(lot.base.x, lot.base.y, lot.base.w, lot.base.h);
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
@@ -114,6 +119,7 @@ export class CityScene extends Phaser.Scene {
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, VERT_COLOR[lot.company.vertical]);
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
       if (lot.kind === 'learn') this.makeSign(lot, 'Learning Center', LEARN_COLOR);
+      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w, h }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
       this.lots.push(lot);
     }
   }
@@ -302,6 +308,7 @@ export class CityScene extends Phaser.Scene {
         this.lamps.push({ obj, glow, pool, lit: frame('props', 'lamp_lit') });
       }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
+      if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: top, w: m.w, h: m.h }, front: p.y, parts: [obj] });
     }
     this.fountains = fountainFrames;
   }
@@ -560,6 +567,7 @@ export class CityScene extends Phaser.Scene {
       body.setVelocity(0, 0);
     }
     p.setDepth(p.y);
+    this.occ.update(dt, p, world.reducedMotion);
     this.peds.update(dt, p);
     this.traffic.update(dt, p, this.peds);
     this.updateAmbience(time, delta);
