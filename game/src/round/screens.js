@@ -572,8 +572,10 @@ export function scrJudging(C) {
 function deliveryBlock(sc, R) {
   const ds = sc.delivery || []; if (!ds.length) return '';
   const got = new Set(R.log.filter(l => l.kind === 'delivery').map(l => l.id));
-  const rows = ds.map(d => { const ok = got.has(d.id), c = person(sc, d.holder); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You asked' : 'Not asked'} · ${esc(d.label)} · ${esc(c.name)}, ${esc(c.role)}</div>${ok ? esc(d.text) : `<div class="mute">A question that finds it: "${esc(d.triggers[0].replace(/^./, x => x.toUpperCase()))}?"</div>`}</div>`; }).join('');
-  return `<h2>Delivery</h2><p class="mute">These cost no question and earn no score, but a real engagement stalls without them. You asked about ${got.size} of ${ds.length}.</p>${rows}`;
+  const row = d => { const ok = got.has(d.id), c = person(sc, d.holder); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You asked' : 'Not asked'} · ${esc(d.label)} · ${esc(c.name)}, ${esc(c.role)}</div>${ok ? esc(d.text) : `<div class="mute">A question that finds it: "${esc(d.triggers[0].replace(/^./, x => x.toUpperCase()))}?"</div>`}</div>`; };
+  // What was missed stays open; what was asked folds away on a phone (it's what the player already heard).
+  const asked = ds.filter(d => got.has(d.id)), missed = ds.filter(d => !got.has(d.id));
+  return `<h2>Delivery</h2><p class="mute">These cost no question and earn no score, but a real engagement stalls without them. You asked about ${got.size} of ${ds.length}.</p>${missed.map(row).join('')}${asked.length ? fold(`Delivery facts you asked about (${asked.length})`, asked.map(row).join('')) : ''}`;
 }
 
 const vcls = v => /hire/i.test(v) && !/lean/i.test(v) ? 'good' : /no/i.test(v) ? 'bad' : 'mid';
@@ -589,10 +591,13 @@ export function scrDebrief(C) {
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r);
   if (rev >= 2) {
-    h += `<div class="frame sec"><h2>Facts</h2>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
+    // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
+    const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
+    const fFound = sc.facts.filter(f => R.found.includes(f.id)), fMissed = sc.facts.filter(f => !R.found.includes(f.id));
+    h += `<div class="frame sec"><h2>Facts</h2><p class="mute">You found ${fFound.length} of ${sc.facts.length}.</p>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + fMissed.map(factRow).join('') + (fFound.length ? fold(`Facts you found (${fFound.length})`, fFound.map(factRow).join('')) : '');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     h += deliveryBlock(sc, R);
-    const disc = sc.discovery; if (disc && disc.ideal_path) h += `<h2>A strong path</h2>` + disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : '');
+    const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2;
     if (fired.length || c2r) h += `<h2>Mid-round changes</h2>` + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
@@ -644,6 +649,11 @@ function evalBlock(sc, R, r) {
 const narrow = () => { try { return matchMedia('(max-width: 600px)').matches; } catch (e) { return false; } };
 function side(title, body, open) {
   return `<details class="side"${open || !narrow() ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`;
+}
+// A list the player already knows (facts found, delivery questions asked): open on wide screens, a closed one-line
+// <details> on a phone.
+function fold(title, body) {
+  return `<details class="fold"${narrow() ? '' : ' open'}><summary>${esc(title)}</summary>${body}</details>`;
 }
 // The design card beside the answer key's design: shape, steps, tools and safety.
 function designBlock(sc, R) {

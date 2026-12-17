@@ -307,7 +307,9 @@ try {
     // The pill shows once the people and UI art have loaded, which can take longer than the sleep above.
     check(!!(await page.waitForSelector('#round .rd-pill', { timeout: 6000 }).catch(() => null)), 'reload offers to resume the saved round');
     await shot(page, 'desktop-resume-offer');
-    await click(page, '.rd-pill [data-a="go"]'); await sleep(200);
+    await click(page, '.rd-pill [data-a="go"]');
+    // Wait for the round screen rather than a fixed 200 ms: under load the resume took longer and this check flaked.
+    await page.waitForFunction(() => window.__round && window.__round.R && window.__round.R.scr === 'discovery', { timeout: 5000 }).catch(() => null);
     const after = await R(page);
     check(after && after.scr === 'discovery' && after.log === before.log, `resume restores the round (${after && after.log} questions)`);
     await page.close();
@@ -339,7 +341,7 @@ try {
     await pn.evaluate(() => { window.__graderShape = 'new'; });
     let dbn = null;
     const seeDebrief = async () => {
-      dbn = await pn.evaluate(() => { const t = document.querySelector('#round').innerText; return { add: (t.match(/What a 4 would add/g) || []).length, ev: (t.match(/Scored on your words/g) || []).length, design: /Your design beside a 4/i.test(t), evals: /Your eval plan beside a 4/i.test(t), how: /Claude graded against the rubric/.test(t), mock: /Mock missing for problem\./.test(t), closed: [...document.querySelectorAll('#round details.side')].filter(d => !d.open).length, h: document.querySelector('#round .wrap').scrollHeight }; });
+      dbn = await pn.evaluate(() => { const t = document.querySelector('#round').innerText; return { add: (t.match(/What a 4 would add/g) || []).length, ev: (t.match(/Scored on your words/g) || []).length, design: /Your design beside a 4/i.test(t), evals: /Your eval plan beside a 4/i.test(t), how: /Claude graded against the rubric/.test(t), mock: /Mock missing for problem\./.test(t), closed: [...document.querySelectorAll('#round details.side')].filter(d => !d.open).length, folds: [...document.querySelectorAll('#round details.fold')].filter(d => !d.open).length, missedOpen: [...document.querySelectorAll('#round .frame.sec .miss .k')].some(k => /^Missed/.test(k.textContent) && !k.closest('details')), foundLine: /You found \d+ of \d+\./.test(t), h: document.querySelector('#round .wrap').scrollHeight }; });
       await pn.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => /Phase scores/.test(x.textContent)); if (h) h.scrollIntoView(); }); await sleep(100);
       await shot(pn, 'claude-new-debrief-phone');
       await pn.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => /Your card beside a 4/.test(x.textContent)); if (h) h.scrollIntoView(); }); await sleep(100);
@@ -353,6 +355,7 @@ try {
     check(rn.add.problem === 'Mock missing for problem.' && rn.add.design !== 'Mock missing for design.', 'what a 4 would add comes from Claude only where its quote held');
     check(!!dbn && dbn.add >= 1 && dbn.ev >= 4 && dbn.design && dbn.evals && dbn.how && dbn.mock, `debrief shows what a 4 would add (${dbn && dbn.add}), the quoted words (${dbn && dbn.ev}), design and evals beside a 4, and how it was graded (${JSON.stringify(dbn)})`);
     check(!!dbn && dbn.closed >= 3, `on a phone the side-by-side blocks after the problem card start closed (${dbn && dbn.closed}, page ${dbn && dbn.h}px)`);
+    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 4600, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
     await pn.close();
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
