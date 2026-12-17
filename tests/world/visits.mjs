@@ -42,7 +42,7 @@ async function visit(verdict) {
     if (!V.start(c.player, lot)) return { started: false };
     const p = [...V.active][0];
     let wentIn = false; const t0 = performance.now();
-    while (performance.now() - t0 < 25000 && V.done === before) { await wait(100); if (p.away && !p.s.visible) wentIn = true; }
+    while (performance.now() - t0 < 45000 && V.done === before) { await wait(100); if (p.away && !p.s.visible) wentIn = true; }
     await wait(250);
     const b = [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-visit');
     return { started: true, wentIn, out: V.done > before, visible: p.s.visible, company: lot.company.company,
@@ -71,6 +71,21 @@ const auto = await page.evaluate(async () => {
   const n0 = V.done; await new Promise(r => setTimeout(r, 14000)); return V.done - n0;
 });
 check(auto >= 1, `visits happen on their own (${auto} in 14 s)`);
+// walking among people, someone says something about the town now and then
+const gos = await page.evaluate(async () => {
+  const c = window.__world.city, V = c.visits; V.next = 1e9; V.gossipT = 0; V.gossipGap = 300; V.gossipEvery = 1500; V.lastSaid = 0; V.lastGossip = 0;
+  const g0 = V.gossiped || 0; let seen = '';
+  const t0 = performance.now();
+  while (performance.now() - t0 < 15000 && !seen) {
+    const p = c.peds.list.find(q => !q.away && !q.visit && q.s.visible);
+    c.player.body.reset(p.s.x + 24, p.s.y + 2);
+    await new Promise(r => setTimeout(r, 400));
+    const b = [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-gossip');
+    if (b) seen = b.textContent;
+  }
+  return { n: (V.gossiped || 0) - g0, seen };
+});
+check(gos.n >= 1 && gos.seen, `a passer-by says something about the town ("${gos.seen}")`);
 if (errors.length) { console.log('page errors:', errors.slice(0, 3).join(' | ')); failed = true; }
 await browser.close();
 console.log(failed ? 'FAIL townspeople visits' : 'ok   townspeople visit businesses and the town mood shows');

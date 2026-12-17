@@ -184,6 +184,10 @@ lines and that complaints only use numbers from the public brief.
 The town mood (`game/src/core/town.js`) is 10 to 100: each business is worth 1 when fixed and 0.5 after a weak
 finish. It shows as the Town chip under the week chip, and flashes with a toast when it rises.
 
+Passers-by also talk about the town as you walk past (`Visits.gossip`, about once every 20 seconds at most): a line for
+the current mood, or a remark about a business you fixed or one that is still troubled. Their lines are under `gossip`
+in `townsfolk.json`.
+
 ## Blueprint Works (west zone)
 
 Walk off a west road end of the city. Files: `game/src/scenes/zone-works.js` (layout), `game/src/core/works.js`

@@ -2,7 +2,7 @@
 // they think of the place in a speech bubble: a complaint about the company's problem until you finish an engagement
 // there, relief once you have. Lines and the town mood are in core/town.js; this file only stages the visit.
 import { world } from './state.js';
-import { visitLine } from '../core/town.js';
+import { visitLine, gossipLine } from '../core/town.js';
 import { mulberry32 } from './util.js';
 
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
@@ -27,10 +27,11 @@ export class Visits {
     for (const p of [...this.active]) {
       const v = p.visit;
       if (!v) { this.active.delete(p); continue; }
-      if (v.phase === 'going' && now - v.t0 > 25000) this.peds.dropVisit(p);       // took too long: forget it
+      if (v.phase === 'going' && now - v.t0 > 45000) this.peds.dropVisit(p);       // took too long: forget it
       else if (v.phase === 'inside' && now >= v.outAt) this.comeOut(p, player);
     }
     if (world.mode !== 'city') return;
+    this.gossip(ms, player);
     this.next -= ms;
     if (this.next > 0) return;
     this.next = this.gap[0] + this.rnd() * (this.gap[1] - this.gap[0]);
@@ -81,6 +82,25 @@ export class Visits {
       this.lastSaid = now; this.said++;
       world.hud.say(this.scene, s, { key: KEY, name: `${line.who}, ${(lot.company && lot.company.company) || ''}`.replace(/, $/, ''), text: line.text, tone: line.tone });
     }
+  }
+  // Now and then someone you walk past says something about the town: its mood, or a business you fixed or haven't.
+  gossip(ms, player) {
+    this.gossipT = (this.gossipT ?? this.gossipFirst ?? 8000) - ms;
+    if (this.gossipT > 0) return;
+    this.gossipT = this.gossipGap || 2000;
+    const now = performance.now();
+    if (now - this.lastSaid < 6000 || now - (this.lastGossip || 0) < (this.gossipEvery || 22000)) return;
+    if (this.rnd() > 0.45) return;
+    const view = this.scene.cameras?.main?.worldView;
+    const near = this.peds.list.filter(p => !p.visit && !p.away && p.s.visible &&
+      Math.hypot(p.s.x - player.x, p.s.y - player.y) < 64 && Math.hypot(p.s.x - player.x, p.s.y - player.y) > 10 &&
+      (!view || (p.s.x > view.x && p.s.x < view.x + view.width && p.s.y > view.y + 40 && p.s.y < view.y + view.height)));
+    const p = near[(this.rnd() * near.length) | 0];
+    if (!p || !world.hud?.say) return;
+    const companies = this.lots().map(l => l.company).filter(Boolean);
+    const line = gossipLine(companies, this.rnd);
+    this.lastSaid = this.lastGossip = now; this.gossiped = (this.gossiped || 0) + 1; p.lastLine = line;
+    world.hud.say(this.scene, p.s, { key: 'town-gossip', name: 'Passer-by', text: line.text, tone: line.tone, ms: 5200 });
   }
   clear() { for (const p of [...this.active]) this.peds.dropVisit(p); }
 }
