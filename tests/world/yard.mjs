@@ -158,14 +158,26 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   }
   await press('#round #ydNext');
   // log 3: the wrong line with the right fix says which line it broke on and which you picked
+  // with Dex's hint first: three lines stay open, the cause among them, and a crossed-out line can't be picked
   L = await cur();
-  const wrongLine = (L.culprit + 1) % L.n;
+  const L3 = await page.evaluate(() => { const st = window.__round.yard, it = window.__yard.logCase(st.seed)[st.i]; return { trap: it.trap, shortlist: it.shortlist }; });
+  await press('#round [data-hint]');
+  const open3 = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].filter(b => !b.disabled).map(b => +b.dataset.line));
+  check(open3.length === 3 && open3.includes(L.culprit), `Dex's hint leaves three lines open, including where it broke (${open3})`);
+  const crossed = [...Array(L.n).keys()].find(k => !open3.includes(k));
+  await press(`#round [data-line="${crossed}"]`);
+  check((await cur()).sel.length === 0, 'a crossed-out line cannot be picked');
+  const wrongLine = open3.find(k => k !== L.culprit && k !== L3.trap) ?? L3.trap;
   await press(`#round [data-line="${wrongLine}"]`); await press(`#round [data-fix="${L.fix}"]`); await press('#round #ydCheck');
   const rev3 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
   check(rev3.includes(`broke on line ${L.culprit + 1}, not line ${wrongLine + 1}`), `a wrong line names both lines (${rev3.slice(0, 60)})`);
+  check(rev3.includes(`Line ${L3.trap + 1} is a symptom`) && await page.evaluate(t => /symptom/.test(document.querySelector(`#round [data-line="${t}"]`)?.textContent || ''), L3.trap) === (wrongLine !== L3.trap), 'the reveal explains the loud symptom line and marks it');
+  check(await page.evaluate(() => document.querySelectorAll('#round .cr-rev .yd-stars i.on').length) === 1, 'right fix on the wrong line with a hint earns one star');
   await press('#round #ydNext');
   const logs = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
   check(/logs solved/.test(logs), `three logs end in a result (${logs})`);
+  const stars = await page.evaluate(() => window.__round.yard.out.stars);
+  check(stars === 7 && await page.evaluate(() => /7 of 9 stars/.test(document.querySelector('#round .yd-res')?.textContent || '')), `the result counts stars (${stars} of 9)`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-logs.png` });
 
   // 7. the service log in Career > Systems
