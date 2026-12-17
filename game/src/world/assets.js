@@ -2,6 +2,7 @@
 // clearly marked placeholders from placeholder-art.js so the world always runs.
 import { placeholderTiles, placeholderProps, placeholderBuildings, placeholderUI, placeholderPeople } from './placeholder-art.js';
 import { hash2, makeCanvas } from './util.js';
+import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
 const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
@@ -133,6 +134,12 @@ export function originOf(meta, defX = 0.5, defY = 1) {
 
 // Person textures: one canvas per look, 6x4 frames of 16x32.
 const DIRS = ['down', 'left', 'right', 'up'];
+// The player's sprite, built from their profile's look (a new texture key per look, so a change shows at once).
+export function ensurePlayer(scene) {
+  if (A.people.placeholder || A.people.PLAYER_SPEC.placeholder) return ensurePerson(scene, 'ppl_player', A.people.PLAYER_SPEC);
+  const spec = playerSpec(A.people.PLAYER_SPEC);
+  return ensurePerson(scene, PROFILE.p ? 'ppl_player_' + lookKey(PROFILE.p.look) : 'ppl_player', spec);
+}
 export function ensurePerson(scene, key, spec) {
   if (!scene.textures.exists(key)) {
     let canvas;

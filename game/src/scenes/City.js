@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
-import { A, tileGid, frame, originOf, ensurePerson } from '../world/assets.js';
+import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
 import { world, chooseZoom } from '../world/state.js';
@@ -45,6 +45,7 @@ export class CityScene extends Phaser.Scene {
     off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
     off.push(bus.on('hud:locate', () => { if (this.sys.isActive()) this.locateWeekly(); }));
     off.push(onProgress(() => this.refreshProgress()));
+    off.push(bus.on('profile', () => this.restylePlayer()));
     this.events.once('shutdown', () => off.forEach(f => f && f()));
     this.events.on('wake', () => { this.input.keyboard.resetKeys(); this.lastT = 0; });
     this.applyMotion();
@@ -206,7 +207,7 @@ export class CityScene extends Phaser.Scene {
     }
   }
   buildPlayer() {
-    const key = ensurePerson(this, 'ppl_player', A.people.PLAYER_SPEC);
+    const key = ensurePlayer(this);
     const hq = this.lots.find(l => l.kind === 'hq');
     const sx = hq ? hq.stand.x : 35 * T, sy = hq ? hq.stand.y + 6 : 26 * T;
     const p = this.physics.add.sprite(sx, sy, key, 0).setOrigin(0.5, 1);
@@ -224,6 +225,13 @@ export class CityScene extends Phaser.Scene {
     this.target = this.add.graphics().setDepth(3).setVisible(false);
     this.target.lineStyle(1, 0x0b0c14, 1).strokeRect(-5, -3, 10, 6).lineStyle(1, 0xf2c14e, 1).strokeRect(-4, -2, 8, 4);
     this.path = null;
+  }
+  // The profile's look changed: swap the player's texture and keep whatever they were doing.
+  restylePlayer() {
+    const p = this.player; if (!p || !p.active) return;
+    const key = ensurePlayer(this); if (key === this.pkey) return;
+    const walking = p.anims && p.anims.currentAnim && /_walk_/.test(p.anims.currentAnim.key);
+    this.pkey = key; p.setTexture(key, 0); p.play(`${key}_${walking ? 'walk' : 'idle'}_${this.facing || 'down'}`, true);
   }
   buildCamera() {
     const cam = this.cameras.main;

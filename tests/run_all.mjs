@@ -5,9 +5,11 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
+  ['team board and points', 'node tests/round/team.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
+  ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
 ];
 let failed = 0;

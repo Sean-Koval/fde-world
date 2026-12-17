@@ -97,6 +97,7 @@ missing, fall back to coloured rectangles).
 | `fx` | any | `{type}` `stamp, shake, confetti, curveball, reveal, levelup` | visual effect, world draws it on the canvas |
 | `sfx` | any | `{name}` `blip, door, step, stamp, paper, alert, success, fail, click, type, levelup` | audio module plays it |
 | `settings` | round | full settings object | look `pixel|calm`, sound on/off, reduced motion, fast mode |
+| `profile` | round | `{look|null}` | the player's profile changed; the city swaps the player's sprite (`ensurePlayer`) |
 
 ## Layout
 
@@ -112,6 +113,20 @@ missing, fall back to coloured rectangles).
 
 `listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly:boolean, sample:boolean}]`,
 `onProgress(fn)`. A stub exists from the start; the round owner keeps the signature.
+
+## Profiles and the team board
+
+- `core/profile.js`: the player's chosen name and paper-doll look (`fdeg2.profile`, this browser only). `playerSpec(base)`
+  is the spec every player sprite and portrait uses; `world/assets.js ensurePlayer(scene)` keys the texture by look.
+- `core/points.js`: the points formula (documented at the top of the file), `computeBoard`, `cleanRow`, `rankRows`.
+  Only quality scores: the best round per company, quality squared and tier weighted, plus the last three drills per kind.
+  Entries imported from a save file carry `imp: true` and never score.
+- `core/team.js`: the shared board. On claude.ai it uses the artifact's own `db` and `user` capabilities: each player who
+  opts in writes `players/<their account id>` (rules: everyone signed in reads `players`, each writes only their own
+  row, the owner can tidy). Rows are untrusted and re-checked with `cleanRow` when read. Outside claude.ai the board is
+  `unavailable` and everything else works offline. Writing needs Editor (or Contributor) access to the page; viewers
+  see the board read-only. Scores are computed in each player's browser, so the board is an honour system.
+- UI: `round/team.js`, the Profile and Team tabs of the career sheet.
 
 ## Scenario data
 

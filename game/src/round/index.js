@@ -15,6 +15,8 @@ import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
 import { openCareer, afterRound } from './career.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
+import { onProfile, PROFILE } from '../core/profile.js';
+import { connectTeam } from '../core/team.js';
 import index from '../data/index.json';
 
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
@@ -42,6 +44,9 @@ export async function initRound({ root } = {}) {
   C.render();
   C.offerResume();
   connectAI(window).catch(() => {});
+  // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
+  if (PROFILE.p) connectTeam(window).catch(() => {});
+  onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });
   if (typeof window !== 'undefined') window.__round = C;
   return C;
 }
