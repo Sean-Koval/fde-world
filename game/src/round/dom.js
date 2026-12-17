@@ -37,6 +37,9 @@ export async function loadUIArt(root) {
   } catch (e) { console.warn('[round] ui.png could not be read; using CSS frames', e); }
   return UI.ready;
 }
+// Tags on a log line that turned up something new (see discoveries() in core/round-state.js).
+const DISC = { finding: ['new', 'New finding'], 'follow-up': ['new', 'Follow-up'], news: ['news', 'News'] };
+export const discTags = (tags) => (tags || []).map(t => { const [cls, lab] = DISC[t.kind] || DISC.finding; return `<span class="kind ${cls} disc">${lab}${t.topic ? ': ' + esc(t.topic) : ''}</span>`; }).join(' ');
 export const icon = (name, alt = '') => UI.urls[name] ? `<img class="ic" src="${UI.urls[name]}" alt="${esc(alt)}" aria-hidden="${alt ? 'false' : 'true'}">` : '';
 
 // ---------- portraits: ART's people.js if present, else initials ----------

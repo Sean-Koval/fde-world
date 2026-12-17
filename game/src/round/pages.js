@@ -4,9 +4,9 @@ import { SET } from '../core/settings.js';
 import { AI, aiLabel } from '../core/ai.js';
 import { PRO, TIERS, listCompanies, lastPlay } from '../core/progress.js';
 import { DIMS, WEAK } from '../core/scoring.js';
-import { noteOf, person } from '../core/round-state.js';
+import { noteOf, person, discoveries } from '../core/round-state.js';
 import { getScenario } from '../core/scenarios.js';
-import { $, $$, sfx, icon } from './dom.js';
+import { $, $$, sfx, icon, discTags } from './dom.js';
 
 export function pageList(C) {
   const list = listCompanies();
@@ -57,7 +57,8 @@ export function notebookHTML(C, tab) {
       h += `<h2>Pinned (${R.pins.length})</h2>` + (R.pins.length ? R.pins.map(i => { const l = R.log[i]; return l ? `<div class="find"><b>${esc(firstName(person(sc, l.to).name))}</b>${esc(l.a)}</div>` : ''; }).join('') : '<p class="mute">At tier 3 and up nothing is flagged for you. Pin answers that matter.</p>');
     }
   } else if (tab === 'log') {
-    h += R.log.length ? R.log.map(l => `<div class="note2"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';
+    const disc = discoveries(sc, R);
+    h += R.log.length ? R.log.map(l => `<div class="note2${disc[l.i] ? ' found' : ''}"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';
   } else {
     const b = sc.brief;
     h += `<div class="find"><b>Ask</b>${esc(b.stated_ask)}</div>${b.public_numbers.map(n => `<div class="note2">${esc(n)}</div>`).join('')}<h2>People</h2>${sc.cast.map(c => `<div class="note2">${C.portraitImg(c.id)} <b>${esc(c.name)}</b>, ${esc(c.role)}</div>`).join('')}`;

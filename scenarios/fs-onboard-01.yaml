@@ -72,7 +72,7 @@ hidden:
     goals:
     - no exam findings
     - clean documentation
-    speaking_style: Short answers, asks what "approve" means before answering.
+    speaking_style: Short and exact. If the player uses a loose word like "approve", he asks which decision they mean. He never asks them to define a word he used himself.
     holds:
     - F2
     - F4

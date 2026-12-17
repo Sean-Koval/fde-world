@@ -2,13 +2,13 @@
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
-import { scriptedRef, refText, aiRef, aiSay, speakerState } from '../core/referee.js';
+import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS } from '../core/scoring.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
-import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person } from '../core/round-state.js';
-import { $, $$, sfx, fx, typeOut, UI, icon } from './dom.js';
+import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
+import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -66,9 +66,10 @@ export function scrDiscovery(C) {
   if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Tap a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
   else {
     const lines = R.log.filter(l => l.to === w), last = lines[lines.length - 1];
+    const disc = discoveries(sc, R);
     const earlier = last ? lines.slice(0, -1) : [];
     const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
-    const kindTag = !last ? '' : (last.kind === 'shift' ? '<span class="kind news">News</span>' : last.fresh && sc.tier <= 2 && (last.kind === 'fact' || last.kind === 'follow') ? '<span class="kind new">New finding</span>' : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : '');
+    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
@@ -77,7 +78,7 @@ export function scrDiscovery(C) {
     </div></div>
     ${R.budget > 0 ? `<div class="compose"><label class="sr" for="q">Your question to ${esc(firstName(c.name))}</label><textarea id="q" rows="2" placeholder="Ask ${esc(firstName(c.name))} one question" enterkeyhint="send">${esc(R.draft || '')}</textarea><button class="btn" id="ask">Ask</button></div><div id="qerr"></div>`
       : `<p class="err">That's all the time they have today.</p>`}
-    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them">${esc(l.a)}${sc.tier >= 3 && l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}</div>`).join('')}</div></details>` : ''}
+    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${sc.tier >= 3 && l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
     </div>`;
   }
   const hint = sc.tier <= 2 && sc.hint ? (R.hintUsed ? `<div class="hint">Hint: ${esc(sc.hint)}</div>` : `<button class="btn ghost sm" id="hint" style="margin-top:10px">Hint (costs a little)</button>`) : '';
@@ -120,11 +121,12 @@ export async function ask(C, qText) {
   C.speaker(who, 'think'); C.updateTop();
   let ref, ans, src = 'script', streamed = false;
   try {
+    const el = elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
     if (useAI(SET)) {
-      ref = await aiRef(AI.fn, sc, R, raw, who);
+      ref = el || await aiRef(AI.fn, sc, R, raw, who);
       ans = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
-    } else { ref = scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
+    } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
     R.errs = 0;
   } catch (e) {
     const refused = aiOff(e); R.errs = (R.errs || 0) + 1; R.budget++; C.busy = false; C.speaker(who, 'idle');
@@ -135,7 +137,7 @@ export async function ask(C, qText) {
     return;
   }
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
-  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0 });
+  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0 });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
   C.speaker(who, speakerState(ref.kind));

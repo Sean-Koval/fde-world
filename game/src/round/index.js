@@ -1,5 +1,5 @@
 // Round UI controller (round owner). DOM only, no Phaser. initRound({root}) is called once by main.js.
-// Listens: world:enter, hud:notes, hud:menu, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
+// Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
 import { bus } from '../bus.js';
@@ -33,6 +33,8 @@ export async function initRound({ root } = {}) {
   bus.on('world:enter', p => C.onEnter(p && p.scenarioId));
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', () => C.menu());
+  bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
+  bus.on('hud:reset', () => C.resetAll());
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
