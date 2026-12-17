@@ -1,4 +1,4 @@
-// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, traffic jam test.
+// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, the tram.
 import { execSync } from 'node:child_process';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
@@ -20,6 +20,7 @@ const steps = [
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
+  ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['buildings block only their ground base', 'node tests/world/behind.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],
   ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
@@ -43,7 +44,7 @@ const steps = [
   ['learning center and guided round in the page', 'node tests/round/learn-ui.mjs'],
   ['townspeople visit businesses', 'node tests/world/visits.mjs --no-build'],
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
-  ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
+  ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
 ];
 let failed = 0;
 for (const [name, cmd] of steps) {

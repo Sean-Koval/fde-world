@@ -1,6 +1,6 @@
-// Street props never overlap: builds the city map and checks every lamp, hydrant, bench, bin, mailbox,
-// tree and the rest against each other, the roads, the buildings and their doors, and that the
-// sidewalks still join up. Sizes come straight from the art files, so a wrong size table fails too.
+// Street props never overlap: builds the city map and checks every lamp, bench, bin, mailbox, café table,
+// bike rack, tram shelter, tree and the rest against each other, the water, the buildings and their doors,
+// and that the paving still joins up. (Clear walking lanes are walkways.test.mjs's job.) Sizes come straight from the art files, so a wrong size table fails too.
 //   node tests/world/props.test.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -54,7 +54,7 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   const signs = city.districts.map(districtSignBox);
   for (const p of props) {
     for (const sg of signs) check(!overlaps(shrink(p.sprite, 3), sg.sprite), `${label}: ${where(p)} covers a district sign`);
-    // 3. nothing on a road, a crosswalk or water, inside a building, or in front of a door
+    // 3. nothing in the water or a hedge, inside a building, or in front of a door
     for (const [cx, cy] of [[p.base.x, p.base.y], [p.base.x + p.base.w - 1, p.base.y], [p.base.x, p.base.y + p.base.h - 1], [p.base.x + p.base.w - 1, p.base.y + p.base.h - 1]]) {
       const t = tileAt(city.ground, cx, cy);
       check(!/^road|^crosswalk|^water|^hedge/.test(t), `${label}: ${where(p)} stands on ${t}`);
@@ -82,11 +82,14 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   };
   const before = ped(false), after = ped(true);
   check(after.length <= before.length, `${label}: props split the sidewalks into ${after.length} pieces (was ${before.length})`);
-  // 5. the streets are furnished
-  const n = (k) => props.filter(p => p.name === k).length;
-  // one lamp about every nine tiles per curb (fewer than before on purpose: three per run was cluttered), plus trees
-  check(n('lamp') >= 36 && n('bench') >= 14 && n('hydrant') >= 10 && n('mailbox') >= 2 && n('bin') >= 5 && n('tree_round') >= 50, `${label}: too few street props (lamps ${n('lamp')}, trees ${n('tree_round')}, benches ${n('bench')}, hydrants ${n('hydrant')}, mailboxes ${n('mailbox')}, bins ${n('bin')})`);
-  console.log(`${label}: ${props.length} props (lamps ${n('lamp')}, benches ${n('bench')}, hydrants ${n('hydrant')}, mailboxes ${n('mailbox')}, bins ${n('bin')}), ${city.dropped.length} skipped for lack of room, sidewalk pieces ${before.length} -> ${after.length}`);
+  // 5. the promenades are furnished: shade, light, seats, bins, bikes, cafés and the tram's shelters
+  const n = (...k) => props.filter(p => k.includes(p.name)).length;
+  const want = { lamp: 12, bench: 15, tree_round: 50, mailbox: 2, bin: 4, bike_rack: 8, cafe_table: list.length > 10 ? 4 : 0, tram_stop: 3, kiosk: 1 }; // cafés sit in front of particular buildings
+  const count = { lamp: n('lamp'), bench: n('bench', 'bench_v'), tree_round: n('tree_round'), mailbox: n('mailbox'), bin: n('bin'), bike_rack: n('bike_rack'),
+    cafe_table: n('cafe_table'), tram_stop: n('tram_stop', 'tram_stop_v'), kiosk: n('kiosk') };
+  for (const [k, min] of Object.entries(want)) check(count[k] >= min, `${label}: too few ${k} (${count[k]}, want ${min} or more)`);
+  check(count.tram_stop === city.tramStops.length, `${label}: ${city.tramStops.length} tram stops but ${count.tram_stop} shelters`);
+  console.log(`${label}: ${props.length} props (${Object.entries(count).map(([k, v]) => `${k} ${v}`).join(', ')}), ${city.dropped.length} skipped for lack of room, paving pieces ${before.length} -> ${after.length}`);
 }
 console.log(fails ? `FAIL ${fails} problem(s) with street props` : 'ok   street props never overlap');
 process.exit(fails ? 1 : 0);
