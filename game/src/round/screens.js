@@ -9,6 +9,7 @@ import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/eval
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
+import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -23,6 +24,19 @@ const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">
   ? `<textarea id="f_${key}" data-k="${key}" rows="${rows}" placeholder="${esc(ph)}">${esc(o[key] || '')}</textarea>`
   : `<input id="f_${key}" data-k="${key}" value="${esc(o[key] || '')}" placeholder="${esc(ph)}" autocomplete="off">`);
 function bindFields(C, o, after) { $$('[data-k]', C.main).forEach(el => el.addEventListener('input', () => { o[el.dataset.k] = el.value; C.save(); after && after(); })); }
+// Hints that know what you've found. Easy: as many as you need, each sharper than the last. Hard: one a round.
+function hintPanel(sc, R) {
+  const mode = SET.hints === 'hard' ? 'hard' : 'easy', st = hintState(sc, R, mode), shown = hintsShown(sc, R).map((h, i) => ({ ...h, n: i + 1 }));
+  if (!shown.length && !st.can) return '';
+  // Older targets keep only their most specific hint, so the list stays short; the current target keeps its steps.
+  const last = shown[shown.length - 1], earlier = shown.slice(0, -1).filter((h, i, a) => (last && h.target === last.target) || !a.slice(i + 1).some(x => x.target === h.target));
+  const line = h => `<div class="hint-old${h.found ? ' got' : ''}"><b>Hint ${h.n}</b> ${esc(h.text)}${h.found ? ' <span class="hint-got">Found</span>' : ''}</div>`;
+  const label = !shown.length ? (mode === 'hard' ? 'Hint (one a round, costs a little)' : 'Hint (costs a little)') : (last && !last.found && last.level < 3 ? 'More specific hint' : 'Another hint');
+  const note = st.can ? '' : st.why === 'hard' ? 'Hard mode gives one hint a round.' : st.why === 'done' ? "You've found everything worth finding here. Finish discovery when you're ready." : '';
+  return `<div class="hints" id="hints">${earlier.map(line).join('')}
+    ${last ? `<div class="hint${last.found ? ' got' : ''}"><b>Hint ${shown.length}</b> ${esc(last.text)}${last.found ? ' <span class="hint-got">Found</span>' : ''}</div>` : ''}
+    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div></div>`;
+}
 const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
 function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
 const por = (C, id, mood = 'neutral', cls = '') => { const p = person(C.sc, id); return `<img class="por ${cls}" src="${C.portrait(id, mood)}" alt="${esc(p.name)}">`; };
@@ -81,7 +95,7 @@ export function scrDiscovery(C) {
     ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${sc.tier >= 3 && l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
     </div>`;
   }
-  const hint = sc.tier <= 2 && sc.hint ? (R.hintUsed ? `<div class="hint">Hint: ${esc(sc.hint)}</div>` : `<button class="btn ghost sm" id="hint" style="margin-top:10px">Hint (costs a little)</button>`) : '';
+  const hint = hintPanel(sc, R);
   const tq = SET.testing && c ? `<div class="testing"><div class="mute" style="font-size:12px">Testing: quick questions for ${esc(firstName(c.name))}</div><div class="row">${sc.facts.filter(f => f.holder === w).map(f => `<button class="btn ghost sm tq" data-q="${esc(f.hint_q)}">${esc(f.id)}</button>`).join('')}<button class="btn ghost sm tq" data-q="We could build an AI agent to do this for you.">Pitch</button></div></div>` : '';
   C.main.innerHTML = `<div class="wrap"><div class="budget${R.budget <= 3 ? ' low' : ''}" aria-label="${R.budget} of ${R.max} questions left"><span>Questions ${R.budget}/${R.max}</span><span class="pips">${pips}</span></div>
     <div class="chips" role="group" aria-label="Stakeholders">${chips}</div>${body}${hint}${tq}</div>`;
@@ -91,7 +105,8 @@ export function scrDiscovery(C) {
   const q = $('#q', C.main);
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
-  const h = $('#hint', C.main); if (h) h.onclick = () => { R.hintUsed = true; sfx('paper'); C.save(); C.render(); };
+  const h = $('#hint', C.main); if (h) h.onclick = () => { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } };
+  const hm = $('#hintMode', C.main); if (hm) hm.onclick = () => { sfx('click'); C.setSetting('hints', SET.hints === 'hard' ? 'easy' : 'hard'); };
   let armed = false;
   C.dock([{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = 'Tap again to finish'; return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
   // Type the latest answer once.
@@ -399,7 +414,7 @@ export function scrDebrief(C) {
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}<div class="g">${esc(r.gap[k])}</div></div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>`;
   if (rev >= 2) {
-    h += `<div class="frame sec"><h2>Facts</h2>` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
+    h += `<div class="frame sec"><h2>Facts</h2>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     const disc = sc.discovery; if (disc && disc.ideal_path) h += `<h2>A strong path</h2>` + disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : '');
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2;

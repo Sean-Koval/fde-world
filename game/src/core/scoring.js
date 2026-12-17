@@ -4,6 +4,7 @@ import { lc, test, words, covers, money, clamp, jargonIn, firstName } from './te
 import { designText, person } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { scoreEvals, judgeQuestion } from './evals.js';
+import { hintCost } from './hints.js';
 
 export const DIMS = [['discovery', 'Discovery'], ['problem', 'Problem framing'], ['plan', 'Plan and curveball'], ['design', 'System design'], ['evals', 'Eval design'], ['exec', 'Explain-back']];
 export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
@@ -22,7 +23,7 @@ export function score(sc, R) {
   const eff = nf ? (q / nf <= 1.5 ? 4 : q / nf <= 2.5 ? 3 : q / nf <= 4 ? 2 : 1) : 1;
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;
-  out.discovery = clamp(cov * 0.4 + eff * 0.2 + dia * 0.2 + reach * 0.2 - (R.hintUsed ? 0.25 : 0));
+  out.discovery = clamp(cov * 0.4 + eff * 0.2 + dia * 0.2 + reach * 0.2 - hintCost(R));
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
   gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : 'Strong coverage. Keep questions to one topic each.';
   /* problem */

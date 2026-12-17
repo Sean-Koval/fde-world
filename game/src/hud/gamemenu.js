@@ -57,6 +57,9 @@ const CSS = `
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const STATE_COLOR = { weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#6a6878', hq: '#f08a4b' };
+const hintsLabel = () => world.hints === 'hard'
+  ? 'Hints: Hard<small>One hint a round. Tap for Easy: ask for as many as you need.</small>'
+  : 'Hints: Easy<small>Ask for as many hints as you need. Tap for Hard: one hint a round.</small>';
 const STATE_TEXT = { weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base' };
 
 // Last explicit or automatic save, for the menu's line.
@@ -107,6 +110,7 @@ export class GameMenu {
         <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
         <button class="gm-item" data-a="career">Career<small>Skills, past rounds, drills</small></button>
         <button class="gm-item" data-a="settings">Settings<small>Look, sound, Claude, testing</small></button>
+        <button class="gm-item wide gm-hints" data-a="hints">${hintsLabel()}</button>
       </div>
       <div class="gm-row">
         <button class="gm-item wide" data-a="hq">Back to HQ</button>
@@ -126,6 +130,7 @@ export class GameMenu {
       if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
       if (a === 'settings') { this.close(); return bus.emit('hud:menu', {}); }
       if (a === 'save') return this.saveNow(b);
+      if (a === 'hints') { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); b.innerHTML = hintsLabel(); return; }
       if (a === 'hq') { this.close(); world.city?.backToHQ?.(); return; }
       if (a === 'reset') {
         if (!armed) { armed = true; b.classList.add('armed'); b.textContent = 'Tap again to erase every round, drill and your place in the city'; return; }

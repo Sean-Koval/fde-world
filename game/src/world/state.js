@@ -25,6 +25,7 @@ export function applySettings(s = {}) {
   if (typeof snd === 'boolean') world.muted = !snd;
   else if (typeof snd === 'string') world.muted = snd === 'off';
   if (typeof s.muted === 'boolean') world.muted = s.muted;
+  if (s.hints === 'easy' || s.hints === 'hard') world.hints = s.hints;
   document.body.classList.toggle('look-calm', world.look === 'calm');
   bus.emit('world:settings', { look: world.look, reducedMotion: world.reducedMotion, muted: world.muted });
 }

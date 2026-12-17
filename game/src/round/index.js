@@ -35,6 +35,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:menu', () => C.menu());
   bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
   bus.on('hud:reset', () => C.resetAll());
+  bus.on('hud:setting', p => { if (p && p.k === 'hints' && ['easy', 'hard'].includes(p.v)) C.setSetting('hints', p.v); });
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
@@ -77,7 +78,7 @@ function makeController(root) {
       setSetting(k, v);
       if (k === 'practiceAll') _notify();
       if (k === 'mode' && C.R) C.R.mode = v === 'claude' && useAI(SET) ? 'claude' : 'scripted';
-      C.updateTop(); if (C.R && ['testing', 'mode'].includes(k)) C.render();
+      C.updateTop(); if (C.R && ['testing', 'mode', 'hints'].includes(k)) C.render();
       if (k === 'look') C.render();
     },
     applyLook() {

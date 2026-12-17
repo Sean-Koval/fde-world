@@ -74,6 +74,7 @@ export function menuHTML(C) {
     ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
     ${tog('Reduced motion', 'reducedMotion', [['true', 'On'], ['false', 'Off']], 'No stamps, envelopes or screen shake.')}
     ${tog('Fast mode', 'fast', [['true', 'On'], ['false', 'Off']], 'Skips walking and typing animations.')}
+    ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: ask for as many hints as you need, each one more specific. Hard: one hint a round. Each hint costs a little discovery score.')}
     ${tog('Curveball at tier 2', 'curveT2', [['true', 'On'], ['false', 'Off']])}
     ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 13 companies.')}
     ${tog('Testing tools', 'testing', [['true', 'On'], ['false', 'Off']], 'Sample answers and quick questions, for trying the round.')}

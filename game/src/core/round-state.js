@@ -7,7 +7,7 @@ export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'revie
 export function newRound(sc, opts = {}) {
   return {
     v: 2, sid: sc.id, scr: 'brief', act: 0, phase0: 0, budget: sc.brief.question_budget, max: sc.brief.question_budget,
-    log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, errs: 0, draft: '',
+    log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, hints: [], errs: 0, draft: '',
     problem: {}, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
     curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '',
