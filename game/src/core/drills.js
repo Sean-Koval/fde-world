@@ -222,7 +222,7 @@ export function makeDrill(kind, seed = Date.now()) {
 
 export function parseNum(raw) {
   if (raw === null || raw === undefined) return NaN;
-  const s = String(raw).replace(/[,\s%]/g, '').replace(/[a-z]+$/i, '');
+  const s = String(raw).replace(/[,\s%$]/g, '').replace(/[a-z]+$/i, '');
   if (!s) return NaN;
   const v = Number(s);
   return Number.isFinite(v) ? v : NaN;

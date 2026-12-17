@@ -1,7 +1,9 @@
 // The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars, SORTS, PIECES, pieceOf, sortDeck, markSorted } from '../../game/src/core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars, SORTS, PIECES, pieceOf, sortDeck, markSorted, rulesOf, kindLabel, floorOf, floorLabel } from '../../game/src/core/tower.js';
+import { BANKS, HIGH_KINDS, highQuestions } from '../../game/src/core/tower-high.js';
+import { gradeAnswer } from '../../game/src/core/drills.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -16,13 +18,42 @@ function respond(q, right) {
 export async function run(assert) {
   let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   resetTower(); loadDrills();
-  ok(TOP === 12 && FLOORS.length === 12, '12 floors');
-  ok(FLOORS.filter(f => f.boss).map(f => f.n).join() === '4,8,12', 'every fourth floor is a boss');
-  const kinds = new Set(DRILL_KINDS.map(k => k.id));
-  for (const f of FLOORS) {
+  ok(TOP === 60 && FLOORS.length === 60 && FLOORS.every((f, i) => f.n === i + 1), '60 floors, numbered in order');
+  ok(FLOORS.filter(f => f.boss).map(f => f.n).join() === Array.from({ length: 15 }, (_, i) => (i + 1) * 4).join(), 'every fourth floor is a boss');
+  const kinds = new Set(DRILL_KINDS.map(k => k.id)), high = new Set(Object.keys(HIGH_KINDS));
+  for (const f of FLOORS.filter(f => f.n <= 12)) {
     if (f.boss) ok(f.kinds.length === 4 && f.kinds.every(k => kinds.has(k)) && new Set(f.kinds).size >= 3, `boss ${f.n} mixes known drill kinds`);
     else ok(kinds.has(f.kind), `floor ${f.n} uses a known drill kind`);
   }
+  // above 12: harder kinds only, and mixing grows as you climb
+  for (const f of FLOORS.filter(f => f.n > 12)) {
+    const ks = f.kinds || [f.kind];
+    ok(ks.every(k => high.has(k)) && kindLabel(ks[0]) !== ks[0], `floor ${f.n} uses known harder kinds`);
+    if (f.boss) ok(f.kinds.length === rulesOf(f.n).count && new Set(f.kinds).size >= 3, `landing ${f.n} has one kind per question and mixes at least three`);
+    else if (f.n <= 36) ok(!!f.kind && !f.mix, `floor ${f.n} is one kind`);
+    else if (f.n <= 48) ok(f.mix && new Set(f.kinds).size === 2, `floor ${f.n} mixes two kinds`);
+    else ok(f.mix && new Set(f.kinds).size === 3, `floor ${f.n} mixes three kinds`);
+    ok(floorLabel(f).length > 3, `floor ${f.n} has a label`);
+  }
+  ok(new Set(FLOORS.map(f => f.name)).size === 60, 'every floor has its own name');
+  // the bar rises as you climb
+  const ladder = [[1, 4, 3], [12, 4, 3], [13, 5, 4], [36, 5, 4], [37, 6, 5], [59, 6, 5], [60, 8, 7]];
+  for (const [fl, c, k] of ladder) ok(rulesOf(fl).count === c && rulesOf(fl).clear === k, `floor ${fl}: ${k} of ${c}`);
+  for (let fl = 2; fl <= 60; fl++) ok(rulesOf(fl).count >= rulesOf(fl - 1).count && rulesOf(fl).clear / rulesOf(fl).count >= rulesOf(fl - 1).clear / rulesOf(fl - 1).count - 1e-9, `floor ${fl} is no easier than ${fl - 1}`);
+  ok(new Set(Object.keys(HIGH_KINDS)).size === 9 && Object.values(HIGH_KINDS).every(l => l && !DRILL_KINDS.some(k => k.label === l)), 'nine harder kinds, each with its own label');
+  // multiple choice in the harder banks: length gives nothing away
+  let longest = 0, items = 0;
+  for (const [k, list] of Object.entries(BANKS)) {
+    ok(list.length >= 8 && new Set(list.map(x => x.id)).size === list.length, `bank ${k} has at least 8 items with their own ids`);
+    for (const it of list) {
+      items++;
+      const lens = it.bad.map(b => b.length).sort((x, y) => x - y);
+      ok(it.bad.length === 3 && new Set([it.good, ...it.bad]).size === 4 && it.explain.length > 40, `${k}/${it.id} has a right answer, three different wrong ones and a reason`);
+      ok(it.good.length <= 1.25 * lens[1], `${k}/${it.id}: the right answer is not much longer than the wrong ones`);
+      if (it.good.length > lens[2]) longest++;
+    }
+  }
+  ok(longest / items <= 0.4, `the right answer is the longest in at most 40% of harder items (${longest} of ${items})`);
   // every floor has a master with all their lines, and boss floors have boss masters
   const ids = new Set();
   for (const f of FLOORS) {
@@ -33,14 +64,16 @@ export async function run(assert) {
     ok(themeOf(f.n) && themeOf(f.n).wall, `floor ${f.n} has a theme`);
     ids.add(m.id);
   }
-  ok(ids.size === 12 && Object.keys(MASTERS).length === 12, 'twelve different masters');
+  ok(ids.size === 60 && Object.keys(MASTERS).length === 60, 'sixty different masters');
+  const names = [...FLOORS.map(f => masterOf(f.n).name), ...FLOORS.map(f => lifeOf(f.n).resident.name)];
+  ok(new Set(names).size === names.length, 'no two masters or residents share a name');
   // every floor has a resident and two notes; notes are kept once found and count toward stars
   for (const f of FLOORS) {
     const l = lifeOf(f.n);
     ok(l && l.resident.name && l.resident.line && l.notes.length === 2 && l.notes.every(x => x.thing && x.text.length > 20), `floor ${f.n} has a resident and two notes`);
     ok(l.notes.map(x => x.id).join() === 'a,b', `floor ${f.n}'s notes are a and b`);
   }
-  ok(Object.keys(LIFE).length === 12, 'life on all twelve floors');
+  ok(Object.keys(LIFE).length === 60, 'life on all sixty floors');
   resetTower();
   ok(starsOf(1) === 0 && totalStars() === 0, 'no stars before you start');
   ok(findNote(1, 'a') === true && findNote(1, 'a') === false && findNote(1, 'z') === false, 'a note is found once, and only real notes count');
@@ -52,7 +85,7 @@ export async function run(assert) {
   ok(notesFound(1).length === 2, 'found notes survive a reload');
   resetTower(); loadDrills();
   // each floor's own object, and the quick sort behind it
-  ok(Object.keys(PIECES).length === 12 && FLOORS.every(f => pieceOf(f.n) && pieceOf(f.n).thing), 'every floor has its own object');
+  ok(Object.keys(PIECES).length === 60 && FLOORS.every(f => pieceOf(f.n) && pieceOf(f.n).thing), 'every floor has its own object');
   ok(FLOORS.every(f => f.boss ? !pieceOf(f.n).kind : !!SORTS[pieceOf(f.n).kind]), 'landings hold a star plinth, other floors a sort');
   for (const [k, so] of Object.entries(SORTS)) ok(so.piles.length === 2 && so.cards.length >= 6 && so.cards.every(c => (c.pile === 0 || c.pile === 1) && c.text && c.why.length > 15) && [0, 1].every(pl => so.cards.filter(c => c.pile === pl).length >= 2), `sort ${k} has two piles with cards and reasons`);
   for (const f of FLOORS) { if (!pieceOf(f.n).kind) { ok(sortDeck(f.n, 1) === null, `floor ${f.n} has no sort`); continue; }
@@ -65,12 +98,17 @@ export async function run(assert) {
   ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 
-  // every floor builds 4 answerable questions for many seeds; boss questions never point at a table they don't show
+  // every floor builds its answerable questions for many seeds; boss questions never point at a table they don't show
   for (const f of FLOORS) for (let s = 1; s < 40; s++) {
     const fq = floorQuestions(f.n, s * 7717);
-    assert.equal(fq.questions.length, 4, `floor ${f.n} seed ${s}: 4 questions`);
+    assert.equal(fq.questions.length, rulesOf(f.n).count, `floor ${f.n} seed ${s}: ${rulesOf(f.n).count} questions`);
+    assert.equal(fq.kinds.length, fq.questions.length, `floor ${f.n}: a kind per question`);
+    if (f.n > 12) assert.equal(new Set(fq.questions.map(q => q.id)).size, fq.questions.length, `floor ${f.n} seed ${s}: no question twice`);
     for (const q of fq.questions) {
       assert.ok(q.prompt && q.explain, 'prompt and explanation');
+      assert.ok(!/NaN|undefined|Infinity/.test(q.prompt + q.explain + (q.options || []).join()), `floor ${f.n}: no broken numbers in ${q.id}`);
+      if (q.kind === 'mc') assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length && new Set(q.options).size === q.options.length, `floor ${f.n}: ${q.id} has a real right option`);
+      else { assert.ok(Number.isFinite(q.answer), `floor ${f.n}: ${q.id} has a number`); assert.ok(gradeAnswer(q, String(q.answer)).ok, `floor ${f.n}: ${q.id} accepts its own answer`); }
       if (/table/i.test(q.prompt) && f.boss) assert.ok(q.table, `boss floor ${f.n} question mentions a table and shows one: ${q.prompt.slice(0, 60)}`);
       if (f.boss) assert.ok(!/^Same table/.test(q.prompt), 'boss floors never say "Same table"');
     }
@@ -119,7 +157,31 @@ export async function run(assert) {
   const b = (startFloor(2), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
   ok(a !== b, 'a new try gets new questions');
 
+  // floors above 12: 3 of 5 fails, 4 of 5 clears; they don't touch the skill map; stars need all five
+  TOWER.top = 12; const h13 = DRILLS.hist.length;
+  startFloor(13);
+  for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i < 3)); last = nextQuestion(); }
+  ok(last && last.total === 5 && last.ok === 3 && !last.cleared && TOWER.top === 12, '3 of 5 does not clear floor 13');
+  leaveRun();
+  startFloor(13);
+  for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i !== 2)); last = nextQuestion(); }
+  ok(last.cleared && last.ok === 4 && TOWER.top === 13 && DRILLS.hist.length === h13, '4 of 5 clears floor 13 without touching the skill map');
+  ok(starsOf(13) === 1, 'four of five is a clear but not the perfect-run star');
+  leaveRun();
+  startFloor(13);
+  for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
+  ok(TOWER.best[13] === 5 && starsOf(13) === 2, 'five of five earns the star');
+  leaveRun();
+  TOWER.top = 59;
+  startFloor(60);
+  for (let i = 0; i < 8; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i !== 0)); last = nextQuestion(); }
+  ok(last.total === 8 && last.ok === 7 && last.cleared && TOWER.top === 60 && /All 60 floors/.test(towerLine()), '7 of 8 wins the summit');
+  leaveRun();
+  // harder kinds alone: every kind fills a long floor from one seed without repeats
+  for (const k of Object.keys(HIGH_KINDS)) { const qs = highQuestions(k, 4242, 8); ok(qs.length === 8 && new Set(qs.map(q => q.id)).size === 8, `kind ${k} fills eight questions`); }
+
   // boss floors don't record a drill
+  resetTower(); loadDrills();
   TOWER.top = 3; const h = DRILLS.hist.length;
   startFloor(4);
   for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }

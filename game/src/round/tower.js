@@ -1,13 +1,12 @@
-// The Spire's sheet: a floor master's four questions (same look as a Career drill) and the result, the lift, and
+// The Spire's sheet: a floor master's questions (same look as a Career drill) and the result, the lift, and
 // the plain floor list. Opened inside the tower (bus 'hud:tower' with { floor } from a master, { lift } from the lift)
 // and with no arguments for the plain list. Logic lives in core/tower.js.
 import './career.css';
 import './tower.css';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
-import { kindOf } from '../core/drills.js';
 import { syncSoon } from '../core/team.js';
-import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, startFloor, currentRun,
+import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, kindLabel, rulesOf, wingOf, startFloor, currentRun,
   answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars, pieceOf, sortDeck, markSorted } from '../core/tower.js';
 import { $, $$, sfx, fx, People, portraitURL } from './dom.js';
 
@@ -64,7 +63,7 @@ function notesHTML(n) {
 function doubtHTML(run) {
   if (!run.floor.boss) return '';
   const m = masterOf(run.n); if (!m) return '';
-  const right = run.res.filter(x => x && x.ok).length, left = Math.max(0, 100 - right * 34);
+  const right = run.res.filter(x => x && x.ok).length, left = Math.max(0, Math.round(100 * (1 - right / rulesOf(run.n).clear)));
   const word = left > 66 ? 'not convinced' : left > 33 ? 'wavering' : left > 0 ? 'nearly there' : 'convinced';
   return `<div class="tw-doubt"><span class="sm">${esc(m.name)}: ${word}</span><i><b style="width:${left}%"></b></i></div>`;
 }
@@ -77,7 +76,7 @@ function liftHTML(here) {
       <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starText(f.n)}</span></b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
   }).join('');
   return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}.</p>
-    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting all four right in one try.</p>
+    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting every question right in one try.</p>
     <div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
 }
 function bindLift(C, pane) {
@@ -130,18 +129,18 @@ function bindSort(C, pane) {
   const ag = $('#tsAgain', pane); if (ag) ag.onclick = () => { startSort(sort.n); sfx('paper'); openSort(C); };
 }
 
-function bandOf(n) { return n <= 4 ? 'Basics' : n <= 8 ? 'Evals and stats' : 'Safety and judgment'; }
+function bandOf(n) { const f = floorOf(n), w = wingOf(n); return `${n % 12 === 0 && w ? w.name + ': ' : ''}${(f && f.band) || ''}`; }
 
 function listHTML() {
   const rows = [...FLOORS].reverse().map(f => {
     const cleared = f.n <= TOWER.top, open = canClimb(f.n), best = TOWER.best[f.n];
-    const st = cleared ? `Cleared${best != null ? ` · best ${best} of 4` : ''}` : open ? 'Open' : 'Locked';
+    const st = cleared ? `Cleared${best != null ? ` · best ${best} of ${rulesOf(f.n).count}` : ''}` : open ? 'Open' : 'Locked';
     const head = f.n % 4 === 0 ? `<div class="tw-band">${esc(bandOf(f.n))}</div>` : '';
     return `${head}<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}">
       <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)}</b><span class="mute sm">${esc(floorLabel(f))}</span></span>
       <span class="tw-st sm">${esc(st)}</span>${open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-floor="${f.n}">${cleared ? 'Again' : 'Climb'}</button>` : ''}</div>`;
   }).join('');
-  return `<p class="sm">${esc(towerLine())} Get ${CLEAR_AT} of 4 right to clear a floor. Every fourth floor is a mixed boss with one question from each kind of drill.</p>
+  return `<p class="sm">${esc(towerLine())} Floors 1 to 12: get ${CLEAR_AT} of 4 right. Floors 13 to 36: 4 of 5. Floors 37 and up: 5 of 6, and the summit asks 7 of 8. Every fourth floor is a landing with a mixed boss.</p>
     ${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: the questions change each time.</p>' : ''}
     <div class="tw-list">${rows}</div>`;
 }
@@ -156,13 +155,13 @@ function tableHTML(q) {
 
 function runHTML(run) {
   const i = run.i, q = run.questions[i], done = run.res[i];
-  const kind = (kindOf(run.kinds[i]) || {}).label || '';
+  const kind = kindLabel(run.kinds[i]);
   let input;
   if (q.kind === 'mc') input = `<div class="opts2 cr-opts">${q.options.map((o, k) => `<button data-opt="${k}" class="${done ? (k === q.answer ? 'right' : k === done.given ? 'pick' : '') : ''}"${done ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
   else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span class="mute">${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
   const ml = mode.floor ? masterLine(run) : null;
   return `${ml ? masterHTML(run.n, ml[0], ml[1]) + doubtHTML(run) + notesHTML(run.n) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
-    <div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss ? ` · ${esc(kind)}` : ''}</div>
+    <div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss || run.floor.mix ? ` · ${esc(kind)}` : ''}</div>
       ${i === 0 && !done && !ml ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
       ${done ? `<div class="reveal cr-rev ${done.ok ? 'ok' : 'no'}"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}</div>` : ''}</div>
@@ -204,7 +203,7 @@ function starHint(n) {
   const need = [];
   if (n > TOWER.top) need.push(`clear the floor`);
   if (notesFound(n).length < 2) need.push('find both notes on this floor');
-  if ((TOWER.best[n] | 0) < 4) need.push('get all four right in one try');
+  if ((TOWER.best[n] | 0) < rulesOf(n).count) need.push('get every question right in one try');
   return need.length ? `For more stars: ${need.join(', ')}.` : 'All three stars on this floor.';
 }
 
@@ -213,8 +212,8 @@ function resultHTML(r, run) {
   const head = r.cleared ? (r.firstClear ? `Floor ${r.n} cleared` : `Floor ${r.n} cleared again`) : `Floor ${r.n}: not this time`;
   const line = r.cleared
     ? (r.n >= TOP ? 'That was the top floor.' : r.firstClear ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. The questions change each climb.')
-    : `You need ${CLEAR_AT} of 4. Read the explanations, then try again: the questions change.`;
-  const counts = run.floor.boss ? 'Boss floors mix skills, so they don\'t move your skill map.' : `This counts toward ${esc((kindOf(run.floor.kind) || {}).label || '')} on your skill map.`;
+    : `You need ${rulesOf(r.n).clear} of ${rulesOf(r.n).count}. Read the explanations, then try again: the questions change.`;
+  const counts = run.floor.boss ? 'Boss floors mix skills, so they don\'t move your skill map.' : run.drill ? `This counts toward ${esc(kindLabel(run.floor.kind))} on your skill map.` : 'Floors above 12 are harder practice, so they don\'t move your skill map.';
   const m = mode.floor ? masterOf(r.n) : null;
   const say = m ? masterHTML(r.n, r.cleared ? m.cleared : m.failed, r.cleared ? 'happy' : 'worried') : '';
   const buttons = m
