@@ -1,4 +1,4 @@
-// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test.
+// Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, traffic jam test.
 import { execSync } from 'node:child_process';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
@@ -9,6 +9,7 @@ const steps = [
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
+  ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
 ];
 let failed = 0;
 for (const [name, cmd] of steps) {

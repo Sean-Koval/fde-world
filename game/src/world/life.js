@@ -135,40 +135,69 @@ export class Traffic {
     if (lane.axis === 'h') { const fx = car.pos + lane.dir * h; return lane.dir > 0 ? { x: fx, y: lane.at - 7, w: dist, h: 14 } : { x: fx - dist, y: lane.at - 7, w: dist, h: 14 }; }
     const fy = car.pos + lane.dir * h; return lane.dir > 0 ? { x: lane.at - 7, y: fy, w: 14, h: dist } : { x: lane.at - 7, y: fy - dist, w: 14, h: dist };
   }
+  // Intersection rule (no gridlock): only a car whose front or centre is already inside an
+  // intersection holds it. A car waiting at the edge never blocks the cross street, and a car enters only when
+  // there is room for it on the far side, so a queue can't back up into the box.
   update(dt, player, peds) {
+    dt = Math.min(dt, 1 / 30); // big frame gaps would make cars overshoot into each other
     const city = this.city;
     const inR = (px, py, r) => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
     const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     const pfx = player.x, pfy = player.y - 3;
+    const live = this.cars.filter(c => c.wait <= 0);
+    // centre point of a car along the road (sprite y sits below the lane line)
+    const centre = (c) => c.lane.axis === 'h' ? { x: c.pos, y: c.lane.at } : { x: c.lane.at, y: c.pos };
+    const front = (c) => { const p = centre(c); const h = c.len / 2 * c.lane.dir; return c.lane.axis === 'h' ? { x: p.x + h, y: p.y } : { x: p.x, y: p.y + h }; };
+    // a car holds an intersection once its front or centre is in it; it never waits on the cross street after that
+    const inside = (c, r) => { const R = { x: r.x - 1, y: r.y - 1, w: r.w + 2, h: r.h + 2 }; const p = centre(c), f = front(c); return inR(p.x, p.y, R) || inR(f.x, f.y, R); };
+    // seconds until a car's front bumper reaches an intersection's near edge
+    const eta = (c, r) => { const f = front(c); const edge = c.lane.axis === 'h' ? (c.lane.dir > 0 ? r.x : r.x + r.w) : (c.lane.dir > 0 ? r.y : r.y + r.h); const d = ((c.lane.axis === 'h' ? edge - f.x : edge - f.y) * c.lane.dir); return Math.max(0, d) / Math.max(c.v, 1); };
     // which crosswalks are occupied (player or a pedestrian)
     const busyCross = city.crosswalks.filter(c => inR(pfx, pfy, { x: c.x - 4, y: c.y - 4, w: c.w + 8, h: c.h + 8 }) || peds.onCrosswalk(c));
-    // intersection occupancy by axis
+    // intersection holders by axis: cars whose centre is inside
     const occ = city.intersections.map(r => ({ r, h: false, v: false }));
-    for (const c of this.cars) {
-      const box = { x: c.s.x - 12, y: c.s.y - 14, w: 24, h: 16 };
-      for (const o of occ) if (over(box, o.r)) o[c.lane.axis] = true;
-    }
+    for (const c of live) for (const o of occ) if (inside(c, o.r)) o[c.lane.axis] = true;
     let honk = false;
     for (const car of this.cars) {
-      if (car.wait > 0) { car.wait -= dt * 1000; car.s.setVisible(false); car.glow.setVisible(false); continue; }
+      if (car.wait > 0) {
+        car.wait -= dt * 1000; car.s.setVisible(false); car.glow.setVisible(false);
+        // don't enter the map on top of a car already near the lane's start
+        if (car.wait <= 0 && live.some(o => o.lane === car.lane && Math.abs(o.pos - car.pos) < car.len + 40)) car.wait = 600;
+        continue;
+      }
       car.s.setVisible(true);
-      let target = car.vmax;
+      let target = car.vmax, byPlayer = false; car.why = '';
       const look = this.aheadBox(car, 26);
-      const near = this.aheadBox(car, 10);
       // player in the lane right ahead
-      if (inR(pfx, pfy, { x: look.x - 4, y: look.y - 6, w: look.w + 8, h: look.h + 12 })) { target = 0; car.blocked += dt; if (car.blocked > 2.5) { honk = true; car.blocked = -4; } }
+      if (inR(pfx, pfy, { x: look.x - 4, y: look.y - 6, w: look.w + 8, h: look.h + 12 })) { target = 0; byPlayer = true; car.why = 'player'; car.blocked += dt; if (car.blocked > 2.5) { honk = true; car.blocked = -4; } }
       else car.blocked = Math.max(0, car.blocked - dt);
-      // crosswalk ahead busy
-      for (const c of busyCross) if (over(look, c) && !over({ x: car.s.x - 2, y: car.s.y - 4, w: 4, h: 4 }, c)) target = 0;
+      // crosswalk ahead busy (a car already on it carries on)
+      for (const c of busyCross) if (over(look, c) && !over({ x: car.s.x - 2, y: car.s.y - 4, w: 4, h: 4 }, c)) { target = 0; car.why = 'crossing'; }
       // car ahead in the same lane
-      for (const o of this.cars) if (o !== car && o.lane === car.lane && o.wait <= 0) {
+      let ahead = null, gapAhead = Infinity;
+      for (const o of live) if (o !== car && o.lane === car.lane) {
         const gap = (o.pos - car.pos) * car.lane.dir;
-        if (gap > 0 && gap < car.len + 18) target = Math.min(target, gap < car.len + 6 ? 0 : o.v * 0.8);
+        if (gap > 0 && gap < gapAhead) { gapAhead = gap; ahead = o; }
       }
-      // intersection: wait if the cross axis holds it
-      for (const o of occ) if (over(near, o.r) && !over({ x: car.s.x - 2, y: car.s.y - 4, w: 4, h: 4 }, o.r)) {
-        const other = car.lane.axis === 'h' ? o.v : o.h; if (other) target = 0;
+      if (ahead && gapAhead < car.len + 18) { target = Math.min(target, gapAhead < car.len + 6 ? 0 : ahead.v * 0.8); if (target === 0 && !car.why) car.why = 'queue'; }
+      // intersection ahead: enter only if the cross street isn't holding it and there's room past it
+      const stopDist = (car.v * car.v) / (2 * 160) + 8; // braking distance from the front bumper
+      const near = this.aheadBox(car, Math.max(10, stopDist));
+      for (const o of occ) {
+        if (inside(car, o.r) || !over(near, o.r)) continue;
+        // a moving car on the cross street that will get there first has the right of way
+        // (a stopped car never does, so two queues can't hold each other up)
+        const myEta = eta(car, o.r);
+        const firstOther = live.some(c => c !== car && c.lane.axis !== car.lane.axis && c.v > 5 && !inside(c, o.r) &&
+          over(this.aheadBox(c, (c.v * c.v) / 320 + 8), o.r) && (eta(c, o.r) < myEta || (eta(c, o.r) === myEta && c.lane.axis === 'h')));
+        const cross = (car.lane.axis === 'h' ? o.v : o.h) || firstOther;
+        const far = car.lane.axis === 'h' ? (car.lane.dir > 0 ? o.r.x + o.r.w : o.r.x) : (car.lane.dir > 0 ? o.r.y + o.r.h : o.r.y);
+        const roomPast = !ahead || (ahead.pos - far) * car.lane.dir > car.len + 4;
+        if (cross || !roomPast) { target = 0; car.why = car.why || (cross ? 'cross-traffic' : 'no-room'); }
       }
+      // safety valve: a car held for a long time (not by the player) leaves and comes back later
+      if (car.v < 2 && target === 0 && !byPlayer) car.stuck = (car.stuck || 0) + dt; else car.stuck = 0;
+      if (car.stuck > 8) { car.stuck = 0; this.valves = (this.valves || 0) + 1; this.respawn(car); car.s.setVisible(false); car.glow.setVisible(false); continue; }
       const a = target < car.v ? 160 : 45;
       car.v += Math.sign(target - car.v) * Math.min(Math.abs(target - car.v), a * dt);
       car.pos += car.lane.dir * car.v * dt;
