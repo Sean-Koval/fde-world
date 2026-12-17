@@ -7,7 +7,11 @@ export const world = {
   look: 'pixel',
   reducedMotion: prefersReducedMotion(),
   forceNight: null,      // null = local clock; number 0..1 = forced darkness (tests, debug)
-  rain: null,            // null = decided by date; true/false forced
+  rain: null,            // null = decided by date; true/false forced (the R key)
+  forceSeason: null,     // tests/debug: 'spring' | 'summer' | 'fall' | 'winter' beats the setting and the calendar
+  forceWeather: null,    // tests/debug: 'clear' | 'rain' | 'snow' | 'fog' (forceHeavy for the heavy kind)
+  seasonPref: 'auto',    // from Settings: auto | spring | summer | fall | winter
+  weatherPref: 'auto',   // from Settings: auto | clear | rain | snow
   muted: store.get('fdeg2.world.mute', false),
   music: store.get('fdeg2.world.music', true),
   minimap: store.get('fdeg2.world.minimap', true),
@@ -26,6 +30,12 @@ export function applySettings(s = {}) {
   else if (typeof snd === 'string') world.muted = snd === 'off';
   if (typeof s.muted === 'boolean') world.muted = s.muted;
   if (s.hints === 'easy' || s.hints === 'hard') world.hints = s.hints;
+  const sp = typeof s.season === 'string' ? s.season : world.seasonPref, wp = typeof s.weather === 'string' ? s.weather : world.weatherPref;
+  if (sp !== world.seasonPref || wp !== world.weatherPref) {
+    if (wp !== world.weatherPref) world.rain = null; // a weather pick in Settings replaces an R-key toggle
+    world.seasonPref = sp; world.weatherPref = wp;
+    bus.emit('world:weather', { season: sp, weather: wp });
+  }
   document.body.classList.toggle('look-calm', world.look === 'calm');
   bus.emit('world:settings', { look: world.look, reducedMotion: world.reducedMotion, muted: world.muted });
 }

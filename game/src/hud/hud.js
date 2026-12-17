@@ -27,6 +27,8 @@ const CSS = `
 #hud .btn.off { opacity: .55; }
 #hud .clock { display: flex; gap: 6px; align-items: center; }
 #hud .clock i { width: 10px; height: 10px; display: inline-block; border-radius: 50%; background: #f2c14e; box-shadow: 0 0 0 2px #0b0c14; }
+#hud .clock em { font-style: normal; color: var(--ink-dim); font-size: .9em; }
+#hud .clock em:empty { display: none; }
 #hud .clock i.moon { background: #dfe6ff; box-shadow: inset -3px -1px 0 #9aa4d0, 0 0 0 2px #0b0c14; }
 #hud .minimap { position: relative; padding: 4px; cursor: pointer; }
 #hud .minimap canvas { display: block; image-rendering: pixelated; width: 240px; height: 183px; }
@@ -107,7 +109,7 @@ export class Hud {
     // top-right
     this.tr = el('div', 'bar tr');
     const row = el('div', 'row');
-    this.clock = el('div', 'chip clock city-only', '<i></i><span>--:--</span>');
+    this.clock = el('div', 'chip clock city-only', '<i></i><span>--:--</span><em class="season"></em>');
     this.bNotes = this.button('Notebook', 'icon_notes', () => bus.emit('hud:notes', {})); this.bNotes.classList?.add('city-only');
     this.bMenu = this.button('Game menu', 'icon_menu', () => this.gameMenu.toggle()); this.bMenu.classList?.add('city-only');
     this.bSound = this.button('Sound', 'icon_sound', () => this.toggleSound());
@@ -185,12 +187,13 @@ export class Hud {
     const wk = isoWeek();
     this.week.innerHTML = co ? `<span class="lbl">WEEK ${wk} ·</span> <b>${esc(co.company)}</b>` : `<span class="lbl">WEEK ${wk}</span>`;
   }
-  setClock(d, dark) {
+  setClock(d, dark, season = '') {
     const hh = d.getHours(), mm = d.getMinutes();
     let txt;
     try { txt = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { txt = `${hh}:${String(mm).padStart(2, '0')}`; }
     const span = this.clock.querySelector('span'); if (span.textContent !== txt) span.textContent = txt;
     this.clock.querySelector('i').className = dark > 0.4 ? 'moon' : '';
+    const em = this.clock.querySelector('em'); if (em && em.textContent !== season) em.textContent = season;
   }
   showPrompt(x, y, info, yBelow) {
     const key = info.key || (world.touch ? 'TAP TO ENTER' : 'E / ENTER');

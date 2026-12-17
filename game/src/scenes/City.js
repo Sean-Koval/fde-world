@@ -13,6 +13,7 @@ import { drawText, textWidth, signName } from '../world/pixelfont.js';
 const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
+import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 
 const NIGHT_DEPTH = 9000;
 const WALK = 74, RUN = 128;
@@ -50,6 +51,7 @@ export class CityScene extends Phaser.Scene {
     off.push(bus.on('hud:locate', () => { if (this.sys.isActive()) this.locateWeekly(); }));
     off.push(onProgress(() => this.refreshProgress()));
     off.push(bus.on('profile', () => this.restylePlayer()));
+    off.push(bus.on('world:weather', () => this.refreshWeather()));
     this.events.once('shutdown', () => off.forEach(f => f && f()));
     this.events.on('wake', () => { this.input.keyboard.resetKeys(); this.lastT = 0; });
     this.applyMotion();
@@ -299,8 +301,9 @@ export class CityScene extends Phaser.Scene {
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
         this.lamps.push({ obj, glow, pool, lit: frame('props', 'lamp_lit') });
       }
-      if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10 });
+      if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
     }
+    this.fountains = fountainFrames;
   }
   buildDistrictSigns() {
     for (const d of DISTRICTS) {
@@ -415,7 +418,7 @@ export class CityScene extends Phaser.Scene {
       else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
       else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
       else if (k === 'n') bus.emit('hud:notes', {});
-      else if (k === 'r') { this.rainOn = !this.rainOn; world.rain = this.rainOn; }
+      else if (k === 'r') { world.rain = !this.rainOn; this.refreshWeather(); }
     };
     window.addEventListener('keydown', onKey);
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
@@ -429,21 +432,46 @@ export class CityScene extends Phaser.Scene {
   }
   buildAmbience() {
     this.night = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
-    const day = new Date();
-    const rainy = (hashStr(day.toDateString()) % 5) === 0;
-    this.rainOn = world.rain ?? rainy;
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
     this.rain = this.add.particles(0, 0, 'fx_rain', {
       emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
       lifespan: 1400, quantity: 3, frequency: 30, alpha: { start: 0.65, end: 0.25 }, emitting: false,
     }).setDepth(NIGHT_DEPTH + 3);
+    // snow: slow flakes in two sizes that drift and fade in and out anywhere in view (they fall too slowly to come
+    // only from the top: walking south would outrun them); the heavy kind falls faster and thicker
+    this.snowZone = new Phaser.Geom.Rectangle(0, 0, 100, 100);
+    this.snow = this.add.particles(0, 0, 'fx_snow', {
+      frame: ['small', 'small', 'big'], emitZone: { type: 'random', source: this.snowZone }, speedY: { min: 14, max: 30 }, speedX: { min: -10, max: 6 },
+      accelerationX: { min: -3, max: 3 }, lifespan: 5000, quantity: 2, frequency: 50,
+      alpha: { values: [0, 0.95, 0.95, 0.9, 0], interpolation: 'linear' }, emitting: false,
+    }).setDepth(NIGHT_DEPTH + 3);
+    // light fog: a pale veil under the night tint
+    this.fog = this.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(NIGHT_DEPTH - 0.5).setTint(0xdfe3ec).setAlpha(0.24).setVisible(false);
     this.leaves = this.add.particles(0, 0, 'fx_leaf', {
       speedX: { min: -14, max: 14 }, speedY: { min: 4, max: 14 }, gravityY: 6, lifespan: 3400, rotate: { min: 0, max: 360 },
       alpha: { start: 1, end: 0 }, emitting: false,
     }).setDepth(NIGHT_DEPTH - 1);
     this.birds = [0, 1, 2].map(() => this.add.image(-50, -50, 'fx_bird').setDepth(NIGHT_DEPTH - 1).setVisible(false));
     this.birdT = 6000; this.leafT = 0; this.darkT = 0; this.clockT = 0; this.miniT = 0;
-    this.updateDarkness(true);
+    this.refreshWeather();
+  }
+  // The season's art and the day's weather (seasons.js). Runs at start, on a Settings change and on R; the art swap
+  // only does work when the season actually changes.
+  refreshWeather() {
+    const season = currentSeason();
+    applySeasonArt(season, isHoliday(season));
+    const wx = currentWeather(season);
+    this.season = season; this.weather = wx;
+    this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
+    world.season = season; world.weatherNow = wx.kind + (wx.heavy ? ' heavy' : '');
+    this.rain?.setFrequency(wx.heavy ? 20 : 30, wx.heavy ? 4 : 3);
+    if (this.snow) { this.snow.setFrequency(wx.heavy ? 30 : 50, wx.heavy ? 3 : 2); this.snow.speedY = wx.heavy ? { min: 28, max: 52 } : { min: 14, max: 30 }; this.snow.lifespan = wx.heavy ? 3500 : 5000; }
+    if (!this.rainOn) this.rain?.stop();
+    if (!this.snowOn) this.snow?.stop();
+    this.fog?.setVisible(this.fogOn).setAlpha(wx.heavy ? 0.36 : 0.28);
+    for (const f of this.fountains || []) { if (season === 'winter') f.anims.pause(); else f.anims.resume(); }
+    this.clockT = 0;
+    if (this.night) this.updateDarkness(true);
   }
   buildMinimap() {
     const S = 2;
@@ -772,7 +800,8 @@ export class CityScene extends Phaser.Scene {
     return 0.78 * ((h - 17.5) / 3);
   }
   updateDarkness(force) {
-    const dark = Math.min(0.85, this.darkness() + (this.rainOn ? 0.12 : 0));
+    const heavy = this.weather?.heavy;
+    const dark = Math.min(0.85, this.darkness() + (this.rainOn ? (heavy ? 0.16 : 0.12) : this.snowOn ? (heavy ? 0.08 : 0.04) : this.fogOn ? 0.06 : 0));
     if (!force && Math.abs(dark - (this._dark ?? -1)) < 0.005) return;
     this._dark = dark; world.darkness = dark;
     const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
@@ -780,7 +809,9 @@ export class CityScene extends Phaser.Scene {
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
     if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn);
+    if (this.snowOn && dark < 0.3) c = [c[0] * 0.94, c[1] * 0.96, c[2]]; // snow light is cool and flat
+    if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
+    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
     for (const lot of this.lots) if (lot.lit) lot.lit.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
@@ -797,13 +828,21 @@ export class CityScene extends Phaser.Scene {
     const wantRain = this.rainOn && !rm;
     if (wantRain !== this.rain.emitting) { if (wantRain) this.rain.start(); else this.rain.stop(); this.updateDarkness(true); }
     if (wantRain) { this.rainZone.setTo(v.x - 20, v.y - 40, v.width + 80, 20); this.rain.lifespan = (v.height + 60) / 280 * 1000; }
+    const wantSnow = this.snowOn && !rm;
+    if (wantSnow) this.snowZone.setTo(v.x - 30, v.y - 50, v.width + 50, v.height + 50);
+    if (wantSnow !== this.snow.emitting) { if (wantSnow) this.snow.start(); else this.snow.stop(); }
+    if (this.fogOn) this.fog.setPosition(v.x - 2, v.y - 2).setDisplaySize(v.width + 4, v.height + 4);
     if (rm) return;
-    // leaves from trees in view
+    // leaves from trees in view: green and a few turned in summer, red and gold and more of them in fall,
+    // blossom petals in spring, none in winter
     this.leafT -= delta;
-    if (this.leafT <= 0) {
-      this.leafT = 700 + Math.random() * 900;
-      const vis = this.trees.filter(t => t.x > v.x && t.x < v.right && t.y > v.y - 10 && t.y < v.bottom);
-      if (vis.length) { const t = vis[(Math.random() * vis.length) | 0]; this.leaves.setTexture(Math.random() < 0.5 ? 'fx_leaf' : 'fx_leaf2'); this.leaves.emitParticleAt(t.x + (Math.random() * 16 - 8), t.y + Math.random() * 8, 1); }
+    if (this.leafT <= 0 && this.season !== 'winter') {
+      const fall = this.season === 'fall', spring = this.season === 'spring';
+      this.leafT = fall ? 260 + Math.random() * 420 : 700 + Math.random() * 900;
+      const vis = this.trees.filter(t => t.x > v.x && t.x < v.right && t.y > v.y - 10 && t.y < v.bottom && !((fall || spring) && t.pine));
+      const pick = (a) => a[(Math.random() * a.length) | 0];
+      const tex = fall ? pick(['fx_leaf', 'fx_leaf_red', 'fx_leaf_gold']) : spring ? pick(['fx_petal', 'fx_petal', 'fx_leaf2']) : pick(['fx_leaf', 'fx_leaf2']);
+      if (vis.length) { const t = pick(vis); this.leaves.setTexture(tex); this.leaves.emitParticleAt(t.x + (Math.random() * 16 - 8), t.y + Math.random() * 8, 1); }
     }
     // birds
     this.birdT -= delta;
@@ -847,13 +886,17 @@ export class CityScene extends Phaser.Scene {
       hud.drawMinimap(this.miniScale, this.player, markers, time);
     }
     this.clockT -= delta;
-    if (this.clockT <= 0) { this.clockT = 1000; hud.setClock(new Date(), world.darkness || 0); }
+    if (this.clockT <= 0) {
+      this.clockT = 1000;
+      const wx = this.weather?.kind, wl = { rain: 'rain', snow: 'snow', fog: 'fog' }[wx];
+      hud.setClock(new Date(), world.darkness || 0, SEASON_LABEL[this.season] ? SEASON_LABEL[this.season] + (wl ? ', ' + wl : '') : '');
+    }
   }
   applyMotion() {
     const rm = world.reducedMotion;
     this.lerp = rm ? 1 : 0.12;
     const cam = this.cameras.main; cam.setLerp(this.lerp, this.lerp);
-    if (rm) { this.markerTween?.pause(); this.rain?.stop(); this.leaves?.killAll(); }
+    if (rm) { this.markerTween?.pause(); this.rain?.stop(); this.snow?.stop(); this.snow?.killAll(); this.leaves?.killAll(); }
     else this.markerTween?.resume();
   }
   onFx(p) {

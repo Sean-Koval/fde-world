@@ -81,6 +81,8 @@ export function menuHTML(C) {
     ${tog('Stakeholders', 'mode', [['claude', 'Claude'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
     ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
     ${tog('Reduced motion', 'reducedMotion', [['true', 'On'], ['false', 'Off']], 'No stamps, envelopes or screen shake.')}
+    ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month: trees, grass and roofs change with it.')}
+    ${tog('Weather', 'weather', [['auto', 'Auto'], ['clear', 'Clear'], ['rain', 'Rain'], ['snow', 'Snow']], "Auto picks each day's weather for the season. R toggles rain.")}
     ${tog('Fast mode', 'fast', [['true', 'On'], ['false', 'Off']], 'Skips walking and typing animations.')}
     ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: ask for as many hints as you need, each one more specific. Hard: one hint a round. Each hint costs a little discovery score.')}
     ${tog('Curveball at tier 2', 'curveT2', [['true', 'On'], ['false', 'Off']])}
