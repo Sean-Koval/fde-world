@@ -4,7 +4,7 @@ import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
-import { judgeRound, DIMS, BANDS, WEAK } from '../core/scoring.js';
+import { judgeRound, DIMS, BANDS, WEAK, execWords } from '../core/scoring.js';
 import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
@@ -343,7 +343,7 @@ export function scrReview(C) {
 }
 
 /* ======================= executive explain-back ======================= */
-function hl(t) { const sp = jargonSpans(t); let out = '', i = 0; for (const s of sp) { out += esc(t.slice(i, s.start)) + `<mark class="jg">${esc(t.slice(s.start, s.end))}</mark>`; i = s.end; } return out + esc(t.slice(i)); }
+function hl(t, allow) { const sp = jargonSpans(t, allow); let out = '', i = 0; for (const s of sp) { out += esc(t.slice(i, s.start)) + `<mark class="jg">${esc(t.slice(s.start, s.end))}</mark>`; i = s.end; } return out + esc(t.slice(i)); }
 export function scrExec(C) {
   const sc = C.sc, R = C.R, ex = sc.executive;
   const push = sc.pressure && sc.pressure.push ? `<div class="push"><b>${esc(firstName(ex.name))} pushes:</b> ${esc(sc.pressure.push)}</div>` : '';
@@ -354,11 +354,11 @@ export function scrExec(C) {
     <div class="wc"><div class="meter" id="meter"><i></i></div><span id="wc"></span></div><div id="jg" class="mute" style="font-size:13px;margin-top:4px"></div>
     <div class="preview" id="pv" aria-hidden="true"></div>${SET.testing ? '<div class="testing row"><button class="btn ghost sm" id="smS">Testing: fill strong</button><button class="btn ghost sm" id="smW">Testing: fill weak</button></div>' : ''}</div></div>`;
   const up = () => {
-    const n = words(R.exec), j = jargonIn(R.exec);
+    const n = words(R.exec), j = jargonIn(R.exec, execWords(sc));
     $('#wc', C.main).innerHTML = `<b style="${n > 120 ? 'color:var(--red)' : ''}">${n}</b> / 120 words`;
     const m = $('#meter', C.main); m.classList.toggle('over', n > 120); m.firstChild.style.width = Math.min(100, n / 120 * 100) + '%';
     $('#jg', C.main).innerHTML = j.length ? `${esc(firstName(ex.name))} may not know: <b>${esc(j.join(', '))}</b>` : (n ? 'No jargon spotted.' : '');
-    $('#pv', C.main).innerHTML = j.length ? hl(R.exec) : '';
+    $('#pv', C.main).innerHTML = j.length ? hl(R.exec, execWords(sc)) : '';
     $('#pv', C.main).style.display = j.length ? '' : 'none';
     C.dockEnable(0, n > 0 && n <= 120);
   };

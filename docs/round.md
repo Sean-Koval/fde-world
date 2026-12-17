@@ -80,9 +80,24 @@ explanation.
   debrief lists each part as covered, partly or missing with a tip, beside the answer key's eval plan and judge
   verdict.
 
+- **Explain-back** is mostly whether it answers the executive's own question: each scenario's `executive.answer_kw`
+  (regexes, all needed; `<number>` means digits or a spelled-out number) is worth 1.25 of the 3 points above the
+  floor (half of that, pro rata, for a partial answer), then a number, a dollar figure, what people still do, length
+  and when it starts. Repeating the executive's own words (question, stance, push) is not jargon. An unanswered
+  question reads "<Name> asked: '<question>'. Your answer didn't say <answer_what>."
+- **What gets read**: must-haves, the second requirement's `recovery_re` and the news checks (`check_re`) read
+  everything the player wrote (problem card, plan, design card, answers to Sam; news also the explanation);
+  `blocked_re` reads the design card only. Plan red flags read only Now parts, the first slice and exit criteria (not
+  Later or Blocked); design red flags skip a sentence that negates (no, never, not, cannot, without, out of scope,
+  later, blocked, waits). Cost takes the amount next to total or a month (a yearly one divided by 12), else the
+  largest, not the first dollar sign.
+- **Feedback**: the plan gap names the missing reference parts by short label. A dimension under 3 never gets praise:
+  it reads "You scored X. The weakest part was Y." from its own sub-parts.
+
 Scripted checks come from v1 (facts weighted by kind, pitches, red herrings, broad questions; problem card checks for
 technology, metric gaming, guardrails; plan re-plan time and recovery regex; design must-haves, red-flag regexes,
-injection handling, judge calibration, cost; exec length, jargon, people words, pressure answer). With Claude on,
+injection handling, judge calibration, cost; exec answer to the question, length, jargon, people words, pressure
+answer). With Claude on,
 the grader's scores are blended 60% checks / 40% Claude, rounded to quarter points. Two auto-fails (a write path the
 facts rule out with no control; an LLM judge nobody checked against people) cap the average at 2.5. Verdicts:
 < 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
@@ -153,6 +168,8 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
   loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
 - `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 14 scenarios without the DOM.
 - `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
+- `node tests/round/scoring.test.mjs`: the executive's question, no praise under 3, plan gap labels, red-flag scope,
+  cost parsing.
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
   mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;

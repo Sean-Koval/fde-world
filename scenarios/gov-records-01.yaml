@@ -339,6 +339,10 @@ hidden:
     stance: Skeptical in a political way. "If this releases one more social security number, it's my name in the
       paper. Why is this safe, and when does the backlog go away?"
     persona_switch: true
+    answer_kw:
+    - '(clerks?|attorneys?|lawyers?|people|person|staff|humans?|someone|records office)[^.]{0,60}(approv|review|check|sign)|nothing[^.]{0,30}(released|goes out|sent)[^.]{0,40}(without|until|before)|never (releases?|sends?)|(state|government)[- ]approved|approved (cloud|region)'
+    - '(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of)\s+(business\s+)?(days?|weeks?|months?)|day (one|1)\b|narrow\w*|extensions?|on time|deadlines?|backlog[^.]{0,60}(clear|gone|down|shrink|drop|go(es)? away)'
+    answer_what: 'why no social security number goes out unchecked, and when the backlog goes away'
   shifts:
   - id: S1
     phase: design

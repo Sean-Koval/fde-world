@@ -338,6 +338,9 @@ hidden:
     role: CFO
     name: Ellen Park
     stance: Asks "How many nurses does this save?"
+    answer_kw:
+    - '(not|no|won''t|doesn''t|never)\s+(\w+\s+){0,2}(cut|replac|reduc|lay off|sav)\w*\s+(\w+\s+){0,2}nurses?|no nurse (cuts?|reductions?)|<number>[^.]{0,40}(nurses?|staff|ftes?|full.?time|reviewers?|people|positions?|hours|headcount|review time|nurse time)|(nurses?|ftes?|headcount|nurse (time|hours))[^.]{0,30}<number>'
+    answer_what: 'how many nurses it saves, as a number, or plainly that it cuts none'
   shifts:
   - id: S1
     phase: framing

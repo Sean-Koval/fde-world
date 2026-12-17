@@ -343,6 +343,10 @@ hidden:
     role: CFO
     name: Dennis Moore
     stance: Wants a dollar figure. Asks "How much more do we recover, and when?"
+    answer_kw:
+    - '(\$\s?\d|<number>[^.]{0,10}(million|thousand|dollars))[^.]{0,60}(recover|collect|cash|back|a year|per year)|(recover|collect)[^.]{0,60}(\$\s?\d|million)'
+    - 'quarter|<number>( to <number>)? (months?|weeks?|years?)|(first|second|third|next) (month|quarter|year)|by (q\d|spring|summer|fall|winter|year.?end)|this year|next year'
+    answer_what: 'how much more you recover in dollars, and when it shows up'
   shifts:
   - id: S1
     phase: discovery

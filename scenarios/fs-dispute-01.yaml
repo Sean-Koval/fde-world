@@ -325,6 +325,10 @@ hidden:
     role: COO
     name: Samuel Reyes
     stance: Asks "Why not let it decide the easy ones?"
+    answer_kw:
+    - '(analysts?|people|staff|team|person|humans?|someone)[^.]{0,40}(decid|approv|sign|the call|the decision)|decid\w*[^.]{0,30}(stays?|remains?) with|(won''?t|doesn''?t|never|not) (let it )?decid'
+    - 'exam|regulat|finding|consent order|reg e|rules?\b|wrong|mistakes?|errors?|risk|because|liab|losses|fraud|chargebacks?'
+    answer_what: 'who makes the call on the easy ones, and why'
   shifts:
   - id: S1
     phase: discovery

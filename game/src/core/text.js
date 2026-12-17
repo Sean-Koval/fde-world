@@ -45,11 +45,16 @@ export const TECH = /\b(ai|agents?|chat ?bots?|llms?|gpt\w*|claude|models?|rag|b
 const TECH_OK = /\b(allow\w*|permit\w*|consent\w*|opt\w* (in|out)( of| to)?|approv\w*|no|without|ban\w*|forbid\w*)\s+(to\s+)?(the\s+)?(use\s+of\s+)?(ai|models?|llms?|ai tools?)\b|\b(ai|llm|model)\s+(use|usage|policy|policies|consent|clause|ban)\b/gi;
 export const techProblem = t => TECH.test(String(t || '').replace(TECH_OK, ' '));
 
-export const JARGON = ['llm', 'llms', 'rag', 'agent', 'agents', 'agentic', 'kappa', 'eval', 'evals', 'token', 'tokens', 'embedding', 'embeddings', 'vector', 'fine-tune', 'fine-tuning', 'prompt', 'prompts', 'api', 'apis', 'latency', 'inference', 'precision', 'recall', 'f1', 'hallucination', 'hallucinations', 'orchestration', 'pipeline', 'json', 'endpoint', 'endpoints', 'model', 'models', 'ocr', 'pii', 'shadow mode', 'holdout', 'false-pass', 'mcp', 'schema', 'idempotent'];
-export function jargonIn(t) { const l = ' ' + lc(t).replace(/[^a-z0-9\- ]/g, ' ') + ' '; return JARGON.filter(j => l.includes(' ' + j + ' ')); }
+export const JARGON = ['llm', 'llms', 'rag', 'agent', 'agents', 'agentic', 'kappa', 'eval', 'evals', 'token', 'tokens', 'embedding', 'embeddings', 'vector', 'vectors', 'fine-tune', 'fine-tuned', 'fine-tuning', 'prompt', 'prompts', 'api', 'apis', 'latency', 'inference', 'precision', 'recall', 'f1', 'hallucination', 'hallucinations', 'orchestration', 'pipeline', 'json', 'endpoint', 'endpoints', 'model', 'models', 'ocr', 'pii', 'phi', 'baa', 'shadow mode', 'holdout', 'false-pass', 'mcp', 'schema', 'idempotent'];
+// Jargon in t. Words in `allow` (the listener's own words, such as the executive's question) don't count: repeating
+// what someone just said to you is not jargon to them.
+export function jargonIn(t, allow) {
+  const pad = x => ' ' + lc(x).replace(/[^a-z0-9\- ]/g, ' ') + ' ', l = pad(t), a = allow ? pad(allow) : '';
+  return JARGON.filter(j => l.includes(' ' + j + ' ') && !(a && a.includes(' ' + j + ' ')));
+}
 // Word-level jargon spans for highlighting: returns [{start,end,word}]
-export function jargonSpans(t) {
-  const out = [], s = String(t || ''), set = new Set(JARGON);
+export function jargonSpans(t, allow) {
+  const out = [], s = String(t || ''), ok = new Set(allow ? jargonIn(allow) : []), set = new Set(JARGON.filter(j => !ok.has(j)));
   const re = /[A-Za-z][A-Za-z0-9\-]*/g; let m;
   while ((m = re.exec(s))) {
     const w = m[0].toLowerCase();
@@ -57,11 +62,33 @@ export function jargonSpans(t) {
   }
   return out;
 }
+// A number written as digits or spelled out ("four in ten", "half", "a third"). NUM is a regex source string.
+export const NUM = '(?:\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|half|a third|a quarter|dozen)\\b)';
+export const hasNumber = s => new RegExp(NUM, 'i').test(String(s || ''));
 
 const STOP = new Set('the and for with that this from into each their what when then them they your have will only about which would there where while been more most than what draft check member members staff'.split(' '));
 export const cw = s => lc(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length >= 4 && !STOP.has(w)).map(w => w.slice(0, 6));
 export function covers(ref, txt) { const a = new Set(cw(ref)), b = new Set(cw(txt)); let n = 0; a.forEach(w => { if (b.has(w)) n++; }); return n >= 2 || (a.size && n / a.size >= 0.4); }
-export function money(s) { const m = String(s || '').replace(/,/g, '').match(/\$\s?(\d+(?:\.\d+)?)\s*(k|thousand)?/i); if (!m) return null; return +m[1] * (m[2] ? 1000 : 1); }
+// The monthly cost a player wrote. A breakdown often comes before the total ("$350 input plus $290 output, about $640
+// a month"), so prefer the amount closest to (within 20 characters of) total, a month, per month, /mo or monthly; then
+// one beside per year or a year (divided by 12); otherwise the largest amount.
+const MONTHLY = /\btotal\b|\ba month\b|\bper month\b|\/\s?mo(nth)?\b|\bmonthly\b|\beach month\b/gi, YEARLY = /\bper year\b|\ba year\b|\/\s?y(ea)?r\b|\bannual(ly)?\b|\byearly\b/gi;
+export function money(s) {
+  const t = String(s || '').replace(/(\d),(?=\d{3})/g, '$1'), re = /\$\s?(\d+(?:\.\d+)?)\s*(k\b|thousand|m\b|mm\b|million)?/gi, all = []; let m;
+  while ((m = re.exec(t))) all.push({ v: +m[1] * (!m[2] ? 1 : /^(k|thousand)/i.test(m[2]) ? 1e3 : 1e6), i: m.index, e: m.index + m[0].length });
+  if (!all.length) return null;
+  const near = kw => {
+    const spots = [...t.matchAll(kw)].map(x => [x.index, x.index + x[0].length]); let best = null;
+    for (const a of all) for (const [i, e] of spots) {
+      const d = i >= a.e ? i - a.e : a.i >= e ? a.i - e : 0;
+      if (d <= 20 && (!best || d < best.d || (d === best.d && a.v > best.a.v))) best = { a, d };
+    }
+    return best && best.a.v;
+  };
+  const mo = near(MONTHLY); if (mo !== null) return mo;
+  const yr = near(YEARLY); if (yr !== null) return Math.round(yr / 12 * 100) / 100;
+  return Math.max(...all.map(a => a.v));
+}
 export const firstName = n => String(n || '').split(' ')[0];
 export const clamp = v => Math.max(1, Math.min(4, v));
 export const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

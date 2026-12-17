@@ -5,6 +5,7 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
+  ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],

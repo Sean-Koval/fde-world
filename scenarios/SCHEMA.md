@@ -85,5 +85,9 @@ Everything else in `answer_key` is unchanged.
 - For one person, no trigger of one item (fact, partial, follow-up, red herring) may contain a trigger of another item, so one question cannot match two things. Two different people may share a question on purpose when their answers conflict (hc-revcycle-01, F1a and F1b).
 - Tool entries in `answer_key.design.tools` have only `name`, `access` and `note`. A note with a comma is quoted, so YAML does not turn the words after the comma into an empty key.
 - `hidden.executive` has `role` (the title, such as CFO) and `name` (such as Helen Ward) as separate fields. Before Dec 16 `role` held both.
+- `hidden.executive.answer_kw` (optional, added Dec 17): what an explain-back must say to answer the executive's own
+  question. A list of regexes, all needed; `<number>` stands for a number in digits or words. `answer_what` says it in
+  plain words for the debrief ("how many nurses it saves, as a number"). The build warns when the answer key's
+  explanation misses a group or the weak one matches.
 - `must_haves` are things the design card can show. The metric is graded on the problem card, so it is not a must-have.
 - In scenarios with 3 or more people, a `redirect` line should not name one colleague, since the right person depends on the question. Every scenario with 3 or more people now follows this (changed Dec 16), and the build checks it: a redirect that names another stakeholder fails.

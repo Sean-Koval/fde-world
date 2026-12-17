@@ -363,6 +363,10 @@ hidden:
     name: Rachel Stein
     stance: Skeptical. "I told the board 70%. What do I tell them now?"
     persona_switch: true
+    answer_kw:
+    - '\b(?!70\b)\d{1,2}(\.\d+)?\s?(%|percent)|\b(one|two|three|four|five|six|seven|eight|nine|\d) in (ten|five|four|three|10|5|4|3)\b|\b(a fifth|a quarter|a third|half|nearly half|almost half)\b'
+    - '\b70\b|seventy|board|not safe|isn''?t safe|(won''?t|can''?t|cannot|not)[^.]{0,30}(reach|hit|get to|automat)|instead|withdraw|money|transactions?'
+    answer_what: 'a number to give the board instead of 70%'
   shifts:
   - id: S1
     phase: framing

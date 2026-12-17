@@ -246,6 +246,10 @@ hidden:
     role: Managing Partner
     name: Robert Kane
     stance: Worried about quality and malpractice; asks "What happens when it gets one wrong?"
+    answer_kw:
+    - 'still (review|check|catch|send|sign)|(associates?|lawyers?|attorneys?|partners?|someone|a person)[^.]{0,50}(review|check|catch|fix|correct|edit|approv|sign)[^.]{0,40}(every|each|before|all|it\b|them\b)|(caught|catch|flagged)[^.]{0,30}(before|by)'
+    - 'cit(e|es|ed|ing|ation)|positions?|shows? (which|why)|note on|reason|before (it|anything) (goes|is sent)|never (sent|goes)|nothing (is )?sent|wrong|mistakes?|errors?|\blogs?\b'
+    answer_what: 'who catches a wrong edit before it goes out, and how they can tell why it was made'
   shifts:
   - id: S1
     phase: discovery

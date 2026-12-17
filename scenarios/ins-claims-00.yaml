@@ -334,6 +334,10 @@ hidden:
     role: CFO
     name: Helen Ward
     stance: Skeptical. "Tom sold me on auto-pay savings. Legal just killed that. So what am I paying for?"
+    answer_kw:
+    - 'adjusters?|status|retyp|re-?key|inbox|emails?|first (contact|reply|response)'
+    - '<number>|\$\s?\d'
+    answer_what: 'what the money buys now that auto-pay is gone, with a number'
 answer_key:
   problem_statement: Cut median time to first touch on claim email from 11 days to under 2, with no rise in leakage
     or compliance findings.

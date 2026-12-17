@@ -253,6 +253,10 @@ hidden:
     role: CEO
     name: Martin Hale
     stance: Wants growth. Asks "Why can't we just approve faster?"
+    answer_kw:
+    - 'regulat|requir|the rules?\b|\blaw\b|complian|examiner|(staff|people|team|person|officers?)[^.]{0,30}(approv|make every|sign|review)|approv\w*[^.]{0,30}(stays?|remains?) with'
+    - '<number>[^.]{0,40}(members?|applicants?|applications?|people|customers?|accounts?|sign.?ups?)|(members?|applicants?|applications?|drop.?off|give up|walk away|growth|sign.?ups?)[^.]{0,40}<number>'
+    answer_what: 'why approvals can''t simply go faster, and how many more members you get, with a number'
   shifts:
   - id: S1
     phase: discovery

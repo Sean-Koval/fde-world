@@ -220,6 +220,21 @@ def jsre(src):
     re.compile(src, re.I)
     return src
 
+# A number as digits or spelled out; `<number>` in executive.answer_kw stands for it (same as NUM in game/src/core/text.js).
+NUM = (r'(?:\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|'
+       r'seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|half|'
+       r'a third|a quarter|dozen)\b)')
+
+def jsre_num(src):
+    """An answer_kw entry: a regex in which <number> stands for NUM. Kept with the token; checked with it expanded."""
+    jsre(src.replace('<number>', NUM))
+    return src
+
+def answers_exec(sc, txt):
+    """How many of the executive's answer_kw groups a text matches, and how many there are."""
+    kw = sc['executive'].get('answer_kw') or []
+    return sum(1 for k in kw if rx(k.replace('<number>', NUM), txt)), len(kw)
+
 # ------------------------------------------------------------------ synonym table for generated checks
 
 SYN = {
@@ -433,7 +448,9 @@ def build_base(Y, idx):
         'curveball2': build_curve2(hid.get('curveball_2'), cast),
         'executive': {'id': next((c['id'] for c in cast if c['name'] == ex['name']), 'exec'), 'name': ex['name'],
                       'role': ex['role'], 'stance': ex.get('stance', ''), 'opener': opener,
-                      'persona_switch': bool(ex.get('persona_switch'))},
+                      'persona_switch': bool(ex.get('persona_switch')),
+                      'answer_kw': [jsre_num(k) for k in ex.get('answer_kw') or []],
+                      'answer_what': ex.get('answer_what', '')},
         'pressure': hid.get('pressure'),
         'discovery': ak.get('discovery'),
         'answer_key': {k: v for k, v in ak.items() if k not in ('discovery', 'playtest_notes')},
@@ -843,6 +860,8 @@ def apply_overrides(sc, o):
 def rx(src, txt):
     return bool(src) and re.search(src, txt or '', re.I) is not None
 
+FLAG_NEG = re.compile(r"n't\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b", re.I)
+
 def check_samples(sc):
     s, ck = sc['samples'], sc['checks']
     out = {}
@@ -850,18 +869,23 @@ def check_samples(sc):
     dw = design_text(s['design_weak'])
     pl = s['plan']
     ptxt = '. '.join(list(pl['parts']) + [pl['slice'], pl['exit']])
-    out['must_strong'] = sum(1 for m in ck['must_haves'] if rx(m['re'], dt))
+    # Same text the game grades: must-haves and the second requirement look at everything the player wrote.
+    prob = ' '.join(str(v) for v in s['problem_strong'].values())
+    out['must_strong'] = sum(1 for m in ck['must_haves'] if rx(m['re'], prob + ' ' + ptxt + ' ' + dt))
     out['must_total'] = len(ck['must_haves'])
     out['must_weak'] = sum(1 for m in ck['must_haves'] if rx(m['re'], dw))
     def flagged(text, scope):
+        # As in scoring.js: design sentences that negate the thing don't count; the plan counts Now parts, slice, exit.
+        pos = ' \n'.join(x for x in re.split(r'(?<=[.!?;])\s+|\n+', text) if x.strip() and not FLAG_NEG.search(x)) if scope == 'design' else text
         hits = []
         for f in ck['red_flags']:
             if scope == 'plan' and f.get('scope') == 'design':
                 continue
-            if rx(f['re'], text):
+            if rx(f['re'], text if f.get('absent') else pos):
                 hits.append(f['label'])
         return hits
-    out['flags_strong'] = flagged(dt, 'design') + flagged(ptxt, 'plan')
+    now_txt = '. '.join(x for x, st in zip(pl['parts'], pl['st']) if x.strip() and st == 'Now') + '. ' + pl['slice'] + '. ' + pl['exit']
+    out['flags_strong'] = flagged(dt, 'design') + flagged(now_txt, 'plan')
     out['flags_weak'] = flagged(dw, 'design')
     out['inj_strong'] = rx(ck.get('injection_re'), dt)
     out['inj_weak'] = rx(ck.get('injection_re'), dw)
@@ -875,6 +899,9 @@ def check_samples(sc):
     out['shifts'] = sum(1 for x in sc['shifts'] if rx(x.get('check_re'), later))
     out['shifts_total'] = len(sc['shifts'])
     out['exec_words'] = words(s['exec'])
+    out['exec_answer'] = answers_exec(sc, s['exec'])
+    weak_exec = 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.'
+    out['exec_answer_weak'] = answers_exec(sc, weak_exec)[0]
     out.update(check_curves(sc))
     return out
 
@@ -897,7 +924,9 @@ def check_curves(sc):
     if not c2:
         return out
     dt = design_text(s['design_strong'])
-    base = design_text(s.get('design_strong_pre_c2') or s['design_strong'])
+    # Before the requirement, with the strong problem card and plan (the game grades recovery on all the player's text).
+    base = ' '.join(str(v) for v in s['problem_strong'].values()) + ' ' + ptxt + ' ' + \
+        design_text(s.get('design_strong_pre_c2') or s['design_strong'])
     dw = design_text(s['design_weak'])
     out['rec2_strong'] = rx(c2['recovery_re'], dt)
     out['rec2_base'] = rx(c2['recovery_re'], base)
@@ -996,6 +1025,13 @@ def main():
                 print('  CURVE', sc['id'], pr)
             if summary[sc['id']]['samples']['flags_strong']:
                 print('  STRONG FLAG', sc['id'], summary[sc['id']]['samples']['flags_strong'])
+    for sc in scs:
+        m = summary[sc['id']]['samples']
+        got, of = m['exec_answer']
+        if of and got < of:
+            print('  EXEC', sc['id'], f'answer_kw: strong explanation matches {got}/{of}')
+        if m['exec_answer_weak']:
+            print('  EXEC', sc['id'], 'answer_kw matches the weak explanation')
     probs = [(k, p) for k, v in summary.items() for p in v['samples']['curve_problems']]
     if probs and '-v' not in args:
         for k, p in probs:

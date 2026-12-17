@@ -343,14 +343,19 @@ hidden:
     teammate_probe: At 95% appetite agreement, how many good risks get auto-declined a month, and who would notice?
     recovery_re: '(auto[- ]?sen[dt]|sen[dt][^.]{0,20}automatic|automatic(ally)?[^.]{0,20}sen[dt])[^.]{0,80}(rules?\b|class
       code|restaurant|contractor|clear class)|(rules? table|class code)[^.]{0,60}(auto[- ]?sen[dt]|automatic)|sen[dt][^.]{0,40}(broker
-      of record|address on file|on file)|false[- ]declines?'
+      of record|address on file|on file)|false[- ]declines?|wrong(ful)?(ly)?[- ]declin\w*|auto[- ]?declin\w*[^.]{0,80}(rules?\b|class|exclu\w*|list|table|code|clear)|(exclu\w*|declin\w*)
+      (lists?|class(es)?|tables?)[^.]{0,80}(auto|without (an )?underwriter|no underwriter)'
     blocked_re: '(agent|model)[^.]{0,40}(auto[- ]?sends?|sends?)[^.]{0,30}declines?|confiden[ct][^.]{0,40}(auto[- ]?sen[dt]|\bsen[dt])|(repl(y|ies|ying)|sends?|sending)[^.]{0,15}to
-      the (address|sender|reply-to) (in|from|on) the (email|message|attachment)'
+      the (address|sender|reply-to) (in|from|on) the (email|message|attachment)|(agent|model)[^.]{0,40}auto[- ]?declin|confiden[ct][^.]{0,40}auto[- ]?declin'
   executive:
     role: CFO
     name: Hugh Barrett
     stance: Skeptical. "Why not just hire three more underwriters? That's about $450,000 a year and no AI risk."
     persona_switch: true
+    answer_kw:
+    - 'hir(e|ing)|more underwriters|(three|3|extra|new) underwriters|headcount'
+    - '(still|wouldn''?t|won''?t|doesn''?t|does not|would not|not)[^.]{0,80}(order|answer|backlog|queue|inbox|fix|solve|help|reach|faster|first)|arrival order|first.?come|fraction|cheaper|less than|under <number>\s?%|<number>\s?% of (that|the) cost'
+    answer_what: 'why three more underwriters wouldn''t fix it'
   shifts:
   - id: S1
     phase: discovery

@@ -394,6 +394,10 @@ hidden:
     stance: Skeptical. "Why should I trust a model with my privileged documents, and why is this cheaper than the
       vendor?"
     persona_switch: true
+    answer_kw:
+    - '(lawyers?|attorneys?|person|people|reviewers?|counsel)[^.]{0,40}(look|review|check|approv|sign)|sign.?off|nothing (is )?(produced|withheld|logged)'
+    - 'cheaper|vendor|duplicat|de-?dup|cull|fewer (documents|docs)|(cut|down) to|attorney hours|lawyer hours|reviewer hours|\$\s?1\.2|budget|<number>[^.]{0,20}(documents|docs)'
+    answer_what: 'why your documents are safe with it, and why it costs less than the vendor'
   shifts:
   - id: S1
     phase: discovery

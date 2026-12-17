@@ -386,6 +386,10 @@ hidden:
     name: Alan Pierce
     stance: Skeptical. "So I keep all 85 coders and you want my money anyway?"
     persona_switch: true
+    answer_kw:
+    - 'coders?[^.]{0,30}(stay|keep|remain|aren''?t|are not|still)|(keep|stay)[^.]{0,30}coders?|coding (isn''?t|is not|was never)|not (in |about |from )?coding|(no|not|won''?t|don''?t)[^.]{0,20}(cut|replac|lay)'
+    - '\$\s?\d|million|denials?|written off|write.?offs?|recover|appeal|revenue|eligib|authori[sz]ation'
+    answer_what: 'whether the coders stay, and where the money comes from instead'
   shifts:
   - id: S1
     phase: framing

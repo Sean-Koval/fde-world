@@ -352,6 +352,10 @@ hidden:
     name: Arthur Pellham
     stance: Skeptical. "We tried an AI writing tool last year and compliance killed it in a month. Why is this different?"
     persona_switch: true
+    answer_kw:
+    - 'complian|rules?\b|review'
+    - 'last (time|year)|this time|different|wasn''?t the|was not the|instead|before (it|a draft|anything|drafts?|they)|(fewer|less|faster)[^.]{0,30}(rework|back|rejections?|kick)|bottleneck|slow part'
+    answer_what: 'what is different this time, and how it gets past compliance'
   shifts:
   - id: S1
     phase: discovery

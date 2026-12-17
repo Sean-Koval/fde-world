@@ -246,6 +246,10 @@ hidden:
     role: Chief Medical Officer
     name: Dr. Hannah Brooks
     stance: Asks "How do you know it won't miss an emergency?"
+    answer_kw:
+    - 'emergenc|urgent|red.?flags?|chest pain|breath|symptoms?|stroke|suicid|danger|bleed'
+    - 'clinicians?|nurses?|doctors?|physicians?|prescribers?|escalat|within|minutes?|hours?|\b(flag|route|pull|send)s?\b|tested|every (message|one)|measure|recall|miss'
+    answer_what: 'how urgent messages get caught, and who sees them'
   shifts:
   - id: S1
     phase: discovery
