@@ -13,7 +13,11 @@ export const DRILL_KINDS = [
   { id: 'injection', label: 'Untrusted input', skill: 'injection', blurb: 'Text in an upload tries to steer the model. Which control actually stops it?' },
   { id: 'framing', label: 'Diagnose first', skill: 'framing', blurb: 'A client asks for a solution. Which first question finds the real problem?' },
 ];
-export const kindOf = id => DRILL_KINDS.find(k => k.id === id) || null;
+// Practice that counts on the skill map but isn't a five-minute drill (no Drill it button, no makeDrill).
+export const PRACTICE_KINDS = [
+  { id: 'integration', label: 'Integration Yard', skill: 'integration', blurb: 'Wire fictional customer systems together and read their run logs.' },
+];
+export const kindOf = id => DRILL_KINDS.find(k => k.id === id) || PRACTICE_KINDS.find(k => k.id === id) || null;
 
 /* ---------- seeded random ---------- */
 export function rng(seed) {

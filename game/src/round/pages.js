@@ -8,6 +8,7 @@ import { noteOf, person, discoveries } from '../core/round-state.js';
 import { getScenario } from '../core/scenarios.js';
 import { $, $$, sfx, icon, discTags } from './dom.js';
 import { calmGuideHTML } from './learn.js';
+import { serviceLogHTML } from './yard.js';
 
 export function pageList(C) {
   const list = listCompanies();
@@ -50,8 +51,8 @@ export function progressHTML() {
 export function notebookHTML(C, tab) {
   const R = C.R, sc = C.sc;
   if (!R) return progressHTML();
-  const tabs = ['findings', 'log', 'brief'];
-  let h = `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-tab="${t}">${{ findings: 'Findings', log: 'Log', brief: 'Brief' }[t]}</button>`).join('')}</div>`;
+  const tabs = ['findings', 'log', 'brief', 'systems'];
+  let h = `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-tab="${t}">${{ findings: 'Findings', log: 'Log', brief: 'Brief', systems: 'Systems' }[t]}</button>`).join('')}</div>`;
   if (tab === 'findings') {
     const chg = R.found.filter(id => String(id).startsWith('S'));
     if (chg.length) h += `<h2>News</h2>` + chg.map(id => { const n = noteOf(sc, id); return n ? `<div class="find"><b>${esc(firstName(person(sc, n.who).name))}, news</b>${esc(n.short)}</div>` : ''; }).join('');
@@ -64,6 +65,8 @@ export function notebookHTML(C, tab) {
   } else if (tab === 'log') {
     const disc = discoveries(sc, R);
     h += R.log.length ? R.log.map(l => `<div class="note2${disc[l.i] ? ' found' : ''}"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';
+  } else if (tab === 'systems') {
+    h += serviceLogHTML();
   } else {
     const b = sc.brief;
     h += `<div class="find"><b>Ask</b>${esc(b.stated_ask)}</div>${b.public_numbers.map(n => `<div class="note2">${esc(n)}</div>`).join('')}<h2>People</h2>${sc.cast.map(c => `<div class="note2">${C.portraitImg(c.id)} <b>${esc(c.name)}</b>, ${esc(c.role)}</div>`).join('')}`;

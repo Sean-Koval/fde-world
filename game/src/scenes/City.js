@@ -187,10 +187,11 @@ export class CityScene extends Phaser.Scene {
       ctx.fillStyle = '#e9dcb8'; ctx.fillRect(1, 1, w - 2, 17);
       ctx.fillStyle = '#c86b3c'; ctx.fillRect(1, 1, w - 2, 6);
       drawText(ctx, 'MAP', 5, 1, '#f4f1e8');
-      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire
+      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire, orange east for the Yard
       ctx.fillStyle = '#8a8798'; ctx.fillRect(3, 12, 16, 1); ctx.fillRect(7, 8, 1, 9); ctx.fillRect(14, 8, 1, 9);
       ctx.fillStyle = '#f2c14e'; ctx.fillRect(10, 13, 2, 2);
       ctx.fillStyle = '#7fa8e8'; ctx.fillRect(6, 8, 3, 1);
+      ctx.fillStyle = '#f08a4b'; ctx.fillRect(19, 11, 1, 3);
       this.textures.addCanvas(key, c);
     }
     const g = this.city.ground;
@@ -238,23 +239,34 @@ export class CityScene extends Phaser.Scene {
     this.state = 'zone'; world.mode = 'transition';
     this.cancelPath(); world.hud?.hidePrompt(); world.hud?.setArrow(null);
     p.body.setVelocity(0, 0);
-    this.zoneExit = { id: z.id, x: p.x };
-    store.set('fdeg2.world.pos', { x: p.x, y: 3 * T + 10, facing: 'down' });
+    this.zoneExit = { id: z.id, x: p.x, y: p.y };
+    const back = this.zoneLanding(z, p.x, p.y);
+    store.set('fdeg2.world.pos', { x: back.x, y: back.y, facing: back.facing });
     sfx('whoosh');
     bus.emit('zone:enter', { id: z.id });
+  }
+  // Where you land coming back from a zone: on the road just inside the edge you left by, on a tile you can stand on.
+  zoneLanding(z, x, y) {
+    const end = (this.edgeEnds || []).find(e => e.dir === z.dir);
+    const ok = (a, b) => this.grid ? this.grid.walkable(a, b) : true;
+    const ns = z.dir === 'north' || z.dir === 'south';
+    if (ns && x == null) x = end ? end.x * T : W * T / 2;
+    if (!ns && y == null) y = end ? end.y * T : H * T / 2;
+    let tx = ns ? Math.floor(x / T) : (z.dir === 'east' ? W - 4 : 3), ty = ns ? (z.dir === 'north' ? 3 : H - 4) : Math.floor(y / T);
+    for (let r = 0; r < 6 && !ok(tx, ty); r++) {
+      if (ns) { if (ok(tx - r, ty)) { tx -= r; break; } if (ok(tx + r, ty)) { tx += r; break; } }
+      else { if (ok(tx, ty - r)) { ty -= r; break; } if (ok(tx, ty + r)) { ty += r; break; } }
+    }
+    const facing = { north: 'down', south: 'up', east: 'left', west: 'right' }[z.dir];
+    return { x: tx * T + 8, y: ty * T + 10, facing };
   }
   arriveFromZone(id) {
     const p = this.player; if (!p) return;
     const z = zoneById(id) || zoneById('spire');
-    let x = this.zoneExit?.x;
-    if (x == null) { const ends = (this.edgeEnds || []).filter(e => e.dir === z.dir); x = ends.length ? ends[0].x * T : W * T / 2; }
-    // land on the road just inside the edge, on a tile you can stand on
-    let tx = Math.floor(x / T); const ty = 3;
-    const ok = (a, b) => this.grid?.walkable(a, b);
-    for (let r = 0; r < 6 && !ok(tx, ty); r++) { if (ok(tx - r, ty)) { tx -= r; break; } if (ok(tx + r, ty)) { tx += r; break; } }
+    const back = this.zoneLanding(z, this.zoneExit?.id === z.id ? this.zoneExit.x : null, this.zoneExit?.id === z.id ? this.zoneExit.y : null);
     this.tweens.killTweensOf(p); p.setAlpha(1);
-    p.body.reset(tx * T + 8, ty * T + 10);
-    this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
+    p.body.reset(back.x, back.y);
+    this.facing = back.facing; p.play(`${this.pkey}_idle_${back.facing}`, true);
     this.cameras.main.centerOn(p.x, p.y);
     this.input.keyboard.resetKeys();
     this.state = 'city'; world.mode = 'city';

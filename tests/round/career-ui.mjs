@@ -12,7 +12,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SKILLS_N = 10; // one per entry in SKILLS (game/src/core/career.js)
+const SKILLS_N = 11; // one per entry in SKILLS (game/src/core/career.js)
 const OUT = path.join(ROOT, 'tests/out');
 mkdirSync(OUT, { recursive: true });
 let DIST = path.join(ROOT, 'game/dist/index.html');

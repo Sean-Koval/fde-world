@@ -1,0 +1,86 @@
+// The Integration Yard's rules, run by yard.test.mjs after bundling (core modules import JSON).
+import './ls-mock.mjs';
+import { SYSTEMS, WIRE_N, WIRE_CLEAR, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
+  wireBoard, runWire, finishWire, logCase, judgeLog, finishLogs } from '../../game/src/core/yard.js';
+import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
+import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
+import { ZONES } from '../../game/src/world/zones.js';
+
+const BRANDS = /microsoft|office 365|outlook|excel|ms word|google|gmail|salesforce|zendesk|jira|servicenow|snowflake|okta|sharepoint|epic\b|slack|hubspot|workday|sap\b|oracle/i;
+
+export async function run(assert) {
+  let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+  resetYard(); loadDrills();
+  ok(SYSTEMS.length === 9, 'nine systems');
+  ok(new Set(SYSTEMS.map(s => s.id)).size === 9, 'system ids are unique');
+  for (const s of SYSTEMS) {
+    const text = [s.name, s.kind, s.job, s.quirk, s.card, s.why, ...s.plans, ...s.log.lines, ...s.log.fixes, s.log.why].join(' ');
+    ok(!BRANDS.test(text), `${s.id}: names no real product (${(text.match(BRANDS) || [])[0] || ''})`);
+    ok(s.plans.length === 3 && s.log.fixes.length === 3, `${s.id}: three plans and three fixes`);
+    ok(s.log.culprit >= 0 && s.log.culprit < s.log.lines.length && s.log.lines.length >= 5, `${s.id}: the culprit is a line of the log`);
+    // no length tell: the right option is never the longest by much, nor the only long one
+    for (const [name, opts] of [['plans', s.plans], ['fixes', s.log.fixes]]) {
+      const lens = opts.map(o => o.length), max = Math.max(...lens), min = Math.min(...lens);
+      ok(max - min <= 24, `${s.id} ${name}: options within 24 characters of each other (${lens.join(', ')})`);
+      ok(new Set(opts).size === opts.length, `${s.id} ${name}: options differ`);
+    }
+  }
+  ok(ZONES.find(z => z.id === 'yard')?.open === true && ZONES.find(z => z.id === 'yard').dir === 'east', 'the Yard is open, east of the city');
+
+  // Wire It Up: seeded, four distinct systems, the right plan moves around
+  const b1 = wireBoard(42), b2 = wireBoard(42);
+  ok(JSON.stringify(b1) === JSON.stringify(b2), 'same seed, same board');
+  ok(b1.length === WIRE_N && new Set(b1.map(b => b.id)).size === WIRE_N, 'a board has four different systems');
+  const where = new Set(); for (let sd = 1; sd < 60; sd++) wireBoard(sd).forEach(b => where.add(b.answer));
+  ok(where.size === 3, 'the right plan shows up in every position across boards');
+  const seen = new Set(); for (let sd = 1; sd < 60; sd++) wireBoard(sd).forEach(b => seen.add(b.id));
+  ok(seen.size === 9, 'every system turns up on some board');
+  for (const b of b1) ok(SYSTEMS.find(s => s.id === b.id).plans[0] === b.plans[b.answer], `${b.id}: answer index points at the right plan`);
+  const allRight = b1.map(b => b.answer), oneWrong = b1.map((b, i) => i === 0 ? (b.answer + 1) % 3 : b.answer), twoWrong = b1.map((b, i) => i < 2 ? (b.answer + 1) % 3 : b.answer);
+  ok(runWire(42, allRight).cleared && runWire(42, allRight).right === 4, 'all right clears the board');
+  ok(runWire(42, oneWrong).cleared && runWire(42, oneWrong).right === WIRE_CLEAR, 'three of four clears it');
+  ok(!runWire(42, twoWrong).cleared, 'two of four does not');
+  ok(!runWire(42, [null, null, null, null]).cleared, 'no picks clears nothing');
+  ok(runWire(42, oneWrong).res.every(r => r.quirk && r.why && r.card), 'each line comes back with its quirk, reason and pattern');
+
+  // finishing records the service log and a skill-map entry
+  const before = DRILLS.hist.length;
+  const out = finishWire(42, oneWrong);
+  ok(out.cleared && YARD.wire.tries === 1 && YARD.wire.clears === 1 && YARD.wire.best === 3, 'a finished board is counted');
+  ok(DRILLS.hist.length === before + 1 && DRILLS.hist.at(-1).kind === 'integration', 'it counts toward the skill map');
+  ok(metCount() === 4, 'the four systems on the board are now met');
+  ok(levelOf(b1[0].id) === 1 && levelOf(b1[1].id) === 2, 'a miss leaves a system at Seen; a right answer makes it Used');
+  ok(levelOf(SYSTEMS.find(s => !b1.some(b => b.id === s.id)).id) === 0, 'systems not on the board stay Not met');
+  const map = skillMap(), integ = map.find(s => s.id === 'integration');
+  ok(map.length === SKILLS.length && integ && integ.level > 0, 'Integrating with customer systems has evidence on the skill map');
+  ok(kindOf('integration')?.label === 'Integration Yard' && !DRILL_KINDS.some(k => k.id === 'integration'), 'integration is a practice kind, not a five-minute drill');
+  // reload keeps it
+  loadYard(); ok(metCount() === 4 && YARD.wire.tries === 1, 'the service log survives a reload');
+  // levels climb with right answers
+  const id = b1[1].id; for (let k = 0; k < 6; k++) { const v = YARD.sys[id]; v.seen++; v.right++; }
+  ok(levelOf(id) === 4, 'six or more right makes a system Expert');
+  ok(serviceLog().length === 9 && serviceLog().find(s => s.id === id).level === 4, 'the service log lists all nine with levels');
+
+  // Log Detective
+  const c1 = logCase(7);
+  ok(JSON.stringify(c1) === JSON.stringify(logCase(7)) && c1.length === LOG_N && new Set(c1.map(c => c.id)).size === LOG_N, 'a case is three seeded logs from different systems');
+  const fixAt = new Set(); for (let sd = 1; sd < 60; sd++) logCase(sd).forEach(c => fixAt.add(c.fix));
+  ok(fixAt.size === 3, 'the right fix shows up in every position across cases');
+  const it = c1[0];
+  ok(judgeLog(it, it.culprit, it.fix).ok, 'right line and right fix solves a log');
+  ok(!judgeLog(it, it.culprit, (it.fix + 1) % 3).ok && judgeLog(it, it.culprit, (it.fix + 1) % 3).lineOk, 'right line with the wrong fix does not');
+  ok(!judgeLog(it, (it.culprit + 1) % it.lines.length, it.fix).ok, 'right fix on the wrong line does not');
+  const right = c1.map(c => ({ line: c.culprit, fix: c.fix }));
+  const lo = finishLogs(7, [right[0], right[1], { line: (c1[2].culprit + 1) % c1[2].lines.length, fix: c1[2].fix }], 90);
+  ok(lo.cleared && lo.right === LOG_CLEAR && lo.fast, 'two of three clears the logs; under a minute a log counts as fast');
+  ok(!finishLogs(7, [right[0], {}, {}], 0).cleared, 'one of three does not');
+  ok(YARD.logs.tries === 2 && YARD.logs.clears === 1, 'log tries and clears are counted');
+  // the save file keeps integration entries
+  const ps = parseSave(exportText()); ok(ps.ok && ps.data.drills.some(d => d.kind === 'integration'), 'the save file keeps Yard results');
+
+  // corrupt state loads clean
+  globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ sys: { nope: { seen: 3 }, quarry: { seen: 'x', right: -2 } }, wire: 5 }));
+  loadYard(); ok(!YARD.sys.nope && levelOf('quarry') === 0 && YARD.wire.tries === 0, 'bad saved state is cleaned on load');
+  resetYard(); ok(metCount() === 0, 'reset clears the service log');
+  return n;
+}

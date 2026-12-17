@@ -1,0 +1,164 @@
+// The Integration Yard: walking off an east road end takes you in; props never overlap; Dex, the wagons and the
+// Switch House respond; Wire It Up and Log Detective play to a result and fill the service log; the World Map and
+// Career > Systems show it; walking off the left edge brings you back to the same east road; Back to HQ gets you out.
+// Desktop and phone.   node tests/world/yard.mjs [--no-build] [--shots]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
+const SHOTS = process.argv.includes('--shots');
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+  console.log(`--- ${vp.name}`);
+  const page = await browser.newPage();
+  await page.setViewport(vp);
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setRequestInterception(true);
+  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
+  await sleep(600);
+
+  const snap = () => page.evaluate(() => {
+    const w = window.__world, sc = w.game?.scene;
+    return { mode: w.mode, cityState: w.city?.state, cityActive: sc?.isActive('City'), zone: sc?.isActive('Zone'), zoneId: w.zone?.zoneId || null,
+      inZone: document.body.classList.contains('in-zone'), sheet: document.querySelector('#round .rd-sheet .top b')?.textContent || null,
+      iris: !!w.hud?.irisClosed, px: w.city?.player?.x, py: w.city?.player?.y };
+  });
+  const waitFor = async (pred, ms = 7000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
+  const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
+  const click = (sel) => page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sel);
+
+  // 1. the east road takes you into the Yard
+  const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(c.edgeEnds && e.x * 16 - 40, e.y * 16 + 6); return { x: e.x * 16, y: e.y * 16 + 6 }; });
+  await page.keyboard.down('ArrowRight');
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowRight');
+  check(s.mode === 'zone' && s.zoneId === 'yard', 'walking off the east road enters the Integration Yard');
+  check(s.inZone, 'body marked in-zone (minimap hidden)');
+  await sleep(500);
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-arrive.png` });
+
+  // 2. layout: props never touch; nothing on the path or tracks; nothing inside the Switch House or under a wagon
+  const lay = await page.evaluate(() => {
+    const z = window.__world.zone, ps = z.props, T = 16, bad = [];
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
+    const onBad = ps.filter(p => ['path', 'road'].includes(z.ground?.[p.ty]?.[p.tx])).map(p => `${p.name}@${p.tx},${p.ty}`);
+    const h = z.house;
+    const inHouse = ps.filter(p => p.x > h.left - 8 && p.x < h.left + h.w + 8 && p.y > h.top + 20 && p.y < h.top + h.h + 10).map(p => p.name);
+    const nearWagon = ps.filter(p => z.wagons.some(w => Math.abs(p.x - w.door.x) < w.w / 2 + 10 && p.y > w.door.y - 26 && p.y < w.door.y + 18)).map(p => `${p.name}@${p.tx},${p.ty}`);
+    const nearDex = ps.filter(p => Math.abs(p.x - z.dex.s.x) < 20 && Math.abs(p.y - z.dex.s.y) < 16).map(p => p.name);
+    return { n: ps.length, bad, onBad, inHouse, nearWagon, nearDex, wagons: z.wagons.length, lit: z.wagons.filter(w => w.lit).length };
+  });
+  check(lay.n > 20 && lay.bad.length === 0, `Yard props never touch (${lay.n} props)${lay.bad.length ? ': ' + lay.bad.slice(0, 3).join('; ') : ''}`);
+  check(lay.onBad.length === 0, `no prop on the path or the tracks${lay.onBad.length ? ': ' + lay.onBad.join(', ') : ''}`);
+  check(lay.inHouse.length === 0 && lay.nearWagon.length === 0 && lay.nearDex.length === 0, `nothing overlaps the Switch House, a wagon or Dex${[...lay.inHouse, ...lay.nearWagon, ...lay.nearDex].join(', ')}`);
+  check(lay.wagons === 9 && lay.lit === 0, 'nine wagons, all unlit before you have met any system');
+
+  // 3. you can walk in from the path (nothing blocks the way to the Switch House)
+  const x0 = await page.evaluate(() => window.__world.zone.player.x);
+  await page.keyboard.down('ArrowRight'); await sleep(1400); await page.keyboard.up('ArrowRight'); await sleep(150);
+  const x1 = await page.evaluate(() => window.__world.zone.player.x);
+  check(x1 - x0 > 60, `walking right from the path moves you into the yard (${Math.round(x1 - x0)} px)`);
+
+  // 4. Dex, a wagon and the Switch House door respond
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.dex.stand.x, z.dex.stand.y); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'dex'), 'Dex can be talked to');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(200);
+  const dexSays = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'); return b ? b.textContent : ''; });
+  check(/Dex/.test(dexSays) && dexSays.length > 30, `Dex answers in a speech bubble beside him (${dexSays.slice(0, 50)})`);
+  await page.evaluate(() => { const z = window.__world.zone, w = z.wagons[3]; z.player.body.reset(w.door.x, w.door.y + 12); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'wagon'), 'standing at a wagon selects it');
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.house.door.x, z.house.door.y + 12); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'house'), 'standing at the Switch House door selects it');
+  if (SHOTS) { await sleep(600); await page.screenshot({ path: `/tmp/yard-${vp.name}-door.png` }); }
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.sheet === 'Integration Yard', 2000);
+  check(s.sheet === 'Integration Yard', 'the door opens the Integration Yard sheet');
+  check(await page.evaluate(() => document.querySelectorAll('#round [data-game]').length === 2), 'two games to pick from');
+
+  // 5. Wire It Up: pick a plan for each socket, run it, get a result
+  await click('#round [data-game="wire"]'); await sleep(200);
+  check(await page.evaluate(() => document.querySelectorAll('#round .yd-sock').length === 4 && document.querySelector('#round #ydRun')?.disabled), 'four sockets, and Run waits for every pick');
+  for (let i = 0; i < 4; i++) { await click(`#round [data-s="${i}"][data-p="0"]`); await sleep(80); }
+  check(await page.evaluate(() => !document.querySelector('#round #ydRun')?.disabled), 'Run is ready once each socket has a plan');
+  await click('#round #ydRun'); await sleep(300);
+  const wire = await page.evaluate(() => ({ title: document.querySelector('#round .yd-res .cr-title')?.textContent || '', reveals: document.querySelectorAll('#round .yd-sock .cr-rev').length }));
+  check(/lines hold/.test(wire.title) && wire.reveals === 4, `Run it shows each line and a result (${wire.title})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-wire.png` });
+  await sleep(200);
+  const lit = await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length);
+  check(lit === 4, `the four systems you met light their wagons (${lit})`);
+  await click('#round [data-back]'); await sleep(150);
+
+  // 6. Log Detective: line, then fix, three times
+  await click('#round [data-game="logs"]'); await sleep(200);
+  check(await page.evaluate(() => document.querySelectorAll('#round .yd-line').length >= 5 && !document.querySelector('#round [data-fix]')), 'a log shows its lines, and the fixes wait for a line');
+  for (let k = 0; k < 3; k++) {
+    await click('#round [data-line="2"]'); await sleep(100);
+    await click('#round [data-fix="0"]'); await sleep(120);
+    if (k === 0) check(await page.evaluate(() => !!document.querySelector('#round .cr-rev')), 'picking a line and a fix shows the answer and why');
+    await click('#round #ydNext'); await sleep(150);
+  }
+  const logs = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
+  check(/logs solved/.test(logs), `three logs end in a result (${logs})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-logs.png` });
+
+  // 7. the service log in Career > Systems
+  await click('#round [data-back]'); await sleep(120);
+  await click('#round [data-log]'); await sleep(250);
+  const svc = await page.evaluate(() => ({ n: document.querySelectorAll('#round .yd-svc').length, met: document.querySelectorAll('#round .yd-svc:not(.unmet)').length }));
+  check(svc.n === 9 && svc.met >= 4, `Career > Systems lists nine systems, ${svc.met} met`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-systems.png` });
+  await closeSheet(); await sleep(200);
+
+  // 8. M opens the World Map with the Yard marked
+  await page.keyboard.press('m'); await sleep(250);
+  check(await page.evaluate(() => [...document.querySelectorAll('#round .wm-cell.open')].some(c => /Integration Yard/.test(c.textContent) && /You are here/.test(c.textContent))), 'M in the Yard opens the World Map, marked "You are here"');
+  await closeSheet(); await sleep(200);
+
+  // 9. walk off the left edge: back on the same east road
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(30, 14 * 16 + 10); });
+  await page.keyboard.down('ArrowLeft');
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowLeft');
+  check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Yard\'s left edge returns to the city');
+  check(s.px > 72 * 16 - 90 && Math.abs(s.py - exit.y) < 40, `you come back on the east road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
+  await sleep(1400);
+  s = await snap();
+  check(s.mode === 'city' && !s.zone, 'arriving does not bounce you straight back out');
+
+  // 10. Back to HQ from inside the Yard
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(e.x * 16 - 30, e.y * 16 + 6); });
+  await page.keyboard.down('ArrowRight');
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  await page.keyboard.up('ArrowRight');
+  check(s.zoneId === 'yard', 'entered the Yard again');
+  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length >= 4), 'lit wagons stay lit on the next visit');
+  await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
+  await click('[data-a="hq"]');
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Yard puts you in the city');
+
+  check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+  await page.close();
+}
+await browser.close();
+console.log(fails ? `\n${fails} failure(s)` : '\nall yard checks passed');
+process.exit(fails ? 1 : 0);

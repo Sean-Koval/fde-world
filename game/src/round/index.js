@@ -17,6 +17,7 @@ import { openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
 import { openTower } from './tower.js';
 import { openWorldMap } from './worldmap.js';
+import { openYard } from './yard.js';
 import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
@@ -52,6 +53,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:learn', p => C.learn(p && p.lesson));
   bus.on('hud:tower', () => C.tower());
   bus.on('hud:worldmap', () => C.worldMap());
+  bus.on('hud:yard', () => C.yardSheet());
   bus.on('hud:setting', p => { if (p && p.k === 'hints' && ['easy', 'hard'].includes(p.v)) C.setSetting('hints', p.v); });
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
@@ -417,6 +419,7 @@ function makeController(root) {
     career(tab) { openCareer(C, tab); },
     tower() { openTower(C); },
     worldMap() { openWorldMap(C); },
+    yardSheet() { openYard(C); },
     enter(sid) { C.onEnter(sid); },
     learn(id) { openLearn(C, id); },
     startGuided() { startGuided(C); },

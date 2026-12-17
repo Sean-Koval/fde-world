@@ -14,8 +14,9 @@ import { $, $$, sfx, fx, icon, whenToastsDone } from './dom.js';
 import { profileHTML, bindProfile, teamHTML, bindTeam } from './team.js';
 import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile } from '../core/profile.js';
+import { serviceLogHTML } from './yard.js';
 
-export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['skills', 'Skills'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
+export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
 const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane'], ['public sector', 'Civic center']];
 const vcls = v => /strong hire/i.test(v) ? 'g2' : /^hire/i.test(v) ? 'g1' : /lean hire/i.test(v) ? 'm' : v ? 'b' : '';
 const lvBar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -57,6 +58,7 @@ function redrawBody(C, tab) {
 }
 function tabHTML(C, tab) {
   if (tab === 'skills') return skillsHTML();
+  if (tab === 'systems') return serviceLogHTML();
   if (tab === 'history') return historyHTML(C);
   if (tab === 'drills') return drillsHTML(C);
   if (tab === 'save') return saveHTML(C);
@@ -128,7 +130,7 @@ function skillsHTML() {
   return `<p class="mute sm">Levels come from your debrief scores (recent rounds count most) and your drills. ${seen ? `${seen} of ${map.length} skills have evidence.` : 'Play a round or a drill to light these up.'}</p>
     ${areas.map(a => `<h2>${esc(a)}</h2>${map.filter(s => s.area === a).map(s => `<div class="cr-skill"><div class="cr-skt"><b>${esc(s.label)}</b>${lvBar(s.level)}</div>
       <div class="mute sm">${s.level ? `${LEVELS[s.level]} · ${fmt(s.mean)} avg over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ' · rising' : s.trend < -0.2 ? ' · slipping' : ''}` : LEVELS[0]}</div>
-      ${s.level && s.level < 4 ? `<div class="sm cr-hint">${esc(s.hint)}</div>` : ''}${s.drill && (!s.level || s.level < 5) ? `<button class="btn ghost sm" data-drill="${s.drill}">Drill it · 5 min</button>` : ''}</div>`).join('')}`).join('')}`;
+      ${s.level && s.level < 4 ? `<div class="sm cr-hint">${esc(s.hint)}</div>` : ''}${s.yard ? `<div class="mute sm">Practice at the Integration Yard, past the east end of the city's roads.</div>` : s.drill && (!s.level || s.level < 5) ? `<button class="btn ghost sm" data-drill="${s.drill}">Drill it · 5 min</button>` : ''}</div>`).join('')}`).join('')}`;
 }
 
 /* ---------- history ---------- */
