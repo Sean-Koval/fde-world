@@ -52,3 +52,30 @@
 .yd-lvl.l2 { background: #2f5d78; } .yd-lvl.l3 { background: #3f7a4f; } .yd-lvl.l4 { background: #b8902e; color: #0b0c14; }
 .yd-card { color: #f2c14e; }
 .reveal .yd-card { color: #7a5a08; }
+/* Wire It Up: one system at a time, then the board runs line by line */
+.yd-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.rd .yd-step { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 6px; border-radius: 5px; border: 1px solid #ffffff22; background: #ffffff0a; color: inherit; font: 12px/1.2 inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.yd-step.now { border-color: #f2c14e; background: rgba(242,193,78,.14); }
+.yd-plug { flex: 0 0 10px; height: 10px; border-radius: 2px; border: 2px solid #6b6f88; }
+.yd-step.set .yd-plug { background: #7fa8e8; border-color: #7fa8e8; }
+.yd-quote { margin-top: 8px; padding: 6px 8px; border-left: 3px solid #f2c14e; background: rgba(242,193,78,.1); border-radius: 4px; font-size: 14px; }
+.yd-runs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.yd-run { padding: 6px 8px; border-radius: 6px; background: #0b0d14; border: 1px solid #2c3046; }
+.yd-runl { display: flex; align-items: center; gap: 6px; font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.yd-node { flex: 0 0 auto; padding: 3px 6px; border-radius: 4px; background: #23263a; color: #d8dbe8; }
+.yd-node.sys { max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yd-cable { flex: 1; height: 4px; border-radius: 2px; background: #2c3046; overflow: hidden; }
+.yd-cable i { display: block; height: 100%; width: 0; background: #7fa8e8; animation: yd-flow .5s ease-out var(--d, 0s) forwards; }
+.yd-run.ok .yd-cable i { animation-name: yd-flow, yd-ok; animation-duration: .5s, .3s; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
+.yd-run.no .yd-cable i { animation-name: yd-flow-half, yd-no; animation-duration: .5s, .3s; animation-delay: var(--d, 0s), calc(var(--d, 0s) + .5s); }
+.yd-stamp { flex: 0 0 auto; padding: 3px 6px; border-radius: 3px; font: 10px/1 var(--pixel, monospace); opacity: 0; animation: yd-in .2s ease-out calc(var(--d, 0s) + .55s) forwards; }
+.yd-run.ok .yd-stamp { background: #6cc48a; color: #0b0c14; } .yd-run.no .yd-stamp { background: #e06e5a; color: #0b0c14; }
+.yd-why { margin-top: 4px; color: #d8dbe8; } .yd-why summary { cursor: pointer; color: #9aa0b8; } .yd-why p { margin: 4px 0; }
+@keyframes yd-flow { to { width: 100%; } }
+@keyframes yd-flow-half { to { width: 55%; } }
+@keyframes yd-ok { to { background: #6cc48a; } }
+@keyframes yd-no { to { background: #e06e5a; } }
+@keyframes yd-in { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .yd-cable i, .yd-stamp { animation-duration: .01s !important; animation-delay: 0s !important; } }
+.yd-calm .yd-cable i, .yd-calm .yd-stamp { animation-duration: .01s !important; animation-delay: 0s !important; }
+@media (max-width: 520px) { .yd-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

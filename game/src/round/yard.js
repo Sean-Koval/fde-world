@@ -7,9 +7,10 @@ import './yard.css';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
-import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
+import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, WIRE_ASKS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
   wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed } from '../core/yard.js';
 import { $, $$, sfx, fx } from './dom.js';
+import { SET } from '../core/settings.js';
 
 const TITLE = 'Integration Yard';
 // Test hook: the page tests read the current log's answer from here (the answers are in the page code anyway).
@@ -31,7 +32,7 @@ function menuHTML() {
   const stat = (g, n) => g.tries ? `Best ${g.best} of ${n}${g.clears ? ` · cleared ${g.clears} time${g.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet';
   return `<p class="sm">Every customer runs on systems you didn't build. Each one here is fictional, and each has a quirk that bites when you connect it the obvious way. ${esc(yardLine())}</p>
     <div class="yd-games">
-      <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
+      <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. You have time to ask the customer about ${WIRE_ASKS} of them. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
         <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span></div></div>
       <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong. Find the line where it first broke, not the loudest error, then pick the fix. You can change either until you check. ${LOG_CLEAR} of ${LOG_N} clears it, and each log earns up to three stars.</p>
         <div class="row"><button class="btn sm" data-game="logs">Start</button><span class="mute sm">${esc(stat(l, LOG_N))}</span>${l.tries ? `<span class="mute sm">Best ${starRow(l.stars, LOG_N * 3)}</span>` : ''}</div></div>
@@ -42,50 +43,81 @@ function menuHTML() {
 function bindMenu(C, pane) {
   $$('[data-game]', pane).forEach(b => b.onclick = () => {
     const g = b.dataset.game; sfx('door');
-    C.yard = g === 'wire' ? { game: 'wire', seed: newSeed(), picks: Array(WIRE_N).fill(null), out: null } : { game: 'logs', seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null };
+    C.yard = g === 'wire' ? newWire() : { game: 'logs', seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null };
     openYard(C);
   });
   const lg = $('[data-log]', pane); if (lg) lg.onclick = () => { sfx('paper'); C.career('systems'); };
 }
 
 /* ---------- Wire It Up ---------- */
+// One system at a time: read the job, maybe ask the customer (two questions a board), pick a plan. Then run the board.
+const newWire = () => ({ game: 'wire', seed: newSeed(), picks: Array(WIRE_N).fill(null), i: 0, asked: [], out: null });
 function wireHTML(st) {
   const board = wireBoard(st.seed), out = st.out;
-  const sockets = board.map((b, i) => {
-    const r = out && out.res[i];
-    const opts = b.plans.map((p, k) => {
-      let cls = st.picks[i] === k ? 'sel' : '';
-      if (r) cls = k === b.answer ? 'right' : k === st.picks[i] ? 'pick wrong' : '';
-      return `<button data-s="${i}" data-p="${k}" class="${cls}"${r ? ' disabled' : ''} aria-pressed="${st.picks[i] === k}">${esc(p)}</button>`;
-    }).join('');
-    return `<div class="yd-sock${r ? (r.ok ? ' ok' : ' no') : ''}"><div class="yd-wire" aria-hidden="true"><i></i></div><div class="yd-body">
+  if (out) {
+    const rows = out.res.map((r, i) => `<div class="yd-run${r.ok ? ' ok' : ' no'}" style="--d:${i * 0.45}s">
+        <div class="yd-runl"><span class="yd-node">Agent</span><span class="yd-cable" aria-hidden="true"><i></i></span><span class="yd-node sys">${esc(r.name)}</span><span class="yd-stamp">${r.ok ? 'Holds' : 'Breaks'}</span></div>
+        <details class="yd-why"${r.ok ? '' : ' open'}><summary class="sm">${r.ok ? 'Why it holds' : 'What bit you'}</summary>
+          ${r.ok ? '' : `<p class="sm"><b>You wired:</b> ${esc(r.pickedText)}</p>`}
+          <p class="sm"><b>${r.ok ? 'You wired' : 'It needed'}:</b> ${esc(r.answerText)}</p>
+          <p class="sm"><b>The quirk:</b> ${esc(r.quirk)} ${esc(r.why)}</p>
+          <p class="sm yd-card"><b>Pattern:</b> ${esc(r.card)}</p>${st.asked.includes(i) ? '<p class="mute sm">You asked the customer about this one.</p>' : ''}</details></div>`).join('');
+    return `<div class="cr-card yd-res ${out.cleared ? 'ok' : ''}"><div class="cr-title">${out.cleared ? 'Board cleared' : 'Not yet'}: ${out.right} of ${out.total} lines hold</div>
+      <div class="mute sm">${out.cleared ? 'The systems you wired right go in your service log as used.' : `${WIRE_CLEAR} of ${WIRE_N} clears it. Each red line says what bit you.`}</div></div>
+      <div class="yd-runs${SET.reducedMotion ? ' yd-calm' : ''}">${rows}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" data-again>New board</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
+  }
+  const i = st.i, b = board[i], left = WIRE_ASKS - st.asked.length, asked = st.asked.includes(i);
+  const steps = board.map((x, k) => `<button class="yd-step${k === i ? ' now' : ''}${st.picks[k] != null ? ' set' : ''}" data-go="${k}" aria-current="${k === i}"><span class="yd-plug" aria-hidden="true"></span>${esc(x.name)}</button>`).join('');
+  const opts = b.plans.map((p, k) => `<button data-s="${i}" data-p="${k}" class="${st.picks[i] === k ? 'sel' : ''}" aria-pressed="${st.picks[i] === k}"><span class="yd-key">${k + 1}</span>${esc(p)}</button>`).join('');
+  const ask = asked ? `<div class="yd-quote"><b>${esc(b.ask.who)}:</b> "${esc(b.ask.says)}"</div>`
+    : `<div class="row yd-ask"><button class="btn ghost sm" data-ask${left ? '' : ' disabled'}>Ask the customer first</button><span class="mute sm">${left ? `${left} of ${WIRE_ASKS} questions left this board` : 'No questions left this board'}</span></div>`;
+  const ready = st.picks.every(p => p != null), last = i === board.length - 1;
+  const next = !last ? `<button class="btn${st.picks[i] != null && !ready ? '' : ' ghost sm'}" data-next>Next system</button>` : '';
+  return `<div class="yd-steps">${steps}</div>
+    <div class="cr-card yd-sock"><div class="yd-body">
+      <div class="cr-tag">System ${i + 1} of ${board.length}</div>
       <div class="yd-sys"><b>${esc(b.name)}</b><span class="mute sm">${esc(b.kind)}</span></div>
-      <p class="sm yd-job"><b>Job:</b> ${esc(b.job)}</p>
-      <div class="opts2 cr-opts">${opts}</div>
-      ${r ? `<div class="reveal cr-rev ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? 'Holds.' : 'Breaks.'}</b> The quirk: ${esc(r.quirk)} ${esc(r.why)}</div>` : ''}</div></div>`;
-  }).join('');
-  const ready = st.picks.every(p => p != null);
-  const head = out ? `<div class="cr-card yd-res ${out.cleared ? 'ok' : ''}"><div class="cr-title">${out.cleared ? 'Board cleared' : 'Not yet'}: ${out.right} of ${out.total} lines hold</div>
-      <div class="mute sm">${out.cleared ? 'The systems you wired right go in your service log as used.' : `${WIRE_CLEAR} of ${WIRE_N} clears it. Each red line says what bit you.`}</div></div>`
-    : `<p class="sm">Pick one plan for each system, then run it. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>`;
-  const foot = out ? '<button class="btn" data-again>New board</button><button class="btn ghost sm" data-back>Back to the yard</button>'
-    : `<button class="btn" id="ydRun"${ready ? '' : ' disabled'}>Run it</button><button class="btn ghost sm" data-back>Leave the board</button>`;
-  return `${head}<div class="yd-board">${sockets}</div><div class="row" style="margin-top:10px">${foot}</div>`;
+      <p class="sm yd-job"><b>Job:</b> ${esc(b.job)}</p>${ask}
+      <p class="sm" style="margin:8px 0 4px"><b>How do you connect it?</b></p>
+      <div class="opts2 cr-opts">${opts}</div></div></div>
+    <div class="row" style="margin-top:10px">${next}<button class="btn${ready ? '' : ' ghost sm'}" id="ydRun"${ready ? '' : ' disabled'}>Run it</button><button class="btn ghost sm" data-back>Leave the board</button></div>`;
 }
 function bindWire(C, pane) {
   const st = C.yard;
-  $$('[data-p]', pane).forEach(b => b.onclick = () => { if (st.out) return; st.picks[+b.dataset.s] = +b.dataset.p; sfx('click'); openYard(C); });
+  if (st.out) { bindFoot(C, pane, 'wire'); return; }
+  const board = wireBoard(st.seed);
+  const redraw = (sel) => { openYard(C); const p = $('#round .rd-sheet .pane'); const el = p && sel ? $(sel, p) : null; if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } };
+  const go = (k) => { if (k < 0 || k >= board.length) return; st.i = k; sfx('click'); redraw(`[data-go="${k}"]`); };
+  // Picking a plan moves you on to the next system that still needs one.
+  const pick = (k) => {
+    if (!(k >= 0 && k < 3)) return;
+    st.picks[st.i] = k; sfx('click');
+    const nxt = st.picks.findIndex((p, j) => p == null && j > st.i);
+    if (nxt >= 0) { st.i = nxt; redraw(`[data-go="${nxt}"]`); } else redraw(st.picks.every(p => p != null) ? '#ydRun' : `[data-p="${k}"]`);
+  };
+  $$('[data-p]', pane).forEach(b => b.onclick = () => pick(+b.dataset.p));
+  $$('[data-go]', pane).forEach(b => b.onclick = () => go(+b.dataset.go));
+  const nx = $('[data-next]', pane); if (nx) nx.onclick = () => go(st.i + 1);
+  const ak = $('[data-ask]', pane);
+  if (ak) ak.onclick = () => { if (st.asked.length >= WIRE_ASKS || st.asked.includes(st.i)) return; st.asked.push(st.i); sfx('paper'); redraw('[data-p="0"]'); };
+  pane.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-3]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(st.i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(st.i - 1); }
+  };
   const run = $('#ydRun', pane);
   if (run) run.onclick = () => {
     if (!st.picks.every(p => p != null) || st.out) return;
     st.out = finishWire(st.seed, st.picks); syncSoon(); bus.emit('yard:progress', {});
-    sfx(st.out.cleared ? 'success' : 'fail'); if (st.out.cleared) fx('confetti');
+    sfx(st.out.cleared ? 'success' : 'fail'); if (st.out.cleared) setTimeout(() => fx('confetti'), 450 * WIRE_N);
     openYard(C);
   };
   bindFoot(C, pane, 'wire');
 }
 function bindFoot(C, pane, game) {
-  const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.yard = game === 'wire' ? { game, seed: newSeed(), picks: Array(WIRE_N).fill(null), out: null } : { game, seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null }; openYard(C); };
+  const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.yard = game === 'wire' ? newWire() : { game, seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null }; openYard(C); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.yard = null; openYard(C); };
 }
 

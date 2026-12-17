@@ -98,12 +98,25 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 5. Wire It Up: pick a plan for each socket, run it, get a result
   await click('#round [data-game="wire"]'); await sleep(200);
-  check(await page.evaluate(() => document.querySelectorAll('#round .yd-sock').length === 4 && document.querySelector('#round #ydRun')?.disabled), 'four sockets, and Run waits for every pick');
-  for (let i = 0; i < 4; i++) { await click(`#round [data-s="${i}"][data-p="0"]`); await sleep(80); }
-  check(await page.evaluate(() => !document.querySelector('#round #ydRun')?.disabled), 'Run is ready once each socket has a plan');
+  check(await page.evaluate(() => document.querySelectorAll('#round .yd-step').length === 4 && document.querySelectorAll('#round [data-p]').length === 3 && document.querySelector('#round #ydRun')?.disabled), 'four systems shown one at a time, and Run waits for every pick');
+  // two questions to the customer per board: each shows that system's answer; the third is not available
+  for (let i = 0; i < 3; i++) {
+    const before = await page.evaluate(() => window.__round.yard.asked.length);
+    const btn = await page.evaluate(() => { const b = document.querySelector('#round [data-ask]'); return b ? !b.disabled : null; });
+    if (i < 2) {
+      await click('#round [data-ask]'); await sleep(120);
+      const q = await page.evaluate(() => { const st = window.__round.yard, b = window.__yard.wireBoard(st.seed)[st.i]; return { shown: document.querySelector('#round .yd-quote')?.textContent || '', says: b.ask.says, asked: st.asked.length }; });
+      check(btn === true && q.shown.includes(q.says) && q.asked === before + 1, `asking the customer shows their answer (question ${i + 1} of 2)`);
+    } else check(btn === false, 'a third question is not available on the same board');
+    await click('#round [data-next]'); await sleep(120);
+  }
+  // picking a plan moves on to the next system; the steps above jump back
+  await click('#round [data-go="0"]'); await sleep(120);
+  for (let i = 0; i < 4; i++) { const at = await page.evaluate(() => window.__round.yard.i); check(at === i, `after a pick you are on system ${i + 1} (${at + 1})`); await click(`#round [data-p="0"]`); await sleep(120); }
+  check(await page.evaluate(() => window.__round.yard.picks.every(p => p === 0) && !document.querySelector('#round #ydRun')?.disabled), 'Run is ready once each system has a plan');
   await click('#round #ydRun'); await sleep(300);
-  const wire = await page.evaluate(() => ({ title: document.querySelector('#round .yd-res .cr-title')?.textContent || '', reveals: document.querySelectorAll('#round .yd-sock .cr-rev').length }));
-  check(/lines hold/.test(wire.title) && wire.reveals === 4, `Run it shows each line and a result (${wire.title})`);
+  const wire = await page.evaluate(() => ({ title: document.querySelector('#round .yd-res .cr-title')?.textContent || '', rows: document.querySelectorAll('#round .yd-run').length, open: document.querySelectorAll('#round .yd-run.no details[open]').length, no: document.querySelectorAll('#round .yd-run.no').length }));
+  check(/lines hold/.test(wire.title) && wire.rows === 4 && wire.open === wire.no, `Run it shows each line, with what bit you open on each broken one (${wire.title})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-wire.png` });
   await sleep(200);
   const lit = await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length);
