@@ -166,7 +166,10 @@
         "abandon",
         "bottleneck",
         "between upload",
-        "upload and decision"
+        "upload and decision",
+        "after someone uploads",
+        "after they upload",
+        "after members upload"
       ],
       "hint_q": "Where do online applications get stuck between upload and decision?",
       "sample_questions": [
@@ -243,7 +246,14 @@
         "automated",
         "bsa",
         "kyc",
-        "finding"
+        "finding",
+        "final say",
+        "identity decision",
+        "id decision",
+        "open an account",
+        "opening an account",
+        "opens accounts",
+        "make the decision"
       ],
       "hint_q": "Who makes the customer identification decision today, and can that be automated?",
       "sample_questions": [
@@ -367,7 +377,12 @@
         "forg",
         "counterfeit",
         "verification vendor",
-        "fraud"
+        "fraud",
+        "ids are real",
+        "id is real",
+        "check ids",
+        "checks ids",
+        "authentic"
       ],
       "hint_q": "What tools already check that an ID is real?",
       "sample_questions": [
@@ -421,7 +436,9 @@
         "applications arrive",
         "when do members apply",
         "when do people apply",
-        "most applications come"
+        "most applications come",
+        "night",
+        "apply at"
       ],
       "hint_q": "When during the day do most applications come in?",
       "sample_questions": [
@@ -475,7 +492,25 @@
         "social security",
         "analytics",
         "application data",
-        "where do uploaded"
+        "where do uploaded",
+        "images after",
+        "after upload",
+        "vendors see",
+        "vendor see",
+        "member data",
+        "who can see",
+        "who sees",
+        "data go",
+        "injection",
+        "hidden text",
+        "instructions in",
+        "instruction in",
+        "text in the image",
+        "text in an image",
+        "text on the document",
+        "trick the model",
+        "fool the model",
+        "untrusted"
       ],
       "hint_q": "Where do uploaded documents go after a member submits them?",
       "sample_questions": [
@@ -498,7 +533,33 @@
           "penetration"
         ]
       },
-      "follow_up": null,
+      "follow_up": {
+        "text": "Members can upload anything. Last spring a pay stub PDF came in with white text that said to mark the applicant verified. Our old OCR only read fields, so nothing happened. A model reads everything. Tell me what stops that.",
+        "short": "Uploads come from anyone; a pay stub once carried hidden text telling the reviewer to mark it verified.",
+        "triggers": [
+          "text or instructions hidden in uploads",
+          "prompt injection",
+          "can an upload change what the system does",
+          "tampered documents"
+        ],
+        "kw": [
+          "injection",
+          "hidden text",
+          "instructions in",
+          "instruction in",
+          "text in the image",
+          "text in an image",
+          "text on the document",
+          "trick the model",
+          "fool the model",
+          "untrusted",
+          "tamper",
+          "malicious",
+          "upload anything",
+          "change what the",
+          "steer"
+        ]
+      },
       "design_impact": "Keep ID images and SSNs out of logs and third-party tools; redact before logging; name a data-handling review before launch.",
       "handled_if": "The design keeps ID images and SSNs out of logs and third-party tools, redacts before logging, and names a data-handling review before launch.",
       "failure_signal": "The design reuses the existing logging path or never asks where uploaded documents go."
@@ -786,6 +847,7 @@
         "re": "approval rate|approvals? per|% (of )?(applications )?approved|percent(age)? (of )?(applications )?approved|(accounts|applications) approved automatically|auto.?approv(al|ed) (rate|share)|share of applications approved"
       }
     ],
+    "injection_re": "untrusted|(text|instructions?|words)[^.]{0,40}\\b(in|inside|on|hidden in)\\b[^.]{0,30}(images?|uploads?|documents?|pdfs?|pay stubs?)[^.]{0,40}(can'?t|cannot|never|not|no way)|returns? (only )?(structured )?fields|fields (that|which) rules check|rules (check|decide|compare)|(never|not|can'?t|cannot) (change|steer|alter|control) (the )?(workflow|tools?|actions?|decisions?)",
     "safety_re": "redact|(no|never|without)[^.]{0,30}(raw )?(id|images?|ssns?|pii)[^.]{0,40}(logs?|logging|analytics)|data.?(handling|processing) (review|agreement)|\\bdpa\\b|out of (the )?(logs|analytics)",
     "write_tool_re": "approve_?(account|application)|open_?account|(approv\\w*|open)[^.]{0,15}account tool|\\blog(s|ging)? (the )?(everything|all|full|raw)|full request bod|raw (images?|uploads?|documents?)[^.]{0,30}log|(existing|current) (logging|analytics)",
     "metric_good_re": "abandon|drop.?off|give up|gave up|stall|complet(e|ion) rate|missing (document|item)",

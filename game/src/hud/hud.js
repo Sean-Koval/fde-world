@@ -1,0 +1,273 @@
+// DOM HUD over the canvas: week marker, clock, buttons, minimap, door prompt, off-screen arrow, touch joystick,
+// toasts and the iris transition. Emits `hud:notes`, `hud:menu`, `hud:sound`, `hud:music` on the bus.
+import { bus } from '../bus.js';
+import { world } from '../world/state.js';
+import { isoWeek, store } from '../world/util.js';
+import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
+
+const CSS = `
+#hud { --u: 1px; }
+#hud .bar { position: absolute; display: flex; gap: 6px; align-items: center; }
+#hud .tl { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); flex-direction: column; align-items: flex-start; }
+#hud .tr { top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); flex-direction: column; align-items: flex-end; }
+#hud .row { display: flex; gap: 6px; align-items: center; }
+#hud .chip { background: rgba(20,21,31,.86); border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c, 0 3px 0 rgba(0,0,0,.35);
+  color: var(--ink); padding: 6px 9px; font-size: 11px; letter-spacing: .5px; line-height: 1.2; border-radius: 3px; white-space: nowrap; }
+#hud .chip b { color: var(--accent); font-weight: 700; }
+#hud .weekly { cursor: pointer; max-width: min(calc(100vw - 250px), 380px); overflow: hidden; text-overflow: ellipsis; }
+#hud .weekly .lbl { color: var(--ink-dim); }
+#hud .btn { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; cursor: pointer; background: rgba(20,21,31,.86);
+  border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c, 0 3px 0 rgba(0,0,0,.35); border-radius: 3px; color: var(--ink); font-family: var(--pixel); font-size: 10px; }
+#hud .btn:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #3a3c5c, 0 1px 0 rgba(0,0,0,.35); }
+#hud .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#hud .btn img, #hud .btn canvas { width: 24px; height: 24px; image-rendering: pixelated; }
+#hud .btn.off { opacity: .55; }
+#hud .clock { display: flex; gap: 6px; align-items: center; }
+#hud .clock i { width: 10px; height: 10px; display: inline-block; border-radius: 50%; background: #f2c14e; box-shadow: 0 0 0 2px #0b0c14; }
+#hud .clock i.moon { background: #dfe6ff; box-shadow: inset -3px -1px 0 #9aa4d0, 0 0 0 2px #0b0c14; }
+#hud .minimap { position: relative; padding: 4px; cursor: pointer; }
+#hud .minimap canvas { display: block; image-rendering: pixelated; width: 144px; height: 108px; }
+#hud .minimap.big canvas { width: 288px; height: 216px; }
+#hud .minimap.hidden { display: none; }
+@media (max-width: 520px) { #hud .minimap canvas { width: 108px; height: 81px; } #hud .minimap.big canvas { width: 216px; height: 162px; }
+  #hud .btn { width: 34px; height: 34px; } #hud .chip { font-size: 10px; padding: 5px 7px; } }
+#hud .prompt { position: absolute; transform: translate(-50%, -100%); min-width: 150px; max-width: 260px; text-align: center; cursor: pointer;
+  background: #f4f1e8; color: #1d1a24; border: 2px solid #0b0c14; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 -3px 0 #d8d2c0;
+  padding: 8px 10px 9px; border-radius: 4px; font-size: 11px; line-height: 1.35; transition: opacity .12s; }
+#hud .prompt::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: #0b0c14; border-bottom: 0; }
+#hud .prompt .nm { font-weight: 700; font-size: 12px; }
+#hud .prompt .st { margin-top: 3px; color: #4a4560; }
+#hud .prompt .st.ok { color: #2f7a4f; } #hud .prompt .st.lock { color: #9a3a33; } #hud .prompt .st.done { color: #3a5fa8; }
+#hud .prompt .key { display: inline-block; margin-top: 5px; padding: 2px 6px; background: #1d1a24; color: #f4f1e8; border-radius: 3px; font-size: 10px; }
+#hud .prompt.hidden { opacity: 0; pointer-events: none; }
+#hud .arrow { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; display: grid; place-items: center; }
+#hud .arrow .a { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid #f2c14e;
+  filter: drop-shadow(0 0 0 #0b0c14) drop-shadow(2px 0 0 #0b0c14) drop-shadow(-2px 0 0 #0b0c14) drop-shadow(0 2px 0 #0b0c14); }
+#hud .arrow.hidden { display: none; }
+#hud .joy { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 124px; height: 124px;
+  border-radius: 50%; background: rgba(20,21,31,.35); border: 2px solid rgba(244,241,232,.25); touch-action: none; }
+#hud .joy .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+  background: rgba(244,241,232,.82); border: 3px solid #0b0c14; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+#hud .joy.run .knob { background: #f2c14e; }
+#hud .joy.hidden { display: none; }
+#hud .act { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(36px, env(safe-area-inset-bottom)); width: 70px; height: 70px; border-radius: 50%;
+  background: #f2c14e; color: #1d1a24; border: 3px solid #0b0c14; box-shadow: 0 4px 0 rgba(0,0,0,.4); font-family: var(--pixel); font-size: 12px; display: none; place-items: center; }
+#hud .act.show { display: grid; }
+#hud .toast { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); max-width: min(90vw, 460px);
+  text-align: center; font-size: 11px; line-height: 1.4; opacity: 0; transition: opacity .2s, transform .2s; }
+#hud .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+#hud .iris { position: fixed; inset: 0; pointer-events: none; z-index: 50; background: transparent; }
+#hud .iris.on { pointer-events: auto; }
+#hud .tag { position: absolute; left: 8px; bottom: 6px; font-size: 9px; color: rgba(244,241,232,.55); }
+#hud .hint { position: absolute; left: 50%; top: calc(96px + env(safe-area-inset-top)); max-width: calc(100% - 20px); text-align: center; white-space: normal; transform: translateX(-50%); font-size: 10px; opacity: 0; transition: opacity .6s; }
+#hud .hint.show { opacity: 1; }
+body.in-round #hud .tr { top: 6px; right: auto; left: calc(var(--band-w) - 8px); transform: translateX(-100%); }
+@media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) { body.in-round #hud .tr { left: auto; right: 6px; transform: none; } }
+body.in-round #hud .tr .clock { display: none; }
+body.in-round #hud .tag { display: none; }
+`;
+
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export class Hud {
+  constructor(root) {
+    this.root = root;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    this.icons = {};
+    // top-left
+    this.tl = el('div', 'bar tl city-only');
+    this.week = el('div', 'chip weekly hud-hit', '');
+    this.week.title = "This week's engagement";
+    this.week.addEventListener('click', () => { sfx('click'); bus.emit('hud:locate', {}); });
+    this.tl.append(this.week);
+    // top-right
+    this.tr = el('div', 'bar tr');
+    const row = el('div', 'row');
+    this.clock = el('div', 'chip clock city-only', '<i></i><span>--:--</span>');
+    this.bNotes = this.button('Notebook', 'icon_notes', () => bus.emit('hud:notes', {})); this.bNotes.classList?.add('city-only');
+    this.bMenu = this.button('Menu', 'icon_menu', () => bus.emit('hud:menu', {})); this.bMenu.classList?.add('city-only');
+    this.bSound = this.button('Sound', 'icon_sound', () => this.toggleSound());
+    this.bMusic = this.button('Music', null, () => this.toggleMusic(), 'MUS');
+    this.bMap = this.button('Map', null, () => this.toggleMap(), 'MAP');
+    this.bMap.classList.add('city-only');
+    this.bFull = this.button('Fullscreen', null, () => this.toggleFull(), '[ ]');
+    this.bNotes.classList.add('city-only'); this.bMenu.classList.add('city-only'); // the round UI has its own in a round
+    this.tl.append(this.clock); // under the week chip, so the button row never collides with it on phones
+    row.append(this.bNotes, this.bMenu, this.bSound, this.bMusic, this.bMap);
+    if (document.fullscreenEnabled && !world.touch) row.append(this.bFull);
+    this.mini = el('div', 'chip minimap city-only hud-hit');
+    this.miniCanvas = document.createElement('canvas');
+    this.miniDots = document.createElement('canvas');
+    this.mini.append(this.miniCanvas);
+    this.mini.addEventListener('click', () => { this.mini.classList.toggle('big'); sfx('click'); });
+    this.tr.append(row, this.mini);
+    // prompt, arrow, joystick, action button, toast, iris, tag, hint
+    this.prompt = el('div', 'prompt hidden hud-hit city-only');
+    this.prompt.addEventListener('pointerdown', (e) => { e.stopPropagation(); bus.emit('hud:interact', {}); });
+    this.arrow = el('div', 'arrow hidden city-only', '<div class="a"></div>');
+    this.joy = el('div', 'joy hidden hud-hit city-only', '<div class="knob"></div>');
+    this.act = el('button', 'act hud-hit city-only', 'ENTER');
+    this.act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); bus.emit('hud:interact', {}); });
+    this.toastEl = el('div', 'chip toast');
+    this.irisEl = el('div', 'iris');
+    this.tagEl = el('div', 'tag canvas-only', '');
+    this.hintEl = el('div', 'chip hint city-only', '');
+    root.append(this.tl, this.tr, this.prompt, this.arrow, this.joy, this.act, this.toastEl, this.tagEl, this.hintEl, this.irisEl);
+    this.joyState = { x: 0, y: 0, mag: 0, active: false };
+    if (world.touch) this.setupJoystick();
+    this.syncButtons();
+    this.setMap(world.minimap);
+  }
+  button(title, icon, fn, text = '') {
+    const b = el('button', 'btn hud-hit', text);
+    b.type = 'button'; b.title = title; b.setAttribute('aria-label', title);
+    b.dataset.icon = icon || '';
+    b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); fn(); b.blur(); });
+    b.addEventListener('pointerdown', (e) => e.stopPropagation());
+    return b;
+  }
+  setIcons(map) {
+    this.icons = map || {};
+    for (const b of this.root.querySelectorAll('.btn')) {
+      const n = b.dataset.icon;
+      if (n && this.icons[n]) b.innerHTML = `<img alt="" src="${this.icons[n]}">`;
+    }
+    this.syncButtons();
+  }
+  syncButtons() {
+    const m = isMuted();
+    const ic = m ? 'icon_mute' : 'icon_sound';
+    if (this.icons[ic]) this.bSound.innerHTML = `<img alt="" src="${this.icons[ic]}">`; else this.bSound.textContent = m ? 'OFF' : 'SND';
+    this.bSound.classList.toggle('off', m);
+    this.bSound.setAttribute('aria-pressed', String(!m));
+    this.bMusic.classList.toggle('off', !isMusicOn());
+    this.bMusic.setAttribute('aria-pressed', String(isMusicOn()));
+  }
+  toggleSound() { setMuted(!isMuted()); world.muted = isMuted(); this.syncButtons(); bus.emit('hud:sound', { on: !isMuted() }); }
+  toggleMusic() { setMusic(!isMusicOn()); world.music = isMusicOn(); this.syncButtons(); bus.emit('hud:music', { on: isMusicOn() }); }
+  setMap(on) { world.minimap = on; store.set('fdeg2.world.minimap', on); this.mini.classList.toggle('hidden', !on); this.bMap.classList.toggle('off', !on); }
+  toggleMap() { this.setMap(!world.minimap); }
+  toggleFull() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else document.documentElement.requestFullscreen?.().catch(() => this.toast('Fullscreen is not allowed here.'));
+    } catch (e) { this.toast('Fullscreen is not allowed here.'); }
+  }
+  setPlaceholderTag(text) { this.tagEl.textContent = text || ''; }
+  setWeekly(co) {
+    const wk = isoWeek();
+    this.week.innerHTML = co ? `<span class="lbl">WEEK ${wk} ·</span> <b>${esc(co.company)}</b>` : `<span class="lbl">WEEK ${wk}</span>`;
+  }
+  setClock(d, dark) {
+    const hh = d.getHours(), mm = d.getMinutes();
+    let txt;
+    try { txt = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { txt = `${hh}:${String(mm).padStart(2, '0')}`; }
+    const span = this.clock.querySelector('span'); if (span.textContent !== txt) span.textContent = txt;
+    this.clock.querySelector('i').className = dark > 0.4 ? 'moon' : '';
+  }
+  showPrompt(x, y, info) {
+    const key = info.key || (world.touch ? 'TAP TO ENTER' : 'E / ENTER');
+    const html = `<div class="nm">${esc(info.title)}</div><div class="st ${info.cls || ''}">${esc(info.status)}</div>` + (info.locked ? '' : `<span class="key">${esc(key)}</span>`);
+    if (this._ph !== html) { this.prompt.innerHTML = html; this._ph = html; }
+    // keep the bubble on screen: below the HUD row and inside the side edges
+    const pw = this.prompt.offsetWidth || 180, ph = this.prompt.offsetHeight || 60;
+    const vw = this.root.clientWidth || window.innerWidth;
+    x = Math.max(pw / 2 + 6, Math.min(vw - pw / 2 - 6, x));
+    y = Math.max(ph + 88, y);
+    this.prompt.style.left = Math.round(x) + 'px'; this.prompt.style.top = Math.round(y) + 'px';
+    this.prompt.classList.remove('hidden');
+    this.hintEl.classList.remove('show'); // the bubble says what to do; don't stack the two
+    this.act.classList.toggle('show', world.touch && !info.locked);
+  }
+  hidePrompt() { this.prompt.classList.add('hidden'); this.act.classList.remove('show'); }
+  setArrow(x, y, angle) {
+    if (x == null) { this.arrow.classList.add('hidden'); return; }
+    this.arrow.classList.remove('hidden');
+    this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
+    this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
+  }
+  toast(text, ms = 2600) {
+    this.toastEl.textContent = text; this.toastEl.classList.add('show');
+    clearTimeout(this._tt); this._tt = setTimeout(() => this.toastEl.classList.remove('show'), ms);
+  }
+  hint(text, ms = 5000) {
+    this.hintEl.textContent = text; this.hintEl.classList.add('show');
+    clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl.classList.remove('show'), ms);
+  }
+  // iris: close to a point (screen px) or open from it. Returns a promise.
+  iris(mode, cx, cy, ms = 520) {
+    const elx = this.irisEl;
+    const W = window.innerWidth, H = window.innerHeight;
+    cx = cx ?? W / 2; cy = cy ?? H / 2;
+    const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 4;
+    const fast = world.reducedMotion;
+    if (mode === 'open' && !this.irisClosed) return Promise.resolve();
+    this.irisClosed = mode === 'close';
+    elx.classList.add('on');
+    return new Promise((res) => {
+      const t0 = performance.now();
+      const dur = fast ? 160 : ms;
+      const frame = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const r = mode === 'close' ? maxR * (1 - e) : maxR * e;
+        if (fast) elx.style.background = `rgba(8,8,14,${mode === 'close' ? e : 1 - e})`;
+        else elx.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${Math.max(0, r - 1)}px, #08080e ${r}px)`;
+        if (k < 1) requestAnimationFrame(frame);
+        else { if (mode === 'open') { elx.style.background = 'transparent'; elx.classList.remove('on'); } res(); }
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+  // ---------------- minimap
+  initMinimap(baseCanvas) {
+    const c = this.miniCanvas; c.width = baseCanvas.width; c.height = baseCanvas.height;
+    this.miniBase = baseCanvas;
+    this.miniDots.width = c.width; this.miniDots.height = c.height;
+  }
+  drawMinimap(scale, player, markers, t) {
+    if (!this.miniBase || !world.minimap) return;
+    const ctx = this.miniCanvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.miniBase, 0, 0);
+    for (const m of markers) {
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(Math.round(m.x * scale) - 3, Math.round(m.y * scale) - 3, 6, 6);
+      ctx.fillStyle = m.color; ctx.fillRect(Math.round(m.x * scale) - 2, Math.round(m.y * scale) - 2, 4, 4);
+      if (m.weekly && (t % 800) < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(m.x * scale) - 5.5, Math.round(m.y * scale) - 5.5, 11, 11); }
+    }
+    const px = Math.round(player.x * scale), py = Math.round(player.y * scale);
+    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3, py - 3, 6, 6);
+    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2, py - 2, 4, 4);
+  }
+  // ---------------- joystick
+  setupJoystick() {
+    this.joy.classList.remove('hidden');
+    const knob = this.joy.querySelector('.knob');
+    let id = null, cx = 0, cy = 0;
+    const R = 50;
+    const move = (e) => {
+      if (e.pointerId !== id) return;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      const mag = Math.min(1, d / R);
+      this.joyState = { x: dx / R, y: dy / R, mag, active: true, run: mag > 0.92 };
+      this.joy.classList.toggle('run', mag > 0.92);
+    };
+    const end = (e) => {
+      if (e.pointerId !== id) return; id = null;
+      knob.style.transform = ''; this.joy.classList.remove('run');
+      this.joyState = { x: 0, y: 0, mag: 0, active: false };
+    };
+    this.joy.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const r = this.joy.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      id = e.pointerId; try { this.joy.setPointerCapture(id); } catch (_) {}
+      move(e);
+    });
+    this.joy.addEventListener('pointermove', move);
+    this.joy.addEventListener('pointerup', end);
+    this.joy.addEventListener('pointercancel', end);
+  }
+}

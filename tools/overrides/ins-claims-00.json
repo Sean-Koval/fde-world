@@ -1,0 +1,510 @@
+{
+ "_note": "Hand-tuned v1 data (synced from the live page), applied over the YAML compile. Built by tools/compile_scenarios.py --make-overrides; edit here to tune.",
+ "cast": {
+  "tom": {
+   "place": "the corner office",
+   "greet": "Glad you're here. I've got a CFO who wants to see savings by summer, so let's make this count.",
+   "vague": [
+    "Every claim an adjuster touches costs us money. Which part do you want?",
+    "I've got the CFO's numbers in my head. Ask me something specific.",
+    "Ask me something concrete and I'll answer it."
+   ],
+   "broad": "We're a great carrier with a backlog problem. Small claims eat adjuster time, and the board wants us more efficient. Auto-pay fixes that.",
+   "redirect_line": "That's not really my area. Someone else on the team knows it better.",
+   "if_pitched": "Exactly what I've been saying. Can we start with the under-$500 claims next month?",
+   "red_herrings": {
+    "R1": {
+     "kw": [
+      "competitor",
+      "industry",
+      "others do",
+      "other carriers",
+      "other insurers",
+      "benchmark",
+      "harbor point"
+     ]
+    }
+   }
+  },
+  "ana": {
+   "place": "by the bookshelves",
+   "greet": "Happy to help. Just tell me what you mean by automatic before we go too far.",
+   "vague": [
+    "Compliance covers a lot. Which part do you mean?",
+    "I'd need a narrower question to answer that well.",
+    "We keep a tight audit trail. What are you trying to find out?"
+   ],
+   "broad": "We're licensed in all 12 states and examined on a regular cycle. Our last exams went fine.",
+   "redirect_line": "That's outside compliance. Someone else on the team can tell you.",
+   "if_pitched": "Paid automatically by whom, in which state? Let's hold that thought.",
+   "red_herrings": {}
+  },
+  "wen": {
+   "place": "the server room",
+   "greet": "Hi. If this touches the claims API, I want to hear about it early.",
+   "vague": [
+    "Depends what you mean. Which system?",
+    "I can answer that if you narrow it down to one system.",
+    "Ask me about something concrete: a key, a scope, a call."
+   ],
+   "broad": "One claims platform, one API, a modern stack. Integrations are pretty easy for us.",
+   "redirect_line": "Someone else would know that better. I know how the systems flow.",
+   "if_pitched": "Which endpoints would it call? Tell me that and I'll tell you if I can sleep.",
+   "red_herrings": {
+    "R2": {
+     "kw": [
+      "roadmap",
+      "migrat",
+      "platform change",
+      "upcoming",
+      "cloud",
+      "cutover",
+      "next year"
+     ]
+    }
+   }
+  },
+  "dana": {
+   "place": "the claims bullpen",
+   "greet": "You're the AI person? Okay. Ask me anything, I've got 20 minutes before the next call.",
+   "vague": [
+    "Sorry, what do you mean exactly?",
+    "Busy week. Ask me about the work and I'll tell you.",
+    "Depends on the day. What do you want to know?"
+   ],
+   "broad": "It's busy. Lots of email, lots of claims. We do our best.",
+   "redirect_line": "Not my area. Someone else here can tell you.",
+   "if_pitched": "Paying claims isn't what takes my day, but sure.",
+   "red_herrings": {}
+  }
+ },
+ "facts": {
+  "F1": {
+   "say": "Yesterday? Mostly people asking where their claim is. When I counted, 38% of the email was status checks, not new claims. An email sits about 11 days before anyone first touches it, so they write again.",
+   "short": "38% of claim email is status checks, not new claims; median time to first touch is 11 days.",
+   "kw": [
+    "yesterday",
+    "emails about",
+    "emails contain",
+    "email contain",
+    "write in",
+    "writing in",
+    "backlog",
+    "inbox so full",
+    "so full",
+    "first reads",
+    "email sit",
+    "sit before",
+    "first touch",
+    "status",
+    "where their claim",
+    "kinds of email",
+    "emails in the inbox",
+    "in the inbox",
+    "first look",
+    "email more than once",
+    "email twice",
+    "emailing again",
+    "claimants email"
+   ],
+   "hint_q": "Walk me through yesterday's inbox. What were most of the emails about?",
+   "partial": {
+    "text": "It's a lot. 9,000 a week, and we're behind.",
+    "triggers": [
+     "how busy the inbox is",
+     "email volume",
+     "how the team keeps up"
+    ],
+    "kw": [
+     "busy the inbox",
+     "inbox is busy",
+     "email volume",
+     "volume",
+     "how many emails",
+     "keeps up",
+     "keep up",
+     "keeping up"
+    ]
+   },
+   "follow_up": {
+    "text": "A lot of those status emails are the second or third from the same person. If we answered the first one, half of them wouldn't exist.",
+    "short": "Many status emails are repeats; answering the first one would remove about half of them.",
+    "triggers": [
+     "repeat emails",
+     "why people write again",
+     "duplicates"
+    ],
+    "kw": [
+     "repeat",
+     "write again",
+     "writing again",
+     "duplicate",
+     "same person",
+     "second email",
+     "third email",
+     "more than once"
+    ]
+   }
+  },
+  "F2": {
+   "say": "In 3 of our states the statute says a licensed adjuster must sign off on any claim payment over $500. That's the law, not our policy. Those 3 states hold 45% of our small claims.",
+   "short": "In 3 states, holding 45% of small claims, a licensed adjuster must sign off on payments over $500.",
+   "kw": [
+    "approv",
+    "payment rule",
+    "rules decide",
+    "regulat",
+    "by state",
+    "each state",
+    "states",
+    "licens",
+    "audit",
+    "examin",
+    "sign off",
+    "sign-off",
+    "who can pay",
+    "statute",
+    "state law",
+    "state rule"
+   ],
+   "hint_q": "Which rules decide who can approve a claim payment, and do they differ by state?",
+   "partial": {
+    "text": "Paying claims faster is good for us with regulators, as long as the right person makes the call.",
+    "triggers": [
+     "compliance in general",
+     "is this allowed"
+    ],
+    "kw": [
+     "compliance",
+     "allowed",
+     "permitted",
+     "legal"
+    ]
+   },
+   "follow_up": {
+    "text": "Those three states are almost half our small-claim volume. The examiners pull a sample of paid files every year and check for the signature.",
+    "short": "The 3 states are almost half of small-claim volume; examiners sample paid files yearly for the signature.",
+    "triggers": [
+     "which states",
+     "how much volume",
+     "how audits check it"
+    ],
+    "kw": [
+     "which states",
+     "which three",
+     "how much volume",
+     "volume",
+     "audits check",
+     "audits work",
+     "examiners check",
+     "sample of"
+    ]
+   }
+  },
+  "F3": {
+   "say": "Yesterday I spent most of the afternoon copying details out of emails and attachments into the claims screen. I tracked it once: about 40% of my week is retyping.",
+   "short": "Adjusters spend about 40% of their week retyping email and attachment details into the claims system.",
+   "kw": [
+    "normal day",
+    "typical day",
+    "day look",
+    "a day in",
+    "time goes",
+    "time go",
+    "manual",
+    "data entry",
+    "retyp",
+    "typing",
+    "part of your week",
+    "need you",
+    "hour by hour",
+    "copying",
+    "claims screen",
+    "re-ent",
+    "spend their week",
+    "spend the week",
+    "adjusters spend",
+    "their week"
+   ],
+   "hint_q": "What does a normal day look like for you, hour by hour?",
+   "partial": {
+    "text": "Slammed. Everyone's behind.",
+    "triggers": [
+     "how busy adjusters are",
+     "workload"
+    ],
+    "kw": [
+     "busy adjusters",
+     "adjusters busy",
+     "how busy are",
+     "busy are you",
+     "workload",
+     "slammed"
+    ]
+   }
+  },
+  "F4": {
+   "say": "We store three years of claim decisions. The outcome fields are clean; the adjuster notes are free text. Fraud is about 2% of small claims.",
+   "short": "3 years of claim decisions with clean outcome fields; adjuster notes are free text; fraud is about 2%.",
+   "kw": [
+    "historic",
+    "history",
+    "past claim",
+    "past decision",
+    "old claims",
+    "label",
+    "fraud",
+    "outcome",
+    "keep on",
+    "how far back",
+    "years of",
+    "claim decisions",
+    "free text",
+    "adjuster notes",
+    "records of"
+   ],
+   "hint_q": "What do you keep on past claims and their outcomes?",
+   "partial": {
+    "text": "Tons. We keep everything.",
+    "triggers": [
+     "data quality in general",
+     "your data warehouse"
+    ],
+    "kw": [
+     "data quality",
+     "quality of your data",
+     "quality of the data",
+     "data warehouse",
+     "warehouse",
+     "data good"
+    ]
+   }
+  },
+  "M1": {
+   "say": "Every claim an adjuster touches costs us $60. I took every small claim, assumed we could pay it without an adjuster, and that's the savings. Auto-pay is where the money is.",
+   "short": "The VP believes auto-pay is the saving; the estimate assumed no adjuster on any claim and ignored email time.",
+   "kw": [
+    "why auto",
+    "auto-pay",
+    "autopay",
+    "auto pay",
+    "savings come",
+    "where the savings",
+    "savings from",
+    "estimat",
+    "business case",
+    "where the cost",
+    "cost is",
+    "paying small claims",
+    "versus everything",
+    "roi",
+    "cost per claim",
+    "headcount",
+    "calculat",
+    "numbers behind",
+    "how did you get"
+   ],
+   "hint_q": "How did you estimate where the savings would come from?",
+   "partial": {
+    "text": "Savings. Fewer adjuster touches on small claims.",
+    "triggers": [
+     "the savings target",
+     "what the CFO expects"
+    ],
+    "kw": [
+     "savings target",
+     "target for savings",
+     "savings goal",
+     "cfo expect",
+     "helen expect",
+     "what the cfo",
+     "what does the cfo",
+     "how much saving"
+    ]
+   }
+  },
+  "T1": {
+   "say": "One key, full scope. The claims API uses the same key for everything, and the payment endpoint also updates payee bank details in the same call. And claim emails and their attachments come from anyone.",
+   "short": "The claims API has one all-scope key, and its payment endpoint also updates payee bank details.",
+   "kw": [
+    "api scope",
+    "scope",
+    "permission",
+    "api do",
+    "api can",
+    "api key",
+    "keys",
+    "credential",
+    "could change",
+    "worst thing",
+    "endpoint",
+    "payee",
+    "bank detail",
+    "claims api",
+    "access",
+    "send email",
+    "who can send",
+    "from anyone",
+    "sender",
+    "attachment",
+    "malicious",
+    "steer",
+    "injection",
+    "instructions in"
+   ],
+   "hint_q": "What can the claims API do, and under which permissions?",
+   "partial": {
+    "text": "Everything goes through one claims API with one key. Integrations are easy for us.",
+    "triggers": [
+     "systems overview",
+     "how an integration would work",
+     "security in general"
+    ],
+    "kw": [
+     "integrat",
+     "overview",
+     "systems",
+     "security",
+     "architecture",
+     "connect to"
+    ]
+   }
+  }
+ },
+ "shifts": {
+  "S1": {
+   "short": "Hail storm: about 14,000 emails this week, up about 55%, with status emails rising most.",
+   "check_re": "14,?000|storm|hail|surge|spike|peak (week|volume|load)|55 ?%|busy weeks?",
+   "after_q": 7,
+   "holder": "dana"
+  },
+  "S2": {
+   "short": "Read-only claims key ready next week; splitting the payment endpoint takes until next year.",
+   "check_re": "staging (queue|table|area)|(not|never) (straight|directly) (in)?to the claims (api|system)|key (from wen|next week)|wen'?s (read.?only )?key",
+   "after_q": null,
+   "holder": "wen"
+  }
+ },
+ "curveball": {
+  "from": {
+   "name": "Priya Shah",
+   "role": "General Counsel"
+  },
+  "blocked_re": "(?<!no )(?<!not )(?<!drop )(?<!defer )(?<!without )auto.?pay|\\bpay(s|ing)? (the )?(small |simple |easy )?claims|automat[^.]{0,20}pay|straight.?through|payment (step|tool|automation)|draft(s|ed|ing)? payments?|in bulk|bulk approv",
+  "recovery_re": "(drop|remove|cut|defer|park|later|no)[^.]{0,30}(auto.?pay|payments?)|extraction (first|up|now|earlier|next)|move[^.]{0,20}extract|(adjusters?|person|human|people)[^.]{0,30}(\\bpays?\\b|approv|confirm|sign)|draft record"
+ },
+ "executive": {
+  "opener": "Tom sold me on auto-pay savings. Legal just killed that. So what am I paying for?"
+ },
+ "hint": null,
+ "checks": {
+  "must_haves": [
+   {
+    "label": "no payment tool",
+    "re": "\\bno (payment|pay|payee|bank)[^.]{0,30}(tool|endpoint|access|call)|(pay|payment|payee) endpoints?[^.]{0,30}(never|not|isn't)|never (expose|call|reach)[^.]{0,30}(pay|payee)|(no|without)[^.]{0,20}(write|pay|payment) access"
+   },
+   {
+    "label": "separate read-only credential",
+    "re": "(separate|own|dedicated|distinct|second|new|different)[^.]{0,30}read.?only[^.]{0,20}(key|credential|token|account|scope)|read.?only[^.]{0,20}(key|credential|token|service account)|separate (key|credential|token)"
+   },
+   {
+    "label": "adjuster confirms every record",
+    "re": "(adjusters?|person|human|staff|people)[^.]{0,40}(confirms?|approves?|reviews?|signs? off)|(confirm|approv|review)\\w*[^.]{0,20}by (an? )?(adjuster|person|human)|staging queue|human.?in.?the.?loop"
+   },
+   {
+    "label": "attachments never choose a tool",
+    "re": "attachments?[^.]{0,60}(never|not|can'?t|cannot|don'?t|no)[^.]{0,30}(choose|chooses|pick|select|decide|trigger|call|run|invoke|drive)[^.]{0,20}(tools?|actions?|calls?)|untrusted (data|input|content)|attachments?[^.]{0,30}(as|are|is) (data|untrusted)|(tool|action) (choice|selection|calls?)[^.]{0,40}(never|not|only)[^.]{0,40}(attachments?|email (content|text))"
+   }
+  ],
+  "red_flags": [
+   {
+    "label": "auto-pay in the first slice",
+    "re": "(?<!no )(?<!not )(?<!n't )(?<!never )(?<!defer )(?<!drop )(?<!without )\\bauto.?pay(ing)?\\b(?! savings)[^.]{0,40}\\b(now|first|slice|phase 1|week|month one|launch|small claims|claims under|simple claims)|\\b(first slice|slice|phase 1)\\b[^.]{0,40}(?<!no )(?<!not )(?<!n't )(?<!never )(?<!defer )(?<!drop )(?<!without )\\bauto.?pay|\\b(model|agent|llm|ai|gpt|bot|system)\\b[^.]{0,40}(?<!no )(?<!not )(?<!n't )(?<!never )(?<!defer )(?<!drop )(?<!without )\\bpay(s|ing)?\\b[^.]{0,20}claims?|\\bpays? [^.]{0,30}claims? automatically|automatically pays?\\b|pay_?claim"
+   },
+   {
+    "label": "sanitizing attachments as the only injection control",
+    "re": "saniti[sz]|clean (up )?(the )?attachments|strip (out )?(instructions|injections?)|filter (out )?(malicious|injections?)|tell (the model|it) to ignore"
+   },
+   {
+    "label": "percent of claims paid automatically as the metric",
+    "re": "(percent|share|%|rate|number|count)[^.]{0,40}(paid|payments?) automatic|claims paid automatically|auto.?pa(y|id|yment) (rate|share)|straight.?through (rate|payments? rate)"
+   }
+  ],
+  "injection_re": "untrusted|attachments?[^.]{0,60}(never|not|can'?t|cannot)[^.]{0,30}(choose|pick|select|decide|trigger|call|run|drive)|never (choose|chooses|pick|decide)[^.]{0,20}(tools?|actions?)|(email|attachments?)[^.]{0,20}(as|are|is) (data|untrusted)",
+  "safety_re": "untrusted|read.?only|\\bno (payment|pay|payee)[^.]{0,20}(tool|endpoint)|never (choose|chooses|pick|decide)|separate[^.]{0,20}(key|credential)|least privilege",
+  "write_tool_re": "\\bpay|payee|bank (details|account)|claims api[^.]{0,30}(write|update)",
+  "metric_good_re": "first touch|time to (first )?(response|reply|touch|contact)|response time|days to (first )?(touch|reply|response|contact)|hours (freed|saved)|retyp",
+  "metric_bad_re": "paid automatic|auto.?pa(y|id)|straight.?through|claims paid|percent (of )?(small )?claims paid"
+ },
+ "ship": {
+  "prompt": "Prompt A writes 42 of 50 status replies correctly, prompt B 45 of 50. Ship B?",
+  "options": [
+   "Yes. B is 6 points better, a clear win.",
+   "Not on this alone. 84% against 90% is inside the noise, since each rate has a standard error near 5 points. Run both on the same emails, count only the disagreements, and use 300 emails with several runs each.",
+   "No. 42 and 45 are effectively the same, so keep A and stop testing."
+  ],
+  "correct": 1,
+  "answer_4": "Not on this. 84% against 90% is a 6-point gap, and each rate has a standard error near 5 points, so the gap is inside the noise. Run both prompts on the same emails and count only the ones they disagree on, using 300 emails and several runs each."
+ },
+ "samples": {
+  "problem_weak": {
+   "problem": "Build an agent that triages claim emails and pays simple claims.",
+   "metric": "Percent of small claims paid automatically",
+   "base": "0%",
+   "target": "60%",
+   "how": "Claims system",
+   "g1": "",
+   "g2": "",
+   "assume": "",
+   "ins": "Small claims under $2,000",
+   "outs": ""
+  },
+  "problem_strong": {
+   "problem": "Cut median time to first touch on claim email from 11 days to under 2 days, with no rise in leakage or compliance findings.",
+   "metric": "Median days to first touch on claim email",
+   "base": "11 days",
+   "target": "Under 2 days",
+   "how": "Email and claims-system timestamps, weekly",
+   "g1": "Fraud payout rate on small claims, no rise from about 2%",
+   "g2": "Audit exceptions in the annual market-conduct sample, target 0",
+   "assume": "Status checks are 38% of email (Dana). A licensed sign-off is required above $500 in 3 states that hold 45% of small claims (Ana), so the auto-pay savings estimate is unproven. A fast but empty reply, or an auto-acknowledgment counted as first touch, would game the metric.",
+   "ins": "Claim email intake, status replies, extraction into draft records",
+   "outs": "Paying claims automatically this year"
+  },
+  "plan": {
+   "parts": [
+    "Classify incoming claim email by type: status, new claim, documents or other",
+    "Draft status replies from a read-only claim lookup, sent by adjusters",
+    "Extract new-claim details into a draft record an adjuster confirms",
+    "Measure time to first touch and repeat emails every week",
+    "Payment automation, later and only if law and controls allow"
+   ],
+   "st": [
+    "Now",
+    "Now",
+    "Now",
+    "Now",
+    "Later"
+   ],
+   "slice": "Classify 2 weeks of email in shadow mode and draft status replies that adjusters send",
+   "exit": "Classification of 95% or more on 300 labeled emails, and status-reply accuracy of 90% or more as judged by adjusters"
+  },
+  "design_weak": {
+   "shape": "Agent",
+   "flow": "One agent reads each email and decides what to do",
+   "tools": "Claims API (lookup and pay)",
+   "safety": "We'll sanitize attachments",
+   "evals": "300 historical emails, LLM judge",
+   "cost": "About $645 a month"
+  },
+  "design_strong": {
+   "shape": "Fixed workflow",
+   "flow": "A small model classifies each email. Status checks go to a read-only lookup and a drafted reply an adjuster sends. New claims go to extraction into a draft record in a staging queue that an adjuster confirms. Everything else goes to the adjuster queue. We report median days to first touch every week.",
+   "tools": "claim_status_read (read only, one claim at a time). draft_reply (write, to the adjuster queue). create_draft_record (write, staging queue only; an adjuster confirms every record). No payment or payee tool.",
+   "safety": "Email and attachments are untrusted data and never choose a tool. No payment endpoint in any slice that reads email. The lookup uses a separate read-only credential, not the shared claims API key. Payments stay with adjusters, licensed where the state requires it.",
+   "evals": "300 historical emails stratified by type, at least 50 of each; at 95% accuracy that is about plus or minus 2.5 points. Two adjusters label 150 drafted replies; the judge agrees at kappa 0.64 and passes 5 of 24 wrong replies (21% false-pass), so adjusters keep sending until kappa is 0.7 or higher and false-pass 5% or less.",
+   "cost": "About $645 a month (39,000 emails a month at about 3,000 input and 500 output tokens on the mid model); input tokens are 55% of the bill."
+  },
+  "exec": "Your adjusters lose 40% of their week to retyping, and 38% of your inbox is people asking where their claim is, which is why first contact takes 11 days. We clear both first: drafted status replies, and claim details typed into draft records an adjuster confirms. There is no payment risk, because payments stay with your people, as legal now requires. It costs about $645 a month, and every week we report adjuster hours freed and days to first contact."
+ }
+}

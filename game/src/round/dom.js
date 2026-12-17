@@ -1,0 +1,97 @@
+// DOM helpers for the round UI: elements, UI art (9-slice frames from ART's ui.png, CSS fallback), portraits,
+// typewriter, toasts. No Phaser.
+import { bus } from '../bus.js';
+import { esc } from '../core/text.js';
+import { SET, calmMotion } from '../core/settings.js';
+
+export const $ = (s, el = document) => el.querySelector(s);
+export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+export const sfx = name => bus.emit('sfx', { name });
+export const fx = type => { if (!SET.reducedMotion) bus.emit('fx', { type }); };
+export { esc };
+
+// ---------- UI art: optional, loaded if ART delivered ui.png + ui.json ----------
+const UI_PNG = import.meta.glob('../assets/ui.png', { eager: true, query: '?url', import: 'default' });
+const UI_JSON = import.meta.glob('../assets/ui.json', { eager: true, import: 'default' });
+export const UI = { ready: false, frames: {}, urls: {} };
+export async function loadUIArt(root) {
+  const png = Object.values(UI_PNG)[0], json = Object.values(UI_JSON)[0];
+  if (!png || !json || !json.frames) return false;
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = png; });
+    for (const [name, f] of Object.entries(json.frames)) {
+      const c = document.createElement('canvas'); c.width = f.w; c.height = f.h;
+      const x = c.getContext('2d'); if (!x) continue;
+      x.imageSmoothingEnabled = false; x.drawImage(img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
+      UI.urls[name] = c.toDataURL(); UI.frames[name] = f;
+    }
+    // 9-slice frames as CSS custom properties: border-image at 2x.
+    const st = root.style;
+    for (const name of ['panel', 'dialog', 'button', 'button_pressed', 'card']) {
+      const f = UI.frames[name]; if (!f || !f.nine) continue;
+      const n = f.nine;
+      st.setProperty(`--ui-${name}`, `url(${UI.urls[name]}) ${n.t} ${n.r} ${n.b} ${n.l} fill / ${n.t * 2}px ${n.r * 2}px ${n.b * 2}px ${n.l * 2}px stretch`);
+    }
+    root.classList.add('has-ui-art');
+    UI.ready = true;
+  } catch (e) { console.warn('[round] ui.png could not be read; using CSS frames', e); }
+  return UI.ready;
+}
+export const icon = (name, alt = '') => UI.urls[name] ? `<img class="ic" src="${UI.urls[name]}" alt="${esc(alt)}" aria-hidden="${alt ? 'false' : 'true'}">` : '';
+
+// ---------- portraits: ART's people.js if present, else initials ----------
+const PEOPLE = import.meta.glob('../art/people.js');
+export const People = { mod: null };
+export async function loadPeople() {
+  const l = PEOPLE['../art/people.js'];
+  if (!l) return null;
+  try { const m = await l(); if (typeof m.portraitURL === 'function' && typeof m.lookFor === 'function') People.mod = m; } catch (e) { console.warn('[round] people.js failed; initials portraits', e); }
+  return People.mod;
+}
+export function specFor(sc, id, role, exec) {
+  const m = People.mod; if (!m) return null;
+  try { if (id === 'me') return m.PLAYER_SPEC; return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
+}
+const PAL = ['#c0504d', '#4f81bd', '#9bbb59', '#8064a2', '#4bacc6', '#f79646', '#2c8c7c', '#b5651d'];
+const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const cacheI = {};
+export function initialsURL(name, key) {
+  const k = name + '|' + key; if (cacheI[k]) return cacheI[k];
+  const ini = String(name || '?').split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
+  const col = PAL[hash(key || name) % PAL.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" shape-rendering="crispEdges"><rect width="48" height="48" fill="${col}"/><rect x="0" y="40" width="48" height="8" fill="#0002"/><text x="24" y="31" font-family="monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">${esc(ini)}</text></svg>`;
+  return (cacheI[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+}
+const MOODS = { talk: 'talk', think: 'think', happy: 'happy', worried: 'worried', neutral: 'neutral' };
+export function portraitURL(spec, mood, name, key) {
+  const m = People.mod;
+  if (m && spec) { try { return m.portraitURL(spec, MOODS[mood] || 'neutral'); } catch (e) { /* fall through */ } }
+  return initialsURL(name, key);
+}
+
+// ---------- toast ----------
+let toastEl = null, toastT = 0;
+export function toast(root, msg, kind = '') {
+  if (!toastEl || !toastEl.isConnected) { toastEl = document.createElement('div'); toastEl.className = 'rd-toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); root.appendChild(toastEl); }
+  toastEl.textContent = msg; toastEl.className = 'rd-toast on ' + kind;
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl && toastEl.classList.remove('on'), 3200);
+}
+
+// ---------- typewriter with per-character blips, tap to finish ----------
+export function typeOut(el, text, opts = {}) {
+  return new Promise(res => {
+    if (calmMotion() || opts.instant || SET.look === 'calm') { el.textContent = text; res(); return; }
+    let n = 0, lastBlip = 0, done = false; const t0 = performance.now(), cps = opts.cps || 45;
+    el.textContent = ''; el.classList.add('typing');
+    const finish = () => { if (done) return; done = true; clearInterval(iv); el.textContent = text; el.classList.remove('typing'); (opts.tapTarget || el).removeEventListener('click', finish); res(); };
+    const iv = setInterval(() => {
+      if (!el.isConnected) { finish(); return; }
+      const k = Math.floor((performance.now() - t0) / 1000 * cps);
+      if (k >= text.length) { finish(); return; }
+      if (k > n) { n = k; el.textContent = text.slice(0, n); const now = performance.now(); if (now - lastBlip > 110 && /\w/.test(text[n - 1] || '')) { lastBlip = now; sfx('type'); } }
+    }, 30);
+    (opts.tapTarget || el).addEventListener('click', finish);
+    el._finish = finish;
+  });
+}
+export const fmtClock = s => { s = Math.max(0, Math.round(s)); return String(s / 60 | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };

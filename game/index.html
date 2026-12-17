@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14151f">
+<title>FDE game prototype</title>
+<meta name="claude:search" content="A pixel-art training game for forward deployed engineering. You walk a small city between made-up client companies, interview their staff, frame the real problem, plan a first slice, design the system and explain it to an executive, then get a scored debrief. Top-down retro RPG look with day and night, also playable as a plain list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #f4f1e8; --ink-dim: #b9b5c8; --bg: #14151f; --panel: #23243a; --panel-2: #2e3050;
+    --edge: #0b0c14; --accent: #f2c14e; --good: #6cc489; --bad: #e0675c; --cool: #6fb7e8;
+    --pixel: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
+    --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --band-h: 38dvh; --band-w: 45vw;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--body);
+    overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+  body { touch-action: none; user-select: none; -webkit-user-select: none; }
+  #game { position: fixed; inset: 0; background: #0f1018; overflow: hidden; z-index: 1; }
+  #game canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; font-family: var(--pixel); }
+  #hud .hud-hit { pointer-events: auto; }
+  #round { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+  #round > * { pointer-events: auto; }
+  /* City mode: only floating round UI (sheets, resume note) may catch input; stray leftovers never block the canvas. */
+  body:not(.in-round):not(.look-calm) #round > :not(.rd-float) { pointer-events: none; }
+  #round:empty { display: none; }
+
+  /* Engagement mode: canvas becomes a band, #round fills the rest (round owner styles its contents). */
+  body.in-round #game { inset: 0 0 auto 0; height: var(--band-h); border-bottom: 3px solid var(--edge); }
+  body.in-round #round { inset: var(--band-h) 0 0 0; pointer-events: auto; overflow: auto; touch-action: pan-y;
+    user-select: text; -webkit-user-select: text; }
+  @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+    body.in-round #game { inset: 0 auto 0 0; width: var(--band-w); height: 100%; border-bottom: 0; border-right: 3px solid var(--edge); }
+    body.in-round #round { inset: 0 0 0 var(--band-w); }
+  }
+  /* Calm look: no canvas at all; the round owner renders the company list in #round. */
+  body.look-calm #game { visibility: hidden; pointer-events: none; }
+  body.look-calm #hud .city-only, body.look-calm #hud .canvas-only { display: none !important; }
+  body.look-calm #round { inset: 0 !important; pointer-events: auto; overflow: auto; touch-action: pan-y; }
+  body.in-round #hud .city-only { display: none !important; }
+
+  #boot-msg { position: fixed; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 14px;
+    color: var(--ink-dim); z-index: 0; letter-spacing: 1px; }
+  noscript { position: fixed; inset: 0; display: grid; place-items: center; }
+</style>
+</head>
+<body>
+  <div id="boot-msg">Loading the city...</div>
+  <div id="game"></div>
+  <div id="round"></div>
+  <div id="hud"></div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

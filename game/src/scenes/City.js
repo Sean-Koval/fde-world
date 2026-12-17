@@ -1,0 +1,632 @@
+// The city: tilemap ground, buildings, props, the player, life, day/night, doors into client companies.
+import Phaser from 'phaser';
+import { bus } from '../bus.js';
+import { listCompanies, onProgress } from '../core/progress.js';
+import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
+import { A, tileGid, frame, originOf, ensurePerson } from '../world/assets.js';
+import { Grid, astar, simplify } from '../world/pathfind.js';
+import { Pedestrians, Traffic } from '../world/life.js';
+import { world, chooseZoom } from '../world/state.js';
+import { sfx } from '../audio/audio.js';
+import { makeCanvas, hashStr } from '../world/util.js';
+import { drawText, textWidth, signLines } from '../world/pixelfont.js';
+import * as FX from '../world/fx.js';
+
+const NIGHT_DEPTH = 9000;
+const WALK = 74, RUN = 128;
+const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8' };
+const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
+
+export class CityScene extends Phaser.Scene {
+  constructor() { super('City'); }
+
+  create() {
+    this.state = 'city';
+    world.mode = 'city';
+    this.companies = listCompanies();
+    this.city = buildCity(this.companies);
+    this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = [];
+    this.buildGround();
+    this.buildBuildings();
+    this.buildProps();
+    this.buildDistrictSigns();
+    this.buildGrid();
+    this.buildPlayer();
+    this.buildCamera();
+    this.buildInput();
+    this.buildAmbience();
+    this.peds = new Pedestrians(this, this.city, this.grid, this.pedMask, world.touch ? 8 : 11);
+    this.traffic = new Traffic(this, this.city, world.touch ? 6 : 8);
+    this.buildMinimap();
+    this.refreshProgress();
+
+    const off = [];
+    off.push(bus.on('fx', (p) => { if (this.sys.isActive()) this.onFx(p); }));
+    off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
+    off.push(bus.on('hud:locate', () => { if (this.sys.isActive()) this.locateWeekly(); }));
+    off.push(onProgress(() => this.refreshProgress()));
+    this.events.once('shutdown', () => off.forEach(f => f && f()));
+    this.events.on('wake', () => { this.input.keyboard.resetKeys(); this.lastT = 0; });
+    this.applyMotion();
+    world.city = this;
+    bus.emit('world:ready', {});
+    world.hud?.hint(world.touch ? 'Drag the stick or tap to walk. Tap a door bubble to enter.' : 'WASD / arrows to walk, Shift to run, E to enter. Click to walk there.', 6000);
+  }
+
+  // ------------------------------------------------------------------ build
+  buildGround() {
+    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: W, height: H });
+    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
+    const layer = map.createBlankLayer('ground', sets, 0, 0);
+    const solid = new Set();
+    const g = this.city.ground;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const gid = tileGid(g[y][x], x, y);
+      layer.putTileAt(gid, x, y);
+      if (SOLID_TILES.has(g[y][x])) solid.add(gid);
+    }
+    layer.setCollision([...solid]);
+    layer.setDepth(-10);
+    this.map = map; this.layer = layer;
+    this.physics.world.setBounds(0, 0, W * T, H * T);
+  }
+  addStatic(x, y, w, h) {
+    const z = this.add.zone(x + w / 2, y + h / 2, w, h);
+    this.physics.add.existing(z, true);
+    this.colliders.push(z);
+    this.blockRects.push({ x, y, w, h });
+    return z;
+  }
+  buildBuildings() {
+    for (const lot of this.city.lots) {
+      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
+      const f = frame('buildings', ...names);
+      if (!f) continue;
+      const m = f.meta, w = m.w, h = m.h;
+      const left = Math.round(lot.cx - w / 2), top = lot.bottom - h;
+      Object.assign(lot, { left, top, w, h });
+      const fp = m.footprint || { x: 0, y: Math.round(h * 0.35), w, h: Math.round(h * 0.65) - 2 };
+      lot.depth = top + fp.y + fp.h; // sort at the footprint's front edge so the player shows in front on the steps
+      lot.img = this.add.image(left, top, f.key, f.frame).setOrigin(0, 0).setDepth(lot.depth);
+      this.addStatic(left + fp.x, top + fp.y, fp.w, fp.h);
+      lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
+      lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
+      const lit = m.windows_lit && frame('buildings', m.windows_lit);
+      if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
+      lot.doorFx = this.add.image(lot.door.x, lot.door.y, 'fx_door').setOrigin(0.5, 1).setDepth(lot.depth + 0.3).setVisible(false);
+      lot.ds = [m.door?.w ? Math.max(10, m.door.w - 4) / 14 : 1, m.door?.h ? Math.max(14, m.door.h - 4) / 20 : 1];
+      lot.doorFx.setScale(lot.ds[0], lot.ds[1]);
+      if (lot.kind === 'company') this.makeSign(lot, lot.company.company, VERT_COLOR[lot.company.vertical]);
+      if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
+      this.lots.push(lot);
+    }
+  }
+  makeSign(lot, name, accent = '#f2c14e') {
+    const maxW = Math.min(lot.w - 14, 92);
+    const lines = signLines(name, maxW);
+    const tw = Math.max(...lines.map(l => textWidth(l)));
+    const bw = tw + 8, bh = lines.length * 7 + 6;
+    const key = 'sign_' + (lot.id || lot.style) + '_' + hashStr(name);
+    if (!this.textures.exists(key)) {
+      const [c, ctx] = makeCanvas(bw, bh + 2);
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh + 1);
+      ctx.fillStyle = '#23243a'; ctx.fillRect(1, 1, bw - 2, bh - 1);
+      ctx.fillStyle = accent; ctx.fillRect(1, 1, bw - 2, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(1, bh + 1, bw, 1);
+      lines.forEach((l, i) => {
+        const x = Math.round((bw - textWidth(l)) / 2);
+        drawText(ctx, l, x, 5 + i * 7, '#0b0c14'); drawText(ctx, l, x, 4 + i * 7, '#f4f1e8');
+      });
+      this.textures.addCanvas(key, c);
+    }
+    const m = frame('buildings', lot.img.frame.name)?.meta;
+    // art sign = plate rect {x,y,w,h} (top-left); placeholder sign = {x,y} centre-bottom
+    let sx = lot.door.x, cy = lot.door.y - 24 - bh / 2;
+    if (m?.sign && m.sign.w) { sx = lot.left + m.sign.x + m.sign.w / 2; cy = lot.top + m.sign.y + m.sign.h / 2; }
+    else if (m?.sign) { sx = lot.left + m.sign.x; cy = lot.top + m.sign.y + 4 - bh / 2; }
+    const bottomY = Math.round(cy + bh / 2);
+    lot.sign = this.add.image(Math.round(sx), Math.round(bottomY), key).setOrigin(0.5, 1).setDepth(lot.depth + 0.4);
+    lot.signTop = bottomY - bh - 2;
+  }
+  buildProps() {
+    const fountainFrames = [];
+    for (const p of this.city.props) {
+      const f = frame('props', p.name); if (!f) continue;
+      const m = f.meta; const [ox, oy] = originOf(m);
+      let obj;
+      if (m.anim && m.anim.length && m.anim.every(n => frame('props', n))) {
+        const ak = 'anim_' + p.name;
+        if (!this.anims.exists(ak)) this.anims.create({ key: ak, frames: m.anim.map(n => { const ff = frame('props', n); return { key: ff.key, frame: ff.frame }; }), frameRate: 6, repeat: -1 });
+        obj = this.add.sprite(p.x, p.y, f.key, f.frame).play(ak);
+        fountainFrames.push(obj);
+      } else obj = this.add.image(p.x, p.y, f.key, f.frame);
+      obj.setOrigin(ox, oy).setDepth(p.y);
+      const left = p.x - ox * m.w, top = p.y - oy * m.h;
+      if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
+      if (p.lamp) {
+        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
+        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
+        this.lamps.push({ obj, glow, pool, lit: frame('props', 'lamp_lit') });
+      }
+      if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10 });
+    }
+  }
+  buildDistrictSigns() {
+    for (const d of DISTRICTS) {
+      const label = d.name.toUpperCase();
+      const key = 'district_' + hashStr(label);
+      const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 14;
+      if (!this.textures.exists(key)) {
+        const [c, ctx] = makeCanvas(bw, H2);
+        ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
+        ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
+        ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
+        ctx.fillStyle = d.color; ctx.fillRect(1, bh - 3, bw - 2, 2);
+        drawText(ctx, label, 5, 3, '#f4f1e8');
+        this.textures.addCanvas(key, c);
+      }
+      const x = d.x * T + 8, y = d.y * T + 14;
+      this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
+      this.addStatic(x - 2, y - 4, 4, 4);
+    }
+  }
+  buildGrid() {
+    const grid = new Grid(W, H);
+    const g = this.city.ground;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = g[y][x];
+      let c = 2;
+      if (SOLID_TILES.has(n)) c = 0;
+      else if (n.startsWith('road')) c = 5;
+      else if (n.startsWith('sidewalk') || n.startsWith('crosswalk') || n.startsWith('plaza') || n === 'path') c = 1;
+      else if (n === 'grass_dark') c = 3;
+      grid.set(x, y, c);
+    }
+    for (const r of this.blockRects) {
+      const x0 = Math.floor((r.x - 3) / T), x1 = Math.floor((r.x + r.w + 3) / T), y0 = Math.floor((r.y - 2) / T), y1 = Math.floor((r.y + r.h + 4) / T);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const cx = x * T + 8, cy = y * T + 10;
+        if (cx > r.x - 5 && cx < r.x + r.w + 5 && cy > r.y - 3 && cy < r.y + r.h + 5) grid.set(x, y, 0);
+      }
+    }
+    for (const lot of this.lots) { const tx = Math.floor(lot.stand.x / T), ty = Math.floor(lot.stand.y / T); if (grid.inside(tx, ty) && !grid.walkable(tx, ty)) grid.set(tx, ty, 1); }
+    this.grid = grid;
+    this.pedMask = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = g[y][x];
+      if ((n.startsWith('sidewalk') || n.startsWith('crosswalk') || n.startsWith('plaza') || n === 'path') && grid.walkable(x, y)) this.pedMask[y * W + x] = 1;
+    }
+  }
+  buildPlayer() {
+    const key = ensurePerson(this, 'ppl_player', A.people.PLAYER_SPEC);
+    const hq = this.lots.find(l => l.kind === 'hq');
+    const sx = hq ? hq.stand.x : 35 * T, sy = hq ? hq.stand.y + 6 : 26 * T;
+    const p = this.physics.add.sprite(sx, sy, key, 0).setOrigin(0.5, 1);
+    p.body.setSize(10, 6).setOffset(3, 25);
+    p.setCollideWorldBounds(true);
+    p.play(`${key}_idle_down`);
+    this.player = p; this.pkey = key; this.facing = 'down';
+    this.physics.add.collider(p, this.colliders);
+    this.physics.add.collider(p, this.layer);
+    this.stepDist = 0;
+    this.dust = this.add.particles(0, 0, 'fx_dust', { lifespan: 380, speed: { min: 4, max: 14 }, angle: { min: 200, max: 340 }, scale: { start: 1, end: 0.2 }, alpha: { start: 0.65, end: 0 }, emitting: false });
+    this.dust.setDepth(5);
+    // path trail + target marker
+    this.trail = []; for (let i = 0; i < 48; i++) this.trail.push(this.add.image(0, 0, 'fx_trail').setVisible(false).setDepth(2).setTint(0xf2c14e).setAlpha(0.75));
+    this.target = this.add.graphics().setDepth(3).setVisible(false);
+    this.target.lineStyle(1, 0x0b0c14, 1).strokeRect(-5, -3, 10, 6).lineStyle(1, 0xf2c14e, 1).strokeRect(-4, -2, 8, 4);
+    this.path = null;
+  }
+  buildCamera() {
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, W * T, H * T);
+    cam.setRoundPixels(true);
+    this.onResize();
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, 8);
+    cam.centerOn(this.player.x, this.player.y);
+    this.scale.on('resize', this.onResize, this);
+    this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
+  }
+  onResize() {
+    const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
+    cam.setSize(width, height);
+    cam.setZoom(chooseZoom(width, height, 'city'));
+    cam.setDeadzone(Math.round(28), Math.round(18));
+  }
+  buildInput() {
+    const KC = Phaser.Input.Keyboard.KeyCodes;
+    const kb = this.input.keyboard;
+    this.keys = kb.addKeys({ up: KC.UP, down: KC.DOWN, left: KC.LEFT, right: KC.RIGHT, w: KC.W, a: KC.A, s: KC.S, d: KC.D, shift: KC.SHIFT }, false);
+    kb.clearCaptures();
+    const onKey = (e) => {
+      if (world.mode !== 'city' || isTyping(e.target)) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+      if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
+      // one-shot keys are read from DOM events so a very quick tap is never missed
+      const k = e.key.toLowerCase();
+      if (k === 'e' || k === ' ' || k === 'enter') this.interact();
+      else if (k === 'm') world.hud?.toggleMap();
+      else if (k === 'escape') bus.emit('hud:menu', {});
+      else if (k === 'n') bus.emit('hud:notes', {});
+      else if (k === 'r') { this.rainOn = !this.rainOn; world.rain = this.rainOn; }
+    };
+    window.addEventListener('keydown', onKey);
+    this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
+    this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
+    this.input.on('pointerup', (p) => {
+      if (!this.down || this.state !== 'city') return;
+      const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
+      if (moved < 12 && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
+      this.down = null;
+    });
+  }
+  buildAmbience() {
+    this.night = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    const day = new Date();
+    const rainy = (hashStr(day.toDateString()) % 5) === 0;
+    this.rainOn = world.rain ?? rainy;
+    this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
+    this.rain = this.add.particles(0, 0, 'fx_rain', {
+      emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
+      lifespan: 1400, quantity: 3, frequency: 30, alpha: { start: 0.65, end: 0.25 }, emitting: false,
+    }).setDepth(NIGHT_DEPTH + 3);
+    this.leaves = this.add.particles(0, 0, 'fx_leaf', {
+      speedX: { min: -14, max: 14 }, speedY: { min: 4, max: 14 }, gravityY: 6, lifespan: 3400, rotate: { min: 0, max: 360 },
+      alpha: { start: 1, end: 0 }, emitting: false,
+    }).setDepth(NIGHT_DEPTH - 1);
+    this.birds = [0, 1, 2].map(() => this.add.image(-50, -50, 'fx_bird').setDepth(NIGHT_DEPTH - 1).setVisible(false));
+    this.birdT = 6000; this.leafT = 0; this.darkT = 0; this.clockT = 0; this.miniT = 0;
+    this.updateDarkness(true);
+  }
+  buildMinimap() {
+    const S = 2;
+    const [c, ctx] = makeCanvas(W * S, H * S);
+    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n === 'water' ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
+    const g = this.city.ground;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = col(g[y][x]); ctx.fillRect(x * S, y * S, S, S); }
+    for (const lot of this.lots) {
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(Math.round(lot.left / T * S) - 1, Math.round((lot.top + lot.h * 0.3) / T * S) - 1, Math.round(lot.w / T * S) + 2, Math.round(lot.h * 0.7 / T * S) + 2);
+      ctx.fillStyle = lot.kind === 'company' ? (VERT_COLOR[lot.company.vertical] || '#ccc') : lot.kind === 'hq' ? '#f08a4b' : '#8a8798';
+      ctx.fillRect(Math.round(lot.left / T * S), Math.round((lot.top + lot.h * 0.3) / T * S), Math.round(lot.w / T * S), Math.round(lot.h * 0.7 / T * S));
+    }
+    this.miniScale = S / T;
+    world.hud?.initMinimap(c);
+  }
+
+  // ------------------------------------------------------------------ progress + signs
+  refreshProgress() {
+    let list; try { list = listCompanies(); } catch (e) { return; }
+    const byId = Object.fromEntries(list.map(c => [c.id, c]));
+    for (const lot of this.lots) {
+      if (lot.kind !== 'company') continue;
+      lot.company = { ...lot.company, ...(byId[lot.id] || {}) };
+      const co = lot.company;
+      const icon = co.verdict ? 'icon_check' : !co.unlocked ? 'icon_lock' : null;
+      if (lot.badge) { lot.badge.destroy(); lot.badge = null; }
+      if (icon) { const f = frame('ui', icon); if (f) lot.badge = this.add.image(lot.sign.x + lot.sign.width / 2 - 1, lot.sign.y - lot.sign.height + 1, f.key, f.frame).setDepth(lot.depth + 0.5).setScale(0.75); }
+    }
+    const weekly = this.lots.find(l => l.kind === 'company' && l.company.weekly);
+    this.weekly = weekly || null;
+    world.hud?.setWeekly(weekly?.company);
+    if (this.marker) { this.marker.destroy(); this.markerTween?.remove(); this.marker = null; }
+    if (weekly) {
+      const y = weekly.signTop - 6;
+      this.marker = this.add.image(weekly.sign.x, y, 'fx_arrow').setOrigin(0.5, 1).setDepth(NIGHT_DEPTH + 4);
+      this.markerBase = y;
+      if (!world.reducedMotion) this.markerTween = this.tweens.add({ targets: this.marker, y: y - 5, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+  }
+
+  // ------------------------------------------------------------------ movement
+  readInput() {
+    const k = this.keys;
+    let x = 0, y = 0;
+    if (k.left.isDown || k.a.isDown) x -= 1;
+    if (k.right.isDown || k.d.isDown) x += 1;
+    if (k.up.isDown || k.w.isDown) y -= 1;
+    if (k.down.isDown || k.s.isDown) y += 1;
+    let run = k.shift.isDown, analog = 1;
+    const j = world.hud?.joyState;
+    if ((!x && !y) && j && j.active && j.mag > 0.18) { x = j.x; y = j.y; run = j.run; analog = Math.min(1, j.mag / 0.7); }
+    const len = Math.hypot(x, y);
+    if (len > 0) { x /= len; y /= len; }
+    return { x, y, run, analog, active: len > 0 };
+  }
+  update(time, delta) {
+    const dt = Math.min(0.05, delta / 1000);
+    const p = this.player, body = p.body;
+    if (this.state === 'city') {
+      const inp = this.readInput();
+      let tx = 0, ty = 0, run = inp.run;
+      if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
+      else if (this.path) {
+        const [wx, wy] = this.path[0];
+        const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
+        if (d < 3) { this.path.shift(); if (!this.path.length) this.arrive(); }
+        else { tx = dx / d; ty = dy / d; run = run || this.pathRun; if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; } }
+        this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
+        if (this.pathStuck > 0.8) this.cancelPath();
+        for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
+      }
+      const speed = run ? RUN : WALK;
+      const vx0 = body.velocity.x, vy0 = body.velocity.y;
+      const moving = tx || ty;
+      const k = 1 - Math.exp(-(moving ? 14 : 22) * dt);
+      let vx = vx0 + (tx * speed - vx0) * k, vy = vy0 + (ty * speed - vy0) * k;
+      if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+      body.setVelocity(vx, vy);
+      this.animatePlayer(vx, vy, tx, ty, dt, run);
+      this.pushOutOfCars();
+      this.checkDoors();
+    } else {
+      body.setVelocity(0, 0);
+    }
+    p.setDepth(p.y);
+    this.peds.update(dt, p);
+    this.traffic.update(dt, p, this.peds);
+    this.updateAmbience(time, delta);
+    this.updateHud(time, delta);
+  }
+  animatePlayer(vx, vy, tx, ty, dt, run) {
+    const p = this.player, spd = Math.hypot(vx, vy);
+    if (spd > 10) {
+      let dir = this.facing;
+      const ax = Math.abs(vx), ay = Math.abs(vy);
+      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
+      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver;
+      else if (dir !== hor && dir !== ver) dir = hor;
+      this.facing = dir;
+      const key = `${this.pkey}_walk_${dir}`;
+      if (p.anims.currentAnim?.key !== key) p.play(key, true);
+      p.anims.timeScale = Math.max(0.6, spd / WALK);
+      this.stepDist += spd * dt;
+      if (this.stepDist > (run ? 20 : 15)) {
+        this.stepDist = 0;
+        sfx('step', { vol: run ? 0.11 : 0.08 });
+        if (!world.reducedMotion) this.dust.emitParticleAt(p.x + (Math.random() * 4 - 2), p.y - 1, run ? 3 : 1);
+      }
+    } else {
+      const key = `${this.pkey}_idle_${this.facing}`;
+      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
+    }
+  }
+  pushOutOfCars() {
+    const p = this.player;
+    for (const car of this.traffic.cars) {
+      if (!car.s.visible) continue;
+      const s = car.s;
+      const box = car.lane.axis === 'h' ? { x: s.x - 14, y: s.y - 11, w: 28, h: 11 } : { x: s.x - 8, y: s.y - 24, w: 16, h: 24 };
+      const fx = p.x, fy = p.y - 3;
+      if (fx > box.x && fx < box.x + box.w && fy > box.y && fy < box.y + box.h) {
+        const dl = fx - box.x, dr = box.x + box.w - fx, du = fy - box.y, dd = box.y + box.h - fy;
+        const m = Math.min(dl, dr, du, dd);
+        if (m === dl) p.x -= dl; else if (m === dr) p.x += dr; else if (m === du) p.y -= du; else p.y += dd;
+        p.body.reset(p.x, p.y);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ tap to move
+  tapMove(wx, wy) {
+    const lot = this.lots.find(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom);
+    const gx = lot ? lot.stand.x : wx, gy = lot ? lot.stand.y : wy;
+    const p = this.player;
+    const s = this.grid.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T));
+    const g = this.grid.nearestWalkable(Math.floor(gx / T), Math.floor((gy - 3) / T), 4);
+    if (!s || !g) { sfx('click'); return; }
+    const raw = astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000 });
+    if (!raw) { world.hud?.toast("Can't get there from here."); return; }
+    sfx('click');
+    const pts = simplify(raw).slice(1).map(([x, y]) => [x * T + 8, y * T + 11]);
+    const fx = lot ? lot.stand.x : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gx : g[0] * T + 8);
+    const fy = lot ? lot.stand.y : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gy : g[1] * T + 11);
+    if (pts.length) pts[pts.length - 1] = [fx, fy]; else pts.push([fx, fy]);
+    this.path = pts; this.pathLot = lot || null; this.pathStuck = 0; this.pathRun = raw.length > 22;
+    this.trail.forEach(t => t.setVisible(false));
+    let n = 0;
+    for (let i = 1; i < raw.length - 1 && n < this.trail.length; i += 1) {
+      const [x, y] = raw[i]; this.trail[n++].setPosition(x * T + 8, y * T + 11).setVisible(true).setAlpha(0.35 + 0.5 * (i / raw.length));
+    }
+    this.target.setPosition(Math.round(fx), Math.round(fy)).setVisible(true).setScale(1.6);
+    if (!world.reducedMotion) { this.tweens.killTweensOf(this.target); this.tweens.add({ targets: this.target, scale: 1, duration: 260, ease: 'Back.easeOut' }); }
+  }
+  cancelPath() {
+    if (!this.path) return;
+    this.path = null; this.trail.forEach(t => t.setVisible(false)); this.target.setVisible(false);
+  }
+  arrive() {
+    const lot = this.pathLot;
+    this.cancelPath();
+    if (lot) { this.facing = 'up'; }
+  }
+
+  // ------------------------------------------------------------------ doors
+  checkDoors() {
+    const p = this.player; let best = null, bd = 1e9;
+    for (const lot of this.lots) {
+      if (lot.kind === 'decor') continue;
+      const dx = p.x - lot.door.x, dy = p.y - lot.door.y;
+      if (Math.abs(dx) < 17 && dy > -2 && dy < 26) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
+    }
+    if (best !== this.active) { this.active = best; if (best) sfx('pop'); }
+  }
+  lotInfo(lot) {
+    if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weekly ? `Home base. This week: ${this.weekly.company.company}.` : 'Home base.', cls: 'done', locked: true };
+    const c = lot.company;
+    const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
+    if (!c.unlocked) return { title: c.company, status: `Locked. Tier ${c.tier} opens after you clear tier ${Math.max(1, c.tier - 1)}.`, cls: 'lock', locked: true };
+    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')} · tier ${c.tier} ${stars}`, cls: 'done' };
+    if (c.weekly) return { title: c.company, status: `This week's engagement · tier ${c.tier} ${stars}`, cls: 'ok' };
+    return { title: c.company, status: `Open · tier ${c.tier} ${stars}`, cls: 'ok' };
+  }
+  interact() {
+    if (this.state !== 'city' || !this.active) return;
+    const lot = this.active;
+    if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weekly ? `Your team is out on client work. This week's engagement is ${this.weekly.company.company}.` : 'Your team is out on client work.'); return; }
+    if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} is a tier ${lot.company.tier} engagement. Clear a tier ${Math.max(1, lot.company.tier - 1)} engagement to unlock it.`, 3600); FX.shake(this, 100, 0.002); return; }
+    this.enterDoor(lot);
+  }
+  async enterDoor(lot) {
+    this.state = 'transition'; world.mode = 'transition';
+    this.cancelPath(); world.hud?.hidePrompt();
+    const p = this.player; p.body.setVelocity(0, 0);
+    this.facing = 'up';
+    sfx('door');
+    lot.doorFx.setVisible(true).setAlpha(0).setScale(lot.ds[0] * 0.3, lot.ds[1]);
+    const rm = world.reducedMotion;
+    this.tweens.add({ targets: lot.doorFx, alpha: 1, scaleX: lot.ds[0], duration: rm ? 1 : 260, ease: 'Quad.easeOut' });
+    p.play(`${this.pkey}_walk_up`, true);
+    await new Promise(res => this.tweens.add({ targets: p, x: lot.door.x, y: lot.door.y + 3, duration: rm ? 1 : 420, ease: 'Sine.easeInOut', onComplete: res }));
+    await new Promise(res => this.tweens.add({ targets: p, alpha: 0, duration: rm ? 1 : 160, onComplete: res }));
+    const [sx, sy] = this.toScreen(lot.door.x, lot.door.y - 10);
+    await world.hud?.iris('close', sx, sy);
+    this.enteredLot = lot;
+    bus.emit('world:enter', { scenarioId: lot.id });
+    clearTimeout(this._enterTimer);
+    this._enterTimer = setTimeout(() => {
+      if (world.mode === 'transition') { console.warn('[world] no round:open after world:enter; returning to the city'); this.returnToDoor(lot.id); world.hud?.iris('open'); }
+    }, 8000);
+  }
+  returnToDoor(scenarioId) {
+    clearTimeout(this._enterTimer);
+    if (!this.lots || !this.player) return;
+    const lot = this.lots.find(l => l.id === scenarioId) || this.enteredLot || this.lots.find(l => l.kind === 'hq');
+    const p = this.player;
+    this.tweens.killTweensOf(p);
+    p.setAlpha(1);
+    p.body.reset(lot.stand.x, lot.stand.y + 4);
+    this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
+    this.cameras.main.centerOn(p.x, p.y);
+    lot.doorFx.setVisible(true).setAlpha(1).setScale(lot.ds[0], lot.ds[1]);
+    this.tweens.add({ targets: lot.doorFx, alpha: 0, scaleX: lot.ds[0] * 0.3, delay: 250, duration: 280, onComplete: () => lot.doorFx.setVisible(false) });
+    this.time.delayedCall(420, () => sfx('door'));
+    this.state = 'city'; world.mode = 'city';
+    this.refreshProgress();
+  }
+  locateWeekly() {
+    if (!this.weekly || this.state !== 'city') return;
+    const cam = this.cameras.main; const w = this.weekly;
+    cam.stopFollow();
+    cam.pan(w.door.x, w.door.y - 30, world.reducedMotion ? 1 : 700, 'Sine.easeInOut');
+    this.time.delayedCall(world.reducedMotion ? 1200 : 1700, () => {
+      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 600, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 8); });
+    });
+  }
+  // Debug/test helper: waypoints (px) from the player to a point, using the walk grid.
+  routeTo(x, y) {
+    const p = this.player;
+    const s = this.grid.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T));
+    const g = this.grid.nearestWalkable(Math.floor(x / T), Math.floor((y - 3) / T), 4);
+    const raw = s && g && astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000 });
+    if (!raw) return null;
+    const pts = simplify(raw).slice(1).map(([tx, ty]) => [tx * T + 8, ty * T + 11]);
+    pts.push([x, y]);
+    return pts;
+  }
+  toScreen(wx, wy) {
+    const cam = this.cameras.main;
+    const r = this.game.canvas.getBoundingClientRect();
+    return [r.left + (wx - cam.worldView.x) * cam.zoom * (r.width / this.scale.width), r.top + (wy - cam.worldView.y) * cam.zoom * (r.height / this.scale.height)];
+  }
+
+  // ------------------------------------------------------------------ ambience
+  darkness(d = new Date()) {
+    if (typeof world.forceNight === 'number') return world.forceNight;
+    const h = d.getHours() + d.getMinutes() / 60;
+    if (h < 6 || h >= 20.5) return 0.78;
+    if (h < 7.5) return 0.78 * (1 - (h - 6) / 1.5);
+    if (h < 17.5) return 0;
+    return 0.78 * ((h - 17.5) / 3);
+  }
+  updateDarkness(force) {
+    const dark = Math.min(0.85, this.darkness() + (this.rainOn ? 0.12 : 0));
+    if (!force && Math.abs(dark - (this._dark ?? -1)) < 0.005) return;
+    this._dark = dark; world.darkness = dark;
+    const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
+    let c;
+    if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
+    else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
+    if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
+    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn);
+    const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    for (const lot of this.lots) if (lot.lit) lot.lit.setAlpha(lit * 0.9);
+    for (const l of this.lamps) {
+      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);
+      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : frame('props', 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    }
+  }
+  updateAmbience(time, delta) {
+    const cam = this.cameras.main, v = cam.worldView;
+    this.night.setPosition(v.x - 2, v.y - 2).setSize(v.width + 4, v.height + 4);
+    this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
+    const rm = world.reducedMotion;
+    // rain
+    const wantRain = this.rainOn && !rm;
+    if (wantRain !== this.rain.emitting) { if (wantRain) this.rain.start(); else this.rain.stop(); this.updateDarkness(true); }
+    if (wantRain) { this.rainZone.setTo(v.x - 20, v.y - 40, v.width + 80, 20); this.rain.lifespan = (v.height + 60) / 280 * 1000; }
+    if (rm) return;
+    // leaves from trees in view
+    this.leafT -= delta;
+    if (this.leafT <= 0) {
+      this.leafT = 700 + Math.random() * 900;
+      const vis = this.trees.filter(t => t.x > v.x && t.x < v.right && t.y > v.y - 10 && t.y < v.bottom);
+      if (vis.length) { const t = vis[(Math.random() * vis.length) | 0]; this.leaves.setTexture(Math.random() < 0.5 ? 'fx_leaf' : 'fx_leaf2'); this.leaves.emitParticleAt(t.x + (Math.random() * 16 - 8), t.y + Math.random() * 8, 1); }
+    }
+    // birds
+    this.birdT -= delta;
+    if (this.birdT <= 0 && !this.birdsFlying) {
+      this.birdT = 14000 + Math.random() * 16000; this.birdsFlying = true;
+      const fromLeft = Math.random() < 0.5, y0 = v.y + 10 + Math.random() * v.height * 0.4;
+      this.birds.forEach((b, i) => {
+        b.setVisible(true).setPosition(fromLeft ? v.x - 20 - i * 12 : v.right + 20 + i * 12, y0 + i * 7 - (i === 1 ? 8 : 0)).setFlipX(!fromLeft);
+        this.tweens.add({ targets: b, x: fromLeft ? v.right + 60 : v.x - 60, y: b.y - 30 - Math.random() * 30, duration: 6000 + i * 300, ease: 'Linear',
+          onComplete: () => { b.setVisible(false); if (i === 2) this.birdsFlying = false; } });
+      });
+    }
+    if (this.birdsFlying) { const fl = Math.floor(time / 140) % 2 ? 'fx_bird' : 'fx_bird2'; this.birds.forEach(b => b.setTexture(fl)); }
+  }
+  updateHud(time, delta) {
+    const hud = world.hud; if (!hud) return;
+    if (this.state === 'city' && this.active) {
+      const lot = this.active;
+      const [sx, sy] = this.toScreen(lot.door.x, (lot.signTop ?? lot.door.y - 30) - 4);
+      hud.showPrompt(sx, sy, this.lotInfo(lot));
+    } else hud.hidePrompt();
+    // off-screen arrow to this week's engagement
+    const w = this.weekly, cam = this.cameras.main;
+    if (w && this.state === 'city') {
+      const v = cam.worldView; const tx = w.door.x, ty = w.door.y - 20;
+      if (tx < v.x || tx > v.right || ty < v.y || ty > v.bottom) {
+        const [cx, cy] = this.toScreen(v.centerX, v.centerY); const [px, py] = this.toScreen(tx, ty);
+        const ang = Math.atan2(py - cy, px - cx);
+        const r = this.game.canvas.getBoundingClientRect();
+        const mx = r.width / 2 - 34, my = r.height / 2 - 40;
+        const k = Math.min(Math.abs(mx / Math.cos(ang)), Math.abs(my / Math.sin(ang)));
+        const bob = world.reducedMotion ? 0 : Math.sin(time / 180) * 3;
+        hud.setArrow(cx + Math.cos(ang) * (k - bob), cy + Math.sin(ang) * (k - bob), ang);
+      } else hud.setArrow(null);
+    } else hud.setArrow(null);
+    this.miniT -= delta;
+    if (this.miniT <= 0) {
+      this.miniT = 120;
+      const markers = this.lots.filter(l => l.kind === 'company').map(l => ({ x: l.door.x, y: l.door.y, weekly: l.company.weekly, color: l.company.verdict ? '#6fb7e8' : l.company.unlocked ? '#f4f1e8' : '#6a6878' }));
+      hud.drawMinimap(this.miniScale, this.player, markers, time);
+    }
+    this.clockT -= delta;
+    if (this.clockT <= 0) { this.clockT = 1000; hud.setClock(new Date(), world.darkness || 0); }
+  }
+  applyMotion() {
+    const rm = world.reducedMotion;
+    this.lerp = rm ? 1 : 0.12;
+    const cam = this.cameras.main; cam.setLerp(this.lerp, this.lerp);
+    if (rm) { this.markerTween?.pause(); this.rain?.stop(); this.leaves?.killAll(); }
+    else this.markerTween?.resume();
+  }
+  onFx(p) {
+    const type = p?.type; const cam = this.cameras.main;
+    if (type === 'shake' || type === 'stamp') FX.shake(this, 160, 0.004);
+    if (type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20);
+    if (type === 'levelup') FX.levelUp(this);
+    if (type === 'reveal') FX.sparkle(this, this.player.x, this.player.y - 20);
+  }
+}

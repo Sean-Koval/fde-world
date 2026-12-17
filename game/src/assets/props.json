@@ -1,0 +1,596 @@
+{
+ "_meta": {
+  "anchor": "normalised [0..1] origin at the object's ground contact point; use sprite.setOrigin(ax, ay) and depth-sort by y",
+  "collide": "pixel rect relative to the frame top-left (ground footprint), or null",
+  "anim": "list of frame names to cycle (about 6 fps), or null",
+  "cars": "_h frames face right (flipX for left); _v frames face down (towards the camera)",
+  "lamp_lit": "same size as lamp; includes a soft additive-friendly glow"
+ },
+ "frames": {
+  "tree_round": {
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 44,
+   "anchor": [
+    0.5,
+    0.8864
+   ],
+   "collide": {
+    "x": 12,
+    "y": 35,
+    "w": 8,
+    "h": 5
+   },
+   "anim": null
+  },
+  "tree_pine": {
+   "x": 33,
+   "y": 0,
+   "w": 26,
+   "h": 46,
+   "anchor": [
+    0.5,
+    0.8913
+   ],
+   "collide": {
+    "x": 10,
+    "y": 37,
+    "w": 7,
+    "h": 4
+   },
+   "anim": null
+  },
+  "bush": {
+   "x": 60,
+   "y": 0,
+   "w": 22,
+   "h": 17,
+   "anchor": [
+    0.5,
+    0.9412
+   ],
+   "collide": {
+    "x": 3,
+    "y": 10,
+    "w": 16,
+    "h": 6
+   },
+   "anim": null
+  },
+  "flower_bed": {
+   "x": 83,
+   "y": 0,
+   "w": 32,
+   "h": 18,
+   "anchor": [
+    0.5,
+    0.8889
+   ],
+   "collide": {
+    "x": 1,
+    "y": 8,
+    "w": 30,
+    "h": 8
+   },
+   "anim": null
+  },
+  "lamp": {
+   "x": 116,
+   "y": 0,
+   "w": 24,
+   "h": 46,
+   "anchor": [
+    0.5,
+    0.9348
+   ],
+   "collide": {
+    "x": 9,
+    "y": 39,
+    "w": 6,
+    "h": 4
+   },
+   "anim": null
+  },
+  "lamp_lit": {
+   "x": 141,
+   "y": 0,
+   "w": 24,
+   "h": 46,
+   "anchor": [
+    0.5,
+    0.9348
+   ],
+   "collide": {
+    "x": 9,
+    "y": 39,
+    "w": 6,
+    "h": 4
+   },
+   "anim": null
+  },
+  "bench": {
+   "x": 166,
+   "y": 0,
+   "w": 32,
+   "h": 20,
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "collide": {
+    "x": 2,
+    "y": 12,
+    "w": 28,
+    "h": 6
+   },
+   "anim": null
+  },
+  "bin": {
+   "x": 199,
+   "y": 0,
+   "w": 12,
+   "h": 17,
+   "anchor": [
+    0.5,
+    1.0
+   ],
+   "collide": {
+    "x": 1,
+    "y": 12,
+    "w": 10,
+    "h": 4
+   },
+   "anim": null
+  },
+  "hydrant": {
+   "x": 212,
+   "y": 0,
+   "w": 12,
+   "h": 15,
+   "anchor": [
+    0.5,
+    0.9333
+   ],
+   "collide": {
+    "x": 2,
+    "y": 10,
+    "w": 8,
+    "h": 4
+   },
+   "anim": null
+  },
+  "mailbox": {
+   "x": 225,
+   "y": 0,
+   "w": 14,
+   "h": 22,
+   "anchor": [
+    0.5,
+    0.9545
+   ],
+   "collide": {
+    "x": 2,
+    "y": 16,
+    "w": 10,
+    "h": 5
+   },
+   "anim": null
+  },
+  "bus_stop": {
+   "x": 0,
+   "y": 47,
+   "w": 44,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.8095
+   ],
+   "collide": {
+    "x": 2,
+    "y": 26,
+    "w": 40,
+    "h": 8
+   },
+   "anim": null
+  },
+  "fountain_0": {
+   "x": 45,
+   "y": 47,
+   "w": 48,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.9524
+   ],
+   "collide": {
+    "x": 3,
+    "y": 20,
+    "w": 42,
+    "h": 20
+   },
+   "anim": [
+    "fountain_0",
+    "fountain_1",
+    "fountain_2"
+   ]
+  },
+  "fountain_1": {
+   "x": 94,
+   "y": 47,
+   "w": 48,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.9524
+   ],
+   "collide": {
+    "x": 3,
+    "y": 20,
+    "w": 42,
+    "h": 20
+   },
+   "anim": [
+    "fountain_0",
+    "fountain_1",
+    "fountain_2"
+   ]
+  },
+  "fountain_2": {
+   "x": 143,
+   "y": 47,
+   "w": 48,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.9524
+   ],
+   "collide": {
+    "x": 3,
+    "y": 20,
+    "w": 42,
+    "h": 20
+   },
+   "anim": [
+    "fountain_0",
+    "fountain_1",
+    "fountain_2"
+   ]
+  },
+  "car_red_h": {
+   "x": 192,
+   "y": 47,
+   "w": 34,
+   "h": 22,
+   "anchor": [
+    0.5,
+    0.9545
+   ],
+   "collide": {
+    "x": 1,
+    "y": 10,
+    "w": 32,
+    "h": 11
+   },
+   "anim": null
+  },
+  "car_red_v": {
+   "x": 227,
+   "y": 47,
+   "w": 20,
+   "h": 32,
+   "anchor": [
+    0.5,
+    0.9688
+   ],
+   "collide": {
+    "x": 1,
+    "y": 4,
+    "w": 18,
+    "h": 27
+   },
+   "anim": null
+  },
+  "car_blue_h": {
+   "x": 0,
+   "y": 90,
+   "w": 34,
+   "h": 22,
+   "anchor": [
+    0.5,
+    0.9545
+   ],
+   "collide": {
+    "x": 1,
+    "y": 10,
+    "w": 32,
+    "h": 11
+   },
+   "anim": null
+  },
+  "car_blue_v": {
+   "x": 35,
+   "y": 90,
+   "w": 20,
+   "h": 32,
+   "anchor": [
+    0.5,
+    0.9688
+   ],
+   "collide": {
+    "x": 1,
+    "y": 4,
+    "w": 18,
+    "h": 27
+   },
+   "anim": null
+  },
+  "car_white_h": {
+   "x": 56,
+   "y": 90,
+   "w": 34,
+   "h": 22,
+   "anchor": [
+    0.5,
+    0.9545
+   ],
+   "collide": {
+    "x": 1,
+    "y": 10,
+    "w": 32,
+    "h": 11
+   },
+   "anim": null
+  },
+  "car_white_v": {
+   "x": 91,
+   "y": 90,
+   "w": 20,
+   "h": 32,
+   "anchor": [
+    0.5,
+    0.9688
+   ],
+   "collide": {
+    "x": 1,
+    "y": 4,
+    "w": 18,
+    "h": 27
+   },
+   "anim": null
+  },
+  "desk": {
+   "x": 112,
+   "y": 90,
+   "w": 32,
+   "h": 26,
+   "anchor": [
+    0.5,
+    0.9615
+   ],
+   "collide": {
+    "x": 1,
+    "y": 12,
+    "w": 30,
+    "h": 12
+   },
+   "anim": null
+  },
+  "desk_computer": {
+   "x": 145,
+   "y": 90,
+   "w": 32,
+   "h": 26,
+   "anchor": [
+    0.5,
+    0.9615
+   ],
+   "collide": {
+    "x": 1,
+    "y": 12,
+    "w": 30,
+    "h": 12
+   },
+   "anim": null
+  },
+  "chair": {
+   "x": 178,
+   "y": 90,
+   "w": 14,
+   "h": 20,
+   "anchor": [
+    0.5,
+    0.95
+   ],
+   "collide": {
+    "x": 2,
+    "y": 12,
+    "w": 10,
+    "h": 6
+   },
+   "anim": null
+  },
+  "plant_pot": {
+   "x": 193,
+   "y": 90,
+   "w": 16,
+   "h": 24,
+   "anchor": [
+    0.5,
+    0.9167
+   ],
+   "collide": {
+    "x": 3,
+    "y": 16,
+    "w": 10,
+    "h": 6
+   },
+   "anim": null
+  },
+  "whiteboard": {
+   "x": 210,
+   "y": 90,
+   "w": 34,
+   "h": 30,
+   "anchor": [
+    0.5,
+    0.9667
+   ],
+   "collide": {
+    "x": 3,
+    "y": 25,
+    "w": 28,
+    "h": 4
+   },
+   "anim": null
+  },
+  "bookshelf": {
+   "x": 0,
+   "y": 123,
+   "w": 26,
+   "h": 36,
+   "anchor": [
+    0.5,
+    0.9722
+   ],
+   "collide": {
+    "x": 1,
+    "y": 28,
+    "w": 24,
+    "h": 7
+   },
+   "anim": null
+  },
+  "water_cooler": {
+   "x": 27,
+   "y": 123,
+   "w": 14,
+   "h": 30,
+   "anchor": [
+    0.5,
+    0.9333
+   ],
+   "collide": {
+    "x": 2,
+    "y": 22,
+    "w": 10,
+    "h": 6
+   },
+   "anim": null
+  },
+  "meeting_table": {
+   "x": 42,
+   "y": 123,
+   "w": 52,
+   "h": 32,
+   "anchor": [
+    0.5,
+    0.9688
+   ],
+   "collide": {
+    "x": 2,
+    "y": 10,
+    "w": 48,
+    "h": 20
+   },
+   "anim": null
+  },
+  "sofa": {
+   "x": 95,
+   "y": 123,
+   "w": 38,
+   "h": 24,
+   "anchor": [
+    0.5,
+    0.9167
+   ],
+   "collide": {
+    "x": 1,
+    "y": 10,
+    "w": 36,
+    "h": 11
+   },
+   "anim": null
+  },
+  "sign_plate": {
+   "x": 134,
+   "y": 123,
+   "w": 44,
+   "h": 14,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "collide": null,
+   "anim": null
+  },
+  "door_mat": {
+   "x": 179,
+   "y": 123,
+   "w": 18,
+   "h": 9,
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "collide": null,
+   "anim": null
+  },
+  "coffee_cart": {
+   "x": 198,
+   "y": 123,
+   "w": 36,
+   "h": 40,
+   "anchor": [
+    0.5,
+    0.925
+   ],
+   "collide": {
+    "x": 3,
+    "y": 26,
+    "w": 30,
+    "h": 10
+   },
+   "anim": null
+  },
+  "kiosk": {
+   "x": 0,
+   "y": 164,
+   "w": 36,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.9048
+   ],
+   "collide": {
+    "x": 2,
+    "y": 28,
+    "w": 32,
+    "h": 10
+   },
+   "anim": null
+  },
+  "fountain": {
+   "x": 45,
+   "y": 47,
+   "w": 48,
+   "h": 42,
+   "anchor": [
+    0.5,
+    0.9524
+   ],
+   "collide": {
+    "x": 3,
+    "y": 20,
+    "w": 42,
+    "h": 20
+   },
+   "anim": [
+    "fountain_0",
+    "fountain_1",
+    "fountain_2"
+   ],
+   "alias_of": "fountain_0"
+  }
+ }
+}

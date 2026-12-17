@@ -1,0 +1,276 @@
+{
+ "_meta": {
+  "nine": "9-slice insets {l,t,r,b} in pixels (Phaser NineSlice leftWidth/topHeight/rightWidth/bottomHeight; CSS border-image-slice t r b l). null = plain image",
+  "anchor": "normalised origin; emotes anchor at the tip of the bubble tail (place at the speaker's head top)",
+  "scale": "author at 1x, display at 2x or 3x with nearest-neighbour (image-rendering: pixelated)"
+ },
+ "frames": {
+  "panel": {
+   "x": 0,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "nine": {
+    "l": 8,
+    "t": 8,
+    "r": 8,
+    "b": 8
+   },
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "dialog": {
+   "x": 25,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "nine": {
+    "l": 10,
+    "t": 10,
+    "r": 10,
+    "b": 10
+   },
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "button": {
+   "x": 58,
+   "y": 0,
+   "w": 24,
+   "h": 18,
+   "nine": {
+    "l": 6,
+    "t": 6,
+    "r": 6,
+    "b": 6
+   },
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "button_pressed": {
+   "x": 83,
+   "y": 0,
+   "w": 24,
+   "h": 18,
+   "nine": {
+    "l": 6,
+    "t": 6,
+    "r": 6,
+    "b": 6
+   },
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "card": {
+   "x": 108,
+   "y": 0,
+   "w": 24,
+   "h": 24,
+   "nine": {
+    "l": 7,
+    "t": 7,
+    "r": 7,
+    "b": 7
+   },
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "stamp_ok": {
+   "x": 133,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "stamp_no": {
+   "x": 0,
+   "y": 33,
+   "w": 32,
+   "h": 32,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "envelope": {
+   "x": 33,
+   "y": 33,
+   "w": 20,
+   "h": 14,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "emote_new": {
+   "x": 54,
+   "y": 33,
+   "w": 16,
+   "h": 18,
+   "nine": null,
+   "anchor": [
+    0.19,
+    1.0
+   ]
+  },
+  "emote_vague": {
+   "x": 71,
+   "y": 33,
+   "w": 16,
+   "h": 18,
+   "nine": null,
+   "anchor": [
+    0.19,
+    1.0
+   ]
+  },
+  "emote_think": {
+   "x": 88,
+   "y": 33,
+   "w": 16,
+   "h": 18,
+   "nine": null,
+   "anchor": [
+    0.19,
+    1.0
+   ]
+  },
+  "emote_happy": {
+   "x": 105,
+   "y": 33,
+   "w": 16,
+   "h": 18,
+   "nine": null,
+   "anchor": [
+    0.19,
+    1.0
+   ]
+  },
+  "emote_angry": {
+   "x": 122,
+   "y": 33,
+   "w": 16,
+   "h": 18,
+   "nine": null,
+   "anchor": [
+    0.19,
+    1.0
+   ]
+  },
+  "icon_notes": {
+   "x": 139,
+   "y": 33,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_menu": {
+   "x": 152,
+   "y": 33,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_brief": {
+   "x": 165,
+   "y": 33,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_clock": {
+   "x": 178,
+   "y": 33,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_star": {
+   "x": 0,
+   "y": 66,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_lock": {
+   "x": 13,
+   "y": 66,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_check": {
+   "x": 26,
+   "y": 66,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_sound": {
+   "x": 39,
+   "y": 66,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  },
+  "icon_mute": {
+   "x": 52,
+   "y": 66,
+   "w": 12,
+   "h": 12,
+   "nine": null,
+   "anchor": [
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

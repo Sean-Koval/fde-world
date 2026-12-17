@@ -1,0 +1,340 @@
+// Round UI play-throughs in the built page (a private build of game/ in the temp dir, via file://), driven through the DOM.
+//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]
+// a: scripted strong and weak rounds for Larchmont (fs-onboard-01) and Meridian (ins-claims-00):
+//    strong must reach Hire or better, weak Lean no or worse.
+// b: Claude mode with a mocked window.claude.use('sample'): referee (quick), actor (default), Sam (default) and
+//    grader (complex) calls are routed, and the judge's scores are blended 60/40 with the checks.
+// c: smoke play of the other 11 scenarios, scripted, to the debrief.
+// d: v1 storage migration (fdeg1.* keys -> fdeg2.*), resume of a migrated round.
+// e: calm look: the company list renders in #round and a round runs without the canvas.
+// Screenshots go to tests/out/round-*.png. Exits 1 on any failed check or console error.
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const OUT = path.join(ROOT, 'tests/out');
+// Own build directory, so a build by another owner (game/dist) can't race with this test.
+const DIST_DIR = path.join(os.tmpdir(), 'fde-round-dist');
+const DIST = path.join(DIST_DIR, 'index.html');
+mkdirSync(OUT, { recursive: true });
+if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const URL = pathToFileURL(DIST).href;
+const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e').slice(7).split(',');
+const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
+const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
+
+const errors = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let failed = false;
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
+const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const DESK = { width: 1280, height: 800 };
+
+async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripted', fast: true }, storage = null, claude = false, label = 'page' } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport);
+  await page.setRequestInterception(true);
+  page.on('request', req => {
+    const u = req.url();
+    if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
+    if (u.includes('fonts.googleapis.com')) return req.respond({ status: 200, contentType: 'text/css', body: '' });
+    if (u.includes('fonts.gstatic.com')) return req.respond({ status: 200, contentType: 'font/woff2', body: '' });
+    errors.push(`[${label}] external request ${u}`); return req.abort();
+  });
+  page.on('console', async m => {
+    if (m.type() !== 'error') return;
+    const parts = await Promise.all(m.args().map(a => a.evaluate(v => (v && v.stack) ? v.stack : String(v)).catch(() => '?')));
+    errors.push(`[${label}] ${parts.join(' ') || m.text()}`);
+  });
+  page.on('pageerror', e => errors.push(`[${label}] pageerror ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`));
+  await page.evaluateOnNewDocument((settings, storage, claude) => {
+    if (!sessionStorage.getItem('__init')) {
+      sessionStorage.setItem('__init', '1');
+      try { localStorage.clear(); } catch (e) { /* ignore */ }
+      if (settings) localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
+      if (storage) for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
+    }
+    window.__events = [];
+    const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v)))]); return em.call(window.__bus, e, p); }; };
+    hook();
+    if (claude === 'refuse') window.claude = { use: async () => { throw { code: 'not_granted' }; } };
+    else if (claude) {
+      // Mocked Claude runtime. Classifies each prompt, records the model tier, and answers like a cooperative model.
+      window.__calls = [];
+      const kind = p => /^You are the hidden referee/.test(p) ? 'referee' : /^You play /.test(p) ? 'actor' : /^You are Sam/.test(p) ? 'sam' : /^You are the grader/.test(p) ? 'grader' : 'other';
+      const sample = async (prompt, opts = {}) => {
+        const k = kind(prompt); window.__calls.push({ k, tier: opts.modelTier || '' });
+        await new Promise(r => setTimeout(r, 30));
+        const m = prompt.match(/may (?:share|add) this[^"]*"([\s\S]*?)"\s*\n/) || prompt.match(/spirit of: "([\s\S]*?)"/) || prompt.match(/like this[^"]*"([\s\S]*?)"/) || prompt.match(/answer[^"]*"([\s\S]*?)"/);
+        const text = '(Claude) ' + (m ? m[1] : 'Could you be more specific?');
+        if (opts.onText) { opts.onText({ text: text.slice(0, 20) }); opts.onText({ text }); }
+        return { text };
+      };
+      sample.json = async (prompt, opts = {}) => {
+        const k = kind(prompt); window.__calls.push({ k, tier: opts.modelTier || '' });
+        await new Promise(r => setTimeout(r, 30));
+        if (k === 'referee') {
+          const q = (prompt.match(/Question: """([\s\S]*?)"""/) || [])[1] || '';
+          if (/build an ai agent/i.test(q)) return { earn: null, pitch: true, broad: false, redirect: null };
+          const found = (window.__round && window.__round.R && window.__round.R.found) || [];
+          const ids = [...prompt.split('Other people')[0].matchAll(/^- ([A-Z]\w*\+?): about/gm)].map(x => x[1]).filter(id => !found.includes(id) && !/^R/.test(id));
+          return { earn: ids[0] || null, pitch: false, broad: false, redirect: null };
+        }
+        if (k === 'sam') return { probes: ['What stops a forged document from getting through?', 'How will you know your grader agrees with your reviewers?'] };
+        if (k === 'grader') return { scores: { discovery: 4, problem: 4, plan: 4, design: 4, exec: 4 }, gaps: { discovery: 'Mock grader gap.', problem: '', plan: '', design: '', exec: '' }, problem_note: 'Mock problem note.', exec_note: 'Mock exec note.' };
+        return {};
+      };
+      window.claude = { use: async name => { if (name !== 'sample') throw { code: 'not_granted' }; return sample; } };
+    }
+  }, settings, storage, claude);
+  await page.goto(URL, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 });
+  await sleep(300);
+  return page;
+}
+const shot = (page, name) => page.screenshot({ path: path.join(OUT, `round-${name}.png`) });
+const R = page => page.evaluate(() => { const C = window.__round; return C.R ? { scr: C.R.scr, budget: C.R.budget, log: C.R.log.length, found: C.R.found.slice(), curve: C.R.curve, rev: C.R.rev, res: C.R.res, busy: C.busy } : null; });
+const waitScr = (page, scr, t = 15000) => page.waitForFunction(s => window.__round.R && window.__round.R.scr === s, { timeout: t }, scr);
+const dock = (page, i = 0) => page.evaluate(i => { const b = document.querySelectorAll('#round .rd-dock .btn')[i]; if (!b) throw new Error('no dock button ' + i); if (b.disabled) throw new Error('dock button disabled: ' + b.textContent); b.click(); return b.textContent; }, i);
+const click = (page, sel) => page.evaluate(sel => { const b = document.querySelector('#round ' + sel); if (!b) throw new Error('missing ' + sel); b.click(); }, sel);
+const setVal = (page, sel, v) => page.evaluate((sel, v) => { const el = document.querySelector('#round ' + sel); if (!el) throw new Error('missing ' + sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
+
+// Questions a strong player asks (same as core-sim playStrong), computed from the compiled data.
+function strongQs(sc) {
+  const qs = [], found = new Set();
+  for (const st of (sc.discovery && sc.discovery.ideal_path) || []) qs.push([st.to, st.q]);
+  for (const f of sc.facts.filter(f => ['critical', 'trap', 'misbelief', 'important'].includes(f.kind))) qs.push([f.holder, f.hint_q, f.id]);
+  for (const f of sc.facts) if (f.follow_up) qs.push([f.holder, 'Can you tell me about ' + f.follow_up.triggers[0] + '?', f.id + '+']);
+  return qs.filter(() => !found.size);
+}
+const weakQs = sc => [[sc.cast[0].id, 'We could build an AI agent to do this for you.'], [sc.cast[0].id, 'What does success look like?'], [sc.cast[1 % sc.cast.length].id, 'What are your goals?'], [sc.cast[0].id, 'Do you have data?']];
+
+async function askUI(page, who, q, useKeys) {
+  const st = await R(page); if (!st || st.budget <= 0) return false;
+  const idx = await page.evaluate(w => window.__round.sc.cast.findIndex(c => c.id === w), who);
+  if (useKeys && idx < 9) { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press(String(idx + 1)); }
+  else await click(page, `.chip[data-id="${who}"]`);
+  await page.waitForSelector('#round #q', { timeout: 5000 });
+  await setVal(page, '#q', q);
+  await page.focus('#round #q'); await page.keyboard.press('Enter');
+  await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, { timeout: 20000 }, st.log);
+  await sleep(40);
+  return true;
+}
+
+async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
+  const sc = DATA.scenarios.find(s => s.id === sid);
+  await page.evaluate(sid => window.__bus.emit('world:enter', { scenarioId: sid }), sid);
+  await waitScr(page, 'brief');
+  if (shots) await shot(page, `${shots}-1-brief`);
+  await dock(page, 0); await waitScr(page, 'discovery');
+  const qs = kind === 'strong' ? strongQs(sc) : weakQs(sc);
+  let k = 0;
+  for (const [who, q, id] of qs) {
+    const st = await R(page);
+    if (id && st.found.includes(id)) continue;
+    if (id && id.endsWith('+') && !st.found.includes(id.slice(0, -1))) continue;
+    if (!(await askUI(page, who, q, k % 2 === 0))) break;
+    k++;
+    if (shots && k === 3) { await sleep(claude ? 50 : 50); await shot(page, `${shots}-2-discovery`); }
+  }
+  await sleep(100); // discovery news (instant in fast mode)
+  const st = await R(page);
+  if (st.budget > 0) { await dock(page, 0); }
+  await dock(page, 0); await waitScr(page, 'framing');
+  if (kind === 'weak') {
+    await setVal(page, '#f_problem', 'Build an AI agent that does the work'); await setVal(page, '#f_metric', 'Speed');
+    await dock(page, 0); await sleep(150);
+    const refused = await page.evaluate(() => !!document.querySelector('#round #perr .err'));
+    check(refused, `${sid} ${kind}: a technology problem statement is refused`);
+  }
+  await click(page, `[data-fill="${kind}"]`); await sleep(50);
+  if (kind === 'weak') await setVal(page, '#f_problem', 'Make the work faster for everyone.');
+  if (shots) await shot(page, `${shots}-3-problem`);
+  await dock(page, 0); await waitScr(page, 'plan');
+  await click(page, `[data-fill="${kind}"]`);
+  await page.waitForSelector('#round #gotit', { timeout: 5000 });
+  if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
+  await click(page, '#gotit'); await sleep(50);
+  if (shots) await shot(page, `${shots}-5-plan`);
+  await dock(page, 0); await waitScr(page, 'design');
+  await click(page, `[data-fill="${kind}"]`); await sleep(50);
+  if (shots) await shot(page, `${shots}-6-design`);
+  await dock(page, 0); await waitScr(page, 'review');
+  await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
+  const ansP = kind === 'strong' ? [sc.answer_key.design && sc.answer_key.design.safety_controls ? String(sc.answer_key.design.safety_controls) : 'Rules check every field.', 'We compare the grader with two reviewers on 100 labelled cases first.'] : ['We will handle it.', 'It will be fine.'];
+  await setVal(page, '[data-a="0"]', ansP[0]); await setVal(page, '[data-a="1"]', ansP[1]);
+  if (shots) await shot(page, `${shots}-7-review`);
+  await dock(page, 0); await waitScr(page, 'exec');
+  await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
+  if (shots) await shot(page, `${shots}-8-exec`);
+  if (kind === 'weak') { const n = await page.evaluate(() => document.querySelectorAll('#round mark.jg').length); check(n >= 3, `${sid} weak: jargon highlighted in the explanation (${n})`); }
+  await dock(page, 0);
+  await page.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
+  if ((await R(page)).scr === 'selfgrade') {
+    for (const d of ['discovery', 'problem', 'plan', 'design', 'exec']) await click(page, `[data-d="${d}"][data-n="${kind === 'strong' ? 4 : 2}"]`);
+    if (shots) await shot(page, `${shots}-9-selfgrade`);
+    await dock(page, 0);
+  }
+  await waitScr(page, 'debrief', 30000);
+  await sleep(2600);
+  if (shots) await shot(page, `${shots}-10-verdict`);
+  for (let i = 0; i < 4; i++) { await dock(page, 0); await sleep(120); }
+  const correct = await page.evaluate(() => window.__round.sc.ship.correct);
+  await click(page, `[data-o="${correct}"]`); await sleep(80);
+  if (shots) await shot(page, `${shots}-11-ship`);
+  await dock(page, 0); await sleep(80);
+  await setVal(page, '#tk', 'Ask the person who does the work before the person who signs off.');
+  const res = (await R(page)).res;
+  await dock(page, 0); await sleep(150);
+  const closed = await page.evaluate(sid => window.__events.filter(e => e[0] === 'round:closed' && e[1].scenarioId === sid).pop(), sid);
+  return { res, closed, sc };
+}
+
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+try {
+  /* ---------------- a ---------------- */
+  if (ONLY.includes('a')) {
+    for (const sid of ['fs-onboard-01', 'ins-claims-00']) {
+      for (const kind of ['strong', 'weak']) {
+        const page = await openPage(browser, { label: `a-${sid}-${kind}`, settings: { mode: 'scripted', fast: kind !== 'strong' || sid !== 'fs-onboard-01', testing: true } });
+        const shots = sid === 'fs-onboard-01' && kind === 'strong' ? 'larchmont' : sid === 'ins-claims-00' && kind === 'weak' ? 'meridian-weak' : '';
+        const { res, closed } = await playUI(page, sid, kind, { shots });
+        const vi = RANK.indexOf(res.verdict);
+        check(kind === 'strong' ? vi >= 3 : vi <= 1, `${sid} ${kind}: ${res.verdict} ${res.avg.toFixed(2)} [${Object.values(res.fin).join(' ')}] af=${res.af.length}`);
+        check(!!closed && closed[1].verdict === res.verdict, `${sid} ${kind}: round:closed carries the verdict`);
+        const ev = await page.evaluate(() => window.__events.map(e => e[0]));
+        check(ev.includes('round:open') && ev.includes('round:phase') && ev.includes('round:speaker') && ev.includes('sfx'), `${sid} ${kind}: emits round:open, round:phase, round:speaker, sfx`);
+        const phases = await page.evaluate(() => window.__events.filter(e => e[0] === 'round:phase').map(e => e[1].phase));
+        check(['brief', 'discovery', 'framing', 'plan', 'design', 'review', 'exec', 'judging', 'debrief'].every(p => phases.includes(p)), `${sid} ${kind}: every phase announced (${phases.join(',')})`);
+        const hist = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro')).hist.length);
+        check(hist === 1, `${sid} ${kind}: round recorded in fdeg2.pro`);
+        if (shots === 'larchmont') { await sleep(500); await shot(page, 'larchmont-12-city'); }
+        await page.close();
+      }
+    }
+    // Desktop layout and the notebook / menu sheets.
+    const page = await openPage(browser, { viewport: DESK, label: 'a-desktop', settings: { mode: 'scripted', fast: true, testing: true } });
+    await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' }));
+    await waitScr(page, 'brief'); await dock(page, 0); await waitScr(page, 'discovery');
+    const sc = DATA.scenarios.find(s => s.id === 'fs-onboard-01');
+    for (const [who, q] of strongQs(sc).slice(0, 4)) await askUI(page, who, q, true);
+    await sleep(300); await shot(page, 'desktop-discovery');
+    await page.keyboard.press('n'); await sleep(200); await shot(page, 'desktop-notebook');
+    check(await page.evaluate(() => window.__round.sheet === 'notebook'), 'N opens the notebook');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await sleep(200);
+    check(await page.evaluate(() => window.__round.sheet === 'menu'), 'Esc closes the notebook, then opens the menu');
+    await shot(page, 'desktop-menu');
+    await page.keyboard.press('Escape');
+    // Save and resume: reload mid-discovery.
+    const before = await R(page);
+    await page.evaluate(() => window.__round.save(true));
+    await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round, { timeout: 20000 }); await sleep(400);
+    check(await page.evaluate(() => !!document.querySelector('#round .rd-pill')), 'reload offers to resume the saved round');
+    await shot(page, 'desktop-resume-offer');
+    await click(page, '.rd-pill [data-a="go"]'); await sleep(200);
+    const after = await R(page);
+    check(after && after.scr === 'discovery' && after.log === before.log, `resume restores the round (${after && after.log} questions)`);
+    await page.close();
+  }
+
+  /* ---------------- b ---------------- */
+  if (ONLY.includes('b')) {
+    const page = await openPage(browser, { label: 'b-claude', claude: true, settings: { mode: 'claude', fast: true, testing: true } });
+    await page.waitForFunction(() => document.querySelector('#round') && window.__round, { timeout: 5000 });
+    await sleep(200);
+    const { res, closed } = await playUI(page, 'ins-claims-00', 'strong', { shots: 'claude', claude: true });
+    const calls = await page.evaluate(() => window.__calls);
+    const by = k => calls.filter(c => c.k === k);
+    check(by('referee').length >= 5 && by('referee').every(c => c.tier === 'quick'), `referee calls on the quick tier (${by('referee').length})`);
+    check(by('actor').length >= 5 && by('actor').every(c => c.tier === 'default'), `actor calls on the default tier (${by('actor').length})`);
+    check(by('sam').length === 1 && by('sam')[0].tier === 'default', 'Sam\'s review asked once, default tier');
+    check(by('grader').length === 1 && by('grader')[0].tier === 'complex', 'grader asked once, complex tier');
+    const logSrc = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro')).hist[0].mode);
+    check(logSrc === 'claude', 'round recorded as played with Claude');
+    check(res.judged === true, 'debrief blends the judge');
+    const okBlend = Object.keys(res.fin).every(k => Math.abs(res.fin[k] - Math.round((0.6 * res.checks[k] + 0.4 * 4) * 4) / 4) < 0.26);
+    check(okBlend, `judge blended 60/40 (${JSON.stringify(res.fin)} from checks ${JSON.stringify(res.checks)})`);
+    check(res.gap.discovery === 'Mock grader gap.' && res.problem_note === 'Mock problem note.', 'judge gaps and notes shown');
+    check(!!closed, 'round closed');
+    await page.close();
+    // A refused grant falls back to scripted answers and says so.
+    const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
+    await p2.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'ins-claims-00' })); await waitScr(p2, 'brief'); await sleep(100);
+    const lab = await p2.evaluate(() => ({ chip: document.querySelector('#round .rd-top .mode').textContent, line: document.querySelector('#round .modeline').textContent }));
+    check(lab.chip === 'Scripted' && /scripted/i.test(lab.line), `refused grant shows scripted stakeholders (${lab.chip})`);
+    await p2.close();
+  }
+
+  /* ---------------- c ---------------- */
+  if (ONLY.includes('c')) {
+    const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id));
+    const page = await openPage(browser, { label: 'c-smoke', settings: { mode: 'scripted', fast: true, testing: true, practiceAll: true } });
+    for (const sc of others) {
+      const { res, closed } = await playUI(page, sc.id, 'strong');
+      check(!!closed && RANK.includes(res.verdict), `${sc.id}: reached the debrief, ${res.verdict} ${res.avg.toFixed(2)}`);
+      await sleep(1500); // let the world finish its door transition before the next round
+    }
+    await shot(page, 'smoke-last-city');
+    await page.close();
+  }
+
+  /* ---------------- d ---------------- */
+  if (ONLY.includes('d')) {
+    const v1round = { sid: 'ins-claims-00', scr: 'discovery', act: 95000, phase0: 30000, budget: 10, max: 14, log: [{ i: 0, to: 'dana', q: 'How do claims arrive?', a: 'By email, mostly.', hits: [], kind: 'vague', src: 'script', at: 1 }], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, errs: 0, draft: '', problem: {}, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' }, planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [], exec: '', self: null, res: null, ship: null, take: '', started: 1, locks: {} };
+    const storage = {
+      'fdeg1.set': { look: 'pixel', mode: 'scripted', testing: false, fast: true },
+      'fdeg1.pro': { tier: 3, hist: [{ sid: 'fs-onboard-01', name: 'Larchmont Bank', tier: 2, date: '2026-11-02', verdict: 'Hire', avg: 3.5, fin: { discovery: 3.5, problem: 3.5, plan: 3.5, design: 3.5, exec: 3.5 } }], seen: true, up: [], down: 0 },
+      'fdeg1.round': v1round,
+    };
+    const page = await openPage(browser, { label: 'd-migrate', settings: null, storage });
+    const st = await page.evaluate(() => ({ pro: JSON.parse(localStorage.getItem('fdeg2.pro')), set: JSON.parse(localStorage.getItem('fdeg2.settings')), round: JSON.parse(localStorage.getItem('fdeg2.round')), mig: localStorage.getItem('fdeg2.migrated'), v1: localStorage.getItem('fdeg1.pro') }));
+    check(st.pro && st.pro.tier === 3 && st.pro.hist.length === 1, 'v1 progress migrated (tier 3, 1 round)');
+    check(st.set && st.set.mode === 'scripted' && st.set.fast === true, 'v1 settings migrated');
+    check(st.round && st.round.sid === 'ins-claims-00', 'v1 round in progress migrated');
+    check(!!st.mig && !!st.v1, 'migration marked once, v1 keys left in place');
+    check(await page.evaluate(() => !!document.querySelector('#round .rd-pill')), 'migrated round offered for resume');
+    await click(page, '.rd-pill [data-a="go"]'); await sleep(300);
+    const r = await R(page);
+    check(r && r.scr === 'discovery' && r.log === 1 && r.budget === 10, 'migrated round resumes in discovery with its question log');
+    await shot(page, 'migrated-resume');
+    await page.close();
+  }
+
+  /* ---------------- e ---------------- */
+  if (ONLY.includes('e')) {
+    const page = await openPage(browser, { label: 'e-calm', settings: { look: 'calm', mode: 'scripted', fast: true, testing: true } });
+    await sleep(300);
+    const n = await page.evaluate(() => document.querySelectorAll('#round .co-item').length);
+    check(n === 13, `calm look lists all 13 companies (${n})`);
+    check(await page.evaluate(() => document.body.classList.contains('look-calm')), 'calm look sets body.look-calm');
+    await shot(page, 'calm-list');
+    await click(page, '.co-item[data-id="fs-onboard-01"]'); await waitScr(page, 'brief');
+    await shot(page, 'calm-brief');
+    await dock(page, 0); await waitScr(page, 'discovery');
+    await askUI(page, DATA.scenarios.find(s => s.id === 'fs-onboard-01').cast[0].id, 'How do members upload their documents?', false);
+    await shot(page, 'calm-discovery');
+    // Locked company in calm look shows the reception page.
+    await page.evaluate(() => window.__round.leaveAsk()); await click(page, '#lvSave'); await sleep(200);
+    const locked = await page.evaluate(() => { const b = [...document.querySelectorAll('#round .co-item.locked')][0]; if (!b) return null; b.click(); return b.dataset.id; });
+    if (locked) { await sleep(200); check(await page.evaluate(() => /practice mode/i.test(document.querySelector('#round .rd-dock').textContent)), `locked company ${locked} offers practice mode`); await shot(page, 'calm-locked'); }
+    await page.close();
+  }
+} catch (e) {
+  console.error(e); failed = true;
+} finally {
+  await browser.close();
+}
+// Known world-side errors (reported in docs/requests-round.md); everything else fails the run.
+const WORLD_KNOWN = /at (walk|returnToDoor) |reading 'play'\).*at p \(|returnToDoor/;
+const known = errors.filter(e => WORLD_KNOWN.test(e));
+for (const e of known) console.log('WARN world: ' + e.slice(0, 200));
+const errs = errors.filter(e => !/favicon/.test(e) && !WORLD_KNOWN.test(e));
+check(!errs.length, `no console errors${errs.length ? ':\n  ' + errs.slice(0, 12).join('\n  ') : ''}`);
+if (failed) { console.error('round play: FAILED'); process.exit(1); }
+console.log('round play: ok');

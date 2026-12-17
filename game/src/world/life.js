@@ -1,0 +1,189 @@
+// City life: pedestrians on sidewalk routes and cars on lanes that stop for the player at crosswalks.
+// Object counts are modest and pooled (no allocation per frame) to keep 60 fps on mid phones.
+import { A, ensurePerson, frame, originOf } from './assets.js';
+import { astar, simplify } from './pathfind.js';
+import { world } from './state.js';
+import { mulberry32 } from './util.js';
+import { sfx } from '../audio/audio.js';
+
+const T = 16;
+const dirName = (dx, dy) => (Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+const ROLES = ['', '', '', 'Director', '', 'Analyst', '', 'VP of Sales', '', ''];
+
+export class Pedestrians {
+  constructor(scene, city, grid, pedMask, count = 11) {
+    this.scene = scene; this.grid = grid; this.mask = pedMask; this.list = [];
+    this.tiles = []; for (let i = 0; i < pedMask.length; i++) if (pedMask[i]) this.tiles.push(i);
+    const rnd = mulberry32(Date.now() & 0xffff);
+    this.rnd = rnd;
+    for (let i = 0; i < count; i++) {
+      const id = 'ped' + i + '_' + ((rnd() * 9999) | 0);
+      let spec; try { spec = A.people.lookFor(id, ROLES[i % ROLES.length], { seed: i }); } catch (e) { spec = null; }
+      const key = ensurePerson(scene, 'ppl_ped' + i, spec || A.people.lookFor('ped' + i, ''));
+      const t = this.tiles[(rnd() * this.tiles.length) | 0];
+      const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
+      const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
+      s.play(`${key}_idle_down`);
+      this.list.push({ s, key, path: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', yield: 0 });
+    }
+  }
+  pickTarget(p) {
+    const W = this.grid.w;
+    const cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
+    for (let k = 0; k < 8; k++) {
+      const t = this.tiles[(this.rnd() * this.tiles.length) | 0];
+      const tx = t % W, ty = (t / W) | 0;
+      const d = Math.abs(tx - cx) + Math.abs(ty - cy);
+      if (d < 4 || d > 28) continue;
+      const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1, maxNodes: 2500 });
+      if (path && path.length > 1) return simplify(path).slice(1).map(([x, y]) => [x * T + 8, y * T + 12]);
+    }
+    return null;
+  }
+  update(dt, player) {
+    const ms = dt * 1000;
+    for (const p of this.list) {
+      const s = p.s;
+      if (!p.path) {
+        p.wait -= ms;
+        if (p.wait <= 0) { p.path = this.pickTarget(p); if (!p.path) p.wait = 800; }
+        continue;
+      }
+      const [tx, ty] = p.path[0];
+      const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
+      // yield to the player if they are right in front
+      const px = player.x - s.x, py = player.y - s.y;
+      if (px * dx + py * dy > 0 && Math.hypot(px, py) < 14) {
+        if (s.anims.currentAnim?.key !== `${p.key}_idle_${p.dir}`) s.play(`${p.key}_idle_${p.dir}`, true);
+        continue;
+      }
+      if (d < 1.5) {
+        p.path.shift();
+        if (!p.path.length) {
+          p.path = null; p.wait = 1200 + this.rnd() * 3800;
+          const look = ['down', 'left', 'right', 'down'][(this.rnd() * 4) | 0]; p.dir = look;
+          s.play(`${p.key}_idle_${look}`, true);
+        }
+        continue;
+      }
+      const step = Math.min(d, p.speed * dt);
+      s.x += (dx / d) * step; s.y += (dy / d) * step;
+      const nd = dirName(dx, dy);
+      if (nd !== p.dir || s.anims.currentAnim?.key !== `${p.key}_walk_${nd}`) { p.dir = nd; s.play(`${p.key}_walk_${nd}`, true); s.anims.timeScale = p.speed / 60; }
+      s.setDepth(s.y);
+    }
+  }
+  onCrosswalk(rect) {
+    for (const p of this.list) { const s = p.s; if (s.x > rect.x && s.x < rect.x + rect.w && s.y - 4 > rect.y && s.y - 4 < rect.y + rect.h) return true; }
+    return false;
+  }
+}
+
+const COLORS = ['red', 'blue', 'white'];
+export class Traffic {
+  constructor(scene, city, count = 8) {
+    this.scene = scene; this.city = city; this.cars = [];
+    this.mapW = city.W * T; this.mapH = city.H * T;
+    this.lights = [];
+    const rnd = mulberry32(42);
+    this.rnd = rnd;
+    for (let i = 0; i < count; i++) {
+      const lane = city.lanes[i % city.lanes.length];
+      const car = this.makeCar(lane);
+      // stagger along the lane, away from intersections
+      const len = lane.axis === 'h' ? this.mapW : this.mapH;
+      car.pos = 60 + rnd() * (len - 120);
+      this.place(car);
+      this.cars.push(car);
+    }
+    this.honkT = 0;
+  }
+  makeCar(lane) {
+    const col = COLORS[(this.rnd() * COLORS.length) | 0];
+    const f = frame('props', `car_${col}_${lane.axis}`);
+    const s = this.scene.add.image(0, 0, f.key, f.frame);
+    const [ox, oy] = originOf(f.meta, 0.5, 0.75);
+    s.setOrigin(ox, oy);
+    s.setFlipX(lane.axis === 'h' && lane.dir < 0);
+    s.setFlipY(lane.axis === 'v' && (f.placeholder ? lane.dir > 0 : lane.dir < 0)); // art _v faces down; placeholder faces up
+    const glow = this.scene.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setScale(0.45).setAlpha(0).setDepth(9001);
+    return { s, lane, pos: 0, v: 40 + this.rnd() * 25, vmax: 42 + this.rnd() * 26, len: lane.axis === 'h' ? 30 : 28, glow, blocked: 0, wait: 0 };
+  }
+  respawn(car) {
+    const lanes = this.city.lanes;
+    car.lane = lanes[(this.rnd() * lanes.length) | 0];
+    const col = COLORS[(this.rnd() * COLORS.length) | 0];
+    const f = frame('props', `car_${col}_${car.lane.axis}`);
+    car.s.setTexture(f.key, f.frame);
+    const [ox, oy] = originOf(f.meta, 0.5, 0.75); car.s.setOrigin(ox, oy);
+    car.s.setFlipX(car.lane.axis === 'h' && car.lane.dir < 0); car.s.setFlipY(car.lane.axis === 'v' && (f.placeholder ? car.lane.dir > 0 : car.lane.dir < 0));
+    const len = car.lane.axis === 'h' ? this.mapW : this.mapH;
+    car.pos = car.lane.dir > 0 ? -40 : len + 40;
+    car.vmax = 42 + this.rnd() * 26; car.v = car.vmax;
+    car.len = car.lane.axis === 'h' ? 30 : 28;
+    car.wait = this.rnd() * 2500;
+  }
+  place(car) {
+    const { lane } = car;
+    if (lane.axis === 'h') { car.s.x = car.pos; car.s.y = lane.at + 6; }
+    else { car.s.x = lane.at; car.s.y = car.pos + 10; }
+    car.s.setDepth(car.s.y);
+  }
+  // front point of a car and the box just ahead of it
+  aheadBox(car, dist) {
+    const { lane } = car; const h = car.len / 2;
+    if (lane.axis === 'h') { const fx = car.pos + lane.dir * h; return lane.dir > 0 ? { x: fx, y: lane.at - 7, w: dist, h: 14 } : { x: fx - dist, y: lane.at - 7, w: dist, h: 14 }; }
+    const fy = car.pos + lane.dir * h; return lane.dir > 0 ? { x: lane.at - 7, y: fy, w: 14, h: dist } : { x: lane.at - 7, y: fy - dist, w: 14, h: dist };
+  }
+  update(dt, player, peds) {
+    const city = this.city;
+    const inR = (px, py, r) => px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+    const over = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    const pfx = player.x, pfy = player.y - 3;
+    // which crosswalks are occupied (player or a pedestrian)
+    const busyCross = city.crosswalks.filter(c => inR(pfx, pfy, { x: c.x - 4, y: c.y - 4, w: c.w + 8, h: c.h + 8 }) || peds.onCrosswalk(c));
+    // intersection occupancy by axis
+    const occ = city.intersections.map(r => ({ r, h: false, v: false }));
+    for (const c of this.cars) {
+      const box = { x: c.s.x - 12, y: c.s.y - 14, w: 24, h: 16 };
+      for (const o of occ) if (over(box, o.r)) o[c.lane.axis] = true;
+    }
+    let honk = false;
+    for (const car of this.cars) {
+      if (car.wait > 0) { car.wait -= dt * 1000; car.s.setVisible(false); car.glow.setVisible(false); continue; }
+      car.s.setVisible(true);
+      let target = car.vmax;
+      const look = this.aheadBox(car, 26);
+      const near = this.aheadBox(car, 10);
+      // player in the lane right ahead
+      if (inR(pfx, pfy, { x: look.x - 4, y: look.y - 6, w: look.w + 8, h: look.h + 12 })) { target = 0; car.blocked += dt; if (car.blocked > 2.5) { honk = true; car.blocked = -4; } }
+      else car.blocked = Math.max(0, car.blocked - dt);
+      // crosswalk ahead busy
+      for (const c of busyCross) if (over(look, c) && !over({ x: car.s.x - 2, y: car.s.y - 4, w: 4, h: 4 }, c)) target = 0;
+      // car ahead in the same lane
+      for (const o of this.cars) if (o !== car && o.lane === car.lane && o.wait <= 0) {
+        const gap = (o.pos - car.pos) * car.lane.dir;
+        if (gap > 0 && gap < car.len + 18) target = Math.min(target, gap < car.len + 6 ? 0 : o.v * 0.8);
+      }
+      // intersection: wait if the cross axis holds it
+      for (const o of occ) if (over(near, o.r) && !over({ x: car.s.x - 2, y: car.s.y - 4, w: 4, h: 4 }, o.r)) {
+        const other = car.lane.axis === 'h' ? o.v : o.h; if (other) target = 0;
+      }
+      const a = target < car.v ? 160 : 45;
+      car.v += Math.sign(target - car.v) * Math.min(Math.abs(target - car.v), a * dt);
+      car.pos += car.lane.dir * car.v * dt;
+      this.place(car);
+      const len = car.lane.axis === 'h' ? this.mapW : this.mapH;
+      if (car.pos < -60 || car.pos > len + 60) this.respawn(car);
+      // headlights at night
+      const dark = world.darkness || 0;
+      if (dark > 0.3) {
+        const fx = car.lane.axis === 'h' ? car.s.x + car.lane.dir * 22 : car.s.x;
+        const fy = car.lane.axis === 'h' ? car.s.y - 4 : car.s.y - 10 + car.lane.dir * 20;
+        car.glow.setVisible(true).setPosition(fx, fy).setAlpha(Math.min(0.85, dark));
+      } else car.glow.setVisible(false);
+    }
+    if (honk) sfx('honk');
+  }
+  bodies() { return this.cars.map(c => c.s); }
+}

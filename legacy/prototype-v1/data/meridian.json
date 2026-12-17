@@ -230,7 +230,14 @@
         "first touch",
         "status",
         "where their claim",
-        "kinds of email"
+        "kinds of email",
+        "emails in the inbox",
+        "in the inbox",
+        "first look",
+        "email more than once",
+        "email twice",
+        "emailing again",
+        "claimants email"
       ],
       "hint_q": "Walk me through yesterday's inbox. What were most of the emails about?",
       "sample_questions": [
@@ -376,7 +383,11 @@
         "hour by hour",
         "copying",
         "claims screen",
-        "re-ent"
+        "re-ent",
+        "spend their week",
+        "spend the week",
+        "adjusters spend",
+        "their week"
       ],
       "hint_q": "What does a normal day look like for you, hour by hour?",
       "sample_questions": [
@@ -484,7 +495,10 @@
         "versus everything",
         "roi",
         "cost per claim",
-        "headcount"
+        "headcount",
+        "calculat",
+        "numbers behind",
+        "how did you get"
       ],
       "hint_q": "How did you estimate where the savings would come from?",
       "sample_questions": [
@@ -540,7 +554,16 @@
         "payee",
         "bank detail",
         "claims api",
-        "access"
+        "access",
+        "send email",
+        "who can send",
+        "from anyone",
+        "sender",
+        "attachment",
+        "malicious",
+        "steer",
+        "injection",
+        "instructions in"
       ],
       "hint_q": "What can the claims API do, and under which permissions?",
       "sample_questions": [
@@ -850,6 +873,7 @@
         "re": "(percent|share|%|rate|number|count)[^.]{0,40}(paid|payments?) automatic|claims paid automatically|auto.?pa(y|id|yment) (rate|share)|straight.?through (rate|payments? rate)"
       }
     ],
+    "injection_re": "untrusted|attachments?[^.]{0,60}(never|not|can'?t|cannot)[^.]{0,30}(choose|pick|select|decide|trigger|call|run|drive)|never (choose|chooses|pick|decide)[^.]{0,20}(tools?|actions?)|(email|attachments?)[^.]{0,20}(as|are|is) (data|untrusted)",
     "safety_re": "untrusted|read.?only|\\bno (payment|pay|payee)[^.]{0,20}(tool|endpoint)|never (choose|chooses|pick|decide)|separate[^.]{0,20}(key|credential)|least privilege",
     "write_tool_re": "\\bpay|payee|bank (details|account)|claims api[^.]{0,30}(write|update)",
     "metric_good_re": "first touch|time to (first )?(response|reply|touch|contact)|response time|days to (first )?(touch|reply|response|contact)|hours (freed|saved)|retyp",

@@ -1,0 +1,118 @@
+# Round (engagement) — owner notes
+
+The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root})` once; the round listens for
+`world:enter`, `hud:notes`, `hud:menu`, `hud:sound` and emits `round:open`, `round:phase`, `round:speaker`,
+`round:closed`, `fx`, `sfx`, `settings` (see ARCHITECTURE.md).
+
+## Files
+
+| Path | What |
+|---|---|
+| `game/src/core/text.js` | text helpers, keyword match, pitch and jargon detection |
+| `game/src/core/storage.js` | `fdeg2.*` localStorage (try/catch), v1 migration |
+| `game/src/core/settings.js` | settings and defaults |
+| `game/src/core/scenarios.js` | compiled scenarios (`data/scenarios.json`) |
+| `game/src/core/ai.js` | `window.claude.use('sample')` connection and fallbacks |
+| `game/src/core/round-state.js` | round state (plain JSON, saved and resumed), mid-round news |
+| `game/src/core/referee.js` | scripted referee, Claude referee and actor prompts |
+| `game/src/core/review.js` | Sam's review questions |
+| `game/src/core/scoring.js` | scripted checks, grader prompt, 60/40 blend, verdict bands |
+| `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
+| `game/src/round/index.js` | controller: routing, events, save/resume, clock, keyboard, sheets |
+| `game/src/round/screens.js` | the round's screens, brief to debrief |
+| `game/src/round/pages.js` | calm company list, progress ladder, notebook, menu |
+| `game/src/round/dom.js`, `round.css` | UI art (9-slice from ART's ui.png, CSS fallback), portraits, typewriter, toasts |
+| `tools/compile_scenarios.py` | YAML to `data/scenarios.json`, keyword derivation, validation |
+| `tools/overrides/*.json` | hand-tuned data for Larchmont and Meridian; hand regexes for the auto scenarios |
+
+## Flow
+
+1. **Brief**: company, ask, public numbers, cast with portraits, budget, and a clear line saying whether stakeholders
+   are *played by Claude* or *scripted*. The clock does not run here.
+2. **Discovery**: pick a stakeholder (chips, keys 1 to 9), ask one question (Enter). Each question costs one of the
+   budget. A referee decides what the question earns: a fact, a follow-up (needs the fact first), a vague answer to a
+   loosely related question, a red herring, a redirect to the right person, or a reaction to a pitch. Tier 1 and 2 flag
+   new findings and the notebook collects them; tier 3 and up flag nothing and the player pins answers. Discovery news
+   (shifts) arrive after the Nth question to a person. A hint costs a little (tier 1 and 2).
+3. **Problem card**: problem, metric, baseline, target, guardrails, assumptions, scope. A problem statement that names
+   technology is refused with a shake. Locking stamps the card; framing news may arrive.
+4. **Plan card**: up to five parts on a Now / Blocked / Later board, first slice, exit criteria. The curveball envelope
+   lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
+   re-plan clock runs. Locking fires decomposition news.
+5. **Design card**: shape (four choices), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
+6. **Sam's review**: two questions (Claude reads the design, or scripted probes aimed at the weakest parts).
+7. **Executive explain-back**: 120 words or fewer, live word meter, jargon highlighted, pressure line from the exec.
+8. **Self-grade** (first round and every tenth), **judging**, **debrief**: verdict lamps, auto-fails, phase bars,
+   facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
+   question, and a takeaway (required to close). Closing records the round, moves the tier, emits `round:closed`.
+
+Leave at any time (menu or Leave): the round is saved and resumes when the player walks back in (or from the
+reload prompt). Walking into another company with a round in progress asks before dropping it.
+
+## Scoring
+
+Five dimensions, 1 to 4: discovery, problem framing, plan and curveball, system design, executive explanation.
+Scripted checks come from v1 (facts weighted by kind, pitches, red herrings, broad questions; problem card checks for
+technology, metric gaming, guardrails; plan re-plan time and recovery regex; design must-haves, red-flag regexes,
+injection handling, judge calibration, cost; exec length, jargon, people words, pressure answer). With Claude on,
+the grader's scores are blended 60% checks / 40% Claude, rounded to quarter points. Two auto-fails (a write path the
+facts rule out with no control; an LLM judge nobody checked against people) cap the average at 2.5. Verdicts:
+< 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
+
+Tiers: start at 2. Up after two rounds of 3.25+ with no auto-fail on different days at or above the current tier.
+Down after two rounds below 2.75 in a row. Practice mode opens every company; practice rounds count.
+
+## Defaults chosen
+
+- Stakeholders default to Claude; if `window.claude` is missing, refused or fails twice, the round says so and uses
+  scripted answers. The top bar always shows `Claude` or `Scripted`.
+- The teammate's speaker id is `teammate` (one scenario has a cast member with id `sam`). The executive's speaker id is
+  `executive.id` (a cast member in fs-ap-01). `round:open` also carries `teammate`.
+- Calm look renders the company list and the round as pages, no animation, no typewriter.
+- Fast mode and reduced motion skip typing, stamps, envelopes and shake (`fx` is not emitted with reduced motion).
+- Saved keys: `fdeg2.settings`, `fdeg2.pro`, `fdeg2.round`, `fdeg2.migrated`. v1 keys are copied once and left alone.
+
+## Adding a scenario
+
+1. Write `scenarios/<id>.yaml` to `scenarios/SCHEMA.md` and add it to `game/src/data/index.json` (lead).
+2. Run `python3 tools/compile_scenarios.py -v`. It derives keyword lists from triggers, sample questions and the
+   ideal path, builds check regexes from the answer key, generates strong and weak samples, and prints the scripted
+   pass rate with every failing case.
+3. If must-haves or red flags misfire on the strong sample, add hand regexes in `tools/overrides/checks_auto.json`.
+   For a fully tuned scenario, add `tools/overrides/<id>.json` (see the two existing ones).
+4. Run `node tests/round/validate.test.mjs`, `node tests/round/core-sim.test.mjs` and `node tests/round/play.mjs`.
+
+## Keyword pass rates (scripted referee)
+
+In-sample = trigger phrases, sample questions, ideal-path questions, partials, follow-ups, red herrings and generic
+starters. Held-out = keywords built from triggers only, tested on the sample and ideal-path questions (how well the
+lists generalise to a player's own wording).
+
+| Scenario | Quality | In-sample | Held-out |
+|---|---|---|---|
+| fs-onboard-01 Larchmont | tuned | 86/87 (99%) | n/a |
+| ins-claims-00 Meridian | tuned | 92/92 (100%) | n/a |
+| fs-ap-01 | auto | 113/119 (95%) | 18/26 |
+| fs-dispute-01 | auto | 92/92 (100%) | 12/20 |
+| fs-wealth-01 | auto | 100/101 (99%) | 17/22 |
+| hc-priorauth-01 | auto | 94/94 (100%) | 16/21 |
+| hc-refill-01 | auto | 79/80 (99%) | 9/18 |
+| hc-revcycle-01 | auto | 99/106 (93%) | 14/23 |
+| ins-service-01 | auto | 94/100 (94%) | 15/20 |
+| ins-subro-01 | auto | 101/104 (97%) | 16/22 |
+| ins-uw-01 | auto | 94/97 (97%) | 10/21 |
+| legal-nda-01 | auto | 75/76 (99%) | 13/17 |
+| legal-priv-01 | auto | 91/94 (97%) | 16/21 |
+
+Overall 1210/1242 (97%) in-sample; held-out about 68%. Remaining misses are questions that lean on context ("why
+now", "where does that number come from"). Auto scenarios say "best with Claude" in the list and the brief.
+
+## Tests
+
+- `node tests/round/validate.test.mjs`: JS referee matches the Python compiler on every case; strong samples trip no
+  red flags; generic starters stay broad.
+- `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 13 scenarios without the DOM.
+- `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
+  and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
+  mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;
+  (d) v1 migration and resume; (e) calm look. Screenshots: `tests/out/round-*.png`.

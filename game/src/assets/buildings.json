@@ -1,0 +1,683 @@
+{
+ "_meta": {
+  "door": "x,y = bottom-centre of the entrance at ground level (pixel offset in the frame); w,h = door opening size",
+  "footprint": "collision rect (pixels, relative to frame top-left)",
+  "sign": "blank plate where the game draws the company name (pixels, relative to frame top-left); centre text in it; text = suggested text colour for that plate, face = plate colour",
+  "windows_lit": "name of a same-size overlay frame: draw it on top at night",
+  "aliases": "<style> (e.g. bank) is the same frame as <style>_a"
+ },
+ "frames": {
+  "bank_a": {
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 64,
+    "y": 144,
+    "w": 20,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 38,
+    "y": 57,
+    "w": 52,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "bank_a_lit"
+  },
+  "bank_a_lit": {
+   "x": 129,
+   "y": 0,
+   "w": 128,
+   "h": 144,
+   "overlay_for": "bank_a"
+  },
+  "bank_b": {
+   "x": 258,
+   "y": 0,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 64,
+    "y": 144,
+    "w": 20,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 38,
+    "y": 57,
+    "w": 52,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "bank_b_lit"
+  },
+  "bank_b_lit": {
+   "x": 387,
+   "y": 0,
+   "w": 128,
+   "h": 144,
+   "overlay_for": "bank_b"
+  },
+  "clinic_a": {
+   "x": 0,
+   "y": 145,
+   "w": 112,
+   "h": 120,
+   "door": {
+    "x": 56,
+    "y": 120,
+    "w": 28,
+    "h": 33
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 108
+   },
+   "sign": {
+    "x": 34,
+    "y": 63,
+    "w": 44,
+    "h": 7,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "clinic_a_lit"
+  },
+  "clinic_a_lit": {
+   "x": 113,
+   "y": 145,
+   "w": 112,
+   "h": 120,
+   "overlay_for": "clinic_a"
+  },
+  "clinic_b": {
+   "x": 226,
+   "y": 145,
+   "w": 112,
+   "h": 120,
+   "door": {
+    "x": 56,
+    "y": 120,
+    "w": 28,
+    "h": 33
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 108
+   },
+   "sign": {
+    "x": 34,
+    "y": 63,
+    "w": 44,
+    "h": 7,
+    "text": "#1b1726",
+    "face": "#f3ecdc"
+   },
+   "windows_lit": "clinic_b_lit"
+  },
+  "clinic_b_lit": {
+   "x": 339,
+   "y": 145,
+   "w": 112,
+   "h": 120,
+   "overlay_for": "clinic_b"
+  },
+  "insurer_a": {
+   "x": 0,
+   "y": 266,
+   "w": 112,
+   "h": 152,
+   "door": {
+    "x": 56,
+    "y": 152,
+    "w": 32,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 140
+   },
+   "sign": {
+    "x": 28,
+    "y": 118,
+    "w": 56,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "insurer_a_lit"
+  },
+  "insurer_a_lit": {
+   "x": 113,
+   "y": 266,
+   "w": 112,
+   "h": 152,
+   "overlay_for": "insurer_a"
+  },
+  "insurer_b": {
+   "x": 226,
+   "y": 266,
+   "w": 112,
+   "h": 152,
+   "door": {
+    "x": 56,
+    "y": 152,
+    "w": 32,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 140
+   },
+   "sign": {
+    "x": 28,
+    "y": 118,
+    "w": 56,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "insurer_b_lit"
+  },
+  "insurer_b_lit": {
+   "x": 339,
+   "y": 266,
+   "w": 112,
+   "h": 152,
+   "overlay_for": "insurer_b"
+  },
+  "lawfirm_a": {
+   "x": 0,
+   "y": 419,
+   "w": 96,
+   "h": 136,
+   "door": {
+    "x": 64,
+    "y": 136,
+    "w": 20,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 118
+   },
+   "sign": {
+    "x": 12,
+    "y": 90,
+    "w": 72,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "lawfirm_a_lit"
+  },
+  "lawfirm_a_lit": {
+   "x": 97,
+   "y": 419,
+   "w": 96,
+   "h": 136,
+   "overlay_for": "lawfirm_a"
+  },
+  "lawfirm_b": {
+   "x": 194,
+   "y": 419,
+   "w": 96,
+   "h": 136,
+   "door": {
+    "x": 64,
+    "y": 136,
+    "w": 20,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 118
+   },
+   "sign": {
+    "x": 12,
+    "y": 90,
+    "w": 72,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#3a2329"
+   },
+   "windows_lit": "lawfirm_b_lit"
+  },
+  "lawfirm_b_lit": {
+   "x": 291,
+   "y": 419,
+   "w": 96,
+   "h": 136,
+   "overlay_for": "lawfirm_b"
+  },
+  "hq_a": {
+   "x": 388,
+   "y": 419,
+   "w": 128,
+   "h": 128,
+   "door": {
+    "x": 64,
+    "y": 128,
+    "w": 24,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 128,
+    "h": 116
+   },
+   "sign": {
+    "x": 24,
+    "y": 68,
+    "w": 80,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "hq_a_lit"
+  },
+  "hq_a_lit": {
+   "x": 0,
+   "y": 556,
+   "w": 128,
+   "h": 128,
+   "overlay_for": "hq_a"
+  },
+  "hq_b": {
+   "x": 129,
+   "y": 556,
+   "w": 128,
+   "h": 128,
+   "door": {
+    "x": 64,
+    "y": 128,
+    "w": 24,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 128,
+    "h": 116
+   },
+   "sign": {
+    "x": 24,
+    "y": 68,
+    "w": 80,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "hq_b_lit"
+  },
+  "hq_b_lit": {
+   "x": 258,
+   "y": 556,
+   "w": 128,
+   "h": 128,
+   "overlay_for": "hq_b"
+  },
+  "cafe_a": {
+   "x": 387,
+   "y": 556,
+   "w": 96,
+   "h": 104,
+   "door": {
+    "x": 73,
+    "y": 104,
+    "w": 18,
+    "h": 36
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 94
+   },
+   "sign": {
+    "x": 16,
+    "y": 46,
+    "w": 64,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#5c3830"
+   },
+   "windows_lit": "cafe_a_lit"
+  },
+  "cafe_a_lit": {
+   "x": 0,
+   "y": 685,
+   "w": 96,
+   "h": 104,
+   "overlay_for": "cafe_a"
+  },
+  "cafe_b": {
+   "x": 97,
+   "y": 685,
+   "w": 96,
+   "h": 104,
+   "door": {
+    "x": 73,
+    "y": 104,
+    "w": 18,
+    "h": 36
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 94
+   },
+   "sign": {
+    "x": 16,
+    "y": 46,
+    "w": 64,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#5c3830"
+   },
+   "windows_lit": "cafe_b_lit"
+  },
+  "cafe_b_lit": {
+   "x": 194,
+   "y": 685,
+   "w": 96,
+   "h": 104,
+   "overlay_for": "cafe_b"
+  },
+  "apartments_a": {
+   "x": 291,
+   "y": 685,
+   "w": 112,
+   "h": 160,
+   "door": {
+    "x": 56,
+    "y": 160,
+    "w": 24,
+    "h": 14
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 148
+   },
+   "sign": {
+    "x": 30,
+    "y": 136,
+    "w": 52,
+    "h": 6,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "apartments_a_lit"
+  },
+  "apartments_a_lit": {
+   "x": 404,
+   "y": 685,
+   "w": 112,
+   "h": 160,
+   "overlay_for": "apartments_a"
+  },
+  "apartments_b": {
+   "x": 0,
+   "y": 846,
+   "w": 112,
+   "h": 160,
+   "door": {
+    "x": 56,
+    "y": 160,
+    "w": 24,
+    "h": 14
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 148
+   },
+   "sign": {
+    "x": 30,
+    "y": 136,
+    "w": 52,
+    "h": 6,
+    "text": "#fbe9a6",
+    "face": "#1f3d33"
+   },
+   "windows_lit": "apartments_b_lit"
+  },
+  "apartments_b_lit": {
+   "x": 113,
+   "y": 846,
+   "w": 112,
+   "h": 160,
+   "overlay_for": "apartments_b"
+  },
+  "bank": {
+   "x": 0,
+   "y": 0,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 64,
+    "y": 144,
+    "w": 20,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 128,
+    "h": 112
+   },
+   "sign": {
+    "x": 38,
+    "y": 57,
+    "w": 52,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "bank_a_lit",
+   "alias_of": "bank_a"
+  },
+  "clinic": {
+   "x": 0,
+   "y": 145,
+   "w": 112,
+   "h": 120,
+   "door": {
+    "x": 56,
+    "y": 120,
+    "w": 28,
+    "h": 33
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 108
+   },
+   "sign": {
+    "x": 34,
+    "y": 63,
+    "w": 44,
+    "h": 7,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "clinic_a_lit",
+   "alias_of": "clinic_a"
+  },
+  "insurer": {
+   "x": 0,
+   "y": 266,
+   "w": 112,
+   "h": 152,
+   "door": {
+    "x": 56,
+    "y": 152,
+    "w": 32,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 140
+   },
+   "sign": {
+    "x": 28,
+    "y": 118,
+    "w": 56,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "insurer_a_lit",
+   "alias_of": "insurer_a"
+  },
+  "lawfirm": {
+   "x": 0,
+   "y": 419,
+   "w": 96,
+   "h": 136,
+   "door": {
+    "x": 64,
+    "y": 136,
+    "w": 20,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 118
+   },
+   "sign": {
+    "x": 12,
+    "y": 90,
+    "w": 72,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "lawfirm_a_lit",
+   "alias_of": "lawfirm_a"
+  },
+  "hq": {
+   "x": 388,
+   "y": 419,
+   "w": 128,
+   "h": 128,
+   "door": {
+    "x": 64,
+    "y": 128,
+    "w": 24,
+    "h": 32
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 128,
+    "h": 116
+   },
+   "sign": {
+    "x": 24,
+    "y": 68,
+    "w": 80,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "hq_a_lit",
+   "alias_of": "hq_a"
+  },
+  "cafe": {
+   "x": 387,
+   "y": 556,
+   "w": 96,
+   "h": 104,
+   "door": {
+    "x": 73,
+    "y": 104,
+    "w": 18,
+    "h": 36
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 96,
+    "h": 94
+   },
+   "sign": {
+    "x": 16,
+    "y": 46,
+    "w": 64,
+    "h": 7,
+    "text": "#fbe9a6",
+    "face": "#5c3830"
+   },
+   "windows_lit": "cafe_a_lit",
+   "alias_of": "cafe_a"
+  },
+  "apartments": {
+   "x": 291,
+   "y": 685,
+   "w": 112,
+   "h": 160,
+   "door": {
+    "x": 56,
+    "y": 160,
+    "w": 24,
+    "h": 14
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 148
+   },
+   "sign": {
+    "x": 30,
+    "y": 136,
+    "w": 52,
+    "h": 6,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "apartments_a_lit",
+   "alias_of": "apartments_a"
+  }
+ }
+}

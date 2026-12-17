@@ -1,0 +1,96 @@
+# World (city, office, HUD, audio)
+
+Owner: WORLD builder. Files: `game/index.html`, `game/vite.config.js`, `game/src/main.js`, `game/src/scenes/**`,
+`game/src/world/**`, `game/src/audio/**`, `game/src/hud/**`, `tests/world/**`.
+
+## Build and test
+
+```
+cd game && npx vite build          # -> game/dist/index.html (one self-contained file, works from file://)
+node tests/world/smoke.mjs         # builds, then drives the game in headless Chrome; screenshots in tests/out/
+node tests/world/smoke.mjs --no-build
+```
+
+The smoke test checks: zoom, walking to the weekly door by keyboard, `world:enter`, `body.in-round`, office cast,
+speaker/phase/fx events, leaving through ROUND's own Leave flow, return outside the door facing down, click-to-move,
+calm look, phone (390x844, touch) joystick and tap-to-move, no network requests other than fonts, zero console errors.
+
+## Controls
+
+| Action | Desktop | Touch |
+|---|---|---|
+| Walk | Arrows / WASD (8 directions, eased) | Virtual stick (bottom left), or tap the ground |
+| Run | Hold Shift | Push the stick to its edge |
+| Walk to a spot | Click the ground (A* path, dotted trail, target marker) | Tap |
+| Walk to a building | Click the building (goes to its door) | Tap |
+| Enter / interact | E, Space or Enter at a door; or click the bubble | Tap the bubble or the ENTER button |
+| Minimap | M, or the MAP button; click the map to enlarge | MAP button |
+| Notebook / menu | N / Esc (emit `hud:notes` / `hud:menu`) | buttons top right |
+| Rain toggle | R | - |
+| Sound / music / fullscreen | buttons top right | buttons top right (no fullscreen) |
+| Week marker | click the WEEK chip: camera pans to this week's company | tap |
+
+Sound starts only after the first key or tap. Mute and music choice persist in localStorage
+(`fdeg2.world.mute`, `fdeg2.world.music`, `fdeg2.world.minimap`), all wrapped in try/catch.
+
+## Map legend (72 x 55 tiles of 16 px)
+
+- Roads: horizontal rows 13, 32, 49 and vertical columns 22, 47, two lanes each with a dashed centre line,
+  curbs and sidewalks on both sides, zebra crosswalks on every approach to the six intersections.
+- Blocks: three columns (A, B, C) x three zones. Districts by quadrant around the centre:
+  Financial District (top left), Health Row (top right), Insurance Quarter (bottom left), Legal Lane (bottom right),
+  each with a coloured signpost. The centre block (B2) is the plaza: Forward Deployed HQ, animated fountain,
+  benches, planters, lamps.
+- Decor buildings: apartments (B1), a cafe (C2), a pond in the C2 park. Trees, hedges, lamps, benches, bins,
+  hydrants, mailboxes and bus stops line the streets; a tree border closes the map.
+- Company buildings: 13 lots, styled by vertical (bank / clinic / insurer / lawfirm, variants a/b). The company name
+  is drawn on the building's sign in a 3x5 pixel font. Badges: padlock = locked tier, check = done; the bouncing
+  arrow marks this week's engagement, and an HUD arrow points to it when it is off screen.
+
+## How to add a company
+
+1. Add the scenario to `game/src/data/` and `index.json` (ROUND/core own those). `core/progress.js listCompanies()`
+   must return it with `id`, `company`, `vertical`, `tier`.
+2. In `game/src/world/citymap.js`, add a free slot to `DISTRICT_SLOTS[vertical]` (block + slot index; each block has
+   two slots 9 tiles wide). The building style comes from the vertical; the variant alternates by hash of the id.
+3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
+   such as "Inc" are dropped first if the sign is still too narrow.
+
+## Day, night, weather
+
+- Darkness follows the local clock: full night 20:30 to 6:00 (0.78), dusk and dawn ramp in between. At night lamp
+  glows (additive) and lit window overlays switch on, car headlights glow.
+- Rain falls on about one day in five (seeded by date) or with R. Leaves drift by day, birds cross now and then.
+- Test hooks: `window.__world.forceNight = 0..1` overrides the clock; `window.__world.rain`.
+
+## Office (during a round)
+
+- `body.in-round` turns the canvas into a band: top 38dvh on portrait, left 45vw on wide landscape screens.
+  ROUND's UI fills `#round`. Room 12 x 10 tiles; floor by vertical; whiteboard, bookshelf, plants, cooler, desks.
+- Cast from `round:open` take the desks, whiteboard and side spots. The executive waits outside until phase `exec`;
+  the teammate (Sam) walks in at phase `review`. Speaker ids may be `exec`/`executive` and `teammate`/`sam`.
+- `round:speaker {id, state}`: `talk` (1 px bob), `new_fact` (hop + "!" emote), `vague`/`redirect` ("..." / turns away),
+  `think`, `lean_in`/`happy` (heart), `pitched` (angry wiggle), `arrive`, `leave`, `idle`.
+- `fx {type}`: `stamp` (ok unless `ok:false` or `verdict:'fail'`), `shake`, `confetti`, `curveball` (courier walks in
+  with an envelope), `reveal` (sparkle at last speaker), `levelup`.
+
+## Settings
+
+`settings` event (from ROUND): `look: 'calm'` hides the canvas (visibility hidden, Phaser loop sleeps);
+`reducedMotion` turns off particles, camera lerp, bobbing and walk-in animations; `sound: false` (or 'off') mutes audio.
+
+## Placeholders
+
+Every texture the contract names has a procedural fallback in `world/placeholder-art.js`, used only when ART's PNG
+or JSON is missing (`world.placeholders` lists them; a small tag shows in the corner). With ART present the list is empty.
+If ROUND's `round/index.js` is missing, `world/stub-round.js` stands in with a minimal Leave panel.
+
+## Performance notes
+
+- Ground is one Tilemap layer; buildings, props and people are sprites y-sorted by footprint. Static colliders only.
+- Integer camera zoom (2 on phones, 3 on laptops, 4 on large screens), `pixelArt` + `roundPixels`, no filtering.
+- Pedestrians (11 on desktop, 8 on touch devices) re-path rarely with a capped A* (`maxNodes`); cars run on fixed lanes with simple rules
+  (stop for the player, crosswalk users, the car ahead and cross traffic).
+- Particles and glows are pooled; night overlay is a single MULTIPLY rectangle. Office and city never update at the
+  same time (City sleeps during a round). Audio is pure WebAudio synthesis, no files.
+- The single-file build inlines everything (art as data URIs); currently about 2.3 MB.

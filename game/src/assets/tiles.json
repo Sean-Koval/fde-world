@@ -1,0 +1,95 @@
+{
+ "tileSize": 16,
+ "columns": 16,
+ "count": 68,
+ "tiles": {
+  "grass": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "grass_flowers": [
+   4,
+   5,
+   6
+  ],
+  "grass_dark": [
+   7,
+   8,
+   9
+  ],
+  "path": [
+   10,
+   11
+  ],
+  "sidewalk": [
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18
+  ],
+  "sidewalk_edge_n": 19,
+  "sidewalk_edge_s": 20,
+  "sidewalk_edge_e": 21,
+  "sidewalk_edge_w": 22,
+  "sidewalk_corner_ne": 23,
+  "sidewalk_corner_nw": 24,
+  "sidewalk_corner_se": 25,
+  "sidewalk_corner_sw": 26,
+  "road": [
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37
+  ],
+  "road_line_h": 38,
+  "road_line_v": 39,
+  "crosswalk_h": 40,
+  "crosswalk_v": 41,
+  "road_curb_n": [
+   42,
+   43,
+   44,
+   45
+  ],
+  "road_curb_s": 46,
+  "road_curb_e": 47,
+  "road_curb_w": 48,
+  "plaza": [
+   49,
+   50,
+   51
+  ],
+  "plaza_trim": 52,
+  "water": [
+   53,
+   54,
+   55
+  ],
+  "hedge": 56,
+  "fence_h": 57,
+  "fence_v": 58,
+  "floor_wood": [
+   59,
+   60
+  ],
+  "floor_carpet_a": 61,
+  "floor_carpet_b": 62,
+  "floor_tile": 63,
+  "wall_face": 64,
+  "wall_top": 65,
+  "wall_window": 66,
+  "rug": 67
+ }
+}

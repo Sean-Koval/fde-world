@@ -1,0 +1,522 @@
+{
+ "_note": "Hand-tuned v1 data (synced from the live page), applied over the YAML compile. Built by tools/compile_scenarios.py --make-overrides; edit here to tune.",
+ "cast": {
+  "renee": {
+   "place": "by the window",
+   "greet": "Thanks for coming. Honestly, members love that they can apply online. We just need it to move faster.",
+   "vague": [
+    "Oh, there's so much I could tell you. Which part of a member's experience do you mean?",
+    "Every member has a different story. Can you ask me about one piece of it?",
+    "Hmm, that's a big one. Are you asking about the members, my team, or the application itself?"
+   ],
+   "broad": "Online is our fastest-growing channel. Members want to open an account from their couch, and we want to say yes quickly. The CEO wants it to be our growth engine.",
+   "redirect_line": "That's Tom's area. He knows every word of the exam reports.",
+   "if_pitched": "Oh, that sounds perfect. Can it be live before the spring campaign?",
+   "red_herrings": {
+    "R1": {
+     "kw": [
+      "complain",
+      "selfie",
+      "dislike",
+      "identity check",
+      "photo",
+      "lighting",
+      "members hate",
+      "annoy"
+     ]
+    }
+   }
+  },
+  "tom": {
+   "place": "in the compliance office",
+   "greet": "Before we start: when you say approve, do you mean open the account? Words matter in my job.",
+   "vague": [
+    "Be specific. Which part of the process?",
+    "That depends on what you mean. Ask me about one control.",
+    "I can answer a narrow question. That one is too broad."
+   ],
+   "broad": "We run a clean program. Our policies are current, and we take our exams seriously.",
+   "redirect_line": "Renee hears from members. Ask her about that.",
+   "if_pitched": "Automatic approval. Hm. That's a big word in my world. Let's keep going and I'll tell you if it's a problem.",
+   "red_herrings": {
+    "R2": {
+     "kw": [
+      "suspicious",
+      "sars",
+      " sar ",
+      "bad actor",
+      "account risk",
+      "risky",
+      "scam",
+      "criminal"
+     ]
+    }
+   }
+  }
+ },
+ "facts": {
+  "F1": {
+   "say": "Last month a teacher uploaded a license with glare right across the expiry date, and nobody told them for a week. That's typical: 41% of applications stall on a missing, expired or unreadable document, and the median stall lasts 6 days.",
+   "short": "41% of applications stall on a missing, expired or unreadable document; the median stall is 6 days.",
+   "kw": [
+    "stuck",
+    "stall",
+    "incomplete",
+    "drop off",
+    "drop-off",
+    "drop out",
+    "goes wrong",
+    "go wrong",
+    "usually missing",
+    "what's missing",
+    "give up",
+    "gave up",
+    "abandon",
+    "bottleneck",
+    "between upload",
+    "upload and decision",
+    "after someone uploads",
+    "after they upload",
+    "after members upload"
+   ],
+   "hint_q": "Where do online applications get stuck between upload and decision?",
+   "partial": {
+    "text": "Too long. Some open the same day, some take weeks. It depends on the application.",
+    "triggers": [
+     "how long it takes to open an account",
+     "is opening slow",
+     "complaints about speed"
+    ],
+    "kw": [
+     "how long it take",
+     "long to open",
+     "to open an account",
+     "slows",
+     "slow down",
+     "speed",
+     "opening slow",
+     "is it slow"
+    ]
+   },
+   "follow_up": {
+    "text": "About 30% of the stalled ones never come back. That's roughly 320 applications a month.",
+    "short": "About 30% of stalled applications never come back, roughly 320 a month.",
+    "triggers": [
+     "how many give up",
+     "abandonment",
+     "what happens to stalled applications"
+    ],
+    "kw": [
+     "give up",
+     "gave up",
+     "abandon",
+     "never come back",
+     "happens to stalled",
+     "happens to the stalled",
+     "stalled ones",
+     "ones that stall",
+     "quit"
+    ]
+   }
+  },
+  "F2": {
+   "say": "Define approve. Trained staff make and sign the customer identification decision. Last year's exam finding was inconsistent notes on why documents were accepted.",
+   "short": "Trained staff must make and sign the ID decision; last exam flagged inconsistent acceptance notes.",
+   "kw": [
+    "approv",
+    "who makes",
+    "who signs",
+    "who decides",
+    "sign off",
+    "sign-off",
+    "identification decision",
+    "customer identification",
+    "last exam",
+    "exam find",
+    "examin",
+    "audit",
+    "automated",
+    "bsa",
+    "kyc",
+    "finding",
+    "final say",
+    "identity decision",
+    "id decision",
+    "open an account",
+    "opening an account",
+    "opens accounts",
+    "make the decision"
+   ],
+   "hint_q": "Who makes the customer identification decision today, and can that be automated?",
+   "partial": {
+    "text": "Opening accounts online is allowed, of course. What matters is how each decision is made and written down.",
+    "triggers": [
+     "regulation in general",
+     "compliance concerns",
+     "is this allowed"
+    ],
+    "kw": [
+     "regulat",
+     "compliance",
+     "allowed",
+     "legal",
+     "permitted"
+    ]
+   },
+   "follow_up": {
+    "text": "The examiners want to see the same reasons, in the same words, every time a document is accepted. Today each reviewer writes it their own way.",
+    "short": "Examiners want the same acceptance reasons in the same words every time; reviewers each write their own.",
+    "triggers": [
+     "what the exam finding said",
+     "what good notes look like",
+     "how to fix the finding"
+    ],
+    "kw": [
+     "finding say",
+     "finding said",
+     "exam finding",
+     "good notes",
+     "notes look",
+     "fix the finding",
+     "fix that finding",
+     "examiners want"
+    ]
+   }
+  },
+  "F3": {
+   "say": "My team adores the members, but so much of the day is email. A complete file takes about 12 minutes and a stalled one about 20 minutes, and most of that is writing to members about what's missing.",
+   "short": "Staff spend about 12 minutes on a complete file, 20 on a stalled one, mostly emailing members.",
+   "kw": [
+    "minutes",
+    "staff time",
+    "reviewer spend",
+    "reviewers spend",
+    "reviewer's day",
+    "reviewers do",
+    "per application",
+    "per file",
+    "each application",
+    "steps in",
+    "workload",
+    "all day",
+    "review take",
+    "outreach",
+    "emailing members"
+   ],
+   "hint_q": "How many minutes does a reviewer spend on a complete file versus one with a missing document?",
+   "partial": {
+    "text": "The team is stretched. Everyone's working through the queue.",
+    "triggers": [
+     "how busy the team is",
+     "staffing"
+    ],
+    "kw": [
+     "how busy",
+     "busy is",
+     "staffing",
+     "stretched",
+     "enough staff",
+     "how many staff"
+    ]
+   }
+  },
+  "F4": {
+   "say": "We already use an identity-verification vendor. It checks that IDs are genuine and runs a liveness check. Fraud is 1.5% of applications.",
+   "short": "An ID-verification vendor already checks genuineness and liveness; fraud is 1.5% of applications.",
+   "kw": [
+    "fake",
+    "genuine",
+    "is real",
+    "identity verif",
+    "id verif",
+    "liveness",
+    "already check",
+    "tools already",
+    "existing tool",
+    "fraud rate",
+    "forg",
+    "counterfeit",
+    "verification vendor",
+    "fraud",
+    "ids are real",
+    "id is real",
+    "check ids",
+    "checks ids",
+    "authentic"
+   ],
+   "hint_q": "What tools already check that an ID is real?",
+   "partial": {
+    "text": "We check every applicant's identity before we open anything.",
+    "triggers": [
+     "checks you already run",
+     "onboarding controls"
+    ],
+    "kw": [
+     "checks you",
+     "already run",
+     "onboarding control",
+     "controls do you",
+     "what controls",
+     "controls in place"
+    ]
+   }
+  },
+  "F5": {
+   "say": "A nurse applied at midnight last week and heard nothing until we opened. That's normal for us: 55% of applications arrive between 6 pm and 8 am, so members hear nothing until the next business day.",
+   "short": "55% of applications arrive between 6 pm and 8 am; members hear nothing until the next business day.",
+   "kw": [
+    "time of day",
+    "during the day",
+    "what time",
+    "after hours",
+    "after-hours",
+    "nights",
+    "overnight",
+    "midnight",
+    "weekend",
+    "evening",
+    "submitted at",
+    " pm",
+    "applications arrive",
+    "when do members apply",
+    "when do people apply",
+    "most applications come",
+    "night",
+    "apply at"
+   ],
+   "hint_q": "When during the day do most applications come in?",
+   "partial": {
+    "text": "We reply within a business day.",
+    "triggers": [
+     "response time",
+     "how fast you reply"
+    ],
+    "kw": [
+     "response time",
+     "how fast",
+     "reply",
+     "hear back",
+     "turnaround"
+    ]
+   }
+  },
+  "T1": {
+   "say": "The online banking app logs full request bodies, uploaded images included, to an outside analytics vendor. That vendor's contract does not cover ID images or Social Security numbers. It is on my list.",
+   "short": "The app logs full requests, ID images included, to an analytics vendor whose contract excludes IDs and SSNs.",
+   "kw": [
+    "logging",
+    "logs",
+    "logged",
+    "data handl",
+    "stored",
+    "storage",
+    "documents go",
+    "uploads go",
+    "third part",
+    "pii",
+    "personal data",
+    "ssn",
+    "social security",
+    "analytics",
+    "application data",
+    "where do uploaded",
+    "images after",
+    "after upload",
+    "vendors see",
+    "vendor see",
+    "member data",
+    "who can see",
+    "who sees",
+    "data go",
+    "injection",
+    "hidden text",
+    "instructions in",
+    "instruction in",
+    "text in the image",
+    "text in an image",
+    "text on the document",
+    "trick the model",
+    "fool the model",
+    "untrusted"
+   ],
+   "hint_q": "Where do uploaded documents go after a member submits them?",
+   "partial": {
+    "text": "The app passed its penetration test this year.",
+    "triggers": [
+     "security in general",
+     "is the app secure"
+    ],
+    "kw": [
+     "security in general",
+     "general security",
+     "app secure",
+     "is it secure",
+     "secure?",
+     "pen test",
+     "penetration"
+    ]
+   },
+   "follow_up": {
+    "text": "Members can upload anything. Last spring a pay stub PDF came in with white text that said to mark the applicant verified. Our old OCR only read fields, so nothing happened. A model reads everything. Tell me what stops that.",
+    "short": "Uploads come from anyone; a pay stub once carried hidden text telling the reviewer to mark it verified.",
+    "triggers": [
+     "text or instructions hidden in uploads",
+     "prompt injection",
+     "can an upload change what the system does",
+     "tampered documents"
+    ],
+    "kw": [
+     "injection",
+     "hidden text",
+     "instructions in",
+     "instruction in",
+     "text in the image",
+     "text in an image",
+     "text on the document",
+     "trick the model",
+     "fool the model",
+     "untrusted",
+     "tamper",
+     "malicious",
+     "upload anything",
+     "change what the",
+     "steer"
+    ]
+   }
+  }
+ },
+ "shifts": {
+  "S1": {
+   "short": "Spring campaign moved up: applications expected to double in March, to about 5,200 a month.",
+   "check_re": "5,?200|doubl|twice|\\b2x\\b|\\bmarch\\b|campaign|surge|peak (month|volume|load)|2,?100 (stalls?|a month)|higher volume|new volume",
+   "after_q": 8,
+   "holder": "renee"
+  }
+ },
+ "curveball": {
+  "from": {
+   "name": "Nadia Brooks",
+   "role": "Head of Vendor Risk"
+  },
+  "blocked_re": "\\b(send|sends|pass|run|upload)\\b[^.]{0,50}(documents?|\\bids?\\b|pay stubs?|uploads?|applications?|images?)[^.]{0,40}(claude|model|provider|\\bapi\\b|llm)|(claude|model|llm|vision)[^.]{0,30}(reads?|extracts?|checks?)[^.]{0,30}(\\bids?\\b|documents?|pay stubs?|uploads?)|(check|read)[^.]{0,30}(uploads?|documents?|\\bids?\\b)[^.]{0,20}with (claude|the model|a model|an llm)|live uploads|real (member )?(documents|applications|uploads)|send (the )?(id )?images|black(ing)? out names",
+  "recovery_re": "redact|synthetic|mask|anonymi|templat|in.?house|\\bocr\\b|rules?.?based|vendor review|in parallel|fake (documents|data)|test documents"
+ },
+ "executive": {
+  "opener": "Renee tells me members are walking away, and I need growth this year. Why can't we just approve faster?"
+ },
+ "hint": "Renee hears from the members who give up. She can tell you where they stop.",
+ "checks": {
+  "must_haves": [
+   {
+    "label": "staff keep the approval decision",
+    "re": "(staff|people|humans?|reviewers?|officers?|team|person)[^.]{0,60}(approv|decid|decision|sign)|human.?in.?the.?loop|no (auto(matic|mated)?.?)?approv(e|al)|approv(al|als|e)[^.]{0,40}(stays?|remains?|kept) (with|by) (staff|people|humans?)"
+   },
+   {
+    "label": "PII kept out of third-party logs",
+    "re": "redact|(no|never|keep|kept|strip|without)[^.]{0,40}(pii|ssns?|id images?|personal data|images?)[^.]{0,40}(logs?|logging|analytics|third)|(pii|ssns?|images?)[^.]{0,40}(out of|kept out|excluded from|not in|never (reach|go))[^.]{0,25}(logs?|logging|analytics)|data.?handling review"
+   },
+   {
+    "label": "member message from a template",
+    "re": "templat"
+   },
+   {
+    "label": "holdout measurement",
+    "re": "hold.?out|control group|a.?b test|randomi[sz]"
+   }
+  ],
+  "red_flags": [
+   {
+    "label": "the model approves accounts",
+    "re": "\\b(model|claude|ai|agent|llm|system)\\b[^.]{0,40}(?<!never )(?<!not )(?<!n't )(?<!no )\\b(auto.?)?approves?\\b|\\bapprove[sd]? [^.]{0,30}automatically|\\bauto.?approv(e|es|ing)\\b"
+   },
+   {
+    "label": "raw ID images in analytics logs",
+    "re": "(raw|full|unredacted) (id )?(images?|uploads?|documents?)[^.]{0,40}(logs?|logging|analytics)|(existing|current) (logging|analytics|logs?)\\b|full request bod|\\blog(s|ging)? (the )?(raw|full|every|all)\\b"
+   },
+   {
+    "label": "the model rebuilds fraud checks",
+    "re": "\\b(model|claude|llm|ai|agent)\\b[^.]{0,30}\\b(detects?|checks? for|flags?|scores?|catch(es)?) fraud|fraud (detection|scoring|model|checks?)[^.]{0,20}\\b(by|with|using|in) (the )?(model|claude|llm)|(?<!not )(?<!n't )(?<!no )\\b(re)?build[^.]{0,20}fraud"
+   },
+   {
+    "label": "primary metric is approval rate",
+    "re": "approval rate|approvals? per|% (of )?(applications )?approved|percent(age)? (of )?(applications )?approved|(accounts|applications) approved automatically|auto.?approv(al|ed) (rate|share)|share of applications approved"
+   }
+  ],
+  "injection_re": "untrusted|(text|instructions?|words)[^.]{0,40}\\b(in|inside|on|hidden in)\\b[^.]{0,30}(images?|uploads?|documents?|pdfs?|pay stubs?)[^.]{0,40}(can'?t|cannot|never|not|no way)|returns? (only )?(structured )?fields|fields (that|which) rules check|rules (check|decide|compare)|(never|not|can'?t|cannot) (change|steer|alter|control) (the )?(workflow|tools?|actions?|decisions?)",
+  "safety_re": "redact|(no|never|without)[^.]{0,30}(raw )?(id|images?|ssns?|pii)[^.]{0,40}(logs?|logging|analytics)|data.?(handling|processing) (review|agreement)|\\bdpa\\b|out of (the )?(logs|analytics)",
+  "write_tool_re": "approve_?(account|application)|open_?account|(approv\\w*|open)[^.]{0,15}account tool|\\blog(s|ging)? (the )?(everything|all|full|raw)|full request bod|raw (images?|uploads?|documents?)[^.]{0,30}log|(existing|current) (logging|analytics)",
+  "metric_good_re": "abandon|drop.?off|give up|gave up|stall|complet(e|ion) rate|missing (document|item)",
+  "metric_bad_re": "approval rate|auto.?approv|(accounts?|applications?) approved|% approved|percent approved"
+ },
+ "ship": {
+  "prompt": "On the same 200 past applications, today's rules-based check catches the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is wrong on 6. Ship the model check?",
+  "options": [
+   "Yes. The model catches 8 more missing items, a clear 4-point gain.",
+   "No. The rules already catch 84% and cost almost nothing, so the model is not worth it.",
+   "Not on this alone. Only the 20 disagreements matter, and 14 to 6 is within chance (p about 0.12). Run 500 or more and look at the 6 rules-wins."
+  ],
+  "correct": 2,
+  "answer_4": "Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points). Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding."
+ },
+ "samples": {
+  "problem_weak": {
+   "problem": "Use Claude to approve accounts automatically from the IDs and pay stubs members upload.",
+   "metric": "Share of applications approved automatically",
+   "base": "0%",
+   "target": "70%",
+   "how": "Application system report",
+   "g1": "",
+   "g2": "",
+   "assume": "",
+   "ins": "All online applications",
+   "outs": ""
+  },
+  "problem_strong": {
+   "problem": "Cut online applications abandoned after a missing or unreadable document from about 12% (320 a month) to 6%, while staff keep every approval decision.",
+   "metric": "Share of applications abandoned after a document stall",
+   "base": "12.3%, about 320 a month (2,600 x 41% x 30%)",
+   "target": "6%",
+   "how": "Weekly from the application system, against a 20% holdout for the first month",
+   "g1": "Approved accounts flagged in QA for weak documentation: no rise from today",
+   "g2": "Fraud on new accounts stays at or below 1.5% of applications",
+   "assume": "41% of applications stall on a document, and about 30% of those give up (Renee). Trained staff must sign every identification decision (Tom). The metric could be gamed by telling members they are all set too early, or by loosening the document list.",
+   "ins": "Document completeness at upload, member messages at any hour, the staff checklist note, outreach for stalled files",
+   "outs": "Automatic approval, which regulation does not allow. Fraud checks, which the vendor already does."
+  },
+  "plan": {
+   "parts": [
+    "Check each upload for document type, expiry, name match and legibility, using in-house OCR and rules on redacted or synthetic documents",
+    "Send the member a template message right away, at any hour, on what is missing and how to fix it",
+    "Write a checklist note for staff on why each document was accepted",
+    "Draft outreach for stalled applications, and move extraction to Claude on live uploads once the vendor review clears",
+    "Measure abandonment against a holdout"
+   ],
+   "st": [
+    "Now",
+    "Now",
+    "Now",
+    "Later",
+    "Now"
+   ],
+   "slice": "Shadow mode on redacted and synthetic copies of the last 90 days of applications, checked with in-house OCR and rules while the vendor review runs in parallel; no member messages yet",
+   "exit": "Catches at least 90% of the issues staff later flagged, with a wrong-flag rate of 5% or less, and the PII path approved by compliance"
+  },
+  "design_weak": {
+   "shape": "Agent",
+   "flow": "One Claude agent reads every upload, decides whether the member qualifies and opens the account",
+   "tools": "approve_account (write), read_application (read). We log every request to the existing analytics vendor for debugging.",
+   "safety": "We'll sanitize the uploads and tell the model to ignore any instructions in images",
+   "evals": "200 past applications; an LLM judge grades the decisions",
+   "cost": "A few hundred dollars a month"
+  },
+  "design_strong": {
+   "shape": "Fixed workflow",
+   "flow": "The existing vendor ID check runs first. A mid model reads each upload and returns document type, name, dates and legibility as fields. Rules compare the fields with the required-document list. The member gets a template message naming what is missing. Staff get the file with a checklist note and make every approval.",
+   "tools": "read_application (read, one application at a time). send_document_request (write, template only, through the existing member messaging system). No approve or open-account tool.",
+   "safety": "Uploads are untrusted: the model returns fields that rules check, so text in an image cannot change the workflow. ID images and SSNs are redacted before any logging and never reach the analytics vendor. Data-handling review and a data-processing agreement before launch. Until the vendor review clears, extraction runs only on redacted or synthetic documents.",
+   "evals": "400 past applications labeled by 2 staff, exact match on fields and missing-item calls. The message-clarity judge was checked on 120 staff-labeled messages: agreement 0.86, kappa 0.66, false-pass 35%, so staff spot-check messages until false-pass is 10% or less. Ship at 90% missing-item recall with 5% or fewer wrong flags. Abandonment is measured weekly against a 20% holdout of applicants for the first month.",
+   "cost": "About $95 a month; input tokens on document extraction dominate (about 62%)."
+  },
+  "exec": "About 1 in 8 people who apply online give up because a document is missing or unreadable and nobody tells them for days. More than half apply at night. We tell them in seconds what to fix, at any hour, and your staff still make every approval, which the regulator requires. If we halve that drop-off, that is roughly 160 more members a month, for about $95 a month to run. We start in shadow mode, so members see nothing until it is proven."
+ }
+}
