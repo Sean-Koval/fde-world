@@ -74,12 +74,25 @@ export function portraitURL(spec, mood, name, key) {
 }
 
 // ---------- toast ----------
-let toastEl = null, toastT = 0;
+// One toast at a time: a toast that arrives while another shows waits its turn (each stays up at least 2.2 s, or
+// 3.2 s when nothing waits). whenToastsDone(fn) runs fn once the queue is empty, for a card that must not overlap one.
+let toastEl = null, toastT = 0, toastQ = [], toastBusy = false, toastIdle = [];
 export function toast(root, msg, kind = '') {
-  if (!toastEl || !toastEl.isConnected) { toastEl = document.createElement('div'); toastEl.className = 'rd-toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); root.appendChild(toastEl); }
-  toastEl.textContent = msg; toastEl.className = 'rd-toast on ' + kind;
-  clearTimeout(toastT); toastT = setTimeout(() => toastEl && toastEl.classList.remove('on'), 3200);
+  if (toastQ.some(t => t.msg === msg)) return;
+  toastQ.push({ root, msg, kind }); if (toastQ.length > 4) toastQ.splice(0, toastQ.length - 4);
+  if (!toastBusy) nextToast();
 }
+function nextToast() {
+  clearTimeout(toastT);
+  const t = toastQ.shift();
+  if (!t) { toastBusy = false; if (toastEl) toastEl.classList.remove('on'); const f = toastIdle; toastIdle = []; f.forEach(fn => { try { fn(); } catch (e) { /* ignore */ } }); return; }
+  toastBusy = true;
+  if (!toastEl || !toastEl.isConnected || (t.root && !t.root.contains(toastEl))) { if (toastEl) toastEl.remove(); toastEl = document.createElement('div'); toastEl.className = 'rd-toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); (t.root || document.body).appendChild(toastEl); }
+  toastEl.textContent = t.msg; toastEl.className = 'rd-toast on ' + t.kind;
+  const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : 3200); };
+  show();
+}
+export function whenToastsDone(fn) { if (!toastBusy && !toastQ.length) fn(); else toastIdle.push(fn); }
 
 // ---------- typewriter with per-character blips, tap to finish ----------
 export function typeOut(el, text, opts = {}) {

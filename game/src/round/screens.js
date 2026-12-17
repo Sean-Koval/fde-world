@@ -55,6 +55,46 @@ function stampOn(C, card, ok = true) {
   });
 }
 const shake = el => { if (!el || calmMotion()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+// A card error sits under the field it is about, scrolled to the middle of the screen, with that field focused.
+function fieldErr(C, sel, msg) {
+  const perr = $('#perr', C.main), f = sel && $(sel, C.main); if (!perr) return;
+  perr.innerHTML = `<p class="err" role="alert">${msg}</p>`;
+  if (f) { (f.closest('.part') || f).after(perr); try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  try { perr.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
+}
+// A letter the player has to read (curveball, new requirement, news). Shown through C.interrupt, so never mid-typing.
+// Focus goes to the letter, not its button; the button wakes 600 ms after the letter is up; Space never presses it, so only a click,
+// a tap or Enter on the button closes it. Then the field you were in gets focus back (keyboard and mouse only).
+export function letter(C, html, onAck) {
+  const back = C.typingField && C.typingField(), backId = back && back.id;
+  C.overlay(html, ov => {
+    const dlg = $('[role="dialog"]', ov), b = $('[data-ack]', ov), t0 = Date.now();
+    if (dlg) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    ov.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
+    ov.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
+    // 600 ms after the letter has finished unfolding (the envelope takes about 1.4 s, a plain letter about 1 s).
+    const wake = (calmMotion() || SET.look === 'calm' ? 0 : $('.rd-mail', ov) ? 1430 : 1000) + 600;
+    b.disabled = true; setTimeout(() => { if (b.isConnected) b.disabled = false; }, wake);
+    b.onclick = () => {
+      if (b.disabled || Date.now() - t0 < wake) return;
+      C.closeOverlay(); onAck();
+      let touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) { /* ignore */ }
+      const f = backId && !touch && document.getElementById(backId); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    };
+  });
+}
+// News memos on the plan and design cards each get a letter the first time they show.
+function queueNews(C, items) {
+  const R = C.R; R.newsAck = R.newsAck || [];
+  items.forEach(x => { if (!R.newsAck.includes(x.id)) C.interrupt('news:' + x.id, () => { if (C.R === R && !R.newsAck.includes(x.id) && ['plan', 'design'].includes(R.scr)) showNews(C, x); }); });
+}
+function showNews(C, x) {
+  const p = person(C.sc, x.holder), R = C.R; sfx('alert'); C.speaker(x.holder, 'new_fact');
+  letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="News from ${esc(p.name)}"><div class="frame letter">
+    <div class="tag">News, mid-build</div><div class="from">${C.portraitImg(x.holder, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
+    <p style="font-size:16px;margin:6px 0 12px">${esc(x.text)}</p><p class="mute" style="font-size:13px">It stays pinned to the top of the card. Check your work against it.</p>
+    <button class="btn" id="newsok" data-ack>Got it</button></div></div>`, () => { R.newsAck.push(x.id); C.save(); C.speaker(x.holder, 'idle'); });
+}
 
 /* ---- reactions: what people say when you lock a card, answer Sam, or brief the executive (feedback only) ---- */
 const sayer = (C, id) => id === 'teammate' ? 'Sam' : firstName(person(C.sc, id).name);
@@ -114,9 +154,12 @@ export function scrDiscovery(C) {
   let body = '';
   if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Tap a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
   else {
-    const lines = R.log.filter(l => l.to === w), last = lines[lines.length - 1];
+    const lines = R.log.filter(l => l.to === w);
+    // News that landed right after your question shows under the answer, so your question and its answer stay up.
+    const tail = lines[lines.length - 1], prev = lines[lines.length - 2];
+    const news = tail && tail.kind === 'shift' && prev && prev.q ? tail : null, last = news ? prev : tail;
     const disc = discoveries(sc, R);
-    const earlier = last ? lines.slice(0, -1) : [];
+    const earlier = lines.slice(0, Math.max(0, lines.length - (news ? 2 : 1)));
     const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
     const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
@@ -124,6 +167,7 @@ export function scrDiscovery(C) {
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
       <p class="say" id="say">${esc(last ? last.a : c.greet)}</p>${kindTag}
       ${last && sc.tier >= 3 && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
+      ${news ? `<div class="news-bubble"><div class="tag">Then, news from ${esc(firstName(c.name))}</div><p class="say" id="sayNews">${esc(news.a)}</p>${disc[news.i] ? discTags(disc[news.i]) : ''}</div>` : ''}
     </div></div>
     ${R.budget > 0 ? `<div class="compose"><label class="sr" for="q">Your question to ${esc(firstName(c.name))}</label><textarea id="q" rows="2" placeholder="Ask ${esc(firstName(c.name))} one question" enterkeyhint="send">${esc(R.draft || '')}</textarea><button class="btn" id="ask">Ask</button></div><div id="qerr"></div>`
       : `<p class="err">That's all the time they have today.</p>`}
@@ -144,10 +188,11 @@ export function scrDiscovery(C) {
   bindLessons(C);
   const hm = $('#hintMode', C.main); if (hm) hm.onclick = () => { sfx('click'); C.setSetting('hints', SET.hints === 'hard' ? 'easy' : 'hard'); };
   let armed = false;
-  C.dock([{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = 'Tap again to finish'; return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
+  C.dock([{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = `Finish with ${R.budget} question${R.budget === 1 ? '' : 's'} left?`; return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
   // Type the latest answer once.
   const say = $('#say', C.main);
-  if (say && c && C.typeNext) { const t = C.typeNext; C.typeNext = null; typeOut(say, t.text, { instant: t.instant, tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker(w, 'idle')); }
+  const tgt = C.typeNext && C.typeNext.news ? $('#sayNews', C.main) : say;
+  if (tgt && c && C.typeNext) { const t = C.typeNext; C.typeNext = null; if (t.news) try { tgt.parentElement.scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } typeOut(tgt, t.text, { instant: t.instant, tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker(w, 'idle')); }
 }
 export function pick(C, id) {
   if (C.busy || !C.R || C.R.scr !== 'discovery') return;
@@ -206,7 +251,7 @@ export async function ask(C, qText) {
       R.found.push(sh.id); R.shiftAt[sh.id] = R.act;
       R.log.push({ i: R.log.length, to: who, q: '', a: sh.text, hits: [sh.id], kind: 'shift', src: 'script', fresh: true });
       C.newNotes++; sfx('alert'); C.speaker(who, 'new_fact'); C.toast(`Something changed: ${firstName(person(sc, who).name)} has news`);
-      if (R.scr === 'discovery' && R.with === who) { C.typeNext = { text: sh.text }; C.render(); } else C.updateTop();
+      if (R.scr === 'discovery' && R.with === who) { C.typeNext = { text: sh.text, news: true }; C.render(); } else C.updateTop();
       C.save();
     }, calmMotion() ? 0 : 1400);
   } else if (newF.length && sc.tier <= 2) C.toast(`New finding from ${firstName(person(sc, who).name)}`);
@@ -228,7 +273,7 @@ async function lockProblem(C) {
   const p = C.R.problem, card = $('#card', C.main);
   if (techProblem(p.problem)) {
     C.R.refusals++; C.save(); sfx('fail'); fx('shake'); shake(card);
-    $('#perr', C.main).innerHTML = `<p class="err">Say what the customer needs, not what you'd build. Leave the technology out of the problem statement.</p>`;
+    fieldErr(C, '#f_problem', "Say what the customer needs, not what you'd build. Leave the technology out of the problem statement.");
     return;
   }
   C.R.locks.problem = C.R.act; C.dockEnable(0, false);
@@ -264,6 +309,8 @@ export function scrPlan(C) {
   bindFields(C, pl);
   bindFill(C, k => { const s = sc.samples.plan; if (k === 'strong') { pl.parts = [...s.parts, '', '', '', '', ''].slice(0, 5); pl.st = [...s.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); pl.slice = s.slice; pl.exit = s.exit; } else { pl.parts = ['Build the full solution', 'Launch to everyone', '', '', '']; pl.st = ['Now', 'Now', 'Now', 'Now', 'Now']; pl.slice = 'Everything at once'; pl.exit = 'It works'; } });
   const fc = $('#fireC', C.main); if (fc) fc.onclick = () => fireCurve(C);
+  queueNews(C, shiftsFor(sc, R, ['framing']));
+  if (R.curve === 1) queueCurve(C);
   if (planParts(R) >= 2) setTimeout(() => maybeCurve(C), 0);
   C.dock([{ label: 'Lock the plan', fn: () => lockPlan(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
@@ -272,8 +319,9 @@ export function maybeCurve(C) { if (C.R && !C.R.curve && curveOn(C.sc, SET) && p
 export function fireCurve(C) {
   const R = C.R; if (!R || R.curve || R.scr !== 'plan') return;
   R.curve = 1; R.curveAt = R.act; R.planBefore = JSON.parse(JSON.stringify(R.plan)); C.save();
-  showCurve(C);
+  queueCurve(C);
 }
+const queueCurve = C => { const R = C.R; C.interrupt('curve', () => { if (C.R === R && R.scr === 'plan' && R.curve === 1) showCurve(C); }); };
 // The envelope for a curveball: it flies in, the wax seal breaks, the flap opens and the letter slides out (CSS only).
 function mailHTML() {
   return '<div class="rd-mail" aria-hidden="true"><div class="back"></div><div class="paper"><i></i><i></i><i></i></div><div class="front"></div><div class="flap"></div><div class="seal"></div></div>';
@@ -281,15 +329,19 @@ function mailHTML() {
 export function showCurve(C) {
   const cb = C.sc.curveball; sfx('alert'); fx('curveball');
   const env = mailHTML();
-  C.overlay(`<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
+  letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
     <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg('curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 12px">${esc(cb.text)}</p><p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
-    <button class="btn" id="gotit">Got it, re-plan</button></div></div>`, ov => { const b = $('#gotit', ov); b.focus(); b.onclick = () => { C.closeOverlay(); C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); }; });
+    <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); });
 }
 async function lockPlan(C) {
   const R = C.R, pl = R.plan, n = planParts(R);
-  if (n < 2 || !pl.slice.trim()) { $('#perr', C.main).innerHTML = '<p class="err">Write at least two parts and a first slice.</p>'; shake($('#card', C.main)); return; }
-  if (curveOn(C.sc, SET) && !R.curve) { fireCurve(C); return; }
+  if (n < 2 || !pl.slice.trim()) {
+    const k = pl.parts.findIndex(p => !p.trim());
+    fieldErr(C, n < 2 ? `#pp${k < 0 ? 0 : k}` : '#f_slice', n < 2 ? 'Write at least two parts and a first slice.' : 'Write the first slice you would ship.');
+    shake($('#card', C.main)); return;
+  }
+  if (curveOn(C.sc, SET) && !R.curve) { fireCurve(C); if (R.curve === 1 && !C.overlayEl) showCurve(C); return; }
   if (R.curve === 1) { showCurve(C); return; }
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
@@ -317,6 +369,8 @@ export function scrDesign(C) {
   const ok = () => !!(d.shape && (d.flow || '').trim());
   bindFields(C, d, () => { C.dockEnable(0, ok()); maybeCurve2(C); });
   const f2 = $('#fireC2', C.main); if (f2) f2.onclick = () => fireCurve2(C);
+  queueNews(C, shiftsFor(sc, R, ['decomposition', 'design']));
+  if (R.curve2 === 1) queueCurve2(C);
   if (designParts(R) >= 2) setTimeout(() => maybeCurve2(C), 0);
   $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); C.dockEnable(0, ok()); });
   bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = /agent/i.test(s.shape) && !/not an agent/i.test(s.shape) ? 'Agent with tools' : 'Fixed workflow'; });
@@ -326,19 +380,20 @@ export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) &
 export function fireCurve2(C) {
   const R = C.R; if (!R || R.curve2 || R.scr !== 'design' || !curve2On(C.sc, SET)) return;
   R.curve2 = 1; R.curve2At = R.act; R.designBefore = JSON.parse(JSON.stringify(R.design)); C.save();
-  showCurve2(C);
+  queueCurve2(C);
 }
+const queueCurve2 = C => { const R = C.R; C.interrupt('curve2', () => { if (C.R === R && R.scr === 'design' && R.curve2 === 1) showCurve2(C); }); };
 export function showCurve2(C) {
   const c2 = C.sc.curveball2, p = person(C.sc, 'curve2'); sfx('alert'); fx('curveball');
   const env = mailHTML();
-  C.overlay(`<div class="rd-env" role="dialog" aria-modal="true" aria-label="New requirement">${env}<div class="frame letter">
+  letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New requirement">${env}<div class="frame letter">
     <div class="tag">A new requirement, mid-build</div><div class="from">${C.portraitImg(p.id, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 12px">${esc(c2.text)}</p><p class="mute" style="font-size:13px">Change the design to meet it, and check what else it breaks. The re-design clock is running: three minutes is good.</p>
-    <button class="btn" id="gotit">Got it, re-design</button></div></div>`, ov => { const b = $('#gotit', ov); b.focus(); b.onclick = () => { C.closeOverlay(); C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); }; });
+    <button class="btn" id="gotit" data-ack>Got it, re-design</button></div></div>`, () => { C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); });
 }
 async function lockDesign(C) {
   const R = C.R;
-  if (curve2On(C.sc, SET) && !R.curve2) { fireCurve2(C); return; }
+  if (curve2On(C.sc, SET) && !R.curve2) { fireCurve2(C); if (R.curve2 === 1 && !C.overlayEl) showCurve2(C); return; }
   if (R.curve2 === 1) { showCurve2(C); return; }
   if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
   R.locks.design = R.act; C.dockEnable(0, false);
@@ -384,11 +439,29 @@ export function scrReview(C) {
   // First press: Sam replies to each answer. Second press: the executive walks in.
   C.dock([{ label: said ? 'Bring them in' : 'Bring in the executive', fn: () => {
     if (!R.reacts || !R.reacts.sam) {
+      if (reviewLeft(C, jc, true)) return;
       const sr = samReactions(C.sc, R); storeReact(C, 'sam', sr); C.samFresh = true; sfx('blip'); clearBubble(C); C.render();
       C.speaker('teammate', MOOD_STATE[sr.overall.mood], sr.overall.mood); return;
     }
     sfx('door'); clearBubble(C); C.go('exec'); C.speaker('exec', 'arrive');
   } }]);
+}
+
+// Sam's questions and the judge check all need an answer before the executive comes in. On a press with one empty,
+// say which in one line and take the player to the first one (the judge check sits below the fold on phones).
+function reviewLeft(C, jc, press) {
+  const R = C.R, left = R.probes.map((p, k) => (R.probeAns[k] || '').trim() ? null : [`#pa${k}`, `Sam's question ${k + 1}`]).filter(Boolean);
+  if (jc && !(R.judgeCall || '').trim()) left.push(['#jca', 'the judge check']);
+  if (!press) return left;
+  if (!left.length) return 0;
+  const say = l => { const n = l.map(x => x[1]); return `Answer ${n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0]} first.`; };
+  const f = $(left[0][0], C.main);
+  let h = $('#rvLeft', C.main); if (!h) { h = document.createElement('p'); h.id = 'rvLeft'; h.className = 'err'; h.setAttribute('role', 'alert'); }
+  if (f) f.after(h); else $('.wrap', C.main).appendChild(h);
+  h.textContent = say(left); sfx('fail');
+  if (!h.dataset.w) { h.dataset.w = 1; const upd = () => { if (!h.isConnected) { C.main.removeEventListener('input', upd); return; } const l = reviewLeft(C, jc, false); if (!l.length) h.remove(); else h.textContent = say(l); }; C.main.addEventListener('input', upd); }
+  if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } try { (f.closest('.frame') || f).scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } }
+  return left.length;
 }
 
 /* ======================= executive explain-back ======================= */

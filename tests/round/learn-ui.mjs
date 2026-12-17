@@ -119,7 +119,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   check(!!(await p.$('#round #coach')), 'Sam is on the problem card');
   await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('plan');
   check(!!(await p.$('#round #coach')), 'Sam is on the plan');
-  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80);
+  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80);
   await dock(); await waitScr('design');
   check(!!(await p.$('#round #coach')), 'Sam is on the design');
   await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('review');

@@ -89,6 +89,8 @@ export function money(s) {
   const yr = near(YEARLY); if (yr !== null) return Math.round(yr / 12 * 100) / 100;
   return Math.max(...all.map(a => a.v));
 }
-export const firstName = n => String(n || '').split(' ')[0];
+// First name, skipping a leading title: "Dr. Paul Mendez" is Paul, not "Dr.".
+const TITLE = /^(dr|mr|mrs|ms|mx|prof)\.?$/i;
+export const firstName = n => { const w = String(n || '').trim().split(/\s+/); while (w.length > 1 && TITLE.test(w[0])) w.shift(); return w[0] || ''; };
 export const clamp = v => Math.max(1, Math.min(4, v));
 export const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

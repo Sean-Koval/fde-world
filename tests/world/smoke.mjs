@@ -186,7 +186,8 @@ try {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   const p1 = await phone.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
   check(p1[0] - p0[0] > 20, `joystick moves the player (dx=${(p1[0] - p0[0]).toFixed(1)})`);
-  // tap to move
+  // tap to move (first close the first-launch note, which sits above the joystick on phones)
+  await phone.evaluate(() => { const x = document.querySelector('.rd-pill [data-a="x"]'); if (x) x.click(); });
   await phone.touchscreen.tap(200, 560);
   await sleep(200);
   check(await phone.evaluate(() => !!window.__world.city.path), 'tap-to-move sets a path');

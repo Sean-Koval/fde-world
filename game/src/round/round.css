@@ -368,3 +368,38 @@ body.look-calm .rd-top .bar { padding-right: 104px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
   body.in-round:not(.look-calm) .rd-react { left: calc(var(--band-w, 45vw) / 2); top: auto; bottom: 28px; width: min(400px, calc(var(--band-w, 45vw) - 32px)); }
 }
+
+/* ---------- interface fixes: nothing hides under the dock, letters, news bubble, phase bar, phones ---------- */
+/* The round scrolls in #round: keep focused fields clear of the sticky top bar and the dock. */
+body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-padding-bottom: 96px; }
+/* Only the dock's buttons catch taps; its fade-out strip lets taps through to the field under it. */
+.rd-dock { pointer-events: none; }
+.rd-dock .btn { pointer-events: auto; }
+/* Touch screens: while a field has focus the dock steps aside, so a tap meant for a field never presses Lock or Finish. */
+.rd.rd-typing .rd-dock { visibility: hidden; }
+.rd.rd-typing .rd-dock .btn { pointer-events: none; }
+/* 16px fields on touch screens, so phones don't zoom in on focus. */
+@media (pointer: coarse) { .rd textarea, .rd input[type=text], .rd input:not([type]), .rd select { font-size: 16px; } }
+/* News that lands right after your question: a second bubble under the answer. */
+.rd .news-bubble { margin-top: 10px; padding: 8px 10px; border: 2px solid var(--line); border-left: 6px solid var(--orange); background: #fff7e4; color: var(--ink2); }
+.rd .news-bubble .tag { margin: 0; }
+.rd .news-bubble .say { min-height: 0; margin-top: 2px; }
+/* A letter's button wakes after a moment, so a stray key or tap can't dismiss it unread. */
+.rd-over .letter [data-ack]:disabled { opacity: .55; cursor: default; }
+/* Phase bar with eight steps: labels stay on one line; on narrow screens only the current step is labelled. */
+.rd-steps .st > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) { .rd-steps .st:not(.now) > span { visibility: hidden; } .rd-steps .st.now { flex: 2.2; } }
+/* Phones: on the card screens the office band shrinks to a strip, so the form gets the screen. */
+@media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
+  body.in-round.rd-cards:not(.look-calm) { --band-h: 76px; }
+  /* A reaction bubble then sits just above the dock: the strip has no room for it beside the sound buttons and toasts. */
+  body.in-round.rd-cards:not(.look-calm) .rd-react { top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  body.in-round.rd-cards:not(.look-calm) .rd-react.anim { animation-name: rd-bubble; }
+  body.in-round.rd-cards:not(.look-calm) .rd-react::before { display: none; }
+}
+/* Touch screens in the city: notes and toasts sit above the joystick and the Enter button, never under them. */
+@media (pointer: coarse) {
+  body:not(.in-round):not(.look-calm) .rd-pill { bottom: calc(170px + env(safe-area-inset-bottom)); }
+  body:not(.in-round):not(.look-calm) .rd-toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
+  body:not(.in-round):not(.look-calm):has(.rd-pill) .rd-toast { bottom: calc(300px + env(safe-area-inset-bottom)); }
+}

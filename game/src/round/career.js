@@ -10,7 +10,7 @@ import { DIMS, BANDS } from '../core/scoring.js';
 import { DRILL_KINDS, kindOf, makeDrill, gradeAnswer } from '../core/drills.js';
 import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, streak, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills } from '../core/career.js';
-import { $, $$, sfx, fx, icon } from './dom.js';
+import { $, $$, sfx, fx, icon, whenToastsDone } from './dom.js';
 import { profileHTML, bindProfile, teamHTML, bindTeam } from './team.js';
 import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile } from '../core/profile.js';
@@ -298,9 +298,10 @@ export function afterRound(C, { badgesBefore }) {
   const msgs = [];
   if (fresh.length) { const b = badges().filter(x => fresh.includes(x.id)).map(x => x.label); msgs.push(`Badge${b.length > 1 ? 's' : ''}: ${b.join(', ')}`); }
   if (!hasProfile()) msgs.push('Make your FDE in Career › Profile to join the team board');
-  msgs.forEach((m, k) => setTimeout(() => C.toast(m), 2600 * (k + 1)));
+  // One at a time: the verdict toast, then these, then the drill offer once they're done.
+  msgs.forEach(m => C.toast(m));
   syncSoon();
-  offerDrill(C);
+  whenToastsDone(() => { if (!C.R) offerDrill(C); });
 }
 export function offerDrill(C) {
   if (typeof document === 'undefined') return;

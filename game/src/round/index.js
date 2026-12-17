@@ -9,7 +9,7 @@ import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/s
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
-import { PH, PHNAME, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
+import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
@@ -21,6 +21,12 @@ import { onProfile, PROFILE } from '../core/profile.js';
 import { connectTeam } from '../core/team.js';
 import index from '../data/index.json';
 
+// The phase bar: one segment per screen the player works through (review and the executive get their own).
+const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
+  ['Review', ['review']], ['Exec', ['exec']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
+// Card screens: on phones the office band shrinks to a strip so the form gets the space.
+const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
+const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
   review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
@@ -47,6 +53,12 @@ export async function initRound({ root } = {}) {
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
   document.addEventListener('keydown', e => C.onKey(e));
+  // Typing tracker: letters that interrupt wait for a pause, and on touch screens the dock steps aside while you type.
+  root.addEventListener('input', () => { C.lastInput = Date.now(); }, true);
+  root.addEventListener('keydown', () => { C.lastInput = Date.now(); }, true);
+  root.addEventListener('focusin', e => C.onFieldFocus(e.target));
+  root.addEventListener('focusout', () => setTimeout(() => C.onFieldFocus(document.activeElement), 350));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { const f = C.typingField(); if (f) C.keepVisible(f); });
   document.addEventListener('visibilitychange', () => { C.lastTick = Date.now(); });
   setInterval(() => C.tick(), 1000);
   bus.emit('settings', { ...SET });
@@ -66,7 +78,7 @@ function makeController(root) {
   const C = {
     root, sc: null, R: null, locked: null, shell: null, main: null, dockEl: null, sheet: null, busy: false,
     typeNext: null, typeProbes: false, typeExec: false, newNotes: 0, judging: false, revealPending: false,
-    lastTick: Date.now(), lastScr: null, saveT: 0, pcache: {},
+    lastTick: Date.now(), lastScr: null, saveT: 0, pcache: {}, ints: [], intT: 0, lastInput: 0,
 
     /* ---------- state ---------- */
     savedRound() {
@@ -118,8 +130,6 @@ function makeController(root) {
       const s = C.savedRound(); if (!s) return;
       C.sc = s.sc; C.R = s.R; C.locked = null; C.switching = null; C.newNotes = 0; C.judging = false;
       C.open();
-      if (C.R.scr === 'plan' && C.R.curve === 1) setTimeout(() => S.showCurve(C), 300);
-      if (C.R.scr === 'design' && C.R.curve2 === 1) setTimeout(() => S.showCurve2(C), 300);
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
       C.toast(`Resumed ${C.sc.company}`);
     },
@@ -246,6 +256,7 @@ function makeController(root) {
       C.applyLook();
     },
     render() {
+      document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
       if (C.R) {
         C.ensureShell(); C.updateTop();
         const f = SCREENS[C.R.scr] || S.scrBrief; f(C);
@@ -290,8 +301,8 @@ function makeController(root) {
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
       if (C.R) {
-        const cur = PH[C.R.scr];
-        steps.innerHTML = PHNAME.map((p, k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i>${p}</span>`).join('');
+        const cur = STEPS.findIndex(x => x[1].includes(C.R.scr));
+        steps.innerHTML = STEPS.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
         steps.hidden = false;
       } else steps.hidden = true;
       C.tickTop();
@@ -343,7 +354,37 @@ function makeController(root) {
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
       host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; } },
+    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; setTimeout(() => C.pumpInts(), 0); } },
+    // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
+    // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
+    interrupt(key, fn) {
+      if (!C.R || C.ints.some(x => x.key === key && x.R === C.R)) return;
+      C.ints.push({ key, fn, R: C.R }); C.pumpInts();
+    },
+    pumpInts() {
+      clearTimeout(C.intT);
+      C.ints = C.ints.filter(x => C.R && x.R === C.R);
+      if (!C.ints.length || C.overlayEl) return;
+      if (C.sheet || (C.typingField() && Date.now() - C.lastInput < 1500)) { C.intT = setTimeout(() => C.pumpInts(), 250); return; }
+      while (C.ints.length && !C.overlayEl) C.ints.shift().fn();
+    },
+    typingField() { const a = typeof document !== 'undefined' && document.activeElement; return a && C.root.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable) ? a : null; },
+    // A focused field always sits between the top bar and the dock (or the soft keyboard). On touch screens the dock
+    // hides while you type, so a tap meant for a field can never land on Lock or Finish.
+    onFieldFocus(t) {
+      const f = t && C.main && C.main.contains(t) && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') ? t : null;
+      if (C.shell) C.shell.classList.toggle('rd-typing', !!f && touchUI());
+      if (f) setTimeout(() => { if (document.activeElement === f) C.keepVisible(f); }, 300);
+    },
+    keepVisible(f) {
+      if (!f || !f.isConnected || !C.shell) return;
+      const sc = C.root, r = f.getBoundingClientRect(), vv = window.visualViewport;
+      const top = ($('.rd-top', C.shell) || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom + 8;
+      const dock = $('.rd-dock', C.shell), dockTop = dock && !dock.hidden && !C.shell.classList.contains('rd-typing') ? dock.getBoundingClientRect().top : Infinity;
+      const bottom = Math.min(dockTop, vv ? vv.offsetTop + vv.height : window.innerHeight) - 8;
+      if (r.bottom > bottom) sc.scrollTop += Math.min(r.bottom - bottom, r.top - top);
+      else if (r.top < top) sc.scrollTop -= top - r.top;
+    },
     openSheet(name, title, html, bind) {
       let host = C.shell;
       if (!host) { C.root.innerHTML = ''; host = document.createElement('div'); host.className = 'rd rd-float' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : ''); C.root.appendChild(host); }

@@ -15,6 +15,7 @@ const steps = [
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
+  ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],

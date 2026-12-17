@@ -104,6 +104,10 @@ const dock = (page, i = 0) => page.evaluate(i => { const b = document.querySelec
 const click = (page, sel) => page.evaluate(sel => { const b = document.querySelector('#round ' + sel); if (!b) throw new Error('missing ' + sel); b.click(); }, sel);
 const setVal = (page, sel, v) => page.evaluate((sel, v) => { const el = document.querySelector('#round ' + sel); if (!el) throw new Error('missing ' + sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 
+// Letters (curveball, new requirement, news) need an acknowledgement; their buttons wake after 600 ms.
+const ackLetter = async (page, id = 'gotit') => { await page.waitForSelector(`#round #${id}:not([disabled])`, { timeout: 5000 }); await click(page, '#' + id); await sleep(50); };
+async function ackNews(page) { for (let i = 0; i < 4 && (await page.$('#round #newsok')); i++) await ackLetter(page, 'newsok'); }
+
 // Questions a strong player asks (same as core-sim playStrong), computed from the compiled data.
 function strongQs(sc) {
   const qs = [], found = new Set();
@@ -168,19 +172,21 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   if (shots) await shot(page, `${shots}-3-problem`);
   await dock(page, 0); await waitScr(page, 'plan');
   await checkReact(page, sid, kind, 'problem', shots && `${shots}-3b-react-problem`);
+  await ackNews(page);
   await click(page, `[data-fill="${kind}"]`);
   await page.waitForSelector('#round #gotit', { timeout: 5000 });
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
-  await click(page, '#gotit'); await sleep(50);
+  await ackLetter(page);
   if (shots) await shot(page, `${shots}-5-plan`);
   await dock(page, 0); await waitScr(page, 'design');
   await checkReact(page, sid, kind, 'plan', shots && `${shots}-5b-react-plan`);
+  await ackNews(page);
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
   if (sc.curveball2 && sc.tier >= 3) {
     // the second requirement lands once two design fields have text
     await page.waitForSelector('#round #gotit', { timeout: 5000 });
     if (shots) { await sleep(900); await shot(page, `${shots}-6a-requirement`); }
-    await click(page, '#gotit'); await sleep(50);
+    await ackLetter(page);
     const st2 = await page.evaluate(() => ({ curve2: window.__round.R.curve2, designBefore: window.__round.R.designBefore })); check(st2.curve2 === 2 && !!st2.designBefore, `${sid} ${kind}: second requirement fired on the design card`);
   }
   if (shots) await shot(page, `${shots}-6-design`);
