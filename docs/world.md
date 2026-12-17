@@ -15,6 +15,22 @@ The smoke test checks: zoom, walking to the weekly door by keyboard, `world:ente
 speaker/phase/fx events, leaving through ROUND's own Leave flow, return outside the door facing down, click-to-move,
 calm look, phone (390x844, touch) joystick and tap-to-move, no network requests other than fonts, zero console errors.
 
+### Screenshot checks (`tests/world/screens.mjs`)
+
+Runs every season by day and winter at night, with people, cars, weather and the player hidden and animations held
+still, so pictures repeat exactly.
+
+- **Signs never drawn over:** each business sign is captured with the whole street and again with only the ground,
+  its building and the sign. The two must match pixel for pixel; a failure names what covers the sign
+  (e.g. `art_props:tree_round`). A built-in self-check stands a tree on a sign to prove the check catches it.
+- **Golden street views:** three fixed views per run are compared with `tests/golden/city_<run>_<view>.png`
+  (fails when more than 0.2% of pixels change). New pictures land in `tests/out/screens/`, and a diff with changed
+  pixels in magenta when a view fails. When an art or layout change is wanted, look at the new pictures, then
+  `node tests/world/screens.mjs --no-build --update` saves them as the new goldens; commit those with the change.
+
+The minimap and the full City Map follow the season too (`game/src/world/minimap-colors.js`): fresh lawns with
+blossoms in spring, olive lawns with fallen leaves in fall, snow, a frozen pond and snowy roofs in winter.
+
 ## Controls
 
 | Action | Desktop | Touch |

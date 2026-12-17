@@ -15,6 +15,7 @@ const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return 
 import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
+import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'bus_stop', 'coffee_cart', 'kiosk']); // props you can stand behind
@@ -479,18 +480,28 @@ export class CityScene extends Phaser.Scene {
     for (const f of this.fountains || []) { if (season === 'winter') f.anims.pause(); else f.anims.resume(); }
     this.clockT = 0;
     if (this.night) this.updateDarkness(true);
+    if (this.miniSeason && this.miniSeason !== season) this.buildMinimap();
   }
+  // The small map and the full City Map share this base; it follows the season (minimap-colors.js) and is rebuilt
+  // when the season changes, so the map matches the street.
   buildMinimap() {
     const S = 2;
+    const season = this.season || currentSeason();
     const [c, ctx] = makeCanvas(W * S, H * S);
-    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n.startsWith('water') ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
     const g = this.city.ground;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = col(g[y][x]); ctx.fillRect(x * S, y * S, S, S); }
-    for (const lot of this.lots) {
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(Math.round(lot.left / T * S) - 1, Math.round((lot.top + lot.h * 0.3) / T * S) - 1, Math.round(lot.w / T * S) + 2, Math.round(lot.h * 0.7 / T * S) + 2);
-      ctx.fillStyle = lot.kind === 'company' ? (VERT_COLOR[lot.company.vertical] || '#ccc') : lot.kind === 'hq' ? '#f08a4b' : lot.kind === 'learn' ? LEARN_COLOR : '#8a8798';
-      ctx.fillRect(Math.round(lot.left / T * S), Math.round((lot.top + lot.h * 0.3) / T * S), Math.round(lot.w / T * S), Math.round(lot.h * 0.7 / T * S));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      ctx.fillStyle = minimapColour(g[y][x], season); ctx.fillRect(x * S, y * S, S, S);
+      const f = minimapFleck(g[y][x], season, x, y);
+      if (f) { ctx.fillStyle = f; ctx.fillRect(x * S + (x + y) % 2, y * S + (x * 3 + y) % 2, 1, 1); }
     }
+    for (const lot of this.lots) {
+      const bx = Math.round(lot.left / T * S), by = Math.round((lot.top + lot.h * 0.3) / T * S), bw = Math.round(lot.w / T * S), bh = Math.round(lot.h * 0.7 / T * S);
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      ctx.fillStyle = lot.kind === 'company' ? (VERT_COLOR[lot.company.vertical] || '#ccc') : lot.kind === 'hq' ? '#f08a4b' : lot.kind === 'learn' ? LEARN_COLOR : '#8a8798';
+      ctx.fillRect(bx, by, bw, bh);
+      if (roofSnow(season)) { ctx.fillStyle = ROOF_SNOW; ctx.fillRect(bx, by, bw, 1); }
+    }
+    this.miniSeason = season; world.miniSeason = season;
     this.miniScale = S / T;
     world.hud?.initMinimap(c, this.miniScale);
   }
