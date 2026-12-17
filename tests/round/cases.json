@@ -7977,6 +7977,978 @@
     "src": "ideal_path"
    }
   ],
+  "hc-trials-01": [
+   {
+    "who": "nadia",
+    "q": "Of a trial's eligibility criteria, how many are structured fields and how many only live in the notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "How long does prescreening one patient take, and how many fail on something simple?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about which criteria take the reading?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about structured versus free text?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about how long prescreening a patient takes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about why prescreening is slow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about eligibility criteria in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about what the criteria look like?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about which free-text criteria are hardest?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about where the hard criteria get missed?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "okafor",
+    "q": "Who has to confirm a patient is eligible, and what happened when a wrong patient got enrolled?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "Which mistake costs more, missing an exclusion or flagging someone who doesn't qualify?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about who confirms eligibility?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about what went wrong with enrollment last year?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about cost of a wrong match?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about protocol deviations?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about safety in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about what keeps you up at night?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about how the mistake slipped through?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about how the deviation was found?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marco",
+    "q": "Which copy of patient data can a prescreening tool use, and where can notes be sent?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "What does the agreement with the model provider cover, and is anyone using chat tools with patient notes today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about which data copy can be used?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about identified versus de-identified data?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about where patient notes can be sent?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about the data agreement with the model provider?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about data access in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about which systems hold patient data?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marco",
+    "q": "How long is a typical chart, and what happened when a tool tried to summarize one?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "How many exclusions were only found in scanned outside records?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about how long the charts are?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about documents too long for the model?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about context window?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about scanned outside records?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about chart size?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about how big a patient record is?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nadia",
+    "q": "How often do sponsors change the criteria, and how do coordinators find out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Has anyone ever screened against an old version of the criteria?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about protocol amendments?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about when criteria change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about which version of the criteria?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about changes to trials?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "diane",
+    "q": "Which trials are most at risk, and what happens if they stay behind?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Is there a sponsor deadline we should plan around?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about what happens if a trial stays behind?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about the sponsor deadline?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about which trials are most at risk?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about the business side?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about money from sponsors?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "diane",
+    "q": "Why do you think enrollment is behind?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Of the patients you flag as eligible today, how many get contacted?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about why enrollment is behind?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about where patients get lost?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about what the bottleneck is?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about enrollment in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about what success looks like for her?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marco",
+    "q": "Besides reading notes, what can the health record integration do, and can it message patients?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "What kind of outside text ends up in the chart, and has anything odd shown up there?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about what the health record integration can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about sending portal messages?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about text inside outside records?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about untrusted text?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about the health record API?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "diane",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "diane",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "diane",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "diane",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "diane",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about sponsor portals?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about screening logs?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nadia",
+    "q": "Can you tell me about reporting to sponsors?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nadia",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nadia",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nadia",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nadia",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nadia",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "okafor",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "okafor",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "okafor",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "okafor",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "okafor",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about fine-tuning?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about training our own model?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about using our historical charts to train?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marco",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marco",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marco",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marco",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marco",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "diane",
+    "q": "Of the patients you flag as eligible today, how many get contacted?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "nadia",
+    "q": "Of a trial's eligibility criteria, how many are structured fields and how many only live in the notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "okafor",
+    "q": "Who has to confirm a patient is eligible, and what happened when a wrong patient got enrolled?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marco",
+    "q": "Which copy of patient data can a prescreening tool use, and where can notes be sent?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marco",
+    "q": "Besides reading notes, what can the health record integration do, and can it message patients?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
   "ins-claims-00": [
    {
     "who": "dana",
@@ -14196,6 +15168,46 @@
    "heldout": [
     14,
     23
+   ]
+  },
+  "hc-trials-01": {
+   "quality": "auto",
+   "pass": 95,
+   "cases": 95,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     29,
+     29
+    ],
+    "partial": [
+     15,
+     15
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     6,
+     6
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    13,
+    21
    ]
   },
   "ins-claims-00": {

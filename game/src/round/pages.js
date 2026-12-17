@@ -81,7 +81,7 @@ export function menuHTML(C) {
     ${tog('Fast mode', 'fast', [['true', 'On'], ['false', 'Off']], 'Skips walking and typing animations.')}
     ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: ask for as many hints as you need, each one more specific. Hard: one hint a round. Each hint costs a little discovery score.')}
     ${tog('Curveball at tier 2', 'curveT2', [['true', 'On'], ['false', 'Off']])}
-    ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 14 companies.')}
+    ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 15 companies.')}
     ${tog('Testing tools', 'testing', [['true', 'On'], ['false', 'Off']], 'Sample answers and quick questions, for trying the round.')}
     <div class="row" style="margin-top:14px">${C.R ? '<button class="btn ghost" id="mLeave">Leave this round</button>' : C.sc || (typeof document !== 'undefined' && document.body.classList.contains('in-round')) ? '<button class="btn ghost" id="mLeave">Leave</button>' : ''}<button class="btn ghost" id="mReset">Reset progress</button></div>
     <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. Your text goes to Claude only in Claude mode.</p>`;

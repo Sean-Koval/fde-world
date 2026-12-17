@@ -154,6 +154,7 @@ lists generalise to a player's own wording).
 | hc-priorauth-01 | auto | 94/94 (100%) | 16/21 |
 | hc-refill-01 | auto | 79/80 (99%) | 9/18 |
 | hc-revcycle-01 | auto | 99/106 (93%) | 14/23 |
+| hc-trials-01 | auto | 95/95 (100%) | 13/21 |
 | ins-service-01 | auto | 94/100 (94%) | 15/20 |
 | ins-subro-01 | auto | 101/104 (97%) | 16/22 |
 | ins-uw-01 | auto | 94/97 (97%) | 10/21 |
@@ -179,7 +180,7 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
 
 - `node tests/round/validate.test.mjs`: JS keyword pass matches the Python compiler on every case; the second chance
   loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
-- `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 14 scenarios without the DOM.
+- `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 15 scenarios without the DOM.
 - `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
 - `node tests/round/scoring.test.mjs`: the executive's question, no praise under 3, plan gap labels, red-flag scope,
   cost parsing.

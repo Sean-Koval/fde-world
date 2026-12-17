@@ -13,7 +13,7 @@ The built game is one self-contained file, `game/dist/index.html`. Open it in a 
 claude.ai, where Claude plays the stakeholders, referee and grader. Without Claude it falls back to scripted
 stakeholders (hand-tuned for Larchmont and Meridian, automatic for the other 11).
 
-Between rounds, open Career (menu, or the button on the plain list): your title and tier ladder, a city map of all 14
+Between rounds, open Career (menu, or the button on the plain list): your title and tier ladder, a city map of all 15
 companies with what's locked and what you scored, a skill map driven by your debrief scores and drills, every past
 debrief, and five-minute drills on judge trust, eval statistics, untrusted input and diagnose-first questions. Progress
 stays in the browser across reloads; Career > Save exports and imports it as a JSON file.
@@ -35,7 +35,7 @@ npm test            # scenario validation, core simulation, UI play-throughs and
 
 | Path | What |
 |---|---|
-| `scenarios/` | 14 rounds as YAML (schema in `scenarios/SCHEMA.md`) |
+| `scenarios/` | 15 rounds as YAML (schema in `scenarios/SCHEMA.md`) |
 | `game/src/scenes`, `game/src/world`, `game/src/hud`, `game/src/audio` | Phaser 3 city and office scenes, movement, pathfinding, traffic, day and night, synthesized sound |
 | `game/src/core` | Round logic with no UI: referee, actor, scoring, judge, tiers, storage, drills, career (skills, badges, save file) |
 | `game/src/round` | The round's screens and the career sheet (DOM) |

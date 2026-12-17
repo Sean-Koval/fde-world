@@ -1,5 +1,5 @@
 // Career sheet in the built page, driven through the DOM on a phone viewport:
-// open it from the plain list, city map (14 buildings, tap a locked one), skill map, a past debrief, a full drill with
+// open it from the plain list, city map (15 buildings, tap a locked one), skill map, a past debrief, a full drill with
 // a reload in the middle (it resumes), and the save file (export, wipe, import, reload keeps it). Then the pixel look
 // opens the same sheet from the menu on desktop.
 //   node tests/round/career-ui.mjs [--build]   (default: uses game/dist from the build step)
@@ -73,7 +73,7 @@ try {
   await click(page, '#goProg');
   check((await text(page, '[data-crtab].on')) === 'Career', 'Career opens on the overview');
   check((await text(page, '.cr-title')).includes('FDE'), 'career title shown');
-  check(await count(page, '.cr-map .cr-lot') === 14, 'city map shows 14 companies');
+  check(await count(page, '.cr-map .cr-lot') === 15, 'city map shows 15 companies');
   check(await count(page, '.cr-lot.locked') > 0 && await count(page, '.cr-lot.g1, .cr-lot.g2') === 1, 'map marks locked and played companies');
   check((await text(page, '.cr-next')).includes('1 of 2'), 'next unlock shows 1 of 2 Hire rounds');
   await page.screenshot({ path: path.join(OUT, 'round-career-overview.png') });

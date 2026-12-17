@@ -9,7 +9,7 @@
 //   +----------------------+---------------------+----------------------+
 //   | A1 Financial  F  F   | B1 Civic  CIV LEARN | C1 Healthcare  H  H  |
 //   |======================#=====================#======================|  road 13-15
-//   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H cafe|
+//   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H  H  |
 //   |======================#=====================#======================|  road 32-34
 //   | A3 Insurance  I  I   | B3 Insurance  I  I  | C3 Legal       L  L  |
 //   |======================#=====================#======================|  road 48-50
@@ -31,12 +31,12 @@ const STYLE_BY_VERTICAL = { 'financial services': 'bank', healthcare: 'clinic', 
 // Slots per district, nearest-to-plaza first. Each slot = [block, zone, index 0|1].
 const DISTRICT_SLOTS = {
   'financial services': [['A', 2, 1], ['A', 1, 1], ['A', 2, 0], ['A', 1, 0]],
-  healthcare: [['C', 2, 0], ['C', 1, 0], ['C', 1, 1]],
+  healthcare: [['C', 2, 0], ['C', 1, 0], ['C', 1, 1], ['C', 2, 1]],
   insurance: [['B', 3, 0], ['B', 3, 1], ['A', 3, 1], ['A', 3, 0]],
   legal: [['C', 3, 0], ['C', 3, 1]],
   'public sector': [['B', 1, 0]],
 };
-const DECOR_SLOTS = [['C', 2, 1, 'cafe_a']];
+const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
