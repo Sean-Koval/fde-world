@@ -24,54 +24,158 @@ export class Pedestrians {
       const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
       const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
       s.play(`${key}_idle_down`);
-      this.list.push({ s, key, path: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', yield: 0 });
+      this.list.push({ s, key, path: null, goal: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', held: 0, blocked: 0, passing: 0, stall: 0, cx: x, cy: y });
     }
   }
-  pickTarget(p) {
+  // Pick somewhere to walk to. Targets stay away from the player and from where other people are
+  // standing or heading, so people spread out instead of gathering round someone who stands still.
+  // avoid: tile indexes the route may not use (the tiles round the player when routing past them).
+  pickTarget(p, player, avoid = null, tries = 12) {
     const W = this.grid.w;
-    const cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
-    for (let k = 0; k < 8; k++) {
+    let cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
+    if (!this.mask[cy * W + cx]) { const n = this.nearestPed(cx, cy); if (n) [cx, cy] = n; }
+    const ptx = player ? Math.floor(player.x / T) : -99, pty = player ? Math.floor((player.y - 4) / T) : -99;
+    const taken = [];
+    for (const q of this.list) {
+      if (q === p) continue;
+      if (q.goal) taken.push(q.goal);
+      if (!q.path) taken.push([Math.floor(q.s.x / T), Math.floor((q.s.y - 4) / T)]);
+    }
+    for (let k = 0; k < tries; k++) {
       const t = this.tiles[(this.rnd() * this.tiles.length) | 0];
       const tx = t % W, ty = (t / W) | 0;
       const d = Math.abs(tx - cx) + Math.abs(ty - cy);
       if (d < 4 || d > 28) continue;
-      const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1, maxNodes: 2500 });
-      if (path && path.length > 1) return simplify(path).slice(1).map(([x, y]) => [x * T + 8, y * T + 12]);
+      if (Math.abs(tx - ptx) + Math.abs(ty - pty) < 4) continue;
+      if (taken.some(([gx, gy]) => Math.abs(gx - tx) + Math.abs(gy - ty) < 3)) continue;
+      const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1 && !(avoid && avoid.has(i)), maxNodes: 2500 });
+      if (!path || path.length < 2) continue;
+      const pts = simplify(path).slice(1).map(([x, y]) => [x * T + 8, y * T + 12]);
+      // standing right by the player: only set off in a direction that leads away from them
+      if (player && !avoid) {
+        const vx = player.x - p.s.x, vy = player.y - p.s.y;
+        if (Math.hypot(vx, vy) < 22 && (pts[0][0] - p.s.x) * vx + (pts[0][1] - p.s.y) * vy > 0) continue;
+      }
+      p.goal = [tx, ty];
+      return pts;
+    }
+    p.goal = null;
+    return null;
+  }
+  nearestPed(x, y) {
+    const W = this.grid.w;
+    for (let r = 1; r <= 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const i = (y + dy) * W + x + dx;
+      if (this.grid.inside(x + dx, y + dy) && this.mask[i]) return [x + dx, y + dy];
     }
     return null;
   }
+  // The tiles the player's feet cover, which a route round them must not use. Sidewalks are two tiles
+  // wide, so this leaves the other half free to walk past on.
+  aroundPlayer(player) {
+    const W = this.grid.w, set = new Set();
+    for (const [ox, oy] of [[-6, -8], [6, -8], [-6, 0], [6, 0]]) {
+      const x = Math.floor((player.x + ox) / T), y = Math.floor((player.y - 4 + oy / 2) / T);
+      if (this.grid.inside(x, y)) set.add(y * W + x);
+    }
+    return set;
+  }
+  // Something stands in the way: find another way round, or turn and go somewhere else.
+  reroute(p, player, avoidPlayer) {
+    const avoid = avoidPlayer ? this.aroundPlayer(player) : null;
+    p.path = this.pickTarget(p, player, avoid, 20) || this.retreat(p, avoid);
+    p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
+    if (!p.path) { p.wait = 300 + this.rnd() * 500; this.idle(p, p.dir); }
+  }
+  // No way past: walk off to a nearby spot that can be reached without going through the player.
+  retreat(p, avoid) {
+    const W = this.grid.w;
+    let cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
+    if (!this.mask[cy * W + cx]) { const n = this.nearestPed(cx, cy); if (!n) return null; [cx, cy] = n; }
+    const start = cy * W + cx, depth = new Map([[start, 0]]), q = [start], far = [];
+    while (q.length && depth.size < 600) {
+      const i = q.shift(), d = depth.get(i), x = i % W, y = (i / W) | 0;
+      if (d >= 5) far.push(i);
+      if (d >= 12) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, j = ny * W + nx;
+        if (!this.grid.inside(nx, ny) || depth.has(j) || !this.mask[j] || !this.grid.walkable(nx, ny) || (avoid && avoid.has(j))) continue;
+        depth.set(j, d + 1); q.push(j);
+      }
+    }
+    for (let k = 0; k < 6 && far.length; k++) {
+      const t = far[(this.rnd() * far.length) | 0], tx = t % W, ty = (t / W) | 0;
+      const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1 && !(avoid && avoid.has(i)), maxNodes: 1500 });
+      if (path && path.length > 1) { p.goal = [tx, ty]; return simplify(path).slice(1).map(([x, y]) => [x * T + 8, y * T + 12]); }
+    }
+    return null;
+  }
+  idle(p, dir) {
+    p.dir = dir;
+    if (p.s.anims.currentAnim?.key !== `${p.key}_idle_${dir}`) p.s.play(`${p.key}_idle_${dir}`, true);
+  }
   update(dt, player) {
     const ms = dt * 1000;
-    for (const p of this.list) {
+    this.list.forEach((p, i) => {
       const s = p.s;
       if (!p.path) {
         p.wait -= ms;
-        if (p.wait <= 0) { p.path = this.pickTarget(p); if (!p.path) p.wait = 800; }
-        continue;
+        // don't linger right next to the player or on top of someone else who is standing
+        const crowded = Math.hypot(player.x - s.x, player.y - s.y) < 24 ||
+          this.list.some(q => q !== p && !q.path && Math.hypot(q.s.x - s.x, q.s.y - s.y) < 14);
+        if (crowded) p.wait = Math.min(p.wait, 250);
+        if (p.wait <= 0) { p.path = this.pickTarget(p, player); p.held = 0; p.stall = 0; p.cx = s.x; p.cy = s.y; if (!p.path) p.wait = 800; }
+        return;
       }
       const [tx, ty] = p.path[0];
       const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
-      // yield to the player if they are right in front
+      // the player is right in front: wait a moment, then walk round them or turn back
       const px = player.x - s.x, py = player.y - s.y;
       if (px * dx + py * dy > 0 && Math.hypot(px, py) < 14) {
-        if (s.anims.currentAnim?.key !== `${p.key}_idle_${p.dir}`) s.play(`${p.key}_idle_${p.dir}`, true);
-        continue;
+        p.held = (p.held || 0) + ms;
+        this.idle(p, p.dir);
+        if (p.held > 600) this.reroute(p, player, true);
+        return;
+      }
+      // someone else is right in front: slow down and give way for a moment, then step past
+      let speed = p.speed;
+      if (p.passing > 0) p.passing -= ms;
+      else {
+        for (let j = 0; j < this.list.length; j++) {
+          if (j === i) continue;
+          const q = this.list[j].s, ox = q.x - s.x, oy = q.y - s.y, od = Math.hypot(ox, oy);
+          if (od < 11 && d > 0 && (ox * dx + oy * dy) / d > od * 0.5) {
+            p.blocked = (p.blocked || 0) + ms;
+            speed = p.blocked > 700 ? p.speed : (j < i || !this.list[j].path ? 0 : p.speed * 0.4);
+            if (p.blocked > 700) { p.passing = 900; p.blocked = 0; }
+            break;
+          }
+        }
+        if (speed === p.speed) p.blocked = 0;
+      }
+      // no headway for a while (anything at all in the way): plan a fresh route from the nearest sidewalk tile
+      p.stall = (p.stall || 0) + ms;
+      if (p.stall > 1800) {
+        const moved = Math.hypot(s.x - p.cx, s.y - p.cy);
+        p.stall = 0; p.cx = s.x; p.cy = s.y;
+        if (moved < 4) { this.reroute(p, player, true); return; }
       }
       if (d < 1.5) {
         p.path.shift();
         if (!p.path.length) {
-          p.path = null; p.wait = 1200 + this.rnd() * 3800;
-          const look = ['down', 'left', 'right', 'down'][(this.rnd() * 4) | 0]; p.dir = look;
-          s.play(`${p.key}_idle_${look}`, true);
+          p.path = null; p.goal = null; p.wait = 1200 + this.rnd() * 3800;
+          this.idle(p, ['down', 'left', 'right', 'down'][(this.rnd() * 4) | 0]);
         }
-        continue;
+        return;
       }
-      const step = Math.min(d, p.speed * dt);
+      if (speed <= 0) { this.idle(p, p.dir); return; }
+      const step = Math.min(d, speed * dt);
       s.x += (dx / d) * step; s.y += (dy / d) * step;
       const nd = dirName(dx, dy);
       if (nd !== p.dir || s.anims.currentAnim?.key !== `${p.key}_walk_${nd}`) { p.dir = nd; s.play(`${p.key}_walk_${nd}`, true); s.anims.timeScale = p.speed / 60; }
       s.setDepth(s.y);
-    }
+    });
   }
   onCrosswalk(rect) {
     for (const p of this.list) { const s = p.s; if (s.x > rect.x && s.x < rect.x + rect.w && s.y - 4 > rect.y && s.y - 4 < rect.y + rect.h) return true; }

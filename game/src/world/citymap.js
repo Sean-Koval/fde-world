@@ -134,56 +134,80 @@ export function buildCity(companies) {
   { const [block, zone, idx] = LEARN_SLOT; lots.push({ kind: 'learn', id: 'learn', style: 'learn', variant: 'b', cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone }); }
 
   // ---------------- props
-  const props = [];
-  const P = (name, x, y, extra = {}) => props.push({ name, x, y, ...extra });
-  const doorCols = new Set(lots.map(l => Math.floor(l.cx / T)));
-  // lamps along east-west sidewalks (curb side) and north-south sidewalks
-  for (const r of ROAD_ROWS) {
-    for (let x = 4; x < W - 3; x += 6) {
-      if (isRoadCol(x) || sideCols.has(x) || [...doorCols].some(d => Math.abs(d - x) <= 1)) continue;
-      P('lamp', x * T + 8, (r - 1) * T + 14, { lamp: true });
-      if (r + 3 <= H - 3) P('lamp', x * T + 8, (r + 3) * T + 15, { lamp: true });
-    }
-  }
+  // Every prop goes through place(), which checks it against what is already there (see makePlacer below):
+  // no two pieces of street furniture overlap, nothing stands on a road, a crosswalk, a sidewalk corner, a
+  // building or in front of a door, and nothing cuts the pedestrian network in two. A spot that clashes is
+  // nudged along the sidewalk; if no nearby spot works the prop is dropped (listed in city.dropped).
+  const pl = makePlacer(g, lots);
+  const along = [[0, 0], [16, 0], [-16, 0], [32, 0], [-32, 0], [48, 0], [-48, 0]];
+  const down = [[0, 0], [0, 16], [0, -16], [0, 32], [0, -32], [0, 48], [0, -48]];
+  const around = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [-16, 0], [0, 16], [0, -16], [16, 16], [-16, 16], [16, -16], [-16, -16]];
+  const place = (name, x, y, nudges = along, extra = {}) => pl.place(name, x, y, nudges, extra);
+  const segs = Object.values(BLOCKS); // each block's sidewalk run is x0 .. x0+17
+  const curbN = (r) => (r - 1) * T + 14, curbS = (r) => (r + 3) * T + 15;
+  const backN = (r) => (r - 2) * T + 14, backS = (r) => (r + 4) * T + 14;
+  const hasSouth = (r) => r + 4 <= H - 3;
+
+  // plaza first: it is laid out by hand and everything else fits round it
+  place('fountain', 39 * T + 8, 25 * T + 8, around, { anim: true });
+  place('flower_bed', 35 * T + 8, 28 * T + 8, around); place('flower_bed', 43 * T, 28 * T + 8, around);
+  place('bench', 36 * T + 8, 22 * T + 4, around); place('bench', 42 * T, 22 * T + 4, around); place('bench', 39 * T + 8, 28 * T + 12, around);
+  place('tree_round', 29 * T, 28 * T + 12, around); place('tree_round', 43 * T + 4, 20 * T + 8, around); place('tree_round', 37 * T, 20 * T + 4, around);
+  place('bin', 37 * T + 4, 24 * T + 12, around);
+  place('lamp', 36 * T, 26 * T + 12, around, { lamp: true }); place('lamp', 42 * T + 8, 26 * T + 12, around, { lamp: true });
+  place('coffee_cart', 41 * T + 8, 20 * T + 12, around);
+  place('planter', 30 * T + 8, 28 * T + 14, around); place('planter', 34 * T + 8, 28 * T + 14, around);
+  // bus stops
+  place('bus_stop', 33 * T, 36 * T + 14); place('bus_stop', 61 * T, 17 * T + 14);
+  // Each block's sidewalk is two rows: the back row (people walk there and doors open onto it) stays clear,
+  // and the curb row takes the street furniture in a fixed rhythm with gaps between pieces.
+  //   building side: lamp 2, hydrant 6 (or none), lamp 8, bench 11, lamp 16   (doors at about 4.5 and 13.5)
+  //   open side:     lamp 2, bench 5, bin, lamp 8, (mailbox 10), hydrant 11 (or mailbox), bench 14, lamp 16
+  const mailboxAt = new Set(['13:A', '32:C', '49:B', '13:C', '32:A']);
+  ROAD_ROWS.forEach((r, ri) => Object.entries(BLOCKS).forEach(([bk, x0], si) => {
+    const at = (k) => (x0 + k) * T + 8;
+    const hydrantNorth = (ri + si) % 2 === 0 || !hasSouth(r);
+    for (const k of [2, 8, 16]) place('lamp', at(k), curbN(r), along, { lamp: true });
+    if (hydrantNorth) place('hydrant', at(6), curbN(r));
+    place('bench', (x0 + 11) * T + 8, curbN(r) - 1, [[0, 0], [8, 0], [-8, 0]]);
+    if (!hasSouth(r)) { if (mailboxAt.has(`${r}:${bk}`)) place('mailbox', (x0 + 9) * T + 14, curbN(r), [[0, 0], [2, 0], [-2, 0]]); return; }
+    for (const k of [2, 8, 16]) place('lamp', at(k), curbS(r), along, { lamp: true });
+    if (place('bench', (x0 + 5) * T, curbS(r) - 1, [[0, 0], [8, 0], [-8, 0]])) place('bin', (x0 + 6) * T + 10, curbS(r), [[0, 0], [4, 0]]);
+    if (!hydrantNorth) place('hydrant', at(11), curbS(r));
+    else if (mailboxAt.has(`${r}:${bk}`)) place('mailbox', at(11), curbS(r));
+    if (!hydrantNorth && mailboxAt.has(`${r}:${bk}`)) place('mailbox', (x0 + 10) * T + 4, curbS(r), [[0, 0], [2, 0], [-2, 0]]);
+    place('bench', (x0 + 14) * T, curbS(r) - 1, [[0, 0], [8, 0], [-8, 0]]);
+  }));
+  // and down both sides of the north-south roads
   for (const c of ROAD_COLS) for (let y = 20; y < 46; y += 6) {
     if (isRoadRow(y) || sideRows.has(y) || isRoadRow(y + 1)) continue;
-    P('lamp', (c - 1) * T + 10, y * T + 14, { lamp: true });
-    P('lamp', (c + 3) * T + 6, y * T + 14, { lamp: true });
+    place('lamp', (c - 1) * T + 10, y * T + 14, down, { lamp: true });
+    place('lamp', (c + 3) * T + 6, y * T + 14, down, { lamp: true });
   }
-  // plaza furniture
-  P('fountain', 39 * T + 8, 25 * T + 8, { anim: true });
-  P('flower_bed', 35 * T + 8, 28 * T + 8); P('flower_bed', 43 * T, 28 * T + 8);
-  P('bench', 36 * T + 8, 22 * T + 4); P('bench', 42 * T, 22 * T + 4); P('bench', 39 * T + 8, 28 * T + 12);
-  P('tree_round', 29 * T, 28 * T + 12); P('tree_round', 43 * T + 4, 20 * T + 8); P('tree_round', 37 * T, 20 * T + 4);
-  P('bin', 37 * T + 4, 24 * T + 12); P('lamp', 36 * T, 26 * T + 12, { lamp: true }); P('lamp', 42 * T + 8, 26 * T + 12, { lamp: true });
-  P('coffee_cart', 41 * T + 8, 20 * T + 12); P('planter', 28 * T + 10, 19 * T + 14); P('planter', 36 * T + 2, 19 * T + 14);
-  // bus stops, hydrants, mailboxes, benches on sidewalks
-  P('bus_stop', 33 * T, 36 * T + 14); P('bus_stop', 61 * T, 17 * T + 14);
-  for (const [x, y] of [[19, 12], [28, 16], [44, 31], [52, 35], [27, 47], [70 - 2, 17]]) P('hydrant', x * T + 8, y * T + 14);
-  for (const [x, y] of [[18, 31], [53, 12], [28, 47]]) P('mailbox', x * T + 8, y * T + 14);
-  for (const [x, y] of [[14, 17], [57, 36], [40, 31]]) P('bench', x * T + 8, y * T + 14);
-  for (const [x, y] of [[12, 17], [59, 36], [42, 31], [6, 12]]) P('bin', x * T + 6, y * T + 14);
+  for (const c of ROAD_COLS) { place('hydrant', (c - 1) * T + 8, 41 * T + 14, down); place('hydrant', (c + 3) * T + 8, 23 * T + 14, down); }
+  place('bin', 6 * T + 6, 12 * T + 14);
   // parks above zone-2 buildings: financial pines (west), healthcare round trees + pond (east)
-  for (const [x, y] of [[3, 19], [7, 18], [12, 19], [16, 18], [19, 19]]) P('tree_pine', x * T + 8, y * T + 14);
-  P('bench', 10 * T + 8, 21 * T + 12); P('bench', 14 * T, 21 * T + 12);
-  for (const [x, y] of [[54, 18], [62, 18], [66, 19], [68, 21], [64, 22]]) P('tree_round', x * T + 8, y * T + 14);
-  P('bench', 57 * T + 8, 22 * T + 12); P('flower_bed', 65 * T, 21 * T + 10);
-  P('bush', 61 * T + 8, 22 * T + 14);
+  for (const [x, y] of [[3, 19], [7, 18], [12, 19], [16, 18], [19, 19], [5, 21], [17, 21]]) place('tree_pine', x * T + 8, y * T + 14, around);
+  place('bench', 10 * T + 8, 21 * T + 12, around); place('bench', 14 * T, 21 * T + 12, around);
+  for (const [x, y] of [[54, 18], [62, 18], [66, 19], [68, 21], [64, 22]]) place('tree_round', x * T + 8, y * T + 14, around);
+  place('bench', 57 * T + 8, 22 * T + 12, around); place('flower_bed', 65 * T, 21 * T + 10, around);
+  place('bush', 61 * T + 8, 22 * T + 14, around);
   // zone-3 strip and zone-1 backs: trees and bushes
-  for (const b of ['A', 'B', 'C']) { const x0 = BLOCKS[b]; P('bush', (x0 + 9) * T, 10 * T + 14); P('bush', (x0 + 9) * T, 46 * T + 14); }
-  P('bush', 61 * T + 8, 29 * T + 14);
+  for (const b of ['A', 'B', 'C']) { const x0 = BLOCKS[b]; place('bush', (x0 + 9) * T, 10 * T + 14, around); place('bush', (x0 + 9) * T, 46 * T + 14, around); }
+  place('bush', 61 * T + 8, 29 * T + 14, around);
   // border trees
   for (let x = 1; x < W - 1; x += 2) {
     if (isRoadCol(x) || isRoadCol(x + 1)) continue;
     const k = hash2(x, 3) % 3;
-    P(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12);
-    if (!isRoadCol(x)) P(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10);
+    place(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, [[0, 0]]);
+    place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10, [[0, 0]]);
   }
   for (let y = 3; y < H - 2; y += 2) {
     if (isRoadRow(y) || isRoadRow(y + 1) || sideRows.has(y)) continue;
-    P(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14);
-    P(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14);
+    place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
+    place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
+  const props = pl.props;
 
   // ---------------- traffic lanes
   const lanes = [];
@@ -198,5 +222,142 @@ export function buildCity(companies) {
   const intersections = [];
   for (const r of ROAD_ROWS) for (const c of ROAD_COLS) intersections.push({ x: c * T, y: r * T, w: 3 * T, h: 3 * T });
 
-  return { W, H, T, ground: g, lots, props, lanes, crosswalks, intersections, districts: DISTRICTS };
+  return { W, H, T, ground: g, lots, props, dropped: pl.dropped, lanes, crosswalks, intersections, districts: DISTRICTS };
+}
+
+// ---------------------------------------------------------------- placement rules
+// Sizes copied from the art contract (game/src/assets/props.json and buildings.json; planter is placeholder art).
+// tests/world/props.test.mjs fails if these drift from the art. a = anchor (fraction of w, h); c = base box [x, y, w, h].
+export const PROP_META = {
+  tree_round: { w: 32, h: 44, a: [0.5, 0.8864], c: [12, 35, 8, 5] },
+  tree_pine: { w: 26, h: 46, a: [0.5, 0.8913], c: [10, 37, 7, 4] },
+  bush: { w: 22, h: 17, a: [0.5, 0.9412], c: [3, 10, 16, 6] },
+  flower_bed: { w: 32, h: 18, a: [0.5, 0.8889], c: [1, 8, 30, 8] },
+  lamp: { w: 24, h: 46, a: [0.5, 0.9348], c: [9, 39, 6, 4] },
+  bench: { w: 32, h: 20, a: [0.5, 0.95], c: [2, 12, 28, 6] },
+  bin: { w: 12, h: 17, a: [0.5, 1], c: [1, 12, 10, 4] },
+  hydrant: { w: 12, h: 15, a: [0.5, 0.9333], c: [2, 10, 8, 4] },
+  mailbox: { w: 14, h: 22, a: [0.5, 0.9545], c: [2, 16, 10, 5] },
+  bus_stop: { w: 44, h: 42, a: [0.5, 0.8095], c: [2, 26, 40, 8] },
+  fountain: { w: 48, h: 42, a: [0.5, 0.9524], c: [3, 20, 42, 20] },
+  coffee_cart: { w: 36, h: 40, a: [0.5, 0.925], c: [3, 26, 30, 10] },
+  kiosk: { w: 36, h: 42, a: [0.5, 0.9048], c: [2, 28, 32, 10] },
+  planter: { w: 18, h: 14, a: [0.5, 1], c: [1, 6, 16, 7] },
+};
+export const BUILDING_META = {
+  bank: { w: 128, h: 144, fp: [0, 12, 128, 112], door: [64, 144, 20, 32] },
+  clinic: { w: 112, h: 120, fp: [0, 10, 112, 108], door: [56, 120, 28, 33] },
+  insurer: { w: 112, h: 152, fp: [0, 10, 112, 140], door: [56, 152, 32, 21] },
+  lawfirm: { w: 96, h: 136, fp: [0, 8, 96, 118], door: [64, 136, 20, 22] },
+  hq: { w: 128, h: 128, fp: [0, 10, 128, 116], door: [64, 128, 24, 32] },
+  cafe: { w: 96, h: 104, fp: [0, 8, 96, 94], door: [73, 104, 18, 36] },
+  apartments: { w: 112, h: 160, fp: [0, 10, 112, 148], door: [56, 160, 24, 14] },
+};
+export const FOLIAGE = new Set(['tree_round', 'tree_pine', 'bush']);
+
+// Where a prop's picture and its base (the part that stands on the ground) sit, in pixels.
+export function propBoxes(name, x, y) {
+  const m = PROP_META[name]; if (!m) return null;
+  const left = x - m.a[0] * m.w, top = y - m.a[1] * m.h;
+  return { sprite: { x: left, y: top, w: m.w, h: m.h }, base: { x: left + m.c[0], y: top + m.c[1], w: m.c[2], h: m.c[3] } };
+}
+// A lot's building: its solid footprint, and the space in front of the door that must stay clear.
+export function lotBoxes(lot) {
+  const m = BUILDING_META[lot.kind === 'learn' ? 'hq' : lot.style]; if (!m) return null;
+  const left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
+  const [dx, dy, dw, dh] = m.door, door = { x: left + dx, y: top + dy };
+  return {
+    footprint: { x: left + m.fp[0], y: top + m.fp[1], w: m.fp[2], h: m.fp[3] },
+    apron: { x: door.x - dw / 2 - 8, y: door.y - dh, w: dw + 16, h: dh + 28 },
+  };
+}
+// The walk-grid tiles a solid box takes (the same rule the city's walk grid uses).
+export function blockedTiles(r) {
+  const out = [];
+  const x0 = Math.floor((r.x - 3) / T), x1 = Math.floor((r.x + r.w + 3) / T), y0 = Math.floor((r.y - 2) / T), y1 = Math.floor((r.y + r.h + 4) / T);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const cx = x * T + 8, cy = y * T + 10;
+    if (cx > r.x - 5 && cx < r.x + r.w + 5 && cy > r.y - 3 && cy < r.y + r.h + 5 && x >= 0 && y >= 0 && x < W && y < H) out.push([x, y]);
+  }
+  return out;
+}
+export const districtSignBox = (d) => { const w = d.name.length * 4 - 1 + 10, x = d.x * T + 8, y = d.y * T + 14; return { sprite: { x: x - w / 2, y: y - 26, w, h: 26 }, base: { x: x - 2, y: y - 4, w: 4, h: 4 } }; };
+export const isPedTile = (n) => n.startsWith('sidewalk') || n.startsWith('crosswalk') || n.startsWith('plaza') || n === 'path';
+export const overlaps = (a, b, pad = 0) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+
+function makePlacer(g, lots) {
+  const props = [], dropped = [];
+  const furniture = [], foliage = []; // { sprite, base }
+  const solid = [], keepClear = [], signs = []; // building footprints and sidewalk corners; door fronts and district signs
+  const blocked = new Uint8Array(W * H);
+  for (const lot of lots) { const b = lotBoxes(lot); if (!b) continue; solid.push(b.footprint); keepClear.push(b.apron); blockedTiles(b.footprint).forEach(([x, y]) => { blocked[y * W + x] = 1; }); }
+  for (const d of DISTRICTS) { const b = districtSignBox(d); keepClear.push(b.sprite); signs.push(b.sprite); blockedTiles(b.base).forEach(([x, y]) => { blocked[y * W + x] = 1; }); }
+  // sidewalk corners where two sidewalks meet stay open for people turning
+  for (const r of ROAD_ROWS) for (const c of ROAD_COLS) for (const cy of [r - 2, r + 3]) for (const cx of [c - 2, c + 3]) solid.push({ x: cx * T, y: cy * T, w: 2 * T, h: 2 * T });
+  for (const lot of lots) { const b = lotBoxes(lot); if (b) blocked[Math.floor((b.apron.y + b.apron.h - 18) / T) * W + Math.floor((b.apron.x + b.apron.w / 2) / T)] = 0; }
+
+  const ped = (i) => !blocked[i] && isPedTile(g[(i / W) | 0][i % W]);
+  // the main pedestrian network: the biggest connected set of sidewalk tiles
+  const reach = (start, extra) => {
+    const seen = new Uint8Array(W * H); const st = [start]; seen[start] = 1; let n = 0;
+    while (st.length) {
+      const i = st.pop(); n++;
+      const x = i % W, y = (i / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const j = ny * W + nx; if (seen[j] || !ped(j) || extra.has(j)) continue; seen[j] = 1; st.push(j);
+      }
+    }
+    return { n, seen };
+  };
+  let main = null;
+  { const done = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (ped(i) && !done[i]) { const r = reach(i, new Set()); r.seen.forEach((v, j) => { if (v) done[j] = 1; }); if (!main || r.n > main.n) main = { start: i, n: r.n, seen: r.seen }; } }
+  let mainN = main.n;
+
+  const groundOk = (box) => {
+    for (let y = Math.floor(box.y / T); y <= Math.floor((box.y + box.h - 1) / T); y++) for (let x = Math.floor(box.x / T); x <= Math.floor((box.x + box.w - 1) / T); x++) {
+      const n = g[y]?.[x]; if (!n || n.startsWith('road') || n.startsWith('crosswalk') || n === 'water' || n === 'hedge') return false;
+    }
+    return true;
+  };
+  const shrink = (r, k) => ({ x: r.x + k, y: r.y + k, w: r.w - 2 * k, h: r.h - 2 * k });
+  function fits(name, x, y) {
+    const b = propBoxes(name, x, y);
+    if (!groundOk(b.base)) return null;
+    if (solid.some(r => overlaps(b.base, r, 2))) return null;
+    const leafy = FOLIAGE.has(name);
+    if (keepClear.some(r => overlaps(leafy ? b.base : b.sprite, r))) return null;
+    if (signs.some(r => overlaps(shrink(b.sprite, 3), r))) return null; // nothing drawn over a district sign
+    if (leafy) {
+      if (furniture.some(f => overlaps(b.base, f.base, 3) || overlaps(shrink(b.sprite, 3), f.sprite))) return null;
+    } else {
+      const me = shrink(b.sprite, 1);
+      if (furniture.some(f => overlaps(me, shrink(f.sprite, 1)))) return null;
+      if (foliage.some(f => overlaps(me, shrink(f.sprite, 3)) || overlaps(b.base, f.base, 3))) return null;
+    }
+    // must not cut the sidewalk network or wall off a door
+    const tiles = blockedTiles(b.base).map(([tx, ty]) => ty * W + tx).filter(i => ped(i));
+    if (tiles.length) {
+      const extra = new Set(tiles);
+      let start = main.start; if (extra.has(start) || !ped(start)) { start = -1; for (let i = 0; i < W * H; i++) if (main.seen[i] && ped(i) && !extra.has(i)) { start = i; break; } }
+      const lost = tiles.filter(i => main.seen[i]).length;
+      const r = reach(start, extra);
+      if (r.n !== mainN - lost) return null;
+    }
+    return { b, tiles };
+  }
+  function place(name, x, y, nudges = [[0, 0]], extra = {}) {
+    if (!PROP_META[name]) { props.push({ name, x, y, ...extra }); return true; }
+    for (const [dx, dy] of nudges) {
+      const f = fits(name, x + dx, y + dy); if (!f) continue;
+      props.push({ name, x: x + dx, y: y + dy, ...extra });
+      (FOLIAGE.has(name) ? foliage : furniture).push(f.b);
+      for (const i of f.tiles) { if (main.seen[i]) { main.seen[i] = 0; mainN--; } blocked[i] = 1; }
+      if (!main.seen[main.start]) for (let i = 0; i < W * H; i++) if (main.seen[i]) { main.start = i; break; }
+      return true;
+    }
+    dropped.push({ name, x, y });
+    return false;
+  }
+  return { place, props, dropped };
 }
