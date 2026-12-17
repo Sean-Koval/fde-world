@@ -341,6 +341,135 @@ def fence(horizontal):
     return cv
 
 
+# ------------------------------------------------------- street details ---
+def sidewalk_pit():
+    """Sidewalk slab with a square tree pit: concrete lip, dark soil, a few sprouts.
+    The street tree's trunk stands in the middle of it."""
+    cv = sidewalk(0)
+    cv.rect(2, 3, 12, 11, 'c1')        # lip (shadow side)
+    cv.hline(2, 13, 12, 'c4')          # lit near lip
+    cv.vline(13, 4, 9, 'c2')
+    cv.rect(3, 4, 10, 9, 'w1')         # soil
+    cv.hline(3, 4, 10, 'w0')           # far wall in shadow
+    cv.vline(3, 5, 7, 'w0')
+    for (x, y) in [(5, 7), (9, 9), (11, 6), (6, 11)]:
+        cv.set(x, y, 'w2')
+    for (x, y) in [(4, 10), (11, 11), (12, 8)]:
+        cv.set(x, y, 'g2')
+        cv.set(x, y - 1, 'g3')
+    return cv
+
+
+def sidewalk_ramp(sides, edge=''):
+    """Curb ramp: a slab with a yellow tactile warning strip on the side(s) that meet a crosswalk.
+    `edge` adds the granite edge where the slab also borders a lawn."""
+    cv = sidewalk_edges(edge) if edge else sidewalk(0)
+
+    def dome(x, y):
+        cv.set(x, y, 'y3')
+        cv.set(x + 1, y + 1, 'y1')
+
+    if 'n' in sides:
+        cv.rect(0, 1, T, 3, 'y2')
+        for x in range(1, T, 3):
+            dome(x, 1)
+    if 's' in sides:
+        cv.rect(0, 12, T, 3, 'y2')
+        for x in range(1, T, 3):
+            dome(x, 12)
+    if 'w' in sides:
+        cv.rect(1, 0, 3, T, 'y2')
+        for y in range(1, T, 3):
+            dome(1, y)
+    if 'e' in sides:
+        cv.rect(12, 0, 3, T, 'y2')
+        for y in range(1, T, 3):
+            dome(12, y)
+    return cv
+
+
+def road_stop(curb, bar):
+    """Road tile along the curb with a white stop line on the side that faces the crosswalk."""
+    cv = road_curb(curb)
+    if bar == 'w':
+        cv.rect(1, 3 if curb == 'n' else 0, 2, 13 if curb == 'n' else 14, 's5')
+        cv.vline(2, 3 if curb == 'n' else 0, 13 if curb == 'n' else 14, 's4')
+    elif bar == 'e':
+        cv.rect(13, 3 if curb == 'n' else 0, 2, 13 if curb == 'n' else 14, 's5')
+        cv.vline(14, 3 if curb == 'n' else 0, 13 if curb == 'n' else 14, 's4')
+    elif bar == 's':
+        x0, w = (3, 13) if curb == 'w' else (0, 14)
+        cv.rect(x0, 13, w, 2, 's5')
+        cv.hline(x0, 14, w, 's4')
+    elif bar == 'n':
+        x0, w = (3, 13) if curb == 'w' else (0, 14)
+        cv.rect(x0, 1, w, 2, 's5')
+        cv.hline(x0, 2, w, 's4')
+    return cv
+
+
+def water_edge(sides):
+    """Pond water with stone coping on the sides that meet land. North and west copings cast a
+    shadow onto the water (light from the top-left); south and east show their lit inner face."""
+    cv = water(0)
+    if 'n' in sides:
+        cv.hline(0, 3, T, 'u1')
+    if 'w' in sides:
+        cv.vline(3, 0, T, 'u1')
+    if 'n' in sides:
+        cv.hline(0, 0, T, 's3')
+        cv.hline(0, 1, T, 's5')
+        cv.hline(0, 2, T, 's2')
+        for x in (0, 8):
+            cv.set(x, 1, 's3')
+    if 's' in sides:
+        cv.hline(0, 12, T, 's5')
+        cv.hline(0, 13, T, 's4')
+        cv.hline(0, 14, T, 's3')
+        cv.hline(0, 15, T, 's1')
+        for x in (0, 8):
+            cv.vline(x, 13, 2, 's2')
+    if 'w' in sides:
+        cv.vline(0, 0, T, 's3')
+        cv.vline(1, 0, T, 's5')
+        cv.vline(2, 0, T, 's2')
+        for y in (0, 8):
+            cv.set(1, y, 's3')
+    if 'e' in sides:
+        cv.vline(12, 0, T, 's5')
+        cv.vline(13, 0, T, 's4')
+        cv.vline(14, 0, T, 's3')
+        cv.vline(15, 0, T, 's1')
+        for y in (0, 8):
+            cv.hline(13, y, 2, 's2')
+    # corners: square the coping where two sides meet
+    if 'n' in sides and 'w' in sides:
+        cv.rect(0, 0, 3, 3, 's4')
+        cv.set(0, 0, 's2')
+        cv.hline(2, 2, 1, 's2')
+    if 'n' in sides and 'e' in sides:
+        cv.rect(12, 0, 4, 3, 's4')
+        cv.vline(15, 0, 3, 's1')
+        cv.hline(12, 2, 3, 's2')
+    if 's' in sides and 'w' in sides:
+        cv.rect(0, 12, 3, 4, 's4')
+        cv.hline(0, 15, 3, 's1')
+        cv.vline(2, 12, 3, 's2')
+    if 's' in sides and 'e' in sides:
+        cv.rect(12, 12, 4, 4, 's4')
+        cv.hline(12, 15, 4, 's1')
+        cv.vline(15, 12, 4, 's1')
+    return cv
+
+
+def side_sets():
+    """Every non-empty subset of n/s/e/w, named in n-s-e-w order."""
+    out = []
+    for m in range(1, 16):
+        out.append(''.join(c for i, c in enumerate('nsew') if m >> i & 1))
+    return out
+
+
 # ------------------------------------------------------------- interiors ---
 def floor_wood(seed=0):
     cv = tile()
@@ -480,4 +609,17 @@ def build():
     out.append(('wall_top', [wall_top()]))
     out.append(('wall_window', [wall_face(True)]))
     out.append(('rug', [rug()]))
+    # street and park details (appended so existing tile indices stay put)
+    out.append(('grass_lush', [grass(40 + s, n=7) for s in range(3)]))
+    out.append(('sidewalk_pit', [sidewalk_pit()]))
+    for sides in side_sets():
+        if len(sides) <= 2 and not ('n' in sides and 's' in sides) and not ('e' in sides and 'w' in sides):
+            out.append(('sidewalk_ramp_' + sides, [sidewalk_ramp(sides)]))
+            for edge in 'nsew':
+                if edge not in sides:
+                    out.append(('sidewalk_ramp_%s_edge_%s' % (sides, edge), [sidewalk_ramp(sides, edge)]))
+    for curb, bar in (('n', 'w'), ('s', 'e'), ('w', 's'), ('e', 'n')):
+        out.append(('road_stop_%s_%s' % (curb, bar), [road_stop(curb, bar)]))
+    for sides in side_sets():
+        out.append(('water_' + sides, [water_edge(sides)]))
     return out
