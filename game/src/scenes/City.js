@@ -9,7 +9,8 @@ import { Pedestrians, Traffic } from '../world/life.js';
 import { world, chooseZoom } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hashStr, store } from '../world/util.js';
-import { drawText, textWidth, signLines } from '../world/pixelfont.js';
+import { drawText, textWidth, signName } from '../world/pixelfont.js';
+const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 
@@ -115,31 +116,35 @@ export class CityScene extends Phaser.Scene {
     }
   }
   makeSign(lot, name, accent = '#f2c14e') {
-    const maxW = Math.min(lot.w - 14, 92);
-    const lines = signLines(name, maxW);
-    const tw = Math.max(...lines.map(l => textWidth(l)));
-    const bw = tw + 8, bh = lines.length * 7 + 6;
-    const key = 'sign_' + (lot.id || lot.style) + '_' + hashStr(name);
+    // The sign is painted onto the blank plate the building art leaves for it: same size, same face colour, one
+    // line of the brand name, so it never spills over windows, columns or the roofline. Art without a plate gets a
+    // small hanging board over the door. The full name shows in the door bubble and on the map.
+    const m = frame('buildings', lot.img.frame.name)?.meta;
+    const plate = m?.sign && m.sign.w ? m.sign : null;
+    let bw = plate ? plate.w : Math.min(lot.w - 14, 64); const bh = plate ? plate.h : 9;
+    const face = plate?.face || '#23243a', ink = plate?.text || '#f4f1e8';
+    let label = signName(name, bw - 2).toUpperCase();
+    // a one-word brand a little longer than the plate gets a board a few pixels wider, never a clipped word
+    const first = String(name).split(/\s+/)[0].toUpperCase();
+    let wide = false;
+    if (label.length < first.length && first.startsWith(label)) { label = first; bw = textWidth(first) + 4; wide = true; }
+    const key = 'sign_' + (lot.id || lot.style) + '_' + lot.img.frame.name + '_' + hashStr(label);
     if (!this.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(bw, bh + 2);
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh + 1);
-      ctx.fillStyle = '#23243a'; ctx.fillRect(1, 1, bw - 2, bh - 1);
-      ctx.fillStyle = accent; ctx.fillRect(1, 1, bw - 2, 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(1, bh + 1, bw, 1);
-      lines.forEach((l, i) => {
-        const x = Math.round((bw - textWidth(l)) / 2);
-        drawText(ctx, l, x, 5 + i * 7, '#0b0c14'); drawText(ctx, l, x, 4 + i * 7, '#f4f1e8');
-      });
+      const [c, ctx] = makeCanvas(bw, bh);
+      ctx.fillStyle = face; ctx.fillRect(0, 0, bw, bh);
+      if (wide) { ctx.fillStyle = 'rgba(11,12,20,0.55)'; ctx.fillRect(0, 0, bw, 1); ctx.fillRect(0, bh - 1, bw, 1); ctx.fillRect(0, 0, 1, bh); ctx.fillRect(bw - 1, 0, 1, bh); }
+      if (!plate) { ctx.fillStyle = '#0b0c14'; ctx.strokeRect(0.5, 0.5, bw - 1, bh - 1); ctx.fillStyle = accent; ctx.fillRect(1, bh - 2, bw - 2, 1); }
+      const tx = Math.round((bw - textWidth(label)) / 2), ty = Math.max(1, Math.floor((bh - 5) / 2) - (plate ? 0 : 1));
+      const shade = isLight(face) ? 'rgba(0,0,0,0.18)' : 'rgba(0,0,0,0.5)';
+      drawText(ctx, label, tx, ty + 1, shade);
+      drawText(ctx, label, tx, ty, ink);
       this.textures.addCanvas(key, c);
     }
-    const m = frame('buildings', lot.img.frame.name)?.meta;
-    // art sign = plate rect {x,y,w,h} (top-left); placeholder sign = {x,y} centre-bottom
-    let sx = lot.door.x, cy = lot.door.y - 24 - bh / 2;
-    if (m?.sign && m.sign.w) { sx = lot.left + m.sign.x + m.sign.w / 2; cy = lot.top + m.sign.y + m.sign.h / 2; }
-    else if (m?.sign) { sx = lot.left + m.sign.x; cy = lot.top + m.sign.y + 4 - bh / 2; }
-    const bottomY = Math.round(cy + bh / 2);
-    lot.sign = this.add.image(Math.round(sx), Math.round(bottomY), key).setOrigin(0.5, 1).setDepth(lot.depth + 0.4);
-    lot.signTop = bottomY - bh - 2;
+    const left = plate ? lot.left + plate.x + Math.floor((plate.w - bw) / 2) : Math.round(lot.door.x - bw / 2);
+    const top = plate ? lot.top + plate.y : lot.door.y - 40;
+    lot.sign = this.add.image(left, top, key).setOrigin(0, 0).setDepth(lot.depth + 0.4);
+    lot.signBox = { x: left, y: top, w: bw, h: bh };
+    lot.signTop = top - 2;
   }
   // ------------------------------------------------------------------ edges and side zones
   // Every road runs off the map. Paint where each one leads on the road itself (no props, so nothing to collide),
@@ -443,7 +448,7 @@ export class CityScene extends Phaser.Scene {
   buildMinimap() {
     const S = 2;
     const [c, ctx] = makeCanvas(W * S, H * S);
-    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n === 'water' ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
+    const col = (n) => n.startsWith('road') ? '#4a4c5c' : n.startsWith('crosswalk') ? '#7c7e8c' : n.startsWith('sidewalk') ? '#a9a7b4' : n.startsWith('plaza') ? '#d6c49c' : n.startsWith('water') ? '#3d7cc2' : n === 'path' ? '#c9a66b' : n === 'grass_dark' ? '#2f5c32' : '#4f8a43';
     const g = this.city.ground;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { ctx.fillStyle = col(g[y][x]); ctx.fillRect(x * S, y * S, S, S); }
     for (const lot of this.lots) {
@@ -465,7 +470,7 @@ export class CityScene extends Phaser.Scene {
       const co = lot.company;
       const icon = co.verdict ? 'icon_check' : !co.unlocked ? 'icon_lock' : null;
       if (lot.badge) { lot.badge.destroy(); lot.badge = null; }
-      if (icon) { const f = frame('ui', icon); if (f) lot.badge = this.add.image(lot.sign.x + lot.sign.width / 2 - 1, lot.sign.y - lot.sign.height + 1, f.key, f.frame).setDepth(lot.depth + 0.5).setScale(0.75); }
+      if (icon) { const f = frame('ui', icon); if (f) { const b = lot.signBox; lot.badge = this.add.image(b.x + b.w + 1, b.y + b.h / 2, f.key, f.frame).setOrigin(0, 0.5).setDepth(lot.depth + 0.5).setScale(0.75); } }
     }
     const weekly = this.lots.find(l => l.kind === 'company' && l.company.weekly);
     this.weekly = weekly || null;
@@ -474,7 +479,7 @@ export class CityScene extends Phaser.Scene {
     if (this.marker) { this.marker.destroy(); this.markerTween?.remove(); this.marker = null; }
     if (weekly) {
       const y = weekly.signTop - 6;
-      this.marker = this.add.image(weekly.sign.x, y, 'fx_arrow').setOrigin(0.5, 1).setDepth(NIGHT_DEPTH + 4);
+      this.marker = this.add.image(weekly.signBox.x + weekly.signBox.w / 2, y, 'fx_arrow').setOrigin(0.5, 1).setDepth(NIGHT_DEPTH + 4);
       this.markerBase = y;
       if (!world.reducedMotion) this.markerTween = this.tweens.add({ targets: this.marker, y: y - 5, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }

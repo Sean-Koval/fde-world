@@ -18,7 +18,7 @@ atlas packer), `tiles.py`, `props.py`, `buildings.py`, `ui.py`, `build_art.py`; 
 
 | file | contents |
 |---|---|
-| `game/src/assets/tiles.png/json` | 68 tiles, 36 names, 16 columns. Arrays = variants (pick by position hash). |
+| `game/src/assets/tiles.png/json` | 119 tiles, 85 names, 16 columns. Arrays = variants (pick by position hash). |
 | `game/src/assets/props.png/json` | 34 props + alias `fountain` (= `fountain_0`, with `anim`). |
 | `game/src/assets/buildings.png/json` | 7 styles x 2 variants (`bank_a`, `bank_b`, ...), each with a same-size `<name>_lit` night overlay; aliases `bank` -> `bank_a` etc. |
 | `game/src/assets/ui.png/json` | 9-slices, stamps, envelope, 5 emotes, 9 icons. |
@@ -44,6 +44,10 @@ atlas packer), `tiles.py`, `props.py`, `buildings.py`, `ui.py`, `build_art.py`; 
   so the player can reach the door.
 - **Cars**: `_h` faces right (use `flipX` for left), `_v` faces down (toward camera).
 - **Tiles**: `sidewalk_edge_<side>` = the side that borders a non-sidewalk tile; corners combine two sides.
+  `sidewalk_ramp_<sides>[_edge_<side>]` = curb ramp with a tactile strip on the side(s) touching a crosswalk (plus a lawn
+  edge); `sidewalk_pit` = tree pit for a street tree; `road_stop_<curb>_<bar>` = curb-lane road tile with a stop line on
+  `<bar>`; `water_<sides>` = pond water with stone coping on the sides that meet land (all solid); `grass_lush` = thicker
+  lawn for soft patches.
   `crosswalk_h` is for a horizontal road (stripes run across it), `crosswalk_v` for a vertical road.
   `road_curb_<side>` = road tile whose `<side>` touches the sidewalk. `fence_h/v` and `hedge` are drawn over grass.
   Variant weights are baked in by repeating indices (e.g. storm drain is 1 of 4 `road_curb_n` variants).

@@ -18,6 +18,7 @@ const steps = [
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],
+  ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],

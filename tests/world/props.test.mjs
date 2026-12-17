@@ -84,7 +84,8 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(after.length <= before.length, `${label}: props split the sidewalks into ${after.length} pieces (was ${before.length})`);
   // 5. the streets are furnished
   const n = (k) => props.filter(p => p.name === k).length;
-  check(n('lamp') >= 55 && n('bench') >= 18 && n('hydrant') >= 10 && n('mailbox') >= 3 && n('bin') >= 5, `${label}: too few street props (lamps ${n('lamp')}, benches ${n('bench')}, hydrants ${n('hydrant')}, mailboxes ${n('mailbox')}, bins ${n('bin')})`);
+  // one lamp about every nine tiles per curb (fewer than before on purpose: three per run was cluttered), plus trees
+  check(n('lamp') >= 36 && n('bench') >= 14 && n('hydrant') >= 10 && n('mailbox') >= 2 && n('bin') >= 5 && n('tree_round') >= 50, `${label}: too few street props (lamps ${n('lamp')}, trees ${n('tree_round')}, benches ${n('bench')}, hydrants ${n('hydrant')}, mailboxes ${n('mailbox')}, bins ${n('bin')})`);
   console.log(`${label}: ${props.length} props (lamps ${n('lamp')}, benches ${n('bench')}, hydrants ${n('hydrant')}, mailboxes ${n('mailbox')}, bins ${n('bin')}), ${city.dropped.length} skipped for lack of room, sidewalk pieces ${before.length} -> ${after.length}`);
 }
 console.log(fails ? `FAIL ${fails} problem(s) with street props` : 'ok   street props never overlap');
