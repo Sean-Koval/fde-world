@@ -1,7 +1,7 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
 import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK } from '../../game/src/core/drills.js';
-import { PRO, _reload } from '../../game/src/core/progress.js';
+import { PRO, _reload, recordRound } from '../../game/src/core/progress.js';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
   loadDrills, SKILLS } from '../../game/src/core/career.js';
 
@@ -72,6 +72,14 @@ export async function run(assert) {
   for (const id of ['first', 'hire', 'perfect', 'inject']) ok(got.includes(id), `badge ${id}`);
   for (const id of ['strong', 'drill5', 'alldrills', 'streak7', 'clean3']) ok(!got.includes(id), `no badge ${id}`);
   eq(titleOf(2), 'FDE', 'title'); eq(nextUnlock().tier, 3, 'next unlock is tier 3'); ok(nextUnlock().companies.length >= 1, 'tier 3 opens companies');
+
+  /* eval-stats evidence comes from the round's evals score; the ship question is only a fallback for older scoring */
+  const sc0 = { id: 'x', company: 'X', tier: 1, ship: { correct: true }, facts: [] };
+  const R0 = w => ({ res: { verdict: 'Lean hire', avg: 3, fin: {}, weak: w, af: [], gap: {} }, ship: true, found: [], log: [], problem: {} });
+  const h0 = PRO.hist.length;
+  recordRound(sc0, R0({ stats: 2.5 }), { date: day(16) }); eq(PRO.hist[PRO.hist.length - 1].weak.stats, 2.5, 'stats from the evals score');
+  recordRound(sc0, R0({}), { date: day(16) }); eq(PRO.hist[PRO.hist.length - 1].weak.stats, 4, 'stats falls back to the ship question');
+  PRO.hist.splice(h0); PRO.up = ['2026-12-15'];
 
   /* save file round trip */
   const text = exportText(); const p = parseSave(text);

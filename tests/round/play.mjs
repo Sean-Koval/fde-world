@@ -245,7 +245,8 @@ try {
     const before = await R(page);
     await page.evaluate(() => window.__round.save(true));
     await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round, { timeout: 20000 }); await sleep(400);
-    check(await page.evaluate(() => !!document.querySelector('#round .rd-pill')), 'reload offers to resume the saved round');
+    // The pill shows once the people and UI art have loaded, which can take longer than the sleep above.
+    check(!!(await page.waitForSelector('#round .rd-pill', { timeout: 6000 }).catch(() => null)), 'reload offers to resume the saved round');
     await shot(page, 'desktop-resume-offer');
     await click(page, '.rd-pill [data-a="go"]'); await sleep(200);
     const after = await R(page);

@@ -40,7 +40,7 @@ export function _notify() { const l = listCompanies(); for (const fn of listener
 export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
   PRO.hist.push({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
-    weak: Object.assign({}, r.weak, { stats: R.ship === sc.ship.correct ? 4 : 1 }), self: R.self, take: R.take, af: r.af.length,
+    weak: Object.assign({}, r.weak, r.weak && r.weak.stats != null ? {} : { stats: sc.ship && R.ship === sc.ship.correct ? 4 : 1 }), self: R.self, take: R.take, af: r.af.length,
     mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) });
   let moved = '';
   PRO.up = PRO.up || []; PRO.down = PRO.down || 0;
