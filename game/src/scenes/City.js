@@ -2,11 +2,13 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
+import { townMood } from '../core/town.js';
 import { buildCity, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians, Traffic } from '../world/life.js';
+import { Visits } from '../world/visits.js';
 import { world, chooseZoom } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hashStr, store } from '../world/util.js';
@@ -46,6 +48,7 @@ export class CityScene extends Phaser.Scene {
     this.buildAmbience();
     this.peds = new Pedestrians(this, this.city, this.grid, this.pedMask, world.touch ? 8 : 11);
     this.traffic = new Traffic(this, this.city, world.touch ? 6 : 8);
+    this.visits = new Visits(this, this.peds, () => this.lots);
     this.buildMinimap();
     this.refreshProgress();
 
@@ -518,6 +521,10 @@ export class CityScene extends Phaser.Scene {
       if (lot.badge) { lot.badge.destroy(); lot.badge = null; }
       if (icon) { const f = frame('ui', icon); if (f) { const b = lot.signBox; lot.badge = this.add.image(b.x + b.w + 1, b.y + b.h / 2, f.key, f.frame).setOrigin(0, 0.5).setDepth(lot.depth + 0.5).setScale(0.75); } }
     }
+    const mood = townMood(list);
+    if (this.moodScore != null && mood.score > this.moodScore) this.moodRise = mood;
+    this.moodScore = mood.score; this.mood = mood;
+    world.hud?.setMood?.(mood);
     const weekly = this.lots.find(l => l.kind === 'company' && l.company.weekly);
     this.weekly = weekly || null;
     world.hud?.setWeekly(weekly?.company);
@@ -580,6 +587,12 @@ export class CityScene extends Phaser.Scene {
     p.setDepth(p.y);
     this.occ.update(dt, p, world.reducedMotion);
     this.peds.update(dt, p);
+    this.visits.update(dt, p);
+    if (this.moodRise && world.mode === 'city') {
+      const m = this.moodRise; this.moodRise = null;
+      world.hud?.setMood?.(m, true);
+      world.hud?.toast(`The town is happier: ${m.label} (${m.score} of 100). Listen to people coming out of the businesses you helped.`, 4200);
+    }
     this.traffic.update(dt, p, this.peds);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);

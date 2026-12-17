@@ -86,6 +86,13 @@ const CSS = `
 #hud .tag { position: absolute; left: 8px; bottom: 6px; font-size: 9px; color: rgba(244,241,232,.55); }
 #hud .hint { position: absolute; left: 50%; top: calc(96px + env(safe-area-inset-top)); max-width: calc(100% - 20px); text-align: center; white-space: normal; transform: translateX(-50%); font-size: 10px; opacity: 0; transition: opacity .6s; }
 #hud .hint.show { opacity: 1; }
+#hud .mood { cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+#hud .mood .lbl { color: var(--ink-dim); }
+#hud .mood .mbar { display: inline-block; width: 46px; height: 7px; background: #2a2b40; box-shadow: 0 0 0 2px #0b0c14; position: relative; }
+#hud .mood .mbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #c2453c; transition: width .6s steps(8), background .6s; }
+#hud .mood.up { animation: hud-mood 1.2s steps(6) 2; }
+@keyframes hud-mood { 50% { box-shadow: inset 0 0 0 2px #8fd694, 0 0 0 3px rgba(143,214,148,.45); } }
+@media (prefers-reduced-motion: reduce) { #hud .mood.up { animation: none; } }
 body.in-round #hud .tr { top: 6px; right: auto; left: calc(var(--band-w) - 8px); transform: translateX(-100%); }
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) { body.in-round #hud .tr { left: auto; right: 6px; transform: none; } }
 body.in-round #hud .tr .clock { display: none; }
@@ -118,6 +125,10 @@ export class Hud {
     this.bMap.classList.add('city-only');
     this.bFull = this.button('Fullscreen', null, () => this.toggleFull(), '[ ]');
     this.bNotes.classList.add('city-only'); this.bMenu.classList.add('city-only'); // the round UI has its own in a round
+    this.mood = el('div', 'chip mood city-only hud-hit', '<span class="lbl">Town</span><b>...</b><span class="mbar"><i></i></span>');
+    this.mood.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); if (this.moodInfo) this.toast(this.moodInfo, 4200); });
+    this.mood.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.tl.append(this.mood);
     this.tl.append(this.clock); // under the week chip, so the button row never collides with it on phones
     row.append(this.bNotes, this.bMenu, this.bSound, this.bMusic, this.bMap);
     if (document.fullscreenEnabled && !world.touch) row.append(this.bFull);
@@ -183,6 +194,18 @@ export class Hud {
     } catch (e) { this.toast('Fullscreen is not allowed here.'); }
   }
   setPlaceholderTag(text) { this.tagEl.textContent = text || ''; }
+  // Town mood chip: m from core/town.js townMood(). rose: flash it once.
+  setMood(m, rose = false) {
+    if (!m || !this.mood) return;
+    const col = m.score >= 80 ? '#8fd694' : m.score >= 60 ? '#b8d66f' : m.score >= 40 ? '#f2c14e' : m.score >= 20 ? '#e8866b' : '#c2453c';
+    this.mood.querySelector('b').textContent = m.label;
+    const bar = this.mood.querySelector('.mbar i'); bar.style.width = m.score + '%'; bar.style.background = col;
+    this.moodInfo = m.helped ? `Town mood ${m.score} of 100. You've helped ${m.helped} of ${m.total} businesses (${m.fixed} fixed). Finish engagements to cheer the town up.`
+      : `Town mood ${m.score} of 100. People are unhappy with the businesses in town. Finish an engagement to start turning that around.`;
+    this.mood.title = this.moodInfo;
+    this.mood.dataset.score = String(m.score);
+    if (rose) { this.mood.classList.remove('up'); void this.mood.offsetWidth; this.mood.classList.add('up'); }
+  }
   setWeekly(co) {
     const wk = isoWeek();
     this.week.innerHTML = co ? `<span class="lbl">WEEK ${wk} ·</span> <b>${esc(co.company)}</b>` : `<span class="lbl">WEEK ${wk}</span>`;
@@ -222,8 +245,8 @@ export class Hud {
   }
   // A line someone in the world says: a speech bubble beside them (scene, sprite), not the bottom toast. The bottom
   // is for game information only.
-  say(scene, sprite, { key, name, text, ms, topPad } = {}) {
-    return this.speech.say({ key: key || name, name, text, ms, speaker: key, reduced: !!world.reducedMotion,
+  say(scene, sprite, { key, name, text, ms, topPad, tone } = {}) {
+    return this.speech.say({ key: key || name, name, text, ms, tone, speaker: key, reduced: !!world.reducedMotion,
       anchor: spriteAnchor(scene, sprite), bounds: canvasBounds(scene, topPad ?? (document.body.classList.contains('in-round') ? 0 : 52)) });
   }
   get speech() { return speech(); }

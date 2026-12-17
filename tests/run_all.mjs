@@ -12,6 +12,7 @@ const steps = [
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
+  ['town mood and townspeople lines', 'node tests/round/town.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
   ['team board and points', 'node tests/round/team.test.mjs'],
@@ -39,6 +40,7 @@ const steps = [
   ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
   ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
   ['learning center and guided round in the page', 'node tests/round/learn-ui.mjs'],
+  ['townspeople visit businesses', 'node tests/world/visits.mjs --no-build'],
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['traffic keeps moving', 'node tests/world/traffic.mjs --no-build --seconds 45 --throttle 4'],
 ];

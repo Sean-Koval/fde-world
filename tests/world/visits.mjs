@@ -1,0 +1,77 @@
+// Townspeople visit businesses: someone walks to a door near the player, goes in, comes out and says a complaint
+// about that company's problem in a speech bubble; once the company is fixed they come out happy. The town mood chip
+// shows in the city and flashes when the mood rises.
+//   node tests/world/visits.mjs [--no-build]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1280, height: 800 });
+await page.setRequestInterception(true);
+page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__world?.city?.visits && window.__world.mode === 'city', { timeout: 20000 });
+let failed = false;
+const check = (c, msg) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${msg}`); if (!c) failed = true; };
+
+const chip = await page.evaluate(() => { const m = document.querySelector('#hud .mood'); return m ? { text: m.textContent, score: m.dataset.score, shown: getComputedStyle(m).display !== 'none' } : null; });
+check(chip && chip.shown && /Grumpy/.test(chip.text) && chip.score === '10', `town mood chip shows Grumpy 10 in a fresh city (${JSON.stringify(chip)})`);
+
+// One visit to a company near a spot we stand on; returns the bubble it produced.
+async function visit(verdict) {
+  return page.evaluate(async (verdict) => {
+    const c = window.__world.city, V = c.visits, wait = (ms) => new Promise(r => setTimeout(r, ms));
+    V.next = 1e9; V.inside = [600, 700]; V.lastSaid = 0;
+    const lot = c.lots.find(l => l.kind === 'company' && l.id === 'fs-dispute-01') || c.lots.find(l => l.kind === 'company');
+    lot.company = { ...lot.company, verdict };
+    c.player.body.reset(lot.stand.x + 60, lot.stand.y + 24);
+    c.cameras.main.centerOn(lot.stand.x, lot.stand.y);
+    await wait(300);
+    const before = V.done;
+    if (!V.start(c.player, lot)) return { started: false };
+    const p = [...V.active][0];
+    let wentIn = false; const t0 = performance.now();
+    while (performance.now() - t0 < 25000 && V.done === before) { await wait(100); if (p.away && !p.s.visible) wentIn = true; }
+    await wait(250);
+    const b = [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-visit');
+    return { started: true, wentIn, out: V.done > before, visible: p.s.visible, company: lot.company.company,
+      bubble: b ? { name: b.querySelector('.sp-name')?.textContent, text: b.querySelector('.sp-text')?.textContent, cls: b.className } : null,
+      secs: (performance.now() - t0) / 1000 };
+  }, verdict);
+}
+const a = await visit(null);
+check(a.started && a.wentIn && a.out && a.visible, `a townsperson walked to ${a.company}, went in and came back out (${a.secs?.toFixed(1)} s)`);
+check(a.bubble && a.bubble.cls.includes('weak') && a.bubble.name.includes(a.company), `before the fix they complain in a bubble: "${a.bubble?.name}: ${a.bubble?.text}"`);
+const b = await visit('Hire');
+check(b.out && b.bubble && b.bubble.cls.includes('good'), `after a Hire they come out happy: "${b.bubble?.text}"`);
+
+// mood rise: refresh progress from a lower score shows the flash and a toast in the city
+const rise = await page.evaluate(async () => {
+  const c = window.__world.city; c.moodScore = -1; c.refreshProgress();
+  await new Promise(r => setTimeout(r, 300));
+  const t = document.querySelector('#hud .toast');
+  return { up: document.querySelector('#hud .mood').classList.contains('up'), toast: t && t.classList.contains('show') ? t.textContent : '' };
+});
+check(rise.up && /town is happier/.test(rise.toast), `a rising mood flashes the chip and says so ("${rise.toast}")`);
+
+// left alone near businesses, visits happen on their own
+const auto = await page.evaluate(async () => {
+  const c = window.__world.city, V = c.visits; V.next = 500; V.gap = [1500, 2500]; V.inside = [800, 1200];
+  const n0 = V.done; await new Promise(r => setTimeout(r, 14000)); return V.done - n0;
+});
+check(auto >= 1, `visits happen on their own (${auto} in 14 s)`);
+if (errors.length) { console.log('page errors:', errors.slice(0, 3).join(' | ')); failed = true; }
+await browser.close();
+console.log(failed ? 'FAIL townspeople visits' : 'ok   townspeople visit businesses and the town mood shows');
+process.exit(failed ? 1 : 0);

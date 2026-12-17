@@ -37,7 +37,7 @@ export class Pedestrians {
     const ptx = player ? Math.floor(player.x / T) : -99, pty = player ? Math.floor((player.y - 4) / T) : -99;
     const taken = [];
     for (const q of this.list) {
-      if (q === p) continue;
+      if (q === p || q.away) continue;
       if (q.goal) taken.push(q.goal);
       if (!q.path) taken.push([Math.floor(q.s.x / T), Math.floor((q.s.y - 4) / T)]);
     }
@@ -83,6 +83,7 @@ export class Pedestrians {
   }
   // Something stands in the way: find another way round, or turn and go somewhere else.
   reroute(p, player, avoidPlayer) {
+    if (p.visit) this.dropVisit(p);
     const avoid = avoidPlayer ? this.aroundPlayer(player) : null;
     p.path = this.pickTarget(p, player, avoid, 20) || this.retreat(p, avoid);
     p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
@@ -111,6 +112,28 @@ export class Pedestrians {
     }
     return null;
   }
+  // Send someone to a spot off the sidewalk (a business door): route along the sidewalk to the tile nearest it,
+  // then walk the last few steps straight (extra: [[x, y], ...] in px). onArrive(p) runs when they get there.
+  // Returns false when there is no route, and leaves them as they were.
+  sendTo(p, x, y, extra, onArrive) {
+    const W = this.grid.w;
+    let cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
+    if (!this.mask[cy * W + cx]) { const n = this.nearestPed(cx, cy); if (!n) return false; [cx, cy] = n; }
+    let tx = Math.floor(x / T), ty = Math.floor((y - 4) / T);
+    if (!this.grid.inside(tx, ty) || !this.mask[ty * W + tx]) { const n = this.nearestPed(tx, ty); if (!n) return false; [tx, ty] = n; }
+    const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1, maxNodes: 4000 });
+    if (!path) return false;
+    const pts = (path.length > 1 ? simplify(path).slice(1) : []).map(([px, py]) => [px * T + 8, py * T + 12]);
+    p.path = pts.concat(extra || []);
+    if (!p.path.length) return false;
+    p.goal = [tx, ty]; p.wait = 0; p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
+    p.onArrive = onArrive || null;
+    return true;
+  }
+  dropVisit(p) {
+    const v = p.visit; p.visit = null; p.onArrive = null;
+    if (v && v.cancel) try { v.cancel(p); } catch (e) { /* ignore */ }
+  }
   idle(p, dir) {
     p.dir = dir;
     if (p.s.anims.currentAnim?.key !== `${p.key}_idle_${dir}`) p.s.play(`${p.key}_idle_${dir}`, true);
@@ -119,11 +142,12 @@ export class Pedestrians {
     const ms = dt * 1000;
     this.list.forEach((p, i) => {
       const s = p.s;
+      if (p.away) return; // inside a business (see world/visits.js)
       if (!p.path) {
         p.wait -= ms;
         // don't linger right next to the player or on top of someone else who is standing
         const crowded = Math.hypot(player.x - s.x, player.y - s.y) < 24 ||
-          this.list.some(q => q !== p && !q.path && Math.hypot(q.s.x - s.x, q.s.y - s.y) < 14);
+          this.list.some(q => q !== p && !q.path && !q.away && Math.hypot(q.s.x - s.x, q.s.y - s.y) < 14);
         if (crowded) p.wait = Math.min(p.wait, 250);
         if (p.wait <= 0) { p.path = this.pickTarget(p, player); p.held = 0; p.stall = 0; p.cx = s.x; p.cy = s.y; if (!p.path) p.wait = 800; }
         return;
@@ -143,7 +167,7 @@ export class Pedestrians {
       if (p.passing > 0) p.passing -= ms;
       else {
         for (let j = 0; j < this.list.length; j++) {
-          if (j === i) continue;
+          if (j === i || this.list[j].away) continue;
           const q = this.list[j].s, ox = q.x - s.x, oy = q.y - s.y, od = Math.hypot(ox, oy);
           if (od < 11 && d > 0 && (ox * dx + oy * dy) / d > od * 0.5) {
             p.blocked = (p.blocked || 0) + ms;
@@ -165,6 +189,7 @@ export class Pedestrians {
         p.path.shift();
         if (!p.path.length) {
           p.path = null; p.goal = null; p.wait = 1200 + this.rnd() * 3800;
+          if (p.onArrive) { const f = p.onArrive; p.onArrive = null; f(p); return; }
           this.idle(p, ['down', 'left', 'right', 'down'][(this.rnd() * 4) | 0]);
         }
         return;
@@ -178,7 +203,7 @@ export class Pedestrians {
     });
   }
   onCrosswalk(rect) {
-    for (const p of this.list) { const s = p.s; if (s.x > rect.x && s.x < rect.x + rect.w && s.y - 4 > rect.y && s.y - 4 < rect.y + rect.h) return true; }
+    for (const p of this.list) { if (p.away) continue; const s = p.s; if (s.x > rect.x && s.x < rect.x + rect.w && s.y - 4 > rect.y && s.y - 4 < rect.y + rect.h) return true; }
     return false;
   }
 }

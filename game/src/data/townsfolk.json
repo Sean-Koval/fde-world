@@ -1,0 +1,133 @@
+{
+  "_about": "What townspeople say when they come out of a business. Keyed by scenario id. 'who' is the kind of customer who visits; 'before' plays until you finish an engagement there, 'mixed' after a weak finish (Lean no or Strong no), 'after' after a Lean hire or better. Lines come only from the public brief: never a hidden fact, a trap, a number the player has to discover, or a hint at the right design. A business with no entry here uses the 'vertical' lines for its vertical, then 'default'. {company} is replaced with the company's name.",
+  "default": {
+    "who": "Customer",
+    "before": ["I waited ages at {company} again. Something in there has to change.", "Nobody at {company} could give me a straight answer today."],
+    "mixed": ["{company} is a bit quicker lately, but it's still hit and miss."],
+    "after": ["{company} has really turned things around.", "In and out of {company} in no time. Nice change."]
+  },
+  "vertical": {
+    "financial services": {
+      "who": "Customer",
+      "before": ["I've been waiting days on {company}. My money shouldn't be this hard to deal with.", "Another week, another unanswered message from {company}."],
+      "mixed": ["{company} answered faster this time, though I still had to chase them."],
+      "after": ["{company} sorted me out quickly. That's how a bank should work."]
+    },
+    "healthcare": {
+      "who": "Patient",
+      "before": ["I'm still waiting to hear back from {company}. It's about my health!", "{company} is swamped. Nobody had time for my question."],
+      "mixed": ["{company} got back to me sooner, but it still took a while."],
+      "after": ["{company} got back to me the same day. What a relief."]
+    },
+    "insurance": {
+      "who": "Policyholder",
+      "before": ["I've been waiting weeks on {company}. What am I paying them for?", "Three calls to {company} and still no answer."],
+      "mixed": ["{company} is quicker than it was, but I still had to call twice."],
+      "after": ["{company} handled it fast and kept me posted. Impressed."]
+    },
+    "legal": {
+      "who": "Client",
+      "before": ["My matter has been sitting at {company} for days.", "{company} is running behind, and the meter keeps running."],
+      "mixed": ["{company} moved faster this time, but it's still tight."],
+      "after": ["{company} turned it around quickly. Worth every penny."]
+    },
+    "public sector": {
+      "who": "Resident",
+      "before": ["I've been waiting weeks on {company}. Isn't there a deadline for this?", "The line at {company} never moves."],
+      "mixed": ["{company} got back to me sooner, but it still dragged."],
+      "after": ["{company} got back to me on time. Didn't think I'd see the day."]
+    }
+  },
+  "companies": {
+    "fs-ap-01": {
+      "who": "Supplier",
+      "before": ["Third email about the same invoice. Nobody at Tessellate can say when I'll be paid.", "Tessellate's finance team is stretched thin. My invoice is lost in an inbox again."],
+      "mixed": ["Tessellate paid me sooner this month, but I still had to chase one invoice."],
+      "after": ["Tessellate paid on time and answered my email the same day. That's new.", "Tessellate's invoices finally run like clockwork."]
+    },
+    "fs-dispute-01": {
+      "who": "Cardholder",
+      "before": ["I disputed a charge three weeks ago. Still haven't heard a thing from Harborview.", "Harborview's dispute line had me on hold forever."],
+      "mixed": ["Harborview answered faster this time, though I still had to call twice."],
+      "after": ["Harborview sorted my disputed charge and kept me posted the whole way.", "Credit's back on my card already. Good job, Harborview."]
+    },
+    "fs-onboard-01": {
+      "who": "New member",
+      "before": ["I applied online at Larchmont days ago. Still waiting to open my account.", "Uploaded my ID and pay stub to Larchmont. Still waiting."],
+      "mixed": ["Larchmont opened my account sooner, but I still had to call them."],
+      "after": ["Opened my Larchmont account in no time. So easy.", "Larchmont had me set up the same day. I told my sister to join."]
+    },
+    "fs-wealth-01": {
+      "who": "Client",
+      "before": ["Met my Pellham advisor on Monday. Still no follow-up.", "I always wait days to hear back after a Pellham meeting."],
+      "mixed": ["My Pellham advisor followed up quicker, but it missed half of what we discussed."],
+      "after": ["My Pellham advisor sent a clear recap the same afternoon.", "Pellham is on top of things lately. I feel looked after."]
+    },
+    "gov-records-01": {
+      "who": "Resident",
+      "before": ["I filed a records request with Pell County weeks ago. The law says 10 business days!", "The records office says it's swamped with requests. Mine is just one of the pile."],
+      "mixed": ["Pell County sent part of my records. The rest is still in the pile."],
+      "after": ["Pell County sent my records on time. Didn't think I'd see the day.", "The records office is caught up. Who knew?"]
+    },
+    "hc-priorauth-01": {
+      "who": "Clinic manager",
+      "before": ["Still waiting on Summit to approve a patient's procedure, and it's urgent.", "Our patients sit and wait while Summit decides. It's maddening."],
+      "mixed": ["Summit answered faster on the simple ones. The urgent ones still drag."],
+      "after": ["Summit got back to us on that urgent request in time.", "Prior auth with Summit used to take forever. Not any more."]
+    },
+    "hc-refill-01": {
+      "who": "Patient",
+      "before": ["I messaged my Brightwater clinic through the portal days ago. Nothing.", "The nurses at Brightwater look exhausted. I hate to bother them."],
+      "mixed": ["Brightwater replied sooner, but I still had to call about my refill."],
+      "after": ["Brightwater answered my portal message the same day.", "The nurses at Brightwater actually smiled today."]
+    },
+    "hc-revcycle-01": {
+      "who": "Patient",
+      "before": ["Ridgeview's billing office is swamped. I've been on hold about my bill all week.", "Nobody at Ridgeview could explain my bill today."],
+      "mixed": ["Ridgeview's billing office answered quicker, but my bill still has a question mark."],
+      "after": ["Ridgeview sorted out my bill in one call.", "Ridgeview's billing office finally has a handle on things."]
+    },
+    "hc-trials-01": {
+      "who": "Trial sponsor",
+      "before": ["Halvorsen is way behind on enrolling patients. We may have to close the site.", "Eleven trials behind target at Halvorsen. I can't keep defending this site."],
+      "mixed": ["Halvorsen is enrolling a little faster. Not out of the woods yet."],
+      "after": ["Halvorsen's enrollment is back on track. The site stays open.", "Halvorsen is our best site this quarter. Who saw that coming?"]
+    },
+    "ins-claims-00": {
+      "who": "Claimant",
+      "before": ["I sent my claim to Meridian two weeks ago. Nobody's even replied.", "Meridian's claims inbox must be a black hole."],
+      "mixed": ["Meridian replied sooner, but my claim is still waiting on someone."],
+      "after": ["Meridian handled my claim fast, and I always knew where it stood.", "My claim with Meridian was done in days. I'm renewing."]
+    },
+    "ins-service-01": {
+      "who": "Policyholder",
+      "before": ["I just wanted to change my address with Bayline. Took three phone calls.", "My mother has been waiting on Bayline about her policy for weeks."],
+      "mixed": ["Bayline did the easy request quickly. The other one is still pending."],
+      "after": ["Bayline sorted my request without a fuss.", "Bayline was patient with my mother and got it right. Thank you, Bayline."]
+    },
+    "ins-subro-01": {
+      "who": "Driver",
+      "before": ["Another driver hit me months ago. Granite Ridge still hasn't got my deductible back.", "Granite Ridge keeps telling me these things take time. How much time?"],
+      "mixed": ["Granite Ridge got some of my deductible back. Still waiting on the rest."],
+      "after": ["Granite Ridge got my deductible back. Finally!", "Granite Ridge chased the other insurer and won. Nice."]
+    },
+    "ins-uw-01": {
+      "who": "Broker",
+      "before": ["I sent Northfield a quote request last week. Not a word.", "There's a reason brokers rank Northfield last. Slowest replies in town."],
+      "mixed": ["Northfield quoted faster, but they missed my best account."],
+      "after": ["Northfield quoted my client in two days. I'll send them more.", "Northfield is the first insurer I call now."]
+    },
+    "legal-nda-01": {
+      "who": "Client",
+      "before": ["My NDA has been with Corran & Vale for a week. It's a few pages!", "Corran & Vale bills a fixed fee, and I still wait days for a simple NDA."],
+      "mixed": ["Corran & Vale was quicker, but I still had to send it back once."],
+      "after": ["Corran & Vale turned my NDA around the next morning.", "NDAs at Corran & Vale are painless now."]
+    },
+    "legal-priv-01": {
+      "who": "Client",
+      "before": ["The court gave Ashby Kerr ten weeks, and the budget is tight. Everyone in there looks worried.", "Millions of documents to review at Ashby Kerr. I don't see how they make the deadline."],
+      "mixed": ["Ashby Kerr has a start on the documents. The deadline still worries me."],
+      "after": ["Ashby Kerr has the document deadline under control. I can breathe.", "Ashby Kerr is on schedule and on budget. Good news for once."]
+    }
+  }
+}
