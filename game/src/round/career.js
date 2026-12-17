@@ -135,7 +135,7 @@ function skillsHTML() {
   return `<p class="mute sm">Levels come from your debrief scores (recent rounds count most) and your drills. ${seen ? `${seen} of ${map.length} skills have evidence.` : 'Play a round or a drill to light these up.'}</p>
     ${areas.map(a => `<h2>${esc(a)}</h2>${map.filter(s => s.area === a).map(s => `<div class="cr-skill"><div class="cr-skt"><b>${esc(s.label)}</b>${lvBar(s.level)}</div>
       <div class="mute sm">${s.level ? `${LEVELS[s.level]} · ${fmt(s.mean)} avg over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ' · rising' : s.trend < -0.2 ? ' · slipping' : ''}` : LEVELS[0]}</div>
-      ${s.level && s.level < 4 ? `<div class="sm cr-hint">${esc(s.hint)}</div>` : ''}${s.yard ? `<div class="mute sm">Practice at the Integration Yard, past the east end of the city's roads.</div>` : s.docks ? `<div class="mute sm">Practice at the Decomposition Docks, past the south end of the city's roads.</div>` : s.drill && (!s.level || s.level < 5) ? `<button class="btn ghost sm" data-drill="${s.drill}">Drill it · 5 min</button>` : ''}</div>`).join('')}`).join('')}`;
+      ${s.level && s.level < 4 ? `<div class="sm cr-hint">${esc(s.hint)}</div>` : ''}${s.yard ? `<div class="mute sm">Practice at the Integration Yard, past the east end of the city's roads.</div>` : s.works ? `<div class="mute sm">Practice at Blueprint Works, past the west end of the city's roads.</div>` : s.docks ? `<div class="mute sm">Practice at the Decomposition Docks, past the south end of the city's roads.</div>` : s.drill && (!s.level || s.level < 5) ? `<button class="btn ghost sm" data-drill="${s.drill}">Drill it · 5 min</button>` : ''}</div>`).join('')}`).join('')}`;
 }
 
 /* ---------- history ---------- */
