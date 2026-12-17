@@ -16,7 +16,7 @@ import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile } from '../core/profile.js';
 
 export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['skills', 'Skills'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
-const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane']];
+const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane'], ['public sector', 'Civic center']];
 const vcls = v => /strong hire/i.test(v) ? 'g2' : /^hire/i.test(v) ? 'g1' : /lean hire/i.test(v) ? 'm' : v ? 'b' : '';
 const lvBar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
 const fmt = n => (+n).toFixed(2);

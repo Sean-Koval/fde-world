@@ -43,7 +43,7 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
   benches, planters, lamps.
 - Decor buildings: apartments (B1), a cafe (C2), a pond in the C2 park. Trees, hedges, lamps, benches, bins,
   hydrants, mailboxes and bus stops line the streets; a tree border closes the map.
-- Company buildings: 13 lots, styled by vertical (bank / clinic / insurer / lawfirm, variants a/b). The company name
+- Company buildings: 14 lots, styled by vertical (bank / clinic / insurer / lawfirm, variants a/b; public sector reuses the bank look for now). The company name
   is drawn on the building's sign in a 3x5 pixel font. Badges: padlock = locked tier, check = done; the bouncing
   arrow marks this week's engagement, and an HUD arrow points to it when it is off screen.
 

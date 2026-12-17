@@ -15,7 +15,7 @@ import * as FX from '../world/fx.js';
 const NIGHT_DEPTH = 9000;
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
-const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8' };
+const VERT_COLOR = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8', 'public sector': '#7fa8e8' };
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 
 export class CityScene extends Phaser.Scene {

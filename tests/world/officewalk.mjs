@@ -17,7 +17,7 @@ let failed = false;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
 const errors = [];
 
-const OFFICES = [['fs-onboard-01', 'financial services'], ['hc-refill-01', 'healthcare'], ['ins-claims-00', 'insurance'], ['legal-nda-01', 'legal']];
+const OFFICES = [['fs-onboard-01', 'financial services'], ['hc-refill-01', 'healthcare'], ['ins-claims-00', 'insurance'], ['legal-nda-01', 'legal'], ['gov-records-01', 'public sector']];
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage();

@@ -11,7 +11,7 @@ export const FRONT_Y = 144;            // front wall cap starts here
 export const SIDE = 12;                // side wall thickness
 export const FACADE_H = 40;            // building band above the room
 export const STREET_H = 26;            // sidewalk below the room
-export const VERT = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8' };
+export const VERT = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8', 'public sector': '#7fa8e8' };
 
 const INK = P.ink, SH = 'rgba(27,23,38,0.28)', SH2 = 'rgba(27,23,38,0.15)';
 const CAP = '#2a2b40', CAP_EDGE = '#4a4c6a';
@@ -420,6 +420,28 @@ export const LAYOUTS = {
     extra: [[60, 70], [134, 70]],
     exec: { x: 120, y: 132, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
   },
+  // a county records office: public counter, filing cabinets, copier, a row of waiting chairs
+  'public sector': {
+    whiteboard: { x: 82, y: 11, w: 30, h: 19 },
+    windows: [[16, 22], [148, 22]],
+    clock: { x: 66, y: 17 },
+    logo: { x: 120, y: 12 },
+    props: [
+      ['int_teller_counter', 62, 79],
+      ['int_filing_cabinet', 140, 70],
+      ['int_filing_cabinet', 155, 70],
+      ['int_filing_cabinet', 170, 70],
+      ['int_copier', 162, 110],
+      ['int_brochure_stand', 22, 112],
+      ['int_waiting_chairs', 92, 124, 114],
+      ['door_mat', 40, 148, 1],
+    ],
+    decor: [['plant_pot', 22, 64], ['plant_pot', 172, 142]],
+    decorB: [['int_tall_plant', 22, 66], ['plant_pot', 120, 142]],
+    spots: [[46, 64, 'down'], [80, 64, 'down'], [124, 86, 'down'], [146, 124, 'left']],
+    extra: [[108, 74], [96, 74]],
+    exec: { x: 112, y: 140, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+  },
 };
 export function layoutFor(vertical) { return LAYOUTS[vertical] || LAYOUTS['financial services']; }
 
@@ -456,6 +478,7 @@ const WALLS = {
   healthcare: { upper: mix(P.t3, P.white, 0.55), upper2: mix(P.t3, P.white, 0.4), wainTop: 29, wain: P.s5, wainL: P.white, wainD: P.s4, rail: P.t2, railL: P.t3, base: P.t1 },
   insurance: { upper: P.s4, upper2: mix(P.s4, P.s3, 0.4), wainTop: 28, wain: P.u1, wainL: P.u2, wainD: P.u0, rail: P.s5, railL: P.white, base: P.s0 },
   legal: { upper: P.g1, upper2: P.g0, wainTop: 22, wain: P.w2, wainL: P.w3, wainD: P.w1, rail: P.w3, railL: P.w4, base: P.w0 },
+  'public sector': { upper: mix(P.u3, P.white, 0.45), upper2: mix(P.u3, P.white, 0.3), wainTop: 28, wain: P.u1, wainL: P.u2, wainD: P.u0, rail: P.s5, railL: P.white, base: P.s1 },
 };
 const RUGS = [[P.r1, P.r2, P.y1], [P.u1, P.u2, P.c3], [P.g1, P.g2, P.y2], [P.p0, P.p1, P.c3], [P.t0, P.t1, P.c3]];
 
@@ -474,7 +497,7 @@ function drawFloor(ctx, vertical) {
       c = tile === 0 ? mix(P.t3, P.white, 0.45) : P.s5;
       if (lx === 7 || ly === 7) c = P.s4;
       else if (lx === 0 || ly === 0) c = tile === 0 ? mix(P.t3, P.white, 0.7) : P.white;
-    } else if (vertical === 'insurance') {
+    } else if (vertical === 'insurance' || vertical === 'public sector') {
       const tx = x >> 4, ty = y >> 4, alt = (tx + ty) & 1, lx = x & 15, ly = y & 15;
       c = alt ? mix(P.s2, P.u1, 0.16) : mix(P.s2, P.u1, 0.1);
       if (alt ? (ly % 4 === 0) : (lx % 4 === 0)) c = mix(c, P.s1, 0.18);
@@ -706,6 +729,7 @@ const FACADE = {
   healthcare: { kind: 'panel', base: P.s5, light: P.white, dark: P.s4, trim: P.t2, plate: P.white, plateEdge: P.t2 },
   insurance: { kind: 'brick', base: P.r1, light: P.r2, dark: P.r0, trim: P.c3, plate: P.u0, plateEdge: P.s4 },
   legal: { kind: 'stone', base: P.s1, light: P.s2, dark: P.s0, trim: P.s3, plate: P.w0, plateEdge: P.y1 },
+  'public sector': { kind: 'stone', base: P.s3, light: P.s4, dark: P.s2, trim: P.s5, plate: P.u0, plateEdge: P.y1 },
 };
 function facadeFill(ctx, f, x0, y0, w, h) {
   pixelFill(ctx, x0, y0, w, h, (x, y) => {

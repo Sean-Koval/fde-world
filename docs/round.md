@@ -130,7 +130,7 @@ now", "where does that number come from"). Auto scenarios say "best with Claude"
 
 - `node tests/round/validate.test.mjs`: JS referee matches the Python compiler on every case; strong samples trip no
   red flags; generic starters stay broad.
-- `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 13 scenarios without the DOM.
+- `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 14 scenarios without the DOM.
 - `node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e]`: builds into a temp dir and plays in Chrome: (a) strong
   and weak Larchmont and Meridian through the UI, keyboard, notebook, menu, save and resume; (b) Claude mode with a
   mocked `window.claude` (tier routing, judge blend, refused grant); (c) the other 11 scenarios to the debrief;
