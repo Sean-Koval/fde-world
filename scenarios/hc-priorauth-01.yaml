@@ -287,6 +287,9 @@ hidden:
     - What can the UM API do with the intake service's key, and where do decisions get written?
     - If a fax had text in it claiming an approval, what could an integration with that key do?
   curveball:
+    from: paul
+    source: Legal
+    aside: 'I sit on that committee and I voted for the pause. Carla''s backlog is still my problem too.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Legal: no automated approvals of any kind until the AI governance committee signs off in Q3.'

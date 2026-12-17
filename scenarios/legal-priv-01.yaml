@@ -331,6 +331,9 @@ hidden:
     - What can a tool change through the platform API, and how are production sets built?
     - Where did these documents come from, and could any of them be hostile?
   curveball:
+    from: helen
+    source: Court order
+    aside: 'Laura is already asking what this does to the trial date. I told her we''d have an answer this week.'
     phase: decomposition
     fires: midway through decomposition
     text: Opposing counsel objects to AI-assisted review. The court orders both sides to disclose their method and

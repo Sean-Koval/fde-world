@@ -293,6 +293,9 @@ hidden:
     - What can the CRM API key do besides send email?
     - If something in a transcript turned into an action, what's the worst action it could be?
   curveball:
+    from: victor
+    source: Legal
+    aside: 'Michelle promised the advisors this by year end. I can''t stretch the consent language to cover it.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Legal: the recording consent in the client agreement doesn''t cover sending recordings to an AI model.

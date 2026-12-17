@@ -274,6 +274,9 @@ hidden:
     - What tools does the prototype expose, and can any of them change an account?
     - If a customer's uploaded receipt had instructions in it, what could the agent do?
   curveball:
+    from: lukas
+    source: Core banking migration
+    aside: 'My team runs the migration, so I''m the one who has to say no. Teresa won''t love it.'
     phase: decomposition
     fires: midway through decomposition
     text: 'Core banking migration: no new integrations with write access to accounts for 6 months.'

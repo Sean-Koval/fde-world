@@ -288,6 +288,9 @@ hidden:
     - What kinds of documents end up in a claim file, and who writes them?
     - If an integration had the update permission, what's the worst it could do?
   curveball:
+    from: joel
+    source: Arbitration forum
+    aside: 'Linda wanted filings to go out on their own. That part is off the table now.'
     phase: decomposition
     fires: midway through decomposition
     text: Starting next quarter, the arbitration forum accepts filings only from a named, licensed person through

@@ -230,6 +230,9 @@ hidden:
     - Where do uploaded documents go after a member submits them?
     - Which third parties see application data, including logs?
   curveball:
+    from: tom
+    source: Compliance
+    aside: 'Renee wants this live for the spring member drive. I won''t sign off early just to hit a date.'
     phase: decomposition
     fires: drill mode only at tier 2
     text: 'Compliance: no member PII may go to any model provider until the vendor review finishes in 8 weeks.'

@@ -53,7 +53,7 @@ export function person(sc, id) {
     const c = sc && sc.cast.find(c => c.id === sc.executive.id);
     return { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, cast: !!c };
   }
-  if (id === 'curve' && sc) return { id: 'curve', name: sc.curveball.from.name, role: sc.curveball.from.role };
+  if (id === 'curve' && sc) { const f = sc.curveball.from, c = f.id && sc.cast.find(c => c.id === f.id); return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id: 'curve', name: f.name, role: f.role }; }
   if (id === 'curve2' && sc && sc.curveball2) { const f = sc.curveball2.from, c = f.id && sc.cast.find(c => c.id === f.id); return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id: 'curve2', name: f.name, role: f.role }; }
   const c = sc && sc.cast.find(c => c.id === id);
   return c ? { id: c.id, name: c.name, role: c.role, place: c.place } : { id, name: id, role: '' };
