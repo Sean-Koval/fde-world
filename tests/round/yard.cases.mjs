@@ -14,12 +14,14 @@ export async function run(assert) {
   ok(SYSTEMS.length === 9, 'nine systems');
   ok(new Set(SYSTEMS.map(s => s.id)).size === 9, 'system ids are unique');
   for (const s of SYSTEMS) {
-    const text = [s.name, s.kind, s.job, s.quirk, s.card, s.why, ...s.plans, ...s.log.lines, ...s.log.fixes, s.log.why].join(' ');
+    ok(Array.isArray(s.logs) && s.logs.length === 2 && s.logs[0] === s.log && s.logs[1] && s.logs[1].lines.join() !== s.log.lines.join(), `${s.id}: two different run logs`);
+    const text = [s.name, s.kind, s.job, s.quirk, s.card, s.why, ...s.plans, ...s.logs.flatMap(L => [...L.lines, ...L.fixes, L.why, L.trapWhy])].join(' ');
     ok(!BRANDS.test(text), `${s.id}: names no real product (${(text.match(BRANDS) || [])[0] || ''})`);
-    ok(s.plans.length === 3 && s.log.fixes.length === 3, `${s.id}: three plans and three fixes`);
-    ok(s.log.culprit >= 0 && s.log.culprit < s.log.lines.length && s.log.lines.length >= 5, `${s.id}: the culprit is a line of the log`);
+    ok(s.plans.length === 3 && s.logs.every(L => L.fixes.length === 3), `${s.id}: three plans and three fixes per log`);
+    ok(s.logs.every(L => L.culprit >= 0 && L.culprit < L.lines.length && L.lines.length >= 5), `${s.id}: each culprit is a line of its log`);
+    ok(s.logs.every(L => L.why.length > 40 && L.lines.every(l => l.length <= 72)), `${s.id}: each log says why, and its lines fit the terminal`);
     // no length tell: the right option is never the longest by much, nor the only long one
-    for (const [name, opts] of [['plans', s.plans], ['fixes', s.log.fixes]]) {
+    for (const [name, opts] of [['plans', s.plans], ...s.logs.map((L, k) => [`log ${k + 1} fixes`, L.fixes])]) {
       const lens = opts.map(o => o.length), max = Math.max(...lens), min = Math.min(...lens);
       ok(max - min <= 24, `${s.id} ${name}: options within 24 characters of each other (${lens.join(', ')})`);
       ok(new Set(opts).size === opts.length, `${s.id} ${name}: options differ`);
@@ -94,7 +96,12 @@ export async function run(assert) {
   const jr = judgeLog(it, it.culprit, it.fix);
   ok(logStars(jr, false) === 3 && logStars(jr, true) === 2 && logStars(judgeLog(it, it.culprit, (it.fix + 1) % 3), false) === 1, 'a hint costs one star; a half-right log earns one');
   // every log names a loud symptom line that is not the cause, says why, and Dex's shortlist keeps the cause in play
-  ok(SYSTEMS.every(s => Number.isInteger(s.log.trap) && s.log.trap !== s.log.culprit && s.log.trap >= 0 && s.log.trap < s.log.lines.length && s.log.trapWhy.length > 40), 'every log has a symptom line that is not where it broke, with a reason');
+  ok(SYSTEMS.every(s => s.logs.every(L => Number.isInteger(L.trap) && L.trap !== L.culprit && L.trap >= 0 && L.trap < L.lines.length && L.trapWhy.length > 40)), 'every log has a symptom line that is not where it broke, with a reason');
+  // both logs of each system turn up across seeds, and the reveal reads from the log that was shown
+  const shown = new Set(); for (let sd = 1; sd < 200; sd++) logCase(sd).forEach(c => shown.add(`${c.id}:${c.v}`));
+  ok(shown.size === 18, `every one of the 18 logs turns up in some case (${shown.size})`);
+  let match = true; for (let sd = 1; sd < 60; sd++) logCase(sd).forEach(c => { const L = SYSTEMS.find(s => s.id === c.id).logs[c.v], j = judgeLog(c, c.culprit, c.fix); if (!j.ok || j.why !== L.why || j.trap !== L.trap || c.lines.join() !== L.lines.join()) match = false; });
+  ok(match, 'the reveal explains the log that was shown');
   let short = true; for (let sd = 1; sd < 40; sd++) logCase(sd).forEach(c => { if (c.shortlist.length !== 3 || new Set(c.shortlist).size !== 3 || !c.shortlist.includes(c.culprit) || !c.shortlist.includes(c.trap)) short = false; });
   ok(short, "Dex's hint leaves three different lines, including where it broke and the symptom");
   // the save file keeps integration entries

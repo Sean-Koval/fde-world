@@ -2,7 +2,7 @@
 // is fictional, and each one has a quirk that bites when you integrate it the obvious way. Two games:
 //   Wire It Up    - four systems, each with a job; pick how to connect each one. Three of four right clears it.
 //                   You have time to ask the customer about two of the four before you wire them.
-//   Log Detective - three run logs; click the line where it went wrong, then pick the fix. Two of three clears it.
+//   Log Detective - three run logs (each system has two, picked by seed); click the line where it went wrong, then pick the fix. Two of three clears it.
 //                   Each log earns up to three stars: the right line, the right fix, and no hint from Dex.
 // What you learn about each system goes in the service log (Career > Systems): seen -> used -> known -> expert.
 // Your Yard rank comes from that log: each system's level is worth that many points (36 in all), from Yard hand to
@@ -298,6 +298,167 @@ export const SYSTEMS = [
     },
   },
 ];
+// A second run log for each system: the same quirk, biting in a different job, so cases repeat less.
+// Same shape as log: culprit is where it first went wrong, trap is the loud symptom, fixes[0] is the right fix.
+const LOGS2 = {
+  paperline: {
+    lines: [
+      '14:00:01 brief start rep=dana.k accounts=12',
+      '14:00:01 source: doc link from the account folder',
+      '14:00:02 opened doc=pl-1140 "Account plan - copy" modified=Jun 02',
+      '14:00:03 section "Renewals" rows=9',
+      '14:00:04 brief says: "Corran renewal is still open"',
+      '14:00:09 rep reply: "Corran renewed back in October"',
+    ],
+    culprit: 2,
+    trap: 5, trapWhy: 'The rep\'s reply is how you found out, not where it went wrong. The brief was built on a June copy opened three lines earlier.',
+    fixes: [
+      'Open the plan by its file ID and refuse any copy older than a week.',
+      'Ask the rep to confirm each renewal by replying to the brief email.',
+      'Read every section of the doc, not only the Renewals section of it.',
+    ],
+    why: 'It opened a June copy of the plan without checking its date. Every line after that carried the stale copy forward.',
+  },
+  ticketdesk: {
+    lines: [
+      '16:40 tk-5120 team=billing tag=urgent "refund $820, charged twice"',
+      '16:40 rule: tag=urgent -> page the on-call engineer',
+      '16:41 paged infra on-call for tk-5120',
+      '16:52 on-call: "this is a refund, not an outage"',
+      '16:52 tk-5120 moved to the billing queue',
+    ],
+    culprit: 1,
+    trap: 3, trapWhy: 'The engineer\'s complaint is where it surfaced. The page was set up two lines earlier, by a rule that read billing\'s "urgent" as an outage.',
+    fixes: [
+      'Map each team\'s urgent tag to its own meaning before any rule runs.',
+      'Tell the billing team to stop using the urgent tag on their tickets.',
+      'Page the on-call engineer only in working hours to cut the noise.',
+    ],
+    why: 'The rule read billing\'s "urgent" as an outage. One word meant two things, and nothing mapped it first.',
+  },
+  relaydesk: {
+    lines: [
+      '01:00:00 test run records=20 ok=20',
+      '01:00:05 config: concurrency=50 retries=0',
+      '02:00:00 nightly run accounts=30,912',
+      '02:00:38 429 Too Many Requests x 1,840',
+      '02:06:10 done ok=9,402 failed=21,510',
+    ],
+    culprit: 1,
+    trap: 3, trapWhy: 'The 429s are the API doing its job. The run was set up two lines earlier to send 50 at once and never retry, which only a 20-record test could pass.',
+    fixes: [
+      'Cap concurrency, back off and retry on 429s, and test at full volume.',
+      'Raise concurrency to 200 so the run ends before the limits kick in.',
+      'Ask the CRM vendor to switch off rate limits for the nightly job.',
+    ],
+    why: 'Fifty calls at once with no retries can only pass a small test. The limits were always there.',
+  },
+  quarry: {
+    lines: [
+      '15:10 q: "which items are below 50 units right now?"',
+      '15:10 sql: stock where qty < 50 (table loaded 23:00)',
+      '15:10 rows=4',
+      '15:10 answer: "Four items are below 50 units right now."',
+      '15:20 ops: "item 7731 sold out at noon and it is not on your list"',
+    ],
+    culprit: 3,
+    trap: 4, trapWhy: 'The ops message is how the gap showed up. The answer above it said "right now" about stock that was counted last night.',
+    fixes: [
+      'Say the count is from last night\'s 11 PM load, and link the live screen.',
+      'Run the same query again in an hour to get a fresher stock count.',
+      'Lower the threshold to 60 units so more items show up on the list.',
+    ],
+    why: 'The query was right for the data it had. The answer turned last night\'s count into "right now".',
+  },
+  gatekeeper: {
+    lines: [
+      'plan: wiki assistant go-live = Fri Dec 19',
+      'plan: request the service account on Thu Dec 18',
+      'Dec 18 auth: svc-wiki request submitted queue=security',
+      'Dec 19 go-live: assistant answers from a few sample pages only',
+      'Dec 19 sponsor: "why is half the wiki missing?"',
+    ],
+    culprit: 1,
+    trap: 4, trapWhy: 'The sponsor\'s question is the symptom. The plan asked for the service account one day before go-live, for an approval that takes two weeks.',
+    fixes: [
+      'Ask for the service account in week one; set go-live after approval.',
+      'Use an engineer\'s own login for the assistant until security agrees.',
+      'Move go-live earlier so the sponsor sees results before the holiday.',
+    ],
+    why: 'Security approval takes about two weeks. Asking the day before go-live could only end with half a wiki.',
+  },
+  vaultline: {
+    lines: [
+      'index: batch=renewals-2026 files=40',
+      'index: vl-4410 "Lease Bayline signed.pdf" pages=20 chars=0',
+      'index: chars=0 treated as an empty document, skipped',
+      'index: done files=40 indexed=31 warnings=0',
+      'q: "When does the Bayline lease renew?"',
+      'a: "I found no renewal date for Bayline."',
+    ],
+    culprit: 2,
+    trap: 5, trapWhy: 'The answer only repeats what the index gave it. Three lines up, a scanned lease with no text was skipped as empty instead of being flagged.',
+    fixes: [
+      'Flag files with no text, run OCR on them, and warn before answering.',
+      'Run the index twice so files that failed the first time get a retry.',
+      'Tell people to search the contract folder themselves for renewals.',
+    ],
+    why: 'Twenty pages with zero characters is a scan, not an empty file. Skipping it quietly made the gap invisible.',
+  },
+  chartbridge: {
+    lines: [
+      'pull: patient=p-2218 visits=3',
+      'pull: fields=note_body',
+      'visit Dec 02 note_body chars=1,840 addendum chars=212',
+      'summary: "No medication changes since October."',
+      'nurse: "the Dec 02 addendum stopped the blood thinner"',
+    ],
+    culprit: 1,
+    trap: 4, trapWhy: 'The nurse caught it, which is the symptom. The pull asked only for the note body, so the addendum with the change never reached the summary.',
+    fixes: [
+      'Pull the note body and the addendum for each visit, in time order.',
+      'Have the model add "check the chart" to the end of every summary.',
+      'Summarise only the latest visit so there is less text to miss.',
+    ],
+    why: 'Late changes live in the addendum field. Pulling the note body alone dropped the one that mattered.',
+  },
+  policycore: {
+    lines: [
+      'call 10:42 agent asks the balance for pol-77120',
+      'read export policy_2026-12-16.csv balance=$412.00',
+      'shown to agent: "Balance due now: $412.00"',
+      'caller: "I paid the $412 at 9 this morning"',
+      'agent offers a payment plan for $412.00',
+    ],
+    culprit: 2,
+    trap: 3, trapWhy: 'The caller is right, and that is where the mistake surfaced. The screen above it called last night\'s export "due now".',
+    fixes: [
+      'Label it "as of last night" and send agents to today\'s ledger screen.',
+      'Read the export file twice to be sure its balance is the right one.',
+      'Hide the balance from agents until the next nightly file arrives.',
+    ],
+    why: 'The export was read correctly. Calling it "due now" turned last night\'s number into a wrong statement.',
+  },
+  clientmcp: {
+    lines: [
+      'tools found: get_order, run_query, list_customers',
+      'agent tools allowed: all',
+      'user: "cancel my duplicate order 5512"',
+      'run_query: UPDATE orders SET status=cancelled WHERE customer=88',
+      'rows affected=14',
+      'support: "one customer had all 14 orders cancelled"',
+    ],
+    culprit: 1,
+    trap: 3, trapWhy: 'The bad UPDATE is the loud line, but the model only used what it was given. Two lines up, the agent got every tool, including one that runs any SQL.',
+    fixes: [
+      'Give the agent read tools only, and add a reviewed cancel_order tool.',
+      'Add "never write to the database" to the agent\'s system prompt.',
+      'Log every query the agent runs so support can undo mistakes later.',
+    ],
+    why: 'run_query was built for an admin bot and runs writes too. Handing it to a customer-facing agent made this possible.',
+  },
+};
+for (const s of SYSTEMS) s.logs = [s.log, LOGS2[s.id]];
 export const systemById = id => SYSTEMS.find(s => s.id === id) || null;
 
 function shuffleIdx(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -376,20 +537,22 @@ export function finishWire(seed, picks) {
 export function logCase(seed) {
   const r = rng((seed ^ 0x51ed) >>> 0);
   return pickN(r, LOG_N).map(s => {
-    const order = shuffleIdx(r, s.log.fixes.length);
+    // Each system has two logs; the seed picks one.
+    const v = Math.floor(r() * s.logs.length), L = s.logs[v];
+    const order = shuffleIdx(r, L.fixes.length);
     // Dex's hint keeps three lines in play: where it broke, the loud symptom, and one more by seed.
-    const rest = [...s.log.lines.keys()].filter(k => k !== s.log.culprit && k !== s.log.trap);
-    const shortlist = [s.log.culprit, s.log.trap, rest[Math.floor(r() * rest.length)]].sort((a, b) => a - b);
-    return { id: s.id, name: s.name, job: s.job, lines: s.log.lines.slice(), culprit: s.log.culprit, trap: s.log.trap, shortlist, fixes: order.map(i => s.log.fixes[i]), fix: order.indexOf(0) };
+    const rest = [...L.lines.keys()].filter(k => k !== L.culprit && k !== L.trap);
+    const shortlist = [L.culprit, L.trap, rest[Math.floor(r() * rest.length)]].sort((a, b) => a - b);
+    return { id: s.id, v, name: s.name, job: L.job || s.job, lines: L.lines.slice(), culprit: L.culprit, trap: L.trap, shortlist, fixes: order.map(i => L.fixes[i]), fix: order.indexOf(0) };
   });
 }
 // Stars for one log: the right line, the right fix, and solving it without Dex's hint.
 export const logStars = (j, hint) => (j.lineOk ? 1 : 0) + (j.fixOk ? 1 : 0) + (j.ok && !hint ? 1 : 0);
 // One log: right only if both the culprit line and the fix are right.
 export function judgeLog(item, line, fix) {
-  const s = systemById(item.id);
+  const s = systemById(item.id), L = s.logs[item.v | 0] || s.log;
   const lineOk = line === item.culprit, fixOk = fix === item.fix;
-  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, trap: s.log.trap, trapWhy: s.log.trapWhy, why: s.log.why, quirk: s.quirk, card: s.card };
+  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, trap: L.trap, trapWhy: L.trapWhy, why: L.why, quirk: s.quirk, card: s.card };
 }
 // answers: [{line, fix, hint}] per log. secs: time taken; under a minute a log earns a speed bonus (shown, not scored).
 export function finishLogs(seed, answers, secs = 0) {
