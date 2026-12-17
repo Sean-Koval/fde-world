@@ -2,6 +2,7 @@
 // landmark, guide and way out. The Spire (north): a question tower, its keeper, a small park and a path back south.
 // The Integration Yard (east, layout in zone-yard.js): a rail yard, the Switch House and Dex; the way out is west.
 // Decomposition Docks (south, layout in zone-docks.js): a harbour, the Harbour Master's office, a ship and Marlo; the way out is north.
+// Blueprint Works (west, layout in zone-works.js): the Drafting Hall, the Test Rig and Wren; the way out is east.
 // Walking off the way-out edge returns you to the city road you left by.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
@@ -17,6 +18,7 @@ import * as FX from '../world/fx.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
+import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 
 export const ZW = 40, ZH = 28, T = 16;
@@ -66,7 +68,7 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note', wren: 'works-wren' };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
@@ -363,7 +365,7 @@ export class ZoneScene extends Phaser.Scene {
     const p = this.player;
     if (this.arriveT > 0 || this.leaving) return;
     if (this.L.exit === 'none') { this.L.exitCheck?.(this); return; }
-    const v = p.body.velocity, out = this.L.exit === 'west' ? (p.x < 6 && v.x < -5) : this.L.exit === 'north' ? (p.body.top < 3 && v.y < -5) : (p.y > ZH * T - 6 && v.y > 5);
+    const v = p.body.velocity, out = this.L.exit === 'east' ? (p.x > this.W * T - 6 && v.x > 5) : this.L.exit === 'west' ? (p.x < 6 && v.x < -5) : this.L.exit === 'north' ? (p.body.top < 3 && v.y < -5) : (p.y > ZH * T - 6 && v.y > 5);
     if (out) this.leave();
   }
   info(spot) { return this.L.info(this, spot); }
@@ -450,4 +452,4 @@ const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
 };
-const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT, docks: DOCKS_LAYOUT };
+const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT, docks: DOCKS_LAYOUT, works: WORKS_LAYOUT };

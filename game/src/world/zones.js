@@ -8,7 +8,7 @@ export const ZONES = [
     blurb: 'Wire fictional office suites, ticket desks, warehouses and a client MCP server together, and find each one\'s quirk.' },
   { id: 'docks', dir: 'south', name: 'Decomposition Docks', short: 'DOCKS', open: true, skill: 'Task decomposition and scoping',
     blurb: 'Split one big job into crates and load them in the right order before the ship sails.' },
-  { id: 'works', dir: 'west', name: 'Blueprint Works', short: 'WORKS', open: false, skill: 'System design',
+  { id: 'works', dir: 'west', name: 'Blueprint Works', short: 'WORKS', open: true, skill: 'System design',
     blurb: 'Lay out a system on the drafting table, send traffic through it, and find where it breaks.' },
 ];
 export const zoneByDir = d => ZONES.find(z => z.dir === d) || null;
