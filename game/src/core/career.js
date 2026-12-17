@@ -5,7 +5,7 @@ import { store } from './storage.js';
 import { SET, saveSettings } from './settings.js';
 import { PRO, TIERS, savePro, _reload, isUnlocked } from './progress.js';
 import { today } from './text.js';
-import { DRILL_KINDS, drillScore } from './drills.js';
+import { DRILL_KINDS, PRACTICE_KINDS, drillScore } from './drills.js';
 import { PROFILE, saveProfile, cleanName, cleanLook } from './profile.js';
 
 export const TITLES = ['Associate FDE', 'FDE', 'Senior FDE', 'Staff FDE', 'Principal FDE'];
@@ -35,6 +35,7 @@ export const SKILLS = [
   { id: 'evaldesign', label: 'Eval design', area: 'Evals', fin: 'evals', hint: 'Labeled set with a size, slices for hard cases and attacks, intervals not one number, a ship bar, checks after launch.' },
   { id: 'judge', label: 'Trusting an LLM judge', area: 'Evals', weak: 'judge', drill: 'judge', hint: 'Labeled set of 100+, kappa and false-pass rate against people before the judge gates anything.' },
   { id: 'stats', label: 'Reading eval statistics', area: 'Evals', weak: 'stats', drill: 'stats', hint: 'Standard error, paired comparisons, and enough items to see the change you care about.' },
+  { id: 'integration', label: 'Integrating with customer systems', area: 'Integration', drill: 'integration', yard: true, hint: 'Find each system\'s quirk before it bites: freshness, access, limits under load, what a field really holds.' },
   { id: 'exec', label: 'Explaining to executives', area: 'Communication', fin: 'exec', hint: 'One number they care about, who stays in charge, no jargon, under 120 words.' },
 ];
 export const LEVELS = ['Not yet seen', 'Beginner', 'Developing', 'Competent', 'Strong', 'Interview-ready'];
@@ -142,7 +143,7 @@ function cleanHist(h) {
   return e;
 }
 function cleanDrill(d) {
-  if (!d || typeof d !== 'object' || !DRILL_KINDS.some(k => k.id === d.kind) || !DATE.test(d.date)) return null;
+  if (!d || typeof d !== 'object' || ![...DRILL_KINDS, ...PRACTICE_KINDS].some(k => k.id === d.kind) || !DATE.test(d.date)) return null;
   const total = num(d.total, 0, 0, 20), correct = num(d.correct, 0, 0, total);
   return { kind: d.kind, seed: num(d.seed, 1, 0, 4294967295), date: d.date, at: num(d.at, 0, 0, 1e15), correct, total, score: drillScore(correct, total),
     misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], imp: true };

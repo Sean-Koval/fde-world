@@ -1,0 +1,30 @@
+/* The Integration Yard sheet and the service log. */
+.yd-games { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.yd-board { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.yd-sock { display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.yd-sock.ok { border-color: rgba(120,200,140,.6); }
+.yd-sock.no { border-color: rgba(232,110,90,.6); }
+.yd-wire { flex: 0 0 6px; display: flex; }
+.yd-wire i { flex: 1; border-radius: 3px; background: #4a4d63; }
+.yd-sock.ok .yd-wire i { background: #6cc48a; }
+.yd-sock.no .yd-wire i { background: #e06e5a; }
+.yd-body { flex: 1; min-width: 0; }
+.yd-sys { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.yd-job { margin: 4px 0; }
+.yd-res.ok { border-color: rgba(120,200,140,.6); }
+.yd-log { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; background: #0e1018; border-radius: 6px; padding: 6px; }
+.yd-line { display: flex; gap: 8px; text-align: left; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d8dbe8; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere; }
+.yd-line:hover:not(:disabled) { background: rgba(127,168,232,.12); }
+.yd-line:disabled { cursor: default; }
+.yd-line.sel { border-color: rgba(127,168,232,.7); background: rgba(127,168,232,.12); }
+.yd-line.right { border-color: rgba(120,200,140,.8); background: rgba(120,200,140,.14); }
+.yd-line.pick, .yd-line.wrong { border-color: rgba(232,110,90,.8); background: rgba(232,110,90,.12); }
+.yd-ln { flex: 0 0 auto; opacity: .5; }
+.rd .opts2 button.sel { background: #dfe9fb; border-color: var(--blue); }
+.yd-time { opacity: .75; }
+.yd-svc { padding: 8px; margin-top: 6px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 3px; }
+.yd-svc.unmet { opacity: .6; }
+.yd-svt { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.yd-lvl { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: #3b3d4c; white-space: nowrap; }
+.yd-lvl.l2 { background: #2f5d78; } .yd-lvl.l3 { background: #3f7a4f; } .yd-lvl.l4 { background: #b8902e; color: #0b0c14; }
+.yd-card { color: #f2c14e; }

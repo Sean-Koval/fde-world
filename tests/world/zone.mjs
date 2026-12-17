@@ -1,6 +1,6 @@
 // Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
 // the tower sheet climbs a floor, walking off the Spire's bottom edge brings you back to the same road,
-// closed edges push you back with a note, and Back to HQ always gets you out. Desktop and phone.
+// closed edges (south) push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
@@ -58,12 +58,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
   await closeSheet(); await sleep(200);
 
-  // 2. closed edge (east) pushes you back with a note
-  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(e.x * 16 - 24, e.y * 16 + 6); });
-  await page.keyboard.down('ArrowRight'); await sleep(900); await page.keyboard.up('ArrowRight'); await sleep(200);
+  // 2. closed edge (south) pushes you back with a note
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 24); });
+  await page.keyboard.down('ArrowDown'); await sleep(900); await page.keyboard.up('ArrowDown'); await sleep(200);
   s = await snap();
-  check(s.mode === 'city' && s.cityState === 'city' && !s.zone, 'east edge (coming soon) keeps you in the city');
-  check(s.px < 72 * 16 - 8, 'east edge pushes you back onto the road');
+  check(s.mode === 'city' && s.cityState === 'city' && !s.zone, 'south edge (coming soon) keeps you in the city');
+  check(s.py < 55 * 16 - 4, 'south edge pushes you back onto the road');
 
   // 3. walk off the north road into The Spire
   if (SHOTS) {

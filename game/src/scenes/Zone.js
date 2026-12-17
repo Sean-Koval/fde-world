@@ -1,5 +1,7 @@
-// A side zone off the edge of the city. The first one is The Spire, north of the city: a question tower, its keeper,
-// a small park, and a path back south. Walking off the bottom edge returns you to the city road you left by.
+// A side zone off the edge of the city. One scene serves every zone; a layout per zone says its ground, props,
+// landmark, guide and way out. The Spire (north): a question tower, its keeper, a small park and a path back south.
+// The Integration Yard (east, layout in zone-yard.js): a rail yard, the Switch House and Dex; the way out is west.
+// Walking off the way-out edge returns you to the city road you left by.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
@@ -9,6 +11,7 @@ import { makeCanvas, hash2 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
+import { YARD_LAYOUT } from './zone-yard.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -54,19 +57,22 @@ export function zoneProps() {
   return out;
 }
 
+// Guides whose speech bubble hides the prompt while they talk.
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex' };
+
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
 
-  init(data) { this.zoneId = (data && data.id) || 'spire'; }
+  init(data) { this.zoneId = (data && data.id) || 'spire'; this.L = LAYOUTS[this.zoneId] || LAYOUTS.spire; }
 
   create() {
-    loadTower();
+    this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
     this.buildGround();
-    this.buildTower();
+    this.L.landmark(this);
     this.buildProps();
     this.buildSigns();
-    this.buildKeeper();
+    this.L.guide(this);
     this.buildPlayer();
     this.buildCamera();
     this.buildInput();
@@ -75,11 +81,12 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
     off.push(bus.on('hud:interact', () => { if (this.sys.isActive()) this.interact(); }));
-    off.push(bus.on('tower:progress', () => { if (this.sys.isActive()) { loadTower(); this.drawWindows(); } }));
+    off.push(bus.on('tower:progress', () => { if (this.sys.isActive() && this.tower) { loadTower(); this.drawWindows(); } }));
+    off.push(bus.on('yard:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); });
     world.zone = this;
-    world.hud?.hint(world.touch ? 'The Spire. Walk up to the door and tap to climb. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to climb. Walk off the bottom edge to go back.', 5000);
+    world.hud?.hint(this.L.hint(world.touch), 5000);
   }
 
   // ------------------------------------------------------------------ build
@@ -88,9 +95,9 @@ export class ZoneScene extends Phaser.Scene {
     const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
     const layer = map.createBlankLayer('ground', sets, 0, 0);
     this.ground = [];
-    for (let y = 0; y < ZH; y++) { this.ground.push([]); for (let x = 0; x < ZW; x++) { const n = zoneTile(x, y); this.ground[y].push(n); layer.putTileAt(tileGid(n, x, y), x, y); } }
+    for (let y = 0; y < ZH; y++) { this.ground.push([]); for (let x = 0; x < ZW; x++) { const n = this.L.tile(x, y); this.ground[y].push(n); layer.putTileAt(tileGid(n, x, y), x, y); } }
     layer.setCollision(tileGidsFor('water'));
-    for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) if (zoneTile(x, y) === 'water') { const t = layer.getTileAt(x, y); if (t) t.setCollision(true); }
+    for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) if (this.ground[y][x] === 'water') { const t = layer.getTileAt(x, y); if (t) t.setCollision(true); }
     layer.setDepth(-10);
     this.layer = layer;
     this.physics.world.setBounds(0, 0, ZW * T, ZH * T);
@@ -162,7 +169,7 @@ export class ZoneScene extends Phaser.Scene {
     this.litCount = TOWER.top;
   }
   buildProps() {
-    this.props = zoneProps();
+    this.props = this.L.props();
     for (const p of this.props) {
       const f = frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -179,7 +186,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   // A post by the path that says the way back.
   buildSigns() {
-    const label = 'TO THE CITY', key = 'zone_sign_city';
+    const label = this.L.signLabel || 'TO THE CITY', key = `zone_sign_${this.zoneId}`;
     const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 12;
     if (!this.textures.exists(key)) {
       const [c, ctx] = makeCanvas(bw, H2);
@@ -204,12 +211,12 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildPlayer() {
     const key = ensurePlayer(this);
-    const x = 20 * T + 8, y = ZH * T - 18;
+    const { x, y, facing } = this.L.spawn;
     const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
     p.body.setSize(10, 6).setOffset(3, 25);
     p.setCollideWorldBounds(true);
-    p.play(`${key}_idle_up`);
-    this.player = p; this.pkey = key; this.facing = 'up';
+    p.play(`${key}_idle_${facing}`);
+    this.player = p; this.pkey = key; this.facing = facing;
     this.physics.add.collider(p, this.colliders);
     this.physics.add.collider(p, this.layer);
     this.target = null;
@@ -318,7 +325,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   checkTargets() {
     const p = this.player; let best = null, bd = 1e9;
-    const spots = [{ kind: 'tower', door: this.tower.door }, { kind: 'keeper', door: this.keeper.door }];
+    const spots = this.L.spots(this);
     for (const s of spots) {
       const dx = p.x - s.door.x, dy = p.y - s.door.y;
       if (Math.abs(dx) < 18 && dy > -2 && dy < 30) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = s; } }
@@ -328,19 +335,27 @@ export class ZoneScene extends Phaser.Scene {
   checkExit() {
     const p = this.player;
     if (this.arriveT > 0 || this.leaving) return;
-    if (p.y > ZH * T - 6 && p.body.velocity.y > 5) this.leave();
+    if (this.L.exit === 'west' ? (p.x < 6 && p.body.velocity.x < -5) : (p.y > ZH * T - 6 && p.body.velocity.y > 5)) this.leave();
   }
-  info(spot) {
+  info(spot) { return this.L.info(this, spot); }
+  interact() {
+    if (world.mode !== 'zone' || !this.active || this.leaving) return;
+    this.L.interact(this, this.active);
+  }
+  // Turn a guide toward the player and show their next line.
+  talk(g, lines, speaker, name) {
+    const line = lines[g.line % lines.length]; g.line++;
+    sfx('blip', { speaker });
+    g.s.play(`${g.key}_idle_${this.player.x < g.s.x ? 'left' : 'right'}`, true);
+    world.hud?.say(this, g.s, { key: speaker, name, text: line });
+  }
+  spireInfo(spot) {
     if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO CLIMB' : 'E / ENTER' };
     return { title: 'Keeper of the Spire', status: 'Has a word about the tower.', cls: 'done', key: world.touch ? 'TAP TO TALK' : 'E TO TALK' };
   }
-  interact() {
-    if (world.mode !== 'zone' || !this.active || this.leaving) return;
-    if (this.active.kind === 'tower') { sfx('door'); this.player.body.setVelocity(0, 0); this.target = null; bus.emit('hud:tower', {}); return; }
-    const kp = this.keeper; const line = KEEPER_LINES[kp.line % KEEPER_LINES.length]; kp.line++;
-    sfx('blip', { speaker: 'spire-keeper' });
-    kp.s.play(`${kp.key}_idle_${this.player.x < kp.s.x ? 'left' : 'right'}`, true);
-    world.hud?.say(this, kp.s, { key: 'spire-keeper', name: 'Keeper of the Spire', text: line });
+  spireInteract(spot) {
+    if (spot.kind === 'tower') { sfx('door'); this.player.body.setVelocity(0, 0); this.target = null; bus.emit('hud:tower', {}); return; }
+    this.talk(this.keeper, KEEPER_LINES, 'spire-keeper', 'Keeper of the Spire');
   }
   leave() {
     if (this.leaving) return;
@@ -352,9 +367,9 @@ export class ZoneScene extends Phaser.Scene {
   }
   updateHud() {
     const hud = world.hud; if (!hud) return;
-    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(this.active.kind === 'keeper' && hud.speech?.has('spire-keeper'))) {
+    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(GUIDE_KEYS[this.active.kind] && hud.speech?.has(GUIDE_KEYS[this.active.kind]))) {
       const a = this.active;
-      const topY = a.kind === 'tower' ? this.tower.top + 140 : a.door.y - 12;
+      const topY = a.top != null ? a.top : a.door.y - 12;
       const [sx, sy] = this.toScreen(a.door.x, topY);
       const [, by] = this.toScreen(a.door.x, a.door.y + 26);
       hud.showPrompt(sx, sy, this.info(a), by);
@@ -381,3 +396,19 @@ export class ZoneScene extends Phaser.Scene {
     const cam = this.cameras.main; const l = world.reducedMotion ? 1 : 0.12; cam.setLerp(l, l);
   }
 }
+
+// The Spire's layout. The methods that draw it live on the scene (buildTower, buildKeeper) so tests can reach them.
+const SPIRE_LAYOUT = {
+  exit: 'south',
+  spawn: { x: 20 * T + 8, y: ZH * T - 18, facing: 'up' },
+  setup: () => loadTower(),
+  tile: zoneTile,
+  props: zoneProps,
+  landmark: z => z.buildTower(),
+  guide: z => z.buildKeeper(),
+  hint: touch => touch ? 'The Spire. Walk up to the door and tap to climb. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to climb. Walk off the bottom edge to go back.',
+  spots: z => [{ kind: 'tower', door: z.tower.door, top: z.tower.top + 140 }, { kind: 'keeper', door: z.keeper.door }],
+  info: (z, spot) => z.spireInfo(spot),
+  interact: (z, spot) => z.spireInteract(spot),
+};
+const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT };

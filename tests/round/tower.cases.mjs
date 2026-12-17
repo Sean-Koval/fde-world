@@ -23,7 +23,7 @@ export async function run(assert) {
     if (f.boss) ok(f.kinds.length === 4 && f.kinds.every(k => kinds.has(k)) && new Set(f.kinds).size >= 3, `boss ${f.n} mixes known drill kinds`);
     else ok(kinds.has(f.kind), `floor ${f.n} uses a known drill kind`);
   }
-  ok(ZONES.filter(z => z.open).map(z => z.id).join() === 'spire', 'only the Spire is open');
+  ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 
   // every floor builds 4 answerable questions for many seeds; boss questions never point at a table they don't show

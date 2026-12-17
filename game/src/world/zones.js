@@ -3,7 +3,7 @@
 export const ZONES = [
   { id: 'spire', dir: 'north', name: 'The Spire', short: 'SPIRE', open: true, skill: 'Evals, stats, safety and diagnosis',
     blurb: 'A 12-floor question tower. Clear 3 of 4 questions to climb a floor; every fourth floor is a mixed boss.' },
-  { id: 'yard', dir: 'east', name: 'Integration Yard', short: 'YARD', open: false, skill: 'Integrating with a customer\'s systems',
+  { id: 'yard', dir: 'east', name: 'Integration Yard', short: 'YARD', open: true, skill: 'Integrating with a customer\'s systems',
     blurb: 'Wire fictional office suites, ticket desks, warehouses and a client MCP server together, and find each one\'s quirk.' },
   { id: 'docks', dir: 'south', name: 'Decomposition Docks', short: 'DOCKS', open: false, skill: 'Task decomposition and scoping',
     blurb: 'Split one big job into crates and load them in the right order before the ship sails.' },
