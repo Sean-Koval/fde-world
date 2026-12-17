@@ -177,7 +177,7 @@ A question on the topic gets the full fact. A question that is too broad gets th
 
 **Eval set:** 1,000 past invoices with known correct fields and match outcomes. Graders: Exact match on fields; LLM judge for exception explanations.
 
-**Judge calibration data:** 120 exception explanations labeled by 2 AP clerks. People agree 90% of the time; the judge agrees with them 88% (kappa 0.7). Of 20 items people failed, the judge passed 3 (15% false-pass). Usable for explanations with spot checks (15% false-pass). Amounts are graded by exact match, never by a judge.
+**Judge calibration data:** 600 exception explanations labeled by 2 AP clerks. People agree 93% of the time; the judge agrees with them 92% (kappa 0.81). Of 120 items people failed, the judge passed 3 (2.5% false-pass). Trusted to gate the explanations: the false-pass upper bound is about 7%, kappa is close to the clerks' own agreement, and explanations only go to clerks, never to suppliers. A monthly sample of its passes watches for drift. Amounts and payees are graded by exact match, never by a judge.
 
 **Ship rule:** Amount and payee-reference accuracy of 99.5% or more, with every amount error reviewed.
 
