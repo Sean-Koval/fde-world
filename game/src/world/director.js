@@ -2,6 +2,7 @@
 import { bus } from '../bus.js';
 import { world } from './state.js';
 import { setMusicMode } from '../audio/audio.js';
+import Phaser from 'phaser';
 
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -68,10 +69,17 @@ export function initDirector(game, hud) {
 
   bus.on('world:settings', (s) => {
     const calm = s.look === 'calm';
-    if (calm && !game.loop.sleeping) game.loop.sleep();
-    if (!calm && game.loop.sleeping) { game.loop.wake(); refresh(); }
+    // Phaser's TimeStep has no `sleeping` flag: `running` is the truth. (Reading `sleeping` meant Plain list
+    // put the city to sleep and switching back to Pixel city never woke it, so the game looked frozen.)
+    if (calm && game.loop.running) game.loop.sleep();
+    if (!calm && !game.loop.running) { game.loop.wake(); refresh(); }
     setMusicMode(calm ? 'off' : world.mode === 'office' ? 'office' : 'city');
-    for (const k of ['City', 'Office']) game.scene.getScene(k)?.applyMotion?.();
+    // A scene that hasn't been built yet has nothing to apply to; one failing must not stop the other.
+    for (const k of ['City', 'Office']) {
+      const sc = game.scene.getScene(k);
+      if (!sc || !sc.sys?.settings || sc.sys.settings.status < Phaser.Scenes.CREATING) continue;
+      try { sc.applyMotion?.(); } catch (e) { console.warn('[world] applyMotion', k, e); }
+    }
   });
 
   window.addEventListener('resize', () => refresh());
