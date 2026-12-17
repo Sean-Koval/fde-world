@@ -95,6 +95,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(x => x.sheet === 'Integration Yard', 2000);
   check(s.sheet === 'Integration Yard', 'the door opens the Integration Yard sheet');
   check(await page.evaluate(() => document.querySelectorAll('#round [data-game]').length === 2), 'two games to pick from');
+  const rank0 = await page.evaluate(() => { const r = document.querySelector('#round .yd-rank'); return { t: r?.textContent || '', bar: !!r?.querySelector('[role="progressbar"]'), steps: r?.querySelectorAll('.yd-rks span').length || 0 }; });
+  check(/Yard rank/.test(rank0.t) && /of 36 points/.test(rank0.t) && rank0.bar && rank0.steps === 5, `the Yard shows your rank with a bar to the next one (${rank0.t.replace(/\s+/g, " ").trim().slice(0, 40)})`);
+  const pts0 = +(/(\d+) of 36 points/.exec(rank0.t) || [])[1];
 
   // 5. Wire It Up: pick a plan for each socket, run it, get a result
   await click('#round [data-game="wire"]'); await sleep(200);
@@ -117,6 +120,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await click('#round #ydRun'); await sleep(300);
   const wire = await page.evaluate(() => ({ title: document.querySelector('#round .yd-res .cr-title')?.textContent || '', rows: document.querySelectorAll('#round .yd-run').length, open: document.querySelectorAll('#round .yd-run.no details[open]').length, no: document.querySelectorAll('#round .yd-run.no').length }));
   check(/lines hold/.test(wire.title) && wire.rows === 4 && wire.open === wire.no, `Run it shows each line, with what bit you open on each broken one (${wire.title})`);
+  const wst = await page.evaluate(() => ({ on: document.querySelectorAll('#round .yd-res .yd-stars i.on').length, all: document.querySelectorAll('#round .yd-res .yd-stars i').length, held: document.querySelectorAll('#round .yd-run.ok').length, rank: !!document.querySelector('#round .yd-res .yd-gain, #round .yd-res .yd-promo') }));
+  check(wst.all === 4 && wst.on === wst.held && wst.rank, `the board earns a star per line that holds (${wst.on} of ${wst.all}) and says where your rank stands`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-wire.png` });
   await sleep(200);
   const lit = await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length);
@@ -195,6 +200,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 7. the service log in Career > Systems
   await click('#round [data-back]'); await sleep(120);
+  const pts1 = await page.evaluate(() => +(/(\d+) of 36 points/.exec(document.querySelector('#round .yd-rank')?.textContent || '') || [])[1]);
+  check(pts1 > pts0, `playing raises your yard points (${pts0} to ${pts1})`);
   await click('#round [data-log]'); await sleep(250);
   const svc = await page.evaluate(() => ({ n: document.querySelectorAll('#round .yd-svc').length, met: document.querySelectorAll('#round .yd-svc:not(.unmet)').length }));
   check(svc.n === 9 && svc.met >= 4, `Career > Systems lists nine systems, ${svc.met} met`);

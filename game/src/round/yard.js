@@ -8,7 +8,7 @@ import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, WIRE_ASKS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
-  wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed } from '../core/yard.js';
+  wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed, RANKS, rankOf, MAX_POINTS } from '../core/yard.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { SET } from '../core/settings.js';
 
@@ -25,15 +25,32 @@ export function openYard(C) {
   if (st && st.game === 'logs') { C.openSheet('yard', TITLE, logsHTML(st), wide(pane => bindLogs(C, pane))); return; }
   C.openSheet('yard', TITLE, menuHTML(), wide(pane => bindMenu(C, pane)));
 }
+// The rank badge: one chevron per rank above Yard hand, gold at Yard master.
+const badge = (i) => `<span class="yd-badge r${i}" aria-hidden="true">${'<i></i>'.repeat(Math.max(1, i))}</span>`;
+function rankHTML() {
+  const r = rankOf();
+  const steps = RANKS.map((x, k) => `<span class="${k <= r.i ? 'on' : ''}${k === r.i ? ' now' : ''}" title="${esc(x.name)}: ${x.at} points"></span>`).join('');
+  return `<div class="cr-card yd-rank">${badge(r.i)}<div class="yd-rk">
+      <div class="yd-rkt"><span class="cr-tag">Yard rank</span><b>${esc(r.name)}</b><span class="mute sm">${r.points} of ${MAX_POINTS} points</span></div>
+      <div class="yd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.pct * 100)}" aria-label="Progress to the next rank"><i style="width:${Math.round(r.pct * 100)}%"></i></div>
+      <div class="yd-rks" aria-hidden="true">${steps}</div>
+      <div class="sm">${esc(r.says)} ${r.next ? `<span class="mute">${r.need} more point${r.need === 1 ? '' : 's'} to ${esc(r.next)}.</span>` : ''}</div>
+      <div class="mute sm">Each system adds points as you learn it: 1 seen, 2 used, 3 known, 4 expert.</div></div></div>`;
+}
+// Under a result: points gained, and a promotion if there was one.
+function rankResult(o) {
+  if (o.promoted) return `<div class="yd-promo">${badge(o.rank.i)}<div><b>Promoted to ${esc(o.promoted)}</b><div class="sm">${esc(o.rank.says)}</div></div></div>`;
+  return `<div class="mute sm yd-gain">${o.gained > 0 ? `+${o.gained} yard point${o.gained === 1 ? '' : 's'}. ` : ''}${esc(o.rank.name)}${o.rank.next ? `, ${o.rank.need} more to ${esc(o.rank.next)}` : ''}.</div>`;
+}
 const starRow = (n, max = 3) => `<span class="yd-stars" aria-label="${n} of ${max} stars">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
 
 function menuHTML() {
   const w = YARD.wire, l = YARD.logs;
   const stat = (g, n) => g.tries ? `Best ${g.best} of ${n}${g.clears ? ` · cleared ${g.clears} time${g.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet';
-  return `<p class="sm">Every customer runs on systems you didn't build. Each one here is fictional, and each has a quirk that bites when you connect it the obvious way. ${esc(yardLine())}</p>
+  return `${rankHTML()}<p class="sm">Every customer runs on systems you didn't build. Each one here is fictional, and each has a quirk that bites when you connect it the obvious way. ${esc(yardLine())}</p>
     <div class="yd-games">
       <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. You have time to ask the customer about ${WIRE_ASKS} of them. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
-        <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span></div></div>
+        <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span>${w.tries ? `<span class="mute sm">Best ${starRow(w.stars, WIRE_N)}</span>` : ''}</div></div>
       <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong. Find the line where it first broke, not the loudest error, then pick the fix. You can change either until you check. ${LOG_CLEAR} of ${LOG_N} clears it, and each log earns up to three stars.</p>
         <div class="row"><button class="btn sm" data-game="logs">Start</button><span class="mute sm">${esc(stat(l, LOG_N))}</span>${l.tries ? `<span class="mute sm">Best ${starRow(l.stars, LOG_N * 3)}</span>` : ''}</div></div>
     </div>
@@ -63,7 +80,8 @@ function wireHTML(st) {
           <p class="sm"><b>The quirk:</b> ${esc(r.quirk)} ${esc(r.why)}</p>
           <p class="sm yd-card"><b>Pattern:</b> ${esc(r.card)}</p>${st.asked.includes(i) ? '<p class="mute sm">You asked the customer about this one.</p>' : ''}</details></div>`).join('');
     return `<div class="cr-card yd-res ${out.cleared ? 'ok' : ''}"><div class="cr-title">${out.cleared ? 'Board cleared' : 'Not yet'}: ${out.right} of ${out.total} lines hold</div>
-      <div class="mute sm">${out.cleared ? 'The systems you wired right go in your service log as used.' : `${WIRE_CLEAR} of ${WIRE_N} clears it. Each red line says what bit you.`}</div></div>
+      <div class="yd-sum">${starRow(out.stars, out.maxStars)}<span class="sm">${out.stars} of ${out.maxStars} stars${out.best ? ' · <b>new best</b>' : ''}</span></div>
+      <div class="mute sm">${out.cleared ? 'The systems you wired right go in your service log as used.' : `${WIRE_CLEAR} of ${WIRE_N} clears it. Each red line says what bit you.`}</div>${rankResult(out)}</div>
       <div class="yd-runs${SET.reducedMotion ? ' yd-calm' : ''}">${rows}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-again>New board</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
@@ -111,7 +129,7 @@ function bindWire(C, pane) {
   if (run) run.onclick = () => {
     if (!st.picks.every(p => p != null) || st.out) return;
     st.out = finishWire(st.seed, st.picks); syncSoon(); bus.emit('yard:progress', {});
-    sfx(st.out.cleared ? 'success' : 'fail'); if (st.out.cleared) setTimeout(() => fx('confetti'), 450 * WIRE_N);
+    sfx(st.out.cleared ? 'success' : 'fail'); if (st.out.cleared || st.out.promoted) setTimeout(() => fx('confetti'), 450 * WIRE_N);
     openYard(C);
   };
   bindFoot(C, pane, 'wire');
@@ -139,7 +157,7 @@ function logsHTML(st) {
     const o = st.out;
     return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Case closed' : 'Not yet'}: ${o.right} of ${o.total} logs solved</div>
       <div class="yd-sum">${starRow(o.stars, o.maxStars)}<span class="sm">${o.stars} of ${o.maxStars} stars${o.best ? ' · <b>new best</b>' : ''}</span></div>
-      <div class="mute sm">${o.fast ? 'Quick work, too. ' : ''}${o.cleared ? 'The systems you solved go in your service log.' : `${LOG_CLEAR} of ${LOG_N} clears it.`} Stars: the right line, the right fix, and no hint.</div></div>
+      <div class="mute sm">${o.fast ? 'Quick work, too. ' : ''}${o.cleared ? 'The systems you solved go in your service log.' : `${LOG_CLEAR} of ${LOG_N} clears it.`} Stars: the right line, the right fix, and no hint.</div>${rankResult(o)}</div>
       ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)} · ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span></div>`).join('')}
       <div class="row" style="margin-top:10px"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
@@ -213,7 +231,7 @@ function bindLogs(C, pane) {
     sfx('paper');
     if (st.i + 1 < LOG_N) { st.i++; openYard(C); return; }
     st.out = finishLogs(st.seed, st.answers, Math.round((Date.now() - st.t0) / 1000)); syncSoon(); bus.emit('yard:progress', {});
-    if (st.out.cleared) fx('confetti');
+    if (st.out.cleared || st.out.promoted) fx('confetti');
     openYard(C);
   };
   const t = $('.yd-time', pane);

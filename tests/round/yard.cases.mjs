@@ -1,7 +1,7 @@
 // The Integration Yard's rules, run by yard.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { SYSTEMS, WIRE_N, WIRE_CLEAR, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
-  wireBoard, runWire, finishWire, logCase, judgeLog, finishLogs, logStars } from '../../game/src/core/yard.js';
+  wireBoard, runWire, finishWire, logCase, judgeLog, finishLogs, logStars, RANKS, rankOf, yardPoints, MAX_POINTS } from '../../game/src/core/yard.js';
 import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -47,6 +47,8 @@ export async function run(assert) {
   const before = DRILLS.hist.length;
   const out = finishWire(42, oneWrong);
   ok(out.cleared && YARD.wire.tries === 1 && YARD.wire.clears === 1 && YARD.wire.best === 3, 'a finished board is counted');
+  ok(out.stars === 3 && out.maxStars === 4 && out.best && YARD.wire.stars === 3, 'a board earns a star for each line that holds, and keeps the best');
+  ok(out.gained === 7 && out.rank.points === 7 && out.promoted === 'Coupler', `first board: 4 met (1 each) + 3 used (1 more each) = 7 points, promoted to Coupler (${out.gained}, ${out.promoted})`);
   ok(DRILLS.hist.length === before + 1 && DRILLS.hist.at(-1).kind === 'integration', 'it counts toward the skill map');
   ok(metCount() === 4, 'the four systems on the board are now met');
   ok(levelOf(b1[0].id) === 1 && levelOf(b1[1].id) === 2, 'a miss leaves a system at Seen; a right answer makes it Used');
@@ -60,6 +62,12 @@ export async function run(assert) {
   const id = b1[1].id; for (let k = 0; k < 6; k++) { const v = YARD.sys[id]; v.seen++; v.right++; }
   ok(levelOf(id) === 4, 'six or more right makes a system Expert');
   ok(serviceLog().length === 9 && serviceLog().find(s => s.id === id).level === 4, 'the service log lists all nine with levels');
+  // Yard rank: points are the sum of levels; ranks climb in order and the bar points at the next one
+  ok(MAX_POINTS === 36 && RANKS[0].at === 0 && RANKS.every((r, k) => !k || r.at > RANKS[k - 1].at) && RANKS.at(-1).at <= MAX_POINTS, 'five ranks in order, the top one reachable');
+  ok(yardPoints() === 9 && rankOf().name === 'Coupler' && rankOf().need === 5 && rankOf().next === 'Signal tech', `points follow the service log (${yardPoints()})`);
+  ok(rankOf(0).name === 'Yard hand' && rankOf(0).pct === 0 && rankOf(36).name === 'Yard master' && rankOf(36).next === null && rankOf(36).pct === 1, 'rank ends: Yard hand at 0, Yard master at the top');
+  ok(rankOf(10).pct > 0 && rankOf(10).pct < 1, 'the bar fills between ranks');
+  ok(RANKS.every(r => r.says.length > 20), 'every rank says what it means');
 
   // every system has a customer's answer for Wire It Up's questions, in the customer's voice, without the plan's wording
   ok(SYSTEMS.every(s => s.ask && s.ask.who && s.ask.says.length > 40 && !s.plans.some(p => s.ask.says.includes(p.slice(0, 30)))), 'every system has a customer answer that is not a plan');
@@ -77,6 +85,7 @@ export async function run(assert) {
   const right = c1.map(c => ({ line: c.culprit, fix: c.fix }));
   const lo = finishLogs(7, [right[0], right[1], { line: (c1[2].culprit + 1) % c1[2].lines.length, fix: c1[2].fix }], 90);
   ok(lo.cleared && lo.right === LOG_CLEAR && lo.fast, 'two of three clears the logs; under a minute a log counts as fast');
+  ok(lo.rank && lo.rank.points === yardPoints() && lo.gained >= 0, 'the log result carries your rank and the points gained');
   ok(!finishLogs(7, [right[0], {}, {}], 0).cleared, 'one of three does not');
   ok(YARD.logs.tries === 2 && YARD.logs.clears === 1, 'log tries and clears are counted');
   // stars: right line, right fix, no hint; the best total is kept
@@ -94,6 +103,8 @@ export async function run(assert) {
   // corrupt state loads clean
   globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ sys: { nope: { seen: 3 }, quarry: { seen: 'x', right: -2 } }, wire: 5 }));
   loadYard(); ok(!YARD.sys.nope && levelOf('quarry') === 0 && YARD.wire.tries === 0, 'bad saved state is cleaned on load');
+  globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ wire: { tries: 2, best: 4, clears: 1, stars: 99 } }));
+  loadYard(); ok(YARD.wire.stars === WIRE_N && YARD.wire.tries === 2, 'saved wire stars are kept and capped');
   resetYard(); ok(metCount() === 0, 'reset clears the service log');
   return n;
 }

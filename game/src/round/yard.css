@@ -79,3 +79,26 @@
 @media (prefers-reduced-motion: reduce) { .yd-cable i, .yd-stamp { animation-duration: .01s !important; animation-delay: 0s !important; } }
 .yd-calm .yd-cable i, .yd-calm .yd-stamp { animation-duration: .01s !important; animation-delay: 0s !important; }
 @media (max-width: 520px) { .yd-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Yard rank: a badge with one chevron per rank, a bar to the next rank, and the five rank steps. */
+.yd-rank { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.yd-rk { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.yd-rkt { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.yd-rkt b { font-size: 15px; }
+.yd-badge { flex: 0 0 44px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: linear-gradient(#5a6488, #3a4160); border: 2px solid #8a93b8; box-shadow: 0 2px 0 #0007;
+  clip-path: polygon(50% 0, 100% 14%, 100% 64%, 50% 100%, 0 64%, 0 14%); }
+.yd-badge i { width: 22px; height: 7px; background: #c9d2f0; clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 40%, 50% 100%, 0 40%); }
+.yd-badge.r0 i { opacity: .35; }
+.yd-badge.r2 { background: linear-gradient(#3f7a68, #2b5548); border-color: #6cc48a; }
+.yd-badge.r3 { background: linear-gradient(#4d5fa0, #33406e); border-color: #7fa8e8; }
+.yd-badge.r4 { background: linear-gradient(#b08a2e, #7a5a12); border-color: #f2c14e; }
+.yd-badge.r4 i { background: #fff3c4; }
+.yd-bar { height: 8px; border-radius: 4px; background: #2a2d40; overflow: hidden; border: 1px solid #3a3e58; }
+.yd-bar i { display: block; height: 100%; background: linear-gradient(90deg, #6cc48a, #f2c14e); border-radius: 4px; }
+.yd-rks { display: flex; gap: 4px; }
+.yd-rks span { flex: 1; height: 4px; border-radius: 2px; background: #3a3e58; }
+.yd-rks span.on { background: #6cc48a; }
+.yd-rks span.now { background: #f2c14e; }
+.yd-gain { margin-top: 4px; }
+.yd-promo { display: flex; gap: 10px; align-items: center; margin-top: 8px; padding: 8px; border-radius: 6px; background: rgba(242,193,78,.14); border: 1px solid rgba(242,193,78,.6); }
+.yd-promo .yd-badge { flex-basis: 36px; height: 42px; }

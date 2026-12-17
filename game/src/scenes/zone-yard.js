@@ -9,7 +9,7 @@ import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine } from '../core/yard.js';
+import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf } from '../core/yard.js';
 
 const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
 const NIGHT_DEPTH = 9000;
@@ -30,6 +30,16 @@ const DEX_LINES = [
   'Your service log keeps every system you\'ve met, its quirk and the pattern behind it. It\'s under Systems in your notebook.',
   'Test at the volume you\'ll run at. Twenty records never hit a rate limit.',
 ];
+
+// Dex's second line says where you stand: your rank and what the next one takes.
+function dexLines() {
+  loadYard();
+  const r = rankOf();
+  const where = r.points === 0 ? 'Everyone starts as a yard hand. Meet a few systems and you\'ll move up.'
+    : r.next ? `You're a ${r.name.toLowerCase()} here now. ${r.need} more point${r.need === 1 ? '' : 's'} in your service log and you're a ${r.next.toLowerCase()}.`
+    : 'Yard master. I\'ve got nothing left to teach you, but the systems keep changing.';
+  return [DEX_LINES[0], where, ...DEX_LINES.slice(1)];
+}
 
 export function yardTile(x, y) {
   if (x <= PATH.x1 && y >= PATH.y0 && y <= PATH.y1) return x < YARD.x0 ? 'path' : 'plaza';
@@ -185,7 +195,7 @@ export const YARD_LAYOUT = {
   },
   interact(z, spot) {
     if (spot.kind === 'house') { sfx('door'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:yard', {}); return; }
-    if (spot.kind === 'dex') { z.talk(z.dex, DEX_LINES, 'yard-dex', 'Dex, yard hand'); return; }
+    if (spot.kind === 'dex') { z.talk(z.dex, dexLines(), 'yard-dex', 'Dex, yard hand'); return; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
     sfx('blip');
     world.hud?.toast(lv ? `${s.name}. Quirk: ${s.quirk}` : `${s.name}, ${s.kind.charAt(0).toLowerCase() + s.kind.slice(1)}. You haven't met it yet: try the games in the Switch House.`, 5200);
