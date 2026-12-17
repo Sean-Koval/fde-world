@@ -11,7 +11,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, shade, mulberry32 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText } from '../core/tower.js';
+import { TOWER, TOP, CLEAR_AT, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars } from '../core/tower.js';
 
 const T = 16;
 export const ROOM = { w: 24, h: 16 };              // tiles: 384 x 256 px
@@ -36,6 +36,7 @@ const WINDOWS = [{ x: 88, y: 14, w: 40, h: 32 }, { x: 256, y: 14, w: 40, h: 32 }
 const SCONCES = [{ x: 142, y: 24 }, { x: 242, y: 24 }];
 const MASTER_AT = { x: CX, y: 104 };
 export const RESIDENT_AT = { x: 296, y: 198 };       // the floor's resident stands here (feet)
+export const PIECE_AT = { x: 262, y: 94 };           // the floor's own object, under the right-hand window
 export const NOTE_AT = { a: { x: 312, y: 104 }, b: { x: 86, y: 150 } }; // two notes on the floor, clear of furniture
 const greeted = new Set();                           // floors whose master has said hello this session
 
@@ -279,6 +280,67 @@ function sparkleTexture(z) {
   z.textures.addCanvas('spire_sparkle', c);
   return 'spire_sparkle';
 }
+// The floor's own object, drawn small in the room's pixel style. 26 x 28, feet at the bottom.
+const PW = 26, PH = 28;
+function pieceTexture(z, id) {
+  const key = `spire_piece_${id}`;
+  if (z.textures.exists(key)) return key;
+  const [c, ctx] = makeCanvas(PW, PH); const r = rectOn(ctx), K = '#0b0c14';
+  const legs = (col) => { r(K, 3, 22, 3, 6); r(K, 20, 22, 3, 6); r(col, 4, 22, 1, 5); r(col, 21, 22, 1, 5); };
+  if (id === 'board') {           // cork board on legs, pinned requests
+    legs('#6e4a30'); r(K, 1, 2, 24, 21); r('#6e4a30', 2, 3, 22, 19); r('#c49a5c', 3, 4, 20, 17);
+    r('#f4f1e8', 5, 6, 6, 5); r('#f2c14e', 13, 5, 7, 6); r('#e8e0c8', 6, 13, 7, 6); r('#9fd0ff', 15, 13, 6, 5);
+    r('#c84a3c', 7, 6, 1, 1); r('#c84a3c', 16, 5, 1, 1); r('#c84a3c', 9, 13, 1, 1); r('#c84a3c', 17, 13, 1, 1);
+  } else if (id === 'cabinet') {  // pigeonholes with letters
+    r(K, 0, 1, 26, 27); r('#6e4a30', 1, 2, 24, 25); r('#8a5a36', 1, 2, 24, 2);
+    for (let y = 5; y < 25; y += 7) for (let x = 2; x < 24; x += 8) { r('#3a2618', x, y, 7, 6); if ((x + y) % 3) r('#f4f1e8', x + 1, y + 2, 5, 3); }
+  } else if (id === 'files') {    // grey filing cabinet
+    r(K, 3, 1, 20, 27); r('#7a7f95', 4, 2, 18, 25); r('#9aa0b5', 4, 2, 18, 2);
+    for (const y of [5, 13, 21]) { r('#5a5f73', 5, y, 16, 6); r('#d9d2bd', 11, y + 2, 4, 1); r('#f4f1e8', 7, y - 1, 4, 1); }
+  } else if (id === 'scales') {   // brass balance on a stand
+    r(K, 7, 24, 12, 4); r('#b8902e', 8, 25, 10, 2); r(K, 12, 6, 2, 19); r('#d4ad4a', 12, 7, 1, 17);
+    r(K, 2, 6, 22, 2); r('#d4ad4a', 3, 6, 20, 1); r(K, 2, 8, 1, 6); r(K, 23, 8, 1, 4);
+    r(K, 0, 14, 7, 3); r('#d4ad4a', 1, 14, 5, 2); r(K, 19, 12, 7, 3); r('#d4ad4a', 20, 12, 5, 2); r('#f2c14e', 12, 4, 2, 2);
+  } else if (id === 'papers') {   // a table with graded stacks
+    legs('#5a3a26'); r(K, 0, 17, 26, 6); r('#8a5a36', 1, 18, 24, 4);
+    for (const [x, h] of [[3, 9], [10, 13], [17, 7]]) { r(K, x - 1, 17 - h - 1, 8, h + 1); r('#f4f1e8', x, 17 - h, 6, h); for (let y = 17 - h + 2; y < 17; y += 3) r('#d9d2bd', x, y, 6, 1); }
+    r('#c84a3c', 12, 6, 2, 2);
+  } else if (id === 'scope') {    // brass telescope on a tripod, aimed at the window
+    r(K, 12, 14, 2, 10); r(K, 6, 22, 2, 6); r(K, 18, 22, 2, 6); r(K, 7, 21, 12, 2);
+    r('#5a5f73', 6, 23, 1, 4); r('#5a5f73', 19, 23, 1, 4);
+    for (let k = 0; k < 6; k++) { r(K, 5 + k * 3, 14 - k * 2, 5, 5); r('#b8902e', 6 + k * 3, 15 - k * 2, 3, 3); }
+    r('#9fd0ff', 22, 3, 3, 2);
+  } else if (id === 'lever') {    // stone block with an iron lever
+    r(K, 2, 14, 22, 14); r('#7a7f95', 3, 15, 20, 12); r('#9aa0b5', 3, 15, 20, 2); r('#5a5f73', 8, 20, 10, 2);
+    r(K, 14, 2, 3, 14); r('#3b3d4c', 15, 3, 1, 12); r(K, 12, 0, 7, 4); r('#c84a3c', 13, 1, 5, 2);
+  } else if (id === 'evidence') { // table with boxes and a tag
+    legs('#5a3a26'); r(K, 0, 17, 26, 6); r('#6e4a30', 1, 18, 24, 4);
+    r(K, 2, 8, 11, 10); r('#c49a5c', 3, 9, 9, 8); r('#8a5a36', 3, 12, 9, 1); r(K, 14, 11, 10, 7); r('#c49a5c', 15, 12, 8, 5);
+    r('#f4f1e8', 17, 9, 5, 3); r(K, 19, 12, 1, 1);
+  } else if (id === 'lamp') {     // signal lamp on a post
+    r(K, 11, 10, 4, 18); r('#5a5f73', 12, 11, 2, 16); r(K, 6, 24, 14, 4); r('#5a5f73', 7, 25, 12, 2);
+    r(K, 6, 0, 14, 11); r('#3b3d4c', 7, 1, 12, 9); r('#f2c14e', 9, 3, 8, 5); r('#fff6d0', 11, 4, 3, 2);
+  } else {                        // plinth with a star
+    r(K, 4, 12, 18, 16); r('#9aa0b5', 5, 13, 16, 14); r('#c9cddb', 5, 13, 16, 2); r(K, 2, 10, 22, 3); r('#c9cddb', 3, 10, 20, 2);
+    r('#f2c14e', 12, 1, 2, 9); r('#f2c14e', 8, 4, 10, 2); r('#f2c14e', 10, 2, 6, 6); r('#fff6d0', 12, 4, 2, 2);
+  }
+  z.textures.addCanvas(key, c);
+  return key;
+}
+function buildPiece(z, n) {
+  const pc = pieceOf(n); if (!pc) return;
+  const img = z.add.image(PIECE_AT.x, PIECE_AT.y, pieceTexture(z, pc.id)).setOrigin(0.5, 1).setDepth(PIECE_AT.y);
+  z.addStatic(PIECE_AT.x - 11, PIECE_AT.y - 8, 22, 8);
+  const glow = z.add.image(PIECE_AT.x, PIECE_AT.y - 14, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(PIECE_AT.y + 1).setScale(0.7).setAlpha(0);
+  z.piece = { img, glow, pc };
+  lightPiece(z);
+}
+function lightPiece(z) {
+  const p = z.piece; if (!p) return;
+  const on = p.pc.kind ? !!TOWER.sorted[z.floor] : totalStars() > 0;
+  p.glow.setAlpha(on ? 0.45 : 0);
+}
+
 function buildLife(z, n) {
   const life = lifeOf(n); if (!life) return;
   const r = life.resident;
@@ -371,6 +433,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   guide(z) {
     buildMaster(z, z.floor);
     buildLife(z, z.floor);
+    buildPiece(z, z.floor);
     const n = z.floor;
     if (!greeted.has(n)) {
       greeted.add(n);
@@ -379,7 +442,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   refresh(z) {
     const wasShut = z.gateShut;
-    drawGate(z);
+    drawGate(z); lightPiece(z);
     if (wasShut && !z.gateShut) { sfx('levelup'); z.cheer = true; }
   },
   update(z) {
@@ -400,6 +463,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   spots(z) {
     const n = z.floor;
     const out = [{ kind: 'master', door: SPOTS.master, top: MASTER_AT.y - 30 }, { kind: 'lift', door: SPOTS.lift, top: 20 }];
+    if (z.piece) out.push({ kind: 'piece', door: { x: PIECE_AT.x, y: PIECE_AT.y }, top: PIECE_AT.y - 32 });
     if (z.resident) out.push({ kind: 'resident', door: { x: RESIDENT_AT.x, y: RESIDENT_AT.y }, top: RESIDENT_AT.y - 34 });
     for (const id of Object.keys(z.notes || {})) out.push({ kind: 'note', id, door: NOTE_AT[id], top: NOTE_AT[id].y - 22 });
     if (n < TOP) out.push({ kind: 'up', door: SPOTS.up, top: 20 });
@@ -415,6 +479,11 @@ export const SPIRE_FLOOR_LAYOUT = {
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of 4` : ''}. Ask again for practice.`
           : `${floorLabel(f)}. Get ${CLEAR_AT} of 4 right to open the stairs.`;
       return { title: `${m.name}, ${m.title}`, status: `${starText(n)} ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+    }
+    if (spot.kind === 'piece') {
+      const pc = z.piece.pc;
+      if (!pc.kind) return { title: pc.thing, status: `Stars so far: ${totalStars()} of 36.`, cls: 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
+      return { title: pc.thing, status: TOWER.sorted[n] ? 'Sorted. Sort it again any time.' : 'A quick sort: four cards, two piles.', cls: TOWER.sorted[n] ? 'done' : 'ok', key: tap ? 'TAP TO SORT' : 'E TO SORT' };
     }
     if (spot.kind === 'resident') { const r = z.resident.r; return { title: `${r.name}, ${r.title}`, status: 'Works on this floor.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' }; }
     if (spot.kind === 'note') {
@@ -432,7 +501,15 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   interact(z, spot) {
     const n = z.floor;
-    if (spot.kind === 'master' || spot.kind === 'lift') ['spire-master', 'spire-resident', 'spire-note'].forEach(k => world.hud?.hush(k));
+    if (spot.kind === 'master' || spot.kind === 'lift' || (spot.kind === 'piece' && z.piece.pc.kind)) ['spire-master', 'spire-resident', 'spire-note'].forEach(k => world.hud?.hush(k));
+    if (spot.kind === 'piece') {
+      const pc = z.piece.pc;
+      if (pc.kind) { sfx('paper'); z.stopMoving(); bus.emit('hud:tower', { sort: n }); return; }
+      sfx('blip');
+      const t = totalStars();
+      world.hud?.say(z, z.piece.img, { key: 'spire-note', name: pc.thing, text: t ? `You have ${t} of 36 stars. Each floor gives three: clear it, find both notes, and get all four right in one try.` : 'Empty for now. Each floor gives three stars: clear it, find both notes, and get all four right in one try.' });
+      return;
+    }
     if (spot.kind === 'master') { sfx('blip'); z.stopMoving(); bus.emit('hud:tower', { floor: n }); return; }
     if (spot.kind === 'lift') { sfx('door'); z.stopMoving(); bus.emit('hud:tower', { lift: n }); return; }
     if (spot.kind === 'resident') { const r = z.resident.r; z.talk(z.resident, residentLines(z), 'spire-resident', `${r.name}, ${r.title}`); return; }

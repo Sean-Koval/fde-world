@@ -139,6 +139,22 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(400);
   check(/Visitor log/.test(await bubbles()), 'reading a note shows it in a bubble');
   check(await page.evaluate(() => { const t = JSON.parse(localStorage.getItem('fdeg2.tower') || '{}'); return (t.found?.[1] || []).includes('a') && window.__world.zone.notes.a.found; }), 'the note is kept as found');
+  // the floor's own object: a quick sort of four cards
+  check(await standAt('piece'), 'floor 1 has its own object');
+  await sleep(300);
+  check((await zsnap()).active === 'piece', 'standing at the object selects it');
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.sheet === 'Request board', 2000);
+  check(s.sheet === 'Request board', `the request board opens a sort (${s.sheet})`);
+  check(!/Dot|Visitor log/.test(await bubbles()), 'no floor bubble is left over the sort');
+  check(await page.evaluate(() => document.querySelectorAll('#round [data-pile]').length === 2 && document.querySelectorAll('#round .cr-prog i').length === 4), 'the sort shows a card, two piles and four steps');
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-sort.png` });
+  for (let k = 0; k < 4; k++) { await page.evaluate(() => document.querySelector('#round [data-pile]')?.click()); await sleep(120); }
+  check(await page.evaluate(() => /of 4 in the right pile/.test(document.querySelector('#round .cr-title')?.textContent || '') && document.querySelectorAll('#round .note2').length === 4), 'the sort ends with a score and why for each card');
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.tower') || '{}').sorted?.[1] === true), 'the sort is kept as done');
+  if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-sorted.png` });
+  await page.evaluate(() => document.querySelector('#round #tsBack').click()); await sleep(300);
+  check(await page.evaluate(() => !document.querySelector('#round .rd-sheet') && window.__world.zone.piece.glow.alpha > 0.3), 'Back to the floor closes the sort and the object glows');
   // the master runs the floor's challenge
   await standAt('master'); await sleep(300);
   check((await zsnap()).active === 'master', 'standing at the lectern selects the floor master');
@@ -200,6 +216,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-boss.png` });
   await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(250);
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
+  check(await standAt('piece'), 'the landing has a star plinth'); await sleep(300);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(400);
+  check(/Star plinth/.test(await bubbles()) && /of 36 stars/.test(await bubbles()), 'the plinth tells you your stars');
   await standAt('down'); await sleep(300);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   zs = await waitZ(z => z.floor === 3 && !z.iris);

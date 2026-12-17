@@ -33,3 +33,8 @@
 .tw-doubt b { display: block; height: 100%; background: #c86b3c; transition: width .4s ease; }
 .tw-stars { color: #f2c14e; font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
 .tw-starline { margin: 4px 0; }
+
+.tw-sort .cr-q { font-size: 15px; }
+.tw-piles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tw-piles .btn { white-space: normal; line-height: 1.25; min-height: 44px; }
+@media (max-width: 420px) { .tw-piles { grid-template-columns: 1fr; } }

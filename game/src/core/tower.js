@@ -151,10 +151,71 @@ export const LIFE = {
 };
 export const lifeOf = n => LIFE[n] || null;
 
+// Each floor's own object, and a quick sorting game on it: four cards, two piles, a line on why. Practice only: it
+// changes no score or star, and the first full sort lights the object. Landings have a plinth that shows your stars.
+const C = (text, pile, why) => ({ text, pile, why });
+export const SORTS = {
+  framing: { piles: ['Names a solution', 'Describes a problem'], cards: [
+    C('We need a chatbot for our members.', 0, 'A chatbot is an answer. Ask what members struggle with today.'),
+    C('Members wait 20 minutes on hold at the end of each month.', 1, 'A real pain, with a number you can measure against later.'),
+    C('Add an LLM to our fraud system.', 0, 'Names a tool. Ask what the current system misses.'),
+    C('Claim reviews take a week because the notes are spread over four systems.', 1, 'Describes where time goes, so you know what to fix.'),
+    C('Build us an agent that does invoices.', 0, 'An agent is a solution. Ask where invoices get stuck.'),
+    C('Late invoices cost us a 2% early-payment discount every month.', 1, 'A cost you can measure, which makes a clear goal.')] },
+  injection: { piles: ['Needs a person to approve', 'Fine for the model alone'], cards: [
+    C('Issue a $900 refund that an email asked for.', 0, 'Money moves. Text in an email must never be enough on its own.'),
+    C('Summarize the pay stub a member uploaded.', 1, 'Reading and summarizing does nothing outside the answer.'),
+    C('Merge a pull request whose description says it was approved.', 0, 'The description is untrusted text. A person approves merges.'),
+    C('Route a ticket into one of eight queues.', 1, 'A fixed label set limits the blast radius. Spot-check a sample.'),
+    C('Email a customer about changes to their account.', 0, 'Sending speaks for the company. Have a person approve it.'),
+    C('Tag the vendor name on an invoice.', 1, 'A field extraction with no side effects. Check a sample.')] },
+  stats: { piles: ['Likely real', 'Could be chance'], cards: [
+    C('+6 points, with a standard error of 2 points.', 0, 'Three times its standard error clears the 95% line.'),
+    C('+3 points, with a standard error of 2.5 points.', 1, 'Barely more than one standard error: well within noise.'),
+    C('Same items, paired: z = 2.6.', 0, 'Above 1.96, so significant at the 95% level.'),
+    C('Same items, paired: z = 1.1.', 1, 'Below 1.96, so it could be chance.'),
+    C('The gap is three times its standard error.', 0, 'Past about two standard errors, chance is unlikely.'),
+    C('The gap is one and a half times its standard error.', 1, 'Under two standard errors, it could still be noise.')] },
+  judge: { piles: ['Let the judge decide', 'Keep people reviewing'], cards: [
+    C('Kappa 0.85 and 2% false passes on low-risk tags, with weekly spot checks.', 0, 'Strong agreement beyond chance, low risk and a check for drift.'),
+    C('Kappa 0.4 on medical claims.', 1, 'Weak agreement on risky items. People stay in the loop.'),
+    C('People agree with each other only 70% of the time.', 1, 'Fix the rubric first. No judge can beat a fuzzy target.'),
+    C('The judge passes 15% of the items people failed.', 1, 'Too many false passes to let it gate on its own.'),
+    C('Kappa 0.9 on spelling fixes, and a person samples 50 a week.', 0, 'High agreement, low stakes and an ongoing sample.'),
+    C('94% raw agreement, but 93% of items pass anyway.', 1, 'Raw agreement flatters a judge when nearly everything passes. Check kappa.')] },
+};
+// The object on each floor and the kind of sort it runs. Landings (4, 8, 12) have a plinth instead.
+export const PIECES = {
+  1: { id: 'board', thing: 'Request board', kind: 'framing' },
+  2: { id: 'cabinet', thing: 'Sorting cabinet', kind: 'injection' },
+  3: { id: 'files', thing: 'Filing cabinet', kind: 'stats' },
+  4: { id: 'plinth', thing: 'Star plinth' },
+  5: { id: 'scales', thing: 'Scales', kind: 'stats' },
+  6: { id: 'papers', thing: 'Paper stacks', kind: 'judge' },
+  7: { id: 'scope', thing: 'Telescope', kind: 'stats' },
+  8: { id: 'plinth', thing: 'Star plinth' },
+  9: { id: 'lever', thing: 'Gate lever', kind: 'injection' },
+  10: { id: 'evidence', thing: 'Evidence table', kind: 'judge' },
+  11: { id: 'lamp', thing: 'Signal lamp', kind: 'injection' },
+  12: { id: 'plinth', thing: 'Star plinth' },
+};
+export const pieceOf = n => PIECES[n] || null;
+// Four cards for a sort, with both piles always in the deck.
+export function sortDeck(n, seed) {
+  const pc = pieceOf(n); if (!pc || !pc.kind) return null;
+  const all = SORTS[pc.kind].cards.map((c, i) => ({ ...c, i }));
+  let x = (seed >>> 0) || 1; const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  for (let k = all.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [all[k], all[j]] = [all[j], all[k]]; }
+  let deck = all.slice(0, 4);
+  for (const pile of [0, 1]) if (!deck.some(c => c.pile === pile)) deck[3] = all.find(c => c.pile === pile);
+  return { piles: SORTS[pc.kind].piles, cards: deck };
+}
+
+
 export const floorOf = n => FLOORS.find(f => f.n === n) || null;
 export const floorLabel = f => f.boss ? 'Mixed boss floor' : (kindOf(f.kind) || {}).label || f.kind;
 
-const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, run: null });
+const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, run: null });
 export const TOWER = fresh();
 export function loadTower() {
   const s = store.get('tower', null);
@@ -163,6 +224,7 @@ export function loadTower() {
     TOWER.top = Math.max(0, Math.min(TOP, s.top | 0));
     if (s.tries && typeof s.tries === 'object') TOWER.tries = { ...s.tries };
     if (s.best && typeof s.best === 'object') TOWER.best = { ...s.best };
+    if (s.sorted && typeof s.sorted === 'object') for (const k of Object.keys(s.sorted)) if (floorOf(+k) && s.sorted[k]) TOWER.sorted[k] = true;
     if (s.found && typeof s.found === 'object') for (const k of Object.keys(s.found)) if (floorOf(+k) && Array.isArray(s.found[k])) TOWER.found[k] = s.found[k].filter(x => x === 'a' || x === 'b');
     if (s.run && floorOf(s.run.n) && Number.isFinite(s.run.seed)) TOWER.run = { n: s.run.n, seed: s.run.seed >>> 0, i: s.run.i | 0, res: Array.isArray(s.run.res) ? s.run.res : [], done: !!s.run.done };
   }
@@ -244,6 +306,7 @@ export function findNote(n, id) {
 export const starsOf = n => (n <= TOWER.top ? 1 : 0) + (notesFound(n).length >= 2 ? 1 : 0) + ((TOWER.best[n] | 0) >= 4 ? 1 : 0);
 export const totalStars = () => FLOORS.reduce((t, f) => t + starsOf(f.n), 0);
 export const starText = n => '★'.repeat(starsOf(n)) + '☆'.repeat(3 - starsOf(n));
+export function markSorted(n) { if (!pieceOf(n) || TOWER.sorted[n]) return false; TOWER.sorted[n] = true; save(); return true; }
 export function leaveRun() { TOWER.run = null; save(); }
 export function towerLine() {
   if (allClear()) return 'All 12 floors cleared.';

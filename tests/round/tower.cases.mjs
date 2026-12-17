@@ -1,7 +1,7 @@
 // The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars } from '../../game/src/core/tower.js';
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars, SORTS, PIECES, pieceOf, sortDeck, markSorted } from '../../game/src/core/tower.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -50,6 +50,17 @@ export async function run(assert) {
   ok(JSON.parse(localStorage.getItem('fdeg2.tower')).found[1].length === 2, 'found notes are saved');
   loadTower();
   ok(notesFound(1).length === 2, 'found notes survive a reload');
+  resetTower(); loadDrills();
+  // each floor's own object, and the quick sort behind it
+  ok(Object.keys(PIECES).length === 12 && FLOORS.every(f => pieceOf(f.n) && pieceOf(f.n).thing), 'every floor has its own object');
+  ok(FLOORS.every(f => f.boss ? !pieceOf(f.n).kind : !!SORTS[pieceOf(f.n).kind]), 'landings hold a star plinth, other floors a sort');
+  for (const [k, so] of Object.entries(SORTS)) ok(so.piles.length === 2 && so.cards.length >= 6 && so.cards.every(c => (c.pile === 0 || c.pile === 1) && c.text && c.why.length > 15) && [0, 1].every(pl => so.cards.filter(c => c.pile === pl).length >= 2), `sort ${k} has two piles with cards and reasons`);
+  for (const f of FLOORS) { if (!pieceOf(f.n).kind) { ok(sortDeck(f.n, 1) === null, `floor ${f.n} has no sort`); continue; }
+    for (let seed = 1; seed < 40; seed++) { const d = sortDeck(f.n, seed * 7919); ok(d.cards.length === 4 && new Set(d.cards.map(c => c.text)).size === 4 && [0, 1].every(pl => d.cards.some(c => c.pile === pl)), `floor ${f.n} deck ${seed} has four cards and both piles`); } }
+  ok(sortDeck(1, 5).cards.map(c => c.text).join() !== sortDeck(1, 99991).cards.map(c => c.text).join(), 'the deck changes with the seed');
+  ok(markSorted(1) === true && markSorted(1) === false && markSorted(4) === true, 'an object is sorted once');
+  ok(JSON.parse(localStorage.getItem('fdeg2.tower')).sorted[1] === true, 'sorted objects are saved');
+  loadTower(); ok(TOWER.sorted[1] === true, 'sorted objects survive a reload');
   resetTower(); loadDrills();
   ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
