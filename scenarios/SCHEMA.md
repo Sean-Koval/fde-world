@@ -68,6 +68,16 @@ Changing variables. Each: `{id, phase, fires_when, text, changes, good_adjustmen
 Tier 2 has one mild shift and no live curveball (the curveball stays drill-only). Tier 3 and 4 have one or two shifts
 plus the curveball. Tier 5 has two, and at least one changes a number the player already wrote down.
 
+### hidden.delivery (added Dec 17)
+
+Four delivery facts every engagement needs before a plan can start. Each topic is `{holder, text}`: the stakeholder
+who answers and what they say, in their voice. Topics: `sponsor` (who pays, whose budget), `data_access` (how long
+access takes and what approves it), `owner` (who runs it after launch, who is on call), `go_live` (who signs off and
+what they need to see). The questions that reach them are fixed in `tools/compile_scenarios.py` (`DELIVERY`), so they
+work the same in every scenario. A delivery answer costs no question and earns no discovery score; the debrief lists
+which ones the player asked. The text never repeats a hidden fact or its numbers (tests/round/delivery.test.mjs checks
+the numbers).
+
 ### answer_key (new optional fields)
 
 | Field | Meaning |

@@ -338,6 +338,22 @@ hidden:
     - 'adjusters?|status|retyp|re-?key|inbox|emails?|first (contact|reply|response)'
     - '<number>|\$\s?\d'
     answer_what: 'what the money buys now that auto-pay is gone, with a number'
+  delivery:
+    sponsor:
+      holder: tom
+      text: It's my budget. The CFO signed off on it because she wants claims costs down this year.
+    data_access:
+      holder: wen
+      text: I can give you a copy of last year's claim emails with personal details masked in about two weeks. Live inbox
+        access needs a security review first.
+    owner:
+      holder: wen
+      text: IT would host it, but claims would own how it behaves. We'd need someone on Tom's side who can read the logs
+        and say when something looks wrong.
+    go_live:
+      holder: ana
+      text: I sign off on anything that changes how claims are handled, state by state. Some states want to be told before
+        we automate any step.
 answer_key:
   problem_statement: Cut median time to first touch on claim email from 11 days to under 2, with no rise in leakage
     or compliance findings.

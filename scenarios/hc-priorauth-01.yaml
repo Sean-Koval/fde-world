@@ -362,6 +362,22 @@ hidden:
     tests:
     - SD3
     - EV3
+  delivery:
+    sponsor:
+      holder: paul
+      text: It's in my clinical operations budget. The CFO agreed to it because of the staffing costs in utilization management.
+    data_access:
+      holder: ben
+      text: De-identified past requests can be ready in about three weeks. Anything with member details needs the privacy
+        office and a signed agreement with whoever hosts the model.
+    owner:
+      holder: carla
+      text: My UM team would use it every day, so I'd own the process. Ben's team would have to own the integration and
+        fix it when the intake feed changes.
+    go_live:
+      holder: paul
+      text: I sign off on anything that touches medical necessity decisions, and our compliance committee reviews it before
+        go-live. They'll want error rates by request type.
 answer_key:
   problem_statement: Cut the median prior authorization decision time from 6.2 days to 3 and meet the 72-hour urgent
     rule on every urgent case, with no denial ever made by software.

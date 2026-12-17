@@ -4,6 +4,7 @@ const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
+  ['delivery facts: sponsor, data access, owner, go-live', 'node tests/round/delivery.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],

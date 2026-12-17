@@ -416,6 +416,23 @@ hidden:
     tests:
     - SD2
     - SD4
+  delivery:
+    sponsor:
+      holder: alan
+      text: It's my budget, and I've promised the board a revenue number for next year. I'll fund a pilot at one hospital
+        first.
+    data_access:
+      holder: karen
+      text: The EHR team can give read access to notes and claims in a test environment in about four weeks. Production
+        access needs a signed agreement and the compliance office's review.
+    owner:
+      holder: karen
+      text: Revenue cycle would own it, with IT supporting the connections. My coders and the denials team need to be able
+        to see and correct what it does.
+    go_live:
+      holder: mei
+      text: Nothing that touches coding goes live without my sign-off. I'll want an audit of a sample of its codes against
+        certified coders before and after launch.
 answer_key:
   problem_statement: Recover more of the denials written off with no appeal (about $6.6M a year once the report
     is corrected) and cut eligibility and authorization denials, without raising coding levels or audit risk.

@@ -255,7 +255,8 @@ export async function ask(C, qText) {
   }
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
-  const free = isRecap(sc, R, ref); if (free) R.budget++;
+  // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
+  const free = isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
@@ -565,6 +566,15 @@ export function scrJudging(C) {
 }
 
 /* ======================= debrief ======================= */
+// Delivery facts: who pays, how long data access takes, who owns it after launch, who signs off on go-live. They
+// earn no score; the debrief says which ones the player learned and which a delivery lead would still ask.
+function deliveryBlock(sc, R) {
+  const ds = sc.delivery || []; if (!ds.length) return '';
+  const got = new Set(R.log.filter(l => l.kind === 'delivery').map(l => l.id));
+  const rows = ds.map(d => { const ok = got.has(d.id), c = person(sc, d.holder); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You asked' : 'Not asked'} · ${esc(d.label)} · ${esc(c.name)}, ${esc(c.role)}</div>${ok ? esc(d.text) : `<div class="mute">A question that finds it: "${esc(d.triggers[0].replace(/^./, x => x.toUpperCase()))}?"</div>`}</div>`; }).join('');
+  return `<h2>Delivery</h2><p class="mute">These cost no question and earn no score, but a real engagement stalls without them. You asked about ${got.size} of ${ds.length}.</p>${rows}`;
+}
+
 const vcls = v => /hire/i.test(v) && !/lean/i.test(v) ? 'good' : /no/i.test(v) ? 'bad' : 'mid';
 const bar = v => `<span class="bar4" aria-hidden="true"><i class="${v >= 3 ? '' : v >= 2.25 ? 'mid' : 'low'}" data-w="${(v / 4 * 100).toFixed(1)}"></i></span>`;
 export function scrDebrief(C) {
@@ -580,6 +590,7 @@ export function scrDebrief(C) {
   if (rev >= 2) {
     h += `<div class="frame sec"><h2>Facts</h2>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + sc.facts.map(f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; }).join('');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
+    h += deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += `<h2>A strong path</h2>` + disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : '');
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2;
     if (fired.length || c2r) h += `<h2>Mid-round changes</h2>` + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');

@@ -424,6 +424,22 @@ hidden:
     tests:
     - SD3
     - SD4
+  delivery:
+    sponsor:
+      holder: laura
+      text: Corvane is paying for the review, so it comes out of my legal budget. I've told my CFO it has to cost less
+        than last time.
+    data_access:
+      holder: pete
+      text: The documents are already in our review platform. Using a model on them needs the client's written approval
+        and our security team's review, about two weeks.
+    owner:
+      holder: pete
+      text: My eDiscovery team would run it and keep the logs. Daniel's group owns the privilege calls.
+    go_live:
+      holder: helen
+      text: I sign off on what we produce to the court, and so does Laura for the client. We'd want the method written
+        down in case the other side challenges it.
 answer_key:
   problem_statement: Make the court-ordered production in 10 weeks within the $1.2M budget, with privilege protected
     and privilege logs delivered within 14 days of each production.

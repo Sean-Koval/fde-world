@@ -30,6 +30,33 @@ try:
 except FileNotFoundError:
     HAND = {}
 
+# Delivery facts (added Dec 17): who pays, how long data access takes, who owns it after launch, who signs off on
+# go-live. Every scenario has the same four topics with fixed questions; the YAML gives who holds each and what they
+# say. They answer real questions a delivery lead asks, cost no question and earn no discovery score.
+DELIVERY = [
+    ('sponsor', 'who pays for it', ['who sponsors this project', 'whose budget pays for this', 'who is paying for this project'],
+     [' sponsors this', ' sponsors the project', ' project sponsor', ' executive sponsor', ' budget', ' paying for',
+      ' pays for', ' funding', ' funded']),
+    ('data_access', 'how long data access takes', ['how long data access takes', 'when we can get a test copy of the data',
+                                                   'when we could get access to the data'],
+     [' data access', ' access to the data', ' access to your data', ' get access', ' getting access', ' test copy',
+      ' sandbox', ' lead time', ' provision']),
+    ('owner', 'who owns it after launch', ['who owns it after launch', 'who maintains it once it is live',
+                                           'who is on call when it breaks'],
+     [' after launch', ' after it launch', ' once it is live', ' once it\'s live', ' after go live', ' maintain',
+      ' on call', ' own it ', ' own it?', ' owns it', ' long term', ' support it']),
+    ('go_live', 'who signs off on go-live', ['who signs off before it goes live', 'who approves the go-live',
+                                             'what you need to see before launch'],
+     [' sign off', ' signs off', ' sign-off', ' go live', ' go-live', ' goes live', ' green light', ' before launch',
+      ' approves the launch', ' final say']),
+]
+# Phrases that only a delivery question uses: these win over a fact's keywords from the same person.
+# Mirrored in game/src/core/referee.js (DELIVERY_STRONG).
+DELIVERY_STRONG = [' sponsors this', ' sponsors the project', ' project sponsor', ' executive sponsor', ' whose budget',
+                   ' paying for this', ' data access take', ' data access approv', ' access to the data',
+                   ' access to your data', ' test copy', ' after launch', ' once it is live', " once it's live",
+                   ' on call when', ' go-live', ' go live', ' goes live', ' before launch']
+
 # ------------------------------------------------------------------ text helpers (mirror core/text.js)
 
 def norm(s):
@@ -85,6 +112,10 @@ def ref(sc, q, who, found):
     if is_pitch(q):
         return ('pitch', None)
     mine = [f for f in sc['facts'] if f['holder'] == who]
+    if has(DELIVERY_STRONG, t):
+        for d in sc.get('delivery') or []:
+            if d['holder'] == who and has(d.get('kw'), t):
+                return ('delivery', d['id'])
     for f in mine:
         fu = f.get('follow_up')
         if fu and f['id'] in found and has(fu.get('kw'), t):
@@ -97,6 +128,9 @@ def ref(sc, q, who, found):
         p = f.get('partial')
         if p and (has(p.get('kw'), t) or (has(f.get('kw'), t) and not reqs_met(f, found))):
             return ('partial', f['id'])
+    for d in sc.get('delivery') or []:
+        if d['holder'] == who and has(d.get('kw'), t):
+            return ('delivery', d['id'])
     c = next(c for c in sc['cast'] if c['id'] == who)
     for r in c.get('red_herrings') or []:
         if has(r.get('kw'), t):
@@ -104,6 +138,9 @@ def ref(sc, q, who, found):
     for f in sc['facts']:
         if f['holder'] != who and has(f.get('kw'), t):
             return ('redirect', f['holder'])
+    for d in sc.get('delivery') or []:
+        if d['holder'] != who and has(d.get('kw'), t):
+            return ('redirect', d['holder'])
     if re.search(BROAD, t.strip()) or words(t) < 4:
         return ('broad', None)
     return ('vague', None)
@@ -369,6 +406,24 @@ def build_curve2(c2, cast):
             'teammate_probe': c2['teammate_probe'], 'recovery_re': jsre(c2['recovery_re']),
             'blocked_re': jsre(c2['blocked_re']) if c2.get('blocked_re') else ''}
 
+def build_delivery(d, cast, sid):
+    if not d:
+        return []
+    ids = {c['id'] for c in cast}
+    out = []
+    for topic, label, trig, kw in DELIVERY:
+        x = d.get(topic)
+        if not x:
+            continue
+        if x.get('holder') not in ids:
+            raise SystemExit(f'{sid}: delivery.{topic} holder {x.get("holder")} is not in the cast')
+        out.append({'id': 'D_' + topic, 'topic': topic, 'label': label, 'holder': x['holder'], 'text': x['text'],
+                    'triggers': list(trig), 'kw': list(kw)})
+    extra = set(d) - {t[0] for t in DELIVERY}
+    if extra:
+        raise SystemExit(f'{sid}: unknown delivery topics {sorted(extra)}')
+    return out
+
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']
     sid = Y['id']
@@ -439,7 +494,8 @@ def build_base(Y, idx):
         'sample': bool(ixe.get('sample')), 'quality': 'auto', 'weak_areas': Y.get('weak_areas') or [],
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
-        'cast': cast, 'facts': facts, 'hint': hid.get('hint'), 'shifts': shifts,
+        'cast': cast, 'facts': facts, 'delivery': build_delivery(hid.get('delivery'), cast, sid), 'hint': hid.get('hint'),
+        'shifts': shifts,
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
                       'good_recovery': cb.get('good_recovery', ''), 'ripple': cb.get('ripple', ''),
                       'weak_recoveries': cb.get('weak_recoveries') or [], 'teammate_probe': cb.get('teammate_probe', ''),
@@ -483,6 +539,10 @@ def make_cases(sc):
                               'src': 'herring'})
         for g in GENERIC_Q:
             cases.append({'who': c['id'], 'q': g, 'found': [], 'want': ['broad', None], 'src': 'generic'})
+    for d in sc.get('delivery') or []:
+        for t in d['triggers']:
+            cases.append({'who': d['holder'], 'q': trig_q(t), 'found': [], 'want': ['delivery', d['id']],
+                          'src': 'delivery'})
     disc = sc.get('discovery') or {}
     for st in disc.get('ideal_path') or []:
         hit = str(st.get('hits', ''))

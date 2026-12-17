@@ -148,6 +148,14 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   if (shots) await shot(page, `${shots}-1-brief`);
   await dock(page, 0); await waitScr(page, 'discovery');
   const qs = kind === 'strong' ? strongQs(sc) : weakQs(sc);
+  const dOwner = (sc.delivery || []).find(d => d.topic === 'owner');
+  if (kind === 'strong' && dOwner && !claude) { // scripted only: the mocked Claude referee earns the first unfound fact
+    // A delivery question gets its answer and costs no question.
+    const b0 = (await R(page)).budget;
+    await askUI(page, dOwner.holder, 'Who owns it after launch?', false);
+    const d = await page.evaluate(() => { const l = window.__round.R.log.at(-1); return { kind: l.kind, free: !!l.free, budget: window.__round.R.budget }; });
+    check(d.kind === 'delivery' && d.free && d.budget === b0, `${sid}: delivery question answered for free (${d.kind}, budget ${b0} -> ${d.budget})`);
+  }
   let k = 0;
   for (const [who, q, id] of qs) {
     const st = await R(page);
@@ -225,6 +233,10 @@ async function playUI(page, sid, kind, { shots = '', claude = false } = {}) {
   await sleep(2600);
   if (shots) await shot(page, `${shots}-10-verdict`);
   for (let i = 0; i < 4; i++) { await dock(page, 0); await sleep(120); }
+  if (sc.delivery && sc.delivery.length) {
+    const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });
+    check(/You asked about [0-4] of 4/.test(dl) && (kind !== 'strong' || claude || /about 1 of 4/.test(dl)), `${sid} ${kind}: debrief lists delivery questions (${dl.slice(-22)})`);
+  }
   const correct = await page.evaluate(() => window.__round.sc.ship.correct);
   const shipOrder = await page.evaluate(() => window.__round.R.shipOrder);
   await click(page, `[data-o="${correct}"]`); await sleep(80);

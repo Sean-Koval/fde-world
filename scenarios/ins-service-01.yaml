@@ -403,6 +403,22 @@ hidden:
       unusual status lookups to the Fraud team.
     tests:
     - SD4
+  delivery:
+    sponsor:
+      holder: rachel
+      text: It's my budget. The board approved it as part of our cost plan, and I report progress to them every quarter.
+    data_access:
+      holder: frank
+      text: Our policy admin system is old. IT says a test copy of service requests takes about a month, and they can only
+        give read access for now.
+    owner:
+      holder: frank
+      text: My service team would own it day to day. IT supports the policy system, and they're stretched, so anything
+        new needs a clear owner on my side.
+    go_live:
+      holder: ellen
+      text: Compliance signs off before any customer-facing change, and some states require notice. For money movement
+        I'd want the fraud team's sign-off too.
 answer_key:
   problem_statement: Answer status questions the same day instead of a median of 3 business days (first reported
     as a 5-day average), without opening a new path for account takeover.

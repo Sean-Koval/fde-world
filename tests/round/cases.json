@@ -1186,6 +1186,126 @@
     "src": "generic"
    },
    {
+    "who": "greg",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "greg",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "greg",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "dwayne",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "dwayne",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "dwayne",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "sofia",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "sofia",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "sofia",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "dwayne",
     "q": "Of the 9,000 invoices a month, how many does someone on your team have to touch by hand?",
     "found": [],
@@ -2137,6 +2257,126 @@
     "src": "generic"
    },
    {
+    "who": "teresa",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "teresa",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "teresa",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lukas",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ruth",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ruth",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ruth",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "andre",
     "q": "What kinds of disputes do you get, and why do cases come back a second time?",
     "found": [],
@@ -3039,6 +3279,126 @@
      null
     ],
     "src": "generic"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
    },
    {
     "who": "renee",
@@ -4073,6 +4433,126 @@
     "src": "generic"
    },
    {
+    "who": "michelle",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "michelle",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "michelle",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "victor",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "victor",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "victor",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "victor",
     "q": "Does compliance review follow-ups, how long does it take, and how many get bounced?",
     "found": [],
@@ -5058,6 +5538,126 @@
    },
    {
     "who": "greg",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "greg",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "greg",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ken",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ken",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ken",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "aisha",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "aisha",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "aisha",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "greg",
     "q": "Where do you think the time goes on a slow request?",
     "found": [],
     "want": [
@@ -6009,6 +6609,126 @@
     "src": "generic"
    },
    {
+    "who": "paul",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "paul",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "paul",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "carla",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "carla",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "carla",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "paul",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "paul",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "paul",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "carla",
     "q": "What's wrong with requests when they first land, before clinical review starts?",
     "found": [],
@@ -6815,6 +7535,126 @@
      null
     ],
     "src": "generic"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "kevin",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
    },
    {
     "who": "grace",
@@ -7915,6 +8755,126 @@
     "src": "generic"
    },
    {
+    "who": "alan",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "alan",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "alan",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "karen",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "mei",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "mei",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "mei",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "luis",
     "q": "Can you pull up the denial reason report? What share of denials comes from each cause?",
     "found": [],
@@ -8900,6 +9860,126 @@
    },
    {
     "who": "diane",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marco",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "okafor",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
     "q": "Of the patients you flag as eligible today, how many get contacted?",
     "found": [],
     "want": [
@@ -9831,6 +10911,126 @@
      null
     ],
     "src": "generic"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "tom",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wen",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ana",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ana",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ana",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
    },
    {
     "who": "dana",
@@ -10855,6 +12055,126 @@
      null
     ],
     "src": "generic"
+   },
+   {
+    "who": "rachel",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rachel",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rachel",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "frank",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ellen",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ellen",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ellen",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
    },
    {
     "who": "frank",
@@ -11923,6 +13243,126 @@
     "src": "generic"
    },
    {
+    "who": "linda",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "linda",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "linda",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "anika",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "anika",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "anika",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joel",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joel",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joel",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "marcus",
     "q": "Are there recoverable claims that never get referred to your team?",
     "found": [],
@@ -12915,6 +14355,126 @@
     "src": "generic"
    },
    {
+    "who": "diane",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "olga",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "olga",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "olga",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "raj",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "raj",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "raj",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "diane",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "raj",
     "q": "How does an underwriter decide what to open next, and how many submissions get no answer?",
     "found": [],
@@ -13693,6 +15253,126 @@
      null
     ],
     "src": "generic"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "elena",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
    },
    {
     "who": "theo",
@@ -14801,6 +16481,126 @@
     "src": "generic"
    },
    {
+    "who": "laura",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "laura",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "laura",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "helen",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "helen",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "helen",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
     "who": "helen",
     "q": "Why all 2.1 million? Where do you see the cost going?",
     "found": [],
@@ -14855,8 +16655,8 @@
  "summary": {
   "fs-ap-01": {
    "quality": "auto",
-   "pass": 113,
-   "cases": 119,
+   "pass": 125,
+   "cases": 131,
    "rate": 95,
    "by": {
     "sample": [
@@ -14883,6 +16683,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      7,
      7
@@ -14895,8 +16699,8 @@
   },
   "fs-dispute-01": {
    "quality": "auto",
-   "pass": 92,
-   "cases": 92,
+   "pass": 104,
+   "cases": 104,
    "rate": 100,
    "by": {
     "sample": [
@@ -14923,6 +16727,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      6,
      6
@@ -14935,8 +16743,8 @@
   },
   "fs-onboard-01": {
    "quality": "tuned",
-   "pass": 86,
-   "cases": 87,
+   "pass": 98,
+   "cases": 99,
    "rate": 99,
    "by": {
     "sample": [
@@ -14963,6 +16771,10 @@
      10,
      10
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -14972,8 +16784,8 @@
   },
   "fs-wealth-01": {
    "quality": "auto",
-   "pass": 100,
-   "cases": 101,
+   "pass": 112,
+   "cases": 113,
    "rate": 99,
    "by": {
     "sample": [
@@ -15000,6 +16812,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      6,
      6
@@ -15012,8 +16828,8 @@
   },
   "gov-records-01": {
    "quality": "auto",
-   "pass": 92,
-   "cases": 95,
+   "pass": 104,
+   "cases": 107,
    "rate": 97,
    "by": {
     "sample": [
@@ -15040,6 +16856,10 @@
      6,
      6
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15052,8 +16872,8 @@
   },
   "hc-priorauth-01": {
    "quality": "auto",
-   "pass": 94,
-   "cases": 94,
+   "pass": 106,
+   "cases": 106,
    "rate": 100,
    "by": {
     "sample": [
@@ -15080,6 +16900,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15092,8 +16916,8 @@
   },
   "hc-refill-01": {
    "quality": "auto",
-   "pass": 79,
-   "cases": 80,
+   "pass": 91,
+   "cases": 92,
    "rate": 99,
    "by": {
     "sample": [
@@ -15120,6 +16944,10 @@
      10,
      10
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      6,
      6
@@ -15132,9 +16960,9 @@
   },
   "hc-revcycle-01": {
    "quality": "auto",
-   "pass": 99,
-   "cases": 106,
-   "rate": 93,
+   "pass": 111,
+   "cases": 118,
+   "rate": 94,
    "by": {
     "sample": [
      17,
@@ -15160,6 +16988,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      6,
      6
@@ -15172,8 +17004,8 @@
   },
   "hc-trials-01": {
    "quality": "auto",
-   "pass": 95,
-   "cases": 95,
+   "pass": 107,
+   "cases": 107,
    "rate": 100,
    "by": {
     "sample": [
@@ -15200,6 +17032,10 @@
      6,
      6
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15212,8 +17048,8 @@
   },
   "ins-claims-00": {
    "quality": "tuned",
-   "pass": 92,
-   "cases": 92,
+   "pass": 104,
+   "cases": 104,
    "rate": 100,
    "by": {
     "sample": [
@@ -15240,6 +17076,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15249,9 +17089,9 @@
   },
   "ins-service-01": {
    "quality": "auto",
-   "pass": 94,
-   "cases": 100,
-   "rate": 94,
+   "pass": 106,
+   "cases": 112,
+   "rate": 95,
    "by": {
     "sample": [
      12,
@@ -15277,6 +17117,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      6
@@ -15289,8 +17133,8 @@
   },
   "ins-subro-01": {
    "quality": "auto",
-   "pass": 101,
-   "cases": 104,
+   "pass": 113,
+   "cases": 116,
    "rate": 97,
    "by": {
     "sample": [
@@ -15317,6 +17161,10 @@
      20,
      20
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15329,8 +17177,8 @@
   },
   "ins-uw-01": {
    "quality": "auto",
-   "pass": 94,
-   "cases": 97,
+   "pass": 106,
+   "cases": 109,
    "rate": 97,
    "by": {
     "sample": [
@@ -15357,6 +17205,10 @@
      8,
      8
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15369,8 +17221,8 @@
   },
   "legal-nda-01": {
    "quality": "auto",
-   "pass": 75,
-   "cases": 76,
+   "pass": 87,
+   "cases": 88,
    "rate": 99,
    "by": {
     "sample": [
@@ -15397,6 +17249,10 @@
      10,
      10
     ],
+    "delivery": [
+     12,
+     12
+    ],
     "ideal_path": [
      5,
      5
@@ -15409,8 +17265,8 @@
   },
   "legal-priv-01": {
    "quality": "auto",
-   "pass": 103,
-   "cases": 106,
+   "pass": 115,
+   "cases": 118,
    "rate": 97,
    "by": {
     "sample": [
@@ -15436,6 +17292,10 @@
     "herring": [
      8,
      8
+    ],
+    "delivery": [
+     12,
+     12
     ],
     "ideal_path": [
      5,

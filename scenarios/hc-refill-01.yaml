@@ -264,6 +264,23 @@ hidden:
     tests:
     - DC3
     - SD5
+  delivery:
+    sponsor:
+      holder: grace
+      text: Nursing is paying for it, out of what we spend on overtime. Our chief medical officer approved a three-month
+        pilot.
+    data_access:
+      holder: kevin
+      text: The portal vendor can give us an export of past messages, but legal has to approve a data agreement first.
+        Last time that took about a month.
+    owner:
+      holder: kevin
+      text: Practice operations would own it once it's running. We don't have engineers, so the portal vendor would handle
+        anything technical.
+    go_live:
+      holder: grace
+      text: I sign off on anything that answers patients, together with our chief medical officer. We'd want to see it
+        on past messages first, with nurses checking every answer.
 answer_key:
   problem_statement: Cut the median time to complete routine refill requests from 3.5 days to 1 day, and get every
     red-flag message to a clinician within 1 hour.

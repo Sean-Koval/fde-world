@@ -39,6 +39,7 @@ function elabText(sc, R, ref, c) {
     case 'fact': { const f = factOf(sc, ref.id); return `That's really the whole of it from my side. ${f.short}`; }
     case 'follow': return "That's all the detail I have on it, honestly.";
     case 'herring': return "That's about all I know about it, honestly.";
+    case 'delivery': return "That's the whole picture from my side. The details would come later, once there's a plan to approve.";
     case 'redirect': { const o = sc.cast.find(x => x.id === ref.redirect); return o ? `Like I said, that's more ${firstName(o.name)}'s area than mine.` : c.redirect_line || "Like I said, that's not really my area."; }
     case 'pitch': return "I'm not sure what more to say about it. What problem are you trying to solve for us?";
     case 'broad': case 'vague': default: return 'I was speaking generally there. Pick one part of how it works and I can be specific.';
@@ -47,19 +48,34 @@ function elabText(sc, R, ref, c) {
 
 // Keyword pass: the hand-tuned and compiled keyword lists, exactly as tools/compile_scenarios.py's ref() reads them.
 // Returns null when nothing matched.
+// Delivery facts (sponsor, data access, owner after launch, go-live sign-off): plain answers that cost no question
+// and earn no discovery score. Phrases only a delivery question uses win over a fact's keywords. Mirrors
+// tools/compile_scenarios.py DELIVERY_STRONG.
+const DELIVERY_STRONG = [' sponsors this', ' sponsors the project', ' project sponsor', ' executive sponsor', ' whose budget',
+  ' paying for this', ' data access take', ' data access approv', ' access to the data', ' access to your data',
+  ' test copy', ' after launch', ' once it is live', " once it's live", ' on call when', ' go-live', ' go live',
+  ' goes live', ' before launch'];
+const myDelivery = (sc, who, t) => (sc.delivery || []).find(d => d.holder === who && has(d.kw, t));
+export const deliveryOf = (sc, id) => (sc.delivery || []).find(d => d.id === id);
+
 function keywordRef(sc, R, t, who) {
   const mineF = sc.facts.filter(f => f.holder === who);
+  if (has(DELIVERY_STRONG, t)) { const d = myDelivery(sc, who, t); if (d) return { kind: 'delivery', id: d.id, hits: [] }; }
   const fu = mineF.find(f => f.follow_up && R.found.includes(f.id) && has(f.follow_up.kw, t));
   if (fu) return { kind: 'follow', id: fu.id, hits: [fu.id + '+'] };
   const full = mineF.filter(f => has(f.kw, t) && reqsMet(f, R.found));
   if (full.length) { full.sort((a, b) => (R.found.includes(a.id) ? 1 : 0) - (R.found.includes(b.id) ? 1 : 0)); return { kind: 'fact', id: full[0].id, hits: [full[0].id] }; }
   const part = mineF.find(f => f.partial && (has(f.partial.kw, t) || (has(f.kw, t) && !reqsMet(f, R.found))));
   if (part) return { kind: 'partial', id: part.id, hits: [] };
+  const dl = myDelivery(sc, who, t);
+  if (dl) return { kind: 'delivery', id: dl.id, hits: [] };
   const c = sc.cast.find(c => c.id === who);
   const rh = (c.red_herrings || []).find(r => has(r.kw, t));
   if (rh) return { kind: 'herring', id: rh.id, hits: [] };
   const other = sc.facts.find(f => f.holder !== who && has(f.kw, t));
   if (other) return { kind: 'redirect', redirect: other.holder, hits: [] };
+  const od = (sc.delivery || []).find(d => d.holder !== who && has(d.kw, t));
+  if (od) return { kind: 'redirect', redirect: od.holder, hits: [] };
   return null;
 }
 const followRef = f => ({ kind: 'follow', id: f.id, hits: [f.id + '+'] });
@@ -173,6 +189,7 @@ export function refText(sc, R, ref, who) {
     case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
     case 'herring': return c.red_herrings.find(r => r.id === ref.id).text;
+    case 'delivery': return deliveryOf(sc, ref.id).text;
     case 'redirect': {
       const o = sc.cast.find(x => x.id === ref.redirect); if (!o) return c.redirect_line || c.vague[0];
       const fn = firstName(o.name), where = /^(in|by|at|on|near)\b/.test(o.place || '') ? o.place : 'in ' + (o.place || 'the office');
@@ -194,6 +211,7 @@ export function refereePrompt(sc, R, q, who) {
     if (f.follow_up && R.found.includes(f.id)) lines.push(`- ${f.id}+: follow-up about ${f.follow_up.triggers.join('; ')}`);
   });
   (c.red_herrings || []).forEach(r => lines.push(`- ${r.id}: about ${r.triggers.join('; ')}`));
+  (sc.delivery || []).filter(d => d.holder === who).forEach(d => lines.push(`- ${d.id}: about ${d.label} (${d.triggers.join('; ')})`));
   const others = sc.cast.filter(x => x.id !== who).map(x => `- ${x.id} (${x.name}, ${x.role}): ${sc.facts.filter(f => f.holder === x.id).map(f => f.triggers.join(', ')).join('; ')}`).join('\n');
   return `You are the hidden referee in a training game. The player is a forward deployed engineer interviewing people at a made-up customer. They just asked ${c.name} (${c.role}) a question. Decide what the question earns.
 
@@ -226,6 +244,7 @@ export async function aiRef(sample, sc, R, q, who) {
   const fu = mineF.find(f => f.id + '+' === e && f.follow_up && R.found.includes(f.id)); if (fu) return { kind: 'follow', id: fu.id, hits: [fu.id + '+'] };
   const pa = mineF.find(f => (f.id + '~partial' === e || f.id === e) && f.partial); if (pa) return { kind: 'partial', id: pa.id, hits: [] };
   const rh = (c.red_herrings || []).find(r => r.id === e); if (rh) return { kind: 'herring', id: rh.id, hits: [] };
+  const dl = (sc.delivery || []).find(d => d.id === e && d.holder === who); if (dl) return { kind: 'delivery', id: dl.id, hits: [] };
   if (v.redirect && sc.cast.some(x => x.id === v.redirect && x.id !== who)) return { kind: 'redirect', redirect: v.redirect, hits: [] };
   return { kind: v.broad ? 'broad' : 'vague', hits: [] };
 }
@@ -239,6 +258,7 @@ export function actorPrompt(sc, R, q, who, ref) {
     follow: `You may add this detail now, in your own voice, numbers exactly as written: "${base}"`,
     partial: `The question is too general to earn anything specific. Give only this vague answer, in your own voice, with no new numbers: "${base}"`,
     herring: `Share this, in your own voice, as if it matters to you: "${base}"`,
+    delivery: `Share this practical detail, in your own voice, keeping every number and name exactly as written: "${base}"`,
     pitch: `The player just pitched a solution instead of asking about your work. React like this, with no facts or numbers: "${base}"`,
     broad: `The question is generic. Answer only in the spirit of: "${base}". Invite a narrower question.`,
     vague: `The question does not earn any specific fact. Give a short, friendly non-answer in the spirit of: "${base}". Do not invent numbers, rules, systems or problems.`,
@@ -266,4 +286,4 @@ export async function aiSay(sample, sc, R, q, who, ref, onText) {
 }
 
 // Map a referee result to an office-scene emote state.
-export const speakerState = kind => ({ fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', pitch: 'pitched', redirect: 'redirect' }[kind] || 'talk');
+export const speakerState = kind => ({ fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect' }[kind] || 'talk');
