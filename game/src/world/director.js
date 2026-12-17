@@ -16,7 +16,13 @@ export function initDirector(game, hud) {
     } catch (e) { /* not ready */ }
   };
 
-  bus.on('round:open', async (p) => {
+  // Opening and closing run one at a time, in order, so a quick leave and re-enter can't interleave
+  // (a close finishing after an open used to stop the new office and leave you with no way out).
+  let chain = Promise.resolve();
+  const queue = (f) => (p) => { chain = chain.then(() => f(p)).catch(e => console.warn('[world] director', e)); return chain; };
+
+  bus.on('round:open', queue(async (p) => {
+    world.hud?.gameMenu?.close?.();
     const again = world.mode === 'office' && lastOpen?.scenarioId === p?.scenarioId;
     lastOpen = p;
     world.mode = 'office';
@@ -27,9 +33,9 @@ export function initDirector(game, hud) {
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
     game.scene.start('Office', { ...p, noEntrance: again });
     await hud.iris('open');
-  });
+  }));
 
-  bus.on('round:closed', async ({ scenarioId } = {}) => {
+  bus.on('round:closed', queue(async ({ scenarioId } = {}) => {
     if (world.mode !== 'office') return;
     if (world.look !== 'calm') await hud.iris('close', null, null, 380);
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
@@ -42,7 +48,23 @@ export function initDirector(game, hud) {
     setMusicMode('city');
     await nextFrame();
     await hud.iris('open');
-  });
+  }));
+
+  // Last-resort way out: whatever state the door, office or iris is in, put the player back in the city.
+  bus.on('world:rescue', queue(async ({ scenarioId, placed } = {}) => {
+    if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
+    document.body.classList.remove('in-round');
+    world.paused = false;
+    await refresh();
+    world.mode = 'city';
+    const city = game.scene.getScene('City');
+    if (game.scene.isSleeping('City') || game.scene.isPaused('City')) game.scene.wake('City');
+    if (!placed) city?.returnToDoor?.(scenarioId || lastOpen?.scenarioId);
+    setMusicMode('city');
+    await nextFrame();
+    hud.irisClosed = true; // force it open even if a close was cut short
+    await hud.iris('open');
+  }));
 
   bus.on('world:settings', (s) => {
     const calm = s.look === 'calm';

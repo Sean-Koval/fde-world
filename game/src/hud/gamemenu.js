@@ -84,7 +84,7 @@ export class GameMenu {
     window.addEventListener('keydown', this.onKey, true);
   }
   get isOpen() { return !!this.view; }
-  canOpen() { return world.mode === 'city' && world.look !== 'calm' && !!world.city && !document.body.classList.contains('rd-sheet-open'); }
+  canOpen() { return (world.mode === 'city' || (world.mode === 'transition' && !!world.city?.stuckInDoor?.())) && world.look !== 'calm' && !!world.city && !document.body.classList.contains('rd-sheet-open'); }
   toggle() { if (this.view) this.close(); else this.open(); }
   close() {
     if (!this.view) return;
