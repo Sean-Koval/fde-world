@@ -517,7 +517,11 @@ def build_base(Y, idx):
         shifts.append({'id': s['id'], 'holder': holder, 'phase': phase, 'fires_when': s.get('fires_when', ''),
                        'after_q': int(m.group(1)) if (m and phase == 'discovery') else None, 'text': body,
                        'short': short_of(body, 150), 'changes': s.get('changes', ''),
-                       'good_adjustment': s.get('good_adjustment', ''), 'tests': s.get('tests') or [], 'check_re': ''})
+                       'good_adjustment': s.get('good_adjustment', ''), 'tests': s.get('tests') or [], 'check_re': '',
+                       # News that lands after the problem card locks (phase framing) is answered on the card by default:
+                       # credit needs the card edited so it matches card_re. adjust_on: plan lets the plan or design answer it.
+                       'adjust_on': s.get('adjust_on') or ('card' if phase == 'framing' else 'any'),
+                       'card_re': jsre(s['card_re']) if s.get('card_re') else ''})
     cb = hid['curveball']
     m = re.match(r'^([A-Z][A-Za-z ,&\'-]{2,40}):\s', cb['text'])
     ex = hid['executive']

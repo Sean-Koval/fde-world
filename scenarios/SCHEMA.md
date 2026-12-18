@@ -64,6 +64,12 @@ Changing variables. Each: `{id, phase, fires_when, text, changes, good_adjustmen
 - `changes`: which numbers or constraints are now different.
 - `good_adjustment`: what a 4 does with it.
 - `tests`: subskill ids, all from the scenario's own `subskills` list.
+- `adjust_on` (added Dec 18): where a player answers the news. Default `card` for phase framing: the news lands after
+  the problem card locks, the plan screen lets the player reopen the card, and credit needs the card edited after the
+  lock so the changed fields match `card_re`. `plan` lets the plan, design or explain-back answer it instead (written
+  after the news; the card as locked doesn't count). Other phases default to `any`.
+- `card_re` (framing shifts): the new figures or words a good answer to the news should show, such as the new
+  baseline on the card, or for `adjust_on: plan` the new deadline in the plan. Falls back to the compiled `check_re`.
 
 Tier 2 has one mild shift and no live curveball (the curveball stays drill-only). Tier 3 and 4 have one or two shifts
 plus the curveball. Tier 5 has two, and at least one changes a number the player already wrote down.

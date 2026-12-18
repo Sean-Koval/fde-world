@@ -1,0 +1,66 @@
+// Offers outside a round (resume a saved round, the guided first round) survive the player opening and closing a
+// sheet: the world map, the career page, the menu. Before this, opening any sheet cleared #round and the offer was
+// gone; the guided-round offer is only made once, so a new player who opened the map first never saw it again.
+// Desktop and phone. Needs a built page (npm run build). Usage: node tests/round/pills-ui.mjs [--dist path/to/index.html]
+import puppeteer from 'puppeteer';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = process.argv.includes('--dist') ? path.resolve(process.argv[process.argv.indexOf('--dist') + 1]) : path.join(ROOT, 'game/dist/index.html');
+const URL = 'file://' + DIST;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
+const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+
+for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+  console.log('--- ' + label);
+  const p = await b.newPage(); await p.setViewport(vp);
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.setRequestInterception(true); p.on('request', r => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+  await p.evaluateOnNewDocument(() => {
+    try { if (!sessionStorage.getItem('pills.started')) { sessionStorage.setItem('pills.started', '1'); localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } } catch (e) {}
+  });
+  await p.goto(URL); await p.waitForFunction(() => window.__round && window.__world?.city?.player, { timeout: 20000 }); await sleep(400);
+  const pill = re => p.evaluate(s => [...document.querySelectorAll('#round .rd-pill')].some(x => new RegExp(s).test(x.textContent)), re);
+  const sheet = () => p.evaluate(() => window.__round.sheet);
+
+  // 1. The guided-round offer stays through the world map, the career page and the menu, closed each way.
+  check(await pill('Sam, a senior FDE'), 'first launch offers a guided round');
+  await p.evaluate(() => window.__round.worldMap()); await sleep(250);
+  check((await sheet()) === 'worldmap', 'the world map opens');
+  check(await pill('Sam, a senior FDE'), 'the guided-round offer is still there under the world map');
+  await p.evaluate(() => window.__round.closeSheet()); await sleep(250);
+  check(await pill('Sam, a senior FDE'), 'closing the world map keeps the guided-round offer');
+  await p.evaluate(() => window.__round.progress()); await sleep(250);
+  await p.evaluate(() => window.__round.career('badges')); await sleep(250);
+  check(/career/.test(await sheet()) && await pill('Sam, a senior FDE'), 'switching career tabs keeps the offer');
+  await p.keyboard.press('Escape'); await sleep(250);
+  check(!(await sheet()) && await pill('Sam, a senior FDE'), 'Esc closes the career page and keeps the offer');
+  await p.evaluate(() => window.__round.menu()); await sleep(250);
+  await p.evaluate(() => document.querySelector('.rd-sheet #shX').click()); await sleep(250);
+  check(!(await sheet()) && await pill('Sam, a senior FDE'), 'the Close button on the menu keeps the offer');
+  check(await p.evaluate(() => document.querySelectorAll('#round .rd-sheet').length === 0 && document.querySelectorAll('#round > .rd-float').length === 1), 'nothing is left behind but the offer');
+  await p.evaluate(() => [...document.querySelectorAll('#round .rd-pill')].find(x => /Sam, a senior FDE/.test(x.textContent)).querySelector('[data-a="x"]').click()); await sleep(200);
+  check(!(await pill('Sam, a senior FDE')), "I'll explore still closes the offer");
+
+  // 2. A saved round's resume offer survives the map, and Resume still restores the round.
+  await p.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' }));
+  await p.waitForFunction(() => window.__round.R && window.__round.R.scr === 'brief', { timeout: 15000 });
+  await p.evaluate(() => { const C = window.__round; C.R.scr = 'discovery'; C.save(true); });
+  await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__round, { timeout: 20000 });
+  const offered = !!(await p.waitForFunction(() => [...document.querySelectorAll('#round .rd-pill')].some(x => /Round in progress/.test(x.textContent)), { timeout: 8000 }).catch(() => null));
+  check(offered, 'reload offers to resume the saved round');
+  await p.evaluate(() => window.__round.worldMap()); await sleep(250);
+  await p.evaluate(() => window.__round.closeSheet()); await sleep(250);
+  check(await pill('Round in progress'), 'opening and closing the world map keeps the resume offer');
+  await p.evaluate(() => [...document.querySelectorAll('#round .rd-pill')].find(x => /Round in progress/.test(x.textContent)).querySelector('[data-a="go"]').click());
+  const back = !!(await p.waitForFunction(() => window.__round.R && window.__round.R.sid === 'fs-onboard-01', { timeout: 8000 }).catch(() => null));
+  check(back, 'Resume still restores the round after the map');
+  check(!errs.length, `no page errors${errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''}`);
+  await p.close();
+}
+await b.close();
+console.log(fails ? `${fails} FAILED` : 'all ok');
+process.exit(fails ? 1 : 0);

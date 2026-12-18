@@ -35,6 +35,8 @@ export function playStrong(sc) {
   for (const f of sc.facts) if (f.follow_up && R.found.includes(f.id) && !R.found.includes(f.id + '+')) ask(sc, R, f.holder, 'Can you tell me about ' + f.follow_up.triggers[0] + '?');
   fireShifts(sc, R, 'framing');
   Object.assign(R.problem, JSON.parse(JSON.stringify(sc.samples.problem_strong)));
+  // The card locked before the framing news; a strong player reopens it and fixes the baseline and target.
+  R.problemAtLock = Object.assign(JSON.parse(JSON.stringify(R.problem)), { base: '', target: '' });
   const pl = sc.samples.plan;
   R.curve = 2; R.planBefore = JSON.parse(JSON.stringify(R.plan)); R.replanSecs = 90;
   R.plan.parts = [...pl.parts, '', '', '', '', ''].slice(0, 5); R.plan.st = [...pl.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); R.plan.slice = pl.slice; R.plan.exit = pl.exit;
@@ -73,6 +75,7 @@ export function playWeak(sc) {
   fireShifts(sc, R, 'framing');
   Object.assign(R.problem, JSON.parse(JSON.stringify(sc.samples.problem_weak)));
   R.refusals = 1; R.problem.problem = 'Make the work faster for everyone.';
+  R.problemAtLock = JSON.parse(JSON.stringify(R.problem)); // never reopens the card
   R.curve = 2; R.replanSecs = 300;
   R.plan.parts = ['Build the full solution', 'Launch to everyone', '', '', '']; R.plan.slice = 'Everything at once'; R.plan.exit = 'It works';
   fireShifts(sc, R, 'decomposition'); fireShifts(sc, R, 'design');

@@ -1,4 +1,5 @@
 // Round state: plain JSON so it can be saved and resumed.
+import { test } from './text.js';
 export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, review: 4, exec: 4, selfgrade: 5, judging: 5, debrief: 5 };
 export const PHNAME = ['Brief', 'Discovery', 'Problem', 'Plan', 'Design', 'Debrief'];
 export const PHMIN = { discovery: 15, framing: 5, plan: 10, design: 15 };
@@ -8,7 +9,7 @@ export function newRound(sc, opts = {}) {
   return {
     v: 2, sid: sc.id, scr: 'brief', act: 0, phase0: 0, budget: sc.brief.question_budget, max: sc.brief.question_budget,
     log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, hints: [], errs: 0, draft: '',
-    problem: {}, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
+    problem: {}, problemAtLock: null, cardEdits: 0, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
     curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '',
     exec: '', self: null, res: null, ship: null, shipOrder: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
@@ -42,6 +43,21 @@ export function fireShifts(sc, R, phase) {
     if (x.phase === phase && !R.found.includes(x.id)) { R.found.push(x.id); R.shiftAt[x.id] = R.act; out.push(x); }
   }
   return out;
+}
+// The problem card as it locked, and what changed on it since (news after the lock can be answered by reopening the card).
+// Returns the changed fields' new text, '' when nothing changed, or null for a round saved before the lock was recorded.
+export function cardEdits(R) {
+  if (!R || !R.problemAtLock) return null;
+  const now = R.problem || {}, was = R.problemAtLock;
+  return Object.keys(now).filter(k => typeof now[k] === 'string' && String(now[k]).trim() !== String(was[k] || '').trim()).map(k => now[k]).join('. ');
+}
+// News after the problem card locks: answered on the card (adjust_on card, the default for framing) or anywhere written after it.
+export function shiftHandled(sc, R, x, later, postNews) {
+  if (x.phase !== 'framing') return test(x.check_re, later);
+  const edits = cardEdits(R);
+  if (edits === null) return test(x.check_re, later);
+  if ((x.adjust_on || 'card') === 'card') return !!edits && test(x.card_re || x.check_re, edits);
+  return test(x.card_re || x.check_re, [postNews, edits].join('. '));
 }
 export const shiftsFor = (sc, R, phases) => (sc.shifts || []).filter(x => phases.includes(x.phase) && R.found.includes(x.id));
 export function designText(d) { return [d.shape, d.flow, d.tools, d.safety, d.evals, d.cost].filter(Boolean).join('. '); }

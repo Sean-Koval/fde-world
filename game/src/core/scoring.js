@@ -1,7 +1,7 @@
 // Scripted checks, the Claude grader prompt, and the blend into a verdict. Ported from v1 (live page) with v2 additions:
 // red flags can be design-only or "absent" checks, facts can require other facts, tier-5 pressure is scored in the exec.
 import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, hasNumber } from './text.js';
-import { designText, person } from './round-state.js';
+import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { scoreEvals, judgeQuestion } from './evals.js';
 import { hintCost, factCredit, hintedFinds } from './hints.js';
@@ -141,7 +141,8 @@ export function score(sc, R, opts = {}) {
   flags.push(...new Set([...planFlags, ...desFlags].map(f => f.label)));
   const fired = (sc.shifts || []).filter(x => R.found.includes(x.id));
   const later = allTxt + '. ' + (R.exec || '');
-  const handled = fired.filter(x => test(x.check_re, later)); const shiftS = fired.length ? 1 + 3 * handled.length / fired.length : null;
+  const postNews = [ptxt, dt, R.exec || ''].join('. '); // written after news that lands when the problem card locks
+  const handled = fired.filter(x => shiftHandled(sc, R, x, later, postNews)); const shiftS = fired.length ? 1 + 3 * handled.length / fired.length : null;
   const comps = [shape, must, safety, cost, fm]; if (speed !== null) comps.push(speed); if (shiftS !== null) comps.push(shiftS); if (rec2 !== null) comps.push(rec2, rec2); // a requirement the customer just added counts double
   out.design = clamp(comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * desFlags.length);
   sub.design = [['the shape', f4(shape)], ['the must-haves', f4(must)], ['safety', f4(safety)], ['the cost math', f4(cost)], ...(speed !== null ? [['how fast it runs', f4(speed)]] : []), ['naming how it breaks and a tradeoff', f4(fm)]];
@@ -152,7 +153,7 @@ export function score(sc, R, opts = {}) {
   const missE = E.parts.filter(x => !x.ok);
   gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);
@@ -189,6 +190,12 @@ export function score(sc, R, opts = {}) {
 // What the player wrote, per dimension: where the grader's evidence quote has to come from. Discovery is the
 // player's own questions; design and evals also take the answers to Sam.
 const str = v => (typeof v === 'string' ? v : '');
+// What the debrief says about news the player didn't answer. Card news (a corrected figure after the problem card locked)
+// points at the card, which the plan screen lets them reopen.
+function newsGap(sc, x) {
+  if (x.phase === 'framing' && (x.adjust_on || 'card') === 'card') return `${firstName(person(sc, x.holder).name)}'s correction came after you locked the problem card, and the card still shows the old figures. Reopen it from the plan screen and fix the baseline and target: ${x.short}`;
+  return `You didn't adjust for the news: ${x.short}`;
+}
 export function saidBy(R) {
   const p = R.problem || {}, pl = R.plan || {}, pb = R.planBefore || {}, d = R.design || {}, pa = (R.probeAns || []).map(str);
   return {

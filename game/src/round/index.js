@@ -410,7 +410,7 @@ function makeController(root) {
       // Outside a round the sheet lives in its own floating host; keep reusing it while the sheet is open.
       const open = $('.rd-float > .rd-sheet', C.root);
       let host = C.shell || (open && open.parentElement);
-      if (!host) { C.root.innerHTML = ''; host = document.createElement('div'); host.className = 'rd rd-float' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : ''); C.root.appendChild(host); }
+      if (!host) { C.clearRoot(); host = document.createElement('div'); host.className = 'rd rd-float' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : ''); C.root.appendChild(host); }
       let sh = $('.rd-sheet', host);
       if (!sh) { sh = document.createElement('div'); sh.className = 'rd-sheet'; host.appendChild(sh); sh.addEventListener('click', e => { if (e.target === sh) C.closeSheet(); }); }
       // A sheet that is already open is updated in place: same pane, same position, no entry animation, so clicking
@@ -434,8 +434,11 @@ function makeController(root) {
       const sh = $('.rd-sheet', C.root); if (sh) sh.remove();
       const fl = $('.rd-float', C.root); if (fl && !$('.rd-pill', fl)) fl.remove();
       const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
-      if (!silent && was && !C.R && !C.locked && SET.look !== 'calm') C.root.innerHTML = '';
+      if (!silent && was && !C.R && !C.locked && SET.look !== 'calm') C.clearRoot();
     },
+    // Outside a round #round holds only floating notes. Clearing it keeps an open offer (resume a saved round, the
+    // guided first round, a drill): opening and closing the map or a sheet must not make an offer vanish for good.
+    clearRoot() { [...C.root.children].forEach(el => { if (!(el.classList.contains('rd-float') && $('.rd-pill', el) && !$('.rd-sheet', el))) el.remove(); }); },
     notebook(tab) {
       if (!C.R) { C.progress(); return; }
       tab = tab || C.nbTab || (C.sc.tier <= 2 || C.R.pins.length ? 'findings' : 'log'); C.nbTab = tab;

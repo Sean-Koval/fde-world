@@ -427,6 +427,7 @@ hidden:
       to 20%. The missed discount goes from about $28,000 to about $48,000 a year.
     good_adjustment: Change the baseline on the card from 30% to 20% and the yearly prize to about $48,000. Keep
       the metric a share, so the 90% target still holds. Add that the week-1 measurement must pull all three plants.
+    card_re: '\b20\s?%|20 percent|48,?000|\$48k|\$?3(\.0)?\s?m\b|three plants|all 3 plants|plant 3'
     tests:
     - DC1
     - EV1
