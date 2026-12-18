@@ -20,7 +20,7 @@
 .rd .wd-item b { font-family: var(--pixel); font-size: 10px; }
 .rd .wd-item .lk { color: #e8c98a; margin-top: 2px; }
 .rd .wd-item .row { margin-top: 6px; }
-.rd .wd-thumb { width: 32px; height: 64px; background: #1f3b2a; border: 1px solid #ffffff22; }
+.rd .wd-thumb { width: 32px; height: 84px; background: #1f3b2a; border: 1px solid #ffffff22; }
 .rd .wd-emotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .rd .wd-emote { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 2px solid #ffffff22; background: #2c2d47; color: inherit; padding: 6px 4px; cursor: pointer; min-height: 44px; }
 .rd .wd-emote:hover, .rd .wd-emote:focus-visible { border-color: var(--gold); }
@@ -31,3 +31,16 @@
 .rd .wd h2 small { font-family: inherit; font-size: 12px; font-weight: normal; }
 .rd .cr-badge .cr-rw { display: block; font-size: 10px; color: #c08ae0; margin-top: 2px; }
 @media (max-width: 420px) { .rd .wd-top { grid-template-columns: 96px 1fr; } .rd .wd-grid { grid-template-columns: 1fr; } }
+
+/* Character art pass: a grassy pedestal under the preview, rarity edges on cards, and a slow shimmer on legendary ones. */
+.rd #wdPreview { background: linear-gradient(#26344f, #1f3b2a 82%); border: 1px solid #ffffff1a; }
+.rd .wd-stage.wd-legend { box-shadow: 0 0 0 2px #f2c14e55 inset, 0 0 14px #f2c14e33; }
+.rd .wd-item.r-rare { border-left-color: #6fb7e8; }
+.rd .wd-item.r-epic { border-left-color: #c08ae0; }
+.rd .wd-item.r-legendary { border-left-color: #f2c14e; position: relative; overflow: hidden; }
+.rd .wd-item.r-legendary::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, #f2c14e2e 50%, transparent 60%); background-size: 260% 100%; animation: wd-shine 4.5s ease-in-out infinite; }
+.rd .wd-item.r-legendary.locked::after { opacity: .5; }
+@keyframes wd-shine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .rd .wd-item.r-legendary::after { animation: none; } }
+.rd .wd-calm .wd-item.r-legendary::after, .rd.wd-calm .wd-item.r-legendary::after { animation: none; }

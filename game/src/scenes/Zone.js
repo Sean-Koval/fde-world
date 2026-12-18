@@ -6,7 +6,7 @@
 // Walking off the way-out edge returns you to the city road you left by.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
-import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
@@ -240,7 +240,7 @@ export class ZoneScene extends Phaser.Scene {
     const key = ensurePlayer(this);
     const { x, y, facing } = typeof this.L.spawn === 'function' ? this.L.spawn(this, this.from) : this.L.spawn;
     const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
-    p.body.setSize(10, 6).setOffset(3, 25);
+    fitFeet(p);
     p.setCollideWorldBounds(true);
     p.play(`${key}_idle_${facing}`);
     this.player = p; this.pkey = key; this.facing = facing;

@@ -37,7 +37,7 @@ export async function peopleSheet(n = 24) {
   const ppl = (await cast()).slice(0, n - 1);
   const specs = [PLAYER_SPEC, ...ppl.map((p) => lookFor(p.id, p.role, { company: p.company }))];
   const cols = 6;
-  const cw = 96 + 8;
+  const cw = COLS.length * 16 + 8;
   const ch = 128 + 14;
   const c = document.createElement('canvas');
   c.width = cols * cw + 8;
@@ -49,7 +49,7 @@ export async function peopleSheet(n = 24) {
     const x = 8 + (i % cols) * cw;
     const y = 8 + Math.floor(i / cols) * ch;
     ctx.fillStyle = '#5e9a46';
-    ctx.fillRect(x - 2, y - 2, 100, 132);
+    ctx.fillRect(x - 2, y - 2, cw - 4, 132);
     ctx.drawImage(drawSpritesheet(s), x, y);
     text(ctx, (s.outfit + ' ' + s.hair).slice(0, 24), x + 48, y + 133, '#1b1726');
   });
@@ -84,7 +84,7 @@ export async function walkStrip() {
   const ppl = (await cast()).slice(0, 2);
   const specs = [PLAYER_SPEC, ...ppl.map((p) => lookFor(p.id, p.role, { company: p.company }))];
   const c = document.createElement('canvas');
-  c.width = specs.length * (6 * 18 + 6);
+  c.width = specs.length * (COLS.length * 18 + 6);
   c.height = 4 * 34 + 2;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#9da2b6';
@@ -92,7 +92,7 @@ export async function walkStrip() {
   specs.forEach((s, si) => {
     const sheet = drawSpritesheet(s);
     DIRS.forEach((d, di) => COLS.forEach((col, ci) => {
-      ctx.drawImage(sheet, ci * 16, di * 32, 16, 32, si * (6 * 18 + 6) + 2 + ci * 18, 1 + di * 34, 16, 32);
+      ctx.drawImage(sheet, ci * 16, di * 32, 16, 32, si * (COLS.length * 18 + 6) + 2 + ci * 18, 1 + di * 34, 16, 32);
     }));
   });
   return { canvas: c };
@@ -209,3 +209,30 @@ export async function scene(night = false) {
 }
 
 window.ART = { peopleSheet, portraitSheet, scene, walkStrip };
+
+// Every badge reward worn by the player: one row per item, the 4 directions x 6 frames side by side.
+export async function wardrobeSheet() {
+  const { dressSheet, wornSpec } = await import('/game/src/art/cosmetics.js');
+  const ITEMS = [['hat', 'beanie'], ['hat', 'headphones'], ['hat', 'cap'], ['hat', 'hardhat'], ['hat', 'crown'], ['face', 'shades'],
+    ['back', 'backpack'], ['back', 'cape'], ['ride', 'skateboard'], ['ride', 'hoverboard'], ['avatar', 'chicken'], ['avatar', 'robot'], ['avatar', 'wizard']];
+  const looks = [{ label: 'base' }, ...ITEMS.map(([slot, id]) => ({ label: id, worn: { [slot]: id } })),
+    { label: 'combo', worn: { hat: 'crown', back: 'cape', ride: 'hoverboard', face: 'shades' } }];
+  const n = COLS.length, RH = 45, DW = n * 17 + 4;
+  const c = document.createElement('canvas');
+  c.width = 4 * DW + 60;
+  c.height = looks.length * RH + 2;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#6aa84f';
+  ctx.fillRect(0, 0, c.width, c.height);
+  looks.forEach((lk, li) => {
+    const w = lk.worn || {};
+    const sheet = dressSheet(drawSpritesheet(wornSpec(PLAYER_SPEC, w)), w);
+    const fh = sheet.height / 4;
+    text(ctx, lk.label.slice(0, 14), 28, li * RH + 22, '#1b1726');
+    DIRS.forEach((d, di) => COLS.forEach((col, ci) => {
+      ctx.drawImage(sheet, ci * 16, di * fh, 16, fh, 58 + di * DW + ci * 17, 1 + li * RH + (42 - fh), 16, fh);
+    }));
+  });
+  return { canvas: c };
+}
+window.ART.wardrobeSheet = wardrobeSheet;

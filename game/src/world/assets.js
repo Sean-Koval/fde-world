@@ -171,20 +171,42 @@ export function playerSheet(w) {
   const base = A.people.drawSpritesheet(spec);
   return dress ? dress(base) : base;
 }
+// Idle: breathe in and out, blink now and then, glance aside once in a while ([column, ms] pairs, ~5 s loop).
+const IDLE_LOOP = [[0, 650], [1, 550], [0, 650], [1, 550], [2, 130], [0, 520], [1, 550], [0, 650], [1, 550], [3, 900], [0, 450], [1, 550]];
+const WALK_FPS = 16;   // 8 frames, two steps: about half a second a stride pair, as before
 export function ensurePerson(scene, key, spec, dress = null) {
   if (!scene.textures.exists(key)) {
     let canvas;
     try { canvas = A.people.drawSpritesheet(spec); } catch (e) { console.warn('[world] drawSpritesheet failed', e); canvas = placeholderPeople.drawSpritesheet(placeholderPeople.lookFor(key)); }
     if (dress) { try { canvas = dress(canvas); } catch (e) { console.warn('[world] dressing the player failed', e); } }
     const tex = scene.textures.addCanvas(key, canvas);
-    for (let d = 0; d < 4; d++) for (let p = 0; p < 6; p++) tex.add(d * 6 + p, 0, p * 16, d * 32, 16, 32);
+    // 12 columns (idle0..3, walk0..7) from people.js, 6 (idle0..1, walk0..3) from the placeholder art.
+    // A sheet with a ride has taller frames (extra rows on top), so read the frame height from the canvas.
+    const cols = Math.max(1, Math.round(canvas.width / 16)), fh = Math.round(canvas.height / 4);
+    for (let d = 0; d < 4; d++) for (let p = 0; p < cols; p++) tex.add(d * cols + p, 0, p * 16, d * fh, 16, fh);
+    tex.customData.cols = cols;
   }
+  const cols = scene.textures.get(key).customData.cols || 6;
   const anims = scene.anims;
   DIRS.forEach((dir, d) => {
-    if (!anims.exists(`${key}_idle_${dir}`)) anims.create({ key: `${key}_idle_${dir}`, frames: [0, 1].map(i => ({ key, frame: d * 6 + i })), frameRate: 2, repeat: -1 });
-    if (!anims.exists(`${key}_walk_${dir}`)) anims.create({ key: `${key}_walk_${dir}`, frames: [2, 3, 4, 5].map(i => ({ key, frame: d * 6 + i })), frameRate: 9, repeat: -1 });
+    const f = i => ({ key, frame: d * cols + i });
+    if (!anims.exists(`${key}_idle_${dir}`)) {
+      if (cols >= 12) anims.create({ key: `${key}_idle_${dir}`, frames: IDLE_LOOP.map(([i, ms]) => ({ ...f(i), duration: ms })), frameRate: 2, repeat: -1 });
+      else anims.create({ key: `${key}_idle_${dir}`, frames: [0, 1].map(f), frameRate: 2, repeat: -1 });
+    }
+    if (!anims.exists(`${key}_walk_${dir}`)) {
+      if (cols >= 12) anims.create({ key: `${key}_walk_${dir}`, frames: [4, 5, 6, 7, 8, 9, 10, 11].map(f), frameRate: WALK_FPS, repeat: -1 });
+      else anims.create({ key: `${key}_walk_${dir}`, frames: [2, 3, 4, 5].map(f), frameRate: 9, repeat: -1 });
+    }
   });
   return key;
+}
+// The walking body sits on the feet: 10x6 at the bottom of the frame, whatever the frame's height.
+export function fitFeet(sprite) {
+  if (!sprite.body) return sprite;
+  const fh = sprite.frame ? sprite.frame.height : 32;
+  sprite.body.setSize(10, 6).setOffset(3, fh - 7);
+  return sprite;
 }
 export { DIRS };
 

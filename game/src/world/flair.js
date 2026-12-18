@@ -4,7 +4,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { world } from './state.js';
-import { ensurePlayer, playerSheet } from './assets.js';
+import { ensurePlayer, playerSheet, fitFeet } from './assets.js';
 import { worn, onWardrobe, EMOTES, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
 import { iconRows, ICON_COLORS } from '../art/cosmetics.js';
 import { makeCanvas } from './util.js';
@@ -93,7 +93,7 @@ export function attachFlair(scene, opts = {}) {
       const p = player(); if (!p || !scene.pkey || mode === 'office') return;
       const key = ensurePlayer(scene); if (key === scene.pkey) return;
       const walking = p.anims && p.anims.currentAnim && /_walk_/.test(p.anims.currentAnim.key);
-      scene.pkey = key; p.setTexture(key, 0); p.play(`${key}_${walking ? 'walk' : 'idle'}_${scene.facing || 'down'}`, true);
+      scene.pkey = key; p.setTexture(key, 0); fitFeet(p); p.play(`${key}_${walking ? 'walk' : 'idle'}_${scene.facing || 'down'}`, true);
     }
     build();
   };
@@ -108,13 +108,34 @@ export function attachFlair(scene, opts = {}) {
       scene.tweens.add({ targets: s, alpha: 0, duration: 1400, ease: 'Quad.easeIn', onComplete: () => s.destroy() });
     } else if (F.trail === 'rainbow') {
       if (F.dist < 2) return; F.dist = 0;
-      const s = scene.add.image(p.x, p.y - 10, 'fx_rainbow').setAlpha(0.95).setDepth(p.depth - 1);
-      scene.tweens.add({ targets: s, alpha: 0, scaleY: 0.6, duration: 700, ease: 'Quad.easeIn', onComplete: () => s.destroy() });
+      // A ribbon with a slow wave in it, thinning as it fades, and now and then a star off the tail.
+      const wave = Math.round(Math.sin(scene.time.now / 160) * 1.5);
+      const s = scene.add.image(p.x, p.y - 10 + wave, 'fx_rainbow').setAlpha(0.95).setDepth(p.depth - 1);
+      scene.tweens.add({ targets: s, alpha: 0, scaleY: 0.5, y: s.y + 2, duration: 760, ease: 'Quad.easeIn', onComplete: () => s.destroy() });
+      if ((F.rb = (F.rb || 0) + 1) % 9 === 0) {
+        const st = scene.add.image(p.x + Phaser.Math.Between(-3, 3), p.y - 10 + Phaser.Math.Between(-4, 4), 'fx_sparkle')
+          .setTint([0xffffff, 0xfbe9a6, 0xb6e1f0][F.rb % 3]).setDepth(p.depth - 0.9).setScale(0.9);
+        scene.tweens.add({ targets: st, alpha: 0, scale: 0.2, y: st.y - 5, duration: 600, onComplete: () => st.destroy() });
+      }
     }
+  };
+
+  // Legendary pieces you wear (crown, hoverboard, wizard) catch the light now and then, so they stand out in a crowd.
+  const GLINT_AT = { crown: [0, -31], hoverboard: [6, -1], wizard: [-6, -30] };
+  const glint = (p, time) => {
+    if (world.reducedMotion || !scene.textures.exists('fx_sparkle')) return;
+    const w = worn(), ids = [w.hat, w.ride, w.avatar].filter(id => GLINT_AT[id]);
+    if (!ids.length || time < (F.nextGlint || 0)) return;
+    F.nextGlint = time + 2600 + Math.random() * 1400;
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    const [ox, oy] = GLINT_AT[id], flip = p.flipX ? -1 : 1;
+    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
+    scene.tweens.add({ targets: g, scale: 1.1, angle: 45, duration: 220, yoyo: true, ease: 'Sine.easeOut', onComplete: () => g.destroy() });
   };
 
   const onUpdate = (time, delta) => {
     const p = player(); if (!p) return;
+    glint(p, time);
     const dx = F.lastX == null ? 0 : p.x - F.lastX, dy = F.lastY == null ? 0 : p.y - F.lastY;
     const step = Math.hypot(dx, dy);
     F.lastX = p.x; F.lastY = p.y; F.dist += step;

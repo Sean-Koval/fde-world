@@ -16,6 +16,7 @@ const JOBS = {
   walk: ['walkStrip()', 'people_walk_8x.png', 8],
   scene: ['scene(false)', 'scene_street_3x.png', 3],
   night: ['scene(true)', 'scene_street_night_3x.png', 3],
+  wardrobe: ['wardrobeSheet()', 'wardrobe_4x.png', 4],
 };
 
 const which = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(JOBS);

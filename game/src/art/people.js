@@ -1,8 +1,9 @@
 // FDE game v2: paper-doll character generator (framework-free, no Phaser).
 //
 //   lookFor(personId, role, opts?) -> spec      deterministic look (plain JSON, safe to store)
-//   drawSpritesheet(spec) -> canvas             96x128: 4 rows (down, left, right, up) x 6 cols
-//                                               (idle0, idle1, walk0, walk1, walk2, walk3), 16x32 frames
+//   drawSpritesheet(spec) -> canvas             192x128: 4 rows (down, left, right, up) x 12 cols
+//                                               (idle0..idle3: rest, settle, blink, glance;
+//                                                walk0..walk7: contact, down, pass, up for each foot), 16x32 frames
 //   drawPortrait(spec, mood) -> canvas          48x48 bust; mood: neutral | talk | think | happy | worried
 //   portraitURL(spec, mood) -> dataURL          cached
 //   PLAYER_SPEC                                 the player's fixed signature look
@@ -14,7 +15,9 @@ import { PALETTE as P } from './palette.js';
 export const FRAME_W = 16;
 export const FRAME_H = 32;
 export const DIRS = ['down', 'left', 'right', 'up'];
-export const COLS = ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3'];
+export const COLS = ['idle0', 'idle1', 'idle2', 'idle3', 'walk0', 'walk1', 'walk2', 'walk3', 'walk4', 'walk5', 'walk6', 'walk7'];
+export const IDLE_COLS = [0, 1, 2, 3];
+export const WALK_COLS = [4, 5, 6, 7, 8, 9, 10, 11];
 export const MOODS = ['neutral', 'talk', 'think', 'happy', 'worried'];
 
 // ------------------------------------------------------------------ ramps ---
@@ -985,83 +988,90 @@ function sleeveLetter(mat, shade) {
   return shade === 3 ? 'd' : shade === 1 ? 'C' : 'c';
 }
 
-// Frame poses. bob: upper-body offset (+ = down). legs: pose id. arms: [left, right] hand offset (down/up)
-// or [near, far] swing for side views (- = forward/towards facing direction).
-const POSE = {
-  idle0: { bob: 0, legs: 'stand', arms: [0, 0] },
-  idle1: { bob: 1, legs: 'stand', arms: [0, 0] },
-  walk0: { bob: 0, legs: 'stepA', arms: [-1, 1], side: [2, -2] },
-  walk1: { bob: -1, legs: 'passA', arms: [0, 0], side: [0, 0] },
-  walk2: { bob: 0, legs: 'stepB', arms: [1, -1], side: [-2, 2] },
-  walk3: { bob: -1, legs: 'passB', arms: [0, 0], side: [0, 0] },
-};
+// Frame poses. bob: upper-body offset (+ = down). lag: the bob a frame earlier (long hair and loose cloth trail it).
+// legs: [left, right] foot offset in front views (+ = nearer the viewer, - = lifted); side: side-view leg shape.
+// arms: [left, right] hand offset in front views; swing: [near, far] side-view arm swing (- = forward).
+// face: '' | 'blink' | 'glance'. phase: walk phase 0..7, or -1 standing.
+const WALK = [
+  { bob: 0, legs: [1, -1], side: 'contactA', arms: [-1, 1], swing: [2, -2] },
+  { bob: 1, legs: [1, -2], side: 'downA', arms: [-1, 1], swing: [1, -1] },
+  { bob: 0, legs: [0, -2], side: 'passA', arms: [0, 0], swing: [0, 0] },
+  { bob: -1, legs: [0, 0], side: 'upA', arms: [0, 0], swing: [-1, 1] },
+  { bob: 0, legs: [-1, 1], side: 'contactB', arms: [1, -1], swing: [-2, 2] },
+  { bob: 1, legs: [-2, 1], side: 'downB', arms: [1, -1], swing: [-1, 1] },
+  { bob: 0, legs: [-2, 0], side: 'passB', arms: [0, 0], swing: [0, 0] },
+  { bob: -1, legs: [0, 0], side: 'upB', arms: [0, 0], swing: [1, -1] },
+];
+const IDLE = [
+  { bob: 0, lag: 1 },
+  { bob: 1, lag: 0 },
+  { bob: 0, lag: 0, face: 'blink' },
+  { bob: 0, lag: 0, face: 'glance' },
+];
+const POSE = {};
+IDLE.forEach((p, i) => { POSE['idle' + i] = { legs: [0, 0], side: 'stand', arms: [0, 0], swing: [0, 0], face: '', phase: -1, ...p }; });
+WALK.forEach((p, i) => { POSE['walk' + i] = { ...p, lag: WALK[(i + 7) % 8].bob, face: '', phase: i }; });
+/** Per column: { bob, lag, phase, face } so overlays (badge rewards) move with the body. */
+export const POSES = COLS.map((c) => { const p = POSE[c]; return { col: c, bob: p.bob, lag: p.lag, phase: p.phase, face: p.face }; });
 
 function drawLegsFront(g, pose, spec, up) {
   const dress = spec.outfit === 'dress';
-  const pant = dress ? ['s', 'S'] : ['p', 'P'];
   const legTop = dress ? 26 : 23;
-  // each leg: x0, base length; forward leg reaches 1px lower, back leg lifts 1px
   const legs = [
-    { x: 5, cols: dress ? 'ss' : 'qpP', dy: 0 },
-    { x: 8, cols: dress ? 'sS' : 'ppP', dy: 0 },
+    { x: dress ? 6 : 5, cols: dress ? 'ss' : 'qpP', dy: pose.legs[0] },
+    { x: dress ? 8 : 8, cols: dress ? 'sS' : 'ppP', dy: pose.legs[1] },
   ];
-  if (dress) {
-    legs[0].x = 6;
-    legs[1].x = 8;
-  }
-  if (pose === 'stepA') { legs[0].dy = 1; legs[1].dy = -2; }
-  if (pose === 'stepB') { legs[0].dy = -2; legs[1].dy = 1; }
-  if (pose === 'passA') { legs[1].dy = -1; }
-  if (pose === 'passB') { legs[0].dy = -1; }
   if (up) { // from behind, the opposite leg leads
     const t = legs[0].dy; legs[0].dy = legs[1].dy; legs[1].dy = t;
   }
   for (const leg of legs) {
-    const bottom = 27 + leg.dy;
+    const bottom = 27 + Math.min(1, leg.dy);
     for (let y = legTop; y <= bottom; y++) {
       for (let i = 0; i < leg.cols.length; i++) {
         let ch = leg.cols[i];
         if (!dress && ch === 'q' && y > legTop + 1) ch = 'p';
+        if (!dress && leg.dy < 0 && y === bottom) ch = 'P'; // a lifted knee: the shin turns into shadow
         g.put(leg.x + i, y, ch);
       }
     }
-    const w = leg.cols.length === 2 ? 2 : 3;
     for (let i = 0; i < 3; i++) {
       const sx = dress ? leg.x - (leg === legs[0] ? 1 : 0) + i : leg.x + i;
-      g.put(sx, bottom + 1, up ? 'F' : (i === 0 ? 'z' : 'f'));
+      // a lifted foot shows its sole; a planted one its toe cap
+      g.put(sx, bottom + 1, up ? 'F' : leg.dy < 0 ? 'F' : (i === 0 ? 'z' : 'f'));
       g.put(sx, bottom + 2, 'F');
     }
-    void w;
-    void pant;
   }
 }
 
-function drawLegsSide(g, pose, spec) {
+// Side-view leg shapes, facing left (forward = smaller x): x of each leg's left column per row y=23..27,
+// foot start x (toe at the left), and how far a leg is lifted off the ground.
+const SIDE_LEGS = {
+  stand: { near: [6, 6, 6, 6, 6], nf: 5 },
+  contactA: { near: [5, 5, 4, 4, 3], nf: 2, far: [7, 8, 8, 9, 9], ff: 9 },
+  downA: { near: [5, 5, 5, 4, 4], nf: 3, far: [7, 7, 8, 8, 8], ff: 8 },
+  passA: { near: [6, 6, 5, 5, 5], nf: 4, far: [7, 7, 7, 7, 7], ff: 6, flift: 1 },
+  upA: { near: [6, 6, 6, 7, 7], nf: 6, far: [6, 6, 5, 5, 4], ff: 3, flift: 1 },
+  contactB: { near: [7, 8, 8, 9, 9], nf: 9, far: [5, 5, 4, 4, 3], ff: 2 },
+  downB: { near: [7, 7, 8, 8, 8], nf: 8, far: [5, 5, 5, 4, 4], ff: 3 },
+  passB: { near: [7, 7, 7, 7, 7], nf: 6, nlift: 1, far: [6, 6, 5, 5, 5], ff: 4 },
+  upB: { near: [6, 6, 5, 5, 4], nf: 3, nlift: 1, far: [6, 6, 6, 7, 7], ff: 6 },
+};
+function drawLegsSide(g, shape, spec) {
   const dress = spec.outfit === 'dress';
   const near = dress ? 's' : 'p';
   const nearS = dress ? 'S' : 'P';
   const far = dress ? 'S' : 'P';
   const top = dress ? 26 : 23;
-  // [x for each row from top..27], foot x0 (toe to the left), lift
-  const shapes = {
-    stand: { near: [6, 6, 6, 6, 6], far: null, nf: 5, lift: 0 },
-    stepA: { near: [5, 5, 4, 4, 3], far: [7, 8, 8, 9, 9], nf: 2, ff: 9, lift: 0 },
-    stepB: { near: [7, 8, 8, 9, 9], far: [5, 5, 4, 4, 3], nf: 9, ff: 2, lift: 0 },
-    passA: { near: [6, 6, 5, 5, 5], far: [7, 7, 7, 7, 7], nf: 4, ff: 6, nlift: 1 },
-    passB: { near: [6, 6, 6, 6, 6], far: [7, 7, 7, 6, 6], nf: 5, ff: 5, flift: 1 },
-  };
-  const s = shapes[pose];
+  const s = SIDE_LEGS[shape] || SIDE_LEGS.stand;
   const rows = (arr) => arr.slice(Math.max(0, top - 23));
   if (s.far) {
-    const fr = rows(s.far);
     const fl = s.flift || 0;
-    fr.forEach((x, i) => { if (top + i <= 27 - fl) { g.put(x, top + i, far); g.put(x + 1, top + i, far); g.put(x + 2, top + i, far); } });
+    rows(s.far).forEach((x, i) => { if (top + i <= 27 - fl) { g.put(x, top + i, far); g.put(x + 1, top + i, far); g.put(x + 2, top + i, far); } });
     const fy = 28 - fl;
     for (let i = 0; i < 4; i++) { g.put(s.ff + i, fy, 'F'); g.put(s.ff + i, fy + 1, 'F'); }
   }
-  const nr = rows(s.near);
   const nl = s.nlift || 0;
-  nr.forEach((x, i) => {
+  rows(s.near).forEach((x, i) => {
     if (top + i <= 27 - nl) { g.put(x, top + i, near); g.put(x + 1, top + i, near); g.put(x + 2, top + i, nearS); }
   });
   const ny = 28 - nl;
@@ -1155,8 +1165,21 @@ function drawAccessoriesBody(g, dir, bob, spec) {
   }
 }
 
-function drawHead(g, dir, bob, spec) {
-  const map = dir === 'left' ? HEAD.left : dir === 'up' ? HEAD.up : HEAD.down;
+// Eyes are the 'k' cells of the head map: a blink leaves only the lower lid line, a glance looks one pixel aside.
+function faceMap(map, face) {
+  if (!face) return map;
+  return map.map((row, j) => {
+    if (!row.includes('k')) return row;
+    if (face === 'blink') return j === 4 ? row.replace(/k/g, 's') : row;
+    const a = row.split('');
+    const out = a.map((c) => (c === 'k' ? 's' : c));
+    a.forEach((c, i) => { if (c === 'k' && i - 1 >= 0) out[i - 1] = 'k'; });
+    return out.join('');
+  });
+}
+
+function drawHead(g, dir, bob, spec, face = '') {
+  const map = faceMap(dir === 'left' ? HEAD.left : dir === 'up' ? HEAD.up : HEAD.down, dir === 'up' ? '' : face);
   g.map(3, 8 + bob, map);
   const acc = spec.acc || [];
   if (acc.includes('beard')) {
@@ -1173,16 +1196,25 @@ function drawHead(g, dir, bob, spec) {
   }
 }
 
-function drawHair(g, dir, bob, spec) {
+// Hair below the chin (row 10 of the map on) trails the head by a frame, so long hair and braids swing.
+const HAIR_LAG_ROW = 10;
+function drawHair(g, dir, bob, spec, lag = bob) {
   const acc = spec.acc || [];
+  const key = dir === 'up' ? 'up' : dir === 'left' ? 'left' : 'down';
   if (acc.includes('headscarf')) {
-    g.map(1, 4 + bob, SCARF[dir === 'up' ? 'up' : dir === 'left' ? 'left' : 'down']);
+    g.map(1, 4 + bob, SCARF[key]);
     return;
   }
   const st = HAIRMAPS[spec.hair] || HAIRMAPS.crop;
-  let m = st[dir === 'up' ? 'up' : dir === 'left' ? 'left' : 'down'];
-  if (typeof m === 'string') m = HAIRMAPS[m][dir === 'up' ? 'up' : dir === 'left' ? 'left' : 'down'];
-  g.map(1, 4 + bob, m);
+  let m = st[key];
+  if (typeof m === 'string') m = HAIRMAPS[m][key];
+  g.map(1, 4 + bob, m.slice(0, HAIR_LAG_ROW));
+  if (m.length > HAIR_LAG_ROW) {
+    const tail = m.slice(HAIR_LAG_ROW);
+    g.map(1, 4 + lag + HAIR_LAG_ROW, tail);
+    // never open a gap between the hair above and the trailing ends
+    if (lag > bob) g.map(1, 4 + bob + HAIR_LAG_ROW, [tail[0]]);
+  }
 }
 
 function frameGrid(spec, dir, col) {
@@ -1191,22 +1223,22 @@ function frameGrid(spec, dir, col) {
   const bob = pose.bob;
   const d = dir === 'right' ? 'left' : dir;
   if (d === 'left') {
-    const sw = pose.side || [0, 0];
+    const sw = pose.swing || [0, 0];
     drawArmSide(g, sw[1], bob, spec, true);    // far arm behind
-    drawLegsSide(g, pose.legs, spec);
+    drawLegsSide(g, pose.side, spec);
     drawTorso(g, d, bob, spec);
     drawAccessoriesBody(g, d, bob, spec);
     drawArmSide(g, sw[0], bob, spec, false);   // near arm in front
   } else {
-    drawLegsFront(g, pose.legs, spec, d === 'up');
+    drawLegsFront(g, pose, spec, d === 'up');
     drawTorso(g, d, bob, spec);
     if (d === 'down') drawAccessoriesBody(g, d, bob, spec);
     const [la, ra] = pose.arms;
     drawArmFront(g, 3, d === 'up' ? ra : la, bob, spec, true);
     drawArmFront(g, 11, d === 'up' ? la : ra, bob, spec, false);
   }
-  drawHead(g, d, bob, spec);
-  drawHair(g, d, bob, spec);
+  drawHead(g, d, bob, spec, pose.face);
+  drawHair(g, d, bob, spec, pose.lag);
   return g;
 }
 
@@ -1220,7 +1252,7 @@ function drawShadow(ctx, ox, oy) {
   ctx.restore();
 }
 
-/** 96x128 spritesheet: rows down, left, right, up; cols idle0, idle1, walk0..walk3. */
+/** 192x128 spritesheet: rows down, left, right, up; cols idle0..idle3, walk0..walk7 (see COLS). */
 export function drawSpritesheet(spec) {
   spec = spec || PLAYER_SPEC;
   const c = makeCanvas(FRAME_W * COLS.length, FRAME_H * DIRS.length);
