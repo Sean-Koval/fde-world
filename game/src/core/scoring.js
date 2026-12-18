@@ -4,7 +4,7 @@ import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, ha
 import { designText, person } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { scoreEvals, judgeQuestion } from './evals.js';
-import { hintCost } from './hints.js';
+import { hintCost, factCredit, hintedFinds } from './hints.js';
 import { groundCheck, groundGap, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
 import { shapeScore, shapeGap } from './shape.js';
@@ -70,7 +70,7 @@ export function score(sc, R, opts = {}) {
   const fname = id => firstName(person(sc, id).name);
   /* discovery */
   const PTS = { critical: 2, trap: 2, important: 1, bonus: 0.5, misbelief: 1 }; let all = 0, got = 0;
-  sc.facts.forEach(f => { all += PTS[f.kind] || 1; if (R.found.includes(f.id)) got += PTS[f.kind] || 1; if (f.follow_up) { all += 0.5; if (R.found.includes(f.id + '+')) got += 0.5; } });
+  sc.facts.forEach(f => { all += PTS[f.kind] || 1; if (R.found.includes(f.id)) got += (PTS[f.kind] || 1) * factCredit(R, f.id); if (f.follow_up) { all += 0.5; if (R.found.includes(f.id + '+')) got += 0.5 * factCredit(R, f.id + '+'); } });
   const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
   const eff = nf ? (q / nf <= 1.5 ? 4 : q / nf <= 2.5 ? 3 : q / nf <= 4 ? 2 : 1) : 1;
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
@@ -80,7 +80,8 @@ export function score(sc, R, opts = {}) {
   sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff)], ['asking before pitching a solution', f4(dia)], ['reaching the hidden risks', f4(reach)]];
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
   const topicLists = R.log.filter(l => l.kind === 'list').length;
-  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : 'Strong coverage. Keep questions to one topic each.';
+  const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
+  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
   const p = R.problem, pt = [p.problem, p.metric].join(' ');
   const notSol = R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
