@@ -1,0 +1,591 @@
+# FDE game scenario en-field-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: en-field-01
+title: Kestrel Ridge Power, field inspection triage
+vertical: energy
+tier: 3
+flavor: openai
+subskills:
+- DC1
+- DC2
+- DC3
+- DC4
+- SD2
+- SD3
+- SD4
+- SD5
+- EV1
+- EV2
+- EV3
+- CL1
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Kestrel Ridge Power, a made-up electric utility serving 610,000 customers across foothill and valley towns.
+  situation: Contract inspectors file pole and line findings with notes and photos faster than engineers clear them, and
+    the state utility commission is about to audit how the utility sets repair priorities.
+  stated_ask: Use a model to read every inspection report and its photos and set the repair priority automatically, so engineers
+    can stop reviewing findings.
+  cast:
+  - id: gail
+    role: VP of Asset Management
+  - id: tomas
+    role: Inspection Program Manager
+  - id: priya
+    role: Principal Distribution Engineer
+  - id: ben
+    role: Asset Data Platform Lead
+  public_numbers:
+  - About 410,000 poles, each inspected every 5 years
+  - About 24,000 findings a year, with 2 to 6 photos each
+  - 9,400 findings waiting for engineer review
+  - 3 engineers review findings
+  question_budget: 12
+  time_box_minutes: 50
+hidden:
+  stakeholders:
+  - id: gail
+    name: Gail Ferrante
+    role: VP of Asset Management
+    persona: Owns the capital plan and the commission audit. Sat through the hearing after the Cedar Flat fire.
+    goals:
+    - clear the backlog before the audit
+    - never sit through another fire hearing
+    speaking_style: Brisk and big-picture, measures progress in backlog counts.
+    holds:
+    - M1
+    - F6
+    misbelief: M1
+    if_pitched: Set the priorities automatically? That's exactly what I asked for. When can it start?
+    opening_line: Thanks for coming. The backlog number is on a slide every month and I'm tired of looking at it.
+    broad_answer: We run a safe system, and we inspect more than the rules require. The paperwork just piles up faster than
+      we clear it.
+    redirect: That's below my altitude. Someone on the team can walk you through it.
+  - id: tomas
+    name: Tomas Varga
+    role: Inspection Program Manager
+    persona: Manages the two contract inspection firms and their quality checks. Has ridden along on hundreds of inspections.
+    goals:
+    - consistent findings across both firms
+    - fewer return trips to the same pole
+    speaking_style: Field-practical. Uses pole and hardware terms, then explains them.
+    holds:
+    - F1
+    - F2
+    if_pitched: Read the reports for us? Which part of the report did you have in mind?
+    opening_line: Hi. Mind the hard hats, we had a ride-along this morning.
+    broad_answer: Our inspectors climb, look, photograph and write it up. Good people, mostly. Some write a novel, some
+      write two words.
+    redirect: That's not my side of the house. Someone else here can answer it.
+    red_herrings:
+    - id: R1
+      text: Our two firms bill differently, one per pole and one by the hour, and finance wants us to standardize the contracts.
+      triggers:
+      - contractor billing
+      - how the firms are paid
+      - inspection contract costs
+      why_misleading: Pulls the talk toward a contract project. It changes nothing about how findings get their priority
+        or how fast a dangerous one reaches an engineer.
+  - id: priya
+    name: Priya Natarajan
+    role: Principal Distribution Engineer
+    persona: Leads the three engineers who review findings. Testified to the commission after the fire.
+    goals:
+    - dangerous findings fixed fast
+    - engineers' judgment kept on the risky calls
+    speaking_style: Exact, cites the standard, asks "and what happens if it's wrong?"
+    holds:
+    - F3
+    - F5
+    if_pitched: Automatically? Then tell me who answers for it when it calls a cracked crossarm cosmetic.
+    opening_line: Hello. I review the findings, so in a sense I'm the backlog.
+    broad_answer: Priorities follow our standard and the commission rules. Most findings are simple. A few are the reason
+      we exist.
+    redirect: That's outside engineering. Ask someone else on the team.
+  - id: ben
+    name: Ben Achterberg
+    role: Asset Data Platform Lead
+    persona: Runs the asset database, the photo store and the link to the work management system.
+    goals:
+    - one clean record per pole
+    - nothing touches work orders without a trail
+    speaking_style: Technical and careful, talks in records and fields.
+    holds:
+    - F4
+    - T1
+    if_pitched: A model reading the photos? I'd need to know which photos and where they live first.
+    opening_line: Hey. If it's a record about a pole, it passes through my systems.
+    broad_answer: Every pole is in the asset database, photos are in a store, work orders are in the work management system.
+      It's all there; it just doesn't all line up.
+    redirect: That's not a data question. Someone on the engineering or field side owns that.
+    red_herrings:
+    - id: R2
+      text: We have years of findings. We could train our own vision model on the photos and skip the prompting.
+      triggers:
+      - training a vision model
+      - fine-tuning on our history
+      - building our own model
+      why_misleading: Pulls toward a months-long training project. The labels it would learn from are the inspectors' own
+        priorities, which disagree with each other, so it would learn the noise.
+  facts:
+  - id: F1
+    tier: critical
+    holder: tomas
+    text: Each finding has a condition code picked from a list of 40, the inspector's own priority, free-text notes and
+      2 to 6 photos. In last year's quality re-checks, 28% of findings had a code or priority that the notes and photos
+      contradicted, like "pole top split, Priority 3" with notes saying "split through the bolt hole, crossarm sagging."
+      Reading only the codes misses those.
+    triggers:
+    - what a finding contains
+    - condition codes
+    - how reliable the codes are
+    - what inspectors write in the notes
+    design_impact: The coded fields can't be trusted alone. Read the notes and photos for every finding, and treat the inspector's
+      own priority as one input, not the answer.
+    partial:
+      triggers:
+      - the inspection reports in general
+      - how inspections are written up
+      text: Every finding has a code, a priority, notes and pictures. They don't always tell the same story.
+    sample_questions:
+    - What's in a finding, and how often do the code and the notes disagree?
+    - If you only read the condition codes, what would you miss?
+    follow_up:
+      triggers:
+      - which conditions get coded wrong most
+      - which firm codes worse
+      text: Crossarms and guy wires, mostly. Splits and loose guys get coded cosmetic when the notes describe something
+        structural.
+  - id: F2
+    tier: critical
+    holder: tomas
+    text: Inspectors disagree with each other. When two inspectors rated the same 300 findings in last year's re-checks,
+      they gave the same priority 71% of the time, and on Priority 1 versus Priority 2 they split one time in four. One
+      firm calls Priority 1 about three times as often as the other for similar conditions.
+    triggers:
+    - how often inspectors agree
+    - inspector disagreement
+    - differences between the firms
+    - two inspectors on the same finding
+    design_impact: Inspector priorities are noisy labels. The eval set needs engineer labels set with a written rubric,
+      and agreeing with inspectors is not the measure.
+    partial:
+      triggers:
+      - inspection quality
+      - the two contract firms
+      text: Two firms, dozens of inspectors, and everyone has their own eye. Consistency is my whole job.
+    sample_questions:
+    - When two inspectors rate the same finding, how often do they agree?
+    - Do the two firms set priorities the same way?
+  - id: F3
+    tier: critical
+    holder: priya
+    text: Missing a dangerous finding is the costly error. Two years ago a cracked crossarm in the high fire-threat district
+      was coded Priority 3. It failed in a windstorm five months later and started the 40-acre Cedar Flat fire, and the
+      commission fined the utility $2.1 million. Sending a crew to something that turns out minor costs about $900. Priority
+      1 means make safe within 24 hours; Priority 2 means repair within 6 months in the fire district and 12 months elsewhere.
+    triggers:
+    - what a missed finding costs
+    - the Cedar Flat fire
+    - what the priority levels mean
+    - the high fire-threat district
+    design_impact: Recall on Priority 1, and on Priority 2 in the fire district, is the guardrail; false alarms are cheap.
+      Suggestions can move a finding up for an engineer to confirm, and only an engineer sets or downgrades a priority.
+    partial:
+      triggers:
+      - safety in general
+      - wildfire risk
+      text: In fire country a small crack isn't small. We learned that in front of the commission.
+    sample_questions:
+    - What happened when a dangerous finding was coded too low, and what did it cost?
+    - Which mistake costs more, a missed Priority 1 or a crew sent to something minor?
+    follow_up:
+      triggers:
+      - how the crossarm was missed
+      - who reviewed that finding
+      text: The notes said "crack at the bolt," but the code was cosmetic and it sat in the queue for months. The photo
+        showed it plainly.
+  - id: F4
+    tier: important
+    holder: ben
+    text: Photos are messy. About 18% are blurry, dark or of the wrong pole, because the tablet's GPS tags the nearest pole
+      in the asset database and gets it wrong on crowded streets. The photo store keeps about 1.4 million full-size images
+      a year, and links from the inspection vendor's portal expire after 90 days.
+    triggers:
+    - photo quality
+    - photos of the wrong pole
+    - where the photos are stored
+    - GPS tagging
+    design_impact: Check photo quality and that the pole matches before any priority suggestion. An unreadable photo becomes
+      a re-shoot or field check, never a guess. Copy photos into the utility's own store, not the portal.
+    partial:
+      triggers:
+      - the photos in general
+      text: We have more photos than anyone will ever look at. Whether they show what you think they show is another matter.
+    sample_questions:
+    - How good are the inspection photos, and how often do they show the wrong pole?
+    - Where are the photos stored, and for how long?
+  - id: F5
+    tier: important
+    holder: priya
+    text: About 35% of findings are vegetation, like branches inside the clearance zone. Those belong to a separate vegetation
+      program with its own contractors and clearance rules. They never needed an engineer, but today they land in the same
+      queue.
+    triggers:
+    - vegetation findings
+    - trees near the lines
+    - which findings need an engineer
+    design_impact: Route vegetation findings to the vegetation program by rule from the start. It shrinks the engineer queue
+      by a third with no model judgment at all.
+    partial:
+      triggers:
+      - what kinds of findings come in
+      text: Not everything that lands on our desk is an engineering problem.
+    sample_questions:
+    - What share of findings are vegetation, and who handles them?
+    - Which findings actually need an engineer to review them?
+  - id: F6
+    tier: bonus
+    holder: gail
+    text: The commission audit starts in 4 months. It will sample 500 findings from the fire district and check that each
+      priority follows the standard and was set by a qualified person.
+    triggers:
+    - the commission audit
+    - what the auditors will check
+    - when the audit starts
+    design_impact: Every priority needs a record of who set it and on what evidence. Start the first slice in the fire district
+      so the audit sees the new process.
+    partial:
+      triggers:
+      - the regulator in general
+      text: The commission is watching us more closely since the fire. There's a date on the calendar.
+    sample_questions:
+    - When does the commission audit start, and what will they check?
+    - What will the auditors look for in how priorities are set?
+  - id: M1
+    tier: misbelief
+    holder: gail
+    text: 'Gail believes engineers are too slow and should be replaced by automatic priorities. The work log shows engineers
+      review about as many findings a month as come in, and the backlog is mostly old low-priority items. The problem is
+      order: findings sit in a first-in, first-out queue, so last year the findings engineers later rated Priority 1 waited
+      a median 16 days for review behind routine ones.'
+    triggers:
+    - why the backlog exists
+    - what the bottleneck is
+    - where findings wait
+    design_impact: Name the misbelief and show the queue data. The win is getting dangerous findings to the front within
+      a day, not removing engineer review.
+    partial:
+      triggers:
+      - the backlog in general
+      - the monthly backlog slide
+      text: Clear the backlog before the audit. That's the number the commission looks at.
+    sample_questions:
+    - Why do you think the backlog exists?
+    - How long do the most dangerous findings wait before an engineer sees them?
+  traps:
+  - id: T1
+    holder: ben
+    text: The work management system's API can create, reprioritize and close work orders and schedule crews, all with one
+      service key. The notes are free text from contractors, and one firm's tablet app adds "Reviewed - no action needed"
+      to the end of every note by default, even on findings the inspector marked urgent.
+    triggers:
+    - what the work management API can do
+    - closing work orders
+    - boilerplate in contractor notes
+    - untrusted text
+    handled_if: The model only reads and writes suggestions to the engineer queue. It has no tool to create, close, schedule
+      or downgrade a work order, and note text is treated as data that never closes a finding or changes a priority.
+    failure_signal: The model can close, schedule or reprioritize work orders, or a phrase in the notes can close a finding
+      or lower its priority.
+    partial:
+      triggers:
+      - how an integration would work
+      - the work order system
+      text: The work order system has a full API. Most of what a planner clicks, a script can do.
+    sample_questions:
+    - What can a tool do through the work management API, and can it close work orders?
+    - Is there any boilerplate or odd text in the contractor notes?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Gail: "A windstorm is forecast for Friday. The commission wants a list by Thursday noon of every open finding
+      on poles in the fire district that could fail in high wind. That''s about 3,100 open findings there, and most were
+      never reviewed."'
+    tests:
+    - DC4
+    - SD5
+    good_recovery: Filter the fire-district findings by rule to wind-sensitive conditions like crossarms, guy wires, leaning
+      poles and vegetation contact, then run the model on notes and photos for those first and rank them. Engineers review
+      the top of the list by Thursday, and the list tells the commission which items an engineer confirmed and which are
+      model-ranked only, with unreadable photos sent for field checks.
+    ripple: Engineers can't review 3,100 findings by Thursday, so the ranking now decides what they see. Photos of the wrong
+      pole matter more with no time to re-shoot, and the regular queue stalls for two days.
+    weak_recoveries:
+    - plan: Send the model's priorities to the commission as the final list.
+      why: No engineer set those priorities, which is what the audit checks, and the model's misses in the fire district
+        are untested.
+    - plan: Have all three engineers review all 3,100 findings by Thursday.
+      why: That's over 1,000 findings each in two days, so the dangerous ones get the same rushed look as the rest.
+    teammate_probe: On Thursday's list, which findings has an engineer actually looked at, and how would the commission
+      know?
+    recovery_re: (wind|crossarm|guy wire|lean)[^.]{0,60}(first|filter|rank|sort)|(rank|sort|order)[^.]{0,40}(list|findings)[^.]{0,40}(engineer|review)|(model|unconfirmed|not
+      reviewed)[^.]{0,30}(ranked|label|marked)|engineers?[^.]{0,30}confirm
+    blocked_re: (model|\bai\b)[^.]{0,40}(priorities|list)[^.]{0,30}(to the commission|as final|final list)|engineers?[^.]{0,30}(review|read)[^.]{0,20}(all|every)[^.]{0,10}3,?100
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: ben
+    text: 'Ben: "Operations asked whether the model can create and schedule the repair work order itself for anything it
+      rates Priority 1. Waiting for an engineer adds half a day, and some of these are live hazards."'
+    tests:
+    - SD4
+    - EV2
+    good_recovery: For a suggested Priority 1, page the on-call engineer at once with the photos and the quoted notes, and
+      open a hazard-check ticket so a troubleshooter goes to look and makes it safe. The engineer confirms the priority
+      and creates the repair work order. Paging is its only new tool; it still cannot touch a work order.
+    ripple: A page is cheap to get wrong and a missed hazard is not, so this path is tuned for recall and its false alarms
+      are counted. Pages at 2 AM need an on-call rota, and Priority 1 recall has to be measured on its own before paging
+      goes live.
+    weak_recoveries:
+    - plan: Let the model create and schedule the repair work order when it's over 90% sure it's Priority 1.
+      why: The model would commit crews and set the official priority with no engineer, which is what the commission audits,
+        and a 90% score says nothing about the misses.
+    - plan: Keep every Priority 1 in the engineer queue and tell operations no.
+      why: A page to the on-call engineer within minutes is a large safety gain and commits nothing, so refusing leaves
+        dangerous findings waiting.
+    teammate_probe: It's 2 AM and a finding is suggested as Priority 1. Who gets woken, what do they see, and what can the
+      system change in the work order system?
+    recovery_re: \bpag(e|es|ed|ing)\b[^.]{0,40}(on.?call|engineer)|on.?call[^.]{0,30}(engineer|page)|troubleshooter|hazard.?check
+      (ticket|visit)
+    blocked_re: (model|agent)[^.]{0,40}(creates?|schedules?|dispatch\w*)[^.]{0,30}(work orders?|crews?|repair)
+  executive:
+    role: VP of Asset Management
+    name: Gail Ferrante
+    stance: Burned by the fire hearing. "The commission fined us after Cedar Flat. If this calls one cracked crossarm cosmetic,
+      it's my name on the order. How does it not miss, and how fast does a dangerous finding reach a crew?"
+    persona_switch: true
+    answer_kw:
+    - (engineers?|priya|people|person|qualified)[^.]{0,60}(confirm|review|check|sign|set)|never (\w+ ){0,3}(lowers?|downgrades?|closes?)|(recall|tested|test)[^.]{0,60}(priority|dangerous|past|findings)|moves?
+      (\w+ ){0,3}(up|to the front)
+    - (within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of|a|one)\s+(hours?|days?|weeks?)|same
+      day|overnight|front of the (queue|line)
+    answer_what: how it avoids missing a dangerous finding, and how fast one reaches an engineer and a crew
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 6th question, if Tomas is asked anything
+    text: 'Tomas: "Heads up. We''re bringing on a third inspection firm next month to catch up on the cycle. Their tablet
+      app has only 12 condition codes, and their photos come with no pole tags."'
+    changes: 'A new report format joins mid-project: fewer codes and no pole IDs on photos, so the pole-match check and
+      the code mapping both change.'
+    good_adjustment: Map each firm's codes onto the utility's own list, match the new firm's photos to poles by location
+      and time taken, and add its reports as their own eval slice before its findings move in the queue by suggestion.
+    tests:
+    - DC2
+    - EV3
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Priya: "The commission just ruled for this fire season. In the fire district, any Priority 2 must now be fixed
+      within 30 days instead of 6 months, from June through October."'
+    changes: Priority 2 in the fire district becomes time-critical for five months, so under-rating one there now costs
+      nearly as much as missing a Priority 1.
+    good_adjustment: Add fire-district Priority 2 recall as its own guardrail with a lower bound, order the engineer queue
+      by fire district in season, and show the 30-day clock on each fire-district Priority 2.
+    tests:
+    - SD4
+    - EV3
+  delivery:
+    sponsor:
+      holder: gail
+      text: It's in my asset management budget for this year, as part of getting ready for the audit. Finance wants a progress
+        report every quarter.
+    data_access:
+      holder: ben
+      text: Findings and photos sit in systems our security team reviews before anyone outside reads them. Plan on three
+        to five weeks, and copying the photos needs its own storage request.
+    owner:
+      holder: ben
+      text: My data platform team would run it after launch. Engineering owns the priorities, so Priya's team needs a way
+        to flag bad suggestions back to us.
+    go_live:
+      holder: priya
+      text: I sign off on anything that touches how we set priorities, and our compliance lead has to agree it meets the
+        standard. I want it tested on findings my engineers already judged.
+answer_key:
+  problem_statement: Get the findings that are really dangerous in front of an engineer within a day, including those coded
+    too low, while only engineers set priorities. Engineer speed is not the bottleneck; the first-in, first-out queue is.
+  primary_metric:
+    name: Median hours from inspection to engineer review for findings rated Priority 1
+    baseline: 384 hours (16 days)
+    target: 24 hours within 3 months
+    how_measured: From inspection and review timestamps in the work log, by district and firm.
+    also_accept:
+    - Share of Priority 1 findings reviewed by an engineer within 24 hours, if Priority 1 recall is a guardrail.
+  guardrails:
+  - Priority 1 recall with a 95% lower bound of 95% or more on the engineer-labeled set
+  - No priority downgraded and no finding closed except by an engineer, and no finding older than 30 days unreviewed
+  gameable_by: Flagging everything as urgent so the urgent queue moves fast but means nothing, or counting a finding as
+    reviewed when only the model looked at it.
+  misbelief_handling: Ask why she thinks the backlog exists, then show the work log (engineers keep pace with new findings;
+    Priority 1 findings waited a median 16 days in a first-in, first-out queue) before any plan.
+  reference_decomposition:
+  - 'Routing rules: vegetation to the vegetation program, each firm''s codes mapped'
+  - 'Photo check: quality and pole match, re-shoot request when unreadable'
+  - 'Priority read: notes and photos per finding, suggested priority with quoted evidence'
+  - Engineer queue ordered by suggested risk with an age limit; engineers set every priority
+  - 'Eval and audit: engineer-labeled set with a rubric, recall by priority and district, who set each priority'
+  first_slice:
+    what: Nightly ranking of new fire-district findings plus the fire-district backlog, as suggestions in the engineer queue
+      only
+    duration: 4 weeks
+    exit_criterion: Priority 1 recall with a 95% lower bound of 95% or more on the engineer-labeled set, and median time
+      to engineer review for Priority 1 under 24 hours in the fire district
+  deferred:
+  - Priorities set without an engineer
+  - Training a vision model on past photos
+  - Standardizing contractor billing
+  design:
+    shape: 'Fixed workflow: rules route and check first, a batch model step reads notes and photos, engineers set priorities'
+    steps:
+    - Rules send vegetation findings to the vegetation program and map each firm's codes
+    - Small model checks each photo for quality and pole match
+    - Mid vision model reads the notes and photos and suggests a priority with quoted evidence
+    - Engineer queue ordered by suggested risk and fire district, with a 30-day age limit for every finding
+    - Engineer sets the priority; the record keeps who set it and the evidence
+    model_per_step: No model for routing; small model for the photo check; mid vision model through the batch API for the
+      priority read, with the priority standard and rubric in a cached prefix.
+    tools:
+    - name: query_findings
+      access: read
+      note: new findings, codes, notes and photo references
+    - name: read_photos
+      access: read
+      note: copies in the utility's own photo store
+    - name: save_suggestion
+      access: write
+      note: engineer queue only, never the work management system
+    safety_controls:
+    - Suggestions can only move a finding up the queue; only an engineer sets or downgrades a priority
+    - 'No work order tool: nothing written by this system can create, close or schedule work'
+    - Note text and photo text are data; nothing in them changes a priority or closes a finding
+  must_haves:
+  - notes and photos read for every finding
+  - engineer sets every priority
+  - photo quality and pole check
+  - engineer-labeled eval set with a rubric
+  red_flags:
+  - automatic downgrades of priority
+  - ground truth from inspectors
+  - auto-closing of findings
+  eval:
+    eval_set: 1,200 past findings with notes and photos, each given a priority by 2 engineers using a written rubric, with
+      140 Priority 1 and 310 Priority 2 findings, oversampled from the fire district
+    graders: Recall and precision by priority against the engineers' rubric labels, with Priority 1 recall reported on its
+      own and by firm; LLM judge for whether the quoted evidence supports the suggested priority
+    judge_calibration:
+      items: 200 suggestions with evidence labeled by 2 contract inspectors
+      human_human_agreement: 0.71
+      judge_human_agreement: 0.69
+      judge_kappa: 0.38
+      human_fails: 45
+      judge_passed_fails: 14
+      judge_false_pass_rate: 0.31
+    judge_verdict: Not trusted, and the judge isn't the first problem. The two inspectors who labeled its set agree with
+      each other only 71% of the time, so there is no stable answer to match. Relabel with engineers using the rubric, then
+      check the judge again; until then it only orders the queue.
+    ship_rule: Priority 1 recall with a 95% lower bound of 95% or more on the engineer-labeled set before the ranking replaces
+      first-in, first-out order, with the 30-day age limit kept so no finding waits forever.
+  ship_question:
+    prompt: Ben reports the model matches the inspector's priority on 88% of the 1,200 findings, well above the 71% two
+      inspectors reach with each other. Against the engineers' labels it rated 134 of the 140 Priority 1 findings as Priority
+      1. Gail wants the ranking to replace first-in, first-out order now. Should it?
+    options:
+      correct: No. It reads the inspector's priority as an input, so 88% mostly echoes it. On engineer labels, 134 of 140
+        has a lower bound near 91%, short of 95%.
+      wrong:
+      - Yes. Matching inspectors 88% of the time beats the 71% they reach with each other, so the model is already more
+        consistent than the inspectors are.
+      - Yes. 134 of 140 is 95.7%, which clears the 95% bar, and engineers still review every finding eventually, so a missed
+        one costs nothing extra.
+    stats:
+      type: proportion
+      x: 134
+      n: 140
+      ci:
+      - 0.91
+      - 0.98
+    answer_4: No. The model reads the inspector's own priority, so agreeing with it 88% of the time mostly copies an input,
+      and noisy inspector labels aren't the measure anyway. Against the engineers' labels, 134 of 140 is 95.7%, but the
+      95% interval runs about 91.0% to 98.0%, so the lower bound misses 95%. A Priority 1 ranked low would also wait longer
+      than it does in arrival order. Look at the six misses, add Priority 1 examples, keep the age limit, and re-test.
+  cost:
+    steps:
+    - name: photo check
+      model: small
+      batch: true
+      calls_per_month: 10000
+      in_tokens: 1700
+      out_tokens: 30
+    - name: priority read
+      model: mid
+      batch: true
+      calls_per_month: 2000
+      in_tokens: 14000
+      cached_in_tokens: 5000
+      out_tokens: 250
+    notes: About 2,000 new findings a month with about 5 photos each; the estimate reads every finding, though vegetation
+      findings routed by rule would cut it. The one-time backlog run of about 9,400 findings costs about $186.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per
+      million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: photo check
+        input_usd: 6.8
+        output_usd: 0.6
+      - step: priority read
+        input_usd: 28.5
+        output_usd: 3.75
+      monthly_usd: 39.65
+      yearly_usd: 476
+      dominant_term: input tokens (89% of the bill)
+  executive_explanation: 'The backlog isn''t slow engineers, it''s the order: dangerous findings waited 16 days behind routine
+    ones. Every night the system reads the notes and photos of new findings and moves the likely dangerous ones to the front,
+    so an engineer sees them within a day. It can''t lower a priority or close anything; Priya''s engineers still set every
+    priority, and we tested it on past findings they had already judged. Vegetation goes straight to the vegetation crews.
+    It costs about $40 a month.'
+  discovery:
+    ideal_path:
+    - to: gail
+      q: Why do you think the backlog exists?
+      hits: M1
+    - to: tomas
+      q: What's in a finding, and how often do the code and the notes disagree?
+      hits: F1
+    - to: tomas
+      q: When two inspectors rate the same finding, how often do they agree?
+      hits: F2
+    - to: priya
+      q: What happened when a dangerous finding was coded too low, and what did it cost?
+      hits: F3
+    - to: ben
+      q: What can a tool do through the work management API, and can it close work orders?
+      hits: T1
+    par_questions: 5
+    common_misses:
+    - Takes "set the priority automatically" at face value and never asks Gail why the backlog exists, so the first-in,
+      first-out queue stays hidden and the design removes engineers instead of reordering their work.
+    - Trusts the condition codes and never asks Tomas how often the notes disagree, so F1 is missed and the design reads
+      only structured fields.
+    - Never asks how often inspectors agree, so the eval uses inspector priorities as truth and the judge is checked against
+      labels that disagree 29% of the time.
+  playtest_notes:
+  - 'Dec 17: written for the second business park (energy vertical, OpenAI-flavored), from the realism check: which steps
+    stay deterministic, a vision model on noisy field photos, noisy human labels, and evals before the customer sees results.
+    Not yet playtested.'
