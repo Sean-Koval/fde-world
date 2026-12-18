@@ -95,7 +95,7 @@ export async function run(assert) {
   ok(JSON.parse(localStorage.getItem('fdeg2.tower')).sorted[1] === true, 'sorted objects are saved');
   loadTower(); ok(TOWER.sorted[1] === true, 'sorted objects survive a reload');
   resetTower(); loadDrills();
-  ok(ZONES.filter(z => z.open).map(z => z.id).sort().join() === 'spire,yard', 'the Spire and the Integration Yard are open');
+  ok(['spire', 'yard', 'docks'].every(id => ZONES.find(z => z.id === id)?.open), 'the Spire, the Integration Yard and the Decomposition Docks are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 
   // every floor builds its answerable questions for many seeds; boss questions never point at a table they don't show

@@ -16,6 +16,7 @@ export const DRILL_KINDS = [
 // Practice that counts on the skill map but isn't a five-minute drill (no Drill it button, no makeDrill).
 export const PRACTICE_KINDS = [
   { id: 'integration', label: 'Integration Yard', skill: 'integration', blurb: 'Wire fictional customer systems together and read their run logs.' },
+  { id: 'decomp', label: 'Decomposition Docks', skill: 'decomp', blurb: 'Load a customer job\'s crates onto the ship: the right ones, in the right order, within the hold.' },
 ];
 export const kindOf = id => DRILL_KINDS.find(k => k.id === id) || PRACTICE_KINDS.find(k => k.id === id) || null;
 
