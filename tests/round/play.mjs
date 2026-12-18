@@ -408,7 +408,7 @@ try {
     const page = await openPage(browser, { label: 'e-calm', settings: { look: 'calm', mode: 'scripted', fast: true, testing: true } });
     await sleep(300);
     const n = await page.evaluate(() => document.querySelectorAll('#round .co-item').length);
-    check(n === 15, `calm look lists all 15 companies (${n})`);
+    check(n === 25, `calm look lists all 25 companies (${n})`);
     check(await page.evaluate(() => document.body.classList.contains('look-calm')), 'calm look sets body.look-calm');
     await shot(page, 'calm-list');
     await click(page, '.co-item[data-id="fs-onboard-01"]'); await waitScr(page, 'brief');
