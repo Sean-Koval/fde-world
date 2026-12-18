@@ -92,8 +92,19 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'house'), 'standing at the Switch House door selects it');
   if (SHOTS) { await sleep(600); await page.screenshot({ path: `/tmp/yard-${vp.name}-door.png` }); }
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.zoneId === 'yard' && !x.iris, 300);
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
+  await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
+  await sleep(250);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await sleep(300);
+  check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'house'), 'out again, at the door');
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(3 * 16, 14 * 16 + 10); }); // off the door, so a key in the games can't walk you back in
+  await page.evaluate(() => window.__bus.emit('hud:yard', {}));
   s = await waitFor(x => x.sheet === 'Integration Yard', 2000);
-  check(s.sheet === 'Integration Yard', 'the door opens the Integration Yard sheet');
+  check(s.sheet === 'Integration Yard', 'the Integration Yard sheet opens');
   check(await page.evaluate(() => document.querySelectorAll('#round [data-game]').length === 2), 'two games to pick from');
   const rank0 = await page.evaluate(() => { const r = document.querySelector('#round .yd-rank'); return { t: r?.textContent || '', bar: !!r?.querySelector('[role="progressbar"]'), steps: r?.querySelectorAll('.yd-rks span').length || 0 }; });
   check(/Yard rank/.test(rank0.t) && /of 36 points/.test(rank0.t) && rank0.bar && rank0.steps === 5, `the Yard shows your rank with a bar to the next one (${rank0.t.replace(/\s+/g, " ").trim().slice(0, 40)})`);
@@ -131,10 +142,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 6. Log Detective, with real mouse clicks or taps (not el.click()), and with Dex's speech bubble up over the sheet
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.dex.stand.x, z.dex.stand.y); });
   await sleep(250);
-  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(250);  // Dex starts talking
-  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.house.door.x, z.house.door.y + 12); });
-  await sleep(250);
-  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  await page.evaluate(() => { const z = window.__world.zone; z.L.interact(z, z.L.spots(z).find(x => x.kind === 'dex')); }); await sleep(250); // Dex starts talking (he stands near the Switch House door)
+  await page.evaluate(() => window.__bus.emit('hud:yard', {}));                        // the Yard's sheet, over his bubble
   await waitFor(x => x.sheet === 'Integration Yard', 2000);
   const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(120); return true; };
   await press('#round [data-game="logs"]'); await sleep(150);

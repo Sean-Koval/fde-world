@@ -95,9 +95,19 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await standAt('({ x: z.hall.door.x, y: z.hall.door.y + 12 })'); await sleep(300);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'hall'), 'standing at the Drafting Hall door selects it');
   if (SHOTS) { await sleep(500); await page.screenshot({ path: `/tmp/works-${vp.name}-door.png` }); }
-  await interact();
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.zoneId === 'works' && !x.iris, 300);
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
+  await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
+  await sleep(250);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await sleep(300);
+  check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'hall'), 'out again, at the door');
+  await page.evaluate(() => window.__bus.emit('hud:works', {}));
   s = await waitFor(x => x.sheet === 'Blueprint Works', 3000);
-  check(s.sheet === 'Blueprint Works', 'the hall door opens the Blueprint Works sheet');
+  check(s.sheet === 'Blueprint Works', 'the Blueprint Works sheet opens');
   const menu = await page.evaluate(() => ({ n: document.querySelectorAll('#round [data-brief]').length, open: document.querySelectorAll('#round [data-brief]:not(:disabled)').length }));
   check(menu.n >= 10 && menu.open === 3, `the menu lists every brief, with level 1 open (${menu.open} of ${menu.n})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-menu.png` });
@@ -167,7 +177,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 7. a curveball lands mid-design (levels 1 to 3 cleared from a save)
   await page.evaluate(() => { const b = {}; ['pinecrest', 'brightkettle', 'northgate', 'fernhill', 'larkspur', 'tidewater', 'cobalt', 'marrow', 'saltmarsh'].forEach(id => { b[id] = { stars: 3, tries: 1 }; }); localStorage.setItem('fdeg2.works', JSON.stringify({ briefs: b })); window.__round.works = null; });
   await closeSheet(); await sleep(150);
-  await standAt('({ x: z.hall.door.x, y: z.hall.door.y + 12 })'); await sleep(250); await interact();
+  await page.evaluate(() => window.__bus.emit('hud:works', {}));
   await waitFor(x => x.sheet === 'Blueprint Works', 3000);
   check(await page.evaluate(() => !document.querySelector('#round [data-brief="juniper"]')?.disabled), 'with levels 1 to 3 done, level 4 is open');
   await press('#round [data-brief="juniper"]');

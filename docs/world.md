@@ -107,6 +107,25 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
    such as "Inc" are dropped first if the sign is still too narrow.
 
+## Business insides (Harbour Master, Drafting Hall, Switch House)
+
+The door of the Docks' Harbour Master's office, the Works' Drafting Hall and the Yard's Switch House takes you into a
+room: the same Zone scene restarted with `room: 'inside'` (`zone:goto {id, room, from}`, `z.goRoom(room, from)`).
+Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`), 26 x 16 tiles, drawn to match the outside (its windows,
+colours and sign), with `fit: true` so the camera zooms in until the room fills the screen. Walk down through the
+doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
+
+- Harbour Master's office: Captain Ines Vale at the desk (talks about the jobs you have cleared), the manifest board
+  (opens the job list, `hud:docks {view:'jobs'}`), the chart table (First Crate, `view:'drill'`) and the harbour log.
+- Drafting Hall: Teo Halden, design lead, the big drafting board (Draft and Test), the incident wall (Find the Break,
+  `hud:works {game:'breaks'}`) and the plan chest (stars per level).
+- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the signal board, the console (the Yard's
+  menu), the patch panel (Wire It Up, `hud:yard {game:'wire'}`), the log printer (Log Detective, `game:'logs'`) and the
+  service log cabinet (Career > Systems).
+
+Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
+out, on desktop and phone.
+
 ## Side zones: Decomposition Docks (south)
 
 Walk off a south road end to enter (`zones.js`, `open: true`); walk off the top edge to come back to the same road.
@@ -114,7 +133,7 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
 
 - Map (40 x 28): grass and a tree line with the path down from the north edge (columns 19 to 21), a stone quay
   (rows 9 to 17), water below with a long pier (columns 20 and 21) and a short one (7 and 8). The Harbour Master's
-  office (west) opens the sheet; the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
+  office (west) is a room you walk into (see "Business insides" above); the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
   to load); a crane stands over the berth. Office, crane and ship use the occluders, so you can walk behind them.
 - Marlo, the dock hand, stands by the long pier with seven lines about decomposition and scoping.
 - The east edge (rows 11 to 15 of the quay path, `HARBOR_PARK` in zone-docks.js) leads to Harbor Park: walk off it
@@ -235,7 +254,7 @@ Walk off a west road end of the city. Files: `game/src/scenes/zone-works.js` (la
 (rules and saved state, no DOM), `game/src/round/works.js` + `works.css` (the sheet, bus `hud:works`).
 Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
 
-- Layout (40 x 28 tiles): a paved campus with the Drafting Hall (door opens the sheet), the Test Rig (a wind tunnel
+- Layout (40 x 28 tiles): a paved campus with the Drafting Hall (a room you walk into, see "Business insides"), the Test Rig (a wind tunnel
   where packets of traffic stream through and now and then one drops; its console opens Find the Break), four blueprint
   tables (one per level, covered until the level opens; star pips show progress) and Wren, the chief draftsperson
   (six lines on AI system design). The way back is the path east; walking off the right edge returns you to the same

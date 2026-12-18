@@ -216,7 +216,7 @@ function drawTables(z) {
 export const WORKS_LAYOUT = {
   exit: 'east',
   signLabel: 'TO THE CITY',
-  spawn: { x: 37 * T, y: 14 * T + 10, facing: 'left' },
+  spawn: (z, from) => from === 'inside' ? { x: HALL.cx, y: HALL.bottom + 14, facing: 'down' } : { x: 37 * T, y: 14 * T + 10, facing: 'left' },
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
@@ -237,12 +237,12 @@ export const WORKS_LAYOUT = {
   },
   update: (z, dt) => updateRig(z, dt),
   refresh(z) { drawTables(z); },
-  hint: touch => touch ? 'Blueprint Works. Tap the Drafting Hall door to design a system. Walk off the right edge to go back.' : 'Blueprint Works. Walk to the Drafting Hall door and press E. Walk off the right edge to go back.',
+  hint: touch => touch ? 'Blueprint Works. Tap the Drafting Hall door to go in and design a system. Walk off the right edge to go back.' : 'Blueprint Works. Walk to the Drafting Hall door and press E to go in. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, { kind: 'wren', door: z.wren.door },
     ...z.tables.map(t => ({ kind: 'table', n: t.n, door: t.door, top: t.top }))],
   info(z, spot) {
     const tap = world.touch;
-    if (spot.kind === 'hall') return { title: 'Drafting Hall', status: worksLine(), cls: 'ok', key: tap ? 'TAP TO ENTER' : 'E / ENTER' };
+    if (spot.kind === 'hall') return { title: 'Drafting Hall', status: worksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'rig') return { title: 'Test Rig', status: WORKS.breaks.tries ? `Find the Break · best ${WORKS.breaks.best} of ${BREAK_N}` : 'Find the Break: which part fails first?', cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
     if (spot.kind === 'wren') return { title: 'Wren, chief draftsperson', status: 'Has notes on system design.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
@@ -250,7 +250,7 @@ export const WORKS_LAYOUT = {
   },
   interact(z, spot) {
     const stop = () => { z.player.body.setVelocity(0, 0); z.target = null; };
-    if (spot.kind === 'hall') { sfx('door'); stop(); bus.emit('hud:works', {}); return; }
+    if (spot.kind === 'hall') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'rig') { sfx('click'); stop(); bus.emit('hud:works', { game: 'breaks' }); return; }
     if (spot.kind === 'wren') { z.talk(z.wren, WREN_LINES, 'works-wren', 'Wren, chief draftsperson'); return; }
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);

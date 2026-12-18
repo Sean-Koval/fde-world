@@ -1,4 +1,4 @@
-// Blueprint Works' sheet (opened from the Drafting Hall door or the Test Rig, bus 'hud:works'): pick a brief, lay out
+// Blueprint Works' sheet (opened inside the Drafting Hall or from the Test Rig, bus 'hud:works'): pick a brief, lay out
 // a system on the drafting board, run traffic through it and see where it breaks; or play Find the Break.
 // Logic lives in core/works.js.
 import './career.css';

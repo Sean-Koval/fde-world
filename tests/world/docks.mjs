@@ -118,8 +118,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'office'), 'standing at the Harbour Master\'s door selects it');
   if (SHOTS) { await sleep(500); await page.screenshot({ path: `/tmp/docks-${vp.name}-door.png` }); }
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  s = await waitFor(x => x.zoneId === 'docks' && !x.iris, 300);
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
+  await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
+  await sleep(250);
+  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await sleep(300);
+  check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'office'), 'out again, at the door');
+  await page.evaluate(() => window.__bus.emit('hud:docks', {}));
   s = await waitFor(x => x.sheet === 'Decomposition Docks', 3000);
-  check(s.sheet === 'Decomposition Docks', 'the door opens the Decomposition Docks sheet');
+  check(s.sheet === 'Decomposition Docks', 'the Decomposition Docks sheet opens');
   check(await page.evaluate(() => document.querySelectorAll('#round [data-go]').length === 2), 'two games to pick from');
 
   // 5. the job list: twelve jobs, only level 1 open

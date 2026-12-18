@@ -62,7 +62,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:learn', p => C.learn(p && p.lesson));
   bus.on('hud:tower', (p) => C.tower(p));
   bus.on('hud:worldmap', () => C.worldMap());
-  bus.on('hud:yard', () => C.yardSheet());
+  bus.on('hud:yard', p => C.yardSheet(p));
   bus.on('hud:docks', p => C.docksSheet(p));
   bus.on('hud:works', p => openWorks(C, p || {}));
   bus.on('hud:setting', p => { if (p && p.k === 'hints' && ['easy', 'hard'].includes(p.v)) C.setSetting('hints', p.v); });
@@ -435,7 +435,7 @@ function makeController(root) {
     career(tab) { openCareer(C, tab); },
     tower(p) { openTower(C, p || {}); },
     worldMap() { openWorldMap(C); },
-    yardSheet() { openYard(C); },
+    yardSheet(p) { openYard(C, p || {}); },
     docksSheet(p) { openDocks(C, p || {}); },
     enter(sid) { C.onEnter(sid); },
     learn(id) { openLearn(C, id); },

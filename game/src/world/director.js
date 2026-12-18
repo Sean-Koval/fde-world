@@ -84,15 +84,16 @@ export function initDirector(game, hud) {
     await hud.iris('open');
   }));
 
-  // Into the Spire, between its floors and back out: the same Zone scene restarted with another floor (0 = outside).
-  bus.on('zone:goto', queue(async ({ id = 'spire', floor = 0, from = null } = {}) => {
+  // Into the Spire, between its floors and back out, or into a zone's business and out: the same Zone scene restarted
+  // with another floor (0 = outside) or room (null = outside).
+  bus.on('zone:goto', queue(async ({ id = 'spire', floor = 0, room = null, from = null } = {}) => {
     if (world.mode !== 'zone') return;
     world.hud?.hidePrompt?.();
     if (world.look !== 'calm') await hud.iris('close', null, null, 260);
     stopZone();
     await nextFrame();
     document.body.classList.add('in-zone');
-    game.scene.start('Zone', { id, floor, from });
+    game.scene.start('Zone', { id, floor, room, from });
     await nextFrame();
     await hud.iris('open', null, null, 360);
   }));

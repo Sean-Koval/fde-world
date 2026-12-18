@@ -170,7 +170,7 @@ function drawWagons(z) {
 export const YARD_LAYOUT = {
   exit: 'west',
   signLabel: 'TO THE CITY',
-  spawn: { x: 3 * T, y: 14 * T + 10, facing: 'right' },
+  spawn: (z, from) => from === 'inside' ? { x: HOUSE.cx, y: HOUSE.bottom + 14, facing: 'down' } : { x: 3 * T, y: 14 * T + 10, facing: 'right' },
   setup: () => loadYard(),
   tile: yardTile,
   props: yardProps,
@@ -184,17 +184,17 @@ export const YARD_LAYOUT = {
     z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5);
   },
   refresh(z) { drawWagons(z); },
-  hint: touch => touch ? 'The Integration Yard. Tap the Switch House door to play. Walk off the left edge to go back.' : 'The Integration Yard. Walk to the Switch House door and press E. Walk off the left edge to go back.',
+  hint: touch => touch ? 'The Integration Yard. Tap the Switch House door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Walk to the Switch House door and press E to go in. Walk off the left edge to go back.',
   spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 30 }, { kind: 'dex', door: z.dex.door }, ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
   info(z, spot) {
     const tap = world.touch;
-    if (spot.kind === 'house') return { title: 'Switch House', status: yardLine(), cls: 'ok', key: tap ? 'TAP TO ENTER' : 'E / ENTER' };
+    if (spot.kind === 'house') return { title: 'Switch House', status: yardLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'dex') return { title: 'Dex, integration engineer', status: 'Knows every system in the yard.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
     return { title: s.name, status: lv ? `${LEVEL_NAMES[lv]} · ${s.kind}` : 'Not met yet', cls: lv ? 'ok' : 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
   },
   interact(z, spot) {
-    if (spot.kind === 'house') { sfx('door'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:yard', {}); return; }
+    if (spot.kind === 'house') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'dex') { z.talk(z.dex, dexLines(), 'yard-dex', 'Dex, yard hand'); return; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
     sfx('blip');
