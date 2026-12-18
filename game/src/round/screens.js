@@ -13,7 +13,7 @@ import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, 
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
 import { speech, readMs } from '../hud/speech.js';
 import { world } from '../world/state.js';
-import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
+import { hintState, nextHint, hintsShown, hintsTaken, hintCost, hintedFinds } from '../core/hints.js';
 import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
 import { SHAPES, shapeOf } from '../core/shape.js';
@@ -597,7 +597,7 @@ export function scrDebrief(C) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
     const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
     const fFound = sc.facts.filter(f => R.found.includes(f.id)), fMissed = sc.facts.filter(f => !R.found.includes(f.id));
-    h += `<div class="frame sec"><h2>Facts</h2><p class="mute">You found ${fFound.length} of ${sc.facts.length}.</p>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.</p>` : ''}` + fMissed.map(factRow).join('') + (fFound.length ? fold(`Facts you found (${fFound.length})`, fFound.map(factRow).join('')) : '');
+    h += `<div class="frame sec"><h2>Facts</h2><p class="mute">You found ${fFound.length} of ${sc.facts.length}.</p>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.${hintedFinds(R).length ? ` ${hintedFinds(R).length === 1 ? 'One fact' : hintedFinds(R).length + ' facts'} came right after a hint that named who to ask and what about, so ${hintedFinds(R).length === 1 ? 'it' : 'they'} counted for less (half when the hint gave you the question).` : ''}</p>` : ''}` + fMissed.map(factRow).join('') + (fFound.length ? fold(`Facts you found (${fFound.length})`, fFound.map(factRow).join('')) : '');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     h += deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));

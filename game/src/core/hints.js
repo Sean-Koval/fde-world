@@ -1,7 +1,8 @@
 // Discovery hints that know what you've already found.
 // Easy mode: ask for as many hints as you need. Each one either sharpens the last (who -> topic -> a question to ask)
 // or, once that was found, points at the next thing worth finding. Hard mode: one hint a round, at the "who and topic" level.
-// Every hint costs a little discovery score (HINT_COST each, capped at HINT_CAP). Hints never point at something already found.
+// Every hint costs a little discovery score (HINT_COST each, capped at HINT_CAP), and a fact found right after a level 2 or 3
+// hint earns less coverage (HINT_CREDIT). Hints never point at something already found.
 import { firstName } from './text.js';
 import { person } from './round-state.js';
 import { scriptedRef } from './referee.js';
@@ -16,6 +17,21 @@ export function hintCost(R) {
   return R.hintUsed ? 0.25 : 0;
 }
 export const hintsTaken = R => (Array.isArray(R.hints) ? R.hints.length : R.hintUsed ? 1 : 0);
+
+// A fact found right after a hint pointed at it earns less: the hint did part of the work. Level 1 (who) costs
+// nothing extra, level 2 (who and topic) leaves three quarters, level 3 (the question itself) leaves half.
+export const HINT_CREDIT = { 1: 1, 2: 0.75, 3: 0.5 };
+// The most specific hint that pointed at this fact before the question that found it (0 if none).
+export function hintedLevel(R, id) {
+  const hs = Array.isArray(R.hints) ? R.hints.filter(h => h.target === id) : [];
+  if (!hs.length) return 0;
+  const at = (R.log || []).findIndex(l => (l.hits || []).includes(id));
+  const before = hs.filter(h => at < 0 || h.at <= at);
+  return before.reduce((m, h) => Math.max(m, h.level || 1), 0);
+}
+export const factCredit = (R, id) => HINT_CREDIT[hintedLevel(R, id)] ?? 1;
+// Found facts that a level 2 or 3 hint pointed at, with the level, for the debrief.
+export const hintedFinds = R => (R.found || []).map(id => ({ id, level: hintedLevel(R, id) })).filter(x => x.level >= 2);
 
 const isFound = (R, id) => (R.found || []).includes(id);
 const reqMet = (R, f) => (f.requires || []).every(r => isFound(R, r));

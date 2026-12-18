@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scriptedRef, refText, elaborateRef } from '../../game/src/core/referee.js';
 import { newRound } from '../../game/src/core/round-state.js';
-import { nextHint, hintState, hintTargets, hintCost, hintsTaken, HINT_CAP } from '../../game/src/core/hints.js';
+import { nextHint, hintState, hintTargets, hintCost, hintsTaken, HINT_CAP, hintedLevel, factCredit, hintedFinds } from '../../game/src/core/hints.js';
 import { score } from '../../game/src/core/scoring.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -93,6 +93,40 @@ for (const r of [a, b]) for (const f of sc.facts) ask(sc, r, f.holder, f.hint_q)
 nextHint(sc, b, 'easy');
 const sa = score(sc, Object.assign(a, { problem: {}, design: {} })), sb = score(sc, Object.assign(b, { problem: {}, design: {} }));
 check(sa && sb, 'scoring runs with hints');
+
+// 5. What a hint finds counts for less: level 3 (the question) half, level 2 (who and topic) three quarters, level 1 full.
+console.log('--- hinted finds count for less');
+const blank = r => Object.assign(r, { problem: {}, design: {}, plan: { parts: [], st: [], slice: '', exit: '' } });
+let lower = 0, tot = 0;
+for (const s2 of data.scenarios) {
+  // Same facts, same questions: one player asks unaided, the other waits for each level-3 hint first.
+  const hinted = newRound(s2); hinted.budget = 99; let g = 0;
+  while (g++ < 200) { const h = nextHint(s2, hinted, 'easy'); if (!h) break; if (h.level < 3) continue; ask(s2, hinted, h.who, quoted(h.text)); }
+  const plain = newRound(s2); plain.budget = 99;
+  for (const l of hinted.log) ask(s2, plain, l.to, l.q);
+  const same = hinted.found.length === plain.found.length && hinted.found.every(id => plain.found.includes(id));
+  const a2 = score(s2, blank(hinted)), b2 = score(s2, blank(plain));
+  tot++; if (same && a2.out.discovery < b2.out.discovery - 0.3) lower++;
+  else console.log(`     ${s2.id}: same=${same} hinted ${a2.out.discovery} unaided ${b2.out.discovery}`);
+  check(hintedFinds(hinted).length === hinted.found.length, `${s2.id}: every fact the stuck player found is marked hinted (${hintedFinds(hinted).length}/${hinted.found.length})`);
+}
+check(lower === tot, `living on level 3 hints scores discovery more than 0.3 lower than asking the same questions unaided (${lower}/${tot})`);
+{
+  const r = newRound(sc);
+  const h1 = nextHint(sc, r, 'easy');
+  ask(sc, r, h1.who, h1.f ? h1.f.hint_q : hintTargets(sc, newRound(sc))[0].f.hint_q);
+  const t0 = hintTargets(sc, newRound(sc))[0];
+  check(hintedLevel(r, t0.id) <= 1 && factCredit(r, t0.id) === 1, `a fact found after only a level 1 hint keeps full credit (${t0.id})`);
+  const r2 = newRound(sc), x1 = nextHint(sc, r2, 'easy'), x2 = nextHint(sc, r2, 'easy');
+  ask(sc, r2, x2.who, t0.f.hint_q);
+  check(x2.level === 2 && factCredit(r2, x2.target) === 0.75, `after a level 2 hint it counts three quarters (${factCredit(r2, x2.target)})`);
+  const r3 = newRound(sc); ask(sc, r3, t0.who, t0.f.hint_q); const later = nextHint(sc, r3, 'easy');
+  check(factCredit(r3, t0.id) === 1 && (!later || later.target !== t0.id), 'a fact found before any hint keeps full credit');
+  const hr = newRound(sc), hh = nextHint(sc, hr, 'hard'); ask(sc, hr, hh.who, t0.f.hint_q);
+  check(hh.target !== t0.id || factCredit(hr, t0.id) === 0.75, 'hard mode\'s one hint (who and topic) counts three quarters');
+  const gs = score(sc, blank((() => { const q = newRound(sc); q.budget = 99; let g = 0; while (g++ < 200) { const h = nextHint(sc, q, 'easy'); if (!h) break; if (h.level < 3) continue; ask(sc, q, h.who, quoted(h.text)); } return q; })()));
+  check(/Hints pointed you at/.test(gs.gap.discovery), `the debrief says the key facts came from hints: "${gs.gap.discovery}"`);
+}
 
 console.log(fails ? `${fails} failed` : 'all passed');
 process.exit(fails ? 1 : 0);
