@@ -27,7 +27,7 @@ await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__world?.city?.peds?.list?.length, { timeout: 20000 });
 let failed = false;
 
-// Stand on the open (south) sidewalk of the top road, by the bus stop side of block A: tile 10, row 17.
+// Stand on the south walking lane of the top promenade, in front of block A: tile 10, row 17.
 const PX = 10 * 16 + 8, PY = 17 * 16 + 12;
 await page.evaluate((x, y) => { const c = window.__world.city; c.player.body.reset(x, y); }, PX, PY);
 await sleep(500);
@@ -35,18 +35,21 @@ await sleep(500);
 // 1. send people straight through the standing player, from both sides, and see that each gets by
 const trials = await page.evaluate(async (x, y) => {
   const c = window.__world.city, peds = c.peds.list, out = [];
+  if (c.peds.__clock == null) { const up = c.peds.update.bind(c.peds); c.peds.__clock = 0; c.peds.update = (dt, pl) => { c.peds.__clock += dt; return up(dt, pl); }; }
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   for (let k = 0; k < 4; k++) {
     const p = peds[k], from = k % 2 ? 1 : -1;
     p.s.x = x + from * 56; p.s.y = y; p.path = [[x - from * 56, y]]; p.goal = null; p.wait = 0; p.held = 0; p.stall = 0; p.cx = p.s.x; p.cy = p.s.y;
     // time from reaching the player (blocked) until they are past or have turned and walked off
-    let reached = null, freed = null, minD = 1e9; const t0 = performance.now();
-    while (performance.now() - t0 < 12000) {
+    // timed on the people's own clock (the time steps their update is given): a busy machine slows the
+    // whole game down, which says nothing about how people walk round the player
+    let reached = null, freed = null, minD = 1e9; const t0 = performance.now(), now = () => c.peds.__clock * 1000;
+    while (performance.now() - t0 < 24000) {
       await wait(100);
       const d = Math.hypot(p.s.x - c.player.x, p.s.y - c.player.y); minD = Math.min(minD, d);
-      if (reached === null && d < 24) reached = performance.now();
+      if (reached === null && d < 24) reached = now();
       const passed = from < 0 ? p.s.x > c.player.x + 16 : p.s.x < c.player.x - 16;
-      if (reached !== null && (passed || d > minD + 16)) { freed = (performance.now() - reached) / 1000; break; }
+      if (reached !== null && (passed || d > minD + 16)) { freed = (now() - reached) / 1000; break; }
     }
     out.push(freed);
   }
