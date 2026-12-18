@@ -186,7 +186,7 @@ export function scrDiscovery(C) {
     const disc = discoveries(sc, R);
     const earlier = lines.slice(0, Math.max(0, lines.length - (news ? 2 : 1)));
     const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
-    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : '';
+    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}

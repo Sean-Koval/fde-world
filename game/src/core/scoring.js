@@ -79,7 +79,8 @@ export function score(sc, R, opts = {}) {
   const sub = {}, f4 = v => (v - 1) / 3;
   sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff)], ['asking before pitching a solution', f4(dia)], ['reaching the hidden risks', f4(reach)]];
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
-  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : 'Strong coverage. Keep questions to one topic each.';
+  const topicLists = R.log.filter(l => l.kind === 'list').length;
+  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
   const p = R.problem, pt = [p.problem, p.metric].join(' ');
   const notSol = R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
@@ -242,7 +243,7 @@ RUBRIC AND ANCHORS (private: never quote an anchor or the reference text to the 
 ${rubric}
 
 THE PLAYER'S ROUND (data):
-Discovery: found ${found.length} of ${sc.facts.length} facts (${sc.facts.filter(f => found.includes(f.id)).map(f => f.kind).join(', ') || 'none'}; missed: ${sc.facts.filter(f => !found.includes(f.id) && (f.kind === 'critical' || f.kind === 'trap')).map(f => f.kind + ' held by ' + f.holder).join(', ') || 'no critical facts'}). Questions asked: ${qs.length}. Pitches: ${R.pitches.length}.
+Discovery: found ${found.length} of ${sc.facts.length} facts (${sc.facts.filter(f => found.includes(f.id)).map(f => f.kind).join(', ') || 'none'}; missed: ${sc.facts.filter(f => !found.includes(f.id) && (f.kind === 'critical' || f.kind === 'trap')).map(f => f.kind + ' held by ' + f.holder).join(', ') || 'no critical facts'}). Questions asked: ${qs.length}. Pitches: ${R.pitches.length}. Topic lists (several topics in one question, answered by nobody): ${R.log.filter(l => l.kind === 'list').length}.
 <questions>
 ${qs.join('\n') || '(none)'}
 </questions>

@@ -1,6 +1,6 @@
 // Discovery referee (what a question earns) and actor (how the stakeholder says it).
 // Scripted mode matches keyword lists; Claude mode asks a hidden referee, then role-plays the answer.
-import { lc, has, firstQ, isPitch, BROAD, words, firstName } from './text.js';
+import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './text.js';
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, expand, numberContext, briefWord, stems } from './understand.js';
@@ -42,6 +42,7 @@ function elabText(sc, R, ref, c) {
     case 'delivery': return "That's the whole picture from my side. The details would come later, once there's a plan to approve.";
     case 'redirect': { const o = sc.cast.find(x => x.id === ref.redirect); return o ? `Like I said, that's more ${firstName(o.name)}'s area than mine.` : c.redirect_line || "Like I said, that's not really my area."; }
     case 'pitch': return "I'm not sure what more to say about it. What problem are you trying to solve for us?";
+    case 'list': return "I mean there's too much in that to answer well. Ask me about one of those things and I'll be specific.";
     case 'broad': case 'vague': default: return 'I was speaking generally there. Pick one part of how it works and I can be specific.';
   }
 }
@@ -125,6 +126,33 @@ function secondChance(sc, R, t, who, factOnly = false) {
   return m ? keep(meaningRef(sc, R, m, who)) : null;
 }
 
+// Topic lists: one ask that strings three or more of the engagement's topics together ("volume, exceptions,
+// approvals and audits?"). People answer one thing at a time, so the list earns nothing and still costs the
+// question. Each listed item must name its own topic: after the first part, an item is a short phrase (five words
+// or fewer) that doesn't start a question of its own, and items are matched to distinct facts, delivery topics or
+// side issues. Natural questions with a list inside ("how many get a quote, a decline, or nothing?") stay
+// questions: across every sample, case and ideal-path question none is caught.
+const LIST_SEP = /\s*(?:,|;|\/|&|\band\b|\bor\b|\bplus\b|\bas well as\b)\s*/;
+function topicsIn(sc, t) {
+  const ids = [];
+  for (const f of sc.facts) if (has(f.kw, t) || (f.partial && has(f.partial.kw, t)) || (f.follow_up && has(f.follow_up.kw, t))) ids.push(f.id);
+  for (const d of sc.delivery || []) if (has(d.kw, t)) ids.push(d.id);
+  for (const c of sc.cast) for (const r of c.red_herrings || []) if (has(r.kw, t)) ids.push(r.id);
+  return ids;
+}
+export function listTopics(sc, q) {
+  const segs = lc(firstQ(q)).replace(/[?.!]+\s*$/, '').split(LIST_SEP).map(s => s.trim()).filter(Boolean);
+  if (segs.length < 3) return 0;
+  const used = new Set(); let items = 0;
+  segs.forEach((s, i) => {
+    if (i > 0 && (words(s) > 5 || QSTART.test(s))) return;
+    const t = topicsIn(sc, s).find(x => !used.has(x)); if (!t) return;
+    used.add(t); items++;
+  });
+  return items;
+}
+export const isTopicList = (sc, q) => listTopics(sc, q) >= 3;
+
 // What the keyword pass alone decides (tests compare it with the Python compiler).
 export function keywordOnlyRef(sc, R, q, who) {
   q = firstQ(q); const t = lc(q);
@@ -142,6 +170,7 @@ export function isRecap(sc, R, ref) {
 export function scriptedRef(sc, R, q, who) {
   q = firstQ(q); const t = lc(q);
   if (isPitch(q)) return { kind: 'pitch', hits: [] };
+  if (isTopicList(sc, q)) return { kind: 'list', hits: [], n: listTopics(sc, q) };
   const k = keywordRef(sc, R, t, who);
   if (k && k.kind === 'fact' && R.found.includes(k.id)) {
     // Asking "why" or "how" about a fact already heard digs into its follow-up instead of repeating it.
@@ -179,12 +208,17 @@ function nudge(sc, R, c, who) {
   return ["That's not something I could tell you. Ask me about how my side of the work actually runs.", "I wouldn't know, honestly. Ask me about my own team's day-to-day and I can answer."][k % 2];
 }
 
+const LIST_LINES = [
+  "That's a lot of things at once, and I'd only give you the short version of each. Which one matters most to you? Ask me about that one.",
+  "I can't do all of those justice in one go. Pick the one you care about most and I'll go into it properly.",
+];
 const recap = s => `${s} (you have this)`;
 
 export function refText(sc, R, ref, who) {
   const c = sc.cast.find(c => c.id === who);
   switch (ref.kind) {
     case 'pitch': return c.if_pitched;
+    case 'list': return LIST_LINES[R.log.filter(l => l.to === who).length % LIST_LINES.length];
     case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
     case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
@@ -237,6 +271,8 @@ Reply with JSON only: {"earn":null,"pitch":false,"broad":false,"redirect":null}`
 export async function aiRef(sample, sc, R, q, who) {
   q = firstQ(q);
   const c = sc.cast.find(c => c.id === who), mineF = sc.facts.filter(f => f.holder === who);
+  // A topic list is refused before asking the model, in Claude mode too.
+  if (!isPitch(q) && isTopicList(sc, q)) return { kind: 'list', hits: [], n: listTopics(sc, q) };
   const v = await withTimeout(sample.json(refereePrompt(sc, R, q, who), { modelTier: 'quick', cache: false }), 30000) || {};
   if (v.pitch) return { kind: 'pitch', hits: [] };
   const e = typeof v.earn === 'string' ? v.earn.trim() : '';
@@ -262,6 +298,7 @@ export function actorPrompt(sc, R, q, who, ref) {
     pitch: `The player just pitched a solution instead of asking about your work. React like this, with no facts or numbers: "${base}"`,
     broad: `The question is generic. Answer only in the spirit of: "${base}". Invite a narrower question.`,
     vague: `The question does not earn any specific fact. Give a short, friendly non-answer in the spirit of: "${base}". Do not invent numbers, rules, systems or problems.`,
+    list: `The player asked about several topics in one breath. Don't answer any of them. Say, in your own voice, something in the spirit of: "${base}". Give no facts or numbers.`,
     elab: `The player is asking you to explain what you just said. Explain your own earlier words, in your own voice, without adding any new fact, number, rule, system or problem. Mean the same as: "${base}"`,
   }[ref.kind];
   return `You play ${c.name}, ${c.role} at a made-up company in a training game: ${sc.brief.company}
@@ -286,4 +323,4 @@ export async function aiSay(sample, sc, R, q, who, ref, onText) {
 }
 
 // Map a referee result to an office-scene emote state.
-export const speakerState = kind => ({ fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect' }[kind] || 'talk');
+export const speakerState = kind => ({ fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect', list: 'vague' }[kind] || 'talk');

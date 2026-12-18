@@ -3,7 +3,7 @@
 // follows Sam's suggested questions finds every key fact at the guided company.
 import './ls-mock.mjs';
 import { LESSONS, LESSON_BY, LESSON_FOR_DIM, LESSON_FOR_WEAK, lessonsForRound, LEARN, reloadLearn, markRead, answerCheck, clearCheck, setGuide, progressLine } from '../../game/src/core/lessons.js';
-import { coachFor, suggestion, GUIDE_SID } from '../../game/src/core/coach.js';
+import { coachFor, suggestion, GUIDE_SID, lastAnswerNote } from '../../game/src/core/coach.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DIMS, WEAK, score } from '../../game/src/core/scoring.js';
 import { newRound } from '../../game/src/core/round-state.js';
@@ -71,6 +71,15 @@ export async function run(assert) {
     G.log.push({ i, to: s.who, q: s.q, a: refText(sc, G, ref, s.who), hits: ref.hits, kind: ref.kind });
     ref.hits.filter(h => !G.found.includes(h)).forEach(h => G.found.push(h)); asked++;
     const c = coachFor(sc, G); ok(c && c.say.length, `Sam explains answer ${asked}`);
+  }
+  {
+    // A list of topics in one question: Sam says why nobody answered it.
+    const L = newRound(sc, { practice: true }); L.guided = true; L.scr = 'discovery';
+    const kws = sc.facts.map(f => (f.kw || []).find(k => k.trim().split(/\s+/).length <= 3)).filter(Boolean).slice(0, 5).map(k => k.trim());
+    const q = `What about ${kws.join(', ')}?`, who = sc.cast[0].id, ref = scriptedRef(sc, L, q, who);
+    ok(ref.kind === 'list', 'a list of topics is refused');
+    L.log.push({ i: 0, to: who, q, a: refText(sc, L, ref, who), hits: ref.hits, kind: ref.kind });
+    ok(/list of topics/i.test(lastAnswerNote(sc, L) || ''), 'Sam explains a refused topic list');
   }
   const miss = key.filter(id => !G.found.includes(id));
   ok(!miss.length, `following Sam finds every key fact (${asked} questions${miss.length ? ', missing ' + miss.join(',') : ''})`);
