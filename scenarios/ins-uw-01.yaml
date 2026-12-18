@@ -431,6 +431,9 @@ answer_key:
   - Automated quoting or binding
   - Rating prefill until extraction accuracy is proven
   design:
+    speed:
+      need: hours
+      target: Top brokers expect a quote or decline within 48 hours, so triage within an hour or two of arrival is enough; the instant quote is not the job.
     shape: Workflow over a durable submission record, exposed through an MCP server
     steps:
     - Classify the email and extract fields from attachments

@@ -428,6 +428,9 @@ answer_key:
   - Automated sending or filing (blocked by the curveball)
   - Letter drafting until identification works
   design:
+    speed:
+      need: batch
+      target: Nothing here is urgent, so the review runs as an overnight batch at half price.
     shape: Batch workflow
     steps:
     - Pull notes and extract police-report fields

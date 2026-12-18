@@ -324,6 +324,9 @@ answer_key:
   - Automatic approval, which regulation does not allow
   - Fraud detection, which the vendor already does
   design:
+    speed:
+      need: live
+      target: The member is waiting at the upload screen, so the document check should answer within about 10 seconds, nights and weekends too.
     shape: Fixed workflow, not an agent
     steps:
     - Existing vendor ID check

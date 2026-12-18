@@ -25,7 +25,7 @@ const PF = [['problem', 'Problem statement', 'What the customer needs, in their 
 export { SHAPES } from '../core/shape.js';
 const DF = [['flow', 'Flow, and which model each step uses', 'One line per step', 4], ['tools', 'Tools, and which can write', 'name (read or write): what it does', 3],
   ['safety', 'Safety controls', 'What stops the worst thing happening', 3], ['evals', 'Evals', 'Eval set, graders, and how you know the judge is right', 3],
-  ['cost', 'Cost per month', 'Your estimate and what dominates it', 2]];
+  ['cost', 'Cost and speed', 'Monthly estimate, what dominates it, and how fast each case has to finish', 2]];
 
 const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">${esc(label)}</label>` + (rows > 1
   ? `<textarea id="f_${key}" data-k="${key}" rows="${rows}" placeholder="${esc(ph)}">${esc(o[key] || '')}</textarea>`

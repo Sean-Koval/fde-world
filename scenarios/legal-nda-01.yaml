@@ -315,6 +315,9 @@ answer_key:
   - Drafting all 14 positions
   - Any sending to opposing counsel
   design:
+    speed:
+      need: hours
+      target: A redline back within a few hours meets the business; nobody waits on a screen, so batch pricing is fine too.
     shape: Fixed workflow
     steps:
     - Consent check

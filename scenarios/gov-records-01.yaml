@@ -409,6 +409,9 @@ answer_key:
   - Routine requests under 50 pages
   - Microfiche and scanned paper
   design:
+    speed:
+      need: batch
+      target: Screening can run as a batch over hours or days, since clerk turnaround is counted in days; no step needs seconds.
     shape: Batch workflow inside the approved government cloud region, with a clerk review queue
     steps:
     - Request intake and day-1 letter draft

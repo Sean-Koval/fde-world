@@ -470,6 +470,9 @@ answer_key:
   - Failure prediction from alarm history
   - A single pane of glass for the wall
   design:
+    speed:
+      need: minutes
+      target: The owning team has to be on a major incident within 15 minutes, so the grouped summary should be ready within 2 minutes of the root alarm.
     shape: 'Fixed workflow around the fault manager: rules group alarms, the model summarizes and suggests, engineers act
       through the execution service'
     steps:

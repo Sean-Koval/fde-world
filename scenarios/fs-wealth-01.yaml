@@ -435,6 +435,9 @@ answer_key:
   - Automatic sending
   - Any trade or account action
   design:
+    speed:
+      need: hours
+      target: Follow-ups are due within 2 business days of the meeting, so a draft within a few hours is plenty; nobody waits on a screen.
     shape: Fixed workflow
     steps:
     - Capture notes

@@ -88,6 +88,7 @@ the numbers).
 | `discovery.common_misses` | Where players usually go wrong in discovery for this scenario. |
 | `playtest_notes` | What a playtest found and what was changed, dated. |
 | `ship_question.options` | `{correct, wrong: [...]}`. The debrief's multiple-choice ship question (added Dec 17). `correct` is the short form of `answer_4`; each `wrong` line is written for this scenario and is wrong for a real reason (a confident misreading of its numbers, or a sensible-sounding but unsafe shortcut). No shared templates. Keep every option about the same length: the build fails if the right one is more than 25% longer than the longest wrong one. The game shuffles the order each round. |
+| `design.speed` | `{need, target}` (added Dec 18). How fast each case has to finish. `need` is `live` (someone waits on the screen: seconds), `minutes`, `hours` or `batch` (overnight is fine). `target` is one plain line with a number or a batch word in it; the debrief quotes it after the round and the strong sample's cost line ends with it. Keep it about timing only, so it never matches a curveball recovery. Scored by `game/src/core/speed.js` as part of the design score. |
 
 Everything else in `answer_key` is unchanged.
 

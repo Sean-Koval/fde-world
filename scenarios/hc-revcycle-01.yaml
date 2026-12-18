@@ -472,6 +472,9 @@ answer_key:
   - Autonomous coding and submission
   - Inpatient coding suggestions until the first audit
   design:
+    speed:
+      need: batch
+      target: Appeals have deadlines counted in days, so evidence gathering and drafts can run in a batch; nobody waits on a screen.
     shape: Workflow with a bounded, read-only evidence-gathering agent step; appeal state held in a case tracker
     steps:
     - Pull the denial and reason code

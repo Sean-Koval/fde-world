@@ -459,6 +459,9 @@ answer_key:
   - Fine-tuning a model on charts
   - Sponsor portal data entry
   design:
+    speed:
+      need: batch
+      target: Prescreening runs as a nightly batch that resumes where it stopped; coordinators read the results the next morning.
     shape: Fixed workflow with a deterministic filter, a batch model step and a coordinator review queue
     steps:
     - Load the current criteria version for each trial

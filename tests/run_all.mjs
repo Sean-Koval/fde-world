@@ -5,6 +5,7 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
+  ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
   ['delivery facts: sponsor, data access, owner, go-live', 'node tests/round/delivery.test.mjs'],
   ['curveballs come from someone in the room', 'node tests/round/curve-from.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],

@@ -456,6 +456,9 @@ answer_key:
   deferred:
   - Any automated transaction (never by email)
   design:
+    speed:
+      need: hours
+      target: Answers are promised within 4 hours, nights and weekends too, so a draft within minutes to an hour is plenty; nobody waits on a screen.
     shape: Fixed workflow
     steps:
     - Classify type and sender authority

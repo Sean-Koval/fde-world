@@ -497,6 +497,9 @@ answer_key:
   - Payment release by the model (never)
   - Vendor master changes by the model (never)
   design:
+    speed:
+      need: batch
+      target: Invoices can be processed in batches through the day; matching within 1 business day is enough, and the batch API halves the model cost.
     shape: Fixed workflow
     steps:
     - Triage each email

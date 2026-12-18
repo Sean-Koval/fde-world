@@ -8,6 +8,7 @@ import { hintCost } from './hints.js';
 import { groundCheck, groundGap, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
 import { shapeScore, shapeGap } from './shape.js';
+import { speedScore, speedGap } from './speed.js';
 
 const FAILURE_MODES = [
   { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
@@ -133,14 +134,15 @@ export function score(sc, R, opts = {}) {
   }
   const km = ak.cost && ak.cost.estimate && (ak.cost.estimate.monthly_usd || ak.cost.estimate.monthly) || null, mm = money(d.cost);
   let cost = 1; if (mm !== null && km) { const r = mm / km; cost = r >= 0.5 && r <= 2 ? (/input/i.test(d.cost || '') ? 4 : 3.5) : r >= 0.25 && r <= 4 ? 2.5 : 1.5; } else if (mm !== null) cost = 2.5;
+  const speed = speedScore(sc, dt), speedLine = speedGap(sc, dt);
   const desFlags = flagHits(ck.red_flags, designText(d), 'design');
   flags.push(...new Set([...planFlags, ...desFlags].map(f => f.label)));
   const fired = (sc.shifts || []).filter(x => R.found.includes(x.id));
   const later = allTxt + '. ' + (R.exec || '');
   const handled = fired.filter(x => test(x.check_re, later)); const shiftS = fired.length ? 1 + 3 * handled.length / fired.length : null;
-  const comps = [shape, must, safety, cost, fm]; if (shiftS !== null) comps.push(shiftS); if (rec2 !== null) comps.push(rec2, rec2); // a requirement the customer just added counts double
+  const comps = [shape, must, safety, cost, fm]; if (speed !== null) comps.push(speed); if (shiftS !== null) comps.push(shiftS); if (rec2 !== null) comps.push(rec2, rec2); // a requirement the customer just added counts double
   out.design = clamp(comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * desFlags.length);
-  sub.design = [['the shape', f4(shape)], ['the must-haves', f4(must)], ['safety', f4(safety)], ['the cost math', f4(cost)], ['naming how it breaks and a tradeoff', f4(fm)]];
+  sub.design = [['the shape', f4(shape)], ['the must-haves', f4(must)], ['safety', f4(safety)], ['the cost math', f4(cost)], ...(speed !== null ? [['how fast it runs', f4(speed)]] : []), ['naming how it breaks and a tradeoff', f4(fm)]];
   if (shiftS !== null) sub.design.push(['adjusting for the news', f4(shiftS)]); if (rec2 !== null) sub.design.push(['the second requirement', f4(rec2)]);
   if (desFlags.length) sub.design.push(['red flags', 0]);
   out.evals = clamp(E.score);
@@ -148,7 +150,7 @@ export function score(sc, R, opts = {}) {
   const missE = E.parts.filter(x => !x.ok);
   gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);

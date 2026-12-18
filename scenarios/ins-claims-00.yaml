@@ -390,6 +390,9 @@ answer_key:
   - Automated payment (blocked by the curveball, and by sign-off rules in 3 states)
   - Fraud scoring, until a payment path exists
   design:
+    speed:
+      need: hours
+      target: Status emails should be answered within 1 business day, so drafts within an hour or two are plenty.
     shape: Fixed workflow, not an agent
     steps:
     - Small model classifies each email

@@ -452,6 +452,9 @@ answer_key:
   - Training a vision model on past photos
   - Standardizing contractor billing
   design:
+    speed:
+      need: batch
+      target: A nightly batch ranking is fast enough, since engineers set priorities each morning; Priority 1 findings still need eyes within 24 hours.
     shape: 'Fixed workflow: rules route and check first, a batch model step reads notes and photos, engineers set priorities'
     steps:
     - Rules send vegetation findings to the vegetation program and map each firm's codes

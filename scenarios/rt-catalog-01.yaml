@@ -404,6 +404,9 @@ answer_key:
   - Children's and banned categories without review
   - Rebuilding search on embeddings
   design:
+    speed:
+      need: batch
+      target: Price and stock skip the model and publish within 15 minutes; category and attributes can run as a batch at half price.
     shape: Batch workflow with rules before and after the model, and a specialist review queue
     steps:
     - Diff each update against the last version; price and stock go straight to publishing

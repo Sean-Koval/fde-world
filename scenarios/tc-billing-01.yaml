@@ -332,6 +332,9 @@ answer_key:
   - Account help for visitors who haven't logged in
   - The billing platform migration
   design:
+    speed:
+      need: live
+      target: A customer is waiting in the chat, so each bill explanation should come back within about 5 seconds; the expiry notices run nightly.
     shape: Fixed workflow with a bounded chat step, not an agent with money tools
     steps:
     - Nightly job reads promo end dates 30 days out and gets each account's offers from the offer engine

@@ -344,6 +344,9 @@ answer_key:
   - Fraud scoring from customer emails
   - Gear recommendations in chat
   design:
+    speed:
+      need: hours
+      target: Grades are captured the same day and status replies drafted within a few hours; nobody waits on a screen.
     shape: Fixed workflow, not an agent
     steps:
     - Inspector scans the return label and taps a grade on a tablet, with a photo for damaged or quarantined items
