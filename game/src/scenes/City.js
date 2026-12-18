@@ -5,7 +5,7 @@ import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
 import { Occluders, groundBase } from '../world/occlude.js';
-import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
@@ -379,7 +379,7 @@ export class CityScene extends Phaser.Scene {
     const saved = this.savedPosition();
     if (saved) { sx = saved.x; sy = saved.y; face = saved.facing; }
     const p = this.physics.add.sprite(sx, sy, key, 0).setOrigin(0.5, 1);
-    p.body.setSize(10, 6).setOffset(3, 25);
+    fitFeet(p);
     p.setCollideWorldBounds(true);
     p.play(`${key}_idle_${face}`);
     this.player = p; this.pkey = key; this.facing = face;
@@ -402,7 +402,7 @@ export class CityScene extends Phaser.Scene {
     const p = this.player; if (!p || !p.active) return;
     const key = ensurePlayer(this); if (key === this.pkey) return;
     const walking = p.anims && p.anims.currentAnim && /_walk_/.test(p.anims.currentAnim.key);
-    this.pkey = key; p.setTexture(key, 0); p.play(`${key}_${walking ? 'walk' : 'idle'}_${this.facing || 'down'}`, true);
+    this.pkey = key; p.setTexture(key, 0); fitFeet(p); p.play(`${key}_${walking ? 'walk' : 'idle'}_${this.facing || 'down'}`, true);
   }
   buildCamera() {
     const cam = this.cameras.main;
