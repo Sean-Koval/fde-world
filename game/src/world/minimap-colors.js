@@ -5,7 +5,7 @@ import { hash2 } from './util.js';
 
 const BASE = {
   road: '#4a4c5c', crosswalk: '#7c7e8c', sidewalk: '#a9a7b4', plaza: '#d6c49c', water: '#3d7cc2',
-  path: '#c9a66b', grass_dark: '#2f5c32', grass: '#4f8a43',
+  path: '#c9a66b', grass_dark: '#2f5c32', grass: '#4f8a43', boards: '#9a6e44',
 };
 const SEASON = {
   spring: { grass: '#5c9a4a', grass_dark: '#356a3a' },
@@ -28,6 +28,7 @@ function kind(n) {
   if (n.startsWith('plaza')) return 'plaza';
   if (n.startsWith('water')) return 'water';
   if (n === 'path') return 'path';
+  if (n === 'floor_wood') return 'boards'; // Harbor Park's boardwalk
   if (n === 'grass_dark') return 'grass_dark';
   return 'grass';
 }
