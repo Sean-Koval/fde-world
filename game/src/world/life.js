@@ -80,9 +80,17 @@ export class Pedestrians {
     return set;
   }
   // Something stands in the way: find another way round, or turn and go somewhere else.
+  // Someone on an errand (a business visit) keeps it: they find another way to the same door, or wait for the
+  // way to clear. Only the errand's own time limit (world/visits.js) gives up on it.
   reroute(p, player, avoidPlayer) {
-    if (p.visit) this.dropVisit(p);
     const avoid = avoidPlayer ? this.aroundPlayer(player) : null;
+    if (p.visit && p.dest) {
+      const { x, y, extra } = p.dest, onArrive = p.onArrive;
+      if (!this.sendTo(p, x, y, extra, onArrive, avoid)) { p.held = 0; p.stall = 0; p.cx = p.s.x; p.cy = p.s.y; this.idle(p, p.dir); }
+      else p.dodge = 900;   // the new route already keeps off the player's tiles: walk it without stopping again
+      return;
+    }
+    if (p.visit) this.dropVisit(p);
     p.path = this.pickTarget(p, player, avoid, 20) || this.retreat(p, avoid);
     p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
     if (!p.path) { p.wait = 300 + this.rnd() * 500; this.idle(p, p.dir); }
@@ -113,23 +121,26 @@ export class Pedestrians {
   // Send someone to a spot off the sidewalk (a business door): route along the sidewalk to the tile nearest it,
   // then walk the last few steps straight (extra: [[x, y], ...] in px). onArrive(p) runs when they get there.
   // Returns false when there is no route, and leaves them as they were.
-  sendTo(p, x, y, extra, onArrive) {
+  // avoid: tile indexes the sidewalk part of the route may not use (the tiles round the player, when rerouting).
+  sendTo(p, x, y, extra, onArrive, avoid = null) {
     const W = this.grid.w;
     let cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
     if (!this.mask[cy * W + cx]) { const n = this.nearestPed(cx, cy); if (!n) return false; [cx, cy] = n; }
     let tx = Math.floor(x / T), ty = Math.floor((y - 4) / T);
     if (!this.grid.inside(tx, ty) || !this.mask[ty * W + tx]) { const n = this.nearestPed(tx, ty); if (!n) return false; [tx, ty] = n; }
-    const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1, maxNodes: 4000 });
+    const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1 && !(avoid && avoid.has(i)), maxNodes: 4000 });
     if (!path) return false;
     const pts = (path.length > 1 ? simplify(path).slice(1) : []).map(([px, py]) => [px * T + 8, py * T + 12]);
-    p.path = pts.concat(extra || []);
-    if (!p.path.length) return false;
+    const route = pts.concat(extra || []);
+    if (!route.length) return false;
+    p.path = route;
     p.goal = [tx, ty]; p.wait = 0; p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
     p.onArrive = onArrive || null;
+    p.dest = { x, y, extra };
     return true;
   }
   dropVisit(p) {
-    const v = p.visit; p.visit = null; p.onArrive = null;
+    const v = p.visit; p.visit = null; p.onArrive = null; p.dest = null;
     if (v && v.cancel) try { v.cancel(p); } catch (e) { /* ignore */ }
   }
   idle(p, dir) {
@@ -154,7 +165,8 @@ export class Pedestrians {
       const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy);
       // the player is right in front: wait a moment, then walk round them or turn back
       const px = player.x - s.x, py = player.y - s.y;
-      if (px * dx + py * dy > 0 && Math.hypot(px, py) < 14) {
+      if (p.dodge > 0) p.dodge -= ms;
+      else if (px * dx + py * dy > 0 && Math.hypot(px, py) < 14) {
         p.held = (p.held || 0) + ms;
         this.idle(p, p.dir);
         if (p.held > 600) this.reroute(p, player, true);
