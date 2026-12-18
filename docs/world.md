@@ -80,7 +80,9 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
   `shelter`, `rail`, `axis`). It waits about four seconds at each stop and rings a soft bell (`sfx('bell')`, quiet
   when muted). The rails are walkable and the tram is not solid: if the player stands on the rails ahead it stops
   short and waits (ringing now and then), and if the player is inside its outline it stands still and turns
-  see-through. People on the street get a short wait too. Its windows light up at night. There is no ride yet.
+  see-through. People on the street get a short wait too. Its windows light up at night. The Harbor Park line
+  stop is the only one you can ride from: stand by its shelter and press E / Enter (or tap) to "Ride to Harbor
+  Park" (see Harbor Park below). The other stops show a note.
 - Blocks: three columns (A, B, C) x three zones. Districts by quadrant around the centre:
   Financial District (top left), Health Row (top right), Insurance Quarter (bottom left), Legal Lane (bottom right),
   each with a coloured signpost. The centre block (B2) is the plaza: Forward Deployed HQ, animated fountain,
@@ -88,7 +90,8 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 - Decor: a pond in the C2 park (the B1 apartments and the C2 cafe lots now hold companies), shrubs at building
   corners, two mailboxes on the promenades; a tree border closes the map. The ways out of town (to the side zones)
   leave from the ends of the promenades.
-- Company buildings: 15 lots, styled by vertical (bank / clinic / insurer / lawfirm, variants a/b; public sector reuses the bank look for now). The company name
+- Company buildings: 15 lots for the verticals with a slot in `DISTRICT_SLOTS` (the other ten companies stand in
+  Harbor Park), styled by vertical (bank / clinic / insurer / lawfirm, variants a/b; public sector reuses the bank look for now). The company name
   is drawn on the building's sign in a 3x5 pixel font. Badges: padlock = locked tier, check = done; the bouncing
   arrow marks this week's engagement, and an HUD arrow points to it when it is off screen.
 
@@ -96,8 +99,11 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 1. Add the scenario to `game/src/data/` and `index.json` (ROUND/core own those). `core/progress.js listCompanies()`
    must return it with `id`, `company`, `vertical`, `tier`.
-2. In `game/src/world/citymap.js`, add a free slot to `DISTRICT_SLOTS[vertical]` (block + slot index; each block has
-   two slots 9 tiles wide). The building style comes from the vertical; the variant alternates by hash of the id.
+2. Placement is by vertical. A vertical with a slot in `DISTRICT_SLOTS` (`game/src/world/citymap.js`, block + slot
+   index; each block has two slots 9 tiles wide) goes in the city; a vertical listed in `PARK_DISTRICTS`
+   (`game/src/world/parkmap.js`) goes in Harbor Park, in the next free lot of its district (two each). A new
+   vertical needs a slot in one of them (and, for the park, a building drawn in `world/park-art.js`); anything with
+   no slot is left out with a console warning. `world/places.js placeOf(co)` says where a company stands.
 3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
    such as "Inc" are dropped first if the sign is still too narrow.
 
@@ -111,8 +117,9 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
   office (west) opens the sheet; the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
   to load); a crane stands over the berth. Office, crane and ship use the occluders, so you can walk behind them.
 - Marlo, the dock hand, stands by the long pier with seven lines about decomposition and scoping.
-- The east edge stays open on rows 12 to 14 (`HARBOR_PARK` in zone-docks.js) with a "Harbor Park" sign that only
-  shows a note for now, ready to lead to a second business park.
+- The east edge (rows 11 to 15 of the quay path, `HARBOR_PARK` in zone-docks.js) leads to Harbor Park: walk off it
+  and you come out on the park's west gate at the same height (`gateToDocksY` / `docksToGateY` in parkmap.js map
+  the rows). The "Harbor Park" sign says so.
 - The ship carries one pennant per job, lit once you clear it (two stars or more); after a sailed job (`docks:sail`)
   the ship sails off east and a fresh one comes in. `docks:progress` redraws the pennants.
 - Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Load the v1
@@ -127,6 +134,39 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
   "Decomposition and first slice".
 - Tests: `node tests/round/docks.test.mjs` (every job solvable, the reference earns three stars, decoys, order,
   changes and hidden dependencies caught) and `node tests/world/docks.mjs` (desktop and phone play-through).
+
+## Harbor Park (second business park)
+
+A second walkable place with ten companies, built by `buildPark()` in `game/src/world/parkmap.js` (64 x 50 tiles)
+and drawn by the same `CityScene` (`this.place` is `'city'` or `'park'`; `switchPlace()` restarts the scene with the
+other map, and `create()` resets every per-place field). Places, tram stops and "how to get there" text live in
+`game/src/world/places.js`.
+
+- Layout: unlike the downtown grid, a curving boardwalk (`floor_wood`) runs along the harbour on the south side, a
+  central green with a fountain sits inside the tram loop, and five campuses hang off one ring of paths, each with a
+  signpost: Campus Commons (education, top left), Telecom Hill (telecom, top right), Power & Grid (energy, right),
+  Retail Row (retail, bottom centre) and Freight Yard (logistics, bottom left). Two companies per campus.
+- Buildings are drawn in code into the `park_art` canvas texture (`world/park-art.js`) with the same frame data as
+  the atlas (door, footprint, sign plate, lit windows), so doors, signs, padlocks, the weekly arrow, walk-behind
+  and night windows work exactly as in the city: an outdoor goods store with a kayak, a catalog warehouse with
+  parcel lockers, a freight shed with roll-up doors, a stone customs house, a substation yard with its control
+  house, a solar depot, a copper broadband office with dishes, glass offices under a lattice mast, a college with a
+  clock tower and a school with a bell cupola. Snow is painted onto the roofs in winter (`applyParkSeason`).
+- Life: walkers on the paths, sailboats, a motorboat and a cruising boat, gulls, water glints, a turning wind
+  turbine with a red night light, trucks and pallets in the Freight Yard (`Harbour` class in park-art.js).
+- Getting there: the tram (a stop on the green, "Ride to the city" back) or on foot from the Docks' east edge to
+  the park's west gate on the boardwalk (and back). The ride: press E at the stop, the tram glides in if it is
+  not already standing there (at most about 0.7 s, real time), you step aboard, the screen irises closed and the
+  other place opens with you on its platform. Any key or tap skips the glide. Under 2 s in all.
+- The weekly marker, the HUD arrow and Locate point at the stop you ride from when this week's company is in the
+  other place, and the HUD weekly label adds "by tram". "Go to" from the full map walks to the tram stop. Back to
+  HQ from the park rides you home. The World Map has a Harbor Park cell (route text, "You are here"), the full map
+  and the minimap show the place you are in, and the career map shows the park's districts under the city's.
+- Position is saved with its place (`fdeg2.world.pos`), so a reload in the park resumes in the park.
+- Tests: `node tests/world/park.test.mjs` (map logic: placement, lanes, doors reach the paths, one network from the
+  west gate, rails, props, gate mapping) and `node tests/world/park.mjs` (desktop and phone: ride there, every door
+  routable plus one real walk into a round and back, World Map and full map, ride back, Docks to park to Docks on
+  foot, reload in the park, Back to HQ, zero console errors).
 
 ## Day, night, weather
 
