@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
-import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H } from '../art/interiors.js';
+import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H, RX0, RX1, FULL_W, DOOR_X0, DOOR_X1, SIDE } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
@@ -12,9 +12,20 @@ import { spriteAnchor, canvasBounds } from '../hud/speech.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 
 const T = 16, RW = 12, RH = 10;
-const DOOR = { x: 2 * T + 8, y: 9 * T + 14 };
-const PLAYER_SPOT = { x: 2 * T + 8, y: 8 * T + 12 };
-const OUTSIDE = { x: 2 * T + 8, y: 11 * T + 8 };
+// The room's core is RW x RH tiles; wings widen it to RX0..RX1. The door is in the middle of the front wall.
+const DX = (DOOR_X0 + DOOR_X1) / 2;
+const DOOR = { x: DX, y: 9 * T + 14 };
+const PLAYER_SPOT = { x: DX, y: 8 * T + 12 };
+const OUTSIDE = { x: DX, y: 11 * T + 8 };
+// Just inside the door, where walk-ins turn toward their spot.
+export const DOOR_IN = { x: DX + 14, y: DOOR.y - 14 };
+const topInset = () => {
+  try {
+    const b = document.body;
+    if (!b.classList.contains('in-round') || b.classList.contains('look-calm') || !matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches) return 0;
+    return parseFloat(getComputedStyle(b).getPropertyValue('--top-h')) || 54;
+  } catch (e) { return 0; }
+};
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 export class OfficeScene extends Phaser.Scene {
@@ -42,6 +53,7 @@ export class OfficeScene extends Phaser.Scene {
     off.push(bus.on('fx', (p) => { if (this.sys.isActive()) this.onFx(p); }));
     this.events.once('shutdown', () => { off.forEach(f => f && f()); this.scale.off('resize', this.layout, this); });
     this.idleT = 2000;
+    this.doorIn = DOOR_IN;
     world.office = this;
   }
 
@@ -49,7 +61,7 @@ export class OfficeScene extends Phaser.Scene {
   buildRoom() {
     const tex = companyTextures(this, { id: this.payload.scenarioId || this.company || 'office', name: this.company, vertical: this.vertical, dark: world.darkness || 0 });
     this.texKeys = tex;
-    this.add.image(0, 0, tex.room).setOrigin(0).setDepth(-10);
+    this.add.image(RX0, 0, tex.room).setOrigin(0).setDepth(-10);
   }
   put(name, x, y, depth) {
     if (name.startsWith('int_')) {
@@ -64,7 +76,7 @@ export class OfficeScene extends Phaser.Scene {
     const L = this.layoutDef;
     this.blockers = [];
     const keep = (img) => { if (img && img.displayWidth && img.name !== 'door_mat') this.blockers.push(img); };
-    for (const [n, x, y, dp] of L.props) { const img = this.put(n, x, y, dp); if (img && n !== 'door_mat') keep(img); }
+    for (const [n, x, y, dp] of [...L.props, ...(L.wing || [])]) { const img = this.put(n, x, y, dp); if (img && n !== 'door_mat') keep(img); }
     // small per-company variation: where the plants go
     const alt = hashStr(String(this.payload.scenarioId || this.company)) & 1;
     for (const [n, x, y, dp] of (alt && L.decorB ? L.decorB : L.decor) || []) keep(this.put(n, x, y, dp));
@@ -121,9 +133,16 @@ export class OfficeScene extends Phaser.Scene {
     this.add.image(EX0, EY0, this.texKeys.ext).setOrigin(0).setDepth(5000);
     const dark = world.darkness || 0;
     const h = hashStr(String(this.payload.scenarioId || this.company));
-    const street = [['bin', 86 + (h % 8), 182], ['flower_bed', 132 + (h % 12), 183], [dark > 0.35 ? 'lamp_lit' : 'lamp', -20, 184], [dark > 0.35 ? 'lamp_lit' : 'lamp', RW * T + 20, 184]];
+    const lamp = dark > 0.35 ? 'lamp_lit' : 'lamp', lamps = [RX0 - 22, RX1 + 22];
+    const street = [['bin', 130 + (h % 8), 182], ['flower_bed', 30 + (h % 12), 183], ['flower_bed', 170 - (h % 12), 183], ['bench', RX0 + 40, 181], ['mailbox', RX1 - 36, 182],
+      ...lamps.map(x => [lamp, x, 184])];
+    // the building's grounds either side: trees and bushes on the lawn, in front of the horizon
+    const side = (k) => (k & 1 ? 1 : -1);
+    [['tree_round', 34, 128], ['tree_pine', 96, 118], ['bush', 16, 156], ['tree_round', 150, 136], ['bush', 70, 150], ['tree_pine', 186, 124]].forEach(([n, d, y], k) => {
+      for (const sgn of [-1, 1]) { const off = d + ((h >> (k + (sgn > 0 ? 4 : 0))) & 7); this.put(n, sgn < 0 ? RX0 - off : RX1 + off, y + side(k), 5001 + y); }
+    });
     for (const [n, x, y] of street) this.put(n, x, y, 5001 + y);
-    if (dark > 0.35) for (const x of [-20, RW * T + 20]) this.add.image(x, 150, 'fx_glow').setDepth(5300).setBlendMode('ADD').setScale(0.9).setAlpha(0.35);
+    if (dark > 0.35) for (const x of lamps) this.add.image(x, 150, 'fx_glow').setDepth(5300).setBlendMode('ADD').setScale(0.9).setAlpha(0.35);
   }
   buildCamera() {
     this.cameras.main.setRoundPixels(true).setBackgroundColor('#0f1018');
@@ -133,14 +152,19 @@ export class OfficeScene extends Phaser.Scene {
   layout() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    const z = Math.max(1, Math.floor(Math.min(width / (RW * T), height / (RH * T))));
+    // On wide screens the round's top bar lies over the top of the canvas: keep the room below it where it can.
+    const inset = topInset();
+    // Zoom so the whole room fits where it can still be drawn at 2x or more; on narrow screens fit the core room and
+    // let the wings run off the sides. Whatever width is left shows the building's grounds.
+    const zFull = Math.floor(Math.min(width / FULL_W, height / (RH * T))), zCore = Math.floor(Math.min(width / (RW * T), height / (RH * T)));
+    const z = Math.max(1, zFull >= 2 ? zFull : zCore);
     cam.setZoom(z);
-    // the room always fits; spare height shows the building's sign first, then the sidewalk
-    const viewH = height / z, spare = Math.max(0, viewH - RH * T);
+    const viewH = height / z, ti = inset / z, spare = viewH - ti - RH * T;
     let top;
-    if (spare >= FACADE_H + STREET_H) top = -FACADE_H - (spare - FACADE_H - STREET_H) * 0.6;
-    else top = -Math.min(spare, FACADE_H);
-    cam.centerOn(RW * T / 2, Math.round(top + viewH / 2));
+    if (spare >= FACADE_H + STREET_H) top = -ti - FACADE_H - (spare - FACADE_H - STREET_H) * 0.6;
+    else if (spare >= 0) top = -ti - Math.min(spare, FACADE_H);
+    else top = -ti + Math.min(6, -spare);   // too short: hide the ceiling cap first, then the front wall's foot
+    cam.centerOn(DX, Math.round(top + viewH / 2));
   }
 
   // ------------------------------------------------------------------ people
@@ -152,27 +176,28 @@ export class OfficeScene extends Phaser.Scene {
   // Walkable floor on an 8px grid: furniture footprints (the bottom strip of each prop) are blocked.
   navGrid() {
     if (this.nav) return this.nav;
-    const C = 8, g = new Grid(Math.ceil(RW * T / C), Math.ceil(RH * T / C));
+    const C = 8, ox = RX0, g = new Grid(Math.ceil(FULL_W / C), Math.ceil(RH * T / C));
     for (let x = 0; x < g.w; x++) { g.set(x, 0, 0); g.set(x, 1, 0); g.set(x, 2, 0); } // back wall
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const cx = ox + x * C + C / 2; if (cx < RX0 + SIDE || cx > RX1 - SIDE) g.set(x, y, 0); } // side walls
     for (const img of this.blockers || []) {
       // block each cell whose centre sits on the footprint, padded 3px so walkers keep clear of edges
       const b = img.getBounds(), foot = Math.min(b.height, 12), pad = 3;
       const L = b.left - pad, R = b.right + pad, Tp = b.bottom - foot - pad, B = b.bottom + pad;
       for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-        const cx = x * C + C / 2, cy = y * C + C / 2;
+        const cx = ox + x * C + C / 2, cy = y * C + C / 2;
         if (cx >= L && cx <= R && cy >= Tp && cy <= B) g.set(x, y, 0);
       }
     }
-    this.nav = { g, C };
+    this.nav = { g, C, ox };
     return this.nav;
   }
   // Points from (fx,fy) to (tx,ty) that go round furniture; falls back to the straight line.
   route(fx, fy, tx, ty) {
     try {
-      const { g, C } = this.navGrid();
-      const s = g.nearestWalkable(Math.floor(fx / C), Math.floor(fy / C));
+      const { g, C, ox } = this.navGrid();
+      const s = g.nearestWalkable(Math.floor((fx - ox) / C), Math.floor(fy / C));
       // a spot at a workstation sits on its desk's footprint: approach it from the aisle behind (above), then in front
-      const gx = Math.floor(tx / C), gy = Math.floor(ty / C);
+      const gx = Math.floor((tx - ox) / C), gy = Math.floor(ty / C);
       let e = g.walkable(gx, gy) ? [gx, gy] : null;
       for (let k = 1; !e && k <= 4; k++) if (g.walkable(gx, gy - k)) e = [gx, gy - k];
       for (let k = 1; !e && k <= 4; k++) if (g.walkable(gx, gy + k)) e = [gx, gy + k];
@@ -180,7 +205,7 @@ export class OfficeScene extends Phaser.Scene {
       if (!s || !e) return [[tx, ty]];
       const path = simplify(astar(g, s[0], s[1], e[0], e[1]));
       if (!path) return [[tx, ty]];
-      const pts = path.slice(1).map(([x, y]) => [x * C + C / 2, y * C + C / 2]);
+      const pts = path.slice(1).map(([x, y]) => [ox + x * C + C / 2, y * C + C / 2]);
       pts.push([tx, ty]);
       return pts;
     } catch (err) { return [[tx, ty]]; }
@@ -210,14 +235,14 @@ export class OfficeScene extends Phaser.Scene {
     p.inRoom = true;
     p.s.setVisible(true).setPosition(OUTSIDE.x, OUTSIDE.y);
     FX.emote(this, p.s, 'new_fact', 900);
-    const inside = [DOOR.x + 14, DOOR.y - 14];
+    const inside = [DOOR_IN.x, DOOR_IN.y];
     const done = await this.walk(p, [[DOOR.x, DOOR.y - 4], inside, ...this.route(inside[0], inside[1], home.x, home.y)]);
     if (done && p.inRoom) { p.baseY = p.s.y; this.faceToward(p, this.player.x, this.player.y - 8); }
   }
   async leave(p) {
     if (!p.inRoom) return;
     p.inRoom = false;
-    const inside = [DOOR.x + 14, DOOR.y - 14];
+    const inside = [DOOR_IN.x, DOOR_IN.y];
     const done = await this.walk(p, [...this.route(p.s.x, p.s.y, inside[0], inside[1]), [DOOR.x, DOOR.y - 2], [OUTSIDE.x, OUTSIDE.y]]);
     if (done && !p.inRoom) p.s.setVisible(false);
   }

@@ -11,6 +11,13 @@ export const FRONT_Y = 144;            // front wall cap starts here
 export const SIDE = 12;                // side wall thickness
 export const FACADE_H = 40;            // building band above the room
 export const STREET_H = 26;            // sidewalk below the room
+// The room is wider than its 192px core: a wing on each side (x -96..0 and 192..288), so on wide screens the office
+// fills the stage instead of sitting between neighbouring buildings. Layout coordinates stay in core space.
+export const WING = 96, RX0 = -WING, RX1 = ROOM_W + WING, FULL_W = ROOM_W + 2 * WING;
+// The front door sits in the middle of the front wall, like the city buildings' doors.
+export const DOOR_X0 = 88, DOOR_X1 = 104;
+// Pattern functions add this before taking remainders so negative x (the left wing) keeps the same pattern.
+const PX = 2016;
 export const VERT = { 'financial services': '#f2c14e', healthcare: '#6fd0c4', insurance: '#e8866b', legal: '#b49ae8', 'public sector': '#7fa8e8' };
 
 const INK = P.ink, SH = 'rgba(27,23,38,0.28)', SH2 = 'rgba(27,23,38,0.15)';
@@ -35,7 +42,7 @@ function pixelFill(ctx, x0, y0, w, h, fn) {
     let v = RGB.get(c); if (!v) { v = hexToRgb(c); RGB.set(c, v); }
     const i = (y * w + x) * 4; d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = 255;
   }
-  ctx.putImageData(img, x0, y0);
+  ctx.putImageData(img, x0 + (ctx.__ox || 0), y0 + (ctx.__oy || 0));
 }
 function R(ctx, c, x, y, w = 1, h = 1) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 function frameRect(ctx, x, y, w, h, c = INK) { R(ctx, c, x, y, w, 1); R(ctx, c, x, y + h - 1, w, 1); R(ctx, c, x, y, 1, h); R(ctx, c, x + w - 1, y, 1, h); }
@@ -348,13 +355,19 @@ export const LAYOUTS = {
       ['chair', 40, 75, 66],
       ['int_brochure_stand', 22, 112],
       ['int_waiting_chairs', 78, 118, 108],
-      ['door_mat', 40, 148, 1],
+      ['door_mat', 96, 148, 1],
     ],
     decor: [['int_tall_plant', 20, 66], ['plant_pot', 172, 142]],
     decorB: [['plant_pot', 20, 64], ['int_tall_plant', 174, 140]],
     spots: [[122, 63, 'down'], [158, 63, 'down'], [64, 74, 'down'], [152, 124, 'left']],
     extra: [[96, 74], [84, 74]],
-    exec: { x: 112, y: 132, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+    exec: { x: 124, y: 134, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'right' },
+    // left wing: a lounge for members waiting; right wing: a loan officer's desk
+    wing: [
+      ['int_waiting_chairs', -44, 78], ['sofa', -44, 122], ['int_tall_plant', -76, 70], ['int_brochure_stand', -14, 70], ['plant_pot', -76, 142],
+      ['desk_computer', 232, 92], ['chair', 242, 77, 68], ['chair', 222, 108], ['int_filing_cabinet', 268, 70], ['plant_pot', 206, 66], ['water_cooler', 268, 134],
+    ],
+    wingRugs: [[-70, 96, 52, 30]],
   },
   healthcare: {
     whiteboard: { x: 84, y: 11, w: 30, h: 19 },
@@ -368,13 +381,18 @@ export const LAYOUTS = {
       ['int_privacy_screen', 124, 94],
       ['int_sanitizer_stand', 22, 114],
       ['int_waiting_chairs_teal', 152, 136, 126],
-      ['door_mat', 40, 148, 1],
+      ['door_mat', 96, 148, 1],
     ],
     decor: [['plant_pot', 22, 64], ['plant_pot', 172, 60]],
     decorB: [['int_tall_plant', 22, 66], ['plant_pot', 172, 60]],
     spots: [[52, 74, 'down'], [150, 72, 'down'], [100, 68, 'down'], [118, 120, 'left']],
     extra: [[84, 66], [74, 66]],
-    exec: { x: 104, y: 130, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+    exec: { x: 122, y: 132, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'right' },
+    // left wing: more of the waiting room; right wing: a second exam bay
+    wing: [
+      ['int_waiting_chairs_teal', -44, 80], ['int_waiting_chairs_teal', -44, 118], ['plant_pot', -76, 66], ['water_cooler', -14, 74], ['int_tall_plant', -76, 140],
+      ['int_exam_bed', 240, 92], ['int_privacy_screen', 208, 96], ['int_sanitizer_stand', 268, 72], ['plant_pot', 268, 142],
+    ],
   },
   insurance: {
     whiteboard: { x: 18, y: 11, w: 30, h: 19 },
@@ -390,13 +408,19 @@ export const LAYOUTS = {
       ['int_filing_cabinet', 165, 70],
       ['int_copier', 162, 110],
       ['water_cooler', 22, 112],
-      ['door_mat', 40, 148, 1],
+      ['door_mat', 96, 148, 1],
     ],
     decor: [['plant_pot', 136, 66], ['plant_pot', 172, 142]],
     decorB: [['int_tall_plant', 136, 66], ['plant_pot', 20, 140]],
     spots: [[46, 82, 'down'], [98, 82, 'down'], [152, 88, 'down'], [142, 114, 'right']],
     extra: [[124, 82], [114, 100]],
-    exec: { x: 108, y: 130, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+    exec: { x: 124, y: 132, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'right' },
+    // left wing: another row of desks; right wing: a small meeting corner
+    wing: [
+      ['int_cubicle_back', -44, 64], ['int_cubicle_sides', -44, 90], ['plant_pot', -76, 66], ['int_copier', -40, 132], ['plant_pot', -76, 142],
+      ['int_filing_cabinet', 208, 70], ['int_filing_cabinet', 223, 70], ['meeting_table', 244, 114], ['plant_pot', 268, 66], ['int_tall_plant', 268, 142],
+    ],
+    wingRugs: [[214, 94, 60, 30]],
   },
   legal: {
     whiteboard: { x: 76, y: 9, w: 30, h: 18 },
@@ -412,13 +436,20 @@ export const LAYOUTS = {
       ['int_chair_leather_back', 78, 110],
       ['int_chair_leather_back', 114, 110],
       ['int_globe', 168, 98],
-      ['door_mat', 40, 148, 1],
+      ['door_mat', 96, 148, 1],
     ],
     decor: [['int_tall_plant', 22, 98], ['plant_pot', 172, 142]],
     decorB: [['int_tall_plant', 148, 66], ['plant_pot', 22, 100]],
     spots: [[84, 80, 'down'], [108, 80, 'down'], [150, 70, 'down'], [40, 70, 'down']],
     extra: [[60, 70], [134, 70]],
-    exec: { x: 120, y: 132, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+    exec: { x: 124, y: 134, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'right' },
+    // left wing: the library; right wing: a partner's office
+    wing: [
+      ['int_tall_bookshelf', -68, 52], ['int_tall_bookshelf', -38, 52], ['sofa', -46, 120], ['int_tall_plant', -78, 142],
+      ['desk', 236, 98], ['int_chair_leather', 236, 84, 78], ['int_globe', 206, 104], ['int_tall_bookshelf', 262, 52], ['plant_pot', 268, 142],
+    ],
+    wingWindows: [[222, 26, 'tall']],
+    wingRugs: [[-72, 98, 52, 32]],
   },
   // a county records office: public counter, filing cabinets, copier, a row of waiting chairs
   'public sector': {
@@ -434,13 +465,18 @@ export const LAYOUTS = {
       ['int_copier', 162, 110],
       ['int_brochure_stand', 22, 112],
       ['int_waiting_chairs', 92, 124, 114],
-      ['door_mat', 40, 148, 1],
+      ['door_mat', 96, 148, 1],
     ],
     decor: [['plant_pot', 22, 64], ['plant_pot', 172, 142]],
     decorB: [['int_tall_plant', 22, 66], ['plant_pot', 120, 142]],
     spots: [[46, 64, 'down'], [80, 64, 'down'], [124, 86, 'down'], [146, 124, 'left']],
     extra: [[108, 74], [96, 74]],
-    exec: { x: 112, y: 140, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'left' },
+    exec: { x: 128, y: 138, facing: 'left' }, teammate: { x: 72, y: 138, facing: 'right' },
+    // left wing: more public seating; right wing: a clerk's desk and records shelves
+    wing: [
+      ['int_waiting_chairs_blue', -44, 84], ['int_waiting_chairs_blue', -44, 120], ['plant_pot', -76, 66], ['int_brochure_stand', -14, 72], ['plant_pot', -76, 142],
+      ['desk_computer', 232, 92], ['chair', 242, 77, 68], ['int_filing_cabinet', 208, 70], ['bookshelf', 264, 64], ['plant_pot', 268, 142],
+    ],
   },
 };
 export function layoutFor(vertical) { return LAYOUTS[vertical] || LAYOUTS['financial services']; }
@@ -483,7 +519,8 @@ const WALLS = {
 const RUGS = [[P.r1, P.r2, P.y1], [P.u1, P.u2, P.c3], [P.g1, P.g2, P.y2], [P.p0, P.p1, P.c3], [P.t0, P.t1, P.c3]];
 
 function drawFloor(ctx, vertical) {
-  pixelFill(ctx, 0, 0, ROOM_W, ROOM_H, (x, y) => {
+  pixelFill(ctx, RX0, 0, FULL_W, ROOM_H, (x0, y) => {
+    const x = x0 + PX;
     let c;
     if (vertical === 'financial services') {
       const lx = x & 15, ly = y & 15, odd = ((x >> 4) + (y >> 4)) & 1;
@@ -650,7 +687,10 @@ export function drawRoom(vertical, opts = {}) {
   const { id = 'x', name = '', dark = 0 } = opts;
   const L = layoutFor(vertical), W = WALLS[vertical] || WALLS['financial services'];
   const h = hashStr(String(id));
-  const [cv, ctx] = makeCanvas(ROOM_W, ROOM_H);
+  const [cv, ctx] = makeCanvas(FULL_W, ROOM_H);
+  // draw in room coordinates: x runs RX0..RX1, the core is 0..ROOM_W
+  ctx.translate(WING, 0); ctx.__ox = WING;
+  const IN0 = RX0 + SIDE, IN1 = RX1 - SIDE, INW = IN1 - IN0;
   drawFloor(ctx, vertical);
   // rugs
   const rug = RUGS[h % RUGS.length];
@@ -658,12 +698,14 @@ export function drawRoom(vertical, opts = {}) {
   else if (vertical === 'financial services') drawRug(ctx, 104, 90, 62, 22, rug);
   else if (vertical === 'insurance') drawRug(ctx, 84, 104, 40, 26, rug);
   else drawRug(ctx, 130, 108, 44, 18, [P.t1, P.t2, P.s5]);
+  for (const [x, y, w, hh] of L.wingRugs || []) drawRug(ctx, x, y, w, hh, RUGS[(h >> 2) % RUGS.length]);
   // floor ambient shadows
-  R(ctx, 'rgba(27,23,38,0.32)', 0, WALL_TOP, ROOM_W, 2); R(ctx, 'rgba(27,23,38,0.16)', 0, WALL_TOP + 2, ROOM_W, 2);
-  R(ctx, 'rgba(27,23,38,0.22)', SIDE, WALL_TOP, 2, FRONT_Y - WALL_TOP); R(ctx, 'rgba(27,23,38,0.12)', ROOM_W - SIDE - 2, WALL_TOP, 2, FRONT_Y - WALL_TOP);
+  R(ctx, 'rgba(27,23,38,0.32)', RX0, WALL_TOP, FULL_W, 2); R(ctx, 'rgba(27,23,38,0.16)', RX0, WALL_TOP + 2, FULL_W, 2);
+  R(ctx, 'rgba(27,23,38,0.22)', IN0, WALL_TOP, 2, FRONT_Y - WALL_TOP); R(ctx, 'rgba(27,23,38,0.12)', IN1 - 2, WALL_TOP, 2, FRONT_Y - WALL_TOP);
 
   // back wall face y 6..40
-  pixelFill(ctx, SIDE, 6, ROOM_W - 2 * SIDE, WALL_TOP - 6, (x, y) => {
+  pixelFill(ctx, IN0, 6, INW, WALL_TOP - 6, (xr, y) => {
+    const x = xr + PX;
     let c;
     if (y < W.wainTop) {
       c = W.upper;
@@ -686,35 +728,43 @@ export function drawRoom(vertical, opts = {}) {
     return c;
   });
   // chair rail
-  R(ctx, INK, SIDE, W.wainTop - 2, ROOM_W - 2 * SIDE, 1); R(ctx, W.railL, SIDE, W.wainTop - 1, ROOM_W - 2 * SIDE, 1); R(ctx, W.rail, SIDE, W.wainTop, ROOM_W - 2 * SIDE, 1);
+  R(ctx, INK, IN0, W.wainTop - 2, INW, 1); R(ctx, W.railL, IN0, W.wainTop - 1, INW, 1); R(ctx, W.rail, IN0, W.wainTop, INW, 1);
   // ceiling shadow
-  R(ctx, 'rgba(27,23,38,0.35)', SIDE, 6, ROOM_W - 2 * SIDE, 1); R(ctx, 'rgba(27,23,38,0.15)', SIDE, 7, ROOM_W - 2 * SIDE, 1);
+  R(ctx, 'rgba(27,23,38,0.35)', IN0, 6, INW, 1); R(ctx, 'rgba(27,23,38,0.15)', IN0, 7, INW, 1);
+  // soft pillars where the core meets the wings, so the wide room reads as one hall with bays
+  for (const px of [-2, ROOM_W - 2]) {
+    R(ctx, INK, px - 1, 6, 6, WALL_TOP - 6); R(ctx, mix(W.upper, P.white, 0.3), px, 6, 4, WALL_TOP - 6);
+    R(ctx, mix(W.upper, INK, 0.15), px + 3, 6, 1, WALL_TOP - 6); R(ctx, W.base, px, WALL_TOP - 4, 4, 4);
+    R(ctx, SH, px - 1, WALL_TOP, 6, 2);
+  }
 
   // wall decor
-  (L.windows || []).forEach(([x, , kind], i) => drawWindow(ctx, x, kind === 'tall' ? 8 : 9, kind, dark, h + i * 17, vertical));
+  const wingWin = L.wingWindows || [[-74, 22], [-38, 22], [212, 22], [248, 22]];
+  [...(L.windows || []), ...wingWin].forEach(([x, , kind], i) => drawWindow(ctx, x, kind === 'tall' ? 8 : 9, kind, dark, h + i * 17, vertical));
   if (vertical === 'financial services') drawVault(ctx, 150, 22);
   if (L.cabinet) drawCabinet(ctx, L.cabinet.x, L.cabinet.y);
   if (L.clock) drawClock(ctx, L.clock.x, L.clock.y);
   if (L.certs) L.certs.forEach(([x, y], k) => drawCert(ctx, x, y, k));
+  for (const [x, y] of L.wingCerts || []) drawCert(ctx, x, y, 1);
   if (L.sanitizer) { const { x, y } = L.sanitizer; R(ctx, SH, x + 1, y + 8, 5, 1); box(ctx, x, y, 6, 8, P.s5, P.white, P.s4); R(ctx, P.t2, x + 1, y + 3, 4, 2); R(ctx, P.s1, x + 2, y + 8, 2, 1); }
   drawWhiteboard(ctx, L.whiteboard, vertical);
   const init = initialsOf(name);
   drawLogo(ctx, L.logo, vertical, init, (vertical === 'financial services' || vertical === 'insurance') ? 'banner' : 'plaque');
 
   // back wall cap
-  R(ctx, CAP, 0, 0, ROOM_W, 6); R(ctx, INK, 0, 0, ROOM_W, 1); R(ctx, CAP_EDGE, SIDE - 1, 5, ROOM_W - 2 * SIDE + 2, 1);
+  R(ctx, CAP, RX0, 0, FULL_W, 6); R(ctx, INK, RX0, 0, FULL_W, 1); R(ctx, CAP_EDGE, IN0 - 1, 5, INW + 2, 1);
   // side wall caps
-  R(ctx, CAP, 0, 0, SIDE, ROOM_H); R(ctx, CAP, ROOM_W - SIDE, 0, SIDE, ROOM_H);
-  R(ctx, CAP_EDGE, SIDE - 1, 5, 1, FRONT_Y - 4); R(ctx, CAP_EDGE, ROOM_W - SIDE, 5, 1, FRONT_Y - 4);
-  R(ctx, INK, 0, 0, 1, ROOM_H); R(ctx, INK, ROOM_W - 1, 0, 1, ROOM_H);
-  // front wall: cap, then the building's front face
-  const fx0 = 32, fx1 = 48;
+  R(ctx, CAP, RX0, 0, SIDE, ROOM_H); R(ctx, CAP, IN1, 0, SIDE, ROOM_H);
+  R(ctx, CAP_EDGE, IN0 - 1, 5, 1, FRONT_Y - 4); R(ctx, CAP_EDGE, IN1, 5, 1, FRONT_Y - 4);
+  R(ctx, INK, RX0, 0, 1, ROOM_H); R(ctx, INK, RX1 - 1, 0, 1, ROOM_H);
+  // front wall: cap, then the building's front face, with the door in the middle
+  const fx0 = DOOR_X0, fx1 = DOOR_X1;
   const face = FACADE[vertical] || FACADE['financial services'];
-  for (const [x0, x1] of [[0, fx0], [fx1, ROOM_W]]) {
+  for (const [x0, x1] of [[RX0, fx0], [fx1, RX1]]) {
     R(ctx, CAP_EDGE, x0, FRONT_Y, x1 - x0, 1); R(ctx, CAP, x0, FRONT_Y + 1, x1 - x0, 6); R(ctx, INK, x0, FRONT_Y + 7, x1 - x0, 1);
     facadeFill(ctx, face, x0, FRONT_Y + 8, x1 - x0, ROOM_H - FRONT_Y - 8);
   }
-  R(ctx, INK, 0, ROOM_H - 1, fx0, 1); R(ctx, INK, fx1, ROOM_H - 1, ROOM_W - fx1, 1);
+  R(ctx, INK, RX0, ROOM_H - 1, fx0 - RX0, 1); R(ctx, INK, fx1, ROOM_H - 1, RX1 - fx1, 1);
   // door frame + threshold
   R(ctx, INK, fx0 - 1, FRONT_Y, 1, ROOM_H - FRONT_Y); R(ctx, INK, fx1, FRONT_Y, 1, ROOM_H - FRONT_Y);
   R(ctx, face.trim, fx0 - 2, FRONT_Y + 8, 1, ROOM_H - FRONT_Y - 8); R(ctx, face.trim, fx1 + 1, FRONT_Y + 8, 1, ROOM_H - FRONT_Y - 8);
@@ -732,7 +782,8 @@ const FACADE = {
   'public sector': { kind: 'stone', base: P.s3, light: P.s4, dark: P.s2, trim: P.s5, plate: P.u0, plateEdge: P.y1 },
 };
 function facadeFill(ctx, f, x0, y0, w, h) {
-  pixelFill(ctx, x0, y0, w, h, (x, y) => {
+  pixelFill(ctx, x0, y0, w, h, (xr, y) => {
+    const x = xr + PX;
     let c = f.base;
     if (f.kind === 'brick') {
       const row = Math.floor(y / 4), lx = (x + (row & 1) * 4) % 8;
@@ -748,7 +799,7 @@ function facadeFill(ctx, f, x0, y0, w, h) {
 }
 
 // Exterior canvas covers [EX0, EX0+EXW) x [EY0, EY0+EXH) in room coordinates, with a hole where the room is.
-export const EX0 = -208, EY0 = -160, EXW = ROOM_W + 416, EXH = 440;
+export const EX0 = RX0 - 208, EY0 = -160, EXW = FULL_W + 416, EXH = 440;
 export function drawExterior(vertical, opts = {}) {
   const { id = 'x', name = '', dark = 0 } = opts;
   const h = hashStr(String(id) + 'ext'), rnd = mulberry32(h);
@@ -759,7 +810,7 @@ export function drawExterior(vertical, opts = {}) {
   const X = (x) => x - EX0, Y = (y) => y - EY0;
   const roofY = -FACADE_H;               // top of our building's parapet
   // sky: dithered bands
-  const skyBot = 0;
+  const hz = 92, skyBot = hz;          // horizon beside the building
   pixelFill(ctx, 0, 0, EXW, skyBot - EY0, (cx, cy) => {
     const x = cx + EX0, y = cy + EY0;
     const t = (y - EY0) / (skyBot - EY0);
@@ -786,44 +837,53 @@ export function drawExterior(vertical, opts = {}) {
     if (rnd() < 0.3) R(ctx, farD, X(x + (w >> 1)), Y(top - 6), 1, 6);
     x += w + ((rnd() * 4) | 0);
   }
-  // neighbouring buildings (left, right)
-  const neighbour = (x0, x1, top, kind, seed) => {
-    const nr = mulberry32(seed);
-    const base = kind === 0 ? P.w1 : kind === 1 ? P.s2 : P.c1, light = kind === 0 ? P.w2 : kind === 1 ? P.s3 : P.c2, darkC = kind === 0 ? P.w0 : kind === 1 ? P.s1 : P.c0;
-    const nf = { kind: kind === 0 ? 'brick' : 'stone', base, light, dark: darkC };
-    facadeFill(ctx, nf, X(x0), Y(top), x1 - x0, ROOM_H - top);
-    R(ctx, INK, X(x0), Y(top), x1 - x0, 1); R(ctx, light, X(x0), Y(top + 1), x1 - x0, 2); R(ctx, darkC, X(x0), Y(top + 3), x1 - x0, 1);
-    for (let wy = top + 10; wy < ROOM_H - 30; wy += 22) for (let wx = x0 + 8; wx < x1 - 14; wx += 18) {
-      R(ctx, INK, X(wx), Y(wy), 12, 14); const lit = night && nr() < 0.55;
-      R(ctx, lit ? P.y2 : mix(s.mid, P.s1, 0.5), X(wx + 1), Y(wy + 1), 10, 12);
-      if (lit) R(ctx, P.y3, X(wx + 1), Y(wy + 1), 10, 2); else R(ctx, mix(s.low, P.white, 0.3), X(wx + 2), Y(wy + 2), 1, 3);
-      R(ctx, darkC, X(wx), Y(wy + 14), 12, 1); R(ctx, light, X(wx - 1), Y(wy + 14), 14, 1);
+  // Beside the building: its own grounds, as in the city (a lawn, a hedge, trees and a path), not other buildings.
+  // The lawn runs back to a low tree line on the horizon; trees and bushes are sprites placed by the Office scene.
+  const lawnA = night ? mix(P.g1, P.u0, 0.45) : P.g2, lawnB = night ? mix(P.g1, P.u0, 0.6) : mix(P.g2, P.g1, 0.45);
+  const treeLine = night ? mix(P.g0, P.u0, 0.5) : mix(P.g1, s.mid, 0.25), treeLineD = mix(treeLine, INK, 0.25);
+  for (const [x0, x1] of [[EX0, RX0], [RX1, EX0 + EXW]]) {
+    // a soft tree line along the horizon
+    for (let x = x0; x < x1; x += 3) {
+      const th = 5 + ((hash2(x, 3) % 7) | 0);
+      R(ctx, treeLineD, X(x), Y(hz - th), 4, th); R(ctx, treeLine, X(x), Y(hz - th + 1), 3, th - 1);
     }
-    // ground-floor shopfront
-    const sy = ROOM_H - 26;
-    R(ctx, INK, X(x0), Y(sy), x1 - x0, 26); R(ctx, mix(base, INK, 0.3), X(x0), Y(sy + 1), x1 - x0, 25);
-    for (let wx = x0 + 6; wx < x1 - 20; wx += 28) { R(ctx, INK, X(wx), Y(sy + 5), 22, 18); R(ctx, night ? mix(P.y2, P.w3, 0.4) : mix(s.mid, P.u1, 0.4), X(wx + 1), Y(sy + 6), 20, 16); R(ctx, 'rgba(255,255,255,0.35)', X(wx + 3), Y(sy + 8), 1, 5); }
-    R(ctx, INK, X(x0), Y(sy - 4), x1 - x0, 4); for (let ax = x0; ax < x1; ax++) R(ctx, ((ax >> 2) & 1) ? P.s5 : (kind === 0 ? P.g2 : P.u2), X(ax), Y(sy - 3), 1, 2);
-  };
-  neighbour(EX0, -3, roofY - 24 - ((rnd() * 20) | 0), h % 3, h + 1);
-  neighbour(ROOM_W + 3, EX0 + EXW, roofY - 6 - ((rnd() * 30) | 0), (h >> 3) % 3, h + 2);
-  // narrow alley gaps between buildings
-  R(ctx, mix(INK, s.mid, 0.2), X(-3), Y(roofY), 3, ROOM_H - roofY); R(ctx, mix(INK, s.mid, 0.2), X(ROOM_W), Y(roofY), 3, ROOM_H - roofY);
+    pixelFill(ctx, X(x0), Y(hz), x1 - x0, ROOM_H - hz, (cx, cy) => {
+      const x = cx + EX0 + PX, y = cy + EY0;
+      // mown stripes that widen toward the viewer, with a few flowers
+      const band = Math.floor((y - hz) / (3 + (y - hz) / 10));
+      let c = band & 1 ? lawnA : lawnB;
+      if (hash2(x, y) % 53 === 0) c = night ? mix(P.y1, INK, 0.4) : (hash2(y, x) & 1 ? P.y2 : P.white);
+      return c;
+    });
+    // a hedge along the building's side wall, and a path out to the sidewalk
+    const hx = x0 === EX0 ? x1 - 10 : x0 + 2, hedge = night ? mix(P.g1, P.u0, 0.4) : P.g1;
+    R(ctx, INK, X(hx), Y(hz + 4), 8, ROOM_H - hz - 4); R(ctx, hedge, X(hx + 1), Y(hz + 5), 6, ROOM_H - hz - 6);
+    for (let y = hz + 6; y < ROOM_H - 2; y += 3) R(ctx, night ? P.g1 : P.g2, X(hx + 2 + (y % 2)), Y(y), 2, 1);
+    const pxp = x0 === EX0 ? x1 - 60 : x0 + 44;
+    pixelFill(ctx, X(pxp), Y(hz + 20), 18, ROOM_H - hz - 20, (cx, cy) => {
+      const y = cy + EY0;
+      const lx = cx + EX0 - pxp, half = 3 + Math.round((y - hz - 20) / 12);
+      if (Math.abs(lx - 9) > half) return (Math.floor((y - hz) / (3 + (y - hz) / 10)) & 1) ? lawnA : lawnB;
+      return ((lx + y) % 7 === 0) ? P.c2 : P.c3;
+    });
+  }
+  // the building's own side walls, from the cornice down to the ground
+  for (const x of [RX0 - 3, RX1]) { facadeFill(ctx, f, X(x), Y(roofY), 3, ROOM_H - roofY); R(ctx, INK, X(x + (x < 0 ? 0 : 2)), Y(roofY), 1, ROOM_H - roofY); }
 
   // our building: parapet + facade band above the room
-  facadeFill(ctx, f, X(0), Y(roofY), ROOM_W, -roofY);
+  facadeFill(ctx, f, X(RX0), Y(roofY), FULL_W, -roofY);
   // cornice
-  R(ctx, INK, X(-2), Y(roofY - 1), ROOM_W + 4, 1);
-  R(ctx, f.trim, X(-2), Y(roofY), ROOM_W + 4, 3); R(ctx, mix(f.trim, P.white, 0.4), X(-2), Y(roofY), ROOM_W + 4, 1); R(ctx, INK, X(-2), Y(roofY + 3), ROOM_W + 4, 1);
-  for (let x = 0; x < ROOM_W; x += 4) R(ctx, f.dark, X(x), Y(roofY + 4), 2, 2); // dentils
-  R(ctx, 'rgba(27,23,38,0.3)', X(0), Y(roofY + 4), ROOM_W, 1);
+  R(ctx, INK, X(RX0 - 5), Y(roofY - 1), FULL_W + 10, 1);
+  R(ctx, f.trim, X(RX0 - 5), Y(roofY), FULL_W + 10, 3); R(ctx, mix(f.trim, P.white, 0.4), X(RX0 - 5), Y(roofY), FULL_W + 10, 1); R(ctx, INK, X(RX0 - 5), Y(roofY + 3), FULL_W + 10, 1);
+  for (let x = RX0; x < RX1; x += 4) R(ctx, f.dark, X(x), Y(roofY + 4), 2, 2); // dentils
+  R(ctx, 'rgba(27,23,38,0.3)', X(RX0), Y(roofY + 4), FULL_W, 1);
   // bottom ledge where the cutaway starts
-  R(ctx, INK, X(-1), Y(-3), ROOM_W + 2, 1); R(ctx, f.trim, X(-1), Y(-2), ROOM_W + 2, 2);
+  R(ctx, INK, X(RX0 - 1), Y(-3), FULL_W + 2, 1); R(ctx, f.trim, X(RX0 - 1), Y(-2), FULL_W + 2, 2);
   // rooftop: vent, a/c unit, antenna (silhouettes on the parapet)
-  const rx = 18 + (h % 30);
+  const rx = RX0 + 24 + (h % 30);
   R(ctx, INK, X(rx), Y(roofY - 9), 16, 9); R(ctx, P.s3, X(rx + 1), Y(roofY - 8), 14, 7); R(ctx, P.s4, X(rx + 1), Y(roofY - 8), 14, 1);
   for (let k = 0; k < 4; k++) R(ctx, P.s2, X(rx + 3 + k * 3), Y(roofY - 6), 2, 4);
-  const ax = ROOM_W - 30 - (h % 20);
+  const ax = RX1 - 40 - (h % 20);
   R(ctx, INK, X(ax), Y(roofY - 16), 1, 16); R(ctx, INK, X(ax - 3), Y(roofY - 13), 7, 1); R(ctx, INK, X(ax - 2), Y(roofY - 9), 5, 1);
   R(ctx, night ? P.r3 : P.r2, X(ax), Y(roofY - 17), 1, 1);
   R(ctx, INK, X(ax + 10), Y(roofY - 6), 6, 6); R(ctx, P.s2, X(ax + 11), Y(roofY - 5), 4, 5);
@@ -837,8 +897,8 @@ export function drawExterior(vertical, opts = {}) {
   const px = Math.round(ROOM_W / 2 - pw / 2), py = Math.round(roofY + 6 + ((-roofY - 8 - ph) >> 1));
   // upper-storey windows either side of the sign
   for (const side of [-1, 1]) {
-    for (let k = 0; k < 3; k++) {
-      const wx = side < 0 ? 10 + k * 16 : ROOM_W - 22 - k * 16;
+    for (let k = 0; k < 14; k++) {
+      const wx = side < 0 ? RX0 + 10 + k * 16 : RX1 - 22 - k * 16;
       if (side < 0 ? wx + 12 > px - 4 : wx < px + pw + 4) continue;
       const wy = roofY + 10;
       R(ctx, INK, X(wx), Y(wy), 12, 18); R(ctx, f.trim, X(wx + 1), Y(wy + 1), 10, 16);
@@ -890,12 +950,13 @@ export function drawExterior(vertical, opts = {}) {
   });
   // shadow of the building onto the sidewalk + door step
   R(ctx, 'rgba(27,23,38,0.25)', X(EX0), Y(sw0), EXW, 2);
-  R(ctx, INK, X(29), Y(sw0), 22, 4); R(ctx, P.c3, X(30), Y(sw0), 20, 2); R(ctx, P.c2, X(30), Y(sw0 + 2), 20, 1);
+  const dx = DOOR_X0 - 3;
+  R(ctx, INK, X(dx), Y(sw0), 22, 4); R(ctx, P.c3, X(dx + 1), Y(sw0), 20, 2); R(ctx, P.c2, X(dx + 1), Y(sw0 + 2), 20, 1);
   // night: warm light spilling out of the doorway
-  if (night) { ctx.fillStyle = 'rgba(251,233,166,0.18)'; ctx.fillRect(X(28), Y(sw0 + 4), 24, 8); }
+  if (night) { ctx.fillStyle = 'rgba(251,233,166,0.18)'; ctx.fillRect(X(dx - 1), Y(sw0 + 4), 24, 8); }
 
   // punch the hole for the room
-  ctx.clearRect(X(0), Y(0), ROOM_W, ROOM_H);
+  ctx.clearRect(X(RX0), Y(0), FULL_W, ROOM_H);
   return cv;
 }
 function hexA(hex, a) { const [r, g, b] = hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; }
