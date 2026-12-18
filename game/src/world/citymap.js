@@ -35,7 +35,7 @@ export const ROAD_COLS = [22, 47];
 export const BLOCKS = { A: 2, B: 27, C: 52 };
 export const ZONE_BOTTOM = { 1: 10, 2: 29, 3: 46 };
 export const SOLID_TILES = new Set(['water', 'hedge', 'fence_h', 'fence_v', ...[...Array(15)].map((_, m) => 'water_' + [...'nsew'].filter((_, i) => (m + 1) >> i & 1).join(''))]);
-export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path']);
+export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path', 'floor_wood']);
 
 const STYLE_BY_VERTICAL = { 'financial services': 'bank', healthcare: 'clinic', insurance: 'insurer', legal: 'lawfirm', 'public sector': 'bank' };
 // Slots per district, nearest-to-plaza first. Each slot = [block, zone, index 0|1].
@@ -46,6 +46,8 @@ const DISTRICT_SLOTS = {
   legal: [['C', 3, 0], ['C', 3, 1]],
   'public sector': [['B', 1, 0]],
 };
+// Verticals with a district here. A company in any other vertical stands in Harbor Park (parkmap.js, places.js).
+export const CITY_VERTICALS = Object.keys(DISTRICT_SLOTS);
 const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
@@ -68,7 +70,7 @@ export function buildCity(companies) {
   const lots = [];
   const used = new Set();
   const byVertical = {};
-  for (const c of companies) (byVertical[c.vertical] = byVertical[c.vertical] || []).push(c);
+  for (const c of companies) if (DISTRICT_SLOTS[c.vertical]) (byVertical[c.vertical] = byVertical[c.vertical] || []).push(c);
   for (const [vert, list] of Object.entries(byVertical)) {
     const slots = DISTRICT_SLOTS[vert] || [];
     list.sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id));
@@ -447,7 +449,7 @@ export function buildCity(companies) {
   const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops };
   const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
 
-  return { W, H, T, ground: g, lots, props, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
+  return { place: 'city', W, H, T, ground: g, lots, props, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
 }
 
 // ---------------------------------------------------------------- placement rules
@@ -528,7 +530,7 @@ export function blockedTiles(r) {
   return out;
 }
 export const districtSignBox = (d) => { const w = d.name.length * 4 - 1 + 10, x = d.x * T + 8, y = d.y * T + 14; return { sprite: { x: x - w / 2, y: y - 26, w, h: 26 }, base: { x: x - 2, y: y - 4, w: 4, h: 4 } }; };
-export const isPedTile = (n) => n.startsWith('sidewalk') || n.startsWith('crosswalk') || n.startsWith('plaza') || n === 'path';
+export const isPedTile = (n) => n.startsWith('sidewalk') || n.startsWith('crosswalk') || n.startsWith('plaza') || n === 'path' || n === 'floor_wood';
 export const overlaps = (a, b, pad = 0) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
 
 function makePlacer(g, lots) {

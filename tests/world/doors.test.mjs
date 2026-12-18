@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity, doorOpening, BUILDING_META, W, H, T } from '../../game/src/world/citymap.js';
+import { placeOf } from '../../game/src/world/places.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const json = (p) => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
@@ -39,10 +40,11 @@ for (const style of ['bank', 'lawfirm']) {
 { const o = doorOpening({ door: { x: 10, y: 50, w: 12, h: 20 } }, 100, 200, { x: 110, y: 250 });
   check(o.x === 104 && o.y === 230 && o.w === 12 && o.h === 20, `fallback opening (${JSON.stringify(o)})`); }
 
-// 3. the city: every company, HQ and the Learning Center have their door on the map, fully inside it
+// 3. the city: every city company (Harbor Park's are checked in park.test.mjs), HQ and the Learning Center have their door on the map, fully inside it
 const cos = index.scenarios.map(s => ({ id: s.id, vertical: s.vertical, tier: s.tier, company: s.company }));
 const city = buildCity(cos);
-check(city.lots.length >= cos.length, `every company has a lot (${city.lots.length} lots, ${cos.length} companies)`);
+const cityCos = cos.filter(c => placeOf(c) === 'city');
+check(city.lots.filter(l => l.kind === 'company').length === cityCos.length, `every city company has a lot (${city.lots.length} lots, ${cityCos.length} city companies)`);
 for (const lot of city.lots) {
   const style = lot.kind === 'learn' ? 'hq' : lot.style;
   const f = BF[`${style}_${lot.variant}`] || BF[style]; check(!!f, `${lot.id || lot.kind}: art for ${style}`); if (!f) continue;

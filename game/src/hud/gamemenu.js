@@ -38,6 +38,7 @@ const CSS = `
   border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c; border-radius: 3px; }
 #hud .gm-legend { flex: 0 0 250px; overflow: auto; font-size: 11px; }
 #hud .gm-legend h4 { margin: 2px 0 8px; font-size: 11px; color: var(--ink-dim); font-weight: 400; }
+#hud .gm-legend h4.gm-away { margin-top: 12px; }
 #hud .gm-co { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; margin: 0 0 4px; cursor: pointer; text-align: left;
   background: #24263a; border: 2px solid #0b0c14; border-radius: 3px; color: var(--ink); font-family: var(--pixel); font-size: 11px; line-height: 1.3; }
 #hud .gm-co:hover, #hud .gm-co:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
@@ -170,14 +171,19 @@ export class GameMenu {
     this.back.innerHTML = '';
     const wrap = el('div', 'gm-map');
     const left = el('div', 'gm-panel gm-mapwrap');
-    left.innerHTML = `<div class="gm-maphead"><span>CITY MAP</span><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></div>`;
+    const park = city.place === 'park';
+    left.innerHTML = `<div class="gm-maphead"><span>${park ? 'HARBOR PARK MAP' : 'CITY MAP'}</span><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></div>`;
     const cv = document.createElement('canvas');
     left.append(cv);
     left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + '<span>Tap a company to walk there</span>'));
     const legend = el('div', 'gm-panel gm-legend');
     const cos = labels.filter(l => l.state !== 'hq' && l.state !== 'learn').slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
     const learn = labels.find(l => l.state === 'learn');
-    legend.innerHTML = (learn ? `<button class="gm-co st-learn" data-id="learn"><i style="background:${STATE_COLOR.learn}"></i><span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4>${cos.length} companies</h4>` + cos.map(l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i style="background:${STATE_COLOR[l.state]}"></i><span>${esc(l.name)}</span><em>${STATE_TEXT[l.state]}${l.tier ? ' · T' + l.tier : ''}</em></button>`).join('');
+    const row = l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i style="background:${STATE_COLOR[l.state]}"></i><span>${esc(l.name)}</span><em>${STATE_TEXT[l.state]}${l.tier ? ' · T' + l.tier : ''}</em></button>`;
+    // the companies in the other place: tapping one walks you to the tram that goes there
+    const away = (city.awayLabels?.() || []).slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
+    legend.innerHTML = (learn ? `<button class="gm-co st-learn" data-id="learn"><i style="background:${STATE_COLOR.learn}"></i><span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4>${cos.length} companies${park ? ' in Harbor Park' : ' in the city'}</h4>` + cos.map(row).join('')
+      + (away.length ? `<h4 class="gm-away">${away.length} in ${park ? 'the city' : 'Harbor Park'} · by tram</h4>` + away.map(row).join('') : '');
     wrap.append(left, legend);
     this.back.append(wrap);
     this.back.classList.remove('hidden');
@@ -224,7 +230,7 @@ export class GameMenu {
     this.close();
     const ok = world.city?.walkToLot?.(id);
     const l = (this.hud.miniLabels || []).find(x => x.id === id);
-    if (ok && l) this.hud.toast(`Walking to ${l.name}.`);
+    if (ok === true && l) this.hud.toast(`Walking to ${l.name}.`);
   }
 }
 

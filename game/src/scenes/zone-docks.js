@@ -1,7 +1,8 @@
 // Decomposition Docks' layout for the zone scene: a harbour south of the city. A stone quay with the Harbour Master's
 // office (where both games are played), a crane over the berth, a cargo ship moored at the long pier (its pennants
 // fill in as you clear jobs, and it sails off when you finish one), crates, bollards, a rowboat, and Marlo the dock
-// hand. The way back to the city is the path north. A path runs off the east edge to Harbor Park (a sign stub for now).
+// hand. The way back to the city is the path north. A path runs off the east edge onto Harbor Park's boardwalk
+// (parkmap.js WEST_GATE): walk off it to go there, and come back the same way.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
@@ -11,12 +12,13 @@ import { makeCanvas, hash2 } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
+import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 
 const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
 const NIGHT_DEPTH = 9000;
 export const PATH = { x0: 19, x1: 21, y1: 8 };      // the path down from the north edge to the quay
 export const QUAY = { x0: 2, x1: 37, y0: 9, y1: 17 };
-export const HARBOR_PARK = { x0: 38, y0: 12, y1: 14 }; // the opening in the east edge (wired up by another zone later)
+export const HARBOR_PARK = { x0: 38, y0: 12, y1: 14 }; // the opening in the east edge, onto Harbor Park's boardwalk
 export const PIERS = [{ x0: 20, x1: 21, y0: 18, y1: 25 }, { x0: 7, x1: 8, y0: 18, y1: 21 }];
 const OFFICE = { cx: 8 * T + 8, bottom: 14 * T, w: 96, h: 84 };
 const SHIP = { left: 22 * T + 6, bottom: 25 * T - 2, w: 208, h: 118 };
@@ -226,7 +228,7 @@ function drawSmallProps(z) {
     if (p.name === 'bollard') { z.add.image(p.x, p.y - 2, bollard).setOrigin(0.5, 1).setDepth(p.y - 2); z.addStatic(p.x - 3, p.y - 6, 6, 4); }
     if (p.name === 'cargo') { z.add.image(p.x, p.y, cargo).setOrigin(0.5, 1).setDepth(p.y); z.addStatic(p.x - 12, p.y - 8, 24, 8); }
   }
-  // the Harbor Park sign: an arrow east, nothing behind it yet
+  // the Harbor Park sign: an arrow east, along the path off the quay
   const label = 'HARBOR PARK', tw = textWidth(label), bw = tw + 16, bh = 12, H2 = bh + 12;
   const sk = tex('docks_parksign', bw, H2, (r, ctx) => {
     r('#3b3d4c', Math.floor(bw / 2) - 1, bh, 3, H2 - bh); r('#0b0c14', 0, 0, bw, bh); r('#2b4a3c', 1, 1, bw - 2, bh - 2); r('#4fb0c6', 1, bh - 3, bw - 2, 2);
@@ -260,7 +262,16 @@ function drawWater(z) {
 export const DOCKS_LAYOUT = {
   exit: 'north',
   signLabel: 'TO THE CITY',
-  spawn: { x: 20 * T + 8, y: 2 * T + 12, facing: 'down' },
+  // in from the city at the top of the path; in from Harbor Park on the east path, on the row you left the park by
+  spawn: (z, from) => from === 'park'
+    ? { x: (ZW - 2) * T + 4, y: Math.max(HARBOR_PARK.y0 * T + 6, Math.min((HARBOR_PARK.y1 + 1) * T - 2, z.fromY != null ? gateToDocksY(z.fromY) : (HARBOR_PARK.y0 + 1) * T + 10)), facing: 'left' }
+    : { x: 20 * T + 8, y: 2 * T + 12, facing: 'down' },
+  // the second way out: off the east edge along the path, into Harbor Park on the same row
+  sideExit(z) {
+    const p = z.player, v = p.body.velocity, row = Math.floor((p.y - 3) / T);
+    if (p.x > ZW * T - 6 && v.x > 5 && row >= HARBOR_PARK.y0 - 1 && row <= HARBOR_PARK.y1 + 1) return { to: 'park', y: docksToGateY(p.y) };
+    return null;
+  },
   setup: () => loadDocks(),
   tile: docksTile,
   props: docksProps,
@@ -276,7 +287,7 @@ export const DOCKS_LAYOUT = {
   refresh(z) { drawPennants(z); },
   sail(z) { sailShip(z); },
   update(z, dt) { if (z.water && !world.reducedMotion) { z.water.t += dt * 1000; if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); } } },
-  hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to play. Walk off the top to go back.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E. Walk off the top edge to go back.',
+  hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to play. Walk off the top for the city, or east for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E. Walk off the top edge for the city, or the east path for Harbor Park.',
   spots: z => [
     { kind: 'office', door: z.office.door, top: z.office.top + 26 },
     { kind: 'ship', door: z.ship.door, top: z.ship.door.y - 30 },
@@ -288,7 +299,7 @@ export const DOCKS_LAYOUT = {
     if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO ENTER' : 'E / ENTER' };
     if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job and fill the hold.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
     if (spot.kind === 'hand') return { title: HAND_NAME, status: 'Has loaded more ships than anyone.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    return { title: 'Harbor Park', status: 'A second business park, past the harbour. Still being built.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
+    return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
   },
   interact(z, spot) {
     if (spot.kind === 'office' || spot.kind === 'ship') {
@@ -297,6 +308,6 @@ export const DOCKS_LAYOUT = {
     }
     if (spot.kind === 'hand') { z.talk(z.hand, HAND_LINES, 'docks-hand', HAND_NAME); return; }
     sfx('blip');
-    world.hud?.toast('Harbor Park: a second business park, east past the harbour. The road is still being built.', 4200);
+    world.hud?.toast('Harbor Park: ten more companies in five districts round a green, east along this path. A tram runs from its green back to the city.', 4600);
   },
 };

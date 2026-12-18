@@ -25,6 +25,11 @@
 .rd .cr-district.v-financial { background: #4a5a7a; } .rd .cr-district.v-healthcare { background: #4f7a6a; }
 .rd .cr-district.v-insurance { background: #7a6a4a; } .rd .cr-district.v-legal { background: #6a4f7a; }
 .rd .cr-district.v-public { background: #4a6a8a; }
+.rd .cr-map.cr-park { background-color: #1e3646; }
+.rd .cr-place { margin: 10px 0 4px; }
+.rd .cr-district.v-retail { background: #7a4a5e; } .rd .cr-district.v-logistics { background: #7a5e3a; }
+.rd .cr-district.v-energy { background: #55703a; } .rd .cr-district.v-telecom { background: #3a5e7a; }
+.rd .cr-district.v-education { background: #6e4a72; }
 .rd .cr-dname { font-family: var(--pixel); font-size: 9px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; color: #fff; }
 .rd .cr-lots { display: flex; flex-wrap: wrap; gap: 6px; }
 .rd .cr-lot { appearance: none; position: relative; width: 44px; height: 44px; border: 2px solid var(--line); background: var(--cream); cursor: pointer;
