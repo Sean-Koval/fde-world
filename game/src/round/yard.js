@@ -1,4 +1,4 @@
-// The Integration Yard's sheet (opened from the Switch House door, bus 'hud:yard'): pick a game, play Wire It Up or
+// The Integration Yard's sheet (opened inside the Switch House, bus 'hud:yard'): pick a game, play Wire It Up or
 // Log Detective, see the result. Also the service log, shown in Career > Systems and the notebook's Systems tab.
 // Logic lives in core/yard.js.
 import './career.css';
@@ -16,8 +16,10 @@ const TITLE = 'Integration Yard';
 // Test hook: the page tests read the current log's answer from here (the answers are in the page code anyway).
 if (typeof window !== 'undefined') window.__yard = { logCase, wireBoard };
 
-export function openYard(C) {
+export function openYard(C, p = {}) {
   loadYard();
+  // inside the Switch House the patch panel and the printer start their game (unless one is already under way)
+  if (p && (p.game === 'wire' || p.game === 'logs') && !(C.yard && C.yard.game === p.game && !C.yard.out)) C.yard = p.game === 'wire' ? newWire() : newLogs();
   const st = C.yard;
   // The Yard's games use a wider sheet so log lines and plans read without wrapping.
   const wide = bind => pane => { pane.classList.add('yd-pane'); bind(pane); };
@@ -60,7 +62,7 @@ function menuHTML() {
 function bindMenu(C, pane) {
   $$('[data-game]', pane).forEach(b => b.onclick = () => {
     const g = b.dataset.game; sfx('door');
-    C.yard = g === 'wire' ? newWire() : { game: 'logs', seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null };
+    C.yard = g === 'wire' ? newWire() : newLogs();
     openYard(C);
   });
   const lg = $('[data-log]', pane); if (lg) lg.onclick = () => { sfx('paper'); C.career('systems'); };
@@ -68,6 +70,7 @@ function bindMenu(C, pane) {
 
 /* ---------- Wire It Up ---------- */
 // One system at a time: read the job, maybe ask the customer (two questions a board), pick a plan. Then run the board.
+const newLogs = () => ({ game: 'logs', seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null });
 const newWire = () => ({ game: 'wire', seed: newSeed(), picks: Array(WIRE_N).fill(null), i: 0, asked: [], out: null });
 function wireHTML(st) {
   const board = wireBoard(st.seed), out = st.out;

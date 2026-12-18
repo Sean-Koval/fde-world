@@ -263,8 +263,10 @@ export const DOCKS_LAYOUT = {
   exit: 'north',
   signLabel: 'TO THE CITY',
   // in from the city at the top of the path; in from Harbor Park on the east path, on the row you left the park by
+  // and out of the Harbour Master's office at its door
   spawn: (z, from) => from === 'park'
     ? { x: (ZW - 2) * T + 4, y: Math.max(HARBOR_PARK.y0 * T + 6, Math.min((HARBOR_PARK.y1 + 1) * T - 2, z.fromY != null ? gateToDocksY(z.fromY) : (HARBOR_PARK.y0 + 1) * T + 10)), facing: 'left' }
+    : from === 'inside' ? { x: OFFICE.cx, y: OFFICE.bottom + 14, facing: 'down' }
     : { x: 20 * T + 8, y: 2 * T + 12, facing: 'down' },
   // the second way out: off the east edge along the path, into Harbor Park on the same row
   sideExit(z) {
@@ -287,7 +289,7 @@ export const DOCKS_LAYOUT = {
   refresh(z) { drawPennants(z); },
   sail(z) { sailShip(z); },
   update(z, dt) { if (z.water && !world.reducedMotion) { z.water.t += dt * 1000; if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); } } },
-  hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to play. Walk off the top for the city, or east for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E. Walk off the top edge for the city, or the east path for Harbor Park.',
+  hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to go in. Walk off the top for the city, or east along the quay for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E to go in. Walk off the top edge for the city, or east along the quay for Harbor Park.',
   spots: z => [
     { kind: 'office', door: z.office.door, top: z.office.top + 26 },
     { kind: 'ship', door: z.ship.door, top: z.ship.door.y - 30 },
@@ -296,16 +298,14 @@ export const DOCKS_LAYOUT = {
   ],
   info(z, spot) {
     const tap = world.touch;
-    if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO ENTER' : 'E / ENTER' };
+    if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job and fill the hold.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
     if (spot.kind === 'hand') return { title: HAND_NAME, status: 'Has loaded more ships than anyone.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
   },
   interact(z, spot) {
-    if (spot.kind === 'office' || spot.kind === 'ship') {
-      sfx(spot.kind === 'office' ? 'door' : 'click'); z.player.body.setVelocity(0, 0); z.target = null;
-      bus.emit('hud:docks', { view: spot.kind === 'ship' ? 'jobs' : null }); return;
-    }
+    if (spot.kind === 'office') { z.goRoom('inside', 'outside'); return; }
+    if (spot.kind === 'ship') { sfx('click'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:docks', { view: 'jobs' }); return; }
     if (spot.kind === 'hand') { z.talk(z.hand, HAND_LINES, 'docks-hand', HAND_NAME); return; }
     sfx('blip');
     world.hud?.toast('Harbor Park: ten more companies in five districts round a green, east along this path. A tram runs from its green back to the city.', 4600);

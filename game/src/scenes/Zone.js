@@ -4,6 +4,8 @@
 // Decomposition Docks (south, layout in zone-docks.js): a harbour, the Harbour Master's office, a ship and Marlo; the way out is north.
 // Blueprint Works (west, layout in zone-works.js): the Drafting Hall, the Test Rig and Wren; the way out is east.
 // Walking off the way-out edge returns you to the city road you left by.
+// The Docks, the Works and the Yard each have a business you can walk into (zone-rooms.js): the same scene with
+// data { id, room: 'inside' }, a baked room in place of the zone's map.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
@@ -20,6 +22,7 @@ import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
 import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
+import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -68,23 +71,26 @@ export function zoneProps() {
 }
 
 // Guides whose speech bubble hides the prompt while they talk.
-const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note', wren: 'works-wren' };
+const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note', wren: 'works-wren', ...ROOM_GUIDE_KEYS };
 
 export class ZoneScene extends Phaser.Scene {
   constructor() { super('Zone'); }
 
-  // data: { id, floor, from }. floor > 0 inside the Spire is a room per floor (zone-spire.js); from says where you came from.
+  // data: { id, floor, room, from }. floor > 0 inside the Spire is a room per floor (zone-spire.js); room 'inside' is
+  // the zone's business (zone-rooms.js); from says where you came from.
   init(data) {
     this.zoneId = (data && data.id) || 'spire';
     this.floor = this.zoneId === 'spire' ? Math.max(0, Math.min(TOP, (data && data.floor) | 0)) : 0;
+    this.room = !this.floor && data && data.room && ROOM_LAYOUTS[this.zoneId] ? data.room : null;
     this.from = (data && data.from) || null;
     this.fromY = data && Number.isFinite(data.y) ? data.y : null; // where along the edge you came in (Docks from Harbor Park)
-    this.L = this.floor ? SPIRE_FLOOR_LAYOUT : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
+    this.L = this.floor ? SPIRE_FLOOR_LAYOUT : this.room ? ROOM_LAYOUTS[this.zoneId] : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
     this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.piece = null; this.cheer = false;
   }
 
   create() {
+    world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
@@ -108,7 +114,7 @@ export class ZoneScene extends Phaser.Scene {
     off.push(bus.on('docks:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
     off.push(bus.on('docks:sail', () => { if (this.sys.isActive()) this.L.sail?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); world.hud?.hush('spire-keeper'); world.hud?.hush('yard-dex'); world.hud?.hush('docks-hand'); world.hud?.hush('spire-master'); world.hud?.hush('spire-resident'); world.hud?.hush('spire-note'); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k)); });
     world.zone = this;
     if (this.from !== 'inside' && !(this.floor && (this.from === 'below' || this.from === 'above'))) world.hud?.hint(this.L.hint(world.touch, this), 5000);
   }
@@ -262,10 +268,12 @@ export class ZoneScene extends Phaser.Scene {
   onResize() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    const zoom = chooseZoom(width, height, 'city');
+    const ww = this.W * T, wh = this.H * T;
+    // A business room (fit) zooms in, in whole steps, until it fills as much of a big screen as fits.
+    const zoom = this.L.fit ? Math.max(chooseZoom(width, height, 'city'), Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : chooseZoom(width, height, 'city');
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
-    const ww = this.W * T, wh = this.H * T, vw = width / zoom, vh = height / zoom;
+    const vw = width / zoom, vh = height / zoom;
     const bx = ww < vw ? (ww - vw) / 2 : 0, by = wh < vh ? (wh - vh) / 2 : 0;
     cam.setBounds(bx, by, Math.max(ww, vw), Math.max(wh, vh));
   }
@@ -399,6 +407,14 @@ export class ZoneScene extends Phaser.Scene {
     world.hud?.hidePrompt(); ['spire-master', 'spire-keeper', 'spire-resident', 'spire-note'].forEach(k => world.hud?.hush(k));
     sfx(from === 'outside' || from === 'inside' ? 'door' : 'step', { vol: 0.5 });
     bus.emit('zone:goto', { id: 'spire', floor: n, from });
+  }
+  // Into a zone's business and back out (room null). The director does the iris.
+  goRoom(room, from) {
+    if (this.leaving) return;
+    this.leaving = true; this.stopMoving();
+    world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k));
+    sfx('door', { vol: 0.5 });
+    bus.emit('zone:goto', { id: this.zoneId, room, from });
   }
   leave(opts = {}) {
     if (this.leaving) return;

@@ -41,6 +41,7 @@ const steps = [
   ['the Integration Yard: east edge, games, wagons and the way back', 'node tests/world/yard.mjs --no-build'],
   ['the Decomposition Docks: south edge, Load the Ship, First Crate and the way back', 'node tests/world/docks.mjs --no-build'],
   ['Blueprint Works: west edge, drafting board, a curveball, Find the Break and the way back', 'node tests/world/works.mjs --no-build'],
+  ['business insides: walk into the Harbour Master, Drafting Hall and Switch House, use everything, walk out', 'node tests/world/rooms.mjs --no-build'],
   ['Harbor Park: the tram there and back, every door, a round, the maps and the walk through the Docks', 'node tests/world/park.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['doorways open on the drawn door, up the steps', 'node tests/world/doors.mjs --no-build'],

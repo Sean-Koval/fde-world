@@ -1,0 +1,169 @@
+// Business insides: the Harbour Master's office (Decomposition Docks), the Drafting Hall (Blueprint Works) and the Switch
+// House (Integration Yard) each have a room you walk into. The door takes you in; the room fills most of the screen;
+// you can walk to every spot; each person talks; each piece of furniture opens its game or answers; nothing in a room
+// overlaps; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
+//   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
+const SHOTS = process.argv.includes('--shots');
+const ONLY = process.argv.find(a => a.startsWith('--only='))?.slice(7);
+
+// Per business: the door spot outside, the person inside, and what each piece of furniture does.
+const ROOMS = [
+  { id: 'docks', door: 'office', person: 'harbourmaster', name: /Ines/, sheet: 'Decomposition Docks',
+    opens: [['board', 'Decomposition Docks', () => window.__round.docks?.view === 'jobs'], ['chart', 'Decomposition Docks', () => window.__round.docks?.view === 'drill']],
+    says: ['log'] },
+  { id: 'works', door: 'hall', person: 'lead', name: /Teo/, sheet: 'Blueprint Works',
+    opens: [['drafting', 'Blueprint Works', () => true], ['incidents', 'Blueprint Works', () => window.__round.works?.game === 'breaks' || !!document.querySelector('#round .wk-brk, #round [data-break]')]],
+    says: ['plans'] },
+  { id: 'yard', door: 'house', person: 'operator', name: /Juno/, sheet: 'Integration Yard',
+    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'wire'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
+    says: [] },
+];
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+  if (ONLY && ONLY !== vp.name) continue;
+  console.log(`--- ${vp.name}`);
+  const page = await browser.newPage();
+  await page.setViewport(vp);
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setRequestInterception(true);
+  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
+  await sleep(600);
+  await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /I.ll explore/.test(b.textContent)); if (b) b.click(); });
+  await sleep(200);
+
+  const snap = () => page.evaluate(() => {
+    const w = window.__world, z = w.zone;
+    return { mode: w.mode, zoneId: z?.zoneId || null, room: z?.room || null, iris: !!w.hud?.irisClosed, leaving: !!z?.leaving,
+      sheet: document.querySelector('#round .rd-sheet .top b')?.textContent || null, px: z?.player?.x, py: z?.player?.y };
+  });
+  const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
+  const interact = () => page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
+  const hush = () => page.evaluate(() => document.querySelectorAll('#speech .sp-bubble').forEach(b => b.remove()));
+  const spot = (k) => page.evaluate((k) => { const z = window.__world.zone, s = z.L.spots(z).find(x => x.kind === k); return s ? { x: s.door.x, y: s.door.y } : null; }, k);
+  const stand = (k) => page.evaluate((k) => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === k); z.target = null; z.player.body.reset(sp.door.x, sp.door.y + 12); return !!sp; }, k);
+  // Walk there the way taps do (z.target), by the open floor in front of the door, as a player walks round furniture;
+  // true when the spot lights up.
+  const tapWalk = async (x, y, until) => {
+    await page.evaluate((x, y) => { const z = window.__world.zone; z.target = { x, y }; z.stuck = 0; }, x, y);
+    const t0 = Date.now();
+    while (Date.now() - t0 < 6000) { if (await page.evaluate(until)) return true; await sleep(100); }
+    return false;
+  };
+  const walkTo = async (k) => {
+    const sp = await spot(k); if (!sp) return false;
+    const hub = await page.evaluate(() => { const z = window.__world.zone; return { x: z.W * 8, y: z.H * 16 - 38 }; });
+    await tapWalk(hub.x, hub.y, () => !window.__world.zone.target);
+    await tapWalk(sp.x, sp.y + 10, () => !window.__world.zone.target);
+    return page.evaluate((k) => window.__world.zone.active?.kind === k, k);
+  };
+
+  for (const R of ROOMS) {
+    console.log(`  ${R.id}`);
+    await page.evaluate((id) => window.__bus.emit('zone:enter', { id }), R.id);
+    let s = await waitFor(x => x.mode === 'zone' && x.zoneId === R.id && !x.iris, 10000);
+    check(s.zoneId === R.id, `into the ${R.id}`);
+    await sleep(400);
+    const doorAt = await spot(R.door);
+    const info = await page.evaluate((k) => { const z = window.__world.zone; return z.L.info(z, z.L.spots(z).find(x => x.kind === k)); }, R.door);
+    check(/GO IN/.test(info?.key || ''), `the door's prompt says it goes in (${info?.key})`);
+
+    // the door takes you in
+    await stand(R.door); await sleep(250);
+    await interact();
+    s = await waitFor(x => x.room === 'inside' && !x.iris && !x.leaving, 8000);
+    check(s.zoneId === R.id && s.room === 'inside' && !s.sheet, `the door takes you inside, with no sheet over the room`);
+    await sleep(500);
+    const lay = await page.evaluate(() => {
+      const z = window.__world.zone, cam = z.cameras.main, ww = z.W * 16, wh = z.H * 16;
+      const shown = Math.min(1, (ww * cam.zoom) / cam.width) * Math.min(1, (wh * cam.zoom) / cam.height);
+      const fill = Math.min(1, (ww * cam.zoom) / cam.width);
+      // furniture never overlaps other furniture
+      const parts = z.children.list.filter(o => o.type === 'Image' && /^biz_/.test(o.texture?.key || '')).map(o => ({ k: o.texture.key, x: o.x, y: o.y, w: o.displayWidth, h: o.displayHeight }));
+      const bad = [];
+      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+        const a = parts[i], b = parts[j];
+        if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.k}/${b.k}`);
+      }
+      return { zoom: cam.zoom, shown, fill, n: parts.length, bad, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
+    });
+    check(lay.n >= 4 && !lay.bad.length, `${lay.n} pieces of furniture, none overlapping${lay.bad.length ? ': ' + lay.bad.join(', ') : ''}`);
+    check(vp.name === 'phone' ? lay.zoom >= 2 : lay.fill > 0.85, `the room fills the screen (zoom ${lay.zoom}, ${Math.round(lay.fill * 100)}% of the width)`);
+    check(lay.spots.includes('door') && lay.spots.includes(R.person), `the room has a person and a way out (${lay.spots.join(', ')})`);
+    if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}.png` });
+
+    // walk to the person and talk
+    check(await walkTo(R.person), `you can walk to the ${R.person}`);
+    await interact(); await sleep(300);
+    const said = await page.evaluate(() => document.querySelector('#speech .sp-bubble')?.textContent || '');
+    check(R.name.test(said) && said.length > 30, `the ${R.person} answers (${said.slice(0, 60)})`);
+    if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}-talk.png` });
+    await hush();
+
+    // every piece that opens a game, walked to from where you are
+    for (const [k, title, ok] of R.opens) {
+      check(await walkTo(k), `you can walk to the ${k}`);
+      await interact();
+      s = await waitFor(x => !!x.sheet, 3000);
+      if (title) check(s.sheet === title && await page.evaluate(ok), `the ${k} opens ${title} in the right place (${s.sheet})`);
+      else check(!!s.sheet, `the ${k} opens a sheet (${s.sheet})`);
+      if (SHOTS && k === R.opens[1]?.[0]) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}-${k}.png` });
+      await closeSheet(); await sleep(250);
+      check(!(await snap()).sheet, `the ${k}'s sheet closes back to the room`);
+    }
+    for (const k of R.says) {
+      check(await walkTo(k), `you can walk to the ${k}`);
+      await interact(); await sleep(300);
+      const t = await page.evaluate(() => document.querySelector('#speech .sp-bubble')?.textContent || '');
+      check(t.length > 20, `the ${k} answers (${t.slice(0, 60)})`);
+      await hush();
+    }
+
+    // walk down out of the doorway: back outside, at the door
+    check(await walkTo('door'), 'you can walk back to the door');
+    await page.keyboard.down('ArrowDown');
+    s = await waitFor(x => x.room === null && x.zoneId === R.id && !x.iris && !x.leaving, 6000);
+    await page.keyboard.up('ArrowDown');
+    await sleep(300);
+    s = await snap();
+    check(s.room === null && s.zoneId === R.id, 'walking down through the doorway puts you back outside');
+    check(Math.abs(s.px - doorAt.x) < 16 && s.py > doorAt.y && s.py - doorAt.y < 40, `outside, you stand at the door (${Math.round(s.px)},${Math.round(s.py)} vs door ${doorAt.x},${doorAt.y})`);
+    if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}-out.png` });
+
+    // in again, and out with the door spot
+    await stand(R.door); await sleep(200); await interact();
+    s = await waitFor(x => x.room === 'inside' && !x.iris && !x.leaving, 8000);
+    await stand('door'); await sleep(200); await interact();
+    s = await waitFor(x => x.room === null && !x.iris && !x.leaving, 8000);
+    check(s.room === null && s.zoneId === R.id, 'the door spot inside also takes you out');
+
+    await page.evaluate(() => window.__bus.emit('zone:leave', {}));
+    s = await waitFor(x => x.mode === 'city' && !x.iris, 10000);
+    check(s.mode === 'city', 'back to the city');
+    await sleep(300);
+  }
+  check(!errors.length, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+  await page.close();
+}
+await browser.close();
+console.log(fails ? `\n${fails} check(s) failed` : '\nall rooms ok');
+process.exit(fails ? 1 : 0);

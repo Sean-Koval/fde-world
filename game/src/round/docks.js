@@ -1,4 +1,4 @@
-// Decomposition Docks' sheet (opened from the Harbour Master's door or the ship, bus 'hud:docks'): pick a game, play
+// Decomposition Docks' sheet (opened inside the Harbour Master's office or from the ship, bus 'hud:docks'): pick a game, play
 // Load the Ship or First Crate, see the result. Logic lives in core/docks.js.
 // Load the Ship: tap a crate on the dock to load it, tap a loaded crate to unload it, the arrows move it earlier or
 // later. The hold gauge shows days used. Sail judges the load (a change may land first, on the jobs that have one).
@@ -22,6 +22,7 @@ if (typeof window !== 'undefined') window.__docks = { PUZZLES, puzzleById, refOr
 export function openDocks(C, opts = {}) {
   loadDocks();
   if (opts.view === 'jobs' && !(C.docks && (C.docks.view === 'load' || C.docks.view === 'drill') && !C.docks.out)) C.docks = { view: 'jobs' };
+  if (opts.view === 'drill' && !(C.docks && C.docks.view === 'drill' && !C.docks.out)) C.docks = newDrill(); // the chart table inside
   const st = C.docks || (C.docks = { view: 'menu' });
   const wide = bind => pane => { pane.classList.add('dk-pane'); bind(pane); };
   if (st.view === 'load') { C.openSheet('docks', TITLE, loadHTML(st), wide(pane => bindLoad(C, pane))); return; }
