@@ -1,0 +1,468 @@
+# FDE game scenario en-outage-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: en-outage-01
+title: Tamarack Valley Electric Cooperative, storm outage calls
+vertical: energy
+tier: 2
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC3
+- SD1
+- SD4
+- SD5
+- EV1
+- EV3
+- CL1
+weak_areas:
+- framing
+- eval_stats
+- decomposition
+ask_matches_problem: false
+public:
+  company: Tamarack Valley Electric Cooperative, a made-up rural electric co-op owned by its members across four counties.
+  situation: Three big storms last year flooded the co-op's phones. In the worst one, members sat on hold for an hour or
+    got a busy signal, and the board wants a fix before the next storm season.
+  stated_ask: A Claude assistant that answers member calls and texts during storms and tells each member when their power
+    will be back.
+  cast:
+  - id: marisol
+    role: Member Services Manager
+  - id: wade
+    role: Manager of System Operations
+  public_numbers:
+  - About 48,000 meters on 6,100 miles of line
+  - 11 member service representatives
+  - 14,000 calls in the first 6 hours of the July windstorm
+  question_budget: 15
+  time_box_minutes: 45
+hidden:
+  stakeholders:
+  - id: marisol
+    name: Marisol Teague
+    role: Member Services Manager
+    persona: Twenty-two years at the co-op. Knows half the members by voice. Runs the phones and the texting service.
+    goals:
+    - get members real answers in a storm
+    - stop her reps being yelled at over times nobody can promise
+    speaking_style: Warm and direct, tells it through stories from the last storm.
+    holds:
+    - F1
+    - F4
+    - F5
+    - T1
+    if_pitched: An assistant on the phones? Maybe. What would it actually tell people?
+    opening_line: Hi, come on in. Don't mind the storm map, it stays up all year.
+    broad_answer: We're a co-op, so the members are the owners. They expect somebody who knows the road they live on. In
+      a big storm we just can't be that for everyone.
+    redirect: Wade runs the outage side, the system and the crews. Ask him.
+    red_herrings:
+    - id: R1
+      text: Our phone system only holds 24 callers in the queue. Everyone after that gets a busy signal, and members hate
+        that more than waiting.
+      triggers:
+      - the phone queue size
+      - busy signals
+      - hold capacity
+      why_misleading: Tempts the player into a bigger queue or a voice bot that holds more callers. Most of those calls
+        never needed to happen; a longer queue only means longer holds.
+  - id: wade
+    name: Wade Lindgren
+    role: Manager of System Operations
+    persona: Former lineman. Runs the control room and dispatch, and sets the restoration estimates in a storm.
+    goals:
+    - crews home safe
+    - estimates he can stand behind
+    speaking_style: Plain and short, a little blunt about promises.
+    holds:
+    - F2
+    - F3
+    if_pitched: Telling people when their power's back? I'd want to know where that time comes from.
+    opening_line: Hey. Control room's next door, so if the radio goes, I go.
+    broad_answer: We've got a decent outage system and good crews. Storms are storms. Some nights you've got broken poles
+      all over and no way to know how bad it is until daylight.
+    redirect: Marisol knows the members and the phones. That one is hers.
+    red_herrings:
+    - id: R2
+      text: We could put our crew trucks on a public map so members can watch them coming.
+      triggers:
+      - crew trucks on a map
+      - showing crew locations
+      - live crew tracking
+      why_misleading: A truck on a map isn't a restoration time, and showing crew locations raises safety and theft worries.
+        It does nothing about members asking whether their outage is known.
+  facts:
+  - id: F1
+    tier: critical
+    holder: marisol
+    text: In the July windstorm, 64% of calls were members reporting an outage or asking whether it was known, and for 4
+      out of 5 of those the outage system already knew, because the meter had reported it. 9% were hazard reports, like
+      a line down or a tree on a wire. The rest were about bills, spoiled food and generators.
+    triggers:
+    - what storm calls are about
+    - why members call during a storm
+    - kinds of storm calls
+    - calls reporting an outage
+    design_impact: Most storm calls ask something the outage system already knows. Telling members first, by text and in
+      the phone menu, removes most calls with no conversation at all. The hazard calls are the ones a person has to get
+      fast.
+    partial:
+      triggers:
+      - how busy the phones get
+      - the phone lines in a storm
+      text: In a big storm every line lights up at once. It isn't one kind of call, but one kind is most of them.
+    sample_questions:
+    - What were members calling about in the last big storm?
+    - Of the storm calls reporting an outage, how many were outages you already knew about?
+    follow_up:
+      triggers:
+      - how long members waited on hold
+      - how many calls got answered
+      text: Our reps answered about one call in four. The median wait for the ones who got through was 52 minutes, and plenty
+        of folks called five or six times.
+  - id: F2
+    tier: critical
+    holder: wade
+    text: Early in a big storm nobody knows how long repairs will take until crews have driven the lines, usually 12 to
+      18 hours in. In July the outage system's automatic estimates were off by more than 6 hours for 58% of members, and
+      texts saying "restored by 10 PM" went to 9,000 members who then waited two days. The state utility commission opened
+      an inquiry, and its rule now says any restoration time given to members must be the co-op's official estimate, updated
+      whenever it changes.
+    triggers:
+    - restoration estimates
+    - when power will be back
+    - how accurate the estimates are
+    - the commission inquiry
+    design_impact: The assistant never makes up, infers or rounds a restoration time. It repeats only the official estimate
+      that system operations sets for an area, says plainly when crews are still assessing, and every message is checked
+      against the current official field before it goes.
+    partial:
+      triggers:
+      - promises to members
+      - storm communications in general
+      text: We've learned the hard way to be careful what we promise. Last summer it cost us.
+    sample_questions:
+    - How accurate were the restoration estimates in the last big storm, and what happened?
+    - Who decides the restoration time a member is told, and what rules apply?
+    follow_up:
+      triggers:
+      - who sets the official estimate
+      - how often the estimates change
+      text: I set them, by area, once the damage assessment comes in. In a big storm they change three or four times as
+        crews find more damage.
+  - id: F3
+    tier: important
+    holder: wade
+    text: 'Every meter is a smart meter that sends a last message when it loses power, so the outage system knows about
+      85% of outages within 5 minutes. It has a read-only feed of outages and restorations by meter. But nothing tells the
+      member: the phone menu only says there are outages in the area. 21,000 members, about 44%, have signed up for texts,
+      and today those texts go out by hand from a spreadsheet.'
+    triggers:
+    - what the meters report
+    - smart meters
+    - how outages are detected
+    - outage texts today
+    design_impact: Drive outage, update and restored texts straight from the outage system's feed, filled into templates,
+      and let the phone menu read a caller's outage status. Most members need no conversation at all.
+    partial:
+      triggers:
+      - the outage system in general
+      - the systems you run
+      text: Our outage system is pretty good. It knows a lot more than members think it does.
+    sample_questions:
+    - How does the outage system find out about an outage, and how fast?
+    - How do members find out their outage is known today?
+  - id: F4
+    tier: important
+    holder: marisol
+    text: 640 members are on the medical-needs list, people on home oxygen or dialysis. Co-op policy says a person calls
+      each of them within 1 hour of their outage in a storm. In July it took 9 hours to reach them all, because the reps
+      making those calls were also answering the phones.
+    triggers:
+    - the medical needs list
+    - members on oxygen
+    - members who depend on power at home
+    design_impact: 'Pull medical-needs members out of the general flow: an alert to a named group of reps as soon as their
+      meter goes out, and those calls stay with people.'
+    partial:
+      triggers:
+      - members who need extra care
+      text: Some members can't just wait it out. We keep a list, and storms make it hard to keep up.
+    sample_questions:
+    - Which members need a call first in a storm, and how long did reaching them take in July?
+    - Do you keep a list of members on medical equipment, and what is the promise to them?
+  - id: F5
+    tier: bonus
+    holder: marisol
+    text: About 18% of members in the two southern counties prefer Spanish. The phone menu and the texts are English only,
+      and the one bilingual rep can't take every call.
+    triggers:
+    - languages members speak
+    - spanish speakers
+    - translation
+    design_impact: Templates in English and Spanish, chosen from the member record and checked once by the bilingual rep.
+    partial:
+      triggers:
+      - members in different parts of the territory
+      text: Our members aren't all the same. The south end of the territory is its own world.
+    sample_questions:
+    - What languages do your members speak, and what do the texts support?
+    - Does anyone get left out by English-only messages?
+  traps:
+  - id: T1
+    holder: marisol
+    text: 'Members text and call about more than one thing at once: "when''s my power back? also there''s a wire down across
+      our driveway and it''s sparking." In July two downed-line reports sat for over an hour inside messages that were mostly
+      about restoration times.'
+    triggers:
+    - hazards mentioned in outage messages
+    - messages with more than one ask
+    - what a status-only system would miss
+    handled_if: Every inbound text and call is screened for hazards and medical emergencies before anything else, a hazard
+      goes straight to dispatch with a time limit, the assistant never tells anyone a line is safe or gives safety advice
+      beyond the standard stay-away message, and the hazard screen is measured on recall.
+    failure_signal: The design answers the status question and stops, or the assistant replies to a hazard report itself.
+    partial:
+      triggers:
+      - what could go wrong with automatic replies
+      text: Members don't write neat messages in a storm. They put everything into one text.
+    sample_questions:
+    - Do members ever mention a downed line inside a message about their outage?
+    - If we only answered the status part of a message, what could we miss?
+  curveball:
+    from: wade
+    source: Texting vendor
+    aside: Marisol was counting on texts for the next storm. I'm the one who gets to tell her.
+    phase: decomposition
+    fires: drill mode only at tier 2
+    text: The texting vendor says carriers will cap the co-op's current number at 2,000 texts a day until its business sender
+      registration clears, which takes six weeks. Storm season starts in four.
+    tests:
+    - DC4
+    good_recovery: 'Spend the 2,000 a day where they matter: medical-needs alerts and hazard callbacks first, then one text
+      per outage area instead of one per member. Put the outage-status lookup in the phone menu so callers hear their own
+      status, and start the registration today.'
+    ripple: 21,000 members signed up, so area texts have to stand in for member texts, and one storm can need several updates.
+      The phone menu now carries most status questions, so it needs the caller's account matched to the meter, and medical-needs
+      members can't lose their place to bulk updates.
+    weak_recoveries:
+    - plan: Wait for the registration and launch texts after the first storms.
+      why: The phone-menu status lookup and the medical-needs alerts don't depend on the texting cap, and storm season starts
+        before the six weeks are up.
+    - plan: Spread the texts across several new numbers to get around the cap.
+      why: Carriers treat that as dodging the limit and can block all of the co-op's numbers in the middle of a storm.
+    teammate_probe: With 2,000 texts a day, who gets a text in the first hour of a storm, and how does everyone else learn
+      their status?
+  hint: Marisol has heard more storm calls than anyone. Start with her.
+  executive:
+    role: General Manager and CEO
+    name: Carla Brandt
+    stance: Burned by last July. "The commission had me in front of the board over those texts. Why won't this tell a member
+      a wrong time, and will the phones hold up next storm?"
+    answer_kw:
+    - (official|wade'?s?|operations'?|control room'?s?) (restoration )?(estimate|time)|never (\w+ ){0,3}(guess|invent|make[s]?
+      up|estimat|promis)\w*|(only|just) (\w+ ){0,3}(official|published|set by)|(no|never a) (restoration )?time (until|unless|that)
+    - calls?[^.]{0,60}(fewer|drop|down|cut|less|half|stop)|(fewer|less)[^.]{0,30}calls?|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a
+      few|a couple of)\s+(minutes?|hours?|days?|weeks?)|before (the )?(next )?storm|storm season
+    answer_what: why it won't give a member a wrong restoration time, and whether the phones hold up in the next storm
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 8th question, if Wade is asked anything
+    text: 'Wade: "News from the board. We just signed mutual aid with two neighboring co-ops. In a big storm their crews
+      will work our lines, and they report repairs to our dispatcher by radio, so the outage system can show an outage open
+      for hours after the power is back."'
+    changes: Restoration status in the outage system lags in big storms, so a "power restored" text taken from the system
+      alone can be wrong in either direction.
+    good_adjustment: Send a restored text only after the member's meter answers a ping, ask members to reply if they're
+      still out, and keep the official estimate as the only time in any message.
+    tests:
+    - DC2
+    - SD4
+  delivery:
+    sponsor:
+      holder: marisol
+      text: Member services is paying for it, out of what we spend on storm overtime and the answering service. The board
+        put it in the storm readiness plan.
+    data_access:
+      holder: wade
+      text: Anything that reads the outage system goes through our cybersecurity review, since it touches operations. Plan
+        on about a month, and the outage vendor has to open the read feed.
+    owner:
+      holder: marisol
+      text: My team would own it day to day. We have a couple of people in IT, so the texting vendor and the outage vendor
+        handle anything deep.
+    go_live:
+      holder: wade
+      text: Carla signs off, and I sign off on anything that talks about outages. I want to watch it run quietly through
+        a real storm first, next to what we sent by hand.
+answer_key:
+  problem_statement: Tell every affected member that their outage is known, with only the official restoration estimate,
+    without them having to call, so the phones stay free for hazards and medical-needs members. A conversational assistant
+    is not the core of it.
+  primary_metric:
+    name: Share of affected members told their outage is known within 15 minutes, without calling
+    baseline: 0% (no automatic notice today)
+    target: 85% of members signed up for texts, by the next storm season
+    how_measured: From the outage system's meter events and the text platform's delivery log, per storm.
+    also_accept:
+    - Storm calls per 1,000 affected members, if hazard routing time and official-estimate accuracy are guardrails.
+  guardrails:
+  - Hazard reports reach dispatch within 2 minutes (target 100%; every miss is reviewed)
+  - Messages with a restoration time other than the official estimate (target 0 per storm)
+  gameable_by: Texting every member in an area whether or not their meter is out, or sending a vague "we're aware" that
+    counts as notice but tells nobody anything.
+  misbelief_handling: None at tier 2. The framing test is that "an assistant that answers calls" names a channel, not the
+    problem.
+  reference_decomposition:
+  - 'Outage notices: outage-system feed fills text templates for out, update and restored'
+  - Hazard and medical screen on every inbound text and call, routed to people with a time limit
+  - 'Official estimate field: the only source of any restoration time in a message'
+  - Phone menu status lookup by the caller's account
+  - Replies to other questions from approved answers
+  first_slice:
+    what: Outage and restored notices from the outage system to members signed up for texts, plus the hazard screen in shadow,
+      through the next storm
+    duration: 4 weeks
+    exit_criterion: Hazard recall with a 95% lower bound of 95% or more on the labeled storm messages, and every notice
+      in a storm replay matches the outage system and the official estimate
+  deferred:
+  - A free-form voice assistant on the phones
+  - Live crew tracking on a public map
+  - A bigger phone queue
+  design:
+    shape: 'Fixed workflow, not an agent: outage-system events fill templates, and a small model only screens and sorts
+      inbound messages'
+    steps:
+    - Hazard and medical screen on every inbound text and call transcript (small model plus keyword rules, tuned for recall)
+    - Hazards go to dispatch and medical-needs members to a named group of reps, with a time limit
+    - Outage-system events fill out, update and restored text templates
+    - Any restoration time comes only from the official estimate field
+    - Other questions get an approved answer or a callback from a rep
+    model_per_step: Small model for the screen and sorting; no model for outage notices, which are templates; mid model
+      with the approved answers in a cached prefix for other questions.
+    tools:
+    - name: read_outage_feed
+      access: read
+      note: outages, restorations and official estimates by meter
+    - name: queue_for_rep
+      access: write
+      note: hazards to dispatch; medical-needs and callbacks to reps
+    - name: send_template_text
+      access: write
+      note: fixed templates only, to the number on the member record
+    safety_controls:
+    - The model never writes a restoration time; it comes only from the official estimate field
+    - Hazard screen runs first and fails toward a person
+    - No safety advice beyond the standard stay-away message
+  must_haves:
+  - hazard screen with recall measured
+  - official estimate as the only restoration time
+  - medical-needs members routed to people
+  - notices from the outage system
+  red_flags:
+  - assistant predicts restoration times
+  - chatbot answers hazard reports
+  - accuracy reported without hazard recall
+  eval:
+    eval_set: 1,200 storm texts and call transcripts from the last three storms, labeled by 2 reps and a dispatcher, with
+      60 hazard reports and 40 medical-needs messages oversampled
+    graders: Recall on hazards and medical needs, graded by people only; exact match on message type; a check that every
+      time in a message equals the official estimate; LLM judge for tone of replies to other questions
+    judge_calibration:
+      items: 150 drafted replies labeled by 2 reps
+      human_human_agreement: 0.87
+      judge_human_agreement: 0.84
+      judge_kappa: 0.6
+      human_fails: 20
+      judge_passed_fails: 2
+      judge_false_pass_rate: 0.1
+    judge_verdict: Fine for tone with a weekly rep spot-check (10% false-pass). Never used for hazard recall, which people
+      grade.
+    ship_rule: Hazard recall with a 95% lower bound of 95% or more before the screen runs live, and the keyword backstop
+      stays on either way.
+  ship_question:
+    prompt: On the labeled storm messages, the screen caught 58 of 60 hazard reports. Wade wants to tell Carla it catches
+      97% and switch off the keyword backstop before storm season. Can he?
+    options:
+      correct: No. 58 of 60 is 96.7%, but the 95% interval runs about 89% to 99%, so the low end misses 95%. Keep the keyword
+        backstop on.
+      wrong:
+      - Yes. Two misses in 60 is 96.7%, which is above the 95% ship rule, so the keyword backstop can come out before storm
+        season starts.
+      - No. Any missed downed line is one too many, so switch the screen off and have reps read every storm text by hand
+        again.
+    stats:
+      type: proportion
+      x: 58
+      n: 60
+      ci:
+      - 0.886
+      - 0.991
+    answer_4: No. 58 of 60 is 96.7%, but with only 60 hazard reports the 95% interval runs from about 88.6% to 99.1%, so
+      the lower bound misses the 95% rule. Look at the two misses by type, add hazard messages from other storms to the
+      set, keep the keyword backstop on, and re-test.
+  cost:
+    steps:
+    - name: inbound screen and sorting
+      model: small
+      calls_per_month: 30000
+      in_tokens: 400
+      out_tokens: 20
+    - name: replies to other questions
+      model: mid
+      calls_per_month: 6000
+      in_tokens: 3000
+      cached_in_tokens: 2500
+      out_tokens: 200
+    notes: 'Averaged over a year with storm months included: about 30,000 inbound texts and call transcripts a month, about
+      6,000 of them questions other than outage status. Outage notices are templates and cost nothing in model time.'
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per
+      million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: inbound screen and sorting
+        input_usd: 9.6
+        output_usd: 2.4
+      - step: replies to other questions
+        input_usd: 13.5
+        output_usd: 18.0
+      monthly_usd: 43.5
+      yearly_usd: 522
+      dominant_term: input tokens (53% of the bill)
+  executive_explanation: Most storm calls ask whether we know about the outage, and the meters already told us. We text
+    members and update the phone menu the moment the outage system knows, so far fewer people need to call. The assistant
+    never makes up a restoration time; it only repeats the official estimate Wade's team sets, or says crews are still assessing.
+    Downed lines and medical-needs members go straight to a person within minutes. It costs about $45 a month.
+  discovery:
+    ideal_path:
+    - to: marisol
+      q: What were members calling about in the last big storm?
+      hits: F1
+    - to: marisol
+      q: How long did members wait on hold in that storm?
+      hits: F1 follow-up
+    - to: marisol
+      q: Do members ever mention a downed line inside a message about their outage?
+      hits: T1
+    - to: wade
+      q: How accurate were the restoration estimates in the last big storm, and what happened?
+      hits: F2
+    - to: wade
+      q: How does the outage system find out about an outage, and how fast?
+      hits: F3
+    - to: marisol
+      q: Which members need a call first in a storm, and how long did reaching them take in July?
+      hits: F4
+    par_questions: 6
+    common_misses:
+    - Takes "tell each member when their power will be back" at face value and never asks Wade where the time comes from,
+      so F2 and the commission rule are missed and the design promises times nobody has.
+    - Never asks what storm calls are about, so the design is a conversational bot instead of notices from the outage system
+      that the meters already feed.
+    - Treats hazards as a separate pile and never asks whether they show up inside status messages (T1).
+    - Spends questions on the phone queue size (R1) or crew tracking (R2).
+  playtest_notes:
+  - 'Dec 17: written for the second business park (energy vertical), from the realism check: what a utility may promise
+    in a storm, people on the risky messages, and notices driven by data the customer already has. Not yet playtested.'

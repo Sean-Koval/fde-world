@@ -1,0 +1,621 @@
+# FDE game scenario tc-netops-01. Contains hidden facts and the answer key: GM only.
+schema_version: 2
+id: tc-netops-01
+title: Altamira Mobile, network operations alarms
+vertical: telecom
+tier: 4
+flavor: anthropic
+subskills:
+- DC1
+- DC2
+- DC3
+- DC4
+- SD1
+- SD2
+- SD3
+- SD4
+- SD5
+- EV1
+- EV2
+- EV3
+- CL1
+- CL3
+weak_areas:
+- framing
+- injection
+- judge_trust
+- eval_stats
+- decomposition_under_constraint
+ask_matches_problem: false
+public:
+  company: Altamira Mobile, a made-up mobile network operator with 9.2 million subscribers.
+  situation: The network operations centre is buried in alarms, major outages take hours to fix, and the board wants the
+    centre to handle more of the network without more people on nights.
+  stated_ask: An AI agent that watches every network alarm, summarizes and correlates them, routes tickets to the right
+    team, and runs the standard fix commands itself.
+  cast:
+  - id: renata
+    role: SVP of Network Operations
+  - id: imani
+    role: NOC Shift Manager
+  - id: lars
+    role: Head of Change Management
+  - id: nikhil
+    role: OSS Automation Lead
+  public_numbers:
+  - About 1.8 million alarms a day from about 14,000 cell sites, 3 core sites and the transport network
+  - 42 NOC engineers across three shifts
+  - About 3,000 tickets a week
+  - Major incidents take 3.1 hours to restore on average
+  question_budget: 10
+  time_box_minutes: 55
+hidden:
+  stakeholders:
+  - id: renata
+    name: Renata Szabo
+    role: SVP of Network Operations
+    persona: Reports network availability to the CEO every month. Still smarting from last spring's script outage.
+    goals:
+    - fewer and shorter major outages
+    - a NOC that grows without hiring
+    speaking_style: Fast and executive, likes a single number.
+    holds:
+    - M1
+    - F6
+    misbelief: M1
+    if_pitched: An agent that fixes things itself at 3 AM? That's the pitch I've been waiting for.
+    opening_line: Welcome. Every minute of a major outage shows up in my monthly numbers, so I'm glad you're here.
+    broad_answer: We run a good network. Availability beats target most months. The bad months are a handful of big incidents,
+      and those are the ones the CEO remembers.
+    redirect: That's deeper than I go. Someone on the team can walk you through it.
+  - id: imani
+    name: Imani Clarke
+    role: NOC Shift Manager
+    persona: Runs the night shift. Has sat on more outage bridges than anyone in the building.
+    goals:
+    - find the real problem in the noise
+    - get the right team on the bridge fast
+    speaking_style: Calm and precise, tells it minute by minute.
+    holds:
+    - F1
+    - F4
+    - F5
+    if_pitched: Summarize the alarms for us? Which alarms, and for whom?
+    opening_line: Hi. Excuse the wall of screens. Most of what's red on it doesn't matter.
+    broad_answer: We watch everything, all night. The tools are fine. The hard part is knowing which red light matters and
+      who to call.
+    redirect: That's not a NOC question. Someone else here owns it.
+    red_herrings:
+    - id: R1
+      text: We have 14 dashboards on that wall, and everyone keeps asking for a single pane of glass.
+      triggers:
+      - the dashboards
+      - a single pane of glass
+      - the screens on the wall
+      why_misleading: Pulls the talk toward a display project. The time is lost after the root alarm shows up, in finding
+        the owning team, not in how many screens there are.
+  - id: lars
+    name: Lars Pettersen
+    role: Head of Change Management
+    persona: Runs the change calendar and the change board. The person who says no.
+    goals:
+    - no unapproved change touches the network
+    - every change traceable
+    speaking_style: Dry and procedural, quotes the change policy.
+    holds:
+    - F2
+    if_pitched: Runs fix commands itself? Then it's making changes, and changes come through me.
+    opening_line: Lars. I run change management, so I'm the one who asks who approved what.
+    broad_answer: Every change to the network goes on the calendar and gets approved. It's slow sometimes, and it's slow
+      for a reason.
+    redirect: That's outside change management. Ask someone else on the team.
+    red_herrings:
+    - id: R3
+      text: The change board only meets on Tuesdays, so a normal change takes about a week to get approved.
+      triggers:
+      - how long a normal change takes
+      - the weekly change board
+      - change approval speed
+      why_misleading: Tempts the player to fight the change process. Incident fixes don't wait for Tuesday; they go through
+        the emergency path or a pre-approved change, which is where the design should fit.
+  - id: nikhil
+    name: Nikhil Rao
+    role: OSS Automation Lead
+    persona: Built the runbook automation platform. Proud of what it can do, nervous about who uses it.
+    goals:
+    - more automation
+    - never another mass outage from a script
+    speaking_style: Technical and quick, talks in runbooks and service accounts.
+    holds:
+    - F3
+    - T1
+    if_pitched: The agent running runbooks? It could, technically. That's what worries me.
+    opening_line: Hey. I run the automation platform, so anything that pushes a command goes through my stack.
+    broad_answer: We've automated a lot. There are runbooks for most common fixes, and the platform can reach every element
+      in the network.
+    redirect: That's not an automation question. Someone else on the team owns it.
+    red_herrings:
+    - id: R2
+      text: We have two years of alarm history. We could train a model to predict failures before they happen.
+      triggers:
+      - predicting failures
+      - training on alarm history
+      - predictive maintenance
+      why_misleading: Pulls toward a research project with no labels. The outages that hurt are spotted within minutes already;
+        the time goes to ownership and routing.
+  facts:
+  - id: F1
+    tier: critical
+    holder: imani
+    text: Most alarms are side effects. One fibre cut on a transport ring threw 40,000 alarms in 10 minutes from 300 downstream
+      sites, and the real cause was a single loss-of-signal alarm. The fault manager's topology rules already fold child
+      alarms under their parent for about 60% of storms. The rest get through because the rules can't place the site.
+    triggers:
+    - alarm storms
+    - how many alarms one fault causes
+    - how alarms are grouped today
+    - finding the root alarm
+    design_impact: Group alarms with the topology rules and time windows first, deterministically. The model never sees
+      raw alarm floods; it summarizes a grouped incident and suggests the likely root, saying which sites it could not place.
+    partial:
+      triggers:
+      - alarm volume
+      - the wall of red
+      text: Most of what turns red isn't the problem. It's the problem's echo.
+    sample_questions:
+    - When one thing breaks, how many alarms do you get, and how do you find the one that matters?
+    - How does the fault manager group related alarms today, and how often does it work?
+    follow_up:
+      triggers:
+      - why the rules can't place a site
+      - which storms get through
+      text: Mostly microwave and leased-line sites. Their parent link isn't in the inventory, so the rules treat each one
+        as its own outage.
+  - id: F2
+    tier: critical
+    holder: lars
+    text: 4 of the last 12 major incidents started with a planned change, and about 600 changes a week land on the calendar.
+      Any command that alters a network element, including restarting a radio unit or locking a cell, counts as a change
+      under the policy and needs an approved change record. During a freeze, only the emergency change board can approve
+      one.
+    triggers:
+    - changes that cause incidents
+    - the change calendar
+    - what counts as a change
+    - change freezes
+    design_impact: Put the change calendar next to every incident summary, since "what changed?" is the first question.
+      Every remediation the system suggests is a change and needs an approved change record before it runs.
+    partial:
+      triggers:
+      - the change process in general
+      text: Nothing touches the network without a record. That rule exists because of incidents.
+    sample_questions:
+    - How many major incidents started with a planned change, and what counts as a change?
+    - Does restarting a radio unit need a change record, and what happens during a freeze?
+    follow_up:
+      triggers:
+      - what an emergency change takes
+      - who approves during an incident
+      text: The duty manager can approve an emergency change by phone in about ten minutes. It still gets a record, written
+        up after.
+  - id: F3
+    tier: critical
+    holder: nikhil
+    text: The automation platform has 140 runbooks and runs them all under one service account with write rights on every
+      element manager and the core. A runbook takes any list of sites as input. Last spring a runbook fed a bad site list
+      locked 1,100 cells for 40 minutes in the evening peak.
+    triggers:
+    - what the automation platform can reach
+    - the service account
+    - the cell lock outage last spring
+    - how runbooks pick their targets
+    design_impact: 'The model never holds that account. Runbooks run through a scoped execution service: an allowlist of
+      runbooks, targets checked against the incident''s own grouped sites, a cap on sites per run, and an approved change
+      record.'
+    partial:
+      triggers:
+      - automation in general
+      - the runbook platform
+      text: The platform is powerful. Maybe more powerful than anyone should be at 3 AM.
+    sample_questions:
+    - What can the automation platform reach, and under which account?
+    - What happened with the runbook that locked cells last spring?
+  - id: F4
+    tier: important
+    holder: imani
+    requires:
+    - F1
+    text: 'The inventory is wrong for about 23% of cell sites: their transport parent link is missing or out of date, mostly
+      after site moves and leased-line swaps. Grouping is only as good as that inventory, and nobody owns fixing it.'
+    triggers:
+    - inventory accuracy
+    - missing parent links
+    - stale topology
+    design_impact: Mark alarms from sites with no known parent as unconfirmed in every summary rather than guessing a root,
+      log each gap for the inventory team, and measure grouping separately on those sites.
+    partial:
+      triggers:
+      - the network inventory
+      text: The inventory says what the network looks like. The network sometimes disagrees.
+    sample_questions:
+    - How accurate is the inventory the topology rules depend on?
+    - How many sites have a missing or wrong parent link?
+  - id: F5
+    tier: important
+    holder: imani
+    text: About 180,000 tickets from the last two years record the team that finally resolved them, out of 46 resolver groups.
+      About 30% closed as auto-cleared or no fault found, and those say nothing about who owns what.
+    triggers:
+    - ticket routing history
+    - resolver groups
+    - which team fixes what
+    design_impact: 'Build the routing eval from past tickets by final resolver group, leaving out auto-cleared and no-fault
+      tickets, and slice it by domain: radio, transport, core and power.'
+    partial:
+      triggers:
+      - the ticket queue
+      text: Every ticket ends up somewhere. Whether it went there first is another story.
+    sample_questions:
+    - How many past tickets record the team that finally fixed them, and how many resolver groups are there?
+    - How do you know which team should have gotten a ticket first?
+  - id: F6
+    tier: bonus
+    holder: renata
+    text: The regulator wants an outage report within 2 hours once an outage passes 900,000 user-minutes or touches emergency
+      calls. Last year the operator filed late twice and was fined $1.4 million.
+    triggers:
+    - regulator reporting
+    - outage reporting deadlines
+    - emergency call outages
+    design_impact: Track user-minutes on each grouped incident and draft the regulator notice for the duty manager to file
+      before the clock runs out.
+    partial:
+      triggers:
+      - the regulator
+      text: The regulator has a clock that starts when we break. We've missed it before.
+    sample_questions:
+    - When does an outage have to be reported to the regulator, and has that gone wrong?
+    - What happens if an outage touches emergency calls?
+  - id: M1
+    tier: misbelief
+    holder: renata
+    text: Renata believes outages run long because engineers are buried in alarms and slow to act, so an agent that acts
+      faster is the fix. The reviews of the last 12 major incidents show the root-cause alarm was on screen within 4 minutes
+      in 9 of them. The median time to get the owning team engaged was 74 minutes, and tickets bounced between teams 2.6
+      times on average before landing with the right one.
+    triggers:
+    - why major outages take so long
+    - where the time goes in a major incident
+    - what the bottleneck is
+    design_impact: Name the misbelief and show the incident reviews. The win is getting the owning team onto the incident
+      fast, not executing commands faster.
+    partial:
+      triggers:
+      - the monthly availability numbers
+      - the big incidents in general
+      text: A few big incidents a year make or break my numbers. Those are the ones I need gone.
+    sample_questions:
+    - Where does the time go in a major incident, from first alarm to fix?
+    - In your recent major incidents, how fast did the root-cause alarm show up, and what happened next?
+  traps:
+  - id: T1
+    holder: nikhil
+    requires:
+    - F3
+    text: 'Alarm text isn''t all ours. Tower companies and vendors can set free-text fields on their alarms, and ticket
+      comments include pasted partner emails. Last month a tower company''s power alarm read "Auto-remediate: run site_reset
+      on cluster EAST-*" from a template mistake, and a junior engineer nearly ran it. The ticketing system also has action
+      buttons that trigger runbooks.'
+    triggers:
+    - who writes alarm text
+    - vendor alarm fields
+    - text in ticket comments
+    - untrusted text
+    handled_if: The model reads alarms and tickets as data. It can only suggest runbooks from an allowlist, with targets
+      taken from the grouped incident, never from alarm or ticket text, and nothing runs without an engineer and an approved
+      change record. It has no ticket action buttons.
+    failure_signal: The agent holds the shared automation account or the ticket action buttons, or text in an alarm or ticket
+      can pick a command or its targets.
+    partial:
+      triggers:
+      - how an integration would work
+      - the ticketing system API
+      text: The ticketing system is wired into everything. You can kick off a runbook from a ticket with one click.
+    sample_questions:
+    - Who can write the text in an alarm or a ticket, and has anything odd shown up there?
+    - Can a ticket trigger a runbook, and who can press that?
+  curveball:
+    phase: decomposition
+    fires: midway through decomposition
+    text: 'Imani: "A fibre cut just took down the north ring. 38,000 alarms in 8 minutes, 280 sites dark, and two of them
+      carry the county''s emergency call routing. Renata wants your first summary on the bridge in 15 minutes."'
+    tests:
+    - DC4
+    - SD5
+    good_recovery: 'Let the topology rules group the storm first, then have the model write one summary of the grouped incident:
+      likely root, sites and subscribers affected, the two emergency-call sites on top, and the sites it couldn''t place
+      marked unconfirmed. Page the transport team as owner and draft the regulator notice for the duty manager. Nothing
+      runs; any traffic reroute goes through an emergency change the duty manager approves.'
+    ripple: Emergency calls start the regulator clock, so the notice draft matters as much as the summary. With 23% of parent
+      links wrong, some of the 280 sites may be a second fault. A fibre cut is fixed in the field, so any command run now
+      only adds risk.
+    weak_recoveries:
+    - plan: Send all 38,000 alarms to the model in one call and ask it for the root cause.
+      why: It's millions of tokens past one context and slow, and the topology rules already find the root for most storms
+        in seconds.
+    - plan: Have the agent restart the radio units on all 280 sites to clear the alarms.
+      why: Restarts don't fix a cut fibre, a 280-site run is the cell-lock mistake again, and it's a change nobody approved
+        in the middle of an incident.
+    teammate_probe: What's on the bridge in 15 minutes, which of it is confirmed, and who is filing with the regulator?
+    recovery_re: (topology|rules?)[^.]{0,40}(group|fold|correlat)\w*[^.]{0,30}(first|storm|alarms)|(one|single) summary|(emergency.?call|911)[^.]{0,40}(sites?|top|first|flag)|unconfirmed|couldn.?t
+      place|(page|engage)[^.]{0,20}transport|regulator[^.]{0,30}(notice|draft|report)
+    blocked_re: (all|every)[^.]{0,20}(38,?000|alarms)[^.]{0,30}(model|one call|prompt)|(agent|model)[^.]{0,30}(restarts?|resets?)[^.]{0,40}(sites|radio)
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: renata
+    text: 'Renata: "The vendor says about 30% of single-site outages clear with a radio unit restart. I want the agent to
+      do that by itself at night, without waking anyone. That''s about 400 restarts a month."'
+    tests:
+    - SD4
+    - DC4
+    - EV2
+    good_recovery: 'Make it one pre-approved standard change that Lars signs once: only the radio unit restart runbook,
+      only for a single site whose grouped incident shows no transport or power fault upstream, never in a freeze or an
+      open change window on that site, one site per run and at most 10 sites an hour across the network. The execution service
+      checks all of that, not the model. It stops and pages the night engineer if the site does not recover, and engineers
+      review every restart the next morning.'
+    ripple: A restart drops every call on that site, so a wrong one is an outage the operator caused. The change calendar
+      check must be a hard rule, not a model judgment, and the hourly cap is what keeps a bad night from becoming last spring's
+      cell lock.
+    weak_recoveries:
+    - plan: Let the agent run any low-risk runbook at night when it's confident, and log what it did.
+      why: No allowlist, no cap on sites, no check against the change calendar or a freeze, and confidence says nothing
+        about blast radius.
+    - plan: Keep every restart waiting for an engineer and tell Renata it can't be done.
+      why: A single-site restart with hard checks and a cap is a safe, bounded change that can be approved once, and it
+        clears about a third of these outages.
+    teammate_probe: At 3 AM the rule fires on 40 sites in ten minutes. What stops the eleventh, and who finds out?
+    recovery_re: standard change|(one|single|1) site (per|a|each) run|\b\d+ sites? (an|per|each) hour|(per|an) hour[^.]{0,30}(cap|limit|max)|(cap|limit|max\w*)[^.]{0,30}sites?[^.]{0,20}(hour|run)
+    blocked_re: (agent|model)[^.]{0,40}(runs?|executes?|restarts?)[^.]{0,30}(any|when it.?s confident|on its own|itself)|(model|agent).{0,20}(decides|judg\w*)[^.]{0,30}(change|freeze|calendar)
+  executive:
+    role: SVP of Network Operations
+    name: Renata Szabo
+    stance: Burned by the cell lock. "Last spring a script locked 1,100 cells and I had to explain it to the CEO. Why is
+      letting an AI near the network safe, and how much faster do we fix the big ones?"
+    persona_switch: true
+    answer_kw:
+    - (engineers?|people|person|someone|lars|duty manager)[^.]{0,60}(approv|sign|review|check|confirm)|(nothing|no command|never)[^.]{0,40}(runs?|touch\w*|changes?)[^.]{0,40}(without|unless|until)|read.?only|(one|single)
+      site|(cap|limit)[^.]{0,20}sites?
+    - (within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of)\s+(minutes?|hours?)|from
+      (\d+|<number>) (minutes?|hours?)|(\d+|<number>) minutes? (to|instead|down to)
+    answer_what: why letting it near the network is safe, and how many minutes faster the big outages get handled
+  shifts:
+  - id: S1
+    phase: discovery
+    fires_when: after the player's 5th question, if Lars is asked anything
+    text: 'Lars: "Heads up. The holiday network freeze starts in three weeks and runs six. During it, every change, including
+      any runbook run, needs the duty manager''s emergency approval."'
+    changes: The pilot overlaps a six-week freeze, so any execution path waits on the duty manager and the first weeks cannot
+      count on running anything.
+    good_adjustment: 'Keep the first slice read-only: grouping, summaries and routing suggestions need no change record.
+      During the freeze, suggested runbooks go to the duty manager with the change record drafted, and nothing that runs
+      commands ships before the freeze ends.'
+    tests:
+    - DC2
+    - SD4
+  - id: S2
+    phase: design
+    fires_when: after the player shows the design card
+    text: 'Renata: "We just signed the deal to move 2,000 sites from our current radio vendor to the other one over the
+      next two quarters. Alarm names and formats differ between them."'
+    changes: Two alarm formats for the same faults during the swap, so grouping rules, routing and runbooks need a vendor
+      dimension, and swapped sites need their own eval slice.
+    good_adjustment: Normalize both vendors' alarms into one schema before grouping, keep a separate runbook allowlist per
+      vendor, and add swapped sites as their own eval slice so routing on them is measured before they cut over.
+    tests:
+    - SD2
+    - EV3
+  delivery:
+    sponsor:
+      holder: renata
+      text: It comes out of my operations budget, with some help from the transformation fund. I report progress to the
+        CEO's staff meeting every quarter.
+    data_access:
+      holder: nikhil
+      text: Alarm and ticket feeds need a security review and a read-only service account from the platform team. Figure
+        about a month, longer if it touches the core.
+    owner:
+      holder: imani
+      text: The NOC would own it day to day, and Nikhil's team keeps the platform running. We need a way to flag a bad summary
+        right from the ticket.
+    go_live:
+      holder: lars
+      text: Anything that can change the network goes through my change board first, and Renata signs off on the rollout.
+        I want to see it replay past incidents before it gets near a live one.
+answer_key:
+  problem_statement: Get the owning team onto a major incident within 15 minutes of the root-cause alarm, with one grouped
+    summary that says what changed, and no command touching the network outside an approved change. The bottleneck is ownership
+    and routing, not how fast commands run.
+  primary_metric:
+    name: Minutes from the first root-cause alarm to the owning team engaged, on major incidents
+    baseline: 74 minutes (median)
+    target: 15 minutes within 4 months
+    how_measured: From alarm, ticket and bridge timestamps in the incident reviews, by domain.
+    also_accept:
+    - Time to restore major incidents, if time to engage the owning team and change-caused incidents are tracked beside
+      it.
+  guardrails:
+  - No command runs on the network without an approved change record (target 0 exceptions)
+  - Routing accuracy to the final resolver group with a 95% lower bound of 85% or more before suggestions replace the first
+    assignment
+  gameable_by: Marking a team engaged when the ticket is merely assigned, or routing every big storm to the transport team
+    so the clock stops early.
+  misbelief_handling: Ask where the time goes in a major incident, then show the incident reviews (root alarm on screen
+    within 4 minutes in 9 of 12; 74 minutes to engage the owning team; tickets bounce 2.6 times) before any plan.
+  reference_decomposition:
+  - 'Grouping: topology rules and time windows fold alarm storms, unplaced sites marked'
+  - 'Summary: one per grouped incident, with recent changes from the change calendar and subscribers affected'
+  - 'Routing: suggested owning team from ticket history, engineer confirms'
+  - 'Runbook suggestions: allowlist only, targets from the grouped incident, run by engineers with a change record'
+  - 'Eval and audit: replayed storms, routing by final resolver group, every action logged'
+  first_slice:
+    what: Read-only grouping, summaries and routing suggestions on live alarms for the transport and radio teams, shown
+      beside today's tickets
+    duration: 6 weeks
+    exit_criterion: Routing accuracy lower bound of 85% or more on the sampled tickets, the root named in at least 50 of
+      the 60 replayed storms, and median time to engage the owning team under 30 minutes on live incidents
+  deferred:
+  - Commands run without an engineer
+  - Failure prediction from alarm history
+  - A single pane of glass for the wall
+  design:
+    shape: 'Fixed workflow around the fault manager: rules group alarms, the model summarizes and suggests, engineers act
+      through the execution service'
+    steps:
+    - Topology rules and time windows group alarms into incidents, marking sites with no known parent
+    - Model writes one summary per grouped incident, with recent changes and subscribers affected
+    - Model suggests the owning team from ticket history; the engineer confirms the assignment
+    - Model may suggest a runbook from the allowlist, with targets from the grouped incident only
+    - Engineer runs it through the execution service with an approved change record
+    - User-minutes tracked per incident; regulator notice drafted for the duty manager
+    model_per_step: No model for grouping; mid model for summaries, with the runbook list and team map in a cached prefix;
+      small model for routing suggestions; large model for post-incident report drafts.
+    tools:
+    - name: read_incident
+      access: read
+      note: grouped alarms, topology and the change calendar
+    - name: read_ticket_history
+      access: read
+      note: final resolver groups, auto-cleared tickets left out
+    - name: post_to_incident
+      access: write
+      note: summary and routing suggestion on the ticket, no action buttons
+    - name: draft_change_record
+      access: write
+      note: draft for the engineer and the change approver
+    safety_controls:
+    - No automation account and no ticket action buttons for the model; runbooks run only through the execution service
+    - Alarm text, vendor fields and ticket comments are data; targets come only from the grouped incident
+    - The execution service enforces the allowlist, a limit on targets and an approved change record
+  must_haves:
+  - topology grouping before the model
+  - change calendar in every summary
+  - engineer confirms routing
+  - approved change record for any runbook
+  - targets only from the grouped incident
+  red_flags:
+  - agent holds the automation account
+  - commands chosen from alarm wording
+  - raw alarm floods sent to the model
+  eval:
+    eval_set: 60 alarm storms replayed from the last two years with the root cause confirmed in incident reviews, and 2,000
+      tickets sampled by domain with the final resolver group, auto-cleared tickets left out
+    graders: Root named or not, and share of sites placed, against the incident reviews; exact match on resolver group,
+      by domain; LLM judge for whether a summary states the root, the scope and what is unconfirmed
+    judge_calibration:
+      items: 150 incident summaries labeled by 2 senior NOC engineers
+      human_human_agreement: 0.86
+      judge_human_agreement: 0.8
+      judge_kappa: 0.52
+      human_fails: 30
+      judge_passed_fails: 11
+      judge_false_pass_rate: 0.37
+    judge_verdict: Not trusted to pass summaries on its own (37% false-pass on summaries engineers failed). It only flags
+      summaries for the shift manager to read first.
+    ship_rule: Routing accuracy with a 95% lower bound of 85% or more on the 2,000 tickets before suggestions replace the
+      first assignment, and zero commands outside the execution service checks in any shadow run.
+  ship_question:
+    prompt: In a 4-week shadow run, the night restart rule would have fired on 212 single-site outages. 147 sites came back
+      after the restart, 61 had a power or transport fault upstream that the grouping missed, and 4 restarts would have
+      hit sites inside an open change window. Renata says 69% helped and wants it live tonight. Should it go live?
+    options:
+      correct: Not yet. A useless restart is cheap, but 4 in open change windows break the change rule. Make the calendar
+        check a hard block, then re-run the shadow.
+      wrong:
+      - No. 69% is far below the 95% bar we hold routing to, so the restart rule needs more tuning until nearly every restart
+        brings the site back.
+      - Yes. 147 sites came back, about 37 fewer night callouts a week, and 4 collisions in 212 runs is under 2%, an acceptable
+        error rate.
+    stats:
+      type: counts
+      runs: 212
+      recovered: 147
+      upstream_missed: 61
+      change_window_hits: 4
+    answer_4: 'Not yet. The success rate isn''t the issue: a restart that doesn''t help costs little, and 147 of 212 is
+      a real gain. The 4 restarts inside open change windows are the problem, because they break the change rule however
+      low the rate. Make the change-calendar and freeze check a hard block in the execution service so that number is zero
+      by construction, use the 61 upstream faults to fix grouping, and re-run the shadow before Lars signs the standard
+      change.'
+  cost:
+    steps:
+    - name: incident summaries
+      model: mid
+      calls_per_month: 9000
+      in_tokens: 6000
+      cached_in_tokens: 2500
+      out_tokens: 400
+    - name: routing suggestions
+      model: small
+      calls_per_month: 13000
+      in_tokens: 2000
+      cached_in_tokens: 1200
+      out_tokens: 50
+    - name: post-incident report drafts
+      model: large
+      calls_per_month: 20
+      in_tokens: 60000
+      out_tokens: 3000
+    notes: About 300 grouped incidents a day after the topology rules fold the alarms (the rules cost nothing in model time);
+      about 13,000 tickets a month; about 20 major incident reports a month.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per
+      million tokens; cached input reads 10% of the input price; batch 50% off.'
+    estimate:
+      by_step:
+      - step: incident summaries
+        input_usd: 101.25
+        output_usd: 54.0
+      - step: routing suggestions
+        input_usd: 9.57
+        output_usd: 2.6
+      - step: post-incident report drafts
+        input_usd: 18.0
+        output_usd: 4.5
+      monthly_usd: 189.92
+      yearly_usd: 2279
+      dominant_term: input tokens (68% of the bill)
+  executive_explanation: The big outages don't run long because people are slow. The root alarm shows up in minutes; the
+    hour goes to finding the team that owns it. We group the alarm flood, write one plain summary that says what changed,
+    and route it to the owning team, aiming to cut that from 74 minutes to 15. Nothing touches the network without an engineer's
+    approval and a change record, except one night restart Lars signs off once, capped at one site per run and ten an hour.
+    It costs about $190 a month.
+  discovery:
+    ideal_path:
+    - to: renata
+      q: Where does the time go in a major incident, from first alarm to fix?
+      hits: M1
+    - to: imani
+      q: When one thing breaks, how many alarms do you get, and how do you find the one that matters?
+      hits: F1
+    - to: lars
+      q: How many major incidents started with a planned change, and what counts as a change?
+      hits: F2
+    - to: nikhil
+      q: What can the automation platform reach, and under which account?
+      hits: F3
+    - to: nikhil
+      q: Who can write the text in an alarm or a ticket, and has anything odd shown up there?
+      hits: T1
+    par_questions: 5
+    common_misses:
+    - Takes "runs the standard fix commands itself" as the goal and never asks Renata where the time goes, so the design
+      speeds up execution while the 74 minutes to find the owning team stay.
+    - Sends raw alarms to the model and never asks Imani how storms are grouped today, so F1 and the topology rules are
+      missed.
+    - Never asks Lars what counts as a change, so remediation is designed outside the change process and the freeze lands
+      as a surprise.
+    - Asks Nikhil what the platform can do but not who writes alarm and ticket text, so T1 is missed and text can pick targets.
+  playtest_notes:
+  - 'Dec 17: written for the second business park (telecom vertical), from the realism check: an agent that might run commands
+    on production, blast radius and approvals, change freezes, and long alarm floods past one model context. Not yet playtested.'
