@@ -125,7 +125,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     await click('#round [data-next]'); await sleep(120);
   }
   // picking a plan moves on to the next system; the steps above jump back
+  // The window updates in place: the same pane stays up (no vanish and re-open) and keeps its place in the list.
+  await page.evaluate(() => { window.__ydPane = document.querySelector('#round .rd-sheet .pane'); });
   await click('#round [data-go="0"]'); await sleep(120);
+  const inPlace = await page.evaluate(() => { const p = document.querySelector('#round .rd-sheet .pane'); return { same: !!p && p === window.__ydPane, anims: p ? p.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'x') : [] }; });
+  check(inPlace.same && !inPlace.anims.length, 'clicking in the window updates it in place, with no flicker ' + JSON.stringify(inPlace));
   for (let i = 0; i < 4; i++) { const at = await page.evaluate(() => window.__round.yard.i); check(at === i, `after a pick you are on system ${i + 1} (${at + 1})`); await click(`#round [data-p="0"]`); await sleep(120); }
   check(await page.evaluate(() => window.__round.yard.picks.every(p => p === 0) && !document.querySelector('#round #ydRun')?.disabled), 'Run is ready once each system has a plan');
   await click('#round #ydRun'); await sleep(300);

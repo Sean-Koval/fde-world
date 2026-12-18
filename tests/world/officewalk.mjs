@@ -36,9 +36,9 @@ for (const [sid, vertical] of OFFICES) {
 
   // every walk-in route from just inside the door to a spot stays off furniture footprints
   const res = await page.evaluate(() => {
-    const o = window.__world.office, { g, C } = o.navGrid();
+    const o = window.__world.office, { g, C, ox = 0 } = o.navGrid();
     const targets = [...o.layoutDef.spots.map(([x, y]) => [x, y]), [o.layoutDef.exec.x, o.layoutDef.exec.y], [o.layoutDef.teammate.x, o.layoutDef.teammate.y]];
-    const start = [2 * 16 + 8 + 14, 9 * 16 + 14 - 14];
+    const start = o.doorIn ? [o.doorIn.x, o.doorIn.y] : [2 * 16 + 8 + 14, 9 * 16 + 14 - 14];
     const bad = [];
     for (const [tx, ty] of targets) {
       const pts = [start, ...o.route(start[0], start[1], tx, ty)];
@@ -47,7 +47,7 @@ for (const [sid, vertical] of OFFICES) {
         for (let k = 0; k <= n; k++) {
           const x = ax + (bx - ax) * k / n, y = ay + (by - ay) * k / n;
           if (Math.hypot(tx - x, ty - y) < 12) continue; // the last step onto a workstation spot may touch its desk
-          if (!g.walkable(Math.floor(x / C), Math.floor(y / C))) { bad.push([tx, ty, Math.round(x), Math.round(y)]); k = n; i = pts.length; }
+          if (!g.walkable(Math.floor((x - ox) / C), Math.floor(y / C))) { bad.push([tx, ty, Math.round(x), Math.round(y)]); k = n; i = pts.length; }
         }
       }
     }

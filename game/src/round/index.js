@@ -407,13 +407,25 @@ function makeController(root) {
       else if (r.top < top) sc.scrollTop -= top - r.top;
     },
     openSheet(name, title, html, bind) {
-      let host = C.shell;
+      // Outside a round the sheet lives in its own floating host; keep reusing it while the sheet is open.
+      const open = $('.rd-float > .rd-sheet', C.root);
+      let host = C.shell || (open && open.parentElement);
       if (!host) { C.root.innerHTML = ''; host = document.createElement('div'); host.className = 'rd rd-float' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : ''); C.root.appendChild(host); }
       let sh = $('.rd-sheet', host);
       if (!sh) { sh = document.createElement('div'); sh.className = 'rd-sheet'; host.appendChild(sh); sh.addEventListener('click', e => { if (e.target === sh) C.closeSheet(); }); }
+      // A sheet that is already open is updated in place: same pane, same position, no entry animation, so clicking
+      // through its options never makes it vanish and come back. Only a new sheet (or a switch to another) starts fresh.
+      const old = $('.pane', sh), same = old && sh.dataset.name === name;
       sh.dataset.name = name; document.body.dataset.rdSheet = name;
-      sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="top"><b class="pix">${esc(title)}</b><button class="btn ghost sm" id="shX">Close</button></div><div id="shB">${html}</div></div>`;
-      $('#shX', sh).onclick = () => C.closeSheet();
+      if (old) {
+        old.className = 'pane'; old.onkeydown = null; old.setAttribute('aria-label', title);
+        $('.top b', old).textContent = title;
+        $('#shB', old).innerHTML = html;
+        if (!same) old.scrollTop = 0;
+      } else {
+        sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="top"><b class="pix">${esc(title)}</b><button class="btn ghost sm" id="shX">Close</button></div><div id="shB">${html}</div></div>`;
+        $('#shX', sh).onclick = () => C.closeSheet();
+      }
       C.sheet = name; document.body.classList.add('rd-sheet-open');
       bind && bind($('.pane', sh));
       if (!sh.dataset.f) { sh.dataset.f = 1; try { $('#shX', sh).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
