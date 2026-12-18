@@ -76,6 +76,7 @@ export class ZoneScene extends Phaser.Scene {
     this.zoneId = (data && data.id) || 'spire';
     this.floor = this.zoneId === 'spire' ? Math.max(0, Math.min(TOP, (data && data.floor) | 0)) : 0;
     this.from = (data && data.from) || null;
+    this.fromY = data && Number.isFinite(data.y) ? data.y : null; // where along the edge you came in (Docks from Harbor Park)
     this.L = this.floor ? SPIRE_FLOOR_LAYOUT : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
     this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.piece = null; this.cheer = false;
@@ -363,6 +364,8 @@ export class ZoneScene extends Phaser.Scene {
     const p = this.player;
     if (this.arriveT > 0 || this.leaving) return;
     if (this.L.exit === 'none') { this.L.exitCheck?.(this); return; }
+    const side = this.L.sideExit?.(this); // a second way out, into another place (the Docks' east path to Harbor Park)
+    if (side) { this.leave(side); return; }
     const v = p.body.velocity, out = this.L.exit === 'west' ? (p.x < 6 && v.x < -5) : this.L.exit === 'north' ? (p.body.top < 3 && v.y < -5) : (p.y > ZH * T - 6 && v.y > 5);
     if (out) this.leave();
   }
@@ -395,13 +398,13 @@ export class ZoneScene extends Phaser.Scene {
     sfx(from === 'outside' || from === 'inside' ? 'door' : 'step', { vol: 0.5 });
     bus.emit('zone:goto', { id: 'spire', floor: n, from });
   }
-  leave() {
+  leave(opts = {}) {
     if (this.leaving) return;
     this.leaving = true; this.target = null;
     this.player.body.setVelocity(0, 0);
     world.hud?.hidePrompt();
     sfx('whoosh');
-    bus.emit('zone:leave', { id: this.zoneId });
+    bus.emit('zone:leave', { ...opts, id: this.zoneId });
   }
   updateHud() {
     const hud = world.hud; if (!hud) return;
