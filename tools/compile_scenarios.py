@@ -1161,7 +1161,7 @@ def judge_nums(sc):
     return out
 
 def make_grounding(scs):
-    """Per scenario, {terms: {stem: weight}, nums: {number: weight}}. A stem or number used by 1 scenario weighs 1,
+    """Per scenario, {terms: {stem: weight}, nums: {number: weight}}. Counted per 15 scenarios: a stem or number used by 1 scenario weighs 1,
     by 2 weighs 0.6, by 3 weighs 0.3; more than that is common vocabulary and isn't listed. Numbers recur more by
     chance (11 people here, 11 days there), so a number shared by 4 or 5 scenarios still weighs 0.2 or 0.1."""
     W = {1: 1.0, 2: 0.6, 3: 0.3}
@@ -1175,9 +1175,13 @@ def make_grounding(scs):
     for v in nums.values():
         for n in v:
             dfn[n] = dfn.get(n, 0) + 1
+    # The cut-offs were tuned on 15 scenarios. With more scenarios a word shared by 3 of them is rarer than 3 of 15,
+    # so count each document frequency as if the bank held 15 (exactly the old weights at 15 scenarios).
+    scale = 15 / max(15, len(scs))
+    eff = lambda df: max(1, round(df * scale))
     for sc in scs:
-        sc['ground'] = {'terms': {w: W[dfw[w]] for w in sorted(vocab[sc['id']]) if dfw[w] in W},
-                        'nums': {n: WN[dfn[n]] for n in sorted(nums[sc['id']], key=float) if dfn[n] in WN}}
+        sc['ground'] = {'terms': {w: W[eff(dfw[w])] for w in sorted(vocab[sc['id']]) if eff(dfw[w]) in W},
+                        'nums': {n: WN[eff(dfn[n])] for n in sorted(nums[sc['id']], key=float) if eff(dfn[n]) in WN}}
 
 # ------------------------------------------------------------------ main
 
