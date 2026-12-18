@@ -1,6 +1,6 @@
 // Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
 // the tower door leads inside (floor masters, residents and notes, barred stairs, the lift and stars, the front door), walking off the Spire's bottom edge brings you back to the same road,
-// closed edges (south) push you back with a note, and Back to HQ always gets you out. Desktop and phone.
+// closed edges push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
@@ -58,12 +58,17 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
   await closeSheet(); await sleep(200);
 
-  // 2. closed edge (south) pushes you back with a note
-  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 24); });
-  await page.keyboard.down('ArrowDown'); await sleep(900); await page.keyboard.up('ArrowDown'); await sleep(200);
-  s = await snap();
-  check(s.mode === 'city' && s.cityState === 'city' && !s.zone, 'south edge (coming soon) keeps you in the city');
-  check(s.py < 55 * 16 - 4, 'south edge pushes you back onto the road');
+  // 2. a closed edge pushes you back with a note (the first zone still being built, if any)
+  const closed = await page.evaluate(() => { const c = window.__world.city; const z = (window.__zones || []).find(x => !x.open); const dir = z ? z.dir : null; const e = dir && c.edgeEnds.find(e => e.dir === dir); if (!e) return null;
+    const off = { north: [6, 24], south: [6, -24], west: [24, 6], east: [-24, 6] }[dir]; c.cancelPath(); c.player.body.reset(e.x * 16 + off[0], e.y * 16 + off[1]); return { dir, x: e.x * 16, y: e.y * 16 }; });
+  if (closed) {
+    const key = { north: 'ArrowUp', south: 'ArrowDown', west: 'ArrowLeft', east: 'ArrowRight' }[closed.dir];
+    await page.keyboard.down(key); await sleep(900); await page.keyboard.up(key); await sleep(200);
+    s = await snap();
+    check(s.mode === 'city' && s.cityState === 'city' && !s.zone, `${closed.dir} edge (coming soon) keeps you in the city`);
+    const inside = { north: s.py >= 22, south: s.py <= 55 * 16 - 4, west: s.px >= 10, east: s.px <= 72 * 16 - 10 }[closed.dir];
+    check(inside, `${closed.dir} edge pushes you back onto the road (${Math.round(s.px)}, ${Math.round(s.py)})`);
+  } else console.log('skip every zone is open, so there is no closed edge to try');
 
   // 3. walk off the north road into The Spire
   if (SHOTS) {
