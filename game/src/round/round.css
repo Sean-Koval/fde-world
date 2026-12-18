@@ -247,6 +247,11 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd details.side > summary h2::after { content: ' +'; color: var(--ink2-dim); }
 .rd details.side[open] > summary h2::after { content: ' -'; }
 .rd details.side { margin-top: 10px; }
+.rd details.fold { margin-top: 8px; }
+.rd details.fold > summary { cursor: pointer; list-style: none; min-height: 40px; display: flex; align-items: center; color: var(--ink2-dim); font-size: 14px; }
+.rd details.fold > summary::-webkit-details-marker { display: none; }
+.rd details.fold > summary::after { content: ' +'; margin-left: 4px; }
+.rd details.fold[open] > summary::after { content: ' -'; }
 .rd .miss { padding: 6px 0; border-bottom: 1px dashed #2b243333; font-size: 14px; }
 .rd .miss .k { font-family: var(--pixel); font-size: 10px; color: var(--red); }
 .rd .miss .k.ok { color: var(--green); }
