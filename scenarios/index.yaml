@@ -357,3 +357,106 @@ scenarios:
   - decomposition_under_constraint
   ask_matches_problem: false
   monthly_model_cost_usd: 117.92
+- id: rt-returns-01
+  title: Cairnline Outfitters, returns and exchanges
+  vertical: retail
+  tier: 2
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - judge_trust
+  - eval_stats
+  ask_matches_problem: false
+  monthly_model_cost_usd: 58.75
+- id: rt-catalog-01
+  title: Bramblecart, supplier listing cleanup
+  vertical: retail
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 1818.32
+- id: lg-customs-01
+  title: Ostrander Customs Brokerage, tariff classification
+  vertical: logistics
+  tier: 4
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL3
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 2043.66
+- id: lg-dispatch-01
+  title: Redtail Freight Lines, shipment exceptions
+  vertical: logistics
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 206.78
