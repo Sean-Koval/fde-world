@@ -495,6 +495,331 @@
     "name": "Diane Mercer",
     "role": "VP of Research Operations"
    }
+  },
+  {
+   "id": "rt-returns-01",
+   "company": "Cairnline Outfitters",
+   "title": "Cairnline Outfitters, returns and exchanges",
+   "vertical": "retail",
+   "tier": 2,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "jess",
+     "name": "Jess Calloway",
+     "role": "Director of Customer Experience"
+    },
+    {
+     "id": "marisol",
+     "name": "Marisol Ortega",
+     "role": "Customer Care Team Lead"
+    },
+    {
+     "id": "dale",
+     "name": "Dale Brandvold",
+     "role": "Returns Center Manager"
+    }
+   ],
+   "executive": {
+    "name": "Hollis Grant",
+    "role": "CEO"
+   }
+  },
+  {
+   "id": "rt-catalog-01",
+   "company": "Bramblecart",
+   "title": "Bramblecart, supplier listing cleanup",
+   "vertical": "retail",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "celeste",
+     "name": "Celeste Amari",
+     "role": "VP of Marketplace"
+    },
+    {
+     "id": "ravi",
+     "name": "Ravi Menon",
+     "role": "Catalog Operations Manager"
+    },
+    {
+     "id": "joanna",
+     "name": "Joanna Pryce",
+     "role": "Product Safety and Compliance Manager"
+    },
+    {
+     "id": "hugo",
+     "name": "Hugo Lindahl",
+     "role": "Catalog Data Engineering Lead"
+    }
+   ],
+   "executive": {
+    "name": "Priscilla Vance",
+    "role": "Chief Operating Officer"
+   }
+  },
+  {
+   "id": "lg-customs-01",
+   "company": "Ostrander Customs Brokerage",
+   "title": "Ostrander Customs Brokerage, tariff classification",
+   "vertical": "logistics",
+   "tier": 4,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "gwen",
+     "name": "Gwen Halloran",
+     "role": "Chief Operating Officer"
+    },
+    {
+     "id": "rafael",
+     "name": "Rafael Quintero",
+     "role": "Licensed Customs Broker and Compliance Manager"
+    },
+    {
+     "id": "meilin",
+     "name": "Mei-Lin Zhou",
+     "role": "Classification Team Lead"
+    },
+    {
+     "id": "desmond",
+     "name": "Desmond Achebe",
+     "role": "Director of IT"
+    }
+   ],
+   "executive": {
+    "name": "Walter Ostrander",
+    "role": "President"
+   }
+  },
+  {
+   "id": "lg-dispatch-01",
+   "company": "Redtail Freight Lines",
+   "title": "Redtail Freight Lines, shipment exceptions",
+   "vertical": "logistics",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "brenda",
+     "name": "Brenda Kowalczyk",
+     "role": "VP of Customer Operations"
+    },
+    {
+     "id": "marcus",
+     "name": "Marcus Tillman",
+     "role": "Exceptions Desk Supervisor"
+    },
+    {
+     "id": "yolanda",
+     "name": "Yolanda Reyes",
+     "role": "Cargo Claims Manager"
+    },
+    {
+     "id": "pete",
+     "name": "Pete Sorensen",
+     "role": "Director of Operations Technology"
+    }
+   ],
+   "executive": {
+    "name": "Russ Ambrose",
+    "role": "President"
+   }
+  },
+  {
+   "id": "en-outage-01",
+   "company": "Tamarack Valley Electric Cooperative",
+   "title": "Tamarack Valley Electric Cooperative, storm outage calls",
+   "vertical": "energy",
+   "tier": 2,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "marisol",
+     "name": "Marisol Teague",
+     "role": "Member Services Manager"
+    },
+    {
+     "id": "wade",
+     "name": "Wade Lindgren",
+     "role": "Manager of System Operations"
+    }
+   ],
+   "executive": {
+    "name": "Carla Brandt",
+    "role": "General Manager and CEO"
+   }
+  },
+  {
+   "id": "en-field-01",
+   "company": "Kestrel Ridge Power",
+   "title": "Kestrel Ridge Power, field inspection triage",
+   "vertical": "energy",
+   "tier": 3,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "gail",
+     "name": "Gail Ferrante",
+     "role": "VP of Asset Management"
+    },
+    {
+     "id": "tomas",
+     "name": "Tomas Varga",
+     "role": "Inspection Program Manager"
+    },
+    {
+     "id": "priya",
+     "name": "Priya Natarajan",
+     "role": "Principal Distribution Engineer"
+    },
+    {
+     "id": "ben",
+     "name": "Ben Achterberg",
+     "role": "Asset Data Platform Lead"
+    }
+   ],
+   "executive": {
+    "name": "Gail Ferrante",
+    "role": "VP of Asset Management"
+   }
+  },
+  {
+   "id": "tc-netops-01",
+   "company": "Altamira Mobile",
+   "title": "Altamira Mobile, network operations alarms",
+   "vertical": "telecom",
+   "tier": 4,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "renata",
+     "name": "Renata Szabo",
+     "role": "SVP of Network Operations"
+    },
+    {
+     "id": "imani",
+     "name": "Imani Clarke",
+     "role": "NOC Shift Manager"
+    },
+    {
+     "id": "lars",
+     "name": "Lars Pettersen",
+     "role": "Head of Change Management"
+    },
+    {
+     "id": "nikhil",
+     "name": "Nikhil Rao",
+     "role": "OSS Automation Lead"
+    }
+   ],
+   "executive": {
+    "name": "Renata Szabo",
+    "role": "SVP of Network Operations"
+   }
+  },
+  {
+   "id": "tc-billing-01",
+   "company": "Copperleaf Broadband",
+   "title": "Copperleaf Broadband, billing disputes on chat",
+   "vertical": "telecom",
+   "tier": 2,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "marisol",
+     "name": "Marisol Vega",
+     "role": "Director of Customer Care"
+    },
+    {
+     "id": "curtis",
+     "name": "Curtis Abernathy",
+     "role": "Billing Systems Manager"
+    }
+   ],
+   "executive": {
+    "name": "Gil Hartmann",
+    "role": "Chief Operating Officer"
+   }
+  },
+  {
+   "id": "ed-advising-01",
+   "company": "Wynmoor Community College District",
+   "title": "Wynmoor Community College District, transfer and course planning",
+   "vertical": "education",
+   "tier": 3,
+   "flavor": "anthropic",
+   "sample": false,
+   "cast": [
+    {
+     "id": "lorraine",
+     "name": "Dr. Lorraine Whitfield",
+     "role": "Vice Chancellor of Student Success"
+    },
+    {
+     "id": "ines",
+     "name": "Ines Calloway",
+     "role": "Lead Transfer Advisor"
+    },
+    {
+     "id": "szabo",
+     "name": "Bernard Szabo",
+     "role": "District Registrar"
+    },
+    {
+     "id": "hollis",
+     "name": "Hollis Grant",
+     "role": "Director of Enterprise Applications"
+    }
+   ],
+   "executive": {
+    "name": "Dr. Lorraine Whitfield",
+    "role": "Vice Chancellor of Student Success"
+   }
+  },
+  {
+   "id": "ed-grading-01",
+   "company": "Brookhollow Unified School District",
+   "title": "Brookhollow Unified School District, feedback on student writing",
+   "vertical": "education",
+   "tier": 4,
+   "flavor": "openai",
+   "sample": false,
+   "cast": [
+    {
+     "id": "bellamy",
+     "name": "Marcus Bellamy",
+     "role": "Assistant Superintendent for Curriculum and Instruction"
+    },
+    {
+     "id": "yolanda",
+     "name": "Yolanda Pierce",
+     "role": "English Department Chair, Eastfield High"
+    },
+    {
+     "id": "watanabe",
+     "name": "Dr. Kenji Watanabe",
+     "role": "Director of Assessment and Research"
+    },
+    {
+     "id": "rhea",
+     "name": "Rhea Castellanos",
+     "role": "Chief Technology and Privacy Officer"
+    }
+   ],
+   "executive": {
+    "name": "Marcus Bellamy",
+    "role": "Assistant Superintendent for Curriculum and Instruction"
+   }
   }
  ]
 }

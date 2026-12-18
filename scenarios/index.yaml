@@ -357,3 +357,257 @@ scenarios:
   - decomposition_under_constraint
   ask_matches_problem: false
   monthly_model_cost_usd: 117.92
+- id: rt-returns-01
+  title: Cairnline Outfitters, returns and exchanges
+  vertical: retail
+  tier: 2
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - judge_trust
+  - eval_stats
+  ask_matches_problem: false
+  monthly_model_cost_usd: 58.75
+- id: rt-catalog-01
+  title: Bramblecart, supplier listing cleanup
+  vertical: retail
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 1818.32
+- id: lg-customs-01
+  title: Ostrander Customs Brokerage, tariff classification
+  vertical: logistics
+  tier: 4
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL3
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 2043.66
+- id: lg-dispatch-01
+  title: Redtail Freight Lines, shipment exceptions
+  vertical: logistics
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL4
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 206.78
+- id: en-outage-01
+  title: Tamarack Valley Electric Cooperative, storm outage calls
+  vertical: energy
+  tier: 2
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - SD1
+  - SD4
+  - SD5
+  - EV1
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - eval_stats
+  - decomposition
+  ask_matches_problem: false
+  monthly_model_cost_usd: 43.5
+- id: en-field-01
+  title: Kestrel Ridge Power, field inspection triage
+  vertical: energy
+  tier: 3
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 39.65
+- id: tc-netops-01
+  title: Altamira Mobile, network operations alarms
+  vertical: telecom
+  tier: 4
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD1
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  - CL3
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 189.92
+- id: tc-billing-01
+  title: Copperleaf Broadband, billing disputes on chat
+  vertical: telecom
+  tier: 2
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD4
+  - SD5
+  - EV1
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  ask_matches_problem: false
+  monthly_model_cost_usd: 651.8
+- id: ed-advising-01
+  title: Wynmoor Community College District, transfer and course planning
+  vertical: education
+  tier: 3
+  flavor: anthropic
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 1457.5
+- id: ed-grading-01
+  title: Brookhollow Unified School District, feedback on student writing
+  vertical: education
+  tier: 4
+  flavor: openai
+  subskills:
+  - DC1
+  - DC2
+  - DC3
+  - DC4
+  - SD2
+  - SD3
+  - SD4
+  - SD5
+  - EV1
+  - EV2
+  - EV3
+  - EV4
+  - CL1
+  weak_areas:
+  - framing
+  - injection
+  - judge_trust
+  - eval_stats
+  - decomposition_under_constraint
+  ask_matches_problem: false
+  monthly_model_cost_usd: 277.61
