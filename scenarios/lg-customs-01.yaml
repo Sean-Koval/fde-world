@@ -431,7 +431,7 @@ hidden:
         lines it has never seen.
 answer_key:
   problem_statement: Cut the days new-part lines wait on missing product facts and the hours spent retyping invoices,
-    by matching repeat parts to approved codes and having the model find missing facts and propose codes with reasons,
+    by matching repeat parts to approved codes and finding missing facts and proposing codes with reasons for a broker,
     while a licensed broker approves every new classification and no client's data helps classify another's goods.
   primary_metric:
     name: Median days from document receipt to entry filed, for entries with new parts

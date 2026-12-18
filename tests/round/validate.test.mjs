@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { scriptedRef, keywordOnlyRef, refText, isRecap } from '../../game/src/core/referee.js';
 import { score, blend } from '../../game/src/core/scoring.js';
 import { newRound, designText } from '../../game/src/core/round-state.js';
-import { test as rtest, isPitch } from '../../game/src/core/text.js';
+import { test as rtest, isPitch, techProblem } from '../../game/src/core/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
@@ -90,5 +90,8 @@ const expect = (name, cond) => { if (!cond) { bad++; console.error(`second chanc
   const x = ask(sc, [], who, 'Which coffee machine brand does the break room on your floor use?');
   expect('tier 3 and up answer a specific miss without naming a topic', x.r.kind === 'vague' && !sc.facts.some(f => f.triggers.some(t => x.text.toLowerCase().includes(t.toLowerCase()))));
 }
+// The strong sample problem statement must pass the game's own "leave the technology out" check, or a strong player
+// filling it in is refused on the problem card.
+for (const sc of data.scenarios) if (techProblem(sc.samples.problem_strong.problem)) { bad++; console.error(`${sc.id}: the strong sample problem statement names technology, so the problem card refuses it`); }
 if (bad) { console.error(`validate: ${bad} problem(s)`); process.exit(1); }
 console.log('validate: ok');

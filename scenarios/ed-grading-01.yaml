@@ -416,7 +416,7 @@ hidden:
         to see it checked against teachers' own comments, group by group.
 answer_key:
   problem_statement: Get specific comments to students within days so they revise, by drafting comments that teachers
-    approve, while teachers keep every grade and no student group gets worse feedback. A model scorer is not what
+    approve, while teachers keep every grade and no student group gets worse feedback. Automatic scoring is not what
     teachers need, and last year's tool showed where scoring bias lands.
   primary_metric:
     name: Median days from essay submission to teacher-approved comments
