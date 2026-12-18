@@ -7,6 +7,7 @@
 import { test, words, covers, money, jargonIn, firstName, cw } from './text.js';
 import { designText, person } from './round-state.js';
 import { judgeGate, lowCeiling } from './evals.js';
+import { shapeScore } from './shape.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -167,7 +168,7 @@ const FAILS = [/hallucinat|wrong answer|made[- ]up|misclassif|false (positive|ne
 const SANITIZE = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i;
 function designCheck(sc, R) {
   const d = R.design || {}, ck = sc.checks, dt = designText(d);
-  const shape = /fixed|human/i.test(d.shape || '') ? 4 : /single/i.test(d.shape || '') ? 3 : 1.5;
+  const shape = shapeScore(sc, d.shape);
   const mh = ck.must_haves || [], mhHit = mh.filter(m => test(m.re, dt)).length, mustFrac = mhHit / Math.max(1, mh.length);
   const must = 1 + 3 * mustFrac;
   const safeOK = test(ck.safety_re, dt), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
