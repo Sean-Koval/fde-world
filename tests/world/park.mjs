@@ -31,8 +31,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setRequestInterception(true);
   page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
-  // a clean save on the first load only, so the reload at the end resumes where we left off
-  await page.evaluateOnNewDocument(() => { if (!sessionStorage.getItem('kept')) { try { localStorage.clear(); } catch (e) {} sessionStorage.setItem('kept', '1'); } });
+  // a clean save on the first load only, so the reload at the end resumes where we left off (the flag lives in
+  // localStorage itself: sessionStorage is not reliable across reloads of a file:// page)
+  await page.evaluateOnNewDocument((run) => { try { if (localStorage.getItem('park-test-run') !== run) { localStorage.clear(); localStorage.setItem('park-test-run', run); } } catch (e) {} }, `${vp.name}-${Date.now()}`);
   const load = async () => {
     await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
@@ -154,16 +155,24 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.keyboard.up('ArrowUp');
   check(s.place === 'city', `the Docks' north path still leads to the city (${s.place})`);
 
-  // 8. a reload in the park resumes in the park
-  await page.evaluate(() => window.__world.city.switchPlace('park', { tram: true }));
-  s = await waitFor(settled('park'), 9000);
-  await page.evaluate(() => window.__world.city.savePosition());
-  await load();
-  s = await snap();
-  check(s.place === 'park' && s.mode === 'city', `a reload resumes in Harbor Park (${s.place})`);
+  // 8. a reload in the park resumes in the park. Headless Chrome now and then comes back from a reload of a file://
+  // page with an empty localStorage (no keys at all, not just the position), so a reload that lost the whole store
+  // is tried again, up to three times.
+  let tries = 0, lost = 0;
+  for (; tries < 3; tries++) {
+    await page.evaluate(() => { window.__world.city.switchPlace('park', { tram: true }); }); // the test waits for it below
+    s = await waitFor(settled('park'), 9000);
+    await page.evaluate(() => { window.__world.city.savePosition(); localStorage.setItem('park-test-mark', '1'); });
+    await sleep(300);
+    await load();
+    s = await snap();
+    if (s.place === 'park') break;
+    if (await page.evaluate(() => !localStorage.getItem('park-test-mark'))) lost++; else break;
+  }
+  check(s.place === 'park' && s.mode === 'city', `a reload resumes in Harbor Park (${s.place}${lost ? `; the browser lost its storage on ${lost} reload(s)` : ''})`);
 
   // 9. Back to HQ from the park goes to the city
-  await page.evaluate(() => window.__world.city.backToHQ());
+  await page.evaluate(() => { window.__world.city.backToHQ(); });
   s = await waitFor(settled('city'), 9000);
   const hq = await page.evaluate(() => { const c = window.__world.city, l = c.lots.find(x => x.kind === 'hq'); return Math.hypot(c.player.x - l.stand.x, c.player.y - l.stand.y); });
   check(s.place === 'city' && hq < 30, `Back to HQ from the park takes you to HQ in the city (${s.place}, ${Math.round(hq)} px)`);
