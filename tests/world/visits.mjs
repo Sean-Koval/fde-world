@@ -56,6 +56,37 @@ check(a.bubble && a.bubble.cls.includes('weak') && a.bubble.name.includes(a.comp
 const b = await visit('Hire');
 check(b.out && b.bubble && b.bubble.cls.includes('good'), `after a Hire they come out happy: "${b.bubble?.text}"`);
 
+// standing in a visitor's way: they walk round you and still get to the door (they used to give up on the visit)
+const blocked = await page.evaluate(async () => {
+  const c = window.__world.city, V = c.visits, P = c.peds, wait = (ms) => new Promise(r => setTimeout(r, ms));
+  V.next = 1e9; V.inside = [600, 700]; V.lastSaid = 0;
+  const lot = c.lots.find(l => l.kind === 'company' && l.id === 'fs-dispute-01') || c.lots.find(l => l.kind === 'company');
+  c.player.body.reset(lot.stand.x + 60, lot.stand.y + 24);
+  await wait(200);
+  const before = V.done;
+  // send someone from down the street, so there is a stretch of sidewalk to stand on
+  const far = P.list.filter(q => !q.visit && !q.away && q.s.visible).map(q => [q, Math.hypot(q.s.x - lot.door.x, q.s.y - lot.door.y)])
+    .filter(([, d]) => d > 140).sort((a, b) => a[1] - b[1]).map(([q]) => q);
+  const parked = P.list.filter(q => !far.includes(q) && !q.away); parked.forEach(q => { q.away = true; });
+  const started = V.start(c.player, lot);
+  parked.forEach(q => { q.away = false; });
+  if (!started) return { started: false };
+  const p = [...V.active][0];
+  let stood = 0, rerouted = 0; const t0 = performance.now();
+  const orig = P.reroute.bind(P); P.reroute = (q, pl, a) => { if (q === p) rerouted++; return orig(q, pl, a); };
+  while (performance.now() - t0 < 45000 && V.done === before) {
+    // step into their way a few times while they are still on the sidewalk
+    if (stood < 3 && p.visit && p.path && p.path.length > 2) {
+      const [tx, ty] = p.path[0], dx = tx - p.s.x, dy = ty - p.s.y, d = Math.hypot(dx, dy);
+      if (d > 12) { c.player.body.reset(p.s.x + dx / d * 10, p.s.y + dy / d * 10); stood++; await wait(1500); continue; }
+    }
+    await wait(100);
+  }
+  P.reroute = orig;
+  return { started: true, stood, rerouted, out: V.done > before, kept: V.done > before || !!p.visit, secs: (performance.now() - t0) / 1000 };
+});
+check(blocked.started && blocked.stood >= 1 && blocked.out, `standing in a visitor's way ${blocked.stood}x: they went round and still went in (${blocked.rerouted} reroutes, ${blocked.secs?.toFixed(1)} s)`);
+
 // mood rise: refresh progress from a lower score shows the flash and a toast in the city
 const rise = await page.evaluate(async () => {
   const c = window.__world.city; c.moodScore = -1; c.refreshProgress();
