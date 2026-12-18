@@ -1,7 +1,7 @@
 # FDE game scenario tc-billing-01. Contains hidden facts and the answer key: GM only.
 schema_version: 2
 id: tc-billing-01
-title: Kestrel Valley Broadband, billing disputes on chat
+title: Copperleaf Broadband, billing disputes on chat
 vertical: telecom
 tier: 2
 flavor: openai
@@ -23,7 +23,7 @@ weak_areas:
 - eval_stats
 ask_matches_problem: false
 public:
-  company: Kestrel Valley Broadband, a made-up regional cable, internet and home phone provider in three states.
+  company: Copperleaf Broadband, a made-up regional cable, internet and home phone provider in three states.
   situation: Billing contacts are up 40% since last spring. Hold times on the billing line passed 20 minutes, and
     complaints to the state utility commission keep climbing.
   stated_ask: A chat agent on the website and app that settles billing disputes on its own, including issuing credits,

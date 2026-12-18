@@ -1,5 +1,4047 @@
 {
  "cases": {
+  "ed-advising-01": [
+   {
+    "who": "ines",
+    "q": "Where do advisors and students get transfer information, and how current is it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "How many transfer students lost credits last year, and why?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about how transfer credit gets lost?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about the transfer guides?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about articulation agreements?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about where transfer information comes from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about transfer in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about students moving to a university?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about which programs are hit hardest?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about an example of a lost course?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "szabo",
+    "q": "What does a wrong course plan cost a student?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Does taking a course outside the student's program affect their financial aid?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about what a wrong plan costs a student?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about courses offered once a year?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about financial aid and course choices?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about graduation delays?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about course rules in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about the catalog?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "szabo",
+    "q": "What does privacy law let an advising tool see, and who can it share a record with?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Has student data ever gone somewhere it shouldn't?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about student privacy law?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about who can see a student's record?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about parents asking about grades?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about vendor contracts for student data?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about privacy in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about records rules?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hollis",
+    "q": "What can the degree audit system tell us, and is there an API?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "What happened to the old FAQ chatbot?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the degree audit system?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about which systems have APIs?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the old chatbot?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the class schedule data?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the tech stack?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about student systems in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ines",
+    "q": "What fills most advising appointments today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Which kinds of appointments really need an advisor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about advisor caseloads?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about what fills advising appointments?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about which appointments need an advisor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about the advising team?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about how advisors spend their day?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "lorraine",
+    "q": "Is there a deadline or a board meeting we should plan around?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "Does the state tie any money to transfer results?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about performance money from the state?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about the trustees?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about deadlines this year?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about registration dates?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about pressure from above?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "lorraine",
+    "q": "Why do you think transfer students lose credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "Of the students who lost credits, how many had seen an advisor?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about why students lose credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about what the bottleneck is?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about why transfer goes wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about access to advising?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about appointment wait times?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hollis",
+    "q": "Besides reading records, what can the portal integration do, and can it register students?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "What do students upload or type in, and has anything odd come through?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about what the portal integration can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about registering students?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about uploaded transcripts?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about untrusted text?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the student portal?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "lorraine",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lorraine",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lorraine",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lorraine",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lorraine",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about texting students?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about social media?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about which channel students prefer?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ines",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ines",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ines",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ines",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ines",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "szabo",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "szabo",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "szabo",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "szabo",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "szabo",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the replacement project?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about the migration plan?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "hollis",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hollis",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hollis",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hollis",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hollis",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lorraine",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hollis",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ines",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "szabo",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lorraine",
+    "q": "Of the students who lost credits, how many had seen an advisor?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "ines",
+    "q": "Where do advisors and students get transfer information, and how current is it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "szabo",
+    "q": "What does a wrong course plan cost a student?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "szabo",
+    "q": "What does privacy law let an advising tool see, and who can it share a record with?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "hollis",
+    "q": "Besides reading records, what can the portal integration do, and can it register students?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "ed-grading-01": [
+   {
+    "who": "yolanda",
+    "q": "How does a teacher's time on one essay split between the score and the comments?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "When feedback comes back, do students revise?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about where grading time goes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about how long an essay takes to grade?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about whether students revise?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about why feedback is slow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about the grading load?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about teachers' weekends?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about which comments students use?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about what good feedback looks like?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "watanabe",
+    "q": "If two teachers score the same essay, how often do they agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Do you have essays scored by more than one teacher?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about how often teachers agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about double-scored essays?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about rubric score reliability?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about a fair accuracy target?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about the rubric in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about how essays get scored?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rhea",
+    "q": "What has to be in place before student essays go to a model, and where can they go?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Are teachers using chat tools with student work today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about the data privacy agreement?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about student data rules?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about where essays can be sent?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about parent opt-out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about privacy in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about minors' data?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "watanabe",
+    "q": "How did the last scoring tool do for different groups of students?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Did any group of students score lower with the tool than with teachers?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about bias across student groups?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about the vendor pilot?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about English learners' scores?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about results by subgroup?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about fairness?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about past tools you tried?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Do essays ever contain something a teacher has to report?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "How fast does a teacher have to act on a disclosure, and has one ever been missed?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about disclosures in essays?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about mandated reporting?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about what students write about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about essays that need a counselor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about sensitive topics?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about personal writing?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Does the teachers' contract say anything about tools and grading?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Could usage data end up in teacher evaluations?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about the teachers' contract?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about the teachers' association?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about teacher evaluations?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about teacher concerns?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about pushback from staff?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "bellamy",
+    "q": "What did teachers say they want help with?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "Would teachers accept a model's score in the gradebook?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about what teachers want from this?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about the teacher survey?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about why teachers would use it?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about teacher buy-in?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about how teachers feel about AI?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rhea",
+    "q": "Besides reading essays, what can the platform integration do, and can it post grades?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Has anything odd shown up inside student essays since students heard about AI feedback?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about what the platform integration can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about writing to the gradebook?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about text hidden in essays?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about untrusted text?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about the learning platform?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "bellamy",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "bellamy",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "bellamy",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "bellamy",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "bellamy",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about training our own scorer?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about old state test essays?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "watanabe",
+    "q": "Can you tell me about fine-tuning?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "watanabe",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "watanabe",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "watanabe",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "watanabe",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "watanabe",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about AI detectors?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about students cheating with AI?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about catching AI-written essays?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "rhea",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rhea",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rhea",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rhea",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rhea",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rhea",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "bellamy",
+    "q": "What did teachers say they want help with?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "watanabe",
+    "q": "If two teachers score the same essay, how often do they agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "watanabe",
+    "q": "How did the last scoring tool do for different groups of students?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "rhea",
+    "q": "What has to be in place before student essays go to a model, and where can they go?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "rhea",
+    "q": "Besides reading essays, what can the platform integration do, and can it post grades?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "en-field-01": [
+   {
+    "who": "tomas",
+    "q": "What's in a finding, and how often do the code and the notes disagree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "If you only read the condition codes, what would you miss?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about what a finding contains?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about condition codes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about how reliable the codes are?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about what inspectors write in the notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about the inspection reports in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about how inspections are written up?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about which conditions get coded wrong most?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about which firm codes worse?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "tomas",
+    "q": "When two inspectors rate the same finding, how often do they agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Do the two firms set priorities the same way?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about how often inspectors agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about inspector disagreement?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about differences between the firms?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about two inspectors on the same finding?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about inspection quality?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about the two contract firms?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "priya",
+    "q": "What happened when a dangerous finding was coded too low, and what did it cost?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Which mistake costs more, a missed Priority 1 or a crew sent to something minor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about what a missed finding costs?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about the Cedar Flat fire?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about what the priority levels mean?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about the high fire-threat district?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about safety in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about wildfire risk?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about how the crossarm was missed?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about who reviewed that finding?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "ben",
+    "q": "How good are the inspection photos, and how often do they show the wrong pole?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Where are the photos stored, and for how long?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about photo quality?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about photos of the wrong pole?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about where the photos are stored?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about GPS tagging?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about the photos in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "priya",
+    "q": "What share of findings are vegetation, and who handles them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Which findings actually need an engineer to review them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about vegetation findings?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about trees near the lines?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about which findings need an engineer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about what kinds of findings come in?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gail",
+    "q": "When does the commission audit start, and what will they check?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "What will the auditors look for in how priorities are set?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about the commission audit?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about what the auditors will check?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about when the audit starts?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about the regulator in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gail",
+    "q": "Why do you think the backlog exists?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "How long do the most dangerous findings wait before an engineer sees them?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about why the backlog exists?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about what the bottleneck is?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about where findings wait?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about the backlog in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about the monthly backlog slide?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ben",
+    "q": "What can a tool do through the work management API, and can it close work orders?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Is there any boilerplate or odd text in the contractor notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about what the work management API can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about closing work orders?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about boilerplate in contractor notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about untrusted text?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about the work order system?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gail",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gail",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gail",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gail",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gail",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about contractor billing?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about how the firms are paid?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "tomas",
+    "q": "Can you tell me about inspection contract costs?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "tomas",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "tomas",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "tomas",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "tomas",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "tomas",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "priya",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "priya",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "priya",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "priya",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "priya",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about training a vision model?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about fine-tuning on our history?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about building our own model?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "ben",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ben",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ben",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ben",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ben",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gail",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "priya",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gail",
+    "q": "Why do you think the backlog exists?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "tomas",
+    "q": "What's in a finding, and how often do the code and the notes disagree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "tomas",
+    "q": "When two inspectors rate the same finding, how often do they agree?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "priya",
+    "q": "What happened when a dangerous finding was coded too low, and what did it cost?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "ben",
+    "q": "What can a tool do through the work management API, and can it close work orders?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "en-outage-01": [
+   {
+    "who": "marisol",
+    "q": "What were members calling about in the last big storm?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Of the storm calls reporting an outage, how many were outages you already knew about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what storm calls are about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about why members call during a storm?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about kinds of storm calls?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about calls reporting an outage?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how busy the phones get?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the phone lines in a storm?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how long members waited on hold?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how many calls got answered?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about How long did members wait on hold in that storm?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about How long did members wait on hold in that storm?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "wade",
+    "q": "How accurate were the restoration estimates in the last big storm, and what happened?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Who decides the restoration time a member is told, and what rules apply?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about restoration estimates?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about when power will be back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about how accurate the estimates are?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about the commission inquiry?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about promises to members?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about storm communications in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about who sets the official estimate?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about how often the estimates change?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "wade",
+    "q": "How does the outage system find out about an outage, and how fast?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "How do members find out their outage is known today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about what the meters report?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about smart meters?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about how outages are detected?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about outage texts today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about the outage system in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about the systems you run?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Which members need a call first in a storm, and how long did reaching them take in July?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Do you keep a list of members on medical equipment, and what is the promise to them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the medical needs list?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about members on oxygen?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about members who depend on power at home?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about members who need extra care?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "What languages do your members speak, and what do the texts support?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Does anyone get left out by English-only messages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about languages members speak?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about spanish speakers?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about translation?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about members in different parts of the territory?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Do members ever mention a downed line inside a message about their outage?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "If we only answered the status part of a message, what could we miss?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about hazards mentioned in outage messages?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about messages with more than one ask?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what a status-only system would miss?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what could go wrong with automatic replies?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the phone queue size?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about busy signals?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about hold capacity?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about crew trucks on a map?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about showing crew locations?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about live crew tracking?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "wade",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "wade",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "wade",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "wade",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "wade",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "wade",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "What were members calling about in the last big storm?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "How long did members wait on hold in that storm?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "Do members ever mention a downed line inside a message about their outage?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "wade",
+    "q": "How accurate were the restoration estimates in the last big storm, and what happened?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "wade",
+    "q": "How does the outage system find out about an outage, and how fast?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "Which members need a call first in a storm, and how long did reaching them take in July?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "ideal_path"
+   }
+  ],
   "fs-ap-01": [
    {
     "who": "priya",
@@ -16650,9 +20692,6143 @@
     ],
     "src": "ideal_path"
    }
+  ],
+  "lg-customs-01": [
+   {
+    "who": "meilin",
+    "q": "How many invoice lines are repeat parts with an approved code, and how many are new?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "What makes a new line hard to classify, and how long does it wait?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about repeat parts?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about vague invoice descriptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about the parts database?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about what makes a line hard to classify?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about classification in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about how a line gets a code?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about what classifiers ask importers?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about which facts are usually missing?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "rafael",
+    "q": "Who has to approve a classification, and what happened when one went badly wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "What happens to the brokerage when a classification turns out to be wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about who approves a classification?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about broker liability?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about the steel bracket mistake?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about penalties from customs?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about compliance in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about risk in this business?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about where the bad code came from?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about how customs caught it?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "desmond",
+    "q": "Can one importer's past classifications be used to help classify another importer's goods?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "What do the importer contracts allow you to do with their product data?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about using one client's data for another?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about what the importer contracts allow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about confidential product data?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about which data can be reused?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about the data you hold?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about client data?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "meilin",
+    "q": "How often do suppliers print a tariff code on the invoice, and how often is it right?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Does a supplier's code match the US code at all 10 digits?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about codes printed on invoices?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about supplier tariff codes?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about 6-digit versus 10-digit codes?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about what suppliers send?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about invoice contents?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rafael",
+    "q": "How do you check classification accuracy today, and what error rate do you find?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Which chapters do most of your errors come from?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about the monthly compliance check?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about your own error rate?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about audited lines?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about how accuracy is measured today?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about quality control?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about checking your own work?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gwen",
+    "q": "Which clients are pushing hardest, and is any contract at risk?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "When does your biggest client's contract come up for bid?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about the biggest clients?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about contracts up for bid?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about client complaints?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about the business side?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about revenue?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gwen",
+    "q": "Where do you think classifier time goes on a slow entry?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "Has anyone measured how classifiers spend their hours?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about where classifier time goes?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about why entries are slow?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about what slows the classifiers?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about the backlog in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about how the team is coping?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "desmond",
+    "q": "Besides saving drafts, what can the filing API do, and can it transmit or pay?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Has anything odd shown up in supplier invoices about how goods should be classified?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about what the filing API can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about transmitting entries?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about text on supplier invoices?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about duty payments?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about how the filing software works?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about the integration in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "gwen",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gwen",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gwen",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gwen",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gwen",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rafael",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rafael",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rafael",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rafael",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "rafael",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about tariff schedule updates?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about keeping up with tariff changes?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "meilin",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "meilin",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "meilin",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "meilin",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "meilin",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about training a classifier?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about historical entry lines?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "desmond",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "desmond",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "desmond",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "desmond",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "desmond",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gwen",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "desmond",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "meilin",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "rafael",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "gwen",
+    "q": "Where do you think classifier time goes on a slow entry?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "meilin",
+    "q": "How many invoice lines are repeat parts with an approved code, and how many are new?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "rafael",
+    "q": "Who has to approve a classification, and what happened when one went badly wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "desmond",
+    "q": "Can one importer's past classifications be used to help classify another importer's goods?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "desmond",
+    "q": "Besides saving drafts, what can the filing API do, and can it transmit or pay?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "lg-dispatch-01": [
+   {
+    "who": "marcus",
+    "q": "What kinds of exceptions do you get, and how long does one wait before someone touches it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "What happens if an exception isn't fixed before the route cutoff?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about the mix of exceptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about how the exceptions queue works?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about the route cutoff?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about how long an exception waits?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about the desk's workload?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about how busy the exceptions desk is?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about what fixes a refused delivery?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about how appointments get set?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "yolanda",
+    "q": "Who decides a damage claim, and what went wrong with an email to a shipper last spring?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can anyone besides a claims examiner say who's at fault for damage?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about damage claims?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about who decides a claim?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about the apology email?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about admitting fault?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about claims in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about legal risk?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about what wins or loses a claim?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about the delivery receipt?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "pete",
+    "q": "What do drivers record when there's an exception, and how often is the code OTHER?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "How do scans and driver notes reach your systems?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about driver notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about exception codes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about the OTHER code?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how scans arrive?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about the handhelds in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about field technology?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marcus",
+    "q": "Are the appointment-needed exceptions the same receivers over and over?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Is a receiver's appointment requirement stored anywhere?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about repeat receivers?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about receivers that need appointments?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about the receiver master data?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about the same problems every week?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "yolanda",
+    "q": "When freight is reported short, how often does it turn up somewhere else?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "How are shortages matched to overages at other terminals?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about shortages and overages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about freight that turns up later?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about matching overages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about missing pieces in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "brenda",
+    "q": "Which shipper put you on warning, and what are they measuring?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "What happens if the biggest shipper's scorecard doesn't improve?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about the biggest shipper?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about the shipper scorecard?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about losing the account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about revenue at risk?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "brenda",
+    "q": "Why do you think complaints doubled this year?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "Of the \"where is my shipment\" emails, how many come after a driver already scanned a problem?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about why customers are complaining?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about why complaints doubled?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about what customers are angry about?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about the email backlog?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about customer service in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "pete",
+    "q": "What can the transportation system's API change, and has anyone tried to redirect a shipment by email?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Can an address change come in by email, and who checks it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about what the transportation system API can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about address changes?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about redirect requests?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about waiving charges?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how the transportation system works?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about a tracking chatbot?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about website features?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "brenda",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "brenda",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "brenda",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "brenda",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "brenda",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marcus",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marcus",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marcus",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marcus",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marcus",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "yolanda",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about route optimization?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about cutting miles?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "pete",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "pete",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "pete",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "pete",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "pete",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "brenda",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "yolanda",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "brenda",
+    "q": "Why do you think complaints doubled this year?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marcus",
+    "q": "What kinds of exceptions do you get, and how long does one wait before someone touches it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "yolanda",
+    "q": "Who decides a damage claim, and what went wrong with an email to a shipper last spring?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "pete",
+    "q": "What do drivers record when there's an exception, and how often is the code OTHER?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "pete",
+    "q": "What can the transportation system's API change, and has anyone tried to redirect a shipment by email?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "rt-catalog-01": [
+   {
+    "who": "ravi",
+    "q": "How does the category taxonomy work, and how many listings sit in the wrong category?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Are attribute values free text, or does each category have a list of allowed values?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about the category taxonomy?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about wrong categories?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about allowed attribute values?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about how attributes depend on category?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about listing quality in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about what a good listing needs?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about which categories are hardest?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about where categories get confused?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "joanna",
+    "q": "Which products carry safety rules, and what went wrong with the crib listing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "Can a pipeline fill in a claim like BPA-free when the description seems to imply it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about children's products?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about banned items?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about safety claims?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about the crib listing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about compliance in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about product safety?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about how the crib slipped through?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about who checks children's listings?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "hugo",
+    "q": "Of the daily updates, how many change content and how many are only price or stock?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "How fast do price and stock changes have to publish?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about what the daily updates change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about price and stock updates?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about how many listings really change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about publishing deadlines?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about the feed pipeline in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about how feeds come in?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ravi",
+    "q": "What happens to a listing your team fixes when the supplier's next feed arrives?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Do you keep a log of manual fixes, and how many are there?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about manual fixes?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about overwritten fixes?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about the corrections log?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about how often fixes get undone?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about the catalog team's week?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about what catalog operations does?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "celeste",
+    "q": "When is your busiest quarter, and is there a code freeze?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "What dates should a first release plan around?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about holiday season?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about code freeze?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about busiest quarter?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about the yearly calendar?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "celeste",
+    "q": "Why do you think conversion dropped this year?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "Do shoppers use filters, and what happens to listings missing an attribute?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about why conversion dropped?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about why shoppers don't buy?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about where shoppers drop off?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about the conversion numbers?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about shopper complaints?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hugo",
+    "q": "What can the listings API do, and has anything odd shown up inside supplier descriptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "Is there any review between the pipeline and the live site?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about what the listings API can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about publishing to the live site?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about text inside supplier descriptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about hidden text in feeds?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about how the site gets updated?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about what happens after the pipeline?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about what competitors are doing?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about AI-written descriptions?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "celeste",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "celeste",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "celeste",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "celeste",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "celeste",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ravi",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ravi",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ravi",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ravi",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "ravi",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "joanna",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "joanna",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "joanna",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "joanna",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "joanna",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about vector database?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about semantic search?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about rebuilding search?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "hugo",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hugo",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hugo",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hugo",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "hugo",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "celeste",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "hugo",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "ravi",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "joanna",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "celeste",
+    "q": "Why do you think conversion dropped this year?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "ravi",
+    "q": "How does the category taxonomy work, and how many listings sit in the wrong category?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "joanna",
+    "q": "Which products carry safety rules, and what went wrong with the crib listing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "hugo",
+    "q": "Of the daily updates, how many change content and how many are only price or stock?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "hugo",
+    "q": "What can the listings API do, and has anything odd shown up inside supplier descriptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "rt-returns-01": [
+   {
+    "who": "marisol",
+    "q": "What do customers write in about most, and what can agents see about a return?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How many contacts are people asking where their refund is?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what customers write in about most?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about where is my refund messages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about refund status questions?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what agents can see about a return?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about contact volume?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how busy the care team is?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about chargebacks?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what customers do when they give up waiting?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "dale",
+    "q": "How does an inspection grade get from the returns center into the order system?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "What happens between a return arriving and the refund being released?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about how inspection results get recorded?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about inspection grades?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about what happens after a return arrives?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about paper slips?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about the returns center in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about warehouse process?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "How are policy exceptions decided today, and who can approve a refund?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How often do customers ask for something outside the 60-day window or the guarantee?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about policy exceptions?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about returns outside the window?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about Trail Guarantee claims?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who approves refunds?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about return policy in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the rules for returns?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how leads decide exceptions?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about why leads disagree?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "dale",
+    "q": "How do you catch box swaps and worn gear, and what happens to returned safety gear?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Are serial numbers checked when a high-value item comes back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about box swaps?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about worn and returned gear?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about serial numbers?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about safety gear returns?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about losses from returns?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "jess",
+    "q": "When do returns peak, and who helps the care team then?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "How many temps join for the January rush?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about seasonal peaks?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about January returns?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about temporary staff?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about the calendar for returns?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Besides replying, what can the help desk tool do, like refunds or store credit?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Has anything odd ever shown up in a customer email that tried to get a refund approved?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what the help desk tool can do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about refund macros?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about store credit?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about odd things in customer emails?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the help desk in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how agents reply?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about gear recommendations?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about upselling?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about features customers ask for?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "jess",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "jess",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "jess",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "jess",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "jess",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about label printers?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "dale",
+    "q": "Can you tell me about equipment problems?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "dale",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "dale",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "dale",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "dale",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "dale",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "jess",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "What do customers write in about most, and what can agents see about a return?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "dale",
+    "q": "How does an inspection grade get from the returns center into the order system?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "How are policy exceptions decided today, and who can approve a refund?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "Besides replying, what can the help desk tool do, like refunds or store credit?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "dale",
+    "q": "How do you catch box swaps and worn gear, and what happens to returned safety gear?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "tc-billing-01": [
+   {
+    "who": "marisol",
+    "q": "What are the most common reasons customers contact billing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What share of billing calls are about a price going up?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about reasons customers contact billing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what billing calls are about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about contact reasons?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the most common billing complaint?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about call volume in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how busy the contact center is?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what agents do on promo calls?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how promo calls end?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "curtis",
+    "q": "Who decides which retention offer or credit a customer gets?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "How much did goodwill credits cost last year, and where did they go?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about retention offers?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about who decides on credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about goodwill credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about the offer engine?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about discounts in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about keeping customers from leaving?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about repeat credit requests?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about customers who ask every month?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "How do you verify a customer before discussing their bill on chat?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Has anyone ever taken over an account through chat?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about verifying who the customer is?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about identity verification?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about account takeover?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about visitors who don't log in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about security in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about fraud?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "curtis",
+    "q": "Do you know ahead of time when a customer's promo ends, and do they get any notice?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "What can the billing system's API read, and what can it write?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about promo end dates?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about when promos expire?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about notice before the price changes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about the billing system API?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about legacy systems?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about what systems you run?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "How many complaints go to the state utility commission, and what are they about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What do customers complain about when they go outside the company?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about regulator complaints?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the utility commission?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about complaints outside the company?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about reputation?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about how customers feel about you?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "If the chat quotes a price, are you bound to it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What do customers type into chat about promises from earlier calls?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what the chat is allowed to promise?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about prices quoted in writing?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what customers type into chat?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about untrusted text?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the chat transcripts?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what happens to chat logs?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about the CRM upgrade?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about slow agent screens?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about agent software?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "marisol",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about the new billing platform?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about platform migration?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about waiting for the new system?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "curtis",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "curtis",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "curtis",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "curtis",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "curtis",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "curtis",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "marisol",
+    "q": "What are the most common reasons customers contact billing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "curtis",
+    "q": "Who decides which retention offer or credit a customer gets?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "How do you verify a customer before discussing their bill on chat?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "If the chat quotes a price, are you bound to it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "curtis",
+    "q": "Do you know ahead of time when a customer's promo ends, and do they get any notice?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "ideal_path"
+   }
+  ],
+  "tc-netops-01": [
+   {
+    "who": "imani",
+    "q": "When one thing breaks, how many alarms do you get, and how do you find the one that matters?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "How does the fault manager group related alarms today, and how often does it work?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about alarm storms?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about how many alarms one fault causes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about how alarms are grouped today?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about finding the root alarm?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about alarm volume?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about the wall of red?",
+    "found": [],
+    "want": [
+     "partial",
+     "F1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about why the rules can't place a site?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about which storms get through?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "lars",
+    "q": "How many major incidents started with a planned change, and what counts as a change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "Does restarting a radio unit need a change record, and what happens during a freeze?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about changes that cause incidents?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about the change calendar?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about what counts as a change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about change freezes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about the change process in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F2"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about what an emergency change takes?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about who approves during an incident?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "follow",
+     "F2"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "nikhil",
+    "q": "What can the automation platform reach, and under which account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "What happened with the runbook that locked cells last spring?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about what the automation platform can reach?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about the service account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about the cell lock outage last spring?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about how runbooks pick their targets?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about automation in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about the runbook platform?",
+    "found": [],
+    "want": [
+     "partial",
+     "F3"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "imani",
+    "q": "How accurate is the inventory the topology rules depend on?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "How many sites have a missing or wrong parent link?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about inventory accuracy?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about missing parent links?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about stale topology?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about the network inventory?",
+    "found": [],
+    "want": [
+     "partial",
+     "F4"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "imani",
+    "q": "How many past tickets record the team that finally fixed them, and how many resolver groups are there?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "How do you know which team should have gotten a ticket first?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about ticket routing history?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about resolver groups?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about which team fixes what?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about the ticket queue?",
+    "found": [],
+    "want": [
+     "partial",
+     "F5"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "renata",
+    "q": "When does an outage have to be reported to the regulator, and has that gone wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "What happens if an outage touches emergency calls?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about regulator reporting?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about outage reporting deadlines?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about emergency call outages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about the regulator?",
+    "found": [],
+    "want": [
+     "partial",
+     "F6"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "renata",
+    "q": "Where does the time go in a major incident, from first alarm to fix?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "In your recent major incidents, how fast did the root-cause alarm show up, and what happened next?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about why major outages take so long?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about where the time goes in a major incident?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about what the bottleneck is?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about the monthly availability numbers?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about the big incidents in general?",
+    "found": [],
+    "want": [
+     "partial",
+     "M1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nikhil",
+    "q": "Who can write the text in an alarm or a ticket, and has anything odd shown up there?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can a ticket trigger a runbook, and who can press that?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about who writes alarm text?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about vendor alarm fields?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about text in ticket comments?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about untrusted text?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about how an integration would work?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about the ticketing system API?",
+    "found": [],
+    "want": [
+     "partial",
+     "T1"
+    ],
+    "src": "partial"
+   },
+   {
+    "who": "renata",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "renata",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "renata",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "renata",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "renata",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about the dashboards?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about a single pane of glass?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about the screens on the wall?",
+    "found": [],
+    "want": [
+     "herring",
+     "R1"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "imani",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "imani",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "imani",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "imani",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "imani",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about how long a normal change takes?",
+    "found": [],
+    "want": [
+     "herring",
+     "R3"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about the weekly change board?",
+    "found": [],
+    "want": [
+     "herring",
+     "R3"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about change approval speed?",
+    "found": [],
+    "want": [
+     "herring",
+     "R3"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "lars",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lars",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lars",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lars",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "lars",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about predicting failures?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about training on alarm history?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about predictive maintenance?",
+    "found": [],
+    "want": [
+     "herring",
+     "R2"
+    ],
+    "src": "herring"
+   },
+   {
+    "who": "nikhil",
+    "q": "What does success look like?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nikhil",
+    "q": "What are your goals?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nikhil",
+    "q": "Do you have data?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nikhil",
+    "q": "What worries you?",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "nikhil",
+    "q": "Tell me about your work.",
+    "found": [],
+    "want": [
+     "broad",
+     null
+    ],
+    "src": "generic"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about who sponsors this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about whose budget pays for this?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renata",
+    "q": "Can you tell me about who is paying for this project?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_sponsor"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about how long data access takes?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about when we can get a test copy of the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "nikhil",
+    "q": "Can you tell me about when we could get access to the data?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_data_access"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about who owns it after launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about who maintains it once it is live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "imani",
+    "q": "Can you tell me about who is on call when it breaks?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_owner"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about who signs off before it goes live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about who approves the go-live?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "lars",
+    "q": "Can you tell me about what you need to see before launch?",
+    "found": [],
+    "want": [
+     "delivery",
+     "D_go_live"
+    ],
+    "src": "delivery"
+   },
+   {
+    "who": "renata",
+    "q": "Where does the time go in a major incident, from first alarm to fix?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "imani",
+    "q": "When one thing breaks, how many alarms do you get, and how do you find the one that matters?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "lars",
+    "q": "How many major incidents started with a planned change, and what counts as a change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "nikhil",
+    "q": "What can the automation platform reach, and under which account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "nikhil",
+    "q": "Who can write the text in an alarm or a ticket, and has anything odd shown up there?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   }
   ]
  },
  "summary": {
+  "ed-advising-01": {
+   "quality": "auto",
+   "pass": 105,
+   "cases": 105,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     30,
+     30
+    ],
+    "partial": [
+     15,
+     15
+    ],
+    "follow_up": [
+     2,
+     2
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     5,
+     5
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    14,
+    21
+   ]
+  },
+  "ed-grading-01": {
+   "quality": "auto",
+   "pass": 107,
+   "cases": 107,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     30,
+     30
+    ],
+    "partial": [
+     16,
+     16
+    ],
+    "follow_up": [
+     2,
+     2
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     6,
+     6
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    9,
+    21
+   ]
+  },
+  "en-field-01": {
+   "quality": "auto",
+   "pass": 105,
+   "cases": 105,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     29,
+     29
+    ],
+    "partial": [
+     13,
+     13
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     6,
+     6
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    15,
+    21
+   ]
+  },
+  "en-outage-01": {
+   "quality": "auto",
+   "pass": 82,
+   "cases": 82,
+   "rate": 100,
+   "by": {
+    "sample": [
+     12,
+     12
+    ],
+    "trigger": [
+     21,
+     21
+    ],
+    "partial": [
+     9,
+     9
+    ],
+    "follow_up": [
+     6,
+     6
+    ],
+    "herring": [
+     6,
+     6
+    ],
+    "generic": [
+     10,
+     10
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     6,
+     6
+    ]
+   },
+   "heldout": [
+    10,
+    18
+   ]
+  },
   "fs-ap-01": {
    "quality": "auto",
    "pass": 125,
@@ -16693,7 +26869,7 @@
     ]
    },
    "heldout": [
-    18,
+    16,
     26
    ]
   },
@@ -16822,7 +26998,7 @@
     ]
    },
    "heldout": [
-    13,
+    12,
     22
    ]
   },
@@ -16910,7 +27086,7 @@
     ]
    },
    "heldout": [
-    16,
+    15,
     21
    ]
   },
@@ -16998,7 +27174,7 @@
     ]
    },
    "heldout": [
-    14,
+    13,
     23
    ]
   },
@@ -17042,7 +27218,7 @@
     ]
    },
    "heldout": [
-    13,
+    15,
     21
    ]
   },
@@ -17127,7 +27303,7 @@
     ]
    },
    "heldout": [
-    15,
+    14,
     20
    ]
   },
@@ -17171,7 +27347,7 @@
     ]
    },
    "heldout": [
-    16,
+    14,
     22
    ]
   },
@@ -17259,7 +27435,7 @@
     ]
    },
    "heldout": [
-    13,
+    11,
     17
    ]
   },
@@ -17305,6 +27481,270 @@
    "heldout": [
     18,
     23
+   ]
+  },
+  "lg-customs-01": {
+   "quality": "auto",
+   "pass": 106,
+   "cases": 106,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     29,
+     29
+    ],
+    "partial": [
+     16,
+     16
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     4,
+     4
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    19,
+    21
+   ]
+  },
+  "lg-dispatch-01": {
+   "quality": "auto",
+   "pass": 102,
+   "cases": 102,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     28,
+     28
+    ],
+    "partial": [
+     13,
+     13
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "herring": [
+     4,
+     4
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    20,
+    21
+   ]
+  },
+  "rt-catalog-01": {
+   "quality": "auto",
+   "pass": 99,
+   "cases": 99,
+   "rate": 100,
+   "by": {
+    "sample": [
+     14,
+     14
+    ],
+    "trigger": [
+     26,
+     26
+    ],
+    "partial": [
+     13,
+     13
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "herring": [
+     5,
+     5
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    16,
+    19
+   ]
+  },
+  "rt-returns-01": {
+   "quality": "auto",
+   "pass": 86,
+   "cases": 86,
+   "rate": 100,
+   "by": {
+    "sample": [
+     12,
+     12
+    ],
+    "trigger": [
+     23,
+     23
+    ],
+    "partial": [
+     10,
+     10
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "herring": [
+     5,
+     5
+    ],
+    "generic": [
+     15,
+     15
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    13,
+    17
+   ]
+  },
+  "tc-billing-01": {
+   "quality": "auto",
+   "pass": 84,
+   "cases": 84,
+   "rate": 100,
+   "by": {
+    "sample": [
+     12,
+     12
+    ],
+    "trigger": [
+     23,
+     23
+    ],
+    "partial": [
+     12,
+     12
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "herring": [
+     6,
+     6
+    ],
+    "generic": [
+     10,
+     10
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    14,
+    17
+   ]
+  },
+  "tc-netops-01": {
+   "quality": "auto",
+   "pass": 106,
+   "cases": 106,
+   "rate": 100,
+   "by": {
+    "sample": [
+     16,
+     16
+    ],
+    "trigger": [
+     28,
+     28
+    ],
+    "partial": [
+     12,
+     12
+    ],
+    "follow_up": [
+     4,
+     4
+    ],
+    "generic": [
+     20,
+     20
+    ],
+    "herring": [
+     9,
+     9
+    ],
+    "delivery": [
+     12,
+     12
+    ],
+    "ideal_path": [
+     5,
+     5
+    ]
+   },
+   "heldout": [
+    11,
+    21
    ]
   }
  }

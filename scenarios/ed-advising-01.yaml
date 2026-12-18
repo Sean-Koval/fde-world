@@ -1,7 +1,7 @@
 # FDE game scenario ed-advising-01. Contains hidden facts and the answer key: GM only.
 schema_version: 2
 id: ed-advising-01
-title: Tamarack Valley Community College District, transfer and course planning
+title: Wynmoor Community College District, transfer and course planning
 vertical: education
 tier: 3
 flavor: anthropic
@@ -26,7 +26,7 @@ weak_areas:
 - decomposition_under_constraint
 ask_matches_problem: false
 public:
-  company: Tamarack Valley Community College District, a made-up district of four community colleges.
+  company: Wynmoor Community College District, a made-up district of four community colleges.
   situation: Students wait about three weeks for an advising appointment, and students who transfer to a four-year
     university keep losing credits on the way.
   stated_ask: Use Claude to give every student an advising assistant that builds their course plan and tells them

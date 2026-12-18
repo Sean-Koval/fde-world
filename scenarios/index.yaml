@@ -536,7 +536,7 @@ scenarios:
   ask_matches_problem: false
   monthly_model_cost_usd: 189.92
 - id: tc-billing-01
-  title: Kestrel Valley Broadband, billing disputes on chat
+  title: Copperleaf Broadband, billing disputes on chat
   vertical: telecom
   tier: 2
   flavor: openai
@@ -559,7 +559,7 @@ scenarios:
   ask_matches_problem: false
   monthly_model_cost_usd: 651.8
 - id: ed-advising-01
-  title: Tamarack Valley Community College District, transfer and course planning
+  title: Wynmoor Community College District, transfer and course planning
   vertical: education
   tier: 3
   flavor: anthropic
