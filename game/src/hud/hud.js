@@ -208,9 +208,11 @@ export class Hud {
     this.mood.dataset.score = String(m.score);
     if (rose) { this.mood.classList.remove('up'); void this.mood.offsetWidth; this.mood.classList.add('up'); }
   }
-  setWeekly(co) {
+  // away: how to get there when this week's company stands in the other place (Harbor Park or the city)
+  setWeekly(co, away = '') {
     const wk = isoWeek();
-    this.week.innerHTML = co ? `<span class="lbl">WEEK ${wk} ·</span> <b>${esc(co.company)}</b>` : `<span class="lbl">WEEK ${wk}</span>`;
+    this.week.innerHTML = co ? `<span class="lbl">WEEK ${wk} ·</span> <b>${esc(co.company)}</b>${away ? ' <span class="lbl away">· by tram</span>' : ''}` : `<span class="lbl">WEEK ${wk}</span>`;
+    this.week.title = away || '';
   }
   setClock(d, dark, season = '') {
     const hh = d.getHours(), mm = d.getMinutes();

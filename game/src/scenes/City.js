@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
-import { buildCity, doorOpening, W, H, T, SOLID_TILES, DISTRICTS } from '../world/citymap.js';
+import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';

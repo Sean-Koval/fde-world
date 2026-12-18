@@ -17,9 +17,13 @@ import { hasProfile } from '../core/profile.js';
 import { serviceLogHTML } from './yard.js';
 import { wardrobeHTML, bindWardrobe } from './wardrobe.js';
 import { rewardsForBadge } from '../core/cosmetics.js';
+import { PARK_DISTRICTS } from '../world/parkmap.js';
+import { placeOf } from '../world/places.js';
 
 export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['wardrobe', 'Wardrobe'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
 const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane'], ['public sector', 'Civic center']];
+// Harbor Park's districts, in the order they stand round the green (parkmap.js)
+const PARK_VERT = PARK_DISTRICTS.map(d => [d.vertical, d.name]);
 const vcls = v => /strong hire/i.test(v) ? 'g2' : /^hire/i.test(v) ? 'g1' : /lean hire/i.test(v) ? 'm' : v ? 'b' : '';
 const lvBar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
 const fmt = n => (+n).toFixed(2);
@@ -96,7 +100,7 @@ function overviewHTML(C) {
       <div><b>${st}</b><span>Day streak</span></div>
     </div>
     <div class="cr-card"><div class="cr-tag">Five minutes now?</div><p class="sm" style="margin:4px 0 8px">${esc(sug.label)}: ${esc(sug.blurb)}</p><button class="btn sm" data-drill="${sug.id}">Start ${esc(sug.label)} drill</button></div>
-    <h2>The city</h2>${cityMapHTML(C)}
+    <h2>The city and Harbor Park</h2>${cityMapHTML(C)}
     <h2>Ladder</h2><div class="ladder">${ladder}</div>
     <h2>Badges · ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}" title="${esc(b.how)}"><span>${b.got ? '★' : '☆'}</span><b>${esc(b.label)}</b><small>${esc(b.how)}</small>${rewardLine(b.id)}</div>`).join('')}</div>`;
 }
@@ -104,22 +108,24 @@ const rewardLine = id => { const r = rewardsForBadge(id); return r.length ? `<sp
 function cityMapHTML(C) {
   const list = listCompanies();
   const sel = C.mapSel ? list.find(c => c.id === C.mapSel) : null;
-  const blocks = VERT.map(([v, name]) => {
+  const block = ([v, name]) => {
     const cos = list.filter(c => c.vertical === v).sort((a, b) => a.tier - b.tier);
     if (!cos.length) return '';
     return `<div class="cr-district v-${v.split(' ')[0]}"><div class="cr-dname">${esc(name)}</div><div class="cr-lots">${cos.map(c => `<button class="cr-lot${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''} ${vcls(c.verdict)}${sel && sel.id === c.id ? ' sel' : ''}" data-co="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', last ' + esc(c.verdict) : ''}${c.weekly ? ', this week' : ''}">
         <i class="roof"></i><span class="t">T${c.tier}</span>${c.unlocked ? '' : `<span class="lk">${icon('icon_lock') || '🔒'}</span>`}${c.weekly ? '<span class="wk">★</span>' : ''}</button>`).join('')}</div></div>`;
-  }).join('');
-  const others = list.filter(c => !VERT.some(([v]) => v === c.vertical));
+  };
+  const blocks = VERT.map(block).join('');
+  const park = PARK_VERT.map(block).join('');
+  const others = list.filter(c => !VERT.some(([v]) => v === c.vertical) && !PARK_VERT.some(([v]) => v === c.vertical));
   const extra = others.length ? `<div class="cr-district"><div class="cr-dname">Elsewhere</div><div class="cr-lots">${others.map(c => `<button class="cr-lot${c.unlocked ? '' : ' locked'} ${vcls(c.verdict)}" data-co="${c.id}" aria-label="${esc(c.company)}"><i class="roof"></i><span class="t">T${c.tier}</span></button>`).join('')}</div></div>` : '';
   let detail = '<p class="mute sm cr-legend">Tap a building. ★ this week · green Hire or better · amber Lean hire · red Lean no or worse · grey locked.</p>';
   if (sel) {
     const s = index.scenarios.find(x => x.id === sel.id) || {};
-    detail = `<div class="cr-card cr-sel"><div class="cr-tag">Tier ${sel.tier} · ${esc(sel.vertical)}${sel.weekly ? ' · this week' : ''}</div><b>${esc(sel.company)}</b>
+    detail = `<div class="cr-card cr-sel"><div class="cr-tag">Tier ${sel.tier} · ${esc(sel.vertical)}${placeOf(sel) === 'park' ? ' · Harbor Park, by tram' : ''}${sel.weekly ? ' · this week' : ''}</div><b>${esc(sel.company)}</b>
       <div class="mute sm">${esc(sel.title.replace(sel.company + ', ', ''))} · ${s.flavor === 'openai' ? 'OpenAI-style round' : 'Anthropic-style round'}${sel.verdict ? ` · last: ${esc(sel.verdict)}` : ''}</div>
       <div class="row" style="margin-top:8px">${sel.unlocked ? `<button class="btn sm" data-enter="${sel.id}">${C.R && C.R.sid === sel.id ? 'Back to the round' : 'Enter'}</button>` : `<span class="mute sm">Opens at tier ${sel.tier}. ${PRO.tier < sel.tier ? `You're at tier ${PRO.tier}.` : ''}</span><button class="btn ghost sm" data-practice="${sel.id}">Practice it anyway</button>`}</div></div>`;
   }
-  return `<div class="cr-map">${blocks}${extra}</div>${detail}`;
+  return `<div class="cr-map">${blocks}${extra}</div>${park ? `<div class="cr-place mute sm">Harbor Park · by tram from the Harbor Park line stop, or east from the Docks</div><div class="cr-map cr-park">${park}</div>` : ''}${detail}`;
 }
 function bindOverview(C, pane) {
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
