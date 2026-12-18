@@ -444,6 +444,9 @@ answer_key:
   - Claims decisions
   - Route optimization
   design:
+    speed:
+      need: minutes
+      target: Scans arrive on an event stream and the desk should act the same day, so each note is read within a few minutes of the scan.
     shape: Event-driven workflow with a small model on each note, rules for routing, and the exceptions desk acting
     steps:
     - Each exception scan arrives on the event stream with its code and note

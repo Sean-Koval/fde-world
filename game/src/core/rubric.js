@@ -46,7 +46,7 @@ const MAX = 520; // characters per anchor: the prompt stays small on every scena
 const cut = (s, n = MAX) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 const join = (...xs) => xs.filter(x => x && String(x).trim()).join(' | ');
 const planText = (pl, n) => join((pl.parts || []).slice(0, n).filter(x => x).join('; '), pl.slice && 'First slice: ' + pl.slice, pl.exit && 'Exit: ' + pl.exit);
-const designOf = d => join(d.shape, d.flow, d.tools && 'Tools: ' + d.tools, d.safety && 'Safety: ' + d.safety, d.cost && 'Cost: ' + d.cost);
+const designOf = d => join(d.shape, d.flow, d.tools && 'Tools: ' + d.tools, d.safety && 'Safety: ' + d.safety, d.cost && 'Cost and speed: ' + d.cost);
 
 // Per dimension, a list of {level, text}. Discovery has none: it is scored from the facts found.
 export function anchors(sc) {

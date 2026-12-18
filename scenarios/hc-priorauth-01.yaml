@@ -411,6 +411,9 @@ answer_key:
   - Automated approval (blocked until Q3)
   - Any automated denial (never)
   design:
+    speed:
+      need: hours
+      target: Urgent requests must be decided within 72 hours, so the extraction can take minutes to hours; nobody waits on a screen.
     shape: Fixed workflow
     steps:
     - OCR and extraction to structured fields with confidence

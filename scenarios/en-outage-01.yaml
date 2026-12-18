@@ -332,6 +332,9 @@ answer_key:
   - Live crew tracking on a public map
   - A bigger phone queue
   design:
+    speed:
+      need: minutes
+      target: Members should hear their outage is known within 15 minutes, and hazard reports reach dispatch within 2 minutes, so the screen runs as each message arrives.
     shape: 'Fixed workflow, not an agent: outage-system events fill templates, and a small model only screens and sorts
       inbound messages'
     steps:

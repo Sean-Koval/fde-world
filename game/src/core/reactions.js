@@ -8,6 +8,7 @@ import { test, words, covers, money, jargonIn, firstName, cw } from './text.js';
 import { designText, person } from './round-state.js';
 import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
+import { saysSpeed } from './speed.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -205,6 +206,7 @@ function probeKind(sc, q) {
   if (/tools? can write|worst thing/i.test(q)) return 'write';
   if (/how many examples|eval set|where do the labels/i.test(q)) return 'set';
   if (/judge|grader/i.test(q)) return 'judge';
+  if (/how fast|slowest/i.test(q)) return 'speed';
   if (/cost|bill|a month/i.test(q)) return 'cost';
   if (/why an agent/i.test(q)) return 'agent';
   if (/in the loop/i.test(q)) return 'loop';
@@ -223,6 +225,7 @@ function answerHits(sc, kind, a, q) {
     case 'set': return /\d{2,}/.test(a) && /label|review|outcome|people|staff|expert|graded|past (cases|claims|files)|known/i.test(a);
     case 'judge': return /kappa|agree|false.?pass|let(s)? \w* ?through/i.test(a) && /\d/.test(a);
     case 'cost': return /\$\s?\d/.test(a);
+    case 'speed': return saysSpeed(a);
     case 'agent': return /fixed|steps|workflow|in order|predictable|branch|choose|decid/i.test(a);
     case 'loop': return new RegExp(PEOPLE.source + '[^.]{0,40}\\b(approv|review|sign|confirm|decid|check)', 'i').test(a);
     case 'cut': return /\b(cut|drop|defer|later|postpone|push back)/i.test(a) && words(a) >= 6;

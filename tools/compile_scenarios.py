@@ -434,6 +434,18 @@ def build_curve2(c2, cast):
             'teammate_probe': c2['teammate_probe'], 'recovery_re': jsre(c2['recovery_re']),
             'blocked_re': jsre(c2['blocked_re']) if c2.get('blocked_re') else ''}
 
+# How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line
+# target the debrief quotes after the round. Scored by game/src/core/speed.js; the strong sample's cost line says it.
+SPEED_NEEDS = ('live', 'minutes', 'hours', 'batch')
+def build_speed(v, sid):
+    if not v:
+        return None
+    if v.get('need') not in SPEED_NEEDS:
+        raise SystemExit(f'{sid}: answer_key.design.speed.need must be one of {SPEED_NEEDS}')
+    if not str(v.get('target', '')).strip():
+        raise SystemExit(f'{sid}: answer_key.design.speed.target is empty')
+    return {'need': v['need'], 'target': str(v['target']).strip()}
+
 def build_delivery(d, cast, sid):
     if not d:
         return []
@@ -520,7 +532,7 @@ def build_base(Y, idx):
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
         'cast': cast, 'facts': facts, 'delivery': build_delivery(hid.get('delivery'), cast, sid), 'hint': hid.get('hint'),
-        'shifts': shifts,
+        'shifts': shifts, 'speed': build_speed((Y.get('answer_key') or {}).get('design', {}).get('speed'), sid),
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
                       'good_recovery': cb.get('good_recovery', ''), 'ripple': cb.get('ripple', ''),
                       'weak_recoveries': cb.get('weak_recoveries') or [], 'teammate_probe': cb.get('teammate_probe', ''),
@@ -1212,6 +1224,9 @@ def main():
             make_shift_res(sc)
             sc['ship'] = make_ship(sc)
         add_eval_rigor(sc['samples']['design_strong'])
+        if sc.get('speed') and 'Speed:' not in (sc['samples']['design_strong'].get('cost') or ''):
+            ds = sc['samples']['design_strong']
+            ds['cost'] = ((ds.get('cost') or '') + ' Speed: ' + sc['speed']['target']).strip()
         if sc.get('curveball2'):
             ds = sc['samples']['design_strong']
             sc['samples']['design_strong_pre_c2'] = dict(ds)

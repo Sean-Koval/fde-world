@@ -479,6 +479,9 @@ answer_key:
   - Model review of all 2.1 million documents
   - Any model-applied coding
   design:
+    speed:
+      need: batch
+      target: The production deadline is days away, so review runs as a nightly batch at half price, with lawyers signing off each morning.
     shape: Batch workflow over the review platform, through an MCP server
     steps:
     - Platform culling and responsiveness

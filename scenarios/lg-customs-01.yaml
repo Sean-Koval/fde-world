@@ -464,6 +464,9 @@ answer_key:
   - Training a model on all past entries
   - A tariff-update tracker
   design:
+    speed:
+      need: batch
+      target: Code proposals for new parts can run as a batch within a few hours, since brokers review them the same day; nothing here needs seconds.
     shape: Fixed workflow per importer, with a lookup before the model and a broker review queue
     steps:
     - Extract invoice and packing list lines into fields, and check quantities and values against the totals

@@ -316,6 +316,9 @@ answer_key:
   - A free-form patient chatbot
   - Writing orders into the EHR
   design:
+    speed:
+      need: minutes
+      target: Each message is screened within minutes of arriving so a red flag reaches a clinician within 1 hour; refill drafts can wait for the morning.
     shape: Fixed workflow, not an agent
     steps:
     - Red-flag screen on every message (small model plus keyword rules, tuned for recall)

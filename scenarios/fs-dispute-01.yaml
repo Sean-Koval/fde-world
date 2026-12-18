@@ -404,6 +404,9 @@ answer_key:
   - Automated credit decisions (blocked by the curveball and by accountability)
   - Fraud disputes
   design:
+    speed:
+      need: hours
+      target: Deadlines are counted in business days, so each case can take hours; what matters is the deadline clock, not seconds of model time.
     shape: Workflow with a bounded agent step for evidence requests; durable case state outside the model
     steps:
     - Classify reason code

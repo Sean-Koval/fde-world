@@ -452,6 +452,9 @@ answer_key:
   - AI-writing detection
   - Training a district scoring model
   design:
+    speed:
+      need: batch
+      target: Comment drafts can run as an overnight batch at half price; only the disclosure screen has to reach a teacher and counselor the same day.
     shape: Fixed workflow with a screening step, a drafting model and a teacher review pane
     steps:
     - Pull the essay from the learning platform, replace names with IDs, skip opted-out students

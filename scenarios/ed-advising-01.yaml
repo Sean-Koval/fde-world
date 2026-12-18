@@ -423,6 +423,9 @@ answer_key:
   - Answers for parents or anyone but the student
   - Texting and social media channels
   design:
+    speed:
+      need: live
+      target: A student is waiting in the chat, so each answer should come back within about 5 seconds; the requirement checks are rules and take no model time.
     shape: Fixed workflow with a bounded assistant over deterministic checks and an advisor queue
     steps:
     - Student signs in with the college account
