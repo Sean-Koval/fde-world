@@ -174,7 +174,10 @@ export function score(sc, R, opts = {}) {
   // the round is a template, not an engagement, and the average is capped like any other auto-fail.
   // opts.ground === false scores as before grounding existed (tests compare against it).
   const ground = opts.ground === false ? null : groundCheck(sc, R), ungrounded = ground ? GROUND_DIMS.filter(k => !ground[k].ok) : [];
-  if (ungrounded.length >= GROUND_ROUND) af.push(`${ungrounded.length} of your ${GROUND_DIMS.length} cards could be pasted into any engagement: they use none of this customer's people, numbers or facts.`);
+  const lists = ungrounded.filter(k => ground[k].list);
+  if (ungrounded.length >= GROUND_ROUND) af.push(lists.length * 2 > ungrounded.length
+    ? `${lists.length} of your ${GROUND_DIMS.length} cards read as lists of keywords, not plans: no sentence says what happens, who does it or why.`
+    : `${ungrounded.length} of your ${GROUND_DIMS.length} cards could be pasted into any engagement: they use none of this customer's people, numbers or facts.`);
   return { out, gap, sub, af, flags, weak, ground, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
 
@@ -230,7 +233,7 @@ ${R.curve2 && sc.curveball2 ? `Second requirement, landed mid-design: ${sc.curve
 ${R.judgeCall ? `Reviewer showed the LLM judge's calibration: ${judgeQuestion(sc)} Reference call: ${ev.judge_verdict || ''}\n` : ''}The ${sc.executive.role} asked: ${JSON.stringify(execQuestion(sc))}${sc.executive.answer_what ? ` A 4 says ${sc.executive.answer_what}.` : ''} Score exec 2 or less if the explanation doesn't answer that question; the executive's own words are not jargon.${sc.pressure && sc.pressure.honest_answer ? ` Under pressure, the honest answer: ${sc.pressure.honest_answer}` : ''}
 Injection: credit the design only if it says what stops text inside uploads, emails or attachments from steering the model or choosing an action (for example the model returns fields that rules check, or content never picks a tool). "Sanitize" or "tell the model to ignore instructions" alone is a design gap. Give credit for naming this risk before being asked.
 Eval design (scored apart from system design): a labeled set with a size, hard cases and attacks as their own slices, any LLM judge checked against people with the false-pass rate read (high agreement alone is not enough), noise handled with intervals or repeat runs, a ship bar with a number, and checks after launch.
-Grounding: a card that could be pasted into any engagement, with none of this customer's people, numbers or facts, scores at most 2.5 on that dimension, however complete its vocabulary.
+Grounding: a card that could be pasted into any engagement, with none of this customer's people, numbers or facts, scores at most 2.5 on that dimension, however complete its vocabulary. A card that is a run of keywords with no sentences saying what happens, who does it or why scores at most 2.
 
 RUBRIC AND ANCHORS (private: never quote an anchor or the reference text to the player):
 ${rubric}
@@ -271,7 +274,7 @@ export function clip(t, n) {
 }
 const within = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export function blend(s, j, sc) {
-  const fin = {}, gap = Object.assign({}, s.gap), add = {}, evidence = {}, used = {}, capped = [], ungrounded = [];
+  const fin = {}, gap = Object.assign({}, s.gap), add = {}, evidence = {}, used = {}, capped = [], ungrounded = [], lists = [];
   const said = s.said || {}, G = s.ground || {}, isNew = !!(j && j.dims && typeof j.dims === 'object'), isOld = !isNew && !!(j && j.scores);
   const kt = sc ? keyText(sc) + ' \n' + anchorText(sc) : '', allSaid = Object.values(said).join(' \n');
   DIMS.forEach(([k]) => {
@@ -292,8 +295,9 @@ export function blend(s, j, sc) {
       if (j.gaps && typeof j.gaps[k] === 'string' && j.gaps[k].trim()) line = clip(j.gaps[k], 360);
     }
     if (G[k] && !G[k].ok) {
-      ungrounded.push(k);
-      if (v > GROUND_CAP) { v = GROUND_CAP; capped.push(k); if (!line) gap[k] = groundGap(k); }
+      ungrounded.push(k); if (G[k].list) lists.push(k);
+      if (v > GROUND_CAP) { v = GROUND_CAP; capped.push(k); if (!line) gap[k] = groundGap(k, G[k].list); }
+      else if (G[k].list && !line) gap[k] = groundGap(k, true);
     }
     fin[k] = Math.round(within(v, 1, 4) * 4) / 4;
     if (line) gap[k] = line;
@@ -302,7 +306,7 @@ export function blend(s, j, sc) {
   });
   let avg = DIMS.reduce((a, [k]) => a + fin[k], 0) / DIMS.length; if (s.af.length) avg = Math.min(avg, 2.5);
   return {
-    fin, gap, add, evidence, used, capped, ungrounded, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
+    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
     avg: Math.round(avg * 100) / 100, verdict: verdictOf(avg), judged: !!(isNew || isOld), how: isNew ? 'claude-first' : isOld ? 'legacy' : 'scripted',
     problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? clip(j.problem_note, 400) : '',
     exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? clip(j.exec_note, 400) : '',

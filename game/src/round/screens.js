@@ -674,9 +674,9 @@ const PRAISED = /^(Strong coverage|Solid framing|Good decomposition|Strong desig
 function dimNotes(r, k) {
   const add = (r.add && r.add[k]) || r.gap[k] || '', fin = r.fin[k];
   let h = '';
-  const ug = (r.ungrounded || []).includes(k);
-  if (ug) h += `<div class="g gcap">${(r.capped || []).includes(k) ? `Capped at ${GROUND_CAP}. ` : ''}${esc(groundGap(k))}</div>`;
-  if (ug && add === groundGap(k)) { /* said above */ } else h += fin < 4 && add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : `<div class="g">${esc(add)}</div>`;
+  const ug = (r.ungrounded || []).includes(k), gl = groundGap(k, (r.lists || []).includes(k));
+  if (ug) h += `<div class="g gcap">${(r.capped || []).includes(k) ? `Capped at ${GROUND_CAP}. ` : ''}${esc(gl)}</div>`;
+  if (ug && add === gl) { /* said above */ } else h += fin < 4 && add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : `<div class="g">${esc(add)}</div>`;
   if (r.evidence && r.evidence[k]) h += `<div class="g mute ev">Scored on your words: "${esc(r.evidence[k])}"</div>`;
   return h;
 }

@@ -43,13 +43,29 @@ export function grounding(sc, text) {
   }
   return { score: Math.round((tw + NUM_W * nw) * 100) / 100, terms: nt, nums: nn };
 }
-// Per dimension: { score, need, ok, empty }. A scenario compiled before grounding existed (no `ground`) passes.
+// Per dimension: { score, need, ok, empty, list }. A keyword-list card is not ok whatever its terms. A scenario compiled before grounding existed (no `ground`) passes.
 export function groundCheck(sc, R) {
   const t = cardTexts(R), out = {};
   for (const k of GROUND_DIMS) {
-    const empty = !t[k].trim(), g = grounding(sc, t[k]);
-    out[k] = { score: g.score, need: GROUND_NEED[k], empty, ok: !sc.ground || empty || g.score >= GROUND_NEED[k] };
+    const empty = !t[k].trim(), g = grounding(sc, t[k]), list = !empty && keywordList(t[k]);
+    out[k] = { score: g.score, need: GROUND_NEED[k], empty, list, ok: !list && (!sc.ground || empty || g.score >= GROUND_NEED[k]) };
   }
   return out;
 }
-export const groundGap = k => `This card could be pasted into any engagement. Name what you learned here: ${GROUND_HINT[k]}.`;
+export const groundGap = (k, list) => list
+  ? `This card reads as a list of keywords, not a plan. Write it in sentences: say what happens, who does it and why, using ${GROUND_HINT[k]}.`
+  : `This card could be pasted into any engagement. Name what you learned here: ${GROUND_HINT[k]}.`;
+
+// Keyword-list check: a card stuffed with the right vocabulary but no sentences. Real answers, even terse notes, break
+// every 30 words or so with punctuation and keep about a sixth of their words as small joining words (the, to, we,
+// who, before). A keyword list runs on for 40+ words with almost none, or is under an eighth joining words overall.
+// Calibrated in tests/round/grading.test.mjs: answer-key, middling and playtesters' own words (short notes too) pass.
+const JOIN = new Set('a an the and or but if then than so to of in on at by for with from into onto as is are was were be been being it its this that these those we our us you your they their them he she his her i me my not no do does did done can could will would should may might must has have had per each every any all some only also just still before after when while where which who whom what how why there here up out over under about between through until because'.split(' '));
+const joinShare = ws => ws.length ? ws.filter(w => JOIN.has(w)).length / ws.length : 1;
+const words = t => String(t || '').toLowerCase().match(/[a-z']+/g) || [];
+export const LIST_RUN = 40, LIST_RUN_SHARE = 0.25, LIST_MIN = 30, LIST_SHARE = 0.12;
+export function keywordList(text) {
+  const all = words(text);
+  if (all.length >= LIST_MIN && joinShare(all) < LIST_SHARE) return true;
+  return String(text || '').split(/[.,;:!?()\n—–]+|\s-\s/).some(seg => { const w = words(seg); return w.length >= LIST_RUN && joinShare(w) < LIST_RUN_SHARE; });
+}

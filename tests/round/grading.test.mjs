@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { playStrong, playMid, playWeak } from './core-sim.test.mjs';
 import { score, blend, judgePrompt, quoteFound, quotesKey, keyText, saidBy, DIMS, GROUND_CAP, clip } from '../../game/src/core/scoring.js';
-import { grounding, groundGap, GROUND_DIMS, GROUND_HINT } from '../../game/src/core/grounding.js';
+import { grounding, groundGap, groundCheck, keywordList, GROUND_DIMS, GROUND_HINT } from '../../game/src/core/grounding.js';
 import { anchors, anchorText, RUBRIC } from '../../game/src/core/rubric.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
 import { techProblem, gstems, gnums } from '../../game/src/core/text.js';
@@ -74,6 +74,24 @@ const drop = n => mean(sets[n].before.map(r => r.avg)) - mean(sets[n].after.map(
 check(drop('mid') <= 0.15, `answer-key mid drops ${drop('mid').toFixed(3)} on average (want 0.15 or less)`);
 for (const k of ['own', 'short', 'mid']) check(drop('own words: ' + k) <= 0.1, `own words (${k}) drop ${drop('own words: ' + k).toFixed(3)} on average (want 0.1 or less)`);
 check(sets.weak.after.every(r => RANK.indexOf(r.verdict) <= 1), 'weak stays Lean no or lower');
+// Keyword stuffing: vocabulary with no sentences stops passing on every scenario, and no real answer reads as a list.
+const S = sets.stuffing.after;
+check(leanNo(S) === N && hire(S) === 0, `keyword stuffing: Lean no or lower on ${leanNo(S)}/${N}, Hire on ${hire(S)}/${N} (want ${N} and 0)`);
+{
+  let flagged = [];
+  for (const sc of data.scenarios) {
+    const real = { strong: playStrong(sc), mid: playMid(sc), weak: playWeak(sc), boilerplate: apply(sc, playStrong(sc), BOILER, BOILER.probe) };
+    if (OWN[sc.id]) for (const k of ['own', 'short', 'mid']) real['own ' + k] = apply(sc, playStrong(sc), OWN[sc.id][k], '');
+    for (const [n, R] of Object.entries(real)) { const g = groundCheck(sc, R); for (const k of GROUND_DIMS) if (g[k].list) flagged.push(`${sc.id} ${n} ${k}`); }
+  }
+  check(!flagged.length, `no answer-key, middling, weak, template or playtester card reads as a keyword list (${flagged.slice(0, 4).join(', ') || 'none'})`);
+  const sc = data.scenarios[0], g = groundCheck(sc, apply(sc, playStrong(sc), STUFF, STUFF.probe));
+  check(['plan', 'design', 'evals'].every(k => g[k].list), 'the keyword-salad plan, design and eval cards read as lists');
+  const commas = 'kappa, false-pass, shadow mode, least privilege, read-only, injection slices, 300 labeled, 95% interval, drift alarm, weekly sample, audit log, staging queue, human approval, input tokens, red team, stratified, ground truth, repeat runs, lower bound, separate credential';
+  check(keywordList(commas) && !keywordList('Shadow mode for two weeks: the model drafts, a reviewer approves each one, and we read the false-pass rate before anyone relies on the judge.'), 'comma-separated keywords read as a list; a terse sentence does not');
+  const r = run(sc, apply(sc, playStrong(sc), STUFF, STUFF.probe));
+  check(r.af.some(a => /lists of keywords/.test(a)) && r.lists.includes('design') && /list of keywords/.test(r.gap.design), `a keyword-salad round says so in plain words (${r.af.join(' | ')})`);
+}
 // A boilerplate round says why, in plain words, and never names an answer-key term.
 {
   const sc = data.scenarios[0], r = run(sc, apply(sc, playStrong(sc), BOILER, BOILER.probe));
