@@ -291,6 +291,146 @@
         "Ashby Kerr has the document deadline under control. I can breathe.",
         "Ashby Kerr is on schedule and on budget. Good news for once."
       ]
+    },
+    "rt-returns-01": {
+      "who": "Hiker",
+      "before": [
+        "I sent Cairnline my return a while ago and still no refund. Their care team is days behind.",
+        "Cairnline's Trail Guarantee sounded great. Getting an answer about my exchange is another story."
+      ],
+      "mixed": [
+        "Cairnline answered my return faster, but I still had to ask twice about the refund."
+      ],
+      "after": [
+        "Cairnline told me exactly when my refund would land, and it did.",
+        "Swapped my boots at Cairnline with one email. Easy."
+      ]
+    },
+    "rt-catalog-01": {
+      "who": "Shopper",
+      "before": [
+        "I searched Bramblecart for a garden hose and got a lamp. Again.",
+        "Half the listings on Bramblecart are missing the size. How do I pick?"
+      ],
+      "mixed": [
+        "Bramblecart's search is a bit better, but some listings still look half finished."
+      ],
+      "after": [
+        "Bramblecart's filters actually work now. Found the right crib sheets first try.",
+        "Every listing on Bramblecart has the details I need. Nice change."
+      ]
+    },
+    "lg-customs-01": {
+      "who": "Importer",
+      "before": [
+        "My container is sitting at the port waiting on Ostrander's paperwork.",
+        "Ostrander's classifiers are swamped since the new tariffs. My entries keep slipping."
+      ],
+      "mixed": [
+        "Ostrander cleared my last shipment sooner, though one entry still came back with questions."
+      ],
+      "after": [
+        "Ostrander filed my entries quickly, and every code checked out.",
+        "My goods cleared the port on time. Ostrander has it handled."
+      ]
+    },
+    "lg-dispatch-01": {
+      "who": "Shipper",
+      "before": [
+        "Redtail lost track of my pallet and nobody told me until I called.",
+        "Redtail's exceptions desk is always a day behind. My customers notice."
+      ],
+      "mixed": [
+        "Redtail warned me about one late load this time, but not the other."
+      ],
+      "after": [
+        "Redtail told me about the delay before my customer even asked.",
+        "When a Redtail shipment goes wrong now, I hear about it the same afternoon."
+      ]
+    },
+    "en-outage-01": {
+      "who": "Co-op member",
+      "before": [
+        "During the last storm I sat on hold with Tamarack for an hour just to ask about my power.",
+        "Tamarack's phones were jammed in the storm. I never got through."
+      ],
+      "mixed": [
+        "Tamarack texted me in the last storm, but the restore time kept changing."
+      ],
+      "after": [
+        "Tamarack texted me about my outage before I even called.",
+        "Storm knocked our lines down and Tamarack kept us posted the whole night."
+      ]
+    },
+    "en-field-01": {
+      "who": "Lineworker",
+      "before": [
+        "Inspectors keep filing pole reports at Kestrel and the urgent ones wait with the rest.",
+        "Kestrel's repair list is a mess. We fix what's loud, not what's dangerous."
+      ],
+      "mixed": [
+        "Kestrel sends us the urgent poles sooner, but the list still gets muddled sometimes."
+      ],
+      "after": [
+        "Kestrel's worst poles get fixed first now. Feels safer up there.",
+        "Kestrel's repair list finally makes sense. Danger first, then the rest."
+      ]
+    },
+    "tc-netops-01": {
+      "who": "Mobile customer",
+      "before": [
+        "My Altamira signal dropped for hours last night and nobody knew why.",
+        "Altamira's network goes down and it takes forever to come back."
+      ],
+      "mixed": [
+        "Altamira fixed the last outage faster, but my area still drops now and then."
+      ],
+      "after": [
+        "Altamira's network has been steady for weeks. I barely think about it.",
+        "There was an Altamira outage this morning and it was back in minutes."
+      ]
+    },
+    "tc-billing-01": {
+      "who": "Subscriber",
+      "before": [
+        "My Copperleaf bill jumped and I sat on hold for ages to ask why.",
+        "Copperleaf's promo ran out and nobody warned me. Now I'm stuck disputing it."
+      ],
+      "mixed": [
+        "Copperleaf's chat explained my bill, but I still had to call about the credit."
+      ],
+      "after": [
+        "Copperleaf told me my promo was ending before the bill came. Sorted it in chat.",
+        "Settled my Copperleaf bill question in five minutes. No hold music."
+      ]
+    },
+    "ed-advising-01": {
+      "who": "Student",
+      "before": [
+        "I waited weeks to see a Wynmoor advisor, and my credits still didn't transfer.",
+        "Wynmoor's transfer guide said my class would count. It didn't."
+      ],
+      "mixed": [
+        "Wynmoor's planner helped with my schedule, but my transfer question still took a while."
+      ],
+      "after": [
+        "My Wynmoor plan showed exactly which credits transfer. No lost semester.",
+        "Got my Wynmoor course plan in minutes and an advisor checked the tricky part."
+      ]
+    },
+    "ed-grading-01": {
+      "who": "Parent",
+      "before": [
+        "My kid's essay feedback from Brookhollow takes weeks to come back.",
+        "Brookhollow's English teachers are buried in essays. The comments come too late to help."
+      ],
+      "mixed": [
+        "Brookhollow's feedback comes back faster, but some comments feel generic."
+      ],
+      "after": [
+        "My kid got thoughtful feedback from Brookhollow within days, from their own teacher.",
+        "Brookhollow's teachers write back quickly now, and the comments actually help."
+      ]
     }
   },
   "gossip": {
