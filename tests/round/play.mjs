@@ -305,11 +305,14 @@ try {
     await page.evaluate(() => window.__round.save(true));
     await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round, { timeout: 20000 }); await sleep(400);
     // The pill shows once the people and UI art have loaded, which can take longer than the sleep above.
-    check(!!(await page.waitForSelector('#round .rd-pill', { timeout: 6000 }).catch(() => null)), 'reload offers to resume the saved round');
+    // Other offers (a drill, the guided round) use the same pill look, so find the resume offer by its words.
+    const resumePill = () => [...document.querySelectorAll('#round .rd-pill')].find(p => /Round in progress/.test(p.textContent));
+    const offered = !!(await page.waitForFunction(resumePill, { timeout: 6000 }).catch(() => null));
+    check(offered, `reload offers to resume the saved round${offered ? '' : ` (pills: ${await page.evaluate(() => [...document.querySelectorAll('.rd-pill')].map(p => p.textContent.slice(0, 40)).join(' | ') || 'none')}; sheet: ${await page.evaluate(() => window.__round.sheet)})`}`);
     await shot(page, 'desktop-resume-offer');
-    await click(page, '.rd-pill [data-a="go"]');
-    // Wait for the round screen rather than a fixed 200 ms: under load the resume took longer and this check flaked.
-    await page.waitForFunction(() => window.__round && window.__round.R && window.__round.R.scr === 'discovery', { timeout: 5000 }).catch(() => null);
+    await page.evaluate(() => { const p = [...document.querySelectorAll('#round .rd-pill')].find(p => /Round in progress/.test(p.textContent)); if (p) p.querySelector('[data-a="go"]').click(); });
+    // Wait for the restored round itself (its question log), not just any round on the discovery screen.
+    await page.waitForFunction(n => { const R = window.__round && window.__round.R; return R && R.scr === 'discovery' && R.log.length === n; }, { timeout: 8000 }, before.log).catch(() => null);
     const after = await R(page);
     check(after && after.scr === 'discovery' && after.log === before.log, `resume restores the round (${after && after.log} questions)`);
     await page.close();
