@@ -113,13 +113,15 @@ const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-re
 // The office band, when it is big enough to hold a bubble beside someone (not the 76 px strip phones get on cards).
 function roomAnchor(C, id) {
   const o = world.office; if (!o || !o.sys || !o.sys.isActive() || !o.anchorFor) return null;
+  // Only while the room is the stage (talking). Over a document the room is dimmed, so the reaction comes as a card.
+  if (typeof document !== 'undefined' && !document.body.classList.contains('rd-talk')) return null;
   const anchor = o.anchorFor(C.speakerId(id)); if (!anchor) return null;
   const bounds = o.bubbleBounds(roomTopPad()), b = bounds();
   if (!b || b.bottom - b.top < 150 || b.right - b.left < 240) return null;
   return { anchor, bounds };
 }
-// The round's sound and music buttons sit along the top of the band on wide screens.
-const roomTopPad = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches ? 50 : 0; } catch (e) { return 0; } };
+// On wide screens the round's top bar lies over the top of the stage, with the sound and music buttons under it.
+const roomTopPad = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches ? 100 : 0; } catch (e) { return 0; } };
 // A speech bubble beside the person who reacts, in the office band, until they've had time to read it. Non-blocking:
 // tap it to dismiss. Where the band is only a strip (phones on the card screens), the bubble hangs just under the
 // band instead. The calm look shows plain text instead (calmReact). The bottom of the screen stays for toasts.

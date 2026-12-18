@@ -31,6 +31,13 @@ const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', [
   ['Review', ['review']], ['Exec', ['exec']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
 const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
+// How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
+// the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
+// room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
+const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
+  selfgrade: 'full', judging: 'full', debrief: 'full' };
+// On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
+const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
   review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
@@ -257,7 +264,7 @@ function makeController(root) {
     },
     ensureShell() {
       if (C.shell && C.shell.isConnected) return;
-      C.root.innerHTML = ''; C.sheet = null; document.body.classList.remove('rd-sheet-open');
+      C.root.innerHTML = ''; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
       const sh = document.createElement('div'); sh.className = 'rd' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : '');
       sh.innerHTML = `<header class="rd-top"><div class="bar"></div><div class="rd-steps" aria-hidden="true"></div><div class="rd-replan" hidden></div></header>
         <main class="rd-main" id="rd-main"></main><footer class="rd-dock"><div class="row"></div></footer>`;
@@ -267,8 +274,11 @@ function makeController(root) {
     },
     render() {
       document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
+      const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
+      ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
       if (C.R) {
         C.ensureShell(); C.updateTop();
+        if (C.R.scr !== C.shownScr) { C.shownScr = C.R.scr; C.main.classList.remove('enter'); void C.main.offsetWidth; C.main.classList.add('enter'); C.root.scrollTop = 0; }
         const f = SCREENS[C.R.scr] || S.scrBrief; f(C);
         if (C.R && C.R.guided) mountCoach(C);
         C.emitPhase();
@@ -281,7 +291,8 @@ function makeController(root) {
       // leave an empty office with no buttons.
       if (inOffice() && !C.closeSent) { C.closeSent = true; bus.emit('round:closed', { scenarioId: C.lastSid, verdict: null }); }
       // Pixel city: #round stays empty so the canvas gets the screen (a floating sheet or resume note may stay).
-      if (C.shell) { if ($('.rd-sheet', C.shell)) { C.sheet = null; document.body.classList.remove('rd-sheet-open'); } C.shell.remove(); }
+      if (C.shell) { if ($('.rd-sheet', C.shell)) { C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet; } C.shell.remove(); }
+      C.shownScr = null;
       C.shell = null; C.main = null; C.dockEl = null; C.overlayEl = null;
       [...C.root.children].forEach(el => { if (!el.classList.contains('rd-float')) el.remove(); });
     },
@@ -375,7 +386,7 @@ function makeController(root) {
       clearTimeout(C.intT);
       C.ints = C.ints.filter(x => C.R && x.R === C.R);
       if (!C.ints.length || C.overlayEl) return;
-      if (C.sheet || (C.typingField() && Date.now() - C.lastInput < 1500)) { C.intT = setTimeout(() => C.pumpInts(), 250); return; }
+      if ((C.sheet && !dockedNotebook()) || (C.typingField() && Date.now() - C.lastInput < 1500)) { C.intT = setTimeout(() => C.pumpInts(), 250); return; }
       while (C.ints.length && !C.overlayEl) C.ints.shift().fn();
     },
     typingField() { const a = typeof document !== 'undefined' && document.activeElement; return a && C.root.contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable) ? a : null; },
@@ -400,6 +411,7 @@ function makeController(root) {
       if (!host) { C.root.innerHTML = ''; host = document.createElement('div'); host.className = 'rd rd-float' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : ''); C.root.appendChild(host); }
       let sh = $('.rd-sheet', host);
       if (!sh) { sh = document.createElement('div'); sh.className = 'rd-sheet'; host.appendChild(sh); sh.addEventListener('click', e => { if (e.target === sh) C.closeSheet(); }); }
+      sh.dataset.name = name; document.body.dataset.rdSheet = name;
       sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="top"><b class="pix">${esc(title)}</b><button class="btn ghost sm" id="shX">Close</button></div><div id="shB">${html}</div></div>`;
       $('#shX', sh).onclick = () => C.closeSheet();
       C.sheet = name; document.body.classList.add('rd-sheet-open');
@@ -409,7 +421,7 @@ function makeController(root) {
     closeSheet(silent) {
       const sh = $('.rd-sheet', C.root); if (sh) sh.remove();
       const fl = $('.rd-float', C.root); if (fl && !$('.rd-pill', fl)) fl.remove();
-      const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open');
+      const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
       if (!silent && was && !C.R && !C.locked && SET.look !== 'calm') C.root.innerHTML = '';
     },
     notebook(tab) {

@@ -137,7 +137,8 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
 
 ## Office (during a round)
 
-- `body.in-round` turns the canvas into a band: top 38dvh on portrait, left 45vw on wide landscape screens.
+- `body.in-round` turns the canvas into a band: top 38dvh on portrait; on wide screens the room fills the screen
+  (behind the dialogue tray in discovery, dimmed behind the page on the other screens; see ARCHITECTURE.md Layout).
   ROUND's UI fills `#round`. Room 12 x 10 tiles; floor by vertical; whiteboard, bookshelf, plants, cooler, desks.
 - Cast from `round:open` take the desks, whiteboard and side spots. The executive waits outside until phase `exec`;
   the teammate (Sam) walks in at phase `review`. Speaker ids may be `exec`/`executive` and `teammate`/`sam`.
