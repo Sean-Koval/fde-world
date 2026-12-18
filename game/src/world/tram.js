@@ -210,8 +210,36 @@ export class Tram {
     const d = Math.hypot(player.x - this.pointAt(this.s - BODY / 2).x, player.y - this.pointAt(this.s - BODY / 2).y);
     if (d < 360) sfx('bell', { vol: vol * (1 - d / 420) });
   }
+  // Stand at a stop, doors open, for a while (arriving somewhere by tram).
+  standAt(id, dwell = DWELL) {
+    const i = this.stops.findIndex(st => st.id === id); if (i < 0) return;
+    this.next = i; this.s = this.wrap(this.stops[i].s + BODY / 2); this.v = 0; this.dwell = dwell; this.stopped = id; this.glide = null;
+    this.place();
+  }
+  // The ride: the tram pulls into a stop over ms milliseconds (slowing as it comes in), then stands there.
+  // Settles when it has stopped; skip() lands it at once. Already standing there: settles straight away.
+  glideTo(id, ms = 700) {
+    const i = this.stops.findIndex(st => st.id === id); if (i < 0) return Promise.resolve();
+    const to = this.wrap(this.stops[i].s + BODY / 2);
+    if (this.stopped === id && this.dwell > 0) { this.dwell = Math.max(this.dwell, 3); return Promise.resolve(); }
+    return new Promise((res) => {
+      const from = to - Math.min(110, this.L / 3);
+      this.glide = { from, to, t: 0, ms, i, id, res };
+      this.s = this.wrap(from);
+    });
+  }
+  skipGlide() { if (this.glide) this.glide.t = this.glide.ms; }
   update(dt, player, peds) {
     dt = Math.min(dt, 1 / 20);
+    if (this.glide) {
+      const g = this.glide, now = performance.now(); g.t = Math.max(g.t, now - (g.t0 ??= now)); // real time: a slow frame never drags the ride out
+      const k = Math.min(1, g.t / g.ms), e = 1 - (1 - k) * (1 - k);
+      this.s = this.wrap(g.from + (g.to - g.from) * e); this.v = k < 1 ? VMAX * (1 - k) : 0;
+      this.cars.forEach(c => c.s.setAlpha(1));
+      if (k >= 1) { this.glide = null; this.next = g.i; this.dwell = 3; this.stopped = g.id; g.res(); }
+      this.place();
+      return;
+    }
     this.bellCool = Math.max(0, this.bellCool - dt);
     const fx = player.x, fy = player.y - 3;
     // the player: inside the tram's outline it never moves; on the rails ahead it stops short and waits

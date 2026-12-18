@@ -1,5 +1,5 @@
 // Decomposition Docks: walking off a south road end takes you in; props never overlap or sit on water, path or piers;
-// the east edge stays open toward Harbor Park; Marlo, the ship and the Harbour Master's door respond; Load the Ship
+// the east edge is the path to Harbor Park (tests/world/park.mjs walks it); Marlo, the ship and the Harbour Master's door respond; Load the Ship
 // plays to a result (taps or clicks, the arrows, keyboard), opens the next level, lights a pennant and sails the ship;
 // a change job shrinks the hold at the gangway; a level 4 job reveals Marlo's dependency; First Crate plays through;
 // the World Map shows the Docks; walking off the top edge brings you back to the same south road; Back to HQ gets
@@ -97,7 +97,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(33 * 16, 13 * 16 + 10); });
   await zoneHold('ArrowRight', () => window.__world.zone.player.x > 38 * 16 + 8);
   const ex = await page.evaluate(() => ({ x: window.__world.zone.player.x, mode: window.__world.mode }));
-  check(ex.x > 38 * 16 + 8 && ex.mode === 'zone', `walking east along the quay reaches the Harbor Park edge and stays in the Docks (${Math.round(ex.x)})`);
+  check(ex.x > 38 * 16 + 8 && ex.mode === 'zone', `walking east along the quay reaches the Harbor Park path and stays in the Docks until the very edge (${Math.round(ex.x)})`);
   await stand('parksign'); await sleep(250);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'parksign'), 'the Harbor Park sign can be read');
   // water blocks: walking south off the quay stops at the waterfront
