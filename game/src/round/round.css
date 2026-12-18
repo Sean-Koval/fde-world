@@ -336,10 +336,6 @@ body.rd-sheet-open #round { z-index: 7; }
 .rd.calm .rd-top { background: var(--bg, #14151f); backdrop-filter: none; }
 .rd-dock[hidden] { display: none; }
 .rd-replan[hidden], .rd-steps[hidden] { display: none; }
-@media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.in-round:not(.look-calm) .rd-toast, body.in-round:not(.look-calm) .rd-pill { left: calc(var(--band-w, 45vw) + (100vw - var(--band-w, 45vw)) / 2); }
-  body.in-round:not(.look-calm) .rd-over { left: var(--band-w, 45vw); }
-}
 /* Calm look: the world's HUD keeps its sound and music buttons at the top right; leave room for them. */
 body.look-calm .rd-top .bar { padding-right: 104px; }
 /* Phones and narrow screens: show toasts at the foot of the office band, so they never cover the answer or the composer. */
@@ -378,9 +374,9 @@ body.look-calm .rd-top .bar { padding-right: 104px; }
   body.in-round:not(.look-calm) .rd-react.anim { animation-name: rd-bubble-up; }
 }
 @keyframes rd-bubble-up { from { transform: translate(-50%, -100%) translateY(8px) scale(.85); opacity: 0; } }
-/* Wide screens: the bubble sits at the foot of the office band on the left, over the room, never over the card. */
+/* Wide screens: a reaction over a document comes as a card at the top of the page, under the round's top bar. */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.in-round:not(.look-calm) .rd-react { left: calc(var(--band-w, 45vw) / 2); top: 58px; bottom: auto; width: min(400px, calc(var(--band-w, 45vw) - 32px)); }
+  body.in-round:not(.look-calm) .rd-react { top: calc(var(--top-h, 54px) + 12px); bottom: auto; width: min(480px, calc(100vw - 32px)); }
   body.in-round:not(.look-calm) .rd-react::before { display: none; }
 }
 
@@ -417,3 +413,104 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   body:not(.in-round):not(.look-calm) .rd-toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
   body:not(.in-round):not(.look-calm):has(.rd-pill) .rd-toast { bottom: calc(300px + env(safe-area-inset-bottom)); }
 }
+
+/* =====================================================================================================================
+   Staging (wide screens). The round is staged like a game, not split into a canvas and a web form:
+   - talk (discovery): the office is the stage across the whole screen; the conversation sits in a dialogue tray under
+     it, people on the left, the person you're talking to and your question on the right.
+   - doc (brief and the five cards): the office stays behind, dimmed, and the card is a page in the middle.
+   - full (self-grade, judging, debrief): the same, with a wider page: the scoreboard moment.
+   One top bar spans the screen in every mode: company, the eight phase steps, clock, notebook and menu.
+   Menus are centered windows like the pause menu; the notebook is a side panel (reference), docked beside the page on
+   very wide screens so findings stay readable while you write. Letters stay centered pop-ups. Toasts sit under the bar.
+   ===================================================================================================================== */
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+  /* One top bar: company and mode, then the phase steps, then clock and buttons, on one row. */
+  body.in-round:not(.look-calm) .rd-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: var(--top-h, 54px);
+    padding: 0 14px; background: #12131dee; border-bottom: 3px solid #0b0c14; box-shadow: 0 2px 0 #ffffff10 inset, 0 4px 14px #0006; }
+  body.in-round:not(.look-calm) .rd-top .bar { display: contents; }
+  body.in-round:not(.look-calm) .rd-top .co { order: 1; flex: 0 1 auto; max-width: 280px; font-size: 13px; }
+  body.in-round:not(.look-calm) .rd-top .mode { order: 2; }
+  body.in-round:not(.look-calm) .rd-steps { order: 3; flex: 1 1 360px; max-width: 720px; margin: 0 auto; padding: 8px 0 0; }
+  body.in-round:not(.look-calm) .rd-top .clk { order: 4; }
+  body.in-round:not(.look-calm) .rd-top .ib { order: 5; }
+  body.in-round:not(.look-calm) .rd-replan { order: 6; flex: 1 0 100%; margin: 0 -14px; }
+  body.in-round:not(.look-calm) .rd-steps .st { font-size: 10px; }
+
+  /* doc and full: a centered page over the dimmed office. */
+  body.in-round:not(.look-calm) .rd:not(.rd-float) { background: radial-gradient(ellipse at 50% 40%, #0b0c149e, #0b0c14e6 75%); }
+  body.in-round.rd-doc:not(.look-calm) .rd .wrap { max-width: 840px; }
+  body.in-round.rd-full:not(.look-calm) .rd .wrap { max-width: 1000px; }
+  body.in-round:not(.look-calm):not(.rd-talk) .rd-main { padding-top: 22px; }
+  body.in-round:not(.look-calm):not(.rd-talk) .rd-dock .row { max-width: 840px; }
+  body.in-round.rd-full:not(.look-calm) .rd-dock .row { max-width: 1000px; }
+  body.in-round:not(.look-calm):not(.rd-talk) .rd-dock { background: linear-gradient(#0b0c1400, #0b0c14f2 40%); }
+
+  /* talk: the office is the stage; the tray holds the conversation. Only the tray and the bar catch input. */
+  body.in-round.rd-talk:not(.look-calm) #round { overflow: hidden; pointer-events: none; }
+  body.in-round.rd-talk:not(.look-calm) .rd:not(.rd-float) { background: none; pointer-events: none; }
+  body.in-round.rd-talk:not(.look-calm) .rd-top { position: fixed; left: 0; right: 0; top: 0; pointer-events: auto; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main { position: fixed; left: 0; right: 0; bottom: 0; height: var(--dlg-h); overflow: auto;
+    padding: 12px 0 66px; pointer-events: auto; background: linear-gradient(#1c1d2e, #14151f 70%); border-top: 3px solid #0b0c14;
+    box-shadow: 0 -3px 0 #ffffff14 inset, 0 -10px 24px #0008; scroll-padding-bottom: 70px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 8px 0 10px; z-index: 7;
+    background: linear-gradient(#14151f00, #14151f 40%); }
+  body.in-round.rd-talk:not(.look-calm) .rd-dock .row { max-width: 1120px; }
+  body.in-round.rd-talk:not(.look-calm) .rd .wrap { max-width: 1120px; }
+  /* Discovery in the tray: people and the question budget on the left; the conversation on the right, as one dialogue
+     box with their answer beside your next question. */
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap { display: grid; grid-template-columns: minmax(200px, 250px) 1fr; gap: 8px 16px; align-items: start; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > * { grid-column: 2; margin: 0; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .budget { grid-column: 1; grid-row: 1; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 6px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .hints { grid-column: 1; grid-row: 3; font-size: 13px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .hints .hint-row { flex-wrap: wrap; gap: 6px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip { width: 100%; min-height: 0; padding: 3px 8px 3px 3px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip .por { width: 34px; height: 34px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .frame { grid-row: 1 / span 4; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox { display: grid; grid-template-columns: 1fr minmax(240px, 34%); gap: 4px 16px; align-items: start; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > * { grid-column: 1; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { grid-column: 2; grid-row: 1; margin: 0; flex-direction: column; height: 100%; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose textarea { min-height: 96px; flex: 1; resize: none; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > #qerr, body.in-round.rd-talk:not(.look-calm) #dlgbox > .err { grid-column: 2; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .history { margin-top: 4px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .dlg .por.lg { width: 76px; height: 76px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .say { min-height: 0; }
+
+  /* Menus and maps: a centered window, like the pause menu. The notebook stays a side panel. */
+  .rd-sheet:not([data-name="notebook"]) { align-items: center; justify-content: center; padding: 3vh 16px; }
+  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(88vh, 940px); border: 3px solid var(--line, #1b1722);
+    border-radius: 4px; box-shadow: 0 0 0 2px #ffffff14 inset, 0 16px 40px #000a; animation: rd-pop .2s ease-out both; padding-top: 10px; }
+  .rd-sheet[data-name="worldmap"] .pane { width: min(980px, 100%); }
+  .rd-sheet[data-name="career"] .pane, .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
+  .rd-sheet .pane > .top { top: -10px; padding: 8px 0; border-bottom: 2px solid #ffffff14; margin-bottom: 10px; }
+  .rd-sheet .pane > .top b { font-size: 14px; letter-spacing: 1px; }
+  /* Very wide screens: the notebook docks beside the page instead of covering it. */
+  body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] { pointer-events: none; background: none; z-index: 20; }
+  body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] .pane { pointer-events: auto; width: 380px; height: auto;
+    margin-top: var(--top-h, 54px); border-left: 3px solid #0b0c14; box-shadow: -8px 0 24px #0008; }
+
+  /* Toasts: top right, under the sound buttons, so they never cover the page or the dialogue. */
+  body.in-round:not(.look-calm) .rd-toast { top: calc(var(--top-h, 54px) + 56px); bottom: auto; left: auto; right: 14px; max-width: min(320px, 40vw);
+    transform: translateX(24px); text-align: left; line-height: 1.5; box-shadow: 0 4px 0 #0007; }
+  body.in-round:not(.look-calm) .rd-toast.on { transform: none; }
+  body.in-round:not(.look-calm) .rd-pill { left: 50%; }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 1180px) {
+  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-main .wrap,
+  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-dock .row { margin-left: max(14px, calc((100vw - 380px - 840px) / 2)); margin-right: 380px; }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) and (max-width: 1179px) {
+  body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] { pointer-events: auto; background: #0b0c14b3; z-index: 40; }
+  body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] .pane { margin-top: 0; height: 100%; }
+}
+/* Phones and narrow screens: menus and maps open full screen and rise from the bottom; the notebook slides in from the side. */
+@media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
+  .rd-sheet:not([data-name="notebook"]) .pane { width: 100%; animation: rd-up .22s ease-out both; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .rd-sheet .pane > .top { top: calc(-10px - env(safe-area-inset-top)); }
+}
+/* A new screen eases in, so moving between phases reads as a step forward. */
+.rd-main.enter > .wrap { animation: rd-rise .3s ease-out both; }
+@keyframes rd-pop { from { transform: scale(.96); opacity: 0; } }
+@keyframes rd-up { from { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rd-main.enter > .wrap, .rd-sheet .pane { animation: none !important; } }

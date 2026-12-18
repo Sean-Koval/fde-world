@@ -35,9 +35,13 @@
   body.in-round #game { inset: 0 0 auto 0; height: var(--band-h); border-bottom: 3px solid var(--edge); }
   body.in-round #round { inset: var(--band-h) 0 0 0; pointer-events: auto; overflow: auto; touch-action: pan-y;
     user-select: text; -webkit-user-select: text; }
+  /* Wide screens: the round is staged, not split. Talking (discovery): the office fills the screen above a dialogue tray
+     (--dlg-h). Documents and results: the office fills the screen, dimmed, under a centered page. See round.css. */
   @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-    body.in-round #game { inset: 0 auto 0 0; width: var(--band-w); height: 100%; border-bottom: 0; border-right: 3px solid var(--edge); }
-    body.in-round #round { inset: 0 0 0 var(--band-w); }
+    body.in-round { --top-h: 54px; --dlg-h: max(250px, min(340px, calc(100vh - 500px))); --band-w: 0px; }
+    body.in-round #game { inset: 0; height: auto; border-bottom: 0; }
+    body.in-round.rd-talk:not(.look-calm) #game { inset: 0 0 var(--dlg-h) 0; }
+    body.in-round #round { inset: 0; }
   }
   /* Calm look: no canvas at all; the round owner renders the company list in #round. */
   body.look-calm #game { visibility: hidden; pointer-events: none; }

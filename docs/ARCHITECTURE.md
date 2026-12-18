@@ -103,9 +103,13 @@ missing, fall back to coloured rectangles).
 
 - City mode: canvas fills the screen; HUD (world owner) on top: company/week marker, clock, notebook/menu buttons,
   minimap, on-screen joystick on touch devices.
-- Engagement mode: body gets class `in-round`. Canvas shrinks to a band at the top (about 38% of the height on phones,
-  left 45% on wide screens) showing `OfficeScene` (the team's room with the cast at their desks, idle animations,
-  emotes); `#round` DOM panel (round owner) fills the rest. Phaser uses `Scale.RESIZE` and must re-layout on resize.
+- Engagement mode: body gets class `in-round`. On phones the canvas is a band at the top (about 38% of the height)
+  showing `OfficeScene` and the `#round` DOM panel (round owner) fills the rest. On wide screens
+  ((min-aspect-ratio: 5/4) and (min-width: 820px)) the room fills the screen and the round stages itself by screen:
+  body class `rd-talk` (discovery: room is the stage, dialogue tray along the bottom), `rd-doc` (brief and the five
+  cards: centered page over the dimmed room) or `rd-full` (self-grade, judging, debrief: wider centered page). Menus
+  open as centered windows (`body[data-rd-sheet]`), the notebook as a side panel, docked beside the page at 1180px+.
+  Phaser uses `Scale.RESIZE` and must re-layout on resize.
 - Calm look (`settings.look === 'calm'`): canvas hidden entirely; city becomes a list of companies (round owner renders
   it in `#round`), office band hidden. This is the accessible, low-distraction skin.
 

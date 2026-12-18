@@ -93,8 +93,10 @@ const CSS = `
 #hud .mood.up { animation: hud-mood 1.2s steps(6) 2; }
 @keyframes hud-mood { 50% { box-shadow: inset 0 0 0 2px #8fd694, 0 0 0 3px rgba(143,214,148,.45); } }
 @media (prefers-reduced-motion: reduce) { #hud .mood.up { animation: none; } }
-body.in-round #hud .tr { top: 6px; right: auto; left: calc(var(--band-w) - 8px); transform: translateX(-100%); }
-@media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) { body.in-round #hud .tr { left: auto; right: 6px; transform: none; } }
+body.in-round #hud .tr { top: 6px; left: auto; right: 6px; transform: none; }
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+  body.in-round #hud .tr { top: calc(var(--top-h, 54px) + 8px); right: 10px; }
+}
 body.in-round #hud .tr .clock { display: none; }
 body.in-round #hud .tag { display: none; }
 `;
