@@ -16,12 +16,13 @@ import { world } from '../world/state.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost } from '../core/hints.js';
 import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
+import { SHAPES, shapeOf } from '../core/shape.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
   ['g1', 'Guardrail 1', 'What must not get worse', 1], ['g2', 'Guardrail 2', '', 1], ['assume', 'Assumptions, and how the metric could be gamed', '', 3],
   ['ins', 'In scope', '', 2], ['outs', 'Out of scope', '', 2]];
-export const SHAPES = [['Fixed workflow', 'Steps you can name in advance'], ['Single model call', 'One prompt, one answer'], ['Agent with tools', 'The model picks its next step'], ['Human with a drafting assist', 'A person does it; the model drafts']];
+export { SHAPES } from '../core/shape.js';
 const DF = [['flow', 'Flow, and which model each step uses', 'One line per step', 4], ['tools', 'Tools, and which can write', 'name (read or write): what it does', 3],
   ['safety', 'Safety controls', 'What stops the worst thing happening', 3], ['evals', 'Evals', 'Eval set, graders, and how you know the judge is right', 3],
   ['cost', 'Cost per month', 'Your estimate and what dominates it', 2]];
@@ -398,7 +399,7 @@ export function scrDesign(C) {
   if (R.curve2 === 1) queueCurve2(C);
   if (designParts(R) >= 2) setTimeout(() => maybeCurve2(C), 0);
   $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); C.dockEnable(0, ok()); });
-  bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = /agent/i.test(s.shape) && !/not an agent/i.test(s.shape) ? 'Agent with tools' : 'Fixed workflow'; });
+  bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = shapeOf(s.shape); });
   C.dock([{ label: 'Lock and show Sam', off: !ok(), fn: () => lockDesign(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
 export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) && designParts(C.R) >= 2) fireCurve2(C); }

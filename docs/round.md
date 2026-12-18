@@ -43,7 +43,7 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 4. **Plan card**: up to five parts on a Now / Blocked / Later board, first slice, exit criteria. The curveball envelope
    lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
    re-plan clock runs. Locking fires decomposition news.
-5. **Design card**: shape (four choices), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
+5. **Design card**: shape (five choices: fixed workflow, workflow with one agent step, single call, agent, human with a draft assist; scored by fit to the scenario, see core/shape.js), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
    At tier 3+ a second requirement (`curveball_2` in the scenario YAML) lands mid-build: once two design fields have
    text, or after four minutes, a stakeholder adds something that forces a real design change (an audit trail, a
    customer-facing chat, auto-sending, a tighter payment window). A three-minute re-design clock runs. Locking the

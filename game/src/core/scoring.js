@@ -7,6 +7,7 @@ import { scoreEvals, judgeQuestion } from './evals.js';
 import { hintCost } from './hints.js';
 import { groundCheck, groundGap, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
+import { shapeScore, shapeGap } from './shape.js';
 
 const FAILURE_MODES = [
   { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
@@ -111,7 +112,7 @@ export function score(sc, R, opts = {}) {
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
   const allTxt = [...Object.values(R.problem || {}), ptxt, dt].filter(x => typeof x === 'string').join('. ');
-  const shape = /fixed|human/i.test(d.shape || '') ? 4 : /single/i.test(d.shape || '') ? 3 : 1.5;
+  const shape = shapeScore(sc, d.shape), shapeLine = shapeGap(sc, d.shape);
   const mh = ck.must_haves || [], mhHit = mh.filter(m => test(m.re, allTxt)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
   const safeOK = test(ck.safety_re, dt), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2;
@@ -147,7 +148,7 @@ export function score(sc, R, opts = {}) {
   const missE = E.parts.filter(x => !x.ok);
   gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : cost < 3 ? 'Check your cost math against the price sheet.' : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? `You didn't adjust for the news: ${fired.find(x => !handled.includes(x)).short}` : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);

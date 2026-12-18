@@ -8,6 +8,7 @@ import { score, blend } from '../../game/src/core/scoring.js';
 import { newRound, discoveryShift, fireShifts } from '../../game/src/core/round-state.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
 import { judgeSamples, judgeCard } from '../../game/src/core/evals.js';
+import { shapeOf } from '../../game/src/core/shape.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
@@ -39,7 +40,7 @@ export function playStrong(sc) {
   R.plan.parts = [...pl.parts, '', '', '', '', ''].slice(0, 5); R.plan.st = [...pl.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); R.plan.slice = pl.slice; R.plan.exit = pl.exit;
   fireShifts(sc, R, 'decomposition'); fireShifts(sc, R, 'design');
   const d = sc.samples.design_strong; Object.assign(R.design, d);
-  R.design.shape = /agent/i.test(d.shape) && !/not an agent/i.test(d.shape) ? 'Agent with tools' : 'Fixed workflow';
+  R.design.shape = shapeOf(d.shape);
   // A strong player names how it breaks and one tradeoff before anyone asks (scored as its own design part).
   R.design.safety = (R.design.safety || '') + ' If the model gives a wrong answer, a person catches it in review; a step that times out retries with backoff and resumes where it stopped. Tradeoff: we give up full automation in exchange for a person on every risky step.';
   if (sc.curveball2 && sc.tier >= 3) { R.curve2 = 2; R.designBefore = {}; R.redesignSecs = 120; }
@@ -54,7 +55,7 @@ export function playStrong(sc) {
 export function playMid(sc) {
   const R = playStrong(sc);
   const d = sc.samples.design_strong_pre_c2 || sc.samples.design_strong; Object.assign(R.design, d);
-  R.design.shape = /agent/i.test(d.shape) && !/not an agent/i.test(d.shape) ? 'Agent with tools' : 'Fixed workflow';
+  R.design.shape = shapeOf(d.shape);
   const ev = sc.answer_key.eval || {}, jc = ev.judge_calibration || {};
   R.design.evals = `${ev.eval_set || '300 past cases'}. An LLM judge grades the outputs; it agreed with our reviewers ${Math.round(100 * (jc.judge_human_agreement || 0.9))}% of the time. Ship at 90% accuracy.`;
   if (sc.curveball2 && sc.tier >= 3) { R.curve2 = 2; R.redesignSecs = 240; }

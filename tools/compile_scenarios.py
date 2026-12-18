@@ -386,7 +386,10 @@ def num_res(text):
 
 # ------------------------------------------------------------------ build
 
-SHAPE_OF = lambda s: ('Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'not an agent|bounded', s, re.I)
+# Same rules as shapeOf in game/src/core/shape.js.
+SHAPE_OF = lambda s: ('Fixed workflow' if re.search(r'not an agent', s, re.I)
+                      else 'Workflow with one agent step' if re.search(r'agent step|bounded[^.;]{0,40}agent|agent[^.;]{0,20}step', s, re.I)
+                      else 'Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'bounded', s, re.I)
                       else 'Fixed workflow')
 
 def curve_from(cb, prefix, cast, ex, sid):
