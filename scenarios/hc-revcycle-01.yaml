@@ -404,6 +404,7 @@ hidden:
       count of unworked denials, about 7,000 a month, does not change.
     good_adjustment: Change the baseline on the card to about $550,000 a month and restate the target as a similar
       cut, about $300,000 a month. Keep the metric. Add that the week-1 pull must use the corrected write-off codes.
+    card_re: '550,?000|\$550k|6\.6\s?m|300,?000|\$300k|corrected'
     tests:
     - DC1
     - EV3

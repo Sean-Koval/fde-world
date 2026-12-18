@@ -333,6 +333,35 @@ hidden:
     recovery_re: (narrow|extension)[^.]{0,60}(letter|notice|request)|rolling (release|production)|(resum|checkpoint)[^.]{0,40}(batch|job|search)|first
       (release|batch)[^.]{0,40}(clerk|review)
     blocked_re: (model|agent)[^.]{0,40}(release|send)s?[^.]{0,20}(it|all|the records)|(skip|without|no)[^.]{0,20}(review|approv)[^.]{0,30}(sheriff|redact)
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: ken
+    text: 'Ken: "One thing about the approved region. The county''s model quota there is 20 million tokens a day,
+      and it''s shared with the 911 call transcription project. Screening all 210,000 jail food messages the way
+      you''ve drawn it is about 150 million tokens. A quota increase goes through the state and takes about six
+      weeks."'
+    tests:
+    - DC4
+    - SD5
+    good_recovery: Cut the volume before the model with plain rules. Deduplicate messages, since each reply quotes
+      the thread and the email system keeps copies, drop newsletters and automatic notices by sender, and apply the
+      date range and custodians from the narrowing letter. Screen each thread once, not each message. Set a daily
+      token budget per request so the routine backlog keeps its share, and file the quota increase now as its own
+      six-week track. Nothing leaves the approved region.
+    ripple: Fewer tokens through the model also means fewer threads for clerks to review, and the rolling release
+      gets its first batch sooner. The 911 project now competes for the same quota, so Ken's team needs a weekly
+      view of what each project used.
+    weak_recoveries:
+    - plan: Send the jail food screening to a commercial endpoint with a bigger quota just for this one request.
+      why: Sheriff records may only be processed in the approved region, so this breaks the security policy on the
+        most watched request the county has.
+    - plan: Pause the rest of the backlog and give this request the whole daily quota until it's done.
+      why: 1,400 other requests stop for over a week, and their 10-day clocks keep running.
+    teammate_probe: How many of the 210,000 messages actually reach the model, and what does the rest of the
+      backlog get each day while this runs?
+    recovery_re: dedup\w*|de-dup\w*|(near.?)?duplicates?|quoted (text|replies|thread)|(newsletters?|automatic notices?|auto.?notices?)|(token|daily) (budget|cap|allowance)|quota[^.]{0,50}(per request|share|split|reserve|budget|increase)|(rules?|filters?)[^.]{0,30}before[^.]{0,20}(the )?model
+    blocked_re: (?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:send|move|run|route|use)\b[^.]{0,40}\b(?:commercial|public) (?:endpoint|api|cloud)|(?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:pause|stop|hold|freeze)\s+(?:the\s+)?(?:rest of the\s+|routine\s+|whole\s+|other\s+)?(?:backlog|requests)
   executive:
     role: County Administrator
     name: Greg Pham

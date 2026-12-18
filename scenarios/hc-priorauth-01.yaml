@@ -352,6 +352,8 @@ hidden:
     changes: Time to value drops to 60 days. Anything that only shows results after Q3 can't be the headline.
     good_adjustment: Keep the metric. Point to intake as the slice that moves it inside 60 days, and name a leading
       number the board can see sooner, such as resubmissions per pended request.
+    adjust_on: plan
+    card_re: '\b60 days|60-day|sixty days|two months|resubmissions?|leading (number|indicator|metric)|before (the )?board'
     tests:
     - DC1
     - CL4

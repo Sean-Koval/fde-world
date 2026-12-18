@@ -380,6 +380,7 @@ hidden:
       8 business days, is where most chase calls come from.
     good_adjustment: Change the baseline on the card to 3 business days and keep the 4-hour target. Add the share
       of status questions waiting more than 1 business day as a second number, since the tail drives calls.
+    card_re: '\b3 (business |working )?days|three (business |working )?days|median[^.]{0,30}\b3\b|1 business day|one business day|8 business days|slow tail|the tail'
     tests:
     - DC1
     - EV3

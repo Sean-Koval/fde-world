@@ -9,7 +9,7 @@ import { groundGap } from '../core/grounding.js';
 import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
-import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries } from '../core/round-state.js';
+import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries, cardEdits } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
 import { speech, readMs } from '../hud/speech.js';
 import { world } from '../world/state.js';
@@ -302,7 +302,7 @@ async function lockProblem(C) {
     fieldErr(C, '#f_problem', "Say what the customer needs, not what you'd build. Leave the technology out of the problem statement.");
     return;
   }
-  C.R.locks.problem = C.R.act; C.dockEnable(0, false);
+  C.R.locks.problem = C.R.act; C.R.problemAtLock = JSON.parse(JSON.stringify(p)); C.dockEnable(0, false);
   await stampOn(C, card, true);
   const r = storeReact(C, 'problem', cardReaction(C.sc, C.R, 'problem'));
   const news = fireShifts(C.sc, C.R, 'framing');
@@ -317,7 +317,8 @@ function boardHTML(pl) {
 }
 export function scrPlan(C) {
   const sc = C.sc, R = C.R, pl = R.plan;
-  const news = shiftsFor(sc, R, ['framing']).map(x => memo(C, x)).join('');
+  const fnews = shiftsFor(sc, R, ['framing']), edits = cardEdits(R);
+  const news = fnews.map(x => memo(C, x)).join('') + (fnews.length ? `<div class="row" style="margin:2px 0 10px;align-items:center;gap:8px"><button class="btn ghost sm" id="editCard">Update the problem card</button>${edits ? '<span class="mute" style="font-size:13px">Card updated after the news.</span>' : ''}</div>` : '');
   const cb = sc.curveball;
   const parts = pl.parts.map((v, k) => `<div class="part"><label class="sr" for="pp${k}">Plan part ${k + 1}</label><input id="pp${k}" data-p="${k}" value="${esc(v)}" placeholder="Part ${k + 1}" autocomplete="off">
     <span class="seg" role="radiogroup" aria-label="Part ${k + 1} status">${ST.map(s => `<button type="button" role="radio" aria-checked="${pl.st[k] === s}" data-s="${k}" data-v="${s}" class="${pl.st[k] === s ? 'on' : ''}">${s}</button>`).join('')}</span></div>`).join('');
@@ -335,10 +336,31 @@ export function scrPlan(C) {
   bindFields(C, pl);
   bindFill(C, k => { const s = sc.samples.plan; if (k === 'strong') { pl.parts = [...s.parts, '', '', '', '', ''].slice(0, 5); pl.st = [...s.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); pl.slice = s.slice; pl.exit = s.exit; } else { pl.parts = ['Build the full solution', 'Launch to everyone', '', '', '']; pl.st = ['Now', 'Now', 'Now', 'Now', 'Now']; pl.slice = 'Everything at once'; pl.exit = 'It works'; } });
   const fc = $('#fireC', C.main); if (fc) fc.onclick = () => fireCurve(C);
+  const ec = $('#editCard', C.main); if (ec) ec.onclick = () => editCard(C);
   queueNews(C, shiftsFor(sc, R, ['framing']));
   if (R.curve === 1) queueCurve(C);
   if (planParts(R) >= 2) setTimeout(() => maybeCurve(C), 0);
   C.dock([{ label: 'Lock the plan', fn: () => lockPlan(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
+}
+// News that lands after the problem card locks (a corrected figure) can be answered on the card: the plan screen reopens it.
+// The card is a copy until Save, the technology-in-the-problem rule still holds, and no refusal is counted here.
+export function editCard(C) {
+  const R = C.R, sc = C.sc, draft = JSON.parse(JSON.stringify(R.problem || {}));
+  const news = shiftsFor(sc, R, ['framing']).map(x => `<p class="mute" style="font-size:13px;margin:0 0 6px"><b>${esc(firstName(person(sc, x.holder).name))}:</b> ${esc(x.text)}</p>`).join('');
+  C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Update the problem card" style="max-width:560px;max-height:88vh;overflow:auto">
+    <div class="tag">Problem card · after the news</div><h1>Update the problem card</h1>${news}
+    ${PF.map(f => fieldHTML(draft, ...f)).join('')}<div id="eerr"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="ecSave">Save the card</button><button class="btn ghost" id="ecCancel">Cancel</button></div></div>`, ov => {
+    $$('[data-k]', ov).forEach(el => el.addEventListener('input', () => { draft[el.dataset.k] = el.value; }));
+    $('#ecCancel', ov).onclick = () => C.closeOverlay();
+    $('#ecSave', ov).onclick = () => {
+      const err = $('#eerr', ov);
+      if (!String(draft.problem || '').trim() || !String(draft.metric || '').trim()) { err.innerHTML = '<p class="err" role="alert">The card needs a problem statement and a metric.</p>'; return; }
+      if (techProblem(draft.problem)) { sfx('fail'); err.innerHTML = "<p class=\"err\" role=\"alert\">Say what the customer needs, not what you'd build. Leave the technology out of the problem statement.</p>"; return; }
+      R.problem = draft; R.cardEdits = (R.cardEdits || 0) + 1; C.save(); C.closeOverlay(); sfx('click'); C.toast('Problem card updated'); C.render();
+    };
+    const f = $('#f_base', ov); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }, true);
 }
 const memo = (C, x) => { const p = person(C.sc, x.holder); return `<div class="memo">${por(C, x.holder, 'worried')}<div class="from">News from ${esc(p.name)}, ${esc(p.role)}</div>${esc(x.text)}</div>`.replace('<img class="por ', '<img style="float:left;margin:0 8px 4px 0;width:40px;height:40px" class="por '); };
 export function maybeCurve(C) { if (C.R && !C.R.curve && curveOn(C.sc, SET) && planParts(C.R) >= 2) fireCurve(C); }

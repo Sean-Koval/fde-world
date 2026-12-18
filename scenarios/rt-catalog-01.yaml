@@ -317,6 +317,34 @@ hidden:
     teammate_probe: Which of the 90,000 can a shopper buy on Monday, and who checked the children's ones?
     recovery_re: (stage|staging)[^.]{0,60}(feed|items|listings)|(hold|held)[^.]{0,40}(children|kids|certificat)|(don'?t|not|never|no)[^.]{0,20}overwrit|by sales first|batch[^.]{0,40}(week|bulk|not (through )?the live)
     blocked_re: (model|agent)[^.]{0,30}infer[^.]{0,30}(age|certificat|safety)|(all|every)[^.]{0,30}(through|on) the live (path|pipeline)
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: hugo
+    text: 'Hugo: "Celeste just signed Kestrel Home, so in March we take on their 6,000 suppliers and updates go from about
+      180,000 a day to about 1.8 million. And last Tuesday the nightly batch timed out halfway, our retry reran the whole
+      file, and 40,000 listings were published twice."'
+    tests:
+    - SD5
+    - DC4
+    good_recovery: Make every write idempotent. Key each staged change on the listing id and a hash of its content, so
+      a retry skips work already done and nothing publishes twice. Feed the batch through a queue with a rate limit and
+      checkpoints so a timeout resumes where it stopped, keep price and stock on their own path, and redo the cost math
+      at ten times the updates.
+    ripple: Most of the new updates will be price and stock, so if the diff holds, the model bill grows far less than
+      tenfold. The overnight window may stop fitting, so the category step needs its own capacity check, and the eval
+      set needs Kestrel listings before their feed goes live.
+    weak_recoveries:
+    - plan: Buy a bigger batch quota and rerun the whole file whenever a job fails.
+      why: A rerun publishes the half that already went out a second time, which is the bug Hugo just described, and
+        at ten times the volume it wastes ten times the tokens.
+    - plan: Drop the diff and send every update through the model so the pipeline is simpler to scale.
+      why: Price and stock would wait on the model, and the bill would grow with every update instead of with the
+        content changes.
+    teammate_probe: The nightly job dies at 3 AM with 900,000 updates done. What happens when it restarts, and how do
+      you know nothing went out twice?
+    recovery_re: idempot\w*|dedup\w*|(content|change) hash|hash of (the|each|its)|exactly.once|checkpoint\w*|resum\w*[^.]{0,30}(where|from)|(retry|retries|rerun|restart\w*)[^.]{0,50}\b(skips?|never|no double|not twice|only once)\b|rate.?limit|backpressure
+    blocked_re: (rerun|re-run|replay)[^.]{0,20}(the )?(whole|entire|full) (file|feed|batch)|(drop|remove|skip) the diff|every update[^.]{0,30}(through|to) the model
   hint: Celeste watches the conversion numbers. Ask her where she thinks shoppers are lost.
   executive:
     role: Chief Operating Officer

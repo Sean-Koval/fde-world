@@ -192,6 +192,20 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   await dock(page, 0); await waitScr(page, 'plan');
   await checkReact(page, sid, kind, 'problem', shots && `${shots}-3b-react-problem`);
   await ackNews(page);
+  // News after the problem card locks: the plan screen reopens the card. Strong fixes the baseline; weak leaves it.
+  if ((sc.shifts || []).some(x => x.phase === 'framing')) {
+    check(!!(await page.$('#round #editCard')), `${sid} ${kind}: plan screen offers "Update the problem card" after the news`);
+    if (kind === 'strong') {
+      await click(page, '#editCard'); await page.waitForSelector('#round #ecSave', { timeout: 3000 });
+      await setVal(page, '#f_problem', 'An AI agent that does everything.'); await click(page, '#ecSave'); await sleep(50);
+      const refusedEdit = await page.evaluate(() => !!document.querySelector('#round #eerr .err') && !window.__round.R.cardEdits);
+      check(refusedEdit, `${sid} strong: a technology problem statement is refused on the reopened card too`);
+      await setVal(page, '#f_problem', sc.samples.problem_strong.problem);
+      await setVal(page, '#f_base', sc.samples.problem_strong.base + ' (after the correction)'); await click(page, '#ecSave'); await sleep(80);
+      const ed = await page.evaluate(() => ({ n: window.__round.R.cardEdits, base: window.__round.R.problem.base, open: !!document.querySelector('#round #ecSave'), note: (document.querySelector('#round #card') || document.body).parentElement.innerText.includes('Card updated after the news') }));
+      check(ed.n === 1 && /after the correction/.test(ed.base) && !ed.open && ed.note, `${sid} strong: the reopened card saves (${ed.n} edit, note ${ed.note})`);
+    }
+  }
   await click(page, `[data-fill="${kind}"]`);
   await page.waitForSelector('#round #gotit', { timeout: 5000 });
   { const f = sc.curveball.from, lt = await page.evaluate(() => { const e = document.querySelector('#round .letter'); return e ? e.innerText : ''; });
