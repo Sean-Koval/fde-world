@@ -1,26 +1,31 @@
-// The city, designed in code. 72 x 55 tiles of 16 px. A 3x3 grid of blocks cut by three east-west roads and
-// two north-south roads; the centre block is the plaza with the player's HQ and a fountain.
+// The city, designed in code. 72 x 55 tiles of 16 px. A 3x3 grid of blocks cut by three east-west promenades and
+// two north-south promenades (car-free; the old roads); the centre block is the plaza with the player's HQ and a fountain.
 //
 //   cols 0-1 / 70-71 and rows 0-1 / 53-54: tree border
 //   blocks:  A = cols 2-19   B = cols 27-44   C = cols 52-69
 //   zones:   1 = rows 2-10   2 = rows 18-29   3 = rows 37-46   (buildings stand on the bottom row of a zone and face south)
-//   roads:   rows 13-15, 32-34, 49-51 (east-west); cols 22-24, 47-49 (north-south); 2-tile sidewalks on both sides
+//   promenades: rows 11-17, 30-36, 47-52 (east-west); cols 20-26, 45-51 (north-south). Each is a walking lane, a
+//   furniture zone, a planting strip, a furniture zone and a walking lane; see "promenades" in buildCity.
+//   tram: one loop of rails round the plaza block (row 15, col 47, row 32, col 24) with four stops.
 //
 //   +----------------------+---------------------+----------------------+
 //   | A1 Financial  F  F   | B1 Civic  CIV LEARN | C1 Healthcare  H  H  |
-//   |======================#=====================#======================|  road 13-15
+//   |======================#=====================#======================|  promenade 11-17
 //   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H  H  |
-//   |======================#=====================#======================|  road 32-34
+//   |======================#=====================#======================|  promenade 30-36
 //   | A3 Insurance  I  I   | B3 Insurance  I  I  | C3 Legal       L  L  |
-//   |======================#=====================#======================|  road 48-50
+//   |======================#=====================#======================|  promenade 47-52
 //   +----------------------+---------------------+----------------------+
+//   (# = a small square where two promenades meet)
 //
-// Tile legend (names from the art contract): grass, grass_lush, grass_flowers, grass_dark (border), sidewalk* (edges,
-// curb ramps, tree pits), road* (curbs, stop lines), crosswalk_*, plaza, plaza_trim, path, water* (coping), hedge.
+// Tile legend (names from the art contract): grass, grass_lush (also the planting strips), grass_flowers,
+// grass_dark (border), sidewalk* (walking lanes, mid-block walks), plaza (promenade middles, squares, the plaza),
+// plaza_trim, path, water* (coping), hedge. The road, crosswalk and curb tiles are no longer used in the city.
 // Solid tiles: water*, hedge, fence_h, fence_v.
 //
-// Walking: paved mid-block walks cut between twin buildings, the park paths join the sidewalks at both ends, and
-// the plaza opens to the curb on all four sides, so any door reaches any other along sidewalks and crossings.
+// Walking: paved mid-block walks cut between twin buildings, the park paths join the walking lanes at both ends,
+// and the plaza opens to the promenades on all four sides, so any door reaches any other on foot.
+// tests/world/walkways.test.mjs checks the walking lanes, crossings, squares, doors and rails.
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 
@@ -46,10 +51,10 @@ const DECOR_SLOTS = [];
 export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
   { name: 'Financial District', vertical: 'financial services', x: 17, y: 18, color: '#f2c14e' },
-  { name: 'Health Row', vertical: 'healthcare', x: 50, y: 18, color: '#6fd0c4' },
+  { name: 'Health Row', vertical: 'healthcare', x: 52, y: 18, color: '#6fd0c4' },
   { name: 'Insurance Quarter', vertical: 'insurance', x: 17, y: 37, color: '#e8866b' },
-  { name: 'Legal Lane', vertical: 'legal', x: 50, y: 37, color: '#b49ae8' },
-  { name: 'Civic Center', vertical: 'public sector', x: 27, y: 12, color: '#7fa8e8' },
+  { name: 'Legal Lane', vertical: 'legal', x: 52, y: 37, color: '#b49ae8' },
+  { name: 'Civic Center', vertical: 'public sector', x: 28, y: 13, color: '#7fa8e8' },
 ];
 
 function slotCenterX(block, idx) { return (BLOCKS[block] + 4.5 + idx * 9) * T; }
@@ -99,47 +104,58 @@ export function buildCity(companies) {
 
   const isRoadRow = (y) => ROAD_ROWS.some(r => y >= r && y <= r + 2);
   const isRoadCol = (x) => ROAD_COLS.some(c => x >= c && x <= c + 2);
-  const sideRows = new Set(); for (const r of ROAD_ROWS) { sideRows.add(r - 2); sideRows.add(r - 1); for (const k of [r + 3, r + 4]) if (k <= H - 3) sideRows.add(k); }
-  const sideCols = new Set(); for (const c of ROAD_COLS) { sideCols.add(c - 2); sideCols.add(c - 1); sideCols.add(c + 3); sideCols.add(c + 4); }
-  const yTop = ROAD_ROWS[0] - 2, yBot = Math.max(...sideRows);
 
-  // sidewalks
-  for (const y of sideRows) for (let x = 2; x < W - 2; x++) set(x, y, 'sidewalk');
-  for (const x of sideCols) for (let y = yTop; y <= yBot; y++) set(x, y, 'sidewalk');
+  // ---------------- promenades
+  // There are no cars. Every former road is a promenade, laid out the same way along its whole length
+  // (offsets from the old road's first row or column k, north or west side first):
+  //   k-2, k-1  walking lane     plain paving next to the buildings; nothing ever stands on it
+  //   k         furniture zone   lamps, benches, bins, bike racks, cafe tables, stalls (or the tram rails)
+  //   k+1       planting strip   a grass median with trees and lamps, cut at every crossing (or a tram platform)
+  //   k+2       furniture zone   (or the tram rails)
+  //   k+3, k+4  walking lane
+  // Where two promenades meet there is a small square: the walking lanes run round its edge and a feature
+  // (a tree ring, flower beds, a mosaic or a fountain) stands in the middle. Out past the buildings the middle
+  // three tiles run on to the map's edge as clear gateways (north to the Spire, east to the Yard).
+  const proms = [
+    ...ROAD_ROWS.map(r => ({ axis: 'h', at: r, from: 2, to: W - 3 })),
+    ...ROAD_COLS.map(c => ({ axis: 'v', at: c, from: ROAD_ROWS[0] - 2, to: H - 3 })),
+  ];
+  const xy = (p, pos, off) => (p.axis === 'h' ? [pos, p.at + off] : [p.at + off, pos]);
+  for (const p of proms) p.lanes = [-2, -1, 3, 4].filter(o => p.axis === 'v' || p.at + o <= H - 3);
+  const squares = [];
+  for (const r of ROAD_ROWS) for (const c of ROAD_COLS) squares.push({ x0: c - 2, y0: r - 2, x1: c + 4, y1: Math.min(r + 4, H - 3), cx: c + 1, cy: r + 1, r, c });
+  const squareAt = (x, y) => squares.find(s => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
+  // the middle three tiles are paved right out to the edge of the map; the walking lanes go over them in the squares
+  for (const r of ROAD_ROWS) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) set(x, r + k, 'plaza');
+  for (const c of ROAD_COLS) for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) set(c + k, y, 'plaza');
+  for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) for (const o of p.lanes) set(...xy(p, pos, o), 'sidewalk');
+
+  // ---------------- the tram: one loop of rails round the plaza block, on the plaza side of each promenade
+  const LOOP = { x0: ROAD_COLS[0] + 2, y0: ROAD_ROWS[0] + 2, x1: ROAD_COLS[1], y1: ROAD_ROWS[1] };
+  const rails = [];
+  for (let x = LOOP.x0; x <= LOOP.x1; x++) rails.push([x, LOOP.y0], [x, LOOP.y1]);
+  for (let y = LOOP.y0 + 1; y < LOOP.y1; y++) rails.push([LOOP.x0, y], [LOOP.x1, y]);
+  const railSet = new Set(rails.map(([x, y]) => y * W + x));
+  // stops: a platform takes the place of the planting strip beside the rails, with a shelter on it.
+  // Listed clockwise; the south-east one is where a line to Harbor Park will start.
+  const STOPS = [
+    { id: 'civic', name: 'Civic Center', prom: 'h' + ROAD_ROWS[0], from: 33, to: 37, shelter: 34.5 },
+    { id: 'harbor', name: 'Harbor Park line', prom: 'v' + ROAD_COLS[1], from: 27, to: 29, shelter: 28 },
+    { id: 'insurance', name: 'Insurance Quarter', prom: 'h' + ROAD_ROWS[1], from: 29, to: 33, shelter: 31 },
+    { id: 'financial', name: 'Financial District', prom: 'v' + ROAD_COLS[0], from: 21, to: 25, shelter: 23 }, // shelter: middle tile
+  ];
+
+  // ---------------- parks, mid-block walks and plaza (laid before the planting strips, which open where they join)
   // plaza (centre block) with trim
   fill(27, 18, 44, 29, 'plaza');
   for (let x = 27; x <= 44; x++) { set(x, 18, 'plaza_trim'); set(x, 29, 'plaza_trim'); }
   for (let y = 18; y <= 29; y++) { set(27, y, 'plaza_trim'); set(44, y, 'plaza_trim'); }
-  // roads
-  for (const r of ROAD_ROWS) for (let x = 0; x < W; x++) { set(x, r, 'road_curb_n'); set(x, r + 1, 'road_line_h'); set(x, r + 2, 'road_curb_s'); }
-  for (const c of ROAD_COLS) for (let y = 0; y < H; y++) {
-    if (isRoadRow(y)) { for (let k = 0; k < 3; k++) set(c + k, y, 'road'); continue; }
-    set(c, y, 'road_curb_w'); set(c + 1, y, 'road_line_v'); set(c + 2, y, 'road_curb_e');
-  }
-  // crosswalks: horizontal roads at the vertical sidewalks; vertical roads at the horizontal sidewalks
-  const crosswalks = [];
-  for (const r of ROAD_ROWS) for (const c of ROAD_COLS) for (const cx of [c - 2, c + 3]) {
-    for (let y = r; y <= r + 2; y++) { set(cx, y, 'crosswalk_h'); set(cx + 1, y, 'crosswalk_h'); }
-    crosswalks.push({ x: cx * T, y: r * T, w: 2 * T, h: 3 * T, axis: 'h' });
-  }
-  for (const c of ROAD_COLS) for (const y of [...sideRows].sort((a, b) => a - b)) {
-    if (y < yTop || y > yBot) continue;
-    for (let k = 0; k < 3; k++) set(c + k, y, 'crosswalk_v');
-  }
-  for (const c of ROAD_COLS) {
-    const rows = [...sideRows].filter(y => y >= yTop && y <= yBot).sort((a, b) => a - b);
-    for (let i = 0; i < rows.length; i++) {
-      const y0 = rows[i]; let y1 = y0; while (rows.includes(y1 + 1)) { y1++; i++; }
-      crosswalks.push({ x: c * T, y: y0 * T, w: 3 * T, h: (y1 - y0 + 1) * T, axis: 'v' });
-    }
-  }
-  // ---------------- parks, mid-block walks and plaza entrances (laid before the sidewalk edges are cut)
-  // Financial park (A2): a gravel walk behind the banks, joined to the sidewalk at both ends and by a cut-through,
-  // so it makes a loop with the street.
+  // Financial park (A2): a gravel walk behind the banks, joined to the walking lane at both ends and by a
+  // cut-through, so it makes a loop with the street.
   for (let x = 3; x <= 19; x++) set(x, 20, 'path');
   for (const x of [3, 11]) for (let y = 18; y <= 19; y++) set(x, y, 'path');
   // Mid-block walks: where two buildings in a block leave a gap of two tiles or more, a paved walk runs through the
-  // block from the sidewalk behind it to the sidewalk in front, so you can cut between streets on foot.
+  // block from the promenade behind it to the promenade in front, so you can cut between streets on foot.
   const walkways = [];
   for (const [zone, y0, y1] of [[2, 18, 29], [3, 37, 46]]) for (const [bk, x0] of Object.entries(BLOCKS)) {
     if (bk === 'B' && zone === 2) continue; // the plaza
@@ -159,21 +175,94 @@ export function buildCity(companies) {
   for (let y = 18; y <= 21; y++) set(53, y, 'path');
   for (let x = 52; x <= pondEast + 1; x++) if (g[21][x].startsWith('grass')) set(x, 21, 'path');
   if (!cWalk) for (let y = 18; y <= 20; y++) set(pondEast + 1, y, 'path');
-  // Plaza entrances: the flagstones run out through a gap in the granite trim to the curb on all four sides.
+  // Plaza entrances: the flagstones run out through a gap in the granite trim to the walking lane on all four sides.
   const plazaGates = [[38, 16, 40, 18], [38, 29, 40, 31], [44, 24, 46, 26], [25, 26, 27, 28]];
   for (const [x0, y0, x1, y1] of plazaGates) fill(x0, y0, x1, y1, 'plaza');
 
-  // sidewalk edges against grass and water; curb ramps with tactile strips where a sidewalk meets a crosswalk
+  // ---------------- planting strips, crossings and furniture slots
+  // Along each promenade, a position is a crossing (planting strip open, nothing in the furniture zones either)
+  // in front of every door, wherever a walk, path or plaza entrance joins the walking lane, in the squares, out at
+  // the gateways, and at least every seventh tile. The rest of the strip is planted.
+  const doorCols = new Map(); // promenade row -> door columns facing it
+  for (const lot of lots) {
+    const b = lotBoxes(lot); if (!b) continue;
+    const row = Math.round(lot.bottom / T) + 2;
+    if (!doorCols.has(row)) doorCols.set(row, []);
+    doorCols.get(row).push(Math.floor((b.apron.x + b.apron.w / 2) / T));
+  }
+  const JOIN = (n) => !!n && (n.startsWith('sidewalk') || n === 'path' || n === 'plaza');
+  const stopOf = (p) => STOPS.find(s => s.prom === p.axis + p.at);
+  for (const p of proms) {
+    p.id = p.axis + p.at;
+    const lo = Math.min(...p.lanes), hi = Math.max(...p.lanes);
+    const open = new Map();
+    const stop = stopOf(p);
+    for (let pos = p.from; pos <= p.to; pos++) {
+      const [mx, my] = xy(p, pos, 1);
+      let o = !!squareAt(mx, my);
+      if (p.axis === 'h' && (pos < 6 || pos > W - 7)) o = true; // gateway: clear right out to the edge
+      const a = g[xy(p, pos, lo - 1)[1]]?.[xy(p, pos, lo - 1)[0]], b2 = g[xy(p, pos, hi + 1)[1]]?.[xy(p, pos, hi + 1)[0]];
+      if (JOIN(a) || JOIN(b2)) o = true;
+      if (p.axis === 'h' && (doorCols.get(p.at) || []).some(dc => Math.abs(dc - pos) <= 1)) o = true; // a door: three tiles open
+      if (stop && pos >= stop.from && pos <= stop.to) o = false;
+      open.set(pos, o);
+    }
+    // keep planted runs short enough that you never walk far to cross
+    const runs = [];
+    for (let pos = p.from; pos <= p.to; pos++) {
+      if (open.get(pos)) continue;
+      const a = pos; while (pos + 1 <= p.to && !open.get(pos + 1)) pos++;
+      runs.push([a, pos]);
+    }
+    const split = [];
+    const cut = ([a, b]) => {
+      if (stop && a <= stop.from && b >= stop.to) { // the platform stays whole; cut either side of it
+        if (stop.from - 2 >= a) cut([a, stop.from - 2]); else for (let k = a; k < stop.from; k++) open.set(k, true);
+        split.push([stop.from, stop.to]);
+        if (stop.to + 2 <= b) cut([stop.to + 2, b]); else for (let k = stop.to + 1; k <= b; k++) open.set(k, true);
+        if (stop.from - 1 >= a) open.set(stop.from - 1, true);
+        if (stop.to + 1 <= b) open.set(stop.to + 1, true);
+        return;
+      }
+      const n = b - a + 1;
+      if (n <= 6) { split.push([a, b]); return; }
+      const m = a + Math.floor((n - 2) / 2);
+      open.set(m, true); open.set(m + 1, true);
+      cut([a, m - 1]); cut([m + 2, b]);
+    };
+    runs.forEach(cut);
+    p.runs = split.sort((u, v) => u[0] - v[0]);
+    p.open = open;
+    p.rails = [0, 2].filter(o => { const [x, y] = xy(p, Math.round((p.from + p.to) / 2), o); return railSet.has(y * W + x); });
+    p.railSpan = p.rails.length ? [p.axis === 'h' ? LOOP.x0 : LOOP.y0, p.axis === 'h' ? LOOP.x1 : LOOP.y1] : null;
+    for (const [a, b] of p.runs) for (let pos = a; pos <= b; pos++) {
+      if (stop && pos >= stop.from && pos <= stop.to) continue; // platform paving
+      set(...xy(p, pos, 1), 'grass_lush');
+    }
+  }
+  const tramStops = STOPS.map(s => {
+    const p = proms.find(q => q.id === s.prom);
+    const railOff = p.rails[0];
+    const mid = (s.from + s.to) / 2;
+    const [px, py] = xy(p, s.shelter, 1), [rx, ry] = xy(p, mid, railOff);
+    return {
+      id: s.id, name: s.name, axis: p.axis,
+      x: Math.round(px), y: Math.round(py), // the platform's middle tile
+      platform: p.axis === 'h' ? { x0: s.from, x1: s.to, y0: p.at + 1, y1: p.at + 1 } : { x0: p.at + 1, x1: p.at + 1, y0: s.from, y1: s.to },
+      shelter: p.axis === 'h' ? { x: px * T + 8, y: py * T + 14 } : { x: px * T + 8, y: Math.floor(s.shelter - 1) * T + 12 + PROP_META.tram_stop_v.a[1] * PROP_META.tram_stop_v.h - PROP_META.tram_stop_v.c[1] },
+      rail: { x: rx * T + 8, y: ry * T + 8 }, // where the middle of the tram stands when it stops
+      side: railOff > 1 ? 1 : -1, // which side of the platform the rails are on
+    };
+  });
+
+  // sidewalk edges against grass and water
   const soft = (x, y) => { const n = g[y]?.[x]; return !n || n.startsWith('grass') || n.startsWith('water') || n === 'hedge'; };
-  const xing = (x, y) => !!g[y]?.[x]?.startsWith('crosswalk');
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (g[y][x] !== 'sidewalk') continue;
     const n = soft(x, y - 1), s = soft(x, y + 1), e = soft(x + 1, y), w = soft(x - 1, y);
-    let t = 'sidewalk', edge = '';
+    let t = 'sidewalk';
     if (n && e) t = 'sidewalk_corner_ne'; else if (n && w) t = 'sidewalk_corner_nw'; else if (s && e) t = 'sidewalk_corner_se'; else if (s && w) t = 'sidewalk_corner_sw';
-    else if (n) { t = 'sidewalk_edge_n'; edge = 'n'; } else if (s) { t = 'sidewalk_edge_s'; edge = 's'; } else if (e) { t = 'sidewalk_edge_e'; edge = 'e'; } else if (w) { t = 'sidewalk_edge_w'; edge = 'w'; }
-    const ramp = [xing(x, y - 1) && 'n', xing(x, y + 1) && 's', xing(x + 1, y) && 'e', xing(x - 1, y) && 'w'].filter(Boolean).join('');
-    if (ramp && ramp.length <= 2 && ramp !== 'ns' && ramp !== 'ew' && (t === 'sidewalk' || edge)) t = 'sidewalk_ramp_' + ramp + (edge ? '_edge_' + edge : '');
+    else if (n) t = 'sidewalk_edge_n'; else if (s) t = 'sidewalk_edge_s'; else if (e) t = 'sidewalk_edge_e'; else if (w) t = 'sidewalk_edge_w';
     g[y][x] = t;
   }
   // pond coping
@@ -183,40 +272,26 @@ export function buildCity(companies) {
     const sides = [dry(x, y - 1) && 'n', dry(x, y + 1) && 's', dry(x + 1, y) && 'e', dry(x - 1, y) && 'w'].filter(Boolean).join('');
     if (sides) g[y][x] = 'water_' + sides;
   }
-  // stop lines on the approach lane just before each crosswalk into an intersection (traffic drives on the right)
-  for (const r of ROAD_ROWS) for (const c of ROAD_COLS) {
-    if (g[r][c + 5] === 'road_curb_n') g[r][c + 5] = 'road_stop_n_w';           // westbound, top lane
-    if (g[r + 2][c - 3] === 'road_curb_s') g[r + 2][c - 3] = 'road_stop_s_e';   // eastbound, bottom lane
-    let y = r - 1; while (g[y]?.[c]?.startsWith('crosswalk')) y--;
-    if (g[y]?.[c] === 'road_curb_w') g[y][c] = 'road_stop_w_s';                  // southbound, left lane
-    y = r + 3; while (g[y]?.[c + 2]?.startsWith('crosswalk')) y++;
-    if (g[y]?.[c + 2] === 'road_curb_e') g[y][c + 2] = 'road_stop_e_n';          // northbound, right lane
-  }
 
   // ---------------- props
   // Every prop goes through place(), which checks it against what is already there (see makePlacer below):
-  // no two pieces of street furniture overlap, nothing stands on a road, a crosswalk, a sidewalk corner, a
-  // building or in front of a door, and nothing cuts the pedestrian network in two. A spot that clashes is
-  // nudged along the sidewalk; if no nearby spot works the prop is dropped (listed in city.dropped).
+  // no two pieces of street furniture overlap, nothing stands on a walking lane, a crossing, a building or in front
+  // of a door, and nothing cuts the pedestrian network in two. A spot that clashes is nudged a little; if no nearby
+  // spot works the prop is dropped (listed in city.dropped).
   const pl = makePlacer(g, lots);
-  // nothing stands on the walks, the plaza entrances or the sidewalk tiles where the walks come out
+  // the walking lanes, the crossings and the walks stay clear of everything
+  const lanes = new Set(), crossings = new Set();
+  for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) {
+    for (const o of p.lanes) { const [x, y] = xy(p, pos, o); lanes.add(y * W + x); }
+    if (p.open.get(pos) && !squareAt(...xy(p, pos, 1))) for (const o of [0, 1, 2]) { const [x, y] = xy(p, pos, o); crossings.add(y * W + x); }
+  }
+  for (const i of lanes) pl.forbid(i);
+  for (const i of crossings) pl.forbid(i);
+  for (const i of railSet) pl.forbid(i);
   for (const w of walkways) pl.avoid({ x: w.x, y: w.y - T, w: w.w, h: w.h + 2 * T });
   for (const [x0, y0, x1, y1] of plazaGates) pl.avoid({ x: x0 * T, y: y0 * T, w: (x1 - x0 + 1) * T, h: (y1 - y0 + 1) * T });
-  const along = [[0, 0], [16, 0], [-16, 0], [32, 0], [-32, 0], [48, 0], [-48, 0]];
-  const near = [[0, 0], [16, 0], [-16, 0], [32, 0], [-32, 0]];
-  const down = [[0, 0], [0, 16], [0, -16], [0, 32], [0, -32], [0, 48], [0, -48]];
   const around = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [-16, 0], [0, 16], [0, -16], [16, 16], [-16, 16], [16, -16], [-16, -16]];
-  const place = (name, x, y, nudges = along, extra = {}) => pl.place(name, x, y, nudges, extra);
-  // a street tree stands in a square pit cut into the curb row of the sidewalk
-  const streetTree = (x, y, nudges = near) => {
-    if (!pl.place('tree_round', x, y, nudges, { street: true })) return false;
-    const p = pl.props[pl.props.length - 1], tx = Math.floor(p.x / T), ty = Math.floor((p.y - 2) / T);
-    if (g[ty]?.[tx] === 'sidewalk') g[ty][tx] = 'sidewalk_pit';
-    return true;
-  };
-  const curbN = (r) => (r - 1) * T + 14, curbS = (r) => (r + 3) * T + 15;
-  const treeN = (r) => (r - 1) * T + 12, treeS = (r) => (r + 3) * T + 12;
-  const hasSouth = (r) => r + 4 <= H - 3;
+  const place = (name, x, y, nudges = [[0, 0]], extra = {}) => pl.place(name, x, y, nudges, extra);
 
   // plaza first: it is laid out by hand and everything else fits round it
   place('fountain', 39 * T + 8, 25 * T + 8, around, { anim: true });
@@ -227,40 +302,106 @@ export function buildCity(companies) {
   place('lamp', 36 * T, 26 * T + 12, around, { lamp: true }); place('lamp', 42 * T + 8, 26 * T + 12, around, { lamp: true });
   place('coffee_cart', 42 * T, 20 * T + 12, around);
   place('planter', 30 * T + 8, 28 * T + 14, around); place('planter', 34 * T + 8, 28 * T + 14, around);
-  // bus stops
-  place('bus_stop', 33 * T, 36 * T + 14); place('bus_stop', 57 * T + 8, 17 * T + 14);
-  // Street furniture keeps a steady rhythm along the curb row (the back row, where people walk and doors open,
-  // stays clear): one lamp about every nine tiles, staggered against the far side of the street, with street trees
-  // in pits between them and a bench, bin, hydrant or mailbox in the gaps. Relative to a block (k = 0..17, doors
-  // at about 4.5 and 13.5):
-  //   building side: lamp 1, hydrant 6 (or none), tree 8 (only where no walk runs between the buildings), lamp 10, bench 16
-  //   open side:     tree 2, lamp 5, bench 7 + bin, tree 10, hydrant or mailbox 12, lamp 14, tree 17
-  const mailboxAt = new Set(['13:A', '32:C', '49:B', '13:C', '32:A']);
-  const walkAt = (x0, r) => walkways.some(w => w.x >= x0 * T && w.x < (x0 + 18) * T && Math.abs((w.y + w.h) / T - (r - 2)) <= 1);
-  ROAD_ROWS.forEach((r, ri) => Object.entries(BLOCKS).forEach(([bk, x0], si) => {
-    const at = (k) => (x0 + k) * T + 8;
-    const hydrantNorth = (ri + si) % 2 === 0 || !hasSouth(r);
-    for (const k of [1, 10]) place('lamp', at(k), curbN(r), along, { lamp: true });
-    if (hydrantNorth) place('hydrant', at(6), curbN(r));
-    if (!walkAt(x0, r)) streetTree(at(8), treeN(r), [[0, 0], [16, 0], [-16, 0]]);
-    place('bench', (x0 + 16) * T + 8, curbN(r) - 1, [[0, 0], [-8, 0], [-16, 0], [8, 0]]);
-    if (!hasSouth(r)) { if (mailboxAt.has(`${r}:${bk}`)) place('mailbox', (x0 + 9) * T + 14, curbN(r), [[0, 0], [2, 0], [-2, 0], [-16, 0], [16, 0]]); return; }
-    for (const k of [5, 14]) place('lamp', at(k), curbS(r), along, { lamp: true });
-    if (place('bench', (x0 + 7) * T + 8, curbS(r) - 1, [[0, 0], [8, 0], [-8, 0]])) place('bin', (x0 + 8) * T + 14, curbS(r), [[0, 0], [4, 0]]);
-    for (const k of [2, 10, 17]) streetTree(at(k), treeS(r));
-    if (!hydrantNorth) place('hydrant', at(12), curbS(r));
-    else if (mailboxAt.has(`${r}:${bk}`)) place('mailbox', at(12), curbS(r));
-  }));
-  // and down both sides of the north-south roads: lamps alternate sides every four tiles, trees fill the other side
-  for (const c of ROAD_COLS) for (const [y0, y1] of [[18, 29], [37, 46]]) {
-    const xs = [(c - 1) * T + 8, (c + 3) * T + 8];
-    for (let y = y0 + 1, i = 0; y <= y1; y += 4, i++) {
-      place('lamp', xs[i % 2] + (i % 2 ? -2 : 2), y * T + 14, down, { lamp: true });
-      streetTree(xs[(i + 1) % 2], y * T + 12, [[0, 0], [0, 16], [0, -16]]);
+
+  // tram stops: a shelter on each platform
+  for (const s of tramStops) place(s.axis === 'h' ? 'tram_stop' : 'tram_stop_v', s.shelter.x, s.shelter.y, [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]], { stop: s.id });
+  for (const s of tramStops) { const pf = s.platform; place('bin', pf.x0 * T + 8, (s.axis === 'h' ? pf.y0 : pf.y1) * T + 13, [[0, 0], [0, -3]]); }
+
+  // squares: a feature in the middle, clear of the walking lanes round the edge and of the tram's corner
+  const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'fountain', 'fountain'];
+  squares.forEach((s, i) => {
+    s.feature = FEATURE[i];
+    const railCorner = rails.find(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2);
+    // the free 2x2 (or 3x3) of the square's middle, away from the rails
+    let fx = s.cx, fy = s.cy;
+    if (railCorner) { fx = railCorner[0] === s.c ? s.c + 1.5 : s.c + 0.5; fy = railCorner[1] === s.r ? s.r + 1.5 : s.r + 0.5; }
+    s.fx = fx; s.fy = fy;
+    if (s.feature === 'tree_ring') place('tree_round', fx * T + 8, fy * T + 14, [[0, 0], [0, -2], [0, 2]]);
+    else if (s.feature === 'flowers') { place('flower_bed', fx * T + 8, fy * T + 8, [[0, 0], [0, 4]]); place('flower_bed', fx * T + 8, fy * T + 24, [[0, 0], [0, -2]]); }
+    // a mosaic is flat paving (drawn in tram.js), so the square stays open
+    else if (s.feature === 'fountain') place('fountain', (s.c + 1) * T + 8, (s.r + 1) * T + 11, [[0, 0], [0, -2], [0, -4]], { anim: true });
+    // lamps on two corners of the middle, where they light the square without standing in a walking line
+    if (s.feature === 'flowers' || s.feature === 'mosaic') {
+      const free = [[s.c, s.r], [s.c + 2, s.r + 2], [s.c + 2, s.r], [s.c, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x) && Math.abs(x + 0.5 - (fx + 0.5)) >= 1.5);
+      for (const [x, y] of free.slice(0, 2)) place('lamp', x * T + 8, y * T + 13, [[0, 0]], { lamp: true });
+    }
+  });
+
+  // Promenade furniture, run by run. Planted runs take turns: a shady run (trees down the strip with lamps
+  // between them, the furniture zones beside it left open) and a sitting run (low planting in the strip with
+  // benches, cafe tables, bike racks, bins and a lamp in the furniture zones beside it). Nothing is placed beside
+  // a crossing, so every crossing stays open from lane to lane. Tall things (lamps) stand only on the far side of
+  // whatever is in the strip, so nothing is drawn over anything else.
+  const CAFE_AT = new Set(['learn', 'C:2:0', 'A:1:1', 'C:3:1', 'B:3:0', 'A:3:1']);
+  const cafeCols = [];
+  for (const lot of lots) {
+    const key = lot.kind === 'learn' ? 'learn' : `${lot.block}:${lot.zone}:${Math.round((lot.cx / T - BLOCKS[lot.block] - 4.5) / 9)}`;
+    if (CAFE_AT.has(key)) cafeCols.push({ row: Math.round(lot.bottom / T) + 2, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
+  }
+  const MARKET = [['h' + ROAD_ROWS[2], 31], ['h' + ROAD_ROWS[1], 63]];
+  // a prop whose base starts `dy` px into tile row `ty` (for the tall bases of things along a north-south promenade)
+  const baseAt = (name, tx, ty, dy = 3) => { const m = PROP_META[name]; return [tx * T + 8, ty * T + dy - m.c[1] + m.a[1] * m.h]; };
+  let turn = 0, lampTurn = 0;
+  for (const p of proms) {
+    const h = p.axis === 'h';
+    const stop = stopOf(p);
+    const at = (pos, off, d = 0) => { const [x, y] = xy(p, pos, off); return h ? [x * T + 8 + d, y * T + 13] : [x * T + 8, y * T + 13 + d]; };
+    const zonesAt = (pos) => [0, 2].filter(o => { const [x, y] = xy(p, pos, o); return !railSet.has(y * W + x); });
+    for (const [a, b] of p.runs) {
+      const n = b - a + 1, m0 = Math.floor((a + b) / 2);
+      const zs = zonesAt(m0);
+      if (stop && a === stop.from) { // the platform: on the far side of the strip, a bench and a bike rack
+        for (const o of zs) {
+          if (h) { place('bench', ...at(a, o, 8), [[0, 0], [-8, 0]]); place('bike_rack', ...at(b, o)); }
+          else { const [x] = xy(p, a, o); place('bench_v', ...baseAt('bench_v', x, a)); place('bike_rack', ...at(b, o)); }
+        }
+        continue;
+      }
+      const market = MARKET.find(([id, pos]) => id === p.id && pos >= a && pos <= b);
+      if (market) { // a small market: a stall and a coffee cart either side of the strip
+        place('kiosk', ...at(market[1], zs[0], 0), [[0, 0], [-8, 0], [8, 0]]);
+        if (zs[1] != null) place('coffee_cart', ...at(market[1], zs[1], 0), [[0, 0], [-8, 0], [8, 0]]);
+        for (const pos of [a, b]) if (Math.abs(pos - market[1]) >= 2) place('bush', ...at(pos, 1, 1));
+        continue;
+      }
+      const sitting = n >= 2 && (turn++ % 2 === 1);
+      if (!sitting) {
+        // shade: tree, lamp, tree down the strip (two tiles apart across the map, three down it, so they never overlap)
+        const step = h ? 2 : 3, count = Math.floor((n - 1) / step) + 1, first = a + Math.floor((n - 1 - step * (count - 1)) / 2);
+        for (let k = 0, i = lampTurn++; k < count; k++, i++) {
+          const pos = first + k * step;
+          if (i % 2 === 0) place('tree_round', ...at(pos, 1, 1), [[0, 0], [0, -2]]);
+          else place('lamp', ...at(pos, 1, 1), [[0, 0]], { lamp: true });
+        }
+        continue;
+      }
+      // sitting: low planting in the strip; seats, tables, racks and bins beside it; a lamp at one end
+      const front = zs.includes(2); // something short will stand in front of the strip
+      if (h && !front && n >= 3) place('flower_bed', ...at(m0, 1, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
+      else for (const pos of n >= 3 ? [a, b] : [a]) place('bush', ...at(pos, 1, 1));
+      const lampEnd = (lampTurn++ % 2) ? a : b, other = lampEnd === a ? b : a;
+      zs.forEach((o, j) => {
+        const [x, y] = xy(p, m0, o);
+        if (!h) { // north-south: seats along the strip, a bin below them
+          if ((hash2(x, y) + j) % 3 === 2) place('bike_rack', ...at(m0, o));
+          else place('bench_v', ...baseAt('bench_v', x, a + (n >= 4 ? 1 : 0)));
+          if (n >= 4) place('bin', ...at(b, o));
+          return;
+        }
+        const cafe = o === 0 && cafeCols.find(c => c.row === p.at && m0 >= c.x0 && m0 <= c.x1);
+        if (cafe && n >= 3) { place('cafe_table', ...at(a, o, 4)); place('cafe_table', ...at(b, o, -4)); }
+        else if ((hash2(x, y) + j) % 3 === 2) place('bike_rack', ...at(m0, o, n % 2 ? 0 : 8));
+        else place('bench', ...at(m0, o, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
+        if (n >= 3 && o === 0) place('bin', ...at(other, o, other === a ? -3 : 3));
+        if (n >= 4 && o === 2) place('lamp', ...at(other, o), [[0, 0]], { lamp: true });
+      });
+      if (zs.includes(0) && n >= 3) place('lamp', ...at(lampEnd, 0), [[0, 0]], { lamp: true });
     }
   }
-  for (const c of ROAD_COLS) { place('hydrant', (c - 1) * T + 8, 44 * T + 14, down); place('hydrant', (c + 3) * T + 8, 21 * T + 14, down); }
-  place('bin', 6 * T + 6, 12 * T + 14);
+  // two mailboxes, each in a furniture zone at the first free spot near where it is asked for
+  const slide = [...Array(12)].map((_, k) => [(k % 2 ? -1 : 1) * Math.ceil(k / 2) * 16, 0]);
+  place('mailbox', 64 * T + 8, (ROAD_ROWS[1] + 2) * T + 13, slide); place('mailbox', 7 * T + 8, ROAD_ROWS[0] * T + 13, slide);
+
   // Financial park (A2): pines along the gravel walk, benches facing it
   place('bench', 7 * T + 8, 19 * T + 12, around); place('bench', 14 * T, 19 * T + 12, around);
   for (const [x, y] of [[5, 18.6], [9.5, 18.9], [12, 18.6], [2, 18.6]]) place('tree_pine', x * T + 8, y * T + 14, around);
@@ -288,26 +429,25 @@ export function buildCity(companies) {
     place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10, [[0, 0]]);
   }
   for (let y = 3; y < H - 2; y += 2) {
-    if (isRoadRow(y) || isRoadRow(y + 1) || sideRows.has(y)) continue;
+    if (isRoadRow(y) || isRoadRow(y + 1) || [...lanes].some(i => (i / W | 0) === y && i % W === 2)) continue;
     place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
     place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
   const props = pl.props;
 
-  // ---------------- traffic lanes
-  const lanes = [];
-  for (const r of ROAD_ROWS) {
-    lanes.push({ axis: 'h', dir: -1, at: (r + 0.5) * T });
-    lanes.push({ axis: 'h', dir: 1, at: (r + 2.5) * T });
-  }
-  for (const c of ROAD_COLS) {
-    lanes.push({ axis: 'v', dir: 1, at: (c + 0.5) * T });
-    lanes.push({ axis: 'v', dir: -1, at: (c + 2.5) * T });
-  }
-  const intersections = [];
-  for (const r of ROAD_ROWS) for (const c of ROAD_COLS) intersections.push({ x: c * T, y: r * T, w: 3 * T, h: 3 * T });
+  // where each promenade runs off the map (City paints where it leads there; walking off takes you to that zone)
+  const ends = [];
+  for (const c of ROAD_COLS) ends.push({ dir: 'north', x: c + 1.5, y: 1.6 });
+  for (const c of ROAD_COLS) ends.push({ dir: 'south', x: c + 1.5, y: H - 1.6 });
+  for (const r of ROAD_ROWS) ends.push({ dir: 'west', x: 1.6, y: r + 1.5 });
+  for (const r of ROAD_ROWS) ends.push({ dir: 'east', x: W - 1.6, y: r + 1.5 });
 
-  return { W, H, T, ground: g, lots, props, dropped: pl.dropped, lanes, crosswalks, intersections, districts: DISTRICTS };
+  // the tram's route: the middle of the rail tiles, clockwise, as a closed loop of corner points (px)
+  const c = (x, y) => [x * T + 8, y * T + 8];
+  const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops };
+  const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
+
+  return { W, H, T, ground: g, lots, props, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
 }
 
 // ---------------------------------------------------------------- placement rules
@@ -328,6 +468,12 @@ export const PROP_META = {
   coffee_cart: { w: 36, h: 40, a: [0.5, 0.925], c: [3, 26, 30, 10] },
   kiosk: { w: 36, h: 42, a: [0.5, 0.9048], c: [2, 28, 32, 10] },
   planter: { w: 18, h: 14, a: [0.5, 1], c: [1, 6, 16, 7] },
+  // world extras drawn in code (placeholder-art.js); no art frames yet
+  tram_stop: { w: 44, h: 36, a: [0.5, 0.9444], c: [3, 27, 38, 6] },
+  tram_stop_v: { w: 20, h: 54, a: [0.5, 0.9630], c: [6, 22, 8, 26] },
+  cafe_table: { w: 24, h: 16, a: [0.5, 0.9375], c: [3, 9, 18, 5] },
+  bike_rack: { w: 22, h: 16, a: [0.5, 0.9375], c: [2, 10, 18, 4] },
+  bench_v: { w: 12, h: 32, a: [0.5, 0.9688], c: [2, 4, 8, 26] },
 };
 export const BUILDING_META = {
   bank: { w: 128, h: 144, fp: [0, 12, 128, 112], door: [64, 144, 20, 32] },
@@ -389,7 +535,7 @@ function makePlacer(g, lots) {
   const props = [], dropped = [];
   const furniture = [], foliage = []; // { sprite, base }
   const solid = [], keepClear = [], signs = [], walks = []; // building footprints and sidewalk corners; door fronts and district signs; walks
-  const blocked = new Uint8Array(W * H);
+  const blocked = new Uint8Array(W * H), forbidden = new Uint8Array(W * H); // forbidden: walking lanes, crossings, rails
   for (const lot of lots) { const b = lotBoxes(lot); if (!b) continue; solid.push(b.footprint); keepClear.push(b.apron); blockedTiles(b.footprint).forEach(([x, y]) => { blocked[y * W + x] = 1; }); }
   for (const d of DISTRICTS) { const b = districtSignBox(d); keepClear.push(b.sprite); signs.push(b.sprite); blockedTiles(b.base).forEach(([x, y]) => { blocked[y * W + x] = 1; }); }
   // sidewalk corners where two sidewalks meet stay open for people turning
@@ -423,20 +569,22 @@ function makePlacer(g, lots) {
   const shrink = (r, k) => ({ x: r.x + k, y: r.y + k, w: r.w - 2 * k, h: r.h - 2 * k });
   function fits(name, x, y) {
     const b = propBoxes(name, x, y);
-    if (!groundOk(b.base)) return null;
-    if (solid.some(r => overlaps(b.base, r, 2))) return null;
-    if (walks.some(r => overlaps(b.base, r, 1))) return null; // nothing stands on a mid-block walk or a plaza entrance
+    if (!groundOk(b.base)) return (fits.why = 1, null);
+    if (solid.some(r => overlaps(b.base, r, 2))) return (fits.why = 2, null);
+    if (walks.some(r => overlaps(b.base, r, 1))) return (fits.why = 3, null); // nothing stands on a mid-block walk or a plaza entrance
     const leafy = FOLIAGE.has(name);
-    if (keepClear.some(r => overlaps(leafy ? b.base : b.sprite, r))) return null;
-    if (signs.some(r => overlaps(shrink(b.sprite, 3), r))) return null; // nothing drawn over a district sign
+    if (keepClear.some(r => overlaps(leafy ? b.base : b.sprite, r))) return (fits.why = 4, null);
+    if (signs.some(r => overlaps(shrink(b.sprite, 3), r))) return (fits.why = 5, null); // nothing drawn over a district sign
     if (leafy) {
-      if (furniture.some(f => overlaps(b.base, f.base, 3) || overlaps(shrink(b.sprite, 3), f.sprite))) return null;
-      if (foliage.some(f => overlaps(b.base, f.base, 1))) return null;
+      if (furniture.some(f => overlaps(b.base, f.base, 3) || overlaps(shrink(b.sprite, 3), f.sprite))) return (fits.why = 6, null);
+      if (foliage.some(f => overlaps(b.base, f.base, 1))) return (fits.why = 7, null);
     } else {
       const me = shrink(b.sprite, 1);
-      if (furniture.some(f => overlaps(me, shrink(f.sprite, 1)))) return null;
-      if (foliage.some(f => overlaps(me, shrink(f.sprite, 3)) || overlaps(b.base, f.base, 3))) return null;
+      if (furniture.some(f => overlaps(me, shrink(f.sprite, 1)))) return (fits.why = 8, null);
+      if (foliage.some(f => overlaps(me, shrink(f.sprite, 3)) || overlaps(b.base, f.base, 3))) return (fits.why = 9, null);
     }
+    // never on a walking lane, a crossing or the rails
+    if (blockedTiles(b.base).some(([tx, ty]) => forbidden[ty * W + tx])) return (fits.why = 10, null);
     // must not cut the sidewalk network or wall off a door
     const tiles = blockedTiles(b.base).map(([tx, ty]) => ty * W + tx).filter(i => ped(i));
     if (tiles.length) {
@@ -444,7 +592,7 @@ function makePlacer(g, lots) {
       let start = main.start; if (extra.has(start) || !ped(start)) { start = -1; for (let i = 0; i < W * H; i++) if (main.seen[i] && ped(i) && !extra.has(i)) { start = i; break; } }
       const lost = tiles.filter(i => main.seen[i]).length;
       const r = reach(start, extra);
-      if (r.n !== mainN - lost) return null;
+      if (r.n !== mainN - lost) return (fits.why = 11, null);
     }
     return { b, tiles };
   }
@@ -458,9 +606,10 @@ function makePlacer(g, lots) {
       if (!main.seen[main.start]) for (let i = 0; i < W * H; i++) if (main.seen[i]) { main.start = i; break; }
       return true;
     }
-    dropped.push({ name, x, y });
+    dropped.push({ name, x, y, why: fits.why });
     return false;
   }
   const avoid = (r) => walks.push(r);
-  return { place, avoid, props, dropped };
+  const forbid = (i) => { forbidden[i] = 1; };
+  return { place, avoid, forbid, props, dropped };
 }

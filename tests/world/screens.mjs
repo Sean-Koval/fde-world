@@ -2,7 +2,7 @@
 //  1. Signs stay clear: each business sign is drawn twice, once with the whole street and once with only the ground,
 //     its own building and the sign. The pixels inside the sign must match, so no lamp, tree, bench, roof, district
 //     sign or other building ever draws over a business sign again.
-//  2. Golden views: three fixed views of the street are compared with the pictures in tests/golden/. People, cars,
+//  2. Golden views: three fixed views of the street are compared with the pictures in tests/golden/. People, the tram,
 //     weather and the player are hidden and animations held still, so the pictures repeat exactly. A change to the
 //     art or layout shows up here on purpose: look at the pictures in tests/out/screens/, and if the change is
 //     wanted, run with --update to save new goldens.
@@ -71,7 +71,7 @@ await page.evaluate(() => {
     }
     for (const o of [city.player, city.marker, city.target, city.fog, ...(city.birds || [])]) if (o) movers.add(o);
     for (const p of city.peds?.list || []) for (const v of Object.values(p)) if (v && v.setVisible && v.scene === city) movers.add(v);
-    for (const c of city.traffic?.cars || []) for (const v of Object.values(c)) if (v && v.setVisible && v.scene === city) movers.add(v);
+    for (const v of city.tram?.parts() || []) movers.add(v);
     return movers;
   };
   H.setup = async (season, night) => {

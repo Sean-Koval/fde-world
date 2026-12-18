@@ -17,8 +17,8 @@ calm look, phone (390x844, touch) joystick and tap-to-move, no network requests 
 
 ### Screenshot checks (`tests/world/screens.mjs`)
 
-Runs every season by day and winter at night, with people, cars, weather and the player hidden and animations held
-still, so pictures repeat exactly.
+Runs every season by day and winter at night, with people, the tram, weather and the player hidden and animations
+held still, so pictures repeat exactly.
 
 - **Signs never drawn over:** each business sign is captured with the whole street and again with only the ground,
   its building and the sign. The two must match pixel for pixel; a failure names what covers the sign
@@ -30,6 +30,15 @@ still, so pictures repeat exactly.
 
 The minimap and the full City Map follow the season too (`game/src/world/minimap-colors.js`): fresh lawns with
 blossoms in spring, olive lawns with fallen leaves in fall, snow, a frozen pond and snowy roofs in winter.
+
+### Walkways and the tram (`tests/world/walkways.test.mjs`, `tests/world/tram.mjs`)
+
+`walkways.test.mjs` needs no browser: on the map `buildCity()` makes, every walking-lane tile is paved and clear of
+props and buildings, no tree or shrub stands on the paving beside a planting strip, every door opens onto a lane
+within a few steps, every square can be crossed both ways, everything walkable is one connected network (the ways
+out of town included), and every rail tile is walkable. `tram.mjs` drives the built game's tram on a fixed clock:
+it calls at every stop in order and makes laps, stops short and rings for a player on the rails ahead, drives on
+once they step off, stands still (see-through) with the player inside it, and leaves no rail tile walled in.
 
 ## Controls
 
@@ -51,14 +60,34 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 ## Map legend (72 x 55 tiles of 16 px)
 
-- Roads: horizontal rows 13, 32, 49 and vertical columns 22, 47, two lanes each with a dashed centre line,
-  curbs and sidewalks on both sides, zebra crosswalks on every approach to the six intersections.
+- The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 49 and columns 22, 47) run
+  paved promenades. Across each one, from the buildings on one side to the other: a two-tile walking lane, a
+  furniture zone, a planting strip down the middle (grass with trees), a second furniture zone and a second
+  walking lane. The bottom promenade has one lane on its south side. The walking lanes hold nothing at all; trees
+  stand only in the strip; lamps, benches, bins, bike racks, café tables (in front of a few buildings) and two small
+  markets (a kiosk and a coffee cart) stand in the furniture zones. The strip is cut wherever people cross: at every
+  square, building door, block entrance and mid-block walk, and every few tiles in between, so a run of planting is
+  never more than about six tiles long. Runs take turns: shady runs (trees with lamps between) and sitting runs
+  (low planting, seats and a lamp).
+- Squares: where two promenades meet there is a small square (7 x 7 tiles) paved in rings. Its walking ring is
+  clear on all four sides; a feature stands in the middle 3 x 3: a tree ring, flower beds, a mosaic compass, or a
+  fountain (the two southern squares).
+- Tram: one line in a loop round the plaza (rails on rows 15 and 32 between columns 24 and 47, and down columns 24
+  and 47), drawn on the paving (`street_art`, made in `world/tram.js`). A two-car tram with a pantograph runs
+  clockwise and calls at four stops, each a platform with a shelter, a yellow tactile strip, a bench and a bike
+  rack: Civic Center (top), Harbor Park line (east side, the south-east-most stop), Insurance Quarter (bottom) and
+  Financial District (west side). `buildCity()` returns them as `tramStops` (`id`, `name`, `x`, `y`, `platform`,
+  `shelter`, `rail`, `axis`). It waits about four seconds at each stop and rings a soft bell (`sfx('bell')`, quiet
+  when muted). The rails are walkable and the tram is not solid: if the player stands on the rails ahead it stops
+  short and waits (ringing now and then), and if the player is inside its outline it stands still and turns
+  see-through. People on the street get a short wait too. Its windows light up at night. There is no ride yet.
 - Blocks: three columns (A, B, C) x three zones. Districts by quadrant around the centre:
   Financial District (top left), Health Row (top right), Insurance Quarter (bottom left), Legal Lane (bottom right),
   each with a coloured signpost. The centre block (B2) is the plaza: Forward Deployed HQ, animated fountain,
   benches, planters, lamps.
-- Decor: a pond in the C2 park (the B1 apartments and the C2 cafe lots now hold companies). Trees, hedges, lamps, benches, bins,
-  hydrants, mailboxes and bus stops line the streets; a tree border closes the map.
+- Decor: a pond in the C2 park (the B1 apartments and the C2 cafe lots now hold companies), shrubs at building
+  corners, two mailboxes on the promenades; a tree border closes the map. The ways out of town (to the side zones)
+  leave from the ends of the promenades.
 - Company buildings: 15 lots, styled by vertical (bank / clinic / insurer / lawfirm, variants a/b; public sector reuses the bank look for now). The company name
   is drawn on the building's sign in a 3x5 pixel font. Badges: padlock = locked tier, check = done; the bouncing
   arrow marks this week's engagement, and an HUD arrow points to it when it is off screen.
@@ -102,7 +131,7 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
 ## Day, night, weather
 
 - Darkness follows the local clock: full night 20:30 to 6:00 (0.78), dusk and dawn ramp in between. At night lamp
-  glows (additive) and lit window overlays switch on, car headlights glow.
+  glows (additive) and lit window overlays switch on, the tram's windows and headlight glow.
 - Rain falls on about one day in five (seeded by date) or with R. Leaves drift by day, birds cross now and then.
 - Test hooks: `window.__world.forceNight = 0..1` overrides the clock; `window.__world.rain`.
 
@@ -132,8 +161,9 @@ If ROUND's `round/index.js` is missing, `world/stub-round.js` stands in with a m
 
 - Ground is one Tilemap layer; buildings, props and people are sprites y-sorted by footprint. Static colliders only.
 - Integer camera zoom (2 on phones, 3 on laptops, 4 on large screens), `pixelArt` + `roundPixels`, no filtering.
-- Pedestrians (11 on desktop, 8 on touch devices) re-path rarely with a capped A* (`maxNodes`); cars run on fixed lanes with simple rules
-  (stop for the player, crosswalk users, the car ahead and cross traffic).
+- Pedestrians (11 on desktop, 8 on touch devices) re-path rarely with a capped A* (`maxNodes`) and never pick a rail
+  tile as somewhere to stand; the walk grid makes rails cost a little more, so routes prefer the walking lanes. The
+  tram is one object moving along a fixed loop (two sprites, two night overlays, one glow).
 - Particles and glows are pooled; night overlay is a single MULTIPLY rectangle. Office and city never update at the
   same time (City sleeps during a round). Audio is pure WebAudio synthesis, no files.
 - The single-file build inlines everything (art as data URIs); currently about 2.3 MB.
