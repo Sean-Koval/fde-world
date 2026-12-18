@@ -1,5 +1,5 @@
 // Cases for core/town.js, bundled by town.test.mjs (town.js imports JSON).
-import { townMood, visitLine, businessState, moodLabel, TOWNSFOLK } from '../../game/src/core/town.js';
+import { townMood, visitLine, businessState, moodLabel, gossipLine, TOWNSFOLK } from '../../game/src/core/town.js';
 import index from '../../game/src/data/index.json';
 
 export function run(assert, briefs) {
@@ -44,5 +44,15 @@ export function run(assert, briefs) {
   ok(m3.score === 100 && m3.label === 'Thriving' && m3.fixed === rows.length, 'all fixed = thriving at 100');
   ok(moodLabel(39) === 'Restless' && moodLabel(40) === 'Hopeful', 'labels step at their thresholds');
   ok(townMood([]).score === 10, 'empty town does not crash');
+  // passers-by: every mood has lines; a fixed business gets talked up, a troubled one talked down
+  for (const [, label] of [[0, 'Grumpy'], [20, 'Restless'], [40, 'Hopeful'], [60, 'Cheerful'], [80, 'Thriving']]) ok(TOWNSFOLK.gossip.mood[label]?.length >= 2, `gossip for ${label}`);
+  const mixedTown = index.scenarios.map((s, i) => ({ ...s, verdict: i === 0 ? 'Hire' : null }));
+  const g1 = gossipLine(mixedTown, () => 0.1);
+  ok(g1.tone === 'good' && g1.text.includes(index.scenarios[0].company), `fixed business gets talked up: ${g1.text}`);
+  const g2 = gossipLine(mixedTown, () => 0.6);
+  ok(g2.tone === 'weak' && !g2.text.includes('{'), `troubled business gets talked down: ${g2.text}`);
+  const g3 = gossipLine(index.scenarios.map(s => ({ ...s, verdict: 'Strong hire' })), () => 0.9);
+  ok(TOWNSFOLK.gossip.mood.Thriving.includes(g3.text), 'a thriving town says thriving things');
+  ok(typeof gossipLine([], () => 0.3).text === 'string', 'empty town gossip does not crash');
   return n;
 }

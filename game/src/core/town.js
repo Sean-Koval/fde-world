@@ -54,3 +54,19 @@ export function visitLine(c, rnd = Math.random) {
 }
 
 export const TOWNSFOLK = TOWN;
+
+// What a passer-by says as you walk past: about the town's mood, or about one business (a fixed one when you have
+// fixed any, half the time). companies: rows from listCompanies(). Returns { text, tone }.
+export function gossipLine(companies, rnd = Math.random) {
+  const G = TOWN.gossip || {};
+  const list = (companies || []).filter(Boolean);
+  const m = townMood(list);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length) % arr.length];
+  const fixed = list.filter(c => businessState(c) === 'fixed'), bad = list.filter(c => businessState(c) === 'troubled');
+  const r = rnd();
+  if (r < 0.5 && fixed.length && G.fixed?.length) return { text: pick(G.fixed).replace(/\{company\}/g, pick(fixed).company), tone: 'good' };
+  if (r < 0.75 && bad.length && G.troubled?.length) return { text: pick(G.troubled).replace(/\{company\}/g, pick(bad).company), tone: 'weak' };
+  const moodLines = (G.mood || {})[m.label] || [];
+  if (moodLines.length) return { text: pick(moodLines), tone: m.score >= 60 ? 'good' : m.score >= 40 ? '' : 'weak' };
+  return { text: 'Busy day in town.', tone: '' };
+}
