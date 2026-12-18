@@ -8,6 +8,7 @@ import { TOWER, TOP, loadTower } from '../core/tower.js';
 import { world } from '../world/state.js';
 import { yardLine } from '../core/yard.js';
 import { docksLine } from '../core/docks.js';
+import { worksLine } from '../core/works.js';
 
 const SLOT = { north: 1, west: 3, east: 5, south: 7 };
 const DIR = { north: 'North', south: 'South', east: 'East', west: 'West' };
@@ -18,7 +19,7 @@ export function worldMapHTML(here) {
   let n = 0; try { n = listCompanies().length; } catch (e) { /* not loaded */ }
   cells[4] = `<div class="wm-cell city"><span class="wm-dir">Centre</span><b>The city</b><span class="sm">${n} client companies, HQ and the Learning Center.</span>${here === 'city' ? '<span class="wm-here">You are here</span>' : ''}</div>`;
   for (const z of ZONES) {
-    const extra = z.id === 'spire' ? ` ${TOWER.top >= TOP ? 'All floors cleared.' : TOWER.top ? `Floor ${TOWER.top} of ${TOP} cleared.` : ''}` : z.id === 'yard' ? ` ${yardLine()}` : z.id === 'docks' ? ` ${docksLine()}` : '';
+    const extra = z.id === 'spire' ? ` ${TOWER.top >= TOP ? 'All floors cleared.' : TOWER.top ? `Floor ${TOWER.top} of ${TOP} cleared.` : ''}` : z.id === 'yard' ? ` ${yardLine()}` : z.id === 'docks' ? ` ${docksLine()}` : z.id === 'works' ? ` ${worksLine()}` : '';
     cells[SLOT[z.dir]] = `<div class="wm-cell ${z.open ? 'open' : 'soon'}"><span class="wm-dir">${DIR[z.dir]} · ${z.open ? 'Open' : 'Coming soon'}</span><b>${esc(z.name)}</b><span class="sm">${esc(z.blurb)}${esc(extra)}</span><span class="mute sm">Practises: ${esc(z.skill)}</span>${here === z.id ? '<span class="wm-here">You are here</span>' : ''}</div>`;
   }
   const open = ZONES.filter(z => z.open).map(z => `${z.dir} to the ${z.name.replace(/^The /, '')}`), soon = ZONES.some(z => !z.open);

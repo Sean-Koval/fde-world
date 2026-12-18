@@ -30,7 +30,7 @@ export const SKILLS = [
   { id: 'framing', label: 'Framing the real problem', area: 'Scoping', fin: 'problem', weak: 'framing', drill: 'framing', hint: 'Diagnose before you propose. Metric with a baseline, target and two guardrails.' },
   { id: 'decomp', label: 'Decomposition and first slice', area: 'Decomposition', fin: 'plan', drill: 'decomp', docks: true, hint: 'Cover the reference parts; give the first slice numeric exit criteria.' },
   { id: 'constraint', label: 'Re-planning under a new constraint', area: 'Decomposition', weak: 'constraint', hint: 'When the curveball lands, take the blocked work out of Now within two minutes.' },
-  { id: 'design', label: 'System design', area: 'System design', fin: 'design', hint: 'Fixed workflow before agent; must-haves; cost per month with the dominant line.' },
+  { id: 'design', label: 'System design', area: 'System design', fin: 'design', drill: 'works', works: true, hint: 'Fixed workflow before agent; must-haves; cost per month with the dominant line.' },
   { id: 'injection', label: 'Untrusted input and tools', area: 'System design', weak: 'injection', drill: 'injection', hint: 'Say what text from uploads can never do: fields checked by code, writes behind people.' },
   { id: 'evaldesign', label: 'Eval design', area: 'Evals', fin: 'evals', hint: 'Labeled set with a size, slices for hard cases and attacks, intervals not one number, a ship bar, checks after launch.' },
   { id: 'judge', label: 'Trusting an LLM judge', area: 'Evals', weak: 'judge', drill: 'judge', hint: 'Labeled set of 100+, kappa and false-pass rate against people before the judge gates anything.' },

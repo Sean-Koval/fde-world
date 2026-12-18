@@ -1,0 +1,232 @@
+// Blueprint Works: walking off a west road end takes you in; props never overlap; Wren, the blueprint tables, the
+// Drafting Hall and the Test Rig respond; Draft and Test plays a brief to a result with taps, drags and keys; a weak
+// design is named and fixed; the next level opens; a curveball lands mid-design; Find the Break plays to a result; the
+// World Map shows the zone; walking off the right edge brings you back to the same west road. Desktop and phone.
+//   node tests/world/works.mjs [--no-build] [--shots]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
+const SHOTS = process.argv.includes('--shots');
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+  console.log(`--- ${vp.name}`);
+  const page = await browser.newPage();
+  await page.setViewport(vp);
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.setRequestInterception(true);
+  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
+  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
+  await sleep(600);
+
+  const snap = () => page.evaluate(() => {
+    const w = window.__world, sc = w.game?.scene;
+    return { mode: w.mode, cityState: w.city?.state, cityActive: sc?.isActive('City'), zone: sc?.isActive('Zone'), zoneId: w.zone?.zoneId || null,
+      inZone: document.body.classList.contains('in-zone'), sheet: document.querySelector('#round .rd-sheet .top b')?.textContent || null,
+      iris: !!w.hud?.irisClosed, px: w.city?.player?.x, py: w.city?.player?.y };
+  });
+  const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
+  const waitPage = async (fn, ms = 12000, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn, arg)) return true; await sleep(120); } return false; };
+  const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
+  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(110); return true; };
+  const design = () => page.evaluate(() => window.__round.works?.design);
+  const standAt = (expr) => page.evaluate((e) => { const z = window.__world.zone; const p = (new Function('z', `return ${e}`))(z); z.player.body.reset(p.x, p.y); }, expr);
+  const interact = () => page.evaluate(() => window.__bus.emit('hud:interact', {}));
+
+  // 1. the west road takes you into Blueprint Works
+  const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'west'); c.player.body.reset(e.x * 16 + 40, e.y * 16 + 6); return { x: e.x * 16, y: e.y * 16 + 6 }; });
+  await page.keyboard.down('ArrowLeft');
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  await page.keyboard.up('ArrowLeft');
+  check(s.mode === 'zone' && s.zoneId === 'works', 'walking off the west road enters Blueprint Works');
+  check(s.inZone, 'body marked in-zone (minimap hidden)');
+  await sleep(500);
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-arrive.png` });
+
+  // 2. layout: props never touch; nothing on the path; nothing inside the hall, the rig, a table or Wren
+  const lay = await page.evaluate(() => {
+    const z = window.__world.zone, ps = z.props, bad = [];
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
+    const onPath = ps.filter(p => z.ground?.[p.ty]?.[p.tx] === 'path' || (p.ty >= 13 && p.ty <= 15 && p.tx >= 29)).map(p => `${p.name}@${p.tx},${p.ty}`);
+    const inBox = (p, b, pad = 8) => p.x > b.left - pad && p.x < b.left + b.w + pad && p.y > b.top + 20 && p.y < b.top + b.h + 12;
+    const inside = ps.filter(p => inBox(p, z.hall) || inBox(p, z.rig)).map(p => `${p.name}@${p.tx},${p.ty}`);
+    const nearTable = ps.filter(p => z.tables.some(t => Math.abs(p.x - t.door.x) < 30 && p.y > t.door.y - 30 && p.y < t.door.y + 18)).map(p => `${p.name}@${p.tx},${p.ty}`);
+    const nearWren = ps.filter(p => Math.abs(p.x - z.wren.s.x) < 20 && Math.abs(p.y - z.wren.s.y) < 16).map(p => p.name);
+    return { n: ps.length, bad, onPath, inside, nearTable, nearWren, tables: z.tables.length, open: z.tables.filter(t => t.open).length, colliders: z.colliders.length };
+  });
+  const firstColliders = lay.colliders;
+  check(lay.n > 20 && lay.bad.length === 0, `Works props never touch (${lay.n} props)${lay.bad.length ? ': ' + lay.bad.slice(0, 3).join('; ') : ''}`);
+  check(lay.onPath.length === 0, `no prop on the path in${lay.onPath.length ? ': ' + lay.onPath.join(', ') : ''}`);
+  check(lay.inside.length === 0 && lay.nearTable.length === 0 && lay.nearWren.length === 0, `nothing overlaps the hall, the rig, a table or Wren ${[...lay.inside, ...lay.nearTable, ...lay.nearWren].join(', ')}`);
+  check(lay.tables === 4 && lay.open === 1, `four blueprint tables, one per level, only level 1 open (${lay.open})`);
+
+  // 3. you can walk in from the path
+  const x0 = await page.evaluate(() => window.__world.zone.player.x);
+  await page.keyboard.down('ArrowLeft');
+  for (let t = 0; t < 5000; t += 250) { await sleep(250); if (await page.evaluate(x => x - window.__world.zone.player.x, x0) > 70) break; }
+  await page.keyboard.up('ArrowLeft'); await sleep(150);
+  const x1 = await page.evaluate(() => window.__world.zone.player.x);
+  check(x0 - x1 > 60, `walking left from the path moves you into the works (${Math.round(x0 - x1)} px)`);
+
+  // 4. Wren, a table, the rig and the hall door respond
+  await standAt('z.wren.stand'); await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'wren'), 'Wren can be talked to');
+  await interact(); await sleep(250);
+  const says = await page.evaluate(() => document.querySelector('#speech .sp-bubble')?.textContent || '');
+  check(/Wren/.test(says) && says.length > 40, `Wren answers in a speech bubble (${says.slice(0, 50)})`);
+  await standAt('({ x: z.tables[1].door.x, y: z.tables[1].door.y + 12 })'); await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'table' && window.__world.zone.active.n === 2), 'standing at a blueprint table selects its level');
+  await standAt('({ x: z.rig.door.x, y: z.rig.door.y + 12 })'); await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'rig'), 'standing at the Test Rig console selects it');
+  await standAt('({ x: z.hall.door.x, y: z.hall.door.y + 12 })'); await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'hall'), 'standing at the Drafting Hall door selects it');
+  if (SHOTS) { await sleep(500); await page.screenshot({ path: `/tmp/works-${vp.name}-door.png` }); }
+  await interact();
+  s = await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(s.sheet === 'Blueprint Works', 'the hall door opens the Blueprint Works sheet');
+  const menu = await page.evaluate(() => ({ n: document.querySelectorAll('#round [data-brief]').length, open: document.querySelectorAll('#round [data-brief]:not(:disabled)').length }));
+  check(menu.n >= 10 && menu.open === 3, `the menu lists every brief, with level 1 open (${menu.open} of ${menu.n})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-menu.png` });
+
+  // 5. Draft and Test: lay out a design with taps, a drag and keys, run traffic, three stars
+  await press('#round [data-brief="pinecrest"]'); await sleep(150);
+  check(await page.evaluate(() => document.querySelectorAll('#round [data-slot^="p"]').length === 8 && document.querySelectorAll('#round [data-slot^="s"]').length === 4 && document.querySelector('#round #wkRun')?.disabled), 'the board has eight path slots and four rail slots; Run waits for a part');
+  await press('#round [data-part="retriever"]');
+  check(await page.evaluate(() => /Retriever/.test(document.querySelector('#round .wk-does')?.textContent || '')), 'picking a part says what it does');
+  await press('#round [data-slot="p0"]');
+  await press('#round [data-part="llm"]'); await press('#round [data-slot="p1"]');
+  let d = await design();
+  check(d.path[0] === 'retriever' && d.path[1] === 'llm', `tap a part, tap a slot: placed in order (${d.path.slice(0, 2)})`);
+  // a rail part does not go on the path
+  await press('#round [data-part="evals"]'); await press('#round [data-slot="p2"]');
+  d = await design();
+  check(!d.path.includes('evals') && /watch rail/.test(await page.evaluate(() => document.querySelector('#round .wk-does')?.textContent || '')), 'a rail part tapped onto the path stays off it, with a note');
+  if (!vp.hasTouch) {
+    // drag it onto the rail with the mouse
+    const a = await (await page.$('#round [data-part="evals"]')).boundingBox(), b = await (await page.$('#round [data-slot="s0"]')).boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    for (let k = 1; k <= 8; k++) { await page.mouse.move(a.x + (b.x - a.x) * k / 8 + 10, a.y + (b.y - a.y) * k / 8 + 10); await sleep(20); }
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.up(); await sleep(200);
+    d = await design();
+    check(d.side[0] === 'evals', `dragging a part onto a rail slot places it (${d.side})`);
+    // keyboard: Delete takes a placed part off, Enter on a part and a slot puts it back
+    await page.focus('#round [data-slot="s0"]'); await page.keyboard.press('Delete'); await sleep(150);
+    check(!(await design()).side.includes('evals'), 'Delete on a placed part sends it back');
+    await page.focus('#round [data-part="evals"]'); await page.keyboard.press('Enter'); await sleep(120);
+    await page.focus('#round [data-slot="s1"]'); await page.keyboard.press('Enter'); await sleep(150);
+    check((await design()).side[1] === 'evals', 'Enter on a part, then on a slot, places it');
+  } else {
+    await press('#round [data-slot="s1"]');
+    check((await design()).side[1] === 'evals', 'a rail part taps onto the rail');
+  }
+  // tap a placed part to pick it up, tap a slot to put it down
+  await press('#round [data-slot="p1"]');
+  check(!(await design()).path.includes('llm') && await page.evaluate(() => window.__round.works.sel === 'llm'), 'tapping a placed part picks it up');
+  await press('#round [data-slot="p1"]');
+  check((await design()).path[1] === 'llm', 'and tapping a slot puts it down again');
+  check(await page.evaluate(() => document.querySelectorAll('#round .wk-meter').length === 1 && !document.querySelector('#round .wk-meter.over')), 'the latency meter shows the design inside its target');
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-draft.png` });
+  await press('#round #wkRun');
+  const ran = await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
+  const r1 = await page.evaluate(() => ({ title: document.querySelector('#round .wk-sum .cr-title')?.textContent || '', stars: window.__round.works.out?.stars, evs: document.querySelectorAll('#round .wk-ev.on').length, all: document.querySelectorAll('#round .wk-ev').length }));
+  check(ran && r1.stars === 3 && /It holds/.test(r1.title) && r1.evs === r1.all && r1.all >= 2, `running traffic steps through every event to three stars (${r1.title})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-result.png` });
+
+  // 6. a weak design is named, then fixed
+  await press('#round [data-next="brightkettle"]'); await sleep(150);
+  for (const [part, slot] of [['retriever', 'p0'], ['llm', 'p1'], ['evals', 's0']]) { await press(`#round [data-part="${part}"]`); await press(`#round [data-slot="${slot}"]`); }
+  await press('#round #wkRun');
+  if (await page.$('#round [data-skip]')) { await sleep(1700); await press('#round [data-skip]'); }
+  await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
+  const r2 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, text: document.querySelector('#round .wk-sum')?.textContent || '', no: document.querySelectorAll('#round .wk-ev.no').length }));
+  check(r2.stars === 2 && /Dropped at the spike/.test(r2.text) && /queue/i.test(r2.text) && r2.no === 1, `no queue: two stars, and the spike names the missing queue (${r2.stars})`);
+  await press('#round [data-edit]');
+  await press('#round [data-part="queue"]'); await press('#round [data-slot="p0"]');
+  d = await design();
+  check(d.path.slice(0, 3).join() === 'queue,retriever,llm', `a part dropped on a full slot slides the rest along (${d.path.slice(0, 3)})`);
+  await press('#round #wkRun'); await sleep(300); await press('#round [data-skip]');
+  await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
+  check(await page.evaluate(() => window.__round.works.out?.stars === 3), 'with a queue in front of the model it holds: three stars');
+  const lit = await page.evaluate(() => window.__world.zone.tables.filter(t => t.open).length);
+  check(lit === 2, `two briefs with two stars or more open level 2, and its table uncovers (${lit})`);
+
+  // 7. a curveball lands mid-design (levels 1 to 3 cleared from a save)
+  await page.evaluate(() => { const b = {}; ['pinecrest', 'brightkettle', 'northgate', 'fernhill', 'larkspur', 'tidewater', 'cobalt', 'marrow', 'saltmarsh'].forEach(id => { b[id] = { stars: 3, tries: 1 }; }); localStorage.setItem('fdeg2.works', JSON.stringify({ briefs: b })); window.__round.works = null; });
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.hall.door.x, y: z.hall.door.y + 12 })'); await sleep(250); await interact();
+  await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => !document.querySelector('#round [data-brief="juniper"]')?.disabled), 'with levels 1 to 3 done, level 4 is open');
+  await press('#round [data-brief="juniper"]');
+  for (const [part, slot] of [['queue', 'p0'], ['pii', 'p1']]) { await press(`#round [data-part="${part}"]`); await press(`#round [data-slot="${slot}"]`); }
+  check(await page.evaluate(() => !document.querySelector('#round .wk-curve') && !window.__round.works.curved), 'no curveball yet with two parts down');
+  await press('#round [data-part="guard"]'); await press('#round [data-slot="p2"]');
+  const cv = await page.evaluate(() => ({ banner: document.querySelector('#round .wk-curve')?.textContent || '', chip: document.querySelector('#round .wk-req.new')?.textContent || '' }));
+  check(/Legal/.test(cv.banner) && /EU/.test(cv.chip), `the third part brings the curveball: a new requirement chip (${cv.chip})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-curve.png` });
+  await press('#round [data-back]');
+
+  // 8. Find the Break from the Test Rig
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.rig.door.x, y: z.rig.door.y + 12 })'); await sleep(300); await interact();
+  s = await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => window.__round.works?.game === 'breaks' && !!document.querySelector('#round .wk-incident')), 'the Test Rig opens Find the Break, with an incident report');
+  for (let i = 0; i < 4; i++) {
+    const c = await page.evaluate(() => { const st = window.__round.works, c = window.__works.breakCase(st.seed)[st.i]; return { answer: c.answer, n: c.design.path.filter(Boolean).length }; });
+    const pick = i === 0 ? (c.answer + 1) % c.n : c.answer;
+    check(await page.evaluate(() => document.querySelector('#round #wkCheck')?.disabled === true), `case ${i + 1}: Check waits for a pick`);
+    await press(`#round [data-slot="p${pick}"]`); await press('#round #wkCheck');
+    const rev = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
+    check(i === 0 ? /Not that one/.test(rev) && /Principle/.test(rev) : /Found it/.test(rev), `case ${i + 1}: the reveal says whether you found it, and why (${rev.slice(0, 40)})`);
+    if (i === 0 && SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-break.png` });
+    await press('#round #wkNext');
+  }
+  const fb = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
+  check(/3 of 4 breaks found/.test(fb), `four cases end in a result (${fb})`);
+  await closeSheet(); await sleep(200);
+
+  // 9. M opens the World Map with Works marked
+  await page.keyboard.press('m'); await sleep(300);
+  check(await page.evaluate(() => [...document.querySelectorAll('#round .wm-cell.open')].some(c => /Blueprint Works/.test(c.textContent) && /You are here/.test(c.textContent))), 'M in the works opens the World Map, marked "You are here"');
+  await closeSheet(); await sleep(200);
+
+  // 10. walk off the right edge: back on the same west road
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.W * 16 - 30, 14 * 16 + 10); });
+  await page.keyboard.down('ArrowRight');
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 9000);
+  await page.keyboard.up('ArrowRight');
+  check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the right edge returns to the city');
+  check(s.px < 90 && Math.abs(s.py - exit.y) < 40, `you come back on the west road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
+  await sleep(1400);
+  s = await snap();
+  check(s.mode === 'city' && !s.zone, 'arriving does not bounce you straight back out');
+
+  // 11. a second visit builds the same works (one scene serves every zone)
+  const before = lay.n;
+  await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'west'); c.player.body.reset(e.x * 16 + 30, e.y * 16 + 6); });
+  await page.keyboard.down('ArrowLeft');
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  await page.keyboard.up('ArrowLeft');
+  const again = await page.evaluate(() => { const z = window.__world.zone; return { id: z.zoneId, props: z.props.length, tables: z.tables.length, open: z.tables.filter(t => t.open).length, glow: !!(z.winGlow && z.winGlow.scene), colliders: z.colliders.length }; });
+  check(again.id === 'works' && again.props === before && again.tables === 4 && again.open === 4 && again.glow, `a second visit rebuilds the works, with every table now open (${again.open})`);
+  check(again.colliders === firstColliders, `and the same solid parts (${again.colliders} of ${firstColliders})`);
+
+  check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+  await page.close();
+}
+await browser.close();
+console.log(fails ? `\n${fails} failure(s)` : '\nall works checks passed');
+process.exit(fails ? 1 : 0);
