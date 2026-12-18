@@ -128,6 +128,13 @@ answer).
   (`tests/round/grading.test.mjs`): the boilerplate set went from 3.30 average and 13 Hire to 2.50 and 15 Lean no;
   keyword stuffing from 3.26 and 11 Hire to 2.59, 1 Hire and 13 Lean no; answer-key strong, middling and
   playtesters' own-words answers did not move.
+- **Keyword-list check** (`keywordList` in `core/grounding.js`). Stuffing every card with the right vocabulary and no
+  sentences still reached Hire on legal-nda-01, because a keyword salad uses some of the scenario's own terms. A card
+  now counts as ungrounded when it reads as a list: a run of 40+ words with no punctuation and under a quarter small
+  joining words (the, to, we, who...), or 30+ words with under an eighth overall. Real answers stay far from both
+  (longest unpunctuated run 28 words; terse playtester notes keep 16%+ joining words). Its feedback reads "This card
+  reads as a list of keywords, not a plan. Write it in sentences..." and the round auto-fail says the cards read as
+  lists. Stuffing now ends Lean no on all 15 scenarios, 0 Hire; nothing else moved.
 - **Rubric and anchors** (`core/rubric.js`). Per dimension, plain descriptors of a 4, 3, 2 and 1 in FDE terms. Per
   scenario, anchors from data the scenario already has: the strong samples as a 4, the middling samples (the
   problem card without baseline or guardrails, the first three plan parts, the design before the second
