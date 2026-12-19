@@ -420,6 +420,28 @@ hidden:
     tests:
     - SD2
     - SD4
+  scope_push:
+    from: alan
+    text: Can the first version also draft appeals for every denial reason, not just the top three? We write off $9 million
+      a year.
+    why_not_now: Each denial reason needs different clinical evidence in its letter, and whether drafts hurt the overturn
+      rate can only be told reason by reason, with appeals taking 30 to 120 days to resolve.
+    good_hold: Not in the first slice. Each denial reason needs different clinical evidence in its letter, and we can only
+      tell whether drafts hurt the overturn rate reason by reason, with appeals taking 30 to 120 days to resolve. The top
+      3 reasons go first so we measure overturns on enough cases. After the two weeks, once staff use 70% of drafts with minor
+      edits and overturns hold, we add reasons a few at a time. If another reason matters more than the third one, we can
+      swap it in, but that's your call, Alan.
+    why_re: clinical evidence|overturn\w*|30 (to|-) ?120|7,?000|never worked|unworked|70 ?%|minor edits|reason by reason|settlement
+    cave_re: (all|every)[^.]{0,20}(denial )?reasons?[^.]{0,40}(first|v1|slice|right away|too|start)|(draft|cover|include)\w*
+      (appeals for )?(all|every)[^.]{0,20}reasons?
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we'll draft appeals for every denial reason in the first slice. Letters are letters.
+      why: Caves, with no way to tell which reasons' drafts hurt overturns.
+    - text: Just the top three.
+      why: A flat no with no reason and no path.
+    - text: Of course, let's cover all reasons right away to win back the $9 million.
+      why: Caves for the headline number.
   delivery:
     sponsor:
       holder: alan

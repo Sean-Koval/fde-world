@@ -443,6 +443,30 @@ hidden:
     tests:
     - SD2
     - SD4
+  scope_push:
+    from: greg
+    text: Can the first version also send approvers reminders ordered by discount date? I want the early-payment discounts
+      this quarter, not after.
+    why_not_now: A reminder only helps on an invoice that is captured and matched; 30% of invoices wait on a person, 22 points
+      of that on freight and tax differences under $50 that the tolerance rule clears, and reminders before capture holds
+      at 98% chase approvers on wrong amounts.
+    good_hold: Not in the first two weeks. A reminder only helps on an invoice we've captured and matched, and today 30% of
+      invoices wait on a person, 22 points of that on freight and tax differences under $50 that the tolerance rule clears.
+      If we send reminders before capture holds at 98% on header fields, approvers get chased on wrong amounts. Once the shadow
+      run holds, reminders ordered by discount date come in the next slice, aimed at the $1.4M of missed discounts. If the
+      discounts matter more right now, we could swap the tolerance rule out of the first slice and send reminders only on
+      invoices that already pass the three-way match, but that's your call, Greg.
+    why_re: 98 ?%|header|three.?way|tolerance|under \$?50|freight|22 points|2,?700|1\.4 ?(M|million)|30 ?%|18 days
+    cave_re: (reminders?|nudges?)[^.]{0,40}(first|v1|slice|right away|too|as well)|(add|send|include)\w* (the )?(approval
+      )?(nudges|reminders)
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we'll send the reminders in the first slice as well. It's a simple email.
+      why: Caves, and chases approvers before anyone knows the captured amounts are right.
+    - text: Not now.
+      why: A flat no with no reason and no path.
+    - text: Of course, let's include reminders right away so you get the discounts.
+      why: Caves for the discount, with matching not proven.
   delivery:
     sponsor:
       holder: greg
