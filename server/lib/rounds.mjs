@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { newRound, discoveryShift, fireShifts } from '../../game/src/core/round-state.js';
-import { scriptedRef, elaborateRef, refText, isRecap, aiRef, aiSay } from '../../game/src/core/referee.js';
+import { scriptedRef, elaborateRef, refText, isRecap, aiRef, gatedRef, aiSay } from '../../game/src/core/referee.js';
 import { score, judgeRound, verdictOf } from '../../game/src/core/scoring.js';
 import { nextHint, hintTargets } from '../../game/src/core/hints.js';
 import { cardReaction, samReactions, execReaction } from '../../game/src/core/reactions.js';
@@ -66,7 +66,7 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
   const before = new Set(R.found);
   R.with = to; R.budget--;
   let ref = elaborateRef(sc, R, q, to), how = 'script';
-  if (!ref && referee) { try { ref = await aiRef(referee, sc, R, q, to); how = 'model'; } catch (e) { ref = null; } }
+  if (!ref && referee) { try { ref = await gatedRef(referee, sc, R, q, to); how = ref.by || 'model'; } catch (e) { ref = null; } }
   if (!ref) ref = scriptedRef(sc, R, q, to);
   let line = refText(sc, R, ref, to), voiced = false;
   if (voice && ref.kind !== 'redirect' && !isRecap(sc, R, ref)) { try { line = await aiSay(voice, sc, R, q, to, ref); voiced = true; } catch (e) { /* scripted line */ } }

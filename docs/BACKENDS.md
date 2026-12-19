@@ -66,6 +66,36 @@ its own cached login on your machine.
   uses Antigravity only for the once-a-round grader, and refuses per-question calls. For per-question play on Gemini,
   Google's supported route is a Gemini API key (the team server's gateway takes one).
 
+### Speed and cost
+
+Measured with `node tools/perf/round_cost.mjs` (every scenario, strong and weak play, fake models that answer like the
+scripted referee) and `python3 tools/perf/gate_heldout.py`:
+
+| Per round | Before | Now |
+|---|---|---|
+| Model calls per question | 2 (referee, then voice, both waited on) | 1.09 |
+| Questions that wait on two calls in a row | all | 9% |
+| Model calls per round (6.2 questions, Sam, grader) | 14.4 | 8.8 |
+| Prompt tokens per round (about) | 12,000 | 7,900 |
+
+- **The referee asks a model only when the scripted referee isn't sure** (`gatedRef` in `core/referee.js`, page and
+  server). On 953 held-out questions whose wording the keywords never saw: when the scripted referee names a fact it
+  is the labeled fact 96.2% of the time (331 of 344), and it called none of 445 generic starter questions a fact. A
+  question it can't place (vague, partial, a side issue, someone else's topic, a pitch, a short unmatched question)
+  still goes to the model. Players who phrase things their own way hit the model more than the strong-play rounds
+  above do: on the held-out natural questions, about two in three are settled without it.
+- **Claude Code starts warm.** The bridge keeps one started `claude` waiting for each kind of job; the prompt goes in
+  as one stream-json message (plain `claude -p` gives up after 3 s without input, stream-json input waits), the
+  process answers once and exits, and the next one is already starting. `--no-warm` turns it off.
+- **Lines stream.** Stakeholder lines come back word by word from Claude Code to the page.
+- **Not done:** prompt caching (the per-question prompts are about 700 tokens, under the providers' cache minimum);
+  streaming on the hosted page (the server voices the line, then answers); a cheaper model for the voice (needs an
+  eval with real models first).
+
+Not measured: real seconds per question. No signed-in `claude`, `codex` or `agy` ran here, so start-up and model time
+on a laptop are unknown; the warm start skips the process start (600 ms in the test's fake CLI) but not the model's
+own time. The referee eval kit (`fde-game/model-eval`) still needs a real model to score the cases the gate sends on.
+
 ### Not tested here
 
 This repo's tests run every flag, lock and page path against a fake CLI. No real signed-in `claude`, `codex` or `agy`

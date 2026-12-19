@@ -268,6 +268,19 @@ Question: """${String(q).slice(0, 600)}"""
 Reply with JSON only: {"earn":null,"pitch":false,"broad":false,"redirect":null}`;
 }
 
+// Ask a model only when the scripted referee isn't sure. On questions its keywords never saw (the compiler's held-out
+// check, tools/perf/gate_heldout.py), when the scripted referee names a fact it is the labeled fact 96% of the time,
+// and it called none of 445 generic starter questions a fact. When it names no fact (vague, partial, a side issue,
+// someone else's topic, a pitch) it is often wrong, so those still go to the model.
+export const SURE = ['fact', 'follow', 'broad', 'list', 'delivery'];
+export async function gatedRef(sample, sc, R, q, who) {
+  const s = scriptedRef(sc, R, q, who);
+  // A short question the keywords missed reads as broad only because it is short: the model judges that one.
+  const shortOnly = s.kind === 'broad' && !BROAD.test(lc(firstQ(q)).trim());
+  if (SURE.includes(s.kind) && !shortOnly) return Object.assign(s, { by: 'script' });
+  return Object.assign(await aiRef(sample, sc, R, q, who), { by: 'model' });
+}
+
 export async function aiRef(sample, sc, R, q, who) {
   q = firstQ(q);
   const c = sc.cast.find(c => c.id === who), mineF = sc.facts.filter(f => f.holder === who);

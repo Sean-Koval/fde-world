@@ -24,6 +24,7 @@ export function readConfig(win = (typeof window !== 'undefined' ? window : {})) 
     label: String(c.label || (backend === 'bridge' ? 'your local AI' : 'the team server')).slice(0, 60),
     api: String(c.api || (backend === 'bridge' ? '/bridge/v1' : '/api/v1')),
     key: c.key ? String(c.key) : '',
+    stream: !!c.stream,
     board: c.board && typeof c.board === 'object' ? { on: !!c.board.on, ranked: !!c.board.ranked, name: String(c.board.name || 'team board').slice(0, 60) } : { on: false, ranked: false, name: '' },
   };
 }
@@ -42,6 +43,37 @@ export async function post(cfg, path, body, fetchFn = (typeof fetch !== 'undefin
   return v;
 }
 
+// POST and read an answer that may arrive as JSON lines ({text} partials, then a final object with done) or whole.
+export async function streamPost(cfg, path, body, fetchFn, onPart) {
+  const headers = { 'content-type': 'application/json' };
+  if (cfg.key) headers['x-fde-key'] = cfg.key;
+  let r;
+  try { r = await fetchFn(cfg.api + path, { method: 'POST', headers, body: JSON.stringify(body), credentials: 'same-origin' }); }
+  catch (e) { throw { code: 'unavailable' }; }
+  const ct = String(r.headers && r.headers.get ? r.headers.get('content-type') || '' : '');
+  if (!r.ok || !/ndjson/.test(ct) || !r.body || !r.body.getReader) {
+    let v = null; try { v = await r.json(); } catch (e) { v = null; }
+    if (!r.ok) throw { code: (v && v.error) || 'failed', status: r.status, message: v && v.message };
+    if (v && v.text && onPart) onPart(String(v.text));
+    return v || {};
+  }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', last = {};
+  for (;;) {
+    const { value, done } = await rd.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      let v; try { v = JSON.parse(line); } catch (e) { continue; }
+      if (v.error) throw { code: v.error };
+      if (v.done) last = v; else if (typeof v.text === 'string' && onPart) onPart(v.text);
+    }
+    if (done) break;
+  }
+  if (!last.done) throw { code: 'failed' };
+  return last;
+}
+
 // A function shaped like the claude.ai runtime's sample: sample(prompt, opts) -> {text}, sample.json(prompt, opts) -> value.
 // A tier the backend doesn't serve rejects with {code:'scripted_only'}; callers check aiServes() first.
 export function httpSample(cfg, fetchFn) {
@@ -52,6 +84,14 @@ export function httpSample(cfg, fetchFn) {
     return v || {};
   };
   const sample = async (prompt, opts = {}) => {
+    // A bridge that streams sends the words as they come (one JSON object per line), so the line starts to appear
+    // before the whole answer is written.
+    if (cfg.stream && opts.onText && fetchFn) {
+      const tier = TIERS.includes(opts.modelTier) ? opts.modelTier : 'default';
+      if (!cfg.tiers.includes(tier)) throw { code: 'scripted_only' };
+      const v = await streamPost(cfg, '/sample', { prompt: String(prompt), tier, json: false, stream: true }, fetchFn, t => { try { opts.onText({ text: t }); } catch (e) { /* ignore */ } });
+      return { text: String(v.text || '') };
+    }
     const v = await call(prompt, opts, false);
     const text = String(v.text || '');
     if (opts.onText && text) { try { opts.onText({ text }); } catch (e) { /* ignore */ } }

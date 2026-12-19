@@ -5,9 +5,9 @@ import { mkdtempSync, writeFileSync, chmodSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import http from 'node:http';
-import { buildArgs, parseOutput, runCli, CLIS, SYSTEM } from '../../server/lib/cli.mjs';
+import { buildArgs, parseOutput, runCli, makeRunner, CLIS, SYSTEM } from '../../server/lib/cli.mjs';
 import { createBridge } from '../../server/play.mjs';
-import { readConfig, httpSample, parseJSON } from '../../game/src/core/backend.js';
+import { readConfig, httpSample, streamPost, parseJSON } from '../../game/src/core/backend.js';
 import { AI, connectAI, aiServes, aiLabel } from '../../game/src/core/ai.js';
 
 let failed = false;
@@ -15,11 +15,14 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
 
 /* ---------- command lines ---------- */
 const cc = buildArgs('claude-code', { json: true, model: 'opus' });
+check(cc.includes('--input-format') && cc[cc.indexOf('--input-format') + 1] === 'stream-json' && cc[cc.indexOf('--output-format') + 1] === 'stream-json', 'claude-code: one stream-json message in, stream-json out');
 check(cc[0] === '-p' && cc.includes('--tools') && cc[cc.indexOf('--tools') + 1] === '', 'claude-code: print mode, every tool off (--tools "")');
 check(cc[cc.indexOf('--permission-mode') + 1] === 'dontAsk' && cc.includes('--strict-mcp-config') && cc.includes('--no-session-persistence'), 'claude-code: dontAsk, no MCP servers, no saved session');
 check(cc[cc.indexOf('--system-prompt') + 1] === SYSTEM && cc.includes('--json-schema') && cc[cc.indexOf('--model') + 1] === 'opus', 'claude-code: replaced system prompt, JSON schema for JSON jobs, model');
 check(!cc.includes('--bare'), 'claude-code: no --bare (it ignores subscription sign-in)');
-check(!buildArgs('claude-code', {}).includes('--json-schema'), 'claude-code: no schema for text jobs');
+check(!buildArgs('claude-code', {}).includes('--json-schema') && buildArgs('claude-code', {}).includes('--include-partial-messages') && !cc.includes('--include-partial-messages'), 'claude-code: text jobs stream partial text, JSON jobs use a schema');
+const sl = ['{"type":"system"}', '{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}}', JSON.stringify({ type: 'result', is_error: false, result: 'Hi there', modelUsage: { m: {} } })].join('\n');
+check(parseOutput('claude-code', sl).text === 'Hi there', 'claude-code: the result line of a stream is the answer');
 const cx = buildArgs('codex', { model: 'gpt-x', outFile: '/tmp/o.txt' });
 check(cx[0] === 'exec' && cx[cx.indexOf('--sandbox') + 1] === 'read-only' && cx.includes('--skip-git-repo-check') && cx.includes('--ephemeral') && cx.includes('--ignore-user-config'), 'codex: exec, read-only sandbox, no repo check, no session files, no user config (no MCP servers)');
 check(cx[cx.indexOf('-o') + 1] === '/tmp/o.txt' && cx.at(-1) === '-' && cx[cx.indexOf('-m') + 1] === 'gpt-x', 'codex: final message to a file, prompt on stdin, model');
@@ -40,13 +43,19 @@ check(parseOutput('antigravity', '{"response":"Graded."}').text === 'Graded.', '
 /* ---------- a fake CLI, run for real ---------- */
 const binDir = mkdtempSync(join(tmpdir(), 'fde-fakecli-'));
 const fake = join(binDir, 'fakeclaude');
+// Like Claude Code in stream-json mode: start-up takes a moment (FAKE_START_MS), then it waits for one message on
+// stdin, streams text deltas when asked for partial messages, and ends with a result line.
 writeFileSync(fake, `#!/usr/bin/env node
-let s=''; process.stdin.on('data',d=>s+=d); process.stdin.on('end',()=>{
+const t0=Date.now(); const startMs=+(process.env.FAKE_START_MS||0);
+const out=v=>process.stdout.write(JSON.stringify(v)+'\\n');
+out({type:'system',subtype:'init'});
+let s=''; process.stdin.on('data',d=>s+=d); process.stdin.on('end',()=>setTimeout(()=>{
   const fs=require('fs'); const files=fs.readdirSync(process.cwd());
   const a=process.argv.slice(2);
-  if (a.includes('--json-schema')) console.log(JSON.stringify({is_error:false,result:'',structured_output:{cwdFiles:files.length,cwd:process.cwd(),toolsOff:a[a.indexOf('--tools')+1]===''},modelUsage:{fake:{}}}));
-  else console.log(JSON.stringify({is_error:false,result:'echo:'+s.slice(0,20)}));
-});`);
+  let msg=''; try { msg=JSON.parse(s.trim().split('\\n')[0]).message.content[0].text; } catch(e) { msg='NOT STREAM-JSON:'+s; }
+  if (a.includes('--json-schema')) out({type:'result',is_error:false,result:'',structured_output:{cwdFiles:files.length,cwd:process.cwd(),toolsOff:a[a.indexOf('--tools')+1]===''},modelUsage:{fake:{}}});
+  else { const t='echo:'+msg.slice(0,20); if (a.includes('--include-partial-messages')) for (const part of [t.slice(0,6),t.slice(6)]) out({type:'stream_event',event:{type:'content_block_delta',index:0,delta:{type:'text_delta',text:part}}}); out({type:'result',is_error:false,result:t}); }
+}, Math.max(0, startMs-(Date.now()-t0))));`);
 chmodSync(fake, 0o755);
 const fakeCodex = join(binDir, 'fakecodex');
 writeFileSync(fakeCodex, `#!/usr/bin/env node
@@ -57,6 +66,16 @@ const r1 = await runCli('claude-code', 'Hello, who are you?', { bin: fake });
 check(r1.text === 'echo:Hello, who are you?', 'fake Claude Code: prompt on stdin, text back');
 const r2 = await runCli('claude-code', 'json please', { bin: fake, json: true });
 check(r2.json && r2.json.cwdFiles === 0 && /fde-play-/.test(r2.json.cwd) && r2.json.toolsOff, 'fake Claude Code: runs in an empty temporary folder, tools off');
+// Warm start: a process started ahead waits for its prompt, so the call skips the start-up.
+const runner = makeRunner({ env: Object.assign({}, process.env, { FAKE_START_MS: '600' }) });
+let tc = Date.now(); const cold = await runner('claude-code', 'cold one', { bin: fake }); const coldMs = Date.now() - tc;
+await new Promise(r => setTimeout(r, 900)); // the replacement has started meanwhile
+tc = Date.now(); const warmR = await runner('claude-code', 'warm one', { bin: fake }); const warmMs = Date.now() - tc;
+check(cold.text === 'echo:cold one' && !cold.warm && warmR.text === 'echo:warm one' && warmR.warm && runner.stats.warm === 1, 'a started process waits for the next prompt and answers it');
+check(coldMs >= 550 && warmMs < 300, `warm call skips the start-up (cold ${coldMs} ms, warm ${warmMs} ms)`);
+const parts = []; const st = await runner('claude-code', 'stream me', { bin: fake, onText: t => parts.push(t) });
+check(parts.length === 2 && parts[1] === st.text && st.text === 'echo:stream me', `text jobs stream their words (${parts.join(' | ')})`);
+runner.close();
 const r3 = await runCli('codex', 'Say hi', { bin: fakeCodex });
 check(r3.text === 'rules-first', 'fake Codex: game rules go in front of the prompt, answer read from -o');
 let to = null; try { await runCli('claude-code', 'x', { bin: slow, timeoutMs: 300 }); } catch (e) { to = e.code; }
@@ -108,6 +127,20 @@ check((await agReq('quick')).status === 409 && (await agReq('default')).status =
 check((await agReq('complex')).status === 200, 'Antigravity bridge serves the round grader');
 check(ag.config().tiers.join() === 'complex', 'Antigravity page config lists only the grader');
 await ag.close();
+
+// Streaming through the bridge: the page reads the words as they come.
+const sb = createBridge({ backend: 'claude-code', dist, quiet: true, runFn: async (k, p, o) => { if (o.onText) { o.onText('Hel'); await new Promise(r => setTimeout(r, 30)); o.onText('Hello there'); } return { text: 'Hello there' }; } });
+const sbBase = await sb.listen(0);
+check(sb.config().stream === true, 'a Claude Code bridge tells the page it streams');
+const got = [];
+const sv = await streamPost({ api: sbBase + 'bridge/v1', key: sb.key }, '/sample', { prompt: 'p', tier: 'default', stream: true }, fetch, t => got.push(t));
+check(got.join('|') === 'Hel|Hello there' && sv.text === 'Hello there' && sv.done, `the page gets each part, then the whole answer (${got.join(' | ')})`);
+const whole = await streamPost({ api: sbBase + 'bridge/v1', key: sb.key }, '/sample', { prompt: 'p', tier: 'quick', json: true, stream: true }, fetch, () => {});
+check(whole.text === 'Hello there' && whole.done, 'JSON jobs answer whole');
+const ps = httpSample(readConfig({ FDE_CONFIG: { backend: 'bridge', key: sb.key, api: sbBase + 'bridge/v1', stream: true } }), fetch);
+const seenT = []; const pt = await ps('p', { modelTier: 'default', onText: o => seenT.push(o.text) });
+check(pt.text === 'Hello there' && seenT.length === 2, 'page sample streams through the bridge');
+await sb.close();
 
 // Team board proxy: the bridge adds the token; the page never has it.
 const seen = [];

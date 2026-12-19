@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter, gate } from './lib/http.mjs';
-import { CLIS, runCli } from './lib/cli.mjs';
+import { CLIS, makeRunner } from './lib/cli.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DIST = join(ROOT, 'game', 'dist', 'index.html');
@@ -35,7 +35,9 @@ export function createBridge(opts = {}) {
   const spec = opts.gateway ? { label: opts.gateway.label, tiers: opts.gateway.tiers() } : (CLIS[backend] || null);
   if (backend !== 'scripted' && !spec) throw new Error(`--backend must be one of: ${Object.keys(CLIS).join(', ')}, scripted (or use --models-file)`);
   const key = opts.key || randomBytes(24).toString('base64url');
-  const runFn = opts.runFn || (opts.gateway ? (k, prompt, o) => opts.gateway.call('local', { prompt, tier: o.tier, json: o.json }) : runCli);
+  // A CLI runner keeps a started Claude Code process waiting for the next call of each kind (--no-warm turns it off).
+  const runner = !opts.runFn && !opts.gateway && backend !== 'scripted' ? makeRunner({ warm: opts.warm !== false }) : null;
+  const runFn = opts.runFn || (opts.gateway ? (k, prompt, o) => opts.gateway.call('local', { prompt, tier: o.tier, json: o.json }) : runner);
   const board = opts.board && opts.board.url ? opts.board : null;
   // With a team server the page is the public build: no facts or answer keys in it; the server hands them out.
   const dist = opts.dist || (board ? DIST_PUBLIC : DIST);
@@ -43,7 +45,9 @@ export function createBridge(opts = {}) {
   const one = gate(opts.concurrency || 2);
   let port = 0;
   const label = opts.gateway ? `${spec.label} with your API key` : spec ? `${spec.label}${opts.model ? ' (' + opts.model + ')' : ''} on your computer` : 'scripted answers';
-  const config = () => ({ backend: 'bridge', api: '/bridge/v1', key, label, tiers: spec ? spec.tiers : [], model: opts.model || '', cli: backend,
+  // Text jobs stream their words to the page as they come (Claude Code; other backends answer whole).
+  const streams = !opts.gateway && (backend === 'claude-code' || !!opts.stream);
+  const config = () => ({ backend: 'bridge', api: '/bridge/v1', key, label, tiers: spec ? spec.tiers : [], model: opts.model || '', cli: backend, stream: streams,
     board: board ? { on: true, ranked: !!opts.ranked, name: 'team board' } : { on: false } });
   const hostOK = h => h === `127.0.0.1:${port}` || h === `localhost:${port}`;
   const stats = { calls: 0, errors: 0 };
@@ -77,12 +81,18 @@ export function createBridge(opts = {}) {
         if (prompt.length > MAX_PROMPT) return fail(res, 413, 'too_large');
         if (!okRate('sample')) return fail(res, 429, 'rate_limited');
         stats.calls++;
+        const stream = streams && !!body.stream && !body.json;
+        let started = false;
+        const onText = stream ? t => { if (!started) { started = true; res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); } res.write(JSON.stringify({ text: t }) + '\n'); } : null;
         try {
-          const r = await one(() => runFn(backend, prompt, { tier, json: !!body.json, model: opts.model || '', bin: opts.bin || '', timeoutMs: opts.timeoutMs || (tier === 'complex' ? 120000 : 60000) }));
-          return send(res, 200, { text: r.text || '', json: r.json, model: r.model || opts.model || '', ms: r.ms || 0, backend });
+          const r = await one(() => runFn(backend, prompt, { tier, json: !!body.json, model: opts.model || '', bin: opts.bin || '', onText, timeoutMs: opts.timeoutMs || (tier === 'complex' ? 120000 : 60000) }));
+          const fin = { text: r.text || '', json: r.json, model: r.model || opts.model || '', ms: r.ms || 0, backend, warm: !!r.warm, done: true };
+          if (started) { res.end(JSON.stringify(fin) + '\n'); return; }
+          return send(res, 200, fin);
         } catch (e) {
           stats.errors++;
           const code = e && e.code || 'failed';
+          if (started) { res.end(JSON.stringify({ error: code, done: true }) + '\n'); return; }
           if (!opts.quiet) console.error(`[bridge] ${backend}: ${code}: ${e && e.message}`);
           return fail(res, code === 'timeout' ? 504 : 502, code, e && e.message);
         }
@@ -110,8 +120,15 @@ export function createBridge(opts = {}) {
   });
   return {
     server, key, config,
-    listen: (p = 0) => new Promise(r => server.listen(p, '127.0.0.1', () => { port = server.address().port; r(`http://127.0.0.1:${port}/`); })),
-    close: () => new Promise(r => { server.closeAllConnections?.(); server.close(() => r()); }),
+    listen: (p = 0) => new Promise(r => server.listen(p, '127.0.0.1', () => {
+      port = server.address().port;
+      // Start the first process of each job this CLI serves, so even the first question starts warm.
+      if (runner && runner.prewarm) for (const t of spec.tiers) runner.prewarm(backend, { json: t !== 'default', model: opts.model || '', bin: opts.bin || '' });
+      if (runner && runner.prewarm && spec.tiers.includes('default')) runner.prewarm(backend, { json: true, model: opts.model || '', bin: opts.bin || '' });
+      r(`http://127.0.0.1:${port}/`);
+    })),
+    close: () => new Promise(r => { if (runner && runner.close) runner.close(); server.closeAllConnections?.(); server.close(() => r()); }),
+    runner,
   };
 }
 
@@ -131,7 +148,7 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) {
     console.log(`npm run play -- --backend <claude-code|codex|antigravity|scripted> | --models-file FILE  [--model NAME] [--port N]
-       [--bin PATH] [--server URL --token-file FILE | --token TOKEN] [--ranked] [--open]`);
+       [--bin PATH] [--server URL --token-file FILE | --token TOKEN] [--ranked] [--open] [--no-warm]`);
     return;
   }
   const backend = String(a.backend || (a['models-file'] ? 'api' : 'claude-code'));
@@ -142,7 +159,7 @@ async function main() {
   const token = a['token-file'] ? readFileSync(expandHome(a['token-file']), 'utf8').trim() : (a.token || process.env.FDE_TOKEN || '');
   if (a.server && !token) { console.error('--server needs your upload token: --token-file FILE (get one from the team server page), or FDE_TOKEN.'); process.exit(2); }
   if (backend === 'antigravity') console.log('Antigravity grades each finished round only; stakeholders and the referee stay scripted (see docs/BACKENDS.md).');
-  const b = createBridge({ backend, gateway, model: a.model || '', bin: a.bin || '', ranked: !!a.ranked, board: a.server ? { url: String(a.server), token } : null });
+  const b = createBridge({ backend, gateway, model: a.model || '', bin: a.bin || '', ranked: !!a.ranked, warm: !a['no-warm'], board: a.server ? { url: String(a.server), token } : null });
   const url = await b.listen(a.port ? +a.port : 0);
   console.log(`FDE game on ${url}  (backend: ${backend}${a.model ? ', model ' + a.model : ''}${a.server ? ', team board ' + a.server : ''})`);
   console.log('Keep this window open while you play. Ctrl+C to stop.');
