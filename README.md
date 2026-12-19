@@ -29,13 +29,15 @@ npm run scenarios   # compile scenarios/*.yaml into game/src/data/scenarios.json
 npm run art         # regenerate the pixel art atlases (Python 3 + Pillow)
 npm run build       # one file: game/dist/index.html
 npm test            # scenario validation, core simulation, UI play-throughs and the world smoke test in headless Chrome
+npm test -- --list  # number the steps; a full run takes over 25 min, so run it in parts:
+npm test -- --part=1/3   # or --from=33 --to=45, --only=tram, --node-only, --step-timeout=600
 ```
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `scenarios/` | 15 rounds as YAML (schema in `scenarios/SCHEMA.md`) |
+| `scenarios/` | 25 rounds as YAML (schema in `scenarios/SCHEMA.md`) |
 | `game/src/scenes`, `game/src/world`, `game/src/hud`, `game/src/audio` | Phaser 3 city and office scenes, movement, pathfinding, traffic, day and night, synthesized sound |
 | `game/src/core` | Round logic with no UI: referee, actor, scoring, judge, tiers, storage, drills, career (skills, badges, save file) |
 | `game/src/round` | The round's screens and the career sheet (DOM) |

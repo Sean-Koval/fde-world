@@ -1,5 +1,6 @@
 // Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, the tram.
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
@@ -62,10 +63,54 @@ const steps = [
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
 ];
-let failed = 0;
-for (const [name, cmd] of steps) {
-  process.stdout.write(`\n=== ${name}\n`);
-  try { execSync(cmd, { stdio: 'inherit' }); } catch (e) { failed++; console.error(`FAILED: ${name}`); }
+// Options (a full run takes over 25 minutes now, so it can be run in parts):
+//   --list            print the numbered steps and exit
+//   --part=k/n        run the k-th of n roughly equal slices (e.g. --part=1/3)
+//   --from=N --to=M   run steps N..M (1-based, inclusive)
+//   --only=text       run steps whose name or command contains text (case-insensitive)
+//   --node-only       skip steps that start a browser or the build
+//   --step-timeout=S  stop any one step after S seconds and count it as failed
+const args = Object.fromEntries(process.argv.slice(2).map((a) => {
+  const m = a.match(/^--([^=]+)(?:=(.*))?$/);
+  return m ? [m[1], m[2] ?? true] : [a, true];
+}));
+const numbered = steps.map((s, i) => ({ n: i + 1, name: s[0], cmd: s[1] }));
+const isBrowser = (st) => /\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd) || /vite build/.test(st.cmd);
+if (args.list) {
+  for (const st of numbered) console.log(`${String(st.n).padStart(2)}  ${isBrowser(st) ? 'browser' : 'node   '}  ${st.name}`);
+  process.exit(0);
 }
-console.log(failed ? `\n${failed} step(s) failed` : '\nall steps passed');
-process.exit(failed ? 1 : 0);
+let chosen = args['node-only'] ? numbered.filter((st) => !isBrowser(st)) : numbered;
+if (args.part) {
+  const m = String(args.part).match(/^(\d+)\/(\d+)$/);
+  const k = m && +m[1], n = m && +m[2];
+  if (!m || k < 1 || n < 1 || k > n) { console.error('--part needs k/n, like --part=2/3'); process.exit(2); }
+  const size = Math.ceil(chosen.length / n);
+  chosen = chosen.slice((k - 1) * size, k * size);
+}
+if (args.from) chosen = chosen.filter((st) => st.n >= +args.from);
+if (args.to) chosen = chosen.filter((st) => st.n <= +args.to);
+if (args.only) { const t = String(args.only).toLowerCase(); chosen = chosen.filter((st) => (st.name + ' ' + st.cmd).toLowerCase().includes(t)); }
+if (!chosen.length) { console.error('no steps match'); process.exit(2); }
+// Steps run with --no-build reuse game/dist; build first when a slice needs it and the build step isn't in the slice.
+if (chosen.some((st) => /--no-build/.test(st.cmd)) && !chosen.some((st) => /vite build/.test(st.cmd)) && !existsSync('game/dist/index.html')) {
+  const b = numbered.find((st) => /vite build/.test(st.cmd));
+  if (b) chosen = [b, ...chosen];
+}
+const timeout = args['step-timeout'] ? +args['step-timeout'] * 1000 : undefined;
+const failedSteps = [];
+const t0 = Date.now();
+for (const st of chosen) {
+  process.stdout.write(`\n=== [${st.n}/${numbered.length}] ${st.name}\n`);
+  const t = Date.now();
+  try { execSync(st.cmd, { stdio: 'inherit', timeout }); }
+  catch (e) { failedSteps.push(st); console.error(`FAILED: [${st.n}] ${st.name}${e.signal ? ` (${e.signal}, step timeout?)` : ''}`); }
+  console.log(`--- ${st.n} took ${((Date.now() - t) / 1000).toFixed(0)}s`);
+}
+const mins = ((Date.now() - t0) / 60000).toFixed(1);
+const ran = chosen.length === numbered.length ? 'all steps' : `steps ${chosen.map((s) => s.n).join(',')}`;
+if (failedSteps.length) {
+  console.log(`\n${failedSteps.length} step(s) failed in ${mins} min (ran ${ran}):`);
+  for (const st of failedSteps) console.log(`  [${st.n}] ${st.name}  ->  ${st.cmd}`);
+} else console.log(`\n${chosen.length === numbered.length ? 'all steps passed' : `${chosen.length} step(s) passed`} in ${mins} min (ran ${ran})`);
+process.exit(failedSteps.length ? 1 : 0);
