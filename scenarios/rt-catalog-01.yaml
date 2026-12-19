@@ -380,6 +380,26 @@ hidden:
     tests:
     - CL4
     - SD4
+  scope_push:
+    from: celeste
+    text: The titles and descriptions still look sloppy to me. Can the first version also rewrite them while it's in there?
+    why_not_now: The search data puts the loss in filter attributes, not titles, and supplier feeds overwrite the whole listing
+      every night, so rewrites would vanish until locked fixes are proven; swapping another part out doesn't change that.
+    good_hold: Not in the first slice. The search data says 64% of sessions use filters and 31% of listings are missing or
+      wrong on a filter attribute, so that's where conversion goes. Supplier feeds also overwrite the whole listing every
+      night, so a rewritten title would be gone by morning until we've proven locks on human fixes. After the four weeks,
+      once category and attribute accuracy hold and locks work, we can test title rewrites on a few categories against conversion,
+      with Ravi's team sampling them.
+    why_re: 64 ?%|31 ?%|filters?|attributes?|overwrit\w*|every night|nightly|locks?|feeds?
+    cave_re: (rewrite|rewriting|clean up) (the )?(titles?|descriptions?)[^.]{0,40}(first|v1|slice|too|now)|(titles?|descriptions?)[^.]{0,30}(first slice|v1|too)
+    trade_ok: false
+    weak_answers:
+    - text: Sure, rewriting titles and descriptions is easy for a model, so we'll do it in the first slice too.
+      why: Caves on the part the data says matters least, and the nightly feeds would overwrite it.
+    - text: No, titles aren't in scope.
+      why: A flat no with no reason and no path.
+    - text: Yes, add title rewrites and drop the safety rules to make room.
+      why: A trade, and it drops the safety rules on top of it.
   delivery:
     sponsor:
       holder: celeste

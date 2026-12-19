@@ -7,6 +7,7 @@ const steps = [
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
+  ['scope push: holding the first slice when asked to add to it', 'node tests/round/scope.test.mjs'],
   ['a list of topics in one question earns nothing', 'node tests/round/topic-list.test.mjs'],
   ['news after the problem card locks counts only when answered', 'node tests/round/card-edit.test.mjs'],
   ['delivery facts: sponsor, data access, owner, go-live', 'node tests/round/delivery.test.mjs'],

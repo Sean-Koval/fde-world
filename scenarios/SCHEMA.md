@@ -84,6 +84,17 @@ work the same in every scenario. A delivery answer costs no question and earns n
 which ones the player asked. The text never repeats a hidden fact or its numbers (tests/round/delivery.test.mjs checks
 the numbers).
 
+### hidden.scope_push (added Dec 19)
+
+Just before the plan locks, a cast member asks to add something to the first version (fires at every tier, apart
+from curveballs). `{from, text, why_not_now, good_hold, why_re, cave_re?, trade_ok, weak_answers: [{text, why}]}`.
+`from` is a cast id. `good_hold` keeps the first slice and says when the ask could come and what it needs first (or,
+when `trade_ok`, offers to swap a named part out and leaves the choice to the asker). `why_re` matches the
+scenario-specific reason; `cave_re` catches a yes in this scenario's words. Scored by game/src/core/scope.js into the
+plan score and the constraint weak area; tests/round/scope.test.mjs checks `good_hold` scores 4, every weak answer
+2.5 or less and the first weak answer caves. Keep labs even, and mix `trade_ok` true and false so the answer isn't
+always no.
+
 ### answer_key (new optional fields)
 
 | Field | Meaning |

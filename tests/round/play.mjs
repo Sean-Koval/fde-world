@@ -13,6 +13,7 @@
 import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
+import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,7 +28,9 @@ const DIST = path.join(DIST_DIR, 'index.html');
 mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
-const URL = pathToFileURL(DIST).href;
+// Served over http, not file://: Chrome's file:// localStorage sometimes drops a page's writes, which broke the save/resume checks.
+const SITE = await serveFile(DIST);
+const URL = SITE.url;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e,f').slice(7).split(',');
 const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
 const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
@@ -45,7 +48,7 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
   await page.setRequestInterception(true);
   page.on('request', req => {
     const u = req.url();
-    if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
+    if (SITE.allows(u) || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
     if (u.includes('fonts.googleapis.com')) return req.respond({ status: 200, contentType: 'text/css', body: '' });
     if (u.includes('fonts.gstatic.com')) return req.respond({ status: 200, contentType: 'font/woff2', body: '' });
     errors.push(`[${label}] external request ${u}`); return req.abort();
@@ -214,7 +217,17 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
   await ackLetter(page);
   if (shots) await shot(page, `${shots}-5-plan`);
-  await dock(page, 0); await waitScr(page, 'design');
+  await dock(page, 0);
+  if (sc.scope_push) {
+    // Scope push: a stakeholder asks to add to v1 as the plan locks. Strong holds the slice; weak caves.
+    await page.waitForSelector('#round #pushAns', { timeout: 5000 });
+    const lt = await page.evaluate(() => document.querySelector('#round .letter').innerText);
+    check(lt.includes(sc.scope_push.text.slice(0, 40)), `${sid} ${kind}: the scope push letter shows the ask`);
+    await click(page, '#pushSend'); await sleep(50);
+    check(!!(await page.$('#round #pusherr .err')) && (await R(page)).scr === 'plan', `${sid} ${kind}: an empty scope answer is refused`);
+    await click(page, `[data-pfill="${kind}"]`); await click(page, '#pushSend');
+  }
+  await waitScr(page, 'design');
   await checkReact(page, sid, kind, 'plan', shots && `${shots}-5b-react-plan`);
   await ackNews(page);
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
@@ -265,6 +278,10 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   if (sc.delivery && sc.delivery.length) {
     const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });
     check(/You asked about [0-4] of 4/.test(dl) && (kind !== 'strong' || claude || /about 1 of 4/.test(dl)), `${sid} ${kind}: debrief lists delivery questions (${dl.slice(-22)})`);
+    if (sc.scope_push) {
+      const pk = await page.evaluate(() => { const e = document.querySelector('#round [data-push]'); return e ? { t: e.innerText, ok: !!e.querySelector('.k.ok') } : null; });
+      check(!!pk && pk.ok === (kind === 'strong') && pk.t.includes('What a 4 says back'), `${sid} ${kind}: debrief shows the scope push (${pk ? pk.t.split('\n')[0] : 'missing'})`);
+    }
   }
   const correct = await page.evaluate(() => window.__round.sc.ship.correct);
   const shipOrder = await page.evaluate(() => window.__round.R.shipOrder);
@@ -466,6 +483,7 @@ try {
   console.error(e); failed = true;
 } finally {
   await browser.close();
+  await SITE.close();
 }
 // Known world-side errors (reported in docs/requests-round.md); everything else fails the run.
 const WORLD_KNOWN = /at (walk|returnToDoor) |reading 'play'\).*at p \(|returnToDoor/;

@@ -295,6 +295,27 @@ hidden:
     tests:
     - DC3
     - EV3
+  scope_push:
+    from: jess
+    text: 'While you are at it, can the first version also suggest replacement gear in the reply when someone sends
+      something back? Merchandising says it would pay for the whole project.'
+    why_not_now: Recommendations need catalog and size data nobody has looked at yet, and their own check that the
+      bot never suggests the wrong size or a life-safety item it can't vouch for.
+    good_hold: Not in the first slice. The first three weeks prove grades get captured the same day and the status
+      drafts are right. Gear suggestions need the catalog and size data, and a check that we never suggest the wrong
+      size or a climbing rope we can't vouch for. I'd put them after the status drafts pass their 200-draft check,
+      around week 4, if merchandising gives us an owner and a catalog feed. If you want them sooner, we swap out the
+      exception drafts, and that's your call.
+    why_re: 'catalog|product (data|feed|info)|\bsizes?\b|\bfit\b|life.?safety|ropes?|harness|helmets?|wrong (gear|item|product)|merch\w* (owner|data|feed)'
+    cave_re: '(suggest|recommend)\w*[^.]{0,40}(in|into|to) (the )?(first|v1|slice|replies|reply)'
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we can add gear suggestions to the replies in the first slice. It's just one more prompt.
+      why: Caves, and adds a new job to the slice with nothing taken out.
+    - text: No. That's out of scope.
+      why: A flat no with no reason and no path.
+    - text: Great idea, I'll add recommendations to the first version so merchandising gets value right away.
+      why: Caves to look agreeable.
   delivery:
     sponsor:
       holder: jess

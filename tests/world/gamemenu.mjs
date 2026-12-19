@@ -4,6 +4,7 @@
 //   node tests/world/gamemenu.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { seedFirstLoad } from '../seed.mjs';
+import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,6 +20,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 
+const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
   console.log(`--- ${vp.name}`);
@@ -28,11 +30,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setRequestInterception(true);
-  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  page.on('request', (r) => { const u = r.url(); if (site.allows(u) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
   // Wipe storage on the first load only; later loads must keep what the test saved.
   const unseed = await seedFirstLoad(page, () => { try { localStorage.clear(); } catch (e) {} });
   const load = async () => {
-    await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await unseed();
+    await page.goto(site.url, { waitUntil: 'load' }); await unseed();
     await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city' && window.__world.hud?.miniLabels?.length, { timeout: 20000 });
     await sleep(600);
   };
@@ -124,5 +126,6 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.close();
 }
 await browser.close();
+await site.close();
 console.log(fails ? `${fails} failed` : 'all passed');
 process.exit(fails ? 1 : 0);

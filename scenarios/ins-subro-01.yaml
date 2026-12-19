@@ -377,6 +377,27 @@ hidden:
     tests:
     - DC5
     - SD5
+  scope_push:
+    from: linda
+    text: While you're at it, can the first version also run on the open claims, not just last year's closed ones? That's
+      where this year's recovery target is.
+    why_not_now: Nobody knows the flags' precision yet; the two-week back-test is how it gets measured, and the specialists'
+      review time goes to its top 200 flags.
+    good_hold: Not in the first slice. The two-week back-test on 2,000 closed claims is how we learn whether the flags hit
+      60% precision and what they're worth in dollars, and the specialists' review time goes to those top 200 flags. Once
+      precision holds, around week 3, the same screen runs on open claims as a referral queue. If you want open claims sooner,
+      we could swap half the back-test for open-claim flags, but that's your call, Linda, since a smaller back-test gives
+      a shakier dollar estimate.
+    why_re: precision|60 ?%|back.?test|closed claims|2,?000|top 200|specialists?|dollars?
+    cave_re: (open|live|current) (claims|files)[^.]{0,40}(first|v1|slice|too)|run (it )?on (the )?open
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we'll run it on the open claims in the first slice too, that's where the money is.
+      why: Caves, and points unmeasured flags at live files.
+    - text: No, closed claims only.
+      why: A flat no with no reason and no path.
+    - text: Absolutely, the model reads open files the same way as closed ones, so add them now.
+      why: Caves on the assumption that open files look like closed ones.
   delivery:
     sponsor:
       holder: linda

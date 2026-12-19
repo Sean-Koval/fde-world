@@ -395,6 +395,26 @@ hidden:
     tests:
     - SD4
     - CL1
+  scope_push:
+    from: brenda
+    text: Every region is calling me about exceptions. Can the first version run at all 31 terminals, not just the five?
+    why_not_now: Note-type accuracy is only labeled on the five terminals that serve the home-improvement chain, and the desk
+      makes every call there for four weeks, so 26 more terminals would add sorting nobody has measured.
+    good_hold: Not in the first four weeks. We've only labeled exception notes from the five terminals that serve the home-improvement
+      chain, and the desk makes every call there, so we can prove 90% note-type accuracy and the jump from 30% to 60% before
+      cutoff. Once those hold, around week 5, the next ten terminals come on with their own labeled notes. If you need more
+      terminals sooner, we could drop closed deliveries at the five and do refused deliveries only at ten terminals, but that's
+      your call, Brenda, since closed deliveries are most of the cutoff misses.
+    why_re: labell?ed|note.?type|90 ?%|30 ?%|60 ?%|home.?improvement|cutoff|desk (makes|decides)|five terminals
+    cave_re: (all|every) (31 )?terminals?[^.]{0,40}(first|v1|slice|too|now)|(run|roll)\w* (it )?(out )?(at|to) (all|every)
+    trade_ok: true
+    weak_answers:
+    - text: Sure, the first version can run at all 31 terminals, every region should get it.
+      why: Caves, and runs unmeasured sorting at 26 terminals.
+    - text: No, five terminals only.
+      why: A flat no with no reason and no path.
+    - text: Absolutely, the notes look the same everywhere, so we'll include every terminal now.
+      why: Caves on the assumption that every terminal's notes look like the five you labeled.
   delivery:
     sponsor:
       holder: brenda

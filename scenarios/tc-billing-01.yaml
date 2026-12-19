@@ -283,6 +283,26 @@ hidden:
     tests:
     - DC3
     - SD5
+  scope_push:
+    from: marisol
+    text: "Gil keeps asking why the chat can't just give a $10 goodwill credit when someone is upset. Can we add that
+      to the first version? It's most of what my reps do on these calls."
+    why_not_now: Anything the chat offers in writing has to be honored, so a credit from chat needs a policy check and
+      a cap tested first; trading another part out doesn't change that.
+    good_hold: Not in the first version. The commission ruled that what we offer in writing has to be honored, and chat
+      counts as writing, so a credit from chat needs a policy check and a cap we haven't tested. Credit requests keep
+      going to the agent queue for now. I'd look at a capped goodwill credit after the shadow bill explanations reach
+      90% correct, around week 5, with Curtis owning the rules and Gil signing off.
+    why_re: 'in writing|written|honou?r|commission|ruling|quoted?|policy check|\bcaps?\b|capped|limit|abuse|agent queue'
+    cave_re: 'credits?[^.]{0,40}(in|into|to) (the )?(first|v1|chat|slice)|(chat|bot) (can )?(give|issue|grant)s? (a |the )?(\$\d+ )?(goodwill )?credit'
+    trade_ok: false
+    weak_answers:
+    - text: Sure, a $10 credit is small. The chat can give it when the customer is upset.
+      why: Caves on the one thing the commission ruling makes risky in chat.
+    - text: We can't do that.
+      why: A flat no with no reason and no path.
+    - text: Yes, let's add goodwill credits to the first version and drop the pre-expiry notices to make room.
+      why: A trade, but the credit is still unsafe in chat whatever comes out.
   delivery:
     sponsor:
       holder: marisol

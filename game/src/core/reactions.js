@@ -9,6 +9,7 @@ import { designText, person } from './round-state.js';
 import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
+import { pushScore } from './scope.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -35,6 +36,8 @@ const LINES = {
       exit: ['Workable. How will we know the slice is done? Give me a number.'],
       parts: ['Good start, but I see gaps between here and live.'],
       curveSlow: ['That works now. It took a while to get there after the news, though.'],
+      caved: ['We just said yes to more in the first slice. What comes out to make room?'],
+      flat: ["A flat no won't land upstairs. Give them a date for it, or a reason they can repeat."],
       _: ["Doable, though I'd want to see the steps in between."],
     },
     weak: {
@@ -160,8 +163,9 @@ function planCheck(sc, R) {
   if (R.curve) { rec = violates ? 1 : test(sc.curveball.recovery_re, ptxt + ' ' + pl.st.join(' ')) ? 3.5 : 2.5; slow = R.replanSecs != null && R.replanSecs > 120; }
   const flags = (sc.checks.red_flags || []).filter(f => f.re && f.scope !== 'design' && test(f.re, ptxt));
   const avg = (struct + slice + rec) / 3 - 0.5 * flags.length;
-  const tone = violates || flags.length ? 'weak' : toneOf(avg, 2.9);
-  const gap = violates ? 'curve' : flags.length ? 'risky' : !hasNum(pl.exit) ? 'exit' : covd < ref.length - 1 ? 'parts' : slow ? 'curveSlow' : '_';
+  const push = R.push ? pushScore(sc, R.push.ans) : null, pushWeak = !!push && push.score <= 2;
+  let tone = violates || flags.length ? 'weak' : toneOf(avg, 2.9); if (pushWeak && tone === 'good') tone = 'mixed';
+  const gap = violates ? 'curve' : flags.length ? 'risky' : pushWeak && tone === 'mixed' ? (push.score <= 1 ? 'caved' : 'flat') : !hasNum(pl.exit) ? 'exit' : covd < ref.length - 1 ? 'parts' : slow ? 'curveSlow' : '_';
   return { tone, gap };
 }
 const FAILS = [/hallucinat|wrong answer|made[- ]up|misclassif|false (positive|negative)|wrong/i, /stale|out of date|outdated|drift/i, /inject|hidden instruction|untrusted/i,

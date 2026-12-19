@@ -120,7 +120,14 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('plan');
   check(!!(await p.$('#round #coach')), 'Sam is on the plan');
   await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80);
-  await dock(); await waitScr('design');
+  await dock();
+  // The guided scenario has a scope push: a stakeholder asks to add to v1 as the plan locks. Hold the slice.
+  if (await p.evaluate(() => !!window.__round.sc.scope_push)) {
+    await p.waitForSelector('#round #pushAns', { timeout: 5000 });
+    check(!!(await p.$('#round #coach')), 'Sam stays beside the scope push');
+    await tap('#round [data-pfill="strong"]'); await sleep(80); await tap('#round #pushSend');
+  }
+  await waitScr('design');
   check(!!(await p.$('#round #coach')), 'Sam is on the design');
   await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('review');
   await p.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
