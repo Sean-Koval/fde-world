@@ -13,6 +13,7 @@
 import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
+import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,7 +28,9 @@ const DIST = path.join(DIST_DIR, 'index.html');
 mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
-const URL = pathToFileURL(DIST).href;
+// Served over http, not file://: Chrome's file:// localStorage sometimes drops a page's writes, which broke the save/resume checks.
+const SITE = await serveFile(DIST);
+const URL = SITE.url;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e,f').slice(7).split(',');
 const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
 const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
@@ -45,7 +48,7 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
   await page.setRequestInterception(true);
   page.on('request', req => {
     const u = req.url();
-    if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
+    if (SITE.allows(u) || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
     if (u.includes('fonts.googleapis.com')) return req.respond({ status: 200, contentType: 'text/css', body: '' });
     if (u.includes('fonts.gstatic.com')) return req.respond({ status: 200, contentType: 'font/woff2', body: '' });
     errors.push(`[${label}] external request ${u}`); return req.abort();
@@ -466,6 +469,7 @@ try {
   console.error(e); failed = true;
 } finally {
   await browser.close();
+  await SITE.close();
 }
 // Known world-side errors (reported in docs/requests-round.md); everything else fails the run.
 const WORLD_KNOWN = /at (walk|returnToDoor) |reading 'play'\).*at p \(|returnToDoor/;
