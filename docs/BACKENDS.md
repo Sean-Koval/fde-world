@@ -71,3 +71,64 @@ its own cached login on your machine.
 This repo's tests run every flag, lock and page path against a fake CLI. No real signed-in `claude`, `codex` or `agy`
 has been run against the bridge yet, and call latency hasn't been timed. Before relying on it, time a few rounds on
 your laptop. The Antigravity flags come from Google's headless-mode docs and are the least checked.
+
+## Team server: shared scores, rank and leaderboard
+
+The team server (`server/serve.mjs`) keeps the board honest by being the judge:
+
+| Board | Who decides what each question earns | Who scores | How it gets there |
+|---|---|---|---|
+| Ranked | the server's referee | the server (the same `game/src/core` scoring the page runs) | Settings > Team server > Ranked (the default when a server is set) |
+| Self-reported | the local game (your CLI or scripted) | locally; the server re-scores the questions and cards it receives, and that score is what the board shows | Settings > Team server > Practice, or any round when the server is unreachable |
+
+Ranked: the round starts on the server, each question goes to `POST /api/v1/rounds/{id}/ask`, the server keeps the log
+and the budget, and `submit` scores the server's discovery with your cards. A local CLI may only voice the line the
+server's referee allowed. Practice: the finished round uploads to `POST /api/v1/practice`; the server re-runs every
+question through its own referee in order, against the question budget, so an edited round can't claim facts its
+questions didn't earn.
+
+What leaves your machine: your questions and card text, timestamps, scenario, game build, which backend and model
+played, hints used, and in practice your local score. Never your CLI's sign-in, its transcripts, or the stakeholders'
+spoken lines.
+
+Still trusted from the client: card text (it's yours), card timings and the self-grade. The page still ships every
+scenario's facts in its code, so a determined player could read them; a public-pack build without answer keys is a
+follow-up.
+
+### Run it
+
+```
+npm run build
+DATA_FILE=./fde-board.json npm run serve              # AUTH=token: no sign-in page; tokens from the admin command
+node server/admin.mjs token create --user you@company.com   # same DATA_FILE; prints the token once
+```
+
+Players save the token to a file and play locally:
+
+```
+npm run play -- --backend claude-code --server http://SERVER:8081 --token-file ~/.fde-token
+```
+
+`--server` points at the upload surface (port 8081 by default). The bridge adds the token to each upload; the page
+never sees it. Ranked is the in-game default; Settings > Team server switches to Practice.
+
+Environment: `AUTH=iap|token|dev`, `IAP_AUDIENCE`, `PORT` (8080, web), `UPLOAD_PORT` (8081, uploads only),
+`DATABASE_URL` (Postgres; schema in `server/sql/schema.sql`, applied on start) or `DATA_FILE`, `BOARD_TITLE`,
+`RANKED=off`, `MODELS_FILE` (hosted models, below). The board page is `/board`; signed-in people make their own
+upload tokens there.
+
+API (all JSON, `/api/v1`):
+
+```
+POST /rounds                 { scenario_id }               -> { round_id, pack (brief + cast only), budget }
+POST /rounds/{id}/ask        { to, question }              -> { kind, hits, line, budget, news }
+POST /rounds/{id}/submit     { round: cards }              -> { board: "ranked", result }      (once)
+POST /practice               { scenario_id, round, local_result, client } -> { board: "self_reported", server, local }
+GET  /leaderboard?board=ranked|self_reported&window=week|all[&scenario=ID]
+GET  /me                     your last rounds
+POST /tokens, GET /tokens, DELETE /tokens/{id}             web surface, signed in only
+```
+
+Tested here: every route on the file store and on a real Postgres 16, IAP header verification with a generated
+key, and the page's ranked and practice flows in headless Chrome. Not tested: IAP in front of a real Google Cloud load
+balancer.

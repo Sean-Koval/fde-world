@@ -24,6 +24,7 @@ import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
 import { connectTeam } from '../core/team.js';
+import { boardOn, boardName, rankedStart, uploadPractice } from '../core/board.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
@@ -138,10 +139,18 @@ function makeController(root) {
       C.sc = sc; C.locked = null; C.switching = null;
       C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
       if (guided) C.R.guided = true;
+      if (!guided && boardOn() && SET.ranked !== false) C.startRanked(sc, C.R);
       C.newNotes = 0; C.typeNext = null; C.judging = false;
       PRO.seen = true;
       C.save(true); sfx('door');
       C.open();
+    },
+    // Ranked round on the team server: it decides what each question earns and scores the round.
+    startRanked(sc, R) {
+      R.ranked = { id: null };
+      C.rankedWait = rankedStart(sc).then(v => { if (R.ranked && v && v.round_id) { R.ranked.id = v.round_id; if (typeof v.budget === 'number') R.budget = R.max = v.budget; C.save(); } })
+        .catch(() => { if (R.ranked && !R.ranked.id) { R.ranked = null; C.save(); if (C.R === R) C.toast(`The ${boardName()} didn't answer, so this round is practice and uploads as self-reported.`); } })
+        .finally(() => { C.rankedWait = null; });
     },
     resume() {
       const s = C.savedRound(); if (!s) return;
@@ -231,6 +240,12 @@ function makeController(root) {
       if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); C.toast(`Promoted to ${titleOf(PRO.tier)} (tier ${PRO.tier}). Now open: ${open.join(', ') || 'new companies'}.`); }
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
       else C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.`);
+      if (boardOn()) {
+        if (R.ranked && R.ranked.done) setTimeout(() => C.toast(`Ranked on the ${boardName()}: ${R.res.verdict}.`), 2400);
+        else uploadPractice(sc, R, AI.backend === 'server' ? { backend: 'server' } : {})
+          .then(v => C.toast(`Uploaded to the ${boardName()} as self-reported${v && v.server ? ` (server re-score: ${v.server.verdict})` : ''}.`))
+          .catch(() => C.toast(`Couldn't upload this round to the ${boardName()}. It's saved here.`));
+      }
       afterRound(C, { moved, badgesBefore });
     },
     resetAll() {

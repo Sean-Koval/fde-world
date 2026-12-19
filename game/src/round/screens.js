@@ -2,6 +2,7 @@
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel, aiServes } from '../core/ai.js';
+import { rankedAsk, rankedSubmit, boardName } from '../core/board.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
@@ -241,16 +242,30 @@ export async function ask(C, qText) {
   if (btn) btn.disabled = true; if (q) q.disabled = true;
   if (say) { say.textContent = `${firstName(person(sc, who).name)} is thinking...`; say.classList.add('thinking'); }
   C.speaker(who, 'think'); C.updateTop();
-  let ref, ans, src = 'script', streamed = false;
+  let ref, ans, src = 'script', streamed = false, rb = null;
   try {
-    const el = elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
-    if (useAI(SET) && aiServes('quick')) {
+    if (R.ranked && !R.ranked.id && C.rankedWait) await C.rankedWait;
+    const el = R.ranked && R.ranked.id ? null : elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
+    if (R.ranked && R.ranked.id) {
+      // Ranked: the team server's referee decides what the question earns; a local model may only voice it.
+      const v = await rankedAsk(R.ranked.id, who, raw);
+      ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined }; rb = v.budget;
+      const voice = useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !isRecap(sc, R, ref);
+      let said = null; // a voice that fails falls back to the server's line: the question is already counted there
+      if (voice) { try { said = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } }); } catch (e2) { aiOff(e2); said = null; streamed = false; } }
+      ans = said || String(v.line || ''); src = said ? 'claude' : 'server';
+    } else if (useAI(SET) && aiServes('quick')) {
       ref = el || await aiRef(AI.fn, sc, R, raw, who);
       ans = isRecap(sc, R, ref) || !aiServes('default') ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
     R.errs = 0;
   } catch (e) {
+    if (R.ranked && R.ranked.id && e && (e.status >= 400 || e.code === 'unavailable' || e.code === 'timeout')) {
+      // The team server is gone or refused: finish the round here as practice (uploads as self-reported).
+      R.ranked = null; R.budget++; C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
+      C.toast(`Lost the ${boardName()}, so this round is practice now. Ask again.`); return;
+    }
     const refused = aiOff(e); R.errs = (R.errs || 0) + 1; R.budget++; C.busy = false; C.speaker(who, 'idle');
     if (refused) { C.toast('Claude was not allowed, so stakeholders use scripted answers.'); C.render(); return; }
     if (R.errs >= 2) { SET.mode = 'scripted'; C.saveSettings(); C.toast('Claude is not answering, so stakeholders switched to scripted answers.'); }
@@ -265,6 +280,7 @@ export async function ask(C, qText) {
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
+  if (typeof rb === 'number') R.budget = rb; // the server's count wins
   C.speaker(who, speakerState(ref.kind));
   if (newF.length) { sfx('success'); C.newNotes += newF.length; }
   else if (ref.kind === 'pitch') sfx('fail');
@@ -605,7 +621,12 @@ export function scrJudging(C) {
   setTimeout(async () => {
     try {
       if (!C.R || C.R !== R || R.res) return;
-      const { res, err } = await judgeRound(sc, R, ai ? AI.fn : null);
+      let res = null, err = null;
+      if (R.ranked && R.ranked.id && !R.ranked.done) {
+        try { const v = await rankedSubmit(sc, R); if (v && v.result && typeof v.result.avg === 'number') { res = v.result; R.ranked.done = true; R.ranked.board = v.board; } }
+        catch (e) { R.ranked = null; C.toast(`The ${boardName()} didn't score this round, so it's scored here and uploads as self-reported.`); }
+      }
+      if (!res) ({ res, err } = await judgeRound(sc, R, ai ? AI.fn : null));
       if (err) aiOff(err);
       if (!C.R || C.R !== R) return;
       R.res = res; R.rev = 0; C.revealPending = true; C.save(); C.go('debrief');

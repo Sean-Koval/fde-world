@@ -10,9 +10,11 @@
     "dev": "vite game",
     "build": "vite build game",
     "test": "node tests/run_all.mjs",
-    "play": "node server/play.mjs"
+    "play": "node server/play.mjs",
+    "serve": "node server/serve.mjs"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "phaser": "^3.90.0"
   },
   "devDependencies": {

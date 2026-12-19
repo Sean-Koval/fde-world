@@ -1,0 +1,143 @@
+// The team server: ranked rounds scored on the server, practice uploads re-scored for reference, leaderboards,
+// upload tokens, and (hosted mode) the game page itself with models through the server's gateway.
+//
+// Two surfaces, one process:
+//   web     (PORT, 8080): the game page, the board page and the whole API, for people signed in through IAP
+//   upload  (UPLOAD_PORT, 8081): the round and practice API only, for local play with an upload token
+// On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
+import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
+import { publicPack, replay, askOn, scoreRound, summary } from './lib/rounds.mjs';
+import { newRound } from '../game/src/core/round-state.js';
+import { boardPage } from './lib/board-page.mjs';
+import { shortName } from './lib/store.mjs';
+
+export const VERSION = 1;
+const weekStart = (t = Date.now()) => { const d = new Date(t); const day = (d.getUTCDay() + 6) % 7; return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day); };
+const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} ._'-]/gu, '').trim().slice(0, 40);
+
+// opts: { store, auth, scenarios, dist, gateway (optional, hosted models), boardTitle, ranked: true }
+export function createApp(opts) {
+  const { store, auth, scenarios } = opts;
+  const title = opts.boardTitle || 'FDE team board';
+  const perUserRounds = limiter(opts.roundsPerHour || 30, 3600000);
+  const perUserAsks = limiter(opts.asksPerHour || 900, 3600000);
+  const perUserSample = limiter(opts.samplesPerHour || 600, 3600000);
+
+  async function handle(req, res, surface) {
+    const url = new URL(req.url, 'http://server');
+    const p = url.pathname;
+    if (p === '/healthz') return send(res, 200, { ok: true, version: VERSION, store: store.kind() });
+    if (surface === 'web' && req.method === 'GET' && (p === '/' || p === '/index.html')) {
+      const who = await auth.person(req);
+      if (!who && auth.mode !== 'token') return fail(res, 401, 'sign_in');
+      const html = pageWith(opts.dist, { backend: 'server', api: '/api/v1', label: opts.gateway ? opts.gateway.label : 'the team server',
+        tiers: opts.gateway ? opts.gateway.tiers() : [], board: { on: !!who, ranked: opts.ranked !== false, name: title } });
+      if (!html) return fail(res, 500, 'not_built', 'Build the game first: npm run build');
+      return send(res, 200, html, PAGE_HEADERS);
+    }
+    if (surface === 'web' && req.method === 'GET' && p === '/board') {
+      return send(res, 200, boardPage(title, auth.mode), { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY' });
+    }
+    if (req.method === 'GET' && p === '/favicon.ico') { res.writeHead(204); return res.end(); }
+    if (!p.startsWith('/api/v1/')) return fail(res, 404, 'not_found');
+    const route = p.slice('/api/v1'.length);
+    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit))?)?|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
+    // Browsers: same origin only for writes (the page calls its own origin; local play goes through the bridge, server to server).
+    const origin = req.headers.origin;
+    if (req.method !== 'GET' && origin && origin !== `https://${req.headers.host}` && origin !== `http://${req.headers.host}`) return fail(res, 403, 'bad_origin');
+    if (req.method !== 'GET' && !/^application\/json/.test(req.headers['content-type'] || '')) return fail(res, 415, 'json_only');
+
+    const user = await auth.player(req, surface);
+    if (!user) return fail(res, 401, 'sign_in', surface === 'upload' ? 'Upload token missing or revoked.' : 'Sign in first.');
+    const body = req.method === 'GET' ? {} : await readJSON(req, 768 * 1024);
+
+    // ---- who am I, tokens, profile
+    if (req.method === 'GET' && route === '/me') return send(res, 200, { user, name: shortName(user), auth: auth.mode, rounds: await store.myRounds(user, 20) });
+    if (route === '/profile' && req.method === 'POST') { await store.upsertPlayer(user, cleanName(body.name)); return send(res, 200, { ok: true }); }
+    if (route === '/tokens') {
+      if (surface !== 'web' || !(await auth.person(req))) return fail(res, 403, 'sign_in', 'Make upload tokens from the board page while signed in.');
+      if (req.method === 'GET') return send(res, 200, { tokens: await store.listTokens(user) });
+      if (req.method === 'POST') { const t = await store.createToken(user, String(body.label || 'laptop')); return send(res, 200, t); }
+    }
+    const tokenDel = route.match(/^\/tokens\/([\w-]+)$/);
+    if (tokenDel && req.method === 'DELETE' && surface === 'web' && (await auth.person(req))) { await store.revokeToken(user, tokenDel[1]); return send(res, 200, { ok: true }); }
+
+    // ---- leaderboard
+    if (req.method === 'GET' && route === '/leaderboard') {
+      const board = url.searchParams.get('board') === 'self_reported' ? 'self_reported' : 'ranked';
+      const window = url.searchParams.get('window') === 'all' ? 'all' : 'week';
+      const scenario = String(url.searchParams.get('scenario') || '').replace(/[^\w-]/g, '');
+      const rows = await store.board({ board, since: window === 'week' ? weekStart() : 0, scenario });
+      return send(res, 200, { board, window, scenario, since: window === 'week' ? weekStart() : 0, rows: rows.map(({ user: u, ...r }) => Object.assign(r, { me: u === user })) });
+    }
+
+    // ---- practice upload: re-scored on the server from the questions and cards, shown as self-reported
+    if (req.method === 'POST' && route === '/practice') {
+      const sc = scenarios.get(String(body.scenario_id || '')); if (!sc) return fail(res, 400, 'unknown_scenario');
+      if (!body.round || typeof body.round !== 'object') return fail(res, 400, 'no_round');
+      if (!perUserRounds(user)) return fail(res, 429, 'rate_limited');
+      const { R, asked, ignored } = replay(sc, body.round);
+      const r = await scoreRound(sc, R, null);
+      const local = body.local_result && typeof body.local_result.avg === 'number' ? { avg: +body.local_result.avg, verdict: String(body.local_result.verdict || '').slice(0, 20) } : null;
+      const client = body.client || {};
+      const row = await store.addRound({ user, board: 'self_reported', scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: r.avg, verdict: r.verdict, fin: r.fin,
+        local, backend: String(client.backend || '').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30), detail: { asked, ignored, found: R.found.length } });
+      return send(res, 200, { id: row.id, board: 'self_reported', server: summary(r), local, asked, ignored });
+    }
+
+    // ---- ranked rounds
+    if (req.method === 'POST' && route === '/rounds') {
+      const sc = scenarios.get(String(body.scenario_id || '')); if (!sc) return fail(res, 400, 'unknown_scenario');
+      if (opts.ranked === false) return fail(res, 409, 'ranked_off');
+      if (!perUserRounds(user)) return fail(res, 429, 'rate_limited');
+      await store.upsertPlayer(user);
+      const R = newRound(sc, { mode: 'scripted' });
+      const live = await store.openRanked(user, sc.id, R);
+      return send(res, 200, { round_id: live.id, pack: publicPack(sc), pack_version: scenarios.version, budget: R.budget });
+    }
+    const m = route.match(/^\/rounds\/([\w-]+)\/(ask|submit)$/);
+    if (m && req.method === 'POST') {
+      const live = await store.getRanked(m[1]);
+      if (!live || live.user !== user) return fail(res, 404, 'no_round');
+      if (live.status !== 'open') return fail(res, 409, 'round_closed');
+      const sc = scenarios.get(live.scenario_id); if (!sc) return fail(res, 410, 'scenario_gone');
+      const R = typeof live.state === 'string' ? JSON.parse(live.state) : live.state;
+      if (m[2] === 'ask') {
+        if (!perUserAsks(user)) return fail(res, 429, 'rate_limited');
+        const r = askOn(sc, R, String(body.to || ''), String(body.question || ''));
+        if (!r) return fail(res, 400, 'bad_question');
+        if (r.kind === 'out_of_questions') return fail(res, 409, 'out_of_questions');
+        await store.saveRanked(live.id, R, 'open');
+        return send(res, 200, r);
+      }
+      // submit: the server's discovery, the client's cards, scored by the server (with its grader when hosted)
+      const { R: cards } = replay(sc, Object.assign({}, body.round || {}, { log: [] }));
+      const phaseNews = cards.found.slice(), phaseAt = cards.shiftAt || {};
+      for (const k of ['log', 'found', 'budget', 'max', 'pitches', 'greeted']) cards[k] = R[k];
+      cards.found = cards.found.concat(phaseNews.filter(id => !cards.found.includes(id)));
+      cards.shiftAt = Object.assign({}, phaseAt, R.shiftAt);
+      const grader = opts.gateway && opts.gateway.tiers().includes('complex') ? opts.gateway.sampleFor(user) : null;
+      const result = await scoreRound(sc, cards, grader);
+      await store.saveRanked(live.id, Object.assign(cards, { res: result }), 'done');
+      const client = body.client || {};
+      const row = await store.addRound({ user, board: 'ranked', scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
+        local: null, backend: String(client.backend || 'server').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30),
+        detail: { asked: R.log.filter(l => l.q).length, found: cards.found.length } });
+      return send(res, 200, { id: row.id, board: 'ranked', result });
+    }
+
+    // ---- hosted models (gateway): the page's model calls, per signed-in person, rate limited
+    if (req.method === 'POST' && route === '/sample') {
+      if (surface !== 'web' || !opts.gateway) return fail(res, 404, 'not_found');
+      if (!perUserSample(user)) return fail(res, 429, 'rate_limited');
+      try { return send(res, 200, await opts.gateway.call(user, body)); }
+      catch (e) { return fail(res, e.status || 502, e.code || 'failed', e.message); }
+    }
+    return fail(res, 404, 'not_found');
+  }
+
+  return (surface = 'web') => async (req, res) => {
+    try { await handle(req, res, surface); }
+    catch (e) { if (!res.headersSent) fail(res, e && e.status || 500, e && e.code || 'error', e && e.status ? e.message : 'server error'); if (!(e && e.status)) console.error(e); }
+  };
+}

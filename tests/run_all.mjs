@@ -36,6 +36,7 @@ const steps = [
   ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
   ['doors line up with the art and stay on the map', 'node tests/world/doors.test.mjs'],
   ['local bridge: CLI flags, locks, uploads through the bridge', 'node tests/server/bridge.test.mjs'],
+  ['team server: server-scored rounds, tokens, IAP, boards, uploads (Postgres too with TEST_DATABASE_URL)', 'node tests/server/server.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
@@ -65,6 +66,7 @@ const steps = [
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
   ['the game served by the local bridge: Claude Code plays a question, Antigravity only grades', 'node tests/server/bridge-ui.mjs'],
+  ['team board in the page: a ranked round scored by the server, a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
 ];
 // Options (a full run takes over 25 minutes now, so it can be run in parts):
 //   --list            print the numbered steps and exit

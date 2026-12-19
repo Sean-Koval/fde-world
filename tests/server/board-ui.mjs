@@ -1,0 +1,126 @@
+// The game page with the team board, in headless Chrome:
+//  - served by the team server (hosted, AUTH=dev): a ranked round's question goes to the server's referee, the round
+//    is scored by the server, and it lands on the ranked board
+//  - served by the local bridge with --server (Practice setting): the finished round uploads through the bridge
+//    and lands on the self-reported board with the backend that played it
+//   node tests/server/board-ui.mjs [--no-build]
+import puppeteer from 'puppeteer';
+import http from 'node:http';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import os from 'node:os';
+import { createBridge } from '../../server/play.mjs';
+import { createApp } from '../../server/app.mjs';
+import { MemoryStore } from '../../server/lib/store.mjs';
+import { makeAuth } from '../../server/lib/auth.mjs';
+import { loadScenarios } from '../../server/lib/rounds.mjs';
+import { seedFirstLoad } from '../seed.mjs';
+import { BOILER } from '../round/grading.cases.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST_DIR = path.join(os.tmpdir(), 'fde-board-dist');
+const DIST = path.join(DIST_DIR, 'index.html');
+if (!process.argv.includes('--no-build') || !existsSync(DIST)) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
+
+let failed = false;
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const errors = [];
+
+async function open(browser, url, label, settings) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  await page.setRequestInterception(true);
+  page.on('request', req => {
+    const u = req.url();
+    if (u.startsWith(url) || u.startsWith('data:') || u.startsWith('blob:')) return req.continue();
+    if (u.includes('fonts.googleapis.com')) return req.respond({ status: 200, contentType: 'text/css', body: '' });
+    if (u.includes('fonts.gstatic.com')) return req.respond({ status: 200, contentType: 'font/woff2', body: '' });
+    errors.push(`[${label}] external request ${u}`); return req.abort();
+  });
+  page.on('console', m => { if (m.type() === 'error') errors.push(`[${label}] ${m.text()}`); });
+  page.on('pageerror', e => errors.push(`[${label}] ${e.message}`));
+  const unseed = await seedFirstLoad(page, s => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(s)); }, settings);
+  await page.goto(url, { waitUntil: 'load' }); await unseed();
+  await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 });
+  await sleep(300);
+  return page;
+}
+const waitScr = (page, scr, t = 15000) => page.waitForFunction(s => window.__round.R && window.__round.R.scr === s, { timeout: t }, scr);
+const dock = (page, i = 0) => page.evaluate(i => { const b = document.querySelectorAll('#round .rd-dock .btn')[i]; if (!b) throw new Error('no dock button'); b.click(); }, i);
+async function askFirst(page, sid, q) {
+  await page.evaluate(sid => window.__bus.emit('world:enter', { scenarioId: sid }), sid);
+  await waitScr(page, 'brief'); await dock(page, 0); await waitScr(page, 'discovery');
+  const who = await page.evaluate(() => window.__round.sc.cast[0].id);
+  await page.evaluate(w => document.querySelector(`#round .chip[data-id="${w}"]`).click(), who);
+  await page.waitForSelector('#round #q');
+  await page.evaluate(q => { const el = document.querySelector('#round #q'); el.value = q; el.dispatchEvent(new Event('input', { bubbles: true })); }, q);
+  await page.focus('#round #q'); await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 });
+  return page.evaluate(() => ({ log: window.__round.R.log[0], ranked: window.__round.R.ranked, budget: window.__round.R.budget }));
+}
+async function finish(page) {
+  await page.evaluate(B => { const C = window.__round, R = C.R; R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+  await waitScr(page, 'debrief', 30000);
+  const r = await page.evaluate(() => ({ res: window.__round.R.res, ranked: window.__round.R.ranked }));
+  await page.evaluate(() => window.__round.closeRound());
+  return r;
+}
+const listen = srv => new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv.address().port)));
+
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+try {
+  const scenarios = loadScenarios();
+  const store = new MemoryStore('');
+  const app = createApp({ store, auth: makeAuth({ mode: 'dev', store }), scenarios, dist: DIST, boardTitle: 'Test board' });
+  const webSrv = http.createServer(app('web')), upSrv = http.createServer(app('upload'));
+  const W = await listen(webSrv), U = await listen(upSrv);
+
+  // Hosted page, ranked round.
+  const page = await open(browser, `http://127.0.0.1:${W}/`, 'hosted', { mode: 'scripted', fast: true, testing: true });
+  const menu = await page.evaluate(() => { window.__round.menu(); return document.body.innerText; });
+  check(/Team server/.test(menu) && /Ranked/.test(menu), 'settings show the team server ranked/practice switch');
+  await page.evaluate(() => window.__round.closeSheet && window.__round.closeSheet());
+  const a = await askFirst(page, 'ins-claims-00', 'How many claims emails come in on a normal day?');
+  check(!!(a.ranked && a.ranked.id) && a.log.src === 'server', `ranked round: the question went to the server's referee (src ${a.log.src})`);
+  const live = await store.getRanked(a.ranked.id);
+  check(live && live.state.log.length === 1 && live.state.budget === a.budget, 'the server keeps the question log and budget');
+  const f = await finish(page);
+  check(f.ranked && f.ranked.done && f.res && typeof f.res.avg === 'number', `the server scored the round (${f.res && f.res.verdict})`);
+  await sleep(300);
+  const ranked = await store.board({ board: 'ranked' });
+  check(ranked.length === 1 && ranked[0].user === 'dev@localhost' && Math.abs(ranked[0].avg - f.res.avg) < 0.01, 'the round is on the ranked board with the same score');
+  check((await store.board({ board: 'self_reported' })).length === 0, 'a ranked round is not uploaded again as self-reported');
+  await page.close();
+
+  // Board page renders the ranked row.
+  const bp2 = await browser.newPage();
+  await bp2.goto(`http://127.0.0.1:${W}/board`, { waitUntil: 'load' });
+  await bp2.waitForFunction(() => document.querySelector('#rows') && !/Loading/.test(document.querySelector('#rows').innerText), { timeout: 10000 });
+  const bt = await bp2.evaluate(() => document.body.innerText);
+  check(/dev/.test(bt) && /Make an upload token/.test(bt), 'board page lists the round and offers an upload token');
+  await bp2.close();
+
+  // Local bridge with --server, Practice setting: upload after the round.
+  const tok = await store.createToken('ana@example.com', 'laptop');
+  const b = createBridge({ backend: 'codex', model: 'gpt-x', dist: DIST, quiet: true, runFn: async () => ({ text: 'ok' }), board: { url: `http://127.0.0.1:${U}`, token: tok.token } });
+  const bu = await b.listen(0);
+  const p2 = await open(browser, bu, 'bridge', { mode: 'scripted', fast: true, testing: true, ranked: false });
+  const a2 = await askFirst(p2, 'ins-claims-00', 'How many claims emails come in on a normal day?');
+  check(!a2.ranked && a2.log.src === 'script', 'Practice setting: the round plays locally');
+  await finish(p2);
+  await p2.waitForFunction(() => [...document.querySelectorAll('.rd-toast, .toast, [class*=toast]')].some(t => /Uploaded to the team board/.test(t.textContent)), { timeout: 10000 }).catch(() => null);
+  await sleep(500);
+  const self = await store.board({ board: 'self_reported' });
+  const mine = await store.myRounds('ana@example.com');
+  check(self.length === 1 && mine[0] && mine[0].backend === 'codex' && mine[0].model === 'gpt-x', 'the finished round uploaded through the bridge as self-reported, with the CLI that played it');
+  await p2.close(); await b.close();
+  await new Promise(r => webSrv.close(r)); await new Promise(r => upSrv.close(r));
+} catch (e) { console.error(e); failed = true; }
+finally { await browser.close(); }
+const real = errors.filter(e => !/favicon|401/.test(e));
+check(!real.length, `no page errors${real.length ? ': ' + real.slice(0, 5).join(' | ') : ''}`);
+console.log(failed ? '\nboard page tests FAILED' : '\nboard page tests passed');
+process.exit(failed ? 1 : 0);

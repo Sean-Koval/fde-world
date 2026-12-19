@@ -1,0 +1,145 @@
+// Team server: server-side discovery and scoring, the store, upload tokens, IAP sign-in, ranked rounds,
+// practice uploads, the leaderboard, both surfaces, and local play uploading through the bridge.
+//   node tests/server/server.test.mjs            (memory store)
+//   TEST_DATABASE_URL=postgres://... node tests/server/server.test.mjs   (also runs the Postgres store)
+import http from 'node:http';
+import { generateKeyPairSync, sign as cryptoSign } from 'node:crypto';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadScenarios, publicPack, replay, scoreRound } from '../../server/lib/rounds.mjs';
+import { MemoryStore, openStore, hashToken } from '../../server/lib/store.mjs';
+import { makeAuth, verifyIap, _setIapKeys } from '../../server/lib/auth.mjs';
+import { createApp } from '../../server/app.mjs';
+import { createBridge } from '../../server/play.mjs';
+import { playStrong, playWeak } from '../round/core-sim.test.mjs';
+
+let failed = false;
+const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
+const SC = loadScenarios();
+const sid = 'ins-claims-00', sc = SC.get(sid);
+
+/* ---------- server-side rounds ---------- */
+const pack = publicPack(sc), packTxt = JSON.stringify(pack);
+check(!('facts' in pack) && !('answer_key' in pack) && !('samples' in pack) && !('checks' in pack) && sc.facts.every(f => !packTxt.includes(f.text.slice(0, 40))), 'public pack: brief and cast only, no fact text, keys, samples or checks');
+const strong = playStrong(sc), local = await scoreRound(sc, JSON.parse(JSON.stringify(strong)), null);
+const rep = replay(sc, JSON.parse(JSON.stringify(strong)));
+const server = await scoreRound(sc, rep.R, null);
+check(Math.abs(server.avg - local.avg) < 0.01 && rep.R.found.length === strong.found.length, `replayed strong round scores the same on the server (${server.avg} vs ${local.avg}, ${rep.asked} questions)`);
+const cheat = JSON.parse(JSON.stringify(playWeak(sc))); cheat.found = sc.facts.map(f => f.id);
+const repC = replay(sc, cheat);
+check(repC.R.found.filter(id => sc.facts.some(f => f.id === id)).length < sc.facts.length / 2, `a client claiming every fact gets only what its questions earned (${repC.R.found.length})`);
+const spam = { log: Array.from({ length: 60 }, (_, i) => ({ to: sc.cast[0].id, q: 'What does your team do every day, part ' + i + '?' })) };
+const repS = replay(sc, spam);
+check(repS.asked <= sc.brief.question_budget && repS.ignored > 0, `questions past the budget are ignored (${repS.asked} asked, ${repS.ignored} ignored)`);
+let big = null; try { replay(sc, { exec: 'x'.repeat(200000), design: { flow: 'y'.repeat(50000) }, plan: { parts: Array(40).fill('z'.repeat(3900)) } }); } catch (e) { big = e.code; }
+check(big === 'too_large', 'oversized card text refused');
+
+/* ---------- IAP ---------- */
+const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+const jwk = Object.assign(publicKey.export({ format: 'jwk' }), { kid: 'k1', alg: 'ES256' });
+_setIapKeys({ k1: jwk });
+const AUD = '/projects/123/global/backendServices/456';
+const jwt = (claims, kid = 'k1') => {
+  const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const head = enc({ alg: 'ES256', kid }), body = enc(claims);
+  const sig = cryptoSign('sha256', Buffer.from(head + '.' + body), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return `${head}.${body}.${sig}`;
+};
+const t = Math.floor(Date.now() / 1000);
+const good = jwt({ iss: 'https://cloud.google.com/iap', aud: AUD, email: 'Sean@Example.com', iat: t - 5, exp: t + 600 });
+check(await verifyIap(good, AUD) === 'sean@example.com', 'IAP header verified (signature, issuer, audience, expiry)');
+check(await verifyIap(jwt({ iss: 'https://cloud.google.com/iap', aud: '/other', email: 'a@b.c', iat: t, exp: t + 600 }), AUD) === null, 'IAP header for another backend refused');
+check(await verifyIap(jwt({ iss: 'https://cloud.google.com/iap', aud: AUD, email: 'a@b.c', iat: t - 7200, exp: t - 3600 }), AUD) === null, 'expired IAP header refused');
+const parts = good.split('.'); const forged = parts[0] + '.' + Buffer.from(JSON.stringify({ iss: 'https://cloud.google.com/iap', aud: AUD, email: 'boss@example.com', iat: t, exp: t + 600 })).toString('base64url') + '.' + parts[2];
+check(await verifyIap(forged, AUD) === null, 'IAP header with a changed email refused');
+check(await verifyIap(jwt({ iss: 'https://cloud.google.com/iap', aud: AUD, email: 'a@b.c', iat: t, exp: t + 600 }, 'nokey'), AUD) === null, 'IAP header signed with an unknown key refused');
+
+/* ---------- the app, end to end ---------- */
+async function runApp(store, label) {
+  const auth = makeAuth({ mode: 'dev', store });
+  const app = createApp({ store, auth, scenarios: SC, dist: '/nonexistent', boardTitle: 'Test board' });
+  const web = http.createServer(app('web')), up = http.createServer(app('upload'));
+  await new Promise(r => web.listen(0, '127.0.0.1', r)); await new Promise(r => up.listen(0, '127.0.0.1', r));
+  const W = web.address().port, U = up.address().port;
+  const call = (port, method, path, body, headers = {}) => new Promise((resolve, reject) => {
+    const data = body === undefined ? null : JSON.stringify(body);
+    const req = http.request({ host: '127.0.0.1', port, method, path, headers: Object.assign(data ? { 'content-type': 'application/json' } : {}, headers) }, res => {
+      let s = ''; res.on('data', d => s += d); res.on('end', () => { let j = null; try { j = JSON.parse(s); } catch (e) { j = s; } resolve({ status: res.statusCode, body: j }); });
+    });
+    req.on('error', reject); if (data) req.write(data); req.end();
+  });
+  const L = s => `${label}: ${s}`;
+  // tokens: only a signed-in person on the web surface makes them
+  const sean = { 'x-fde-dev-user': 'sean@example.com' }, ana = { 'x-fde-dev-user': 'ana@example.com' };
+  const tk = await call(W, 'POST', '/api/v1/tokens', { label: 'laptop' }, sean);
+  check(tk.status === 200 && /^fde_/.test(tk.body.token), L('signed-in person makes an upload token'));
+  const bearer = { authorization: 'Bearer ' + tk.body.token };
+  check((await call(U, 'POST', '/api/v1/tokens', {}, bearer)).status === 404, L('upload surface can not make tokens'));
+  check((await call(U, 'POST', '/api/v1/practice', { scenario_id: sid, round: {} })).status === 401, L('upload surface needs a token'));
+  check((await call(U, 'POST', '/api/v1/practice', { scenario_id: sid, round: {} }, { authorization: 'Bearer fde_' + 'x'.repeat(30) })).status === 401, L('unknown token refused'));
+  check((await call(U, 'GET', '/board')).status === 404, L('upload surface serves no pages'));
+  // practice upload: re-scored from the questions, self-reported board
+  const pr = await call(U, 'POST', '/api/v1/practice', { scenario_id: sid, client: { backend: 'codex', model: 'gpt-x' }, round: JSON.parse(JSON.stringify(strong)), local_result: { avg: 3.9, verdict: 'Strong hire' } }, bearer);
+  check(pr.status === 200 && pr.body.board === 'self_reported' && Math.abs(pr.body.server.avg - local.avg) < 0.01 && pr.body.local.avg === 3.9, L(`practice upload re-scored on the server (${pr.body.server && pr.body.server.avg})`));
+  const cheatUp = await call(U, 'POST', '/api/v1/practice', { scenario_id: sid, round: cheat, local_result: { avg: 4, verdict: 'Strong hire' } }, bearer);
+  check(cheatUp.status === 200 && cheatUp.body.server.avg < 2.75, L(`an edited round keeps its real score on the server (${cheatUp.body.server.avg})`));
+  // ranked: start, ask the strong questions, submit cards
+  const st = await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid }, ana);
+  check(st.status === 200 && st.body.round_id && !JSON.stringify(st.body.pack).includes(sc.facts[0].text.slice(0, 40)), L('ranked round starts with the public pack only'));
+  const rid = st.body.round_id;
+  let earned = 0;
+  for (const l of strong.log.filter(l => l.q)) { const a = await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: l.to, question: l.q }, ana); if (a.status === 200) earned += a.body.hits.length; }
+  check(earned >= strong.found.filter(id => !String(id).startsWith('S')).length - 1, L(`server referee earned the facts (${earned})`));
+  check((await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: sc.cast[0].id, question: 'Hi?' }, sean)).status === 404, L('another player can not use my ranked round'));
+  check((await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: 'nobody', question: 'Hi?' }, ana)).status === 400, L('question to someone not in the cast refused'));
+  const cards = JSON.parse(JSON.stringify(strong)); cards.found = []; cards.log = [];
+  const sub = await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana);
+  check(sub.status === 200 && sub.body.board === 'ranked' && Math.abs(sub.body.result.avg - local.avg) < 0.3 && sub.body.result.fin && sub.body.result.gap, L(`ranked round scored by the server with the full debrief (${sub.body.result && sub.body.result.avg} vs local ${local.avg})`));
+  check((await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana)).status === 409, L('a ranked round is scored once'));
+  // the token works on the web surface too (round API), and ranked via upload surface
+  const st2 = await call(U, 'POST', '/api/v1/rounds', { scenario_id: sid }, bearer);
+  check(st2.status === 200, L('local play can start a ranked round with its token'));
+  // leaderboard
+  const lb = await call(W, 'GET', '/api/v1/leaderboard?board=ranked&window=week', undefined, ana);
+  check(lb.status === 200 && lb.body.rows.length === 1 && lb.body.rows[0].name === 'ana' && lb.body.rows[0].me && !JSON.stringify(lb.body).includes('@'), L('ranked board: one row, my row marked, no email addresses'));
+  const lbs = await call(U, 'GET', '/api/v1/leaderboard?board=self_reported&window=all', undefined, bearer);
+  check(lbs.status === 200 && lbs.body.rows[0].rounds === 2 && lbs.body.rows[0].name === 'sean', L('self-reported board has the practice uploads'));
+  await call(W, 'POST', '/api/v1/profile', { name: 'Sean K <script>' }, sean);
+  const lb2 = await call(W, 'GET', '/api/v1/leaderboard?board=self_reported&window=all', undefined, sean);
+  check(lb2.body.rows[0].name === 'Sean K script', L('display name cleaned'));
+  // writes: JSON only, same origin
+  check((await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid }, Object.assign({ origin: 'https://evil.example' }, ana))).status === 403, L('write from another website refused'));
+  const form = await new Promise(r => { const q = http.request({ host: '127.0.0.1', port: W, method: 'POST', path: '/api/v1/rounds', headers: Object.assign({ 'content-type': 'text/plain' }, ana) }, x => { x.resume(); x.on('end', () => r(x.statusCode)); }); q.end('{}'); });
+  check(form === 415, L('non-JSON write refused'));
+  check((await call(W, 'POST', '/api/v1/sample', { prompt: 'x' }, ana)).status === 404, L('no model endpoint without a gateway'));
+  // local play: bridge -> upload surface
+  const dir = mkdtempSync(join(tmpdir(), 'fde-sv-')); const dist = join(dir, 'i.html'); writeFileSync(dist, '<html><head></head></html>');
+  const b = createBridge({ backend: 'claude-code', model: 'sonnet', dist, runFn: async () => ({ text: '' }), quiet: true, board: { url: `http://127.0.0.1:${U}`, token: tk.body.token } });
+  const bu = await b.listen(0); const bp = new URL(bu).port;
+  const via = await call(bp, 'POST', '/bridge/v1/board/practice', { scenario_id: sid, round: JSON.parse(JSON.stringify(strong)) }, { host: `127.0.0.1:${bp}`, 'x-fde-key': b.key });
+  check(via.status === 200 && via.body.board === 'self_reported', L('local play uploads through the bridge'));
+  const mine = await call(W, 'GET', '/api/v1/me', undefined, sean);
+  check(mine.body.rounds.some(r => r.backend === 'claude-code' && r.model === 'sonnet'), L('the upload records which CLI and model played'));
+  await b.close();
+  await new Promise(r => web.close(r)); await new Promise(r => up.close(r));
+}
+
+const dataFile = join(mkdtempSync(join(tmpdir(), 'fde-store-')), 'store.json');
+const mem = new MemoryStore(dataFile);
+await runApp(mem, 'file store');
+const saved = readFileSync(dataFile, 'utf8');
+check(!/fde_[A-Za-z0-9_-]{20}/.test(saved) && Object.keys(JSON.parse(saved).tokens).every(h => /^[0-9a-f]{64}$/.test(h)), 'tokens are stored only as hashes');
+const reopened = new MemoryStore(dataFile);
+check((await reopened.board({ board: 'self_reported' })).length === 1, 'file store keeps the board across restarts');
+
+if (process.env.TEST_DATABASE_URL) {
+  const pg = await openStore({ databaseUrl: process.env.TEST_DATABASE_URL });
+  await pg.q('truncate rounds, live_rounds, tokens, players cascade');
+  await runApp(pg, 'postgres');
+  const tok = await pg.q('select hash from tokens'); check(tok.rows.every(r => /^[0-9a-f]{64}$/.test(r.hash)), 'postgres: tokens stored only as hashes');
+  await pg.pool.end();
+} else console.log('skip postgres store (set TEST_DATABASE_URL to run it)');
+
+console.log(failed ? '\nserver tests FAILED' : '\nserver tests passed');
+process.exit(failed ? 1 : 0);

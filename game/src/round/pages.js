@@ -3,6 +3,7 @@ import { placeOf } from '../world/places.js';
 import { esc, firstName } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { AI, aiLabel } from '../core/ai.js';
+import { boardOn, boardName } from '../core/board.js';
 import { PRO, TIERS, listCompanies, lastPlay } from '../core/progress.js';
 import { DIMS, WEAK } from '../core/scoring.js';
 import { noteOf, person, discoveries } from '../core/round-state.js';
@@ -79,7 +80,8 @@ const tog = (label, key, opts, note) => `<div class="tog"><div class="lab">${lab
 export function menuHTML(C) {
   return `<div class="row cr-menu" style="margin-bottom:12px"><button class="btn sm" data-cr="overview">Career</button><button class="btn ghost sm" id="mLearn">Learning Center</button><button class="btn ghost sm" data-cr="team">Team board</button><button class="btn ghost sm" data-cr="profile">Profile</button><button class="btn ghost sm" data-cr="drills">Drills</button><button class="btn ghost sm" data-cr="history">Past rounds</button><button class="btn ghost sm" data-cr="skills">Skills</button><button class="btn ghost sm" data-cr="save">Save file</button></div>
     ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.')}
-    ${tog('Stakeholders', 'mode', [['claude', 'Claude'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
+    ${tog('Stakeholders', 'mode', [['claude', AI.backend === 'artifact' ? 'Claude' : 'AI'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
+    ${boardOn() ? tog('Team server', 'ranked', [['true', 'Ranked'], ['false', 'Practice']], `Ranked: the ${esc(boardName())} decides what each question earns and scores the round. Practice: played here and uploaded as self-reported.`) : ''}
     ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
     ${tog('Reduced motion', 'reducedMotion', [['true', 'On'], ['false', 'Off']], 'No stamps, envelopes or screen shake.')}
     ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month: trees, grass and roofs change with it.')}
@@ -90,7 +92,7 @@ export function menuHTML(C) {
     ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 15 companies.')}
     ${tog('Testing tools', 'testing', [['true', 'On'], ['false', 'Off']], 'Sample answers and quick questions, for trying the round.')}
     <div class="row" style="margin-top:14px">${C.R ? '<button class="btn ghost" id="mLeave">Leave this round</button>' : C.sc || (typeof document !== 'undefined' && document.body.classList.contains('in-round')) ? '<button class="btn ghost" id="mLeave">Leave</button>' : ''}<button class="btn ghost" id="mReset">Reset progress</button></div>
-    <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. Your text goes to Claude only in Claude mode.</p>`;
+    <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. ${AI.backend === 'artifact' ? 'Your text goes to Claude only in Claude mode.' : `Your text goes to ${esc(AI.label)} only when AI stakeholders are on.`}${boardOn() ? ` Finished rounds (your questions and cards, not the stakeholders' lines) upload to the ${esc(boardName())}.` : ''}</p>`;
 }
 export function bindMenu(C, pane) {
   $$('[data-set]', pane).forEach(b => b.onclick = () => {
