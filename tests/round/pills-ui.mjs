@@ -4,12 +4,16 @@
 // Desktop and phone. Needs a built page (npm run build). Usage: node tests/round/pills-ui.mjs [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
 import { seedFirstLoad } from '../seed.mjs';
+import { serveFile } from '../serve.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = process.argv.includes('--dist') ? path.resolve(process.argv[process.argv.indexOf('--dist') + 1]) : path.join(ROOT, 'game/dist/index.html');
-const URL = 'file://' + DIST;
+// Served over http, not file://: Chrome's file:// localStorage sometimes drops a page's writes, which made the
+// resume-after-reload check fail now and then though the game saved correctly.
+const SITE = await serveFile(DIST);
+const URL = SITE.url;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
@@ -19,7 +23,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
-  await p.setRequestInterception(true); p.on('request', r => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+  await p.setRequestInterception(true); p.on('request', r => SITE.allows(r.url()) || /^(data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
   const unseed = await seedFirstLoad(p, () => {
     try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } catch (e) {}
   });
@@ -63,5 +67,6 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await p.close();
 }
 await b.close();
+await SITE.close();
 console.log(fails ? `${fails} FAILED` : 'all ok');
 process.exit(fails ? 1 : 0);
