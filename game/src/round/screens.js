@@ -1,7 +1,7 @@
 // Round screens. Each takes the controller C and fills C.main + the dock. State lives in C.R (saved JSON).
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
-import { AI, useAI, aiOff, aiLabel } from '../core/ai.js';
+import { AI, useAI, aiOff, aiLabel, aiServes } from '../core/ai.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
@@ -244,9 +244,9 @@ export async function ask(C, qText) {
   let ref, ans, src = 'script', streamed = false;
   try {
     const el = elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
-    if (useAI(SET)) {
+    if (useAI(SET) && aiServes('quick')) {
       ref = el || await aiRef(AI.fn, sc, R, raw, who);
-      ans = isRecap(sc, R, ref) ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
+      ans = isRecap(sc, R, ref) || !aiServes('default') ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
     R.errs = 0;
@@ -474,7 +474,7 @@ async function lockDesign(C) {
 }
 export async function loadProbes(C) {
   const R = C.R, sc = C.sc; let p = null;
-  if (useAI(SET)) { try { p = await aiProbes(AI.fn, sc, R); } catch (e) { aiOff(e); p = null; } }
+  if (useAI(SET) && aiServes('default')) { try { p = await aiProbes(AI.fn, sc, R); } catch (e) { aiOff(e); p = null; } }
   if (!C.R || C.R !== R) return;
   R.probes = p || scriptedProbes(sc, R); R.probeAns = R.probes.map(() => ''); R.probeSrc = p ? 'claude' : 'script';
   C.typeProbes = true; C.save(); if (R.scr === 'review') C.render();
@@ -596,9 +596,9 @@ export function scrSelf(C) {
 
 /* ======================= judging ======================= */
 export function scrJudging(C) {
-  const R = C.R, sc = C.sc, ai = useAI(SET);
+  const R = C.R, sc = C.sc, ai = useAI(SET) && aiServes('complex');
   C.main.innerHTML = `<div class="wrap">${execSaid(C)}<div class="frame"><div class="tag">Hiring committee</div><h1>Scoring your round</h1>
-    <div class="steps2"><div><span class="spin"></span>Running the checks</div>${ai ? '<div class="mute">Then Claude reads your cards. This can take up to a minute.</div>' : ''}</div></div></div>`;
+    <div class="steps2"><div><span class="spin"></span>Running the checks</div>${ai ? '<div class="mute">Then ' + esc(AI.backend === 'artifact' ? 'Claude' : AI.label) + ' reads your cards. This can take up to a minute.</div>' : ''}</div></div></div>`;
   C.dock([]);
   if (C.judging) return;
   C.judging = true;
