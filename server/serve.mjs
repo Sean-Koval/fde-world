@@ -28,8 +28,9 @@ export async function start(env = process.env) {
   const auth = makeAuth({ mode, audience: env.IAP_AUDIENCE || '', store });
   let gateway = null;
   if (env.MODELS_FILE) { const { loadGateway } = await import('./lib/gateway.mjs'); gateway = await loadGateway(env.MODELS_FILE, env); }
-  const dist = env.DIST || join(ROOT, 'game', 'dist', 'index.html');
-  if (!existsSync(dist)) console.warn(`No built page at ${dist}: run npm run build (the API still works).`);
+  // The team server serves the public build (no facts or answer keys in the page): npm run build:public.
+  const dist = env.DIST || join(ROOT, 'game', 'dist-public', 'index.html');
+  if (!existsSync(dist)) console.warn(`No built page at ${dist}: run npm run build:public (the API still works).`);
   const app = createApp({ store, auth, scenarios: loadScenarios(), dist, gateway, boardTitle: env.BOARD_TITLE, ranked: env.RANKED !== 'off' });
   const host = env.HOST || (mode === 'dev' ? '127.0.0.1' : '0.0.0.0');
   if (mode === 'dev' && host !== '127.0.0.1' && host !== 'localhost') throw new Error('AUTH=dev trusts a header for who is calling: it only listens on 127.0.0.1.');

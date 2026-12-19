@@ -1,7 +1,13 @@
-// Team server board from the page: ranked rounds (the server decides what each question earns and scores the round)
-// and practice uploads (played here, re-scored by the server for reference, shown on the self-reported board).
-// Only when the page was served by the local bridge started with --server, or by the team server itself
-// (window.FDE_CONFIG.board.on). The bridge adds the player's upload token; the page never holds it.
+// Team server from the page (only when window.FDE_CONFIG.board.on: the page was served by the team server, or by the
+// local bridge started with --server; the bridge adds the player's upload token, the page never holds it).
+//
+//   Server rounds: the server keeps the fact sheet, the log, the budget and the hints. The page sends questions and
+//   cards; the server answers with what each question earned, hints, reactions and probes, and scores the round.
+//   Ranked rounds count on the main board if the player hadn't seen that scenario's answers before. On the hosted
+//   page every round is a server round (Practice = self-reported), and the server builds every model prompt.
+//   Practice uploads: a round played here (local play) is re-scored on the server and shown as self-reported.
+// The page built for the team server (npm run build:public) holds no facts or answer keys: a round gets them from
+// the server as it goes, and the whole scenario only with the debrief.
 import { readConfig, post } from './backend.js';
 import { withTimeout } from './ai.js';
 
@@ -10,8 +16,11 @@ const cfg = () => { if (CFG === undefined) CFG = readConfig(); return CFG; };
 export function _setBoardConfig(c) { CFG = c; }
 export const boardOn = () => { const c = cfg(); return !!(c && c.board && c.board.on); };
 export const boardName = () => (cfg() && cfg().board && cfg().board.name) || 'team board';
+// The hosted page: every round goes through the server.
+export const hosted = () => { const c = cfg(); return !!(c && c.backend === 'server' && boardOn()); };
 // Bridge: /bridge/v1/board/<route> (forwarded to <server>/api/v1/<route>). Team server: /api/v1/<route>.
 const route = r => (cfg().backend === 'bridge' ? '/board' : '') + r;
+const rid = R => encodeURIComponent(R.srv.id);
 
 export const BUILD = 'fde-world-2';
 
@@ -31,8 +40,19 @@ export async function uploadPractice(sc, R, client = {}, fetchFn) {
     client, round: roundBody(sc, R), local_result: summary(R.res),
   }, fetchFn);
 }
-export async function rankedStart(sc, fetchFn) { return withTimeout(post(cfg(), route('/rounds'), { scenario_id: sc.id, build: BUILD }, fetchFn), 15000); }
-export async function rankedAsk(id, to, question, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${encodeURIComponent(id)}/ask`), { to, question }, fetchFn), 20000); }
-export async function rankedSubmit(sc, R, fetchFn) {
-  return post(cfg(), route(`/rounds/${encodeURIComponent(R.ranked.id)}/submit`), { round: roundBody(sc, R), local_result: summary(R.res) }, fetchFn);
+// The whole scenario, for playing it here (the server notes that this player has now seen its answers).
+export async function openScenario(id, fetchFn) { return withTimeout(post(cfg(), route(`/scenarios/${encodeURIComponent(id)}/open`), {}, fetchFn), 15000); }
+
+export async function srvStart(sc, practice, fetchFn) { return withTimeout(post(cfg(), route('/rounds'), { scenario_id: sc.id, build: BUILD, practice: !!practice }, fetchFn), 15000); }
+export async function srvAsk(R, to, question, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/ask`), { to, question }, fetchFn), 60000); }
+export async function srvHint(R, mode, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/hint`), { mode }, fetchFn), 15000); }
+export async function srvReact(sc, R, card, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/react`), { card, round: roundBody(sc, R) }, fetchFn), 15000); }
+export async function srvProbes(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/probes`), { round: roundBody(sc, R) }, fetchFn), 60000); }
+export async function srvSubmit(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/submit`), { round: roundBody(sc, R), build: BUILD }, fetchFn), 120000); }
+
+// Facts and delivery details a question earned join the page's copy of the round pack.
+export function takeEarned(sc, v) {
+  sc.facts = sc.facts || []; sc.delivery = sc.delivery || [];
+  for (const f of (v && v.facts) || []) { const i = sc.facts.findIndex(x => x.id === f.id); if (i < 0) sc.facts.push(f); else sc.facts[i] = Object.assign({}, sc.facts[i], f); }
+  if (v && v.delivery && !sc.delivery.some(d => d.id === v.delivery.id)) sc.delivery.push(v.delivery);
 }

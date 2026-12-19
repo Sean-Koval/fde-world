@@ -8,8 +8,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { newRound, discoveryShift, fireShifts } from '../../game/src/core/round-state.js';
-import { scriptedRef, elaborateRef, refText, isRecap } from '../../game/src/core/referee.js';
+import { scriptedRef, elaborateRef, refText, isRecap, aiRef, aiSay } from '../../game/src/core/referee.js';
 import { score, judgeRound, verdictOf } from '../../game/src/core/scoring.js';
+import { nextHint, hintTargets } from '../../game/src/core/hints.js';
+import { cardReaction, samReactions, execReaction } from '../../game/src/core/reactions.js';
+import { scriptedProbes, aiProbes } from '../../game/src/core/review.js';
+import { judgeCard, judgeQuestion } from '../../game/src/core/evals.js';
+import { roundPack, factView, deliveryView } from '../../game/src/core/packs.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SCENARIO_FILE = join(ROOT, 'game', 'src', 'data', 'scenarios.json');
@@ -20,16 +25,13 @@ export function loadScenarios(file = SCENARIO_FILE) {
   return { version: String(data.version || ''), list: data.scenarios, get: id => by[id] || null };
 }
 
-// What a player may see before playing: the brief and the cast, never facts, answer keys, samples or checks.
-export function publicPack(sc) {
-  return {
-    id: sc.id, company: sc.company, title: sc.title, vertical: sc.vertical, tier: sc.tier, brief: sc.brief,
-    cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, greet: c.greet, persona: c.persona, speaking_style: c.speaking_style })),
-  };
-}
+// What a player may see before the debrief: see game/src/core/packs.js. The judge check's numbers are shown to the
+// player on the review screen, so they travel with the pack.
+export function publicPack(sc) { return roundPack(sc, { judge: judgeCard(sc) }); }
+export const hintLeft = (sc, R) => hintTargets(sc, R).length;
 
 // Card fields the client writes; everything else in the round state is the server's.
-const CARD_KEYS = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs',
+export const CARD_KEYS = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs',
   'design', 'designBefore', 'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'exec', 'self',
   'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
 const clip = (v, n = 4000) => typeof v === 'string' ? v.slice(0, n) : v;
@@ -44,22 +46,68 @@ function cleanCards(src) {
 }
 
 // One question through the server's referee. Mutates R like the page's ask() does (log, found, budget, shifts).
+// Scripted, synchronous: used to replay uploads.
 export function askOn(sc, R, to, q) {
   q = String(q || '').slice(0, 1200).trim();
   if (!q || !sc.cast.some(c => c.id === to)) return null;
   if (R.budget <= 0) return { kind: 'out_of_questions', hits: [], line: '' };
   R.with = to; R.budget--;
   const ref = elaborateRef(sc, R, q, to) || scriptedRef(sc, R, q, to);
-  const line = refText(sc, R, ref, to);
+  return applyAsk(sc, R, to, q, ref, refText(sc, R, ref, to), 'server');
+}
+
+// A live question in a server round: the server's referee (its model when it has one, checked against the closed
+// list, else scripted) and, when it has a voice model, the stakeholder's spoken line. Returns what the page needs,
+// including the facts this question earned (the page holds no others).
+export async function askLive(sc, R, to, q, { referee = null, voice = null } = {}) {
+  q = String(q || '').slice(0, 1200).trim();
+  if (!q || !sc.cast.some(c => c.id === to)) return null;
+  if (R.budget <= 0) return { kind: 'out_of_questions', hits: [], line: '' };
+  const before = new Set(R.found);
+  R.with = to; R.budget--;
+  let ref = elaborateRef(sc, R, q, to), how = 'script';
+  if (!ref && referee) { try { ref = await aiRef(referee, sc, R, q, to); how = 'model'; } catch (e) { ref = null; } }
+  if (!ref) ref = scriptedRef(sc, R, q, to);
+  let line = refText(sc, R, ref, to), voiced = false;
+  if (voice && ref.kind !== 'redirect' && !isRecap(sc, R, ref)) { try { line = await aiSay(voice, sc, R, q, to, ref); voiced = true; } catch (e) { /* scripted line */ } }
+  const r = applyAsk(sc, R, to, q, ref, line, voiced ? 'claude' : 'server');
+  const fresh = R.found.filter(id => !before.has(id));
+  r.facts = fresh.filter(id => !String(id).startsWith('S')).map(id => { const f = sc.facts.find(f => f.id === String(id).replace('+', '')); return f ? factView(f, String(id).endsWith('+') || R.found.includes(f.id + '+')) : null; }).filter(Boolean);
+  if (ref.kind === 'delivery') { const d = (sc.delivery || []).find(d => d.id === ref.id); if (d) r.delivery = deliveryView(d); }
+  r.voiced = voiced; r.referee = how; r.hint_left = hintLeft(sc, R);
+  return r;
+}
+
+function applyAsk(sc, R, to, q, ref, line, src) {
   const free = isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
   const i = R.log.length;
-  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src: 'server', at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
+  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h));
   const sh = discoveryShift(sc, R, to);
   if (sh) { R.found.push(sh.id); R.shiftAt[sh.id] = R.act; R.log.push({ i: R.log.length, to, q: '', a: sh.text, hits: [sh.id], kind: 'shift', src: 'server', fresh: true }); }
-  return { kind: ref.kind, id: ref.id || null, hits: ref.hits, redirect: ref.redirect || null, line, free, news: sh ? sh.text : null, budget: R.budget };
+  return { kind: ref.kind, id: ref.id || null, hits: ref.hits, redirect: ref.redirect || null, line, free, news: sh ? sh.text : null, news_id: sh ? sh.id : null, budget: R.budget };
+}
+
+// Merge the client's cards into the server's round state (discovery stays the server's).
+export function mergeCards(R, client) {
+  const c = cleanCards(client || {});
+  for (const k of Object.keys(c)) if (!['act', 'locks', 'hints', 'hintUsed'].includes(k)) R[k] = c[k]; // hints are the server's
+  return R;
+}
+// Mid-round help that needs the hidden fact sheet, computed on the server.
+export function serverHint(sc, R, mode) { const h = nextHint(sc, R, mode === 'hard' ? 'hard' : 'easy'); return { hint: h, hints: R.hints || [], hint_left: hintLeft(sc, R) }; }
+export function serverReaction(sc, R, card) {
+  if (card === 'sam') return samReactions(sc, R);
+  if (card === 'exec') return execReaction(sc, R);
+  if (['problem', 'plan', 'design'].includes(card)) return cardReaction(sc, R, card);
+  return null;
+}
+export async function serverProbes(sc, R, sample = null) {
+  let p = null;
+  if (sample) { try { p = await aiProbes(sample, sc, R); } catch (e) { p = null; } }
+  return { probes: p || scriptedProbes(sc, R), src: p ? 'claude' : 'script', judge_q: judgeQuestion(sc, R) };
 }
 
 // Rebuild a finished round from the client's question log and cards: the server's own discovery, the client's cards.

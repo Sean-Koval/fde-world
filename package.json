@@ -11,7 +11,8 @@
     "build": "vite build game",
     "test": "node tests/run_all.mjs",
     "play": "node server/play.mjs",
-    "serve": "node server/serve.mjs"
+    "serve": "node server/serve.mjs",
+    "build:public": "FDE_PUBLIC=1 vite build game"
   },
   "dependencies": {
     "pg": "^8.23.1",

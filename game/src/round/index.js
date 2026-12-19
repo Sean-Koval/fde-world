@@ -24,7 +24,7 @@ import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
 import { connectTeam } from '../core/team.js';
-import { boardOn, boardName, rankedStart, uploadPractice } from '../core/board.js';
+import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
@@ -101,14 +101,16 @@ function makeController(root) {
     /* ---------- state ---------- */
     savedRound() {
       const R = store.get('round', null); if (!R || !R.sid) return null;
-      const sc = getScenario(R.sid); if (!sc) return null;
+      // A round from the team server keeps its own copy of what it was given (the page itself holds only the listing).
+      const kept = store.get('roundsc', null), base = getScenario(R.sid);
+      const sc = kept && kept.id === R.sid && (R.srv || (base && base.pack === 'listing')) ? kept : base; if (!sc || sc.pack === 'listing') return null;
       return { R: upgradeRound(R, sc), sc };
     },
-    dropSaved() { store.del('round'); },
+    dropSaved() { store.del('round'); store.del('roundsc'); },
     save(now) {
       if (!C.R) return;
       clearTimeout(C.saveT);
-      const w = () => { if (C.R) store.set('round', C.R); };
+      const w = () => { if (C.R) { store.set('round', C.R); if (C.sc && (C.R.srv || C.sc.pack)) store.set('roundsc', C.sc); } };
       if (now) w(); else C.saveT = setTimeout(w, 250);
     },
     saveSettings() { saveSettings(); },
@@ -135,22 +137,44 @@ function makeController(root) {
       C.startRound(sid);
     },
     startRound(sid, practice, guided) {
-      const sc = getScenario(sid); if (!sc) return;
+      const sc0 = getScenario(sid); if (!sc0) return;
+      // Server round: on the hosted page always (Practice = self-reported); with local play and a team server, when Ranked.
+      const server = boardOn() && !guided && (hosted() || SET.ranked !== false);
+      if (server || sc0.pack === 'listing') { C.openRemote(sc0, !!practice, !!guided, server); return; }
+      C.beginRound(sc0, practice, guided, null);
+    },
+    beginRound(sc, practice, guided, srv) {
       C.sc = sc; C.locked = null; C.switching = null;
       C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
       if (guided) C.R.guided = true;
-      if (!guided && boardOn() && SET.ranked !== false) C.startRanked(sc, C.R);
+      if (srv) { C.R.srv = srv; if (typeof srv.budget === 'number') C.R.budget = C.R.max = srv.budget; }
       C.newNotes = 0; C.typeNext = null; C.judging = false;
       PRO.seen = true;
       C.save(true); sfx('door');
       C.open();
     },
-    // Ranked round on the team server: it decides what each question earns and scores the round.
-    startRanked(sc, R) {
-      R.ranked = { id: null };
-      C.rankedWait = rankedStart(sc).then(v => { if (R.ranked && v && v.round_id) { R.ranked.id = v.round_id; if (typeof v.budget === 'number') R.budget = R.max = v.budget; C.save(); } })
-        .catch(() => { if (R.ranked && !R.ranked.id) { R.ranked = null; C.save(); if (C.R === R) C.toast(`The ${boardName()} didn't answer, so this round is practice and uploads as self-reported.`); } })
-        .finally(() => { C.rankedWait = null; });
+    // A round that needs the team server: a server round (it keeps the fact sheet), or, on a page built without
+    // answers, the whole scenario for playing it here.
+    openRemote(sc0, practice, guided, server) {
+      if (C.opening) return; C.opening = sc0.id;
+      C.toast(`Opening ${sc0.company}...`);
+      const done = () => { C.opening = null; };
+      if (server) {
+        const asPractice = hosted() ? SET.ranked === false : false;
+        srvStart(sc0, asPractice).then(v => {
+          done(); if (!v || !v.round_id) throw { code: 'failed' };
+          const sc = sc0.pack === 'listing' ? v.pack : sc0;
+          C.beginRound(sc, practice, guided, { id: v.round_id, practice: !!v.practice, counts: !!v.counts, budget: v.budget, hintLeft: v.hint_left, models: v.models || [] });
+          if (!v.practice && !v.counts) setTimeout(() => C.toast(`You've seen this company's answers before, so this round goes on the self-reported board.`), 1800);
+        }).catch(() => {
+          done();
+          if (sc0.pack !== 'listing') { C.toast(`The ${boardName()} didn't answer, so this round is practice and uploads as self-reported.`); C.beginRound(sc0, practice, guided, null); }
+          else C.toast(`The ${boardName()} didn't answer. Try again in a moment.`);
+        });
+        return;
+      }
+      openScenario(sc0.id).then(v => { done(); if (!v || !v.scenario) throw { code: 'failed' }; C.beginRound(v.scenario, practice, guided, null); })
+        .catch(() => { done(); C.toast(`The ${boardName()} didn't answer. Try again in a moment.`); });
     },
     resume() {
       const s = C.savedRound(); if (!s) return;
@@ -241,7 +265,7 @@ function makeController(root) {
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
       else C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.`);
       if (boardOn()) {
-        if (R.ranked && R.ranked.done) setTimeout(() => C.toast(`Ranked on the ${boardName()}: ${R.res.verdict}.`), 2400);
+        if (R.srv && R.srv.done) setTimeout(() => C.toast(R.srv.board === 'ranked' ? `Ranked on the ${boardName()}: ${R.res.verdict}.` : `Saved to the ${boardName()} as self-reported${R.srv.why === 'seen_before' ? ", since you'd seen this company's answers before" : ''}.`), 2400);
         else uploadPractice(sc, R, AI.backend === 'server' ? { backend: 'server' } : {})
           .then(v => C.toast(`Uploaded to the ${boardName()} as self-reported${v && v.server ? ` (server re-score: ${v.server.verdict})` : ''}.`))
           .catch(() => C.toast(`Couldn't upload this round to the ${boardName()}. It's saved here.`));

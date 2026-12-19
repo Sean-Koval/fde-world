@@ -91,9 +91,22 @@ What leaves your machine: your questions and card text, timestamps, scenario, ga
 played, hints used, and in practice your local score. Never your CLI's sign-in, its transcripts, or the stakeholders'
 spoken lines.
 
-Still trusted from the client: card text (it's yours), card timings and the self-grade. The page still ships every
-scenario's facts in its code, so a determined player could read them; a public-pack build without answer keys is a
-follow-up.
+Still trusted from the client: card text (it's yours), card timings and the self-grade.
+
+### What the page holds
+
+The claude.ai copy and `npm run build` ship every scenario whole, so they play offline and scripted. Server-backed play
+uses the public build instead (`npm run build:public`, `game/dist-public/index.html`; the team server and
+`npm run play -- --server` serve it). It holds each company's listing (name, brief, who works there) and no facts,
+answer keys, samples, expected answers or keyword lists (`tests/server/public.test.mjs` checks the built file against
+every scenario). A server round starts with a round pack (`game/src/core/packs.js`): cast voices, the news and
+curveballs as people say them, the ship question's options and the judge check numbers. Each fact arrives when a
+question earns it. Hints, card reactions and Sam's questions come from the server, which holds the fact sheet. The
+whole scenario arrives with the debrief, after the round is scored.
+
+Practice play from the public page asks the server for the whole scenario (`POST /scenarios/{id}/open`) and plays it
+locally. The server notes that you've seen it: a later ranked round on that scenario, or one after a debrief, counts
+on the self-reported board, not the ranked one.
 
 ### Run it
 
@@ -120,9 +133,13 @@ upload tokens there.
 API (all JSON, `/api/v1`):
 
 ```
-POST /rounds                 { scenario_id }               -> { round_id, pack (brief + cast only), budget }
-POST /rounds/{id}/ask        { to, question }              -> { kind, hits, line, budget, news }
-POST /rounds/{id}/submit     { round: cards }              -> { board: "ranked", result }      (once)
+POST /rounds                 { scenario_id, practice }     -> { round_id, pack, budget, hint_left, counts }
+POST /rounds/{id}/ask        { to, question, voice }       -> { kind, hits, line, facts, delivery, budget, news, voiced }
+POST /rounds/{id}/hint       { mode }                      -> { hint, hints, hint_left }
+POST /rounds/{id}/react      { card, round }               -> { reaction }   (problem, plan, design, sam, exec)
+POST /rounds/{id}/probes     { round }                     -> { probes, judge_q }
+POST /rounds/{id}/submit     { round: cards }              -> { board, why, result, scenario }   (once)
+POST /scenarios/{id}/open                                  -> { scenario }   (practice play; marks it seen)
 POST /practice               { scenario_id, round, local_result, client } -> { board: "self_reported", server, local }
 GET  /leaderboard?board=ranked|self_reported&window=week|all[&scenario=ID]
 GET  /me                     your last rounds
@@ -136,9 +153,10 @@ balancer.
 ## Hosted: everything on the team server
 
 `npm run serve` with `MODELS_FILE` also serves the game page with models through the server's gateway
-(`server/lib/gateway.mjs`): the page sends each model call to `POST /api/v1/sample`, the gateway maps the job to a
-role (referee, voice, grader), tries that role's providers in order, and the page falls back to scripted if all fail.
-Ranked rounds are graded on the server with the same gateway.
+(`server/lib/gateway.mjs`). The page sends no prompts: it sends your question or your cards, and the server builds
+every prompt (referee, stakeholder voice, Sam's questions, grader) from the fact sheet it keeps. There is no raw
+model endpoint. The gateway maps each job to a role, tries that role's providers in order, and the server falls back
+to its scripted line or score if all fail.
 
 ```
 cp server/models.example.json models.json      # pick providers and models per role; keys come from env vars

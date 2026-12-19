@@ -1,6 +1,7 @@
 node_modules
 dist/
 game/dist/
+game/dist-public/
 tests/out/
 __pycache__/
 *.pyc

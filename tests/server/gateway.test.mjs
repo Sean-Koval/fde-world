@@ -1,5 +1,5 @@
 // Model gateway: each provider's request shape, the fallback chain, JSON checks, tiers served, logging without
-// prompt text, the hosted /api/v1/sample route, server-side grading of ranked rounds, and the bridge with a models file.
+// prompt text, hosted rounds whose every prompt is built on the server (no /sample route), server-side grading, and the bridge with a models file.
 //   node tests/server/gateway.test.mjs
 import http from 'node:http';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -68,7 +68,7 @@ check(tl === 'too_large', 'oversized prompt refused');
 let bad = null; try { makeGateway({ providers: {}, roles: { referee: [{ provider: 'zz', model: 'm' }] } }); } catch (e) { bad = e.message; }
 check(/no provider named zz/.test(bad || ''), 'config with an unknown provider refused at start');
 
-// ---- hosted: page config, /sample, server grading of ranked rounds
+// ---- hosted: page config, server-built prompts (referee, voice, Sam's questions, grader), no /sample
 let graderCalls = 0;
 const allGw = makeGateway({ label: 'Claude on Google Cloud', providers: { v: { kind: 'vertex-claude', project: 'p' } },
   roles: { referee: [{ provider: 'v', model: 'claude-haiku-5-5' }], voice: [{ provider: 'v', model: 'claude-haiku-5-5' }], grader: [{ provider: 'v', model: 'claude-sonnet-5-5' }] } },
@@ -82,13 +82,19 @@ const P = srv.address().port, U = up.address().port;
 const call = (port, method, path, body, headers = {}) => new Promise(res => { const d = body ? JSON.stringify(body) : null; const q = http.request({ host: '127.0.0.1', port, method, path, headers: Object.assign(d ? { 'content-type': 'application/json' } : {}, headers) }, x => { let s = ''; x.on('data', c => s += c); x.on('end', () => { let j = s; try { j = JSON.parse(s); } catch (e) { /* page */ } res({ status: x.statusCode, body: j }); }); }); if (d) q.write(d); q.end(); });
 const page = await call(P, 'GET', '/');
 const cfg = JSON.parse(String(page.body).match(/window\.FDE_CONFIG=(\{.*?\});<\/script>/)[1]);
-check(cfg.backend === 'server' && cfg.tiers.join() === 'quick,default,complex' && cfg.label === 'Claude on Google Cloud' && cfg.board.on && !cfg.key, 'hosted page: models through the server, board on, no key in the page');
-const s1 = await call(P, 'POST', '/api/v1/sample', { prompt: 'Say hi', tier: 'default' });
-check(s1.status === 200 && s1.body.text === 'hosted voice' && s1.body.model === 'claude-haiku-5-5', 'hosted /sample answers through the gateway');
+check(cfg.backend === 'server' && cfg.tiers.length === 0 && cfg.serverModels.join() === 'quick,default,complex' && cfg.label === 'Claude on Google Cloud' && cfg.board.on && !cfg.key, 'hosted page: no model jobs of its own, the server runs them, board on, no key in the page');
+check((await call(P, 'POST', '/api/v1/sample', { prompt: 'Say hi', tier: 'default' })).status === 404, 'no raw model endpoint: the page can not send its own prompts');
 check((await call(U, 'POST', '/api/v1/sample', { prompt: 'Say hi', tier: 'default' }, { authorization: 'Bearer fde_' + 'x'.repeat(30) })).status !== 200, 'the upload surface never serves model calls');
 const sc = loadScenarios().get('fs-onboard-01'), strong = playStrong(sc);
 const st = await call(P, 'POST', '/api/v1/rounds', { scenario_id: sc.id });
 for (const l of strong.log.filter(l => l.q)) await call(P, 'POST', `/api/v1/rounds/${st.body.round_id}/ask`, { to: l.to, question: l.q });
+const one = await call(P, 'POST', '/api/v1/rounds', { scenario_id: 'ins-claims-00' });
+const v1 = await call(P, 'POST', `/api/v1/rounds/${one.body.round_id}/ask`, { to: loadScenarios().get('ins-claims-00').cast[0].id, question: 'What does a normal week look like for you?' });
+check(v1.status === 200 && v1.body.voiced === true && v1.body.line === 'hosted voice', `hosted ask: the server builds the voice prompt and answers (${v1.body.kind})`);
+const nv = await call(P, 'POST', `/api/v1/rounds/${one.body.round_id}/ask`, { to: loadScenarios().get('ins-claims-00').cast[0].id, question: 'And on a busy week?', voice: false });
+check(nv.status === 200 && nv.body.voiced === false, 'local play can ask for the line unvoiced (its own CLI voices it)');
+const pq = await call(P, 'POST', `/api/v1/rounds/${st.body.round_id}/probes`, { round: JSON.parse(JSON.stringify(strong)) });
+check(pq.status === 200 && pq.body.probes.length >= 1, `Sam's questions built on the server (${pq.body.src})`);
 const sub = await call(P, 'POST', `/api/v1/rounds/${st.body.round_id}/submit`, { round: JSON.parse(JSON.stringify(strong)) });
 check(sub.status === 200 && typeof sub.body.result.avg === 'number' && graderCalls === 1, `ranked round scored on the server, its grader called once (${graderCalls})`);
 await new Promise(r => srv.close(r)); await new Promise(r => up.close(r));

@@ -28,7 +28,7 @@ export const shortName = u => String(u || 'player').split('@')[0].slice(0, 40);
 export class MemoryStore {
   constructor(file = '') {
     this.file = file;
-    this.d = { players: {}, tokens: {}, rounds: [], live: {} };
+    this.d = { players: {}, tokens: {}, rounds: [], live: {}, seen: {} };
     if (file && existsSync(file)) { try { Object.assign(this.d, JSON.parse(readFileSync(file, 'utf8'))); } catch (e) { throw new Error(`could not read ${file}: ${e.message}`); } }
   }
   kind() { return this.file ? 'file' : 'memory'; }
@@ -56,6 +56,9 @@ export class MemoryStore {
   async openRanked(user, scenario_id, state) { const id = randomUUID(); this.d.live[id] = { id, user, scenario_id, state, status: 'open', created_at: now(), updated_at: now() }; this.save(); return this.d.live[id]; }
   async getRanked(id) { return this.d.live[id] || null; }
   async saveRanked(id, state, status = 'open') { const l = this.d.live[id]; if (l) { l.state = state; l.status = status; l.updated_at = now(); this.save(); } return l; }
+  // A player has seen a scenario's answers (a debrief, or the full scenario for local practice).
+  async markSeen(user, sid) { this.d.seen = this.d.seen || {}; this.d.seen[user + '|' + sid] = this.d.seen[user + '|' + sid] || now(); this.save(); }
+  async hasSeen(user, sid) { return !!(this.d.seen && this.d.seen[user + '|' + sid]); }
   async board({ board = 'ranked', since = 0, scenario = '' } = {}) {
     const rows = this.d.rounds.filter(r => r.board === board && r.created_at >= since && (!scenario || r.scenario_id === scenario));
     return rank(rows, new Map(Object.entries(this.d.players)));
@@ -102,6 +105,8 @@ export class PgStore {
     return r.rows[0] || null;
   }
   async saveRanked(id, state, status = 'open') { await this.q('update live_rounds set state = $2, status = $3, updated_at = now() where id = $1', [id, JSON.stringify(state), status]); }
+  async markSeen(user, sid) { await this.upsertPlayer(user); await this.q('insert into seen (player_id, scenario_id) values ($1,$2) on conflict do nothing', [user, sid]); }
+  async hasSeen(user, sid) { return (await this.q('select 1 from seen where player_id = $1 and scenario_id = $2', [user, sid])).rows.length > 0; }
   async board({ board = 'ranked', since = 0, scenario = '' } = {}) {
     const r = await this.q(`select r.player_id as "user", r.avg::float as avg, r.verdict, extract(epoch from r.created_at)*1000 as created_at from rounds r
       where r.board = $1 and r.created_at >= to_timestamp($2 / 1000.0) and ($3 = '' or r.scenario_id = $3)`, [board, since, scenario]);

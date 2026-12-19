@@ -6,7 +6,7 @@
 //   upload  (UPLOAD_PORT, 8081): the round and practice API only, for local play with an upload token
 // On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
-import { publicPack, replay, askOn, scoreRound, summary } from './lib/rounds.mjs';
+import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, hintLeft } from './lib/rounds.mjs';
 import { newRound } from '../game/src/core/round-state.js';
 import { boardPage } from './lib/board-page.mjs';
 import { shortName } from './lib/store.mjs';
@@ -21,7 +21,6 @@ export function createApp(opts) {
   const title = opts.boardTitle || 'FDE team board';
   const perUserRounds = limiter(opts.roundsPerHour || 30, 3600000);
   const perUserAsks = limiter(opts.asksPerHour || 900, 3600000);
-  const perUserSample = limiter(opts.samplesPerHour || 600, 3600000);
 
   async function handle(req, res, surface) {
     const url = new URL(req.url, 'http://server');
@@ -30,8 +29,10 @@ export function createApp(opts) {
     if (surface === 'web' && req.method === 'GET' && (p === '/' || p === '/index.html')) {
       const who = await auth.person(req);
       if (!who && auth.mode !== 'token') return fail(res, 401, 'sign_in');
+      // Every round on the hosted page is a server round: the server holds the fact sheet and builds every model
+      // prompt itself, so the page gets no model tiers of its own and no /sample endpoint exists.
       const html = pageWith(opts.dist, { backend: 'server', api: '/api/v1', label: opts.gateway ? opts.gateway.label : 'the team server',
-        tiers: opts.gateway ? opts.gateway.tiers() : [], board: { on: !!who, ranked: opts.ranked !== false, name: title } });
+        tiers: [], serverModels: opts.gateway ? opts.gateway.tiers() : [], board: { on: !!who, ranked: opts.ranked !== false, name: title, rounds: 'all' } });
       if (!html) return fail(res, 500, 'not_built', 'Build the game first: npm run build');
       return send(res, 200, html, PAGE_HEADERS);
     }
@@ -41,7 +42,7 @@ export function createApp(opts) {
     if (req.method === 'GET' && p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (!p.startsWith('/api/v1/')) return fail(res, 404, 'not_found');
     const route = p.slice('/api/v1'.length);
-    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit))?)?|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
+    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[\w-]+\/open|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
     // Browsers: same origin only for writes (the page calls its own origin; local play goes through the bridge, server to server).
     const origin = req.headers.origin;
     if (req.method !== 'GET' && origin && origin !== `https://${req.headers.host}` && origin !== `http://${req.headers.host}`) return fail(res, 403, 'bad_origin');
@@ -85,54 +86,78 @@ export function createApp(opts) {
       return send(res, 200, { id: row.id, board: 'self_reported', server: summary(r), local, asked, ignored });
     }
 
-    // ---- ranked rounds
+    // ---- the full scenario, for local practice on a page built without answers (marks it seen)
+    const open = route.match(/^\/scenarios\/([\w-]+)\/open$/);
+    if (open && req.method === 'POST') {
+      const sc = scenarios.get(open[1]); if (!sc) return fail(res, 404, 'unknown_scenario');
+      await store.markSeen(user, sc.id);
+      return send(res, 200, { scenario: sc, pack_version: scenarios.version });
+    }
+
+    // ---- server rounds: the server keeps the fact sheet, the log, the budget and the hints, and builds every prompt.
+    // Ranked counts on the main board only if the player hadn't seen this scenario's answers before it started.
     if (req.method === 'POST' && route === '/rounds') {
       const sc = scenarios.get(String(body.scenario_id || '')); if (!sc) return fail(res, 400, 'unknown_scenario');
-      if (opts.ranked === false) return fail(res, 409, 'ranked_off');
+      const practice = !!body.practice;
+      if (!practice && opts.ranked === false) return fail(res, 409, 'ranked_off');
       if (!perUserRounds(user)) return fail(res, 429, 'rate_limited');
       await store.upsertPlayer(user);
       const R = newRound(sc, { mode: 'scripted' });
+      R.srvMeta = { practice, fresh: !practice && !(await store.hasSeen(user, sc.id)) };
       const live = await store.openRanked(user, sc.id, R);
-      return send(res, 200, { round_id: live.id, pack: publicPack(sc), pack_version: scenarios.version, budget: R.budget });
+      return send(res, 200, { round_id: live.id, pack: publicPack(sc), pack_version: scenarios.version, budget: R.budget, hint_left: hintLeft(sc, R),
+        practice, counts: R.srvMeta.fresh, models: opts.gateway ? opts.gateway.tiers() : [] });
     }
-    const m = route.match(/^\/rounds\/([\w-]+)\/(ask|submit)$/);
+    const m = route.match(/^\/rounds\/([\w-]+)\/(ask|submit|hint|react|probes)$/);
     if (m && req.method === 'POST') {
       const live = await store.getRanked(m[1]);
       if (!live || live.user !== user) return fail(res, 404, 'no_round');
       if (live.status !== 'open') return fail(res, 409, 'round_closed');
       const sc = scenarios.get(live.scenario_id); if (!sc) return fail(res, 410, 'scenario_gone');
       const R = typeof live.state === 'string' ? JSON.parse(live.state) : live.state;
+      const model = tier => opts.gateway && opts.gateway.tiers().includes(tier) ? opts.gateway.sampleFor(user) : null;
       if (m[2] === 'ask') {
         if (!perUserAsks(user)) return fail(res, 429, 'rate_limited');
-        const r = askOn(sc, R, String(body.to || ''), String(body.question || ''));
+        // The voice is the server's only on the hosted page; local play voices the server's line with the player's CLI.
+        const r = await askLive(sc, R, String(body.to || ''), String(body.question || ''), { referee: model('quick'), voice: body.voice === false ? null : model('default') });
         if (!r) return fail(res, 400, 'bad_question');
         if (r.kind === 'out_of_questions') return fail(res, 409, 'out_of_questions');
         await store.saveRanked(live.id, R, 'open');
         return send(res, 200, r);
       }
-      // submit: the server's discovery, the client's cards, scored by the server (with its grader when hosted)
-      const { R: cards } = replay(sc, Object.assign({}, body.round || {}, { log: [] }));
-      const phaseNews = cards.found.slice(), phaseAt = cards.shiftAt || {};
-      for (const k of ['log', 'found', 'budget', 'max', 'pitches', 'greeted']) cards[k] = R[k];
-      cards.found = cards.found.concat(phaseNews.filter(id => !cards.found.includes(id)));
-      cards.shiftAt = Object.assign({}, phaseAt, R.shiftAt);
-      const grader = opts.gateway && opts.gateway.tiers().includes('complex') ? opts.gateway.sampleFor(user) : null;
-      const result = await scoreRound(sc, cards, grader);
-      await store.saveRanked(live.id, Object.assign(cards, { res: result }), 'done');
+      if (m[2] === 'hint') {
+        const r = serverHint(sc, R, body.mode);
+        await store.saveRanked(live.id, R, 'open');
+        return send(res, 200, r);
+      }
+      if (m[2] === 'react') {
+        mergeCards(R, body.round);
+        const r = serverReaction(sc, R, String(body.card || ''));
+        if (r && body.card && ['problem', 'plan', 'design', 'exec', 'sam'].includes(body.card)) { R.reacts = R.reacts || {}; R.reacts[body.card] = r; }
+        await store.saveRanked(live.id, R, 'open');
+        return send(res, 200, { reaction: r });
+      }
+      if (m[2] === 'probes') {
+        mergeCards(R, body.round);
+        const r = await serverProbes(sc, R, model('default'));
+        R.probes = r.probes;
+        await store.saveRanked(live.id, R, 'open');
+        return send(res, 200, r);
+      }
+      // submit: the server's discovery and hints, the client's cards, scored by the server (with its grader when it has one)
+      mergeCards(R, body.round);
+      for (const ph of ['framing', 'decomposition', 'design']) for (const x of sc.shifts || []) if (x.phase === ph && !R.found.includes(x.id)) { R.found.push(x.id); R.shiftAt[x.id] = R.act; }
+      const result = await scoreRound(sc, R, model('complex'));
+      const meta = R.srvMeta || {}, board = !meta.practice && meta.fresh ? 'ranked' : 'self_reported';
+      await store.saveRanked(live.id, Object.assign(R, { res: result }), 'done');
+      await store.markSeen(user, sc.id);
       const client = body.client || {};
-      const row = await store.addRound({ user, board: 'ranked', scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
+      const row = await store.addRound({ user, board, scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
         local: null, backend: String(client.backend || 'server').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30),
-        detail: { asked: R.log.filter(l => l.q).length, found: cards.found.length } });
-      return send(res, 200, { id: row.id, board: 'ranked', result });
+        detail: { asked: R.log.filter(l => l.q).length, found: R.found.length, practice: !!meta.practice, repeat: !meta.practice && !meta.fresh } });
+      return send(res, 200, { id: row.id, board, result, scenario: sc, why: board === 'ranked' ? '' : meta.practice ? 'practice' : 'seen_before' });
     }
 
-    // ---- hosted models (gateway): the page's model calls, per signed-in person, rate limited
-    if (req.method === 'POST' && route === '/sample') {
-      if (surface !== 'web' || !opts.gateway) return fail(res, 404, 'not_found');
-      if (!perUserSample(user)) return fail(res, 429, 'rate_limited');
-      try { return send(res, 200, await opts.gateway.call(user, body)); }
-      catch (e) { return fail(res, e.status || 502, e.code || 'failed', e.message); }
-    }
     return fail(res, 404, 'not_found');
   }
 
