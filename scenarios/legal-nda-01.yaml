@@ -18,6 +18,7 @@ subskills:
 weak_areas:
 - judge_trust
 - eval_stats
+- injection
 ask_matches_problem: true
 public:
   company: Corran & Vale LLP, a made-up 240-lawyer firm with a large corporate practice.

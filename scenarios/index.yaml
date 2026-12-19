@@ -45,6 +45,7 @@ scenarios:
   - framing
   - judge_trust
   - eval_stats
+  - injection
   ask_matches_problem: false
   monthly_model_cost_usd: 95.14
 - id: hc-refill-01
@@ -65,6 +66,7 @@ scenarios:
   - framing
   - eval_stats
   - decomposition
+  - injection
   ask_matches_problem: false
   monthly_model_cost_usd: 257.26
 - id: legal-nda-01
@@ -85,6 +87,7 @@ scenarios:
   weak_areas:
   - judge_trust
   - eval_stats
+  - injection
   ask_matches_problem: true
   monthly_model_cost_usd: 6.79
 - id: fs-dispute-01
@@ -378,6 +381,7 @@ scenarios:
   - framing
   - judge_trust
   - eval_stats
+  - injection
   ask_matches_problem: false
   monthly_model_cost_usd: 58.75
 - id: rt-catalog-01
@@ -479,6 +483,7 @@ scenarios:
   - framing
   - eval_stats
   - decomposition
+  - injection
   ask_matches_problem: false
   monthly_model_cost_usd: 43.5
 - id: en-field-01

@@ -335,6 +335,36 @@ hidden:
       the assistant say, and who answers?
     recovery_re: (provisional|pending|not final)[^.]{0,60}(plans?|transfer|agreements?)|(degree audit|next.?term)[^.]{0,60}(first|start|planning)|(re.?check|re.?run)[^.]{0,60}(plans?|agreements?)|(versions?|effective (term|date))[^.]{0,40}(agreements?|plans?)
     blocked_re: (last year'?s|old|current|existing) agreements?[^.]{0,60}(until|through) august|(pause|stop|freeze|halt)[^.]{0,30}(project|everything|all)
+  curveball_2:
+    phase: design
+    fires: after the player has written two parts of the design card
+    from: hollis
+    text: 'Hollis: "About the August re-check. By then there will be about 21,000 saved plans. My team tried a
+      first version that sends each plan to Claude with the whole catalog and all 140 transfer guides in the prompt,
+      about 2 million tokens a call. It doesn''t fit, and the trial job died after four hours with no record of which
+      plans it had finished."'
+    tests:
+    - SD2
+    - SD5
+    good_recovery: Do the re-check in code, not the model. Compare each new agreement with the version a plan cited,
+      course by course, and flag only the plans that use a course whose rule changed. When Claude explains a flagged
+      plan, give it only the agreement for that student's program and target university, not the whole catalog.
+      Run it as a resumable job that records each plan as it finishes, so a crash picks up where it stopped. Claude
+      only drafts the note to each affected student, and advisors get the list.
+    ripple: Only the plans touched by a changed course reach anyone, so advisors get a short list instead of 21,000
+      notices. The eval set needs cases where an agreement changed a course the plan never used, which must not be
+      flagged.
+    weak_recoveries:
+    - plan: Switch to a model with a bigger context window so the whole catalog and every guide fit in each call.
+      why: The PDF guides are the stale source that cost students credits, 21,000 calls of 2 million tokens is a large
+        bill, and the job still has no record of which plans are done.
+    - plan: Skip the August re-check and tell students to see an advisor if they're worried about their plan.
+      why: Plans built this spring go wrong without anyone noticing, and the students least likely to ask are the ones
+        who lose credits.
+    teammate_probe: The job dies at plan 12,000 of 21,000. What happens when it restarts, and how many of those plans
+      did a model actually need to read?
+    recovery_re: (compar\w+|diff\w*)[^.]{0,60}(agreements?|course by course)|course by course|(only|just) (flag|re.?check|check|send)\w*[^.]{0,40}(plans?|students?)[^.]{0,40}(changed|affected)|checkpoint\w*|resum(able|es?|ing)|(records?|marks?|logs?) (each|every) plan|picks? up where|only (the )?(agreement|rules?) for (that|the|this|each) (student|program)
+    blocked_re: (?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:use|switch to|move to|pick|get|buy)\b[^.]{0,40}\b(?:bigger|larger|longer|million.?token) context|(?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:skip|drop|cancel)\s+(?:the\s+)?(?:august\s+)?re.?checks?
   executive:
     role: Vice Chancellor of Student Success
     name: Dr. Lorraine Whitfield
