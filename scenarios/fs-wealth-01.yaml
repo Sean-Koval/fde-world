@@ -384,6 +384,27 @@ hidden:
     tests:
     - SD4
     - SD2
+  scope_push:
+    from: michelle
+    text: I promised the advisors a copilot. Can the first version write the follow-up emails for them, not just look over
+      what they wrote?
+    why_not_now: Advisors already draft in about 15 minutes; the 4-day wait is compliance review and rework after 22% get
+      bounced, so model-written client email first needs the pre-check proven as the net, Victor's sign-off and AI labels in
+      the 6-year archive; swapping another part out doesn't change that.
+    good_hold: Not in the first slice. Advisors already write follow-ups in about 15 minutes; the wait is the 3.5 days in
+      compliance review and the 22% that get bounced for promissory language. The pre-check goes first because it's the net
+      any drafted email would need. After the two weeks, if it catches 90% of bounces with few false flags, we can pilot
+      drafts with a few advisors, labeled as AI in the archive and with Victor's sign-off on the rules.
+    why_re: '15 minutes|3\.5 (business )?days|22 ?%|bounc\w*|promissory|compliance (queue|review)|Victor|archive|6 years|label\w*|pre-?check'
+    cave_re: '(draft|write|writing)\w*[^.]{0,40}(follow-?ups?|emails?)[^.]{0,40}(first|v1|slice|now|too|right away)'
+    trade_ok: false
+    weak_answers:
+    - text: Sure, the copilot will write the follow-ups in the first slice too. Advisors will love it.
+      why: Caves on the part the data says isn't slow, and puts model text in client email unchecked.
+    - text: No, drafting is out of scope.
+      why: A flat no with no reason and no path.
+    - text: Yes, let's add drafting and drop the pre-check to make room for it.
+      why: A trade that removes the only net for drafted client email.
   delivery:
     sponsor:
       holder: michelle

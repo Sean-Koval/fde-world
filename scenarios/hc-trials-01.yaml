@@ -405,6 +405,28 @@ hidden:
     tests:
     - SD4
     - CL1
+  scope_push:
+    from: diane
+    text: While you're at it, can the first version cover all 18 open trials, not just the two oncology ones? Every sponsor
+      asks me where their prescreen list is.
+    why_not_now: Each trial has about 22 criteria, 8 of them only in free-text notes, and sponsors amended them 31 times
+      last year, so every trial needs versioned criteria and its own labeled set before its exclusion recall means anything;
+      the oncology trials carry the June 30 deadline and $1.2 million a year.
+    good_hold: Not in the first slice. Each trial has about 22 criteria, 8 of them only in free-text notes, and sponsors
+      amended them 31 times last year, so every new trial needs versioned criteria and its own labeled set. The two oncology
+      trials carry the June 30 deadline and $1.2 million a year, so they go first. After the four weeks, once exclusion
+      recall holds, we can add trials two or three at a time. If another study matters more than the second oncology trial,
+      we can swap it in, but that's your call, Diane.
+    why_re: '22 criteria|criteria|amend\w*|\b31\b|version\w*|exclusion recall|labell?ed set|June 30|1\.2 ?(million|M)|oncology|free-?text'
+    cave_re: '(all|every|18|eighteen) (open )?(trials|studies)[^.]{0,40}(first|v1|slice|now|too|start)|(cover|add|include)\w* (all|every|the other)[^.]{0,30}(trials?|studies)'
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we can point it at all 18 trials in the first slice. It's the same pipeline.
+      why: Caves, with criteria nobody has versioned or labeled for 16 trials.
+    - text: No. Only oncology.
+      why: A flat no with no reason and no path.
+    - text: Of course, let's include every trial so sponsors see progress right away.
+      why: Caves to keep sponsors happy.
   delivery:
     sponsor:
       holder: diane
