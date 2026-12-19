@@ -21,7 +21,8 @@ npm run play -- --backend claude-code     # or codex, antigravity (grades only),
 ```
 
 It serves the game on `http://127.0.0.1:PORT/` and runs your own signed-in CLI for each model call, with every tool
-turned off. Models, locks, terms and the team server are in `docs/BACKENDS.md`.
+turned off. Add `--server URL --token-file FILE` to push your scores to a team server (`npm run serve`), which
+scores ranked rounds itself and keeps the leaderboard. Models, locks, terms and hosting are in `docs/BACKENDS.md`.
 
 Between rounds, open Career (menu, or the button on the plain list): your title and tier ladder, a city map of all 15
 companies with what's locked and what you scored, a skill map driven by your debrief scores and drills, every past
@@ -54,7 +55,7 @@ npm test -- --part=1/3   # or --from=33 --to=45, --only=tram, --node-only, --ste
 | `game/src/art`, `game/src/assets`, `tools/art` | Original pixel art: generators, atlases and the paper-doll people generator |
 | `tools/compile_scenarios.py`, `tools/overrides` | Scenario compiler and the hand-tuned keyword overrides |
 | `tests/` | Headless Chrome and jsdom suites |
-| `server/` | Local bridge (`npm run play`) for your own CLI as the model backend |
+| `server/` | Local bridge (`npm run play`) for your own CLI as the model backend; team server (`npm run serve`) for ranked rounds and the leaderboard |
 | `docs/` | Architecture contract, world and round notes, GM notes per scenario |
 | `legacy/prototype-v1` | The first single-file prototype |
 
