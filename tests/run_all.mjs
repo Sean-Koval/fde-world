@@ -37,6 +37,8 @@ const steps = [
   ['doors line up with the art and stay on the map', 'node tests/world/doors.test.mjs'],
   ['local bridge: CLI flags, locks, uploads through the bridge', 'node tests/server/bridge.test.mjs'],
   ['team server: server-scored rounds, tokens, IAP, boards, uploads (Postgres too with TEST_DATABASE_URL)', 'node tests/server/server.test.mjs'],
+  ['model gateway: providers, fallback chain, hosted model calls, server grading', 'node tests/server/gateway.test.mjs'],
+  ['hosting files: GKE manifests, models config, Dockerfile', 'node tests/server/deploy.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],

@@ -1,0 +1,25 @@
+# GKE Autopilot manifests for the FDE game team server. Nothing here holds a secret.
+# Fill the REPLACE_ values (or patch them in an overlay), then: kubectl apply -k deploy/gke
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fde-game
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - deployment.yaml
+  - services.yaml
+  - gateway.yaml
+  - policies.yaml
+configMapGenerator:
+  - name: fde-models
+    files:
+      - models.json
+  - name: fde-env
+    literals:
+      - AUTH=iap
+      - BOARD_TITLE=FDE team board
+      # /projects/PROJECT_NUMBER/global/backendServices/BACKEND_SERVICE_ID of the web Service's backend (see README)
+      - IAP_AUDIENCE=REPLACE_IAP_AUDIENCE
+      - GCP_PROJECT=REPLACE_PROJECT_ID
+generatorOptions:
+  disableNameSuffixHash: false

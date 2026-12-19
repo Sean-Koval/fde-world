@@ -1,0 +1,11 @@
+node_modules
+game/dist
+tests
+legacy
+art
+docs
+tools
+scenarios
+.git
+*.md
+!server/**

@@ -1,0 +1,43 @@
+# External HTTPS load balancer through the GKE Gateway API.
+#   fde.example.com         -> fde-web   (IAP: company sign-in)
+#   upload.fde.example.com  -> fde-upload (upload tokens)
+# Certificates: a Certificate Manager map or a pre-made SSL certificate (see README). Replace the hostnames.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: fde
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        options:
+          networking.gke.io/pre-shared-certs: REPLACE_CERT_NAME
+  addresses:
+    - type: NamedAddress
+      value: fde-ip
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fde-web
+spec:
+  parentRefs: [{ name: fde }]
+  hostnames: ["REPLACE_HOST"]
+  rules:
+    - backendRefs: [{ name: fde-web, port: 80 }]
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fde-upload
+spec:
+  parentRefs: [{ name: fde }]
+  hostnames: ["REPLACE_UPLOAD_HOST"]
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: /api/v1/ }
+      backendRefs: [{ name: fde-upload, port: 80 }]

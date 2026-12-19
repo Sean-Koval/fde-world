@@ -29,17 +29,18 @@ const sameKey = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.f
 
 // opts: { backend, model, bin, dist, runFn, timeoutMs, board: { url, token, fetchFn } }
 export function createBridge(opts = {}) {
-  const backend = opts.backend || 'scripted';
-  const spec = CLIS[backend] || null;
-  if (backend !== 'scripted' && !spec) throw new Error(`--backend must be one of: ${Object.keys(CLIS).join(', ')}, scripted`);
+  const backend = opts.gateway ? 'api' : (opts.backend || 'scripted');
+  // --models-file: the same model gateway as the team server, with your own API keys (e.g. a Gemini key).
+  const spec = opts.gateway ? { label: opts.gateway.label, tiers: opts.gateway.tiers() } : (CLIS[backend] || null);
+  if (backend !== 'scripted' && !spec) throw new Error(`--backend must be one of: ${Object.keys(CLIS).join(', ')}, scripted (or use --models-file)`);
   const key = opts.key || randomBytes(24).toString('base64url');
-  const runFn = opts.runFn || runCli;
+  const runFn = opts.runFn || (opts.gateway ? (k, prompt, o) => opts.gateway.call('local', { prompt, tier: o.tier, json: o.json }) : runCli);
   const dist = opts.dist || DIST;
   const board = opts.board && opts.board.url ? opts.board : null;
   const okRate = limiter(opts.perMinute || 120, 60000);
   const one = gate(opts.concurrency || 2);
   let port = 0;
-  const label = spec ? `${spec.label}${opts.model ? ' (' + opts.model + ')' : ''} on your computer` : 'scripted answers';
+  const label = opts.gateway ? `${spec.label} with your API key` : spec ? `${spec.label}${opts.model ? ' (' + opts.model + ')' : ''} on your computer` : 'scripted answers';
   const config = () => ({ backend: 'bridge', api: '/bridge/v1', key, label, tiers: spec ? spec.tiers : [], model: opts.model || '', cli: backend,
     board: board ? { on: true, ranked: !!opts.ranked, name: 'team board' } : { on: false } });
   const hostOK = h => h === `127.0.0.1:${port}` || h === `localhost:${port}`;
@@ -75,7 +76,7 @@ export function createBridge(opts = {}) {
         if (!okRate('sample')) return fail(res, 429, 'rate_limited');
         stats.calls++;
         try {
-          const r = await one(() => runFn(backend, prompt, { json: !!body.json, model: opts.model || '', bin: opts.bin || '', timeoutMs: opts.timeoutMs || (tier === 'complex' ? 120000 : 60000) }));
+          const r = await one(() => runFn(backend, prompt, { tier, json: !!body.json, model: opts.model || '', bin: opts.bin || '', timeoutMs: opts.timeoutMs || (tier === 'complex' ? 120000 : 60000) }));
           return send(res, 200, { text: r.text || '', json: r.json, model: r.model || opts.model || '', ms: r.ms || 0, backend });
         } catch (e) {
           stats.errors++;
@@ -127,16 +128,18 @@ const expandHome = p => String(p).replace(/^~(?=$|[\\/])/, homedir());
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) {
-    console.log(`npm run play -- --backend <claude-code|codex|antigravity|scripted> [--model NAME] [--port N]
+    console.log(`npm run play -- --backend <claude-code|codex|antigravity|scripted> | --models-file FILE  [--model NAME] [--port N]
        [--bin PATH] [--server URL --token-file FILE | --token TOKEN] [--ranked] [--open]`);
     return;
   }
-  const backend = String(a.backend || 'claude-code');
+  const backend = String(a.backend || (a['models-file'] ? 'api' : 'claude-code'));
+  let gateway = null;
+  if (a['models-file']) { const { loadGateway } = await import('./lib/gateway.mjs'); gateway = await loadGateway(expandHome(a['models-file'])); }
   if (!existsSync(DIST) || a.build) { console.log('Building the game (one time)...'); execSync('npx vite build game --logLevel warn', { cwd: ROOT, stdio: 'inherit' }); }
   const token = a['token-file'] ? readFileSync(expandHome(a['token-file']), 'utf8').trim() : (a.token || process.env.FDE_TOKEN || '');
   if (a.server && !token) { console.error('--server needs your upload token: --token-file FILE (get one from the team server page), or FDE_TOKEN.'); process.exit(2); }
   if (backend === 'antigravity') console.log('Antigravity grades each finished round only; stakeholders and the referee stay scripted (see docs/BACKENDS.md).');
-  const b = createBridge({ backend, model: a.model || '', bin: a.bin || '', ranked: !!a.ranked, board: a.server ? { url: String(a.server), token } : null });
+  const b = createBridge({ backend, gateway, model: a.model || '', bin: a.bin || '', ranked: !!a.ranked, board: a.server ? { url: String(a.server), token } : null });
   const url = await b.listen(a.port ? +a.port : 0);
   console.log(`FDE game on ${url}  (backend: ${backend}${a.model ? ', model ' + a.model : ''}${a.server ? ', team board ' + a.server : ''})`);
   console.log('Keep this window open while you play. Ctrl+C to stop.');

@@ -1,0 +1,57 @@
+# IAP on the web Service only. With no clientID the Google-managed OAuth client is used (check the current GKE
+# "Configure Gateway resources" docs for your GKE version; older versions need clientID + oauth2ClientSecret).
+apiVersion: networking.gke.io/v1
+kind: GCPBackendPolicy
+metadata:
+  name: fde-web-iap
+spec:
+  default:
+    iap:
+      enabled: true
+      # clientID: REPLACE_OAUTH_CLIENT_ID
+      # oauth2ClientSecret: { name: fde-iap-oauth }
+    timeoutSec: 120
+  targetRef:
+    group: ""
+    kind: Service
+    name: fde-web
+---
+apiVersion: networking.gke.io/v1
+kind: GCPBackendPolicy
+metadata:
+  name: fde-upload-timeouts
+spec:
+  default:
+    timeoutSec: 60
+  targetRef:
+    group: ""
+    kind: Service
+    name: fde-upload
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: fde-web-health
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: { requestPath: /healthz, port: 8080 }
+  targetRef:
+    group: ""
+    kind: Service
+    name: fde-web
+---
+apiVersion: networking.gke.io/v1
+kind: HealthCheckPolicy
+metadata:
+  name: fde-upload-health
+spec:
+  default:
+    config:
+      type: HTTP
+      httpHealthCheck: { requestPath: /healthz, port: 8081 }
+  targetRef:
+    group: ""
+    kind: Service
+    name: fde-upload

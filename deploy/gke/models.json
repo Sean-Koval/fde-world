@@ -1,0 +1,31 @@
+{
+  "_note": "Model gateway config for the team server (MODELS_FILE) or local play (npm run play -- --models-file FILE). Each role lists providers to try in order; if all fail, the page falls back to scripted. Keys come from the environment variables named in apiKeyEnv, never from this file. Remove a role to keep that job scripted.",
+  "label": "Claude on Google Cloud",
+  "providers": {
+    "vertex": {
+      "kind": "vertex-claude",
+      "project": "REPLACE_PROJECT_ID",
+      "region": "global"
+    }
+  },
+  "roles": {
+    "referee": [
+      {
+        "provider": "vertex",
+        "model": "claude-haiku-5-5"
+      }
+    ],
+    "voice": [
+      {
+        "provider": "vertex",
+        "model": "claude-haiku-5-5"
+      }
+    ],
+    "grader": [
+      {
+        "provider": "vertex",
+        "model": "claude-sonnet-5-5"
+      }
+    ]
+  }
+}
