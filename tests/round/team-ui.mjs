@@ -3,6 +3,7 @@
 // new look and the walking sprite changes. A third page has no window.claude and says the board needs claude.ai.
 //   node tests/round/team-ui.mjs   (uses game/dist from the build step)
 import puppeteer from 'puppeteer';
+import { seedFirstLoad } from '../seed.mjs';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -37,13 +38,12 @@ async function openPage(browser, { viewport, settings, storage = {}, label, clau
   });
   page.on('console', m => { if (m.type() === 'error') errors.push(`[${label}] ${m.text()}`); });
   page.on('pageerror', e => errors.push(`[${label}] pageerror ${e.message}`));
-  await page.evaluateOnNewDocument((settings, storage, mates, withClaude) => {
-    if (!sessionStorage.getItem('__init')) {
-      sessionStorage.setItem('__init', '1');
-      try { localStorage.clear(); } catch (e) { /* ignore */ }
-      localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
-      for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-    }
+  const unseed = await seedFirstLoad(page, (settings, storage) => {
+    try { localStorage.clear(); } catch (e) { /* ignore */ }
+    localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
+    for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
+  }, settings, storage);
+  await page.evaluateOnNewDocument((mates, withClaude) => {
     if (!withClaude) return;
     const docs = new Map(Object.entries(mates)); const subs = new Set(); window.__docs = docs;
     const snap = () => ({ docs: [...docs].map(([id, d]) => ({ id, exists: true, data: () => JSON.parse(JSON.stringify(d)) })), metadata: { fromCache: false } });
@@ -52,8 +52,8 @@ async function openPage(browser, { viewport, settings, storage = {}, label, clau
       doc: p => { const id = p.split('/')[1]; return { set: async v => { if (id !== 'u_me') throw Object.assign(new Error('no'), { code: 'invalid_argument' }); docs.set(id, v); emit(); }, delete: async () => { docs.delete(id); emit(); } }; } };
     const user = { id: async () => 'u_me', can: async () => true, profiles: async ids => Object.fromEntries(ids.map(i => [i, { name: i === 'u_me' ? 'Sean K' : i === 'u_ana' ? 'Ana R' : 'Bo T' }])) };
     window.claude = { use: async n => (n === 'db' ? db : n === 'user' ? user : null) };
-  }, settings, storage, TEAMMATES, claude);
-  await page.goto(URL, { waitUntil: 'load' });
+  }, TEAMMATES, claude);
+  await page.goto(URL, { waitUntil: 'load' }); await unseed();
   await sleep(700);
   return page;
 }

@@ -3,6 +3,7 @@
 // the city across a reload, and reset. Desktop and phone. Exits 1 on any failure or console error.
 //   node tests/world/gamemenu.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,9 +29,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setRequestInterception(true);
   page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
-  await page.evaluateOnNewDocument(() => { if (!sessionStorage.getItem('kept')) { try { localStorage.clear(); } catch (e) {} sessionStorage.setItem('kept', '1'); } });
+  // Wipe storage on the first load only; later loads must keep what the test saved.
+  const unseed = await seedFirstLoad(page, () => { try { localStorage.clear(); } catch (e) {} });
   const load = async () => {
-    await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+    await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await unseed();
     await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city' && window.__world.hud?.miniLabels?.length, { timeout: 20000 });
     await sleep(600);
   };
