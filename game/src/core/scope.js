@@ -34,7 +34,9 @@ export function pushScore(sc, ans) {
   let pts = (later ? 1 : 0) + (reason || why ? 1 : 0) + (why || (trade && decide) || (later && decide) ? 1 : 0);
   if (trade && decide && sp.trade_ok) pts = Math.max(pts, reason || why ? 3 : 2);
   if (n < 8) pts = 0; // a few words can't carry a when and a why
-  const score = [2, 3, 3.5, 4][pts];
+  // A reason that fits any ask ("we need to test it first") isn't this ask's reason: without the scenario's own why,
+  // a hold or a trade tops out at 3, so "not now, test first, your call" can't score like a hold that knows the case.
+  const score = why ? [2, 3, 3.5, 4][pts] : Math.min(3, [2, 3, 3.5, 4][pts]);
   const kind = pts === 0 ? 'flat' : trade && sp.trade_ok && decide ? 'traded' : 'held';
   return { score, kind, parts };
 }
@@ -46,6 +48,8 @@ export function pushGap(sc, r) {
   if (r.kind === 'caved' || r.kind === 'blank') return `You said yes to ${w}'s ask inside the first slice with nothing taken out. Keep the slice, say when it could come and what it needs first, or offer a trade and let ${w} decide.`;
   if (r.kind === 'flat') return `You turned down ${w}'s ask with no reason and no path. Say when it could come and what it needs first.`;
   if (r.kind === 'badtrade') return `Swapping a part out doesn't make ${w}'s ask safe for the first slice: ${sc.scope_push.why_not_now}`;
-  return !r.parts.later ? `You held the slice, but didn't say when ${w}'s ask could come.` : `You held the slice, but didn't say what ${w}'s ask needs first or who decides.`;
+  if (!r.parts.later) return `You held the slice, but didn't say when ${w}'s ask could come.`;
+  if (!r.parts.why) return `You held the slice, but your reason would fit any ask. Say what ${w}'s ask needs first in this case.`;
+  return `You held the slice, but didn't say what ${w}'s ask needs first or who decides.`;
 }
 export const pushLabel = r => !r ? '' : r.kind === 'traded' ? 'You offered a trade' : r.score >= 3.5 ? 'You held the first slice' : r.kind === 'caved' || r.kind === 'blank' ? 'You added it to the first slice' : r.kind === 'flat' ? 'A flat no' : r.kind === 'badtrade' ? 'You traded for something still unsafe' : 'You held it, partly';

@@ -50,12 +50,17 @@ for (const sc of withPush) {
   check(pushLabel(g) && pushLabel(pushScore(sc, sp.weak_answers[0].text)) === 'You added it to the first slice', `${sc.id}: labels`);
 }
 // Trade cases on a made-up scenario.
-const fake = (trade_ok) => ({ id: 'x', cast: [{ id: 'kim', name: 'Kim Park', role: 'VP' }], scope_push: { from: 'kim', text: 't', why_not_now: 'needs data first', good_hold: '', why_re: 'zzzz', trade_ok, weak_answers: [] } });
+const fake = (trade_ok, why_re = 'review step|product data') => ({ id: 'x', cast: [{ id: 'kim', name: 'Kim Park', role: 'VP' }], scope_push: { from: 'kim', text: 't', why_not_now: 'needs data first', good_hold: '', why_re, trade_ok, weak_answers: [] } });
 const tradeAns = 'We could swap out the exception drafts to make room for it, since they need the same review step. Your call, Kim.';
 check(pushScore(fake(true), tradeAns).score === 4 && pushScore(fake(true), tradeAns).kind === 'traded', 'a trade the asker decides scores 4 when trades are fine');
 check(pushScore(fake(false), tradeAns).score <= 3 && pushScore(fake(false), tradeAns).kind === 'badtrade', 'a trade scores 3 or less when trading does not make it safe');
 check(pushScore(fake(true), 'Sure, we can add it to the first slice, no problem at all for the team.').kind === 'caved', 'a yes with nothing taken out caves');
 check(pushScore(fake(true), 'Not in the first slice. Once the drafts pass their check in week 4 we can look at it, because it needs product data first.').score >= 3.5, 'a hold with when and why scores 3.5+');
+// A reason that fits any ask tops out at 3, in every scenario: it has to be this ask's reason for a 3.5 or 4.
+const generic = ['Not now, we need to test it first and check it later.', 'Let us keep that for later, once the first part is proven and safe. Your call.', 'Not in v1 because we need evals first; it can come in phase 2 once we have data.'];
+for (const sc of withPush) for (const g of generic) { const r = pushScore(sc, g); check(r.score <= 3, `${sc.id}: a generic hold scores 3 or less (${r.score}): ${g}`); if (r.score < 3.5) check(pushGap(sc, r), `${sc.id}: a generic hold has a gap line`); }
+check(pushScore(fake(true, 'zzzz'), tradeAns).score <= 3, 'a decided trade without the case\'s own reason tops out at 3');
+check(/fit any ask/.test(pushGap(fake(true, 'zzzz'), pushScore(fake(true, 'zzzz'), 'Not in the first slice. Once the drafts pass their check in week 4 we can look at it, because it needs a test first.'))), 'the gap line says the reason would fit any ask');
 check(pushScore({ id: 'y' }, 'anything') === null && !pushOn({ id: 'y' }), 'no push data: null');
 if (bad) { console.log(`scope: ${bad} failed`); process.exit(1); }
 console.log(`scope: ok (${withPush.map(s => s.id).join(', ')})`);
