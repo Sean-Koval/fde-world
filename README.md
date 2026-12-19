@@ -55,7 +55,8 @@ npm test -- --part=1/3   # or --from=33 --to=45, --only=tram, --node-only, --ste
 | `game/src/art`, `game/src/assets`, `tools/art` | Original pixel art: generators, atlases and the paper-doll people generator |
 | `tools/compile_scenarios.py`, `tools/overrides` | Scenario compiler and the hand-tuned keyword overrides |
 | `tests/` | Headless Chrome and jsdom suites |
-| `server/` | Local bridge (`npm run play`) for your own CLI as the model backend; team server (`npm run serve`) for ranked rounds and the leaderboard |
+| `server/` | Local bridge (`npm run play`) for your own CLI as the model backend; team server (`npm run serve`) for ranked rounds, the leaderboard and hosted models |
+| `deploy/gke/`, `Dockerfile` | Container and GKE manifests for the team server (IAP, Cloud SQL, Claude on Google Cloud) |
 | `docs/` | Architecture contract, world and round notes, GM notes per scenario |
 | `legacy/prototype-v1` | The first single-file prototype |
 

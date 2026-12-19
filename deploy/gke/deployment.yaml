@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fde-game
+  labels: { app: fde-game }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: fde-game }
+  template:
+    metadata:
+      labels: { app: fde-game }
+    spec:
+      serviceAccountName: fde-game
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: game-api
+          image: REPLACE_REGION-docker.pkg.dev/REPLACE_PROJECT_ID/fde/fde-world:latest
+          ports:
+            - { name: web, containerPort: 8080 }
+            - { name: upload, containerPort: 8081 }
+          envFrom:
+            - configMapRef: { name: fde-env }
+          env:
+            - name: MODELS_FILE
+              value: /config/models.json
+            # Postgres through the Cloud SQL Auth Proxy sidecar on localhost. The password comes from a Secret you
+            # create yourself (kubectl create secret generic fde-db --from-literal=url=postgres://...).
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: fde-db, key: url }
+            # Only if a role in models.json uses the Claude API, OpenAI or Gemini with a key:
+            # - name: ANTHROPIC_API_KEY
+            #   valueFrom: { secretKeyRef: { name: fde-model-keys, key: anthropic } }
+          volumeMounts:
+            - { name: models, mountPath: /config, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /healthz, port: web }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: web }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.1
+          args:
+            - --private-ip
+            - --port=5432
+            - --auto-iam-authn=false
+            - REPLACE_PROJECT_ID:REPLACE_REGION:fde-db
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+      volumes:
+        - name: models
+          configMap: { name: fde-models }

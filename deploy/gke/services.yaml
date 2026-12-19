@@ -1,0 +1,19 @@
+# Two Services on the same pods: web (game page, board, API) sits behind IAP; upload (round and practice API
+# with upload tokens, for local play) has no IAP and accepts upload tokens only (the server enforces that by port).
+apiVersion: v1
+kind: Service
+metadata:
+  name: fde-web
+spec:
+  selector: { app: fde-game }
+  ports:
+    - { name: http, port: 80, targetPort: web }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fde-upload
+spec:
+  selector: { app: fde-game }
+  ports:
+    - { name: http, port: 80, targetPort: upload }

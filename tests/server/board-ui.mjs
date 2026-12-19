@@ -16,6 +16,7 @@ import { createApp } from '../../server/app.mjs';
 import { MemoryStore } from '../../server/lib/store.mjs';
 import { makeAuth } from '../../server/lib/auth.mjs';
 import { loadScenarios } from '../../server/lib/rounds.mjs';
+import { makeGateway } from '../../server/lib/gateway.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { BOILER } from '../round/grading.cases.mjs';
 
@@ -117,6 +118,17 @@ try {
   const mine = await store.myRounds('ana@example.com');
   check(self.length === 1 && mine[0] && mine[0].backend === 'codex' && mine[0].model === 'gpt-x', 'the finished round uploaded through the bridge as self-reported, with the CLI that played it');
   await p2.close(); await b.close();
+
+  // Hosted with models: a ranked round's question is judged by the server and voiced through the server's gateway.
+  const gw = makeGateway({ label: 'Claude on Google Cloud', providers: { v: { kind: 'vertex-claude', project: 'p' } }, roles: { voice: [{ provider: 'v', model: 'claude-haiku-5-5' }] } },
+    { env: { GOOGLE_ACCESS_TOKEN: 't' }, log: () => {}, fetchFn: async () => ({ ok: true, status: 200, text: async () => JSON.stringify({ content: [{ type: 'text', text: 'Gateway voice: about forty a day.' }], usage: {} }) }) });
+  const store3 = new MemoryStore('');
+  const app3 = createApp({ store: store3, auth: makeAuth({ mode: 'dev', store: store3 }), scenarios, dist: DIST, gateway: gw, boardTitle: 'Test board' });
+  const srv3 = http.createServer(app3('web')); const W3 = await listen(srv3);
+  const p3 = await open(browser, `http://127.0.0.1:${W3}/`, 'hosted-models', { mode: 'claude', fast: true, testing: true });
+  const a3 = await askFirst(p3, 'ins-claims-00', 'What does a normal week look like for you?');
+  check(a3.ranked && a3.ranked.id && a3.log.src === 'claude' && /Gateway voice/.test(a3.log.a), `hosted with models: server referee, gateway voice (src ${a3.log.src}, ${a3.log.kind})`);
+  await p3.close(); await new Promise(r => srv3.close(r));
   await new Promise(r => webSrv.close(r)); await new Promise(r => upSrv.close(r));
 } catch (e) { console.error(e); failed = true; }
 finally { await browser.close(); }

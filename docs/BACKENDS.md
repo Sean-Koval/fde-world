@@ -132,3 +132,25 @@ POST /tokens, GET /tokens, DELETE /tokens/{id}             web surface, signed i
 Tested here: every route on the file store and on a real Postgres 16, IAP header verification with a generated
 key, and the page's ranked and practice flows in headless Chrome. Not tested: IAP in front of a real Google Cloud load
 balancer.
+
+## Hosted: everything on the team server
+
+`npm run serve` with `MODELS_FILE` also serves the game page with models through the server's gateway
+(`server/lib/gateway.mjs`): the page sends each model call to `POST /api/v1/sample`, the gateway maps the job to a
+role (referee, voice, grader), tries that role's providers in order, and the page falls back to scripted if all fail.
+Ranked rounds are graded on the server with the same gateway.
+
+```
+cp server/models.example.json models.json      # pick providers and models per role; keys come from env vars
+AUTH=dev MODELS_FILE=models.json ANTHROPIC_API_KEY=... npm run serve     # try it on your laptop: http://127.0.0.1:8080/
+```
+
+Providers: `vertex-claude` (Claude on Google Cloud, Workload Identity on GKE, or `GOOGLE_ACCESS_TOKEN` locally),
+`anthropic`, `openai`, `openai-compatible` (vLLM, Ollama), `gemini` (a Gemini API key, Google's supported route for
+per-question Gemini play). The same file works for local play: `npm run play -- --models-file models.json`.
+
+Every call logs one JSON line (role, provider, model, tokens, time, which fallback) with no prompt text.
+
+Container and GKE: `Dockerfile` (multi-stage, runs as `node`) and `deploy/gke/` (Deployment, two Services, Gateway,
+HTTPRoutes, IAP policy, health checks, models config). Setup steps are in `deploy/gke/README.md`. Nothing has been
+deployed; no cloud resources, accounts or keys were created.
