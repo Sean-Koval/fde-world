@@ -401,6 +401,27 @@ hidden:
     tests:
     - SD4
     - EV3
+  scope_push:
+    from: tomas
+    text: "Can the first version cover the valley districts too, not just the fire district? My inspectors file there
+      as well, and the audit looks at everything."
+    why_not_now: The engineer-labeled set and the Priority 1 recall target are both for the fire district, and valley
+      findings use firm codes nobody has mapped or labeled yet.
+    good_hold: Not in the first slice. The engineer-labeled set and the 95% Priority 1 recall target are both for the
+      fire district, and the valley findings use firm codes nobody has mapped or labeled yet. After the fire district
+      passes its four-week check, the valley districts come next, once Priya's engineers label a few hundred valley
+      findings. If the audit needs valley coverage sooner, we could swap the fire-district backlog for new valley
+      findings, but that's for Gail to decide, since the backlog is where the fire risk sits.
+    why_re: "label(l)?ed|labels?|recall|firm'?s? codes|codes nobody|mapp?ed|fire district|engineers? (review|label)\\w*|four.?week|4.?week"
+    cave_re: '(valley|all|every) (districts?|findings)[^.]{0,40}(first|v1|slice|now)|add them all'
+    trade_ok: true
+    weak_answers:
+    - text: Sure, we'll cover every district in the first slice so the audit sees all of it.
+      why: Caves, and doubles the slice with nothing taken out.
+    - text: No, fire district only.
+      why: A flat no with no reason and no path.
+    - text: Absolutely, the model reads valley notes the same way, so add them all now.
+      why: Caves on the assumption the model reads every district alike.
   delivery:
     sponsor:
       holder: gail

@@ -434,6 +434,20 @@ def build_curve2(c2, cast):
             'teammate_probe': c2['teammate_probe'], 'recovery_re': jsre(c2['recovery_re']),
             'blocked_re': jsre(c2['blocked_re']) if c2.get('blocked_re') else ''}
 
+def build_scope_push(sp, cast):
+    """A stakeholder asks to add something to v1 just before the plan locks. Scored by game/src/core/scope.js."""
+    if not sp:
+        return None
+    for k in ('from', 'text', 'why_not_now', 'good_hold', 'why_re', 'weak_answers'):
+        if not sp.get(k):
+            raise SystemExit(f'scope_push needs {k}')
+    if not any(c['id'] == sp['from'] for c in cast):
+        raise SystemExit(f"scope_push.from {sp['from']} is not in the cast")
+    return {'from': sp['from'], 'text': sp['text'], 'why_not_now': sp['why_not_now'], 'good_hold': sp['good_hold'],
+            'why_re': jsre(sp['why_re']), 'cave_re': jsre(sp['cave_re']) if sp.get('cave_re') else '',
+            'trade_ok': bool(sp.get('trade_ok')),
+            'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in sp['weak_answers']]}
+
 # How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line
 # target the debrief quotes after the round. Scored by game/src/core/speed.js; the strong sample's cost line says it.
 SPEED_NEEDS = ('live', 'minutes', 'hours', 'batch')
@@ -543,6 +557,7 @@ def build_base(Y, idx):
                       'blocked_re': cb.get('blocked_re', ''), 'recovery_re': cb.get('recovery_re', ''),
                       'hand_res': bool(cb.get('recovery_re'))},
         'curveball2': build_curve2(hid.get('curveball_2'), cast),
+        'scope_push': build_scope_push(hid.get('scope_push'), cast),
         'executive': {'id': next((c['id'] for c in cast if c['name'] == ex['name']), 'exec'), 'name': ex['name'],
                       'role': ex['role'], 'stance': ex.get('stance', ''), 'opener': opener,
                       'persona_switch': bool(ex.get('persona_switch')),

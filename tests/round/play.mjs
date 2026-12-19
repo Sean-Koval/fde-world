@@ -217,7 +217,17 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
   await ackLetter(page);
   if (shots) await shot(page, `${shots}-5-plan`);
-  await dock(page, 0); await waitScr(page, 'design');
+  await dock(page, 0);
+  if (sc.scope_push) {
+    // Scope push: a stakeholder asks to add to v1 as the plan locks. Strong holds the slice; weak caves.
+    await page.waitForSelector('#round #pushAns', { timeout: 5000 });
+    const lt = await page.evaluate(() => document.querySelector('#round .letter').innerText);
+    check(lt.includes(sc.scope_push.text.slice(0, 40)), `${sid} ${kind}: the scope push letter shows the ask`);
+    await click(page, '#pushSend'); await sleep(50);
+    check(!!(await page.$('#round #pusherr .err')) && (await R(page)).scr === 'plan', `${sid} ${kind}: an empty scope answer is refused`);
+    await click(page, `[data-pfill="${kind}"]`); await click(page, '#pushSend');
+  }
+  await waitScr(page, 'design');
   await checkReact(page, sid, kind, 'plan', shots && `${shots}-5b-react-plan`);
   await ackNews(page);
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
@@ -268,6 +278,10 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   if (sc.delivery && sc.delivery.length) {
     const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });
     check(/You asked about [0-4] of 4/.test(dl) && (kind !== 'strong' || claude || /about 1 of 4/.test(dl)), `${sid} ${kind}: debrief lists delivery questions (${dl.slice(-22)})`);
+    if (sc.scope_push) {
+      const pk = await page.evaluate(() => { const e = document.querySelector('#round [data-push]'); return e ? { t: e.innerText, ok: !!e.querySelector('.k.ok') } : null; });
+      check(!!pk && pk.ok === (kind === 'strong') && pk.t.includes('What a 4 says back'), `${sid} ${kind}: debrief shows the scope push (${pk ? pk.t.split('\n')[0] : 'missing'})`);
+    }
   }
   const correct = await page.evaluate(() => window.__round.sc.ship.correct);
   const shipOrder = await page.evaluate(() => window.__round.R.shipOrder);

@@ -357,6 +357,26 @@ hidden:
     tests:
     - SD2
     - EV3
+  scope_push:
+    from: teresa
+    text: Fraud is what keeps me up at night. Can the first version also take the fraud disputes, not just the merchant ones?
+    why_not_now: Fraud disputes already close in about 2 days on the existing fraud tooling, while merchant disputes are 58%
+      of volume and 40% of them need a second evidence request; swapping another part out doesn't change where the delay is.
+    good_hold: Not in the first slice. Fraud disputes already close in about two days on the fraud tooling you have, so there's
+      little to win there. The slow part is merchant disputes, 58% of volume, where 40% bounce for a second evidence request.
+      The first two weeks check in shadow whether the intake checklist catches the missing evidence on 90% of the cases that
+      later bounced. If you want fraud looked at after that, the fraud team owns that tooling, so it starts with them and
+      their numbers, as its own project.
+    why_re: 2.?days?|fraud tooling|existing (fraud )?tool\w*|58 ?%|40 ?%|bounce\w*|second evidence|merchant disputes|shadow
+    cave_re: (fraud)[^.]{0,40}(first|v1|slice|too|now)|(take|add|include|cover)\w* (the )?fraud
+    trade_ok: false
+    weak_answers:
+    - text: Sure, we can take the fraud disputes in the first slice too, since that's what worries you most.
+      why: Caves on the type of dispute that's already fast.
+    - text: No, fraud is out of scope.
+      why: A flat no with no reason and no path.
+    - text: Yes, add the fraud disputes and drop the deadline engine to make room.
+      why: A trade, but fraud isn't where the delay is, and dropping deadlines risks missed provisional credits.
   delivery:
     sponsor:
       holder: teresa

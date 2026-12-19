@@ -17,6 +17,7 @@ import { hintState, nextHint, hintsShown, hintsTaken, hintCost, hintedFinds } fr
 import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
 import { SHAPES, shapeOf } from '../core/shape.js';
+import { pushOn, pushLabel } from '../core/scope.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -382,6 +383,26 @@ export function showCurve(C) {
     <p style="font-size:16px;margin:6px 0 ${cb.from.aside ? 6 : 12}px">${esc(cb.text)}</p>${cb.from.aside ? `<p class="mute" style="font-size:14px;font-style:italic;margin:0 0 12px">“${esc(cb.from.aside)}”</p>` : ''}<p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
     <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); });
 }
+// Scope push: just before the plan locks, a stakeholder asks to add something to the first version. The player answers
+// in a few sentences; the answer is scored with the plan (core/scope.js). Not dismissable: it has to be answered.
+export function showPush(C) {
+  const sp = C.sc.scope_push, p = person(C.sc, sp.from), R = C.R, t0 = Date.now(); sfx('alert'); C.speaker(sp.from, 'new_fact');
+  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has one more ask" style="max-width:560px">
+    <div class="tag">Before you lock the plan</div><div class="from">${C.portraitImg(sp.from, 'think')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
+    <p style="font-size:16px;margin:6px 0 10px">${esc(sp.text)}</p>
+    <label class="l" for="pushAns">What do you say back?</label><textarea id="pushAns" rows="4" placeholder="Answer ${esc(firstName(p.name))} in a few sentences"></textarea>
+    <div id="pusherr"></div>${SET.testing ? '<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span><button class="btn ghost sm" data-pfill="strong">Fill strong</button><button class="btn ghost sm" data-pfill="weak">Fill weak</button></div>' : ''}
+    <div class="row" style="margin-top:10px"><button class="btn" id="pushSend">Answer and lock the plan</button></div></div>`, ov => {
+    const ta = $('#pushAns', ov);
+    $$('[data-pfill]', ov).forEach(b => b.onclick = () => { ta.value = b.dataset.pfill === 'strong' ? sp.good_hold : sp.weak_answers[0].text; });
+    $('#pushSend', ov).onclick = () => {
+      const a = ta.value.trim();
+      if (words(a) < 3) { $('#pusherr', ov).innerHTML = `<p class="err" role="alert">Answer ${esc(firstName(p.name))} in at least a sentence.</p>`; try { ta.focus(); } catch (e) { /* ignore */ } return; }
+      R.push = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; C.save(); C.closeOverlay(); C.speaker(sp.from, 'idle'); sfx('paper'); lockPlan(C);
+    };
+    try { ta.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  });
+}
 async function lockPlan(C) {
   const R = C.R, pl = R.plan, n = planParts(R);
   if (n < 2 || !pl.slice.trim()) {
@@ -391,6 +412,7 @@ async function lockPlan(C) {
   }
   if (curveOn(C.sc, SET) && !R.curve) { fireCurve(C); if (R.curve === 1 && !C.overlayEl) showCurve(C); return; }
   if (R.curve === 1) { showCurve(C); return; }
+  if (pushOn(C.sc) && !R.push) { showPush(C); return; }
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
@@ -623,8 +645,8 @@ export function scrDebrief(C) {
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     h += deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
-    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2;
-    if (fired.length || c2r) h += `<h2>Mid-round changes</h2>` + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
+    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push;
+    if (fired.length || c2r || pr) h += `<h2>Mid-round changes</h2>` + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
   }
   if (rev >= 3) {
