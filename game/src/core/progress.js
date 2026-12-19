@@ -18,14 +18,31 @@ const listeners = new Set();
 export function lastPlay(sid) { for (let i = PRO.hist.length - 1; i >= 0; i--) if (PRO.hist[i].sid === sid) return PRO.hist[i]; return null; }
 function isoWeek(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
 export function isUnlocked(s) { return s.tier <= (PRO.tier || 2) || !!s.sample || !!SET.practiceAll; }
-// The company of the week: the play-first company until the first round, then a weekly rotation over unlocked ones.
-export function weeklyId() {
+// The company of the week: the play-first company until the first round. After that, a lab pick (Anthropic or OpenAI,
+// whichever he has played fewer rounds of before this week; ties alternate by week), then within that lab the
+// unlocked company played least before this week, longest ago first, ties rotating by week. Only rounds before this
+// week's Monday count, so playing this week's company doesn't move the pick until next Monday.
+const dayNum = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+export function weekMonday(now = new Date()) { const n = dayNum(today(now)); const dow = (new Date(n * 86400000).getUTCDay() + 6) % 7; return n - dow; }
+export function weeklyId(now = new Date()) {
   if (!PRO.hist.length) return index.play_first;
-  const open = index.scenarios.filter(isUnlocked).map(s => s.id).sort();
-  return open.length ? open[isoWeek() % open.length] : index.play_first;
+  const open = index.scenarios.filter(s => isUnlocked(s) && !s.sample);
+  if (!open.length) return index.play_first;
+  const wk = isoWeek(now), mon = weekMonday(now);
+  const before = PRO.hist.filter(h => h && h.date && dayNum(h.date) < mon);
+  const lab = id => (index.scenarios.find(s => s.id === id) || {}).flavor;
+  const nA = before.filter(h => lab(h.sid) === 'anthropic').length, nO = before.filter(h => lab(h.sid) === 'openai').length;
+  const want = nA < nO ? 'anthropic' : nO < nA ? 'openai' : (wk % 2 ? 'openai' : 'anthropic');
+  const pool = open.filter(s => s.flavor === want);
+  const cands = (pool.length ? pool : open).map(s => s.id).sort();
+  const plays = id => before.filter(h => h.sid === id).length;
+  const lastAt = id => { for (let i = before.length - 1; i >= 0; i--) if (before[i].sid === id) return i; return -1; };
+  const rot = id => (cands.indexOf(id) - wk % cands.length + cands.length) % cands.length;
+  cands.sort((a, b) => plays(a) - plays(b) || lastAt(a) - lastAt(b) || rot(a) - rot(b));
+  return cands[0];
 }
-export function listCompanies() {
-  const w = weeklyId();
+export function listCompanies(now) {
+  const w = weeklyId(now);
   return index.scenarios.map(s => {
     const h = lastPlay(s.id);
     return { id: s.id, company: s.company, title: s.title, vertical: s.vertical, tier: s.tier, unlocked: isUnlocked(s),

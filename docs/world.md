@@ -94,6 +94,9 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
   Harbor Park), styled by vertical (bank / clinic / insurer / lawfirm, variants a/b; public sector reuses the bank look for now). The company name
   is drawn on the building's sign in a 3x5 pixel font. Badges: padlock = locked tier, check = done; the bouncing
   arrow marks this week's engagement, and an HUD arrow points to it when it is off screen.
+- This week's engagement (`weeklyId` in core/progress.js): the play-first company until the first round; then the lab
+  (Anthropic or OpenAI) with fewer rounds played before this Monday (ties alternate by week), and in it the unlocked,
+  non-sample company played least and longest ago. Rounds played this week don't move it until next Monday.
 
 ## How to add a company
 

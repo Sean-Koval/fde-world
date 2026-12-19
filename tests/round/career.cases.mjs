@@ -1,7 +1,8 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
 import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
-import { PRO, _reload, recordRound } from '../../game/src/core/progress.js';
+import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies } from '../../game/src/core/progress.js';
+import IDX from '../../game/src/data/index.json';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
   loadDrills, SKILLS } from '../../game/src/core/career.js';
 
@@ -93,5 +94,42 @@ export async function run(assert) {
   ok(!parseSave('{oops').ok, 'bad JSON rejected'); ok(!parseSave('{"app":"other","pro":{}}').ok, 'foreign file rejected');
   const evil = JSON.parse(text); evil.pro.tier = 99; evil.pro.hist.push({ sid: 'x', date: 'yesterday' }, '<script>'); evil.drills.push({ kind: 'hack', date: day(1) }); evil.settings.look = 'javascript:';
   const pe = parseSave(JSON.stringify(evil)); ok(pe.ok, 'messy file still parses'); eq(pe.data.pro.tier, 5, 'tier clamped'); eq(pe.data.pro.hist.length, 2, 'bad rounds dropped'); eq(pe.data.drills.length, 3, 'bad drills dropped'); ok(!('look' in pe.data.settings), 'bad setting dropped');
+  /* company of the week: lab balance, least-played first, stable within a week */
+  {
+    const keep = { hist: PRO.hist, tier: PRO.tier };
+    const lab = id => IDX.scenarios.find(s => s.id === id).flavor;
+    const sc = id => IDX.scenarios.find(s => s.id === id);
+    const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const wed = new Date(2026, 11, 16), mon = '2026-12-14', lastWk = '2026-12-09';
+    const H = (sid, date) => ({ sid, name: sid, tier: sc(sid).tier, date, verdict: 'Hire', avg: 3.3 });
+    PRO.tier = 2; PRO.hist = [];
+    eq(weeklyId(wed), IDX.play_first, 'no rounds yet: the play-first company');
+    eq(weekMonday(wed), Math.round(Date.UTC(2026, 11, 14) / 86400000), 'Monday of the week');
+    const t2 = IDX.scenarios.filter(s => s.tier <= 2 && !s.sample);
+    const A = t2.filter(s => s.flavor === 'anthropic').map(s => s.id), O = t2.filter(s => s.flavor === 'openai').map(s => s.id);
+    ok(A.length >= 1 && O.length >= 1, 'tier 2 has both labs');
+    PRO.hist = [H(A[0], lastWk), H(A[1] || A[0], lastWk)];
+    eq(lab(weeklyId(wed)), 'openai', 'two Anthropic rounds before: this week is OpenAI');
+    PRO.hist = [H(O[0], lastWk)];
+    eq(lab(weeklyId(wed)), 'anthropic', 'one OpenAI round before: this week is Anthropic');
+    ok(weeklyId(wed) !== O[0], 'never last week\'s company when another is open');
+    PRO.hist = [H(O[0], lastWk), H(A[0], lastWk)];
+    if (O.length > 1) { const w = weeklyId(new Date(2026, 11, 23)); ok(w !== O[0] && w !== A[0], 'balanced: a company not played yet'); }
+    const w1 = weeklyId(wed); PRO.hist.push(H(w1, mon), H(w1, ymd(wed)));
+    eq(weeklyId(wed), w1, 'playing this week\'s company keeps it until Monday');
+    ok(listCompanies(wed).find(c => c.weekly).id === w1, 'listCompanies marks the same company');
+    ok(IDX.scenarios.find(s => s.id === weeklyId(wed)).sample !== true, 'never the sample round');
+    // twelve weeks of playing the weekly company once: labs stay within one round, every tier 2 company comes up
+    PRO.hist = [H(IDX.play_first, '2026-11-30')]; const seen = new Set([IDX.play_first]);
+    for (let k = 1; k <= 12; k++) {
+      const d = new Date(2026, 11, 2 + 7 * k), w = weeklyId(d); seen.add(w); PRO.hist.push(H(w, ymd(d)));
+      ok(sc(w).tier <= 2 && !sc(w).sample, `week ${k}: an unlocked company`);
+      if (k > 1) ok(w !== PRO.hist[PRO.hist.length - 2].sid, `week ${k}: not last week's company again`);
+      const nA = PRO.hist.filter(h => lab(h.sid) === 'anthropic').length, nO = PRO.hist.filter(h => lab(h.sid) === 'openai').length;
+      ok(Math.abs(nA - nO) <= 1, `week ${k}: labs within one (${nA} Anthropic, ${nO} OpenAI)`);
+    }
+    eq(seen.size, t2.length, 'every tier 2 company came up within twelve weeks');
+    PRO.hist = keep.hist; PRO.tier = keep.tier;
+  }
   return n;
 }
