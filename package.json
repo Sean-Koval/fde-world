@@ -9,7 +9,8 @@
     "art": "python3 tools/art/build_art.py",
     "dev": "vite game",
     "build": "vite build game",
-    "test": "node tests/run_all.mjs"
+    "test": "node tests/run_all.mjs",
+    "play": "node server/play.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

@@ -13,6 +13,16 @@ The built game is one self-contained file, `game/dist/index.html`. Open it in a 
 claude.ai, where Claude plays the stakeholders, referee and grader. Without Claude it falls back to scripted
 stakeholders (hand-tuned for Larchmont and Meridian, automatic for the other 11).
 
+To play on your own machine with your own AI behind the stakeholders:
+
+```
+npm install
+npm run play -- --backend claude-code     # or codex, antigravity (grades only), scripted
+```
+
+It serves the game on `http://127.0.0.1:PORT/` and runs your own signed-in CLI for each model call, with every tool
+turned off. Models, locks, terms and the team server are in `docs/BACKENDS.md`.
+
 Between rounds, open Career (menu, or the button on the plain list): your title and tier ladder, a city map of all 15
 companies with what's locked and what you scored, a skill map driven by your debrief scores and drills, every past
 debrief, and five-minute drills on judge trust, eval statistics, untrusted input and diagnose-first questions. Progress
@@ -44,6 +54,7 @@ npm test -- --part=1/3   # or --from=33 --to=45, --only=tram, --node-only, --ste
 | `game/src/art`, `game/src/assets`, `tools/art` | Original pixel art: generators, atlases and the paper-doll people generator |
 | `tools/compile_scenarios.py`, `tools/overrides` | Scenario compiler and the hand-tuned keyword overrides |
 | `tests/` | Headless Chrome and jsdom suites |
+| `server/` | Local bridge (`npm run play`) for your own CLI as the model backend |
 | `docs/` | Architecture contract, world and round notes, GM notes per scenario |
 | `legacy/prototype-v1` | The first single-file prototype |
 
