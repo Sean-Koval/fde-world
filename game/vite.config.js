@@ -1,14 +1,32 @@
 // World owner. Builds ONE self-contained game/dist/index.html (every asset inlined). See docs/ARCHITECTURE.md.
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { readFileSync } from 'node:fs';
+import { listing } from './src/core/packs.js';
+
+// FDE_PUBLIC=1 (npm run build:public): the page served by the team server and by local play with --server. Its
+// scenario data is the company listing only, with no facts, answer keys or samples; rounds get what they need from
+// the server as they go, and the full scenario only with the debrief.
+const PUBLIC = !!process.env.FDE_PUBLIC;
+const publicData = () => ({
+  name: 'fde-public-scenarios',
+  enforce: 'pre',
+  resolveId(src, importer) { return PUBLIC && /scenarios\.json$/.test(src) && importer && /core[\\/]scenarios\.js$/.test(importer) ? '\0fde-public-scenarios' : null; },
+  load(id) {
+    if (id !== '\0fde-public-scenarios') return null;
+    const d = JSON.parse(readFileSync(new URL('./src/data/scenarios.json', import.meta.url), 'utf8'));
+    return `export default ${JSON.stringify({ version: d.version, public: true, scenarios: d.scenarios.map(listing) })};`;
+  },
+});
 
 export default defineConfig({
   root: new URL('.', import.meta.url).pathname,
   base: './',
   publicDir: false,
-  plugins: [viteSingleFile()],
+  plugins: [publicData(), viteSingleFile()],
+  define: { __FDE_PUBLIC__: JSON.stringify(PUBLIC) },
   build: {
-    outDir: 'dist',
+    outDir: PUBLIC ? 'dist-public' : 'dist',
     emptyOutDir: true,
     assetsInlineLimit: 100000000,
     cssCodeSplit: false,

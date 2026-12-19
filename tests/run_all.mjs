@@ -39,6 +39,7 @@ const steps = [
   ['team server: server-scored rounds, tokens, IAP, boards, uploads (Postgres too with TEST_DATABASE_URL)', 'node tests/server/server.test.mjs'],
   ['model gateway: providers, fallback chain, hosted model calls, server grading', 'node tests/server/gateway.test.mjs'],
   ['hosting files: GKE manifests, models config, Dockerfile', 'node tests/server/deploy.test.mjs'],
+  ['public build: no facts or answer keys in the server-backed page, round packs, fact views', 'node tests/server/public.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
@@ -68,7 +69,7 @@ const steps = [
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
   ['the game served by the local bridge: Claude Code plays a question, Antigravity only grades', 'node tests/server/bridge-ui.mjs'],
-  ['team board in the page: a ranked round scored by the server, a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
+  ['team board in the page: a server round on the public page (facts arrive as earned), a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
 ];
 // Options (a full run takes over 25 minutes now, so it can be run in parts):
 //   --list            print the numbered steps and exit

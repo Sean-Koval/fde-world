@@ -38,6 +38,6 @@ check(gw && gw.tiers().join() === 'quick,default,complex' && Object.values(model
 const ex = JSON.parse(readFileSync(join(ROOT, 'server', 'models.example.json'), 'utf8'));
 check(!!makeGateway(ex, { env: {}, fetchFn: async () => ({}), log: () => {} }), 'server/models.example.json loads');
 const df = readFileSync(join(ROOT, 'Dockerfile'), 'utf8');
-check(['server', 'game/src/core', 'game/src/data'].every(p => df.includes(`COPY ${p} ./${p}`)) && /COPY --from=build \/app\/game\/dist/.test(df) && /USER node/.test(df), 'Dockerfile copies the server, core, data and built page, runs as node');
+check(['server', 'game/src/core', 'game/src/data'].every(p => df.includes(`COPY ${p} ./${p}`)) && /FDE_PUBLIC=1 npx vite build game/.test(df) && /COPY --from=build \/app\/game\/dist-public/.test(df) && /USER node/.test(df), 'Dockerfile builds the public page (no facts), copies the server, core and data, runs as node');
 console.log(failed ? '\ndeploy tests FAILED' : '\ndeploy tests passed');
 process.exit(failed ? 1 : 0);

@@ -23,6 +23,7 @@ import { CLIS, runCli } from './lib/cli.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DIST = join(ROOT, 'game', 'dist', 'index.html');
+export const DIST_PUBLIC = join(ROOT, 'game', 'dist-public', 'index.html');
 const MAX_PROMPT = 40000;
 
 const sameKey = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && x.length > 0 && timingSafeEqual(x, y); };
@@ -35,8 +36,9 @@ export function createBridge(opts = {}) {
   if (backend !== 'scripted' && !spec) throw new Error(`--backend must be one of: ${Object.keys(CLIS).join(', ')}, scripted (or use --models-file)`);
   const key = opts.key || randomBytes(24).toString('base64url');
   const runFn = opts.runFn || (opts.gateway ? (k, prompt, o) => opts.gateway.call('local', { prompt, tier: o.tier, json: o.json }) : runCli);
-  const dist = opts.dist || DIST;
   const board = opts.board && opts.board.url ? opts.board : null;
+  // With a team server the page is the public build: no facts or answer keys in it; the server hands them out.
+  const dist = opts.dist || (board ? DIST_PUBLIC : DIST);
   const okRate = limiter(opts.perMinute || 120, 60000);
   const one = gate(opts.concurrency || 2);
   let port = 0;
@@ -90,9 +92,9 @@ export function createBridge(opts = {}) {
       if (url.pathname.startsWith('/bridge/v1/board/')) {
         if (!board) return fail(res, 409, 'no_board', 'Start the bridge with --server and a token to use the team board.');
         const rest = url.pathname.slice('/bridge/v1/board'.length);
-        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit))?)?|me)$/.test(rest)) return fail(res, 404, 'not_found');
+        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[A-Za-z0-9_-]+\/open|me)$/.test(rest)) return fail(res, 404, 'not_found');
         const fetchFn = board.fetchFn || fetch;
-        const body2 = Object.assign({}, body, { client: { backend, model: opts.model || '' } });
+        const body2 = Object.assign({}, body, { client: { backend, model: opts.model || '' } }, /\/ask$/.test(rest) ? { voice: false } : {});
         let r;
         try {
           r = await fetchFn(board.url.replace(/\/+$/, '') + '/api/v1' + rest, { method: req.method,
@@ -136,6 +138,7 @@ async function main() {
   let gateway = null;
   if (a['models-file']) { const { loadGateway } = await import('./lib/gateway.mjs'); gateway = await loadGateway(expandHome(a['models-file'])); }
   if (!existsSync(DIST) || a.build) { console.log('Building the game (one time)...'); execSync('npx vite build game --logLevel warn', { cwd: ROOT, stdio: 'inherit' }); }
+  if (a.server && (!existsSync(DIST_PUBLIC) || a.build)) { console.log('Building the team-server page (one time)...'); execSync('npm run build:public', { cwd: ROOT, stdio: 'inherit' }); }
   const token = a['token-file'] ? readFileSync(expandHome(a['token-file']), 'utf8').trim() : (a.token || process.env.FDE_TOKEN || '');
   if (a.server && !token) { console.error('--server needs your upload token: --token-file FILE (get one from the team server page), or FDE_TOKEN.'); process.exit(2); }
   if (backend === 'antigravity') console.log('Antigravity grades each finished round only; stakeholders and the referee stay scripted (see docs/BACKENDS.md).');

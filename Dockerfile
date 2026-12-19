@@ -7,7 +7,8 @@ ENV PUPPETEER_SKIP_DOWNLOAD=1
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY game ./game
-RUN npx vite build game --logLevel warn
+# The public build: brief, cast and company list only. Facts and answer keys stay on the server.
+RUN FDE_PUBLIC=1 npx vite build game --logLevel warn
 
 FROM node:22-slim
 WORKDIR /app
@@ -17,7 +18,7 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY server ./server
 COPY game/src/core ./game/src/core
 COPY game/src/data ./game/src/data
-COPY --from=build /app/game/dist ./game/dist
+COPY --from=build /app/game/dist-public ./game/dist-public
 USER node
 EXPOSE 8080 8081
 HEALTHCHECK --interval=30s --timeout=3s CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

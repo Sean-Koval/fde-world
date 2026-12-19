@@ -21,7 +21,7 @@ const sid = 'ins-claims-00', sc = SC.get(sid);
 
 /* ---------- server-side rounds ---------- */
 const pack = publicPack(sc), packTxt = JSON.stringify(pack);
-check(!('facts' in pack) && !('answer_key' in pack) && !('samples' in pack) && !('checks' in pack) && sc.facts.every(f => !packTxt.includes(f.text.slice(0, 40))), 'public pack: brief and cast only, no fact text, keys, samples or checks');
+check(pack.facts.length === 0 && !('answer_key' in pack) && !('samples' in pack) && !('checks' in pack) && sc.facts.every(f => !packTxt.includes(f.text.slice(0, 40))), 'round pack: brief, cast and news as told; no fact text, keys, samples or checks');
 const strong = playStrong(sc), local = await scoreRound(sc, JSON.parse(JSON.stringify(strong)), null);
 const rep = replay(sc, JSON.parse(JSON.stringify(strong)));
 const server = await scoreRound(sc, rep.R, null);
@@ -97,6 +97,30 @@ async function runApp(store, label) {
   const sub = await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana);
   check(sub.status === 200 && sub.body.board === 'ranked' && Math.abs(sub.body.result.avg - local.avg) < 0.3 && sub.body.result.fin && sub.body.result.gap, L(`ranked round scored by the server with the full debrief (${sub.body.result && sub.body.result.avg} vs local ${local.avg})`));
   check((await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana)).status === 409, L('a ranked round is scored once'));
+  check(sub.body.scenario && sub.body.scenario.facts.length === sc.facts.length && sub.body.scenario.answer_key, L('the full scenario comes with the debrief'));
+  // mid-round help that needs the fact sheet: hints, reactions, Sam's questions
+  const sid2 = 'fs-onboard-01', sc2 = SC.get(sid2);
+  const r2 = await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid2 }, ana);
+  check(r2.status === 200 && r2.body.counts === true && r2.body.hint_left > 0, L(`a fresh scenario counts for the ranked board (${r2.body.hint_left} hint targets)`));
+  const h = await call(W, 'POST', `/api/v1/rounds/${r2.body.round_id}/hint`, { mode: 'easy' }, ana);
+  check(h.status === 200 && h.body.hints.length === 1 && h.body.hint && typeof h.body.hint_left === 'number', L('hint from the server'));
+  const strong2 = playStrong(sc2), cards2 = JSON.parse(JSON.stringify(strong2));
+  const rp = await call(W, 'POST', `/api/v1/rounds/${r2.body.round_id}/react`, { card: 'problem', round: cards2 }, ana);
+  check(rp.status === 200 && rp.body.reaction && rp.body.reaction.line, L(`problem card reaction from the server (${rp.body.reaction && rp.body.reaction.tone})`));
+  const pb = await call(W, 'POST', `/api/v1/rounds/${r2.body.round_id}/probes`, { round: cards2 }, ana);
+  check(pb.status === 200 && pb.body.probes.length >= 1 && pb.body.src === 'script' && typeof pb.body.judge_q === 'string', L(`Sam's questions from the server (${pb.body.probes && pb.body.probes.length})`));
+  const sm = await call(W, 'POST', `/api/v1/rounds/${r2.body.round_id}/react`, { card: 'sam', round: cards2 }, ana);
+  check(sm.status === 200 && sm.body.reaction && sm.body.reaction.overall, L('Sam reacts to the answers on the server'));
+  // seen rule: after the full scenario is opened (practice play, or a debrief), a later round on it is not ranked
+  const op = await call(W, 'POST', `/api/v1/scenarios/${sid2}/open`, {}, ana);
+  check(op.status === 200 && op.body.scenario && op.body.scenario.facts.length === sc2.facts.length, L('opening the full scenario for practice play'));
+  const r3 = await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid2 }, ana);
+  check(r3.status === 200 && r3.body.counts === false, L('a scenario already seen starts a round that will not count'));
+  const s3 = await call(W, 'POST', `/api/v1/rounds/${r3.body.round_id}/submit`, { round: cards2 }, ana);
+  check(s3.status === 200 && s3.body.board === 'self_reported' && s3.body.why === 'seen_before', L('it lands on the self-reported board, marked seen before'));
+  const r4 = await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid, practice: true }, ana);
+  const s4 = await call(W, 'POST', `/api/v1/rounds/${r4.body.round_id}/submit`, { round: cards }, ana);
+  check(s4.status === 200 && s4.body.board === 'self_reported' && s4.body.why === 'practice', L('a practice server round lands on the self-reported board'));
   // the token works on the web surface too (round API), and ranked via upload surface
   const st2 = await call(U, 'POST', '/api/v1/rounds', { scenario_id: sid }, bearer);
   check(st2.status === 200, L('local play can start a ranked round with its token'));
@@ -104,10 +128,11 @@ async function runApp(store, label) {
   const lb = await call(W, 'GET', '/api/v1/leaderboard?board=ranked&window=week', undefined, ana);
   check(lb.status === 200 && lb.body.rows.length === 1 && lb.body.rows[0].name === 'ana' && lb.body.rows[0].me && !JSON.stringify(lb.body).includes('@'), L('ranked board: one row, my row marked, no email addresses'));
   const lbs = await call(U, 'GET', '/api/v1/leaderboard?board=self_reported&window=all', undefined, bearer);
-  check(lbs.status === 200 && lbs.body.rows[0].rounds === 2 && lbs.body.rows[0].name === 'sean', L('self-reported board has the practice uploads'));
+  const seanRow = (lbs.body.rows || []).find(r => r.name === 'sean');
+  check(lbs.status === 200 && seanRow && seanRow.rounds === 2, L('self-reported board has the practice uploads'));
   await call(W, 'POST', '/api/v1/profile', { name: 'Sean K <script>' }, sean);
   const lb2 = await call(W, 'GET', '/api/v1/leaderboard?board=self_reported&window=all', undefined, sean);
-  check(lb2.body.rows[0].name === 'Sean K script', L('display name cleaned'));
+  check(lb2.body.rows.some(r => r.name === 'Sean K script'), L('display name cleaned'));
   // writes: JSON only, same origin
   check((await call(W, 'POST', '/api/v1/rounds', { scenario_id: sid }, Object.assign({ origin: 'https://evil.example' }, ana))).status === 403, L('write from another website refused'));
   const form = await new Promise(r => { const q = http.request({ host: '127.0.0.1', port: W, method: 'POST', path: '/api/v1/rounds', headers: Object.assign({ 'content-type': 'text/plain' }, ana) }, x => { x.resume(); x.on('end', () => r(x.statusCode)); }); q.end('{}'); });
@@ -131,7 +156,7 @@ await runApp(mem, 'file store');
 const saved = readFileSync(dataFile, 'utf8');
 check(!/fde_[A-Za-z0-9_-]{20}/.test(saved) && Object.keys(JSON.parse(saved).tokens).every(h => /^[0-9a-f]{64}$/.test(h)), 'tokens are stored only as hashes');
 const reopened = new MemoryStore(dataFile);
-check((await reopened.board({ board: 'self_reported' })).length === 1, 'file store keeps the board across restarts');
+check((await reopened.board({ board: 'self_reported' })).length === 2 && await reopened.hasSeen('ana@example.com', 'fs-onboard-01'), 'file store keeps the board and what each player has seen across restarts');
 
 if (process.env.TEST_DATABASE_URL) {
   const pg = await openStore({ databaseUrl: process.env.TEST_DATABASE_URL });

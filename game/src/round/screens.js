@@ -2,7 +2,7 @@
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel, aiServes } from '../core/ai.js';
-import { rankedAsk, rankedSubmit, boardName } from '../core/board.js';
+import { srvAsk, srvHint, srvReact, srvProbes, srvSubmit, takeEarned, boardName } from '../core/board.js';
 import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
@@ -33,10 +33,18 @@ const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">
   ? `<textarea id="f_${key}" data-k="${key}" rows="${rows}" placeholder="${esc(ph)}">${esc(o[key] || '')}</textarea>`
   : `<input id="f_${key}" data-k="${key}" value="${esc(o[key] || '')}" placeholder="${esc(ph)}" autocomplete="off">`);
 function bindFields(C, o, after) { $$('[data-k]', C.main).forEach(el => el.addEventListener('input', () => { o[el.dataset.k] = el.value; C.save(); after && after(); })); }
+// A server round's hints come from the server, which holds the fact sheet; it says how many targets are left.
+function srvHintState(R, mode) {
+  const n = hintsTaken(R);
+  if (R.srv.hintLeft === 0) return { can: false, why: 'done', n };
+  if (R.budget <= 0) return { can: false, why: 'budget', n };
+  if (mode === 'hard' && n >= 1) return { can: false, why: 'hard', n };
+  return { can: true, n };
+}
 // Hints that know what you've found. Easy: as many as you need, each sharper than the last. Hard: one a round.
 function hintPanel(sc, R) {
   if (R.guided) return ''; // Sam's card does this job in the guided round, for free
-  const mode = SET.hints === 'hard' ? 'hard' : 'easy', st = hintState(sc, R, mode), shown = hintsShown(sc, R).map((h, i) => ({ ...h, n: i + 1 }));
+  const mode = SET.hints === 'hard' ? 'hard' : 'easy', st = R.srv ? srvHintState(R, mode) : hintState(sc, R, mode), shown = hintsShown(sc, R).map((h, i) => ({ ...h, n: i + 1 }));
   if (!shown.length && !st.can) return '';
   // Older targets keep only their most specific hint, so the list stays short; the current target keeps its steps.
   const last = shown[shown.length - 1], earlier = shown.slice(0, -1).filter((h, i, a) => (last && h.target === last.target) || !a.slice(i + 1).some(x => x.target === h.target));
@@ -48,7 +56,7 @@ function hintPanel(sc, R) {
     <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
     ${shown.length ? `<div class="hint-row hint-lc"><span class="mute">Stuck on what to ask?</span><button class="btn ghost sm" data-lesson="discovery">Lesson: ${esc(lessonOf('discovery').title)}</button></div>` : ''}</div>`;
 }
-const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
+const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing && C.sc.samples ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
 function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
 const por = (C, id, mood = 'neutral', cls = '') => { const p = person(C.sc, id); return `<img class="por ${cls}" src="${C.portrait(id, mood)}" alt="${esc(p.name)}">`; };
 function stampOn(C, card, ok = true) {
@@ -110,6 +118,15 @@ const reactHTML = (C, r, cls = '') => r ? `<div class="react ${r.tone}${cls ? ' 
 // The calm look has no bubble: the card's reaction sits as a plain line at the top of the next card.
 const calmReact = (C, key) => SET.look === 'calm' && C.R.reacts && C.R.reacts[key] ? reactHTML(C, C.R.reacts[key]) : '';
 function storeReact(C, key, r) { C.R.reacts = Object.assign({}, C.R.reacts, { [key]: r }); C.save(); return r; }
+// A person's reaction to a card. Server rounds ask the server (it holds the answer key); a reaction that doesn't
+// come back is a plain nod, so the round goes on.
+const NOD = { tone: 'ok', mood: 'neutral', line: 'Thanks. Noted.', speakerId: 'teammate' };
+async function reactionFor(C, card) {
+  const R = C.R, sc = C.sc;
+  if (!R.srv) return card === 'sam' ? samReactions(sc, R) : card === 'exec' ? execReaction(sc, R) : cardReaction(sc, R, card);
+  try { const v = await srvReact(sc, R, card); if (v && v.reaction) return v.reaction; } catch (e) { /* nod below */ }
+  return card === 'sam' ? { overall: Object.assign({}, NOD), each: (R.probes || []).map(() => Object.assign({}, NOD)) } : card === 'exec' ? Object.assign({}, NOD, { speakerId: 'exec' }) : Object.assign({}, NOD);
+}
 let bubbleT = 0;
 const ROOM_KEY = 'round-react';
 const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); try { speech().close(ROOM_KEY, true); } catch (e) { /* no DOM */ } };
@@ -202,7 +219,7 @@ export function scrDiscovery(C) {
     </div>`;
   }
   const hint = hintPanel(sc, R);
-  const tq = SET.testing && c ? `<div class="testing"><div class="mute" style="font-size:12px">Testing: quick questions for ${esc(firstName(c.name))}</div><div class="row">${sc.facts.filter(f => f.holder === w).map(f => `<button class="btn ghost sm tq" data-q="${esc(f.hint_q)}">${esc(f.id)}</button>`).join('')}<button class="btn ghost sm tq" data-q="We could build an AI agent to do this for you.">Pitch</button></div></div>` : '';
+  const tq = SET.testing && c && sc.answer_key ? `<div class="testing"><div class="mute" style="font-size:12px">Testing: quick questions for ${esc(firstName(c.name))}</div><div class="row">${sc.facts.filter(f => f.holder === w).map(f => `<button class="btn ghost sm tq" data-q="${esc(f.hint_q)}">${esc(f.id)}</button>`).join('')}<button class="btn ghost sm tq" data-q="We could build an AI agent to do this for you.">Pitch</button></div></div>` : '';
   C.main.innerHTML = `<div class="wrap"><div class="budget${R.budget <= 3 ? ' low' : ''}" aria-label="${R.budget} of ${R.max} questions left"><span>Questions ${R.budget}/${R.max}</span><span class="pips">${pips}</span></div>
     <div class="chips" role="group" aria-label="Stakeholders">${chips}</div>${body}${hint}${tq}</div>`;
   $$('.chip', C.main).forEach(el => el.onclick = () => pick(C, el.dataset.id));
@@ -211,7 +228,12 @@ export function scrDiscovery(C) {
   const q = $('#q', C.main);
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
-  const h = $('#hint', C.main); if (h) h.onclick = () => { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } };
+  const h = $('#hint', C.main); if (h) h.onclick = () => {
+    if (!R.srv) { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } return; }
+    h.disabled = true;
+    srvHint(R, SET.hints).then(v => { if (C.R !== R) return; if (v && Array.isArray(v.hints)) { R.hints = v.hints; R.hintUsed = R.hints.length > 0; } if (v && typeof v.hint_left === 'number') R.srv.hintLeft = v.hint_left; if (v && v.hint) sfx('paper'); C.save(); C.render(); })
+      .catch(() => { h.disabled = false; C.toast(`The ${boardName()} didn't answer. Try the hint again.`); });
+  };
   bindLessons(C);
   const hm = $('#hintMode', C.main); if (hm) hm.onclick = () => { sfx('click'); C.setSetting('hints', SET.hints === 'hard' ? 'easy' : 'hard'); };
   let armed = false;
@@ -242,18 +264,19 @@ export async function ask(C, qText) {
   if (btn) btn.disabled = true; if (q) q.disabled = true;
   if (say) { say.textContent = `${firstName(person(sc, who).name)} is thinking...`; say.classList.add('thinking'); }
   C.speaker(who, 'think'); C.updateTop();
-  let ref, ans, src = 'script', streamed = false, rb = null;
+  let ref, ans, src = 'script', streamed = false, rb = null, sv = null;
   try {
-    if (R.ranked && !R.ranked.id && C.rankedWait) await C.rankedWait;
-    const el = R.ranked && R.ranked.id ? null : elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
-    if (R.ranked && R.ranked.id) {
-      // Ranked: the team server's referee decides what the question earns; a local model may only voice it.
-      const v = await rankedAsk(R.ranked.id, who, raw);
-      ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined }; rb = v.budget;
-      const voice = useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !isRecap(sc, R, ref);
+    const el = R.srv ? null : elaborateRef(sc, R, raw, who); // "elaborate on that" is about this person's own last answer
+    if (R.srv) {
+      // Server round: the team server's referee decides what the question earns and hands over the fact; on the hosted
+      // page it also voices the line. With local play, the player's own CLI may voice the line the server allowed.
+      const v = sv = await srvAsk(R, who, raw);
+      takeEarned(sc, v); if (typeof v.hint_left === 'number') R.srv.hintLeft = v.hint_left;
+      ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined, line: String(v.line || '') }; rb = v.budget;
+      const voice = !v.voiced && useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !isRecap(sc, R, ref);
       let said = null; // a voice that fails falls back to the server's line: the question is already counted there
       if (voice) { try { said = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } }); } catch (e2) { aiOff(e2); said = null; streamed = false; } }
-      ans = said || String(v.line || ''); src = said ? 'claude' : 'server';
+      ans = said || ref.line; src = said || v.voiced ? 'claude' : 'server';
     } else if (useAI(SET) && aiServes('quick')) {
       ref = el || await aiRef(AI.fn, sc, R, raw, who);
       ans = isRecap(sc, R, ref) || !aiServes('default') ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
@@ -261,10 +284,11 @@ export async function ask(C, qText) {
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
     R.errs = 0;
   } catch (e) {
-    if (R.ranked && R.ranked.id && e && (e.status >= 400 || e.code === 'unavailable' || e.code === 'timeout')) {
-      // The team server is gone or refused: finish the round here as practice (uploads as self-reported).
-      R.ranked = null; R.budget++; C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
-      C.toast(`Lost the ${boardName()}, so this round is practice now. Ask again.`); return;
+    if (R.srv) {
+      // The team server didn't answer: the question isn't spent; ask again.
+      R.budget++; C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
+      const e2 = $('#qerr', C.main); if (e2) e2.innerHTML = `<p class="err">The ${esc(boardName())} didn't answer. Try the question again.</p>`;
+      return;
     }
     const refused = aiOff(e); R.errs = (R.errs || 0) + 1; R.budget++; C.busy = false; C.speaker(who, 'idle');
     if (refused) { C.toast('Claude was not allowed, so stakeholders use scripted answers.'); C.render(); return; }
@@ -276,7 +300,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
@@ -284,7 +308,7 @@ export async function ask(C, qText) {
   C.speaker(who, speakerState(ref.kind));
   if (newF.length) { sfx('success'); C.newNotes += newF.length; }
   else if (ref.kind === 'pitch') sfx('fail');
-  const sh = discoveryShift(sc, R, who);
+  const sh = sv ? (sv.news ? { id: sv.news_id, text: sv.news } : null) : discoveryShift(sc, R, who); // a server round's news comes from the server
   C.busy = false;
   C.typeNext = { text: ans, instant: streamed };
   C.save(); C.render();
@@ -321,7 +345,7 @@ async function lockProblem(C) {
   }
   C.R.locks.problem = C.R.act; C.R.problemAtLock = JSON.parse(JSON.stringify(p)); C.dockEnable(0, false);
   await stampOn(C, card, true);
-  const r = storeReact(C, 'problem', cardReaction(C.sc, C.R, 'problem'));
+  const r = storeReact(C, 'problem', await reactionFor(C, 'problem'));
   const news = fireShifts(C.sc, C.R, 'framing');
   if (news.length) { C.newNotes += news.length; sfx('alert'); C.toast(`${firstName(person(C.sc, news[0].holder).name)} has a correction`); }
   C.go('plan'); bubble(C, r);
@@ -432,7 +456,7 @@ async function lockPlan(C) {
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
-  const r = storeReact(C, 'plan', cardReaction(C.sc, R, 'plan'));
+  const r = storeReact(C, 'plan', await reactionFor(C, 'plan'));
   const news = fireShifts(C.sc, R, 'decomposition');
   if (news.length) { C.newNotes += news.length; sfx('alert'); }
   C.go('design'); bubble(C, r);
@@ -484,12 +508,20 @@ async function lockDesign(C) {
   if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
   R.locks.design = R.act; C.dockEnable(0, false);
   await stampOn(C, $('#card', C.main), true);
-  const r = storeReact(C, 'design', cardReaction(C.sc, R, 'design'));
+  const r = storeReact(C, 'design', await reactionFor(C, 'design'));
   R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('review'); bubble(C, r);
   loadProbes(C);
 }
 export async function loadProbes(C) {
   const R = C.R, sc = C.sc; let p = null;
+  if (R.srv) {
+    // The server holds the answer key Sam's questions come from (and voices them on the hosted page).
+    let v = null; for (let k = 0; k < 3 && !v; k++) { try { v = await srvProbes(sc, R); } catch (e) { v = null; } }
+    if (!C.R || C.R !== R) return;
+    R.probes = v && Array.isArray(v.probes) && v.probes.length ? v.probes : ['Walk me through how you would know this works before launch.', 'What breaks first, and who notices?'];
+    R.probeAns = R.probes.map(() => ''); R.probeSrc = v && v.src === 'claude' ? 'claude' : 'script'; R.judgeQ = v && v.judge_q || '';
+    C.typeProbes = true; C.save(); if (R.scr === 'review') C.render(); return;
+  }
   if (useAI(SET) && aiServes('default')) { try { p = await aiProbes(AI.fn, sc, R); } catch (e) { aiOff(e); p = null; } }
   if (!C.R || C.R !== R) return;
   R.probes = p || scriptedProbes(sc, R); R.probeAns = R.probes.map(() => ''); R.probeSrc = p ? 'claude' : 'script';
@@ -499,8 +531,10 @@ export async function loadProbes(C) {
 /* ======================= Sam's review ======================= */
 const jRow = (k, v) => `<tr><td style="padding:2px 6px 2px 0">${k}</td><td style="padding:2px 0;text-align:right"><b>${v}</b></td></tr>`;
 const judgeTable = j => `<table class="jtab" style="width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px">${jRow('Labeled items', esc(j.items))}${j.base ? jRow('Real failures in the set', `${esc(j.fails)} of ${esc(j.n)} (${esc(j.base)})`) : ''}${jRow('People vs people', esc(j.hh))}${jRow('Judge vs people', `${esc(j.jh)} · kappa ${esc(j.kappa)}`)}${jRow('Real failures the judge passed', `${esc(j.passed)} of ${esc(j.fails)}${j.fprCI ? ` (${esc(j.fpr)}, 95% range ${j.fprCI[0]}% to ${j.fprCI[1]}%)` : ''}`)}</table>`;
+// A server round's pack carries the judge card the server worked out (the page has no answer key to work it from).
+const judgeOf = sc => sc.pack ? (sc.judge || null) : judgeCard(sc);
 export function scrReview(C) {
-  const R = C.R, jc = judgeCard(C.sc), said = R.reacts && R.reacts.sam, fresh = !!(said && C.samFresh); C.samFresh = false;
+  const R = C.R, jc = judgeOf(C.sc), said = R.reacts && R.reacts.sam, fresh = !!(said && C.samFresh); C.samFresh = false;
   if (!R.probes.length) {
     C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame"><div class="dlg">${por(C, 'teammate', 'think', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate, senior FDE</small></div><p class="say thinking"><span class="spin"></span>Sam is reading your design.</p></div></div></div></div>`;
     C.speaker('teammate', 'think'); C.dock([]); return;
@@ -511,7 +545,7 @@ export function scrReview(C) {
   C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame" id="dlgbox"><div class="dlg">${por(C, 'teammate', said ? said.overall.mood : 'talk', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate · before the executive walks in</small></div>
     <p class="say" id="say0"></p></div></div></div>
     ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer"${ro}>${esc(R.probeAns[k] || '')}</textarea>${said ? reply(said.lines[k], k) : ''}</div>`).join('')}
-    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(judgeQuestion(C.sc, R))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?"${ro}>${esc(R.judgeCall || '')}</textarea>${said ? reply(said.judge, R.probes.length) : ''}${SET.testing && !said ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
+    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(C.sc.answer_key ? judgeQuestion(C.sc, R) : (R.judgeQ || 'Can this judge gate the release?'))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?"${ro}>${esc(R.judgeCall || '')}</textarea>${said ? reply(said.judge, R.probes.length) : ''}${SET.testing && !said && C.sc.answer_key ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
   const intro = jc ? 'Before you walk this into the room, two questions and one judge check. Answer like you would to the customer.' : 'Before you walk this into the room, two questions. Answer like you would to the customer.';
   const s0 = $('#say0', C.main);
   if (said) s0.textContent = said.overall.line;
@@ -526,8 +560,10 @@ export function scrReview(C) {
   C.dock([{ label: said ? 'Bring them in' : 'Bring in the executive', fn: () => {
     if (!R.reacts || !R.reacts.sam) {
       if (reviewLeft(C, jc, true)) return;
-      const sr = samReactions(C.sc, R); storeReact(C, 'sam', sr); C.samFresh = true; sfx('blip'); clearBubble(C); C.render();
-      C.speaker('teammate', MOOD_STATE[sr.overall.mood], sr.overall.mood); return;
+      if (C.samBusy) return; C.samBusy = true;
+      reactionFor(C, 'sam').then(sr => { C.samBusy = false; if (C.R !== R) return; storeReact(C, 'sam', sr); C.samFresh = true; sfx('blip'); clearBubble(C); C.render();
+        C.speaker('teammate', MOOD_STATE[sr.overall.mood], sr.overall.mood); });
+      return;
     }
     sfx('door'); clearBubble(C); C.go('exec'); C.speaker('exec', 'arrive');
   } }]);
@@ -571,15 +607,17 @@ export function scrExec(C) {
     C.dockEnable(0, n > 0 && n <= 120);
   };
   $('#xa', C.main).oninput = e => { R.exec = e.target.value; C.save(); up(); };
-  const s = $('#smS', C.main); if (s) s.onclick = () => { R.exec = sc.samples.exec; C.render(); };
+  const s = C.sc.samples && $('#smS', C.main); if (s) s.onclick = () => { R.exec = sc.samples.exec; C.render(); };
   const w = $('#smW', C.main); if (w) w.onclick = () => { R.exec = 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.'; C.render(); };
   if (C.typeExec) { C.typeExec = false; C.speaker('exec', 'talk'); typeOut($('#say', C.main), ex.opener, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('exec', 'idle')); }
   C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); up();
 }
-function finishExec(C) {
-  const R = C.R, n = words(R.exec); if (!n || n > 120 || C.execBeat) return;
+async function finishExec(C) {
+  const R = C.R, n = words(R.exec); if (!n || n > 120 || C.execBeat || C.execBusy) return;
+  C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { C.execBusy = false; }
+  if (C.R !== R) return;
   R.locks.exec = R.act; sfx('paper');
-  const r = storeReact(C, 'exec', execReaction(C.sc, R)), next = selfGradeDue() ? 'selfgrade' : 'judging';
+  const r = storeReact(C, 'exec', said), next = selfGradeDue() ? 'selfgrade' : 'judging';
   C.speaker('exec', MOOD_STATE[r.mood], r.mood);
   // The executive answers for about two seconds before the scoring (fast mode, reduced motion and the calm look skip
   // the wait; their line then shows on the next screen).
@@ -622,11 +660,21 @@ export function scrJudging(C) {
     try {
       if (!C.R || C.R !== R || R.res) return;
       let res = null, err = null;
-      if (R.ranked && R.ranked.id && !R.ranked.done) {
-        try { const v = await rankedSubmit(sc, R); if (v && v.result && typeof v.result.avg === 'number') { res = v.result; R.ranked.done = true; R.ranked.board = v.board; } }
-        catch (e) { R.ranked = null; C.toast(`The ${boardName()} didn't score this round, so it's scored here and uploads as self-reported.`); }
+      if (R.srv && R.srv.id && !R.srv.done) {
+        // The server scores the round and sends the whole scenario back for the debrief.
+        let v = null, e1 = null; for (let k = 0; k < 3 && !v; k++) { try { v = await srvSubmit(sc, R); } catch (e) { e1 = e; v = null; } }
+        if (!C.R || C.R !== R) return;
+        if (v && v.result && typeof v.result.avg === 'number') {
+          res = v.result; R.srv.done = true; R.srv.board = v.board; R.srv.why = v.why || '';
+          if (v.scenario && v.scenario.facts) { C.sc = v.scenario; C.save(); }
+        } else if (sc.pack) {
+          // No fact sheet here to score with: offer the retry.
+          C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Hiring committee</div><h1>The ${esc(boardName())} didn't answer</h1><p>Your cards are saved. Try scoring again.</p></div></div>`;
+          C.dock([{ label: 'Try again', fn: () => { C.judging = false; scrJudging(C); } }]); return;
+        } else { R.srv = null; C.toast(`The ${boardName()} didn't score this round, so it's scored here and uploads as self-reported.`); }
+        void e1;
       }
-      if (!res) ({ res, err } = await judgeRound(sc, R, ai ? AI.fn : null));
+      if (!res) ({ res, err } = await judgeRound(C.sc, R, ai ? AI.fn : null));
       if (err) aiOff(err);
       if (!C.R || C.R !== R) return;
       R.res = res; R.rev = 0; C.revealPending = true; C.save(); C.go('debrief');

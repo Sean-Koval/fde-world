@@ -287,7 +287,7 @@ export async function aiRef(sample, sc, R, q, who) {
 
 export function actorPrompt(sc, R, q, who, ref) {
   const c = sc.cast.find(c => c.id === who);
-  const base = refText(sc, R, ref, who);
+  const base = ref.line != null ? ref.line : refText(sc, R, ref, who); // a server round sends the line it allowed
   const hist = R.log.filter(l => l.to === who && l.q).slice(-4).map(l => `Player: ${l.q}\n${c.name} (you): ${l.a}`).join('\n');
   const what = {
     fact: `You may share this now, in your own voice. Keep every number exactly as written: "${base}"`,

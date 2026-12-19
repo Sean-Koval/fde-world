@@ -40,3 +40,9 @@ create table if not exists live_rounds (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create table if not exists seen (     -- a player saw a scenario's answers; later ranked rounds of it count as self-reported
+  player_id text not null references players(id),
+  scenario_id text not null,
+  at timestamptz not null default now(),
+  primary key (player_id, scenario_id)
+);
