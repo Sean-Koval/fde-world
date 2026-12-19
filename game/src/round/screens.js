@@ -3,7 +3,7 @@ import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from 
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel, aiServes } from '../core/ai.js';
 import { srvAsk, srvHint, srvReact, srvProbes, srvSubmit, takeEarned, boardName } from '../core/board.js';
-import { scriptedRef, refText, aiRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
+import { scriptedRef, refText, aiRef, gatedRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
 import { groundGap } from '../core/grounding.js';
@@ -278,7 +278,7 @@ export async function ask(C, qText) {
       if (voice) { try { said = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } }); } catch (e2) { aiOff(e2); said = null; streamed = false; } }
       ans = said || ref.line; src = said || v.voiced ? 'claude' : 'server';
     } else if (useAI(SET) && aiServes('quick')) {
-      ref = el || await aiRef(AI.fn, sc, R, raw, who);
+      ref = el || await gatedRef(AI.fn, sc, R, raw, who);
       ans = isRecap(sc, R, ref) || !aiServes('default') ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }

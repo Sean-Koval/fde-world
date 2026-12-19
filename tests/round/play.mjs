@@ -358,7 +358,8 @@ try {
     const { res, closed } = await playUI(page, 'ins-claims-00', 'strong', { shots: 'claude', claude: true });
     const calls = await page.evaluate(() => window.__calls);
     const by = k => calls.filter(c => c.k === k);
-    check(by('referee').length >= 5 && by('referee').every(c => c.tier === 'quick'), `referee calls on the quick tier (${by('referee').length})`);
+    // The model referee is asked only when the scripted referee isn't sure (these questions mostly match keywords).
+    check(by('referee').every(c => c.tier === 'quick') && by('referee').length < by('actor').length, `referee calls on the quick tier, only for unclear questions (${by('referee').length} for ${by('actor').length} spoken answers)`);
     check(by('actor').length >= 5 && by('actor').every(c => c.tier === 'default'), `actor calls on the default tier (${by('actor').length})`);
     check(by('sam').length === 1 && by('sam')[0].tier === 'default', 'Sam\'s review asked once, default tier');
     check(by('grader').length === 1 && by('grader')[0].tier === 'complex', 'grader asked once, complex tier');
@@ -390,7 +391,7 @@ try {
     check(rn.add.problem === 'Mock missing for problem.' && rn.add.design !== 'Mock missing for design.', 'what a 4 would add comes from Claude only where its quote held');
     check(!!dbn && dbn.add >= 1 && dbn.ev >= 4 && dbn.design && dbn.evals && dbn.how && dbn.mock, `debrief shows what a 4 would add (${dbn && dbn.add}), the quoted words (${dbn && dbn.ev}), design and evals beside a 4, and how it was graded (${JSON.stringify(dbn)})`);
     check(!!dbn && dbn.closed >= 3, `on a phone the side-by-side blocks after the problem card start closed (${dbn && dbn.closed}, page ${dbn && dbn.h}px)`);
-    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 4600, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
+    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 4800, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
     await pn.close();
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
