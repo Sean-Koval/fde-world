@@ -3,6 +3,7 @@
 // gone; the guided-round offer is only made once, so a new player who opened the map first never saw it again.
 // Desktop and phone. Needs a built page (npm run build). Usage: node tests/round/pills-ui.mjs [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
+import { seedFirstLoad } from '../seed.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,10 +20,10 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.setRequestInterception(true); p.on('request', r => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
-  await p.evaluateOnNewDocument(() => {
-    try { if (!sessionStorage.getItem('pills.started')) { sessionStorage.setItem('pills.started', '1'); localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } } catch (e) {}
+  const unseed = await seedFirstLoad(p, () => {
+    try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } catch (e) {}
   });
-  await p.goto(URL); await p.waitForFunction(() => window.__round && window.__world?.city?.player, { timeout: 20000 }); await sleep(400);
+  await p.goto(URL); await unseed(); await p.waitForFunction(() => window.__round && window.__world?.city?.player, { timeout: 20000 }); await sleep(400);
   const pill = re => p.evaluate(s => [...document.querySelectorAll('#round .rd-pill')].some(x => new RegExp(s).test(x.textContent)), re);
   const sheet = () => p.evaluate(() => window.__round.sheet);
 

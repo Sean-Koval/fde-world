@@ -5,6 +5,7 @@
 //   node tests/round/career-ui.mjs [--build]   (default: uses game/dist from the build step)
 // Screenshots go to tests/out/round-career-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
+import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,15 +48,12 @@ async function openPage(browser, { viewport = PHONE, settings, storage = {}, lab
   });
   page.on('console', m => { if (m.type() === 'error') errors.push(`[${label}] ${m.text()}`); });
   page.on('pageerror', e => errors.push(`[${label}] pageerror ${e.message}`));
-  await page.evaluateOnNewDocument((settings, storage) => {
-    if (!sessionStorage.getItem('__init')) {
-      sessionStorage.setItem('__init', '1');
-      try { localStorage.clear(); } catch (e) { /* ignore */ }
-      localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
-      for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-    }
+  const unseed = await seedFirstLoad(page, (settings, storage) => {
+    try { localStorage.clear(); } catch (e) { /* ignore */ }
+    localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
+    for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
   }, settings, storage);
-  await page.goto(URL, { waitUntil: 'load' });
+  await page.goto(URL, { waitUntil: 'load' }); await unseed();
   await sleep(700);
   return page;
 }

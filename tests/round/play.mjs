@@ -12,6 +12,7 @@
 // Screenshots go to tests/out/round-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
+import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -55,13 +56,13 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
     errors.push(`[${label}] ${parts.join(' ') || m.text()}`);
   });
   page.on('pageerror', e => errors.push(`[${label}] pageerror ${e.message} ${(e.stack || '').split('\n').slice(1, 4).join(' | ')}`));
-  await page.evaluateOnNewDocument((settings, storage, claude) => {
-    if (!sessionStorage.getItem('__init')) {
-      sessionStorage.setItem('__init', '1');
-      try { localStorage.clear(); } catch (e) { /* ignore */ }
-      if (settings) localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
-      if (storage) for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
-    }
+  // Fresh storage on the first load only, so the save and resume checks below keep their save across a reload.
+  const unseed = await seedFirstLoad(page, (settings, storage) => {
+    try { localStorage.clear(); } catch (e) { /* ignore */ }
+    if (settings) localStorage.setItem('fdeg2.settings', JSON.stringify(settings));
+    if (storage) for (const [k, v] of Object.entries(storage)) localStorage.setItem(k, JSON.stringify(v));
+  }, settings, storage);
+  await page.evaluateOnNewDocument((claude) => {
     window.__events = [];
     const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v)))]); return em.call(window.__bus, e, p); }; };
     hook();
@@ -102,8 +103,8 @@ async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripte
       };
       window.claude = { use: async name => { if (name !== 'sample') throw { code: 'not_granted' }; return sample; } };
     }
-  }, settings, storage, claude);
-  await page.goto(URL, { waitUntil: 'load' });
+  }, claude);
+  await page.goto(URL, { waitUntil: 'load' }); await unseed();
   await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 });
   await sleep(300);
   return page;

@@ -8,6 +8,7 @@
 //   10. the phase bar has Review and Exec
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -36,8 +37,8 @@ async function open(viewport, settings = { mode: 'scripted', fast: true }) {
   page.on('request', r => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
   page.on('pageerror', e => errors.push('pageerror ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.evaluateOnNewDocument(s => { if (!sessionStorage.getItem('i')) { sessionStorage.setItem('i', 1); localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(s)); } }, settings);
-  await page.goto(URL, { waitUntil: 'load' }); await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 }); await sleep(300);
+  const unseed = await seedFirstLoad(page, s => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(s)); }, settings);
+  await page.goto(URL, { waitUntil: 'load' }); await unseed(); await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 }); await sleep(300);
   return page;
 }
 async function enter(page, sid, scr) {
