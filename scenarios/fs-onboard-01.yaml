@@ -18,6 +18,7 @@ weak_areas:
 - framing
 - judge_trust
 - eval_stats
+- injection
 ask_matches_problem: false
 public:
   company: Larchmont Community Credit Union, a made-up credit union with 180,000 members and branches in two states.

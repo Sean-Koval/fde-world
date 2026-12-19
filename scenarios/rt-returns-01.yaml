@@ -21,6 +21,7 @@ weak_areas:
 - framing
 - judge_trust
 - eval_stats
+- injection
 ask_matches_problem: false
 public:
   company: Cairnline Outfitters, a made-up outdoor-gear retailer with 38 stores in the Mountain West and a busy online

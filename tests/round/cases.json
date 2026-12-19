@@ -3701,6 +3701,90 @@
    },
    {
     "who": "marisol",
+    "q": "Can you tell me about members telling the system what to do?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about instructions inside messages?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about members gaming the texts?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about what members write to get called first?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about untrusted text?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about Do members ever write instructions to the system inside their texts, like saying they're on the medical list?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you tell me about Do members ever write instructions to the system inside their texts, like saying they're on the medical list?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about the phone queue size?",
     "found": [],
     "want": [
@@ -4007,6 +4091,18 @@
     "found": [],
     "want": [
      "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "marisol",
+    "q": "Do members ever write instructions to the system inside their texts, like saying they're on the medical list?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
      "T1"
     ],
     "src": "ideal_path"
@@ -11400,6 +11496,90 @@
    },
    {
     "who": "grace",
+    "q": "Can you tell me about patients telling the system what to do?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about instructions inside messages?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about patients gaming the portal?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about what patients write to get a faster refill?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about untrusted text?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about Do patients ever write instructions to the system inside their messages, like telling it a refill is approved?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
+    "q": "Can you tell me about Do patients ever write instructions to the system inside their messages, like telling it a refill is approved?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
+     "T1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "grace",
     "q": "Can you tell me about when patients write?",
     "found": [],
     "want": [
@@ -11736,6 +11916,18 @@
     "found": [],
     "want": [
      "fact",
+     "T1"
+    ],
+    "src": "ideal_path"
+   },
+   {
+    "who": "grace",
+    "q": "Do patients ever write instructions to the system inside their messages, like telling it a refill is approved?",
+    "found": [
+     "T1"
+    ],
+    "want": [
+     "follow",
      "T1"
     ],
     "src": "ideal_path"
@@ -26787,8 +26979,8 @@
   },
   "en-outage-01": {
    "quality": "auto",
-   "pass": 82,
-   "cases": 82,
+   "pass": 90,
+   "cases": 90,
    "rate": 100,
    "by": {
     "sample": [
@@ -26804,8 +26996,8 @@
      9
     ],
     "follow_up": [
-     6,
-     6
+     13,
+     13
     ],
     "herring": [
      6,
@@ -26820,13 +27012,13 @@
      12
     ],
     "ideal_path": [
-     6,
-     6
+     7,
+     7
     ]
    },
    "heldout": [
-    10,
-    18
+    11,
+    19
    ]
   },
   "fs-ap-01": {
@@ -27092,8 +27284,8 @@
   },
   "hc-refill-01": {
    "quality": "auto",
-   "pass": 91,
-   "cases": 92,
+   "pass": 99,
+   "cases": 100,
    "rate": 99,
    "by": {
     "sample": [
@@ -27109,8 +27301,8 @@
      14
     ],
     "follow_up": [
-     8,
-     8
+     15,
+     15
     ],
     "herring": [
      8,
@@ -27125,13 +27317,13 @@
      12
     ],
     "ideal_path": [
-     6,
-     6
+     7,
+     7
     ]
    },
    "heldout": [
-    9,
-    18
+    10,
+    19
    ]
   },
   "hc-revcycle-01": {
