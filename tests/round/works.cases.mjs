@@ -125,6 +125,9 @@ export async function run(assert) {
   const pool = breakPool();
   ok(pool.length >= 20, `a pool of flawed designs (${pool.length})`);
   ok(pool.every(c => c.design.path[c.answer] === c.at && c.text && c.lesson), 'every case points at a placed part that fails');
+  ok(pool.every(c => c.design.path.filter(Boolean).length >= 2), 'every case has at least two parts to choose between (no free answers)');
+  let oneOk = true; for (let sd = 1; sd <= 3000; sd++) if (breakCase(sd).some(c => c.design.path.filter(Boolean).length < 2)) { oneOk = false; break; }
+  ok(oneOk, 'no seeded round deals a one-part line');
   ok(new Set(pool.map(c => c.at)).size >= 4, `the part that fails first varies (${[...new Set(pool.map(c => c.at))].join(', ')})`);
   ok(pool.some(c => c.at !== c.part), 'often the part that fails is not the part that was missing');
   const c1 = breakCase(9);

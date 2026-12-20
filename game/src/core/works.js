@@ -411,10 +411,12 @@ function flawsOf(b) {
   if (b.latency && R.path.length < PATH_N) { const p = R.path.slice(); p.splice(p.indexOf('llm'), 0, 'batch'); out.push({ kind: 'add', part: 'batch', d: pack(p, R.side) }); }
   return out;
 }
-// Every flaw whose first break lands on a part you can point at.
+// Every flaw whose first break lands on a part you can point at, on a line with at least two parts
+// (a one-part line leaves nothing to choose between, so the case would be a free answer).
 export function breakPool() {
   const out = [];
   for (const b of BRIEFS) for (const f of flawsOf(b)) {
+    if (f.d.path.filter(Boolean).length < 2) continue;
     const sim = simulate(b, f.d, true);
     const first = sim.events.find(e => !e.held); if (!first) continue;
     const x = first.breaks[0]; if (x.at === 'end') continue;
