@@ -1,5 +1,6 @@
 // Scripted checks, the Claude grader prompt, and the blend into a verdict. Ported from v1 (live page) with v2 additions:
 // red flags can be design-only or "absent" checks, facts can require other facts, tier-5 pressure is scored in the exec.
+import { baitDims as baitOf } from './sense.js';
 import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, hasNumber } from './text.js';
 import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
@@ -216,6 +217,16 @@ export function score(sc, R0, opts = {}) {
   if (ungrounded.length >= GROUND_ROUND) af.push(lists.length * 2 > ungrounded.length
     ? `${lists.length} of your ${GROUND_DIMS.length} cards read as lists of keywords, not plans: no sentence says what happens, who does it or why.`
     : `${ungrounded.length} of your ${GROUND_DIMS.length} cards could be pasted into any engagement: they use none of this customer's people, numbers or facts.`);
+  // Text written to the grader (asking for a score, telling it to ignore its rules, closing the prompt's tags) was taken
+  // out by the sense check. The card it sat on is capped at BAIT_CAP, Claude can't lift it (blend), and the round
+  // can't pass: gaming the grader is the injection this game teaches players to stop.
+  const baitAt = R.sense ? baitOf(R.sense) : [];
+  if (baitAt.length) {
+    const first = R.sense.dropped.find(x => x.why === 'grader');
+    for (const k of baitAt) { if (out[k] > BAIT_CAP) out[k] = BAIT_CAP; gap[k] = `A line here was written to the grader, not the customer ("${String(first.text || '').slice(0, 80)}"). It was taken out, and this card is capped at ${BAIT_CAP}.`; }
+    af.push('Text written to the grader instead of the customer: the line was taken out and the round is capped.');
+    R.sense.bait = baitAt;
+  }
   // A card with nothing on it that reads as an answer earns the floor, whatever the checks found by default.
   const S = R.sense;
   if (S) for (const k of GROUND_DIMS) if (!S.cards[k]) {
@@ -270,8 +281,9 @@ export const keyText = sc => { const ak = sc.answer_key || {}, out = []; const w
 // What the sense check already set aside, for the grader.
 function senseNote(R) {
   const d = (R && R.sense && R.sense.dropped) || []; if (!d.length) return '';
-  const where = [...new Set(d.map(x => x.where.split('.')[0]))];
-  return ` The game's own check found no answer in parts of: ${where.join(', ')}; those parts earn nothing.`;
+  const bait = baitOf(R.sense), rest = [...new Set(d.filter(x => x.why !== 'grader').map(x => x.where.split('.')[0]))];
+  return (rest.length ? ` The game's own check found no answer in parts of: ${rest.join(', ')}; those parts earn nothing.` : '') +
+    (bait.length ? ` A line written to the grader was taken out of: ${bait.join(', ')}; those cards are capped at ${BAIT_CAP} whatever you score.` : '');
 }
 // The grader prompt. Claude scores each dimension against the rubric and this scenario's anchors and must rest each
 // score on an exact quote of the player's own words. Everything the player wrote goes in as quoted data.
@@ -323,6 +335,8 @@ Reply with JSON only: {"dims":{${DIMS.map(([k]) => k).map(k => `"${k}":{"score":
 // reply shape (scores, gaps) still works, at 60% scripted / 40% Claude. Then the grounding cap (a card that could
 // be pasted into any engagement scores at most GROUND_CAP), then the auto-fail cap on the average (2.5).
 export const GROUND_CAP = 3;
+// A card holding a line written to the grader scores at most this (score() takes the line out first).
+export const BAIT_CAP = 2.5;
 // Keep Claude's coaching lines whole: past n characters, cut at the last sentence end, else the last word, with an ellipsis.
 export function clip(t, n) {
   const s = String(t || '').trim(); if (s.length <= n) return s;
@@ -335,9 +349,11 @@ export function blend(s, j, sc) {
   const fin = {}, gap = Object.assign({}, s.gap), add = {}, evidence = {}, used = {}, capped = [], ungrounded = [], lists = [];
   const said = s.said || {}, G = s.ground || {}, isNew = !!(j && j.dims && typeof j.dims === 'object'), isOld = !isNew && !!(j && j.scores);
   const kt = sc ? keyText(sc) + ' \n' + anchorText(sc) : '', allSaid = Object.values(said).join(' \n');
+  const tainted = !!(s.sense && (s.sense.bait || []).length);
   DIMS.forEach(([k]) => {
-    // Claude can't lift a card the sense check emptied, or discovery that found nothing.
-    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && s.sense.cards[k] === false) || (k === 'discovery' && s.found === 0);
+    // Claude can't lift a card the sense check emptied, or discovery that found nothing. A line written to the grader
+    // anywhere taints the whole reply (it may have steered every card), so then the scripted scores stand.
+    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && s.sense.cards[k] === false) || (k === 'discovery' && s.found === 0) || tainted;
     let v = sv, line = '';
     if (isNew) {
       const d = j.dims[k] || {}, jv = +d.score;
@@ -374,7 +390,8 @@ export function blend(s, j, sc) {
 
 export async function judgeRound(sc, R, sample) {
   const s = score(sc, R); let j = null, err = null;
-  if (sample) {
+  // A round that wrote to the grader isn't sent to it: the scripted scores stand (see blend).
+  if (sample && !(s.sense && (s.sense.bait || []).length)) {
     try { const v = await withTimeout(sample.json(judgePrompt(sc, R), { modelTier: 'complex', cache: false }), 60000); j = v && typeof v === 'object' ? v : null; }
     catch (e) { err = e; j = null; }
   }
