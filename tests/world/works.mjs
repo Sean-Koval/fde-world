@@ -196,7 +196,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => window.__round.works?.game === 'breaks' && !!document.querySelector('#round .wk-incident')), 'the Test Rig opens Find the Break, with an incident report');
   for (let i = 0; i < 4; i++) {
     const c = await page.evaluate(() => { const st = window.__round.works, c = window.__works.breakCase(st.seed)[st.i]; return { answer: c.answer, n: c.design.path.filter(Boolean).length }; });
-    const pick = i === 0 ? (c.answer + 1) % c.n : c.answer;
+    const pick = i === 0 ? (c.answer + 1) % c.n : c.answer; // the pool never deals a one-part line, so case 1's pick is always wrong
     check(await page.evaluate(() => document.querySelector('#round #wkCheck')?.disabled === true), `case ${i + 1}: Check waits for a pick`);
     await press(`#round [data-slot="p${pick}"]`); await press('#round #wkCheck');
     const rev = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
