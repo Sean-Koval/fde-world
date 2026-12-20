@@ -17,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity, PROP_META, lotBoxes, blockedTiles, isPedTile, CITY_VERTICALS } from '../../game/src/world/citymap.js';
-import { buildPark, PARK_DISTRICTS, PARK_BUILDING_META, WEST_GATE, DOCKS_GATE, gateToDocksY, docksToGateY, T } from '../../game/src/world/parkmap.js';
+import { buildPark, PARK_DISTRICTS, PARK_BUILDING_META, WEST_GATE, DOCKS_GATE, gateToDocksY, docksToGateY, T, harbourBoats } from '../../game/src/world/parkmap.js';
 import { placeOf, wayTo } from '../../game/src/world/places.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -147,6 +147,16 @@ for (const [label, list] of [['all companies', cos], ['three companies', parkCos
   const end = park.ends.find(e => e.dir === 'west');
   check(!!end && end.zone === 'docks' && end.y0 === WEST_GATE.y0 && end.y1 === WEST_GATE.y1, `${label}: the west end leads to the Docks on rows ${WEST_GATE.y0}-${WEST_GATE.y1}`);
   for (let y = WEST_GATE.y0; y <= WEST_GATE.y1; y++) check(open(0, y) && open(1, y), `${label}: gate row ${y} is open at the edge`);
+  // 8. every boat floats: each hull's whole footprint is water (the sailing one along its whole run east)
+  for (const b of harbourBoats(park)) {
+    const xs = b.sails ? Array.from({ length: Math.floor((W * T - b.w) / 4) }, (_, i) => i * 4 + b.w / 2) : [b.x];
+    const dry = [];
+    for (const cx of xs) for (let y = b.y - b.hull; y < b.y; y += 2) for (let x = cx - b.w / 2 + 2; x < cx + b.w / 2 - 2; x += 2) {
+      const n = g[Math.floor(y / T)]?.[Math.floor(x / T)];
+      if (!n || !n.startsWith('water')) dry.push(`${Math.floor(x / T)},${Math.floor(y / T)}:${n}`);
+    }
+    check(dry.length === 0, `${label}: the ${b.kind} boat floats, its hull all on water${dry.length ? ' (on ' + [...new Set(dry)].slice(0, 4).join(' ') + ')' : ''}`);
+  }
 }
 check(DOCKS_GATE.y0 === HARBOR_PARK.y0 && DOCKS_GATE.y1 === HARBOR_PARK.y1, 'the park and the Docks agree on the Docks\' east path rows');
 check(gateToDocksY(docksToGateY(200)) === 200 && Math.floor(gateToDocksY(WEST_GATE.y0 * T + 8) / T) === HARBOR_PARK.y0, 'the gate rows map onto the Docks\' path rows and back');

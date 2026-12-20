@@ -89,8 +89,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(lay.east && lay.blocked === 0 && lay.sign, 'the east edge stays open toward Harbor Park, with its sign');
   check(lay.pennants === 0, 'no pennants lit before you have cleared a job');
 
-  // 2b. the camera fits the harbour in a short, wide window (it used to show a 13-row strip, cut off top and bottom),
-  // and no window shape shows black bands round the map (the skirt carries land and water on past its edges)
+  // 2b. the Docks use the city's zoom (a closer zoom of their own looked zoomed in on a big window), the camera leans
+  // south on the quay, and no window shape shows black bands round the map (the skirt carries land and water on)
   if (!vp.isMobile) {
     const frame = async (w, h) => {
       await page.setViewport({ ...vp, width: w, height: h });
@@ -99,7 +99,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       await sleep(300);
       return page.evaluate(() => new Promise((res) => {
         const z = window.__world.zone, c = z.cameras.main, v = c.worldView, sk = z.skirt;
-        const out = { zoom: c.zoom, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
+        const city = window.__world.city?.cameras?.main?.zoom;
+        const out = { zoom: c.zoom, city, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
           covered: !!sk && sk.x <= v.x && sk.y <= v.y && sk.x + sk.w >= v.right && sk.y + sk.h >= v.bottom };
         // the game's background colour in a run of 6+ pixels along any edge of the canvas is a black band
         z.game.renderer.snapshot((img) => {
@@ -115,13 +116,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       }));
     };
     const short = await frame(1280, 650);
-    check(short.zoom === 2 && short.top <= 9 * 16 + 4 && short.bottom >= 25 * 16, `1280x650: on the quay the view shows the quay's top row to the ship's keel (zoom ${short.zoom}, rows ${(short.top / 16).toFixed(1)}-${(short.bottom / 16).toFixed(1)})`);
-    check(short.py - short.top >= 40, `1280x650: the player stays clear of the top of the screen (${short.py - short.top} px)`);
+    check(short.zoom === 3, `1280x650: the Docks use the city's zoom (${short.zoom})`);
+    check(short.py - short.top >= 40 && short.bottom > short.py + 40, `1280x650: on the quay the camera leans south and keeps the player clear of the top (${short.py - short.top} px)`);
     if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
     for (const [w, h] of [[1280, 650], [1366, 700], [1920, 900], [1920, 1080], [900, 950], [768, 1024], [2560, 1440], [3440, 1440], [1080, 1600]]) {
       const f = w === 1280 && h === 650 ? short : await frame(w, h);
       check(f.covered && f.band < 6, `${w}x${h}: no black bands round the Docks (zoom ${f.zoom}, longest background run ${f.band} px)`);
-      check(f.top <= 9 * 16 + 4 && f.bottom >= 25 * 16 || f.bottom - f.top < 304, `${w}x${h}: the quay and the ship's keel both in view (rows ${(f.top / 16).toFixed(1)}-${(f.bottom / 16).toFixed(1)})`);
+      const cityZ = await page.evaluate(([w, h]) => { const m = Math.min(w, h); return m < 520 ? 2 : m < 1100 ? 3 : 4; }, [w, h]);
+      check(f.zoom === cityZ, `${w}x${h}: the Docks use the city's zoom (${f.zoom}, city ${cityZ}): not zoomed in`);
+      check(f.top <= 9 * 16 + 4 && f.bottom >= 25 * 16 || f.bottom - f.top < 304, `${w}x${h}: the quay and the ship's keel both in view when the window is tall enough (rows ${(f.top / 16).toFixed(1)}-${(f.bottom / 16).toFixed(1)})`);
     }
     await page.setViewport(vp); await sleep(400);
     await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(20 * 16 + 8, 2 * 16 + 12); });

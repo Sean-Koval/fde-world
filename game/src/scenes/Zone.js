@@ -166,8 +166,9 @@ export class ZoneScene extends Phaser.Scene {
     const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
     const layer = map.createBlankLayer('skirt', sets, -SKIRT.cols * T, -SKIRT.rows * T);
     for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) {
+      // under the map too: if the map's layer and this one ever round apart by a pixel (a fractional camera on a
+      // scaled display), the gap shows the same ground, never the black background
       const x = gx - SKIRT.cols, y = gy - SKIRT.rows;
-      if (x >= 0 && x < ZW && y >= 0 && y < ZH) continue;
       layer.putTileAt(tileGid(skirtName(g, x, y), x, y), gx, gy);
     }
     layer.setDepth(-11);

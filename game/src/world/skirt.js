@@ -5,7 +5,7 @@
 // monitor, a phone on its side), the camera used to show the game's background round the map: black bands top and
 // bottom or at the sides, with the tree line running off the top into black. The skirt carries the map on past its
 // edges instead: each edge tile repeats outward (grass stays grass, water stays water, a road or rail bed that leaves
-// the map keeps going), with trees scattered on the grass. Nothing out there is walkable: physics stays the map's.
+// the map keeps going), and the grass out there is forest. Nothing out there is walkable: physics stays the map's.
 export const T = 16;
 export const SKIRT = { cols: 24, rows: 14 };     // covers a 2816 x 896 view at zoom 2, more at closer zooms
 
@@ -16,18 +16,21 @@ export function skirtName(ground, x, y) {
 }
 export const isGrass = (n) => typeof n === 'string' && n.startsWith('grass');
 
-// Trees on the skirt's grass, scattered about one in six tiles: never on anything but grass, never next to a tile that
-// isn't grass (a road, the water, a rail bed), never on or right beside the map (its own edge props live there).
+// The forest round the map: trees close together on the skirt's grass, the way a clearing sits in woods, so above the
+// tree line (and past the sides and the bottom) there is forest right to the screen's edge, not bare grass or snow.
+// Staggered rows with a little jitter and a few gaps so it doesn't read as a grid. Never on, or next to, a tile that
+// isn't grass (a road, the water, a rail bed: those keep a clear verge), never on the map, and not in the two rows
+// just below it, where a tall tree would stand in front of the map's bottom row.
 export function skirtTrees(ground, hash) {
-  const H = ground.length, W = ground[0].length, out = [], taken = new Set();
+  const H = ground.length, W = ground[0].length, out = [];
   for (let y = -SKIRT.rows; y < H + SKIRT.rows; y++) for (let x = -SKIRT.cols; x < W + SKIRT.cols; x++) {
-    if (x >= -1 && x <= W && y >= -1 && y <= H) continue;
+    if (x >= 0 && x < W && y >= 0 && y < H + 2) continue;
+    if ((x + (y & 1)) & 1) continue;                                   // staggered: every other tile, offset each row
     let ok = true;
     for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1 && ok; dx++) if (!isGrass(skirtName(ground, x + dx, y + dy))) ok = false;
-    if (!ok || hash(x + 1000, y + 1000) % 6) continue;
-    if ([-1, 0, 1].some(dy => [-1, 0, 1].some(dx => taken.has(`${x + dx},${y + dy}`)))) continue;
-    taken.add(`${x},${y}`);
-    out.push({ name: hash(x, y) % 2 ? 'tree_pine' : 'tree_round', tx: x, ty: y, x: x * T + 8, y: y * T + 15 });
+    if (!ok || hash(x + 1000, y + 1000) % 9 === 0) continue;           // a few gaps
+    const h = hash(x, y), jx = (h % 7) - 3, jy = ((h >> 3) % 5) - 2;
+    out.push({ name: h % 3 ? 'tree_pine' : 'tree_round', tx: x, ty: y, x: x * T + 8 + jx, y: y * T + 15 + jy });
   }
   return out;
 }

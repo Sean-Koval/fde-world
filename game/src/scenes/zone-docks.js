@@ -16,7 +16,7 @@ import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/d
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath, docksCut } from '../world/docksline.js';
 import { drawStreetArt, PassingTram } from '../world/tram.js';
-import { docksZoom, docksLean } from '../world/docksview.js';
+import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 
 const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
@@ -299,8 +299,7 @@ export const DOCKS_LAYOUT = {
     return null;
   },
   setup: () => loadDocks(),
-  // a tall map: fit the whole of it, or at least the quay and the harbour, in a short window (world/docksview.js)
-  zoom: (width, height, cityZoom) => docksZoom(height, cityZoom),
+  // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
   rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)

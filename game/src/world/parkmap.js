@@ -76,6 +76,19 @@ export function shoreRow(x) {
 }
 export const boardwalkTop = (x) => shoreRow(x) - 3;
 
+// The harbour's boats (park-art.js Harbour draws them): where each one's hull sits, so tests can check that every
+// boat floats. x is the hull's middle, y its waterline (the image's bottom edge), w/hull its hull width and height in
+// px. The motorboat moors east of the marina pier, two rows clear of the curving shore and the boardwalk above it.
+export function harbourBoats(park) {
+  const m = park.marina, pierY0 = (park.H - 3) * T, mx = m.x1 + 2;
+  return [
+    { kind: 'sail', x: (m.x0 - 1) * T + 2, y: pierY0 - 8, w: 30, hull: 8 },
+    { kind: 'motor', x: mx * T + 2, y: (shoreRow(mx) + 2) * T + 10, w: 26, hull: 8 },
+    // sails east the whole width, on the row below the marina pier's end (row 47), so it never sails through the pier
+    { kind: 'cruiser', x: 18 * T, y: 48 * T + 14, w: 30, hull: 8, sails: true },
+  ];
+}
+
 // The green and its tram loop
 export const GREEN = { x0: 22, x1: 41, y0: 16, y1: 29 };   // the rails run round its edge
 const STOP = { from: 25, to: 34, row: GREEN.y1 - 1, shelter: 27 }; // the platform, just inside the south rails
