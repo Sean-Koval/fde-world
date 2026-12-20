@@ -770,7 +770,7 @@ export function scrDebrief(C) {
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
   const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); setTimeout(() => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }, 40); };
   bindDraft(C);
-  const dk = rev === 1 && !R.d2 ? draftCard(sc, R) : null;
+  const dk = rev === 1 && !R.d2 && !R.guided ? draftCard(sc, R) : null; // the guided round keeps to Sam's walk-through
   if (R.d2 && R.d2.open && !R.d2.done) C.dock([{ label: 'Score my second draft', fn: () => submitDraft(C) }, { label: 'Skip it', ghost: true, fn: () => { R.d2.open = false; R.d2.skipped = true; C.save(); C.render(); } }]);
   else if (dk) C.dock([{ label: 'Try a second draft · 3 min', fn: () => openDraft(C, dk) }, { label: labels[1], ghost: true, fn: () => { R.d2 = { k: dk, skipped: true }; next(); } }]);
   else if (rev < 5) { if (rev === 4 && R.ship === null) C.dock([]); else C.dock([{ label: labels[rev], fn: next }]); }
