@@ -491,4 +491,5 @@ def build(add, foot):
         lamp_banner(add, foot, lit)
     bollard(add, foot)
     flagpole(add, foot)
-    tree_seat(add, foot)
+    import trees
+    trees.tree_seat(add, foot)

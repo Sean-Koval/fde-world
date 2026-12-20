@@ -21,6 +21,13 @@ for (const [name, m] of Object.entries(PROP_META)) {
   check(Math.abs(f.anchor[0] - m.a[0]) < 1e-3 && Math.abs(f.anchor[1] - m.a[1]) < 1e-3, `${name} anchor differs from art`);
   if (f.collide) check(f.collide.x === m.c[0] && f.collide.y === m.c[1] && f.collide.w === m.c[2] && f.collide.h === m.c[3], `${name} base differs from art`);
 }
+// a tree's second shape is drawn in place of the first (world/trees.js), so it must stand on the same spot: same
+// size, anchor and trunk base; the round seat's front half lines up with its back half
+for (const [a, b] of [['tree_round', 'tree_round_b'], ['tree_pine', 'tree_pine_b'], ['tree_seat', 'tree_seat_front']]) {
+  const fa = PF[a], fb = PF[b]; check(!!fa && !!fb, `no art for ${!fa ? a : b}`); if (!fa || !fb) continue;
+  check(fa.w === fb.w && fa.h === fb.h && fa.anchor[0] === fb.anchor[0] && fa.anchor[1] === fb.anchor[1], `${b} doesn't line up with ${a}`);
+  if (fb.collide) check(JSON.stringify(fa.collide) === JSON.stringify(fb.collide), `${b} stands on a different base from ${a}`);
+}
 for (const [name, m] of Object.entries(BUILDING_META)) {
   const f = BF[`${name}_a`] || BF[name]; check(!!f, `no art for building ${name}`); if (!f) continue;
   check(f.w === m.w && f.h === m.h, `${name} building size differs from art`);

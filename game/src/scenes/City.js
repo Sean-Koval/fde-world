@@ -17,6 +17,7 @@ import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram, drawStreetArt } from '../world/tram.js';
 import { drawPaving } from '../world/paving.js';
+import { treeFrameName } from '../world/trees.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -29,7 +30,7 @@ import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL 
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'tree_seat', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';
@@ -411,7 +412,7 @@ export class CityScene extends Phaser.Scene {
   buildProps() {
     const fountainFrames = [];
     for (const p of this.city.props) {
-      const f = frame('props', p.name); if (!f) continue;
+      const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
       let obj;
       if (m.anim && m.anim.length && m.anim.every(n => frame('props', n))) {
@@ -428,12 +429,32 @@ export class CityScene extends Phaser.Scene {
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
         this.lamps.push({ obj, glow, pool, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
       }
+      if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
       let parts = [obj];
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
     this.fountains = fountainFrames;
+  }
+  // A tree-ring square's tree: the round seat's back half and its bed lie on the ground, the tree stands in the bed,
+  // and the seat's front half is drawn over the trunk. Only the tree turns see-through when you walk behind it; the
+  // seat stays put on the ground.
+  addSeatTree(p, back, top) {
+    const cy = p.y - 8; // the bed's middle (tools/art/trees.py: the seat's centre is 8 px above its feet)
+    back.setDepth(cy - 7);
+    const tf = frame('props', treeFrameName('tree_round', p.x, p.y)) || frame('props', 'tree_round');
+    let tree = null;
+    if (tf) {
+      const [tx, ty] = originOf(tf.meta);
+      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
+      const ttop = cy + 1 - ty * tf.meta.h;
+      this.trees.push({ x: p.x, y: ttop + 10, pine: false });
+      this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
+    }
+    const ff = frame('props', 'tree_seat_front');
+    if (ff) { const [fx, fy] = originOf(ff.meta); this.add.image(p.x, p.y, ff.key, ff.frame).setOrigin(fx, fy).setDepth(p.y); }
+    this.seatTrees = (this.seatTrees || []).concat([{ back, tree }]);
   }
   buildDistrictSigns() {
     for (const d of this.city.districts || []) {

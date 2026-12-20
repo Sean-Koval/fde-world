@@ -185,20 +185,20 @@ function propsSeason(px, frames, season, holiday) {
   const f = (n) => frames[n];
   const ICE = { u2: 'u4', u1: 'u3', u3: 's5', u4: 'white', u0: 'u2' };
   if (season === 'winter') {
-    if (f('tree_round')) treeWinter(px, f('tree_round'));
+    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeWinter(px, f(n));
     if (f('tree_seat')) treeWinter(px, f('tree_seat'));
-    if (f('tree_pine')) remap(px, f('tree_pine'), { g4: 'white', g3: (x, y) => rnd(x, y, 61) < 0.6 ? 's5' : 'g2', g2: 'g1', g1: 'g0' });
+    for (const n of ['tree_pine', 'tree_pine_b']) if (f(n)) remap(px, f(n), { g4: 'white', g3: (x, y) => rnd(x, y, 61) < 0.6 ? 's5' : 'g2', g2: 'g1', g1: 'g0' });
     if (f('bush')) remap(px, f('bush'), { g4: 'white', g3: 's5', g2: 'g1', g1: 'g0', k1: 's5', k0: 's4' });
     if (f('flower_bed')) remap(px, f('flower_bed'), { g1: 's4', g2: 's4', g3: 's5', g4: 'white', r2: 's5', r3: 's5', y2: 's5', y3: 'white', k0: 's5', k1: 'white', p1: 's4' });
     for (const n of ['fountain_0', 'fountain_1', 'fountain_2', 'fountain_lg_0', 'fountain_lg_1', 'fountain_lg_2']) if (f(n)) remap(px, f(n), ICE);
     if (f('planter')) remap(px, f('planter'), { g4: 'white', g3: 's5', g2: 'g1', k1: 's5', k0: 's4', y2: 's5' });
     if (holiday) for (const n of ['lamp', 'lamp_lit', 'lamp_iron', 'lamp_iron_lit']) if (f(n)) wreath(px, f(n));
   } else if (season === 'fall') {
-    if (f('tree_round')) treeFall(px, f('tree_round'));
+    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeFall(px, f(n));
     if (f('tree_seat')) treeFall(px, f('tree_seat'));
     if (f('bush')) remap(px, f('bush'), { g4: 'r3', g3: 'r2', g2: 'r1', g1: 'r0', g0: 'r0' });
   } else if (season === 'spring') {
-    if (f('tree_round')) treeSpring(px, f('tree_round'));
+    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeSpring(px, f(n));
     if (f('tree_seat')) treeSpring(px, f('tree_seat'));
     if (f('bush')) treeSpring(px, f('bush'), 0.3);
   }

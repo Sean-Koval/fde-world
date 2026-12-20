@@ -772,8 +772,8 @@ def kiosk():
 
 def build():
     FRAMES.clear()
-    tree_round()
-    tree_pine()
+    import trees  # the street trees, pines and the tree seat (tools/art/trees.py)
+    trees.build(add, foot)
     bush()
     flower_bed()
     lamp(False)
