@@ -79,7 +79,7 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
 }
 
 function applyAsk(sc, R, to, q, ref, line, src) {
-  const free = isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
+  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'nonsense'; if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
   const i = R.log.length;
   R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });

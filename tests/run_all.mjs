@@ -15,6 +15,7 @@ const steps = [
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['grades you can trust: grounding, Claude-first blend, grader prompt', 'node tests/round/grading.test.mjs'],
+  ['gibberish earns nothing: sense check on every card and question, lenient grader, real answers untouched', 'node tests/round/adversarial.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],

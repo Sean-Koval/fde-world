@@ -10,6 +10,8 @@ import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
+import { cleanRound } from './sense.js';
+import { isGuard } from './scoring.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -26,6 +28,7 @@ const LINES = {
       _: ['Close. I can almost take that upstairs.'],
     },
     weak: {
+      nonsense: ["I'm not sure what I'm reading. Tell me in a sentence what we need and how we'd measure it.", "Sorry, that doesn't read as a problem I could take upstairs. What do we actually need?"],
       metricBad: ["That number tells me the tool is busy, not that we're better off."],
       _: ["I'm not sure what we'd measure on Monday.", "I can't take this to my boss yet. What changes for us, and by how much?", 'That sounds like a wish, not a problem we can measure.'],
     },
@@ -41,6 +44,7 @@ const LINES = {
       _: ["Doable, though I'd want to see the steps in between."],
     },
     weak: {
+      nonsense: ["I can't make a plan out of that. What do we do first, and how do we know it worked?", "My team couldn't start from this. Write the first steps in plain words."],
       curve: ['Hold on. That first slice still does what {curve} just ruled out.'],
       risky: ["My team won't sign up to that. It's too risky for a first step."],
       _: ["I can't staff this. Where do we actually start?", 'Everything at once is how projects die here.', "I don't see a first step small enough to ship."],
@@ -58,6 +62,7 @@ const LINES = {
       _: ['Decent. A few things I want to poke at.'],
     },
     weak: {
+      nonsense: ["I can't take that into the room. Tell me what runs, what it can touch and what a person checks.", "That doesn't describe a system yet. Walk me through what happens to one case."],
       write: ['This worries me. One bad call and the model writes where it shouldn\'t.'],
       curve2: ['{curve2} just ruled that out, and the design still does it.'],
       risky: ["I can't take this into the room as it is."],
@@ -69,6 +74,7 @@ const LINES = {
     mixed: { _: ["Okay, but I'd want to hear how, not just that.", 'Half there. Name the control, not the intent.', "Fine. Be ready for them to push on it."] },
     weak: {
       empty: ["You left that one blank. They'll ask it."],
+      nonsense: ["I couldn't follow that. Answer the question in a sentence or two.", "That won't land in the room. What's the actual answer?"],
       sanitize: ["Telling the model to ignore it isn't a control. What actually stops it?"],
       _: ["\"We'll handle it\" won't survive the room. How, exactly?", "That's a promise, not an answer.", "They'll push straight past that. Give me the how."],
     },
@@ -82,7 +88,7 @@ const LINES = {
       rubric: ['Before the judge: how often do the two reviewers agree with each other?'],
       _: ['Getting there. What backs it up?'],
     },
-    weak: { _: ["I wouldn't gate a release on that alone.", "I'd look harder at that table before I said yes.", "That's the number it wants you to read."] },
+    weak: { nonsense: ["I couldn't follow that. Can the judge gate the release on its own, yes or no, and why?"], _: ["I wouldn't gate a release on that alone.", "I'd look harder at that table before I said yes.", "That's the number it wants you to read."] },
   },
   samAll: {
     good: ['Good answers. Let\'s bring them in.'],
@@ -101,6 +107,7 @@ const LINES = {
     weak: {
       jargon: ['I lost you at the acronyms. What does it actually change for us?'],
       empty: ['I came in for an answer.'],
+      nonsense: ["I'm sorry, I didn't follow any of that. What does this change for us, and when?"],
       _: ["I didn't follow that. What does it change for us, and when?", 'That sounds expensive and vague.', "I still can't tell what this buys us."],
     },
   },
@@ -140,7 +147,7 @@ function problemCheck(sc, R) {
   const metricBad = test(ck.metric_bad_re, pt) || !(p.metric || '').trim();
   const nums = hasNum(p.base) && hasNum(p.target);
   const met = metricBad ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (nums ? 4 : 3) : (nums ? 2.5 : 2);
-  const gcount = [p.g1, p.g2].filter(x => (x || '').trim()).length;
+  const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = /gam(e|ed|ing)|cheat|loophole|inflat|rubber.?stamp|look(s)? (quick|good)/i.test([p.assume, p.g1, p.g2].join(' '));
   const guard = Math.min(4, 1 + gcount + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
@@ -192,8 +199,11 @@ function designCheck(sc, R) {
   return { tone, gap };
 }
 
-export function cardReaction(sc, R, card) {
-  const seed = sc.id + card;
+// Did the player write something on this card that the sense check threw out entirely? Then the person says so.
+const nonsenseOn = (C, k) => C.sense.wrote[k] && !C.sense.cards[k];
+export function cardReaction(sc, R0, card) {
+  const seed = sc.id + card, R = cleanRound(sc, R0);
+  if (['problem', 'plan', 'design'].includes(card) && nonsenseOn(R, card)) return out(card === 'problem' ? sponsorOf(sc) : card === 'plan' ? deliveryOf(sc) : 'teammate', 'weak', lineFor(card, 'weak', 'nonsense', seed, sc));
   if (card === 'problem') { const c = problemCheck(sc, R); return out(sponsorOf(sc), c.tone, c.tone === 'good' ? fill(pickOf(LINES.problem.good, seed), sc) : lineFor('problem', c.tone, c.gap, seed, sc)); }
   if (card === 'plan') { const c = planCheck(sc, R); return out(deliveryOf(sc), c.tone, c.tone === 'good' ? fill(pickOf(LINES.plan.good, seed), sc) : lineFor('plan', c.tone, c.gap, seed, sc)); }
   if (card === 'design') { const c = designCheck(sc, R); return out('teammate', c.tone, c.tone === 'good' ? fill(pickOf(LINES.design.good, seed), sc) : lineFor('design', c.tone, c.gap, seed, sc)); }
@@ -237,18 +247,21 @@ function answerHits(sc, kind, a, q) {
   }
 }
 // One reply per probe answer (i is the index in R.probes), or 'judge' for the judge check.
-export function samReaction(sc, R, i) {
-  if (i === 'judge') return judgeReaction(sc, R);
+export function samReaction(sc, R0, i) {
+  const R = cleanRound(sc, R0);
+  if (i === 'judge') return judgeReaction(sc, R, !!String(R0.judgeCall || '').trim());
   const q = (R.probes || [])[i] || '', a = String((R.probeAns || [])[i] || '').trim(), seed = sc.id + 'sam' + i;
   let tone, gap = '_';
-  if (!a) { tone = 'weak'; gap = 'empty'; }
+  if (!a && String((R0.probeAns || [])[i] || '').trim()) { tone = 'weak'; gap = 'nonsense'; }
+  else if (!a) { tone = 'weak'; gap = 'empty'; }
   else if (DEFLECT.test(a) || words(a) < 5) tone = 'weak';
   else if (SANITIZE.test(a) && !test(sc.checks.safety_re, a)) { tone = 'weak'; gap = 'sanitize'; }
   else tone = answerHits(sc, probeKind(sc, q), a, q) ? 'good' : 'mixed';
   return out('teammate', tone, tone === 'good' ? pickOf(LINES.sam.good, seed) : lineFor('sam', tone, gap, seed, sc));
 }
-function judgeReaction(sc, R) {
+function judgeReaction(sc, R, wrote = false) {
   const a = String(R.judgeCall || '').trim(), seed = sc.id + 'judge';
+  if (!a && wrote) return out('teammate', 'weak', lineFor('judge', 'weak', 'nonsense', seed, sc));
   const readsFail = /false.?pass|passe[sd] \d+|\d+ of (the )?\d+|let(s)? \w* ?through|real failures|miss(es|ed)? \d|waved through/i.test(a);
   const backstop = /spot.?check|human (review|sample|check)|(people|staff|reviewers?|specialists?|nurses?|adjusters?|attorneys?) (review|check|grade|label|sample|keep)|deterministic|rules?\b|not (on its own|alone|by itself)|until|alongside|backstop|second check|exact match|only (rank|triage|flag)/i.test(a);
   const yes = /^\s*(yes|yep|sure|ship it|it'?s fine|good enough)\b/i.test(a);
@@ -272,8 +285,9 @@ export function samReactions(sc, R) {
 }
 
 /* ---------- executive ---------- */
-export function execReaction(sc, R) {
-  const x = String(R.exec || ''), jg = jargonIn(x), n = words(x), seed = sc.id + 'exec';
+export function execReaction(sc, R0) {
+  const R = cleanRound(sc, R0), x = String(R.exec || ''), jg = jargonIn(x), n = words(x), seed = sc.id + 'exec';
+  if (!n && String(R0.exec || '').trim()) return out('exec', 'weak', LINES.exec.weak.nonsense[0]);
   if (!n) return out('exec', 'weak', LINES.exec.weak.empty[0]);
   const people = new RegExp(PEOPLE.source + "[^.]{0,40}(still|keep|approv|make|confirm|sign|send|review|decide)", 'i').test(x);
   let xs = 1 + (/\d/.test(x) ? 0.75 : 0) + (/\$\s?\d/.test(x) ? 0.5 : 0) + (people ? 0.75 : 0) + (n >= 30 && n <= 120 ? 0.5 : 0) + (/shadow|first|start|week|month/i.test(x) ? 0.5 : 0);

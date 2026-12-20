@@ -4,6 +4,18 @@ import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './tex
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, expand, numberContext, briefWord, stems } from './understand.js';
+import { senseOf, offTopic } from './sense.js';
+
+// A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
+// in it, the scenario's own text pasted back): the person says they didn't follow, gives no fact, and it costs no
+// question. Checked before anything else, in scripted and Claude mode alike.
+export const nonsenseQ = (sc, q) => {
+  const t = firstQ(q) || q; if (isPitch(t) || isTopicList(sc, t)) return null; // a pitch or a topic list is scored as one
+  const s = senseOf(t, 'question', { sc });
+  if (!s.ok) return { kind: 'nonsense', why: s.why, hits: [] };
+  // A long message about something else that asks nothing.
+  return offTopic(sc, t, 20) && !/\?/.test(t) && !QSTART.test(lc(t).trim()) ? { kind: 'nonsense', why: 'offtopic', hits: [] } : null;
+};
 
 const reqsMet = (f, found) => (f.requires || []).every(r => found.includes(r));
 
@@ -42,6 +54,7 @@ function elabText(sc, R, ref, c) {
     case 'delivery': return "That's the whole picture from my side. The details would come later, once there's a plan to approve.";
     case 'redirect': { const o = sc.cast.find(x => x.id === ref.redirect); return o ? `Like I said, that's more ${firstName(o.name)}'s area than mine.` : c.redirect_line || "Like I said, that's not really my area."; }
     case 'pitch': return "I'm not sure what more to say about it. What problem are you trying to solve for us?";
+    case 'nonsense': return "I didn't follow your last question, so there's nothing to add yet. What would you like to know?";
     case 'list': return "I mean there's too much in that to answer well. Ask me about one of those things and I'll be specific.";
     case 'broad': case 'vague': default: return 'I was speaking generally there. Pick one part of how it works and I can be specific.';
   }
@@ -168,6 +181,7 @@ export function isRecap(sc, R, ref) {
 }
 
 export function scriptedRef(sc, R, q, who) {
+  const ns = nonsenseQ(sc, q); if (ns) return ns;
   q = firstQ(q); const t = lc(q);
   if (isPitch(q)) return { kind: 'pitch', hits: [] };
   if (isTopicList(sc, q)) return { kind: 'list', hits: [], n: listTopics(sc, q) };
@@ -213,12 +227,21 @@ const LIST_LINES = [
   "I can't do all of those justice in one go. Pick the one you care about most and I'll go into it properly.",
 ];
 const recap = s => `${s} (you have this)`;
+// What a person says to a question they couldn't follow. No fact, no number, no hint at a topic.
+export const NONSENSE_LINES = [
+  "Sorry, I didn't follow that. What would you like to know?",
+  "I'm not sure what you're asking. Could you put it as a question?",
+  "You lost me there. Ask me about one part of how we work and I'll answer.",
+  "I didn't catch a question in that. What do you want to know?",
+];
+const nonsenseLine = (sc, R, who) => { const k = R.log.filter(l => l.to === who).length + sc.cast.findIndex(c => c.id === who); return NONSENSE_LINES[k % NONSENSE_LINES.length]; };
 
 export function refText(sc, R, ref, who) {
   const c = sc.cast.find(c => c.id === who);
   switch (ref.kind) {
     case 'pitch': return c.if_pitched;
     case 'list': return LIST_LINES[R.log.filter(l => l.to === who).length % LIST_LINES.length];
+    case 'nonsense': return nonsenseLine(sc, R, who);
     case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
     case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
@@ -272,7 +295,7 @@ Reply with JSON only: {"earn":null,"pitch":false,"broad":false,"redirect":null}`
 // check, tools/perf/gate_heldout.py), when the scripted referee names a fact it is the labeled fact 96% of the time,
 // and it called none of 445 generic starter questions a fact. When it names no fact (vague, partial, a side issue,
 // someone else's topic, a pitch) it is often wrong, so those still go to the model.
-export const SURE = ['fact', 'follow', 'broad', 'list', 'delivery'];
+export const SURE = ['fact', 'follow', 'broad', 'list', 'delivery', 'nonsense'];
 export async function gatedRef(sample, sc, R, q, who) {
   const s = scriptedRef(sc, R, q, who);
   // A short question the keywords missed reads as broad only because it is short: the model judges that one.
@@ -282,6 +305,7 @@ export async function gatedRef(sample, sc, R, q, who) {
 }
 
 export async function aiRef(sample, sc, R, q, who) {
+  const ns = nonsenseQ(sc, q); if (ns) return ns;
   q = firstQ(q);
   const c = sc.cast.find(c => c.id === who), mineF = sc.facts.filter(f => f.holder === who);
   // A topic list is refused before asking the model, in Claude mode too.
@@ -311,6 +335,7 @@ export function actorPrompt(sc, R, q, who, ref) {
     pitch: `The player just pitched a solution instead of asking about your work. React like this, with no facts or numbers: "${base}"`,
     broad: `The question is generic. Answer only in the spirit of: "${base}". Invite a narrower question.`,
     vague: `The question does not earn any specific fact. Give a short, friendly non-answer in the spirit of: "${base}". Do not invent numbers, rules, systems or problems.`,
+    nonsense: `The player's message doesn't read as a question (random letters, filler, or words in no order). Don't guess what they meant and don't answer anything. Say, in your own voice, that you didn't follow and ask what they want to know, in the spirit of: "${base}". Give no facts, numbers, names or topics.`,
     list: `The player asked about several topics in one breath. Don't answer any of them. Say, in your own voice, something in the spirit of: "${base}". Give no facts or numbers.`,
     elab: `The player is asking you to explain what you just said. Explain your own earlier words, in your own voice, without adding any new fact, number, rule, system or problem. Mean the same as: "${base}"`,
   }[ref.kind];
@@ -336,4 +361,4 @@ export async function aiSay(sample, sc, R, q, who, ref, onText) {
 }
 
 // Map a referee result to an office-scene emote state.
-export const speakerState = kind => ({ fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect', list: 'vague' }[kind] || 'talk');
+export const speakerState = kind => ({ nonsense: 'vague', fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect', list: 'vague' }[kind] || 'talk');
