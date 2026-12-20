@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
-import { ensureInteriorTextures, companyTextures, layoutFor, EX0, EY0, FACADE_H, STREET_H, RX0, RX1, FULL_W, DOOR_X0, DOOR_X1, SIDE } from '../art/interiors.js';
+import { ensureInteriorTextures, companyTextures, layoutFor, viewDef, EX0, EY0, FACADE_H, STREET_H, RX0, RX1, FULL_W, DOOR_X0, DOOR_X1, SIDE } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
@@ -37,7 +37,7 @@ export class OfficeScene extends Phaser.Scene {
     let co = null; try { co = listCompanies().find(c => c.id === d.scenarioId); } catch (e) { /* progress not ready */ }
     this.vertical = co?.vertical || 'financial services';
     this.company = co?.company || '';
-    this.layoutDef = layoutFor(this.vertical);
+    this.layoutDef = layoutFor(this.vertical, this.payload.scenarioId);
     this.people = new Map();
     this.nav = null; // the scene object is reused between offices, so the walk grid is rebuilt per room
     ensureInteriorTextures(this);
@@ -138,7 +138,9 @@ export class OfficeScene extends Phaser.Scene {
       ...lamps.map(x => [lamp, x, 184])];
     // the building's grounds either side: trees and bushes on the lawn, in front of the horizon
     const side = (k) => (k & 1 ? 1 : -1);
-    [['tree_round', 34, 128], ['tree_pine', 96, 118], ['bush', 16, 156], ['tree_round', 150, 136], ['bush', 70, 150], ['tree_pine', 186, 124]].forEach(([n, d, y], k) => {
+    const view = viewDef(this.payload.scenarioId);
+    if (view.street) street.splice(0, street.length - lamps.length, ...view.street);
+    (view.sideProps || [['tree_round', 34, 128], ['tree_pine', 96, 118], ['bush', 16, 156], ['tree_round', 150, 136], ['bush', 70, 150], ['tree_pine', 186, 124]]).forEach(([n, d, y], k) => {
       for (const sgn of [-1, 1]) { const off = d + ((h >> (k + (sgn > 0 ? 4 : 0))) & 7); this.put(n, sgn < 0 ? RX0 - off : RX1 + off, y + side(k), 5001 + y); }
     });
     for (const [n, x, y] of street) this.put(n, x, y, 5001 + y);
