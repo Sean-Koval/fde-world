@@ -33,6 +33,7 @@ const steps = [
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['Harbor Park map: lanes, doors, one network, rails, props and the gate to the Docks', 'node tests/world/park.test.mjs'],
   ['Docks camera: the harbour fits short, wide windows', 'node tests/world/docksview.test.mjs'],
+  ['tram network: the city and Harbor Park loops joined by one line', 'node tests/world/tramline.test.mjs'],
   ['buildings block only their ground base', 'node tests/world/behind.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],
   ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
@@ -73,6 +74,7 @@ const steps = [
   ['townspeople visit businesses', 'node tests/world/visits.mjs --no-build'],
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
+  ['riding across: the tram runs out along the line from one map and in along it to the other', 'node tests/world/tramline.mjs --no-build'],
   ['the game served by the local bridge: Claude Code plays a question, Antigravity only grades', 'node tests/server/bridge-ui.mjs'],
   ['team board in the page: a server round on the public page (facts arrive as earned), a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
 ];

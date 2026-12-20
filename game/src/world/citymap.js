@@ -6,7 +6,8 @@
 //   zones:   1 = rows 2-10   2 = rows 18-29   3 = rows 37-46   (buildings stand on the bottom row of a zone and face south)
 //   promenades: rows 11-17, 30-36, 47-52 (east-west); cols 20-26, 45-51 (north-south). Each is a walking lane, a
 //   furniture zone, a planting strip, a furniture zone and a walking lane; see "promenades" in buildCity.
-//   tram: one loop of rails round the plaza block (row 15, col 47, row 32, col 24) with four stops.
+//   tram: one loop of rails round the plaza block (row 15, col 47, row 32, col 24) with four stops, and the Harbor
+//   Park line running on south from the loop's south-east corner (Harbor Junction) out of the south gateway.
 //
 //   +----------------------+---------------------+----------------------+
 //   | A1 Financial  F  F   | B1 Civic  CIV LEARN | C1 Healthcare  H  H  |
@@ -137,12 +138,18 @@ export function buildCity(companies) {
   const rails = [];
   for (let x = LOOP.x0; x <= LOOP.x1; x++) rails.push([x, LOOP.y0], [x, LOOP.y1]);
   for (let y = LOOP.y0 + 1; y < LOOP.y1; y++) rails.push([LOOP.x0, y], [LOOP.x1, y]);
+  // The Harbor Park line: from the loop's south-east corner (Harbor Junction) the rails run straight on south,
+  // down the east promenade and out through the south gateway toward the Docks and Harbor Park. Harbor Park's
+  // own loop has the other end of it (parkmap.js), so the two loops are one network.
+  const branchRails = [];
+  for (let y = LOOP.y1 + 1; y < H; y++) branchRails.push([LOOP.x1, y]);
+  rails.push(...branchRails);
   const railSet = new Set(rails.map(([x, y]) => y * W + x));
   // stops: a platform takes the place of the planting strip beside the rails, with a shelter on it.
-  // Listed clockwise; the south-east one is where a line to Harbor Park will start.
+  // Listed clockwise; the east one, Harbor Junction, is where the line to Harbor Park branches off.
   const STOPS = [
     { id: 'civic', name: 'Civic Center', prom: 'h' + ROAD_ROWS[0], from: 33, to: 37, shelter: 34.5 },
-    { id: 'harbor', name: 'Harbor Park line', prom: 'v' + ROAD_COLS[1], from: 27, to: 29, shelter: 28 },
+    { id: 'harbor', name: 'Harbor Junction', prom: 'v' + ROAD_COLS[1], from: 27, to: 29, shelter: 28 },
     { id: 'insurance', name: 'Insurance Quarter', prom: 'h' + ROAD_ROWS[1], from: 29, to: 33, shelter: 31 },
     { id: 'financial', name: 'Financial District', prom: 'v' + ROAD_COLS[0], from: 21, to: 25, shelter: 23 }, // shelter: middle tile
   ];
@@ -313,6 +320,8 @@ export function buildCity(companies) {
   const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'fountain', 'fountain'];
   squares.forEach((s, i) => {
     s.feature = FEATURE[i];
+    // the Harbor Park line runs straight through a square's middle: no fountain there, a tree ring beside the rails
+    if (s.feature === 'fountain' && branchRails.some(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2)) s.feature = 'tree_ring';
     const railCorner = rails.find(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2);
     // the free 2x2 (or 3x3) of the square's middle, away from the rails
     let fx = s.cx, fy = s.cy;
@@ -446,7 +455,9 @@ export function buildCity(companies) {
 
   // the tram's route: the middle of the rail tiles, clockwise, as a closed loop of corner points (px)
   const c = (x, y) => [x * T + 8, y * T + 8];
-  const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops };
+  // branch: the Harbor Park line's own rails, from the junction on the loop out past the map's edge (px)
+  const branch = { rails: branchRails, junction: c(LOOP.x1, LOOP.y1), edge: [LOOP.x1 * T + 8, (H + 4) * T], to: 'park', dir: 'south' };
+  const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops, branch };
   const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
 
   return { place: 'city', W, H, T, ground: g, lots, props, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };

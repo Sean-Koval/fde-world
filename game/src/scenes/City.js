@@ -7,7 +7,7 @@ import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
-import { PLACES, placeOf, otherPlace, verticalColor, wayTo } from '../world/places.js';
+import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
@@ -72,7 +72,7 @@ export class CityScene extends Phaser.Scene {
     this.visits = new Visits(this, this.peds, () => this.lots);
     { const rails = new Set(this.city.tram.rails.map(([x, y]) => y * W + x)); this.peds.tiles = this.peds.tiles.filter(i => !rails.has(i)); } // people cross the rails but never stop on them
     this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
-    if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6);
+    if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
     this.buildMinimap();
     this.refreshProgress();
@@ -101,8 +101,9 @@ export class CityScene extends Phaser.Scene {
     sfx(a.tram ? 'bell' : 'whoosh');
     bus.emit('world:place', { place: this.place, by: a.tram ? 'tram' : a.zone ? 'walk' : 'jump' });
     if (a.tram || a.hq) world.hud?.iris('open', ...this.toScreen(this.player.x, this.player.y - 12), a.quick ? 160 : 320);
+    if (a.tram && !a.quick && !world.reducedMotion) this.tramIn();
     const here = this.place === 'park' ? 'Harbor Park' : 'the city';
-    const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'The tram back to Harbor Park leaves from this stop.'}`
+    const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'This is Harbor Junction, where the Harbor Park line meets the city loop. Any city stop rides back to Harbor Park.'}`
       : a.zone && this.place === 'park' ? 'Harbor Park. Five districts round the green; the tram on the green runs back to the city.' : '';
     if (msg) world.hud?.toast(msg, 3600);
   }
@@ -240,14 +241,16 @@ export class CityScene extends Phaser.Scene {
   // The zone an end of the roads leads to: named on the end (Harbor Park's west end leads to the Docks), else the
   // zone that lies that way from the city.
   zoneOfEnd(e) { return e?.zone ? zoneById(e.zone) : zoneByDir(e?.dir); }
-  // The tram stops you can ride from: the one that runs to the other place offers the ride; the city's other stops
-  // say where it leaves from. You stand anywhere on the platform (or just off it) to get the bubble.
+  // The tram stops you can ride from. The two loops are one network: the stop where the Harbor Park line meets this
+  // place's loop (ride: you arrive there from the other place) and, in the city, every other stop on the loop
+  // (through: the tram runs round to Harbor Junction and on down the line). You stand anywhere on the platform
+  // (or just off it) to get the bubble.
   buildTramSpots() {
     const ride = PLACES[this.place].tramStop;
     for (const st of this.city.tramStops || []) {
       const pf = st.platform;
       const x = st.shelter.x, y = st.shelter.y;
-      this.tramSpots.push({ kind: 'tram', id: 'tram_' + st.id, stop: st, ride: st.id === ride, rect: { x0: pf.x0 - 1, x1: pf.x1 + 1, y0: pf.y0 - 1, y1: pf.y1 + 1 },
+      this.tramSpots.push({ kind: 'tram', id: 'tram_' + st.id, stop: st, ride: st.id === ride, through: st.id !== ride && !!this.city.tram.branch, rect: { x0: pf.x0 - 1, x1: pf.x1 + 1, y0: pf.y0 - 1, y1: pf.y1 + 1 },
         door: { x, y: y + 2 }, stand: { x, y: y + 12 }, signTop: y - 34 });
     }
   }
@@ -763,7 +766,8 @@ export class CityScene extends Phaser.Scene {
     const lot = this.lots?.find(l => l.id === id || (id === 'hq' && l.kind === 'hq'));
     if (!lot) {
       const co = id === 'hq' ? { company: 'HQ', vertical: 'financial services' } : this.companies.find(c => c.id === id);
-      const spot = this.tramSpots.find(t => t.ride);
+      const p = this.player, near = (t) => Math.hypot(t.door.x - p.x, t.door.y - p.y);
+      const spot = this.tramSpots.filter(t => t.ride || t.through).sort((u, v) => near(u) - near(v))[0]; // the nearest stop that rides there
       if (!co || !spot) return false;
       const there = PLACES[otherPlace(this.place)].name;
       this.tapMove(spot.door.x, spot.door.y + 6);
@@ -788,11 +792,13 @@ export class CityScene extends Phaser.Scene {
     this.cameras.main.centerOn(p.x, p.y);
   }
   // ------------------------------------------------------------------ the tram ride between the city and the park
-  // At the stop that runs to the other place: the tram pulls in, you step aboard, a short fade, and you step off
-  // at the other place's stop. Under two seconds; any key, click or tap skips the rest.
-  async rideTram() {
+  // At any stop that rides to the other place: the tram pulls in, you step aboard, it runs off the loop at the
+  // junction and out along the Harbor Park line past the map's edge, and in the other place it comes in along that
+  // place's end of the line and you step off at its stop. Under two seconds to the other place; any key, click or
+  // tap skips the rest.
+  async rideTram(from = null) {
     if (this.state !== 'city' || this.riding) return;
-    const spot = this.tramSpots.find(t => t.ride); if (!spot) return;
+    const spot = from && (from.ride || from.through) ? from : this.tramSpots.find(t => t.ride); if (!spot) return;
     const to = otherPlace(this.place);
     world.hud?.gameMenu?.close?.();
     this.riding = true; this.state = 'transition'; world.mode = 'transition'; this.doorT = Date.now();
@@ -807,22 +813,48 @@ export class CityScene extends Phaser.Scene {
     try {
       bus.emit('world:ride', { from: this.place, to });
       sfx('bell');
-      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 700));
+      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 420));
       // step to the doors (the middle of the tram, on the rails) and fade in through them
       const rail = spot.stop.rail;
       const door = this.tram.pointAt(this.tram.s - 33);
       const dx = (door?.x ?? rail.x), dy = (door?.y ?? rail.y) + 4;
       const dir = Math.abs(dx - p.x) > Math.abs(dy - p.y) ? (dx < p.x ? 'left' : 'right') : (dy < p.y ? 'up' : 'down');
       this.facing = dir; p.play(`${this.pkey}_walk_${dir}`, true);
-      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 280, ease: 'Sine.easeIn' });
+      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 200, ease: 'Sine.easeIn' });
       p.setAlpha(0);
-      const [sx, sy] = this.toScreen(dx, dy - 10);
-      await world.hud?.iris('close', sx, sy, skipped || rm ? 120 : 300);
+      if (skipped || rm) { const [sx, sy] = this.toScreen(dx, dy - 10); await world.hud?.iris('close', sx, sy, 120); }
+      else {
+        // off it goes: round to the junction and down the line, the camera riding along; the fade closes on it
+        this.cameras.main.startFollow(this.tram.cars[0].s, true, 0.2, 0.2, 0, 8);
+        // (the fade, not the run, says when to go: the run carries on behind it until the other place is built)
+        this.tram.runLine(this.tram.lineOut(), { ms: 520, out: true });
+        const slow = world.tramSlow || 1; // tests slow the ride down to take pictures of it
+        await new Promise(res => setTimeout(res, skipped ? 0 : 200 * slow));
+        const lead = this.tram.at(0), [sx, sy] = this.toScreen(lead.x, lead.y - 10);
+        await world.hud?.iris('close', sx, sy, skipped ? 120 : 320 * slow);
+      }
     } finally {
       window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
     }
     store.set(POS_KEY, null);
     await this.switchPlace(to, { tram: true, quick: skipped });
+  }
+  // Just off the tram from the other place: it comes in along this place's end of the Harbor Park line and stops;
+  // you step off onto the platform. Any key, click or tap skips the rest.
+  tramIn() {
+    const id = PLACES[this.place].tramStop, line = this.tram.lineIn(id), p = this.player;
+    if (!line) return;
+    p.setAlpha(0); this.state = 'transition'; world.mode = 'transition';
+    const skip = () => this.tram.skipGlide();
+    const onKey = (e) => { if (!e.repeat) skip(); };
+    window.addEventListener('keydown', onKey); this.input.on('pointerdown', skip);
+    const tram = this.tram;
+    tram.runLine(line, { ms: 900, out: false, stop: id }).then(() => {
+      window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
+      if (this.tram !== tram) return; // this place was built again meanwhile
+      this.tweens.add({ targets: p, alpha: 1, duration: 160 });
+      this.time.delayedCall(170, () => { p.setAlpha(1); if (this.state === 'transition') { this.state = 'city'; world.mode = 'city'; } });
+    });
   }
   // Out of any half-way state (door walk, office with nothing to press): back on the street by the door.
   rescue() {
@@ -902,8 +934,8 @@ export class CityScene extends Phaser.Scene {
   lotInfo(lot) {
     if (lot.kind === 'mapsign') return { title: 'World map', status: 'The city, and the zones past the ends of its roads.', cls: 'ok' };
     if (lot.kind === 'tram') {
-      if (lot.ride) return { title: `Tram · ${lot.stop.name}`, status: PLACES[this.place].ride + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
-      return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the city. For Harbor Park, change at the Harbor Park line stop.', cls: 'done', locked: true };
+      if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
+      return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
@@ -919,8 +951,8 @@ export class CityScene extends Phaser.Scene {
     const lot = this.active;
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
-    if (lot.kind === 'tram') { if (lot.ride) this.rideTram(); else { sfx('blip'); world.hud?.toast('This stop is on the city loop. The tram to Harbor Park leaves from the Harbor Park line stop, on the east side of the loop.', 3800); } return; }
-    if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weeklyCo ? `Your team is out on client work. This week's engagement is ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park: take the tram from the Harbor Park line stop' : ''}.` : 'Your team is out on client work.'); return; }
+    if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }
+    if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weeklyCo ? `Your team is out on client work. This week's engagement is ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park: take the tram from any stop on the loop' : ''}.` : 'Your team is out on client work.'); return; }
     if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} is a tier ${lot.company.tier} engagement. Clear a tier ${Math.max(1, lot.company.tier - 1)} engagement to unlock it.`, 3600); FX.shake(this, 100, 0.002); return; }
     this.enterDoor(lot);
   }

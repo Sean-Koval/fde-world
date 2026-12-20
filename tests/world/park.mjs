@@ -1,4 +1,4 @@
-// Harbor Park in the browser: the tram from the city's Harbor Park line stop takes you there in under two seconds
+// Harbor Park in the browser: the tram from the city's Harbor Junction stop takes you there in under two seconds
 // (and back); all ten company doors can be reached from where you step off (a route to each, and one real walk);
 // a park company's door opens its round like any city door, and leaving puts you back at that door in the park;
 // the full map, minimap, World Map and HUD know where you are; on foot, the Docks' east path leads onto the park's
@@ -64,14 +64,16 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     const off = window.__bus.on('world:place', () => { window.__ride.ms = Math.round(performance.now() - window.__ride.t0); off && off(); });
   });
 
-  // 1. the city's Harbor Park line stop offers the ride
+  // 1. the city's Harbor Junction stop offers the ride
   await toStop(); await sleep(400);
   let s = await snap();
-  check(s.active === 'tram', `standing on the Harbor Park line platform offers the tram (${s.active})`);
+  check(s.active === 'tram', `standing on the Harbor Junction platform offers the tram (${s.active})`);
   const bubble = await page.evaluate(() => document.querySelector('#hud .prompt')?.textContent || '');
   check(/Ride to Harbor Park/.test(bubble), `the bubble says Ride to Harbor Park (${bubble.slice(0, 80)})`);
   const other = await page.evaluate(() => { const c = window.__world.city, o = c.tramSpots.find(t => !t.ride); if (!o) return false; const at = c.platformSpot(o); c.player.body.reset(at.x, at.y); return true; });
-  if (other) { await sleep(300); s = await snap(); check(s.active === 'tram' && await page.evaluate(() => !window.__world.city.active.ride), 'another city stop says where the Harbor Park tram leaves from'); }
+  if (other) { await sleep(300); s = await snap(); check(s.active === 'tram' && await page.evaluate(() => { const a = window.__world.city.active; return !a.ride && a.through; }), 'another city stop rides through to Harbor Park too'); }
+  const bubble2 = await page.evaluate(() => document.querySelector('#hud .prompt')?.textContent || '');
+  check(/Ride to Harbor Park/.test(bubble2) && /Harbor Junction/.test(bubble2), `and its bubble names the way, by Harbor Junction (${bubble2.slice(0, 90)})`);
 
   // 2. ride to the park
   await toStop(); await sleep(300);
@@ -126,7 +128,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(s.place === 'city', `the tram takes you back to the city (${s.place})`);
   check(ride2 > 0 && ride2 < 2000, `under two seconds back (${ride2} ms)`);
   const atHarbor = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops.find(t => t.id === 'harbor'); return Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y); });
-  check(atHarbor < 64, `you step off at the city's Harbor Park line stop (${Math.round(atHarbor)} px)`);
+  check(atHarbor < 64, `you step off at the city's Harbor Junction stop (${Math.round(atHarbor)} px)`);
 
   // 7. on foot: city -> Docks -> east path -> Harbor Park -> back west -> Docks -> north -> city
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); });

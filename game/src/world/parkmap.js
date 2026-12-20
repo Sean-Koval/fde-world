@@ -1,5 +1,5 @@
 // Harbor Park, designed in code: a waterfront business park past the Decomposition Docks, reached by tram from the
-// city's Harbor Park line stop or on foot along the quay. 64 x 50 tiles of 16 px. No grid of blocks here: a central
+// city's loop (the Harbor Park line, from Harbor Junction) or on foot along the quay. 64 x 50 tiles of 16 px. No grid of blocks here: a central
 // green ringed by a tram loop, five small campuses round it, and a boardwalk that follows the shore.
 //
 //   +---------------------------------------------------------------+
@@ -8,6 +8,7 @@
 //   | pond garden      ||  .-- tram loop --.  ||   (lawn)           |
 //   |   (o) paths      ||  |  the green    |  ||  Power & Grid [sub] [solar]   (front walk rows 28-29)
 //   |                  ||  '--[stop]-------'  ||                    |
+// ==tram line (row 29) west to the Docks and the city==             |
 //   |                  ===== south walk (rows 30-31) ====           |   (a turbine on the point)
 //   | Freight Yard [frt] yard [cus] || Retail Row [gear] [cat] ||    |   buildings face the boardwalk
 //   |~~~~~~~~ boardwalk (curves south toward the east point) ~~~~~~~~~|
@@ -142,6 +143,12 @@ export function buildPark(companies) {
   const rails = [];
   for (let x = GREEN.x0; x <= GREEN.x1; x++) rails.push([x, GREEN.y0], [x, GREEN.y1]);
   for (let y = GREEN.y0 + 1; y < GREEN.y1; y++) rails.push([GREEN.x0, y], [GREEN.x1, y]);
+  // The Harbor Park line: from the loop's south-west corner the rails run straight on west, past the pond garden and
+  // off the west edge toward the Docks and the city (whose end of the line is citymap.js's branch), so the park's
+  // loop and the city's are one network.
+  const branchRails = [];
+  for (let x = GREEN.x0 - 1; x >= 0; x--) branchRails.push([x, GREEN.y1]);
+  rails.push(...branchRails);
   const railSet = new Set(rails.map(([x, y]) => y * W + x));
   for (const [x, y] of rails) set(x, y, 'plaza');
   const mx = 31, my = 22; // the green's middle: a paved round from (29,20) to (34,25)
@@ -167,6 +174,9 @@ export function buildPark(companies) {
   // the hilltop lawn between the north campuses: a gravel walk up to a lookout
   for (let y = 6; y < 14; y++) set(31, y, 'path'), set(32, y, 'path');
   fill(29, 5, 34, 6, 'path');
+
+  // the line's bed of setts, laid again over the gravel walks it crosses
+  for (const [x, y] of branchRails) if (!lanes.has(y * W + x)) set(x, y, 'plaza');
 
   // sidewalk edges against grass and water (same tiles the city uses)
   const soft = (x, y) => { const n = g[y]?.[x]; return !n || n.startsWith('grass') || n.startsWith('water') || n === 'hedge'; };
@@ -196,7 +206,8 @@ export function buildPark(companies) {
     rail: { x: Math.round(stopMid * T + 8), y: GREEN.y1 * T + 8 },
     side: 1,
   }];
-  const tram = { rails, path: [c(GREEN.x0, GREEN.y0), c(GREEN.x1, GREEN.y0), c(GREEN.x1, GREEN.y1), c(GREEN.x0, GREEN.y1)], stops: tramStops };
+  const branch = { rails: branchRails, junction: c(GREEN.x0, GREEN.y1), edge: [-4 * T, GREEN.y1 * T + 8], to: 'city', dir: 'west' };
+  const tram = { rails, path: [c(GREEN.x0, GREEN.y0), c(GREEN.x1, GREEN.y0), c(GREEN.x1, GREEN.y1), c(GREEN.x0, GREEN.y1)], stops: tramStops, branch };
 
   // ---------------- props
   const pl = makeParkPlacer(g, lots, W, H, PARK_DISTRICTS.map(districtSignBox));
@@ -248,7 +259,7 @@ export function buildPark(companies) {
   // border trees
   for (let x = 1; x < W - 1; x += 2) { const k = hash2(x, 3) % 3; at(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, {}, [[0, 0]]); }
   for (let y = 3; y < H; y += 2) {
-    if (y < boardwalkTop(1) - 1) at(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, {}, [[0, 0]]);
+    if (y < boardwalkTop(1) - 1 && Math.abs(y - GREEN.y1) > 1) at(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, {}, [[0, 0]]);
     if (y < boardwalkTop(W - 2) - 1) at(hash2(62, y) % 2 ? 'tree_round' : 'tree_pine', (W - 2) * T + 16, y * T + 14, {}, [[0, 0]]);
   }
   // foundation planting: a shrub at each front corner of a building where the lawn has room
