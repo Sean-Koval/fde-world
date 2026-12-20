@@ -2,6 +2,8 @@
 // stop for a few seconds and rings a soft bell. It never traps or blocks you: the rails are ordinary paving you
 // can walk on, the tram is not solid, it waits while you stand on the rails in front of it (and never moves while
 // you are inside its outline, where it turns see-through), and it rings now and then if you keep it waiting.
+// When you ride to the other place it leaves the loop at the junction and runs out along the Harbor Park line
+// (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
 // Also here: the street art that lies on the paving (rails, the squares' paving, the platforms' edges).
 import { makeCanvas } from './util.js';
 import { world } from './state.js';
@@ -131,11 +133,16 @@ export function drawStreetArt(city) {
     if (hor) { for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px, py + o, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + o, T, 1); } }
     else if (vert) { for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px + o, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + o, py, 1, T); } }
     else {
-      // a corner: arcs centred on the tile corner between the two directions the rails leave by
-      const ax = px + (e ? T : 0), ay = py + (s ? T : 0);
-      const a0 = Math.atan2(py + T / 2 - ay, px + T / 2 - ax);
-      for (const [rr, col] of [[12, '#5f5b66'], [5, '#5f5b66']]) {
-        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, rr, a0 - Math.PI / 4, a0 + Math.PI / 4); ctx.stroke();
+      // A corner: arcs centred on the tile corner between the two directions the rails leave by. At a junction
+      // (three ways out) the straight runs right through and a curve joins it to each side branch.
+      if (n && s) for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px + o, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + o, py, 1, T); }
+      if (e && w) for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px, py + o, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + o, T, 1); }
+      for (const [ve, vs] of [[true, true], [true, false], [false, true], [false, false]]) {
+        const hasH = ve ? e : w, hasV = vs ? s : n;
+        if (!hasH || !hasV) continue;
+        const ax = px + (ve ? T : 0), ay = py + (vs ? T : 0);
+        const a0 = Math.atan2(py + T / 2 - ay, px + T / 2 - ax);
+        for (const rr of [12, 5]) { ctx.strokeStyle = '#5f5b66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, rr, a0 - Math.PI / 4, a0 + Math.PI / 4); ctx.stroke(); }
       }
       void line;
     }
@@ -144,6 +151,22 @@ export function drawStreetArt(city) {
 }
 
 // ------------------------------------------------------------------ the tram itself
+// An open line of corner points (px) as segments, and the point `u` px along it (clamped to its ends).
+function makePoly(pts) {
+  const segs = []; let L = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < 0.01) continue;
+    segs.push({ a, b, len, s0: L, axis: Math.abs(b[1] - a[1]) < 0.01 ? 'h' : 'v', dx: Math.sign(b[0] - a[0]), dy: Math.sign(b[1] - a[1]) });
+    L += len;
+  }
+  return { segs, L };
+}
+function polyAt(r, u) {
+  const segs = r.segs; if (!segs.length) return { x: 0, y: 0, seg: { axis: 'h', dx: 1, dy: 0 } };
+  if (u <= 0) { const g = segs[0]; return { x: g.a[0] + g.dx * u, y: g.a[1] + g.dy * u, seg: g }; }
+  for (const g of segs) if (u <= g.s0 + g.len) { const t = u - g.s0; return { x: g.a[0] + g.dx * t, y: g.a[1] + g.dy * t, seg: g }; }
+  const g = segs[segs.length - 1], t = u - g.s0; return { x: g.a[0] + g.dx * t, y: g.a[1] + g.dy * t, seg: g };
+}
 export class Tram {
   constructor(scene, city, { nightDepth = 9000 } = {}) {
     this.scene = scene; this.city = city;
@@ -191,10 +214,12 @@ export class Tram {
     let r = this.wrap(p.s - this.s); if (r > this.L / 2) r -= this.L;
     return r;
   }
+  // A point `back` px behind the tram's leading end: on the loop, or on the line while it runs off or on it.
+  at(back) { return this.run ? polyAt(this.run, this.run.u - back) : this.pointAt(this.s - back); }
   place() {
     const dark = world.darkness || 0;
     this.cars.forEach((c, i) => {
-      const at = this.pointAt(this.s - CAR / 2 - i * (CAR + GAP)), g = at.seg;
+      const at = this.at(CAR / 2 + i * (CAR + GAP)), g = at.seg;
       const key = `tram_${g.axis}_${c.front ? 'front' : 'rear'}`;
       if (c.s.texture.key !== key) { c.s.setTexture(key); c.lit.setTexture(key + '_lit'); }
       if (g.axis === 'h') { c.s.setOrigin(0.5, 1).setPosition(Math.round(at.x), Math.round(at.y + 6)).setFlip(g.dx < 0, false); }
@@ -202,7 +227,7 @@ export class Tram {
       c.lit.setOrigin(c.s.originX, c.s.originY).setPosition(c.s.x, c.s.y).setFlip(c.s.flipX, c.s.flipY).setAlpha(dark > 0.25 ? Math.min(0.9, dark * 1.15) : 0);
       c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + 14);
     });
-    const f = this.pointAt(this.s), g = f.seg;
+    const f = this.at(0), g = f.seg;
     if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + g.dx * 3, f.y + g.dy * 8 - (g.axis === 'h' ? 2 : 0)).setAlpha(Math.min(0.8, dark));
     else this.glow.setVisible(false);
   }
@@ -228,9 +253,59 @@ export class Tram {
       this.s = this.wrap(from);
     });
   }
-  skipGlide() { if (this.glide) this.glide.t = this.glide.ms; }
+  skipGlide() { if (this.glide) this.glide.t = this.glide.ms; if (this.run) this.run.t = this.run.ms; }
+
+  // ---------------- the Harbor Park line (city.tram.branch): one network with the other place's loop
+  // The loop from distance a to distance b, forwards (dir 1) or backwards (-1), as points with its corners.
+  loopPoints(a, b, dir) {
+    const d = dir > 0 ? this.wrap(b - a) : this.wrap(a - b);
+    const corners = this.segs.map(g => ({ c: g.s0, k: dir > 0 ? this.wrap(g.s0 - a) : this.wrap(a - g.s0) }))
+      .filter(o => o.k > 0.5 && o.k < d - 0.5).sort((u, v) => u.k - v.k);
+    return [a, ...corners.map(o => o.c), b].map(v => { const p = this.pointAt(v); return [p.x, p.y]; });
+  }
+  // The way off the loop: from just behind the tram, the short way round to the junction, then out along the
+  // branch past the map's edge. Its leading end starts `lead` px along the line.
+  lineOut() {
+    const b = this.city.tram.branch; if (!b) return null;
+    const sj = this.project(...b.junction).s;
+    const fwd = this.wrap(sj - this.s), back = this.wrap(this.s - BODY - sj);
+    const pts = fwd <= back ? this.loopPoints(this.s - BODY - 8, sj, 1) : this.loopPoints(this.s + 8, sj, -1);
+    pts.push(b.edge);
+    return { pts, lead: BODY + 8 };
+  }
+  // The way on: in from past the map's edge along the branch to the junction, then the short way round the loop
+  // until the middle of the tram stands at the stop. Its leading end finishes at the line's last point.
+  lineIn(id) {
+    const b = this.city.tram.branch, st = this.stops.find(x => x.id === id); if (!b || !st) return null;
+    const sj = this.project(...b.junction).s;
+    const dir = this.wrap(st.s - sj) <= this.wrap(sj - st.s) ? 1 : -1;
+    return { pts: [b.edge, ...this.loopPoints(sj, st.s + dir * BODY / 2, dir)] };
+  }
+  // Run along a line (from lineOut or lineIn) over ms milliseconds of real time; settles at the end.
+  // out: leaving (it speeds up and runs off the map); else arriving (it slows into the stop, then stands there).
+  runLine(line, { ms = 650, out = true, stop = null } = {}) {
+    if (!line) return Promise.resolve();
+    ms *= world.tramSlow || 1; // tests slow it down to take pictures of the ride
+    return new Promise((res) => {
+      const r = makePoly(line.pts);
+      r.u0 = out ? line.lead : BODY + 4; r.u1 = out ? r.L + BODY + 24 : r.L;
+      Object.assign(r, { u: r.u0, t: 0, ms, out, stop, res });
+      this.glide = null; this.v = 0; this.run = r;
+      this.cars.forEach(c => c.s.setAlpha(1).setVisible(true));
+      this.place();
+    });
+  }
   update(dt, player, peds) {
     dt = Math.min(dt, 1 / 20);
+    if (this.run) {
+      if (this.run.done) return; // ran off the map: it stays gone until this place is built again
+      const r = this.run, now = performance.now(); r.t = Math.max(r.t, now - (r.t0 ??= now));
+      const k = Math.min(1, r.t / r.ms), e = r.out ? k * k : 1 - (1 - k) * (1 - k);
+      r.u = r.u0 + (r.u1 - r.u0) * e; this.v = VMAX * (r.out ? 1 + k : 1 - k);
+      this.place();
+      if (k >= 1) { if (r.out) r.done = true; else { this.run = null; if (r.stop) this.standAt(r.stop, 3); } r.res(); }
+      return;
+    }
     if (this.glide) {
       const g = this.glide, now = performance.now(); g.t = Math.max(g.t, now - (g.t0 ??= now)); // real time: a slow frame never drags the ride out
       const k = Math.min(1, g.t / g.ms), e = 1 - (1 - k) * (1 - k);

@@ -125,7 +125,7 @@ function cityMapHTML(C) {
       <div class="mute sm">${esc(sel.title.replace(sel.company + ', ', ''))} · ${s.flavor === 'openai' ? 'OpenAI-style round' : 'Anthropic-style round'}${sel.verdict ? ` · last: ${esc(sel.verdict)}` : ''}</div>
       <div class="row" style="margin-top:8px">${sel.unlocked ? `<button class="btn sm" data-enter="${sel.id}">${C.R && C.R.sid === sel.id ? 'Back to the round' : 'Enter'}</button>` : `<span class="mute sm">Opens at tier ${sel.tier}. ${PRO.tier < sel.tier ? `You're at tier ${PRO.tier}.` : ''}</span><button class="btn ghost sm" data-practice="${sel.id}">Practice it anyway</button>`}</div></div>`;
   }
-  return `<div class="cr-map">${blocks}${extra}</div>${park ? `<div class="cr-place mute sm">Harbor Park · by tram from the Harbor Park line stop, or east from the Docks</div><div class="cr-map cr-park">${park}</div>` : ''}${detail}`;
+  return `<div class="cr-map">${blocks}${extra}</div>${park ? `<div class="cr-place mute sm">Harbor Park · by tram from any city stop, or east from the Docks</div><div class="cr-map cr-park">${park}</div>` : ''}${detail}`;
 }
 function bindOverview(C, pane) {
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));

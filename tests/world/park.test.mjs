@@ -9,7 +9,8 @@
 //   3. every door opens onto a clear tile that reaches a walking lane within a few steps;
 //   4. everywhere paved is one connected network: doors, the green, the tram platform, the pier and the way west
 //      to the Docks;
-//   5. the tram's rails are paved and clear, round the green, with its stop's platform beside them;
+//   5. the tram's rails are paved and clear, round the green (plus the Harbor Park line west from it), with its
+//      stop's platform beside them;
 //   6. no prop was dropped for want of room, none stands on water or on a lane, and none touches another;
 //   7. the west gate lines up with the Docks' east path (rows and the y mapping both ways).
 import { readFileSync } from 'node:fs';
@@ -117,7 +118,9 @@ for (const [label, list] of [['all companies', cos], ['three companies', parkCos
   check(rails.length > 40, `${label}: the tram has a loop (${rails.length} rail tiles)`);
   for (const [x, y] of rails) check(open(x, y), `${label}: rail ${name(x, y)} is paved and clear`);
   const gr = park.green;
-  check(rails.every(([x, y]) => x >= gr.x0 - 1 && x <= gr.x1 + 1 && y >= gr.y0 - 1 && y <= gr.y1 + 1), `${label}: the loop runs round the green`);
+  const branch = new Set((park.tram.branch?.rails || []).map(([x, y]) => idx(x, y)));
+  check(rails.filter(([x, y]) => !branch.has(idx(x, y))).every(([x, y]) => x >= gr.x0 - 1 && x <= gr.x1 + 1 && y >= gr.y0 - 1 && y <= gr.y1 + 1), `${label}: the loop runs round the green`);
+  check(branch.size > 0 && [...branch].every(i => (i / W | 0) === gr.y1 && i % W < gr.x0), `${label}: the Harbor Park line runs west from the loop (${branch.size} rail tiles)`);
   check(park.tramStops.length === 1 && park.tramStops[0].id === 'park', `${label}: one stop, the park's own`);
   check(rails.some(([x, y]) => y === pf.y0 + 1 && x >= pf.x0 && x <= pf.x1), `${label}: the platform stands beside the rails`);
 
