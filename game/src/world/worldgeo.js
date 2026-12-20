@@ -13,12 +13,15 @@
 //                  [    Docks      ]      [               ]
 //   ~~~~~~~~~~~~~~~~~~~~~~~~ the harbour ~~~~~~~~~~~~~~~~~~~~~~~~~~
 //
-// The Harbor Park line leaves the city's loop at Harbor Junction (column 47) and runs straight south into the Docks
-// at their column DOCKS_LINE.x, so the Docks sit where those two columns line up. Each road end of the city leads to the zone
-// that way (citymap.js ends); the Docks' quay runs east into the park's boardwalk (parkmap.js WEST_GATE).
-import { W as CW, H as CH, ROAD_COLS, ROAD_ROWS } from './citymap.js';
+// The Harbor Park line leaves the city's loop at Harbor Junction and runs straight south into the Docks, so the Docks
+// sit where the line's two ends line up (world/edges.js RAILS); the walk to the Docks then lines up too, since the
+// rails sit as far from it on both maps. Each way out of the city leads to the zone that way (edges.js WALKS: one per
+// side); the Docks' quay runs east into the park's boardwalk (parkmap.js WEST_GATE).
+import { W as CW, H as CH } from './citymap.js';
+import { WALKS, RAILS } from './edges.js';
 import { PW, PH, GREEN, WEST_GATE, shoreRow } from './parkmap.js';
 import { DOCKS_LINE } from './docksline.js';
+const LINE = RAILS.find(r => r.id === 'line-city-docks'); // its city end (a) and Docks end (b) are columns
 import { hashStr } from './util.js';
 
 export const ZW = 40, ZH = 28; // every side zone (scenes/Zone.js)
@@ -31,7 +34,7 @@ export const REGIONS = [
   { id: 'works', name: 'Blueprint Works', dir: 'West', x: 10, y: 54, w: ZW, h: ZH },
   { id: 'yard', name: 'Integration Yard', dir: 'East', x: 142, y: 50, w: ZW, h: ZH },
   // the Docks' rails leave their east edge two rows from the top, so that corner rounds off less
-  { id: 'docks', name: 'Decomposition Docks', dir: 'South', x: 60 + ROAD_COLS[1] - DOCKS_LINE.x, y: 104, w: ZW, h: ZH, round: 3.5 },
+  { id: 'docks', name: 'Decomposition Docks', dir: 'South', x: 60 + LINE.a.at - LINE.b.at, y: 104, w: ZW, h: ZH, round: 3.5 },
   { id: 'park', name: 'Harbor Park', dir: 'South-east', x: 138, y: 100, w: PW, h: PH },
 ];
 // The side zones' buildings and landmarks, in each zone's tiles [x, y, w, h, colour, roof]: the Spire's tower,
@@ -127,22 +130,20 @@ const mid = (a, b, k = 0.5) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) *
 function link(kind, a, b, from, to, bend = []) { return { kind, a, b, pts: [from, ...bend, to] }; }
 export const LINKS = (() => {
   const L = [];
-  const spireIn = at('spire', 20.5, ZH - 1), docksIn = at('docks', 20.5, 1), yardIn = at('yard', 1, 14.5), worksIn = at('works', ZW - 1, 14.5);
-  for (const c of ROAD_COLS) { // north and south ends of the two north-south promenades
-    const n = at('city', c + 1.5, 1), s = at('city', c + 1.5, CH - 1);
-    L.push(link('walk', 'city', 'spire', n, spireIn, [[n[0], n[1] - 3], mid([n[0], n[1] - 4], [spireIn[0], spireIn[1] + 3]), [spireIn[0], spireIn[1] + 2]]));
-    L.push(link('walk', 'city', 'docks', s, docksIn, [[s[0], s[1] + 3], mid([s[0], s[1] + 4], [docksIn[0], docksIn[1] - 3]), [docksIn[0], docksIn[1] - 2]]));
-  }
-  for (const r of ROAD_ROWS) { // west and east ends of the three east-west promenades
-    const w = at('city', 1, r + 1.5), e = at('city', CW - 1, r + 1.5);
-    L.push(link('walk', 'city', 'works', w, worksIn, [[w[0] - 3, w[1]], mid([w[0] - 4, w[1]], [worksIn[0] + 3, worksIn[1]]), [worksIn[0] + 2, worksIn[1]]]));
-    L.push(link('walk', 'city', 'yard', e, yardIn, [[e[0] + 3, e[1]], mid([e[0] + 4, e[1]], [yardIn[0] - 3, yardIn[1]]), [yardIn[0] - 2, yardIn[1]]]));
+  // the ways out of the city, one per side (world/edges.js), each to its zone's one path
+  const SIZE = { city: [CW, CH], spire: [ZW, ZH], docks: [ZW, ZH], works: [ZW, ZH], yard: [ZW, ZH] };
+  const endAt = (e) => { const [w, h] = SIZE[e.map], m = (e.span[0] + e.span[1]) / 2 + 0.5;
+    return at(e.map, e.side === 'west' ? 1 : e.side === 'east' ? w - 1 : m, e.side === 'north' ? 1 : e.side === 'south' ? h - 1 : m); };
+  const OUT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] };
+  for (const wk of WALKS.filter(w => w.a.map === 'city')) {
+    const s0 = endAt(wk.a), s1 = endAt(wk.b), o = OUT[wk.a.side];
+    L.push(link('walk', 'city', wk.b.map, s0, s1, [[s0[0] + 3 * o[0], s0[1] + 3 * o[1]], mid([s0[0] + 4 * o[0], s0[1] + 4 * o[1]], [s1[0] - 3 * o[0], s1[1] - 3 * o[1]]), [s1[0] - 2 * o[0], s1[1] - 2 * o[1]]]));
   }
   // the quay runs off the Docks' east edge (zone-docks.js HARBOR_PARK, rows 12-14) onto the park's boardwalk
   const qa = at('docks', ZW - 1, 13.5), qb = at('park', 1, (WEST_GATE.y0 + WEST_GATE.y1) / 2 + 0.5);
   L.push(link('walk', 'docks', 'park', qa, qb, [[qa[0] + 3, qa[1]], mid([qa[0] + 4, qa[1] + 1], [qb[0] - 4, qb[1] - 1]), [qb[0] - 3, qb[1]]]));
   // the Harbor Park line
-  const ta = at('city', ROAD_COLS[1] + 0.5, CH - 1), tb = at('docks', DOCKS_LINE.x + 0.5, 1);
+  const ta = at('city', LINE.a.at + 0.5, CH - 1), tb = at('docks', DOCKS_LINE.x + 0.5, 1);
   L.push(link('tram', 'city', 'docks', ta, tb));
   const tc = at('docks', ZW - 1, DOCKS_LINE.y + 0.5), td = at('park', 1, GREEN.y1 + 0.5);
   L.push(link('tram', 'docks', 'park', tc, td, [[tc[0] + 4, tc[1]], mid([tc[0] + 5, tc[1]], [td[0] - 5, td[1]]), [td[0] - 4, td[1]]]));
