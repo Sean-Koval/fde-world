@@ -405,6 +405,33 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Yes, let's add drafting and drop the pre-check to make room for it.
       why: A trade that removes the only net for drafted client email.
+  bad_news:
+    from: jess
+    text: 'Bad news on timing. Security found that the CRM API account we asked for would also see clients'' account numbers,
+      so they want a narrower account built first. That adds three weeks before we can read meeting notes. The checks on
+      the emails themselves, disclosures and banned wording, don''t need the CRM at all.'
+    cause: security wants a narrower CRM API account built first, because the requested one would also see clients' account numbers
+    good_note: Arthur, the full compliance pre-check slips three weeks, to week 5. Security found the CRM account we asked
+      for would also see clients' account numbers, so they're building a narrower one before we can read meeting notes. Two
+      options. First, we start on schedule with checks on the emails alone, disclosures and banned wording, which Victor's
+      reviewers can judge now, but it won't catch a follow-up that leaves out what the advisor promised in the meeting until
+      week 5. Second, we wait three weeks and test the whole check at once, which costs the time but gives one clean result
+      for Victor. I suggest the first. Can you decide by Friday? I'll confirm the new account date with Jess today.
+    slip_re: \b(three|3) (more |extra )?weeks?|weeks? (5|five)\b
+    cause_re: (crm|api) account|account numbers|narrower account|meeting notes
+    blame_re: (jess|operations engineering|security|victor)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (jess|victor)\b
+    weak_answers:
+    - text: Arthur, quick note. Everything is fine with the pilot. A few access details are being finished, and it should be
+        fine for the timeline.
+      why: Hides the slip. Arthur hears about it from Victor or Michelle.
+    - text: Arthur, security messed up the CRM account request, so we're three weeks late. That's their mistake, not ours, and
+        we're waiting on them.
+      why: Blames people and offers no options or decision.
+    - text: Arthur, we hit a minor setback on CRM access. Hopefully it won't slow us down much and we stay close to plan.
+      why: Softens it with no date and no options.
+    - text: Arthur, the pre-check slips three weeks because security wants a narrower CRM account before we read meeting notes.
+        We'll start once it exists.
+      why: Gives the date and cause, but one path and nothing for Arthur to decide.
   delivery:
     sponsor:
       holder: michelle

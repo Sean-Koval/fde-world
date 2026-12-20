@@ -32,7 +32,7 @@ export const hintLeft = (sc, R) => hintTargets(sc, R).length;
 
 // Card fields the client writes; everything else in the round state is the server's.
 export const CARD_KEYS = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs',
-  'design', 'designBefore', 'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'exec', 'self',
+  'design', 'designBefore', 'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self',
   'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
 const clip = (v, n = 4000) => typeof v === 'string' ? v.slice(0, n) : v;
 function cleanCards(src) {

@@ -10,6 +10,7 @@ import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
+import { badScore } from './badnews.js';
 import { cleanRound } from './sense.js';
 import { isGuard } from './scoring.js';
 
@@ -102,10 +103,12 @@ const LINES = {
       pressure: ["You didn't quite answer what I asked."],
       people: ['And what stays with my people?'],
       jargon: ['Mostly clear, though you lost me on a word or two.'],
+      slip: ["That's the plan, but I still don't know the new date or what I'm choosing between."],
       _: ["Okay. I'll want more before I sign anything."],
     },
     weak: {
       jargon: ['I lost you at the acronyms. What does it actually change for us?'],
+      slip: ["So did the date move or not? I need to hear that from you straight."],
       empty: ['I came in for an answer.'],
       nonsense: ["I'm sorry, I didn't follow any of that. What does this change for us, and when?"],
       _: ["I didn't follow that. What does it change for us, and when?", 'That sounds expensive and vague.', "I still can't tell what this buys us."],
@@ -294,8 +297,10 @@ export function execReaction(sc, R0) {
   xs -= Math.max(0, jg.length - 1) * 0.5;
   const pressureOk = sc.pressure && sc.pressure.honest_answer ? covers(sc.pressure.honest_answer, x) : null;
   if (pressureOk !== null) xs += pressureOk ? 0.25 : -0.5;
-  const tone = jg.length >= 3 ? 'weak' : toneOf(xs, 3, 1.75);
-  const gap = jg.length > 1 ? 'jargon' : pressureOk === false ? 'pressure' : !/\d/.test(x) ? 'number' : !people ? 'people' : '_';
+  // The note on the slip (when a date moved before the explain-back) counts as much as the explanation.
+  const b = R.bad ? badScore(sc, R.bad.ans) : null; if (b) xs = (xs + b.score) / 2;
+  let tone = jg.length >= 3 ? 'weak' : toneOf(xs, 3, 1.75); if (b && b.score <= 2 && tone === 'good') tone = 'mixed';
+  const gap = jg.length > 1 ? 'jargon' : b && b.score <= 2.5 ? 'slip' : pressureOk === false ? 'pressure' : !/\d/.test(x) ? 'number' : !people ? 'people' : '_';
   return out('exec', tone, tone === 'good' ? pickOf(LINES.exec.good, seed) : lineFor('exec', tone, gap, seed, sc));
 }
 

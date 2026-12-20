@@ -441,6 +441,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Of course, let's add the restart runbook now since it's the most common fix.
       why: Caves because it's common, with the same service account that locked 1,100 cells.
+  bad_news:
+    from: nikhil
+    text: 'Bad news on timing. Security says the alarm feed touches the core, so the read-only service account has to go to
+      the security architecture board, and it only meets once a month. The live alarm feed for transport and radio arrives
+      four weeks late. The archived exports for the 60 past storms are already approved, and the radio-only feed doesn''t touch
+      the core, so it could clear in about a week.'
+    cause: the alarm feed touches the core network, so its read-only service account needs the monthly security architecture board
+    good_note: Renata, live alarms for the first slice arrive four weeks late. The alarm feed touches the core network, so its
+      read-only service account has to go to the security architecture board, which meets monthly. Two options. First, we keep
+      working on the 60 past storms, whose exports are already approved, so the replay test still finishes on time, but nothing
+      runs on a live incident for four more weeks. Second, we start live on the radio-only feed, which doesn't touch the core
+      and could clear in about a week, but transport faults, where the long outages start, wait for the board. I suggest
+      doing both, replay now and radio live as soon as it clears. Can you approve that by Friday? I'll get Nikhil's request
+      onto the board's next agenda today.
+    slip_re: \b(four|4) (more |extra )?weeks?|\b(a|one|1) (more |extra )?month\b
+    cause_re: security (architecture )?(board|review)|service account|touch(es)? the core|core network|(alarm|live) feed
+    blame_re: (nikhil|the platform team|security|lars|the board)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (nikhil|lars)\b
+    weak_answers:
+    - text: Renata, all good here. The integration work is moving and we're still on schedule for the first slice, no need to
+        worry.
+      why: Hides the slip. Renata finds out at the CEO's staff meeting.
+    - text: Renata, security dropped the ball on the service account, so live alarms are four weeks late. That's their mess, not
+        ours. We'll go when they get to it.
+      why: Blames people and offers no options or decision.
+    - text: Renata, there are some delays on the data access side. Hopefully it's a minor bump and we can make the time up
+        later in the pilot.
+      why: Softens it with no date and no options.
+    - text: Renata, live alarms come four weeks later than planned, since the read-only account has to get the security
+        architecture board's approval first. We'll wait for it.
+      why: Gives the date and cause, but one path and nothing for Renata to decide.
   delivery:
     sponsor:
       holder: renata

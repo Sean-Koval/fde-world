@@ -377,6 +377,35 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Yes, add the fraud disputes and drop the deadline engine to make room.
       why: A trade, but fraud isn't where the delay is, and dropping deadlines risks missed provisional credits.
+  bad_news:
+    from: lukas
+    text: 'Bad news on timing. The data governance review now wants the PCI team to check how we mask card numbers before
+      any dispute history leaves production, so the masked sandbox copy lands two weeks late, in week 5 instead of week 3.
+      Andre says his analysts could log the missing evidence on new merchant disputes by hand from Monday, about 150 a week.'
+    cause: the data governance review added a PCI check of the card-number masking before dispute history can leave production
+    good_note: Samuel, the shadow test of the evidence checklist slips two weeks, from week 3 to week 5. The data governance
+      review added a PCI check of how card numbers are masked, and no dispute history can leave production until it passes.
+      Two options. First, we wait and run the test on two weeks of past disputes in week 5, which shows how many of the cases
+      that bounced the checklist would have caught; the cost is two weeks with nothing to show you. Second, we start Monday on
+      new merchant disputes that Andre's analysts log by hand, about 150 a week, but that takes their time during a busy month
+      and a few hundred live cases can't show the 90% catch rate on past bounces. I suggest the first. Can you decide by
+      Thursday? I'll ask Lukas for a firm review date today.
+    slip_re: \b(two|2) (more |extra )?weeks?|weeks? (5|five)\b
+    cause_re: data governance|governance review|mask(ed|ing)? (card|of card)|\bPCI\b|card (numbers?|data)[^.]{0,30}(review|check|leave|leaving|production)
+    blame_re: (lukas|the platform team|governance|the pci team|ruth|compliance)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (lukas|ruth)\b
+    weak_answers:
+    - text: Samuel, quick update. Everything is on track. Some data paperwork is being sorted out with the platform team, nothing
+        to worry about, and I'll keep you posted.
+      why: Hides the slip. Samuel hears the date moved from someone else.
+    - text: Samuel, the governance people and the PCI team dragged their feet, so the shadow test is two weeks late. That's on
+        them, not us. We'll start when they finally clear it.
+      why: Blames people and offers no options or decision.
+    - text: Samuel, there's a slight delay getting the dispute data into the sandbox. Hopefully we can catch up and it won't
+        change much for the quarter.
+      why: Softens it with no date and no options.
+    - text: Samuel, the shadow test moves to week 5 because the data governance review added a PCI check on card masking. We'll
+        wait for it to clear.
+      why: Gives the date and cause, but one path and nothing for Samuel to decide.
   delivery:
     sponsor:
       holder: teresa

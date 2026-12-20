@@ -29,6 +29,7 @@ function secrets(sc) {
   for (const d of sc.delivery || []) add(d.text);
   walk(sc.samples); walk(sc.answer_key);
   if (sc.scope_push) { add(sc.scope_push.good_hold); add(sc.scope_push.why_not_now); }
+  if (sc.bad_news) { add(sc.bad_news.good_note); add(sc.bad_news.cause); walk(sc.bad_news.weak_answers); }
   for (const c of [sc.curveball, sc.curveball2]) if (c) { add(c.good_recovery); walk(c.weak_recoveries); }
   for (const x of sc.shifts || []) add(x.good_adjustment);
   if (sc.executive) walk(sc.executive.answer_what);
@@ -39,7 +40,7 @@ const hasKey = (o, keys, at = '') => { if (!o || typeof o !== 'object') return [
 let n = 0;
 for (const sc of S.list) {
   // Text the player is meant to see anyway (the brief, what people say, the news as told, the judge check numbers).
-  const open = JSON.stringify([sc.brief, sc.cast, sc.curveball && sc.curveball.text, sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text,
+  const open = JSON.stringify([sc.brief, sc.cast, sc.curveball && sc.curveball.text, sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text, sc.bad_news && sc.bad_news.text,
     sc.executive && [sc.executive.opener, sc.executive.stance], sc.ship, (sc.shifts || []).map(x => x.text), sc.pressure && sc.pressure.push, publicPack(sc).judge]);
   const sec = secrets(sc).filter(t => !open.includes(JSON.stringify(t).slice(1, -1))); n += sec.length;
   for (const t of sec) if (pub.includes(t)) leaks.push(`${sc.id}: ${t.slice(0, 30)}`);

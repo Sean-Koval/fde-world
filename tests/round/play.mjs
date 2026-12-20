@@ -257,6 +257,16 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   check(kind === 'strong' ? !sam.tones.includes('weak') : sam.tones[0] === 'weak' && !sam.tones.includes('good'), `${sid} ${kind}: Sam's replies fit the answers (${sam.tones.join(',')})`);
   if (shots) { await sleep(900); await shot(page, `${shots}-7b-sam-replies`); }
   await dock(page, 0); await waitScr(page, 'exec');
+  if (sc.bad_news) {
+    // Bad news: a date slipped; the player writes the executive a note before the explain-back. Strong says it plainly; weak hides it.
+    await page.waitForSelector('#round #badAns', { timeout: 5000 });
+    const lt = await page.evaluate(() => document.querySelector('#round .letter').innerText);
+    check(lt.includes(sc.bad_news.text.slice(0, 40)), `${sid} ${kind}: the bad news letter shows the slip`);
+    await click(page, '#badSend'); await sleep(50);
+    check(!!(await page.$('#round #baderr .err')) && !(await R(page)).bad, `${sid} ${kind}: an empty note is refused`);
+    await click(page, `[data-bfill="${kind}"]`); await click(page, '#badSend');
+    await page.waitForFunction(() => !!window.__round.R.bad && !document.querySelector('#round #badAns') && !!document.querySelector('#round #smS, #round #smW'), { timeout: 5000 });
+  }
   await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
   if (shots) await shot(page, `${shots}-8-exec`);
   if (kind === 'weak') { const n = await page.evaluate(() => document.querySelectorAll('#round mark.jg').length); check(n >= 3, `${sid} weak: jargon highlighted in the explanation (${n})`); }
@@ -278,6 +288,10 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   if (sc.delivery && sc.delivery.length) {
     const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });
     check(/You asked about [0-4] of 4/.test(dl) && (kind !== 'strong' || claude || /about 1 of 4/.test(dl)), `${sid} ${kind}: debrief lists delivery questions (${dl.slice(-22)})`);
+    if (sc.bad_news) {
+      const bk = await page.evaluate(() => { const e = document.querySelector('#round [data-bad]'); return e ? { t: e.innerText, ok: !!e.querySelector('.k.ok') } : null; });
+      check(!!bk && bk.ok === (kind === 'strong') && bk.t.includes('What a 4 says'), `${sid} ${kind}: debrief shows the bad news note (${bk ? bk.t.split('\n')[0] : 'missing'})`);
+    }
     if (sc.scope_push) {
       const pk = await page.evaluate(() => { const e = document.querySelector('#round [data-push]'); return e ? { t: e.innerText, ok: !!e.querySelector('.k.ok') } : null; });
       check(!!pk && pk.ok === (kind === 'strong') && pk.t.includes('What a 4 says back'), `${sid} ${kind}: debrief shows the scope push (${pk ? pk.t.split('\n')[0] : 'missing'})`);

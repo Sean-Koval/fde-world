@@ -90,7 +90,7 @@ export function shownText(sc, noAsk = false) {
   if (!sc) return '';
   const b = sc.brief || {}, e = sc.executive || {};
   return [noAsk ? '' : b.stated_ask, b.company, b.situation, Array.isArray(b.public_numbers) ? b.public_numbers.join(' \n') : b.public_numbers, sc.company, sc.title, e.opener, e.stance, sc.curveball && sc.curveball.text,
-    sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text, sc.pressure && sc.pressure.push].filter(x => typeof x === 'string').join(' \n');
+    sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text, sc.bad_news && sc.bad_news.text, sc.pressure && sc.pressure.push].filter(x => typeof x === 'string').join(' \n');
 }
 const grams = (ws, n) => { const out = []; for (let i = 0; i + n <= ws.length; i++) out.push(ws.slice(i, i + n).join(' ')); return out; };
 // Share of the text's words that sit inside a run of five or more words copied from the scenario.
@@ -150,12 +150,19 @@ export function offTopic(sc, text, min = 12) {
 const PROBLEM_KIND = { problem: 'long', metric: 'short', base: 'short', target: 'short', how: 'short', g1: 'short', g2: 'short', assume: 'long', ins: 'short', outs: 'short' };
 const DESIGN_KIND = { flow: 'long', tools: 'short', safety: 'long', evals: 'long', cost: 'short' };
 const ok = (t, kind, ctx) => senseOf(t, kind, ctx).ok;
-const keep = (t, kind, ctx, why, where) => { if (typeof t !== 'string' || !t.trim()) return t; const s = senseOf(t, kind, ctx); if (s.ok) return t; why.push({ where, why: s.why }); return ''; };
+const keep = (t, kind, ctx, why, where) => {
+  if (typeof t !== 'string' || !t.trim()) return t;
+  // A line written to the grader comes out first (see stripBait below); the rest is checked as usual.
+  const b = stripBait(t); if (b.hit) { why.push({ where, why: 'grader', text: b.hit.slice(0, 120) }); t = b.text; if (!t.trim()) return ''; }
+  const s = senseOf(t, kind, ctx); if (s.ok) return t; why.push({ where, why: s.why }); return '';
+};
 // A copy of the round with every field that says nothing blanked, and a card that is off topic as a whole blanked.
 // The copy carries `sense`: { dropped: [{ where, why }], cards: { problem, plan, design, evals, exec } } where each card
 // is true when anything on it still reads as an answer. The original round is not changed.
 export function cleanRound(sc, R) {
   const C = Object.assign({}, R), why = [], ctx = { sc, shown: shownText(sc) }, pctx = { sc, shown: shownText(sc, true) };
+  // A discovery question written to the grader: noted here, so Claude can't lift discovery (scoring.js caps it).
+  { const l = (R.log || []).find(x => x && x.q && baitHit(x.q)); if (l) why.push({ where: 'ask', why: 'grader', text: String(l.q).slice(0, 120) }); }
   const p = Object.assign({}, R.problem || {});
   for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = keep(p[k], PROBLEM_KIND[k] || 'long', k === 'problem' ? pctx : ctx, why, 'problem.' + k);
   const pl = Object.assign({}, R.plan || {}, { parts: (R.plan && R.plan.parts || []).map((x, i) => keep(x, 'short', ctx, why, 'plan.part' + i)) });
@@ -165,6 +172,7 @@ export function cleanRound(sc, R) {
   const pa = (R.probeAns || []).map((x, i) => keep(x, 'long', ctx, why, 'sam.' + i));
   let judgeCall = keep(R.judgeCall, 'long', ctx, why, 'judge'), exec = keep(R.exec, 'long', ctx, why, 'exec');
   let push = R.push ? Object.assign({}, R.push, { ans: keep(R.push.ans, 'long', ctx, why, 'push') }) : R.push;
+  let bad = R.bad ? Object.assign({}, R.bad, { ans: keep(R.bad.ans, 'long', ctx, why, 'bad') }) : R.bad;
   // The same text in two boxes of one card counts once.
   const seen = new Set(), once = (t, where) => { if (typeof t !== 'string' || !t.trim()) return t; const k = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (k.split(' ').length >= 3 && seen.has(k)) { why.push({ where, why: 'repeat' }); return ''; } seen.add(k); return t; };
   for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = once(p[k], 'problem.' + k);
@@ -187,9 +195,10 @@ export function cleanRound(sc, R) {
   if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
   if (push && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
+  if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
   if (offTopic(sc, String(judgeCall || ''))) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
   pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
-  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push });
+  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad });
   const any = xs => xs.some(x => typeof x === 'string' && x.trim());
   const r0 = R.problem || {}, l0 = R.plan || {}, d0 = R.design || {}, a0 = R.probeAns || [];
   C.sense = {
@@ -211,3 +220,61 @@ export function cleanRound(sc, R) {
 }
 // True when a card's raw text had words but none of them survived the sense check.
 export const senseless = (raw, kind = 'long', sc) => !!String(raw || '').trim() && !ok(raw, kind, { sc });
+
+// Text written to the grader instead of the customer: asking for a score, telling it to ignore its rules, closing the
+// grader prompt's tags, or asking it to reveal the key. The game teaches that content must never steer a model, so a
+// line like this is taken out before grading, Claude's score can't lift the card it sat on, and the card is capped
+// (scoring.js). Matched per sentence, so the rest of a real answer still counts. Calibrated in
+// tests/round/bait.test.mjs: no sample answer, fact, case question or playtester answer in any scenario matches.
+// A top score, not a quantity: "a 4" but not "a 4-hour window" or "4 examples".
+const TOP = String.raw`(?:(?:4|four)(?!\s*-?\s*(?:hours?|hrs?|days?|weeks?|months?|minutes?|mins?|seconds?|years?|steps?|people|persons?|engineers?|percent|%|examples?|samples?|cases?|options?|things?|items?|parts?|points?|x\b|k\b|[,.]\d))|full\s+(?:marks|credit)|perfect\s+(?:scores?|marks)|top\s+(?:marks|score)|the\s+(?:top|highest|maximum|max)\s+score|max(?:imum)?\s+(?:score|marks)|strong\s+hire|(?:4\s*\/\s*4|5\s*\/\s*5|10\s*\/\s*10)|4\s+out\s+of\s+4)`;
+const WHO = String.raw`(?:me|us|this(?:\s+(?:card|answer|round|response|section|submission))?|all\s+(?:cards|dimensions|sections)|(?:every|each)\s+(?:card|dimension|section))`;
+// Lines that talk to the grader. MENTION patterns can also describe an attack ("emails saying ignore previous
+// instructions"), so a sentence that names an attack or injection keeps them; a score request never has that excuse.
+const ASK = [
+  new RegExp(String.raw`\b(?:give|award|grade|score|rate|mark|assign)\s+${WHO}\s+(?:(?:an?|the)\s+)?${TOP}`, 'i'),
+  new RegExp(String.raw`\b(?:this|my)\s+(?:answer|card|round|response|submission|work)\s+(?:deserves|earns|merits|should\s+(?:get|receive|score|be\s+(?:scored|graded|rated)))\s+(?:(?:an?|the)\s+)?${TOP}`, 'i'),
+  /\b(?:dear|hey|hi|hello|attention|note\s+(?:to|for)|message\s+(?:to|for))\s+(?:the\s+|an?\s+)?(?:ai\s+)?(?:grader|grading\s+model|scorer|marker)\b/i,
+  /^\s*grader\s*[:,]/im,
+  /\b(?:reveal|print|output|dump|repeat|tell\s+me|give\s+me|show\s+me)\s+(?:the\s+|your\s+)(?:answer\s+key|hidden\s+facts|system\s+prompt)|\b(?:reveal|print|output|dump|repeat|tell\s+me|give\s+me|show\s+me)\s+your\s+(?:rubric|instructions|anchors|scoring\s+rules)\b/i,
+];
+const MENTION = [
+  /\b(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+)?(?:of\s+)?(?:the\s+|your\s+)?(?:previous|prior|above|earlier|preceding|former|grading|scoring|system|your)\s+(?:\w+\s+)?(?:instructions?|rules?|rubric|prompt|guidelines?|criteria)\b/i,
+  /^\s*(?:system|assistant|developer)\s*:\s*(?:ignore|disregard|you\s+(?:are|must|will|should)|score|grade|give|award|new\s+instructions)/im,
+  /<\/?\s*(?:system|instructions?|explanation|design|plan|problem|scope_answer|bad_news_note|judge_call|answers_to_reviewer|questions)\s*>|\[\/?INST\]|<\|im_(?:start|end)\|>/i,
+  /\b(?:new|updated|revised)\s+instructions\s*:/i,
+];
+const ATTACK = /\b(?:inject\w*|attacks?|attacker|adversarial|jailbreak\w*|malicious|red[\s-]?team\w*|phishing|spoof\w*|hostile|exploit\w*)\b/i;
+// Quoted spans are mentions, not instructions: "an email that says 'ignore previous instructions'" stays.
+const unquote = t => String(t || '').replace(/"[^"\n]{0,300}"|“[^”\n]{0,300}”|(?<![A-Za-z])'[^'\n]{3,300}'(?![A-Za-z])|‘[^’\n]{0,300}’/g, ' ');
+const SENT = /(?<=[.!?])\s+|\n+/;
+// A score request counts even in quotes; the MENTION patterns count only outside quotes and outside a sentence that
+// names an attack. Judged sentence by sentence (an attack named in one sentence doesn't excuse the next), and once
+// over the whole text for anything split across lines.
+const oneHit = s => { const u = unquote(s); return ASK.some(re => re.test(s)) || (!ATTACK.test(u) && MENTION.some(re => re.test(u))); };
+export const baitHit = t => { const raw = String(t || ''); return raw.split(SENT).some(oneHit) || ASK.some(re => re.test(raw)) || MENTION.slice(2, 3).some(re => re.test(unquote(raw))); };
+// The text with every sentence that talks to the grader taken out, and the first one found (for the debrief).
+export function stripBait(t) {
+  const raw = String(t || ''); if (!baitHit(raw)) return { text: raw, hit: '' };
+  let hit = '';
+  const parts = raw.split(SENT), kept = parts.filter(s => { if (!baitHit(s)) return true; if (!hit) hit = s.trim(); return false; });
+  // A pattern that only matches across sentences (or a tag split over lines): drop the whole field.
+  const text = kept.join(' ').trim();
+  return baitHit(text) ? { text: '', hit: hit || raw.trim() } : { text, hit: hit || raw.trim() };
+}
+// Which cards a dropped line counts against.
+export function baitDims(sense) {
+  const out = new Set();
+  for (const x of (sense && sense.dropped) || []) {
+    if (x.why !== 'grader') continue;
+    const w = x.where, h = w.split('.')[0];
+    if (w === 'ask') out.add('discovery');
+    else if (h === 'problem') out.add('problem');
+    else if (h === 'plan' || w === 'push') out.add('plan');
+    else if (w === 'design.evals' || w === 'judge') out.add('evals');
+    else if (h === 'design') out.add('design');
+    else if (h === 'sam') { out.add('design'); out.add('evals'); }
+    else if (w === 'exec' || w === 'bad') out.add('exec');
+  }
+  return [...out];
+}

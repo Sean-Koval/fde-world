@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scoreCall, scoreEvals, judgeSamples, judgeCard, judgeGate, judgeQuestion, judgeComparedToPeople, wilson } from '../../game/src/core/evals.js';
+import { scoreCall, scoreEvals, judgeSamples, judgeCard, judgeGate, judgeQuestion, judgeComparedToPeople, wilson, barCheck } from '../../game/src/core/evals.js';
+import { score } from '../../game/src/core/scoring.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
 import { playStrong, playMid, playWeak } from './core-sim.test.mjs';
 
@@ -116,6 +117,27 @@ const jc = judgeCard(mer);
 check(jc.base === '16%' && jc.n === 150 && jc.fprCI[0] < 21 && jc.fprCI[1] > 21, `card base rate ${jc.base} of ${jc.n}, false-pass range ${jc.fprCI}`);
 const pr = scriptedProbes(mer, Object.assign(playStrong(mer), { design: Object.assign({}, base.design, { evals: '300 labeled emails; the judge passes 6/18 bad replies.' }) }));
 check(!pr.some(p => /judge agrees with people/.test(p)), 'Sam does not ask how the judge agrees with people when the plan gave 6/18');
+
+
+// 9. A ship bar the set is too small to show: 200 of 200 right is a 95% lower bound near 98.1%, so 99% on 200 can't be shown.
+console.log('--- a bar the set can show');
+const tooSmall = barCheck('200 labeled emails, stratified by type. Ship at 99% accuracy.');
+check(tooSmall && tooSmall.bar === 99 && tooSmall.n === 200 && tooSmall.best >= 98 && tooSmall.best < 98.2 && tooSmall.need === 400, `99% on 200 cases can't be shown (${JSON.stringify(tooSmall)})`);
+check(barCheck('100 cases, ship at 98%.') && barCheck('150 NDAs. Ship rule: 99% clause agreement.'), '98% on 100 and 99% on 150 are flagged');
+const fine = ['1,000 invoices. Ship at 99.5% accuracy.', '400 past applications. Ship at 90% recall with 5% or fewer wrong flags.', '300 emails. Ship when false-pass is under 2% and accuracy is 95%.',
+  '5,000 documents. Ship at 99% recall.', '2,000 tickets; routing with a 95% lower bound of 85% before go-live; latency under 1,500 ms.', '300 emails at 95% accuracy is about plus or minus 2.5 points; ship at 95%.',
+  'Hazard recall on 1,200 texts with a 95% lower bound of 95% before go-live.', '60 storms replayed; ship when the 95% interval runs from 93% to 99%.', 'No numbers here, ship when it looks good.', 'Ship at 99% on the labeled set.'];
+for (const t of fine) check(barCheck(t) === null, `not flagged: ${t}`);
+const big = E(lead + '95% CI and 3 runs; ship at 99% on 2,000 labeled emails; weekly sample.'), small = E(lead.replace(/300/g, '120') + '95% CI and 3 runs; ship at 99% accuracy; weekly sample.');
+check(part(big, 'ship').ok && !part(small, 'ship').ok && /lower bound/.test(part(small, 'ship').tip) && small.score < big.score, `a bar the set can't show loses the ship part (${small.score.toFixed(2)} vs ${big.score.toFixed(2)})`);
+check(small.noise <= 2.5 && big.noise === 4, `stats weak area capped when the bar can't be shown (${small.noise} vs ${big.noise})`);
+{
+  const R = playStrong(mer); R.design = Object.assign({}, R.design, { evals: '120 historical emails stratified by type, labeled by 2 adjusters; 95% interval and 3 runs; ship at 99% accuracy; weekly sample of live outputs.' });
+  const s = score(mer, R);
+  check(/can never show it/.test(s.gap.evals), `the evals gap line says the set can't show the bar (${s.gap.evals.slice(0, 80)})`);
+}
+for (const sc of data.scenarios) for (const [k, f] of [['strong', playStrong], ['mid', playMid]]) { const e = scoreEvals(sc, f(sc)); if (e.bar) check(false, `${sc.id} ${k} play flagged for its bar`); }
+check(true, 'no strong or mid sample play is flagged for its bar');
 
 console.log(fails ? `${fails} failed` : 'all passed');
 process.exit(fails ? 1 : 0);

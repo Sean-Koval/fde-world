@@ -415,6 +415,33 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Absolutely, the notes look the same everywhere, so we'll include every terminal now.
       why: Caves on the assumption that every terminal's notes look like the five you labeled.
+  bad_news:
+    from: marcus
+    text: 'Bad news on timing. Peak season hit, and both desk leads who were labeling the 1,500 past exception notes are
+      covering the dock until the 15th. The labeling won''t be done for two more weeks. The 600 they finished cover only
+      the three most common note types, not damage or refused deliveries.'
+    cause: peak season pulled both desk leads onto the dock, and they were labeling the past notes the test runs on
+    good_note: Russ, the first results at the five terminals slip two weeks, to week 6. Peak season pulled both desk leads
+      onto the dock, and they were labeling the 1,500 past notes we test against. Two options. We wait, and you get the full
+      check, damage and refused deliveries included, in week 6. Or we start next week on the 600 notes already labeled, for
+      the three most common types only, with the desk still making every call; that gets the shipper something sooner, but
+      damage cases aren't covered until week 6. I suggest the second, since the account review is close. Can you pick by
+      Thursday? I'll set the new date with Marcus today.
+    slip_re: \b(two|2) (more |extra )?weeks?|weeks? (6|six)\b|\b(six|6) weeks|the 15th
+    cause_re: desk leads?|peak( season)?|labell?(ing|ed|ers?)|(on|covering|cover) the (dock|floor)
+    blame_re: (marcus|the desk|desk leads?)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of marcus\b
+    weak_answers:
+    - text: Russ, all good on our side. Labeling is moving along and we're still on schedule for the shipper.
+      why: Hides the slip. Russ finds out at the account review.
+    - text: Russ, Marcus's desk leads dropped the ball on labeling, so we're two weeks late. That's on his team; we did our
+        part.
+      why: Blames people and offers no options or decision.
+    - text: Russ, small delay on the labeling side because of peak season. Hopefully we can make it up and it won't be a big
+        deal for the shipper.
+      why: Softens it with no date and no options.
+    - text: Russ, the first results slip two weeks because the desk leads are covering peak season instead of labeling.
+        We'll let you know when it's back on.
+      why: Gives the date and cause, but one path and nothing for Russ to decide.
   delivery:
     sponsor:
       holder: brenda

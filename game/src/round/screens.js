@@ -19,6 +19,7 @@ import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
 import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
+import { badOn, badLabel } from '../core/badnews.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -609,11 +610,33 @@ export function scrExec(C) {
   $('#xa', C.main).oninput = e => { R.exec = e.target.value; C.save(); up(); };
   const s = C.sc.samples && $('#smS', C.main); if (s) s.onclick = () => { R.exec = sc.samples.exec; C.render(); };
   const w = $('#smW', C.main); if (w) w.onclick = () => { R.exec = 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.'; C.render(); };
+  // Bad news lands first: the explain-back waits until the player has written the executive a note about the slip.
+  if (badOn(sc) && !R.bad) { C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); if (!C.overlayEl) showBad(C); return; }
   if (C.typeExec) { C.typeExec = false; C.speaker('exec', 'talk'); typeOut($('#say', C.main), ex.opener, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('exec', 'idle')); }
   C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); up();
 }
+// Bad news: a date slipped (a review ran long, people were pulled away). Someone on the customer's side says so, and
+// the player writes the executive a short note before the explain-back (core/badnews.js). Not dismissable.
+export function showBad(C) {
+  const bn = C.sc.bad_news, p = person(C.sc, bn.from), ex = C.sc.executive, R = C.R, t0 = Date.now(); sfx('alert'); C.speaker(bn.from, 'new_fact');
+  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about the timeline" style="max-width:560px">
+    <div class="tag">Before you meet ${esc(firstName(ex.name))}</div><div class="from">${C.portraitImg(bn.from, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
+    <p style="font-size:16px;margin:6px 0 10px">${esc(bn.text)}</p>
+    <label class="l" for="badAns">Write ${esc(firstName(ex.name))} a short note about it</label><textarea id="badAns" rows="5" placeholder="What ${esc(firstName(ex.name))} needs to know, and what you need from them"></textarea>
+    <div id="baderr"></div>${SET.testing ? '<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span><button class="btn ghost sm" data-bfill="strong">Fill strong</button><button class="btn ghost sm" data-bfill="weak">Fill weak</button></div>' : ''}
+    <div class="row" style="margin-top:10px"><button class="btn" id="badSend">Send the note</button></div></div>`, ov => {
+    const ta = $('#badAns', ov);
+    $$('[data-bfill]', ov).forEach(b => b.onclick = () => { ta.value = b.dataset.bfill === 'strong' ? bn.good_note : bn.weak_answers[0].text; });
+    $('#badSend', ov).onclick = () => {
+      const a = ta.value.trim();
+      if (words(a) < 3) { $('#baderr', ov).innerHTML = `<p class="err" role="alert">Write ${esc(firstName(ex.name))} at least a sentence.</p>`; try { ta.focus(); } catch (e) { /* ignore */ } return; }
+      R.bad = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; C.save(); C.closeOverlay(); C.speaker(bn.from, 'idle'); sfx('paper'); C.render();
+    };
+    try { ta.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  });
+}
 async function finishExec(C) {
-  const R = C.R, n = words(R.exec); if (!n || n > 120 || C.execBeat || C.execBusy) return;
+  const R = C.R, n = words(R.exec); if ((badOn(C.sc) && !R.bad) || !n || n > 120 || C.execBeat || C.execBusy) return;
   C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { C.execBusy = false; }
   if (C.R !== R) return;
   R.locks.exec = R.act; sfx('paper');
@@ -714,8 +737,8 @@ export function scrDebrief(C) {
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     h += deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
-    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push;
-    if (fired.length || c2r || pr) h += `<h2>Mid-round changes</h2>` + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
+    const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push, br = r.bad && sc.bad_news && R.bad;
+    if (fired.length || c2r || pr || br) h += `<h2>Mid-round changes</h2>` + (br ? `<div class="miss" data-bad><div class="k${r.bad.score >= 3.5 ? ' ok' : ''}">${esc(badLabel(r.bad))} · ${esc(firstName(person(sc, sc.bad_news.from).name))} said a date slipped</div>${esc(sc.bad_news.text)}<div class="mute">Your note to ${esc(firstName(sc.executive.name))}: “${esc(R.bad.ans)}”</div><div class="mute">What a 4 says: ${esc(sc.bad_news.good_note)}</div></div>` : '') + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
   }
   if (rev >= 3) {
