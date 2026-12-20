@@ -17,6 +17,18 @@ const FACE = {
 };
 const SNOW = '#f4f6fa';
 
+// Puddles: on flat gravel (ballast) away from walls and rails, a few per map, always in the same places.
+export function puddlesOf(t) {
+  const out = [];
+  for (let y = 1; y < t.H - 1; y++) for (let x = 1; x < t.W - 1; x++) {
+    const h = hash2(x * 17 + 3, y * 29 + 1);
+    if (h % 13 || t.style[y][x] !== 'ballast' || t.kind[y][x] !== 'walk') continue;
+    if ([[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => t.kind[y + dy][x + dx] !== 'walk' || t.level[y + dy][x + dx] !== t.level[y][x])) continue;
+    out.push({ x: x * T + 1 + h % 3, y: y * T + 4 + (h >> 4) % 4, w: 12 + (h >> 7) % 3, h: 6 });
+  }
+  return out;
+}
+
 export function drawTerrain(z, t, { id }) {
   const season = currentSeason(), key = `terrain_${id}_${season}`;
   if (!z.textures.exists(key)) z.textures.addCanvas(key, paint(t, season));
@@ -35,9 +47,14 @@ function paint(t, season) {
   // ground dressing first
   for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) {
     const X = O + x * T, Y = y * T, s = st(x, y), k = kd(x, y), h = hash2(x, y);
-    if (s === 'ballast') {                                  // grey-brown ballast over the sandy path tile
+    if (s === 'ballast' || s === 'siding' || s === 'stock' || s === 'sleepers' || s === 'tower') { // grey-brown ballast over the sandy path tile
       px(winter ? 'rgba(244,246,250,0.35)' : 'rgba(96,92,96,0.38)', X, Y, T, T);
       for (let i = 0; i < 7; i++) { const r = hash2(x * 7 + i, y * 13 - i); px(i % 2 ? '#4a4850' : '#a8a2a0', X + r % 15, Y + (r >> 4) % 15, 1, 1); }
+      if (!winter && s === 'ballast' && h % 6 === 0) {     // weeds coming up through it
+        const wx = X + 2 + (h >> 3) % 10, wy = Y + 4 + (h >> 6) % 8;
+        px(fall ? '#8a7a3a' : '#4f7a3a', wx, wy, 1, 3); px(fall ? '#a08a42' : '#6a9a48', wx + 1, wy - 1, 1, 4); px(fall ? '#8a7a3a' : '#4f7a3a', wx + 2, wy + 1, 1, 2);
+      }
+      if (s === 'ballast' && h % 13 === 5) { px('rgba(20,18,24,0.28)', X + 3 + h % 6, Y + 6, 6, 3); px('rgba(20,18,24,0.18)', X + 2 + h % 6, Y + 7, 8, 1); } // oil stain
     } else if (s === 'gravel') {
       for (let i = 0; i < 5; i++) { const r = hash2(x * 5 + i, y * 11 + i); px(i % 2 ? 'rgba(80,70,60,0.5)' : 'rgba(255,250,235,0.6)', X + r % 15, Y + (r >> 4) % 15, 1, 1); }
     } else if (s === 'pad') {                               // the test pad: poured concrete, hatched safety lines at its edges
@@ -58,8 +75,11 @@ function paint(t, season) {
       px('#3b3d4c', X + 7, Y, 2, T); for (let yy = 0; yy < T; yy += 3) px('rgba(180,182,196,0.7)', X + 3, Y + yy, 10, 1);
     } else if (k === 'water') {
       const stream = s === 'stream';
-      for (let i = 0; i < 2; i++) { const r = hash2(x + i * 9, y * 3); px('rgba(255,255,255,0.35)', X + (r % 10) + 2, Y + ((r >> 4) % 12) + 2, stream ? 2 : 4, 1); }
       const edge = (nx, ny) => t.inside(nx, ny) && kd(nx, ny) !== 'water';
+      {                                                     // deeper away from the banks (the current: world/water-fx.js)
+        const a = edge(x - 1, y) ? 4 : 0, b = edge(x + 1, y) ? 4 : 0, c2 = edge(x, y - 1) ? 4 : 0, d = edge(x, y + 1) ? 4 : 0;
+        px(stream ? 'rgba(20,60,110,0.2)' : 'rgba(40,60,70,0.25)', X + a, Y + c2, T - a - b, T - c2 - d);
+      }
       if (edge(x, y - 1)) { px('#6e6a5e', X, Y, T, 3); px('#a8a296', X, Y, T, 1); }
       if (edge(x, y + 1)) { px('#8c8676', X, Y + T - 3, T, 3); px('#5a564c', X, Y + T - 1, T, 1); }
       if (edge(x - 1, y)) { px('#8c8676', X, Y, 2, T); }
@@ -69,6 +89,14 @@ function paint(t, season) {
       px('#0b0c14', X + 2, Y + 3, 12, 11); px('#a8432f', X + 3, Y + 4, 10, 9); px('#d0604a', X + 3, Y + 4, 10, 2);
       px('#f2c14e', X + 4, Y + 8, 3, 2); px('#f2c14e', X + 9, Y + 8, 3, 2);
     }
+  }
+
+  for (const p of puddlesOf(t)) {                          // puddles on the gravel (their glints move: world/water-fx.js)
+    const X = O + p.x, Y = p.y, wet = 'rgba(58,52,48,0.45)';
+    px(wet, X + 1, Y - 1, p.w - 2, p.h + 2); px(wet, X - 1, Y + 1, p.w + 2, p.h - 2);                 // damp gravel round it
+    px('#3c4a5e', X + 2, Y, p.w - 4, p.h); px('#3c4a5e', X, Y + 1, p.w, p.h - 2);                     // the water, rounded
+    px('#6f8fb4', X + 2, Y + 1, p.w - 4, p.h - 2); px('#8fb0d4', X + 1, Y + 2, p.w - 2, p.h - 4);     // the sky in it
+    px('#a9c6e4', X + 3, Y + p.h - 3, p.w - 7, 1); px('#2b3646', X + 2, Y + 1, p.w - 4, 1);           // light far side, shade near the edge
   }
 
   // faces: a retaining wall or bank on every face tile, carried on past the east and west edges

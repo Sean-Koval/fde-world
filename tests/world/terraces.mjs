@@ -75,6 +75,20 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await place(10, 12);
   s = await hold('ArrowRight', 3000);
   check(s.x <= 12 && s.level === 2, `the knoll's edge stops you walking east off it (x ${s.x})`);
+  // the signal mast: its plinth stops you where it's drawn, and you walk behind its pole on the row above
+  await place(11, 8);
+  s = await hold('ArrowRight', 3000);
+  check(s.px <= 13 * T - 2, `walking east along the platform, the signal mast's plinth stops you at its edge (x ${s.px.toFixed(0)})`);
+  await place(11, 7);
+  s = await hold('ArrowRight', 4000, q => q.x >= 16);
+  check(s.x >= 15, `on the row above, you walk on past the mast, behind its pole (reached x ${s.x})`);
+  // the siding: a parked wagon stops you, and you walk round it on the ballast
+  await place(16, 4);
+  s = await hold('ArrowRight', 3000);
+  check(s.px <= 18 * T - 2, `walking east along the siding, the parked boxcar stops you (x ${s.px.toFixed(0)})`);
+  await place(16, 5);
+  s = await hold('ArrowRight', 4000, q => q.x >= 22);
+  check(s.x >= 21, `beside the siding you walk past the boxcar (reached x ${s.x})`);
   // from the cutting floor, the south bank's lip stops you
   await place(26, 23);
   s = await hold('ArrowDown', 3000);

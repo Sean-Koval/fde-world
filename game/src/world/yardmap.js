@@ -22,7 +22,11 @@ const LEGEND = {
   'p': { ground: 'plaza_trim', kind: 'walk', style: 'platform' },
   '=': { ground: 'road', kind: 'walk', style: 'track' },
   'b': { ground: 'road', kind: 'block', style: 'buffer' },
-  'G': { ground: 'path', kind: 'block', style: 'gantry' },
+  'M': { ground: 'plaza_trim', kind: 'block', style: 'mast' },   // the signal mast's base: the tile is the collider
+  'K': { ground: 'path', kind: 'walk', style: 'siding' },         // the siding's rails on ballast
+  'Q': { ground: 'path', kind: 'block', style: 'stock' },         // a wagon parked on the siding, one tile per tile it stands on
+  'O': { ground: 'path', kind: 'block', style: 'tower' },         // the water tower's legs
+  'Z': { ground: 'path', kind: 'block', style: 'sleepers' },      // a stack of spare sleepers
   '#': { ground: 'road', kind: 'face', style: 'concrete' },
   '~': { ground: 'grass_dark', kind: 'face', style: 'bank' },
   'S': { ground: 'sidewalk', kind: 'stairs', style: 'concrete' },
@@ -38,11 +42,11 @@ const MAT = [
   ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 1
   ',,.",,"....,..,.,,....",.....".,.....,,,', // 2
   ',,...::::::::::::..:::::.::::::..:::::Fx', // 3
-  ',,.::::::.:::G::::::::::::.:::::::::::Fx', // 4
-  ',,.:::::::::::::::::::::::::::::::::::Fx', // 5
+  ',,.:OO:::.::::bKKKQQQKKKKQQQKKKKKKb:ZZFx', // 4
+  ',,.:OO::::::::::::::::::::::::::::::::Fx', // 5
   ',,......b=============================Fy', // 6
   ',,.".....pppppppppppppppppppppppppppppFx', // 7
-  ',,.......ppppGppppppppppppppppppppppppFx', // 8
+  ',,.......ppppMppppppppppppppppppppppppFx', // 8
   ',,.....".....#SS#############pppppppppFx', // 9
   ',,.".........::::::::::::::::###RR######', // 10
   ',,..."...."..:::::::ccccccccccc.......,,', // 11
@@ -102,7 +106,11 @@ export const HOUSE = { cx: 25 * T, bottom: 17 * T, w: 112, h: 96 };
 export const DEX = { x: 18 * T + 8, y: 17 * T + 6 };
 // Wagons in SYSTEMS order: five on the top track, four on the bottom one. Tile x of each wagon's left edge.
 export const WAGON_X = [[10, 15, 20, 25, 30], [12, 18, 24, 30]];
-export const GANTRY = { x: 13, y0: 4, y1: 8 };           // the signal gantry over the top track, one lamp per rank
+export const MAST = { x: 13, y: 8 };                     // the signal mast at the platform's west end, one lamp per rank
+export const SIDING = { row: 4, x0: 15, x1: 33 };       // the siding on the terrace, buffer stops at 14 and 34
+export const PARKED = [{ x0: 18, x1: 20, kind: 'box' }, { x0: 25, x1: 27, kind: 'tank' }];
+export const TOWER = { x0: 4, x1: 5, y0: 4, y1: 5 };     // the water tower
+export const SLEEPERS = { x0: 36, x1: 37, y: 4 };
 export const BRIDGE = { x0: 35, x1: 36, y0: 19, y1: 23 };
 export const OVERLOOK = { x: 11, y: 12 };               // the bench on the knoll's edge, looking east
 

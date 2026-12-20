@@ -132,7 +132,24 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   check(t.walkable(3, 14) && [4, 5, 6, 7, 8].every(x => t.walkable(x, 14) && t.step(x - 1, 14, x, 14)), 'Integration Yard: the first steps east from where you arrive are open');
   check(t.level[14][3] > t.level[17][25], 'Integration Yard: you arrive higher than the Switch House door');
   check(Y.TRACKS.every(r => t.ground[r][39] === 'road'), 'Integration Yard: both tracks run off the east edge');
-  for (const tx of [Y.GANTRY.x]) check(t.kind[Y.GANTRY.y0][tx] === 'block' && t.kind[Y.GANTRY.y1][tx] === 'block', 'Integration Yard: the gantry stands on its legs');
+  // what blocks you is what's drawn there: the signal mast's plinth, the parked wagons, the water tower and the
+  // sleepers each stand on exactly their own block tiles (zone-yard.js draws them to fill those tiles), and nothing
+  // else in the terrace blocks
+  {
+    const want = new Map(), put = (x0, x1, y0, y1, what) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) want.set(`${x},${y}`, what); };
+    put(Y.MAST.x, Y.MAST.x, Y.MAST.y, Y.MAST.y, 'mast');
+    for (const p of Y.PARKED) put(p.x0, p.x1, Y.SIDING.row, Y.SIDING.row, 'stock');
+    put(Y.TOWER.x0, Y.TOWER.x1, Y.TOWER.y0, Y.TOWER.y1, 'tower');
+    put(Y.SLEEPERS.x0, Y.SLEEPERS.x1, Y.SLEEPERS.y, Y.SLEEPERS.y, 'sleepers');
+    let same = 0, bad = [];
+    for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) {
+      const st = t.style[y][x], k = want.get(`${x},${y}`);
+      if (['mast', 'stock', 'tower', 'sleepers'].includes(st) || k) { if (st === k && t.kind[y][x] === 'block') same++; else bad.push(`${x},${y} ${st}/${k}`); }
+    }
+    check(!bad.length, `Integration Yard: the mast, parked wagons, water tower and sleepers block exactly the tiles they're drawn on (${same} tiles${bad.length ? '; ' + bad.join(' ') : ''})`);
+    check(t.kind[Y.SIDING.row][Y.SIDING.x0 - 1] === 'block' && t.kind[Y.SIDING.row][Y.SIDING.x1 + 1] === 'block', 'Integration Yard: the siding has a buffer stop at each end');
+    check(t.walkable(Y.MAST.x - 1, Y.MAST.y), 'Integration Yard: you can stand beside the signal mast to read it');
+  }
 }
 
 // ---- Blueprint Works
@@ -146,7 +163,7 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
     solids.push({ x: x - 15, y: bottom + 2 - 14, w: 30, h: 10 });
     must[`table L${i + 1}`] = [x / T | 0, (bottom + 2 + 12) / T | 0];
   });
-  must['the pond bench'] = [6, 22];
+  must['the pond bench'] = [9, 22];
   checkMap('Blueprint Works', t, props, { spawn: [37, 14], exitX: 39, must, solids });
   check([32, 33, 34, 35, 36].every(x => t.walkable(x, 14) && t.step(x + 1, 14, x, 14)), 'Blueprint Works: the first steps west from where you arrive are open');
   const lv = (x, y) => t.level[y][x];
