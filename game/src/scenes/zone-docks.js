@@ -68,7 +68,7 @@ export function docksProps() {
   // a few trees and a bench on the grass above the quay
   [[5, 4], [10, 6], [14, 3], [27, 5], [31, 5], [34, 7]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
   add('bench', 24, 6); add('bush', 16, 6);
-  add('signpost', PATH.x1 + 2, 3);                  // drawn by the scene, not from the props atlas
+  add('signpost', PATH.x1 + 2, 4);                  // drawn by the scene, not from the props atlas (below the tram line)
   // lamps along the quay
   [[4, 10], [16, 10], [25, 10], [35, 10], [14, 16], [26, 16]].forEach(([x, y]) => add('lamp', x, y));
   add('bin', 18, 10); add('bench', 22, 10);
