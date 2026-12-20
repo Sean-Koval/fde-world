@@ -33,7 +33,10 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 ## Flow
 
 1. **Brief**: company, ask, public numbers, cast with portraits, budget, and a clear line saying whether stakeholders
-   are *played by Claude* or *scripted*. The clock does not run here.
+   are *played by Claude* or *scripted*. The clock does not run here. When you have closed a round before, Sam quotes
+   your last takeaway (`core/takeaway.js`), and at a company you've visited a line says when and how it went. The
+   debrief's phase scores open with whether that takeaway showed: the part of the work it names (read from its words)
+   scored then and now. Fixed lines only, never a comment on time away.
 2. **Discovery**: pick a stakeholder (chips, keys 1 to 9), ask one question (Enter). Each question costs one of the
    budget. A referee decides what the question earns: a fact, a follow-up (needs the fact first), a vague answer to a
    loosely related question, a red herring, a redirect to the right person, or a reaction to a pitch. Tier 1 and 2 flag

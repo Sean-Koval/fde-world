@@ -21,6 +21,7 @@ import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
+import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -176,9 +177,12 @@ export function bubble(C, r) {
 export function scrBrief(C) {
   const sc = C.sc, b = sc.brief;
   const claude = useAI(SET);
+  // Your last takeaway comes back here, and the debrief checks it (core/takeaway.js). Fixed when the round starts.
+  if (C.R.prevTake === undefined && !C.R.guided) { C.R.prevTake = lastTakeaway(PRO.hist); C.R.been = returnLine(PRO.hist, sc.id); C.save(); }
+  const pt = C.R.prevTake, been = C.R.been;
   C.main.innerHTML = `<div class="wrap"><div class="frame">
     <div class="tag">Customer brief · tier ${sc.tier} · ${esc(sc.vertical)}${C.R.practice ? ' · practice' : ''}</div>
-    <h1>${esc(sc.company)}</h1><p>${esc(b.company)}</p><p>${esc(b.situation)}</p>
+    <h1>${esc(sc.company)}</h1>${been ? `<p class="mute">${esc(been)}</p>` : ''}<p>${esc(b.company)}</p><p>${esc(b.situation)}</p>
     <h2>What they asked for</h2><blockquote>${esc(b.stated_ask)}</blockquote>
     <h2>What you know</h2><div class="nums">${b.public_numbers.map(n => `<div>${esc(n)}</div>`).join('')}</div>
     <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${por(C, c.id)}<span><b>${esc(c.name)}</b>, ${esc(c.role)}<br><span class="mute" style="font-size:13px">${esc(c.place)}</span></span></div>`).join('')}</div>
@@ -186,6 +190,7 @@ export function scrBrief(C) {
     <div class="modeline">${icon('icon_star')}<span><b>Stakeholders: ${claude ? 'played by Claude' : 'scripted'}</b><br>${claude
       ? 'People answer in their own words; a hidden referee decides what each question earns.'
       : sc.quality === 'auto' ? 'Scripted answers match keywords. This company\'s keyword lists are generated, so Claude mode plays it better.' : 'Scripted answers match keywords from a tuned list.'}</span></div>
+    ${pt ? `<div class="dlg take-back">${por(C, 'teammate', 'talk')}<div><div class="np">Sam Reyes<small>Your teammate</small></div><p class="say">${esc(samLine(pt))}</p></div></div>` : ''}
   </div></div>`;
   C.dock([{ label: 'Start discovery', fn: () => { C.go('discovery'); sfx('paper'); } }, { label: 'Leave', ghost: true, fn: () => C.leaveAsk() }]);
 }
@@ -729,7 +734,7 @@ export function scrDebrief(C) {
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
     <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
     const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
