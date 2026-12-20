@@ -19,10 +19,14 @@ import { createApp } from './app.mjs';
 import { openStore } from './lib/store.mjs';
 import { makeAuth } from './lib/auth.mjs';
 import { loadScenarios } from './lib/rounds.mjs';
+import { loadServerConfig } from './setup.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function start(env = process.env) {
+// npm run setup (host) writes server.json; the environment wins over it. Secrets are never in it.
+export function withSaved(env = process.env) { const saved = loadServerConfig(env) || {}; const out = Object.assign({}, env); for (const [k, v] of Object.entries(saved)) if (k !== 'version' && (out[k] === undefined || out[k] === '') && v !== '' && v != null) out[k] = String(v); return out; }
+
+export async function start(env = withSaved()) {
   const mode = env.AUTH || 'token';
   const store = await openStore({ databaseUrl: env.DATABASE_URL || '', dataFile: env.DATA_FILE || '' });
   const auth = makeAuth({ mode, audience: env.IAP_AUDIENCE || '', store });

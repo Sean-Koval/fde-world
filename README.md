@@ -17,6 +17,8 @@ To play on your own machine with your own AI behind the stakeholders:
 
 ```
 npm install
+npm run setup     # pick Claude Code, Codex, Antigravity or scripted, and a team server if you have one
+npm run play      # no flags after setup; or pass them yourself:
 npm run play -- --backend claude-code     # or codex, antigravity (grades only), scripted
 ```
 
