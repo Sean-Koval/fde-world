@@ -106,12 +106,15 @@ check(auto >= 1, `visits happen on their own (${auto} in 14 s)`);
 const gos = await page.evaluate(async () => {
   const c = window.__world.city, V = c.visits; V.next = 1e9; V.gossipT = 0; V.gossipGap = 300; V.gossipEvery = 1500; V.lastSaid = 0; V.lastGossip = 0;
   const g0 = V.gossiped || 0; let seen = '';
+  // a bubble from gossip said before this check (during the visits above) can still be on screen: ignore those,
+  // and wait for one said now, with the counter moved. Wall time is generous: a busy machine runs the game slow.
+  const old = new Set(document.querySelectorAll('#speech .sp-bubble'));
   const t0 = performance.now();
-  while (performance.now() - t0 < 15000 && !seen) {
+  while (performance.now() - t0 < 40000 && !(seen && (V.gossiped || 0) > g0)) {
     const p = c.peds.list.find(q => !q.away && !q.visit && q.s.visible);
     c.player.body.reset(p.s.x + 24, p.s.y + 2);
     await new Promise(r => setTimeout(r, 400));
-    const b = [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-gossip');
+    const b = [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-gossip' && !old.has(e));
     if (b) seen = b.textContent;
   }
   return { n: (V.gossiped || 0) - g0, seen };

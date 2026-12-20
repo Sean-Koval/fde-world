@@ -16,7 +16,7 @@ const si = process.argv.indexOf('--seconds');
 const SECONDS = si > 0 ? Number(process.argv[si + 1]) : 30;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await puppeteer.launch({ headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 800 });
 await page.setRequestInterception(true);
@@ -34,17 +34,25 @@ await sleep(500);
 
 // 1. send people straight through the standing player, from both sides, and see that each gets by
 const trials = await page.evaluate(async (x, y) => {
-  const c = window.__world.city, peds = c.peds.list, out = [];
+  const c = window.__world.city, out = [];
+  // Hold business visits during the trials: a visit can take a test walker mid-walk and send it to a door,
+  // so it never reaches the player (seen as "never"). Use people who are on the street and not on an errand.
+  const nextVisit = c.visits ? c.visits.next : null;
+  if (c.visits) c.visits.next = 1e12;
+  const peds = c.peds.list.filter(p => !p.away && !p.visit && p.s.visible).slice(0, 4);
   if (c.peds.__clock == null) { const up = c.peds.update.bind(c.peds); c.peds.__clock = 0; c.peds.update = (dt, pl) => { c.peds.__clock += dt; return up(dt, pl); }; }
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < peds.length; k++) {
     const p = peds[k], from = k % 2 ? 1 : -1;
     p.s.x = x + from * 56; p.s.y = y; p.path = [[x - from * 56, y]]; p.goal = null; p.wait = 0; p.held = 0; p.stall = 0; p.cx = p.s.x; p.cy = p.s.y;
+    p.dodge = 0; p.passing = 0; p.blocked = 0; p.onArrive = null; p.dest = null;
     // time from reaching the player (blocked) until they are past or have turned and walked off
     // timed on the people's own clock (the time steps their update is given): a busy machine slows the
     // whole game down, which says nothing about how people walk round the player
-    let reached = null, freed = null, minD = 1e9; const t0 = performance.now(), now = () => c.peds.__clock * 1000;
-    while (performance.now() - t0 < 24000) {
+    // the trial also ends on the people's clock (12 s of game time), with a generous wall-clock cap: under a
+    // full test run frames can come ten times slower than real time, and 24 s of wall clock was ~2 s of game
+    let reached = null, freed = null, minD = 1e9; const t0 = performance.now(), now = () => c.peds.__clock * 1000, g0 = now();
+    while (now() - g0 < 12000 && performance.now() - t0 < 60000) {
       await wait(100);
       const d = Math.hypot(p.s.x - c.player.x, p.s.y - c.player.y); minD = Math.min(minD, d);
       if (reached === null && d < 24) reached = now();
@@ -53,8 +61,10 @@ const trials = await page.evaluate(async (x, y) => {
     }
     out.push(freed);
   }
+  if (c.visits) c.visits.next = nextVisit;
   return out;
 }, PX, PY);
+if (trials.length < 4) failed = true;
 for (const t of trials) if (t === null || t > 5) failed = true;
 console.log(`people walking into the standing player got by or turned back within: ${trials.map(t => t === null ? 'never' : t.toFixed(1) + ' s').join(', ')}`);
 
@@ -63,7 +73,7 @@ await page.evaluate(() => {
   const c = window.__world.city;
   window.__pd = { longest: 0, near: [], clumps: 0, samples: 0, since: new Map() };
   const tick = () => {
-    const now = performance.now(), P = window.__pd;
+    const now = c.peds.__clock * 1000, P = window.__pd;   // the people's own clock, as in part 1
     c.peds.list.forEach((p, i) => {
       const s = P.since.get(i);
       if (!p.path) { P.since.delete(i); return; }
