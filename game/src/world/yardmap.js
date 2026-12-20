@@ -47,10 +47,10 @@ const MAT = [
   ',,.".........::::::::::::::::###RR######', // 10
   ',,..."...."..:::::::ccccccccccc.......,,', // 11
   ',,..........."::::::ccccccccccc...."...,', // 12
-  '---------....:::":ccccccccccccccc".....,', // 13
-  '-----------..::::ccccccccccccccccc....,,', // 14
+  '-------------:::":ccccccccccccccc".....,', // 13
+  '-------------::::ccccccccccccccccc....,,', // 14
   '-------------::::ccccccccccccccccc..".,,', // 15
-  ',,.."....----..".ccccccccccccccccc.....,', // 16
+  ',,.."......--..".ccccccccccccccccc.....,', // 16
   ',,~~~~~~~~~RR....cccccccccccccccc."...,,', // 17
   ',,.........::::::::ccccccccccccc......,,', // 18
   ',,.."......##################SS####BB###', // 19
@@ -119,7 +119,7 @@ export function yardProps() {
   // the way in: the city sign, lamps either side of the path, a map post where it meets the knoll
   add('signpost', 4, 12); add('lamp', 7, 12); add('lamp', 7, 16); add('wayfinder', 5, 10);
   // the overlook: a bench on the knoll's edge looking east at the Switch House, a lamp and a bin beside it
-  add('bench_e', OVERLOOK.x, OVERLOOK.y); add('lamp', 11, 10); add('bin', 11, 14);
+  add('bench_e', OVERLOOK.x, OVERLOOK.y); add('lamp', 11, 10); add('bin', 9, 12);
   add('tree_round', 2, 10); add('tree_pine', 8, 10); add('bush', 5, 16);
   // Dex's corner: a bench looking up at the Switch House, a bin at its end; a rack by the door; a hydrant
   add('bench_n', 14, 17); add('bin', 16, 17); add('bike_rack', 21, 18); add('hydrant', 20, 11);

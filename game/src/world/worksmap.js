@@ -41,7 +41,7 @@ const MAT = [
   ',,ww."..pppppppppp:.ppp...."...."...,,,,', // 12
   ',,ww..ppppppppppppppppppppppppp---------', // 13
   ',,ww..ppppppppppppppppppppppppp---------', // 14
-  ',,ww..."pppppppppp:......."..-----------', // 15
+  ',,ww..pppppppppppppppppppp"pppp---------', // 15
   ',,ww............".:....."........".....,', // 16
   ',,ww.#######SSS##########RR......"..,,,,', // 17
   ',,www....................::.."......,,,,', // 18
@@ -109,7 +109,7 @@ export function worksProps() {
   // the way in: the city sign, lamps either side, a map post where the path meets the spine
   add('signpost', 35, PATH.y0 - 1); add('lamp', 32, 12); add('lamp', 33, 16); add('wayfinder', 28, 16);
   // the hall's forecourt: pots either side of the spine, a lamp at its west end
-  add('plant_pot', 7, 15); add('plant_pot', 19, 15); add('lamp', 6, 12);
+  add('plant_pot', 7, 16); add('plant_pot', 19, 16); add('lamp', 6, 12);
   // the foot of the grand stair: planters either side, where Wren stands
   add('planter', 19, 12); add('planter', 23, 12);
   // the quiet spot on the shelf: a bench looking west over the stream, a lamp, trees
