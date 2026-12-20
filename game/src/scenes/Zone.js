@@ -11,6 +11,7 @@ import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtName, skirtTrees, skirtRails, skirtZoom } from '../world/skirt.js';
+import { treeFrameName } from '../world/trees.js';
 import { drawStreetArt } from '../world/tram.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
@@ -177,7 +178,7 @@ export class ZoneScene extends Phaser.Scene {
       this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, key).setOrigin(0, 0).setDepth(-10.5);
     }
     for (const t of skirtTrees(g, hash2)) {
-      const f = frame('props', t.name); if (!f) continue;
+      const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
       this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y);
     }
@@ -255,7 +256,7 @@ export class ZoneScene extends Phaser.Scene {
   buildProps() {
     this.props = this.L.props(this);
     for (const p of this.props) {
-      const f = frame('props', p.name); if (!f) continue;
+      const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
       const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;

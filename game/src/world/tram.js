@@ -100,12 +100,20 @@ export function drawStreetArt(city) {
       ctx.fillStyle = '#f2c14e'; ctx.fillRect(cx - 1, cy - 1, 3, 3);
     } else {
       const r = s.feature === 'fountain' ? 23 : 15;
-      ctx.globalAlpha = 0.55; ctx.fillStyle = '#a88e66'; ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.9; ctx.fillStyle = '#c9b38a'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#8a7656'; ctx.lineWidth = 1;
-      for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.lineTo(cx + Math.cos(a) * (r + 3), cy + Math.sin(a) * (r + 3)); ctx.stroke(); }
-      ctx.globalAlpha = 1;
-      if (s.feature === 'tree_ring') { ctx.fillStyle = '#5a3c2a'; ctx.beginPath(); ctx.arc(cx, cy + 4, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#4f9446'; ctx.beginPath(); ctx.arc(cx, cy + 4, 5, 0, Math.PI * 2); ctx.fill(); }
+      // a round seat under the tree is seen from the side, so its gravel bed is an oval of the seat's own shape
+      // (a round bed would show round the seat as a ring floating on the paving); a lone tree keeps the round bed
+      const seat = s.feature === 'tree_ring' && (city.props || []).some(p => p.name === 'tree_seat' && Math.abs(p.x - cx) < 12 && Math.abs(p.y - 8 - cy) < 12);
+      if (seat) {
+        ctx.globalAlpha = 0.5; ctx.fillStyle = '#a88e66'; ctx.beginPath(); ctx.ellipse(cx, cy + 1, 24, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.globalAlpha = 0.55; ctx.fillStyle = '#a88e66'; ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.9; ctx.fillStyle = '#c9b38a'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.5; ctx.strokeStyle = '#8a7656'; ctx.lineWidth = 1;
+        for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.lineTo(cx + Math.cos(a) * (r + 3), cy + Math.sin(a) * (r + 3)); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        if (s.feature === 'tree_ring') { ctx.fillStyle = '#5a3c2a'; ctx.beginPath(); ctx.arc(cx, cy + 4, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#4f9446'; ctx.beginPath(); ctx.arc(cx, cy + 4, 5, 0, Math.PI * 2); ctx.fill(); }
+      }
     }
     ctx.restore();
     // a granite edge round the square's middle
