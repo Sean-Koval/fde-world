@@ -16,6 +16,19 @@ export function _reload() { PRO = loadPro(); _notify(); }
 
 const listeners = new Set();
 export function lastPlay(sid) { for (let i = PRO.hist.length - 1; i >= 0; i--) if (PRO.hist[i].sid === sid) return PRO.hist[i]; return null; }
+// Your best round at a company: no auto-fail beats an auto-fail, then the higher average, then the later round. The city,
+// the town's mood and the company lists read this, so a weaker replay never undoes a business you fixed.
+export function bestPlay(sid) {
+  let best = null;
+  for (const h of PRO.hist) {
+    if (!h || h.sid !== sid) continue;
+    if (!best || (!h.af && best.af) || (!!h.af === !!best.af && (+h.avg || 0) >= (+best.avg || 0))) best = h;
+  }
+  return best;
+}
+// Have you closed a round here before? The debrief shows every fact, the strong question path and a 4's cards, so a
+// replay tests memory more than skill: it still counts for your history and practice, but not for the tier.
+export const seenBefore = sid => PRO.hist.some(h => h && h.sid === sid);
 function isoWeek(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
 export function isUnlocked(s) { return s.tier <= (PRO.tier || 2) || !!s.sample || !!SET.practiceAll; }
 // The company of the week: the play-first company until the first round. After that, a lab pick (Anthropic or OpenAI,
@@ -44,25 +57,33 @@ export function weeklyId(now = new Date()) {
 export function listCompanies(now) {
   const w = weeklyId(now);
   return index.scenarios.map(s => {
-    const h = lastPlay(s.id);
+    const h = bestPlay(s.id), l = lastPlay(s.id);
     return { id: s.id, company: s.company, title: s.title, vertical: s.vertical, tier: s.tier, unlocked: isUnlocked(s),
-      verdict: h ? h.verdict : null, weekly: s.id === w, sample: !!s.sample };
+      verdict: h ? h.verdict : null, last: l ? l.verdict : null, plays: PRO.hist.filter(x => x && x.sid === s.id).length, weekly: s.id === w, sample: !!s.sample };
   });
 }
 export function onProgress(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 export function _notify() { const l = listCompanies(); for (const fn of listeners) { try { fn(l); } catch (e) { console.error(e); } } }
 
-// Record a closed round and move the tier: up after two rounds of 3.25+ with no auto-fail on different days at or
-// above the current tier; down after two rounds below 2.75 in a row. Practice rounds (above the tier) still count.
+// Record a closed round and move the tier.
+// Up: two rounds of 3.25+ with no auto-fail, on different days, at or above your tier, at companies whose answers you
+// hadn't seen yet (your first round there). Down: two rounds below 2.75 in a row at or below your tier, again first
+// rounds only. A stretch round above your tier can promote you but never counts toward a demotion, and a replay never
+// moves the tier either way. Eval-statistics evidence comes from the round's evals score, never from the one ship pick.
 export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
-  PRO.hist.push({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
-    weak: Object.assign({}, r.weak, r.weak && r.weak.stats != null ? {} : { stats: sc.ship && R.ship === sc.ship.correct ? 4 : 1 }), self: R.self, take: R.take, af: r.af.length,
-    mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) });
+  const rep = seenBefore(sc.id);
+  const weak = Object.assign({}, r.weak); if (weak.stats == null) delete weak.stats;
+  PRO.hist.push(Object.assign({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
+    weak, self: R.self, take: R.take, af: r.af.length,
+    mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) }, rep ? { rep: true } : {}));
   let moved = '';
   PRO.up = PRO.up || []; PRO.down = PRO.down || 0;
-  if (r.avg >= 3.25 && !r.af.length && sc.tier >= PRO.tier) { if (!PRO.up.includes(d)) PRO.up.push(d); }
-  PRO.down = r.avg < 2.75 ? PRO.down + 1 : 0;
+  if (!rep) {
+    if (r.avg >= 3.25 && !r.af.length && sc.tier >= PRO.tier) { if (!PRO.up.includes(d)) PRO.up.push(d); }
+    if (r.avg >= 2.75) PRO.down = 0;
+    else if (sc.tier <= PRO.tier) PRO.down++;
+  }
   if (PRO.up.length >= 2 && PRO.tier < 5) { PRO.tier++; PRO.up = []; PRO.down = 0; moved = 'up'; }
   else if (PRO.down >= 2 && PRO.tier > 1) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
   savePro();

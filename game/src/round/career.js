@@ -8,7 +8,7 @@ import { store } from '../core/storage.js';
 import { PRO, TIERS, listCompanies, isUnlocked } from '../core/progress.js';
 import { DIMS, BANDS } from '../core/scoring.js';
 import { DRILL_KINDS, kindOf, makeDrill, gradeAnswer } from '../core/drills.js';
-import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, streak, thisWeek, badges, exportText,
+import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills } from '../core/career.js';
 import { $, $$, sfx, fx, icon, whenToastsDone } from './dom.js';
 import { profileHTML, bindProfile, teamHTML, bindTeam } from './team.js';
@@ -86,18 +86,18 @@ function bindTab(C, tab, pane) {
 
 /* ---------- overview: title, unlock, week, map, badges ---------- */
 function overviewHTML(C) {
-  const nu = nextUnlock(), wk = thisWeek(), st = streak(), bd = badges(), got = bd.filter(b => b.got).length;
+  const nu = nextUnlock(), wk = thisWeek(), pd = practiceDays(), bd = badges(), got = bd.filter(b => b.got).length;
   const sug = suggestDrill();
   const ladder = [5, 4, 3, 2, 1].map(t => `<div class="${t === PRO.tier ? 'cur' : t < PRO.tier ? 'past' : ''}"><b>T${t}</b><span>${titleOf(t)} · ${TIERS[t - 1]}${t === PRO.tier ? ' · you' : ''}</span></div>`).join('');
   return `<div class="cr-card"><div class="cr-tag">Your title</div><div class="cr-title">${esc(titleOf(PRO.tier))}</div>
       <div class="mute">Tier ${PRO.tier} of 5 · ${TIERS[PRO.tier - 1]} · ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'} · ${DRILLS.hist.length} drill${DRILLS.hist.length === 1 ? '' : 's'}</div>
       ${nu ? `<div class="cr-next"><div class="cr-tag">Next: ${esc(nu.title)} (tier ${nu.tier})</div><div class="cr-meter" role="progressbar" aria-valuemin="0" aria-valuemax="2" aria-valuenow="${nu.have}"><i style="width:${nu.have / nu.need * 100}%"></i></div>
-        <div class="mute sm">${nu.have} of 2 Hire rounds (3.25+, no auto-fail, different days, at tier ${PRO.tier} or above). Opens ${nu.companies.map(esc).join(', ') || 'no new companies'}.</div></div>` : '<div class="cr-next mute sm">Top tier. Every company is open.</div>'}
+        <div class="mute sm">${nu.have} of 2 Hire rounds (3.25+, no auto-fail, different days, at tier ${PRO.tier} or above, first visit to the company). Opens ${nu.companies.map(esc).join(', ') || 'no new companies'}.</div></div>` : '<div class="cr-next mute sm">Top tier. Every company is open.</div>'}
     </div>
     <div class="cr-stats">
       <div><b>${wk.rounds ? 'Done' : 'Not yet'}</b><span>This week's round</span></div>
       <div><b>${wk.drills}</b><span>Drills this week</span></div>
-      <div><b>${st}</b><span>Day streak</span></div>
+      <div><b>${pd.recent}</b><span>Practice days, last 14</span></div>
     </div>
     <div class="cr-card"><div class="cr-tag">Five minutes now?</div><p class="sm" style="margin:4px 0 8px">${esc(sug.label)}: ${esc(sug.blurb)}</p><button class="btn sm" data-drill="${sug.id}">Start ${esc(sug.label)} drill</button></div>
     <h2>The city and Harbor Park</h2>${cityMapHTML(C)}
@@ -111,7 +111,7 @@ function cityMapHTML(C) {
   const block = ([v, name]) => {
     const cos = list.filter(c => c.vertical === v).sort((a, b) => a.tier - b.tier);
     if (!cos.length) return '';
-    return `<div class="cr-district v-${v.split(' ')[0]}"><div class="cr-dname">${esc(name)}</div><div class="cr-lots">${cos.map(c => `<button class="cr-lot${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''} ${vcls(c.verdict)}${sel && sel.id === c.id ? ' sel' : ''}" data-co="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', last ' + esc(c.verdict) : ''}${c.weekly ? ', this week' : ''}">
+    return `<div class="cr-district v-${v.split(' ')[0]}"><div class="cr-dname">${esc(name)}</div><div class="cr-lots">${cos.map(c => `<button class="cr-lot${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''} ${vcls(c.verdict)}${sel && sel.id === c.id ? ' sel' : ''}" data-co="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', best ' + esc(c.verdict) : ''}${c.weekly ? ', this week' : ''}">
         <i class="roof"></i><span class="t">T${c.tier}</span>${c.unlocked ? '' : `<span class="lk">${icon('icon_lock') || '🔒'}</span>`}${c.weekly ? '<span class="wk">★</span>' : ''}</button>`).join('')}</div></div>`;
   };
   const blocks = VERT.map(block).join('');
@@ -122,7 +122,7 @@ function cityMapHTML(C) {
   if (sel) {
     const s = index.scenarios.find(x => x.id === sel.id) || {};
     detail = `<div class="cr-card cr-sel"><div class="cr-tag">Tier ${sel.tier} · ${esc(sel.vertical)}${placeOf(sel) === 'park' ? ' · Harbor Park, by tram' : ''}${sel.weekly ? ' · this week' : ''}</div><b>${esc(sel.company)}</b>
-      <div class="mute sm">${esc(sel.title.replace(sel.company + ', ', ''))} · ${s.flavor === 'openai' ? 'OpenAI-style round' : 'Anthropic-style round'}${sel.verdict ? ` · last: ${esc(sel.verdict)}` : ''}</div>
+      <div class="mute sm">${esc(sel.title.replace(sel.company + ', ', ''))} · ${s.flavor === 'openai' ? 'OpenAI-style round' : 'Anthropic-style round'}${sel.verdict ? ` · best: ${esc(sel.verdict)}${sel.last && sel.last !== sel.verdict ? `, last: ${esc(sel.last)}` : ''}` : ''}</div>
       <div class="row" style="margin-top:8px">${sel.unlocked ? `<button class="btn sm" data-enter="${sel.id}">${C.R && C.R.sid === sel.id ? 'Back to the round' : 'Enter'}</button>` : `<span class="mute sm">Opens at tier ${sel.tier}. ${PRO.tier < sel.tier ? `You're at tier ${PRO.tier}.` : ''}</span><button class="btn ghost sm" data-practice="${sel.id}">Practice it anyway</button>`}</div></div>`;
   }
   return `<div class="cr-map">${blocks}${extra}</div>${park ? `<div class="cr-place mute sm">Harbor Park · by tram from any city stop, or east from the Docks</div><div class="cr-map cr-park">${park}</div>` : ''}${detail}`;
@@ -138,9 +138,9 @@ function bindOverview(C, pane) {
 function skillsHTML() {
   const map = skillMap(); const areas = [...new Set(map.map(s => s.area))];
   const seen = map.filter(s => s.level).length;
-  return `<p class="mute sm">Levels come from your debrief scores (recent rounds count most) and your drills. ${seen ? `${seen} of ${map.length} skills have evidence.` : 'Play a round or a drill to light these up.'}</p>
+  return `<p class="mute sm">Levels come from your debrief scores (recent rounds count most) and your drills. A replay of a company whose answers you've seen counts less, and Interview-ready needs strong work on at least two days. ${seen ? `${seen} of ${map.length} skills have evidence.` : 'Play a round or a drill to light these up.'}</p>
     ${areas.map(a => `<h2>${esc(a)}</h2>${map.filter(s => s.area === a).map(s => `<div class="cr-skill"><div class="cr-skt"><b>${esc(s.label)}</b>${lvBar(s.level)}</div>
-      <div class="mute sm">${s.level ? `${LEVELS[s.level]} · ${fmt(s.mean)} avg over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ' · rising' : s.trend < -0.2 ? ' · slipping' : ''}` : LEVELS[0]}</div>
+      <div class="mute sm">${s.level ? `${LEVELS[s.level]} · ${fmt(s.mean)} avg over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ' · rising' : s.trend < -0.2 ? ' · slipping' : ''}${s.rusty ? ' · rusty: last practised over 30 days ago' : ''}` : LEVELS[0]}</div>
       ${s.level && s.level < 4 ? `<div class="sm cr-hint">${esc(s.hint)}</div>` : ''}${s.yard ? `<div class="mute sm">Practice at the Integration Yard, past the east end of the city's roads.</div>` : s.works ? `<div class="mute sm">Practice at Blueprint Works, past the west end of the city's roads.</div>` : s.docks ? `<div class="mute sm">Practice at the Decomposition Docks, past the south end of the city's roads.</div>` : s.drill && (!s.level || s.level < 5) ? `<button class="btn ghost sm" data-drill="${s.drill}">Drill it · 5 min</button>` : ''}</div>`).join('')}`).join('')}`;
 }
 
@@ -150,7 +150,7 @@ function historyHTML(C) {
   if (C.histSel != null && h[C.histSel]) return histDetailHTML(h[C.histSel], C.histSel);
   if (!h.length) return '<p class="mute">No rounds yet. Your debriefs land here so you can reread them.</p>';
   const dr = DRILLS.hist.slice(-12).reverse();
-  return `<p class="mute sm">Tap a round to reread its debrief.</p>${h.map((x, i) => [x, i]).reverse().map(([x, i]) => `<button class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(x.name)}</b><small>${esc(x.date)} · T${x.tier} · ${fmt(x.avg)}${x.mode === 'claude' ? ' · Claude' : ''}${x.af ? ' · auto-fail' : ''}</small></span><span aria-hidden="true">›</span></button>`).join('')}
+  return `<p class="mute sm">Tap a round to reread its debrief.</p>${h.map((x, i) => [x, i]).reverse().map(([x, i]) => `<button class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(x.name)}</b><small>${esc(x.date)} · T${x.tier} · ${fmt(x.avg)}${x.mode === 'claude' ? ' · Claude' : ''}${x.af ? ' · auto-fail' : ''}${x.rep ? ' · replay' : ''}</small></span><span aria-hidden="true">›</span></button>`).join('')}
     ${dr.length ? `<h2>Recent drills</h2>${dr.map(d => `<div class="note2"><div class="q2">${esc(d.date)}</div>${esc((kindOf(d.kind) || {}).label || d.kind)}: ${d.correct} of ${d.total} · ${fmt(d.score)}</div>`).join('')}` : ''}`;
 }
 function histDetailHTML(x, i) {

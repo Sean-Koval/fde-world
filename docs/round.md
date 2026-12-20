@@ -173,7 +173,13 @@ against people; a template round) cap the average at 2.5. Verdicts:
 < 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
 
 Tiers: start at 2. Up after two rounds of 3.25+ with no auto-fail on different days at or above the current tier.
-Down after two rounds below 2.75 in a row. Practice mode opens every company; practice rounds count.
+Down after two rounds below 2.75 in a row at or below the current tier. Only your first round at a company moves the
+tier: the debrief shows its answers, so a replay is marked `rep` in history, counts 0.3 on the skill map and moves the
+tier neither way. A stretch round above your tier can promote you but never counts toward a demotion. Practice mode
+opens every company. The city, town mood and company lists read your best round at each company, not your last.
+The eval-statistics skill takes the round's evals score; the ship question no longer sets it on its own.
+Skill levels: Interview-ready needs 3+ pieces of evidence, 2+ of them from first rounds or drills, on 2+ days; a skill
+last practised 30+ days ago shows as rusty. The seven-day badge asks for 7 practice days within any 14.
 
 ## Defaults chosen
 

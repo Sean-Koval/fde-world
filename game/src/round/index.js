@@ -265,7 +265,7 @@ function makeController(root) {
       C.render();
       if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); C.toast(`Promoted to ${titleOf(PRO.tier)} (tier ${PRO.tier}). Now open: ${open.join(', ') || 'new companies'}.`); }
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
-      else C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.`);
+      else { const last = PRO.hist[PRO.hist.length - 1]; C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.${last && last.rep ? ' You had seen its answers, so it counts as practice and leaves your tier as it is.' : ''}`); }
       if (boardOn()) {
         if (R.srv && R.srv.done) setTimeout(() => C.toast(R.srv.board === 'ranked' ? `Ranked on the ${boardName()}: ${R.res.verdict}.` : `Saved to the ${boardName()} as self-reported${R.srv.why === 'seen_before' ? ", since you'd seen this company's answers before" : ''}.`), 2400);
         else uploadPractice(sc, R, AI.backend === 'server' ? { backend: 'server' } : {})

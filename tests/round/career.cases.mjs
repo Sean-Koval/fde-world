@@ -1,10 +1,10 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
 import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
-import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies } from '../../game/src/core/progress.js';
+import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies, bestPlay, seenBefore } from '../../game/src/core/progress.js';
 import IDX from '../../game/src/data/index.json';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
-  loadDrills, SKILLS } from '../../game/src/core/career.js';
+  loadDrills, SKILLS, practiceDays, evidence } from '../../game/src/core/career.js';
 
 export async function run(assert) {
   let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
@@ -79,8 +79,47 @@ export async function run(assert) {
   const R0 = w => ({ res: { verdict: 'Lean hire', avg: 3, fin: {}, weak: w, af: [], gap: {} }, ship: true, found: [], log: [], problem: {} });
   const h0 = PRO.hist.length;
   recordRound(sc0, R0({ stats: 2.5 }), { date: day(16) }); eq(PRO.hist[PRO.hist.length - 1].weak.stats, 2.5, 'stats from the evals score');
-  recordRound(sc0, R0({}), { date: day(16) }); eq(PRO.hist[PRO.hist.length - 1].weak.stats, 4, 'stats falls back to the ship question');
+  recordRound(sc0, R0({}), { date: day(16) }); ok(!('stats' in PRO.hist[PRO.hist.length - 1].weak), 'the ship pick alone no longer sets the stats skill');
+  ok(PRO.hist[PRO.hist.length - 1].rep, 'second round at the same company is a replay'); ok(!PRO.hist[PRO.hist.length - 2].rep, 'first round is not');
   PRO.hist.splice(h0); PRO.up = ['2026-12-15'];
+
+  /* fair progress: replays, stretch rounds, best counts */
+  {
+    const keep = { hist: PRO.hist, tier: PRO.tier, up: PRO.up, down: PRO.down };
+    const S = (id, tier) => ({ id, company: id, tier, facts: [] });
+    const RR = (avg, af = 0) => ({ res: { verdict: avg >= 3.25 ? 'Hire' : avg >= 2.75 ? 'Lean hire' : 'Lean no', avg, fin: {}, weak: {}, af: Array(af).fill('x'), gap: {} }, found: [], log: [], problem: {} });
+    PRO.hist = []; PRO.tier = 3; PRO.up = []; PRO.down = 0;
+    recordRound(S('a', 3), RR(3.5), { date: day(1) }); eq(PRO.up.length, 1, 'first Hire round counts toward promotion');
+    recordRound(S('a', 3), RR(3.9), { date: day(2) }); eq(PRO.up.length, 1, 'a replay never counts toward promotion'); eq(PRO.tier, 3, 'still tier 3');
+    recordRound(S('b', 4), RR(3.4), { date: day(3) }); eq(PRO.tier, 4, 'a stretch round can promote');
+    PRO.tier = 3; PRO.up = []; PRO.down = 0;
+    recordRound(S('c', 4), RR(2.0), { date: day(4) }); recordRound(S('d', 5), RR(2.0), { date: day(5) });
+    eq(PRO.tier, 3, 'stretch rounds never demote'); eq(PRO.down, 0, 'stretch rounds add nothing to the demotion count');
+    recordRound(S('e', 3), RR(2.0), { date: day(6) }); recordRound(S('e', 3), RR(1.5), { date: day(7) });
+    eq(PRO.tier, 3, 'a replay never counts toward demotion'); eq(PRO.down, 1, 'one first round below 2.75');
+    recordRound(S('f', 2), RR(2.0), { date: day(8) }); eq(PRO.tier, 2, 'two first rounds at or below the tier demote');
+    PRO.hist = [{ sid: 'g', date: day(1), verdict: 'Hire', avg: 3.4, af: 0 }, { sid: 'g', date: day(2), verdict: 'Lean no', avg: 2.2, af: 0 }, { sid: 'g', date: day(3), verdict: 'Strong hire', avg: 3.9, af: 2 }];
+    eq(bestPlay('g').verdict, 'Hire', 'best play: no auto-fail beats a higher average with one'); ok(seenBefore('g') && !seenBefore('zz'), 'seenBefore');
+    PRO.hist = [{ sid: IDX.play_first, date: day(1), verdict: 'Hire', avg: 3.4, af: 0 }, { sid: IDX.play_first, date: day(2), verdict: 'Lean no', avg: 2.2, af: 0, rep: true }];
+    const row = listCompanies().find(c => c.id === IDX.play_first);
+    eq(row.verdict, 'Hire', 'the city keeps your best verdict'); eq(row.last, 'Lean no', 'and knows your last'); eq(row.plays, 2, 'and how often you played');
+    /* replays weigh 0.3 on the skill map; Interview-ready needs fresh evidence over two days */
+    const fr = SKILLS.find(x => x.id === 'framing');
+    const ev = evidence(fr, [{ sid: 'h', date: day(1), fin: { problem: 4 } }, { sid: 'h', date: day(2), fin: { problem: 4 }, rep: true }], []);
+    eq(ev.map(e => e.w), [1, 0.3], 'replay evidence weighs 0.3');
+    eq(skillLevel([{ v: 4, w: 1, t: 1, date: day(1) }, { v: 4, w: 1, t: 2, date: day(1) }, { v: 4, w: 1, t: 3, date: day(1) }]).level, 4, 'three strong scores on one day stop at 4');
+    eq(skillLevel([{ v: 4, w: 1, t: 1, date: day(1) }, { v: 4, w: 0.3, t: 2, date: day(2), rep: true }, { v: 4, w: 0.3, t: 3, date: day(3), rep: true }]).level, 4, 'mostly replays stop at 4');
+    eq(skillLevel([{ v: 4, w: 1, t: 1, date: day(1) }, { v: 4, w: 1, t: 2, date: day(2) }, { v: 4, w: 0.3, t: 3, date: day(3), rep: true }]).level, 5, 'fresh work on two days reaches 5');
+    PRO.hist = [{ sid: 'h', date: '2026-10-01', fin: { problem: 3 }, weak: {} }];
+    ok(skillMap(PRO.hist, [], day(15)).find(x => x.id === 'framing').rusty, 'a skill untouched for 30+ days is rusty');
+    ok(!skillMap(PRO.hist, [], '2026-10-20').find(x => x.id === 'framing').rusty, 'not rusty within 30 days');
+    /* seven practice days within any fourteen, no chain to break */
+    const H7 = [1, 3, 4, 6, 8, 11, 13].map(i => ({ sid: 'p', date: day(i) }));
+    eq(practiceDays(day(14), 14, H7, []).best, 7, 'seven days in a fortnight with gaps'); eq(practiceDays(day(14), 14, H7, []).recent, 7, 'seven in the last 14');
+    eq(practiceDays(day(30), 14, H7, []).recent, 0, 'none recently'); eq(practiceDays(day(30), 14, H7, []).best, 7, 'the best window stays');
+    eq(practiceDays(day(14), 14, [1, 3, 5, 7, 9, 11, 16].map(i => ({ sid: 'p', date: day(i) })), []).best, 6, 'seven days spread over 16 is not enough');
+    PRO.hist = keep.hist; PRO.tier = keep.tier; PRO.up = keep.up; PRO.down = keep.down;
+  }
 
   /* save file round trip */
   const text = exportText(); const p = parseSave(text);
