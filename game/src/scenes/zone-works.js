@@ -13,8 +13,10 @@ import { makeCanvas } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
-import { WORKS_TERRAIN, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, worksTile, worksProps } from '../world/worksmap.js';
-import { drawTerrain, terrainWalk } from '../world/terrain-draw.js';
+import { WORKS_TERRAIN, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, worksTile, worksProps } from '../world/worksmap.js';
+import { drawTerrain, terrainWalk, puddlesOf } from '../world/terrain-draw.js';
+import { waterFx } from '../world/water-fx.js';
+import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
 
 const T = 16;
@@ -89,15 +91,26 @@ function drawHall(z) {
   for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 14, 18);
 }
 
-// Where the stream steps down a level: a stone sill across it with white water below (off the hill at the north,
-// and over the weir into the garden pond).
+// Where the stream steps down a level: a stone sill across it (off the hill at the north, and over the weir into the
+// garden pond). The water pouring over, the foam and the spray are drawn by world/water-fx.js.
+// The stream runs south down the west edge, over the falls off the hill and the weir into the garden pond, then on
+// out of the pond past the hedge. Lilies and a fish in the pond.
+function drawWater(z) {
+  const t = WORKS_TERRAIN, pond = [];
+  for (let y = POND.y0; y <= POND.y1; y++) for (let x = 0; x < t.W; x++) if (t.kind[y][x] === 'water') pond.push([x, y]);
+  return waterFx(z, {
+    flows: [{ x0: STREAM.x0, x1: STREAM.x1, y0: 0, y1: POND.y0 - 1, dir: 's', speed: 30 }, { x0: STREAM.x0, x1: STREAM.x1, y0: POND.y1 + 1, y1: t.H - 1, dir: 's', speed: 22 }],
+    falls: [FALLS, WEIR], ponds: [{ tiles: pond, lilies: 5, fish: true }], puddles: puddlesOf(t), rows: t.H, skirt: SKIRT.rows,
+  });
+}
+
 function drawWeirs(z) {
   const g = z.add.graphics().setDepth(-9.5);
   for (const w of [FALLS, WEIR]) {
     const x0 = w.x0 * T, x1 = (w.x1 + 1) * T, y = w.y * T;
     g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 1, x1 - x0, 1);
     g.fillStyle(0x8c8676, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xb9b2a2, 1).fillRect(x0, y, x1 - x0, 1);
-    for (let x = x0 + 1; x < x1 - 1; x += 3) { g.fillStyle(0xfbf7ef, 0.85).fillRect(x, y + 3, 2, 3 + (x % 2) * 2); g.fillStyle(0xd8f0ff, 0.7).fillRect(x + 1, y + 7, 1, 3); }
+    for (let x = x0; x < x1; x += 5) g.fillStyle(0x6e6a5e, 1).fillRect(x, y + 1, 1, 2);       // the joints in the sill (the water: world/water-fx.js)
   }
 }
 
@@ -231,14 +244,14 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.lanterns = null; z.lanternGlow = null;
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.lanterns = null; z.lanternGlow = null; z.water = null;
     z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },
   tile: worksTile,
   props: worksProps,
-  landmark(z) { drawTerrain(z, WORKS_TERRAIN, { id: 'works' }); drawWeirs(z); drawHall(z); drawRig(z); drawBunting(z); },
+  landmark(z) { drawTerrain(z, WORKS_TERRAIN, { id: 'works' }); drawWeirs(z); z.water = drawWater(z); drawHall(z); drawRig(z); drawBunting(z); },
   guide(z) {
     drawRolls(z); drawTables(z);
     let spec; try { spec = A.people.lookFor('works-wren', 'Chief draftsperson', { seed: 53 }); } catch (e) { spec = null; }
@@ -247,7 +260,7 @@ export const WORKS_LAYOUT = {
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },
-  update: (z, dt) => { updateRig(z, dt); terrainWalk(z); },
+  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); terrainWalk(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, { kind: 'wren', door: z.wren.door },

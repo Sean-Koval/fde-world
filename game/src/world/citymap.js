@@ -176,6 +176,12 @@ export function buildCity(companies) {
       else if (side === 'west') set(d, t, 'plaza'); else set(W - 1 - d, t, 'plaza');
     }
   }
+  // East and west, the way out's last tiles are the same gravel path you walk on into the Integration Yard and
+  // Blueprint Works, three tiles wide in a straight line, so the road out reads as one path across the edge.
+  for (const side of ['west', 'east']) {
+    const w = cityWalk(side); if (!w) continue;
+    for (let t = w.a.span[0]; t <= w.a.span[1]; t++) for (let d = 0; d < 2; d++) set(side === 'west' ? d : W - 1 - d, t, 'path');
+  }
   const closedCol = (x, side) => isRoadCol(x) && !inSpan(side, x);
   const closedRow = (y, side) => isRoadRow(y) && !inSpan(side, y);
   for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) for (const o of p.lanes) set(...xy(p, pos, o), 'sidewalk');
@@ -484,6 +490,8 @@ export function buildCity(companies) {
         let i0 = lampTurn++; if (p.id === 'h' + MAIN_STREET) i0 = 1;
         for (let k = 0, i = i0; k < count; k++, i++) {
           const pos = first + k * step;
+          // the middle line of a way in from the north or south edge runs down this strip: keep it clear
+          const [sx] = xy(p, pos, 1); if (!h && ['north', 'south'].some(side => cityWalk(side) && sx === cityWalk(side).a.span[0] + 1)) continue;
           if (i % 2 === 0) place('tree_round', ...at(pos, 1, 1), [[0, 0], [0, -2]]);
           else { const q = at(pos, 1, 1); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
         }
@@ -584,7 +592,8 @@ export function buildCity(companies) {
   }
   for (let y = 3; y < H - 2; y += 2) {
     if ([...lanes].some(i => (i / W | 0) === y && i % W === 2)) continue;
-    const shut = (side) => [y, y + 1].every(r => !inSpan(side, r) && (!isRoadRow(r) || closedRow(r, side)));
+    // a border tree's crown rises two tiles above its foot, so keep it two rows clear of the way out as well
+    const shut = (side) => [y, y + 1].every(r => !inSpan(side, r) && (!isRoadRow(r) || closedRow(r, side))) && !inSpan(side, y - 1) && !inSpan(side, y - 2);
     if (shut('west')) place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
     if (shut('east')) place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
