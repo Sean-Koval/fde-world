@@ -165,6 +165,7 @@ function histDetailHTML(x, i) {
     ${b.facts ? `<h2>Discovery</h2><p class="sm">${b.found} of ${b.facts} facts in ${b.q} questions.${b.curve ? ' Curveball fired.' : ''}${b.ship === true ? ' Ship question right.' : b.ship === false ? ' Ship question wrong.' : ''}</p>${(b.missed || []).length ? `<div class="mute sm">Missed key facts:</div>${b.missed.map(m => `<div class="note2">${esc(m)}</div>`).join('')}` : ''}` : ''}
     ${b.problem ? `<h2>Your problem card</h2><div class="note2">${esc(b.problem)}${b.metric ? `<div class="q2">Metric: ${esc(b.metric)}</div>` : ''}</div>${b.pn ? `<p class="mute sm">${esc(b.pn)}</p>` : ''}` : ''}
     ${b.xn ? `<h2>Your explanation</h2><p class="mute sm">${esc(b.xn)}</p>` : ''}
+    ${b.d2 ? `<h2>Second draft</h2><p class="sm">You rewrote the ${esc(String(b.d2.k))} card: ${fmt(b.d2.b)} to ${fmt(b.d2.a)} on the scripted checks.</p>` : ''}
     ${x.take ? `<h2>Your takeaway</h2><div class="cr-card sm">${esc(x.take)}</div>` : ''}
     ${!x.dbf ? '<p class="mute sm">This round was played before debriefs were saved, so only the scores are kept.</p>' : ''}
     <div class="row" style="margin-top:10px"><button class="btn sm" data-replay="${esc(x.sid)}">Play ${esc(x.name)} again</button></div>`;

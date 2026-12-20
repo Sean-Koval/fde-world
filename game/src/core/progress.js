@@ -102,6 +102,7 @@ export function debriefSnapshot(sc, R) {
     ship: R.ship === null || R.ship === undefined || !sc.ship ? null : R.ship === sc.ship.correct,
     problem: cut(R.problem && R.problem.problem, 600), metric: cut(R.problem && R.problem.metric, 300),
     pn: cut(r.problem_note, 400), xn: cut(r.exec_note, 400),
+    ...(R.d2 && R.d2.done ? { d2: { k: cut(R.d2.k, 12), b: R.d2.before, a: R.d2.after } } : {}),
   };
 }
 export const selfGradeDue = () => PRO.hist.length % 10 === 0;

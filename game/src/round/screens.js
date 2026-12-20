@@ -20,6 +20,7 @@ import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/re
 import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel } from '../core/badnews.js';
+import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
@@ -728,7 +729,7 @@ export function scrDebrief(C) {
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
     <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>
     ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r);
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
     const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
@@ -768,8 +769,53 @@ export function scrDebrief(C) {
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
   const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); setTimeout(() => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }, 40); };
-  if (rev < 5) { if (rev === 4 && R.ship === null) C.dock([]); else C.dock([{ label: labels[rev], fn: next }]); }
+  bindDraft(C);
+  const dk = rev === 1 && !R.d2 ? draftCard(sc, R) : null;
+  if (R.d2 && R.d2.open && !R.d2.done) C.dock([{ label: 'Score my second draft', fn: () => submitDraft(C) }, { label: 'Skip it', ghost: true, fn: () => { R.d2.open = false; R.d2.skipped = true; C.save(); C.render(); } }]);
+  else if (dk) C.dock([{ label: 'Try a second draft · 3 min', fn: () => openDraft(C, dk) }, { label: labels[1], ghost: true, fn: () => { R.d2 = { k: dk, skipped: true }; next(); } }]);
+  else if (rev < 5) { if (rev === 4 && R.ship === null) C.dock([]); else C.dock([{ label: labels[rev], fn: next }]); }
   else C.dock([{ label: 'Close the round', off: !R.take.trim(), fn: () => C.closeRound() }]);
+}
+// Second draft (core/redraft.js): one rewrite of the weakest card, after the phase scores and before a 4 is shown.
+function draftBlock(sc, R, r) {
+  const d = R.d2; if (!d || d.skipped && !d.done) return '';
+  const lab = DRAFT_LABEL[d.k] || 'card';
+  if (d.done) {
+    const up = d.after > d.before, cls = up ? 'good' : d.after === d.before ? 'mid' : 'bad';
+    return `<div class="frame sec d2 d2-done" id="d2"><div class="tag">Second draft · ${esc(lab)}</div>
+      <div class="d2-score ${cls}"><span>${d.before.toFixed(2)}</span><b aria-hidden="true">→</b><span class="d2-after">${d.after.toFixed(2)}</span></div>
+      <p style="text-align:center">${esc(draftLine(d))}</p>${d.after < 4 && d.gap ? `<div class="g"><small class="lab">What would move it further</small> ${esc(d.gap)}</div>` : ''}
+      <p class="mute sm">Practice only: the committee's verdict and your record stay as they were.</p></div>`;
+  }
+  const add = (r.add && r.add[d.k]) || (r.gap || {})[d.k] || '';
+  const fields = draftFields(d.k, R).map((f, i) => `<label class="l" for="d2-${i}">${esc(f.label)}</label><textarea id="d2-${i}" data-d2="${esc(f.path)}" rows="${f.rows}">${esc((d.vals || {})[f.path] ?? f.value)}</textarea>`).join('');
+  return `<div class="frame sec d2" id="d2"><div class="tag">Second draft · about three minutes · <span id="d2clock" aria-live="off"></span></div><h2>Rewrite your ${esc(lab.toLowerCase())}</h2>
+    <p class="mute">Your committee score stays as it is. See how far one rewrite moves the scripted checks before you see what a 4 writes.</p>
+    ${add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : ''}${fields}</div>`;
+}
+function openDraft(C, k) {
+  const R = C.R; R.d2 = { k, open: true, at: Date.now(), vals: Object.fromEntries(draftFields(k, R).map(f => [f.path, f.value])) };
+  sfx('paper'); C.save(); C.render();
+  setTimeout(() => { const el = $('#d2', C.main); if (el) { el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); const t = $('textarea', el); if (t) t.focus({ preventScroll: true }); } }, 40);
+}
+function submitDraft(C) {
+  const R = C.R, sc = C.sc, d = R.d2; if (!d || d.done) return;
+  const res = scoreDraft(sc, R, d.k, d.vals || {});
+  Object.assign(d, res, { done: true, open: false, secs: Math.round((Date.now() - (d.at || Date.now())) / 1000) });
+  sfx(res.after > res.before ? 'success' : 'paper'); if (res.after > res.before && !calmMotion()) fx('reveal');
+  C.save(); C.render();
+  setTimeout(() => { const el = $('#d2', C.main); if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' }); }, 40);
+}
+function bindDraft(C) {
+  const R = C.R, d = R.d2; if (!d || !d.open || d.done) return;
+  $$('[data-d2]', C.main).forEach(t => { t.oninput = () => { d.vals = d.vals || {}; d.vals[t.dataset.d2] = t.value; C.save(); }; });
+  const clock = $('#d2clock', C.main); if (!clock) return;
+  const tick = () => {
+    if (!clock.isConnected) { clearInterval(iv); return; }
+    const left = Math.max(0, DRAFT_SECS - Math.floor((Date.now() - d.at) / 1000));
+    clock.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : "time's up, score it when you're ready";
+  };
+  const iv = setInterval(tick, 1000); tick();
 }
 function c2Block(sc, R) {
   const c2 = sc.curveball2; if (!R.curve2 || !c2) return '';
