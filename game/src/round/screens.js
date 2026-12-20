@@ -205,7 +205,7 @@ export function scrDiscovery(C) {
     const disc = discoveries(sc, R);
     const earlier = lines.slice(0, Math.max(0, lines.length - (news ? 2 : 1)));
     const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
-    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : '';
+    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : last.kind === 'nonsense' ? '<span class="kind pitch">Not a question</span>' : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
@@ -300,7 +300,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery'; if (free) R.budget++;
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'nonsense'; if (free) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';

@@ -19,6 +19,7 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/review.js` | Sam's review questions |
 | `game/src/core/reactions.js` | what people say when a card locks, to each review answer, and to the explain-back (feedback only) |
 | `game/src/core/scoring.js` | scripted checks, grader prompt, Claude-first blend, verdict bands |
+| `game/src/core/sense.js` | sense check: text that says nothing (random keys, filler, words in no order, pasted text, off-topic, keyword runs) counts as blank |
 | `game/src/core/grounding.js` | grounding check: does a card use this engagement's people, numbers and facts |
 | `game/src/core/rubric.js` | rubric (what a 4, 3, 2 and 1 look like per dimension) and per-scenario anchors for the grader |
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
@@ -114,6 +115,17 @@ technology, metric gaming, guardrails; plan re-plan time and recovery regex; des
 injection handling, judge calibration, cost; exec answer to the question, length, jargon, people words, pressure
 answer).
 
+- **Sense check** (`core/sense.js`, runs before every other check, in scripted and Claude mode). A field that says
+  nothing counts as blank: keyboard mash, lorem ipsum, real words in random order, one throwaway word ("idk", "ok"),
+  the scenario's own text pasted back (restating the stated ask as the problem is a real, weak answer and stays), text
+  about something else, a run of keywords with no sentence, the same line repeated, the same text in two boxes. A card
+  with nothing left scores 1 and its debrief says why; Claude can't lift it (a quote from dropped text never counts,
+  and discovery that found nothing stays at 1). Scripted floors that used to be free now need a real answer: "kept
+  technology out of the problem" needs a problem statement, a guardrail has to name something to protect, discovery
+  with no findings gets no credit for "asked before pitching". In discovery, a question that says nothing gets "Sorry,
+  I didn't follow that" (four lines in turn), earns nothing and costs no question; the model is never asked. Real
+  answers are untouched: no field of any sample, middling, weak or playtester answer and none of 2,941 real questions
+  is thrown out (`tests/round/adversarial.test.mjs`).
 - **Grounding check** (`core/grounding.js`, works with or without Claude). Reviewers found that one template pasted
   into every card scored Hire on 13 of 15 scenarios: the checks reward vocabulary. So each card (problem, plan,
   design with the answers to Sam, evals with the judge call, explanation) must use enough of *this* engagement:
@@ -227,6 +239,9 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
   loses no case; strong samples trip no red flags; generic starters stay broad; pitch, recap and nudge checks.
 - `node tests/round/core-sim.test.mjs`: strong and weak rounds for all 15 scenarios without the DOM.
 - `node tests/round/evals.test.mjs`: the eval plan and judge call reward the right call, not the right words.
+- `node tests/round/adversarial.test.mjs`: nine kinds of gibberish on every card and question of every scenario score
+  1 (with scripted grading and a lenient grader), one nonsense card drops only itself, nonsense questions earn nothing
+  and cost nothing, real answers and questions are untouched.
 - `node tests/round/grading.test.mjs`: grounding targets on every scenario (boilerplate, keyword stuffing,
   answer-key strong and middling, playtesters' own words from `grading.cases.mjs`), the Claude-first blend rules,
   the grader prompt's size, and that no scripted gap line quotes the answer key.
