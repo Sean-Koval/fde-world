@@ -65,6 +65,7 @@ export class CityScene extends Phaser.Scene {
     this.buildProps();
     this.buildDistrictSigns();
     this.buildEdges();
+    for (const [x, y] of this.city.tram.cut || []) this.addStatic(x * T, y * T, T, T); // no way out along the rails
     this.buildGrid();
     this.buildPlayer();
     this.buildCamera();
@@ -310,8 +311,10 @@ export class CityScene extends Phaser.Scene {
     else if (p.x < 10 && v.x < -4) dir = 'west';
     else if (p.x > W * T - 10 && v.x > 4) dir = 'east';
     if (!dir) return;
-    const end = (this.edgeEnds || []).find(e => e.dir === dir);
-    if (this.place !== 'city' && !end) return; // Harbor Park has one way out on foot: west along the boardwalk
+    // you leave only where a way out meets the edge (world/edges.js pairs each with one way in on the other map)
+    const along = dir === 'north' || dir === 'south' ? p.x / T : (p.y - 3) / T;
+    const end = (this.edgeEnds || []).find(e => e.dir === dir && Math.abs(along - (dir === 'north' || dir === 'south' ? e.x : e.y)) <= 2.5);
+    if (!end) return;
     const z = end ? this.zoneOfEnd(end) : zoneByDir(dir); if (!z) return;
     if (z.open) { this.enterZone(z, dir); return; }
     this.edgeCool = 3;
@@ -497,6 +500,7 @@ export class CityScene extends Phaser.Scene {
     for (const lot of this.lots) { const tx = Math.floor(lot.stand.x / T), ty = Math.floor(lot.stand.y / T); if (grid.inside(tx, ty) && !grid.walkable(tx, ty)) grid.set(tx, ty, 1); }
     // the rails are walkable, but routes prefer the walking lanes beside them
     for (const [x, y] of this.city.tram.rails) if (grid.walkable(x, y)) grid.set(x, y, 2);
+    for (const [x, y] of this.city.tram.cut || []) grid.set(x, y, 0); // the tram's own cutting at the edge (world/edges.js)
     this.grid = grid;
     this.pedMask = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

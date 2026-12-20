@@ -130,6 +130,18 @@ export function drawStreetArt(city) {
       else { const xx = s.side > 0 ? x * T + 13 : x * T + 1; for (let k = 1; k < T; k += 3) ctx.fillRect(xx, y * T + k, 2, 2); }
     }
   }
+  // the tram's own cutting at a map's edge (world/edges.js): yellow hatching on the setts and a low fence either
+  // side, so it reads as no way through on foot
+  for (const [x, y] of city.tram.cut || []) {
+    const px = x * T, py = y * T, vert = isRail(x, y - 1) || isRail(x, y + 1);
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py, T, T); ctx.clip();
+    ctx.fillStyle = 'rgba(232,196,90,0.55)';
+    for (let k = -T; k < T * 2; k += 6) { ctx.beginPath(); ctx.moveTo(px + k, py); ctx.lineTo(px + k + 3, py); ctx.lineTo(px + k + 3 - T, py + T); ctx.lineTo(px + k - T, py + T); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    ctx.fillStyle = '#3b3d4c';
+    if (vert) { ctx.fillRect(px, py, 2, T); ctx.fillRect(px + T - 2, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + 2, 2, 2); ctx.fillRect(px + T - 2, py + 2, 2, 2); }
+    else { ctx.fillRect(px, py, T, 2); ctx.fillRect(px, py + T - 2, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + 2, py, 2, 2); ctx.fillRect(px + 2, py + T - 2, 2, 2); }
+  }
   // rails: a darker bed of setts with two grooved rails; corners curve
   for (const [x, y] of city.tram.rails) {
     const n = isRail(x, y - 1), s = isRail(x, y + 1), e = isRail(x + 1, y), w = isRail(x - 1, y);

@@ -29,6 +29,7 @@
 // tests/world/walkways.test.mjs checks the walking lanes, crossings, squares, doors and rails.
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
+import { cityWalk, railEnds } from './edges.js';
 
 export const W = 72, H = 55, T = 16;
 export const ROAD_ROWS = [13, 32, 49];
@@ -142,6 +143,19 @@ export function buildCity(companies) {
   // the middle three tiles are paved right out to the edge of the map; the walking lanes go over them in the squares
   for (const r of ROAD_ROWS) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) set(x, r + k, 'plaza');
   for (const c of ROAD_COLS) for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) set(c + k, y, 'plaza');
+  // One road end on each side leads off the map on foot, to that side's area, and pairs with its one path
+  // (world/edges.js). The other road ends on that side stop short at the border trees: no way out, nothing painted.
+  const openEnd = (side, at) => cityWalk(side)?.a.span[0] === at;
+  for (const c of ROAD_COLS) for (let k = 0; k < 3; k++) {
+    if (!openEnd('north', c)) for (let y = 0; y < 2; y++) set(c + k, y, 'grass_dark');
+    if (!openEnd('south', c)) for (let y = H - 2; y < H; y++) set(c + k, y, 'grass_dark');
+  }
+  for (const r of ROAD_ROWS) for (let k = 0; k < 3; k++) {
+    if (!openEnd('west', r)) for (let x = 0; x < 2; x++) set(x, r + k, 'grass_dark');
+    if (!openEnd('east', r)) for (let x = W - 2; x < W; x++) set(x, r + k, 'grass_dark');
+  }
+  const closedCol = (x, side) => ROAD_COLS.some(c => x >= c && x <= c + 2 && !openEnd(side, c));
+  const closedRow = (y, side) => ROAD_ROWS.some(r => y >= r && y <= r + 2 && !openEnd(side, r));
   for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) for (const o of p.lanes) set(...xy(p, pos, o), 'sidewalk');
 
   // ---------------- the tram: one loop of rails round the plaza block, on the plaza side of each promenade
@@ -155,6 +169,9 @@ export function buildCity(companies) {
   const branchRails = [];
   for (let y = LOOP.y1 + 1; y < H; y++) branchRails.push([LOOP.x1, y]);
   rails.push(...branchRails);
+  for (const [x, y] of branchRails) set(x, y, 'plaza'); // its bed of setts, out through the border to the edge
+  // the last tiles before the edge are the tram's own cutting, fenced off: you can't walk out along the rails
+  const railCut = railEnds('city', W, H).flatMap(e => e.tiles);
   const railSet = new Set(rails.map(([x, y]) => y * W + x));
   // stops: a platform takes the place of the planting strip beside the rails, with a shelter on it.
   // Listed clockwise; the east one, Harbor Junction, is where the line to Harbor Park branches off.
@@ -515,16 +532,19 @@ export function buildCity(companies) {
   // zone-1 backs: a bush between the buildings
   for (const b of ['A', 'B', 'C']) { const x0 = BLOCKS[b]; place('bush', (x0 + 9) * T, 10 * T + 14, around); }
   // border trees
+  // (also across the road ends that don't lead off the map: world/edges.js)
+  const onRail = (x, y) => railSet.has(y * W + x) || railSet.has(y * W + x + 1) || railSet.has(y * W + x - 1);
   for (let x = 1; x < W - 1; x += 2) {
-    if (isRoadCol(x) || isRoadCol(x + 1)) continue;
     const k = hash2(x, 3) % 3;
-    place(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, [[0, 0]]);
-    place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10, [[0, 0]]);
+    const shut = (side) => [x, x + 1].every(c => !isRoadCol(c) || closedCol(c, side));
+    if (shut('north')) place(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, [[0, 0]]);
+    if (shut('south') && !onRail(x, 54)) place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10, [[0, 0]]);
   }
   for (let y = 3; y < H - 2; y += 2) {
-    if (isRoadRow(y) || isRoadRow(y + 1) || [...lanes].some(i => (i / W | 0) === y && i % W === 2)) continue;
-    place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
-    place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
+    if ([...lanes].some(i => (i / W | 0) === y && i % W === 2)) continue;
+    const shut = (side) => [y, y + 1].every(r => !isRoadRow(r) || closedRow(r, side));
+    if (shut('west')) place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
+    if (shut('east')) place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
   const props = pl.props;
 
@@ -545,17 +565,18 @@ export function buildCity(companies) {
   }
 
   // where each promenade runs off the map (City paints where it leads there; walking off takes you to that zone)
+  // (one per side, from world/edges.js: the road end that pairs with that side's area)
   const ends = [];
-  for (const c of ROAD_COLS) ends.push({ dir: 'north', x: c + 1.5, y: 1.6 });
-  for (const c of ROAD_COLS) ends.push({ dir: 'south', x: c + 1.5, y: H - 1.6 });
-  for (const r of ROAD_ROWS) ends.push({ dir: 'west', x: 1.6, y: r + 1.5 });
-  for (const r of ROAD_ROWS) ends.push({ dir: 'east', x: W - 1.6, y: r + 1.5 });
+  for (const c of ROAD_COLS) if (openEnd('north', c)) ends.push({ dir: 'north', x: c + 1.5, y: 1.6 });
+  for (const c of ROAD_COLS) if (openEnd('south', c)) ends.push({ dir: 'south', x: c + 1.5, y: H - 1.6 });
+  for (const r of ROAD_ROWS) if (openEnd('west', r)) ends.push({ dir: 'west', x: 1.6, y: r + 1.5 });
+  for (const r of ROAD_ROWS) if (openEnd('east', r)) ends.push({ dir: 'east', x: W - 1.6, y: r + 1.5 });
 
   // the tram's route: the middle of the rail tiles, clockwise, as a closed loop of corner points (px)
   const c = (x, y) => [x * T + 8, y * T + 8];
   // branch: the Harbor Park line's own rails, from the junction on the loop out past the map's edge (px)
   const branch = { rails: branchRails, junction: c(LOOP.x1, LOOP.y1), edge: [LOOP.x1 * T + 8, (H + 4) * T], to: 'park', dir: 'south' };
-  const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops, branch };
+  const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops, branch, cut: railCut };
   const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
 
   return { place: 'city', W, H, T, ground: g, lots, props, paving, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };

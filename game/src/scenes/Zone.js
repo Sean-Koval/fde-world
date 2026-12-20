@@ -23,6 +23,7 @@ import * as FX from '../world/fx.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
+import { WALKS } from '../world/edges.js';
 import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
@@ -436,6 +437,10 @@ export class ZoneScene extends Phaser.Scene {
     const side = this.L.sideExit?.(this); // a second way out, into another place (the Docks' east path to Harbor Park)
     if (side) { this.leave(side); return; }
     const v = p.body.velocity, out = this.L.exit === 'east' ? (p.x > this.W * T - 6 && v.x > 5) : this.L.exit === 'west' ? (p.x < 6 && v.x < -5) : this.L.exit === 'north' ? (p.body.top < 3 && v.y < -5) : (p.y > ZH * T - 6 && v.y > 5);
+    // only where this zone's path meets the edge: its one way back, paired with one road end in the city (world/edges.js)
+    const walk = !this.floor && !this.room && WALKS.find(w => w.b.map === this.zoneId && w.b.side === this.L.exit);
+    const along = this.L.exit === 'north' || this.L.exit === 'south' ? p.x / T : (p.y - 3) / T;
+    if (out && walk && (along < walk.b.span[0] - 1 || along > walk.b.span[1] + 2)) return;
     if (out) this.leave();
   }
   info(spot) { return this.L.info(this, spot); }

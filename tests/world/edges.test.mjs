@@ -1,0 +1,108 @@
+// How the maps join (no browser): world/edges.js is the one table, and the maps agree with it.
+//   node tests/world/edges.test.mjs
+// What it proves, on the maps built from the real company list (side areas read from their layout files, which
+// load Phaser):
+//   1. every walk pairs one way off a map with one way in on another, and no side of a map has two ways to the same
+//      place (so wherever you leave by, you know where you come in);
+//   2. the city's road ends are exactly the walks' city ends: one per side, and the other road ends are shut
+//      (no gateway paving at the border, no end to walk off);
+//   3. each side area's path meets its edge on the walk's span, and the Docks' path to Harbor Park and the park's
+//      boardwalk are the same rows apart as the maps' own mapping (gateToDocksY);
+//   4. every rail crossing is where the table says on both maps: the city's line leaves the south edge on its column,
+//      the Docks' rails come in on theirs and leave the east edge on their row, the park's line comes in on its row;
+//   5. a rail crossing is never on a walk, and keeps the same side of it on both maps (on your right going down from
+//      the city into the Docks, above you going east from the Docks into the park), about as far along the edge;
+//   6. the last tiles before each rail crossing are a fenced cutting, and the maps fence exactly those.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { buildCity, W as CW, H as CH } from '../../game/src/world/citymap.js';
+import { buildPark, gateToDocksY } from '../../game/src/world/parkmap.js';
+import { WALKS, RAILS, railEnds } from '../../game/src/world/edges.js';
+import { docksRails, docksCut } from '../../game/src/world/docksline.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const src = (f) => readFileSync(path.join(ROOT, 'game/src/scenes', f), 'utf8');
+const index = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8'));
+const companies = index.scenarios.map(s => ({ id: s.id, company: s.company, vertical: s.vertical, tier: s.tier }));
+let fails = 0, checks = 0;
+const check = (ok, msg) => { checks++; if (!ok) { fails++; console.error('FAIL', msg); } else console.log('  ok', msg); };
+const T = 16, ZW = 40, ZH = 28;
+
+const city = buildCity(companies), park = buildPark(companies);
+const size = { city: [CW, CH], park: [park.W, park.H], docks: [ZW, ZH], spire: [ZW, ZH], yard: [ZW, ZH], works: [ZW, ZH] };
+const num = (re, f) => { const m = src(f).match(re); return m ? m.slice(1).map(Number) : null; };
+// each side area's path where it meets its edge, from its layout
+const zonePath = {
+  spire: num(/PATH_X0 = (\d+), PATH_X1 = (\d+)/, 'Zone.js'),
+  docks: num(/PATH = \{ x0: (\d+), x1: (\d+),/, 'zone-docks.js'),
+  yard: num(/PATH = \{ x1: \d+, y0: (\d+), y1: (\d+) \}/, 'zone-yard.js'),
+  works: num(/PATH = \{ x0: \d+, y0: (\d+), y1: (\d+) \}/, 'zone-works.js'),
+  docksEast: num(/HARBOR_PARK = \{ x0: \d+, y0: (\d+), y1: (\d+) \}/, 'zone-docks.js'),
+};
+const exitSide = { spire: /exit: 'south'|SPIRE_LAYOUT/, docks: /exit: 'north'/, yard: /exit: 'west'/, works: /exit: 'east'/ };
+
+// 1. pairs
+const ends = WALKS.flatMap(w => [w.a, w.b].map(e => ({ ...e, w: w.id, other: e === w.a ? w.b.map : w.a.map })));
+for (const e of ends) {
+  const same = ends.filter(f => f.map === e.map && f.side === e.side && f.other === e.other);
+  check(same.length === 1, `${e.map}'s ${e.side} edge has one way to ${e.other} (${same.map(f => f.w).join(', ')})`);
+  check(e.span[1] - e.span[0] === 2, `${e.w}: the ${e.map} end is a three-tile path (${e.span.join('-')})`);
+}
+// 2. the city's road ends
+const along = (e) => (e.dir === 'north' || e.dir === 'south' ? e.x : e.y);
+for (const side of ['north', 'south', 'west', 'east']) {
+  const walks = WALKS.filter(w => w.a.map === 'city' && w.a.side === side), have = city.ends.filter(e => e.dir === side);
+  check(walks.length === 1 && have.length === 1, `city: one way off the ${side} edge (${have.length})`);
+  if (walks[0] && have[0]) check(Math.floor(along(have[0])) - 1 === walks[0].a.span[0], `city: the ${side} road end is the one the table pairs with ${walks[0].b.map} (${Math.floor(along(have[0])) - 1} vs ${walks[0].a.span[0]})`);
+}
+const g = city.ground, border = (x, y) => x < 2 || y < 2 || x >= CW - 2 || y >= CH - 2;
+let shutPaved = 0;
+for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+  if (!border(x, y) || !g[y][x].startsWith('plaza')) continue;
+  const onWalk = WALKS.some(w => w.a.map === 'city' && ((w.a.side === 'north' && y < 2) || (w.a.side === 'south' && y >= CH - 2) ? x >= w.a.span[0] && x <= w.a.span[1] : (w.a.side === 'west' && x < 2) || (w.a.side === 'east' && x >= CW - 2) ? y >= w.a.span[0] && y <= w.a.span[1] : false));
+  const onRail = city.tram.rails.some(([a, b]) => a === x && b === y);
+  if (!onWalk && !onRail) shutPaved++;
+}
+check(shutPaved === 0, `city: no paving runs out through the border except the open road ends and the rails (${shutPaved} tiles)`);
+// 3. side areas
+for (const w of WALKS.filter(w => w.a.map === 'city')) {
+  const p = zonePath[w.b.map];
+  check(!!p && p[0] === w.b.span[0] && p[1] === w.b.span[1], `${w.b.map}: its path meets its ${w.b.side} edge on ${w.b.span.join('-')} (${p})`);
+  check(exitSide[w.b.map].test(src(w.b.map === 'spire' ? 'Zone.js' : `zone-${w.b.map}.js`)), `${w.b.map}: its way out is its ${w.b.side} edge`);
+}
+const dp = WALKS.find(w => w.id === 'docks-park');
+check(zonePath.docksEast?.[0] === dp.a.span[0] && zonePath.docksEast?.[1] === dp.a.span[1], `docks: the path to Harbor Park meets the east edge on ${dp.a.span.join('-')} (${zonePath.docksEast})`);
+const pe = park.ends.find(e => e.dir === 'west');
+check(pe && pe.y0 === dp.b.span[0] && pe.y1 === dp.b.span[1], `park: the boardwalk meets the west edge on ${dp.b.span.join('-')} (${pe?.y0}-${pe?.y1})`);
+check(gateToDocksY(dp.b.span[0] * T) === dp.a.span[0] * T && gateToDocksY(dp.b.span[1] * T) === dp.a.span[1] * T, 'docks-park: the boardwalk and the Docks\' path line up row for row');
+// 4. rails on the maps
+const cr = RAILS.find(r => r.id === 'line-city-docks'), dr = RAILS.find(r => r.id === 'line-docks-park');
+const cityBranch = city.tram.branch.rails;
+check(cityBranch.every(([x]) => x === cr.a.at) && cityBranch.some(([, y]) => y === CH - 1), `city: the line leaves the south edge on column ${cr.a.at}`);
+const dRails = docksRails(ZW);
+check(dRails.some(([x, y]) => y === 0 && x === cr.b.at), `docks: the line comes in over the north edge on column ${cr.b.at}`);
+check(dRails.some(([x, y]) => x === ZW - 1 && y === dr.a.at), `docks: the line leaves the east edge on row ${dr.a.at}`);
+check(park.tram.branch.rails.every(([, y]) => y === dr.b.at) && park.tram.branch.rails.some(([x]) => x === 0), `park: the line comes in over the west edge on row ${dr.b.at}`);
+check(gateToDocksY(dr.b.at * T + 8) === dr.a.at * T + 8, 'docks-park: the Docks\' rails and the park\'s are on the same row, by the maps\' own mapping');
+// 5. rails apart from walks, same side, about as far
+for (const r of RAILS) {
+  const w = WALKS.find(x => x.id === r.walk);
+  const mid = (s) => (s[0] + s[1]) / 2;
+  for (const [re, we] of [[r.a, w.a], [r.b, w.b]]) check(re.side === we.side && (re.at < we.span[0] - 1 || re.at > we.span[1] + 1), `${re.map}: the rails cross the ${re.side} edge clear of the path (${re.at} vs ${we.span.join('-')})`);
+  const da = r.a.at - mid(w.a.span), db = r.b.at - mid(w.b.span);
+  check(Math.sign(da) === Math.sign(db), `${r.id}: the rails are on the same side of the path on both maps (${da} and ${db} tiles along the edge)`);
+  const len = (e) => (e.side === 'north' || e.side === 'south' ? size[e.map][0] : size[e.map][1]);
+  check(Math.abs(da / len(r.a) - db / len(r.b)) < 0.2, `${r.id}: and about as far from it for the size of each map (${(da / len(r.a)).toFixed(2)} and ${(db / len(r.b)).toFixed(2)} of the edge)`);
+}
+// 6. cuttings
+const key = (t) => t.join(',');
+const want = (m) => railEnds(m, ...size[m]).flatMap(e => e.tiles).map(key).sort().join(' ');
+check(city.tram.cut.map(key).sort().join(' ') === want('city'), `city: fences off its cutting (${city.tram.cut.map(key).join(' ')})`);
+check(park.tram.cut.map(key).sort().join(' ') === want('park'), `park: fences off its cutting (${park.tram.cut.map(key).join(' ')})`);
+check(docksCut(ZW, ZH).map(key).sort().join(' ') === want('docks') && want('docks').split(' ').length === 4, `docks: fences off both its cuttings (${want('docks')})`);
+const railsAll = (m) => new Set((m === 'docks' ? dRails : m === 'city' ? city.tram.rails : park.tram.rails).map(key));
+for (const m of ['city', 'park', 'docks']) check(want(m).split(' ').every(t => railsAll(m).has(t)), `${m}: every fenced tile is on the rails`);
+
+console.log(fails ? `FAIL ${fails} of ${checks} checks on how the maps join` : `ok   the maps join where the edge table says (${checks} checks)`);
+process.exit(fails ? 1 : 0);
