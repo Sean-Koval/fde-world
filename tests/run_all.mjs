@@ -31,6 +31,7 @@ const steps = [
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
+  ['street furniture makes sense: benches face where you stand, racks serve doors and stops, map posts at decision points', 'node tests/world/placement.test.mjs'],
   ['Harbor Park map: lanes, doors, one network, rails, props and the gate to the Docks', 'node tests/world/park.test.mjs'],
   ['Docks camera: the harbour fits short, wide windows', 'node tests/world/docksview.test.mjs'],
   ['tram network: the city and Harbor Park loops joined by one line', 'node tests/world/tramline.test.mjs'],

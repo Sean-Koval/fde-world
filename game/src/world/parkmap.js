@@ -53,7 +53,6 @@ export const PARK_PROP_META = {
   pallets: { w: 22, h: 16, a: [0.5, 0.94], c: [1, 6, 20, 9] },
   bollard: { w: 8, h: 10, a: [0.5, 0.9], c: [1, 5, 6, 4] },
   rail_post: { w: 16, h: 10, a: [0.5, 0.9], c: [0, 6, 16, 3] },
-  bike_rack: PROP_META.bike_rack,
 };
 Object.assign(PROP_META, PARK_PROP_META);
 
@@ -213,7 +212,8 @@ export function buildPark(companies) {
   const pl = makeParkPlacer(g, lots, W, H, PARK_DISTRICTS.map(districtSignBox));
   for (const i of lanes) pl.forbid(i);
   for (const i of railSet) pl.forbid(i);
-  for (let x = STOP.from; x <= STOP.to; x++) if (Math.abs(x - STOP.shelter) > 1) pl.forbid(STOP.row * W + x); // the shelter takes three tiles; the rest stays open
+  // the shelter takes three tiles and a bike rack the far end's three; the rest of the platform stays open
+  for (let x = STOP.from; x <= STOP.to; x++) if (Math.abs(x - STOP.shelter) > 1 && x < STOP.to - 2) pl.forbid(STOP.row * W + x);
   const P = (name, tx, ty, extra = {}, nudges) => pl.place(name, tx * T + 8, ty * T + 13, nudges, extra);
   const at = (name, x, y, extra = {}, nudges) => pl.place(name, x, y, nudges, extra);
 
@@ -222,7 +222,10 @@ export function buildPark(companies) {
   // the green: a fountain in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
   at('fountain', (mx + 1) * T, (my + 1) * T + 14, { anim: true });
   for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [28, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
-  for (const [x, y] of [[26, 21], [37, 21], [26, 25], [37, 25]]) P('bench', x, y);
+  // benches face the cross walk and the fountain: the north pair look south, the south pair look north
+  for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
+  for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
+  P('bin', 28, 21); P('bin', 35, 25);
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
@@ -234,11 +237,11 @@ export function buildPark(companies) {
   P('flower_bed', 29.5, 8); P('flower_bed', 33.5, 8);
   // the pond garden
   for (const [x, y] of [[3, 18], [3, 23], [15, 18], [16, 25], [14, 27], [4, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
-  P('bench', 11.5, 17.6); P('bench', 9, 26.4); P('bin', 13, 18);
+  P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
   P('lamp', 4, 19, { lamp: true }); P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
   for (const [x, y] of [[46, 19], [54, 18.8], [61, 19], [50, 21]]) at('tree_pine', x * T + 8, y * T + 12);
-  P('bench', 58, 17);
+  P('bench_n', 58, 17); // facing the north walk and its passers-by
   // the point: the wind turbine, a ring of shrubs, a bench looking out to sea
   at('turbine', 56 * T + 8, 37 * T + 12, { turbine: true });
   for (const [x, y] of [[50, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
@@ -249,7 +252,9 @@ export function buildPark(companies) {
   P('pallets', 2.6, 30.6); P('pallets', 15.6, 31.6);
   for (const [x, y] of [[19, 32], [17, 29.6]]) at('tree_pine', x * T + 8, y * T + 12);
   // Retail Row: a coffee cart and a kiosk on the lawn behind the shops, cafe tables between them
-  at('coffee_cart', 32 * T + 14, 37 * T + 13); P('bike_rack', 33, 34);
+  at('coffee_cart', 32 * T + 14, 37 * T + 13);
+  // bikes park at the tram stop, where people change to the tram (racks only ever serve a stop, a door or a gate)
+  P('bike_rack', STOP.to - 1, STOP.row, {}, [[-4, 0], [-6, 0], [-4, 2]]);
   for (const [x, y] of [[26, 32.4], [41, 32.4]]) at('bush', x * T + 8, y * T + 12);
   // the boardwalk: lamps and benches by the railing, bollards along the edge, a few posts on the marina pier
   const doorCols = lots.filter(l => l.bottom / T >= boardwalkTop(l.cx / T)).map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });

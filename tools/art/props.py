@@ -801,8 +801,10 @@ def build():
     door_mat()
     coffee_cart()
     kiosk()
+    import streetprops
+    streetprops.build(add, foot)
     return list(FRAMES)
 
 
 # `fountain` is the first frame; its anim lists all three
-ALIASES = {'fountain': 'fountain_0'}
+ALIASES = {'fountain': 'fountain_0', 'fountain_lg': 'fountain_lg_0'}
