@@ -33,8 +33,8 @@ await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__world?.city?.player, { timeout: 30000 });
 await sleep(1500);
 for (const id of ids) {
+  if (DARK) { await page.evaluate((d) => { window.__world.forceNight = d; window.__world.darkness = d; }, DARK); await sleep(700); }
   await page.evaluate((sid, dark) => {
-    if (dark && window.__world.setDarkness) window.__world.setDarkness(dark);
     window.__bus.emit('round:open', { scenarioId: sid, cast: [{ id: 'a', name: 'Ann A', role: 'Ops lead' }, { id: 'b', name: 'Bo B', role: 'Compliance' }, { id: 'c', name: 'Cy C', role: 'IT' }, { id: 'd', name: 'Di D', role: 'Analyst' }], executive: { id: 'boss', name: 'Pat Boss', role: 'CEO' } });
   }, id, DARK);
   try { await page.waitForFunction(() => window.__world.mode === 'office', { timeout: 15000 }); } catch (e) { console.log('no office for', id, await page.evaluate(() => window.__world.mode)); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player, { timeout: 30000 }); await sleep(1500); continue; }
