@@ -52,6 +52,14 @@ export const CITY_VERTICALS = Object.keys(DISTRICT_SLOTS);
 // block + zone -> the district whose look it takes; the main street is the plaza's south promenade
 export const DISTRICT_OF = { A1: 'financial', A2: 'financial', B1: 'civic', C1: 'health', C2: 'health', A3: 'insurance', B3: 'insurance', C3: 'legal', B2: 'plaza' };
 export const MAIN_STREET = 32;
+// each district's setts: [stone, joint, edge] (palette colours, art/PALETTE.md)
+export const PAVING = {
+  financial: ['#9da2b6', '#767c94', '#c4c7d3'], // cool grey granite
+  health: ['#e6e7ec', '#8fdcc3', '#3fae9c'],    // pale stone with mint joints
+  insurance: ['#b2463f', '#874f3a', '#dc6b4e'],  // warm brick
+  legal: ['#555a72', '#3b3d52', '#b37548'],      // dark setts, a bronze edge
+  civic: ['#f3ecdc', '#c2ae98', '#3f7cba'],      // limestone with a blue edge
+};
 const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
@@ -520,6 +528,22 @@ export function buildCity(companies) {
   }
   const props = pl.props;
 
+  // District paving (docs/CITY_DESIGN.md, "Districts"; painted by world/paving.js): each district's own setts where a
+  // promenade crosses to one of its doors, and a band of them along the walking lane in front of its buildings.
+  const paving = { crossings: [], frontages: [] };
+  for (const lot of lots) {
+    if (lot.kind !== 'company' && lot.kind !== 'learn') continue;
+    const b = lotBoxes(lot); if (!b) continue;
+    const row = Math.round(lot.bottom / T) + 2, dc = Math.floor((b.apron.x + b.apron.w / 2) / T);
+    const district = lot.kind === 'learn' ? 'civic' : districtAt(dc, row);
+    if (!PAVING[district]) continue;
+    // a tram stop's platform or a square already paves this stretch in its own stone: leave it to them
+    const covered = (x0, x1, y0, y1) => tramStops.some(s => { const f = s.platform; return x1 >= f.x0 - 1 && x0 <= f.x1 + 1 && y1 >= f.y0 - 1 && y0 <= f.y1 + 1; })
+      || squares.some(q => x1 >= q.x0 && x0 <= q.x1 && y1 >= q.y0 && y0 <= q.y1);
+    if (!covered(dc - 1, dc + 1, row, row + 2)) paving.crossings.push({ x0: dc - 1, x1: dc + 1, y0: row, y1: row + 2, district });
+    paving.frontages.push({ x0: Math.floor(b.footprint.x / T), x1: Math.floor((b.footprint.x + b.footprint.w - 1) / T), y: row - 2, district });
+  }
+
   // where each promenade runs off the map (City paints where it leads there; walking off takes you to that zone)
   const ends = [];
   for (const c of ROAD_COLS) ends.push({ dir: 'north', x: c + 1.5, y: 1.6 });
@@ -534,7 +558,7 @@ export function buildCity(companies) {
   const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops, branch };
   const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
 
-  return { place: 'city', W, H, T, ground: g, lots, props, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
+  return { place: 'city', W, H, T, ground: g, lots, props, paving, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
 }
 
 // ---------------------------------------------------------------- placement rules
