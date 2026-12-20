@@ -112,8 +112,10 @@ next passes. How maps join at their edges (exits, entries and the tram's rail co
 side-map work; nothing here moves an edge exit.
 
 - **Every path goes somewhere you can name.** Each promenade end, mid-block walk and park path should end at a door,
-  a stop, a square or a map edge with a sign. Next: audit dead-end paving (the A2 gravel walk's west end, the gateways'
-  outer tiles) and either give it a destination or turn it back to lawn. **next**
+  a stop, a square or a map edge with a sign. **done** (layout chunk 2): no walkable tile in the city or Harbor Park
+  is a dead end (one way in, none out) unless it is a door's step or a way off the map, and every park bench has a
+  walk in front of it; `tests/world/placement.test.mjs` checks both. Harbor Park's point gained a gravel walk from the
+  lane's corner past its bench down to the boardwalk.
 - **One clear main street.** Row 32 (the plaza's south promenade) is the city's spine: HQ, the plaza's south gate, the
   Insurance Quarter stop and the market. It is a boulevard now: every run not by a door is shady (trees alternating
   with lamps), and its lamps carry HQ's orange banners (`lamp_banner`). **done** (layout chunk 1)
@@ -125,7 +127,11 @@ side-map work; nothing here moves an edge exit.
   Lane's lamps are black heritage iron with brass trim (`lamp_iron`), the Insurance Quarter's carry hanging flower
   baskets (`lamp_basket`), the Financial District's banks have brass-banded bollards by their doors (`dbollard`),
   Health Row's clinics planters, Civic Center's hall two flagpoles on its front lawn. **done** (layout chunk 1)
-  Next: paving tint at each district's crossings. **next**
+  Underfoot too (layout chunk 2, `world/paving.js`, colours in `PAVING`): where a promenade crosses to a company's
+  door it is paved in that district's setts (grey granite for Financial, pale stone with mint joints for Health Row,
+  warm brick for Insurance, dark setts with a bronze edge for Legal Lane, limestone with a blue edge for Civic), and a
+  band of the same setts runs along the walking lane in front of each building. A tram platform or a square that
+  already paves the stretch keeps its own stone. **done**
 - **The tram's corridor is a corridor.** Wherever rails run, the furniture zone beside them carries no seats facing
   the rails and no racks across them; stops are the only places to wait. **done** (benches never face rails; racks
   stand clear of them)
@@ -137,7 +143,8 @@ side-map work; nothing here moves an edge exit.
 Pictures in `docs/city-design/` (made with `node tools/map-shots.mjs`): `plaza.png`, `financial-promenade.png`,
 `insurance-promenade.png`, `legal-lane.png`, `health-row.png`, `park-green.png`, `park-pond-telecom.png`; layout chunk 1:
 `layout1-main-street.png`, `layout1-civic-center.png`, `layout1-legal-lane.png`, `layout1-insurance-quarter.png`,
-`layout1-financial-district.png`.
+`layout1-financial-district.png`; layout chunk 2: `layout2-before-city.png` / `layout2-after-city.png` (whole map),
+`layout2-*-financial.png`, `layout2-*-south.png`, `layout2-park-point.png`.
 
 ## Art added (`tools/art/streetprops.py`)
 

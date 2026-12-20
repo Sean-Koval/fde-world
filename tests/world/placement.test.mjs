@@ -108,10 +108,51 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
   check(lamps.filter(p => p.name === 'lamp_banner').length >= 3, `city, ${lbl}: the main street has bannered lamps (${lamps.filter(p => p.name === 'lamp_banner').length})`);
   if (list.some(c => c.vertical === 'public sector')) check(city.props.filter(p => p.name === 'flagpole').length === 2, `city, ${lbl}: the civic hall stands between two flagpoles`);
   check(city.props.filter(p => p.name === 'tree_seat').length >= 2, `city, ${lbl}: tree-ring squares have round seats`);
-  console.log(`city, ${lbl}: ${r.benches} benches, ${r.racks} bike racks, ${lamps.length} lamps`);
+  // 6. every path leads somewhere: no walkable tile is a dead end (one way in, none out) unless it is a door's
+  // step or a way off the map
+  const W = city.W, H = city.H, foot = new Uint8Array(W * H);
+  for (const l of city.lots) { const b = lotBoxes(l); if (b) for (const [x, y] of blockedTiles(b.footprint)) foot[y * W + x] = 1; }
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !foot[y * W + x] && isPedTile(city.ground[y][x]);
+  const doorTiles = new Set();
+  for (const l of city.lots) { const b = lotBoxes(l); if (b) for (const [x, y] of blockedTiles(b.apron)) doorTiles.add(y * W + x); }
+  let ends = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!walk(x, y) || doorTiles.has(y * W + x) || x === 0 || y === 0 || x === W - 1 || y === H - 1) continue;
+    const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => walk(x + dx, y + dy)).length;
+    if (n <= 1) { ends++; check(false, `city, ${lbl}: the path at ${x},${y} goes nowhere`); }
+  }
+  // 7. districts underfoot: every company door (and the Learning Center's) has its district's paving across the
+  // promenade to it, on walkable tiles, with a band along the lane in front of the building
+  const pv = city.paving || { crossings: [], frontages: [] };
+  for (const l of city.lots.filter(q => q.kind === 'company' || q.kind === 'learn')) {
+    const b = lotBoxes(l); if (!b) continue;
+    const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = Math.round(l.bottom / T) + 2;
+    const c = pv.crossings.find(q => dc >= q.x0 && dc <= q.x1 && row === q.y0);
+    const paved = city.tramStops.some(s => { const f = s.platform; return dc + 1 >= f.x0 - 1 && dc - 1 <= f.x1 + 1 && row + 2 >= f.y0 - 1 && row <= f.y1 + 1; })
+      || city.squares.some(q => dc + 1 >= q.x0 && dc - 1 <= q.x1 && row + 2 >= q.y0 && row <= q.y1); // a platform or a square paves it already
+    check(!!c || paved, `city, ${lbl}: no district paving to the door of ${l.company || l.kind} at ${dc},${row}`);
+    if (c) check(c.district === (l.kind === 'learn' ? 'civic' : DISTRICT_OF[(dc <= 23 ? 'A' : dc <= 48 ? 'B' : 'C') + (row <= 17 ? 1 : row <= 36 ? 2 : 3)]), `city, ${lbl}: the paving at ${dc},${row} is ${c.district}`);
+  }
+  for (const c of pv.crossings) for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) check(isPedTile(city.ground[y][x]), `city, ${lbl}: ${c.district} paving on ${city.ground[y][x]} at ${x},${y}`);
+  for (const f of pv.frontages) for (let x = f.x0; x <= f.x1; x++) check(isPedTile(city.ground[f.y][x]), `city, ${lbl}: ${f.district} frontage on ${city.ground[f.y][x]} at ${x},${f.y}`);
+  console.log(`city, ${lbl}: ${r.benches} benches, ${r.racks} bike racks, ${lamps.length} lamps, ${pv.crossings.length} paved door crossings, ${ends} dead ends`);
 }
 const park = buildPark(cos);
 const pr = run('Harbor Park', park);
+{ // every path in the park leads somewhere too (the boardwalk counts as a walk)
+  const W = park.W, H = park.H;
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && isPedTile(park.ground[y][x]);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    if (!walk(x, y)) continue;
+    const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => walk(x + dx, y + dy)).length;
+    check(n >= 2, `Harbor Park: the path at ${x},${y} goes nowhere`);
+  }
+  // every park bench has a walk within two tiles of its front (nobody sits in the middle of a lawn with no way to it)
+  for (const p of park.props.filter(q => q.name in BENCH_FACING)) {
+    const [dx, dy] = STEP[BENCH_FACING[p.name]], tx = Math.floor(p.x / T), ty = Math.floor((p.y - 4) / T);
+    check([0, 1, 2].some(k => [-1, 0, 1].some(s => walk(tx + dx * k + (dy ? s : 0), ty + dy * k + (dx ? s : 0)))), `Harbor Park: ${where(p)} has no path to it`);
+  }
+}
 console.log(`Harbor Park: ${pr.benches} benches, ${pr.racks} bike racks`);
 console.log(fails ? `FAIL ${fails} of ${checks} placement checks` : `ok   street furniture makes sense (${checks} checks)`);
 process.exit(fails ? 1 : 0);

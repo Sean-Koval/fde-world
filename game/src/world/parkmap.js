@@ -171,6 +171,10 @@ export function buildPark(companies) {
   // the Freight Yard's truck bay between the warehouses, open to the boardwalk
   fill(TRUCK_YARD.x0, TRUCK_YARD.y0, TRUCK_YARD.x1, TRUCK_YARD.y1, 'plaza');
   // the hilltop lawn between the north campuses: a gravel walk up to a lookout
+  // the point: a gravel walk from the lane's corner past the bench and down to the boardwalk, so the bench has a way
+  // to it and the lawn a short cut to the water (docs/CITY_DESIGN.md, "Every path goes somewhere")
+  for (let x = 46; x <= 50; x++) set(x, 38, 'path');
+  for (let y = 39; y <= 40; y++) if (!g[y][50].startsWith('floor')) set(50, y, 'path');
   for (let y = 6; y < 14; y++) set(31, y, 'path'), set(32, y, 'path');
   fill(29, 5, 34, 6, 'path');
 

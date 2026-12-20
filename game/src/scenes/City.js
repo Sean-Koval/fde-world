@@ -16,6 +16,7 @@ import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram, drawStreetArt } from '../world/tram.js';
+import { drawPaving } from '../world/paving.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -130,6 +131,12 @@ export class CityScene extends Phaser.Scene {
     const key = 'street_art_' + this.place;
     if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
     this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
+    // each district's own paving at its doors (world/paving.js), under the rails and the squares
+    if (this.city.paving) {
+      const pk = 'paving_' + this.place;
+      if (!this.textures.exists(pk)) this.textures.addCanvas(pk, drawPaving(this.city));
+      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
+    }
   }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
