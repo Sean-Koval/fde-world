@@ -68,9 +68,10 @@ export function createBridge(opts = {}) {
       if (origin && origin !== `http://127.0.0.1:${port}` && origin !== `http://localhost:${port}`) return fail(res, 403, 'bad_origin');
       if (!sameKey(req.headers['x-fde-key'], key)) return fail(res, 403, 'bad_key', 'Missing or wrong bridge key.');
       if (req.method === 'GET' && url.pathname === '/bridge/v1/status') return send(res, 200, { backend, model: opts.model || '', tiers: spec ? spec.tiers : [], board: !!board, stats });
-      if (req.method !== 'POST' && req.method !== 'PUT') return fail(res, 405, 'method');
-      if (!/^application\/json/.test(req.headers['content-type'] || '')) return fail(res, 415, 'json_only');
-      const body = await readJSON(req, 512 * 1024);
+      const getSave = req.method === 'GET' && url.pathname === '/bridge/v1/board/save';
+      if (!getSave && req.method !== 'POST' && req.method !== 'PUT') return fail(res, 405, 'method');
+      if (!getSave && !/^application\/json/.test(req.headers['content-type'] || '')) return fail(res, 415, 'json_only');
+      const body = getSave ? {} : await readJSON(req, 768 * 1024);
 
       if (url.pathname === '/bridge/v1/sample') {
         if (!spec) return fail(res, 409, 'scripted_only', 'This bridge runs scripted answers only.');
@@ -102,13 +103,13 @@ export function createBridge(opts = {}) {
       if (url.pathname.startsWith('/bridge/v1/board/')) {
         if (!board) return fail(res, 409, 'no_board', 'Start the bridge with --server and a token to use the team board.');
         const rest = url.pathname.slice('/bridge/v1/board'.length);
-        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[A-Za-z0-9_-]+\/open|me)$/.test(rest)) return fail(res, 404, 'not_found');
+        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[A-Za-z0-9_-]+\/open|save|me)$/.test(rest)) return fail(res, 404, 'not_found');
         const fetchFn = board.fetchFn || fetch;
-        const body2 = Object.assign({}, body, { client: { backend, model: opts.model || '' } }, /\/ask$/.test(rest) ? { voice: false } : {});
+        const body2 = rest === '/save' ? body : Object.assign({}, body, { client: { backend, model: opts.model || '' } }, /\/ask$/.test(rest) ? { voice: false } : {});
         let r;
         try {
           r = await fetchFn(board.url.replace(/\/+$/, '') + '/api/v1' + rest, { method: req.method,
-            headers: { 'content-type': 'application/json', authorization: `Bearer ${board.token}` }, body: JSON.stringify(body2) });
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${board.token}` }, body: req.method === 'GET' ? undefined : JSON.stringify(body2) });
         } catch (e) { return fail(res, 502, 'board_unreachable', 'Could not reach the team server.'); }
         let v = null; try { v = await r.json(); } catch (e) { v = { error: 'bad_reply' }; }
         return send(res, r.status, v);

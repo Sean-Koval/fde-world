@@ -1,9 +1,13 @@
 // localStorage under fdeg2.* keys. Every access is wrapped: storage may be missing or throw (private mode, sandbox).
 const P = 'fdeg2.';
+// Writers can be watched (cloud saves mark the save changed and sync it a few seconds later).
+const watchers = [];
+export const onWrite = fn => { watchers.push(fn); };
+const told = k => { for (const fn of watchers) { try { fn(k); } catch (e) { /* a watcher never breaks a save */ } } };
 export const store = {
   get(k, d) { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(P + k); } catch (e) { /* ignore */ } },
+  set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); told(k); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(P + k); told(k); } catch (e) { /* ignore */ } },
 };
 
 // Copy v1 keys (fdeg1.set, fdeg1.pro, fdeg1.round) to v2 once, so a v1 player keeps settings and history.

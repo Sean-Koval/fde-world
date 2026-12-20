@@ -138,6 +138,22 @@ Practice play from the public page asks the server for the whole scenario (`POST
 locally. The server notes that you've seen it: a later ranked round on that scenario, or one after a debrief, counts
 on the self-reported board, not the ranked one.
 
+### Cloud saves
+
+With a team server (the hosted page, or `npm run play -- --server`), each player's save also lives on the server:
+career and tier, round history, drills, settings, the FDE's look, wardrobe, learning center, the side games, and the
+round in progress (`game/src/core/cloudsave.js` lists the keys). World position, music and the minimap stay per
+computer. The browser keeps the working copy, so play never waits on the network and works offline; a change goes to
+the server a few seconds later and when the tab closes.
+
+Opening the game on another computer loads the server's save (one quick restart, then a line saying so). If two
+computers both changed the save before syncing, rounds and drills from both are kept, and the copy saved most
+recently wins everything else; the player sees one line saying which. With no team server nothing changes: the save
+stays in the browser, with export and import as a file.
+
+API: `GET /api/v1/save` and `PUT /api/v1/save { data, base_rev }` (409 with the current save when `base_rev` is not
+the latest). Postgres table `saves`; the JSON file store keeps them too.
+
 ### Run it
 
 ```
@@ -170,6 +186,7 @@ POST /rounds/{id}/react      { card, round }               -> { reaction }   (pr
 POST /rounds/{id}/probes     { round }                     -> { probes, judge_q }
 POST /rounds/{id}/submit     { round: cards }              -> { board, why, result, scenario }   (once)
 POST /scenarios/{id}/open                                  -> { scenario }   (practice play; marks it seen)
+GET  /save, PUT /save         { data, base_rev }            -> { save } / { rev }   (409: { current })
 POST /practice               { scenario_id, round, local_result, client } -> { board: "self_reported", server, local }
 GET  /leaderboard?board=ranked|self_reported&window=week|all[&scenario=ID]
 GET  /me                     your last rounds

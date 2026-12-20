@@ -25,6 +25,7 @@ import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
 import { connectTeam } from '../core/team.js';
 import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
+import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
@@ -85,6 +86,7 @@ export async function initRound({ root } = {}) {
   C.offerResume();
   offerGuide(C);
   connectAI(window).catch(() => {});
+  { const t = takeSyncNote(); if (t) setTimeout(() => C.toast(t), 1200); } // a save loaded or merged from the team server
   // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
   if (PROFILE.p) connectTeam(window).catch(() => {});
   onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });

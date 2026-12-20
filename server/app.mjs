@@ -6,6 +6,7 @@
 //   upload  (UPLOAD_PORT, 8081): the round and practice API only, for local play with an upload token
 // On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
+import { cleanSave, MAX_SAVE } from '../game/src/core/cloudsave.js';
 import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, hintLeft } from './lib/rounds.mjs';
 import { newRound } from '../game/src/core/round-state.js';
 import { boardPage } from './lib/board-page.mjs';
@@ -21,6 +22,7 @@ export function createApp(opts) {
   const title = opts.boardTitle || 'FDE team board';
   const perUserRounds = limiter(opts.roundsPerHour || 30, 3600000);
   const perUserAsks = limiter(opts.asksPerHour || 900, 3600000);
+  const perUserSaves = limiter(opts.savesPerHour || 240, 3600000);
 
   async function handle(req, res, surface) {
     const url = new URL(req.url, 'http://server');
@@ -42,7 +44,7 @@ export function createApp(opts) {
     if (req.method === 'GET' && p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (!p.startsWith('/api/v1/')) return fail(res, 404, 'not_found');
     const route = p.slice('/api/v1'.length);
-    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[\w-]+\/open|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
+    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[\w-]+\/open|save|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
     // Browsers: same origin only for writes (the page calls its own origin; local play goes through the bridge, server to server).
     const origin = req.headers.origin;
     if (req.method !== 'GET' && origin && origin !== `https://${req.headers.host}` && origin !== `http://${req.headers.host}`) return fail(res, 403, 'bad_origin');
@@ -53,6 +55,19 @@ export function createApp(opts) {
     const body = req.method === 'GET' ? {} : await readJSON(req, 768 * 1024);
 
     // ---- who am I, tokens, profile
+    // ---- cloud save: one document per player; a write names the rev it started from (409 with the current save if not)
+    if (route === '/save') {
+      if (req.method === 'GET') { const v = await store.getSave(user); return send(res, 200, { save: v }); }
+      if (req.method === 'PUT') {
+        if (!perUserSaves(user)) return fail(res, 429, 'rate_limited');
+        const data = cleanSave(body.data);
+        if (JSON.stringify(data).length > MAX_SAVE) return fail(res, 413, 'too_large', 'That save is too big to keep on the server.');
+        const r = await store.putSave(user, data, body.base_rev, String(body.device || ''));
+        if (r.conflict) return send(res, 409, { error: 'conflict', current: r.current });
+        return send(res, 200, r);
+      }
+      return fail(res, 405, 'method');
+    }
     if (req.method === 'GET' && route === '/me') return send(res, 200, { user, name: shortName(user), auth: auth.mode, rounds: await store.myRounds(user, 20) });
     if (route === '/profile' && req.method === 'POST') { await store.upsertPlayer(user, cleanName(body.name)); return send(res, 200, { ok: true }); }
     if (route === '/tokens') {

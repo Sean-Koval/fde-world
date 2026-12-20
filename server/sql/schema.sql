@@ -46,3 +46,10 @@ create table if not exists seen (     -- a player saw a scenario's answers; late
   at timestamptz not null default now(),
   primary key (player_id, scenario_id)
 );
+create table if not exists saves (    -- each player's cloud save: progress, unlocks, settings, the round in progress
+  player_id text primary key references players(id),
+  data jsonb not null,
+  rev int not null,                  -- a write names the rev it started from; another rev is a conflict
+  device text not null default '',
+  updated_at timestamptz not null default now()
+);

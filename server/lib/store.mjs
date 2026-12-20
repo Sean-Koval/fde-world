@@ -1,4 +1,5 @@
-// Storage for the team server: players, upload tokens, finished rounds (the board) and open ranked rounds.
+// Storage for the team server: players, upload tokens, finished rounds (the board), open ranked rounds and each
+// player's cloud save (one JSON document, versioned by rev: a write names the rev it started from, or it conflicts).
 //   MemoryStore: in memory, optionally saved to a JSON file (DATA_FILE). For a laptop or a pilot.
 //   PgStore:     Postgres (DATABASE_URL), for the hosted server. Schema in server/sql/schema.sql.
 // Upload tokens are stored as SHA-256 hashes; the raw token is shown once, when it is made.
@@ -28,7 +29,7 @@ export const shortName = u => String(u || 'player').split('@')[0].slice(0, 40);
 export class MemoryStore {
   constructor(file = '') {
     this.file = file;
-    this.d = { players: {}, tokens: {}, rounds: [], live: {}, seen: {} };
+    this.d = { players: {}, tokens: {}, rounds: [], live: {}, seen: {}, saves: {} };
     if (file && existsSync(file)) { try { Object.assign(this.d, JSON.parse(readFileSync(file, 'utf8'))); } catch (e) { throw new Error(`could not read ${file}: ${e.message}`); } }
   }
   kind() { return this.file ? 'file' : 'memory'; }
@@ -59,6 +60,15 @@ export class MemoryStore {
   // A player has seen a scenario's answers (a debrief, or the full scenario for local practice).
   async markSeen(user, sid) { this.d.seen = this.d.seen || {}; this.d.seen[user + '|' + sid] = this.d.seen[user + '|' + sid] || now(); this.save(); }
   async hasSeen(user, sid) { return !!(this.d.seen && this.d.seen[user + '|' + sid]); }
+  async getSave(user) { const v = (this.d.saves || {})[user]; return v ? JSON.parse(JSON.stringify(v)) : null; }
+  async putSave(user, data, baseRev, device = '') {
+    this.d.saves = this.d.saves || {};
+    const cur = this.d.saves[user], rev = cur ? cur.rev : 0;
+    if ((+baseRev || 0) !== rev) return { conflict: true, current: await this.getSave(user) };
+    await this.upsertPlayer(user);
+    this.d.saves[user] = { data, rev: rev + 1, updated_at: now(), device: String(device).slice(0, 60) }; this.save();
+    return { ok: true, rev: rev + 1, updated_at: this.d.saves[user].updated_at };
+  }
   async board({ board = 'ranked', since = 0, scenario = '' } = {}) {
     const rows = this.d.rounds.filter(r => r.board === board && r.created_at >= since && (!scenario || r.scenario_id === scenario));
     return rank(rows, new Map(Object.entries(this.d.players)));
@@ -107,6 +117,20 @@ export class PgStore {
   async saveRanked(id, state, status = 'open') { await this.q('update live_rounds set state = $2, status = $3, updated_at = now() where id = $1', [id, JSON.stringify(state), status]); }
   async markSeen(user, sid) { await this.upsertPlayer(user); await this.q('insert into seen (player_id, scenario_id) values ($1,$2) on conflict do nothing', [user, sid]); }
   async hasSeen(user, sid) { return (await this.q('select 1 from seen where player_id = $1 and scenario_id = $2', [user, sid])).rows.length > 0; }
+  async getSave(user) {
+    const r = await this.q('select data, rev, extract(epoch from updated_at)*1000 as updated_at, device from saves where player_id = $1', [user]);
+    return r.rows[0] ? Object.assign(r.rows[0], { updated_at: +r.rows[0].updated_at }) : null;
+  }
+  async putSave(user, data, baseRev, device = '') {
+    await this.upsertPlayer(user);
+    const base = +baseRev || 0, dev = String(device).slice(0, 60), json = JSON.stringify(data);
+    // One statement: the first save inserts at rev 1; a later one updates only from the rev it started from.
+    const r = base === 0
+      ? await this.q('insert into saves (player_id, data, rev, device) values ($1, $2, 1, $3) on conflict (player_id) do nothing returning rev, extract(epoch from updated_at)*1000 as updated_at', [user, json, dev])
+      : await this.q('update saves set data = $2, rev = rev + 1, device = $4, updated_at = now() where player_id = $1 and rev = $3 returning rev, extract(epoch from updated_at)*1000 as updated_at', [user, json, base, dev]);
+    if (!r.rows[0]) return { conflict: true, current: await this.getSave(user) };
+    return { ok: true, rev: r.rows[0].rev, updated_at: +r.rows[0].updated_at };
+  }
   async board({ board = 'ranked', since = 0, scenario = '' } = {}) {
     const r = await this.q(`select r.player_id as "user", r.avg::float as avg, r.verdict, extract(epoch from r.created_at)*1000 as created_at from rounds r
       where r.board = $1 and r.created_at >= to_timestamp($2 / 1000.0) and ($3 = '' or r.scenario_id = $3)`, [board, since, scenario]);
