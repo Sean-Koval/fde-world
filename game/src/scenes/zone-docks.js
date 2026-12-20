@@ -13,6 +13,7 @@ import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
+import { docksZoom, docksLean } from '../world/docksview.js';
 
 const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
 const NIGHT_DEPTH = 9000;
@@ -275,6 +276,9 @@ export const DOCKS_LAYOUT = {
     return null;
   },
   setup: () => loadDocks(),
+  // a tall map: fit the whole of it, or at least the quay and the harbour, in a short window (world/docksview.js)
+  zoom: (width, height, cityZoom) => docksZoom(height, cityZoom),
+  lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
   props: docksProps,
   landmark(z) { drawWater(z); drawOffice(z); drawShip(z); drawCrane(z); },

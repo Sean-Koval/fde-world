@@ -32,6 +32,7 @@ const steps = [
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['Harbor Park map: lanes, doors, one network, rails, props and the gate to the Docks', 'node tests/world/park.test.mjs'],
+  ['Docks camera: the harbour fits short, wide windows', 'node tests/world/docksview.test.mjs'],
   ['buildings block only their ground base', 'node tests/world/behind.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],
   ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
