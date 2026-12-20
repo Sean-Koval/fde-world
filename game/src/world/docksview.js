@@ -7,8 +7,8 @@
 //
 // So the Docks pick their own zoom: the biggest whole step, up to the city's, that still fits the harbour scene (the
 // top of the quay down to the bottom edge), never below 2, and one step closer when that would leave the view taller
-// than the map. Whatever view that leaves can still be wider or taller than the map (a wide monitor, a tall panel),
-// so the land and the water carry on past the map's edges (the skirt): no black bands at any window shape. And when
+// than the map. Whatever view that leaves can still be wider or taller than the map (a wide monitor, a tall panel);
+// the skirt round every side zone (world/skirt.js) carries the land and water on past the edges, so no black. And when
 // you're down on the quay the camera leans south, so the ship and piers stay in view with you, while keeping you clear
 // of the top of the screen.
 export const T = 16;
@@ -24,29 +24,7 @@ export function docksZoom(height, cityZoom) {
   return z;
 }
 
-// The skirt: tiles past the map's edges, so a view bigger than the map shows more land and water, never black.
-// Wide enough for a 5120 px window at zoom 4 and a portrait monitor; the night shade covers it too (Zone.js).
 export const MAP_W = 40 * T;
-export const SKIRT = { cols: 24, rows: 14 };
-const WATER_ROW = 18, PARK_ROWS = [12, 14];      // zone-docks.js QUAY.y1 + 1 and HARBOR_PARK rows
-export function skirtTile(x, y) {
-  if (y >= WATER_ROW) return 'water';
-  if (x >= 40 && y >= PARK_ROWS[0] && y <= PARK_ROWS[1]) return 'path';   // the path on east to Harbor Park
-  return 'grass_dark';
-}
-// A few trees on the skirt's land: every third tile or so, never on the path, the row by the water or a tile
-// touching the map (the map's own edge props live there).
-export function skirtTrees(hash) {
-  const out = [];
-  for (let y = -SKIRT.rows; y < WATER_ROW - 1; y++) for (let x = -SKIRT.cols; x < 40 + SKIRT.cols; x++) {
-    if (x >= -1 && x <= 40 && y >= -1) continue;                     // the map and the tiles beside it
-    if (skirtTile(x, y) !== 'grass_dark' || skirtTile(x, y + 1) === 'path' || skirtTile(x, y - 1) === 'path') continue;
-    if ((x + y) % 2 || hash(x + 1000, y + 1000) % 5) continue;
-    if (out.some(t => Math.abs(t.tx - x) <= 1 && Math.abs(t.ty - y) <= 1)) continue;
-    out.push({ name: hash(x, y) % 2 ? 'tree_pine' : 'tree_round', tx: x, ty: y, x: x * T + 8, y: y * T + 15 });
-  }
-  return out;
-}
 
 // How far below the player the camera aims (world px), for a view vh tall. Nothing on the grass above the quay,
 // ramping in over the last few rows before it, then enough to pull the harbour into view, but never so much that the

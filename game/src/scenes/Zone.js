@@ -10,6 +10,8 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
+import { SKIRT, skirtName, skirtTrees, skirtRails, skirtZoom } from '../world/skirt.js';
+import { drawStreetArt } from '../world/tram.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -97,7 +99,7 @@ export class ZoneScene extends Phaser.Scene {
     this.colliders = []; this.lamps = [];
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
-    else this.buildGround();
+    else { this.buildGround(); this.buildSkirt(); }
     this.L.landmark(this);
     this.buildProps();
     if (this.props.some(p => p.name === 'signpost')) this.buildSigns();
@@ -106,7 +108,7 @@ export class ZoneScene extends Phaser.Scene {
     this.flair = attachFlair(this, { mode: 'zone' });
     this.buildCamera();
     this.buildInput();
-    const shade = this.L.shade?.(this) || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the Docks' skirt is shaded too
+    const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
     this.night = this.add.rectangle(shade.x, shade.y, shade.w, shade.h, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
@@ -153,6 +155,33 @@ export class ZoneScene extends Phaser.Scene {
     layer.setDepth(-10);
     this.layer = layer;
     this.physics.world.setBounds(0, 0, ZW * T, ZH * T);
+  }
+  // The skirt (world/skirt.js): the map carried on past its edges under it, so a window taller or wider than the
+  // map shows more grass, water and trees, never black bands; rails that leave the map run on through it.
+  buildSkirt() {
+    const g = this.ground, cw = ZW + 2 * SKIRT.cols, ch = ZH + 2 * SKIRT.rows;
+    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: cw, height: ch });
+    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
+    const layer = map.createBlankLayer('skirt', sets, -SKIRT.cols * T, -SKIRT.rows * T);
+    for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) {
+      const x = gx - SKIRT.cols, y = gy - SKIRT.rows;
+      if (x >= 0 && x < ZW && y >= 0 && y < ZH) continue;
+      layer.putTileAt(tileGid(skirtName(g, x, y), x, y), gx, gy);
+    }
+    layer.setDepth(-11);
+    const rails = this.L.rails?.(ZW, ZH);
+    if (rails && rails.length) {
+      const shifted = skirtRails(rails, ZW, ZH).map(([x, y]) => [x + SKIRT.cols, y + SKIRT.rows]);
+      const key = `skirt_rails_${this.zoneId}`;
+      if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt({ W: cw, H: ch, squares: [], tramStops: [], tram: { rails: shifted } }));
+      this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, key).setOrigin(0, 0).setDepth(-10.5);
+    }
+    for (const t of skirtTrees(g, hash2)) {
+      const f = frame('props', t.name); if (!f) continue;
+      const [ox, oy] = originOf(f.meta);
+      this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y);
+    }
+    this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
@@ -295,7 +324,8 @@ export class ZoneScene extends Phaser.Scene {
     // A business room (fit) zooms in, in whole steps, until it fills as much of a big screen as fits.
     // A layout with its own zoom (the Docks: a tall map that has to fit a short window) picks it from the city's.
     const city = chooseZoom(width, height, 'city');
-    const zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : city;
+    let zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : city;
+    if (this.skirt) zoom = skirtZoom(width, height, zoom, this.W, this.H);   // never a view bigger than map + skirt
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
     const vw = width / zoom, vh = height / zoom;

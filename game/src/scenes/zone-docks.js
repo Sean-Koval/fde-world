@@ -267,7 +267,9 @@ function drawWater(z) {
   }
   const boat = z.add.image(3 * T + 8, 23 * T, key).setOrigin(0.5, 1).setDepth(23 * T);
   const glints = z.add.graphics().setDepth(-7);
-  const spots = [[4, 19], [13, 20], [16, 23], [3, 26], [11, 25], [27, 26], [37, 21], [24, 19], [33, 26]];
+  // glints on the harbour, and on the water past the map's edges (the skirt) so the open water moves too
+  const spots = [[4, 19], [13, 20], [16, 23], [3, 26], [11, 25], [27, 26], [37, 21], [24, 19], [33, 26],
+    [-3, 21], [-8, 25], [-14, 19], [-6, 30], [44, 20], [49, 24], [55, 27], [46, 31], [8, 30], [19, 33], [30, 29], [38, 34], [-11, 33], [60, 22]];
   const draw = (t) => { glints.clear(); glints.fillStyle(0xd8f0ff, 0.55); spots.forEach(([x, y], i) => { const s = Math.sin(t / 700 + i * 1.7); if (s > 0.2) glints.fillRect(x * T + 3 + Math.round(s * 3), y * T + 6, 5, 1); }); };
   draw(0);
   z.water = { boat, glints, draw, t: 0 };
@@ -294,6 +296,7 @@ export const DOCKS_LAYOUT = {
   zoom: (width, height, cityZoom) => docksZoom(height, cityZoom),
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
+  rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)
   props: docksProps,
   landmark(z) { drawWater(z); drawLine(z); drawOffice(z); drawShip(z); drawCrane(z); },
   guide(z) {

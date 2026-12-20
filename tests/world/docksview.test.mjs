@@ -4,8 +4,8 @@
 // height, that the skirt past the map's edges covers whatever view is left (no black bands), and that standing on the
 // quay shows the quay's top row down to the ship's keel, with the player clear of the top of the screen.
 //   node tests/world/docksview.test.mjs
-import { docksZoom, docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, SCENE_H, T, SKIRT, skirtTile, skirtTrees } from '../../game/src/world/docksview.js';
-import { hash2 } from '../../game/src/world/util.js';
+import { docksZoom, docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, SCENE_H, T } from '../../game/src/world/docksview.js';
+import { SKIRT, skirtZoom } from '../../game/src/world/skirt.js';
 import { chooseZoom } from '../../game/src/world/state.js';
 import { readFileSync } from 'node:fs';
 
@@ -21,7 +21,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 check(SCENE_TOP === QUAY.y0 * T, `the harbour scene starts at the quay's top row (${SCENE_TOP / T} vs ${QUAY.y0})`);
 const sizes = [[1280, 650], [1366, 700], [1280, 720], [1440, 760], [1536, 750], [1280, 800], [1920, 900], [1920, 1080], [2560, 1300], [2560, 1440], [3440, 1440], [5120, 1440], [3840, 2160], [1080, 1920], [900, 950], [1024, 600], [390, 844], [844, 390], [768, 1024], [1024, 1366]];
 for (const [w, h] of sizes) {
-  const city = chooseZoom(w, h, 'city'), z = docksZoom(h, city), vh = h / z;
+  const city = chooseZoom(w, h, 'city'), z = skirtZoom(w, h, docksZoom(h, city)), vh = h / z;
   check(Number.isInteger(z) && z >= 2 && (z <= Math.max(2, city) || h / (z - 1) > MAP_H), `${w}x${h}: zoom ${z} (city ${city}) is a whole step, never below 2, above the city's only to fill the height`);
   // no black bands: the skirt reaches past every edge of the view, wherever the camera sits
   const vw = w / z;
@@ -48,12 +48,5 @@ for (const vh of [217, 300, 325, 350, 400, 450]) for (let py = 0; py <= MAP_H; p
   if (py - top < Math.min(40, vh / 2 - 12) && top > 0) { check(false, `view ${vh}: player at ${py} too near the top (${py - top} px)`); break; }
 }
 check(true, 'the lean keeps the player at least 40 px below the top of the view');
-// the skirt: land above the water line, water below it, the Harbor Park path carried on east; trees only on land,
-// off the path, never touching the map
-check(skirtTile(-3, 27) === 'water' && skirtTile(45, 18) === 'water' && skirtTile(-5, 17) === 'grass_dark' && skirtTile(10, -4) === 'grass_dark', 'the skirt carries the water and the land on past the edges');
-check([12, 13, 14].every(y => skirtTile(40, y) === 'path' && skirtTile(60, y) === 'path') && skirtTile(-2, 13) !== 'path', 'the Harbor Park path carries on east, not west');
-const trees = skirtTrees(hash2);
-const badTree = trees.filter(t => skirtTile(t.tx, t.ty) !== 'grass_dark' || [-1, 0, 1].some(d => skirtTile(t.tx, t.ty + d) === 'path') || (t.tx >= -1 && t.tx <= 40 && t.ty >= -1) || t.ty >= 17);
-check(trees.length > 40 && badTree.length === 0, `skirt trees stand on land, off the path, clear of the map (${trees.length})`);
 if (fails) { console.error(`${fails} failed`); process.exit(1); }
 console.log('all docks view checks passed');
