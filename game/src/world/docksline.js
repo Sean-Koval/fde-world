@@ -5,13 +5,14 @@
 // Pure: no Phaser, so the tests can read it. zone-docks.js lays the paving and draws the rails, and runs a tram
 // through now and then (tram.js PassingTram).
 //
-// The rails line up with the maps on either side, the same way walking across those edges does:
-//   - the city's south gateway (cols 47-49) leads onto the Docks' path down from the north edge (cols 19-21), and
-//     the city's rails leave down col 47, the gateway's west tile, so here they come in down col 19, the path's;
-//   - the Docks' east path (rows 12-14) leads onto Harbor Park's boardwalk (rows 39-41), 27 rows lower, and the
-//     park's rails leave its west edge on row 29, so here they leave the east edge on row 2.
-// tests/world/tramline.test.mjs checks both against the maps.
-export const DOCKS_LINE = { x: 19, y: 2 }; // the column it comes down and the row it runs east along
+// The rails cross both edges where world/edges.js says (RAILS), in places of their own, never on a path: they come
+// in over the north edge east of the path down from the city, as the city's rails leave east of the road that leads
+// here, and they leave over the east edge north of the path to Harbor Park, as the park's rails come in north of its
+// boardwalk. The last tiles before each edge are a fenced cutting that only the tram goes through.
+import { RAILS, railEnds } from './edges.js';
+export const DOCKS_LINE = { x: RAILS.find(r => r.b.map === 'docks').b.at, y: RAILS.find(r => r.a.map === 'docks').a.at }; // the column it comes down and the row it runs east along
+// the fenced cuttings at both ends
+export const docksCut = (zw, zh) => railEnds('docks', zw, zh).flatMap(e => e.tiles);
 
 // The rail tiles, from the north edge to the east edge of a zone zw tiles wide.
 export function docksRails(zw) {

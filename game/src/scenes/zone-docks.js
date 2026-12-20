@@ -14,7 +14,7 @@ import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
-import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath } from '../world/docksline.js';
+import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath, docksCut } from '../world/docksline.js';
 import { drawStreetArt, PassingTram } from '../world/tram.js';
 import { docksZoom, docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
@@ -69,7 +69,7 @@ export function docksProps() {
   // a few trees and a bench on the grass above the quay
   [[5, 4], [10, 6], [14, 3], [27, 5], [31, 5], [34, 7]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
   add('bench', 24, 6); add('bush', 16, 6);
-  add('signpost', PATH.x1 + 2, 4);                  // drawn by the scene, not from the props atlas (below the tram line)
+  add('signpost', PATH.x1 + 2, 3);                  // drawn by the scene, not from the props atlas
   // lamps along the quay
   [[4, 10], [16, 10], [25, 10], [35, 10], [14, 16], [26, 16]].forEach(([x, y]) => add('lamp', x, y));
   add('bin', 18, 10); add('bench', 22, 10);
@@ -252,8 +252,10 @@ function drawSmallProps(z) {
 // the east edge (Harbor Park), drawn like the city's, and a tram that runs through now and then.
 function drawLine(z) {
   const key = 'docks_line';
-  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW) } }));
+  const cut = docksCut(ZW, ZH);
+  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut } }));
   z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
+  for (const [x, y] of cut) z.addStatic(x * T, y * T, T, T); // the fenced cuttings at the edges: tram only
   // the tram runs from the far edge of the skirt to the far edge of the skirt (Zone.js buildSkirt draws the rails on
   // out there), so on any window it rolls in along rails out of the scenery, never out of the dark past the map
   const pts = docksLinePath(ZW, T).map(p => p.slice());

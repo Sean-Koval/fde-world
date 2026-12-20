@@ -52,7 +52,7 @@ const r = await page.evaluate(() => {
   let closest = Infinity;
   for (let i = 0; i < 10 * 30; i++) { t.update(1 / 30, me, none); const rel = t.relative(me.x, me.y - 3); if (rel !== null) closest = Math.min(closest, rel); }
   out.ahead = { closest, v: t.v, rang: t.bellCool > 0 };
-  const sWait = t.s; me.y += 48; run(4, me); // step off the rails
+  const sWait = t.s; if (ahead.seg?.axis === 'v') me.x += 48; else me.y += 48; run(4, me); // step off the rails, sideways to them
   out.ahead.movedOn = t.wrap(t.s - sWait);
   // 3. the player inside the tram's outline
   const mid = t.pointAt(t.s - 30), inside = { x: mid.x, y: mid.y + 3 }, sIn = t.s;
@@ -63,7 +63,10 @@ const r = await page.evaluate(() => {
   // and the walk grid lets them off the rails: every rail tile has a walkable neighbour off the rails
   const rails = new Set(city.city.tram.rails.map(([x, y]) => `${x},${y}`)), grid = city.grid;
   let trapped = 0, gridOk = !!grid;
+  // (the fenced cutting where the line leaves the map is the tram's alone: nobody walks there)
+  const cut = new Set((city.city.tram.cut || []).map(([x, y]) => `${x},${y}`));
   if (grid) for (const [x, y] of city.city.tram.rails) {
+    if (cut.has(`${x},${y}`)) continue;
     if (!grid.walkable(x, y)) trapped++;
     else if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !rails.has(`${x + dx},${y + dy}`) && grid.walkable(x + dx, y + dy))) trapped++;
   }

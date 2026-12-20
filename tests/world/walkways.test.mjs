@@ -91,11 +91,12 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
     const y1 = Math.min(s.y1, H - 1);
     for (const x of [s.x0, s.x1]) for (let y = s.y0; y <= y1; y++) check(open(x, y), `${label}: can't cross the square at ${s.c},${s.r} north-south at ${name(x, y)}`);
     for (const y of [s.y0, y1]) for (let x = s.x0; x <= s.x1; x++) check(open(x, y), `${label}: can't cross the square at ${s.c},${s.r} east-west at ${name(x, y)}`);
-    // and each side opens onto the way on (a promenade, or the road out of town), unless it is the map's edge
+    // and each side opens onto the way on (a promenade, or the road out of town), unless it is the map's edge or the
+    // city's border of trees (a road end that isn't a way out stops at the trees: docs/MAP-EDGES.md)
     const sides = { north: [...Array(s.x1 - s.x0 + 1)].map((_, k) => [s.x0 + k, s.y0 - 1]), south: [...Array(s.x1 - s.x0 + 1)].map((_, k) => [s.x0 + k, y1 + 1]),
       west: [...Array(y1 - s.y0 + 1)].map((_, k) => [s.x0 - 1, s.y0 + k]), east: [...Array(y1 - s.y0 + 1)].map((_, k) => [s.x1 + 1, s.y0 + k]) };
     for (const [side, tiles] of Object.entries(sides)) {
-      const inside = tiles.filter(([x, y]) => inMap(x, y)); if (!inside.length) continue;
+      const inside = tiles.filter(([x, y]) => inMap(x, y) && x >= 2 && y >= 2 && x < W - 2 && y < H - 2); if (!inside.length) continue;
       check(inside.some(([x, y]) => open(x, y)), `${label}: the ${side} side of the square at ${s.c},${s.r} leads nowhere`);
     }
   }

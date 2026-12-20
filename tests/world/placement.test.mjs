@@ -107,7 +107,7 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
   for (const p of lamps) { const want = lampWant(p); if (want) check(p.name === want, `city, ${lbl}: ${where(p)} should be ${want}`); }
   check(lamps.filter(p => p.name === 'lamp_banner').length >= 3, `city, ${lbl}: the main street has bannered lamps (${lamps.filter(p => p.name === 'lamp_banner').length})`);
   if (list.some(c => c.vertical === 'public sector')) check(city.props.filter(p => p.name === 'flagpole').length === 2, `city, ${lbl}: the civic hall stands between two flagpoles`);
-  check(city.props.filter(p => p.name === 'tree_seat').length >= 2, `city, ${lbl}: tree-ring squares have round seats`);
+  check(city.squares.filter(q => q.feature === 'tree_ring').every(q => city.props.some(p => p.name === 'tree_seat' && Math.abs(p.x / 16 - (q.fx + 0.5)) < 1.5 && Math.abs((p.y - 16) / 16 - q.fy) < 1.5)) && city.props.some(p => p.name === 'tree_seat'), `city, ${lbl}: tree-ring squares have round seats`);
   // 6. every path leads somewhere: no walkable tile is a dead end (one way in, none out) unless it is a door's
   // step or a way off the map
   const W = city.W, H = city.H, foot = new Uint8Array(W * H);

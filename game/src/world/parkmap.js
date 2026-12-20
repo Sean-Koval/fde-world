@@ -21,6 +21,7 @@
 // row with its slots. tests/world/park.test.mjs checks the walks, doors, connections and props.
 // Pure: no Phaser, so the tests can build it.
 import { hash2 } from './util.js';
+import { railEnds } from './edges.js';
 import { CITY_VERTICALS, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
 
 export const PW = 64, PH = 50, T = 16;
@@ -210,7 +211,8 @@ export function buildPark(companies) {
     side: 1,
   }];
   const branch = { rails: branchRails, junction: c(GREEN.x0, GREEN.y1), edge: [-4 * T, GREEN.y1 * T + 8], to: 'city', dir: 'west' };
-  const tram = { rails, path: [c(GREEN.x0, GREEN.y0), c(GREEN.x1, GREEN.y0), c(GREEN.x1, GREEN.y1), c(GREEN.x0, GREEN.y1)], stops: tramStops, branch };
+  // the last tiles before the west edge are the tram's own cutting, fenced off (world/edges.js)
+  const tram = { rails, path: [c(GREEN.x0, GREEN.y0), c(GREEN.x1, GREEN.y0), c(GREEN.x1, GREEN.y1), c(GREEN.x0, GREEN.y1)], stops: tramStops, branch, cut: railEnds('park', W, H).flatMap(e => e.tiles) };
 
   // ---------------- props
   const pl = makeParkPlacer(g, lots, W, H, PARK_DISTRICTS.map(districtSignBox));

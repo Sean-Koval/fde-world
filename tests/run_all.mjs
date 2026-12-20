@@ -39,6 +39,7 @@ const steps = [
   ['skirt: the side zones carry on past their edges, never black', 'node tests/world/skirt.test.mjs'],
   ['tram network: the city and Harbor Park loops joined by one line', 'node tests/world/tramline.test.mjs'],
   ['World Map geography: every place on one map, wavy edges, roads and the tram where the game joins them, a way everywhere', 'node tests/world/worldgeo.test.mjs'],
+  ['map edges: one table pairs every walking exit and every rail crossing', 'node tests/world/edges.test.mjs'],
   ['buildings block only their ground base', 'node tests/world/behind.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],
   ['business signs fit their plates', 'node tests/world/signs.test.mjs'],
@@ -82,6 +83,7 @@ const steps = [
   ['people on the street keep moving', 'node tests/world/peds.mjs --no-build --seconds 30'],
   ['the tram keeps going and never traps anyone', 'node tests/world/tram.mjs --no-build'],
   ['riding across: the tram runs out along the line from one map and in along it to the other', 'node tests/world/tramline.mjs --no-build'],
+  ['crossing edges: every walking exit comes out on its pair, rails and shut road ends block', 'node tests/world/edges.mjs --no-build'],
   ['the game served by the local bridge: Claude Code plays a question, Antigravity only grades', 'node tests/server/bridge-ui.mjs'],
   ['team board in the page: a server round on the public page (facts arrive as earned), a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
 ];

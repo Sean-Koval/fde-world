@@ -2,6 +2,7 @@
 // not squares, the roads and the tram line joining the places where the game joins them, the shore through the
 // Docks' harbour and Harbor Park's beach, and a way from every place to every other.
 //   node tests/world/worldgeo.test.mjs
+import { WALKS } from '../../game/src/world/edges.js';
 import { REGIONS, WORLD, outlineOf, inPoly, regionAt, inBox, LINKS, linkPoints, coastRow, routeOf, routeText, neighbours, at, ZW, ZH } from '../../game/src/world/worldgeo.js';
 import { buildCity, W as CW, H as CH } from '../../game/src/world/citymap.js';
 import { buildPark, PW, PH, shoreRow, WEST_GATE } from '../../game/src/world/parkmap.js';
@@ -47,7 +48,9 @@ for (const l of LINKS) {
   check(p.every(([x, y]) => y < coastRow(Math.floor(x))), `${l.kind} link ${l.a} to ${l.b} stays on land`);
 }
 for (const z of ZONES) check(LINKS.some(l => l.kind === 'walk' && l.a === 'city' && l.b === z.id), `a road joins the city and ${z.name}`);
-check(LINKS.filter(l => l.b === 'spire').length === 2 && LINKS.filter(l => l.b === 'docks' && l.kind === 'walk').length === 2 && LINKS.filter(l => l.b === 'yard').length === 3 && LINKS.filter(l => l.b === 'works').length === 3, 'every end of the city\'s promenades has its road (2 north, 2 south, 3 east, 3 west)');
+check(['spire', 'docks', 'yard', 'works'].every(id => LINKS.filter(l => l.kind === 'walk' && l.a === 'city' && l.b === id).length === 1), 'each way out of the city has its one road (one per side, as in world/edges.js)');
+{ const wk = WALKS.find(w => w.id === 'city-docks'), l = LINKS.find(x => x.kind === 'walk' && x.b === 'docks');
+  check(Math.abs(l.pts[0][0] - l.pts.at(-1)[0]) < 0.01, 'the road from the city to the Docks runs straight south, lined up like the tram beside it'); }
 check(LINKS.some(l => l.kind === 'walk' && l.a === 'docks' && l.b === 'park'), 'the quay walk joins the Docks and Harbor Park');
 const tram = LINKS.filter(l => l.kind === 'tram');
 const cityEnd = city.tram.branch.rails.at(-1), docksTop = docksRails(ZW)[0], docksEnd = docksRails(ZW).at(-1), parkEnd = park.tram.branch.rails.at(-1);
