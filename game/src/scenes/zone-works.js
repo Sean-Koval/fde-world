@@ -1,58 +1,34 @@
-// Blueprint Works' layout for the zone scene: an engineering works west of the city. A paved campus with the
-// Drafting Hall (Draft and Test), the Test Rig, a wind tunnel where packets of traffic stream through and now and
-// then one drops (Find the Break), four blueprint tables outside (one per level; the sheet is pinned once the level
-// is open) and Wren, the chief draftsperson. The way back to the city is the path east.
+// Blueprint Works' layout for the zone scene: an engineering works on a hillside by a stream, west of the city (the
+// map, its levels and props: world/worksmap.js). The Drafting Hall (Draft and Test) on the middle shelf; the Test Rig
+// on its raised pad, a wind tunnel where packets of traffic stream through and now and then one drops (Find the
+// Break), with a pennant on its string for each part of your best run; four blueprint tables in the sunken garden
+// (one per level; the sheet is pinned and the lantern lit once the level is open) and Wren, the chief draftsperson,
+// at the foot of the grand stair. A weir drops the stream into the garden pond. The way back is the path east.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hash2 } from '../world/util.js';
+import { makeCanvas } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
+import { WORKS_TERRAIN, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, worksTile, worksProps } from '../world/worksmap.js';
+import { drawTerrain, terrainWalk } from '../world/terrain-draw.js';
+export { worksTile, worksProps };
 
-const ZW = 40, ZH = 28, T = 16;                     // same size as every zone (Zone.js)
+const T = 16;
 const NIGHT_DEPTH = 9000;
-const PATH = { x0: 31, y0: 13, y1: 15 };              // the path in from the east edge
-const CAMPUS = { x0: 3, x1: 31, y0: 3, y1: 24 };      // the paved works yard
-const HALL = { cx: 13 * T, bottom: 13 * T, w: 144, h: 120 };
-const RIG = { cx: 24 * T + 8, bottom: 9 * T, w: 160, h: 60 };
-const WREN = { x: 21 * T + 8, y: 14 * T + 6 };
-const TABLE_X = [7, 12, 17, 22], TABLE_ROW = 19;      // tile x of each table's centre; its bottom row
 const WREN_LINES = [
   'I\'m Wren. I run the drafting hall. Every brief in here is a real kind of deployment with the names filed off.',
+  'Before you draw a box, ask who waits for the answer, how many of them, what it may change, and what data it touches.',
   'Draw the request path left to right, in the order a request meets each part. Order matters: redacting after the model is too late.',
+  'If the steps never change, build a workflow. Save agents for when the model has to choose what to do next.',
   'Put the person in front of writes, not reads. The chat stays fast, and nothing changes without an OK.',
-  'Text from customers is data, never instructions. Filter it, and keep the write tools behind a person anyway: filters miss things.',
-  'Find the line that runs up the bill. It\'s nearly always the model call: cache repeat questions, route easy ones small, batch what nobody waits on.',
-  'If you can\'t measure it, you can\'t promise it. Evals on a labeled set before launch, and monitoring after.',
+  'Customer text is data, never instructions. And if a teller can\'t open a file, the answer can\'t quote it.',
+  'Do the bill on a napkin: chats a day, times tokens, times the price. The model call is nearly always the big line.',
+  'An eval set is fifty real questions, answers an expert signed off, and every incident since. Run it before launch and keep watching after.',
 ];
-
-export function worksTile(x, y) {
-  if (x >= PATH.x0 && y >= PATH.y0 && y <= PATH.y1) return x > CAMPUS.x1 ? 'path' : 'plaza';
-  if (x >= CAMPUS.x0 && x <= CAMPUS.x1 && y >= CAMPUS.y0 && y <= CAMPUS.y1) return (x === CAMPUS.x0 || x === CAMPUS.x1 || y === CAMPUS.y0 || y === CAMPUS.y1) ? 'plaza_trim' : 'plaza';
-  if (x < 2 || x > ZW - 3 || y < 2 || y > ZH - 3) return 'grass_dark';
-  return hash2(x, y) % 9 === 0 ? 'grass_flowers' : 'grass';
-}
-
-// Props, one per tile, never two on the same tile or touching (the test checks this too).
-export function worksProps() {
-  const out = [];
-  const add = (name, tx, ty) => out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 });
-  for (let x = 1; x < ZW - 1; x += 2) add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1);
-  for (let y = 4; y < ZH - 2; y += 3) add('tree_pine', 1, y);
-  for (let x = 3; x < ZW - 3; x += 3) add(x % 2 ? 'tree_round' : 'tree_pine', x, ZH - 2);
-  [4, 7, 10, 18, 21].forEach(y => add('tree_round', ZW - 2, y));
-  [[34, 5], [36, 9], [35, 20], [33, 23], [37, 24]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
-  add('signpost', 35, PATH.y0 - 1);
-  add('lamp', 32, PATH.y0 - 1); add('lamp', 32, PATH.y1 + 1);
-  add('lamp', 5, 15); add('lamp', 28, 11); add('lamp', 28, 22); add('lamp', 5, 22);
-  add('bench_n', 9, 22); add('bin', 11, 22); add('bench_n', 19, 22); add('coffee_cart', 27, 17); // benches look in at the yard's tables
-  add('plant_pot', 6, 11); add('plant_pot', 20, 11);
-  add('rolls', 25, 22); add('rolls', 15, 22);  // drawn by the layout, not from the props atlas
-  return out;
-}
 
 // A barrel of rolled-up blueprints.
 function drawRolls(z) {
@@ -111,6 +87,33 @@ function drawHall(z) {
   z.winGlow = z.winGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
   z.winGlow.fillStyle(0xffc870, 0.35);
   for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 14, 18);
+}
+
+// Where the stream steps down a level: a stone sill across it with white water below (off the hill at the north,
+// and over the weir into the garden pond).
+function drawWeirs(z) {
+  const g = z.add.graphics().setDepth(-9.5);
+  for (const w of [FALLS, WEIR]) {
+    const x0 = w.x0 * T, x1 = (w.x1 + 1) * T, y = w.y * T;
+    g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 1, x1 - x0, 1);
+    g.fillStyle(0x8c8676, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xb9b2a2, 1).fillRect(x0, y, x1 - x0, 1);
+    for (let x = x0 + 1; x < x1 - 1; x += 3) { g.fillStyle(0xfbf7ef, 0.85).fillRect(x, y + 3, 2, 3 + (x % 2) * 2); g.fillStyle(0xd8f0ff, 0.7).fillRect(x + 1, y + 7, 1, 3); }
+  }
+}
+
+// Pennants on a string over the Test Rig, one per part of a Find the Break run: coloured up to your best score.
+function drawBunting(z) {
+  if (!z.rig) return;
+  z.bunting = z.bunting || z.add.graphics().setDepth(RIG.bottom + 0.3);
+  const g = z.bunting, { left, top, w } = z.rig, x0 = left + 24, x1 = left + w - 16, y = top + 2, best = WORKS.breaks.best | 0;
+  g.clear();
+  g.lineStyle(1, 0x0b0c14, 1).lineBetween(x0, y, x1, y);
+  const cols = [0xdc6b4e, 0xf5c85a, 0x6aa84f, 0x6db1dc];
+  for (let k = 0; k < BREAK_N; k++) {
+    const x = Math.round(x0 + (k + 0.5) * (x1 - x0) / BREAK_N), on = k < best;
+    g.fillStyle(0x0b0c14, 1).fillTriangle(x - 4, y, x + 4, y, x, y + 8);
+    g.fillStyle(on ? cols[k % cols.length] : 0x555a72, 1).fillTriangle(x - 3, y + 1, x + 3, y + 1, x, y + 6);
+  }
 }
 
 // The Test Rig: a wind tunnel on legs with a fan at one end. Traffic streams through it as packets.
@@ -204,11 +207,19 @@ function drawTables(z) {
   loadWorks();
   for (const t of z.tables || []) t.img.destroy();
   z.tables = [];
+  z.lanterns = z.lanterns || z.add.graphics().setDepth((TABLE_ROW + 1) * T);
+  z.lanternGlow = z.lanternGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+  z.lanterns.clear(); z.lanternGlow.clear();
   LEVELS.forEach((L, i) => {
     const x = TABLE_X[i] * T + 8, bottom = (TABLE_ROW + 1) * T - 1, open = levelOpen(L.n);
     const got = levelStars(L.n), max = levelMax(L.n), pips = !open ? 0 : got >= max ? 3 : got >= max * 0.6 ? 2 : got > 0 ? 1 : 0;
     const img = z.add.image(x, bottom, tableTexture(z, L.n, open, pips)).setOrigin(0.5, 1).setDepth(bottom);
     z.tables.push({ n: L.n, img, open, door: { x, y: bottom + 2 }, top: bottom - 28 });
+    // a lantern on a post beside each table, lit once its level is open
+    const lx = x + 21, ly = bottom - 18;
+    z.lanterns.fillStyle(0x0b0c14, 1).fillRect(lx - 1, ly, 3, 18); z.lanterns.fillStyle(0x3b3d52, 1).fillRect(lx, ly + 1, 1, 17);
+    z.lanterns.fillStyle(0x0b0c14, 1).fillRect(lx - 3, ly - 6, 7, 7); z.lanterns.fillStyle(open ? 0xf5c85a : 0x3a3f5e, 1).fillRect(lx - 2, ly - 5, 5, 5);
+    if (open) { z.lanterns.fillStyle(0xfff1b8, 1).fillRect(lx - 1, ly - 4, 2, 2); z.lanternGlow.fillStyle(0xffc870, 0.4).fillRect(lx - 6, ly - 9, 13, 13); }
   });
   if (!z.tableBodies) { z.tableBodies = true; for (const t of z.tables) z.addStatic(t.door.x - 15, t.door.y - 14, 30, 10); }
 }
@@ -220,13 +231,14 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0;
-    const off = bus.on('works:progress', () => { if (z.sys.isActive()) drawTables(z); });
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.lanterns = null; z.lanternGlow = null;
+    z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
+    const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },
   tile: worksTile,
   props: worksProps,
-  landmark(z) { drawHall(z); drawRig(z); },
+  landmark(z) { drawTerrain(z, WORKS_TERRAIN, { id: 'works' }); drawWeirs(z); drawHall(z); drawRig(z); drawBunting(z); },
   guide(z) {
     drawRolls(z); drawTables(z);
     let spec; try { spec = A.people.lookFor('works-wren', 'Chief draftsperson', { seed: 53 }); } catch (e) { spec = null; }
@@ -235,9 +247,9 @@ export const WORKS_LAYOUT = {
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },
-  update: (z, dt) => updateRig(z, dt),
-  refresh(z) { drawTables(z); },
-  hint: touch => touch ? 'Blueprint Works. Tap the Drafting Hall door to go in and design a system. Walk off the right edge to go back.' : 'Blueprint Works. Walk to the Drafting Hall door and press E to go in. Walk off the right edge to go back.',
+  update: (z, dt) => { updateRig(z, dt); terrainWalk(z); },
+  refresh(z) { drawTables(z); drawBunting(z); },
+  hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, { kind: 'wren', door: z.wren.door },
     ...z.tables.map(t => ({ kind: 'table', n: t.n, door: t.door, top: t.top }))],
   info(z, spot) {

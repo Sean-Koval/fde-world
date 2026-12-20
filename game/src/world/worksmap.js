@@ -1,0 +1,132 @@
+// Blueprint Works' map, pure (no Phaser) so tests and the World Map can read it: an engineering works on a hillside
+// by a stream, west of the city. The Test Rig stands on a raised test pad (its packets are the first thing you see
+// coming in from the east); the Drafting Hall sits on the middle shelf, its door on a paved spine that runs from the
+// way in past Wren; a grand stair under Wren climbs to the rig, and a service ramp at the pad's east end closes the
+// loop. Sitting steps under the hall door and a ramp further east drop to a sunken garden where the four blueprint
+// tables stand. A stream runs down the west edge, over a weir into the garden pond. Woods are solid; the way back to
+// the city is the path east (rows 13-15). Grids: world/terrain.js. Drawn by world/terrain-draw.js from
+// scenes/zone-works.js.
+import { buildTerrain, T } from './terrain.js';
+import { hash2 } from './util.js';
+
+export const ZW = 40, ZH = 28;
+const LEGEND = {
+  ',': { ground: 'grass_dark', kind: 'block', style: 'woods' },
+  '.': { ground: 'grass', kind: 'walk' },
+  '"': { ground: 'grass_flowers', kind: 'walk' },
+  ':': { ground: 'path', kind: 'walk', style: 'gravel' },
+  '-': { ground: 'path', kind: 'walk' },
+  'p': { ground: 'plaza', kind: 'walk' },
+  'c': { ground: 'plaza_trim', kind: 'walk', style: 'pad' },
+  '#': { ground: 'road', kind: 'face', style: 'limestone' },
+  '~': { ground: 'grass_dark', kind: 'face', style: 'bank' },
+  'S': { ground: 'plaza', kind: 'stairs', style: 'limestone' },
+  'R': { ground: 'plaza_trim', kind: 'ramp', style: 'paved' },
+  'w': { ground: 'water', kind: 'water', style: 'stream' },
+  'h': { ground: 'hedge', kind: 'block', style: 'hedge' },
+};
+const MAT = [
+  ',,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 0
+  ',,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 1
+  ',,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 2
+  ',,ww~~~~~~~~~~~~~~~,,,,,,,,,,,,,,,,,,,,,', // 3
+  ',,ww.::::::::::::::,cccccccccccc",,,,,,,', // 4
+  ',,ww.::::::::::::::ccccccccccccc...,,,,,', // 5
+  ',,ww..............:ccccccccccccc...,,,,,', // 6
+  ',,ww."............:ccccccccccccc..",,,,,', // 7
+  ',,ww..............:ccccccccccccc...,,,,,', // 8
+  ',,ww..............:cccccccccccccccc,,,,,', // 9
+  ',,ww.."...........:cccccccccccccccc,,,,,', // 10
+  ',,ww..............:#SSS##########RR,,,,,', // 11
+  ',,ww."..pppppppppp:.ppp...."...."...,,,,', // 12
+  ',,ww..ppppppppppppppppppppppppp---------', // 13
+  ',,ww..ppppppppppppppppppppppppp---------', // 14
+  ',,ww..."pppppppppp:......."..-----------', // 15
+  ',,ww............".:....."........".....,', // 16
+  ',,ww.#######SSS##########RR......"..,,,,', // 17
+  ',,www....................::.."......,,,,', // 18
+  ',,www....................::........,,,,,', // 19
+  ',,www::::::::::::::::::::::...."...,,,,,', // 20
+  ',,www........".....................,,,,,', // 21
+  ',,www...."............."......,,,,,,,,,,', // 22
+  ',,www..........."..........,,,,,,,,,,,,,', // 23
+  ',,www."............."......,,,,,,,,,,,,,', // 24
+  ',,ww,hhhhhhhhhhhhhhhhhhhhhh,,,,,,,,,,,,,', // 25
+  ',,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 26
+  ',,ww,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 27
+];
+const LVL = [
+  '2222222222222222222222222222222222222222', // 0
+  '2222222222222222222222222222222222222222', // 1
+  '2222222222222222222222222222222222222222', // 2
+  '1111111111111111111222222222222222222222', // 3
+  '1111111111111111111222222222222222222222', // 4
+  '1111111111111111111222222222222222222222', // 5
+  '1111111111111111111222222222222222222222', // 6
+  '1111111111111111111222222222222222222222', // 7
+  '1111111111111111111222222222222222222222', // 8
+  '1111111111111111111222222222222222222222', // 9
+  '1111111111111111111222222222222222222222', // 10
+  '11111111111111111111sss1111111111rr11111', // 11
+  '1111111111111111111111111111111111111111', // 12
+  '1111111111111111111111111111111111111111', // 13
+  '1111111111111111111111111111111111111111', // 14
+  '1111111111111111111111111111111111111111', // 15
+  '1111111111111111111111111111111111111111', // 16
+  '111110000000sss0000000000rr1111111111111', // 17
+  '1111100000000000000000000001111111111111', // 18
+  '1111100000000000000000000001111111111111', // 19
+  '1111100000000000000000000001111111111111', // 20
+  '1111100000000000000000000001111111111111', // 21
+  '1111100000000000000000000001111111111111', // 22
+  '1111100000000000000000000001111111111111', // 23
+  '1111100000000000000000000001111111111111', // 24
+  '1111111111111111111111111111111111111111', // 25
+  '1111111111111111111111111111111111111111', // 26
+  '1111111111111111111111111111111111111111', // 27
+];
+export const WORKS_GRID = { mat: MAT, lvl: LVL, legend: LEGEND };
+export const WORKS_TERRAIN = buildTerrain(WORKS_GRID);
+
+export const PATH = { x0: 31, y0: 13, y1: 15 };          // the path in from the east edge (rows 13-15)
+export const HALL = { cx: 13 * T, bottom: 13 * T, w: 144, h: 120 };
+export const RIG = { cx: 24 * T + 8, bottom: 9 * T, w: 160, h: 60 };
+export const WREN = { x: 21 * T + 8, y: 14 * T + 6 };
+export const TABLE_X = [7, 12, 17, 22], TABLE_ROW = 19;  // tile x of each table's centre; its bottom row
+export const WEIR = { x0: 2, x1: 3, y: 17 };             // where the stream drops into the garden pond
+export const FALLS = { x0: 2, x1: 3, y: 3 };             // where it comes off the hill
+
+export function worksTile(x, y) {
+  if (WORKS_TERRAIN.inside(x, y)) return WORKS_TERRAIN.ground[y][x];
+  return 'grass_dark';
+}
+
+// Props, one per tile, never two on the same tile or touching, never on the path, a wall, a stair or water
+// (tests/world/works.mjs and tests/world/sidemaps.test.mjs check). Groups say who uses each place.
+export function worksProps() {
+  const out = [], taken = new Set();
+  const add = (name, tx, ty) => { out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 }); taken.add(`${tx},${ty}`); };
+  // the way in: the city sign, lamps either side, a map post where the path meets the spine
+  add('signpost', 35, PATH.y0 - 1); add('lamp', 32, 12); add('lamp', 33, 16); add('wayfinder', 28, 16);
+  // the hall's forecourt: pots either side of the spine, a lamp at its west end
+  add('plant_pot', 7, 15); add('plant_pot', 19, 15); add('lamp', 6, 12);
+  // the foot of the grand stair: planters either side, where Wren stands
+  add('planter', 19, 12); add('planter', 23, 12);
+  // the quiet spot on the shelf: a bench looking west over the stream, a lamp, trees
+  add('bench_w', 5, 14); add('lamp', 5, 10); add('tree_round', 7, 7); add('tree_pine', 5, 6);
+  // the test pad: rolls of blueprints behind the rig, a coffee cart at its east end, a lamp
+  add('rolls', 21, 4); add('coffee_cart', 32, 9); add('lamp', 33, 5);
+  // the sunken garden: benches looking north at the tables, a bin and blueprint rolls between them, lamps,
+  // a bench looking west over the pond
+  add('bench_n', 9, 23); add('bin', 11, 23); add('rolls', 15, 23); add('bench_n', 19, 23); add('lamp', 24, 22);
+  add('bench_w', 5, 22); add('lamp', 6, 24);
+  // the copse the way in bends round, and the lawn east of the garden
+  add('tree_round', 30, 17); add('tree_pine', 31, 19); add('tree_round', 33, 21); add('tree_pine', 28, 21); add('bush', 34, 19);
+  // the woods: a tree on every other woods tile, clear of everything else
+  for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
+    if (WORKS_TERRAIN.code[y][x] !== ',' || (x + y) % 2 || hash2(x, y) % 5 === 0) continue;
+    let near = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (taken.has(`${x + dx},${y + dy}`)) near = true;
+    if (!near) add(hash2(x, y) % 2 ? 'tree_pine' : 'tree_round', x, y);
+  }
+  return out;
+}

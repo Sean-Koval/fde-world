@@ -98,12 +98,53 @@ their doors, benches facing their shopfronts). Next: per-district palette touche
 ## Side zones
 
 - **The Spire** (`Zone.js`): the plaza benches now look up at the Spire's door (`bench_n`). **done**
-- **Blueprint Works** (`zone-works.js`): the benches along the south edge now look in at the yard's tables
-  (`bench_n`), not at the hedge. **done**
-- **Integration Yard** (`zone-yard.js`): benches face the lower track like platform seats: correct, kept. Next: a rack
-  by the Switch House door. **next**
+- **Blueprint Works** (`zone-works.js`, map in `world/worksmap.js`): rebuilt as a works on a hillside by a stream
+  (see "Side zones with levels" below); the garden benches look north at the tables. **done**
+- **Integration Yard** (`zone-yard.js`, map in `world/yardmap.js`): rebuilt as a rail yard cut into a hillside (see
+  "Side zones with levels" below). A rack by the Switch House door. **done**
 - **Decomposition Docks** (`zone-docks.js`): benches face the water: correct, kept. Next: bollards and coiled rope on
   the quay edge. **next** (left for now: the side-map thread is changing these maps' edges)
+
+## Side zones with levels (the Integration Yard and Blueprint Works)
+
+Both side zones used to be a woods border round one flat, rectangular paved yard. A team pass (game design, layout,
+engineering and an FDE's view, then two cross-reviews) replaced them. What every side zone with levels follows:
+
+- **No paved rectangle.** Paving goes where people work (an apron round a door, a spine between doors, a platform by
+  a track); ballast, gravel, grass and woods take the rest, with ragged edges. `tests/world/sidemaps.test.mjs` fails a
+  map whose walkable ground fills 85% or more of its box, or that has fewer than two levels.
+- **Levels in 3/4 view.** Higher ground ends in a face drawn on the lower tile south of the drop (a board-marked
+  concrete wall in the Yard, limestone in the Works, a grass bank on hillsides), a lip on its north edge, and a thin
+  side face on east and west drops. Stairs and ramps (north-south, two or more tiles wide) are the only ways between
+  levels; every drop has a collider. `world/terrain.js` holds the rules, `world/terrain-draw.js` draws them.
+- **Arrive with a view.** You come in where you can see what the zone is for (the Yard's knoll looks down on the
+  Switch House and both tracks; the Works' way in faces the Test Rig's packets), and the paving or a ramp leads on.
+- **Loops, not dead ends.** Each map has two ways round between its levels, so you never walk back the way you came.
+- **Progress in the world.** Yard: wagon lamps per system met, a signal gantry with a lamp per Yard rank. Works:
+  pinned sheets and a lantern per open level at the tables, pennants over the Test Rig for your best Find the Break.
+- **Woods are solid**, drawn dense; only the path in reaches the edge you leave by. Faces that meet a map edge carry
+  on past it, and the tracks run off the Yard's east edge.
+
+**Integration Yard** (`world/yardmap.js`). Purpose: learn how customer systems bite and spot it fast. You arrive on a
+gravel knoll (level 2) with an overlook bench (`bench_e`) looking east at the Switch House; the knoll joins the freight
+terrace, where the top track runs beside a platform (yellow safety line) behind a concrete retaining wall. A ramp
+drops from the knoll to the meadow and the apron (level 1) where the Switch House stands and Dex waits by the door;
+stairs in the wall join the apron to the platform. The bottom track lies in a cutting (level 0, stairs down at x
+29-30) and runs east under a brick overbridge that leads to a lookout on the south bank (`bench_n` pair looking down
+into the cutting). Vignettes: the way in (sign, lamps, map post), the overlook (bench, lamp, bin), Dex's corner
+(bench looking at the door, bin, a rack by the door), the break spot (coffee cart, bench, bin, lamp), the lookout.
+
+**Blueprint Works** (`world/worksmap.js`). Purpose: design AI systems, then break them on purpose. The way in from
+the east bends past a copse and faces the Test Rig on its raised pad (level 2); a paved spine leads west past Wren,
+at the foot of the grand stair up to the rig, to the Drafting Hall door on the middle shelf (level 1). Sitting steps
+under the door and a ramp further east drop to the sunken garden (level 0), where the four tables stand with benches
+looking at them. A stream runs down the west edge, off the hill and over a weir into the garden pond; a bench on the
+shelf looks out over it.
+
+Next for these zones (separate PRs): a "which plan works?" card at each wagon you have met; a napkin-math board by the
+Test Rig; then picking your questions before Wire It Up and a Draft brief, a permission-leak event in Draft, a
+workflow-or-agent call per brief, new Log Detective logs (duplicate retries, a token expiring mid-job, paging that
+skips rows, webhooks that fire twice), an access board with lead times, an MCP tool allowlist on the MCP wagon. **next**
 
 ## Layout (paths, where they lead, how districts read)
 
