@@ -527,3 +527,6 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 .d2-done .d2-after { display: inline-block; animation: d2pop .5s ease-out; }
 @keyframes d2pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .d2-done .d2-after { animation: none; } }
+/* Your last takeaway: Sam brings it up on the brief; the debrief says whether it showed */
+.rd .take-back { margin-top: 12px; }
+.rd .take-kept { margin: 2px 0 10px; font-weight: 600; }
