@@ -52,7 +52,7 @@ for (const [label, m, edge] of [['city', buildCity(companies), 'south'], ['park'
   // where it leads
   if (label === 'city') {
     check(zoneByDir('south')?.id === 'docks', 'city: the south edge, where the line leaves, leads to the Docks');
-    check(!m.ends.some(e => e.dir === 'south' && Math.abs(e.x - (jx + 0.5)) < 3), 'city: the line leaves through its own cutting, not a road you can walk off');
+    check(!m.ends.some(e => e.dir === 'south' && Math.abs(e.x - (jx + 0.5)) < 2), 'city: the line leaves through its own cutting beside the way out, not on it');
     check(m.tram.cut.length > 0 && m.tram.cut.every(([x, y]) => x === jx && y >= m.H - 2), `city: the last tiles of the line before the edge are fenced off (${m.tram.cut.map(t => t.join(',')).join(' ')})`);
     check(b.to === 'park', 'city: the branch goes to Harbor Park');
   } else {

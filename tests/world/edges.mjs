@@ -9,7 +9,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { WALKS } from '../../game/src/world/edges.js';
+import { WALKS, RAILS } from '../../game/src/world/edges.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = path.join(ROOT, 'game/dist/index.html');
@@ -102,12 +102,13 @@ async function stuckOn(map, tx, ty, side, label, railShot) {
   const now = (await where()).map;
   if (now !== 'city') { const back = WALKS.find(x => x.b.map === now); if (back) await cross(back, back.b, back.a); }
 }
-await stuckOn('city', 47, 51, 'south', 'city', 'city-south');
+const cr = RAILS.find(r => r.id === 'line-city-docks');
+await stuckOn('city', cr.a.at, 51, 'south', 'city', 'city-south');
 // and the road ends that don't lead anywhere are shut: walking off them keeps you in the city
 for (const [tx, ty, side] of [[23, 3, 'north'], [48, 52, 'south'], [3, 14, 'west'], [68, 50, 'east']]) await stuckOn('city', tx, ty, side, `city's shut ${side} road end`);
 const dw = WALKS.find(x => x.b.map === 'docks');
 await cross(dw, dw.a, dw.b);
-await stuckOn('docks', 33, 3, 'north', 'docks (north)', 'docks-north');
+await stuckOn('docks', cr.b.at, 3, 'north', 'docks (north)', 'docks-north');
 await stuckOn('docks', 36, 2, 'east', 'docks (east)', 'docks-east');
 const pw = WALKS.find(x => x.id === 'docks-park');
 await cross(pw, pw.a, pw.b);

@@ -8,7 +8,7 @@ import { PARK_DISTRICTS } from './parkmap.js';
 export const PLACES = {
   city: { id: 'city', name: 'The city', short: 'CITY', tramStop: 'harbor', ride: 'Ride to Harbor Park' },
   park: { id: 'park', name: 'Harbor Park', short: 'PARK', tramStop: 'park', ride: 'Ride to the city',
-    how: 'Take the tram from any city stop (the Harbor Park line leaves the loop at Harbor Junction, south-east of the plaza), or walk east along the quay from the Decomposition Docks.' },
+    how: 'Take the tram from any city stop (the Harbor Park line leaves the loop at Harbor Junction, on the main street south of the plaza), or walk east along the quay from the Decomposition Docks.' },
 };
 
 // The tram network: the city's loop and Harbor Park's loop, joined by the Harbor Park line. It leaves the city's
@@ -17,7 +17,7 @@ export const PLACES = {
 // Harbor Park's stop rides back to Harbor Junction. Stops in the order the city's tram calls at them.
 export const TRAM_NETWORK = {
   line: 'Harbor Park line',
-  city: [{ id: 'civic', name: 'Civic Center' }, { id: 'harbor', name: 'Harbor Junction' }, { id: 'insurance', name: 'Insurance Quarter' }, { id: 'financial', name: 'Financial District' }],
+  city: [{ id: 'civic', name: 'Civic Center' }, { id: 'health', name: 'Health Row' }, { id: 'harbor', name: 'Harbor Junction' }, { id: 'financial', name: 'Financial District' }],
   park: [{ id: 'park', name: 'Harbor Park' }],
   junction: 'harbor',
 };

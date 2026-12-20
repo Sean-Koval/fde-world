@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity, W as CW, H as CH } from '../../game/src/world/citymap.js';
 import { buildPark, gateToDocksY } from '../../game/src/world/parkmap.js';
-import { WALKS, RAILS, railEnds } from '../../game/src/world/edges.js';
+import { WALKS, RAILS, railEnds, cityWalk } from '../../game/src/world/edges.js';
 import { docksRails, docksCut } from '../../game/src/world/docksline.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -85,15 +85,15 @@ check(dRails.some(([x, y]) => y === 0 && x === cr.b.at), `docks: the line comes 
 check(dRails.some(([x, y]) => x === ZW - 1 && y === dr.a.at), `docks: the line leaves the east edge on row ${dr.a.at}`);
 check(park.tram.branch.rails.every(([, y]) => y === dr.b.at) && park.tram.branch.rails.some(([x]) => x === 0), `park: the line comes in over the west edge on row ${dr.b.at}`);
 check(gateToDocksY(dr.b.at * T + 8) === dr.a.at * T + 8, 'docks-park: the Docks\' rails and the park\'s are on the same row, by the maps\' own mapping');
-// 5. rails apart from walks, same side, about as far
+// 5. rails apart from walks, same side, exactly as far
 for (const r of RAILS) {
   const w = WALKS.find(x => x.id === r.walk);
   const mid = (s) => (s[0] + s[1]) / 2;
-  for (const [re, we] of [[r.a, w.a], [r.b, w.b]]) check(re.side === we.side && (re.at < we.span[0] - 1 || re.at > we.span[1] + 1), `${re.map}: the rails cross the ${re.side} edge clear of the path (${re.at} vs ${we.span.join('-')})`);
+  for (const [re, we] of [[r.a, w.a], [r.b, w.b]]) check(re.side === we.side && (re.at < we.span[0] || re.at > we.span[1]), `${re.map}: the rails cross the ${re.side} edge beside the path, not on it (${re.at} vs ${we.span.join('-')})`);
   const da = r.a.at - mid(w.a.span), db = r.b.at - mid(w.b.span);
   check(Math.sign(da) === Math.sign(db), `${r.id}: the rails are on the same side of the path on both maps (${da} and ${db} tiles along the edge)`);
-  const len = (e) => (e.side === 'north' || e.side === 'south' ? size[e.map][0] : size[e.map][1]);
-  check(Math.abs(da / len(r.a) - db / len(r.b)) < 0.2, `${r.id}: and about as far from it for the size of each map (${(da / len(r.a)).toFixed(2)} and ${(db / len(r.b)).toFixed(2)} of the edge)`);
+  check(da === db, `${r.id}: and exactly as far from the middle of the path on both maps, so the frames line up (${da} and ${db} tiles)`);
+  check(Math.abs(da) <= 12, `${r.id}: close enough to the path to be on screen as you cross (${Math.abs(da)} tiles)`);
 }
 // 6. cuttings
 const key = (t) => t.join(',');
@@ -103,6 +103,20 @@ check(park.tram.cut.map(key).sort().join(' ') === want('park'), `park: fences of
 check(docksCut(ZW, ZH).map(key).sort().join(' ') === want('docks') && want('docks').split(' ').length === 4, `docks: fences off both its cuttings (${want('docks')})`);
 const railsAll = (m) => new Set((m === 'docks' ? dRails : m === 'city' ? city.tram.rails : park.tram.rails).map(key));
 for (const m of ['city', 'park', 'docks']) check(want(m).split(' ').every(t => railsAll(m).has(t)), `${m}: every fenced tile is on the rails`);
+// 7. coming in from each side area you walk straight on: nothing stands on the middle of the way in for the first
+// 14 tiles, and the first square you meet keeps its middle clear (flat paving: no fountain, tree or flower beds)
+const BLOCKERS = /fountain|tree|flower|bench|planter|lamp|kiosk|cart|bin|bike|wayfinder|mailbox|tram_stop/;
+for (const side of ['north', 'south', 'west', 'east']) {
+  const wk = cityWalk(side); if (!wk) continue;
+  const ns = side === 'north' || side === 'south', [a, b] = wk.a.span, line = Math.floor((a + b) / 2);
+  const tiles = [...Array(14)].map((_, d) => side === 'north' ? [line, d] : side === 'south' ? [line, CH - 1 - d] : side === 'west' ? [d, line] : [CW - 1 - d, line]);
+  const on = city.props.filter(p => BLOCKERS.test(p.name) && tiles.some(([x, y]) => Math.floor(p.x / T) === x && Math.floor((p.y - 2) / T) === y));
+  check(on.length === 0, `city: walking in from the ${side} edge along ${ns ? 'column' : 'row'} ${line}, nothing stands in the way (${on.map(p => p.name).join(', ') || 'clear'})`);
+  const near = (q) => side === 'north' ? q.r : side === 'south' ? -q.r : side === 'west' ? q.c : -q.c;
+  const sq = city.squares.filter(q => ns ? !(q.c + 2 < a || q.c > b) : !(q.r + 2 < a || q.r > b)).sort((u, v) => near(u) - near(v))[0];
+  check(sq && sq.feature === 'mosaic', `city: the first square in from the ${side} edge has a clear middle (${sq ? `${sq.c},${sq.r} ${sq.feature}` : 'none'})`);
+}
+check(!city.props.some(p => p.name === 'fountain'), 'city: no small fountain stands in a square any more (the plaza\'s is the city\'s fountain)');
 
 console.log(fails ? `FAIL ${fails} of ${checks} checks on how the maps join` : `ok   the maps join where the edge table says (${checks} checks)`);
 process.exit(fails ? 1 : 0);
