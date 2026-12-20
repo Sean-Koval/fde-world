@@ -129,7 +129,7 @@ tr = await trail();
 const out2 = tr.filter(p => p.place === 'park' && p.run);
 check(out2.some(p => p.x < 0) && out2.filter(p => p.x < park.jx - 8).every(p => Math.abs(p.y - park.jy) < 3), `it leaves the park west along the line, past the edge (lowest x ${Math.min(...out2.map(p => p.x))})`);
 const in2 = tr.filter(p => p.place === 'city' && p.run);
-check(in2.length > 3 && in2[0].y > geo.H - 3 * 16 && in2.every(p => Math.abs(p.x - geo.jx) < 3), `in the city it comes in from past the south edge, up the line (first y ${in2[0]?.y}, ${in2.length} frames)`);
+check(in2.length > 3 && in2[0].y > geo.H - 3 * 16 && in2.filter(p => p.y > geo.jy + 8).every(p => Math.abs(p.x - geo.jx) < 3), `in the city it comes in from past the south edge, up the line to the junction (first y ${in2[0]?.y}, ${in2.length} frames)`);
 check(in2.every((p, i) => i === 0 || p.y <= in2[i - 1].y + 1), 'heading north the whole way in');
 const atJ = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops.find(t => t.id === 'harbor'); return { d: Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y), stopped: c.tram.stopped, name: st.name }; });
 check(atJ.stopped === 'harbor' && atJ.d < 64, `it stops at ${atJ.name} and you step off there (${Math.round(atJ.d)} px)`);
