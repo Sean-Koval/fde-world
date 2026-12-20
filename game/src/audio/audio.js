@@ -97,7 +97,7 @@ export function sfx(name, opts = {}) {
       tone(160, 0.35, { type: 'sawtooth', vol: 0.05, slide: 110, attack: 0.04 });
       noise(0.12, { vol: 0.16, freq: 400, at: 0.25 }); tone(70, 0.15, { type: 'sine', vol: 0.22, at: 0.26 });
       break;
-    case 'stamp': tone(140, 0.2, { type: 'sine', vol: 0.35, slide: 45 }); noise(0.06, { vol: 0.3, freq: 2500, type: 'bandpass' }); break;
+    case 'stamp': tone(140 * p, 0.2, { type: 'sine', vol: 0.35, slide: 45 * p }); noise(0.06, { vol: 0.3, freq: 2500, type: 'bandpass' }); break;
     case 'paper': noise(0.22, { vol: 0.12, type: 'bandpass', freq: 1800, sweep: 5000, q: 0.8 }); break;
     case 'whoosh': noise(0.35, { vol: 0.1, type: 'bandpass', freq: 300, sweep: 2400, q: 0.7 }); break;
     case 'pop': tone(600, 0.08, { type: 'sine', vol: 0.12, slide: 1200 }); break;

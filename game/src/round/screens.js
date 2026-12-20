@@ -62,12 +62,18 @@ function hintPanel(sc, R) {
 const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing && C.sc.samples ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
 function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
 const por = (C, id, mood = 'neutral', cls = '') => { const p = person(C.sc, id); return `<img class="por ${cls}" src="${C.portrait(id, mood)}" alt="${esc(p.name)}">`; };
-function stampOn(C, card, ok = true) {
+// The stamp reads the room: the reaction to the card decides the word and the sound (SIGNED OFF, NOTED, QUESTIONS).
+// The card locks either way; only the stamp says how it landed. tone: 'good' | 'mixed' | 'weak' (or true/false).
+const STAMP = { good: ['SIGNED OFF', 1.25], mixed: ['NOTED', 1], weak: ['QUESTIONS', 0.8] };
+function stampOn(C, card, tone = true) {
   return new Promise(res => {
-    sfx('stamp'); fx('stamp');
+    const t = tone === true ? null : tone === false ? 'weak' : STAMP[tone] ? tone : null, st = t && STAMP[t];
+    sfx('stamp', st ? { pitch: st[1] } : undefined); if (t === 'good') setTimeout(() => sfx('blip', { pitch: 2 }), 120);
+    fx('stamp');
     if (!card || calmMotion()) { res(); return; }
-    const s = document.createElement('div'); s.className = 'stamp anim' + (ok ? '' : ' no');
-    s.innerHTML = UI.urls[ok ? 'stamp_ok' : 'stamp_no'] ? `<img src="${UI.urls[ok ? 'stamp_ok' : 'stamp_no']}" alt="" style="width:96px;height:96px;image-rendering:pixelated">` : (ok ? 'LOCKED' : 'NO');
+    const s = document.createElement('div');
+    if (st) { s.className = `stamp anim txt t-${t}`; s.textContent = st[0]; s.setAttribute('role', 'img'); s.setAttribute('aria-label', `Stamped ${st[0].toLowerCase()}`); }
+    else { const ok = tone !== false; s.className = 'stamp anim' + (ok ? '' : ' no'); s.innerHTML = UI.urls[ok ? 'stamp_ok' : 'stamp_no'] ? `<img src="${UI.urls[ok ? 'stamp_ok' : 'stamp_no']}" alt="" style="width:96px;height:96px;image-rendering:pixelated">` : (ok ? 'LOCKED' : 'NO'); }
     card.appendChild(s); setTimeout(res, 700);
   });
 }
@@ -312,8 +318,10 @@ export async function ask(C, qText) {
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
   if (typeof rb === 'number') R.budget = rb; // the server's count wins
-  C.speaker(who, speakerState(ref.kind));
-  if (newF.length) { sfx('success'); C.newNotes += newF.length; }
+  // Tier 3 and up flag nothing: a finding gets no chime and no +FINDING emote, so the room doesn't give it away.
+  const quiet = sc.tier >= 3 && (ref.kind === 'fact' || ref.kind === 'follow');
+  C.speaker(who, quiet ? 'talk' : speakerState(ref.kind));
+  if (newF.length) { if (sc.tier <= 2) sfx('success'); C.newNotes += newF.length; }
   else if (ref.kind === 'pitch') sfx('fail');
   const sh = sv ? (sv.news ? { id: sv.news_id, text: sv.news } : null) : discoveryShift(sc, R, who); // a server round's news comes from the server
   C.busy = false;
@@ -351,8 +359,9 @@ async function lockProblem(C) {
     return;
   }
   C.R.locks.problem = C.R.act; C.R.problemAtLock = JSON.parse(JSON.stringify(p)); C.dockEnable(0, false);
-  await stampOn(C, card, true);
-  const r = storeReact(C, 'problem', await reactionFor(C, 'problem'));
+  const r0 = await reactionFor(C, 'problem');
+  await stampOn(C, card, r0 && r0.tone);
+  const r = storeReact(C, 'problem', r0);
   const news = fireShifts(C.sc, C.R, 'framing');
   if (news.length) { C.newNotes += news.length; sfx('alert'); C.toast(`${firstName(person(C.sc, news[0].holder).name)} has a correction`); }
   C.go('plan'); bubble(C, r);
@@ -462,8 +471,9 @@ async function lockPlan(C) {
   if (pushOn(C.sc) && !R.push) { showPush(C); return; }
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
-  await stampOn(C, $('#card', C.main), true);
-  const r = storeReact(C, 'plan', await reactionFor(C, 'plan'));
+  const r0 = await reactionFor(C, 'plan');
+  await stampOn(C, $('#card', C.main), r0 && r0.tone);
+  const r = storeReact(C, 'plan', r0);
   const news = fireShifts(C.sc, R, 'decomposition');
   if (news.length) { C.newNotes += news.length; sfx('alert'); }
   C.go('design'); bubble(C, r);
@@ -514,8 +524,9 @@ async function lockDesign(C) {
   if (R.curve2 === 1) { showCurve2(C); return; }
   if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
   R.locks.design = R.act; C.dockEnable(0, false);
-  await stampOn(C, $('#card', C.main), true);
-  const r = storeReact(C, 'design', await reactionFor(C, 'design'));
+  const r0 = await reactionFor(C, 'design');
+  await stampOn(C, $('#card', C.main), r0 && r0.tone);
+  const r = storeReact(C, 'design', r0);
   R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('review'); bubble(C, r);
   loadProbes(C);
 }
@@ -731,9 +742,10 @@ export function scrDebrief(C) {
   const animate = C.revealPending && !calmMotion(); C.revealPending = false;
   let h = `<div class="frame"><div class="tag">Debrief · ${esc(sc.company)}</div><h1>The committee's verdict</h1>
     <div class="lamps" id="lamps">${BANDS.map((b, k) => `<div data-k="${k}" class="${!animate && k <= vi ? 'lit' + (k === vi ? ' at' : '') : ''}"><i></i>${esc(b)}</div>`).join('')}</div>
+    <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
+    ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>
-    ${r.af.map(a => `<div class="af">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}</div>`;
+    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p></div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
@@ -762,13 +774,20 @@ export function scrDebrief(C) {
   if (rev >= 5) h += `<div class="frame sec"><h2>Your takeaway</h2><p class="mute">One thing you'll do differently next round. You need it to close the round.</p><label class="sr" for="tk">Takeaway</label><textarea id="tk" rows="3">${esc(R.take)}</textarea></div>`;
   C.main.innerHTML = `<div class="wrap" style="display:grid;gap:12px">${h}</div>`;
   // bars grow in
-  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar4 i', C.main).forEach(i => { i.style.width = i.dataset.w + '%'; })));
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar4 i', C.main).forEach(i => { if (!i.closest('.tally.counting')) i.style.width = i.dataset.w + '%'; })));
   const lamps = $$('#lamps > div', C.main), vd = $('#vd', C.main);
   const lit = () => { lamps.forEach((l, k) => { if (k <= vi) { l.classList.add('lit'); if (k === vi) l.classList.add('at'); } }); vd.style.visibility = 'visible'; };
   if (animate) {
+    // The committee counts it up: each phase bar fills in turn with a note pitched to its score, auto-fails stamp in,
+    // a short pause, then the lamps and the verdict. Every tick is a real score; the bigger moment goes to better work.
     fx('reveal');
-    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi <= 1 ? 'fail' : 'stamp'); if (vi >= 3) fx('confetti'); } }, 380 * (k + 1)); });
-  } else lit();
+    const rows = $$('#tally .tl', C.main), afs = $$('.af.counting', C.main), STEP = 260;
+    rows.forEach((row, k) => setTimeout(() => { if (!row.isConnected) return; row.classList.add('in'); const v = r.fin[row.dataset.k] || 1; sfx('blip', { pitch: 0.6 + (v - 1) / 3 * 0.9 }); const i = $('.bar4 i', row); if (i) i.style.width = i.dataset.w + '%'; }, STEP * (k + 1)));
+    const t0 = STEP * (rows.length + 1);
+    afs.forEach((a, k) => setTimeout(() => { if (!a.isConnected) return; a.classList.add('in'); sfx('stamp', { pitch: 0.7 }); }, t0 + 300 * k));
+    const t1 = t0 + 300 * afs.length + 350; // the pause before the verdict
+    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 380 * k); });
+  } else { lit(); $$('#tally .tl, .af.counting', C.main).forEach(x => x.classList.add('in')); }
   bindLessons(C);
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
@@ -821,6 +840,14 @@ function bindDraft(C) {
     clock.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : "time's up, score it when you're ready";
   };
   const iv = setInterval(tick, 1000); tick();
+}
+// Confetti in the page itself, so it shows over the debrief on wide screens (the office canvas sits behind it there).
+function confetti(C, n) {
+  if (calmMotion() || SET.reducedMotion || !C.main) return;
+  const box = document.createElement('div'); box.className = 'rd-confetti'; box.setAttribute('aria-hidden', 'true');
+  const cols = ['#f2c14e', '#3f8f50', '#3c6db0', '#c0504d', '#e9e4d4'];
+  for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.style.left = (Math.random() * 100).toFixed(1) + '%'; p.style.background = cols[i % cols.length]; p.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's'; p.style.setProperty('--dx', ((Math.random() - 0.5) * 120).toFixed(0) + 'px'); p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); box.appendChild(p); }
+  (C.shell || C.main).appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 function c2Block(sc, R) {
   const c2 = sc.curveball2; if (!R.curve2 || !c2) return '';

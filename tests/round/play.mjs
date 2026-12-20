@@ -283,6 +283,9 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   await waitScr(page, 'debrief', 30000);
   await sleep(2600);
   if (shots) await shot(page, `${shots}-10-verdict`);
+  // The count-up shows every phase score with the verdict.
+  const tally = await page.evaluate(() => document.querySelectorAll('#round #tally .tl').length);
+  check(tally === 6, `${sid} ${kind}: the verdict shows all six phase scores (${tally})`);
   await dock(page, 0); await sleep(120); // phase scores
   // Second draft: offered after the phase scores when a rewritable card is under 3.5 (core/redraft.js).
   const offer = await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock .btn')].map(b => b.textContent));
