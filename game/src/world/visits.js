@@ -18,12 +18,15 @@ export class Visits {
     this.gap = opts.gap || [7000, 13000];    // ms between visits
     this.inside = opts.inside || [2500, 5000];
     this.active = new Set();
-    this.lastSaid = 0;
+    this.lastSaid = -1e9;                    // nothing said yet (times are on this.clock, which starts at 0)
+    this.clock = 0;                          // ms of game time (sum of update steps): a slow device slows visits too
     this.said = 0; this.done = 0;            // counters for tests
   }
   busyLot(lot) { for (const p of this.active) if (p.visit && p.visit.lot === lot) return true; return false; }
   update(dt, player) {
-    const ms = dt * 1000, now = performance.now();
+    const ms = dt * 1000;
+    this.clock += ms;
+    const now = this.clock;
     for (const p of [...this.active]) {
       const v = p.visit;
       if (!v) { this.active.delete(p); continue; }
@@ -48,7 +51,7 @@ export class Visits {
     for (const p of free.slice(0, 4)) {
       const ok = this.peds.sendTo(p, lot.stand.x, lot.stand.y, [[lot.stand.x, lot.stand.y], [lot.door.x, lot.door.y + 3]], (q) => this.goIn(q));
       if (!ok) continue;
-      p.visit = { lot, phase: 'going', t0: performance.now(), cancel: (q) => { this.active.delete(q); q.away = false; q.s.setVisible(true).setAlpha(1); } };
+      p.visit = { lot, phase: 'going', t0: this.clock, cancel: (q) => { this.active.delete(q); q.away = false; q.s.setVisible(true).setAlpha(1); } };
       this.active.add(p);
       return true;
     }
@@ -57,7 +60,7 @@ export class Visits {
   goIn(p) {
     const v = p.visit; if (!v) return;
     v.phase = 'inside';
-    v.outAt = performance.now() + this.inside[0] + this.rnd() * (this.inside[1] - this.inside[0]);
+    v.outAt = this.clock + this.inside[0] + this.rnd() * (this.inside[1] - this.inside[0]);
     p.away = true; p.path = null; p.goal = null;
     const s = p.s;
     if (world.reducedMotion || !this.scene.tweens) s.setVisible(false);
@@ -77,7 +80,7 @@ export class Visits {
     // say it only where you can see it, and not on top of the last visitor's line
     const view = this.scene.cameras?.main?.worldView;
     const seen = !view || (s.x > view.x && s.x < view.x + view.width && s.y > view.y && s.y < view.y + view.height);
-    const now = performance.now();
+    const now = this.clock;
     if (seen && world.mode === 'city' && now - this.lastSaid > 3500 && world.hud?.say) {
       this.lastSaid = now; this.said++;
       world.hud.say(this.scene, s, { key: KEY, name: `${line.who}, ${(lot.company && lot.company.company) || ''}`.replace(/, $/, ''), text: line.text, tone: line.tone });
@@ -88,7 +91,7 @@ export class Visits {
     this.gossipT = (this.gossipT ?? this.gossipFirst ?? 8000) - ms;
     if (this.gossipT > 0) return;
     this.gossipT = this.gossipGap || 2000;
-    const now = performance.now();
+    const now = this.clock;
     if (now - this.lastSaid < 6000 || now - (this.lastGossip || 0) < (this.gossipEvery || 22000)) return;
     if (this.rnd() > 0.45) return;
     const view = this.scene.cameras?.main?.worldView;
