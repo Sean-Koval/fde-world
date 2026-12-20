@@ -422,6 +422,37 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Good idea, opening it to all programs makes the trustee numbers move faster.
       why: Caves to move a number.
+  bad_news:
+    from: hollis
+    text: 'Bad news on timing. The data security review is done, but district counsel wants a student-records addendum in
+      the vendor agreement that says the model host keeps no student data and trains on none of it. The vendor''s legal
+      team needs about three weeks to sign it, so the degree-audit feed for the pilot opens three weeks late. Szabo says the
+      registrar could export last fall''s audits with names and student IDs stripped this week, without the agreement.'
+    cause: district counsel added a student-records addendum to the vendor agreement (no student data kept or used for training), and the vendor needs about three weeks to sign it
+    good_note: Lorraine, the planning pilot starts three weeks late. District counsel added a student-records addendum to the
+      vendor agreement, saying the model host keeps no student data and trains on none of it, and the degree-audit feed can't
+      open until the vendor signs it. Two options. First, we wait and run the six weeks on live students from the new start;
+      the cost is that the pilot overlaps April registration and the May report shows about three weeks of live results.
+      Second, we start this week on last fall's audits with names and IDs stripped, which Szabo can export now, and measure
+      the semester-delaying error bound while we wait; but advisors can't check answers for real students until the addendum
+      is signed, so the acceptance rate comes later. I suggest the second. Can you decide by Friday? I'll ask Hollis for the
+      vendor's signing date today.
+    slip_re: \b(three|3) (more |extra )?weeks?\b
+    cause_re: addendum|vendor('s)? (agreement|legal|contract)|district counsel|student.?records? (clause|terms|agreement)|(keeps?|retain\w*|stor\w*) no student data|train\w* on (none|no student)
+    blame_re: (hollis|counsel|the vendor|legal|the lawyers|enterprise applications)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (hollis|counsel)\b
+    weak_answers:
+    - text: Lorraine, quick update. The pilot is on track. There's some contract paperwork moving between legal teams, nothing
+        to worry about, and I'll keep you posted.
+      why: Hides the slip. Lorraine hears in April that the pilot started late.
+    - text: Lorraine, district counsel and the vendor's lawyers are dragging their feet on an addendum, so we're three weeks
+        late. That's on them. We'll start once they finally sign.
+      why: Blames people and offers no options or decision.
+    - text: Lorraine, there's a slight delay with a contract clause. Hopefully we can still get something in front of the
+        trustees in May without much change.
+      why: Softens it with no date and no options.
+    - text: Lorraine, the pilot starts three weeks late because counsel added a student-records addendum the vendor still
+        has to sign. We'll start as soon as it's signed.
+      why: Gives the date and cause, but one path and nothing for Lorraine to decide.
   delivery:
     sponsor:
       holder: lorraine

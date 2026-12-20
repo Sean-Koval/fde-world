@@ -387,6 +387,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Yes, add the likely-decision updates and push back the case summaries to make room.
       why: A trade, but predicting the decision is still unsafe whatever comes out.
+  bad_news:
+    from: ben
+    text: 'Bad news on timing. The privacy office checked the de-identified requests and found member names and ID numbers
+      inside the scanned fax attachments, not just the request fields. Every attachment now has to be read and redacted before
+      the set leaves, so it lands three weeks late, in week 6 instead of week 3. The structured fields, like codes, dates and
+      plan, are already clean and could go out this week.'
+    cause: the privacy office found member names and ID numbers in the scanned fax attachments, so every attachment must be read and redacted before the de-identified set is released
+    good_note: Ellen, the shadow test slips three weeks, from week 3 to week 6. The privacy office found member names and ID
+      numbers inside the scanned fax attachments, so every attachment has to be redacted before the past requests can leave.
+      Two options. First, we wait and run both checks in week 6; the cost is three more weeks before I can give you a nurse
+      hours number. Second, we start this week on the structured fields, which are already clean, and test the no-PA-needed
+      lookup now; but missing-document detection reads the attachments, so it still waits for week 6, and the first number
+      you get covers only part of the nurse time. I suggest the second. Can you decide by Thursday? I'll ask Ben for a firm
+      redaction date today.
+    slip_re: \b(three|3) (more |extra )?weeks?\b|\bweeks? (6|six)\b
+    cause_re: (fax|scanned)[^.]{0,30}(attachments?|pages?|documents?)|attachments?[^.]{0,40}(redact|names?|ids?|member)|redact\w*|member (names?|ids?|id numbers?)|privacy office
+    blame_re: (ben|the privacy office|privacy|the integration team|providers?)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (ben|privacy)\b
+    weak_answers:
+    - text: Ellen, quick update. Everything is on track. The privacy office is doing a routine check of the data, nothing to
+        worry about, and I'll keep you posted.
+      why: Hides the slip. Ellen asks for the nurse number in three weeks and hears it isn't ready.
+    - text: Ellen, the privacy office has been sitting on the data and IT can't move it, so we're three weeks late. That's on
+        them. We'll start when they finally let it go.
+      why: Blames people and offers no options or decision.
+    - text: Ellen, there's a small delay on the data side. Hopefully we can still show you savings soon without much change
+        to the plan.
+      why: Softens it with no date and no options.
+    - text: Ellen, the shadow test moves to week 6 because the fax attachments had member names in them and must be redacted.
+        We'll wait for the clean set.
+      why: Gives the date and cause, but one path and nothing for Ellen to decide.
   delivery:
     sponsor:
       holder: paul

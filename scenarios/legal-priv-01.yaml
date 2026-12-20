@@ -449,6 +449,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Of course, we'll generate the log for every document right away to save the attorneys.
       why: Caves on the whole set, with nothing proven.
+  bad_news:
+    from: pete
+    text: 'Bad news on timing. Our security team won''t clear the model on client documents until the hosting provider
+      puts its zero data retention terms in writing and they test the connector from our review platform. That''s two more
+      weeks, so the seed-set run finishes in week 4 instead of week 2, out of the ten. Daniel says his associates could start
+      reviewing the highest-risk custodians by hand on Monday, about 600 attorney hours over the two weeks.'
+    cause: the firm's security team wants the hosting provider's zero data retention terms in writing and a test of the review-platform connector before the model touches client documents
+    good_note: Laura, the seed-set run slips two weeks, finishing in week 4 of the ten instead of week 2. Our security team
+      won't clear the model on your documents until the hosting provider puts its zero data retention terms in writing and
+      they test the connector from our review platform. Two options. First, we wait and keep the plan as it is; the cost is
+      two fewer weeks for the full run and the court's validation sample, which squeezes the reviewer hours at the end.
+      Second, Daniel's associates start on the highest-risk custodians by hand on Monday, about 600 attorney hours, so those
+      documents are done whatever the classifier shows; but that spends roughly a fifth of what we hoped to save against the
+      $1.2 million cap. I suggest the first. Can you decide by Wednesday? I'll get Pete the provider's signed terms by Friday.
+    slip_re: \b(two|2) (more |extra )?weeks?\b|\bweek (4|four)\b
+    cause_re: zero.?(data )?retention|retention terms|hosting provider|(security|infosec) (team|review|clear\w*)[^.]{0,60}(model|connector|provider|terms)|connector|review platform
+    blame_re: (pete|security|the security team|infosec|the provider|the host)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (pete|security)\b
+    weak_answers:
+    - text: Laura, quick update. We're on track for the production. Security is reviewing a few vendor documents, which is
+        routine, and nothing has changed on our side.
+      why: Hides the slip. Laura learns about it when the validation sample runs short at the end.
+    - text: Laura, our security people and the hosting provider dragged their feet, so the classifier is two weeks behind.
+        It's their fault, not ours. We'll catch up once they clear it.
+      why: Blames people and offers no options or decision.
+    - text: Laura, there's a minor delay getting the model cleared. Hopefully it won't affect the production date or the
+        budget much.
+      why: Softens it with no date and no options.
+    - text: Laura, the seed-set run finishes in week 4 instead of week 2 because security wants the provider's zero data
+        retention terms in writing. We'll wait for them.
+      why: Gives the date and cause, but one path and nothing for Laura to decide.
   delivery:
     sponsor:
       holder: laura
