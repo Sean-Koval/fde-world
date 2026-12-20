@@ -2,7 +2,8 @@
 // office (where both games are played), a crane over the berth, a cargo ship moored at the long pier (its pennants
 // fill in as you clear jobs, and it sails off when you finish one), crates, bollards, a rowboat, and Marlo the dock
 // hand. The way back to the city is the path north. A path runs off the east edge onto Harbor Park's boardwalk
-// (parkmap.js WEST_GATE): walk off it to go there, and come back the same way.
+// (parkmap.js WEST_GATE): walk off it to go there, and come back the same way. The Harbor Park tram line crosses the
+// grass above the quay, from the north edge to the east edge (world/docksline.js), and a tram runs through now and then.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
@@ -13,6 +14,8 @@ import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
+import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath } from '../world/docksline.js';
+import { drawStreetArt, PassingTram } from '../world/tram.js';
 import { docksZoom, docksLean } from '../world/docksview.js';
 
 const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
@@ -41,6 +44,7 @@ export function docksTile(x, y) {
     for (const p of PIERS) if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) return 'floor_wood';
     return 'water';
   }
+  if (isDocksRail(x, y, ZW)) return 'plaza'; // the Harbor Park line's bed of setts (world/docksline.js)
   if (x >= PATH.x0 && x <= PATH.x1 && y <= PATH.y1) return 'path';
   if (x >= HARBOR_PARK.x0 && y >= HARBOR_PARK.y0 && y <= HARBOR_PARK.y1) return 'path';
   if (x >= QUAY.x0 && x <= QUAY.x1 && y >= QUAY.y0 && y <= QUAY.y1) {
@@ -56,12 +60,13 @@ export function docksProps() {
   const out = [];
   const add = (name, tx, ty) => out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 });
   // a tree line along the top, open where the path comes in
-  for (let x = 1; x < ZW - 1; x += 2) if (x < PATH.x0 - 2 || x > PATH.x1 + 2) add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1);
-  [4, 7].forEach(y => { add('tree_round', 1, y); add('tree_pine', ZW - 2, y); });
+  // a tree line along the top, open where the path comes in and where the tram line does
+  for (let x = 1; x < ZW - 1; x += 2) if ((x < PATH.x0 - 2 || x > PATH.x1 + 2) && Math.abs(x - DOCKS_LINE.x) > 1) add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1);
+  [5, 7].forEach(y => { add('tree_round', 1, y); add('tree_pine', ZW - 2, y); });
   [10, 13, 16].forEach(y => add('tree_pine', 0, y));
   add('tree_round', ZW - 1, 10); add('tree_round', ZW - 1, 16);
   // a few trees and a bench on the grass above the quay
-  [[5, 4], [10, 6], [14, 3], [27, 5], [31, 3], [34, 6]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
+  [[5, 4], [10, 6], [14, 3], [27, 5], [31, 5], [34, 7]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
   add('bench', 24, 6); add('bush', 16, 6);
   add('signpost', PATH.x1 + 2, 3);                  // drawn by the scene, not from the props atlas
   // lamps along the quay
@@ -242,6 +247,15 @@ function drawSmallProps(z) {
   z.addStatic(ps.x - 2, ps.y - 4, 4, 4);
 }
 
+// The Harbor Park line across the grass above the quay: rails from the north edge (the city) round one corner to
+// the east edge (Harbor Park), drawn like the city's, and a tram that runs through now and then.
+function drawLine(z) {
+  const key = 'docks_line';
+  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW) } }));
+  z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
+  z.passingTram = new PassingTram(z, docksLinePath(ZW, T), { nightDepth: NIGHT_DEPTH });
+}
+
 // A rowboat bobbing in the west of the harbour, and a few glints on the water.
 function drawWater(z) {
   const key = 'docks_rowboat';
@@ -281,7 +295,7 @@ export const DOCKS_LAYOUT = {
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
   props: docksProps,
-  landmark(z) { drawWater(z); drawOffice(z); drawShip(z); drawCrane(z); },
+  landmark(z) { drawWater(z); drawLine(z); drawOffice(z); drawShip(z); drawCrane(z); },
   guide(z) {
     drawSmallProps(z);
     let spec; try { spec = A.people.lookFor('docks-marlo', 'Dock hand', { seed: 47 }); } catch (e) { spec = null; }
@@ -292,7 +306,7 @@ export const DOCKS_LAYOUT = {
   },
   refresh(z) { drawPennants(z); },
   sail(z) { sailShip(z); },
-  update(z, dt) { if (z.water && !world.reducedMotion) { z.water.t += dt * 1000; if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); } } },
+  update(z, dt) { z.passingTram?.update(dt, z.player); if (z.water && !world.reducedMotion) { z.water.t += dt * 1000; if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); } } },
   hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to go in. Walk off the top for the city, or east along the quay for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E to go in. Walk off the top edge for the city, or east along the quay for Harbor Park.',
   spots: z => [
     { kind: 'office', door: z.office.door, top: z.office.top + 26 },
@@ -305,7 +319,7 @@ export const DOCKS_LAYOUT = {
     if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job and fill the hold.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
     if (spot.kind === 'hand') return { title: HAND_NAME, status: 'Has loaded more ships than anyone.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
+    return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path, or ride the tram from any city stop.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
   },
   interact(z, spot) {
     if (spot.kind === 'office') { z.goRoom('inside', 'outside'); return; }
