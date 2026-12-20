@@ -359,3 +359,69 @@ export class Tram {
   // every sprite the tram draws (for tests that hide moving things)
   parts() { return [...this.cars.flatMap(c => [c.s, c.lit]), this.glow]; }
 }
+
+// ------------------------------------------------------------------ a tram passing through a zone
+// The Harbor Park line where it crosses a zone (the Docks: world/docksline.js) is an open line, not a loop. Every
+// so often a tram runs its length, one way and then the other, ringing as it comes in. Like the loop's tram it is
+// not solid: it stops short and waits while the player stands on the rails ahead, and never moves while the player
+// is inside its outline (where it turns see-through).
+export class PassingTram {
+  constructor(scene, pts, { nightDepth = 9000, every = 22, first = 3 } = {}) {
+    makeTramTextures(scene);
+    this.scene = scene; this.lines = [makePoly(pts), makePoly([...pts].reverse())];
+    this.every = every; this.wait = first; this.run = null; this.next = 0; this.u = 0; this.v = 0; this.passes = 0; this.heldFor = 0;
+    this.cars = [true, false].map(front => ({
+      front,
+      s: scene.add.image(-999, -999, 'tram_h_front').setVisible(false),
+      lit: scene.add.image(-999, -999, 'tram_h_front_lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0).setVisible(false),
+    }));
+  }
+  at(back) { return polyAt(this.run, this.u - back); }
+  // where (x, y) is along the running line, if it is on the rails: px from the line's start, else null
+  along(x, y) {
+    let best = null;
+    for (const g of this.run.segs) {
+      const t = Math.max(0, Math.min(g.len, (x - g.a[0]) * g.dx + (y - g.a[1]) * g.dy));
+      const d = Math.hypot(x - (g.a[0] + g.dx * t), y - (g.a[1] + g.dy * t));
+      if (!best || d < best.d) best = { s: g.s0 + t, d };
+    }
+    return best && best.d <= LATERAL ? best.s : null;
+  }
+  show(on) { this.cars.forEach(c => { c.s.setVisible(on); c.lit.setVisible(on); }); }
+  place() {
+    const dark = world.darkness || 0;
+    this.cars.forEach((c, i) => {
+      const at = this.at(CAR / 2 + i * (CAR + GAP)), g = at.seg;
+      const key = `tram_${g.axis}_${c.front ? 'front' : 'rear'}`;
+      if (c.s.texture.key !== key) { c.s.setTexture(key); c.lit.setTexture(key + '_lit'); }
+      if (g.axis === 'h') c.s.setOrigin(0.5, 1).setPosition(Math.round(at.x), Math.round(at.y + 6)).setFlip(g.dx < 0, false);
+      else c.s.setOrigin(0.5, 0.6).setPosition(Math.round(at.x), Math.round(at.y)).setFlip(false, g.dy < 0);
+      c.lit.setOrigin(c.s.originX, c.s.originY).setPosition(c.s.x, c.s.y).setFlip(c.s.flipX, c.s.flipY).setAlpha(dark > 0.25 ? Math.min(0.9, dark * 1.15) : 0);
+      c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + 14);
+    });
+  }
+  start() {
+    this.run = this.lines[this.next]; this.next = 1 - this.next; this.u = 0; this.v = VMAX; this.heldFor = 0;
+    this.show(true); this.place();
+  }
+  update(dt, player) {
+    dt = Math.min(dt, 1 / 20);
+    if (!this.run) { this.wait -= dt; if (this.wait <= 0) this.start(); return; }
+    let target = VMAX * 1.3;
+    const r = player ? this.along(player.x, player.y - 3) : null, rel = r === null ? null : r - this.u;
+    const inside = rel !== null && rel > -BODY - 6 && rel < 8;
+    this.cars.forEach(c => c.s.setAlpha(inside ? 0.55 : 1));
+    if (inside) target = 0;
+    else if (rel !== null && rel >= 8 && rel < 90) { const lim = Math.sqrt(2 * DEC * Math.max(0, rel - 14)); if (lim < target) target = lim < 3 ? 0 : lim; }
+    if (target === 0) { this.heldFor += dt; if (this.heldFor > 2.5 && player) { const f = this.at(0); if (Math.hypot(player.x - f.x, player.y - f.y) < 300) sfx('bell', { vol: 0.6 }); this.heldFor = -3.5; } }
+    else this.heldFor = 0;
+    if (target < this.v) this.v = Math.max(target, this.v - DEC * 1.6 * dt); else this.v = Math.min(target, this.v + ACC * dt);
+    if (inside) this.v = 0;
+    const was = this.u;
+    this.u += this.v * dt;
+    if (was < BODY + 40 && this.u >= BODY + 40 && player) { const f = this.at(0); if (Math.hypot(player.x - f.x, player.y - f.y) < 360) sfx('bell', { vol: 0.5 }); }
+    if (this.u - BODY > this.run.L) { this.run = null; this.show(false); this.wait = this.every; this.passes++; return; }
+    this.place();
+  }
+  parts() { return this.cars.flatMap(c => [c.s, c.lit]); }
+}

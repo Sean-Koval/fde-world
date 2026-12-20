@@ -10,7 +10,9 @@
 //   4. riding back, it leaves the park west along the line and comes into the city from past the south edge, up the
 //      line to Harbor Junction, where you step off;
 //   5. the minimap shows the line's rails running off the edge in both places;
-//   6. no page errors.
+//   6. in the Docks, between the two, the line crosses the grass above the quay and a tram runs through, one way and
+//      then the other, stopping short for you on the rails;
+//   7. no page errors.
 // --shots slows the ride down and saves pictures of it to /tmp/tramline-*.png.
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
@@ -143,6 +145,43 @@ if (SHOTS) {
   await page.evaluate(() => { const c = window.__world.city, b = c.city.tram.branch; c.cancelPath(); c.player.body.reset(b.junction[0] + 40, b.junction[1] + 60); });
   await sleep(900); await page.screenshot({ path: '/tmp/tramline-8-city-junction.png' });
 }
+// 6. the Docks, between the two: walk off the south road, and the line crosses the grass above the quay
+await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); });
+await page.keyboard.down('ArrowDown');
+await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.zoneId === 'docks' && !window.__world.hud?.irisClosed, { timeout: 10000 }).catch(() => {});
+await page.keyboard.up('ArrowDown');
+await sleep(900);
+const dk = await page.evaluate(() => {
+  const z = window.__world.zone, t = z?.passingTram; if (!t) return { ok: false, zone: z?.zoneId };
+  z.sys.pause(); // the fixed clock below drives it alone
+  const W = z.ground[0].length, T = 16, far = { x: -5000, y: -5000 }, out = { ok: true, zone: z.zoneId, W };
+  const rails = []; for (let y = 0; y < z.ground.length; y++) for (let x = 0; x < W; x++) if (z.ground[y][x] === 'plaza' && y < 6) rails.push([x, y]);
+  out.paved = rails.length;
+  const runOnce = (player) => { const pts = []; t.wait = 0; t.update(1 / 30, player); let n = 0; while (t.run && n++ < 30 * 40) { t.update(1 / 30, player); if (t.run) { const a = t.at(0); pts.push([Math.round(a.x), Math.round(a.y)]); } } return pts; };
+  const p0 = t.passes; out.a = runOnce(far); out.b = runOnce(far); out.passes = t.passes - p0;
+  // the player on the rails ahead: it stops short and waits, then goes on once they step off
+  t.wait = 0; t.update(1 / 30, far); for (let i = 0; i < 30; i++) t.update(1 / 30, far);
+  const ahead = t.at(-70), me = { x: ahead.x, y: ahead.y + 3 };
+  let closest = Infinity; for (let i = 0; i < 30 * 6; i++) { t.update(1 / 30, me); const r = t.along(me.x, me.y - 3); if (r !== null) closest = Math.min(closest, r - t.u); }
+  out.held = { closest, v: t.v };
+  const u0 = t.u; me.y += 48; for (let i = 0; i < 30 * 3; i++) t.update(1 / 30, me); out.held.movedOn = t.u - u0;
+  while (t.run) t.update(1 / 30, far);
+  z.sys.resume();
+  return out;
+});
+check(dk.ok && dk.zone === 'docks', `the south road leads into the Docks, which have a tram line (${dk.zone})`);
+check(dk.paved >= 14, `its rails are paved across the grass (${dk.paved} tiles)`);
+const ends = (pts) => pts.length ? [pts[0], pts[pts.length - 1]] : [[0, 0], [0, 0]];
+const [a0, a1] = ends(dk.a || []), [b0, b1] = ends(dk.b || []);
+check(dk.passes === 2 && a0[1] < 0 && a1[0] > dk.W * 16, `a tram runs through from past the north edge to past the east edge (${a0} -> ${a1})`);
+check(b0[0] > dk.W * 16 && b1[1] < 0, `and the next one runs back the other way (${b0} -> ${b1})`);
+check(dk.held && dk.held.closest > 8 && dk.held.v < 1, `with you on the rails ahead it stops short (front ${dk.held?.closest?.toFixed(0)} px away)`);
+check(dk.held && dk.held.movedOn > 20, `and goes on once you step off (${dk.held?.movedOn?.toFixed(0)} px)`);
+if (SHOTS) {
+  await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(31 * 16, 5 * 16 + 8); z.passingTram.wait = 0; });
+  await sleep(5200); await page.screenshot({ path: '/tmp/tramline-9-docks.png' });
+}
+
 check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
 await browser.close();
 console.log(fails ? `FAIL ${fails} problem(s) with the tram line` : 'ok   one tram line joins the city and Harbor Park');

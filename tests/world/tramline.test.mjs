@@ -8,7 +8,9 @@
 //      west of the park);
 //   3. the junction is where the line's stop is: the city's Harbor Junction stop stands on the loop beside it, and
 //      the park's one stop is on the loop's side that runs straight on into the branch;
-//   4. places.js lists the same stops by the same names as the maps, every city stop rides through to Harbor Park
+//   4. in the Docks between them the line comes in over the north edge and leaves over the east edge, unbroken,
+//      on paving, above the quay and clear of the path down to it;
+//   5. places.js lists the same stops by the same names as the maps, every city stop rides through to Harbor Park
 //      and the park's stop rides to Harbor Junction, and the network text names every stop.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +19,7 @@ import { buildCity } from '../../game/src/world/citymap.js';
 import { buildPark } from '../../game/src/world/parkmap.js';
 import { TRAM_NETWORK, PLACES, tramRoute, tramNetworkText } from '../../game/src/world/places.js';
 import { zoneByDir } from '../../game/src/world/zones.js';
+import { docksRails, docksLinePath } from '../../game/src/world/docksline.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const index = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8'));
@@ -69,6 +72,25 @@ for (const [label, m, edge] of [['city', buildCity(companies), 'south'], ['park'
   check(listed.length === m.tramStops.length && listed.every(s => m.tramStops.find(t => t.id === s.id)?.name === s.name),
     `${label}: places.js lists the same stops by the same names (${m.tramStops.map(s => s.name).join(', ')})`);
 }
+// the Docks, between the two ends: the line comes in over the north edge (from the city above) and leaves over the
+// east edge (into Harbor Park), unbroken, on paving, clear of the path to the quay, the quay and the trees
+{
+  const ZW = 40;
+  const src = readFileSync(path.join(ROOT, 'game/src/scenes/zone-docks.js'), 'utf8');
+  check(/exit: 'north'/.test(src), 'docks: the north edge is the way to the city');
+  check(/sideExit[\s\S]*?to: 'park'/.test(src), 'docks: the east edge is the way to Harbor Park');
+  const rails = docksRails(ZW), set = new Set(rails.map(([x, y]) => `${x},${y}`));
+  const nb = ([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => set.has(`${x + dx},${y + dy}`)).length;
+  check(rails.some(([, y]) => y === 0) && rails.some(([x]) => x === ZW - 1), `docks: the line runs from the north edge to the east edge (${rails.length} rail tiles)`);
+  check(rails.filter(r => nb(r) === 1).length === 2 && rails.every(r => nb(r) >= 1 && nb(r) <= 2), 'docks: one unbroken line with two ends');
+  const pathM = src.match(/PATH = \{ x0: (\d+), x1: (\d+), y1: (\d+) \}/), quay = src.match(/QUAY = \{ x0: (\d+), x1: (\d+), y0: (\d+), y1: (\d+) \}/);
+  check(!!pathM && rails.every(([x]) => x < +pathM[1] || x > +pathM[2]), 'docks: it keeps clear of the path down to the quay');
+  check(!!quay && rails.every(([, y]) => y < +quay[3]), 'docks: it runs on the grass above the quay');
+  check(/isDocksRail\(x, y, ZW\)\) return 'plaza'/.test(src), 'docks: the rails lie on paving');
+  const line = docksLinePath(ZW, T);
+  check(line[0][1] < 0 && line[line.length - 1][0] > ZW * T, 'docks: the passing tram comes in and goes out past the edges');
+}
+
 // rides
 for (const s of TRAM_NETWORK.city) {
   const r = tramRoute('city', s.id);
