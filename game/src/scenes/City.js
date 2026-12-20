@@ -28,7 +28,7 @@ import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL 
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'tree_seat', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';
@@ -419,7 +419,7 @@ export class CityScene extends Phaser.Scene {
       if (p.lamp) {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        this.lamps.push({ obj, glow, pool, lit: frame('props', 'lamp_lit') });
+        this.lamps.push({ obj, glow, pool, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
       }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
       let parts = [obj];
@@ -1070,7 +1070,7 @@ export class CityScene extends Phaser.Scene {
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
       l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);
-      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : frame('props', 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {

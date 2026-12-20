@@ -115,13 +115,17 @@ side-map work; nothing here moves an edge exit.
   a stop, a square or a map edge with a sign. Next: audit dead-end paving (the A2 gravel walk's west end, the gateways'
   outer tiles) and either give it a destination or turn it back to lawn. **next**
 - **One clear main street.** Row 32 (the plaza's south promenade) is the city's spine: HQ, the plaza's south gate, the
-  Insurance Quarter stop and the market. Next: widen its paving rhythm (paired lamps, the longest tree runs) so it
-  reads as the main street from anywhere on screen. **next**
+  Insurance Quarter stop and the market. It is a boulevard now: every run not by a door is shady (trees alternating
+  with lamps), and its lamps carry HQ's orange banners (`lamp_banner`). **done** (layout chunk 1)
 - **Squares as nodes.** Each square gets one job a player can remember: the tram corner, the flower square (Civic
-  Center), the mosaic (Financial and Insurance), the fountain (south-west gate), the tree rings. Next: a sittable ring
-  round the tree rings, and the map post in every square once the ring leaves room. **next**
-- **Districts read at a glance.** Same rules, different dress: paving tint at the district's crossings, one signature
-  prop and a lamp style per district (research note, rule 12). **next**
+  Center), the mosaic (Financial and Insurance), the fountain (south-west gate), the tree rings. The tree rings now have
+  a round wooden seat under the tree (`tree_seat`; beside the rails, where it doesn't fit, the tree stands alone).
+  **done** (layout chunk 1)
+- **Districts read at a glance.** Same rules, different dress (`DISTRICT_OF`, `lampFor` in `citymap.js`): Legal
+  Lane's lamps are black heritage iron with brass trim (`lamp_iron`), the Insurance Quarter's carry hanging flower
+  baskets (`lamp_basket`), the Financial District's banks have brass-banded bollards by their doors (`dbollard`),
+  Health Row's clinics planters, Civic Center's hall two flagpoles on its front lawn. **done** (layout chunk 1)
+  Next: paving tint at each district's crossings. **next**
 - **The tram's corridor is a corridor.** Wherever rails run, the furniture zone beside them carries no seats facing
   the rails and no racks across them; stops are the only places to wait. **done** (benches never face rails; racks
   stand clear of them)
@@ -131,11 +135,15 @@ side-map work; nothing here moves an edge exit.
 ## Before and after
 
 Pictures in `docs/city-design/` (made with `node tools/map-shots.mjs`): `plaza.png`, `financial-promenade.png`,
-`insurance-promenade.png`, `legal-lane.png`, `health-row.png`, `park-green.png`, `park-pond-telecom.png`.
+`insurance-promenade.png`, `legal-lane.png`, `health-row.png`, `park-green.png`, `park-pond-telecom.png`; layout chunk 1:
+`layout1-main-street.png`, `layout1-civic-center.png`, `layout1-legal-lane.png`, `layout1-insurance-quarter.png`,
+`layout1-financial-district.png`.
 
 ## Art added (`tools/art/streetprops.py`)
 
 `bench_n`, `bench_w`, `bench_e`; `bike_rack`, `bike_rack_b`, `bike_rack_c` (three hoops, two or three bikes, side
 view); `bike_rack_v`, `bike_rack_v_b` (two hoops, nose-on bikes); `planter` (a granite trough with a clipped shrub,
 replacing the code-drawn one); `fountain_lg_0..2` (two tiers, three frames, iced over in winter); `wayfinder`.
-Sizes are mirrored in `PROP_META` and checked against the atlas by `tests/world/props.test.mjs`.
+Layout chunk 1 added `lamp_iron`, `lamp_basket`, `lamp_banner` (each with a `_lit` frame City.js swaps in at night),
+`dbollard`, `flagpole` and `tree_seat`. Sizes are mirrored in `PROP_META` and checked against the atlas by
+`tests/world/props.test.mjs`.
