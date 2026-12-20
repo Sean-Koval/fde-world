@@ -22,6 +22,8 @@ import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
 import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
+import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
+import { currentSeason } from '../world/seasons.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 
 export const ZW = 40, ZH = 28, T = 16;
@@ -114,9 +116,28 @@ export class ZoneScene extends Phaser.Scene {
     off.push(bus.on('docks:progress', () => { if (this.sys.isActive()) this.L.refresh?.(this); }));
     off.push(bus.on('docks:sail', () => { if (this.sys.isActive()) this.L.sail?.(this); }));
     off.push(bus.on('fx', (p) => { if (!this.sys.isActive()) return; const cam = this.cameras.main; if (p?.type === 'confetti') FX.confetti(this, cam.worldView.centerX, cam.worldView.y + 20); if (p?.type === 'shake') FX.shake(this, 160, 0.004); }));
-    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k)); });
+    this.events.once('shutdown', () => { off.forEach(f => f && f()); world.zone = null; world.hud?.initZoneMap?.(null); world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k)); });
     world.zone = this;
+    this.buildZoneMap();
     if (this.from !== 'inside' && !(this.floor && (this.from === 'below' || this.from === 'above'))) world.hud?.hint(this.L.hint(world.touch, this), 5000);
+  }
+
+  // ------------------------------------------------------------------ the small map in the corner
+  // Outside only (not inside a business or up the Spire's floors): the zone's ground, its ways out and you.
+  buildZoneMap() {
+    const hud = world.hud; if (!hud?.initZoneMap) return;
+    this.zmapOn = false;
+    if (this.room || this.floor || !this.ground) { hud.initZoneMap(null); return; }
+    try {
+      hud.initZoneMap(zoneMiniBase(this.zoneId, this.ground, this.props, currentSeason()), { scale: ZS, exits: zoneMiniExits(this.zoneId), title: zoneMiniTitle(this.zoneId) });
+      this.zmapOn = true;
+    } catch (e) { console.warn('[zone] small map', e); hud.initZoneMap(null); }
+  }
+  drawZoneMap(time) {
+    let spots = []; try { spots = this.L.spots(this) || []; } catch (e) { /* not ready */ }
+    const people = new Set(['dex', 'keeper', 'hand', 'wren', 'master', 'resident']);
+    const markers = spots.filter(s => s.door).map(s => ({ x: s.door.x, y: s.door.y, color: people.has(s.kind) ? '#9fd0ea' : '#f2c14e' }));
+    world.hud?.drawZoneMap(this.player, markers, time);
   }
 
   // ------------------------------------------------------------------ build
@@ -344,6 +365,8 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);
+    this.zmapT = (this.zmapT || 0) - dt;
+    if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();

@@ -54,7 +54,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   let s = await waitFor(x => x.sheet === 'World map', 2000);
   check(s.sheet === 'World map', 'map sign opens the World Map');
-  check(await page.evaluate(() => /You are here/.test(document.querySelector('#round .wm-cell.city')?.textContent || '')), 'World Map marks the city as where you are');
+  check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'city' && /The city/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="city"]'); })()), 'World Map marks the city as where you are');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
   await closeSheet(); await sleep(200);
 
@@ -264,7 +264,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 6. M opens the World Map with the Spire marked
   await page.keyboard.press('m'); await sleep(250);
-  check(await page.evaluate(() => /You are here/.test([...document.querySelectorAll('#round .wm-cell.open')].map(c => c.textContent).join(' '))), 'M in the Spire opens the World Map, marked "You are here"');
+  check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'spire' && /The Spire/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="spire"]'); })()), 'M in the Spire opens the World Map, marked "You are here"');
   await closeSheet(); await sleep(200);
 
   // 7. walk off the bottom edge: back on the same north road
