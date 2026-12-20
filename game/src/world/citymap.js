@@ -301,20 +301,35 @@ export function buildCity(companies) {
   for (const [x0, y0, x1, y1] of plazaGates) pl.avoid({ x: x0 * T, y: y0 * T, w: (x1 - x0 + 1) * T, h: (y1 - y0 + 1) * T });
   const around = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [-16, 0], [0, 16], [0, -16], [16, 16], [-16, 16], [16, -16], [-16, -16]];
   const place = (name, x, y, nudges = [[0, 0]], extra = {}) => pl.place(name, x, y, nudges, extra);
+  // a prop whose base starts `dy` px into tile row `ty` (for the tall bases of things along a north-south promenade)
+  const baseAt = (name, tx, ty, dy = 3) => { const m = PROP_META[name]; return [tx * T + 8, ty * T + dy - m.c[1] + m.a[1] * m.h]; };
 
-  // plaza first: it is laid out by hand and everything else fits round it
-  place('fountain', 39 * T + 8, 25 * T + 8, around, { anim: true });
-  place('flower_bed', 36 * T + 8, 28 * T + 8, around); place('flower_bed', 42 * T + 8, 28 * T + 8, around);
-  place('bench', 36 * T + 8, 22 * T + 4, around); place('bench', 42 * T, 22 * T + 4, around);
-  place('tree_round', 29 * T, 28 * T + 12, around); place('tree_round', 36 * T + 8, 20 * T + 4, around);
-  place('bin', 37 * T + 4, 24 * T + 12, around);
-  place('lamp', 36 * T, 26 * T + 12, around, { lamp: true }); place('lamp', 42 * T + 8, 26 * T + 12, around, { lamp: true });
-  place('coffee_cart', 42 * T, 20 * T + 12, around);
+  // The plaza (docs/CITY_DESIGN.md, "B2 Plaza"): the big fountain stands where the plaza's two axes cross (the
+  // north-south gates and the east gate), with benches round it facing the water, two tiles out, and gaps lined up
+  // with every way in. Trees shade the north benches' backs; lamps mark the four corners round the fountain; a
+  // coffee cart by the east gate gives a second reason to stop; planters flank HQ's door.
+  place('fountain_lg', 39 * T + 8, 26 * T + 14, [[0, 0], [0, 2], [0, -2]], { anim: true });
+  place('bench', 37 * T, 21 * T + 15, [[0, 0], [-4, 0], [0, -2]]); place('bench', 42 * T, 21 * T + 15, [[0, 0], [4, 0], [0, -2]]);
+  place('bench_n', 37 * T, 28 * T + 13, [[0, 0], [-4, 0], [0, 2]]); place('bench_n', 42 * T, 28 * T + 13, [[0, 0], [4, 0], [0, 2]]);
+  place('coffee_cart', 42 * T + 8, 20 * T + 0, [[0, 0], [4, 0], [0, -4]]);
+  place('bin', 35 * T + 6, 28 * T + 12, [[0, 0], [-2, 0]]); place('bin', 44 * T + 2, 21 * T + 14, [[0, 0], [2, 0]]);
+  for (const x of [36 * T + 8, 43 * T + 6]) place('lamp', x, 25 * T + 13, [[0, 0], [0, 3], [0, -3]], { lamp: true });
   place('planter', 30 * T + 8, 28 * T + 14, around); place('planter', 34 * T + 8, 28 * T + 14, around);
+  place('wayfinder', 44 * T + 2, 27 * T + 14, [[0, 0], [0, 4], [-4, 0]]);
 
-  // tram stops: a shelter on each platform
+  // tram stops: a shelter on each platform, a map post and a bin at its ends
   for (const s of tramStops) place(s.axis === 'h' ? 'tram_stop' : 'tram_stop_v', s.shelter.x, s.shelter.y, [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]], { stop: s.id });
-  for (const s of tramStops) { const pf = s.platform; place('bin', pf.x0 * T + 8, (s.axis === 'h' ? pf.y0 : pf.y1) * T + 13, [[0, 0], [0, -3]]); }
+  for (const s of tramStops) {
+    const pf = s.platform;
+    // an east-west platform: the map post at one end, at the other a rack with the bikes parked along the platform
+    // (the shelter's roof reaches over the furniture zone beside it, so the rack stands on the platform itself)
+    if (s.axis === 'h') {
+      place('wayfinder', pf.x0 * T + 8, pf.y0 * T + 14, [[0, 0], [4, 0], [-4, 0]]);
+      if (!place(RACKS_V[hash2(pf.x1, pf.y0) % RACKS_V.length], ...baseAt('bike_rack_v', pf.x1, s.side > 0 ? pf.y0 - 1 : pf.y0, s.side > 0 ? 6 : 2), [[0, 0], [0, 4], [2, 0]])) place('bin', pf.x1 * T + 8, pf.y0 * T + 13, [[0, 0], [0, -3]]);
+    }
+    // (on a north-south platform the shelter fills it: its rack, map post and bin go in the furniture zone beside it,
+    // with the promenade's furniture below)
+  }
 
   // squares: a feature in the middle, clear of the walking lanes round the edge and of the tram's corner
   const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'fountain', 'fountain'];
@@ -332,9 +347,13 @@ export function buildCity(companies) {
     // a mosaic is flat paving (drawn in tram.js), so the square stays open
     else if (s.feature === 'fountain') place('fountain', (s.c + 1) * T + 8, (s.r + 1) * T + 11, [[0, 0], [0, -2], [0, -4]], { anim: true });
     // lamps on two corners of the middle, where they light the square without standing in a walking line
-    if (s.feature === 'flowers' || s.feature === 'mosaic') {
-      const free = [[s.c, s.r], [s.c + 2, s.r + 2], [s.c + 2, s.r], [s.c, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x) && Math.abs(x + 0.5 - (fx + 0.5)) >= 1.5);
-      for (const [x, y] of free.slice(0, 2)) place('lamp', x * T + 8, y * T + 13, [[0, 0]], { lamp: true });
+    const corners = [[s.c, s.r], [s.c + 2, s.r + 2], [s.c + 2, s.r], [s.c, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x) && Math.abs(x + 0.5 - (fx + 0.5)) >= 1.5);
+    if (s.feature === 'flowers' || s.feature === 'mosaic') for (const [x, y] of corners.slice(0, 2)) place('lamp', x * T + 8, y * T + 13, [[0, 0]], { lamp: true });
+    // every square is a decision point: a map post on a free corner of its middle (drawn heads-up)
+    const ring = [[s.c, s.r], [s.c + 2, s.r], [s.c, s.r + 2], [s.c + 2, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x));
+    for (const [x, y] of ring) {
+      const ox = x === s.c ? -4 : 4; // toward the square's outer edge, clear of the feature in the middle
+      if (place('wayfinder', x * T + 8 + ox, y * T + 14, [[0, 0], [0, -3], [-ox, 0], [-ox, -3]])) break;
     }
   });
 
@@ -350,9 +369,7 @@ export function buildCity(companies) {
     if (CAFE_AT.has(key)) cafeCols.push({ row: Math.round(lot.bottom / T) + 2, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
   }
   const MARKET = [['h' + ROAD_ROWS[2], 31], ['h' + ROAD_ROWS[1], 63]];
-  // a prop whose base starts `dy` px into tile row `ty` (for the tall bases of things along a north-south promenade)
-  const baseAt = (name, tx, ty, dy = 3) => { const m = PROP_META[name]; return [tx * T + 8, ty * T + dy - m.c[1] + m.a[1] * m.h]; };
-  let turn = 0, lampTurn = 0;
+  let turn = 0, lampTurn = 0, sitTurn = 0;
   for (const p of proms) {
     const h = p.axis === 'h';
     const stop = stopOf(p);
@@ -361,10 +378,14 @@ export function buildCity(companies) {
     for (const [a, b] of p.runs) {
       const n = b - a + 1, m0 = Math.floor((a + b) / 2);
       const zs = zonesAt(m0);
-      if (stop && a === stop.from) { // the platform: on the far side of the strip, a bench and a bike rack
+      if (stop && a === stop.from) { // the platform: the shelter has the seats; bikes park in a rack beside it
         for (const o of zs) {
-          if (h) { place('bench', ...at(a, o, 8), [[0, 0], [-8, 0]]); place('bike_rack', ...at(b, o)); }
-          else { const [x] = xy(p, a, o); place('bench_v', ...baseAt('bench_v', x, a)); place('bike_rack', ...at(b, o)); }
+          if (h) { /* the rack is on the platform (above) */ }
+          else {
+            const [zx] = xy(p, a, o);
+            place(RACKS_V[hash2(a, b) % RACKS_V.length], ...baseAt('bike_rack_v', zx, a), [[0, 0], [0, 8], [0, -8]]);
+            if (!place('wayfinder', zx * T + 8, b * T + 14, [[0, 0], [0, 4]])) place('bin', zx * T + 8, b * T + 13, [[0, 0], [0, 3]]);
+          }
         }
         continue;
       }
@@ -375,7 +396,9 @@ export function buildCity(companies) {
         for (const pos of [a, b]) if (Math.abs(pos - market[1]) >= 2) place('bush', ...at(pos, 1, 1));
         continue;
       }
-      const sitting = n >= 2 && (turn++ % 2 === 1);
+      // a run by a door is always a sitting run: that is where people lock their bikes
+      const byDoor = h && n >= 3 && !zs.every(o => o !== 0) && (doorCols.get(p.at) || []).some(dc => (dc < a ? a - dc : dc > b ? dc - b : 0) <= 4);
+      const sitting = n >= 2 && (byDoor || turn++ % 2 === 1);
       if (!sitting) {
         // shade: tree, lamp, tree down the strip (two tiles apart across the map, three down it, so they never overlap)
         const step = h ? 2 : 3, count = Math.floor((n - 1) / step) + 1, first = a + Math.floor((n - 1 - step * (count - 1)) / 2);
@@ -386,24 +409,42 @@ export function buildCity(companies) {
         }
         continue;
       }
-      // sitting: low planting in the strip; seats, tables, racks and bins beside it; a lamp at one end
+      // sitting (docs/CITY_DESIGN.md, "Promenades"): low planting in the strip makes the seats' backs; each bench
+      // faces out to the walking lane and the shopfronts beside it (bench_n on the north side of an east-west
+      // promenade, bench on the south side, bench_w / bench_e on a north-south one), with a bin at its end, never in
+      // front of it. Benches either side of the strip are offset along it, not set back to back. A bike rack stands
+      // only by a door on the door side; cafe tables only in front of a cafe.
       const front = zs.includes(2); // something short will stand in front of the strip
       if (h && !front && n >= 3) place('flower_bed', ...at(m0, 1, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
       else for (const pos of n >= 3 ? [a, b] : [a]) place('bush', ...at(pos, 1, 1));
       const lampEnd = (lampTurn++ % 2) ? a : b, other = lampEnd === a ? b : a;
-      zs.forEach((o, j) => {
+      const seatSide = (sitTurn++ % 2) ? 2 : 0; // which side gets the bench when the run is too short for both
+      const doors = h ? (doorCols.get(p.at) || []) : [];
+      zs.forEach((o) => {
         const [x, y] = xy(p, m0, o);
-        if (!h) { // north-south: seats along the strip, a bin below them
-          if ((hash2(x, y) + j) % 3 === 2) place('bike_rack', ...at(m0, o));
-          else place('bench_v', ...baseAt('bench_v', x, a + (n >= 4 ? 1 : 0)));
-          if (n >= 4) place('bin', ...at(b, o));
+        if (!h) { // north-south: one bench, on alternate sides, facing out; a bin below it
+          if (zs.length > 1 && o !== seatSide && n < 6) { if (n >= 3) place('planter', ...at(m0, o)); return; }
+          const pos = zs.length > 1 && n >= 6 ? (o === 0 ? a + 1 : b - 2) : a + (n >= 4 ? 1 : 0);
+          place(o === 0 ? 'bench_w' : 'bench_e', ...baseAt('bench_w', x, pos));
+          if (n >= 4) place('bin', ...at(Math.min(b, pos + 2), o), [[0, 0], [0, 3]]);
           return;
         }
         const cafe = o === 0 && cafeCols.find(c => c.row === p.at && m0 >= c.x0 && m0 <= c.x1);
-        if (cafe && n >= 3) { place('cafe_table', ...at(a, o, 4)); place('cafe_table', ...at(b, o, -4)); }
-        else if ((hash2(x, y) + j) % 3 === 2) place('bike_rack', ...at(m0, o, n % 2 ? 0 : 8));
-        else place('bench', ...at(m0, o, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
-        if (n >= 3 && o === 0) place('bin', ...at(other, o, other === a ? -3 : 3));
+        // a door within a few tiles of this run, on the side it faces (only the north side of a promenade has doors)
+        const door = o === 0 && n >= 3 && doors.map(dc => ({ dc, d: dc < a ? a - dc : dc > b ? dc - b : 0 })).filter(q => q.d <= 4).sort((u, v) => u.d - v.d)[0];
+        if (cafe && n >= 3) { place('cafe_table', ...at(a, o, 4)); place('cafe_table', ...at(b, o, -4)); if (n >= 5) place('planter', ...at(m0, o)); }
+        else if (door) {
+          // the rack sits at the run's end nearest the door, the bikes parallel to the walk
+          const end = door.dc <= m0 ? a : b, rx = n >= 5 ? (end === a ? a + 2 : b - 2) : m0;
+          place(RACKS_H[hash2(rx, p.at) % RACKS_H.length], ...at(rx, o, n % 2 || n >= 5 ? 0 : 8), [[0, 0], [end === a ? 8 : -8, 0], [end === a ? -8 : 8, 0]]);
+          if (n >= 7) { const bx = end === a ? b - 1 : a + 1; place('bench_n', ...at(bx, o, end === a ? 0 : 8)); place('bin', ...at(end === a ? b : a, o, end === a ? 3 : -3)); }
+        } else if (zs.length === 1 || o === seatSide || n >= 5) {
+          // the bench: on its own, or offset from the one across the strip when both sides get one
+          const both = zs.length > 1 && n >= 5;
+          const bpos = both ? (o === 0 ? a + 1 : b - 1) : m0, d = both ? 0 : (n % 2 ? 0 : 8);
+          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0]]);
+          if (n >= 3) { const bin = both ? (o === 0 ? a : b) : (o === 0 ? other : lampEnd); place('bin', ...at(bin, o, bin < bpos ? -7 : 7), [[0, 0], [bin < bpos ? -2 : 2, 0]]); }
+        } else if (n >= 3) place('planter', ...at(m0, o, n % 2 ? 0 : 8));
         if (n >= 4 && o === 2) place('lamp', ...at(other, o), [[0, 0]], { lamp: true });
       });
       if (zs.includes(0) && n >= 3) place('lamp', ...at(lampEnd, 0), [[0, 0]], { lamp: true });
@@ -480,14 +521,30 @@ export const PROP_META = {
   fountain: { w: 48, h: 42, a: [0.5, 0.9524], c: [3, 20, 42, 20] },
   coffee_cart: { w: 36, h: 40, a: [0.5, 0.925], c: [3, 26, 30, 10] },
   kiosk: { w: 36, h: 42, a: [0.5, 0.9048], c: [2, 28, 32, 10] },
-  planter: { w: 18, h: 14, a: [0.5, 1], c: [1, 6, 16, 7] },
+  planter: { w: 20, h: 18, a: [0.5, 0.9444], c: [1, 9, 18, 7] },
   // world extras drawn in code (placeholder-art.js); no art frames yet
   tram_stop: { w: 44, h: 36, a: [0.5, 0.9444], c: [3, 27, 38, 6] },
   tram_stop_v: { w: 20, h: 54, a: [0.5, 0.9630], c: [6, 22, 8, 26] },
   cafe_table: { w: 24, h: 16, a: [0.5, 0.9375], c: [3, 9, 18, 5] },
-  bike_rack: { w: 22, h: 16, a: [0.5, 0.9375], c: [2, 10, 18, 4] },
   bench_v: { w: 12, h: 32, a: [0.5, 0.9688], c: [2, 4, 8, 26] },
+  // the city design pass (docs/CITY_DESIGN.md): benches in all four facings (`bench` faces south), bike racks with
+  // the bikes parked in them, a stone planter, the plaza's big fountain and the map posts
+  bench_n: { w: 32, h: 20, a: [0.5, 0.95], c: [2, 12, 28, 6] },
+  bench_w: { w: 14, h: 34, a: [0.5, 0.9412], c: [2, 6, 10, 25] },
+  bench_e: { w: 14, h: 34, a: [0.5, 0.9412], c: [2, 6, 10, 25] },
+  bike_rack: { w: 46, h: 20, a: [0.5, 0.95], c: [2, 13, 42, 5] },
+  bike_rack_b: { w: 46, h: 20, a: [0.5, 0.95], c: [2, 13, 42, 5] },
+  bike_rack_c: { w: 46, h: 20, a: [0.5, 0.95], c: [2, 13, 42, 5] },
+  bike_rack_v: { w: 16, h: 38, a: [0.5, 0.9737], c: [2, 6, 12, 30] },
+  bike_rack_v_b: { w: 16, h: 38, a: [0.5, 0.9737], c: [2, 6, 12, 30] },
+  fountain_lg: { w: 72, h: 54, a: [0.5, 0.9815], c: [3, 24, 66, 28] },
+  wayfinder: { w: 14, h: 32, a: [0.5, 0.9688], c: [4, 27, 6, 4] },
 };
+// Which way a seat faces (the way its sitter looks), and what a bike rack is. tests/world/props.test.mjs checks
+// every bench against the tile in front of it, and that every rack serves a door, a tram stop or a gate.
+export const BENCH_FACING = { bench: 's', bench_n: 'n', bench_w: 'w', bench_e: 'e', bench_v: 'w' };
+export const isBikeRack = (n) => n.startsWith('bike_rack');
+export const RACKS_H = ['bike_rack', 'bike_rack_b', 'bike_rack_c'], RACKS_V = ['bike_rack_v', 'bike_rack_v_b'];
 export const BUILDING_META = {
   bank: { w: 128, h: 144, fp: [0, 12, 128, 112], door: [64, 144, 20, 32] },
   clinic: { w: 112, h: 120, fp: [0, 10, 112, 108], door: [56, 120, 28, 33] },

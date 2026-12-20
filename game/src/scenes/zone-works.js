@@ -48,7 +48,7 @@ export function worksProps() {
   add('signpost', 35, PATH.y0 - 1);
   add('lamp', 32, PATH.y0 - 1); add('lamp', 32, PATH.y1 + 1);
   add('lamp', 5, 15); add('lamp', 28, 11); add('lamp', 28, 22); add('lamp', 5, 22);
-  add('bench', 9, 22); add('bin', 11, 22); add('bench', 19, 22); add('coffee_cart', 27, 17);
+  add('bench_n', 9, 22); add('bin', 11, 22); add('bench_n', 19, 22); add('coffee_cart', 27, 17); // benches look in at the yard's tables
   add('plant_pot', 6, 11); add('plant_pot', 20, 11);
   add('rolls', 25, 22); add('rolls', 15, 22);  // drawn by the layout, not from the props atlas
   return out;

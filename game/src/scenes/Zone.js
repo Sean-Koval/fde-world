@@ -63,8 +63,8 @@ export function zoneProps() {
   [[6, 7], [10, 4], [30, 5], [34, 9], [29, 21], [11, 23], [33, 24], [6, 22], [25, 3], [15, 6]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
   // lamps along the path, on the grass either side
   [[PATH_X0 - 1, 19], [PATH_X1 + 1, 19], [PATH_X0 - 1, 24], [PATH_X1 + 1, 24]].forEach(([x, y]) => add('lamp', x, y));
-  // plaza: benches at the corners, flower beds either side of the door
-  add('bench', 15, 15); add('bench', 25, 15); add('flower_bed', 16, 12); add('flower_bed', 24, 12); add('bin', 27, 17);
+  // plaza: benches at the corners looking up at the Spire's door, flower beds either side of the door
+  add('bench_n', 15, 15); add('bench_n', 25, 15); add('flower_bed', 16, 12); add('flower_bed', 24, 12); add('bin', 27, 17);
   add('bush', 9, 13); add('bush', 10, 19);
   add('signpost', PATH_X1 + 3, ZH - 2); // drawn by the scene, not from the props atlas
   return out;

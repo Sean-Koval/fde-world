@@ -74,8 +74,8 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
   fountain (the two southern squares).
 - Tram: one line in a loop round the plaza (rails on rows 15 and 32 between columns 24 and 47, and down columns 24
   and 47), drawn on the paving (`street_art`, made in `world/tram.js`). A two-car tram with a pantograph runs
-  clockwise and calls at four stops, each a platform with a shelter, a yellow tactile strip, a bench and a bike
-  rack: Civic Center (top), Harbor Park line (east side, the south-east-most stop), Insurance Quarter (bottom) and
+  clockwise and calls at four stops, each a platform with a shelter (its bench is the seating), a yellow tactile strip, a
+  bike rack and a map post (see docs/CITY_DESIGN.md): Civic Center (top), Harbor Park line (east side, the south-east-most stop), Insurance Quarter (bottom) and
   Financial District (west side). `buildCity()` returns them as `tramStops` (`id`, `name`, `x`, `y`, `platform`,
   `shelter`, `rail`, `axis`). It waits about four seconds at each stop and rings a soft bell (`sfx('bell')`, quiet
   when muted). The rails are walkable and the tram is not solid: if the player stands on the rails ahead it stops

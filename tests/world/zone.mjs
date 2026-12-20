@@ -89,7 +89,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const props = await page.evaluate(() => {
     const z = window.__world.zone; const ps = z.props; const bad = [];
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
-    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && p.name !== 'bench' && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
+    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
     return { n: ps.length, bad, onBad };
   });
   check(props.n > 20 && props.bad.length === 0, `Spire props never touch (${props.n} props)${props.bad.length ? ': ' + props.bad.slice(0, 3).join('; ') : ''}`);

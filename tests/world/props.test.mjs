@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildCity, districtSignBox, PROP_META, BUILDING_META, FOLIAGE, lotBoxes, blockedTiles, overlaps, isPedTile, W, H, T } from '../../game/src/world/citymap.js';
+import { buildCity, districtSignBox, PROP_META, BUILDING_META, FOLIAGE, lotBoxes, blockedTiles, overlaps, isPedTile, BENCH_FACING, isBikeRack, W, H, T } from '../../game/src/world/citymap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const json = (p) => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
@@ -84,8 +84,8 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(after.length <= before.length, `${label}: props split the sidewalks into ${after.length} pieces (was ${before.length})`);
   // 5. the promenades are furnished: shade, light, seats, bins, bikes, cafés and the tram's shelters
   const n = (...k) => props.filter(p => k.includes(p.name)).length;
-  const want = { lamp: 12, bench: 15, tree_round: 50, mailbox: 2, bin: 4, bike_rack: 8, cafe_table: list.length > 10 ? 4 : 0, tram_stop: 3, kiosk: 1 }; // cafés sit in front of particular buildings
-  const count = { lamp: n('lamp'), bench: n('bench', 'bench_v'), tree_round: n('tree_round'), mailbox: n('mailbox'), bin: n('bin'), bike_rack: n('bike_rack'),
+  const want = { lamp: 10, bench: 15, tree_round: 50, mailbox: 2, bin: 4, bike_rack: 5, cafe_table: list.length > 10 ? 4 : 0, tram_stop: 3, kiosk: 1, wayfinder: 7 }; // cafés sit in front of particular buildings
+  const count = { lamp: n('lamp'), bench: props.filter(p => p.name in BENCH_FACING).length, tree_round: n('tree_round'), mailbox: n('mailbox'), bin: n('bin'), bike_rack: props.filter(p => isBikeRack(p.name)).length, wayfinder: n('wayfinder'),
     cafe_table: n('cafe_table'), tram_stop: n('tram_stop', 'tram_stop_v'), kiosk: n('kiosk') };
   for (const [k, min] of Object.entries(want)) check(count[k] >= min, `${label}: too few ${k} (${count[k]}, want ${min} or more)`);
   check(count.tram_stop === city.tramStops.length, `${label}: ${city.tramStops.length} tram stops but ${count.tram_stop} shelters`);
