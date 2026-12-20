@@ -89,21 +89,40 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(lay.east && lay.blocked === 0 && lay.sign, 'the east edge stays open toward Harbor Park, with its sign');
   check(lay.pennants === 0, 'no pennants lit before you have cleared a job');
 
-  // 2b. the camera fits the harbour in a short, wide window (it used to show a 13-row strip, cut off top and bottom)
+  // 2b. the camera fits the harbour in a short, wide window (it used to show a 13-row strip, cut off top and bottom),
+  // and no window shape shows black bands round the map (the skirt carries land and water on past its edges)
   if (!vp.isMobile) {
     const frame = async (w, h) => {
       await page.setViewport({ ...vp, width: w, height: h });
       await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(20 * 16 + 8, 13 * 16); });
       await page.waitForFunction(() => { const c = window.__world.zone.cameras.main; return Math.abs(c.scrollY - (c._lastY ?? NaN)) < 0.5 || ((c._lastY = c.scrollY), false); }, { timeout: 6000, polling: 150 }).catch(() => {});
       await sleep(300);
-      return page.evaluate(() => { const c = window.__world.zone.cameras.main, v = c.worldView; return { zoom: c.zoom, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(window.__world.zone.player.y) }; });
+      return page.evaluate(() => new Promise((res) => {
+        const z = window.__world.zone, c = z.cameras.main, v = c.worldView, sk = z.skirt;
+        const out = { zoom: c.zoom, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
+          covered: !!sk && sk.x <= v.x && sk.y <= v.y && sk.x + sk.w >= v.right && sk.y + sk.h >= v.bottom };
+        // the game's background colour in a run of 6+ pixels along any edge of the canvas is a black band
+        z.game.renderer.snapshot((img) => {
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+          const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, cv.width, cv.height).data, W = cv.width, H = cv.height;
+          const bg = (x, y) => { const i = (y * W + x) * 4; return d[i] === 15 && d[i + 1] === 16 && d[i + 2] === 24; };
+          const lines = [[0, 0, 1, 0, W], [0, H - 1, 1, 0, W], [0, 0, 0, 1, H], [W - 1, 0, 0, 1, H], [0, H >> 1, 1, 0, W], [W >> 1, 0, 0, 1, H]];
+          let band = 0;
+          for (const [x0, y0, dx, dy, n] of lines) { let run = 0; for (let k = 0; k < n; k++) { run = bg(x0 + dx * k, y0 + dy * k) ? run + 1 : 0; band = Math.max(band, run); } }
+          out.band = band; res(out);
+        });
+      }));
     };
     const short = await frame(1280, 650);
     check(short.zoom === 2 && short.top <= 9 * 16 + 4 && short.bottom >= 25 * 16, `1280x650: on the quay the view shows the quay's top row to the ship's keel (zoom ${short.zoom}, rows ${(short.top / 16).toFixed(1)}-${(short.bottom / 16).toFixed(1)})`);
     check(short.py - short.top >= 40, `1280x650: the player stays clear of the top of the screen (${short.py - short.top} px)`);
     if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
-    const tall = await frame(1920, 900);
-    check(tall.top <= 0 && tall.bottom >= 28 * 16, `1920x900: the whole Docks map fits on screen (zoom ${tall.zoom}, ${tall.top}-${tall.bottom})`);
+    for (const [w, h] of [[1280, 650], [1366, 700], [1920, 900], [1920, 1080], [900, 950], [768, 1024], [2560, 1440], [3440, 1440], [1080, 1600]]) {
+      const f = w === 1280 && h === 650 ? short : await frame(w, h);
+      check(f.covered && f.band < 6, `${w}x${h}: no black bands round the Docks (zoom ${f.zoom}, longest background run ${f.band} px)`);
+      check(f.top <= 9 * 16 + 4 && f.bottom >= 25 * 16 || f.bottom - f.top < 304, `${w}x${h}: the quay and the ship's keel both in view (rows ${(f.top / 16).toFixed(1)}-${(f.bottom / 16).toFixed(1)})`);
+    }
     await page.setViewport(vp); await sleep(400);
     await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(20 * 16 + 8, 2 * 16 + 12); });
     await sleep(300);

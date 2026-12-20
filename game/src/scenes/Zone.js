@@ -106,7 +106,8 @@ export class ZoneScene extends Phaser.Scene {
     this.flair = attachFlair(this, { mode: 'zone' });
     this.buildCamera();
     this.buildInput();
-    this.night = this.add.rectangle(0, 0, this.W * T, this.H * T, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    const shade = this.L.shade?.(this) || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the Docks' skirt is shaded too
+    this.night = this.add.rectangle(shade.x, shade.y, shade.w, shade.h, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
