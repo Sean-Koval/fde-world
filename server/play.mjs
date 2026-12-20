@@ -20,6 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter, gate } from './lib/http.mjs';
 import { CLIS, makeRunner } from './lib/cli.mjs';
+import { loadPlayConfig } from './setup.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DIST = join(ROOT, 'game', 'dist', 'index.html');
@@ -146,7 +147,16 @@ function parseArgs(argv) {
 const expandHome = p => String(p).replace(/^~(?=$|[\\/])/, homedir());
 
 async function main() {
-  const a = parseArgs(process.argv.slice(2));
+  const flags = parseArgs(process.argv.slice(2));
+  // npm run setup wrote your choices; flags on the command line win.
+  const saved = flags.backend || flags['models-file'] ? null : loadPlayConfig();
+  const a = Object.assign({}, saved ? {
+    backend: saved.backend === 'models-file' ? undefined : saved.backend, 'models-file': saved.modelsFile, model: saved.model,
+    server: saved.server, 'token-file': saved.tokenFile, ranked: saved.ranked,
+  } : {}, flags);
+  for (const k of Object.keys(a)) if (a[k] === undefined || a[k] === false) delete a[k];
+  if (saved) console.log(`Using your setup (${saved.mode === 'team' ? 'with the team server' : 'this computer only'}, ${saved.backend}). Change it with npm run setup.`);
+  else if (!flags.backend && !flags['models-file'] && !flags.help) console.log('Tip: npm run setup saves your choices, so npm run play needs no flags.');
   if (a.help) {
     console.log(`npm run play -- --backend <claude-code|codex|antigravity|scripted> | --models-file FILE  [--model NAME] [--port N]
        [--bin PATH] [--server URL --token-file FILE | --token TOKEN] [--ranked] [--open] [--no-warm]`);

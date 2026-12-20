@@ -21,6 +21,32 @@ The round has four model jobs, each with a scripted fallback, and the model neve
 The bridge and the team server tell the page which one it is by injecting `window.FDE_CONFIG` into the page they serve.
 The claude.ai copy and a plain `game/dist/index.html` have no config, so they behave exactly as before.
 
+## Setup in one command
+
+```
+npm install
+npm run setup      # asks how you play, checks what it can, saves your choices
+npm run play       # (or npm run serve, if you host) with no flags after that
+```
+
+`npm run setup` asks three things at most and takes a default on Enter:
+
+1. **Just me, on this computer:** shows which of Claude Code, Codex and Antigravity are installed and signed in
+   (it runs only `claude auth status` and `codex login status`, no model call), picks the ready one, and saves it.
+2. **Me, with my team's server:** the same, plus the server's upload address and your upload token (from the
+   board page, `/board`). It checks the server answers and the token works, and saves the token in its own file that
+   only you can read. Your rounds go on the team board and your save syncs to the server.
+3. **Host the team server:** file or Postgres store, who can sign in (upload tokens, Google IAP, or try-out), board
+   title, and models for hosted play (Claude on Google Cloud, Claude API, OpenAI, Gemini, or an OpenAI-compatible
+   server for open or small models). It writes `models.json`, names any API key the provider needs, and can make your
+   own upload token so you can play against your server from the same computer.
+
+Files go in `~/.config/fde-world/` (`$XDG_CONFIG_HOME/fde-world`, `%APPDATA%\fde-world` on Windows, or
+`FDE_CONFIG_DIR`): `play.json`, `server.json`, `models.json` and `token`. API keys, passwords and `DATABASE_URL` are
+never written there: they stay in your environment, and setup only says which ones to set. Flags on `npm run play`
+and environment variables on `npm run serve` still win over the saved choices. For scripts:
+`npm run setup -- --mode team --backend codex --server https://... --token ... --yes`.
+
 ## Local play with your own CLI
 
 ```

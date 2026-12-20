@@ -5,10 +5,12 @@
 //   node server/admin.mjs token revoke --user sean@example.com --id <id>
 //   node server/admin.mjs board [--board ranked|self_reported] [--all]
 import { openStore } from './lib/store.mjs';
+import { withSaved } from './serve.mjs';
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : ''; };
-const store = await openStore({ databaseUrl: process.env.DATABASE_URL || '', dataFile: process.env.DATA_FILE || '' });
+const env = withSaved(process.env);
+const store = await openStore({ databaseUrl: env.DATABASE_URL || '', dataFile: env.DATA_FILE || '' });
 if (store.kind() === 'memory') { console.error('Set DATABASE_URL or DATA_FILE to the server\'s store.'); process.exit(2); }
 const [what, verb] = args;
 if (what === 'token') {
