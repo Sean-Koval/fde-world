@@ -154,6 +154,36 @@ export function scoreCall(ans, sc) {
   return Math.round(Math.min(1, s) * 100) / 100;
 }
 
+// Can the set show the bar? A ship bar of P% on N labeled cases is only provable when even N of N right has a 95%
+// lower bound at or above P (200 of 200 right is a lower bound near 98.1%, so a 99% bar on 200 cases can never be
+// shown). Reads the set size as the largest count in the plan (counts, not percents, money, times or runs) and the bar
+// as the highest "at least" percent of 90 or more in a ship sentence; an upper bound ("5% or less", "under 2%") is not
+// a bar to clear. Returns null when it can't read both, or the bar is provable; else { bar, n, best, need }.
+const COUNT = /(?<![\d.$])(\d{1,3}(?:,\d{3})+|\d+)(?![\d.,]*\s?(?:%|percent|ms\b|milliseconds?|seconds?|s\b|minutes?|hours?|days?|weeks?|months?|years?|points?|pts|runs?\b|times\b|digits?|-digit|cents?|dollars?|k\b))/gi;
+const UPPER = /(?:under|below|less than|at most|no more than|up to|upper bound|false.?pass|error|wrong|fewer than|<|\u2264)[^.;%]{0,40}$/i;
+export function barCheck(t) {
+  const txt = String(t || '');
+  const ns = [...txt.matchAll(COUNT)].map(m => +m[1].replace(/,/g, '')).filter(n => n >= 50 && n < 1e6);
+  if (!ns.length) return null;
+  let bar = 0;
+  for (const sen of txt.split(/(?<!\d)[.;!?](?!\d)|\n/)) {
+    if (!/ship|launch|go.?live|gate|\bbar\b|threshold|before|until|rule/i.test(sen)) continue;
+    for (const m of sen.matchAll(/(\d+(?:\.\d+)?)\s?(?:%|percent)/gi)) {
+      const v = +m[1], before = sen.slice(0, m.index), after = sen.slice(m.index + m[0].length, m.index + m[0].length + 14);
+      if (v < 90 || v > 100 || UPPER.test(before) || /(?:\bto|\bfrom|between|[-\u2013])\s*$|(?:interval|range|runs from)[^.;]{0,40}$/i.test(before) || /^\s*(or (less|fewer|lower|below)|max|at most|lower|upper|confidence|ci\b|interval|wilson|bound)/i.test(after)) continue;
+      bar = Math.max(bar, v);
+    }
+  }
+  if (!bar) return null;
+  const n = Math.max(...ns), lo = k => { const z = 1.96, z2 = z * z; return 100 * (k / (k + z2)); };
+  if (lo(n) >= bar) return null;
+  let need = n; while (lo(need) < bar && need < 1e6) need = Math.ceil(need * 1.05) + 1;
+  return { bar, n, best: Math.floor(lo(n) * 10) / 10, need: Math.ceil(need / 50) * 50 };
+}
+
+// What the player is told when the set can't show the bar.
+export const barLine = b => `Your bar is ${b.bar}% on about ${b.n.toLocaleString('en-US')} cases, but even ${b.n.toLocaleString('en-US')} of ${b.n.toLocaleString('en-US')} right has a 95% lower bound of about ${b.best}%, so the set can never show it. Grow the set to about ${b.need.toLocaleString('en-US')}, or set the bar on the lower bound.`;
+
 // Score the eval plan. Returns the 1-4 score, a part-by-part checklist, the judge-trust score (1-4) for the weak
 // areas, and whether a judge went unchecked (an auto-fail).
 export function scoreEvals(sc, R) {
@@ -167,13 +197,16 @@ export function scoreEvals(sc, R) {
   if (judgeMention && judgeGate(sc) === 'no' && callsJudgeOk(t)) got.judge = Math.min(got.judge, 0.35);
   got.noise = has(RE.noise, t) ? 1 : 0;
   got.ship = has(RE.ship, t) ? 1 : 0;
+  // A bar the set is too small to show is a number, not a ship bar: half credit, and statistics can't score above 2.5.
+  const bar = got.ship ? barCheck(ev) : null;
+  if (bar) got.ship = 0.5;
   got.monitor = has(RE.monitor, t) ? 1 : 0;
   const hasCard = !!judgeCard(sc);
   got.call = hasCard ? scoreCall(R.judgeCall, sc) : null;
   let all = 0, sum = 0;
-  const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip }; });
+  const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip: k === 'ship' && bar ? barLine(bar) : tip }; });
   let score = ev.trim() ? 1 + 3 * sum / all : 1;
   if (judgeMention && !judgeChecked) score = Math.min(score, 1.75);
   const judgeT = 1 + 3 * ((got.judge + (hasCard ? got.call : got.judge)) / 2);
-  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, judge: judgeT, noise: 1 + 3 * got.noise, empty: !ev.trim() };
+  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, judge: judgeT, noise: bar ? Math.min(2.5, 1 + 3 * got.noise) : 1 + 3 * got.noise, bar, empty: !ev.trim() };
 }

@@ -4,7 +4,7 @@ import { baitDims as baitOf } from './sense.js';
 import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, hasNumber } from './text.js';
 import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
-import { scoreEvals, judgeQuestion } from './evals.js';
+import { scoreEvals, judgeQuestion, barLine } from './evals.js';
 import { hintCost, factCredit, hintedFinds } from './hints.js';
 import { groundCheck, groundGap, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
@@ -174,7 +174,7 @@ export function score(sc, R0, opts = {}) {
   out.evals = clamp(E.score);
   sub.evals = E.parts.map(x => [x.label.toLowerCase(), x.ok ? 1 : x.part ? 0.5 : 0]);
   const missE = E.parts.filter(x => !x.ok);
-  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
+  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
   gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
@@ -304,6 +304,7 @@ ${R.judgeCall ? `Reviewer showed the LLM judge's calibration: ${judgeQuestion(sc
 Injection: credit the design only if it says what stops text inside uploads, emails or attachments from steering the model or choosing an action (for example the model returns fields that rules check, or content never picks a tool). "Sanitize" or "tell the model to ignore instructions" alone is a design gap. Give credit for naming this risk before being asked.
 Eval design (scored apart from system design): a labeled set with a size, hard cases and attacks as their own slices, any LLM judge checked against people with the false-pass rate read (high agreement alone is not enough), noise handled with intervals or repeat runs, a ship bar with a number, and checks after launch.
 Grounding: a card that could be pasted into any engagement, with none of this customer's people, numbers or facts, scores at most 2.5 on that dimension, however complete its vocabulary. A card that is a run of keywords with no sentences saying what happens, who does it or why scores at most 2.
+Ship bar size: with N labeled cases, even N of N right has a 95% lower bound of about N/(N+4) (200 of 200 is about 98.1%), so a bar the set can never show (99% on 200 cases) is not a real ship bar; credit a bar on the lower bound or a set big enough for it.
 
 RUBRIC AND ANCHORS (private: never quote an anchor or the reference text to the player):
 ${rubric}
