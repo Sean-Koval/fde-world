@@ -49,6 +49,9 @@ const DISTRICT_SLOTS = {
 };
 // Verticals with a district here. A company in any other vertical stands in Harbor Park (parkmap.js, places.js).
 export const CITY_VERTICALS = Object.keys(DISTRICT_SLOTS);
+// block + zone -> the district whose look it takes; the main street is the plaza's south promenade
+export const DISTRICT_OF = { A1: 'financial', A2: 'financial', B1: 'civic', C1: 'health', C2: 'health', A3: 'insurance', B3: 'insurance', C3: 'legal', B2: 'plaza' };
+export const MAIN_STREET = 32;
 const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
@@ -301,6 +304,14 @@ export function buildCity(companies) {
   for (const [x0, y0, x1, y1] of plazaGates) pl.avoid({ x: x0 * T, y: y0 * T, w: (x1 - x0 + 1) * T, h: (y1 - y0 + 1) * T });
   const around = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [-16, 0], [0, 16], [0, -16], [16, 16], [-16, 16], [16, -16], [-16, -16]];
   const place = (name, x, y, nudges = [[0, 0]], extra = {}) => pl.place(name, x, y, nudges, extra);
+  // Which district a tile dresses for (docs/CITY_DESIGN.md, "Districts"): the block and zone round it. Promenade
+  // furniture takes the look of the buildings that face it; row 32, the plaza's south promenade, is the main street.
+  const districtAt = (tx, ty) => DISTRICT_OF[(tx <= 23 ? 'A' : tx <= 48 ? 'B' : 'C') + (ty <= 17 ? 1 : ty <= 36 ? 2 : 3)];
+  const lampFor = (px, py, promId) => {
+    if (promId === 'h' + MAIN_STREET) return 'lamp_banner';
+    const d = districtAt(Math.floor(px / T), Math.floor(py / T));
+    return d === 'legal' ? 'lamp_iron' : d === 'insurance' ? 'lamp_basket' : 'lamp';
+  };
   // a prop whose base starts `dy` px into tile row `ty` (for the tall bases of things along a north-south promenade)
   const baseAt = (name, tx, ty, dy = 3) => { const m = PROP_META[name]; return [tx * T + 8, ty * T + dy - m.c[1] + m.a[1] * m.h]; };
 
@@ -342,7 +353,8 @@ export function buildCity(companies) {
     let fx = s.cx, fy = s.cy;
     if (railCorner) { fx = railCorner[0] === s.c ? s.c + 1.5 : s.c + 0.5; fy = railCorner[1] === s.r ? s.r + 1.5 : s.r + 0.5; }
     s.fx = fx; s.fy = fy;
-    if (s.feature === 'tree_ring') place('tree_round', fx * T + 8, fy * T + 14, [[0, 0], [0, -2], [0, 2]]);
+    // a tree ring is a street tree with a round seat under it, where it fits (beside the rails it is the tree alone)
+    if (s.feature === 'tree_ring' && !place('tree_seat', fx * T + 8, fy * T + 16, [[0, 0], [0, -2], [0, 2]])) place('tree_round', fx * T + 8, fy * T + 14, [[0, 0], [0, -2], [0, 2]]);
     else if (s.feature === 'flowers') { place('flower_bed', fx * T + 8, fy * T + 8, [[0, 0], [0, 4]]); place('flower_bed', fx * T + 8, fy * T + 24, [[0, 0], [0, -2]]); }
     // a mosaic is flat paving (drawn in tram.js), so the square stays open
     else if (s.feature === 'fountain') place('fountain', (s.c + 1) * T + 8, (s.r + 1) * T + 11, [[0, 0], [0, -2], [0, -4]], { anim: true });
@@ -362,13 +374,13 @@ export function buildCity(companies) {
   // benches, cafe tables, bike racks, bins and a lamp in the furniture zones beside it). Nothing is placed beside
   // a crossing, so every crossing stays open from lane to lane. Tall things (lamps) stand only on the far side of
   // whatever is in the strip, so nothing is drawn over anything else.
+  const MARKET = [['h' + ROAD_ROWS[2], 31], ['h' + ROAD_ROWS[1], 63]];
   const CAFE_AT = new Set(['learn', 'C:2:0', 'A:1:1', 'C:3:1', 'B:3:0', 'A:3:1']);
   const cafeCols = [];
   for (const lot of lots) {
     const key = lot.kind === 'learn' ? 'learn' : `${lot.block}:${lot.zone}:${Math.round((lot.cx / T - BLOCKS[lot.block] - 4.5) / 9)}`;
     if (CAFE_AT.has(key)) cafeCols.push({ row: Math.round(lot.bottom / T) + 2, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
   }
-  const MARKET = [['h' + ROAD_ROWS[2], 31], ['h' + ROAD_ROWS[1], 63]];
   let turn = 0, lampTurn = 0, sitTurn = 0;
   for (const p of proms) {
     const h = p.axis === 'h';
@@ -398,14 +410,15 @@ export function buildCity(companies) {
       }
       // a run by a door is always a sitting run: that is where people lock their bikes
       const byDoor = h && n >= 3 && !zs.every(o => o !== 0) && (doorCols.get(p.at) || []).some(dc => (dc < a ? a - dc : dc > b ? dc - b : 0) <= 4);
-      const sitting = n >= 2 && (byDoor || turn++ % 2 === 1);
+      // the main street is a boulevard: every run that isn't by a door is shady (trees and bannered lamps)
+      const sitting = n >= 2 && (byDoor || (p.id !== 'h' + MAIN_STREET && turn++ % 2 === 1));
       if (!sitting) {
         // shade: tree, lamp, tree down the strip (two tiles apart across the map, three down it, so they never overlap)
         const step = h ? 2 : 3, count = Math.floor((n - 1) / step) + 1, first = a + Math.floor((n - 1 - step * (count - 1)) / 2);
         for (let k = 0, i = lampTurn++; k < count; k++, i++) {
           const pos = first + k * step;
           if (i % 2 === 0) place('tree_round', ...at(pos, 1, 1), [[0, 0], [0, -2]]);
-          else place('lamp', ...at(pos, 1, 1), [[0, 0]], { lamp: true });
+          else { const q = at(pos, 1, 1); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
         }
         continue;
       }
@@ -415,9 +428,12 @@ export function buildCity(companies) {
       // front of it. Benches either side of the strip are offset along it, not set back to back. A bike rack stands
       // only by a door on the door side; cafe tables only in front of a cafe.
       const front = zs.includes(2); // something short will stand in front of the strip
-      if (h && !front && n >= 3) place('flower_bed', ...at(m0, 1, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
-      else for (const pos of n >= 3 ? [a, b] : [a]) place('bush', ...at(pos, 1, 1));
       const lampEnd = (lampTurn++ % 2) ? a : b, other = lampEnd === a ? b : a;
+      // the lamp goes in first, in the strip at one end of the run, so the street keeps its rhythm of light;
+      // seats and tables fit round it
+      const stripLamp = n >= 4 && (() => { const q = at(lampEnd, 1, 1); return place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); })();
+      if (h && !front && n >= 3) place('flower_bed', ...at(m0, 1, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
+      else for (const pos of n >= 3 ? [a, b] : [a]) if (!(stripLamp && pos === lampEnd)) place('bush', ...at(pos, 1, 1));
       const seatSide = (sitTurn++ % 2) ? 2 : 0; // which side gets the bench when the run is too short for both
       const doors = h ? (doorCols.get(p.at) || []) : [];
       zs.forEach((o) => {
@@ -445,10 +461,20 @@ export function buildCity(companies) {
           place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0]]);
           if (n >= 3) { const bin = both ? (o === 0 ? a : b) : (o === 0 ? other : lampEnd); place('bin', ...at(bin, o, bin < bpos ? -7 : 7), [[0, 0], [bin < bpos ? -2 : 2, 0]]); }
         } else if (n >= 3) place('planter', ...at(m0, o, n % 2 ? 0 : 8));
-        if (n >= 4 && o === 2) place('lamp', ...at(other, o), [[0, 0]], { lamp: true });
+        if (n >= 4 && o === 2) { const q = at(other, o); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
       });
-      if (zs.includes(0) && n >= 3) place('lamp', ...at(lampEnd, 0), [[0, 0]], { lamp: true });
+      if (!stripLamp && zs.includes(0) && n >= 3) for (const q of [at(lampEnd, 0), at(other, 0)]) if (place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true })) break;
     }
+  }
+  // District signature at the doors: the Financial District's banks get a pair of brass bollards either side of the
+  // crossing to their door and Health Row's clinics a pair of planters, where the furniture leaves room.
+  for (const lot of lots) {
+    if (lot.kind !== 'company') continue;
+    const b = lotBoxes(lot); if (!b) continue;
+    const row = Math.round(lot.bottom / T) + 2, dc = Math.floor((b.apron.x + b.apron.w / 2) / T);
+    const d = districtAt(dc, row), item = { financial: 'dbollard', health: 'planter', civic: 'flagpole' }[d];
+    if (!item || MARKET.some(([id, pos]) => id === 'h' + row && Math.abs(pos - dc) <= 4)) continue; // the market keeps its spot
+    for (const side of [-1, 1]) place(item, (dc + side * 2) * T + 8 - side * 4, row * T + 13, [[0, 0], [side * 4, 0], [side * 8, 0]]);
   }
   // two mailboxes, each in a furniture zone at the first free spot near where it is asked for
   const slide = [...Array(12)].map((_, k) => [(k % 2 ? -1 : 1) * Math.ceil(k / 2) * 16, 0]);
@@ -468,6 +494,13 @@ export function buildCity(companies) {
     const yb = b.footprint.y + b.footprint.h - 4;
     for (const x of [b.footprint.x - 13, b.footprint.x + b.footprint.w + 13]) {
       if (!g[Math.floor(yb / T)]?.[Math.floor(x / T)]?.startsWith('grass')) continue;
+      // Civic Center's hall: a pair of flagpoles on the open lawn west of its steps (the east side is next to the
+      // Learning Center, where a flag would hang over its wall)
+      if (lot.kind === 'company' && lot.company.vertical === 'public sector') {
+        if (x < b.footprint.x) for (const dx of [0, -22]) place('flagpole', x + dx + 4, yb + 4, [[0, 0], [0, -4], [-4, 0]]);
+        else place('bush', x, yb, [[0, 0], [0, -8], [0, -16]]);
+        continue;
+      }
       place('bush', x, yb, [[0, 0], [0, -8], [0, -16]]);
     }
   }
@@ -539,7 +572,17 @@ export const PROP_META = {
   bike_rack_v_b: { w: 16, h: 38, a: [0.5, 0.9737], c: [2, 6, 12, 30] },
   fountain_lg: { w: 72, h: 54, a: [0.5, 0.9815], c: [3, 24, 66, 28] },
   wayfinder: { w: 14, h: 32, a: [0.5, 0.9688], c: [4, 27, 6, 4] },
+  // district dress (docs/CITY_DESIGN.md, "Districts"): lamps with the same pole and base as `lamp`, Legal Lane's
+  // heritage lamp, the Insurance Quarter's hanging baskets, the main street's banners; the Financial District's
+  // bollards and Civic Center's flagpoles at their doors; a round seat under the tree-ring squares' trees
+  lamp_iron: { w: 24, h: 46, a: [0.5, 0.9348], c: [9, 39, 6, 4] },
+  lamp_basket: { w: 24, h: 46, a: [0.5, 0.9348], c: [9, 39, 6, 4] },
+  lamp_banner: { w: 24, h: 46, a: [0.5, 0.9348], c: [9, 39, 6, 4] },
+  dbollard: { w: 10, h: 15, a: [0.5, 0.9333], c: [2, 10, 6, 3] },
+  flagpole: { w: 20, h: 60, a: [0.5, 0.9667], c: [4, 53, 8, 4] },
+  tree_seat: { w: 44, h: 52, a: [0.5, 0.9808], c: [3, 36, 38, 14] },
 };
+export const LAMPS = new Set(['lamp', 'lamp_iron', 'lamp_basket', 'lamp_banner']);
 // Which way a seat faces (the way its sitter looks), and what a bike rack is. tests/world/props.test.mjs checks
 // every bench against the tile in front of it, and that every rack serves a door, a tram stop or a gate.
 export const BENCH_FACING = { bench: 's', bench_n: 'n', bench_w: 'w', bench_e: 'e', bench_v: 'w' };

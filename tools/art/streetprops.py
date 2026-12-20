@@ -297,6 +297,181 @@ def wayfinder(add, foot):
     add('wayfinder', cv, foot(cv, 30), {'x': 4, 'y': 27, 'w': 6, 'h': 4})
 
 
+# ------------------------------------------------------- district lamps ---
+# The same pole and base as `lamp` (24 x 46, base at the bottom), dressed per district (docs/CITY_DESIGN.md):
+# Legal Lane's black heritage lamp, the Insurance Quarter's hanging baskets, the main street's orange banners.
+def _lamp_body(cv, cx, lit, pole='s0', hi='s1', trim=None, big=False):
+    cv.rect(cx - 3, 40, 6, 3, pole)
+    cv.hline(cx - 3, 40, 6, hi)
+    cv.rect(cx - 2, 38, 4, 2, pole)
+    if big:  # a fluted cast-iron foot
+        cv.rect(cx - 4, 36, 8, 4, pole)
+        cv.hline(cx - 4, 36, 8, hi)
+        cv.vline(cx - 2, 37, 3, hi)
+        cv.vline(cx + 1, 37, 3, hi)
+    cv.rect(cx - 1, 12, 2, 26, pole)
+    cv.vline(cx - 1, 12, 26, hi)
+    cv.hline(cx - 2, 22, 4, hi)
+    cv.rect(cx - 4, 4, 8, 1, pole)
+    cv.rect(cx - 3, 2, 6, 2, hi)
+    cv.hline(cx - 2, 1, 4, hi)
+    cv.set(cx, 0, trim or hi)
+    glass = 'y3' if lit else 's3'
+    cv.rect(cx - 3, 5, 6, 6, glass)
+    if lit:
+        cv.rect(cx - 2, 6, 4, 4, 'white')
+        cv.vline(cx + 2, 5, 6, 'y2')
+    else:
+        cv.vline(cx - 2, 6, 3, 'u4')
+        cv.vline(cx + 2, 5, 6, 's2')
+    cv.vline(cx - 4, 5, 6, pole)
+    cv.vline(cx + 3, 5, 6, pole)
+    cv.hline(cx - 4, 11, 8, pole)
+    cv.hline(cx - 2, 12, 4, hi)
+    if trim:
+        cv.hline(cx - 4, 4, 8, trim)
+        cv.hline(cx - 4, 11, 8, trim)
+
+
+def _lamp_finish(cv, cx, lit):
+    cv.outline(bottom='ink')
+    cv.shadow(cx + 1, 42.5, 5, 1.5)
+    if not lit:
+        return cv
+    g = Canvas(cv.w, cv.h)
+    for (rx, a) in [(11.5, 30), (8.5, 38), (6, 50)]:
+        g.ellipse(cx, 8, rx, rx, 'y2', a=a)
+    g.paste(cv, 0, 0)
+    for (rx, a) in [(9, 40), (6, 40)]:
+        for yy in range(40, 46):
+            for xx in range(cx - 10, cx + 11):
+                dx = (xx + 0.5 - cx) / rx
+                dy = (yy + 0.5 - 43) / (rx * 0.3)
+                if dx * dx + dy * dy <= 1 and g.get(xx, yy)[3] < 255:
+                    g.blend(xx, yy, 'y2', a)
+    return g
+
+
+def lamp_iron(add, foot, lit):
+    cv = Canvas(24, 46)
+    cx = 12
+    _lamp_body(cv, cx, lit, pole='ink2', hi='s0', trim='y2', big=True)
+    # a scrolled bracket under the lantern
+    for (x, y) in [(cx - 4, 13), (cx - 5, 14), (cx - 5, 15), (cx - 4, 16), (cx + 3, 13), (cx + 4, 14), (cx + 4, 15), (cx + 3, 16)]:
+        cv.set(x, y, 'ink2')
+    cv = _lamp_finish(cv, cx, lit)
+    add('lamp_iron_lit' if lit else 'lamp_iron', cv, foot(cv, 42), {'x': 9, 'y': 39, 'w': 6, 'h': 4})
+
+
+def lamp_basket(add, foot, lit):
+    cv = Canvas(24, 46)
+    cx = 12
+    _lamp_body(cv, cx, lit)
+    # an arm out to the right with a hanging basket of flowers
+    cv.hline(cx + 1, 17, 7, 's0')
+    cv.vline(cx + 6, 18, 2, 's1')
+    cv.ellipse(cx + 6, 22, 4, 2.6, 'g2')
+    cv.ellipse(cx + 5, 21, 3, 1.6, 'g3')
+    cv.rect(cx + 3, 23, 7, 2, 'w2')
+    cv.hline(cx + 3, 23, 7, 'w3')
+    for (x, y, c) in [(cx + 3, 20, 'k1'), (cx + 6, 19, 'y2'), (cx + 8, 21, 'k0'), (cx + 4, 22, 'white'), (cx + 9, 23, 'g2'), (cx + 2, 24, 'g2')]:
+        cv.set(x, y, c)
+    cv = _lamp_finish(cv, cx, lit)
+    add('lamp_basket_lit' if lit else 'lamp_basket', cv, foot(cv, 42), {'x': 9, 'y': 39, 'w': 6, 'h': 4})
+
+
+def lamp_banner(add, foot, lit):
+    cv = Canvas(24, 46)
+    cx = 12
+    _lamp_body(cv, cx, lit)
+    # an orange banner on two short arms, the main street's colour (HQ's door)
+    cv.hline(cx + 1, 15, 4, 's1')
+    cv.hline(cx + 1, 27, 4, 's1')
+    cv.rect(cx + 2, 16, 5, 11, 'y1')
+    cv.vline(cx + 2, 16, 11, 'y2')
+    cv.vline(cx + 6, 16, 11, 'y0')
+    cv.rect(cx + 3, 19, 3, 3, 'white')   # a small diamond, HQ's mark
+    cv.set(cx + 3, 19, 'y1')
+    cv.set(cx + 5, 19, 'y1')
+    cv.set(cx + 3, 21, 'y1')
+    cv.set(cx + 5, 21, 'y1')
+    cv = _lamp_finish(cv, cx, lit)
+    add('lamp_banner_lit' if lit else 'lamp_banner', cv, foot(cv, 42), {'x': 9, 'y': 39, 'w': 6, 'h': 4})
+
+
+# ------------------------------------------------- district signature props ---
+def bollard(add, foot):
+    """The Financial District's brass-banded granite bollard, in pairs either side of a bank's door."""
+    cv = Canvas(10, 15)
+    cv.rect(2, 4, 6, 9, 's2')
+    cv.vline(2, 4, 9, 's3')
+    cv.vline(7, 4, 9, 's1')
+    cv.ellipse(5, 4, 3, 1.5, 's3')
+    cv.hline(3, 3, 4, 's4')
+    cv.hline(2, 7, 6, 'y2')
+    cv.set(2, 7, 'y3')
+    cv.hline(2, 12, 6, 's1')
+    cv.outline(bottom='ink')
+    cv.shadow(5.5, 13.5, 4, 1.2)
+    add('dbollard', cv, foot(cv, 13), {'x': 2, 'y': 10, 'w': 6, 'h': 3})
+
+
+def flagpole(add, foot):
+    """Civic Center: a white flagpole on a stone plinth, the city's blue flag."""
+    cv = Canvas(20, 60)
+    cv.rect(4, 53, 8, 4, 'c3')
+    cv.hline(4, 53, 8, 'c4')
+    cv.hline(4, 56, 8, 'c1')
+    cv.rect(7, 3, 2, 50, 's5')
+    cv.vline(8, 3, 50, 's4')
+    cv.rect(6, 1, 4, 2, 'y2')
+    cv.set(7, 0, 'y3')
+    cv.rect(9, 4, 10, 7, 'u2')
+    cv.hline(9, 4, 10, 'u3')
+    cv.hline(9, 10, 10, 'u1')
+    cv.rect(12, 6, 3, 3, 'white')
+    cv.set(18, 5, 'u1')
+    cv.set(18, 9, 'u3')
+    cv.outline(bottom='ink')
+    cv.shadow(8, 57, 5, 1.4)
+    add('flagpole', cv, foot(cv, 57), {'x': 4, 'y': 53, 'w': 8, 'h': 4})
+
+
+def tree_seat(add, foot):
+    """A street tree in the middle of a round wooden seat: the tree-ring squares' place to sit in the shade."""
+    import props
+    tree = next(cv for (n, cv, m) in props.FRAMES if n == 'tree_round')
+    cv = Canvas(44, 52)
+    cx, cy = 22, 42
+    ring = lambda rx, ry, x, y: ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1
+
+    def draw_ring(front):
+        for y in range(cy - 8, cy + 9):
+            for x in range(cx - 20, cx + 21):
+                if (y >= cy) != front:
+                    continue
+                if ring(19, 6.5, x, y) and not ring(11, 3.6, x, y):
+                    ang = math.degrees(math.atan2((y + 0.5 - cy) * 2.9, x + 0.5 - cx)) % 360
+                    edge = not ring(19, 6.5, x, y - 1)
+                    slat = int(ang) % 30 < 4          # the joints between the seat's boards
+                    cv.set(x, y, 'w4' if edge else ('w2' if slat else 'w3'))
+        if front:  # the seat's front face and its little iron feet
+            for x in range(cx - 18, cx + 19):
+                dx = (x + 0.5 - cx) / 19.0
+                if abs(dx) < 1:
+                    yb = cy + int(6.5 * (1 - dx * dx) ** 0.5)
+                    cv.set(x, yb, 'w2')
+                    cv.set(x, yb + 1, 'w1')
+            for x in (cx - 12, cx, cx + 12):
+                cv.set(x, cy + 8, 's0')
+    draw_ring(False)
+    cv.paste(tree, cx - 16, cy - 39)
+    draw_ring(True)
+    cv.outline(bottom='ink')
+    cv.shadow(cx, cy + 6, 20, 2.2)
+    add('tree_seat', cv, foot(cv, cy + 8), {'x': 3, 'y': cy - 6, 'w': 38, 'h': 14})
+
+
 def build(add, foot):
     bench_n(add, foot)
     bench_side(add, foot, 'w')
@@ -310,3 +485,10 @@ def build(add, foot):
     for f in range(3):
         fountain_lg(add, foot, f)
     wayfinder(add, foot)
+    for lit in (False, True):
+        lamp_iron(add, foot, lit)
+        lamp_basket(add, foot, lit)
+        lamp_banner(add, foot, lit)
+    bollard(add, foot)
+    flagpole(add, foot)
+    tree_seat(add, foot)

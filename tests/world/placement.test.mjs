@@ -2,12 +2,13 @@
 // somewhere you can stand (paving or a lawn, not a wall, a planting strip, the rails or another prop) or a view over water, and on a
 // promenade it faces out to the walking lane on its own side; every bike rack serves something (a door, a tram stop),
 // and bikes are only ever drawn in racks, which match the walk they stand on; every square and tram stop has a map post
-// nearby; the plaza's fountain sits where its axes cross, ringed by benches facing it.
+// nearby; the plaza's fountain sits where its axes cross, ringed by benches facing it; each district's lamps and
+// signature props are its own.
 //   node tests/world/placement.test.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildCity, PROP_META, BENCH_FACING, isBikeRack, RACKS_V, RACKS_H, lotBoxes, propBoxes, blockedTiles, isPedTile, ROAD_COLS, ROAD_ROWS, T } from '../../game/src/world/citymap.js';
+import { buildCity, PROP_META, BENCH_FACING, isBikeRack, RACKS_V, RACKS_H, LAMPS, DISTRICT_OF, MAIN_STREET, lotBoxes, propBoxes, blockedTiles, isPedTile, ROAD_COLS, ROAD_ROWS, T } from '../../game/src/world/citymap.js';
 import { buildPark } from '../../game/src/world/parkmap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -92,7 +93,22 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
   for (const s of city.squares.filter(q => q.feature === 'mosaic' || q.feature === 'flowers')) {
     check(city.props.some(p => p.name === 'wayfinder' && p.x / T >= s.x0 && p.x / T <= s.x1 + 1 && p.y / T >= s.y0 && p.y / T <= s.y1 + 1), `city, ${lbl}: no map post in the ${s.feature} square at ${s.c},${s.r}`);
   }
-  console.log(`city, ${lbl}: ${r.benches} benches, ${r.racks} bike racks`);
+  // 5. districts read at a glance: the main street's lamps carry banners, Legal Lane's are heritage iron, the
+  // Insurance Quarter's hang baskets; the civic hall has its flagpoles; the tree-ring squares have seats
+  const lampWant = (p) => {
+    const tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
+    const pr = city.promenades.find(q => q.axis === 'h' ? ty >= q.at && ty <= q.at + 2 && tx >= q.from && tx <= q.to : tx >= q.at && tx <= q.at + 2 && ty >= q.from && ty <= q.to);
+    if (!pr || city.squares.some(q => tx >= q.x0 && tx <= q.x1 && ty >= q.y0 && ty <= q.y1)) return null; // squares and the plaza keep the plain lamp
+    if (pr.id === 'h' + MAIN_STREET) return 'lamp_banner';
+    const d = DISTRICT_OF[(tx <= 23 ? 'A' : tx <= 48 ? 'B' : 'C') + (ty <= 17 ? 1 : ty <= 36 ? 2 : 3)];
+    return d === 'legal' ? 'lamp_iron' : d === 'insurance' ? 'lamp_basket' : 'lamp';
+  };
+  const lamps = city.props.filter(p => LAMPS.has(p.name));
+  for (const p of lamps) { const want = lampWant(p); if (want) check(p.name === want, `city, ${lbl}: ${where(p)} should be ${want}`); }
+  check(lamps.filter(p => p.name === 'lamp_banner').length >= 3, `city, ${lbl}: the main street has bannered lamps (${lamps.filter(p => p.name === 'lamp_banner').length})`);
+  if (list.some(c => c.vertical === 'public sector')) check(city.props.filter(p => p.name === 'flagpole').length === 2, `city, ${lbl}: the civic hall stands between two flagpoles`);
+  check(city.props.filter(p => p.name === 'tree_seat').length >= 2, `city, ${lbl}: tree-ring squares have round seats`);
+  console.log(`city, ${lbl}: ${r.benches} benches, ${r.racks} bike racks, ${lamps.length} lamps`);
 }
 const park = buildPark(cos);
 const pr = run('Harbor Park', park);
