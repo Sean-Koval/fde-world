@@ -5,9 +5,10 @@
 //   node tests/world/stuck.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { seedFirstLoad } from '../seed.mjs';
+import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -18,6 +19,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 
+// Served over http, not file://: steps 5, 6 and 9 reload and need the saved round back (see tests/serve.mjs).
+const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
   console.log(`--- ${vp.name}`);
@@ -27,11 +30,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load resource|fonts\.g/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setRequestInterception(true);
-  page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
+  page.on('request', (r) => { const u = r.url(); if (site.allows(u) || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
   // Wipe storage on the first load only; later loads must keep what the test saved.
   const unseed = await seedFirstLoad(page, () => { try { localStorage.clear(); } catch (e) {} });
   const load = async () => {
-    await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await unseed();
+    await page.goto(site.url, { waitUntil: 'load' }); await unseed();
     await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
     await sleep(500);
   };
@@ -71,9 +74,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const canWalk = async () => {
     const a = await page.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
     await page.evaluate(() => { const c = window.__world.city; c.tapMove(c.player.x, c.player.y + 60); });
-    await sleep(700);
-    const b = await page.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
-    return Math.hypot(a[0] - b[0], a[1] - b[1]) > 4;
+    // Poll up to 6 s rather than one look at 700 ms: under the full run the software renderer draws a few frames a
+    // second, so the player can be walking (on a path, at walking speed) yet not 4px further along yet.
+    const t0 = Date.now(); let ok = false;
+    while (!ok && Date.now() - t0 < 6000) {
+      await sleep(100);
+      const b = await page.evaluate(() => { const c = window.__world.city, v = c.player.body.velocity; return [c.player.x, c.player.y, Math.hypot(v.x, v.y), !!c.path]; });
+      ok = Math.hypot(a[0] - b[0], a[1] - b[1]) > 4 || (b[3] && b[2] > 20);
+    }
+    return ok;
   };
   await load();
 
@@ -187,5 +196,6 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.close();
 }
 await browser.close();
+await site.close();
 console.log(fails ? `${fails} failed` : 'all passed');
 process.exit(fails ? 1 : 0);
