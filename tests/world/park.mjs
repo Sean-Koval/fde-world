@@ -111,7 +111,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 5. the maps know: the World Map says you're in Harbor Park, the full map lists the city's companies by tram
   await page.evaluate(() => window.__bus.emit('hud:worldmap', {})); await sleep(500);
-  const wm = await page.evaluate(() => { const c = document.querySelector('#round .wm-cell.park'); return c ? c.textContent : ''; });
+  const wm = await page.evaluate(() => { const c = document.querySelector('#round .wm-info[data-region="park"]'); return c && document.querySelector('#round .wm-region.here[data-region="park"]') ? c.textContent : ''; });
   check(/Harbor Park/.test(wm) && /You are here/.test(wm), `the World Map shows Harbor Park, with you there (${wm.slice(0, 60)})`);
   await page.evaluate(() => document.querySelector('#round #shX')?.click()); await sleep(300);
   await page.evaluate(() => window.__world.hud?.gameMenu?.openMap(false)); await sleep(400);

@@ -33,7 +33,11 @@ const CSS = `
 #hud .minimap { position: relative; padding: 4px; cursor: pointer; }
 #hud .minimap canvas { display: block; image-rendering: pixelated; width: 240px; height: 183px; }
 #hud .minimap.hidden { display: none; }
-@media (max-width: 520px) { #hud .minimap canvas { width: 144px; height: 110px; }
+#hud .zmini { position: relative; padding: 4px; cursor: pointer; display: none; }
+body.in-zone #hud .zmini.ready:not(.hidden) { display: block; }
+#hud .zmini canvas { display: block; width: 240px; height: 168px; }
+#hud .zmini b { position: absolute; left: 8px; bottom: 6px; font-size: 9px; color: #fbf7ef; text-shadow: 0 1px 0 #0b0c14, 1px 0 0 #0b0c14, -1px 0 0 #0b0c14, 0 -1px 0 #0b0c14; pointer-events: none; }
+@media (max-width: 520px) { #hud .minimap canvas { width: 144px; height: 110px; } #hud .zmini canvas { width: 144px; height: 101px; } #hud .zmini b { font-size: 8px; }
   #hud .btn { width: 34px; height: 34px; } #hud .chip { font-size: 10px; padding: 5px 7px; } }
 #hud .prompt { position: absolute; transform: translate(-50%, -100%); min-width: 150px; max-width: 260px; text-align: center; cursor: pointer;
   background: #f4f1e8; color: #1d1a24; border: 2px solid #0b0c14; box-shadow: 0 4px 0 rgba(0,0,0,.35), inset 0 -3px 0 #d8d2c0;
@@ -140,7 +144,15 @@ export class Hud {
     this.mini.title = 'Open the city map';
     this.mini.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.gameMenu.openMap(false); });
     this.mini.addEventListener('pointerdown', (e) => e.stopPropagation());
-    this.tr.append(row, this.mini);
+    // a side zone's own small map (Zone.js builds it): same corner, opens the World Map
+    this.zmini = el('div', 'chip zmini city-only hud-hit');
+    this.zminiCanvas = document.createElement('canvas');
+    this.zminiTitle = document.createElement('b'); this.zminiTitle.className = 'pix';
+    this.zmini.append(this.zminiCanvas, this.zminiTitle);
+    this.zmini.title = 'Open the World Map';
+    this.zmini.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); bus.emit('hud:worldmap', {}); });
+    this.zmini.addEventListener('pointerdown', (e) => e.stopPropagation());
+    this.tr.append(row, this.mini, this.zmini);
     // prompt, arrow, joystick, action button, toast, iris, tag, hint
     this.prompt = el('div', 'prompt hidden hud-hit city-only');
     this.prompt.addEventListener('pointerdown', (e) => { e.stopPropagation(); bus.emit('hud:interact', {}); });
@@ -187,7 +199,7 @@ export class Hud {
   }
   toggleSound() { setMuted(!isMuted()); world.muted = isMuted(); this.syncButtons(); bus.emit('hud:sound', { on: !isMuted() }); }
   toggleMusic() { setMusic(!isMusicOn()); world.music = isMusicOn(); this.syncButtons(); bus.emit('hud:music', { on: isMusicOn() }); }
-  setMap(on) { world.minimap = on; store.set('fdeg2.world.minimap', on); this.mini.classList.toggle('hidden', !on); this.bMap.classList.toggle('off', !on); }
+  setMap(on) { world.minimap = on; store.set('fdeg2.world.minimap', on); this.mini.classList.toggle('hidden', !on); this.zmini?.classList.toggle('hidden', !on); this.bMap.classList.toggle('off', !on); }
   toggleMap() { this.setMap(!world.minimap); }
   toggleFull() {
     try {
@@ -328,6 +340,56 @@ export class Hud {
       ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);
       ctx.fillStyle = m.color; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
       if (m.weekly && (t % 800) < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = u; ctx.strokeRect(x - 5.5 * u, y - 5.5 * u, 11 * u, 11 * u); }
+    }
+    const px = Math.round(player.x * s), py = Math.round(player.y * s);
+    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);
+    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2 * u, py - 2 * u, 4 * u, 4 * u);
+  }
+  // ---------------- a side zone's small map
+  // base: the zone drawn at a few pixels a tile (or null when there is none: inside a business, up the Spire);
+  // exits: [{ x, y, edge, label, tram }] in tiles, painted once with the base.
+  initZoneMap(base, opts = {}) {
+    this.zBase = base; this.zScale = opts.scale || 1; this.zExits = opts.exits || []; this.zLayer = null;
+    this.zminiTitle.textContent = opts.title || '';
+    this.zmini.classList.toggle('ready', !!base);
+  }
+  zLayerFor(cw, ch) {
+    if (this.zLayer && this.zLayer.width === cw && this.zLayer.height === ch) return this.zLayer;
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.zBase, 0, 0, cw, ch);
+    const k = cw / this.zBase.width, s = this.zScale * k, u = cw / (this.zminiCanvas.clientWidth || 240);
+    const font = (() => { try { return getComputedStyle(document.body).getPropertyValue('--pixel').trim() || 'monospace'; } catch (e) { return 'monospace'; } })();
+    ctx.font = `${Math.round(8 * u)}px ${font}`; ctx.textBaseline = 'middle';
+    for (const e of this.zExits) { // an arrow at the edge, and where it leads
+      const x = e.x * s, y = e.y * s, a = 5 * u, dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[e.edge] || [0, -1];
+      const tx = x - dir[0] * a * 1.6, ty = y - dir[1] * a * 1.6;
+      ctx.fillStyle = '#0b0c14'; ctx.beginPath();
+      ctx.moveTo(tx + dir[0] * a * 1.5, ty + dir[1] * a * 1.5); ctx.lineTo(tx - dir[1] * a - dir[0] * a * 0.3, ty + dir[0] * a - dir[1] * a * 0.3); ctx.lineTo(tx + dir[1] * a - dir[0] * a * 0.3, ty - dir[0] * a - dir[1] * a * 0.3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = e.tram ? '#9fd0ea' : '#f2c14e'; ctx.beginPath();
+      ctx.moveTo(tx + dir[0] * a, ty + dir[1] * a); ctx.lineTo(tx - dir[1] * a * 0.6, ty + dir[0] * a * 0.6); ctx.lineTo(tx + dir[1] * a * 0.6, ty - dir[0] * a * 0.6); ctx.closePath(); ctx.fill();
+      const w = ctx.measureText(e.label).width, lx = Math.max(2 * u, Math.min(cw - w - 2 * u, tx - dir[0] * a * 2.4 - (dir[0] ? (dir[0] > 0 ? w : 0) : w / 2))), ly = Math.max(6 * u, Math.min(ch - 6 * u, ty - dir[1] * a * 2.4));
+      ctx.lineWidth = 3 * u; ctx.strokeStyle = '#0b0c14'; ctx.strokeText(e.label, lx, ly);
+      ctx.fillStyle = e.tram ? '#cfe9f7' : '#fbf7ef'; ctx.fillText(e.label, lx, ly);
+    }
+    this.zLayer = c;
+    return c;
+  }
+  // player: in zone pixels; markers: [{ x, y, color }] in zone pixels (doors and people to talk to)
+  drawZoneMap(player, markers, t) {
+    if (!this.zBase || !world.minimap) return;
+    const css = this.zminiCanvas.clientWidth, cssH = this.zminiCanvas.clientHeight;
+    if (!css) return;
+    const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    const cw = Math.round(css * dpr), ch = Math.round(cssH * dpr), c = this.zminiCanvas;
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; this.zLayer = null; }
+    const s = this.zScale * (cw / this.zBase.width) / 16, u = dpr;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.zLayerFor(cw, ch), 0, 0);
+    for (const m of markers) {
+      const x = Math.round(m.x * s), y = Math.round(m.y * s);
+      ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);
+      ctx.fillStyle = m.color; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
     }
     const px = Math.round(player.x * s), py = Math.round(player.y * s);
     ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);

@@ -1,0 +1,56 @@
+/* The World Map: one painted map of every place (round/worldmap.js), places you can click, and their details
+   beside the map on a wide window or under it on a phone. */
+@media (min-width: 640px) and (min-height: 520px) {
+  .rd-sheet[data-name="worldmap"] .pane { width: min(1200px, 100%); max-height: min(92vh, 980px); }
+}
+.wm-intro { margin: 0 0 8px; }
+.wm-key { display: inline-flex; gap: 10px; align-items: center; margin-left: 6px; opacity: .8; white-space: nowrap; flex-wrap: wrap; }
+.wm-key i { display: inline-block; width: 14px; height: 6px; margin-right: 4px; vertical-align: middle; border-radius: 1px; }
+.wm-key .k-road { background: #c9a66b; }
+.wm-key .k-tram { background: repeating-linear-gradient(90deg, #5f5b66 0 2px, #8a857f 2px 4px); }
+.wm-key .k-stop { width: 8px; height: 8px; background: #2f6f5a; outline: 1px solid #0b0c14; }
+.wm-wrap { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: start; }
+.wm-map { position: relative; width: 100%; margin: 0 auto; border: 3px solid var(--line, #1b1722); border-radius: 4px; overflow: hidden; background: #2f6aa8;
+  box-shadow: 0 0 0 2px #ffffff14 inset; }
+.wm-svg { display: block; width: 100%; height: auto; aspect-ratio: 212 / 164; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.wm-img { image-rendering: pixelated; }
+.wm-region { fill: transparent; stroke: #0b0c1466; stroke-width: .45; stroke-dasharray: 1.6 1; cursor: pointer; transition: fill .12s, stroke .12s; outline: none; }
+.wm-region:hover { fill: #ffffff14; stroke: #f4f1e8b0; stroke-dasharray: 2 1.2; }
+.wm-region:focus-visible { stroke: var(--gold, #f2c14e); stroke-dasharray: none; stroke-width: 1.2; }
+.wm-region.sel { fill: #f2c14e1f; stroke: var(--gold, #f2c14e); stroke-dasharray: none; stroke-width: 1.1; }
+.wm-label { font-family: var(--pixel, monospace); font-size: 4.4px; fill: #fbf7ef; text-anchor: middle; paint-order: stroke; stroke: #0b0c14; stroke-width: 1.3px;
+  stroke-linejoin: round; letter-spacing: .15px; pointer-events: none; }
+.wm-pin { pointer-events: none; }
+.wm-pin circle { fill: #f2c14e; stroke: #0b0c14; stroke-width: .5; }
+.wm-pin .wm-pulse { fill: #f2c14e44; stroke: #f2c14e; stroke-width: .4; animation: wm-pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.wm-pin-t { font-family: var(--pixel, monospace); font-size: 3.2px; fill: #f2c14e; text-anchor: middle; paint-order: stroke; stroke: #0b0c14; stroke-width: 1px; }
+@keyframes wm-pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wm-pin .wm-pulse { animation: none; } }
+.wm-side { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.wm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.wm-chip { appearance: none; background: transparent; color: inherit; border: 2px solid #ffffff33; border-radius: 3px; padding: 5px 8px; font-size: 12px; cursor: pointer; }
+.wm-chip:hover { border-color: #ffffff66; }
+.wm-chip.on { background: var(--gold, #f2c14e); color: #1b1722; border-color: var(--line, #1b1722); }
+.wm-info { padding: 10px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.wm-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.wm-head .wm-dir { flex-basis: 100%; }
+.wm-name { font-family: var(--pixel, monospace); font-size: 14px; margin: 0; color: var(--gold, #f2c14e); }
+.wm-dir { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.wm-here { font-size: 11px; color: #1b1722; background: #f2c14e; padding: 1px 6px; border-radius: 3px; }
+.wm-sec { margin-top: 8px; }
+.wm-k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; display: block; margin-bottom: 2px; }
+.wm-info p { margin: 4px 0; }
+.wm-list { margin: 2px 0 4px; padding-left: 0; list-style: none; font-size: 13px; display: flex; flex-direction: column; gap: 3px; }
+.wm-sw { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 1px solid #0b0c14; vertical-align: baseline; }
+/* Wide windows: the details sit beside the map, and the map never grows taller than the window. */
+@media (min-width: 900px) {
+  .wm-wrap { grid-template-columns: minmax(0, 1fr) 300px; }
+  .wm-map { margin: 0; max-width: calc((min(92vh, 980px) - 150px) * 212 / 164); justify-self: center; }
+  .wm-side { max-height: calc(min(92vh, 980px) - 150px); overflow: auto; }
+}
+@media (max-width: 520px) {
+  .wm-label { font-size: 6.4px; stroke-width: 1.7px; }
+  .wm-pin-t { font-size: 4.6px; }
+  .wm-key { margin-left: 0; display: flex; margin-top: 4px; }
+  .wm-chip { padding: 7px 9px; }
+}

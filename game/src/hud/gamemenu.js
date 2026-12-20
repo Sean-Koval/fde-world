@@ -34,6 +34,7 @@ const CSS = `
 #hud .gm-mapwrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 #hud .gm-mapwrap canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; cursor: pointer; border-radius: 2px; }
 #hud .gm-maphead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--accent); }
+#hud .gm-mapbtns { display: flex; gap: 6px; }
 #hud .gm-close { font-family: var(--pixel); font-size: 11px; padding: 6px 10px; cursor: pointer; background: #24263a; color: var(--ink);
   border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c; border-radius: 3px; }
 #hud .gm-legend { flex: 0 0 250px; overflow: auto; font-size: 11px; }
@@ -107,7 +108,7 @@ export class GameMenu {
         <button class="gm-item wide primary" data-a="resume">Resume</button>
         <button class="gm-item wide" data-a="wardrobe">Wardrobe<small>Outfits, avatars, emotes and effects your badges unlock</small></button>
         <button class="gm-item" data-a="map">Map<small>The whole city, with every company</small></button>
-        <button class="gm-item" data-a="world">World map<small>The zones past the ends of the roads</small></button>
+        <button class="gm-item" data-a="world">World map<small>Every place on one map: the city, Harbor Park and the zones</small></button>
         <button class="gm-item" data-a="board">Leaderboard<small>Your team's points</small></button>
         <button class="gm-item" data-a="character">Character<small>Change your name and look</small></button>
         <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
@@ -172,7 +173,7 @@ export class GameMenu {
     const wrap = el('div', 'gm-map');
     const left = el('div', 'gm-panel gm-mapwrap');
     const park = city.place === 'park';
-    left.innerHTML = `<div class="gm-maphead"><span>${park ? 'HARBOR PARK MAP' : 'CITY MAP'}</span><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></div>`;
+    left.innerHTML = `<div class="gm-maphead"><span>${park ? 'HARBOR PARK MAP' : 'CITY MAP'}</span><span class="gm-mapbtns"><button class="gm-close" data-a="world" title="Every place on one map">World map</button><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></span></div>`;
     const cv = document.createElement('canvas');
     left.append(cv);
     left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + '<span>Tap a company to walk there</span>'));
@@ -188,6 +189,8 @@ export class GameMenu {
     this.back.append(wrap);
     this.back.classList.remove('hidden');
     left.querySelector('[data-a="close"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); if (fromMenu) this.open(); else this.close(); });
+    // the World Map: the city, the park and the zones round them, on one map (round/worldmap.js)
+    left.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', {}); });
     legend.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); this.go(b.dataset.id); }));
     // draw at a whole-number scale of the 2px-per-tile base, so pixels stay crisp
     const K = 6;

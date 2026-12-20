@@ -223,7 +223,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 8. M opens the World Map with the Yard marked
   await page.keyboard.press('m'); await sleep(250);
-  check(await page.evaluate(() => [...document.querySelectorAll('#round .wm-cell.open')].some(c => /Integration Yard/.test(c.textContent) && /You are here/.test(c.textContent))), 'M in the Yard opens the World Map, marked "You are here"');
+  check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'yard' && /Integration Yard/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="yard"]'); })()), 'M in the Yard opens the World Map, marked "You are here"');
   await closeSheet(); await sleep(200);
 
   // 9. walk off the left edge: back on the same east road

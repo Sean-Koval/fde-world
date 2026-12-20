@@ -210,7 +210,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 9. M opens the World Map with Works marked
   await page.keyboard.press('m'); await sleep(300);
-  check(await page.evaluate(() => [...document.querySelectorAll('#round .wm-cell.open')].some(c => /Blueprint Works/.test(c.textContent) && /You are here/.test(c.textContent))), 'M in the works opens the World Map, marked "You are here"');
+  check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'works' && /Blueprint Works/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="works"]'); })()), 'M in the works opens the World Map, marked "You are here"');
   await closeSheet(); await sleep(200);
 
   // 10. walk off the right edge: back on the same west road
