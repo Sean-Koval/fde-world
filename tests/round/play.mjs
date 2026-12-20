@@ -283,7 +283,31 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   await waitScr(page, 'debrief', 30000);
   await sleep(2600);
   if (shots) await shot(page, `${shots}-10-verdict`);
-  for (let i = 0; i < 4; i++) { await dock(page, 0); await sleep(120); }
+  await dock(page, 0); await sleep(120); // phase scores
+  // Second draft: offered after the phase scores when a rewritable card is under 3.5 (core/redraft.js).
+  const offer = await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock .btn')].map(b => b.textContent));
+  if (/second draft/i.test(offer[0] || '')) {
+    if (kind === 'weak') {
+      const fin0 = await page.evaluate(() => JSON.stringify(window.__round.R.res.fin));
+      await dock(page, 0); await sleep(120);
+      const k = await page.evaluate(() => window.__round.R.d2 && window.__round.R.d2.k);
+      const st = sc.samples, strong = { problem: st.problem_strong, plan: st.plan, design: st.design_strong };
+      // Rewrite with the strong sample where the card has one, so the scripted checks should move up.
+      const vals = await page.evaluate(() => [...document.querySelectorAll('#round [data-d2]')].map(t => t.dataset.d2));
+      for (const path of vals) {
+        const [card, f, i] = path.split('.'); let v = '';
+        if (card === 'exec') v = st.exec || ''; else if (card === 'plan' && f === 'parts') v = (st.plan.parts || [])[+i] || ''; else if (card === 'design' && f === 'evals') v = (st.design_strong || {}).evals || ''; else v = String((strong[card] || {})[f] ?? '');
+        await setVal(page, `[data-d2="${path}"]`, v);
+      }
+      await dock(page, 0); await sleep(150);
+      const d2 = await page.evaluate(() => { const d = window.__round.R.d2; return { done: d.done, b: d.before, a: d.after, shown: !!document.querySelector('#round .d2-done .d2-score') }; });
+      check(d2.done && d2.shown && d2.a >= d2.b, `${sid} weak: second draft on the ${k} card scored and shown (${d2.b} -> ${d2.a})`);
+      const fin1 = await page.evaluate(() => JSON.stringify(window.__round.R.res.fin));
+      check(fin0 === fin1, `${sid} weak: the second draft leaves the committee's scores alone`);
+    } else await dock(page, 1); // skip it
+    await sleep(120);
+  }
+  while ((await page.evaluate(() => window.__round.R.rev || 0)) < 4) { await dock(page, 0); await sleep(120); }
   if (onDebrief) await onDebrief();
   if (sc.delivery && sc.delivery.length) {
     const dl = await page.evaluate(() => { const h = [...document.querySelectorAll('#round h2')].find(x => x.textContent === 'Delivery'); return h ? h.nextElementSibling.textContent : ''; });

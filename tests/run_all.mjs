@@ -15,6 +15,7 @@ const steps = [
   ['curveballs come from someone in the room', 'node tests/round/curve-from.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
+  ['second draft: one rewrite of the weakest card, scored before and after', 'node tests/round/redraft.test.mjs'],
   ['grades you can trust: grounding, Claude-first blend, grader prompt', 'node tests/round/grading.test.mjs'],
   ['gibberish earns nothing: sense check on every card and question, lenient grader, real answers untouched', 'node tests/round/adversarial.test.mjs'],
   ['grader bait: lines written to the grader come out, cap the card and never reach the model', 'node tests/round/bait.test.mjs'],

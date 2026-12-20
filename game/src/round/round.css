@@ -517,3 +517,13 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 @keyframes rd-pop { from { transform: scale(.96); opacity: 0; } }
 @keyframes rd-up { from { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rd-main.enter > .wrap, .rd-sheet .pane { animation: none !important; } }
+
+/* Second draft: before and after on the scripted checks */
+.rd .d2 textarea { width: 100%; }
+.rd .d2-score { display: flex; align-items: baseline; justify-content: center; gap: 14px; font-size: 30px; font-weight: 700; margin: 6px 0 2px; }
+.rd .d2-score b { font-size: 22px; opacity: .7; }
+.rd .d2-score.good .d2-after { color: var(--green); }
+.rd .d2-score.bad .d2-after { color: var(--red); }
+.d2-done .d2-after { display: inline-block; animation: d2pop .5s ease-out; }
+@keyframes d2pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .d2-done .d2-after { animation: none; } }
