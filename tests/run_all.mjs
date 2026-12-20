@@ -31,6 +31,7 @@ const steps = [
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
+  ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['street furniture makes sense: benches face where you stand, racks serve doors and stops, map posts at decision points', 'node tests/world/placement.test.mjs'],

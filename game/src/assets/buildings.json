@@ -568,6 +568,606 @@
    "h": 160,
    "overlay_for": "apartments_b"
   },
+  "co_larchmont": {
+   "x": 226,
+   "y": 846,
+   "w": 128,
+   "h": 124,
+   "door": {
+    "x": 64,
+    "y": 124,
+    "w": 18,
+    "h": 34
+   },
+   "opening": {
+    "x": 55,
+    "y": 84,
+    "w": 18,
+    "h": 34
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 128,
+    "h": 106
+   },
+   "sign": {
+    "x": 40,
+    "y": 53,
+    "w": 48,
+    "h": 9,
+    "text": "#fbe9a6",
+    "face": "#2d5e3e"
+   },
+   "windows_lit": "co_larchmont_lit"
+  },
+  "co_larchmont_lit": {
+   "x": 355,
+   "y": 846,
+   "w": 128,
+   "h": 124,
+   "overlay_for": "co_larchmont"
+  },
+  "co_harborview": {
+   "x": 0,
+   "y": 1007,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 64,
+    "y": 144,
+    "w": 19,
+    "h": 22
+   },
+   "opening": {
+    "x": 55,
+    "y": 96,
+    "w": 19,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 14,
+    "w": 128,
+    "h": 104
+   },
+   "sign": {
+    "x": 36,
+    "y": 65,
+    "w": 57,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "co_harborview_lit"
+  },
+  "co_harborview_lit": {
+   "x": 129,
+   "y": 1007,
+   "w": 128,
+   "h": 144,
+   "overlay_for": "co_harborview"
+  },
+  "co_pellham": {
+   "x": 258,
+   "y": 1007,
+   "w": 128,
+   "h": 172,
+   "door": {
+    "x": 64,
+    "y": 172,
+    "w": 17,
+    "h": 23
+   },
+   "opening": {
+    "x": 56,
+    "y": 129,
+    "w": 17,
+    "h": 23
+   },
+   "footprint": {
+    "x": 0,
+    "y": 34,
+    "w": 128,
+    "h": 118
+   },
+   "sign": {
+    "x": 40,
+    "y": 76,
+    "w": 48,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "co_pellham_lit"
+  },
+  "co_pellham_lit": {
+   "x": 387,
+   "y": 1007,
+   "w": 128,
+   "h": 172,
+   "overlay_for": "co_pellham"
+  },
+  "co_tessellate": {
+   "x": 0,
+   "y": 1180,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 81,
+    "y": 144,
+    "w": 24,
+    "h": 22
+   },
+   "opening": {
+    "x": 69,
+    "y": 118,
+    "w": 24,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 8,
+    "w": 128,
+    "h": 132
+   },
+   "sign": {
+    "x": 56,
+    "y": 102,
+    "w": 50,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#e6e7ec"
+   },
+   "windows_lit": "co_tessellate_lit"
+  },
+  "co_tessellate_lit": {
+   "x": 129,
+   "y": 1180,
+   "w": 128,
+   "h": 144,
+   "overlay_for": "co_tessellate"
+  },
+  "co_pellcounty": {
+   "x": 258,
+   "y": 1180,
+   "w": 128,
+   "h": 144,
+   "door": {
+    "x": 64,
+    "y": 144,
+    "w": 20,
+    "h": 24
+   },
+   "opening": {
+    "x": 54,
+    "y": 104,
+    "w": 20,
+    "h": 24
+   },
+   "footprint": {
+    "x": 0,
+    "y": 14,
+    "w": 128,
+    "h": 116
+   },
+   "sign": {
+    "x": 42,
+    "y": 85,
+    "w": 44,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "co_pellcounty_lit"
+  },
+  "co_pellcounty_lit": {
+   "x": 387,
+   "y": 1180,
+   "w": 128,
+   "h": 144,
+   "overlay_for": "co_pellcounty"
+  },
+  "co_brightwater": {
+   "x": 0,
+   "y": 1325,
+   "w": 112,
+   "h": 128,
+   "door": {
+    "x": 72,
+    "y": 128,
+    "w": 18,
+    "h": 36
+   },
+   "opening": {
+    "x": 63,
+    "y": 90,
+    "w": 18,
+    "h": 33
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 114
+   },
+   "sign": {
+    "x": 50,
+    "y": 53,
+    "w": 44,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "co_brightwater_lit"
+  },
+  "co_brightwater_lit": {
+   "x": 113,
+   "y": 1325,
+   "w": 112,
+   "h": 128,
+   "overlay_for": "co_brightwater"
+  },
+  "co_summit": {
+   "x": 226,
+   "y": 1325,
+   "w": 112,
+   "h": 144,
+   "door": {
+    "x": 56,
+    "y": 144,
+    "w": 24,
+    "h": 22
+   },
+   "opening": {
+    "x": 44,
+    "y": 122,
+    "w": 24,
+    "h": 19
+   },
+   "footprint": {
+    "x": 0,
+    "y": 14,
+    "w": 112,
+    "h": 126
+   },
+   "sign": {
+    "x": 32,
+    "y": 107,
+    "w": 48,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "co_summit_lit"
+  },
+  "co_summit_lit": {
+   "x": 339,
+   "y": 1325,
+   "w": 112,
+   "h": 144,
+   "overlay_for": "co_summit"
+  },
+  "co_halvorsen": {
+   "x": 0,
+   "y": 1470,
+   "w": 112,
+   "h": 140,
+   "door": {
+    "x": 19,
+    "y": 140,
+    "w": 18,
+    "h": 24
+   },
+   "opening": {
+    "x": 10,
+    "y": 116,
+    "w": 18,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 112,
+    "h": 126
+   },
+   "sign": {
+    "x": 50,
+    "y": 95,
+    "w": 50,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#164a4f"
+   },
+   "windows_lit": "co_halvorsen_lit"
+  },
+  "co_halvorsen_lit": {
+   "x": 113,
+   "y": 1470,
+   "w": 112,
+   "h": 140,
+   "overlay_for": "co_halvorsen"
+  },
+  "co_ridgeview": {
+   "x": 226,
+   "y": 1470,
+   "w": 112,
+   "h": 176,
+   "door": {
+    "x": 56,
+    "y": 176,
+    "w": 22,
+    "h": 24
+   },
+   "opening": {
+    "x": 45,
+    "y": 152,
+    "w": 22,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 20,
+    "w": 112,
+    "h": 154
+   },
+   "sign": {
+    "x": 15,
+    "y": 133,
+    "w": 50,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#fbf7ef"
+   },
+   "windows_lit": "co_ridgeview_lit"
+  },
+  "co_ridgeview_lit": {
+   "x": 339,
+   "y": 1470,
+   "w": 112,
+   "h": 176,
+   "overlay_for": "co_ridgeview"
+  },
+  "co_meridian": {
+   "x": 0,
+   "y": 1647,
+   "w": 112,
+   "h": 152,
+   "door": {
+    "x": 44,
+    "y": 152,
+    "w": 18,
+    "h": 33
+   },
+   "opening": {
+    "x": 35,
+    "y": 118,
+    "w": 18,
+    "h": 31
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 112,
+    "h": 140
+   },
+   "sign": {
+    "x": 22,
+    "y": 54,
+    "w": 44,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1e2a4f"
+   },
+   "windows_lit": "co_meridian_lit"
+  },
+  "co_meridian_lit": {
+   "x": 113,
+   "y": 1647,
+   "w": 112,
+   "h": 152,
+   "overlay_for": "co_meridian"
+  },
+  "co_graniteridge": {
+   "x": 226,
+   "y": 1647,
+   "w": 112,
+   "h": 128,
+   "door": {
+    "x": 34,
+    "y": 128,
+    "w": 22,
+    "h": 28
+   },
+   "opening": {
+    "x": 23,
+    "y": 97,
+    "w": 22,
+    "h": 28
+   },
+   "footprint": {
+    "x": 0,
+    "y": 16,
+    "w": 112,
+    "h": 110
+   },
+   "sign": {
+    "x": 8,
+    "y": 74,
+    "w": 48,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "co_graniteridge_lit"
+  },
+  "co_graniteridge_lit": {
+   "x": 339,
+   "y": 1647,
+   "w": 112,
+   "h": 128,
+   "overlay_for": "co_graniteridge"
+  },
+  "co_northfield": {
+   "x": 0,
+   "y": 1800,
+   "w": 112,
+   "h": 148,
+   "door": {
+    "x": 56,
+    "y": 148,
+    "w": 20,
+    "h": 30
+   },
+   "opening": {
+    "x": 46,
+    "y": 113,
+    "w": 20,
+    "h": 29
+   },
+   "footprint": {
+    "x": 0,
+    "y": 12,
+    "w": 112,
+    "h": 132
+   },
+   "sign": {
+    "x": 34,
+    "y": 88,
+    "w": 44,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#1f3d33"
+   },
+   "windows_lit": "co_northfield_lit"
+  },
+  "co_northfield_lit": {
+   "x": 113,
+   "y": 1800,
+   "w": 112,
+   "h": 148,
+   "overlay_for": "co_northfield"
+  },
+  "co_bayline": {
+   "x": 226,
+   "y": 1800,
+   "w": 112,
+   "h": 160,
+   "door": {
+    "x": 56,
+    "y": 160,
+    "w": 22,
+    "h": 25
+   },
+   "opening": {
+    "x": 45,
+    "y": 135,
+    "w": 22,
+    "h": 22
+   },
+   "footprint": {
+    "x": 0,
+    "y": 30,
+    "w": 112,
+    "h": 126
+   },
+   "sign": {
+    "x": 34,
+    "y": 108,
+    "w": 44,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#2e2738"
+   },
+   "windows_lit": "co_bayline_lit"
+  },
+  "co_bayline_lit": {
+   "x": 339,
+   "y": 1800,
+   "w": 112,
+   "h": 160,
+   "overlay_for": "co_bayline"
+  },
+  "co_corranvale": {
+   "x": 0,
+   "y": 1961,
+   "w": 96,
+   "h": 160,
+   "door": {
+    "x": 48,
+    "y": 160,
+    "w": 20,
+    "h": 21
+   },
+   "opening": {
+    "x": 38,
+    "y": 134,
+    "w": 20,
+    "h": 21
+   },
+   "footprint": {
+    "x": 0,
+    "y": 14,
+    "w": 96,
+    "h": 142
+   },
+   "sign": {
+    "x": 26,
+    "y": 116,
+    "w": 44,
+    "h": 8,
+    "text": "#fbe9a6",
+    "face": "#5c3830"
+   },
+   "windows_lit": "co_corranvale_lit"
+  },
+  "co_corranvale_lit": {
+   "x": 97,
+   "y": 1961,
+   "w": 96,
+   "h": 160,
+   "overlay_for": "co_corranvale"
+  },
+  "co_ashbykerr": {
+   "x": 194,
+   "y": 1961,
+   "w": 96,
+   "h": 160,
+   "door": {
+    "x": 49,
+    "y": 160,
+    "w": 18,
+    "h": 26
+   },
+   "opening": {
+    "x": 40,
+    "y": 104,
+    "w": 18,
+    "h": 26
+   },
+   "footprint": {
+    "x": 0,
+    "y": 10,
+    "w": 96,
+    "h": 120
+   },
+   "sign": {
+    "x": 27,
+    "y": 36,
+    "w": 44,
+    "h": 8,
+    "text": "#1b1726",
+    "face": "#c2ae98"
+   },
+   "windows_lit": "co_ashbykerr_lit"
+  },
+  "co_ashbykerr_lit": {
+   "x": 291,
+   "y": 1961,
+   "w": 96,
+   "h": 160,
+   "overlay_for": "co_ashbykerr"
+  },
   "bank": {
    "x": 0,
    "y": 0,
