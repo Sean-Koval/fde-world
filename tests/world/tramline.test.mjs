@@ -9,14 +9,16 @@
 //   3. the junction is where the line's stop is: the city's Harbor Junction stop stands on the loop beside it, and
 //      the park's one stop is on the loop's side that runs straight on into the branch;
 //   4. in the Docks between them the line comes in over the north edge and leaves over the east edge, unbroken,
-//      on paving, above the quay and clear of the path down to it;
+//      on paving, above the quay; and it lines up with both neighbours where walking across does: down the Docks'
+//      path in the same place as the city's rails leave down its south gateway, and out of the east edge on the row
+//      that Harbor Park's rails come in on (the same rows apart as the Docks' path and the park's boardwalk);
 //   5. places.js lists the same stops by the same names as the maps, every city stop rides through to Harbor Park
 //      and the park's stop rides to Harbor Junction, and the network text names every stop.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity } from '../../game/src/world/citymap.js';
-import { buildPark } from '../../game/src/world/parkmap.js';
+import { buildPark, gateToDocksY, docksToGateY } from '../../game/src/world/parkmap.js';
 import { TRAM_NETWORK, PLACES, tramRoute, tramNetworkText } from '../../game/src/world/places.js';
 import { zoneByDir } from '../../game/src/world/zones.js';
 import { docksRails, docksLinePath } from '../../game/src/world/docksline.js';
@@ -84,7 +86,15 @@ for (const [label, m, edge] of [['city', buildCity(companies), 'south'], ['park'
   check(rails.some(([, y]) => y === 0) && rails.some(([x]) => x === ZW - 1), `docks: the line runs from the north edge to the east edge (${rails.length} rail tiles)`);
   check(rails.filter(r => nb(r) === 1).length === 2 && rails.every(r => nb(r) >= 1 && nb(r) <= 2), 'docks: one unbroken line with two ends');
   const pathM = src.match(/PATH = \{ x0: (\d+), x1: (\d+), y1: (\d+) \}/), quay = src.match(/QUAY = \{ x0: (\d+), x1: (\d+), y0: (\d+), y1: (\d+) \}/);
-  check(!!pathM && rails.every(([x]) => x < +pathM[1] || x > +pathM[2]), 'docks: it keeps clear of the path down to the quay');
+  // the rails meet the maps on either side where walking across those edges does
+  const city = buildCity(companies), park = buildPark(companies);
+  const cityCol = city.tram.branch.rails[0][0], gate = city.ends.find(e => e.dir === 'south' && Math.abs(e.x - (cityCol + 0.5)) < 3);
+  const gateX0 = gate ? Math.floor(gate.x) - 1 : NaN; // a gateway is three tiles wide, its end marker on the middle one
+  const inCol = rails.find(([, y]) => y === 0)?.[0];
+  check(!!pathM && inCol - +pathM[1] === cityCol - gateX0, `docks: the line comes in from the city in the same place on the way down (city col ${cityCol} of its gateway ${gateX0}-${gateX0 + 2}; docks col ${inCol} of the path ${pathM?.[1]}-${pathM?.[2]})`);
+  const outRow = rails.find(([x]) => x === ZW - 1)?.[1], parkRow = park.tram.branch.rails[0][1];
+  check(gateToDocksY(parkRow * T + 8) === outRow * T + 8 && docksToGateY(outRow * T + 8) === parkRow * T + 8, `docks: the line leaves for Harbor Park on the row the park's line comes in on (docks row ${outRow}, park row ${parkRow}, the same rows apart as the walking path and the boardwalk)`);
+  check(+pathM?.[1] <= inCol && inCol <= +pathM?.[2], 'docks: the line comes down the path from the city, as the city\'s comes down its gateway');
   check(!!quay && rails.every(([, y]) => y < +quay[3]), 'docks: it runs on the grass above the quay');
   check(/isDocksRail\(x, y, ZW\)\) return 'plaza'/.test(src), 'docks: the rails lie on paving');
   const line = docksLinePath(ZW, T);
