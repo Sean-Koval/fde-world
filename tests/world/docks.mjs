@@ -89,6 +89,26 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(lay.east && lay.blocked === 0 && lay.sign, 'the east edge stays open toward Harbor Park, with its sign');
   check(lay.pennants === 0, 'no pennants lit before you have cleared a job');
 
+  // 2b. the camera fits the harbour in a short, wide window (it used to show a 13-row strip, cut off top and bottom)
+  if (!vp.isMobile) {
+    const frame = async (w, h) => {
+      await page.setViewport({ ...vp, width: w, height: h });
+      await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(20 * 16 + 8, 13 * 16); });
+      await page.waitForFunction(() => { const c = window.__world.zone.cameras.main; return Math.abs(c.scrollY - (c._lastY ?? NaN)) < 0.5 || ((c._lastY = c.scrollY), false); }, { timeout: 6000, polling: 150 }).catch(() => {});
+      await sleep(300);
+      return page.evaluate(() => { const c = window.__world.zone.cameras.main, v = c.worldView; return { zoom: c.zoom, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(window.__world.zone.player.y) }; });
+    };
+    const short = await frame(1280, 650);
+    check(short.zoom === 2 && short.top <= 9 * 16 + 4 && short.bottom >= 25 * 16, `1280x650: on the quay the view shows the quay's top row to the ship's keel (zoom ${short.zoom}, rows ${(short.top / 16).toFixed(1)}-${(short.bottom / 16).toFixed(1)})`);
+    check(short.py - short.top >= 40, `1280x650: the player stays clear of the top of the screen (${short.py - short.top} px)`);
+    if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
+    const tall = await frame(1920, 900);
+    check(tall.top <= 0 && tall.bottom >= 28 * 16, `1920x900: the whole Docks map fits on screen (zoom ${tall.zoom}, ${tall.top}-${tall.bottom})`);
+    await page.setViewport(vp); await sleep(400);
+    await page.evaluate(() => { const z = window.__world.zone; z.target = null; z.player.body.reset(20 * 16 + 8, 2 * 16 + 12); });
+    await sleep(300);
+  }
+
   // 3. you can walk down the path onto the quay, and along the quay out to the east edge
   const y0 = await page.evaluate(() => window.__world.zone.player.y);
   await zoneHold('ArrowDown', () => window.__world.zone.player.y > 10 * 16);

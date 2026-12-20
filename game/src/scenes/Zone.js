@@ -261,7 +261,8 @@ export class ZoneScene extends Phaser.Scene {
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
-    cam.centerOn(this.player.x, this.player.y);
+    if (this.L.lean) cam.followOffset.y = 8 - this.L.lean(this, this.player.y, cam.height / cam.zoom);
+    cam.centerOn(this.player.x, this.player.y - (this.L.lean ? cam.followOffset.y : 0));
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
   }
@@ -270,7 +271,9 @@ export class ZoneScene extends Phaser.Scene {
     cam.setSize(width, height);
     const ww = this.W * T, wh = this.H * T;
     // A business room (fit) zooms in, in whole steps, until it fills as much of a big screen as fits.
-    const zoom = this.L.fit ? Math.max(chooseZoom(width, height, 'city'), Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : chooseZoom(width, height, 'city');
+    // A layout with its own zoom (the Docks: a tall map that has to fit a short window) picks it from the city's.
+    const city = chooseZoom(width, height, 'city');
+    const zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : city;
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
     const vw = width / zoom, vh = height / zoom;
@@ -341,6 +344,7 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);
+    if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
