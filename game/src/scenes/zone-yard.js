@@ -1,34 +1,34 @@
-// The Integration Yard's layout for the zone scene: a rail yard east of the city. A concrete yard with two tracks,
-// nine wagons (one per fictional system; a wagon's lamp lights once the system is in your service log), the
-// Switch House where the two games are played, and Dex, an integration engineer. The way back is the path west.
+// The Integration Yard's layout for the zone scene: a rail yard cut into a hillside east of the city (the map, its
+// levels and props: world/yardmap.js). Two tracks with nine wagons (one per fictional system; a wagon's lamp lights
+// once the system is in your service log), the Switch House where the two games are played, Dex, an integration
+// engineer, and a signal gantry over the top track with a lamp per Yard rank. The way back is the path west.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hash2 } from '../world/util.js';
+import { makeCanvas } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf } from '../core/yard.js';
+import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
+import { YARD_TERRAIN, ZW, TRACKS, HOUSE, DEX, WAGON_X, GANTRY, BRIDGE, yardTile, yardProps } from '../world/yardmap.js';
+import { drawTerrain, terrainWalk, EXTRA } from '../world/terrain-draw.js';
+export { yardTile, yardProps, TRACKS };
 
-const ZW = 40, ZH = 28, T = 16;                    // same size as every zone (Zone.js)
+const T = 16;
 const NIGHT_DEPTH = 9000;
-const PATH = { x1: 9, y0: 13, y1: 15 };              // the path in from the west edge
-const YARD = { x0: 8, x1: 37, y0: 3, y1: 24 };       // the concrete yard
-export const TRACKS = [6, 21];                       // track rows
-const HOUSE = { cx: 25 * T, bottom: 17 * T, w: 112, h: 96 };
-const DEX = { x: 18 * T + 8, y: 17 * T + 6 };
-// Wagons in SYSTEMS order: five on the top track, four on the bottom one. Tile x of each wagon's left edge.
-const WAGON_X = [[10, 15, 20, 25, 30], [12, 18, 24, 30]];
 const SHORT = { paperline: 'PAPER', ticketdesk: 'TICKET', relaydesk: 'RELAY', quarry: 'QUARRY', gatekeeper: 'GATE', vaultline: 'VAULT', chartbridge: 'CHART', policycore: 'POLICY', clientmcp: 'MCP' };
 const COLORS = ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a', '#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c'];
 const DEX_LINES = [
   'I\'m Dex. I wire customers\' systems together for a living, and every one of them has a quirk.',
   'In the Switch House: Wire It Up, where you connect four systems, and Log Detective, where you find the line that broke.',
-  'Each wagon on the tracks is a system. Once you\'ve met one, its lamp comes on.',
-  'Before you trust a number, ask how fresh it is. Before you build, ask who approves the access.',
-  'Your service log keeps every system you\'ve met, its quirk and the pattern behind it. It\'s under Systems in your notebook.',
+  'Each wagon on the tracks is a system. Once you\'ve met one, its lamp comes on. The gantry over the top track lights a lamp per rank.',
+  'First questions on any system: how do I get in, who signs off, and how fresh is the data? Security reviews take weeks, so ask on day one.',
+  'Read the error before you guess. 429 means slow down, 403 means ask someone for access, and zero characters out of a PDF means it\'s a scan.',
+  'Retries make duplicates. Send an idempotency key with every write, or the refund goes out twice.',
   'Test at the volume you\'ll run at. Twenty records never hit a rate limit.',
+  'Banks freeze changes at quarter end. If go-live lands in a freeze, it doesn\'t go live.',
+  'Your service log keeps every system you\'ve met, its quirk and the pattern behind it. It\'s under Systems in your notebook.',
 ];
 
 // Dex's second line says where you stand: your rank and what the next one takes.
@@ -39,33 +39,6 @@ function dexLines() {
     : r.next ? `You're a ${r.name.toLowerCase()} here now. ${r.need} more point${r.need === 1 ? '' : 's'} in your service log and you're a ${r.next.toLowerCase()}.`
     : 'Yard master. I\'ve got nothing left to teach you, but the systems keep changing.';
   return [DEX_LINES[0], where, ...DEX_LINES.slice(1)];
-}
-
-export function yardTile(x, y) {
-  if (x <= PATH.x1 && y >= PATH.y0 && y <= PATH.y1) return x < YARD.x0 ? 'path' : 'plaza';
-  if (x >= YARD.x0 && x <= YARD.x1 && y >= YARD.y0 && y <= YARD.y1) {
-    if (TRACKS.includes(y) && x > YARD.x0 && x < YARD.x1) return 'road';
-    return (x === YARD.x0 || x === YARD.x1 || y === YARD.y0 || y === YARD.y1) ? 'plaza_trim' : 'plaza';
-  }
-  if (x < 2 || x > ZW - 3 || y < 2 || y > ZH - 3) return 'grass_dark';
-  return hash2(x, y) % 9 === 0 ? 'grass_flowers' : 'grass';
-}
-
-// Props, one per tile, never two on the same tile or touching (the test checks this too).
-export function yardProps() {
-  const out = [];
-  const add = (name, tx, ty) => out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 });
-  for (let x = 1; x < ZW - 1; x += 2) add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1);
-  for (let y = 4; y < ZH - 2; y += 3) add('tree_pine', ZW - 2, y);
-  for (let x = 3; x < ZW - 3; x += 3) add(x % 2 ? 'tree_round' : 'tree_pine', x, ZH - 2);
-  [4, 7, 10, 18, 21].forEach(y => add('tree_round', 1, y));
-  add('signpost', 4, PATH.y0 - 1);
-  add('lamp', 7, PATH.y0 - 1); add('lamp', 7, PATH.y1 + 1);
-  add('lamp', 10, 10); add('lamp', 10, 17); add('lamp', 35, 10); add('lamp', 35, 17);
-  add('hydrant', 12, 11); add('coffee_cart', 33, 14);
-  add('bench', 14, 17); add('bin', 16, 17); add('bench', 32, 17);
-  add('crates', 36, 23); add('crates', 9, 23);  // drawn by the layout, not from the props atlas
-  return out;
 }
 
 function wagonSpots() {
@@ -93,12 +66,16 @@ function wagonTexture(z, s, i, lit) {
 
 function drawTracks(z) {
   const g = z.add.graphics().setDepth(-8);
-  for (const row of TRACKS) {
-    const y0 = row * T, x0 = (YARD.x0 + 1) * T, x1 = YARD.x1 * T;
-    g.fillStyle(0x5a3a26, 1); for (let x = x0; x < x1; x += 6) g.fillRect(x, y0 + 2, 3, 12);   // sleepers
-    g.fillStyle(0x0b0c14, 1).fillRect(x0, y0 + 4, x1 - x0, 2).fillRect(x0, y0 + 10, x1 - x0, 2);
-    g.fillStyle(0xa8a6b8, 1).fillRect(x0, y0 + 4, x1 - x0, 1).fillRect(x0, y0 + 10, x1 - x0, 1);  // rails
-  }
+  // the rails start at a buffer stop and run off the east edge (under the overbridge, which hides them)
+  TRACKS.forEach((row, r) => {
+    const y0 = row * T, x0 = (r ? 12 : 9) * T, end = (ZW + EXTRA) * T;
+    const spans = r ? [[x0, BRIDGE.x0 * T], [(BRIDGE.x1 + 1) * T, end]] : [[x0, end]];
+    for (const [a, b] of spans) {
+      g.fillStyle(0x5a3a26, 1); for (let x = a; x < b; x += 6) g.fillRect(x, y0 + 2, 3, 12);   // sleepers
+      g.fillStyle(0x0b0c14, 1).fillRect(a, y0 + 4, b - a, 2).fillRect(a, y0 + 10, b - a, 2);
+      g.fillStyle(0xa8a6b8, 1).fillRect(a, y0 + 4, b - a, 1).fillRect(a, y0 + 10, b - a, 1);  // rails
+    }
+  });
 }
 
 function drawCrates(z) {
@@ -150,6 +127,35 @@ function drawHouse(z) {
   for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 12, 14);
 }
 
+// The signal gantry over the top track: two lattice legs and a beam with five signal lamps, one per Yard rank, lit up
+// to your rank. Seen from the knoll as you arrive; stand by its foot to read where you are.
+function drawGantry(z) {
+  const x = GANTRY.x * T + 8, footN = GANTRY.y0 * T + 14, footS = GANTRY.y1 * T + 14, rise = 44;
+  if (!z.gantry) {
+    const g = z.add.graphics().setDepth(footN);
+    const leg = (fy) => { g.fillStyle(0x0b0c14, 1).fillRect(x - 3, fy - rise, 6, rise); g.fillStyle(0x5d6070, 1).fillRect(x - 2, fy - rise, 4, rise); for (let y = fy - rise + 3; y < fy; y += 6) g.fillStyle(0x3b3d4c, 1).fillRect(x - 2, y, 4, 1); };
+    leg(footN);
+    const front = z.add.graphics().setDepth(footS);                   // the south leg and the beam draw over you
+    front.fillStyle(0x0b0c14, 1).fillRect(x - 3, footS - rise, 6, rise); front.fillStyle(0x5d6070, 1).fillRect(x - 2, footS - rise, 4, rise);
+    for (let y = footS - rise + 3; y < footS; y += 6) front.fillStyle(0x3b3d4c, 1).fillRect(x - 2, y, 4, 1);
+    front.fillStyle(0x0b0c14, 1).fillRect(x - 5, footN - rise - 2, 10, footS - footN + 4);
+    front.fillStyle(0x6f7280, 1).fillRect(x - 4, footN - rise - 1, 8, footS - footN + 2);
+    front.fillStyle(0xf2c14e, 1).fillRect(x - 4, footN - rise - 1, 8, 1);
+    z.gantry = { lamps: z.add.graphics().setDepth(footS + 0.1), glow: z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD), x, top: footN - rise, step: (footS - footN) / 5,
+      door: { x: x - 16, y: footS - 4 } };
+    z.addStatic(x - 3, footN - 4, 6, 4); z.addStatic(x - 3, footS - 4, 6, 4);
+  }
+  const r = rankOf(), G = z.gantry;
+  G.lamps.clear(); G.glow.clear();
+  for (let k = 0; k < RANKS.length; k++) {
+    const ly = Math.round(G.top + 2 + k * G.step), on = k <= r.i;
+    G.lamps.fillStyle(0x0b0c14, 1).fillRect(G.x - 3, ly, 6, 6);
+    G.lamps.fillStyle(on ? (k === RANKS.length - 1 ? 0x6cc48a : 0xf2c14e) : 0x3a3f5e, 1).fillRect(G.x - 2, ly + 1, 4, 4);
+    if (on) G.glow.fillStyle(0xffc870, 0.35).fillRect(G.x - 5, ly - 2, 10, 10);
+  }
+  G.lit = r.i + 1;
+}
+
 function drawWagons(z) {
   loadYard();
   z.wagons = z.wagons || [];
@@ -171,10 +177,10 @@ export const YARD_LAYOUT = {
   exit: 'west',
   signLabel: 'TO THE CITY',
   spawn: (z, from) => from === 'inside' ? { x: HOUSE.cx, y: HOUSE.bottom + 14, facing: 'down' } : { x: 3 * T, y: 14 * T + 10, facing: 'right' },
-  setup: () => loadYard(),
+  setup(z) { loadYard(); z.gantry = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null; },
   tile: yardTile,
   props: yardProps,
-  landmark(z) { drawTracks(z); drawHouse(z); drawWagons(z); },
+  landmark(z) { drawTerrain(z, YARD_TERRAIN, { id: 'yard' }); drawTracks(z); drawHouse(z); drawWagons(z); drawGantry(z); },
   guide(z) {
     drawCrates(z);
     let spec; try { spec = A.people.lookFor('yard-dex', 'Integration engineer', { seed: 31 }); } catch (e) { spec = null; }
@@ -183,19 +189,22 @@ export const YARD_LAYOUT = {
     z.dex.s.play(`${key}_idle_down`);
     z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5);
   },
-  refresh(z) { drawWagons(z); },
-  hint: touch => touch ? 'The Integration Yard. Tap the Switch House door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Walk to the Switch House door and press E to go in. Walk off the left edge to go back.',
-  spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 30 }, { kind: 'dex', door: z.dex.door }, ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
+  refresh(z) { drawWagons(z); drawGantry(z); },
+  update(z) { terrainWalk(z); },
+  hint: touch => touch ? 'The Integration Yard. Take the ramp down to the Switch House and tap its door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Take the ramp down to the Switch House door and press E to go in. Walk off the left edge to go back.',
+  spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 30 }, { kind: 'dex', door: z.dex.door }, ...(z.gantry ? [{ kind: 'gantry', door: z.gantry.door, top: z.gantry.top }] : []), ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
   info(z, spot) {
     const tap = world.touch;
     if (spot.kind === 'house') return { title: 'Switch House', status: yardLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'dex') return { title: 'Dex, integration engineer', status: 'Knows every system in the yard.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+    if (spot.kind === 'gantry') { const r = rankOf(); return { title: 'Signal gantry', status: `${r.i + 1} of ${RANKS.length} lamps lit · ${r.name}`, cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
     return { title: s.name, status: lv ? `${LEVEL_NAMES[lv]} · ${s.kind}` : 'Not met yet', cls: lv ? 'ok' : 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
   },
   interact(z, spot) {
     if (spot.kind === 'house') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'dex') { z.talk(z.dex, dexLines(), 'yard-dex', 'Dex, yard hand'); return; }
+    if (spot.kind === 'gantry') { const r = rankOf(); sfx('blip'); world.hud?.toast(`One lamp per Yard rank. You're a ${r.name.toLowerCase()}: ${r.says}${r.next ? ` ${r.need} more point${r.need === 1 ? '' : 's'} lights the next lamp (${r.next.toLowerCase()}).` : ' Every lamp is lit.'}`, 5200); return; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
     sfx('blip');
     world.hud?.toast(lv ? `${s.name}. Quirk: ${s.quirk}` : `${s.name}, ${s.kind.charAt(0).toLowerCase() + s.kind.slice(1)}. You haven't met it yet: try the games in the Switch House.`, 5200);
