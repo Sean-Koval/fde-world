@@ -799,18 +799,43 @@ STYLES = [('bank', bank), ('clinic', clinic), ('insurer', insurer), ('lawfirm', 
           ('hq', hq), ('cafe', cafe), ('apartments', apartments)]
 
 
+# One drawing per business, one module per district (docs/BUILDINGS_PLAN.md). Each module has
+# COMPANY_STYLES = [(frame name, fn), ...]; fn() returns a B. citymap.js COMPANY_BUILDING maps company ids to these
+# names; the vertical styles above stay as the fallback for any company without its own building.
+COMPANY_MODULES = ['bld_financial', 'bld_civic', 'bld_health', 'bld_insurance', 'bld_legal']
+
+
+def company_styles():
+    import importlib
+    out = []
+    for m in COMPANY_MODULES:
+        try:
+            mod = importlib.import_module(m)
+        except ModuleNotFoundError as e:
+            if e.name != m:
+                raise
+            continue
+        out.extend(mod.COMPANY_STYLES)
+    return out
+
+
+def finish(b, name, seed):
+    """Outline a drawn building and return its frame and its night overlay as atlas entries."""
+    edge_outline(b)
+    meta = {'door': b.door, 'opening': b.opening, 'footprint': b.footprint, 'sign': b.sign, 'windows_lit': name + '_lit'}
+    return [(name, b.cv, meta), (name + '_lit', lit_overlay(b, name, seed), {'overlay_for': name})]
+
+
 def build():
     FRAMES.clear()
     ALIASES.clear()
     seed = 1
     for style, fn in STYLES:
         for v in ('a', 'b'):
-            b = fn(v)
-            edge_outline(b)
-            name = '%s_%s' % (style, v)
-            meta = {'door': b.door, 'opening': b.opening, 'footprint': b.footprint, 'sign': b.sign, 'windows_lit': name + '_lit'}
-            FRAMES.append((name, b.cv, meta))
-            FRAMES.append((name + '_lit', lit_overlay(b, name, seed), {'overlay_for': name}))
+            FRAMES.extend(finish(fn(v), '%s_%s' % (style, v), seed))
             seed += 1
         ALIASES[style] = style + '_a'
+    for name, fn in company_styles():
+        FRAMES.extend(finish(fn(), name, seed))
+        seed += 1
     return list(FRAMES)
