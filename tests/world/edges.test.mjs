@@ -103,19 +103,23 @@ check(park.tram.cut.map(key).sort().join(' ') === want('park'), `park: fences of
 check(docksCut(ZW, ZH).map(key).sort().join(' ') === want('docks') && want('docks').split(' ').length === 4, `docks: fences off both its cuttings (${want('docks')})`);
 const railsAll = (m) => new Set((m === 'docks' ? dRails : m === 'city' ? city.tram.rails : park.tram.rails).map(key));
 for (const m of ['city', 'park', 'docks']) check(want(m).split(' ').every(t => railsAll(m).has(t)), `${m}: every fenced tile is on the rails`);
-// 7. coming in from each side area you walk straight on: nothing stands on the middle of the way in for the first
-// 14 tiles, and the first square you meet keeps its middle clear (flat paving: no fountain, tree or flower beds)
+// 7. coming in from each side area you walk straight on: nothing stands on the middle of the way in, from the edge to
+// the tram loop (or 26 tiles), and the first square you meet keeps its middle clear (flat paving: no fountain, tree or flower beds)
 const BLOCKERS = /fountain|tree|flower|bench|planter|lamp|kiosk|cart|bin|bike|wayfinder|mailbox|tram_stop/;
 for (const side of ['north', 'south', 'west', 'east']) {
   const wk = cityWalk(side); if (!wk) continue;
   const ns = side === 'north' || side === 'south', [a, b] = wk.a.span, line = Math.floor((a + b) / 2);
-  const tiles = [...Array(14)].map((_, d) => side === 'north' ? [line, d] : side === 'south' ? [line, CH - 1 - d] : side === 'west' ? [d, line] : [CW - 1 - d, line]);
+  const railTiles = new Set(city.tram.rails.map(([x, y]) => y * CW + x));
+  const all = [...Array(26)].map((_, d) => side === 'north' ? [line, d] : side === 'south' ? [line, CH - 1 - d] : side === 'west' ? [d, line] : [CW - 1 - d, line]);
+  const stop = all.findIndex(([x, y]) => railTiles.has(y * CW + x)), tiles = stop < 0 ? all : all.slice(0, stop); // up to the tram loop
   const on = city.props.filter(p => BLOCKERS.test(p.name) && tiles.some(([x, y]) => Math.floor(p.x / T) === x && Math.floor((p.y - 2) / T) === y));
-  check(on.length === 0, `city: walking in from the ${side} edge along ${ns ? 'column' : 'row'} ${line}, nothing stands in the way (${on.map(p => p.name).join(', ') || 'clear'})`);
+  check(on.length === 0, `city: walking in from the ${side} edge along ${ns ? 'column' : 'row'} ${line}, nothing stands in the way for ${tiles.length} tiles (${on.map(p => p.name).join(', ') || 'clear'})`);
   const near = (q) => side === 'north' ? q.r : side === 'south' ? -q.r : side === 'west' ? q.c : -q.c;
   const sq = city.squares.filter(q => ns ? !(q.c + 2 < a || q.c > b) : !(q.r + 2 < a || q.r > b)).sort((u, v) => near(u) - near(v))[0];
   check(sq && sq.feature === 'mosaic', `city: the first square in from the ${side} edge has a clear middle (${sq ? `${sq.c},${sq.r} ${sq.feature}` : 'none'})`);
 }
+// both roads down to the Docks' side of town (the south row of squares) keep their squares' middles clear
+for (const q of city.squares.filter(q => q.r === Math.max(...city.squares.map(s => s.r)))) check(q.feature === 'mosaic', `city: the square at ${q.c},${q.r}, at the bottom of a road down to the Docks' side, has a clear middle (${q.feature})`);
 check(!city.props.some(p => p.name === 'fountain'), 'city: no small fountain stands in a square any more (the plaza\'s is the city\'s fountain)');
 
 console.log(fails ? `FAIL ${fails} of ${checks} checks on how the maps join` : `ok   the maps join where the edge table says (${checks} checks)`);

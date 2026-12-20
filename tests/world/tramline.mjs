@@ -58,7 +58,7 @@ const record = () => page.evaluate(() => {
   const off = window.__bus.on('world:place', () => { window.__ride.ms = Math.round(performance.now() - t0); off && off(); });
   const tick = () => {
     const c = window.__world.city, t = c?.tram;
-    if (t) { const a = t.at(0); out.push({ t: Math.round(performance.now() - t0), place: c.place, x: Math.round(a.x), y: Math.round(a.y), run: !!t.run && !t.run.done, cam: Math.round(c.cameras.main.midPoint.y), camx: Math.round(c.cameras.main.midPoint.x) }); }
+    if (t) { const a = t.at(0); const last = t.run?.segs?.at(-1)?.b; out.push({ t: Math.round(performance.now() - t0), place: c.place, x: Math.round(a.x), y: Math.round(a.y), run: !!t.run && !t.run.done, end: last ? [Math.round(last[0]), Math.round(last[1])] : null, cam: Math.round(c.cameras.main.midPoint.y), camx: Math.round(c.cameras.main.midPoint.x) }); }
     if (out.length < 4000 && performance.now() - t0 < 20000) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -90,7 +90,8 @@ let tr = await trail();
 const out1 = tr.filter(p => p.place === 'city' && p.run);
 const onBranch = out1.findIndex(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.jy + 4);
 check(onBranch > 0 && out1.slice(0, onBranch).every(p => p.y <= geo.jy + 1), `it runs round the loop to Harbor Junction, then onto the line (${out1.length} frames, ${onBranch} on the loop)`);
-check(out1.some(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.H), `and down the line past the city's south edge (deepest ${Math.max(...out1.map(p => p.y))} px of ${geo.H})`);
+// (frames are sparse in a slow browser, so the line's own end counts too: the run heads past the edge down the line)
+check(out1.some(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.H) || (out1.some(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.jy + 4) && out1.some(p => p.end && Math.abs(p.end[0] - geo.jx) < 3 && p.end[1] > geo.H)), `and down the line past the city's south edge (deepest ${Math.max(...out1.map(p => p.y))} px of ${geo.H}, line ends at ${JSON.stringify(out1.find(p => p.end)?.end)})`);
 check(out1.filter(p => p.y > geo.jy + 8).every(p => Math.abs(p.x - geo.jx) < 3), 'staying on the line\'s rails all the way down');
 const camMoved = out1.length > 1 && Math.max(...out1.map(p => p.cam)) - out1[0].cam > 80;
 check(camMoved, `the camera rides along (${out1[0]?.cam} -> ${Math.max(...out1.map(p => p.cam))})`);

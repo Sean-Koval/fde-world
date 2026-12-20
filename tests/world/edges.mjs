@@ -69,6 +69,13 @@ async function cross(w, fromEnd, toEnd) {
   const pos = toEnd.side === 'north' || toEnd.side === 'south' ? at.x / T : (at.y - 3) / T;
   check(at.map === toEnd.map, `${w.id}: off ${fromEnd.map}'s ${fromEnd.side} edge you come into ${toEnd.map} (${at.map})`);
   check(pos >= toEnd.span[0] - 0.6 && pos <= toEnd.span[1] + 1.6, `${w.id}: on its path, on the ${toEnd.side} edge's ${toEnd.span.join('-')} (${pos.toFixed(1)})`);
+  // and you walk straight on in: nothing stands in your way for the first few tiles (once the scene takes keys)
+  await sleep(1400);
+  const k = KEY[BACK[toEnd.side]], p0 = await where();
+  await page.keyboard.down(k); await sleep(1500); await page.keyboard.up(k);
+  const p1 = await where(), went = Math.hypot(p1.x - p0.x, p1.y - p0.y) / T;
+  check(p1.map === toEnd.map && went >= 4, `${w.id}: walking straight on into ${toEnd.map}, nothing blocks you (${went.toFixed(1)} tiles in 1.5 s, from ${(p0.x / T).toFixed(1)},${(p0.y / T).toFixed(1)} to ${(p1.x / T).toFixed(1)},${(p1.y / T).toFixed(1)})`);
+  await standAt(Math.floor(p0.x / T), Math.floor(p0.y / T)); // back where you came in, for the way back
   await sleep(1300); // the edge cools down after you arrive
 }
 

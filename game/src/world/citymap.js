@@ -386,8 +386,9 @@ export function buildCity(companies) {
   }
 
   // squares: a feature in the middle, clear of the walking lanes round the edge and of the tram's corner
-  // (the plaza's big fountain is the city's fountain; the small squares keep their middles low or shaded)
-  const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'fountain', 'tree_ring'];
+  // (the plaza's big fountain is the city's fountain; the squares on the south row, where the roads run down to the
+  // Docks' side of town, keep a clear middle too, so walking down either road nothing stands in your way)
+  const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'mosaic', 'mosaic'];
   // The square you first walk into from an edge (the nearest one on the line in from each open road end) keeps
   // its middle clear, flat paving, so coming in from a side area you walk straight on and never into a fountain.
   const entrySquares = new Set(['north', 'south', 'west', 'east'].map(side => {
