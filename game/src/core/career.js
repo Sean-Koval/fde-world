@@ -23,6 +23,8 @@ export function recordDrill(d, correct, total, extra = {}) {
   return e;
 }
 
+const dayN = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+
 /* ---------- skill map ---------- */
 // Each skill takes evidence (1-4) from round phase scores, the round's weak-area checks, and drills.
 export const SKILLS = [
@@ -44,27 +46,38 @@ export function evidence(skill, hist = PRO.hist, drills = DRILLS.hist) {
   const ev = [];
   (hist || []).forEach((h, i) => {
     const t = h.at || Date.parse(h.date) || i;
-    if (skill.fin && h.fin && h.fin[skill.fin] != null) ev.push({ v: +h.fin[skill.fin], t, w: 1, src: 'round', name: h.name, date: h.date });
-    if (skill.weak && h.weak && h.weak[skill.weak] != null) ev.push({ v: +h.weak[skill.weak], t: t + 0.1, w: skill.fin ? 0.5 : 1, src: 'round', name: h.name, date: h.date });
+    const rw = h.rep ? REPLAY_W : 1; // a replay after reading the answers is mostly memory
+    if (skill.fin && h.fin && h.fin[skill.fin] != null) ev.push({ v: +h.fin[skill.fin], t, w: rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
+    if (skill.weak && h.weak && h.weak[skill.weak] != null) ev.push({ v: +h.weak[skill.weak], t: t + 0.1, w: (skill.fin ? 0.5 : 1) * rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
   });
   if (skill.drill) (drills || []).filter(d => d.kind === skill.drill).forEach((d, i) => ev.push({ v: +d.score, t: d.at || Date.parse(d.date) || i, w: 0.7, src: 'drill', date: d.date }));
   return ev.filter(e => Number.isFinite(e.v)).sort((a, b) => a.t - b.t);
 }
-// Recency-weighted mean of the last 8 pieces of evidence (each step back counts 0.8x). Level 5 needs 3.5+ on 3+ pieces.
+export const REPLAY_W = 0.3, RUSTY_DAYS = 30;
+// Recency-weighted mean of the last 8 pieces of evidence (each step back counts 0.8x). Level 5 (Interview-ready) needs
+// 3.5+ on 3+ pieces, at least 2 of them from first rounds or drills (not replays), spread over at least 2 days.
 export function skillLevel(ev) {
   if (!ev.length) return { level: 0, mean: null, n: 0, trend: 0 };
   const last = ev.slice(-8); let sw = 0, s = 0;
   last.forEach((e, k) => { const w = e.w * Math.pow(0.8, last.length - 1 - k); sw += w; s += w * e.v; });
   const mean = s / sw;
   let level = mean < 1.75 ? 1 : mean < 2.5 ? 2 : mean < 3 ? 3 : mean < 3.5 ? 4 : 5;
-  if (level === 5 && ev.length < 3) level = 4;
+  if (level === 5) {
+    const fresh = ev.filter(e => !e.rep), days = new Set(fresh.map(e => e.date || e.t));
+    if (ev.length < 3 || fresh.length < 2 || days.size < 2) level = 4;
+  }
   const half = Math.floor(ev.length / 2);
   const avg = a => a.reduce((x, e) => x + e.v, 0) / a.length;
   const trend = ev.length >= 4 ? Math.round((avg(ev.slice(half)) - avg(ev.slice(0, half))) * 100) / 100 : 0;
   return { level, mean: Math.round(mean * 100) / 100, n: ev.length, trend };
 }
-export function skillMap(hist = PRO.hist, drills = DRILLS.hist) {
-  return SKILLS.map(s => { const ev = evidence(s, hist, drills); return Object.assign({}, s, skillLevel(ev), { last: ev[ev.length - 1] || null }); });
+// A skill you haven't practised for 30 days shows as rusty (its level stays; the label says it needs a refresh).
+export function skillMap(hist = PRO.hist, drills = DRILLS.hist, now = today()) {
+  return SKILLS.map(s => {
+    const ev = evidence(s, hist, drills), last = ev[ev.length - 1] || null;
+    const rusty = !!(last && last.date && dayN(now) - dayN(last.date) >= RUSTY_DAYS);
+    return Object.assign({}, s, skillLevel(ev), { last, rusty });
+  });
 }
 // The drill to do next: the drillable skill with the lowest level, ties broken by fewest drills done.
 export function suggestDrill(map = skillMap()) {
@@ -75,13 +88,21 @@ export function suggestDrill(map = skillMap()) {
 }
 
 /* ---------- streaks, week, unlocks ---------- */
-const dayN = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 export function activeDays(hist = PRO.hist, drills = DRILLS.hist) { return [...new Set([...(hist || []).map(h => h.date), ...(drills || []).map(d => d.date)].filter(Boolean))].sort(); }
 export function streak(now = today(), hist = PRO.hist, drills = DRILLS.hist) {
   const days = new Set(activeDays(hist, drills).map(dayN)); let n = 0, d = dayN(now);
   if (!days.has(d)) d--; // today not done yet: the streak still stands from yesterday
   while (days.has(d)) { n++; d--; }
   return n;
+}
+// Practice days without a chain to break: how many different days you practised in the last `span` days, and the
+// most you have fitted into any `span`-day window. The seven-day badge asks for 7 days within any 14.
+export function practiceDays(now = today(), span = 14, hist = PRO.hist, drills = DRILLS.hist) {
+  const days = activeDays(hist, drills).map(dayN), n = dayN(now);
+  const recent = days.filter(d => d > n - span && d <= n).length;
+  let best = 0, i = 0;
+  for (let j = 0; j < days.length; j++) { while (days[j] - days[i] >= span) i++; best = Math.max(best, j - i + 1); }
+  return { recent, best, span };
 }
 function weekStart(s) { const n = dayN(s); const dow = (new Date(n * 86400000).getUTCDay() + 6) % 7; return n - dow; }
 export function thisWeek(now = today(), hist = PRO.hist, drills = DRILLS.hist) {
@@ -109,7 +130,7 @@ export const BADGES = [
   { id: 'drill5', label: 'Five drills', how: 'Finish five drills.', test: (h, d) => d.length >= 5 },
   { id: 'perfect', label: 'Perfect drill', how: 'Get every question in a drill right.', test: (h, d) => d.some(x => x.correct === x.total && x.total) },
   { id: 'alldrills', label: 'All four drills', how: 'Finish each kind of drill once.', test: (h, d) => DRILL_KINDS.every(k => d.some(x => x.kind === k.id)) },
-  { id: 'streak7', label: 'Seven-day streak', how: 'Practice seven days in a row.', test: (h, d) => streak(today(), h, d) >= 7 },
+  { id: 'streak7', label: 'Seven practice days', how: 'Practice on seven different days within any two weeks.', test: (h, d) => practiceDays(today(), 14, h, d).best >= 7 },
 ];
 export const badges = (hist = PRO.hist, drills = DRILLS.hist) => BADGES.map(b => ({ id: b.id, label: b.label, how: b.how, got: !!b.test(hist || [], drills || []) }));
 export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
@@ -132,6 +153,7 @@ function cleanHist(h) {
     fin: cleanScores(h.fin, DIMK), weak: cleanScores(h.weak, WEAKK), af: num(h.af, 0, 0, 20), mode: h.mode === 'claude' ? 'claude' : 'scripted', judged: !!h.judged, take: str(h.take, 600) };
   if (h.self && typeof h.self === 'object') e.self = cleanScores(h.self, DIMK);
   if (Number.isFinite(+h.at)) e.at = +h.at;
+  if (h.rep) e.rep = true;
   e.imp = true; // loaded from a save file: kept for your history, but it doesn't score on the team board
   if (h.dbf && typeof h.dbf === 'object') {
     const g = {}; if (h.dbf.gap && typeof h.dbf.gap === 'object') DIMK.forEach(k => { if (typeof h.dbf.gap[k] === 'string') g[k] = str(h.dbf.gap[k], 400); });
