@@ -490,6 +490,8 @@ export function buildCity(companies) {
         let i0 = lampTurn++; if (p.id === 'h' + MAIN_STREET) i0 = 1;
         for (let k = 0, i = i0; k < count; k++, i++) {
           const pos = first + k * step;
+          // the middle line of a way in from the north or south edge runs down this strip: keep it clear
+          const [sx] = xy(p, pos, 1); if (!h && ['north', 'south'].some(side => cityWalk(side) && sx === cityWalk(side).a.span[0] + 1)) continue;
           if (i % 2 === 0) place('tree_round', ...at(pos, 1, 1), [[0, 0], [0, -2]]);
           else { const q = at(pos, 1, 1); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
         }
