@@ -57,4 +57,13 @@ async function start() {
   }
   world.roundLoaded = roundOk;
 }
-start();
+// Cloud saves (team server only): load a newer save from the server before anything reads the browser's copy.
+async function cloud() {
+  try {
+    const { bootSync } = await import('./core/sync.js');
+    const r = await bootSync();
+    if (r.reload) { location.reload(); return false; }
+  } catch (e) { console.warn('[world] cloud save check failed; playing from this browser', e); }
+  return true;
+}
+cloud().then(ok => { if (ok) start(); });

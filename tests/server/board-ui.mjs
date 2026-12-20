@@ -33,8 +33,8 @@ const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!o
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
 
-async function open(browser, url, label, settings) {
-  const page = await browser.newPage();
+async function open(browser, url, label, settings, ctx = null) {
+  const page = await (ctx || browser).newPage();
   await page.setViewport({ width: 1280, height: 800 });
   await page.setRequestInterception(true);
   page.on('request', req => {
@@ -114,7 +114,21 @@ try {
   const ranked = await store.board({ board: 'ranked' });
   check(ranked.length === 1 && ranked[0].user === 'dev@localhost' && Math.abs(ranked[0].avg - f.res.avg) < 0.01, 'the round is on the ranked board with the same score');
   check((await store.board({ board: 'self_reported' })).length === 0, 'a ranked round is not uploaded again as self-reported');
+  // Cloud save: the finished round reaches the server a few seconds later...
+  await page.waitForFunction(() => { try { return !JSON.parse(localStorage.getItem('fdeg2.sync') || '{}').dirty; } catch (e) { return false; } }, { timeout: 15000 }).catch(() => null);
+  const cs = await store.getSave('dev@localhost');
+  const histA = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro') || '{}').hist || []);
+  check(cs && cs.data.pro && cs.data.pro.hist.length === histA.length && histA.length >= 1, `the finished round is in the cloud save (rev ${cs && cs.rev}, ${histA.length} rounds)`);
   await page.close();
+  // ...and another computer (a fresh browser profile) opens with it.
+  const ctx2 = await browser.createBrowserContext();
+  const other = await open(browser, `http://127.0.0.1:${W}/`, 'hosted-other', { mode: 'scripted', fast: true, testing: true }, ctx2);
+  await sleep(800);
+  const histB = await other.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro') || '{}').hist || []);
+  check(histB.length === histA.length, `another computer loads the save from the team server (${histB.length} rounds)`);
+  const said = await other.waitForFunction(() => /Loaded your save from the team server/.test(document.body.innerText), { timeout: 8000 }).then(() => true).catch(() => false);
+  check(said, 'and says it loaded the save');
+  await other.close(); await ctx2.close();
 
   // Board page renders the ranked row.
   const bp2 = await browser.newPage();

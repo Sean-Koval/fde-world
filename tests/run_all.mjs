@@ -41,6 +41,7 @@ const steps = [
   ['hosting files: GKE manifests, models config, Dockerfile', 'node tests/server/deploy.test.mjs'],
   ['public build: no facts or answer keys in the server-backed page, round packs, fact views', 'node tests/server/public.test.mjs'],
   ['model calls per round: the scripted referee settles what it is sure of, held-out precision, calls per question', 'node tests/server/efficiency.test.mjs'],
+  ['cloud saves: merge rule, save API (Postgres too with TEST_DATABASE_URL), two computers through the bridge', 'node tests/server/cloudsave.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
