@@ -40,6 +40,16 @@ export const SOLID_TILES = new Set(['water', 'hedge', 'fence_h', 'fence_v', ...[
 export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path', 'floor_wood']);
 
 const STYLE_BY_VERTICAL = { 'financial services': 'bank', healthcare: 'clinic', insurance: 'insurer', legal: 'lawfirm', 'public sector': 'bank' };
+// Each business has its own building (docs/BUILDINGS_PLAN.md, drawn in tools/art/bld_*.py). A company not listed here
+// (a new scenario) takes its vertical's shared style from STYLE_BY_VERTICAL until it gets one of its own.
+export const COMPANY_BUILDING = {
+  'fs-onboard-01': 'co_larchmont', 'fs-dispute-01': 'co_harborview', 'fs-wealth-01': 'co_pellham', 'fs-ap-01': 'co_tessellate',
+  'gov-records-01': 'co_pellcounty',
+  'hc-refill-01': 'co_brightwater', 'hc-priorauth-01': 'co_summit', 'hc-trials-01': 'co_halvorsen', 'hc-revcycle-01': 'co_ridgeview',
+  'ins-claims-00': 'co_meridian', 'ins-subro-01': 'co_graniteridge', 'ins-uw-01': 'co_northfield', 'ins-service-01': 'co_bayline',
+  'legal-nda-01': 'co_corranvale', 'legal-priv-01': 'co_ashbykerr',
+};
+export const buildingStyleFor = (co) => COMPANY_BUILDING[co.id] || STYLE_BY_VERTICAL[co.vertical] || 'bank';
 // Slots per district, nearest-to-plaza first. Each slot = [block, zone, index 0|1].
 const DISTRICT_SLOTS = {
   'financial services': [['A', 2, 1], ['A', 1, 1], ['A', 2, 0], ['A', 1, 0]],
@@ -90,8 +100,8 @@ export function buildCity(companies) {
     list.forEach((co, i) => {
       const s = slots[i]; if (!s) { console.warn('[world] no slot for', co.id); return; }
       const [block, zone, idx] = s; used.add(s.join());
-      const style = STYLE_BY_VERTICAL[vert] || 'bank';
-      lots.push({ kind: 'company', company: co, id: co.id, style, variant: i % 2 ? 'b' : 'a', cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone });
+      const style = buildingStyleFor(co);
+      lots.push({ kind: 'company', company: co, id: co.id, style, variant: COMPANY_BUILDING[co.id] ? '' : (i % 2 ? 'b' : 'a'), cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone });
     });
   }
   for (const [block, zone, idx, name] of DECOR_SLOTS) {
@@ -674,6 +684,22 @@ export const BUILDING_META = {
   hq: { w: 128, h: 128, fp: [0, 10, 128, 116], door: [64, 128, 24, 32] },
   cafe: { w: 96, h: 104, fp: [0, 8, 96, 94], door: [73, 104, 18, 36] },
   apartments: { w: 112, h: 160, fp: [0, 10, 112, 148], door: [56, 160, 24, 14] },
+  // one building per business (tools/art/bld_*.py, docs/BUILDINGS_PLAN.md)
+  co_larchmont: { w: 128, h: 124, fp: [0, 12, 128, 106], door: [64, 124, 18, 34] },
+  co_harborview: { w: 128, h: 144, fp: [0, 14, 128, 104], door: [64, 144, 19, 22] },
+  co_pellham: { w: 128, h: 172, fp: [0, 34, 128, 118], door: [64, 172, 17, 23] },
+  co_tessellate: { w: 128, h: 144, fp: [0, 8, 128, 132], door: [81, 144, 24, 22] },
+  co_pellcounty: { w: 128, h: 144, fp: [0, 14, 128, 116], door: [64, 144, 20, 24] },
+  co_brightwater: { w: 112, h: 128, fp: [0, 10, 112, 114], door: [72, 128, 18, 36] },
+  co_summit: { w: 112, h: 144, fp: [0, 14, 112, 126], door: [56, 144, 24, 22] },
+  co_halvorsen: { w: 112, h: 140, fp: [0, 12, 112, 126], door: [19, 140, 18, 24] },
+  co_ridgeview: { w: 112, h: 176, fp: [0, 20, 112, 154], door: [56, 176, 22, 24] },
+  co_meridian: { w: 112, h: 152, fp: [0, 10, 112, 140], door: [44, 152, 18, 33] },
+  co_graniteridge: { w: 112, h: 128, fp: [0, 16, 112, 110], door: [34, 128, 22, 28] },
+  co_northfield: { w: 112, h: 148, fp: [0, 12, 112, 132], door: [56, 148, 20, 30] },
+  co_bayline: { w: 112, h: 160, fp: [0, 30, 112, 126], door: [56, 160, 22, 25] },
+  co_corranvale: { w: 96, h: 160, fp: [0, 14, 96, 142], door: [48, 160, 20, 21] },
+  co_ashbykerr: { w: 96, h: 160, fp: [0, 10, 96, 120], door: [49, 160, 18, 26] },
 };
 export const FOLIAGE = new Set(['tree_round', 'tree_pine', 'bush']);
 

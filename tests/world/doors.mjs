@@ -59,7 +59,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(!offscreen.length, `standing at any door shows the whole door on screen${offscreen.length ? ': ' + offscreen.join(', ') : ''}`);
 
   // 3. walking in at a building with steps: you go up to the drawn door and the doorway opens there
-  for (const style of ['bank', 'lawfirm', 'clinic']) {
+  // (each business has its own building now: the bank's, the brownstone's and the county hall's doors are up steps)
+  for (const style of ['co_harborview', 'co_ashbykerr', 'co_pellcounty', 'co_brightwater']) {
     const l = lots.find(x => x.style === style); if (!l) { check(false, `found a ${style}`); continue; }
     await page.evaluate((id) => { const c = window.__world.city, lot = c.lots.find(x => (x.id || x.kind) === id); c.cancelPath(); c.player.body.reset(lot.stand.x, lot.stand.y); c.cameras.main.centerOn(lot.stand.x, lot.stand.y); }, l.id);
     await sleep(300);

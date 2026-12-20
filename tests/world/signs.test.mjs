@@ -10,13 +10,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const json = (p) => JSON.parse(readFileSync(path.join(ROOT, p), 'utf8'));
 const BF = json('game/src/assets/buildings.json').frames;
 const index = json('game/src/data/index.json');
+import { COMPANY_BUILDING } from '../../game/src/world/citymap.js';
 const STYLE = { 'financial services': 'bank', healthcare: 'clinic', insurance: 'insurer', legal: 'lawfirm', 'public sector': 'bank' };
 let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.error('FAIL', msg); } };
-const names = index.scenarios.map(s => [s.company, STYLE[s.vertical] || 'bank']).concat([['Forward Deployed', 'hq'], ['Learning Center', 'hq']]);
-for (const [name, style] of names) {
-  for (const v of ['a', 'b']) {
-    const plate = BF[`${style}_${v}`]?.sign; check(plate && plate.w > 0, `${style}_${v} has a sign plate`); if (!plate) continue;
+// each company's sign on its own building, and on its vertical's shared building (the fallback for new companies)
+const names = index.scenarios.flatMap(s => [[s.company, STYLE[s.vertical] || 'bank'], ...(COMPANY_BUILDING[s.id] ? [[s.company, COMPANY_BUILDING[s.id], '']] : [])])
+  .concat([['Forward Deployed', 'hq'], ['Learning Center', 'hq']]);
+for (const [name, style, only] of names) {
+  for (const v of only === undefined ? ['a', 'b'] : [only]) {
+    const frame = v ? `${style}_${v}` : style;
+    const plate = BF[frame]?.sign; check(plate && plate.w > 0, `${frame} has a sign plate`); if (!plate) continue;
     let label = signName(name, plate.w - 2);
     const words = name.split(/\s+/), first = words[0];
     const widened = label.length < first.length && first.startsWith(label);

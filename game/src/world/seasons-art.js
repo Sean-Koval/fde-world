@@ -208,8 +208,19 @@ function propsSeason(px, frames, season, holiday) {
 const SLATE_SNOW = { s0: 's4', s1: 's5', s2: 'white', s3: 'white', s4: 'white', s5: 'white' };
 // roof geometry per style, from tools/art/buildings.py
 const FLAT = { bank: [2, 0, 124, 26], clinic: [0, 0, 112, 22], insurer: [0, 0, 112, 22], lawfirm: [0, 0, 96, 16], apartments: [0, 0, 112, 20] };
+// The per-business buildings (tools/art/bld_*.py) have varied roofs, so snow settles wherever a surface faces up:
+// under every top edge of the silhouette (roofs, ledges, cornices, dormers), the outline row kept.
+function snowCaps(px, fr) {
+  for (let x = 0; x < fr.w; x++) for (let y = 0; y < fr.h - 6; y++) {
+    const X = fr.x + x, Y = fr.y + y;
+    if (!px.opaque(X, Y) || (y > 0 && px.opaque(X, Y - 1))) continue;
+    if (px.opaque(X, Y + 1)) px.set(X, Y + 1, 'white');
+    if (px.opaque(X, Y + 2)) px.set(X, Y + 2, 's5');
+  }
+}
 function buildingsWinter(px, frames) {
   for (const [name, fr] of Object.entries(frames)) {
+    if (name.startsWith('co_') && !fr.overlay_for && !name.endsWith('_lit')) { snowCaps(px, fr); continue; }
     const m = name.match(/^([a-z]+)_([ab])$/); if (!m) continue;
     const style = m[1], v = m[2];
     if (FLAT[style]) {
