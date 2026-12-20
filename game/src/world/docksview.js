@@ -5,10 +5,12 @@
 // (a laptop at 125-150% scaling, or the Claude desktop app) shows only a strip about 13 rows tall of the 28, so the
 // map looked cut off at the top and the bottom and you never saw the office and the ship together.
 //
-// So the Docks pick their own zoom: the city's, or one step down if that fits the whole map's height, or else the
-// biggest zoom that still fits the harbour scene (the top of the quay down to the bottom edge). Never below 2, the
-// city's own smallest. And when you're down on the quay the camera leans south, so the ship and piers stay in view
-// with you, while keeping you clear of the top of the screen.
+// So the Docks pick their own zoom: the biggest whole step, up to the city's, that still fits the harbour scene (the
+// top of the quay down to the bottom edge), never below 2, and one step closer when that would leave the view taller
+// than the map. Whatever view that leaves can still be wider or taller than the map (a wide monitor, a tall panel);
+// the skirt round every side zone (world/skirt.js) carries the land and water on past the edges, so no black. And when
+// you're down on the quay the camera leans south, so the ship and piers stay in view with you, while keeping you clear
+// of the top of the screen.
 export const T = 16;
 export const MAP_H = 28 * T;              // rows in every zone (Zone.js ZH)
 export const SCENE_TOP = 9 * T;           // the quay's top row (zone-docks.js QUAY.y0)
@@ -16,11 +18,13 @@ export const SCENE_H = MAP_H - SCENE_TOP; // the harbour scene: quay, office, cr
 const MIN_ZOOM = 2;
 
 export function docksZoom(height, cityZoom) {
-  const top = Math.max(MIN_ZOOM, cityZoom);
-  for (let z = top; z >= Math.max(MIN_ZOOM, top - 1); z--) if (height / z >= MAP_H) return z;   // the whole map
-  for (let z = top; z >= MIN_ZOOM; z--) if (height / z >= SCENE_H) return z;                    // the harbour scene
-  return MIN_ZOOM;
+  let z = MIN_ZOOM;
+  for (let k = Math.max(MIN_ZOOM, cityZoom); k >= MIN_ZOOM; k--) if (height / k >= SCENE_H) { z = k; break; }
+  while (height / z > MAP_H && height / (z + 1) >= SCENE_H && z < 6) z++;   // fill the height rather than band it
+  return z;
 }
+
+export const MAP_W = 40 * T;
 
 // How far below the player the camera aims (world px), for a view vh tall. Nothing on the grass above the quay,
 // ramping in over the last few rows before it, then enough to pull the harbour into view, but never so much that the

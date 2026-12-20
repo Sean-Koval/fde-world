@@ -1,9 +1,11 @@
 // Decomposition Docks' camera (no browser): on short, wide windows the Docks used to show a strip about 13 rows tall
-// of their 28, cut off at the top and the bottom. This checks, for the window sizes people play at, that the zone
-// picks a zoom that fits the whole map or at least the harbour scene, and that standing on the quay shows the quay's
-// top row down to the ship's keel, with the player clear of the top of the screen.
+// of their 28, cut off at the top and the bottom; then on tall or wide windows the map sat in black bands. This
+// checks, for the window sizes people play at, that the zone picks a zoom that fits the harbour scene and fills the
+// height, that the skirt past the map's edges covers whatever view is left (no black bands), and that standing on the
+// quay shows the quay's top row down to the ship's keel, with the player clear of the top of the screen.
 //   node tests/world/docksview.test.mjs
-import { docksZoom, docksLean, docksViewTop, MAP_H, SCENE_TOP, SCENE_H, T } from '../../game/src/world/docksview.js';
+import { docksZoom, docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, SCENE_H, T } from '../../game/src/world/docksview.js';
+import { SKIRT, skirtZoom } from '../../game/src/world/skirt.js';
 import { chooseZoom } from '../../game/src/world/state.js';
 import { readFileSync } from 'node:fs';
 
@@ -17,10 +19,14 @@ let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 
 check(SCENE_TOP === QUAY.y0 * T, `the harbour scene starts at the quay's top row (${SCENE_TOP / T} vs ${QUAY.y0})`);
-const sizes = [[1280, 650], [1366, 700], [1280, 720], [1440, 760], [1536, 750], [1280, 800], [1920, 900], [1920, 1080], [2560, 1300], [900, 950], [1024, 600], [390, 844], [844, 390], [768, 1024]];
+const sizes = [[1280, 650], [1366, 700], [1280, 720], [1440, 760], [1536, 750], [1280, 800], [1920, 900], [1920, 1080], [2560, 1300], [2560, 1440], [3440, 1440], [5120, 1440], [3840, 2160], [1080, 1920], [900, 950], [1024, 600], [390, 844], [844, 390], [768, 1024], [1024, 1366]];
 for (const [w, h] of sizes) {
-  const city = chooseZoom(w, h, 'city'), z = docksZoom(h, city), vh = h / z;
-  check(z >= 2 && z <= Math.max(2, city), `${w}x${h}: zoom ${z} (city ${city}) stays a whole step, never below 2 or above the city's`);
+  const city = chooseZoom(w, h, 'city'), z = skirtZoom(w, h, docksZoom(h, city)), vh = h / z;
+  check(Number.isInteger(z) && z >= 2 && (z <= Math.max(2, city) || h / (z - 1) > MAP_H), `${w}x${h}: zoom ${z} (city ${city}) is a whole step, never below 2, above the city's only to fill the height`);
+  // no black bands: the skirt reaches past every edge of the view, wherever the camera sits
+  const vw = w / z;
+  check(vw <= MAP_W + 2 * SKIRT.cols * T && vh <= MAP_H + 2 * SKIRT.rows * T, `${w}x${h}: the skirt covers the whole view (${vw | 0}x${vh | 0}), no black at any edge`);
+  if (h / (z + 1) >= SCENE_H) check(vh <= MAP_H, `${w}x${h}: the view (${vh | 0} px) is no taller than the map when a closer zoom still fits the harbour`);
   if (h / 2 >= SCENE_H) {
     check(vh >= SCENE_H, `${w}x${h}: the view (${vh | 0} px) fits the quay and the harbour (${SCENE_H} px)`);
     // standing anywhere on the quay, the quay's top row and the ship's keel are both on screen, and you're not at the top
@@ -32,7 +38,6 @@ for (const [w, h] of sizes) {
     }
     check(!worst, `${w}x${h}: on the quay you see the office's quay and the ship's keel together${worst ? ` (not at y ${worst.py}: view ${worst.top}-${worst.bottom})` : ''}`);
   }
-  if (h / Math.max(2, city - 1) >= MAP_H) check(vh >= MAP_H, `${w}x${h}: the whole map fits (${vh | 0} of ${MAP_H} px)`);
 }
 // the old bug, for the record: the city's zoom on a 1280x650 window shows 217 px of the 448 px map
 check(650 / chooseZoom(1280, 650, 'city') < SCENE_H && 650 / docksZoom(650, chooseZoom(1280, 650, 'city')) >= SCENE_H, '1280x650: the city zoom cut the harbour off; the Docks zoom fits it');
