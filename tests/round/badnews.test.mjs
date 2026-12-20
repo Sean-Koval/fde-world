@@ -44,7 +44,7 @@ for (const sc of withBad) {
   check(badScore(sc, 'delay weeks options decide Friday cost').score <= 2, `${sc.id}: a keyword run scores low`);
   for (const t of GENERIC) { const r = badScore(sc, t); check(r.score <= 3, `${sc.id}: a note with no cause from this case scores 3 or less (${r.score}): ${t.slice(0, 50)}`); }
   // Wrong length: a note that names the scenario's cause but a slip of the wrong size gets no date credit.
-  { const wrong = bn.good_note.replace(/\b(three|two) weeks\b/gi, 'ten days').replace(/\bweek 6\b/gi, 'soon').replace(/the 15th/gi, 'later'); const r = badScore(sc, wrong); check(!r.parts.date && r.score <= 3.25, `${sc.id}: the wrong slip length earns no date credit (${r.score})`); }
+  { const wrong = bn.good_note.replace(new RegExp(bn.slip_re, 'gi'), 'ten days').replace(/\b(three|two) weeks\b/gi, 'ten days').replace(/\bweek 6\b/gi, 'soon').replace(/the 15th/gi, 'later'); const r = badScore(sc, wrong); check(!r.parts.date && r.score <= 3.25, `${sc.id}: the wrong slip length earns no date credit (${r.score})`); }
   // In the round.
   const Rg = strongRound(sc, bn.good_note), Rh = strongRound(sc, bn.weak_answers[0].text), R0 = strongRound(sc);
   const sg = score(sc, Rg), sh = score(sc, Rh), s0 = score(sc, R0);
