@@ -6,7 +6,7 @@ import { SET, calmMotion } from '../core/settings.js';
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-export const sfx = name => bus.emit('sfx', { name });
+export const sfx = (name, opts) => bus.emit('sfx', Object.assign({ name }, opts || {})); // opts.pitch: 1 is normal
 export const fx = type => { if (!SET.reducedMotion) bus.emit('fx', { type }); };
 export { esc };
 

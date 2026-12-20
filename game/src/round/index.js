@@ -263,7 +263,7 @@ function makeController(root) {
       C.R = null; C.sc = null;
       bus.emit('round:closed', { scenarioId: sc.id, verdict: R.res.verdict });
       C.render();
-      if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); C.toast(`Promoted to ${titleOf(PRO.tier)} (tier ${PRO.tier}). Now open: ${open.join(', ') || 'new companies'}.`); }
+      if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); promotion(C, titleOf(PRO.tier), PRO.tier, open); }
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
       else { const last = PRO.hist[PRO.hist.length - 1]; C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.${last && last.rep ? ' You had seen its answers, so it counts as practice and leaves your tier as it is.' : ''}`); }
       if (boardOn()) {
@@ -523,3 +523,21 @@ function makeController(root) {
 const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
 export function _controller() { return C; }
 export { firstName };
+
+// Promotion is a moment, not a toast: the new title, the tier and the companies that just opened, until you close it.
+function promotion(C, title, tier, open) {
+  const host = C.root || document.body; if (!host) return;
+  // In a floating .rd wrapper, like the resume note: the round's shell is gone by now, and this outlives render().
+  const wrap = document.createElement('div'); wrap.className = 'rd rd-float';
+  const prev = document.activeElement, ov = document.createElement('div');
+  ov.className = 'rd-promo' + (calmMotion() || SET.reducedMotion ? ' still' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
+  ov.innerHTML = `<div class="promo-card frame"><div class="tag">Promoted · tier ${tier}</div><h1 id="promoT">${esc(title)}</h1>
+    <p>${open.length ? `Now open: ${open.map(esc).join(', ')}.` : 'New companies are open.'}</p><p class="mute">Your padlocks are off in the city. Walk over when you're ready.</p>
+    <button class="btn" data-ok>Back to the city</button></div>`;
+  wrap.appendChild(ov); host.appendChild(wrap);
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', key, true); try { prev && prev.focus && prev.focus(); } catch (e) { /* ignore */ } };
+  const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
+  ov.querySelector('[data-ok]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  document.addEventListener('keydown', key, true);
+  setTimeout(() => { const b = ov.querySelector('[data-ok]'); if (b) b.focus(); }, 30);
+}

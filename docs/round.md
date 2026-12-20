@@ -57,6 +57,9 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
    the calibration numbers for the scenario's LLM judge (labeled items, people-vs-people agreement, judge-vs-people
    agreement and kappa, real failures the judge passed) and asks whether it can gate the release.
 7. **Executive explain-back**: 120 words or fewer, live word meter, jargon highlighted, pressure line from the exec.
+Card stamps read the room: the reaction to the card is worked out first, then the stamp says SIGNED OFF, NOTED or
+QUESTIONS (good, mixed or weak tone) with a matching pitch. The card locks either way. At tier 3 and up a finding plays
+no chime and shows no +FINDING emote, so the room doesn't give away what the round leaves unflagged.
 Reactions (feedback only, never scored): locking the problem card draws a line from the sponsor (first in the cast),
 the plan from whoever owns delivery, the design from Sam, as a speech bubble with a mood portrait over the office band
 for about 2.5 s (tap to dismiss; no animation in fast mode or reduced motion; plain text at the top of the next card in
@@ -66,7 +69,11 @@ executive answers with a mood portrait for about 2 s (skipped in fast mode, redu
 line shows on the next screen). Each reaction is `{speakerId, mood, tone, line}`, saved in `R.reacts`, and emits
 `round:speaker` with `mood` (`happy` as `lean_in`, `think`, `worried` as `vague`). Lines are fixed templates that never
 quote the answer key or name a fact the player hasn't found (`tests/round/reactions.test.mjs`).
-8. **Self-grade** (first round and every tenth), **judging**, **debrief**: verdict lamps, auto-fails, phase bars,
+8. **Self-grade** (first round and every tenth), **judging**, **debrief**. The verdict is counted up: each phase bar
+   fills in turn with a note pitched to its score, auto-fails stamp in, a short pause, then the lamps and the verdict
+   (the fail sound only for Strong no; confetti in the page itself for Hire and up, more for Strong hire). Calm look,
+   reduced motion and fast mode show it all at once. A promotion is a dialog you close, naming the new title and the
+   companies it opens. Then verdict lamps, auto-fails, phase bars,
    then the **second draft** (`core/redraft.js`): when a rewritable card (problem, plan, design, evals, explanation)
    scored under 3.5, the player can rewrite the weakest one once, with a three-minute clock, before seeing a 4. The
    scripted checks score it before and after; the committee's score, tier and record don't change. Then
