@@ -126,6 +126,18 @@ export class CityScene extends Phaser.Scene {
     layer.setCollision([...solid]);
     layer.setDepth(-10);
     this.map = map; this.layer = layer;
+    // Ground under the map and a few tiles past every edge (each edge tile repeated outward), never walked: the camera
+    // stays inside the map, but on a scaled display the map's layer can round a pixel off its edge, and that gap
+    // then shows this ground rather than a thin black line down the side of the map.
+    const M = 3, um = this.make.tilemap({ tileWidth: T, tileHeight: T, width: W + 2 * M, height: H + 2 * M });
+    const usets = A.tilesets.map(ts => um.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
+    const under = um.createBlankLayer('under', usets, -M * T, -M * T);
+    for (let y = -M; y < H + M; y++) for (let x = -M; x < W + M; x++) {
+      const cx = Math.max(0, Math.min(W - 1, x)), cy = Math.max(0, Math.min(H - 1, y));
+      under.putTileAt(tileGid(g[cy][cx], x, y), x + M, y + M);
+    }
+    under.setDepth(-11);
+    this.underLayer = under;
     this.physics.world.setBounds(0, 0, W * T, H * T);
   }
   // rails, the squares' paving and the platforms' edges, painted over the ground (world/tram.js)

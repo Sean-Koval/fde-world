@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 import { A } from './assets.js';
 import { makeCanvas } from './util.js';
-import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
+import { PARK_BUILDING_META, PARK_PROP_META, harbourBoats } from './parkmap.js';
 import { world } from './state.js';
 
 const INK = '#1d1a24';
@@ -467,11 +467,8 @@ export class Harbour {
     tex('park_gull', 9, 5, (ctx) => { const r = R(ctx); r(0, 1, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 1, 3, 1, '#fbfaff'); r(1, 0, 1, 1, '#9c99a8'); r(7, 0, 1, 1, '#9c99a8'); r(4, 2, 1, 1, '#f2c14e'); });
     tex('park_gull2', 9, 5, (ctx) => { const r = R(ctx); r(0, 3, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 3, 3, 1, '#fbfaff'); r(4, 2, 1, 1, '#f2c14e'); });
     const m = park.marina, pierY0 = (H - 3) * T;
-    this.boats = [
-      scene.add.image((m.x0 - 1) * T + 2, pierY0 - 8, sail).setOrigin(0.5, 1).setDepth(pierY0 - 8),
-      scene.add.image((m.x1 + 2) * T + 2, pierY0 - 34, motor).setOrigin(0.5, 1).setDepth(pierY0 - 34).setFlipX(true),
-      scene.add.image(18 * T, 47 * T + 10, sail).setOrigin(0.5, 1).setDepth(47 * T + 10),
-    ];
+    // where each boat floats comes from parkmap.js harbourBoats, which the park test checks is all water
+    this.boats = harbourBoats(park).map(b => scene.add.image(b.x, b.y, b.kind === 'motor' ? motor : sail).setOrigin(0.5, 1).setDepth(b.y).setFlipX(b.kind === 'motor'));
     this.cruiser = this.boats[2]; this.cruiseT = 0;
     if (!world.reducedMotion) this.boats.forEach((b, i) => scene.tweens.add({ targets: b, y: '+=2', duration: 1500 + i * 230, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
     // the railing along the water's edge and posts on the pier (flat art, just above the ground)
