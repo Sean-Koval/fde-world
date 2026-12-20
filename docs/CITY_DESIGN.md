@@ -120,7 +120,7 @@ engineering and an FDE's view, then two cross-reviews) replaced them. What every
 - **Arrive with a view.** You come in where you can see what the zone is for (the Yard's knoll looks down on the
   Switch House and both tracks; the Works' way in faces the Test Rig's packets), and the paving or a ramp leads on.
 - **Loops, not dead ends.** Each map has two ways round between its levels, so you never walk back the way you came.
-- **Progress in the world.** Yard: wagon lamps per system met, a signal gantry with a lamp per Yard rank. Works:
+- **Progress in the world.** Yard: wagon lamps per system met, a signal mast with a lamp per Yard rank. Works:
   pinned sheets and a lantern per open level at the tables, pennants over the Test Rig for your best Find the Break.
 - **Woods are solid**, drawn dense; only the path in reaches the edge you leave by. Faces that meet a map edge carry
   on past it, and the tracks run off the Yard's east edge.
@@ -140,6 +140,19 @@ at the foot of the grand stair up to the rig, to the Drafting Hall door on the m
 under the door and a ramp further east drop to the sunken garden (level 0), where the four tables stand with benches
 looking at them. A stream runs down the west edge, off the hill and over a weir into the garden pond; a bench on the
 shelf looks out over it.
+
+Second pass (Dec 20, after playing it):
+- **What blocks you is what's drawn.** The old gantry was drawn as one tall column but blocked only two tiles four rows
+  apart, so you bumped into its foot and walked through its middle. It is now a signal mast on one block tile, its
+  plinth drawn to fill that tile. The parked wagons, water tower and sleepers are block tiles too, drawn to fill them
+  (`sidemaps.test.mjs` checks that the drawn objects and the blocking tiles are the same tiles).
+- **The Yard's terrace has a job.** A rusty siding with a boxcar and a tank wagon parked on it, a water tower on the
+  knoll's corner, spare sleepers. Weeds in the ballast, oil stains, puddles with the sky sliding across them.
+- **Water moves** (`world/water-fx.js`): a current you can see, water pouring over the falls and the weir with foam
+  and spray, rings and glints on the pond, lily pads, a fish now and then, rings on every bit of water when it rains;
+  ponds and puddles freeze in winter. The Works pond is now a pond (rows 21-24 reach east to x 7).
+- **Straight ways out.** The city's east and west ways out end in three tiles of the same gravel you walk on in the
+  Yard and the Works, border trees stay two rows clear of them, and both zones' paths run straight to the edge.
 
 Next for these zones (separate PRs): a "which plan works?" card at each wagon you have met; a napkin-math board by the
 Test Rig; then picking your questions before Wire It Up and a Draft brief, a permission-leak event in Draft, a
