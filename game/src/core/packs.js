@@ -25,6 +25,7 @@ export function roundPack(sc, extra = {}) {
     shifts: (sc.shifts || []).map(x => pick(x, ['id', 'holder', 'phase', 'after_q', 'fires_when', 'text', 'short', 'adjust_on'])),
     curveball: cb(sc.curveball), curveball2: cb(sc.curveball2),
     scope_push: sc.scope_push ? pick(sc.scope_push, ['from', 'text']) : sc.scope_push,
+    bad_news: sc.bad_news ? pick(sc.bad_news, ['from', 'text']) : sc.bad_news,
     pressure: sc.pressure ? pick(sc.pressure, ['push']) : sc.pressure,
     executive: sc.executive ? pick(sc.executive, ['id', 'name', 'role', 'stance', 'opener', 'persona_switch']) : sc.executive,
     ship: sc.ship ? pick(sc.ship, ['prompt', 'options']) : sc.ship,

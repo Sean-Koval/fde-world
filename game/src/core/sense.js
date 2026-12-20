@@ -90,7 +90,7 @@ export function shownText(sc, noAsk = false) {
   if (!sc) return '';
   const b = sc.brief || {}, e = sc.executive || {};
   return [noAsk ? '' : b.stated_ask, b.company, b.situation, Array.isArray(b.public_numbers) ? b.public_numbers.join(' \n') : b.public_numbers, sc.company, sc.title, e.opener, e.stance, sc.curveball && sc.curveball.text,
-    sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text, sc.pressure && sc.pressure.push].filter(x => typeof x === 'string').join(' \n');
+    sc.curveball2 && sc.curveball2.text, sc.scope_push && sc.scope_push.text, sc.bad_news && sc.bad_news.text, sc.pressure && sc.pressure.push].filter(x => typeof x === 'string').join(' \n');
 }
 const grams = (ws, n) => { const out = []; for (let i = 0; i + n <= ws.length; i++) out.push(ws.slice(i, i + n).join(' ')); return out; };
 // Share of the text's words that sit inside a run of five or more words copied from the scenario.
@@ -165,6 +165,7 @@ export function cleanRound(sc, R) {
   const pa = (R.probeAns || []).map((x, i) => keep(x, 'long', ctx, why, 'sam.' + i));
   let judgeCall = keep(R.judgeCall, 'long', ctx, why, 'judge'), exec = keep(R.exec, 'long', ctx, why, 'exec');
   let push = R.push ? Object.assign({}, R.push, { ans: keep(R.push.ans, 'long', ctx, why, 'push') }) : R.push;
+  let bad = R.bad ? Object.assign({}, R.bad, { ans: keep(R.bad.ans, 'long', ctx, why, 'bad') }) : R.bad;
   // The same text in two boxes of one card counts once.
   const seen = new Set(), once = (t, where) => { if (typeof t !== 'string' || !t.trim()) return t; const k = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (k.split(' ').length >= 3 && seen.has(k)) { why.push({ where, why: 'repeat' }); return ''; } seen.add(k); return t; };
   for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = once(p[k], 'problem.' + k);
@@ -187,9 +188,10 @@ export function cleanRound(sc, R) {
   if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
   if (push && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
+  if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
   if (offTopic(sc, String(judgeCall || ''))) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
   pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
-  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push });
+  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad });
   const any = xs => xs.some(x => typeof x === 'string' && x.trim());
   const r0 = R.problem || {}, l0 = R.plan || {}, d0 = R.design || {}, a0 = R.probeAns || [];
   C.sense = {

@@ -95,6 +95,18 @@ plan score and the constraint weak area; tests/round/scope.test.mjs checks `good
 2.5 or less and the first weak answer caves. Keep labs even, and mix `trade_ok` true and false so the answer isn't
 always no.
 
+### hidden.bad_news (added Dec 20)
+
+Just before the explain-back, a cast member (never the executive) says a delivery date slipped, and the player writes
+the executive a short note. `{from, text, cause, good_note, cause_re, slip_re?, blame_re?, weak_answers: [{text, why}]}`.
+`text` is the news as told, with the slip and any facts the options rest on. `cause` is one plain line the grader reads.
+`good_note` gives the new date or how long it slips, the cause without blame, two options each with what it costs, and
+the decision needed with who owns the next step and by when. `slip_re` matches this case's slip (a note with the wrong
+length gets no date credit), `cause_re` this case's cause, `blame_re` blame in this scenario's names. The first weak
+answer hides the slip ("we're on track"). Scored by game/src/core/badnews.js into half the exec score;
+tests/round/badnews.test.mjs checks `good_note` scores 4, every weak answer 2.5 or less, the first hides it, and a note
+with no cause from this case tops out at 3. Start at tier 3 and keep labs even.
+
 ### answer_key (new optional fields)
 
 | Field | Meaning |

@@ -448,6 +448,23 @@ def build_scope_push(sp, cast):
             'trade_ok': bool(sp.get('trade_ok')),
             'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in sp['weak_answers']]}
 
+def build_bad_news(bn, cast, ex):
+    """A delivery date slips just before the explain-back; the player writes the executive a note. Scored by
+    game/src/core/badnews.js."""
+    if not bn:
+        return None
+    for k in ('from', 'text', 'cause', 'good_note', 'cause_re', 'weak_answers'):
+        if not bn.get(k):
+            raise SystemExit(f'bad_news needs {k}')
+    if not any(c['id'] == bn['from'] for c in cast):
+        raise SystemExit(f"bad_news.from {bn['from']} is not in the cast")
+    if any(c['id'] == bn['from'] and c['name'] == ex['name'] for c in cast):
+        raise SystemExit('bad_news.from must not be the executive (the note goes to them)')
+    return {'from': bn['from'], 'text': bn['text'], 'cause': bn['cause'], 'good_note': bn['good_note'],
+            'cause_re': jsre(bn['cause_re']), 'slip_re': jsre(bn['slip_re']) if bn.get('slip_re') else '',
+            'blame_re': jsre(bn['blame_re']) if bn.get('blame_re') else '',
+            'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in bn['weak_answers']]}
+
 # How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line
 # target the debrief quotes after the round. Scored by game/src/core/speed.js; the strong sample's cost line says it.
 SPEED_NEEDS = ('live', 'minutes', 'hours', 'batch')
@@ -558,6 +575,7 @@ def build_base(Y, idx):
                       'hand_res': bool(cb.get('recovery_re'))},
         'curveball2': build_curve2(hid.get('curveball_2'), cast),
         'scope_push': build_scope_push(hid.get('scope_push'), cast),
+        'bad_news': build_bad_news(hid.get('bad_news'), cast, ex),
         'executive': {'id': next((c['id'] for c in cast if c['name'] == ex['name']), 'exec'), 'name': ex['name'],
                       'role': ex['role'], 'stance': ex.get('stance', ''), 'opener': opener,
                       'persona_switch': bool(ex.get('persona_switch')),

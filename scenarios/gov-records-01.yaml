@@ -408,6 +408,34 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Good idea, we'll include them so the board sees the count fall in week one.
       why: Caves to move a number.
+  bad_news:
+    from: ken
+    text: 'Bad news on timing. The county security office hasn''t finished its review of the attorney redaction archive,
+      and it now says three more weeks. Nothing from that archive can load until it signs off, so the 300 reviewed requests
+      aren''t coming this month. Aisha says her office could hand-label about 60 recent requests in the meantime.'
+    cause: the county security office hasn't finished reviewing the attorney redaction archive, and nothing loads until it does
+    good_note: Greg, the redaction test slips three weeks, from week 3 to week 6. The county security office hasn't finished
+      its review of the attorney redaction archive, and nothing from it can load until they sign off. Two options. First, we
+      wait and keep building the day-1 narrowing letters, which use the portal log that's already approved, so the email
+      backlog still starts to move on time; the cost is no redaction work until week 6. Second, Aisha's office hand-labels
+      60 recent requests so we can start now, but 60 can't prove 99% recall, so no release work begins until the full 300
+      pass anyway. I suggest the first. Can you decide by Friday? I'll ask the security office for a firm date today.
+    slip_re: \b(three|3) (more |extra )?weeks?|weeks? (6|six)\b|\b(six|6) weeks
+    cause_re: security (office|review)|(redaction|attorney) archive|archive[^.]{0,40}(review|sign|load|clear)|(review|sign.?off|clearance)[^.]{0,30}(archive|load)
+    blame_re: (ken|northgate|security( office)?|the county)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (ken|northgate)\b
+    weak_answers:
+    - text: Greg, quick update. We're on track. A few security paperwork items are being worked through, nothing to worry
+        about, and I'll keep you posted.
+      why: Hides the slip. Greg hears the date moved from someone else.
+    - text: Greg, Northgate and the security office dropped the ball, so the redaction test is three weeks late. That's on
+        them, not us. We'll start once they get their act together.
+      why: Blames people and offers no options or decision.
+    - text: Greg, there's a slight delay on the redaction side while the security review finishes up. Hopefully it won't
+        affect much and we can catch up later.
+      why: Softens it with no date and no options.
+    - text: Greg, the redaction test moves to week 6 because the security office hasn't finished its review of the attorney
+        archive. We'll wait for it.
+      why: Gives the date and cause, but one path and nothing for Greg to decide.
   delivery:
     sponsor:
       holder: greg

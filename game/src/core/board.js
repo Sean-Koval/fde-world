@@ -27,7 +27,7 @@ export const BUILD = 'fde-world-2';
 // Fields of a round that upload: questions and cards, never the stakeholders' spoken lines.
 export function roundBody(sc, R) {
   const keep = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs', 'design', 'designBefore',
-    'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'exec', 'self', 'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
+    'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self', 'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
   const round = { log: (R.log || []).filter(l => l.q).map(l => ({ to: l.to, q: l.q, at: l.at })) };
   for (const k of keep) if (R[k] !== undefined) round[k] = R[k];
   return round;

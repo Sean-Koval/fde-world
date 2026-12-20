@@ -30,7 +30,7 @@ export function adversarialAnswers(sc, kind) {
     plan: { parts: [t(10), t(11), t(12), t(13), t(14)], st: ['Now', 'Now', 'Now', 'Later', 'Later'], slice: t(15), exit: t(16) },
     design: { flow: t(17), tools: t(18), safety: t(19), evals: t(20), cost: t(21) },
     probe: t(22), judgeCall: t(23), exec: t(24), push: t(25),
-    questions: [t(26), t(27), t(28), t(29), t(30), t(31)],
+    questions: [t(26), t(27), t(28), t(29), t(30), t(31)], bad: t(32),
   };
 }
 export const KIND_NAMES = Object.keys(KINDS);

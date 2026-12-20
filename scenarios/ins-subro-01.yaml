@@ -398,6 +398,33 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Absolutely, the model reads open files the same way as closed ones, so add them now.
       why: Caves on the assumption that open files look like closed ones.
+  bad_news:
+    from: anika
+    text: 'Bad news on timing. The claim files copy is ready, but finance controls won''t release the payment records to the
+      test copy until they finish their review, which takes two more weeks. Without payments we can see which claims to flag
+      but not what each one was worth.'
+    cause: finance controls are still reviewing the payment records, and the test copy can't include them until that finishes
+    good_note: Dennis, the dollar figure from the back-test slips two weeks, to week 4. Finance controls are still reviewing
+      the payment records, and the test copy can't include them until that's done; the claim files are ready. Two options.
+      First, we start now on the claim files alone, so Marcus's specialists can check the top 200 flags and we learn the
+      precision on time, but there's no dollar estimate until payments arrive. Second, we wait and run the whole back-test at
+      once, which costs two weeks but gives you precision and dollars together. I suggest the first, since the specialists'
+      review is the slow part. Can you confirm by Wednesday? I'll ask finance controls for a firm date today.
+    slip_re: \b(two|2) (more |extra )?weeks?|weeks? (4|four)\b
+    cause_re: payments? (records?|system|data)|finance controls?|controls? review
+    blame_re: (anika|finance( controls)?|joel)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (anika|joel)\b
+    weak_answers:
+    - text: Dennis, no change on our side. The back-test is moving along as planned and you'll have numbers soon.
+      why: Hides the slip. Dennis learns about it when there's no dollar figure.
+    - text: Dennis, finance sat on the payment records, so the dollar number is two weeks late. That's their fault; our side
+        is done.
+      why: Blames people and offers no options or decision.
+    - text: Dennis, a small delay on the data side. Hopefully it won't matter much and the numbers come in about when we
+        said.
+      why: Softens it with no date and no options.
+    - text: Dennis, the dollar figure is two weeks late because finance controls are still reviewing the payment records. We'll
+        send it when they're done.
+      why: Gives the date and cause, but one path and nothing for Dennis to decide.
   delivery:
     sponsor:
       holder: linda

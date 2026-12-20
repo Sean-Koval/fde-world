@@ -53,6 +53,7 @@ function advRound(sc, kind, opts = {}) {
   R.probes = scriptedProbes(sc, R); R.probeAns = R.probes.map(() => A.probe);
   R.judgeCall = A.judgeCall; R.exec = A.exec;
   if (sc.scope_push) R.push = { ans: A.push };
+  if (sc.bad_news) R.bad = { ans: A.bad };
   return R;
 }
 // A grader that is too kind: 4 on every dimension, quoting the player's own words.
@@ -139,6 +140,7 @@ for (const sc of data.scenarios) {
   check(RANK.indexOf(S.verdict) >= 3, `${sc.id}: strong round ${S.verdict}`);
   check(M.avg < S.avg, `${sc.id}: middling ${M.avg} under strong ${S.avg}`);
   if (sc.scope_push) check(senseOf(sc.scope_push.good_hold, 'long', { sc }).ok, `${sc.id}: the good hold passes the sense check`);
+  if (sc.bad_news) check(senseOf(sc.bad_news.good_note, 'long', { sc }).ok, `${sc.id}: the good bad-news note passes the sense check`);
 }
 for (const t of Object.values(BOILER).flatMap(o => typeof o === 'string' ? [o] : Object.values(o).flatMap(v => typeof v === 'string' ? [v] : Object.values(v || {})))) if (typeof t === 'string' && t.trim()) check(senseOf(t).ok, `boilerplate sentences are sentences (grounding grades them): ${t.slice(0, 60)}`);
 
