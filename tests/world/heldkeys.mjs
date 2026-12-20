@@ -42,15 +42,19 @@ const st = (page) => page.evaluate(() => {
   const w = window.__world, s = w.mode === 'zone' ? w.zone : w.city, p = s.player;
   return { mode: w.mode, x: p.x, y: p.y, v: Math.hypot(p.body.velocity.x, p.body.velocity.y), vy: p.body.velocity.y, held: window.__held?.size?.() ?? -1 };
 });
+// Poll the player until `ok` holds (or time runs out) instead of sleeping a fixed time: under the full test run
+// the software renderer drops frames, so a 450 ms sleep sometimes saw too few steps to count as walking, or caught
+// the player one frame before it stopped. A stuck key still fails: it walks on long past the wait.
+const until = async (page, ok, ms = 6000) => { const t0 = Date.now(); let s = await st(page); while (!ok(s) && Date.now() - t0 < ms) { await sleep(120); s = await st(page); } return s; };
 // walking down for a moment, then whatever `lose` does to the release; afterwards the player must come to a stop
 const stopsAfter = async (page, label, key, lose) => {
   await toOpenGround(page); await sleep(150);
   const a = await st(page);
-  await page.keyboard.down(key); await sleep(700);
+  await page.keyboard.down(key);
+  await until(page, (s) => s.y - a.y > 3); await sleep(250);
   const b = await st(page);
   await lose();
-  await sleep(700);
-  const c = await st(page); await sleep(400); const d = await st(page);
+  const c = await until(page, (s) => s.v < 5); await sleep(400); const d = await st(page);
   check(b.y - a.y > 3, `${label}: holding ${key} walks you down (${Math.round(b.y - a.y)}px)`);
   check(d.v < 5 && Math.abs(d.y - c.y) < 3, `${label}: you stop once the key is let go, even though the game never saw the release (speed ${d.v.toFixed(1)}, still moved ${Math.round(d.y - c.y)}px)`);
 };
@@ -65,14 +69,14 @@ for (const where of ['city', 'zone']) {
   }
   // plain hold and release, arrows and WASD, Shift to run
   await toOpenGround(page); await sleep(150);
-  let a = await st(page); await page.keyboard.down('KeyS'); await sleep(450); let b = await st(page); await page.keyboard.up('KeyS'); await sleep(600); let c = await st(page);
+  let a = await st(page); await page.keyboard.down('KeyS'); let b = await until(page, (s) => s.y - a.y > 3); await page.keyboard.up('KeyS'); let c = await until(page, (s) => s.v < 5);
   check(b.y - a.y > 3 && c.v < 5, `S walks you down and stops when let go (${Math.round(b.y - a.y)}px, then speed ${c.v.toFixed(1)})`);
   await toOpenGround(page); await sleep(150);
-  a = await st(page); await page.keyboard.down('ArrowRight'); await sleep(450); b = await st(page); await page.keyboard.up('ArrowRight'); await sleep(600);
+  a = await st(page); await page.keyboard.down('ArrowRight'); b = await until(page, (s) => s.x - a.x > 3); await page.keyboard.up('ArrowRight'); await until(page, (s) => s.v < 5);
   check(b.x - a.x > 3, `the right arrow walks you right (${Math.round(b.x - a.x)}px)`);
   await toOpenGround(page); await sleep(150);
-  await page.keyboard.down('Shift'); await page.keyboard.down('ArrowDown'); await sleep(450); const run = await st(page);
-  await page.keyboard.up('ArrowDown'); await page.keyboard.up('Shift'); await sleep(600);
+  await page.keyboard.down('Shift'); await page.keyboard.down('ArrowDown'); const run = await until(page, (s) => s.v > 90);
+  await page.keyboard.up('ArrowDown'); await page.keyboard.up('Shift'); await until(page, (s) => s.v < 5);
   check(run.v > 90, `Shift runs (speed ${run.v.toFixed(0)})`);
 
   // 1. another handler cancels the key-up before the game sees it
@@ -103,7 +107,7 @@ for (const where of ['city', 'zone']) {
   await page.keyboard.up('ArrowDown'); await sleep(200);
   // and a fresh press still works after all that
   await toOpenGround(page); await sleep(150);
-  a = await st(page); await page.keyboard.down('ArrowUp'); await sleep(450); b = await st(page); await page.keyboard.up('ArrowUp'); await sleep(600); c = await st(page);
+  a = await st(page); await page.keyboard.down('ArrowUp'); b = await until(page, (s) => a.y - s.y > 3); await page.keyboard.up('ArrowUp'); c = await until(page, (s) => s.v < 5);
   check(a.y - b.y > 3 && c.v < 5, `afterwards the up arrow still walks you up and stops (${Math.round(a.y - b.y)}px)`);
   check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();
@@ -122,13 +126,11 @@ console.log('--- phone, touch joystick');
     window.__joyEv = ev; return true;
   });
   check(ok, 'the joystick shows on a touch screen');
-  await sleep(450);
-  const b = await st(page);
+  const b = await until(page, (s) => s.y - a.y > 6);
   check(b.y - a.y > 6, `pushing the stick down walks you down (${Math.round(b.y - a.y)}px)`);
   // the stick loses its pointer (hidden or covered mid-drag) and no pointerup ever comes
   await page.evaluate(() => document.querySelector('#hud .joy').dispatchEvent(new PointerEvent('lostpointercapture', { pointerId: 7, bubbles: true })));
-  await sleep(700);
-  const c = await st(page); await sleep(400); const d = await st(page);
+  const c = await until(page, (s) => s.v < 5); await sleep(400); const d = await st(page);
   check(d.v < 5 && Math.abs(d.y - c.y) < 3, `you stop when the stick loses its pointer (speed ${d.v.toFixed(1)})`);
   // and a round opening over a held stick lets it go too
   await page.evaluate(() => { const j = document.querySelector('#hud .joy'), r = j.getBoundingClientRect(); window.__joyEv('pointerdown', r.top + r.height / 2 + 40); });
