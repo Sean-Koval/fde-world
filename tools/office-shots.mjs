@@ -38,7 +38,7 @@ for (const id of ids) {
     window.__bus.emit('round:open', { scenarioId: sid, cast: [{ id: 'a', name: 'Ann A', role: 'Ops lead' }, { id: 'b', name: 'Bo B', role: 'Compliance' }, { id: 'c', name: 'Cy C', role: 'IT' }, { id: 'd', name: 'Di D', role: 'Analyst' }], executive: { id: 'boss', name: 'Pat Boss', role: 'CEO' } });
   }, id, DARK);
   try { await page.waitForFunction(() => window.__world.mode === 'office', { timeout: 15000 }); } catch (e) { console.log('no office for', id, await page.evaluate(() => window.__world.mode)); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player, { timeout: 30000 }); await sleep(1500); continue; }
-  await sleep(3000);
+  await sleep(4500);
   await page.evaluate(() => { for (const el of document.querySelectorAll('body > *:not(canvas):not(#game):not(#app)')) if (!el.querySelector('canvas')) el.style.visibility = 'hidden'; });
   await page.screenshot({ path: path.join(OUT, id + '.png') });
   await page.evaluate(() => { for (const el of document.querySelectorAll('body > *')) el.style.visibility = ''; window.__bus.emit('round:close'); window.__world.director?.toCity?.(); });
