@@ -17,7 +17,7 @@ mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(path.join(DIST_DIR, 'index.html'))) { console.error('no build'); process.exit(1); }
 const URL = pathToFileURL(path.join(DIST_DIR, 'index.html')).href;
-const PLAY = arg('play', 'strong'); // which sample fills the cards: strong or weak (weak gets the second draft)
+const PLAY = arg('play', 'strong'); // which sample fills the design card: strong or weak (weak gets the second draft)
 const ID = arg('id', 'fs-onboard-01'); // the company to play
 const SIZES = {
   desk: { width: 1280, height: 800 },
@@ -75,9 +75,9 @@ async function tour(browser, size) {
   await ev(() => window.__round.notebook()); await shot('notebook'); await ev(() => window.__round.closeSheet());
   await ev(() => window.__round.menu()); await shot('round-menu'); await ev(() => window.__round.closeSheet());
   for (let i = 0; i < 3 && !(await ev(() => window.__round.R.scr === 'framing')); i++) { await dock(0); await sleep(300); }
-  await waitScr('framing'); await click(`#round [data-fill="${PLAY}"]`); await sleep(200); await shot('problem');
+  await waitScr('framing'); await click('#round [data-fill="strong"]'); await sleep(200); await shot('problem');
   await dock(0); await sleep(900); await shot('react-problem');
-  await waitScr('plan'); await ack(); await click(`#round [data-fill="${PLAY}"]`); await sleep(1600); await shot('curveball'); await ack();
+  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack();
   await shot('plan');
   await dock(0); await sleep(500);
   if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('#pushSend'); }
