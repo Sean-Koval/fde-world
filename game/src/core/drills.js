@@ -1,7 +1,8 @@
 // Five-minute drills between rounds (no UI, no Phaser). Each drill is four questions built from a seed, so the same
 // seed gives the same drill (tests, resume). Kinds:
 //   judge     - read a judge-vs-people table: agreement, Cohen's kappa, false-pass rate, can it gate releases
-//   stats     - eval noise: standard error of a pass-rate difference, significance, paired wins/losses, sample size
+//   stats     - eval noise: standard error of a pass-rate difference, significance, paired wins/losses, and either the
+//               sample size to see a change or the set size a clean sweep needs to show a ship bar
 //   injection - pick the control that actually stops untrusted text from steering tools
 //   framing   - pick the first question that diagnoses before it proposes
 // A question is {id, kind:'num'|'mc', prompt, unit?, tol?, answer (number or option index), options?, explain}.
@@ -51,6 +52,10 @@ export const seDiff = (p1, p2, n1, n2 = n1) => Math.sqrt(p1 * (1 - p1) / n1 + p2
 export const lehrN = (p, delta) => Math.ceil(16 * p * (1 - p) / (delta * delta));
 // Paired comparison on the same items: only the items where the two systems disagree carry information.
 export const pairedZ = (wins, losses) => (wins - losses) / Math.sqrt(wins + losses);
+// A clean sweep (n of n right) has a 95% Wilson lower bound of n / (n + 1.96²). The smallest set whose clean sweep
+// reaches a bar b (a share, e.g. 0.99) is n = 1.96² × b / (1 − b). Same rule as the eval card's barCheck.
+export const sweepLower = n => n / (n + 1.96 * 1.96);
+export const barSetSize = b => Math.ceil(1.96 * 1.96 * b / (1 - b));
 
 /* ---------- judge drill ---------- */
 // The three calls on a judge, indexed by judgeVerdict(). Kept about the same length so the right one can't be spotted by
@@ -99,6 +104,10 @@ function statsDrill(r) {
   const z = pairedZ(wins, losses);
   const base = pick(r, [0.7, 0.75, 0.8, 0.85, 0.9]), delta = pick(r, [0.03, 0.04, 0.05]);
   const need = lehrN(base, delta);
+  // The last slot is either sample size for a change (Lehr) or set size for a ship bar. Drawn after every other number,
+  // so the first three questions a seed gives don't change.
+  const barQ = r() < 0.5, bar = pick(r, [0.97, 0.98, 0.99, 0.995]), have = pick(r, [100, 150, 200, 300, 500]);
+  const barNeed = barSetSize(bar), barPct = r1(bar * 100), haveLo = Math.floor(sweepLower(have) * 1000) / 10;
   const qs = [
     { id: 'se', kind: 'num', unit: 'pts', tol: 0.5, answer: r1(se * 100), prompt: `Old prompt passes ${pct(p1)}% of ${n} eval items. New prompt passes ${pct(p2)}% of a fresh ${n}. What is the standard error of the difference, in percentage points?`,
       explain: `SE = √(p₁(1−p₁)/n + p₂(1−p₂)/n) = √(${r2(p1)}×${r2(1 - p1)}/${n} + ${r2(p2)}×${r2(1 - p2)}/${n}) = ${r1(se * 100)} points.` },
@@ -110,6 +119,9 @@ function statsDrill(r) {
     { id: 'n', kind: 'num', unit: 'items', tol: 0.25, rel: true, answer: need, prompt: `Your system passes about ${Math.round(base * 100)}%. The client wants to know about a ${Math.round(delta * 100)}-point change. Roughly how many items per version do you need (80% power, 95% level)?`,
       explain: `Rule of thumb (Lehr): n ≈ 16 × p(1−p) / Δ² = 16 × ${base} × ${r2(1 - base)} / ${delta}² ≈ ${need} per version. Anything within 25% counts. Small sets can't see small changes.` },
   ];
+  if (barQ) qs[3] = { id: 'bar', kind: 'num', unit: 'items', tol: 0.25, rel: true, answer: barNeed,
+    prompt: `The client ships only if accuracy is at least ${barPct}%, shown at the 95% level. Your labeled set has ${have} items. If every item passed, how many items would a set need, at least, for that clean sweep to show ${barPct}%?`,
+    explain: `With all n right, the 95% lower bound is about n / (n + 3.84), so n ≈ 3.84 × ${bar} / ${Number((1 - bar).toFixed(3))} ≈ ${barNeed}. The rule of three (3 / (1 − bar) ≈ ${Math.round(3 / (1 - bar))}) also counts: anything within 25%. ${have >= barNeed ? `Your ${have} can show it, but only if almost nothing fails: every miss raises the size you need.` : `Your ${have} top out at about ${haveLo}% even with no misses, so this set can never show the bar. Grow it, or set the bar on the lower bound.`}` };
   return { title: 'Eval stats', intro: 'Four questions on whether an eval result is signal or noise. A calculator is fine.', questions: qs };
 }
 
