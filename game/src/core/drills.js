@@ -1,7 +1,8 @@
 // Five-minute drills between rounds (no UI, no Phaser). Each drill is four questions built from a seed, so the same
 // seed gives the same drill (tests, resume). Kinds:
 //   judge     - read a judge-vs-people table: agreement, Cohen's kappa, false-pass rate, can it gate releases
-//   stats     - eval noise: standard error of a pass-rate difference, significance, paired wins/losses, sample size
+//   stats     - eval noise: standard error of a pass-rate difference, significance, paired wins/losses, and either the
+//               sample size to see a change or the set size a clean sweep needs to show a ship bar
 //   injection - pick the control that actually stops untrusted text from steering tools
 //   framing   - pick the first question that diagnoses before it proposes
 // A question is {id, kind:'num'|'mc', prompt, unit?, tol?, answer (number or option index), options?, explain}.
@@ -51,6 +52,10 @@ export const seDiff = (p1, p2, n1, n2 = n1) => Math.sqrt(p1 * (1 - p1) / n1 + p2
 export const lehrN = (p, delta) => Math.ceil(16 * p * (1 - p) / (delta * delta));
 // Paired comparison on the same items: only the items where the two systems disagree carry information.
 export const pairedZ = (wins, losses) => (wins - losses) / Math.sqrt(wins + losses);
+// A clean sweep (n of n right) has a 95% Wilson lower bound of n / (n + 1.96²). The smallest set whose clean sweep
+// reaches a bar b (a share, e.g. 0.99) is n = 1.96² × b / (1 − b). Same rule as the eval card's barCheck.
+export const sweepLower = n => n / (n + 1.96 * 1.96);
+export const barSetSize = b => Math.ceil(1.96 * 1.96 * b / (1 - b));
 
 /* ---------- judge drill ---------- */
 // The three calls on a judge, indexed by judgeVerdict(). Kept about the same length so the right one can't be spotted by
@@ -66,12 +71,33 @@ function judgeTable(r) {
   }
   return { a: 70, b: 9, c: 6, d: 15, n: 100 };
 }
+// A judge with sensitivity s (passes what people pass) and false-pass rate f reports judged = p·s + (1 − p)·f on traffic
+// whose true pass share is p. Solving for p (the Rogan–Gladen correction): p = (judged − f) / (s − f).
+export const truePass = (judged, s, f) => (judged - f) / (s - f);
+// Live-traffic numbers for the corrected pass-rate question, which takes the false-pass question's slot; null for about
+// half of seeds, or when the table's judge is too weak for the correction to be stable. Always draws the same number of
+// values so later draws stay put.
+function liveJudge(r, t, s) {
+  const want = r() < 0.5, n = pick(r, [1000, 2000, 5000]), tries = Array.from({ length: 12 }, () => between(r, 0.55, 0.92));
+  const sens = t.a / (t.a + t.c), f = s.fpr;
+  if (!want || sens - f < 0.4) return null;
+  for (const pt of tries) {
+    const q = r1((pt * sens + (1 - pt) * f) * 100), p = r1(truePass(q / 100, sens, f) * 100);
+    // What a player gets with s and f rounded to two places must still count, and the raw judged share must not.
+    const pr = truePass(q / 100, r2(sens), r2(f)) * 100;
+    if (p > 0 && p < 100 && Math.abs(pr - p) <= 1 && Math.abs(q - p) >= 4) return { n, q, p, sens };
+  }
+  return null;
+}
 function judgeDrill(r, ctx) {
   const t = judgeTable(r), s = kappaStats(t), v = judgeVerdict(s.kappa, s.fpr);
   const feature = pick(r, ['refund replies', 'claim summaries', 'answers to members', 'contract clause tags', 'prior-auth notes', 'dispute letters']);
   const table = { cols: ['People: pass', 'People: fail'], rows: [['Judge: pass', t.a, t.b], ['Judge: fail', t.c, t.d]] };
   const lead = `Your team labeled ${t.n} ${feature} by hand, then ran the LLM judge on the same ${t.n}.`;
   const work = `Agreement = (${t.a} + ${t.d}) / ${t.n} = ${pct(s.po)}%. Chance agreement = (judge pass share × people pass share) + (judge fail share × people fail share) = (${t.a + t.b}/${t.n} × ${t.a + t.c}/${t.n}) + (${t.c + t.d}/${t.n} × ${t.b + t.d}/${t.n}) = ${r2(s.pe)}. Kappa = (${r2(s.po)} − ${r2(s.pe)}) / (1 − ${r2(s.pe)}) = ${r2(s.kappa)}.`;
+  // For about half of seeds the third slot asks for the live pass rate corrected for the judge's errors instead of the
+  // false-pass rate. Drawn after every other number, so the table, the feature and the other questions don't change.
+  const live = liveJudge(r, t, s);
   const qs = [
     { id: 'agree', kind: 'num', unit: '%', tol: 1, answer: pct(s.po), table, prompt: `${lead} What share of items do the judge and people agree on?`,
       explain: `(${t.a} both pass + ${t.d} both fail) / ${t.n} = ${pct(s.po)}%. Raw agreement looks good whenever most items pass, which is why you never stop here.` },
@@ -83,6 +109,9 @@ function judgeDrill(r, ctx) {
       options: GATE_OPTIONS.slice(), answer: v, verdict: v,
       explain: ['Kappa is strong (0.7+) and false passes are 10% or less, so it can gate, with a weekly human sample so you notice if it drifts.', 'Kappa is moderate or false passes sit between 10% and 25%. It saves time as a first pass, but people must check its passes where a miss is costly.', 'Kappa under 0.4 or false passes over 25% means the judge mostly agrees by chance or waves bad items through. Fix the rubric first.'][v] + ` Rule used here: gate at kappa ≥ 0.7 and false passes ≤ 10%; triage in between; not yet below kappa 0.4 or above 25% false passes.` },
   ];
+  if (live) qs[2] = { id: 'live', kind: 'num', unit: '%', tol: 2, answer: live.p, table,
+    prompt: `Same judge, now on live traffic: it passes ${live.q}% of this week's ${live.n.toLocaleString('en-US')} ${feature}. Using the table, what share would people pass? (Correct for what the judge misses and what it waves through.)`,
+    explain: `From the table: the judge passes ${t.a} of the ${t.a + t.c} items people pass (s = ${r2(live.sens)}) and ${t.b} of the ${t.b + t.d} people fail (false passes f = ${r2(s.fpr)}). Live, judged = p × s + (1 − p) × f, so p = (judged − f) / (s − f) = (${Number((live.q / 100).toFixed(3))} − ${r2(s.fpr)}) / (${r2(live.sens)} − ${r2(s.fpr)}) ≈ ${live.p}%. Anything within 2 points counts. ${live.p < live.q ? `The judge's ${live.q}% overstates quality by about ${r1(live.q - live.p)} points.` : `The judge's ${live.q}% understates quality by about ${r1(live.p - live.q)} points.`} Report the corrected number with the judge's error rates, not the raw pass rate.` };
   return { title: 'Judge trust', intro: 'Read the judge-vs-people table, then answer four questions. Type numbers; a calculator is fine.', questions: qs };
 }
 
@@ -99,6 +128,10 @@ function statsDrill(r) {
   const z = pairedZ(wins, losses);
   const base = pick(r, [0.7, 0.75, 0.8, 0.85, 0.9]), delta = pick(r, [0.03, 0.04, 0.05]);
   const need = lehrN(base, delta);
+  // The last slot is either sample size for a change (Lehr) or set size for a ship bar. Drawn after every other number,
+  // so the first three questions a seed gives don't change.
+  const barQ = r() < 0.5, bar = pick(r, [0.97, 0.98, 0.99, 0.995]), have = pick(r, [100, 150, 200, 300, 500]);
+  const barNeed = barSetSize(bar), barPct = r1(bar * 100), haveLo = Math.floor(sweepLower(have) * 1000) / 10;
   const qs = [
     { id: 'se', kind: 'num', unit: 'pts', tol: 0.5, answer: r1(se * 100), prompt: `Old prompt passes ${pct(p1)}% of ${n} eval items. New prompt passes ${pct(p2)}% of a fresh ${n}. What is the standard error of the difference, in percentage points?`,
       explain: `SE = √(p₁(1−p₁)/n + p₂(1−p₂)/n) = √(${r2(p1)}×${r2(1 - p1)}/${n} + ${r2(p2)}×${r2(1 - p2)}/${n}) = ${r1(se * 100)} points.` },
@@ -110,6 +143,9 @@ function statsDrill(r) {
     { id: 'n', kind: 'num', unit: 'items', tol: 0.25, rel: true, answer: need, prompt: `Your system passes about ${Math.round(base * 100)}%. The client wants to know about a ${Math.round(delta * 100)}-point change. Roughly how many items per version do you need (80% power, 95% level)?`,
       explain: `Rule of thumb (Lehr): n ≈ 16 × p(1−p) / Δ² = 16 × ${base} × ${r2(1 - base)} / ${delta}² ≈ ${need} per version. Anything within 25% counts. Small sets can't see small changes.` },
   ];
+  if (barQ) qs[3] = { id: 'bar', kind: 'num', unit: 'items', tol: 0.25, rel: true, answer: barNeed,
+    prompt: `The client ships only if accuracy is at least ${barPct}%, shown at the 95% level. Your labeled set has ${have} items. If every item passed, how many items would a set need, at least, for that clean sweep to show ${barPct}%?`,
+    explain: `With all n right, the 95% lower bound is about n / (n + 3.84), so n ≈ 3.84 × ${bar} / ${Number((1 - bar).toFixed(3))} ≈ ${barNeed}. The rule of three (3 / (1 − bar) ≈ ${Math.round(3 / (1 - bar))}) also counts: anything within 25%. ${have >= barNeed ? `Your ${have} can show it, but only if almost nothing fails: every miss raises the size you need.` : `Your ${have} top out at about ${haveLo}% even with no misses, so this set can never show the bar. Grow it, or set the bar on the lower bound.`}` };
   return { title: 'Eval stats', intro: 'Four questions on whether an eval result is signal or noise. A calculator is fine.', questions: qs };
 }
 

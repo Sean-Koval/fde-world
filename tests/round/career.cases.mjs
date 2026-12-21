@@ -1,6 +1,6 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
-import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
+import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, sweepLower, barSetSize, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
 import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies, bestPlay, seenBefore } from '../../game/src/core/progress.js';
 import IDX from '../../game/src/data/index.json';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
@@ -17,6 +17,25 @@ export async function run(assert) {
   eq(judgeVerdict(0.8, 0.05), 0, 'gate'); eq(judgeVerdict(0.55, 0.2), 1, 'triage'); eq(judgeVerdict(0.3, 0.05), 2, 'not yet: low kappa'); eq(judgeVerdict(0.8, 0.3), 2, 'not yet: false passes');
   near(seDiff(0.7, 0.75, 200), Math.sqrt(0.21 / 200 + 0.1875 / 200), 1e-12, 'SE diff');
   eq(lehrN(0.8, 0.05), 1024, 'Lehr n'); near(pairedZ(30, 12), 18 / Math.sqrt(42), 1e-12, 'paired z');
+  eq(barSetSize(0.99), 381, 'clean sweep needs 381 items to show 99%'); eq(barSetSize(0.97), 125, 'and 125 for 97%');
+  for (const b of [0.97, 0.98, 0.99, 0.995]) { const m = barSetSize(b); ok(sweepLower(m) >= b && sweepLower(m - 1) < b, `bar ${b}: ${m} is the smallest clean sweep that shows it`); }
+
+  /* stats drill: the last slot is sample size or ship-bar set size, about half each; rule of three also counts */
+  let barN = 0, fitN = 0, cantN = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const q = makeDrill('stats', seed).questions[3];
+    ok(q.id === 'n' || q.id === 'bar', `stats seed ${seed}: last question is n or bar`);
+    if (q.id !== 'bar') continue;
+    barN++;
+    const b = Number(q.prompt.match(/at least ([\d.]+)%/)[1]) / 100, have = Number(q.prompt.match(/has (\d+) items/)[1]);
+    eq(q.answer, barSetSize(b), `stats seed ${seed}: bar answer`);
+    ok(gradeAnswer(q, String(Math.round(3 / (1 - b)))).ok, `stats seed ${seed}: rule of three answer counts`);
+    ok(!gradeAnswer(q, String(have)).ok || have >= q.answer * 0.75, `stats seed ${seed}: the set's own size is not the answer`);
+    ok(!gradeAnswer(q, String(Math.round(1 / (1 - b)))).ok, `stats seed ${seed}: 1/(1-bar) is too small`);
+    if (have >= q.answer) { fitN++; ok(/can show it/.test(q.explain), `stats seed ${seed}: says the set can show it`); }
+    else { cantN++; ok(/can never show the bar/.test(q.explain), `stats seed ${seed}: says the set can never show it`); }
+  }
+  ok(barN > 120 && barN < 280, `ship-bar question in about half of stats drills (${barN}/400)`); ok(fitN > 10 && cantN > 10, `both outcomes appear (${fitN} fit, ${cantN} can't)`);
 
   /* drills: deterministic, well-formed, self-consistent */
   for (const kd of DRILL_KINDS) for (const seed of [1, 7, 42, 99991, 123456789, 4294967295]) {
@@ -35,6 +54,26 @@ export async function run(assert) {
   }
   ok(makeDrill('judge', 1).questions[1].answer !== makeDrill('judge', 2).questions[1].answer || makeDrill('judge', 1).questions[0].answer !== makeDrill('judge', 2).questions[0].answer, 'different seeds differ');
   eq(makeDrill('nope', 1), null, 'unknown kind');
+
+  /* judge drill: the third slot is the false-pass rate or, about half the time, the live pass rate corrected for the
+     judge's misses and false passes; two-decimal s and f still count, the raw judged share never does */
+  let liveN = 0, overN = 0, underN = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const d = makeDrill('judge', seed), q = d.questions[2];
+    ok(q.id === 'fpr' || q.id === 'live', `judge seed ${seed}: third question is fpr or live`);
+    if (q.id !== 'live') continue;
+    liveN++;
+    const T = q.table.rows, sens = T[0][1] / (T[0][1] + T[1][1]), f = T[0][2] / (T[0][2] + T[1][2]);
+    const judged = Number(q.prompt.match(/passes ([\d.]+)%/)[1]) / 100, two = x => Math.round(x * 100) / 100;
+    near(q.answer, (judged - f) / (sens - f) * 100, 0.06, `judge seed ${seed}: live answer is (judged - f) / (s - f)`);
+    ok(gradeAnswer(q, ((judged - two(f)) / (two(sens) - two(f)) * 100).toFixed(1)).ok, `judge seed ${seed}: two-decimal s and f count`);
+    ok(!gradeAnswer(q, String(judged * 100)).ok, `judge seed ${seed}: the judge's raw pass share is not the answer`);
+    ok(!gradeAnswer(q, String(Math.round((1 - f) * 1000) / 10)).ok || Math.abs((1 - f) * 100 - q.answer) < 2, `judge seed ${seed}: 1 - f is not the answer`);
+    if (q.answer < judged * 100) { overN++; ok(/overstates/.test(q.explain), `judge seed ${seed}: says the judge overstates`); }
+    else { underN++; ok(/understates/.test(q.explain), `judge seed ${seed}: says the judge understates`); }
+    ok(/false passes/.test(d.questions[3].prompt), `judge seed ${seed}: gate question still names the false-pass rate`);
+  }
+  ok(liveN > 120 && liveN < 280, `live pass-rate question in about half of judge drills (${liveN}/400)`); ok(overN > 10 && underN > 10, `judge overstates and understates both appear (${overN}/${underN})`);
   ok(INJECTION_BANK.length >= 8 && FRAMING_BANK.length >= 8, 'banks have enough items');
   for (const it of [...INJECTION_BANK, ...FRAMING_BANK]) ok(it.bad.length === 3 && !it.bad.includes(it.good), `bank item ${it.id} has 3 distinct wrong options`);
 
