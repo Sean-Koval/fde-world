@@ -4,7 +4,10 @@
 import { PALETTE as P } from './palette.js';
 import { drawText, textWidth, signLines } from '../world/pixelfont.js';
 import { makeCanvas, hashStr, hash2, mulberry32, hexToRgb } from '../world/util.js';
+import { ROOMS, VIEWS } from './rooms/index.js';
 
+// int_ props a company's room brings with it: { name: [w, h, draw(ctx, KIT)] }
+const ROOM_PROPS = Object.assign({}, ...Object.values(ROOMS).map(d => d.props || {}));
 export const T = 16, ROOM_W = 192, ROOM_H = 160;
 export const WALL_TOP = 40;            // floor starts here (back wall face is y 6..40)
 export const FRONT_Y = 144;            // front wall cap starts here
@@ -330,15 +333,15 @@ function chairsRow(c, d, b, l) {
 }
 
 export function ensureInteriorTextures(scene) {
-  for (const [name, [w, h, draw]] of Object.entries(PROPS)) {
+  for (const [name, [w, h, draw]] of Object.entries({ ...PROPS, ...ROOM_PROPS })) {
     const key = 'int_' + name;
     if (scene.textures.exists(key)) continue;
     const [cv, ctx] = makeCanvas(w, h);
-    draw(ctx);
+    draw(ctx, KIT);
     scene.textures.addCanvas(key, cv);
   }
 }
-export const PROP_NAMES = Object.keys(PROPS);
+export const PROP_NAMES = [...Object.keys(PROPS), ...Object.keys(ROOM_PROPS)];
 
 // ---------------------------------------------------------------- layouts per vertical
 // props: [name, x, y, depth?]  (x,y = bottom-centre; names without int_ come from the art atlas)
@@ -479,7 +482,13 @@ export const LAYOUTS = {
     ],
   },
 };
-export function layoutFor(vertical) { return LAYOUTS[vertical] || LAYOUTS['financial services']; }
+// Each company can have its own room (rooms/*.js, docs/BUILDINGS_PLAN.md): its look (walls, floor, wall decor, props,
+// layout) and its view (what the windows and the cutaway show). Anything a company doesn't set comes from its vertical.
+export const roomDef = (id) => (id && ROOMS[id]) || {};
+export const viewDef = (id) => (id && VIEWS[id]) || {};
+// the look a room borrows its patterns from (floor, wall, whiteboard, rug): the company's, else its vertical's
+const lookOf = (vertical, def) => def.look || (LAYOUTS[vertical] ? vertical : 'financial services');
+export function layoutFor(vertical, id) { return roomDef(id).layout || LAYOUTS[vertical] || LAYOUTS['financial services']; }
 
 // ---------------------------------------------------------------- sky / night
 export function skyColors(dark = 0) {
@@ -518,11 +527,12 @@ const WALLS = {
 };
 const RUGS = [[P.r1, P.r2, P.y1], [P.u1, P.u2, P.c3], [P.g1, P.g2, P.y2], [P.p0, P.p1, P.c3], [P.t0, P.t1, P.c3]];
 
-function drawFloor(ctx, vertical) {
+function drawFloor(ctx, vertical, own) {
   pixelFill(ctx, RX0, 0, FULL_W, ROOM_H, (x0, y) => {
     const x = x0 + PX;
     let c;
-    if (vertical === 'financial services') {
+    if (own) c = own(x, y, x0);
+    else if (vertical === 'financial services') {
       const lx = x & 15, ly = y & 15, odd = ((x >> 4) + (y >> 4)) & 1;
       c = odd ? P.c3 : P.c4;
       if (lx === 15 || ly === 15) c = P.c2;
@@ -591,12 +601,14 @@ function drawWhiteboard(ctx, wb, vertical) {
   R(ctx, INK, x + 4, y + h, w - 8, 2); R(ctx, P.s3, x + 5, y + h, w - 10, 1);
   R(ctx, P.r2, x + 7, y + h - 1, 3, 1); R(ctx, P.u2, x + 11, y + h - 1, 3, 1);
 }
-function drawWindow(ctx, x, y, kind, dark, seed, vertical) {
+function drawWindow(ctx, x, y, kind, dark, seed, vertical, view = {}, def = {}) {
   const tall = kind === 'tall';
   const w = tall ? 18 : 20, h = tall ? 26 : 15;
-  const frame = vertical === 'legal' ? P.w3 : P.s5, frameD = vertical === 'legal' ? P.w1 : P.s3;
+  const frame = def.windowFrame?.[0] || (vertical === 'legal' ? P.w3 : P.s5), frameD = def.windowFrame?.[1] || (vertical === 'legal' ? P.w1 : P.s3);
   R(ctx, INK, x, y, w, h); R(ctx, frame, x + 1, y + 1, w - 2, h - 2);
-  windowGlass(ctx, x + 2, y + 2, w - 4, h - 4, dark, seed);
+  // the glass shows the company's own view (views.js) where it has one, else the sky
+  if (view.window) { windowGlass(ctx, x + 2, y + 2, w - 4, h - 4, dark, seed); view.window(ctx, KIT, { x: x + 2, y: y + 2, w: w - 4, h: h - 4, dark, night: skyColors(dark).night > 0.45, seed, wx: x }); }
+  else windowGlass(ctx, x + 2, y + 2, w - 4, h - 4, dark, seed);
   R(ctx, frame, x + (w >> 1) - 1, y + 2, 1, h - 4); R(ctx, frameD, x + (w >> 1), y + 2, 1, h - 4);
   R(ctx, frame, x + 2, y + (h >> 1), w - 4, 1);
   R(ctx, frameD, x + 1, y + h - 2, w - 2, 1);
@@ -683,18 +695,20 @@ export function initialsOf(name) {
   return (words.slice(0, 2).map(w => w[0]).join('') || '?').toUpperCase();
 }
 
-export function drawRoom(vertical, opts = {}) {
+export function drawRoom(vertical0, opts = {}) {
   const { id = 'x', name = '', dark = 0 } = opts;
-  const L = layoutFor(vertical), W = WALLS[vertical] || WALLS['financial services'];
+  const def = roomDef(id), view = viewDef(id), vertical = lookOf(vertical0, def);
+  const L = layoutFor(vertical0, id), W = { ...(WALLS[vertical] || WALLS['financial services']), ...(def.walls || {}) };
   const h = hashStr(String(id));
   const [cv, ctx] = makeCanvas(FULL_W, ROOM_H);
   // draw in room coordinates: x runs RX0..RX1, the core is 0..ROOM_W
   ctx.translate(WING, 0); ctx.__ox = WING;
   const IN0 = RX0 + SIDE, IN1 = RX1 - SIDE, INW = IN1 - IN0;
-  drawFloor(ctx, vertical);
+  drawFloor(ctx, vertical, def.floor);
   // rugs
   const rug = RUGS[h % RUGS.length];
-  if (vertical === 'legal') drawRug(ctx, 46, 66, 100, 50, [P.r1, P.r2, P.y1]);
+  if (def.rugs) for (const [x, y, w, hh, cols] of def.rugs) drawRug(ctx, x, y, w, hh, cols || rug);
+  else if (vertical === 'legal') drawRug(ctx, 46, 66, 100, 50, [P.r1, P.r2, P.y1]);
   else if (vertical === 'financial services') drawRug(ctx, 104, 90, 62, 22, rug);
   else if (vertical === 'insurance') drawRug(ctx, 84, 104, 40, 26, rug);
   else drawRug(ctx, 130, 108, 44, 18, [P.t1, P.t2, P.s5]);
@@ -740,16 +754,18 @@ export function drawRoom(vertical, opts = {}) {
 
   // wall decor
   const wingWin = L.wingWindows || [[-74, 22], [-38, 22], [212, 22], [248, 22]];
-  [...(L.windows || []), ...wingWin].forEach(([x, , kind], i) => drawWindow(ctx, x, kind === 'tall' ? 8 : 9, kind, dark, h + i * 17, vertical));
-  if (vertical === 'financial services') drawVault(ctx, 150, 22);
+  [...(L.windows || []), ...wingWin].forEach(([x, , kind], i) => drawWindow(ctx, x, kind === 'tall' ? 8 : 9, kind, dark, h + i * 17, vertical, view, def));
+  if (def.vault ?? (vertical0 === 'financial services' && !def.layout)) drawVault(ctx, 150, 22);
   if (L.cabinet) drawCabinet(ctx, L.cabinet.x, L.cabinet.y);
   if (L.clock) drawClock(ctx, L.clock.x, L.clock.y);
   if (L.certs) L.certs.forEach(([x, y], k) => drawCert(ctx, x, y, k));
   for (const [x, y] of L.wingCerts || []) drawCert(ctx, x, y, 1);
   if (L.sanitizer) { const { x, y } = L.sanitizer; R(ctx, SH, x + 1, y + 8, 5, 1); box(ctx, x, y, 6, 8, P.s5, P.white, P.s4); R(ctx, P.t2, x + 1, y + 3, 4, 2); R(ctx, P.s1, x + 2, y + 8, 2, 1); }
-  drawWhiteboard(ctx, L.whiteboard, vertical);
+  if (def.whiteboard) def.whiteboard(ctx, KIT, L.whiteboard); else drawWhiteboard(ctx, L.whiteboard, vertical);
   const init = initialsOf(name);
-  drawLogo(ctx, L.logo, vertical, init, (vertical === 'financial services' || vertical === 'insurance') ? 'banner' : 'plaque');
+  drawLogo(ctx, L.logo, vertical0, init, def.logo || ((vertical === 'financial services' || vertical === 'insurance') ? 'banner' : 'plaque'));
+  // the company's own things on the walls and floor (baked into the room, under the furniture)
+  if (def.decor) def.decor(ctx, KIT, { id, name, dark, night: skyColors(dark).night > 0.45, initials: init });
 
   // back wall cap
   R(ctx, CAP, RX0, 0, FULL_W, 6); R(ctx, INK, RX0, 0, FULL_W, 1); R(ctx, CAP_EDGE, IN0 - 1, 5, INW + 2, 1);
@@ -759,7 +775,7 @@ export function drawRoom(vertical, opts = {}) {
   R(ctx, INK, RX0, 0, 1, ROOM_H); R(ctx, INK, RX1 - 1, 0, 1, ROOM_H);
   // front wall: cap, then the building's front face, with the door in the middle
   const fx0 = DOOR_X0, fx1 = DOOR_X1;
-  const face = FACADE[vertical] || FACADE['financial services'];
+  const face = { ...(FACADE[vertical] || FACADE['financial services']), ...(view.facade || {}) };
   for (const [x0, x1] of [[RX0, fx0], [fx1, RX1]]) {
     R(ctx, CAP_EDGE, x0, FRONT_Y, x1 - x0, 1); R(ctx, CAP, x0, FRONT_Y + 1, x1 - x0, 6); R(ctx, INK, x0, FRONT_Y + 7, x1 - x0, 1);
     facadeFill(ctx, face, x0, FRONT_Y + 8, x1 - x0, ROOM_H - FRONT_Y - 8);
@@ -800,11 +816,12 @@ function facadeFill(ctx, f, x0, y0, w, h) {
 
 // Exterior canvas covers [EX0, EX0+EXW) x [EY0, EY0+EXH) in room coordinates, with a hole where the room is.
 export const EX0 = RX0 - 208, EY0 = -160, EXW = FULL_W + 416, EXH = 440;
-export function drawExterior(vertical, opts = {}) {
+export function drawExterior(vertical0, opts = {}) {
   const { id = 'x', name = '', dark = 0 } = opts;
+  const view = viewDef(id), vertical = lookOf(vertical0, roomDef(id));
   const h = hashStr(String(id) + 'ext'), rnd = mulberry32(h);
-  const f = FACADE[vertical] || FACADE['financial services'];
-  const acc = VERT[vertical] || VERT['financial services'];
+  const f = { ...(FACADE[vertical] || FACADE['financial services']), ...(view.facade || {}) };
+  const acc = VERT[vertical0] || view.accent || VERT['financial services'];
   const s = skyColors(dark), night = s.night > 0.45;
   const [cv, ctx] = makeCanvas(EXW, EXH);
   const X = (x) => x - EX0, Y = (y) => y - EY0;
@@ -826,9 +843,11 @@ export function drawExterior(vertical, opts = {}) {
       R(ctx, P.white, X(cx), Y(cy), w, 3); R(ctx, P.white, X(cx + 4), Y(cy - 2), w - 10, 2); R(ctx, mix(P.white, P.u4, 0.5), X(cx + 1), Y(cy + 3), w - 2, 1);
     }
   }
-  // distant skyline
+  // what lies beyond: the company's own backdrop (views.js), else a distant skyline
+  const env = { X, Y, EX0, EY0, EXW, EXH, RX0, RX1, ROOM_W, ROOM_H, FULL_W, hz: 92, roofY, dark, night, sky: s, rnd, id, name };
   const far = mix(s.mid, P.s1, 0.45), farD = mix(far, INK, 0.2);
-  for (let x = EX0; x < EX0 + EXW;) {
+  if (view.backdrop) view.backdrop(ctx, KIT, env);
+  else for (let x = EX0; x < EX0 + EXW;) {
     const w = 14 + ((rnd() * 22) | 0), top = roofY - 8 - ((rnd() * 46) | 0);
     R(ctx, farD, X(x), Y(top), w, skyBot - top); R(ctx, far, X(x + 1), Y(top + 1), w - 2, skyBot - top);
     for (let wy = top + 4; wy < roofY; wy += 5) for (let wx = x + 3; wx < x + w - 3; wx += 4) {
@@ -841,7 +860,8 @@ export function drawExterior(vertical, opts = {}) {
   // The lawn runs back to a low tree line on the horizon; trees and bushes are sprites placed by the Office scene.
   const lawnA = night ? mix(P.g1, P.u0, 0.45) : P.g2, lawnB = night ? mix(P.g1, P.u0, 0.6) : mix(P.g2, P.g1, 0.45);
   const treeLine = night ? mix(P.g0, P.u0, 0.5) : mix(P.g1, s.mid, 0.25), treeLineD = mix(treeLine, INK, 0.25);
-  for (const [x0, x1] of [[EX0, RX0], [RX1, EX0 + EXW]]) {
+  if (view.grounds) view.grounds(ctx, KIT, env);
+  else for (const [x0, x1] of [[EX0, RX0], [RX1, EX0 + EXW]]) {
     // a soft tree line along the horizon
     for (let x = x0; x < x1; x += 3) {
       const th = 5 + ((hash2(x, 3) % 7) | 0);
@@ -920,7 +940,7 @@ export function drawExterior(vertical, opts = {}) {
   // little logo square in the vertical colour
   const lx = px + 5, ly = py + ((ph - 9) >> 1);
   R(ctx, INK, X(lx), Y(ly), 9, 9); R(ctx, acc, X(lx + 1), Y(ly + 1), 7, 7); R(ctx, mix(acc, P.white, 0.4), X(lx + 1), Y(ly + 1), 7, 1);
-  markIn(ctx, vertical, X(lx + 1), Y(ly + 1));
+  if (view.mark) view.mark(ctx, KIT, X(lx + 1), Y(ly + 1)); else markIn(ctx, vertical, X(lx + 1), Y(ly + 1));
   const light = f.plate === P.white || f.plate === P.s5;
   const txt = light ? P.t0 : (night ? P.y3 : P.c4);
   lines.forEach((l, i) => drawText(ctx, l, X(px + 5 + logoW + ((tw - textWidth(l)) >> 1)), Y(py + (lines.length > 1 ? 4 + i * 7 : 5)), txt));
@@ -955,10 +975,13 @@ export function drawExterior(vertical, opts = {}) {
   // night: warm light spilling out of the doorway
   if (night) { ctx.fillStyle = 'rgba(251,233,166,0.18)'; ctx.fillRect(X(dx - 1), Y(sw0 + 4), 24, 8); }
 
+  if (view.front) view.front(ctx, KIT, env);
   // punch the hole for the room
   ctx.clearRect(X(RX0), Y(0), FULL_W, ROOM_H);
   return cv;
 }
+// What the rooms and views modules draw with (rooms/*.js).
+export const KIT = { P, INK, SH, SH2, R, box, frameRect, shadow, disc, mix, pixelFill, drawText, textWidth, hash2, mulberry32, hashStr, skyColors, windowGlass, facadeFill: (ctx, f, x, y, w, h) => facadeFill(ctx, f, x, y, w, h), drawRug, makeCanvas };
 function hexA(hex, a) { const [r, g, b] = hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; }
 // a tiny symbol per vertical in a 7x7 square
 function markIn(ctx, vertical, x, y) {

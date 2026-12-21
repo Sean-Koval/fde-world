@@ -1,15 +1,17 @@
 // Office walking test: in each office layout, people who walk in or out go round the furniture, and a quick
 // leave -> arrive (or arrive -> leave -> arrive) ends with the person visible at their spot, not stuck in a desk.
-//   node tests/world/officewalk.mjs [--no-build]
+//   node tests/world/officewalk.mjs [--no-build] [--dist=DIR] [--all | --only=id,id]
+// Default: the five city verticals' first offices plus every company with a room of its own (rooms/*.js).
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const DIST = path.join(ROOT, 'game/dist/index.html');
-if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
+const DIST_DIR = path.resolve(arg('dist', path.join(ROOT, 'game/dist'))), DIST = path.join(DIST_DIR, 'index.html');
+if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -17,7 +19,11 @@ let failed = false;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
 const errors = [];
 
-const OFFICES = [['fs-onboard-01', 'financial services'], ['hc-refill-01', 'healthcare'], ['ins-claims-00', 'insurance'], ['legal-nda-01', 'legal'], ['gov-records-01', 'public sector']];
+const INDEX = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8')).scenarios;
+const { ROOMS } = await import('../../game/src/art/rooms/index.js');
+const ONLY = arg('only', '') ? arg('only', '').split(',') : null;
+const base = ['fs-onboard-01', 'hc-refill-01', 'ins-claims-00', 'legal-nda-01', 'gov-records-01'];
+const OFFICES = INDEX.filter(s => ONLY ? ONLY.includes(s.id) : process.argv.includes('--all') || base.includes(s.id) || ROOMS[s.id]).map(s => [s.id, s.vertical]);
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage();
