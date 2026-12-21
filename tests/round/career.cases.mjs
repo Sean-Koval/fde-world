@@ -54,6 +54,26 @@ export async function run(assert) {
   }
   ok(makeDrill('judge', 1).questions[1].answer !== makeDrill('judge', 2).questions[1].answer || makeDrill('judge', 1).questions[0].answer !== makeDrill('judge', 2).questions[0].answer, 'different seeds differ');
   eq(makeDrill('nope', 1), null, 'unknown kind');
+
+  /* judge drill: the third slot is the false-pass rate or, about half the time, the live pass rate corrected for the
+     judge's misses and false passes; two-decimal s and f still count, the raw judged share never does */
+  let liveN = 0, overN = 0, underN = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const d = makeDrill('judge', seed), q = d.questions[2];
+    ok(q.id === 'fpr' || q.id === 'live', `judge seed ${seed}: third question is fpr or live`);
+    if (q.id !== 'live') continue;
+    liveN++;
+    const T = q.table.rows, sens = T[0][1] / (T[0][1] + T[1][1]), f = T[0][2] / (T[0][2] + T[1][2]);
+    const judged = Number(q.prompt.match(/passes ([\d.]+)%/)[1]) / 100, two = x => Math.round(x * 100) / 100;
+    near(q.answer, (judged - f) / (sens - f) * 100, 0.06, `judge seed ${seed}: live answer is (judged - f) / (s - f)`);
+    ok(gradeAnswer(q, ((judged - two(f)) / (two(sens) - two(f)) * 100).toFixed(1)).ok, `judge seed ${seed}: two-decimal s and f count`);
+    ok(!gradeAnswer(q, String(judged * 100)).ok, `judge seed ${seed}: the judge's raw pass share is not the answer`);
+    ok(!gradeAnswer(q, String(Math.round((1 - f) * 1000) / 10)).ok || Math.abs((1 - f) * 100 - q.answer) < 2, `judge seed ${seed}: 1 - f is not the answer`);
+    if (q.answer < judged * 100) { overN++; ok(/overstates/.test(q.explain), `judge seed ${seed}: says the judge overstates`); }
+    else { underN++; ok(/understates/.test(q.explain), `judge seed ${seed}: says the judge understates`); }
+    ok(/false passes/.test(d.questions[3].prompt), `judge seed ${seed}: gate question still names the false-pass rate`);
+  }
+  ok(liveN > 120 && liveN < 280, `live pass-rate question in about half of judge drills (${liveN}/400)`); ok(overN > 10 && underN > 10, `judge overstates and understates both appear (${overN}/${underN})`);
   ok(INJECTION_BANK.length >= 8 && FRAMING_BANK.length >= 8, 'banks have enough items');
   for (const it of [...INJECTION_BANK, ...FRAMING_BANK]) ok(it.bad.length === 3 && !it.bad.includes(it.good), `bank item ${it.id} has 3 distinct wrong options`);
 
