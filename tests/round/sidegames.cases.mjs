@@ -26,6 +26,19 @@ export async function run(assert) {
   for (let seed = 1; seed <= 400; seed++) {
     const c = napkinCase(seed), b = BRIEFS.find(x => x.id === c.id); seen.add(c.id);
     modes.add(c.mode);
+    ok(c.q && typeof c.per === 'string', `${c.id}: the card carries its question`);
+    if (c.mode === 'latency') {
+      ok(b.latency > 0, `${c.id}: latency cards only for briefs a person waits on`);
+      ok(c.ms === b.llm.ms && c.target === b.latency && [2, 3].includes(c.calls), `${c.id}: the card uses the brief's model p95 and target`);
+      ok(c.wait === c.look + c.calls * c.ms, `${c.id}: the wait is the look-up plus every call in a row`);
+      ok(c.options[c.answer] === (c.wait / 1000).toFixed(1) + ' s', `${c.id}: the answer is the right wait`);
+      ok(c.options.length >= 3 && new Set(c.options).size === c.options.length, `${c.id}: three or four different waits`);
+      ok(c.whys.every((w, i) => i === c.answer || /one model call|leaves out the look-up|before every call/.test(w)), `${c.id}: every wrong wait says which slip it is`);
+      ok(c.steps.length === 3 && c.steps.every(s => s.length < 100), `${c.id}: the working is three short lines`);
+      ok(c.miss === c.wait > c.target && (c.miss ? /misses/ : /fits/).test(c.steps[1]), `${c.id}: says whether it meets the target`);
+      ok(JSON.stringify(napkinCase(seed)) === JSON.stringify(c), `${c.id}: the same seed gives the same card`);
+      continue;
+    }
     if (c.mode === 'tokens') {
       ok(Math.abs(c.cents - b.llm.cost) / b.llm.cost < 0.1, `${c.id}: tokens price a request near the brief's model call (${c.cents} vs ${b.llm.cost} cents)`);
       ok(Math.abs(c.cents - (c.tin * c.price.in + c.tout * c.price.out) / 1e4) < 0.001, `${c.id}: cents a request follow from the tokens`);
@@ -37,7 +50,9 @@ export async function run(assert) {
     ok(c.whys.every((w, i) => i === c.answer || (c.mode === 'tokens' ? /output tokens|thousand|one day|a year/i : /ten times|one day|a year/i).test(w)), `${c.id}: every wrong bill says which slip it is`);
     ok(c.steps.length === 3 && c.steps.every(s => s.length < 100), `${c.id}: the working is three short lines`);
   }
-  ok(modes.has('cents') && modes.has('tokens'), 'the board gives both cents-a-request and token cards');
+  ok(modes.has('cents') && modes.has('tokens') && modes.has('latency'), 'the board gives cents-a-request, token and latency cards');
+  let latN = 0; for (let seed = 1; seed <= 3000; seed++) if (napkinCase(seed).mode === 'latency') latN++;
+  ok(latN > 300 && latN < 1000, `latency cards are a share, not most (${latN} of 3000)`);
   ok(seen.size === BRIEFS.length, `the board draws on every brief over time (${seen.size} of ${BRIEFS.length})`);
   return n;
 }

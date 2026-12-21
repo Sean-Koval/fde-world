@@ -80,7 +80,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   check(await waitSheet('Napkin math') === 'Napkin math', 'the board opens');
   const nb = await page.evaluate(() => ({ t: document.querySelector('#round .rd-sheet')?.textContent || '', n: document.querySelectorAll('#round [data-np]').length }));
-  check(nb.n >= 3 && /a day|a month/.test(nb.t) && /cents a request|per million tokens/.test(nb.t) && /30 days/.test(nb.t), `it gives a volume, a price and ${nb.n} bills to pick from`);
+  check(nb.n >= 3 && ((/a day|a month/.test(nb.t) && /cents a request|per million tokens/.test(nb.t) && /30 days/.test(nb.t)) || (/model calls, one after another/.test(nb.t) && /at p95/.test(nb.t))),
+    `it gives a volume and a price (or the steps and their p95) and ${nb.n} answers to pick from`);
   await page.evaluate(() => document.querySelector('#round [data-np="0"]').click()); await sleep(250);
   const nw = await page.evaluate(() => ({ steps: document.querySelectorAll('#round .wk-nwork li').length, ok: document.querySelectorAll('#round .wk-nopt.ok').length, next: !!document.querySelector('#round [data-nnext]') }));
   check(nw.steps === 3 && nw.ok === 1 && nw.next, 'after a pick it shows the right bill and the working, and offers another brief');

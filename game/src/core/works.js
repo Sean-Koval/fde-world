@@ -474,7 +474,7 @@ export function newSeed() { return ((Date.now() ^ (Math.random() * 4294967296)) 
 // give the price per request in cents; the rest give tokens per request and a price per million tokens, the way a
 // customer's bill is really worked out. The wrong bills are the usual slips: a factor of ten either way (cents), leaving
 // out the output tokens or reading the price per thousand tokens (tokens), and the bill for one day (or a year) instead
-// of a month. A month is 30 days. The token prices are made up for practice, not any vendor's list. Nothing is saved.
+// of a month. A month is 30 days. For briefs a person waits on, some cards ask the wait at p95 instead (napkinLatency). The token prices are made up for practice, not any vendor's list. Nothing is saved.
 const usd = (x) => '$' + Math.round(x).toLocaleString('en-US');
 const num = (x) => x.toLocaleString('en-US');
 export const NAPKIN_PRICE = { in: 3, out: 15 };   // dollars per million tokens, input and output (practice figures)
@@ -485,9 +485,37 @@ function napkinTokens(r, cents) {
   const tin = Math.max(500, Math.round((cents * 1e4 - tout * NAPKIN_PRICE.out) / NAPKIN_PRICE.in / 100) * 100);
   return { tin, tout, cents: Number(((tin * NAPKIN_PRICE.in + tout * NAPKIN_PRICE.out) / 1e4).toFixed(3)) };
 }
+// A latency card: a brief a person waits on, a look-up and two or three model calls in a row. Pick the wait at p95.
+// The wrong waits are the usual slips: counting one model call (as if the calls ran side by side), leaving out the
+// look-up, and running the look-up before every call. Adding each step's p95 is the napkin way: a little high, never low.
+const secs = (ms) => (ms / 1000).toFixed(1) + ' s';
+function napkinLatency(r, b) {
+  const look = [150, 200, 250, 300][Math.floor(r() * 4)], k = r() < 0.5 ? 2 : 3, m = b.llm.ms, total = look + k * m, T = b.latency;
+  const slips = [
+    { v: look + m, why: `That counts one model call. Each call waits for the one before, so all ${k} add up.` },
+    { v: k * m, why: 'That leaves out the look-up. The person waits on every step, so it counts too.' },
+    { v: k * (look + m), why: 'That runs the look-up before every call. It runs once, at the start.' },
+  ];
+  const right = secs(total), seen = new Set([right]);
+  const wrong = slips.map(x => ({ why: x.why, o: secs(x.v) })).filter(x => !seen.has(x.o) && seen.add(x.o));
+  const all = [{ o: right, ok: true, why: 'Right.' }, ...wrong], opts = shuffleN(r, all.length).map(i => all[i]);
+  const gap = Math.abs(total - T), miss = total > T;
+  const steps = [
+    `${look} ms look-up + ${k} × ${num(m)} ms model calls = ${num(total)} ms, about ${right}`,
+    miss ? `The target is ${secs(T)} at p95, so this misses by about ${secs(gap)}.` : `The target is ${secs(T)} at p95, so this fits with ${secs(gap)} to spare.`,
+    miss ? 'To cut it: run calls that don\'t need each other side by side, or a faster model for easy steps.' : 'Adding each step\'s p95 is a safe napkin guess: the real total is a little lower.',
+  ];
+  const cache = b.cacheHit ? `Repeats the cache answers (${Math.round(b.cacheHit * 100)}%) come back in a few milliseconds and skip all of it.` : '';
+  return { id: b.id, company: b.company, title: b.title, mode: 'latency', look, calls: k, ms: m, target: T, wait: total, miss,
+    q: 'About how long does a person wait for an answer, at p95?', per: '',
+    options: opts.map(o => o.o), whys: opts.map(o => o.why), answer: opts.findIndex(o => o.ok), steps, cache };
+}
 export function napkinCase(seed) {
   const r = rng(seed), list = BRIEFS.filter(b => b.napkin), b = list[Math.floor(r() * list.length)];
-  const tokens = r() < 0.5, tk = tokens ? napkinTokens(r, b.llm.cost) : null;
+  // About a third each: cents a request, tokens at a price per million, and (for briefs a person waits on) latency.
+  const kind = r();
+  if (kind >= 2 / 3 && b.latency) return napkinLatency(r, b);
+  const tokens = kind >= 1 / 3, tk = tokens ? napkinTokens(r, b.llm.cost) : null;
   const cents = tk ? tk.cents : b.llm.cost, perMonth = b.napkin.per === 'day' ? b.napkin.n * 30 : b.napkin.n, bill = perMonth * cents / 100;
   const period = b.napkin.per === 'day' ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill * 12, why: 'That is a year of bills. The invoices are already counted per month.' };
   const slips = tk ? [
@@ -517,6 +545,7 @@ export function napkinCase(seed) {
   ];
   const cache = b.cacheHit ? `If the cache answers the ${Math.round(b.cacheHit * 100)}% that are repeats, about ${usd(niceDollars(bill * (1 - b.cacheHit)))}.` : '';
   return { id: b.id, company: b.company, title: b.title, vol, cents, mode: tk ? 'tokens' : 'cents', ...(tk ? { tin: tk.tin, tout: tk.tout, price: { ...NAPKIN_PRICE } } : {}),
+    q: 'About what is the monthly bill for the model calls?', per: ' a month',
     options: opts.map(o => usd(o.v)), whys: opts.map(o => o.why), answer: opts.findIndex(o => o.ok), bill: right, steps, cache };
 }
 function shuffleN(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
