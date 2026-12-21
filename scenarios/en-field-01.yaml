@@ -422,6 +422,35 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Absolutely, the model reads valley notes the same way, so add them all now.
       why: Caves on the assumption the model reads every district alike.
+  bad_news:
+    from: ben
+    text: 'Bad news on timing. Security cleared the findings and notes, but the photo copies need their own storage request,
+      and storage only approves new space at its monthly capacity meeting, which we just missed. The photos arrive four weeks
+      after the notes. The inspection notes and condition codes are ready now.'
+    cause: copying the photos needs a storage request, and storage approves new space only at its monthly capacity meeting,
+      which was just missed
+    good_note: Gail, the inspection photos arrive four weeks after the notes. Copying them needs a storage request, and storage
+      only approves new space at its monthly capacity meeting, which we just missed. Two options. First, we start now on the
+      notes and condition codes, so dangerous findings in the fire district backlog can move up to Priya's engineers sooner,
+      but damage that shows only in photos waits four more weeks, and nothing is ever lowered without an engineer. Second,
+      we wait and test notes and photos together, which gives one cleaner check for the audit but leaves the 9,400 backlog
+      in today's order for four more weeks. I suggest the first. Can you approve it by Friday? I'll put Ben's request on
+      the next capacity meeting today.
+    slip_re: \b(four|4) (more |extra )?weeks?|\b(a|one|1) (more |extra )?month\b
+    cause_re: storage (request|team|space)|capacity (meeting|review)|photo copies|copy(ing)? (the )?photos|missed (the )?(monthly
+      )?meeting
+    blame_re: (ben|storage|the storage team|security|the data team)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)\w*|because of ben\b
+    weak_answers:
+    - text: Gail, all good here. The triage work is moving along and we're on track for the audit.
+      why: Hides the slip. Gail finds out from the commission.
+    - text: Gail, the storage team is holding us up on the photos, so we're four weeks late. Their mistake, not ours.
+      why: Blames people and offers no options or decision.
+    - text: Gail, the photos might slip a bit. Hopefully it's a minor bump and we catch up before the audit.
+      why: Softens it with no date and no options.
+    - text: Gail, the photos arrive four weeks late because they need a storage request at the monthly capacity meeting.
+        We'll wait for them.
+      why: Gives the date and cause, but one path and nothing for Gail to decide.
   delivery:
     sponsor:
       holder: gail
