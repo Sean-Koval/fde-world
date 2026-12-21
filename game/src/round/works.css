@@ -104,7 +104,7 @@
 }
 
 /* napkin-math board */
-.rd .wk-napkin { background: #fffdf6; }
+
 .rd .wk-napkin.ok { border-color: rgba(120,200,140,.6); } .rd .wk-napkin.no { border-color: rgba(232,110,90,.6); }
 .rd .wk-nfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
 .rd .wk-nfacts > div { border: 2px dashed var(--line); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
