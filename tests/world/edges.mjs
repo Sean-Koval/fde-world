@@ -71,10 +71,17 @@ async function cross(w, fromEnd, toEnd) {
   check(pos >= toEnd.span[0] - 0.6 && pos <= toEnd.span[1] + 1.6, `${w.id}: on its path, on the ${toEnd.side} edge's ${toEnd.span.join('-')} (${pos.toFixed(1)})`);
   // and you walk straight on in: nothing stands in your way for the first few tiles (once the scene takes keys)
   await sleep(1400);
+  // Walk for 1.5 s of the game's own clock, not the wall clock: the game caps each frame's step, so on a slow software
+  // renderer a heavy map (the Spire with its forest) runs fewer game seconds per real second and walks less per real
+  // second, though nothing is in the way.
   const k = KEY[BACK[toEnd.side]], p0 = await where();
-  await page.keyboard.down(k); await sleep(1500); await page.keyboard.up(k);
+  const clock = () => page.evaluate(() => (window.__world.mode === 'zone' ? window.__world.zone : window.__world.city)?.time.now ?? 0);
+  const c0 = await clock();
+  await page.keyboard.down(k);
+  for (let t = 0; t < 8000; t += 50) { await sleep(50); if (await clock() - c0 >= 1500) break; }
+  await page.keyboard.up(k);
   const p1 = await where(), went = Math.hypot(p1.x - p0.x, p1.y - p0.y) / T;
-  check(p1.map === toEnd.map && went >= 4, `${w.id}: walking straight on into ${toEnd.map}, nothing blocks you (${went.toFixed(1)} tiles in 1.5 s, from ${(p0.x / T).toFixed(1)},${(p0.y / T).toFixed(1)} to ${(p1.x / T).toFixed(1)},${(p1.y / T).toFixed(1)})`);
+  check(p1.map === toEnd.map && went >= 4, `${w.id}: walking straight on into ${toEnd.map}, nothing blocks you (${went.toFixed(1)} tiles in 1.5 s of game time, from ${(p0.x / T).toFixed(1)},${(p0.y / T).toFixed(1)} to ${(p1.x / T).toFixed(1)},${(p1.y / T).toFixed(1)})`);
   await standAt(Math.floor(p0.x / T), Math.floor(p0.y / T)); // back where you came in, for the way back
   await sleep(1300); // the edge cools down after you arrive
 }
