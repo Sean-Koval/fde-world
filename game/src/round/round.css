@@ -158,7 +158,7 @@
 .rd .shapes button b { font-family: var(--pixel); font-size: 11px; display: block; }
 .rd .shapes button span { font-size: 12px; color: var(--ink2-dim); }
 .rd .shapes button.on { outline: 3px solid var(--orange); background: #fff1d6; }
-.rd .memo { background: #fff; border: 2px solid var(--line); padding: 8px 10px; margin: 8px 0; box-shadow: 2px 3px 0 #0002; }
+.rd .memo { background: #fff; color: var(--ink2); border: 2px solid var(--line); padding: 8px 10px; margin: 8px 0; box-shadow: 2px 3px 0 #0002; }
 .rd .memo .from { font-family: var(--pixel); font-size: 10px; color: var(--blue); }
 .rd .price { font-size: 12px; background: #00000010; padding: 6px 8px; margin-top: 10px; }
 

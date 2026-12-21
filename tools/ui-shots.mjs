@@ -17,6 +17,7 @@ mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(path.join(DIST_DIR, 'index.html'))) { console.error('no build'); process.exit(1); }
 const URL = pathToFileURL(path.join(DIST_DIR, 'index.html')).href;
+const PLAY = arg('play', 'strong'); // which sample fills the cards: strong or weak (weak gets the second draft)
 const ID = arg('id', 'fs-onboard-01'); // the company to play
 const SIZES = {
   desk: { width: 1280, height: 800 },
@@ -35,7 +36,7 @@ async function tour(browser, size) {
   page.on('pageerror', e => errors.push(`[${size}] ${e.message}`));
   await page.evaluateOnNewDocument(() => {
     if (!sessionStorage.getItem('__init')) { sessionStorage.setItem('__init', '1'); localStorage.clear();
-      localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: false, testing: true, curveT2: true })); }
+      localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: false, testing: true, curveT2: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); }
   });
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__round && window.__bus && window.__world && window.__world.hud, { timeout: 30000 });
@@ -65,7 +66,7 @@ async function tour(browser, size) {
   await ev(() => window.__bus.emit('hud:career', { tab: 'overview' })); await shot('career'); await ev(() => window.__round.closeSheet());
   await ev(() => window.__bus.emit('hud:career', { tab: 'wardrobe' })); await shot('wardrobe'); await ev(() => window.__round.closeSheet());
 
-  await ev(() => window.__bus.emit('world:enter', { scenarioId: ID })); await waitScr('brief'); await sleep(800);
+  await ev(id => window.__bus.emit('world:enter', { scenarioId: id }), ID); await waitScr('brief'); await sleep(800);
   await shot('brief');
   await dock(0); await waitScr('discovery'); await sleep(400); await shot('discovery-pick');
   const sc = await ev(() => { const s = window.__round.sc; return { cast: s.cast.map(c => c.id), facts: s.facts.filter(f => f.hint_q).map(f => [f.holder, f.hint_q]) }; });
@@ -74,13 +75,13 @@ async function tour(browser, size) {
   await ev(() => window.__round.notebook()); await shot('notebook'); await ev(() => window.__round.closeSheet());
   await ev(() => window.__round.menu()); await shot('round-menu'); await ev(() => window.__round.closeSheet());
   for (let i = 0; i < 3 && !(await ev(() => window.__round.R.scr === 'framing')); i++) { await dock(0); await sleep(300); }
-  await waitScr('framing'); await click('#round [data-fill="strong"]'); await sleep(200); await shot('problem');
+  await waitScr('framing'); await click(`#round [data-fill="${PLAY}"]`); await sleep(200); await shot('problem');
   await dock(0); await sleep(900); await shot('react-problem');
-  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack();
+  await waitScr('plan'); await ack(); await click(`#round [data-fill="${PLAY}"]`); await sleep(1600); await shot('curveball'); await ack();
   await shot('plan');
   await dock(0); await sleep(500);
   if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('#pushSend'); }
-  await waitScr('design'); await ack(); await click('#round [data-fill="strong"]'); await sleep(300); await ack(); await shot('design');
+  await waitScr('design'); await ack(); await click(`#round [data-fill="${PLAY}"]`); await sleep(300); await ack(); await shot('design');
   await dock(0); await waitScr('review'); await ack();
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 }).catch(() => null);
   await ev(() => document.querySelectorAll('#round [data-a]').forEach(t => { t.value = 'Rules check every field and a person reviews anything the model is unsure of.'; t.dispatchEvent(new Event('input', { bubbles: true })); }));
@@ -88,7 +89,7 @@ async function tour(browser, size) {
   await shot('review');
   await dock(0); await sleep(1200); await dock(0); await waitScr('exec'); await click('#round #smS'); await sleep(200); await shot('exec');
   await dock(0); await sleep(700);
-  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await click('#badSend'); }
+  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await click('#badSend'); await sleep(700); await dock(0); }
   await sleep(2500);
   if (await ev(() => window.__round.R.scr === 'selfgrade')) {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(`#round [data-d="${d}"][data-n="3"]`);
@@ -97,7 +98,7 @@ async function tour(browser, size) {
   await waitScr('debrief'); await sleep(3000); await shot('debrief');
   await dock(0); await sleep(900); await shot('phase-scores');
   if (/second draft/.test(await ev(() => document.querySelector('#round .rd-dock .btn').textContent))) { await dock(0); await sleep(900); await shot('second-draft'); await dock(1); await sleep(300); }
-  for (const what of ['facts', 'beside-a-4', 'ship', 'takeaway']) { if (what === 'takeaway') await click('#round [data-ship="1"]'); await dock(0); await sleep(900); await shot(what); }
+  for (const what of ['facts', 'beside-a-4', 'ship', 'takeaway']) { if (what === 'takeaway') await click('#round [data-o="0"]'); await dock(0); await sleep(900); await shot(what); }
   await shot('debrief-end');
   await page.close();
 }

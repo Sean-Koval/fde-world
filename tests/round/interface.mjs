@@ -6,6 +6,7 @@
 //   6. news on the same question shows under the answer, keeping "You:"
 //   8. first names skip titles ("Dr. Paul Mendez" is Paul)
 //   10. the phase bar has Review and Exec
+//   11. news shown above a card reads dark on its white note
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { seedFirstLoad } from '../seed.mjs';
@@ -54,6 +55,17 @@ const dock = page => page.evaluate(() => { const b = document.querySelector('#ro
 const setVal = (page, sel, v) => page.evaluate((sel, v) => { const e = document.querySelector('#round ' + sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 
 try {
+  /* 11: the news note above the design card is readable (it once took the page's cream text on white) */
+  {
+    const page = await open(DESK); await enter(page, 'hc-priorauth-01', 'design'); await sleep(200);
+    const c = await page.evaluate(() => {
+      const m = [...document.querySelectorAll('#round .memo')].find(e => !e.closest('.card')); if (!m) return null;
+      const lum = v => { const [r, g, b] = v.match(/[\d.]+/g).map(Number).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const s = getComputedStyle(m), a = lum(s.color), b = lum(s.backgroundColor); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    check(c && c >= 4.5, `11: the news note above the card has readable text (contrast ${c && c.toFixed(1)})`);
+    await page.close();
+  }
   /* 1: the curveball letter and typing (keyboard, desktop) */
   {
     const page = await open(DESK, { mode: 'scripted' });
