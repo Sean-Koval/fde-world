@@ -322,7 +322,7 @@ export async function ask(C, qText) {
   // Tier 3 and up flag nothing: a finding gets no chime and no +FINDING emote, so the room doesn't give it away.
   const quiet = sc.tier >= 3 && (ref.kind === 'fact' || ref.kind === 'follow');
   C.speaker(who, quiet ? 'talk' : speakerState(ref.kind));
-  if (newF.length) { if (sc.tier <= 2) sfx('success'); C.newNotes += newF.length; }
+  if (newF.length) { if (sc.tier <= 2) { sfx('success'); C.newNotes += newF.length; } } // no "new" count on the notebook either
   else if (ref.kind === 'pitch') sfx('fail');
   const sh = sv ? (sv.news ? { id: sv.news_id, text: sv.news } : null) : discoveryShift(sc, R, who); // a server round's news comes from the server
   C.busy = false;
@@ -813,7 +813,7 @@ function draftBlock(sc, R, r) {
       <p class="mute sm">Practice only: the committee's verdict and your record stay as they were.</p></div>`;
   }
   const add = (r.add && r.add[d.k]) || (r.gap || {})[d.k] || '';
-  const fields = draftFields(d.k, R).map((f, i) => `<label class="l" for="d2-${i}">${esc(f.label)}</label><textarea id="d2-${i}" data-d2="${esc(f.path)}" rows="${f.rows}">${esc((d.vals || {})[f.path] ?? f.value)}</textarea>`).join('');
+  const fields = draftFields(d.k, R, sc).map((f, i) => `<label class="l" for="d2-${i}">${esc(f.label)}</label>${f.asked ? `<p class="mute sm" style="margin:0 0 4px">${esc(f.asked)}</p>` : ''}<textarea id="d2-${i}" data-d2="${esc(f.path)}" rows="${f.rows}">${esc((d.vals || {})[f.path] ?? f.value)}</textarea>`).join('');
   return `<div class="frame sec d2" id="d2"><div class="tag">Second draft · about three minutes · <span id="d2clock" aria-live="off"></span></div><h2>Rewrite your ${esc(lab.toLowerCase())}</h2>
     <p class="mute">Your committee score stays as it is. See how far one rewrite moves the scripted checks before you see what a 4 writes.</p>
     ${add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : ''}${fields}</div>`;

@@ -5,7 +5,7 @@ import './career.css';
 import index from '../data/index.json';
 import { esc } from '../core/text.js';
 import { store } from '../core/storage.js';
-import { PRO, TIERS, listCompanies, isUnlocked } from '../core/progress.js';
+import { PRO, TIERS, listCompanies, isUnlocked, openTier } from '../core/progress.js';
 import { DIMS, BANDS } from '../core/scoring.js';
 import { DRILL_KINDS, kindOf, makeDrill, gradeAnswer } from '../core/drills.js';
 import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
@@ -92,7 +92,7 @@ function overviewHTML(C) {
   return `<div class="cr-card"><div class="cr-tag">Your title</div><div class="cr-title">${esc(titleOf(PRO.tier))}</div>
       <div class="mute">Tier ${PRO.tier} of 5 · ${TIERS[PRO.tier - 1]} · ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'} · ${DRILLS.hist.length} drill${DRILLS.hist.length === 1 ? '' : 's'}</div>
       ${nu ? `<div class="cr-next"><div class="cr-tag">Next: ${esc(nu.title)} (tier ${nu.tier})</div><div class="cr-meter" role="progressbar" aria-valuemin="0" aria-valuemax="2" aria-valuenow="${nu.have}"><i style="width:${nu.have / nu.need * 100}%"></i></div>
-        <div class="mute sm">${nu.have} of 2 Hire rounds (3.25+, no auto-fail, different days, at tier ${PRO.tier} or above, first visit to the company). Opens ${nu.companies.map(esc).join(', ') || 'no new companies'}.</div></div>` : '<div class="cr-next mute sm">Top tier. Every company is open.</div>'}
+        <div class="mute sm">${nu.have} of 2 Hire rounds (3.25+, no auto-fail, different days, at tier ${PRO.tier} or above, first visit to the company). Opens ${nu.companies.map(esc).join(', ') || 'no new companies'}.${openTier() > PRO.tier ? ` You've been to every tier ${PRO.tier} company, so tier ${openTier()} doors are open to you already: a Hire there counts.` : ''}</div></div>` : '<div class="cr-next mute sm">Top tier. Every company is open.</div>'}
     </div>
     <div class="cr-stats">
       <div><b>${wk.rounds ? 'Done' : 'Not yet'}</b><span>This week's round</span></div>

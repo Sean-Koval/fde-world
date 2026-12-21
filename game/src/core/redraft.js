@@ -14,10 +14,11 @@ export const DRAFT_FIELDS = {
   problem: [['problem.problem', 'Problem', 3], ['problem.metric', 'Metric', 2], ['problem.base', 'Baseline', 1], ['problem.target', 'Target', 1],
     ['problem.g1', 'Guardrail 1', 1], ['problem.g2', 'Guardrail 2', 1], ['problem.assume', 'Assumptions, and how the metric could be gamed', 2],
     ['problem.ins', 'In scope', 2], ['problem.outs', 'Out of scope', 2]],
-  plan: [...PARTS, ['plan.slice', 'First slice', 2], ['plan.exit', 'Exit criteria', 2]],
+  // Answers given outside the card but scored with it: only offered when the round has one (see draftFields).
+  plan: [...PARTS, ['plan.slice', 'First slice', 2], ['plan.exit', 'Exit criteria', 2], ['push.ans', 'Your answer to the ask to add to the first slice', 3]],
   design: [['design.flow', 'Flow', 3], ['design.tools', 'Tools', 2], ['design.safety', 'Safety', 2], ['design.cost', 'Cost and speed', 2]],
-  evals: [['design.evals', 'Evals', 4]],
-  exec: [['exec', 'Your answer (120 words or fewer)', 5]],
+  evals: [['design.evals', 'Evals', 4], ['judgeCall', 'Your call on the judge', 3]],
+  exec: [['bad.ans', 'Your note about the date that slipped', 4], ['exec', 'Your answer (120 words or fewer)', 5]],
 };
 
 const getPath = (o, p) => p.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
@@ -31,12 +32,17 @@ export function draftCard(sc, R) {
   for (const k of DRAFT_DIMS) { const v = fin[k]; if (typeof v !== 'number' || v >= DRAFT_BELOW) continue; if (best === null || v < fin[best]) best = k; }
   return best;
 }
-// The card's current text, field by field: [{path, label, rows, value}].
-export const draftFields = (k, R) => (DRAFT_FIELDS[k] || []).map(([path, label, rows]) => ({ path, label, rows, value: String(getPath(R, path) ?? '') }));
+// Answers a round may not have: the note about a slipped date, the answer to a scope push, the call on the judge.
+const MAYBE = { 'bad.ans': R => !!(R && R.bad), 'push.ans': R => !!(R && R.push), judgeCall: R => typeof (R && R.judgeCall) === 'string' && !!R.judgeCall.trim() };
+// What the customer said that the answer replies to, shown above its box (these questions are long gone by the debrief).
+const ASKED = { 'bad.ans': sc => sc.bad_news && sc.bad_news.text, 'push.ans': sc => sc.scope_push && sc.scope_push.text };
+// The card's current text, field by field: [{path, label, rows, value, asked}].
+export const draftFields = (k, R, sc) => (DRAFT_FIELDS[k] || []).filter(([path]) => !MAYBE[path] || MAYBE[path](R))
+  .map(([path, label, rows]) => ({ path, label, rows, value: String(getPath(R, path) ?? ''), asked: (sc && ASKED[path] && ASKED[path](sc)) || '' }));
 // A copy of the round with the rewritten fields in place (the real round is never changed).
 export function withDraft(R, k, vals) {
   const R2 = JSON.parse(JSON.stringify(R));
-  for (const [path] of DRAFT_FIELDS[k] || []) if (vals && typeof vals[path] === 'string') setPath(R2, path, vals[path]);
+  for (const { path } of draftFields(k, R)) if (vals && typeof vals[path] === 'string') setPath(R2, path, vals[path]);
   return R2;
 }
 const q4 = v => Math.round(v * 4) / 4;

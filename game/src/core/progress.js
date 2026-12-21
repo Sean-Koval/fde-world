@@ -7,9 +7,12 @@ import { today } from './text.js';
 
 migrateV1();
 reloadSettings();
+// The lowest tier with companies of its own. A demotion stops here: below it every door but the sample's would be
+// locked, and since replays don't move the tier there would be no way back up.
+export const FLOOR = Math.min(...index.scenarios.filter(s => !s.sample).map(s => s.tier));
 export const TIERS = ['Guided', 'Practice', 'Interview', 'Senior', 'Staff'];
 export let PRO = loadPro();
-export function loadPro() { return Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, store.get('pro', {})); }
+export function loadPro() { const p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, store.get('pro', {})); if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
 export function savePro() { store.set('pro', PRO); _notify(); }
 export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); store.del('round'); _notify(); }
 export function _reload() { PRO = loadPro(); _notify(); }
@@ -30,7 +33,14 @@ export function bestPlay(sid) {
 // replay tests memory more than skill: it still counts for your history and practice, but not for the tier.
 export const seenBefore = sid => PRO.hist.some(h => h && h.sid === sid);
 function isoWeek(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
-export function isUnlocked(s) { return s.tier <= (PRO.tier || 2) || !!s.sample || !!SET.practiceAll; }
+// The highest tier whose doors are open: yours, or, once you've been to every company there, the next tier up that has
+// one you haven't. Only a first visit can promote you, so there always has to be a new door to walk through.
+export function openTier() {
+  const t0 = PRO.tier || FLOOR, seen = new Set(PRO.hist.map(h => h && h.sid));
+  for (let t = t0; t <= 5; t++) if (index.scenarios.some(s => !s.sample && s.tier === t && !seen.has(s.id))) return t;
+  return 5; // been everywhere: nothing left to lock
+}
+export function isUnlocked(s) { return s.tier <= openTier() || !!s.sample || !!SET.practiceAll; }
 // The company of the week: the play-first company until the first round. After that, a lab pick (Anthropic or OpenAI,
 // whichever he has played fewer rounds of before this week; ties alternate by week), then within that lab the
 // unlocked company played least before this week, longest ago first, ties rotating by week. Only rounds before this
@@ -69,7 +79,7 @@ export function _notify() { const l = listCompanies(); for (const fn of listener
 // Up: two rounds of 3.25+ with no auto-fail, on different days, at or above your tier, at companies whose answers you
 // hadn't seen yet (your first round there). Down: two rounds below 2.75 in a row at or below your tier, again first
 // rounds only. A stretch round above your tier can promote you but never counts toward a demotion, and a replay never
-// moves the tier either way. Eval-statistics evidence comes from the round's evals score, never from the one ship pick.
+// moves the tier either way. The tier never drops below the lowest one with companies (FLOOR). Eval-statistics evidence comes from the round's evals score, never from the one ship pick.
 export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
   const rep = seenBefore(sc.id);
@@ -85,7 +95,7 @@ export function recordRound(sc, R, extra = {}) {
     else if (sc.tier <= PRO.tier) PRO.down++;
   }
   if (PRO.up.length >= 2 && PRO.tier < 5) { PRO.tier++; PRO.up = []; PRO.down = 0; moved = 'up'; }
-  else if (PRO.down >= 2 && PRO.tier > 1) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
+  else if (PRO.down >= 2 && PRO.tier > FLOOR) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
   savePro();
   return moved;
 }
