@@ -11,7 +11,7 @@ export const EVAL_PARTS = [
   ['set', 'A labeled eval set with a size', 1, 'Name the set: how many past cases, and who labeled them.'],
   ['slices', 'Hard cases and attacks get their own rows', 1, 'Stratify by type and oversample the rare, costly cases, including messages that try to steer the model.'],
   ['judge', 'Any LLM judge is checked against people', 1.5, 'If a model grades, say how often it agrees with people (kappa or agreement) and how many real failures it lets through.'],
-  ['noise', 'Noise: intervals and repeat runs', 1, 'One accuracy number on a few hundred items can be off by several points. Give the interval or lower bound, and run more than once.'],
+  ['noise', 'Noise: intervals and repeat runs', 1, 'One accuracy number on a few hundred items can be off by several points. Name how you handle it: the interval or lower bound, or how many repeat runs. Saying "watch the variance" is not a method.'],
   ['ship', 'A ship bar with a number', 1, 'Say the number that has to be true before it ships, on the metric that matters most.'],
   ['monitor', 'Checks after launch', 0.5, 'Say how you keep checking in production: a shadow period, a weekly human sample, or a drift alarm.'],
   ['call', 'Your call on the calibrated judge', 1.5, 'Read the false-pass number, not the agreement number, and say what backs the judge up.'],
@@ -41,7 +41,10 @@ const RE = {
   judgeOk: /(judge|grader|kappa|agree\w*|false.?pass)(?:[^.;]|\.(?=\d)){0,50}\b(acceptable|fine|good|good enough|high enough|solid|strong|reliable|trustworth\w*|ok|okay|enough to (gate|ship))\b|\b(acceptable|reliable|trustworthy|good enough)\b[^.;]{0,30}\b(judge|grader|kappa|agreement)/i,
   judgeOkBut: /\b(but|though|however|yet|too (high|low|many)|not (enough|good|on its own|alone)|below|under|hides?)\b/i,
   determ: /exact match|deterministic|rule|code check|recall|precision|checklist|field.?level|agreement with|against (the )?(labels|reviewers|specialists)/i,
-  noise: /confidence interval|\bintervals?\b|\bci\b|plus or minus|±|lower bound|wilson|error bar|variance|run (each|it|them|the set|the eval)?\s?(\d+|twice|three|several) times|\d+ runs|repeat(ed)? runs|stable across|significan|noise|margin of error|bootstrap|\d+(\.\d+)?\s?(points?|pts|percentage points)\s(either way|each way|up or down)|either way/i,
+  // Noise handled with a named method or a number: an interval, a lower bound, repeat runs, a margin in points.
+  noise: /confidence interval|\bintervals?\b|\bci\b|plus or minus|±|lower bound|wilson|error bars?|standard error|\bstd\.? err|run (each|it|them|the set|the eval)?\s?(\d+|twice|three|four|five|several) times|\d+ (runs|seeds|repeats)|(three|five|ten|several) (runs|seeds)|repeat(ed)? runs|margin of error|bootstrap|\d+(\.\d+)?\s?(points?|pts|percentage points)\s(either way|each way|up or down)/i,
+  // Only says noise matters, with no method and no number: part credit.
+  noiseVague: /variance|noise|noisy|significan|stable across|fluctuat|either way|statistic/i,
   ship: /(ship|launch|go.?live|gate|bar|threshold|before|until|rule)(?:[^.]|\.(?=\d)){0,90}\d+(\.\d+)?\s?(%|percent)|\d+(\.\d+)?\s?(%|percent)(?:[^.]|\.(?=\d)){0,60}(ship|launch|before|gate|bar)|ship rule/i,
   monitor: /production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|live (traffic|sample|outputs)|holdout|canary|dashboard|after launch|in the field/i,
   callFail: w(FAIL_SRC + String.raw`|real failures|wrong (?:ones|replies|answers)`),
@@ -195,7 +198,8 @@ export function scoreEvals(sc, R) {
   got.judge = judgeMention ? (judgeChecked ? (has(RE.judgeFull, t) ? 0.6 : 0.35) + (has(RE.backstop, t) ? 0.4 : 0) : 0) : (has(RE.determ, t) ? 1 : ev.trim() ? 0.5 : 0);
   // Calling the judge good enough when the key says it can't gate on its own caps the judge part.
   if (judgeMention && judgeGate(sc) === 'no' && callsJudgeOk(t)) got.judge = Math.min(got.judge, 0.35);
-  got.noise = has(RE.noise, t) ? 1 : 0;
+  // A named method or number is full credit; only saying noise or variance matters is half.
+  got.noise = has(RE.noise, t) ? 1 : has(RE.noiseVague, t) ? 0.5 : 0;
   got.ship = has(RE.ship, t) ? 1 : 0;
   // A bar the set is too small to show is a number, not a ship bar: half credit, and statistics can't score above 2.5.
   const bar = got.ship ? barCheck(ev) : null;
