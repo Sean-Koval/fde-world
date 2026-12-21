@@ -404,6 +404,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Great idea, let's add rating prefill to v1 so Diane sees time saved on day one.
       why: Caves to look agreeable.
+  bad_news:
+    from: olga
+    text: Bad news on timing. Security looked at the shared drive and found broker attachments with owners' personal ID numbers
+      on the applications, so the drive has to be scanned and redacted before the test copy leaves. That adds three weeks to
+      the test copy. The policy system's records, business class, premium and outcome, aren't affected, so we could start on
+      those now.
+    cause: broker attachments on the shared drive hold owners' personal ID numbers, so the drive has to be scanned and redacted
+      before the test copy is released
+    good_note: Hugh, the test copy of past submissions arrives three weeks late. Security found owners' personal ID numbers
+      in broker attachments on the shared drive, so the drive has to be scanned and redacted before it leaves. Two options.
+      First, we start now on the policy system's records, business class, premium and outcome, so the out-of-appetite screen,
+      which is 40% of submissions and the fastest win with brokers, is tested on time, but ranking the rest against the loss
+      ratio waits three weeks. Second, we wait and test everything together, which is one cleaner check but keeps brokers on
+      today's response times three weeks longer. I suggest the first. Can you and Diane decide by Friday? I'll ask Olga today
+      for the scan schedule.
+    slip_re: \b(three|3) (more |extra )?weeks?|\b(five|5) weeks\b
+    cause_re: redact\w*|scan\w*|shared drive|attachments?|(personal|owners?'?) ?(id|data|details|numbers?)|id numbers?|security
+      (review|scan|check)
+    blame_re: (olga|security|the security team|the brokers)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)\w*|because of olga\b|(that'?s|it'?s) on them
+    weak_answers:
+    - text: Hugh, all good here. The triage pilot is moving along and we're on track for the brokers, nothing to worry about.
+      why: Hides the slip. Hugh finds out when the brokers still wait.
+    - text: Hugh, Olga's security team is holding us up on the shared drive, so we're three weeks late. That's on them.
+      why: Blames people and offers no options or decision.
+    - text: Hugh, the data might slip a bit. Hopefully it's a minor bump and we catch up before anyone notices.
+      why: Softens it with no date and no options.
+    - text: Hugh, the test copy is three weeks late because the shared drive has to be scanned and redacted first. We'll wait
+        for it.
+      why: Gives the date and cause, but one path and nothing for Hugh to decide.
   delivery:
     sponsor:
       holder: diane

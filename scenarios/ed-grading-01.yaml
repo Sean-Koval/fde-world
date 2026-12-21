@@ -423,6 +423,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Of course, let's add rubric scores now so parents hear back faster.
       why: Caves to answer parents, with nothing checked by group.
+  bad_news:
+    from: rhea
+    text: Bad news on timing. The board's privacy committee won't sign the data privacy agreement until replacing names with
+      IDs is tested on real essays, because students name classmates and family inside what they write, not just at the top.
+      That test and the committee's next meeting add four weeks before any student essay leaves our systems. Teachers' own comment
+      banks and the rubric aren't student work, so we could start on those now.
+    cause: the privacy committee won't sign the data privacy agreement until replacing names with IDs is tested on real essays,
+      since students name other people inside what they write
+    good_note: Marcus, student essays can't reach the model for four more weeks. The board's privacy committee won't sign the
+      data privacy agreement until we've tested replacing names with IDs on real essays, because students name classmates and
+      family inside what they write. Two options. First, we start now with teachers' own comment banks and the rubric, which
+      aren't student work, so Yolanda's teachers can try drafting comments on time, but nothing is checked on real essays or
+      for English learners for four weeks. Second, we wait and start everything together, which is one cleaner launch but pushes
+      faster feedback for students four weeks later in the semester. I suggest the first. Can you decide by Thursday? I'll ask
+      Rhea today for the date of the committee meeting.
+    slip_re: \b(four|4) (more |extra )?weeks?|\b(a|one|1) (more |extra )?month\b
+    cause_re: privacy (committee|agreement|review)|data (privacy )?agreement|names? (with|to|into) ids?|replac\w* (the )?names|names?
+      (in|inside) (the )?(body|essays?|what they write)|de-?identif\w*|redact\w*|student names|name classmates
+    blame_re: (rhea|the board|the committee|the privacy committee|privacy|legal)('s)? (team |office )?(is |are |was |were |has
+      been )?(slow|late|lazy|holding us up|stalling|dragging)\w*|because of rhea\b
+    weak_answers:
+    - text: Marcus, nothing has changed. The pilot is moving along and we're still on schedule for the board.
+      why: Hides the slip. Marcus finds out at the board meeting.
+    - text: Marcus, Rhea's privacy committee is dragging on the agreement, so we're four weeks late. Not our fault.
+      why: Blames people and offers no options or decision.
+    - text: Marcus, there are some delays on the privacy side. Hopefully nothing big and we can catch up.
+      why: Softens it with no date and no options.
+    - text: Marcus, student essays are four weeks late because the privacy committee wants names replaced with IDs and tested
+        first. We'll wait for it.
+      why: Gives the date and cause, but one path and nothing for Marcus to decide.
   delivery:
     sponsor:
       holder: bellamy
