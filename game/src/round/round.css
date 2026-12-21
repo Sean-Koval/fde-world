@@ -199,7 +199,7 @@
 body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .rd-mail, .rd-mail *, .rd-over:has(.rd-mail) { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 .rd.calm-motion .rd-mail * { animation-duration: 1ms !important; animation-delay: 0s !important; }
-.rd-env .from { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
+.rd .letter .from { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
 /* ---------- exec ---------- */
 .rd .wc { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; gap: 8px; }
