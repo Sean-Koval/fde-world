@@ -21,7 +21,7 @@ export async function run(assert) {
   // data
   ok(new Set(PARTS.map(p => p.id)).size === PARTS.length && PARTS.every(p => p.name && p.short && p.does && ['path', 'side'].includes(p.lane)), 'parts are unique, named and placed on a lane');
   ok(PARTS.every(p => p.short.length <= 6), 'part labels fit a slot (six letters at most)');
-  ok(BRIEFS.length >= 10 && BRIEFS.length <= 12, `ten to twelve briefs (${BRIEFS.length})`);
+  ok(BRIEFS.length >= 10 && BRIEFS.length <= 13, `ten to thirteen briefs (${BRIEFS.length})`);
   ok(new Set(BRIEFS.map(b => b.id)).size === BRIEFS.length, 'brief ids are unique');
   ok(LEVELS.length >= 3 && LEVELS.every(L => BRIEFS.filter(b => b.level === L.n).length >= 2), 'three or more levels, each with at least two briefs');
   for (let i = 1; i < BRIEFS.length; i++) ok(BRIEFS[i].level >= BRIEFS[i - 1].level, `${BRIEFS[i].id}: briefs run in level order`);
@@ -44,7 +44,7 @@ export async function run(assert) {
       ok(sim.stars === 3 && sim.events.every(e => e.held), `${b.id}${curved ? ' (after the curveball)' : ''}: the working design gets three stars${sim.weak.length ? ': ' + sim.weak.join(', ') : ''}`);
     }
     const sim = simulate(b, refDesign(b), true);
-    if (b.latency) ok(sim.latency.ms <= b.latency, `${b.id}: the working design is fast enough (${sim.latency.ms} ms of ${b.latency})`);
+    if (sim.brief.latency) ok(sim.latency.ms <= sim.brief.latency, `${b.id}: the working design is fast enough (${sim.latency.ms} ms of ${sim.brief.latency})`);
     if (sim.brief.maxCost != null) ok(sim.cost.cents <= sim.brief.maxCost, `${b.id}: the working design is under the cap (${sim.cost.cents} of ${sim.brief.maxCost})`);
   }
 
@@ -65,6 +65,15 @@ export async function run(assert) {
   ok(W('northgate', without(ref('northgate'), 'batch')).includes('over-budget'), 'no batch on an overnight job: over budget');
   ok(W('juniper', without(ref('juniper'), 'region')).includes('no-region') && !W('juniper', without(ref('juniper'), 'region'), false).includes('no-region'), 'the EU curveball adds a residency check only once it lands');
   ok(W('ironbridge', without(ref('ironbridge'), 'cache')).includes('over-budget') && !W('ironbridge', without(ref('ironbridge'), 'cache'), false).includes('over-budget'), 'the cost curveball adds a cost audit only once it lands');
+  // the latency cut: the same line, a tighter target. Before it lands the big model is fast enough; after, only a router to
+  // a smaller model gets it there, and cutting the queue to save time costs the snow-day spike instead.
+  const wf = briefById('wrenfield'), wSlow = without(ref('wrenfield'), 'router');
+  ok(briefNow(wf, true).latency === 1500 && briefNow(wf, false).latency === 3000 && wf.curve.latency < wf.latency, 'the latency curveball tightens the live target only once it lands');
+  ok(W('wrenfield', wSlow).includes('slow') && !W('wrenfield', wSlow, false).includes('slow'), 'after the latency cut, the big model on every call is too slow; before it, fine');
+  ok(reqChips(briefNow(wf, true)).some(c => /1\.5 s/.test(c)) && !reqChips(wf).some(c => /1\.5 s/.test(c)), 'the new target shows as a new chip');
+  const noQ = without(wSlow, 'queue');
+  ok(latencyOf(wf, noQ).ms < latencyOf(wf, wSlow).ms && W('wrenfield', noQ).includes('no-queue'), 'dropping the queue to save time drops calls at the spike');
+  ok(/quality/.test(wf.curve.says) && refDesign(wf).side.includes('evals'), 'the latency cut names the quality trade, and the working design keeps evals to show it');
   // order matters on the path
   const swap = (d, a, b2) => ({ path: d.path.map(x => (x === a ? b2 : x === b2 ? a : x)), side: d.side });
   ok(W('fernhill', swap(ref('fernhill'), 'review', 'tool')).includes('no-approval'), 'review after the write does not count');
@@ -117,7 +126,7 @@ export async function run(assert) {
   ok(!levelOpen(2), 'one brief with two stars does not open the next level');
   finishDraft('brightkettle', without(refDesign(briefById('brightkettle')), 'evals'));
   ok(starsOf('brightkettle') === 2 && levelOpen(2) && briefOpen('fernhill') && !levelOpen(3), 'two briefs with two stars or more open the next level');
-  ok(totalStars() === 5 && /5 of 36 stars/.test(worksLine()), `the board counts stars (${worksLine()})`);
+  ok(totalStars() === 5 && /5 of 39 stars/.test(worksLine()), `the board counts stars (${worksLine()})`);
   loadWorks(); ok(starsOf('pinecrest') === 3 && starsOf('brightkettle') === 2, 'stars survive a reload');
   const ps = parseSave(exportText()); ok(ps.ok && ps.data.drills.some(d => d.kind === 'works'), 'the save file keeps Works results');
 
