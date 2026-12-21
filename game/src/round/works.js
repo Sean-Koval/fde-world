@@ -10,7 +10,7 @@ import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loadWorks, partById, briefById, briefNow, reqChips, emptyDesign,
   cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak,
-  finishBreaks, newSeed } from '../core/works.js';
+  finishBreaks, newSeed, napkinCase } from '../core/works.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { SET } from '../core/settings.js';
 
@@ -26,6 +26,7 @@ const chip = (id, extra = '') => { const p = partById(id); return `<span class="
 
 export function openWorks(C, p = {}) {
   loadWorks();
+  if (p && p.game === 'napkin') { openNapkin(C); return; }
   if (p && p.game === 'breaks' && !(C.works && C.works.game === 'breaks' && !C.works.out)) C.works = newBreaks();
   const st = C.works;
   stopTimers(st);
@@ -324,4 +325,44 @@ function bindBreaks(C, pane) {
     if (st.out.cleared) fx('confetti');
     openWorks(C);
   };
+}
+
+/* ---------- the napkin-math board (practice only) ---------- */
+// By the Test Rig: a brief's volume and the model's price per request; pick the monthly bill, then see the working.
+// Nothing is saved and nothing is scored.
+function openNapkin(C, seed = newSeed()) {
+  C.napkin = { c: napkinCase(seed), pick: null };
+  showNapkin(C);
+}
+function showNapkin(C) {
+  C.openSheet('works', 'Napkin math', napkinHTML(C.napkin), pane => { pane.classList.add('yd-pane', 'wk-pane'); bindNapkin(C, pane); });
+}
+function napkinHTML(st) {
+  const c = st.c, done = st.pick != null, right = done && st.pick === c.answer;
+  const opts = c.options.map((o, k) => {
+    const cls = !done ? '' : k === c.answer ? ' ok' : k === st.pick ? ' no' : '';
+    return `<button data-np="${k}" class="wk-nopt${cls}"${done ? ' disabled' : ''} aria-pressed="${st.pick === k}"><span class="yd-key">${k + 1}</span><b>${esc(o)}</b> a month</button>`;
+  }).join('');
+  return `<div class="cr-card wk-napkin${done ? (right ? ' ok' : ' no') : ''}">
+      <div class="cr-tag">Practice · nothing is scored · a month is 30 days</div>
+      <div class="yd-sys"><b>${esc(c.company)}</b><span class="mute sm">${esc(c.title)}</span></div>
+      <div class="wk-nfacts"><div><span class="mute sm">Volume</span><b>${esc(c.vol)}</b></div><div><span class="mute sm">Model call</span><b>${c.cents} cents a request</b></div></div>
+      <p class="sm" style="margin:8px 0 4px"><b>About what is the monthly bill for the model calls?</b></p>
+      <div class="opts2 wk-nopts">${opts}</div>
+      ${done ? `<div class="wk-nwork" role="status"><p class="sm"><b>${right ? 'Right.' : 'Not quite.'}</b> ${right ? '' : esc(c.whys[st.pick])}</p>
+        <ol class="sm">${c.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${c.cache ? `<p class="sm mute">${esc(c.cache)}</p>` : ''}</div>` : ''}
+    </div>
+    <div class="row" style="margin-top:10px">${done ? '<button class="btn" data-nnext>Another brief</button>' : ''}<button class="btn ghost sm" data-nclose>Back to the Works</button></div>`;
+}
+function bindNapkin(C, pane) {
+  const st = C.napkin;
+  const pick = (k) => {
+    if (st.pick != null || !(k >= 0 && k < st.c.options.length)) return;
+    st.pick = k; sfx(k === st.c.answer ? 'success' : 'fail'); showNapkin(C);
+    const nb = $('#round .rd-sheet .pane [data-nnext]'); if (nb) try { nb.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  };
+  $$('[data-np]', pane).forEach(b => b.onclick = () => pick(+b.dataset.np));
+  pane.onkeydown = (e) => { if (!(e.ctrlKey || e.metaKey || e.altKey) && /^[1-4]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); } };
+  const nx = $('[data-nnext]', pane); if (nx) nx.onclick = () => { sfx('paper'); openNapkin(C); };
+  const cl = $('[data-nclose]', pane); if (cl) cl.onclick = () => { C.napkin = null; C.closeSheet(); };
 }

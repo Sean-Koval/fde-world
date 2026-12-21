@@ -31,6 +31,7 @@ const DEX_LINES = [
   'Test at the volume you\'ll run at. Twenty records never hit a rate limit.',
   'Banks freeze changes at quarter end. If go-live lands in a freeze, it doesn\'t go live.',
   'Your service log keeps every system you\'ve met, its quirk and the pattern behind it. It\'s under Systems in your notebook.',
+  'Once you\'ve met a system, stop at its wagon. I\'ll give you its job and three plans, and you tell me which one works.',
 ];
 
 // Dex's second line says where you stand: your rank and what the next one takes.
@@ -301,14 +302,16 @@ export const YARD_LAYOUT = {
     if (spot.kind === 'dex') return { title: 'Dex, integration engineer', status: 'Knows every system in the yard.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     if (spot.kind === 'gantry') { const r = rankOf(); return { title: 'Signal mast', status: `${r.i + 1} of ${RANKS.length} lamps lit · ${r.name}`, cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
-    return { title: s.name, status: lv ? `${LEVEL_NAMES[lv]} · ${s.kind}` : 'Not met yet', cls: lv ? 'ok' : 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
+    return { title: s.name, status: lv ? `${LEVEL_NAMES[lv]} · which plan works?` : 'Not met yet', cls: lv ? 'ok' : 'done', key: lv ? (tap ? 'TAP TO PRACTICE' : 'E TO PRACTICE') : (tap ? 'TAP TO LOOK' : 'E TO LOOK') };
   },
   interact(z, spot) {
     if (spot.kind === 'house') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'dex') { z.talk(z.dex, dexLines(), 'yard-dex', 'Dex, yard hand'); return; }
     if (spot.kind === 'gantry') { const r = rankOf(); sfx('blip'); world.hud?.toast(`One lamp per Yard rank. You're a ${r.name.toLowerCase()}: ${r.says}${r.next ? ` ${r.need} more point${r.need === 1 ? '' : 's'} lights the next lamp (${r.next.toLowerCase()}).` : ' Every lamp is lit.'}`, 5200); return; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
+    // a wagon you've met: "which plan works?" for its job (practice, round/yard.js); one you haven't: where to meet it
+    if (lv) { sfx('paper'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:yard', { recall: s.id }); return; }
     sfx('blip');
-    world.hud?.toast(lv ? `${s.name}. Quirk: ${s.quirk}` : `${s.name}, ${s.kind.charAt(0).toLowerCase() + s.kind.slice(1)}. You haven't met it yet: try the games in the Switch House.`, 5200);
+    world.hud?.toast(`${s.name}, ${s.kind.charAt(0).toLowerCase() + s.kind.slice(1)}. You haven't met it yet: try the games in the Switch House.`, 5200);
   },
 };

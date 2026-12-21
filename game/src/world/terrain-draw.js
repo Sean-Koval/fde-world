@@ -57,9 +57,10 @@ function paint(t, season) {
       if (s === 'ballast' && h % 13 === 5) { px('rgba(20,18,24,0.28)', X + 3 + h % 6, Y + 6, 6, 3); px('rgba(20,18,24,0.18)', X + 2 + h % 6, Y + 7, 8, 1); } // oil stain
     } else if (s === 'gravel') {
       for (let i = 0; i < 5; i++) { const r = hash2(x * 5 + i, y * 11 + i); px(i % 2 ? 'rgba(80,70,60,0.5)' : 'rgba(255,250,235,0.6)', X + r % 15, Y + (r >> 4) % 15, 1, 1); }
-    } else if (s === 'pad') {                               // the test pad: poured concrete, hatched safety lines at its edges
+    } else if (s === 'pad' || s === 'napkin') {             // the test pad: poured concrete, hatched safety lines at its edges
       px('rgba(112,118,134,0.42)', X, Y, T, T); if (hash2(x, y) % 4 === 0) px('rgba(11,12,20,0.12)', X + 3, Y + 5, 6, 1);
-      if (!t.walkable(x, y - 1) || st(x, y - 1) !== 'pad') for (let i = 0; i < T; i += 4) px(i % 8 ? '#2b2c36' : '#f2c14e', X + i, Y + 1, 4, 2);
+      const padN = st(x, y - 1) === 'pad' || st(x, y - 1) === 'napkin';
+      if (s === 'pad' && (!t.inside(x, y - 1) || !padN)) for (let i = 0; i < T; i += 4) px(i % 8 ? '#2b2c36' : '#f2c14e', X + i, Y + 1, 4, 2);
     } else if (s === 'platform') {                          // platform edge on the track side: yellow safety line
       if (st(x, y - 1) === 'track') { px('#0b0c14', X, Y, T, 1); px('#f2c14e', X, Y + 2, T, 2); }
     } else if (s === 'bridge') {
