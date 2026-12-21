@@ -470,31 +470,53 @@ export function finishBreaks(seed, picks) {
 export function newSeed() { return ((Date.now() ^ (Math.random() * 4294967296)) >>> 0) || 1; }
 
 /* ---------- the napkin-math board (practice only) ---------- */
-// By the Test Rig: one brief's volume times the model's price per request, and four monthly bills to pick from. The
-// wrong ones are the usual slips: a factor of ten either way, and the bill for one day (or a year) instead of a month.
-// A month is 30 days. Nothing is saved.
+// By the Test Rig: one brief's volume and the model's price, and four monthly bills to pick from. About half the cards
+// give the price per request in cents; the rest give tokens per request and a price per million tokens, the way a
+// customer's bill is really worked out. The wrong bills are the usual slips: a factor of ten either way (cents), leaving
+// out the output tokens or reading the price per thousand tokens (tokens), and the bill for one day (or a year) instead
+// of a month. A month is 30 days. The token prices are made up for practice, not any vendor's list. Nothing is saved.
 const usd = (x) => '$' + Math.round(x).toLocaleString('en-US');
+const num = (x) => x.toLocaleString('en-US');
+export const NAPKIN_PRICE = { in: 3, out: 15 };   // dollars per million tokens, input and output (practice figures)
 function niceDollars(x) { const d = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, x))) - 1); return Math.round(x / d) * d; }
+// Tokens per request that cost about what the brief's model call costs: pick the output, fill the rest with input.
+function napkinTokens(r, cents) {
+  const tout = [200, 300, 400, 500][Math.floor(r() * 4)];
+  const tin = Math.max(500, Math.round((cents * 1e4 - tout * NAPKIN_PRICE.out) / NAPKIN_PRICE.in / 100) * 100);
+  return { tin, tout, cents: Number(((tin * NAPKIN_PRICE.in + tout * NAPKIN_PRICE.out) / 1e4).toFixed(3)) };
+}
 export function napkinCase(seed) {
   const r = rng(seed), list = BRIEFS.filter(b => b.napkin), b = list[Math.floor(r() * list.length)];
-  const cents = b.llm.cost, perMonth = b.napkin.per === 'day' ? b.napkin.n * 30 : b.napkin.n, bill = perMonth * cents / 100;
-  const slips = [
+  const tokens = r() < 0.5, tk = tokens ? napkinTokens(r, b.llm.cost) : null;
+  const cents = tk ? tk.cents : b.llm.cost, perMonth = b.napkin.per === 'day' ? b.napkin.n * 30 : b.napkin.n, bill = perMonth * cents / 100;
+  const period = b.napkin.per === 'day' ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill * 12, why: 'That is a year of bills. The invoices are already counted per month.' };
+  const slips = tk ? [
+    { v: perMonth * tk.tin * NAPKIN_PRICE.in / 1e6, why: 'That leaves out the output tokens. Each one costs five times an input token, so they are a big part of the bill.' },
+    { v: bill * 1000, why: 'A thousand times too high: the prices are per million tokens, not per thousand.' },
+    period,
+  ] : [
     { v: bill * 10, why: 'Ten times too high: the price is in cents, so divide by 100 to get dollars.' },
     { v: bill / 10, why: 'Ten times too low: a zero went missing somewhere in the volume or the price.' },
-    b.napkin.per === 'day' ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill * 12, why: 'That is a year of bills. The invoices are already counted per month.' },
+    period,
   ];
   const right = niceDollars(bill), seen = new Set([right]);
   const wrong = slips.map(x => ({ ...x, v: niceDollars(x.v) })).filter(x => !seen.has(x.v) && seen.add(x.v));
   const all = [{ v: right, ok: true, why: 'Right.' }, ...wrong];
   const order = shuffleN(r, all.length);
   const opts = order.map(i => all[i]);
-  const vol = b.napkin.per === 'day' ? `${b.napkin.n.toLocaleString('en-US')} a day` : `${b.napkin.n.toLocaleString('en-US')} a month`;
-  const steps = [
-    b.napkin.per === 'day' ? `${b.napkin.n.toLocaleString('en-US')} a day × 30 days = ${perMonth.toLocaleString('en-US')} requests a month` : `${perMonth.toLocaleString('en-US')} requests a month`,
-    `${perMonth.toLocaleString('en-US')} × ${cents} cents = ${Math.round(perMonth * cents).toLocaleString('en-US')} cents`,
+  const vol = `${num(b.napkin.n)} a ${b.napkin.per}`;
+  const monthLine = b.napkin.per === 'day' ? `${num(b.napkin.n)} a day × 30 days = ${num(perMonth)} requests a month` : `${num(perMonth)} requests a month`;
+  const steps = tk ? [
+    `${num(tk.tin)} in × $${NAPKIN_PRICE.in} + ${num(tk.tout)} out × $${NAPKIN_PRICE.out}, per million tokens = ${cents} cents a request`,
+    monthLine,
+    `${num(perMonth)} × ${cents} cents ÷ 100 = about ${usd(right)} a month for the model calls`,
+  ] : [
+    monthLine,
+    `${num(perMonth)} × ${cents} cents = ${num(Math.round(perMonth * cents))} cents`,
     `÷ 100 = about ${usd(right)} a month for the model calls`,
   ];
   const cache = b.cacheHit ? `If the cache answers the ${Math.round(b.cacheHit * 100)}% that are repeats, about ${usd(niceDollars(bill * (1 - b.cacheHit)))}.` : '';
-  return { id: b.id, company: b.company, title: b.title, vol, cents, options: opts.map(o => usd(o.v)), whys: opts.map(o => o.why), answer: opts.findIndex(o => o.ok), bill: right, steps, cache };
+  return { id: b.id, company: b.company, title: b.title, vol, cents, mode: tk ? 'tokens' : 'cents', ...(tk ? { tin: tk.tin, tout: tk.tout, price: { ...NAPKIN_PRICE } } : {}),
+    options: opts.map(o => usd(o.v)), whys: opts.map(o => o.why), answer: opts.findIndex(o => o.ok), bill: right, steps, cache };
 }
 function shuffleN(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
