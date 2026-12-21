@@ -22,6 +22,7 @@ import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
+import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
@@ -481,6 +482,24 @@ async function lockPlan(C) {
 }
 
 /* ======================= design ======================= */
+// The flow, drawn as steps with who does each (rules, a model, a person). On the card a tap changes who; the debrief
+// shows yours beside a 4's. It is never scored.
+const flowList = (m, tap) => `<ol class="fmap">${m.steps.map((s, k) => {
+  const who = WHO[s.who], text = `<span class="ft">${esc(s.t)}</span>`;
+  return `<li class="w-${s.who}">${tap ? `<button type="button" class="fw" data-fw="${k}" aria-label="Step ${k + 1}, ${esc(who)}. Tap to change who does it.">${esc(who)}</button>` : `<span class="fw">${esc(who)}</span>`}${text}</li>`;
+}).join('')}</ol>${m.more ? `<div class="help">And ${m.more} more line${m.more > 1 ? 's' : ''}.</div>` : ''}`;
+function drawFlow(C) {
+  const el = $('#fmap', C.main), R = C.R; if (!el || !R) return;
+  const m = flowMap(R.design.flow, R.flowTags);
+  if (m.steps.length < 2) { el.innerHTML = ''; return; }
+  const notes = flowNotes(m);
+  el.innerHTML = `<div class="fmt">Your flow, step by step</div>${flowList(m, true)}<div class="help">Tap a label to change who does that step. This drawing isn't scored.</div>${notes.map(n => `<div class="fnote">${esc(n)}</div>`).join('')}`;
+  $$('[data-fw]', el).forEach(b => b.onclick = () => {
+    const k = +b.dataset.fw, s = m.steps[k], next = WHO_ORDER[(WHO_ORDER.indexOf(s.who) + 1) % WHO_ORDER.length];
+    R.flowTags = { ...(R.flowTags || {}), [s.t]: next }; sfx('click'); C.save(); drawFlow(C);
+    const again = $(`[data-fw="${k}"]`, el); if (again) again.focus({ preventScroll: true });
+  });
+}
 export function scrDesign(C) {
   const sc = C.sc, R = C.R, d = R.design;
   const fresh = fireShifts(sc, R, 'design');
@@ -490,12 +509,13 @@ export function scrDesign(C) {
   C.main.innerHTML = `<div class="wrap">${calmReact(C, 'plan')}${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
     ${R.curve2 ? `<div class="memo"><div class="from">${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
     <label class="l" id="shapeL">Shape</label><div class="shapes" role="radiogroup" aria-labelledby="shapeL">${SHAPES.map(([s, sub]) => `<button type="button" role="radio" aria-checked="${d.shape === s}" class="${d.shape === s ? 'on' : ''}" data-shape="${esc(s)}"><b>${esc(s)}</b><span>${esc(sub)}</span></button>`).join('')}</div>
-    ${DF.map(f => fieldHTML(d, ...f)).join('')}
+    ${DF.map(f => fieldHTML(d, ...f) + (f[0] === 'flow' ? '<div id="fmap"></div>' : '')).join('')}
     <div class="price">Price sheet for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per million tokens. Cached input reads 10% of the input price; batch is 50% off.</div>
     <div id="perr"></div>${testingRow(C)}
     ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
   const ok = () => !!(d.shape && (d.flow || '').trim());
-  bindFields(C, d, () => { C.dockEnable(0, ok()); maybeCurve2(C); });
+  bindFields(C, d, () => { C.dockEnable(0, ok()); drawFlow(C); maybeCurve2(C); });
+  drawFlow(C);
   const f2 = $('#fireC2', C.main); if (f2) f2.onclick = () => fireCurve2(C);
   queueNews(C, shiftsFor(sc, R, ['decomposition', 'design']));
   if (R.curve2 === 1) queueCurve2(C);
@@ -877,8 +897,11 @@ function fold(title, body) {
 function designBlock(sc, R) {
   const d = R.design || {}, k = sc.answer_key.design || {}; if (!k.shape && !(k.steps || []).length) return '';
   const tools = (k.tools || []).map(t => `${t.name} (${t.access}${t.note ? ', ' + t.note : ''})`).join('; ');
+  const mm = flowMap(d.flow, R.flowTags), fm = flowMap((k.steps || []).join('\n')), drawn = mm.steps.length > 1 && !mm.more;
   const mine = [['Shape', d.shape], ['Flow', d.flow], ['Tools', d.tools], ['Safety', d.safety]].filter(x => String(x[1] || '').trim());
-  return side('Your design beside a 4', `<div class="vs"><div>${mine.length ? mine.map(([l, v]) => `<small>${l}</small>${esc(v)}`).join('<br><br>') : '-'}</div><div class="four"><small>Shape</small>${esc(k.shape || '')}${(k.steps || []).length ? `<br><br><small>Steps</small>${k.steps.map(esc).join('<br>')}` : ''}${tools ? `<br><br><small>Tools</small>${esc(tools)}` : ''}${(k.safety_controls || []).length ? `<br><br><small>Safety</small>${k.safety_controls.map(esc).join('<br>')}` : ''}</div></div>`);
+  const flowOf = v => drawn ? flowList(mm) + (mm.picks.length ? `<div class="help">${mm.picks.map(esc).join('<br>')}</div>` : '') : esc(v) + '<br><br>';
+  const line = mm.steps.length ? flowCompare(mm, fm) : '';
+  return side('Your design beside a 4', `<div class="vs"><div>${mine.length ? mine.map(([l, v]) => `<small>${l}</small>${l === 'Flow' ? flowOf(v) : esc(v) + '<br><br>'}`).join('') : '-'}</div><div class="four"><small>Shape</small>${esc(k.shape || '')}${fm.steps.length ? `<br><br><small>Steps</small>${flowList(fm)}` : '<br><br>'}${tools ? `<small>Tools</small>${esc(tools)}` : ''}${(k.safety_controls || []).length ? `<br><br><small>Safety</small>${k.safety_controls.map(esc).join('<br>')}` : ''}</div></div>${line ? `<div class="fline">${esc(line)}</div>` : ''}`);
 }
 // How the round was graded, in the debrief's own words.
 function howGraded(r) {

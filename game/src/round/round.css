@@ -563,3 +563,26 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   .rd .tally .tl { grid-template-columns: 1fr auto; font-size: 12px; line-height: 1.35; }
   .rd .tally .tl .bar4 { display: none; }
 }
+
+/* The flow map on the design card and in the debrief: one row a step, joined by a dashed line, with a tile for who does it.
+   The tiles are the Blueprint Works' part tiles (dark edge, pressed-in base, pixel letters) in its colours: teal for the
+   parts that route by rule, orange for the model, rose for people; a shade darker, so the small letters read on cream. */
+.rd .fmt { font-family: var(--pixel); font-size: 11px; margin: 12px 0 6px; color: var(--ink2); letter-spacing: .3px; }
+.rd .fmap { list-style: none; margin: 4px 0 6px; padding: 0; }
+.rd .fmap li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; align-items: start; position: relative; padding: 0 0 10px; }
+.rd .fmap li:last-child { padding-bottom: 2px; }
+.rd .fmap li:not(:last-child)::before { content: ''; position: absolute; left: 61px; top: 6px; bottom: -6px; width: 2px;
+  background: repeating-linear-gradient(180deg, var(--ink2-dim) 0 4px, transparent 4px 7px); }
+.rd .fmap .fw { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 32px; padding: 4px 4px 6px;
+  font-family: var(--pixel); font-size: 10px; line-height: 1.1; letter-spacing: .3px; text-align: center; color: #fbf7ef; background: var(--fw);
+  border: 2px solid var(--line); border-radius: 2px; box-shadow: inset 0 -3px 0 #0005, inset 0 2px 0 #ffffff33; }
+.rd .fmap button.fw { cursor: pointer; }
+.rd .fmap button.fw:hover { filter: brightness(1.12); }
+.rd .fmap button.fw:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 #0005; }
+.rd .fmap .ft { font-size: 14px; line-height: 1.4; padding-top: 6px; overflow-wrap: anywhere; }
+.rd .fmap .w-rules { --fw: #217a78; }
+.rd .fmap .w-model { --fw: #a9581f; }
+.rd .fmap .w-person { --fw: #a14a6b; }
+.rd .fnote { font-size: 14px; margin: 8px 0 0; padding: 8px 10px; border: 2px solid var(--line); border-left: 6px solid var(--orange); background: #fff7e4; color: var(--ink2); }
+.rd .fline { font-size: 14px; margin-top: 8px; }
+@media (max-width: 520px) { .rd .fmap li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; } .rd .fmap li:not(:last-child)::before { left: 47px; } .rd .fmap button.fw { min-height: 40px; } }

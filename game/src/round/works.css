@@ -107,7 +107,7 @@
 
 .rd .wk-napkin.ok { border-color: rgba(120,200,140,.6); } .rd .wk-napkin.no { border-color: rgba(232,110,90,.6); }
 .rd .wk-nfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
-.rd .wk-nfacts > div { border: 2px dashed var(--line); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+.rd .wk-nfacts > div { border: 2px dashed #6db1dc88; border-radius: 5px; background: #16203d; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
 .rd .wk-nopts { grid-template-columns: 1fr 1fr; }
 .rd .wk-nopts button.ok, .rd .yd-rplan.ok { border-color: #6cc48a; background: #eefaf1; }
 .rd .wk-nopts button.no, .rd .yd-rplan.no { border-color: #e06e5a; background: #fdeeea; }
