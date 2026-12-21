@@ -8,13 +8,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIST = path.join(ROOT, 'game/dist/index.html');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=')[1] || d;
+const DIST_DIR = path.resolve(arg('dist', path.join(ROOT, 'game/dist'))), DIST = path.join(DIST_DIR, 'index.html'); // --dist=DIR: build into / read from DIR
 const OUT = path.resolve(arg('out', path.join(ROOT, 'tests/out/maps')));
 const ONLY = arg('only', 'city,park,spire,yard,docks,works').split(',');
 const SEASON = arg('season', 'summer');
 const ZOOM = Number(arg('zoom', '2'));
-if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
