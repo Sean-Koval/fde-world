@@ -8,7 +8,7 @@ import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, WIRE_ASKS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
-  wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed, RANKS, rankOf, MAX_POINTS } from '../core/yard.js';
+  wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed, RANKS, rankOf, MAX_POINTS, recallCard, levelOf } from '../core/yard.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { SET } from '../core/settings.js';
 
@@ -18,6 +18,7 @@ if (typeof window !== 'undefined') window.__yard = { logCase, wireBoard };
 
 export function openYard(C, p = {}) {
   loadYard();
+  if (p && p.recall) { openRecall(C, p.recall); return; }
   // inside the Switch House the patch panel and the printer start their game (unless one is already under way)
   if (p && (p.game === 'wire' || p.game === 'logs') && !(C.yard && C.yard.game === p.game && !C.yard.out)) C.yard = p.game === 'wire' ? newWire() : newLogs();
   const st = C.yard;
@@ -253,4 +254,49 @@ export function serviceLogHTML() {
       ${lv ? `<div class="sm"><b>Quirk:</b> ${esc(s.quirk)}</div><div class="sm yd-card"><b>Pattern:</b> ${esc(s.card)}</div><div class="mute sm">${s.right} right in ${s.seen} time${s.seen === 1 ? '' : 's'} met</div>` : '<div class="mute sm">Not met yet. Meet it in the Integration Yard, east of the city.</div>'}</div>`;
   }).join('');
   return `<p class="mute sm">Every system you work with goes here, with its quirk and the pattern it teaches. Levels: seen, used (1 right), known (3), expert (6). ${met.length} of ${log.length} met.</p>${rows}`;
+}
+
+/* ---------- wagon recall (practice only) ---------- */
+// At a wagon whose system you've met: its job and three plans, pick the one that works. Shows why straight after.
+// Nothing is saved and nothing is scored; another wagon you've met is one tap away.
+function openRecall(C, id, seed = newSeed()) {
+  const c = recallCard(id, seed); if (!c) return;
+  C.recall = { id, seed, c, pick: null };
+  C.openSheet('yard', 'Which plan works?', recallHTML(C.recall), pane => { pane.classList.add('yd-pane'); bindRecall(C, pane); });
+}
+function recallHTML(st) {
+  const c = st.c, done = st.pick != null, right = done && st.pick === c.answer;
+  const opts = c.plans.map((p, k) => {
+    const cls = !done ? '' : k === c.answer ? ' ok' : k === st.pick ? ' no' : '';
+    return `<button data-rp="${k}" class="yd-rplan${cls}"${done ? ' disabled' : ''} aria-pressed="${st.pick === k}"><span class="yd-key">${k + 1}</span>${esc(p)}</button>`;
+  }).join('');
+  const others = SYSTEMS.filter(s => s.id !== c.id && levelOf(s.id) > 0);
+  return `<div class="cr-card yd-sock${done ? (right ? ' ok' : ' no') : ''}"><div class="yd-body">
+      <div class="cr-tag">Practice · nothing is scored</div>
+      <div class="yd-sys"><b>${esc(c.name)}</b><span class="mute sm">${esc(c.kind)}</span></div>
+      <p class="sm yd-job"><b>Job:</b> ${esc(c.job)}</p>
+      <p class="sm" style="margin:8px 0 4px"><b>Which plan works?</b></p>
+      <div class="opts2 cr-opts">${opts}</div>
+      ${done ? `<div class="yd-rwhy" role="status"><p class="sm"><b>${right ? 'That one works.' : 'Not that one.'}</b> ${esc(c.why)}</p>
+        <p class="sm"><b>The quirk:</b> ${esc(c.quirk)}</p><p class="sm yd-card"><b>Pattern:</b> ${esc(c.card)}</p></div>` : ''}
+    </div></div>
+    <div class="row" style="margin-top:10px">${done && others.length ? '<button class="btn" data-rnext>Another wagon</button>' : ''}<button class="btn ghost sm" data-rclose>Back to the yard</button></div>`;
+}
+function bindRecall(C, pane) {
+  const st = C.recall;
+  const pick = (k) => {
+    if (st.pick != null || !(k >= 0 && k < st.c.plans.length)) return;
+    st.pick = k; sfx(k === st.c.answer ? 'success' : 'fail');
+    C.openSheet('yard', 'Which plan works?', recallHTML(st), p => { p.classList.add('yd-pane'); bindRecall(C, p); });
+    const nb = $('#round .rd-sheet .pane [data-rnext]') || $('#round .rd-sheet .pane [data-rclose]');
+    if (nb) try { nb.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  };
+  $$('[data-rp]', pane).forEach(b => b.onclick = () => pick(+b.dataset.rp));
+  pane.onkeydown = (e) => { if (!(e.ctrlKey || e.metaKey || e.altKey) && /^[1-3]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); } };
+  const nx = $('[data-rnext]', pane);
+  if (nx) nx.onclick = () => {
+    const met = SYSTEMS.filter(s => s.id !== st.id && levelOf(s.id) > 0); if (!met.length) return;
+    sfx('paper'); openRecall(C, met[Math.floor(Math.random() * met.length)].id);
+  };
+  const cl = $('[data-rclose]', pane); if (cl) cl.onclick = () => { C.recall = null; C.closeSheet(); };
 }

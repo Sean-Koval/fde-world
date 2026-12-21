@@ -23,6 +23,7 @@ const LEGEND = {
   'S': { ground: 'plaza', kind: 'stairs', style: 'limestone' },
   'R': { ground: 'plaza_trim', kind: 'ramp', style: 'paved' },
   'w': { ground: 'water', kind: 'water', style: 'stream' },
+  'N': { ground: 'plaza_trim', kind: 'block', style: 'napkin' },  // the napkin-math board: the tile is its collider
   'h': { ground: 'hedge', kind: 'block', style: 'hedge' },
 };
 const MAT = [
@@ -32,7 +33,7 @@ const MAT = [
   ',,ww~~~~~~~~~~~~~~~,,,,,,,,,,,,,,,,,,,,,', // 3
   ',,ww.::::::::::::::,cccccccccccc",,,,,,,', // 4
   ',,ww.::::::::::::::ccccccccccccc...,,,,,', // 5
-  ',,ww..............:ccccccccccccc...,,,,,', // 6
+  ',,ww..............:ccccccccccccN...,,,,,', // 6
   ',,ww."............:ccccccccccccc..",,,,,', // 7
   ',,ww..............:ccccccccccccc...,,,,,', // 8
   ',,ww..............:cccccccccccccccc,,,,,', // 9
@@ -95,6 +96,7 @@ export const WREN = { x: 21 * T + 8, y: 14 * T + 6 };
 export const TABLE_X = [7, 12, 17, 22], TABLE_ROW = 19;  // tile x of each table's centre; its bottom row
 export const WEIR = { x0: 2, x1: 3, y: 17 };             // where the stream drops into the garden pond
 export const FALLS = { x0: 2, x1: 3, y: 3 };             // where it comes off the hill
+export const NAPKIN = { x: 31, y: 6 };                   // the napkin-math board on the test pad, read from its south side
 export const STREAM = { x0: 2, x1: 3 };                  // the stream's columns, top to bottom of the map
 export const POND = { y0: 18, y1: 24 };                  // rows of the garden pond (with the stream's own columns there)
 

@@ -13,7 +13,7 @@ import { makeCanvas } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
-import { WORKS_TERRAIN, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, worksTile, worksProps } from '../world/worksmap.js';
+import { WORKS_TERRAIN, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, worksTile, worksProps } from '../world/worksmap.js';
 import { drawTerrain, terrainWalk, puddlesOf } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
@@ -102,6 +102,26 @@ function drawWater(z) {
     flows: [{ x0: STREAM.x0, x1: STREAM.x1, y0: 0, y1: POND.y0 - 1, dir: 's', speed: 30 }, { x0: STREAM.x0, x1: STREAM.x1, y0: POND.y1 + 1, y1: t.H - 1, dir: 's', speed: 22 }],
     falls: [FALLS, WEIR], ponds: [{ tiles: pond, lilies: 5, fish: true }], puddles: puddlesOf(t), rows: t.H, skirt: SKIRT.rows,
   });
+}
+
+// The napkin-math board on the test pad, east of the rig: a chalkboard on an easel with a sum chalked on it. Its tile
+// is a terrain block (NAPKIN in world/worksmap.js), and the board is drawn to stand on that tile.
+function drawNapkin(z) {
+  const key = 'works_napkin_board', w = 20, h = 34;
+  if (!z.textures.exists(key)) {
+    const [c, ctx] = makeCanvas(w, h);
+    const r = (col, x, y, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
+    r('#0b0c14', 3, 18, 2, 16); r('#0b0c14', 15, 18, 2, 16); r('#6e4a30', 4, 18, 1, 15); r('#6e4a30', 15, 18, 1, 15);   // easel legs
+    r('#0b0c14', 0, 0, w, 22); r('#7a5236', 1, 1, w - 2, 20); r('#2b3a33', 2, 2, w - 4, 17);                              // the board
+    r('#e8eee8', 4, 5, 5, 1); r('#e8eee8', 10, 4, 1, 3); r('#e8eee8', 9, 5, 3, 1); r('#e8eee8', 13, 5, 3, 1);             // "x ="
+    r('#e8eee8', 4, 9, 11, 1); r('#f2c14e', 4, 13, 7, 1); r('#f2c14e', 4, 15, 9, 1); r('#e8eee8', 15, 12, 1, 4);
+    r('#0b0c14', 1, 21, w - 2, 2); r('#9a6a46', 2, 21, w - 4, 1);                                                           // chalk tray
+    r('#f4f1e8', 5, 20, 3, 1);
+    z.textures.addCanvas(key, c);
+  }
+  const bottom = (NAPKIN.y + 1) * T, x = NAPKIN.x * T + 8;
+  z.add.image(x, bottom - 1, key).setOrigin(0.5, 1).setDepth(bottom);
+  z.napkin = { door: { x, y: bottom + 4 }, top: bottom - h };
 }
 
 function drawWeirs(z) {
@@ -244,14 +264,14 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.lanterns = null; z.lanternGlow = null; z.water = null;
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.lanterns = null; z.lanternGlow = null; z.water = null; z.napkin = null;
     z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },
   tile: worksTile,
   props: worksProps,
-  landmark(z) { drawTerrain(z, WORKS_TERRAIN, { id: 'works' }); drawWeirs(z); z.water = drawWater(z); drawHall(z); drawRig(z); drawBunting(z); },
+  landmark(z) { drawTerrain(z, WORKS_TERRAIN, { id: 'works' }); drawWeirs(z); z.water = drawWater(z); drawHall(z); drawRig(z); drawNapkin(z); drawBunting(z); },
   guide(z) {
     drawRolls(z); drawTables(z);
     let spec; try { spec = A.people.lookFor('works-wren', 'Chief draftsperson', { seed: 53 }); } catch (e) { spec = null; }
@@ -263,12 +283,13 @@ export const WORKS_LAYOUT = {
   update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); terrainWalk(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
-  spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, { kind: 'wren', door: z.wren.door },
+  spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door },
     ...z.tables.map(t => ({ kind: 'table', n: t.n, door: t.door, top: t.top }))],
   info(z, spot) {
     const tap = world.touch;
     if (spot.kind === 'hall') return { title: 'Drafting Hall', status: worksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'rig') return { title: 'Test Rig', status: WORKS.breaks.tries ? `Find the Break · best ${WORKS.breaks.best} of ${BREAK_N}` : 'Find the Break: which part fails first?', cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
+    if (spot.kind === 'napkin') return { title: 'Napkin math', status: 'Practice: price a month of model calls', cls: 'ok', key: tap ? 'TAP TO TRY' : 'E TO TRY' };
     if (spot.kind === 'wren') return { title: 'Wren, chief draftsperson', status: 'Has notes on system design.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
     return { title: `Level ${L.n}: ${L.name}`, status: open ? `${levelStars(L.n)} of ${levelMax(L.n)} stars` : 'Locked', cls: open ? 'ok' : 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
@@ -277,6 +298,7 @@ export const WORKS_LAYOUT = {
     const stop = () => { z.player.body.setVelocity(0, 0); z.target = null; };
     if (spot.kind === 'hall') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'rig') { sfx('click'); stop(); bus.emit('hud:works', { game: 'breaks' }); return; }
+    if (spot.kind === 'napkin') { sfx('paper'); stop(); bus.emit('hud:works', { game: 'napkin' }); return; }
     if (spot.kind === 'wren') { z.talk(z.wren, WREN_LINES, 'works-wren', 'Wren, chief draftsperson'); return; }
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
     sfx('blip');

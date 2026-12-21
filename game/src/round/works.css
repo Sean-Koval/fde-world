@@ -102,3 +102,15 @@
   .wk-chip span { display: none; }
   .rd .wk-chip { padding: 4px; }
 }
+
+/* napkin-math board */
+.rd .wk-napkin { background: #fffdf6; }
+.rd .wk-napkin.ok { border-color: rgba(120,200,140,.6); } .rd .wk-napkin.no { border-color: rgba(232,110,90,.6); }
+.rd .wk-nfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
+.rd .wk-nfacts > div { border: 2px dashed var(--line); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+.rd .wk-nopts { grid-template-columns: 1fr 1fr; }
+.rd .wk-nopts button.ok, .rd .yd-rplan.ok { border-color: #6cc48a; background: #eefaf1; }
+.rd .wk-nopts button.no, .rd .yd-rplan.no { border-color: #e06e5a; background: #fdeeea; }
+.rd .wk-nwork ol { margin: 4px 0 4px 18px; padding: 0; }
+.rd .wk-nwork, .rd .yd-rwhy { margin-top: 8px; }
+@media (max-width: 460px) { .rd .wk-nopts, .rd .wk-nfacts { grid-template-columns: 1fr; } }

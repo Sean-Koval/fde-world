@@ -461,6 +461,15 @@ const LOGS2 = {
 for (const s of SYSTEMS) s.logs = [s.log, LOGS2[s.id]];
 export const systemById = id => SYSTEMS.find(s => s.id === id) || null;
 
+// Wagon recall (practice only): at a wagon whose system you've met, "which plan works?" for that system's job. The
+// plans come in an order picked by the seed. Nothing is saved and no points are earned: it's a quick check that the
+// quirk stuck.
+export function recallCard(id, seed) {
+  const s = systemById(id); if (!s) return null;
+  const order = shuffleIdx(rng(seed), s.plans.length);
+  return { id: s.id, name: s.name, kind: s.kind, job: s.job, plans: order.map(i => s.plans[i]), answer: order.indexOf(0), quirk: s.quirk, why: s.why, card: s.card };
+}
+
 function shuffleIdx(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function pickN(r, n) { return shuffleIdx(r, SYSTEMS.length).slice(0, n).map(i => SYSTEMS[i]); }
 
