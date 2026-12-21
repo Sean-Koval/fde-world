@@ -10,7 +10,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
-import { SKIRT, skirtName, skirtTrees, skirtRails, skirtZoom } from '../world/skirt.js';
+import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
 import { drawStreetArt } from '../world/tram.js';
 import { world, chooseZoom } from '../world/state.js';
@@ -179,11 +179,21 @@ export class ZoneScene extends Phaser.Scene {
       if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt({ W: cw, H: ch, squares: [], tramStops: [], tram: { rails: shifted } }));
       this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, key).setOrigin(0, 0).setDepth(-10.5);
     }
+    // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
+    // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
+    // sorted by their feet, those above the map sat under the ground, unseen).
+    const w = cw * T, h = ch * T, [c, ctx] = makeCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
-      this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y);
+      if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y); continue; }
+      const fr = this.textures.getFrame(f.key, f.frame);
+      ctx.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight,
+        Math.round(t.x - ox * fr.width + SKIRT.cols * T), Math.round(t.y - oy * fr.height + SKIRT.rows * T), fr.cutWidth, fr.cutHeight);
     }
+    if (this.textures.exists(forest)) this.textures.remove(forest); // the season may have changed since the last visit
+    this.textures.addCanvas(forest, c);
+    this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
   addStatic(x, y, w, h) {

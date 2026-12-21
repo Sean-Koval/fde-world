@@ -35,6 +35,10 @@ export function skirtTrees(ground, hash) {
   return out;
 }
 
+// A tree beside the map, close enough for its crown to reach over the edge, where people and props can pass in front of
+// or behind it. Zone.js draws every other tree onto one picture.
+export const skirtNear = (t, W = 40, H = 28) => t.tx >= -2 && t.tx <= W + 1 && t.ty >= 0 && t.ty < H + 2;
+
 // Rails that leave the map run on straight through the skirt (rails: [[x, y]] tile cells inside the map).
 export function skirtRails(rails, W, H) {
   const set = new Set(rails.map(([x, y]) => `${x},${y}`)), out = rails.slice();

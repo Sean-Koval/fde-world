@@ -57,6 +57,11 @@ for (const id of ['spire', 'yard', 'docks', 'works', 'park']) {
   const where = await page.evaluate(() => window.__world.mode === 'zone' ? window.__world.zone.zoneId : window.__world.city.place);
   check(where === id, `in ${id}`);
   if (id !== 'park') check(await page.evaluate(() => !!window.__world.zone.skirt), `${id} has a skirt past its edges`);
+  if (id !== 'park') {
+    const f = await page.evaluate((id) => { const z = window.__world.zone, l = z.children.list, img = l.find(o => o.texture?.key === `skirt_forest_${id}`); return { ok: !!img && img.depth > z.skirt.layer.depth, hidden: l.filter(o => /^tree_/.test(o.frame?.name) && o.depth < z.skirt.layer.depth).length, objects: l.length }; }, id);
+    check(f.ok && f.hidden === 0, `${id}: the forest past the edges is drawn over the ground on every side (${f.hidden} trees under it)`);
+    check(f.objects < 700, `${id}: the forest is one picture, not a tree at a time (${f.objects} objects)`);
+  }
   // walk to the bottom-left corner and the top-right corner, where the camera shows the most past the edges
   for (const [w, h] of SIZES) {
     await page.setViewport({ width: w, height: h }); await sleep(500);

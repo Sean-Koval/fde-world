@@ -40,7 +40,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const place = (tx, ty) => page.evaluate((x, y) => { const z = window.__world.zone; z.target = null; z.walkRoute = null; z.player.body.reset(x, y); }, tx * T + 8, ty * T + 12);
   const tile = () => page.evaluate(() => { const z = window.__world.zone, p = z.player; return { x: Math.floor(p.x / 16), y: Math.floor((p.y - 2) / 16), px: p.x, py: p.y, level: z.terrain.level[Math.floor((p.y - 2) / 16)]?.[Math.floor(p.x / 16)] }; });
   // hold a key until the player stops moving or the time runs out (a software renderer runs few frames a second)
+  // With a place to reach, wait up to four times as long: on a slow software renderer the game takes shorter steps than
+  // the clock (see edges.mjs), and standing still ends it anyway.
   const hold = async (key, ms = 4000, until) => {
+    if (until) ms *= 4;
     await page.keyboard.down(key);
     let last = null, still = 0;
     for (let t = 0; t < ms; t += 200) {

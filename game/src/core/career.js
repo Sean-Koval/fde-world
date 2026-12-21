@@ -161,6 +161,8 @@ function cleanHist(h) {
       found: num(h.dbf.found, 0, 0, 99), facts: num(h.dbf.facts, 0, 0, 99), missed: Array.isArray(h.dbf.missed) ? h.dbf.missed.map(x => str(x, 300)).slice(0, 8) : [],
       q: num(h.dbf.q, 0, 0, 999), curve: !!h.dbf.curve, ship: h.dbf.ship === true ? true : h.dbf.ship === false ? false : null, problem: str(h.dbf.problem, 600), metric: str(h.dbf.metric, 300),
       pn: str(h.dbf.pn, 400), xn: str(h.dbf.xn, 400) };
+    const d2 = h.dbf.d2; // the second draft: which card, and the scripted checks before and after
+    if (d2 && typeof d2 === 'object' && DIMK.includes(d2.k) && [d2.b, d2.a].every(v => typeof v === 'number' && Number.isFinite(v))) e.dbf.d2 = { k: d2.k, b: num(d2.b, 1, 0, 4), a: num(d2.a, 1, 0, 4) };
   }
   return e;
 }

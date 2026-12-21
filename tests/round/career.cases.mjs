@@ -1,7 +1,7 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
 import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, sweepLower, barSetSize, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
-import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies, bestPlay, seenBefore } from '../../game/src/core/progress.js';
+import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies, bestPlay, seenBefore, loadPro, isUnlocked, openTier, FLOOR } from '../../game/src/core/progress.js';
 import IDX from '../../game/src/data/index.json';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
   loadDrills, SKILLS, practiceDays, evidence } from '../../game/src/core/career.js';
@@ -137,6 +137,15 @@ export async function run(assert) {
     recordRound(S('e', 3), RR(2.0), { date: day(6) }); recordRound(S('e', 3), RR(1.5), { date: day(7) });
     eq(PRO.tier, 3, 'a replay never counts toward demotion'); eq(PRO.down, 1, 'one first round below 2.75');
     recordRound(S('f', 2), RR(2.0), { date: day(8) }); eq(PRO.tier, 2, 'two first rounds at or below the tier demote');
+    /* never locked out: a demotion stops at the lowest tier with companies, and there is always a first visit open that can promote you */
+    const T = t => IDX.scenarios.filter(s => s.tier === t && !s.sample).map(s => s.id), visit = ids => ids.map((id, i) => ({ sid: id, date: day(1 + i % 28), verdict: 'Lean no', avg: 2, af: 0 }));
+    eq(FLOOR, 2, 'the lowest tier with companies is 2'); PRO.hist = []; PRO.tier = 2; PRO.up = []; PRO.down = 0;
+    recordRound(S('q', 2), RR(1.5), { date: day(1) }); recordRound(S('r', 2), RR(1.5), { date: day(2) }); recordRound(S('u', 2), RR(1.5), { date: day(3) });
+    eq(PRO.tier, 2, 'weak first rounds never drop you below the first tier with companies'); ok(IDX.scenarios.filter(s => !s.sample && isUnlocked(s)).length >= 6, 'its companies stay open');
+    { const saved = JSON.stringify(PRO); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 1, hist: [], up: [], down: 0 })); eq(loadPro().tier, 2, 'an old save at tier 1 loads at tier 2'); localStorage.setItem('fdeg2.pro', saved); }
+    PRO.hist = visit(T(2).slice(1)); eq(openTier(), 2, 'one tier 2 company left: tier 2 only'); ok(!isUnlocked(IDX.scenarios.find(s => s.id === T(3)[0])), 'tier 3 stays locked');
+    PRO.hist = visit(T(2)); eq(openTier(), 3, 'been to every tier 2 company: tier 3 opens as a stretch'); ok(isUnlocked(IDX.scenarios.find(s => s.id === T(3)[0])) && !isUnlocked(IDX.scenarios.find(s => s.id === T(4)[0])), 'tier 3 open, tier 4 locked');
+    PRO.hist = visit([...T(2), ...T(3)]); eq(openTier(), 4, 'and so on up'); PRO.hist = visit(IDX.scenarios.map(s => s.id)); eq(openTier(), 5, 'been everywhere: nothing locked');
     PRO.hist = [{ sid: 'g', date: day(1), verdict: 'Hire', avg: 3.4, af: 0 }, { sid: 'g', date: day(2), verdict: 'Lean no', avg: 2.2, af: 0 }, { sid: 'g', date: day(3), verdict: 'Strong hire', avg: 3.9, af: 2 }];
     eq(bestPlay('g').verdict, 'Hire', 'best play: no auto-fail beats a higher average with one'); ok(seenBefore('g') && !seenBefore('zz'), 'seenBefore');
     PRO.hist = [{ sid: IDX.play_first, date: day(1), verdict: 'Hire', avg: 3.4, af: 0 }, { sid: IDX.play_first, date: day(2), verdict: 'Lean no', avg: 2.2, af: 0, rep: true }];
@@ -172,6 +181,13 @@ export async function run(assert) {
   ok(!parseSave('{oops').ok, 'bad JSON rejected'); ok(!parseSave('{"app":"other","pro":{}}').ok, 'foreign file rejected');
   const evil = JSON.parse(text); evil.pro.tier = 99; evil.pro.hist.push({ sid: 'x', date: 'yesterday' }, '<script>'); evil.drills.push({ kind: 'hack', date: day(1) }); evil.settings.look = 'javascript:';
   const pe = parseSave(JSON.stringify(evil)); ok(pe.ok, 'messy file still parses'); eq(pe.data.pro.tier, 5, 'tier clamped'); eq(pe.data.pro.hist.length, 2, 'bad rounds dropped'); eq(pe.data.drills.length, 3, 'bad drills dropped'); ok(!('look' in pe.data.settings), 'bad setting dropped');
+  /* a second draft survives the save file; a malformed one is dropped without losing the round */
+  {
+    const o = JSON.parse(text), back = d2 => { o.pro.hist[1].dbf = Object.assign({}, o.pro.hist[1].dbf, { d2 }); return parseSave(JSON.stringify(o)).data.pro.hist; };
+    eq(JSON.stringify(back({ k: 'evals', b: 2.25, a: 3.5 })[1].dbf.d2), JSON.stringify({ k: 'evals', b: 2.25, a: 3.5 }), 'the save file keeps a second draft');
+    eq(back({ k: 'exec', b: -3, a: 99 })[1].dbf.d2.a, 4, 'second draft scores clamped');
+    for (const bad of [{ k: '<b>', b: 2, a: 3 }, { k: 'plan', b: 'x', a: 3 }, { k: 'plan', b: null, a: 3 }, 'x', null]) { const h = back(bad); ok(h.length === 2 && h[1].dbf && !('d2' in h[1].dbf), 'a malformed second draft is dropped, the round stays'); }
+  }
   /* company of the week: lab balance, least-played first, stable within a week */
   {
     const keep = { hist: PRO.hist, tier: PRO.tier };
@@ -200,13 +216,13 @@ export async function run(assert) {
     // twelve weeks of playing the weekly company once: labs stay within one round, every tier 2 company comes up
     PRO.hist = [H(IDX.play_first, '2026-11-30')]; const seen = new Set([IDX.play_first]);
     for (let k = 1; k <= 12; k++) {
-      const d = new Date(2026, 11, 2 + 7 * k), w = weeklyId(d); seen.add(w); PRO.hist.push(H(w, ymd(d)));
-      ok(sc(w).tier <= 2 && !sc(w).sample, `week ${k}: an unlocked company`);
+      const d = new Date(2026, 11, 2 + 7 * k), all2 = t2.every(s => seen.has(s.id)), w = weeklyId(d); seen.add(w); PRO.hist.push(H(w, ymd(d)));
+      ok((all2 ? sc(w).tier === 3 : sc(w).tier === 2) && !sc(w).sample, `week ${k}: a tier 2 company until each has had a visit, then a new one a tier up`);
       if (k > 1) ok(w !== PRO.hist[PRO.hist.length - 2].sid, `week ${k}: not last week's company again`);
       const nA = PRO.hist.filter(h => lab(h.sid) === 'anthropic').length, nO = PRO.hist.filter(h => lab(h.sid) === 'openai').length;
       ok(Math.abs(nA - nO) <= 1, `week ${k}: labs within one (${nA} Anthropic, ${nO} OpenAI)`);
     }
-    eq(seen.size, t2.length, 'every tier 2 company came up within twelve weeks');
+    ok(t2.every(s => seen.has(s.id)), 'every tier 2 company came up within twelve weeks'); ok(seen.size >= 12, `thirteen rounds, ${seen.size} different companies`);
     PRO.hist = keep.hist; PRO.tier = keep.tier;
   }
   return n;

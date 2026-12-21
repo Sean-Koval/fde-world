@@ -37,10 +37,28 @@ for (const sc of list) {
 {
   const sc = list[0], R = weakRound(sc);
   for (const k of DRAFT_DIMS) {
-    const fs = draftFields(k, R); check(fs.length === DRAFT_FIELDS[k].length, `${k}: every field listed`);
+    const fs = draftFields(k, R), extra = DRAFT_FIELDS[k].filter(([p]) => ['bad.ans', 'push.ans', 'judgeCall'].includes(p)).length;
+    check(fs.length === DRAFT_FIELDS[k].length - extra, `${k}: the card's own fields are listed, and answers this round doesn't have are not`);
+    const R9 = { ...R, bad: { ans: 'a' }, push: { ans: 'b' }, judgeCall: 'c' };
+    check(draftFields(k, R9, sc).length === DRAFT_FIELDS[k].length, `${k}: every field listed when the round has them all`);
     const vals = Object.fromEntries(fs.map(f => [f.path, 'X ' + f.path]));
     const R2 = withDraft(R, k, vals);
     check(draftFields(k, R2).every(f => f.value === 'X ' + f.path), `${k}: withDraft writes every field`);
+  }
+  // An answer given outside the card but scored with it (the note about a slipped date, the answer to a scope push) can
+  // be rewritten too: when it is the weak part, the card's own fields can't move the score far.
+  const base = s => { const r = weakRound(s); r.problem = { ...s.samples.problem_strong }; r.judgeCall = ''; return r; };
+  const slips = list.filter(s => s.bad_news); check(slips.length >= 16, `scenarios with bad news: ${slips.length}`);
+  for (const s of slips) {
+    const r = { ...base(s), bad: { ans: s.bad_news.weak_answers[0].text } };
+    const same = scoreDraft(s, r, 'exec', { exec: s.samples.exec }), note = scoreDraft(s, r, 'exec', { 'bad.ans': s.bad_news.good_note, exec: s.samples.exec });
+    check(note.after >= same.after + 1, `${s.id}: rewriting the note moves the explain-back (${same.after} without it, ${note.after} with it)`);
+    check(draftFields('exec', r, s)[0].asked === s.bad_news.text, `${s.id}: the news is shown above the note`);
+  }
+  for (const s of list) {
+    const r = { ...base(s), push: { ans: s.scope_push.weak_answers[0].text } };
+    const same = scoreDraft(s, r, 'plan', {}), held = scoreDraft(s, r, 'plan', { 'push.ans': s.scope_push.good_hold });
+    check(held.after > same.after, `${s.id}: rewriting the answer to the scope push moves the plan (${same.after} -> ${held.after})`);
   }
   R.res = { fin: { problem: 3.6, plan: 3.75, design: 3.5, evals: 4, exec: 3.9 } };
   check(draftCard(sc, R) === null, 'no card offered when every rewritable card is at or above ' + DRAFT_BELOW);

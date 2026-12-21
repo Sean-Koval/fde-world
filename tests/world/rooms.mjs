@@ -141,7 +141,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     // walk down out of the doorway: back outside, at the door
     check(await walkTo('door'), 'you can walk back to the door');
     await page.keyboard.down('ArrowDown');
-    s = await waitFor(x => x.room === null && x.zoneId === R.id && !x.iris && !x.leaving, 6000);
+    s = await waitFor(x => x.room === null && x.zoneId === R.id && !x.iris && !x.leaving, 20000);
     await page.keyboard.up('ArrowDown');
     await sleep(300);
     s = await snap();

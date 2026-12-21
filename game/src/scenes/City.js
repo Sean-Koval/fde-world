@@ -985,7 +985,7 @@ export class CityScene extends Phaser.Scene {
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
     const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
-    if (!c.unlocked) return { title: c.company, status: `Locked. Tier ${c.tier} opens after you clear tier ${Math.max(1, c.tier - 1)}.`, cls: 'lock', locked: true };
+    if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
     if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')} · tier ${c.tier} ${stars}`, cls: 'done' };
     if (c.weekly) return { title: c.company, status: `This week's engagement · tier ${c.tier} ${stars}`, cls: 'ok' };
     return { title: c.company, status: `Open · tier ${c.tier} ${stars}`, cls: 'ok' };
@@ -997,7 +997,7 @@ export class CityScene extends Phaser.Scene {
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
     if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }
     if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weeklyCo ? `Your team is out on client work. This week's engagement is ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park: take the tram from any stop on the loop' : ''}.` : 'Your team is out on client work.'); return; }
-    if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} is a tier ${lot.company.tier} engagement. Clear a tier ${Math.max(1, lot.company.tier - 1)} engagement to unlock it.`, 3600); FX.shake(this, 100, 0.002); return; }
+    if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} opens at tier ${lot.company.tier}. Two Hire rounds on different days, at companies you haven't visited, move you up a tier.`, 3600); FX.shake(this, 100, 0.002); return; }
     this.enterDoor(lot);
   }
   async enterDoor(lot) {

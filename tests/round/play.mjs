@@ -299,7 +299,8 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
       const vals = await page.evaluate(() => [...document.querySelectorAll('#round [data-d2]')].map(t => t.dataset.d2));
       for (const path of vals) {
         const [card, f, i] = path.split('.'); let v = '';
-        if (card === 'exec') v = st.exec || ''; else if (card === 'plan' && f === 'parts') v = (st.plan.parts || [])[+i] || ''; else if (card === 'design' && f === 'evals') v = (st.design_strong || {}).evals || ''; else v = String((strong[card] || {})[f] ?? '');
+        if (path === 'bad.ans') v = sc.bad_news.good_note; else if (path === 'push.ans') v = sc.scope_push.good_hold; else if (path === 'judgeCall') v = await page.evaluate(() => window.__round.R.judgeCall);
+        else if (card === 'exec') v = st.exec || ''; else if (card === 'plan' && f === 'parts') v = (st.plan.parts || [])[+i] || ''; else if (card === 'design' && f === 'evals') v = (st.design_strong || {}).evals || ''; else v = String((strong[card] || {})[f] ?? '');
         await setVal(page, `[data-d2="${path}"]`, v);
       }
       await dock(page, 0); await sleep(150);
