@@ -328,7 +328,8 @@ function bindBreaks(C, pane) {
 }
 
 /* ---------- the napkin-math board (practice only) ---------- */
-// By the Test Rig: a brief's volume and the model's price per request; pick the monthly bill, then see the working.
+// By the Test Rig: a brief's volume and the model's price (cents a request, or tokens and a price per million tokens);
+// pick the monthly bill, then see the working.
 // Nothing is saved and nothing is scored.
 function openNapkin(C, seed = newSeed()) {
   C.napkin = { c: napkinCase(seed), pick: null };
@@ -346,7 +347,9 @@ function napkinHTML(st) {
   return `<div class="cr-card wk-napkin${done ? (right ? ' ok' : ' no') : ''}">
       <div class="cr-tag">Practice · nothing is scored · a month is 30 days</div>
       <div class="yd-sys"><b>${esc(c.company)}</b><span class="mute sm">${esc(c.title)}</span></div>
-      <div class="wk-nfacts"><div><span class="mute sm">Volume</span><b>${esc(c.vol)}</b></div><div><span class="mute sm">Model call</span><b>${c.cents} cents a request</b></div></div>
+      <div class="wk-nfacts"><div><span class="mute sm">Volume</span><b>${esc(c.vol)}</b></div>${c.mode === 'tokens'
+        ? `<div><span class="mute sm">Each request</span><b>${c.tin.toLocaleString('en-US')} tokens in, ${c.tout.toLocaleString('en-US')} out</b></div><div style="grid-column:1/-1"><span class="mute sm">Price</span><b>$${c.price.in} in, $${c.price.out} out, per million tokens</b></div>`
+        : `<div><span class="mute sm">Model call</span><b>${c.cents} cents a request</b></div>`}</div>
       <p class="sm" style="margin:8px 0 4px"><b>About what is the monthly bill for the model calls?</b></p>
       <div class="opts2 wk-nopts">${opts}</div>
       ${done ? `<div class="wk-nwork" role="status"><p class="sm"><b>${right ? 'Right.' : 'Not quite.'}</b> ${right ? '' : esc(c.whys[st.pick])}</p>
