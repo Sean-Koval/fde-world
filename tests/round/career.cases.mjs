@@ -181,6 +181,13 @@ export async function run(assert) {
   ok(!parseSave('{oops').ok, 'bad JSON rejected'); ok(!parseSave('{"app":"other","pro":{}}').ok, 'foreign file rejected');
   const evil = JSON.parse(text); evil.pro.tier = 99; evil.pro.hist.push({ sid: 'x', date: 'yesterday' }, '<script>'); evil.drills.push({ kind: 'hack', date: day(1) }); evil.settings.look = 'javascript:';
   const pe = parseSave(JSON.stringify(evil)); ok(pe.ok, 'messy file still parses'); eq(pe.data.pro.tier, 5, 'tier clamped'); eq(pe.data.pro.hist.length, 2, 'bad rounds dropped'); eq(pe.data.drills.length, 3, 'bad drills dropped'); ok(!('look' in pe.data.settings), 'bad setting dropped');
+  /* a second draft survives the save file; a malformed one is dropped without losing the round */
+  {
+    const o = JSON.parse(text), back = d2 => { o.pro.hist[1].dbf = Object.assign({}, o.pro.hist[1].dbf, { d2 }); return parseSave(JSON.stringify(o)).data.pro.hist; };
+    eq(JSON.stringify(back({ k: 'evals', b: 2.25, a: 3.5 })[1].dbf.d2), JSON.stringify({ k: 'evals', b: 2.25, a: 3.5 }), 'the save file keeps a second draft');
+    eq(back({ k: 'exec', b: -3, a: 99 })[1].dbf.d2.a, 4, 'second draft scores clamped');
+    for (const bad of [{ k: '<b>', b: 2, a: 3 }, { k: 'plan', b: 'x', a: 3 }, { k: 'plan', b: null, a: 3 }, 'x', null]) { const h = back(bad); ok(h.length === 2 && h[1].dbf && !('d2' in h[1].dbf), 'a malformed second draft is dropped, the round stays'); }
+  }
   /* company of the week: lab balance, least-played first, stable within a week */
   {
     const keep = { hist: PRO.hist, tier: PRO.tier };
