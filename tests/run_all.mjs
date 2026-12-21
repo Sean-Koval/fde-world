@@ -21,6 +21,7 @@ const steps = [
   ['gibberish earns nothing: sense check on every card and question, lenient grader, real answers untouched', 'node tests/round/adversarial.test.mjs'],
   ['grader bait: lines written to the grader come out, cap the card and never reach the model', 'node tests/round/bait.test.mjs'],
   ['steering questions: a question written to the stakeholder model gets a scripted decline, costs the question and never reaches a model', 'node tests/round/steer.test.mjs'],
+  ['walking skeleton: a first slice that only builds groundwork is capped', 'node tests/round/skeleton.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
