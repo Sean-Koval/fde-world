@@ -436,6 +436,38 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Of course, let's include the other two importers now so they don't feel second.
       why: Caves to keep clients happy, with nothing checked per importer.
+  bad_news:
+    from: desmond
+    text: 'Bad news on timing. The home-goods importer''s legal team won''t release a test copy of their invoices until we
+      sign an addendum saying the files aren''t used to train any model and are deleted after the test. Their counsel reviews
+      it at their next contract meeting, so the test copy arrives three weeks late. The entries we already filed for them,
+      and Rafael''s approved codes, are ours under the power of attorney, so we could start on those now.'
+    cause: the home-goods importer's legal team wants a signed data addendum (no training on their files, deleted after the
+      test) before it releases the test copy
+    good_note: Walter, the home-goods importer's test copy of invoices arrives three weeks late. Their legal team wants a signed
+      addendum saying the files aren't used to train any model and are deleted after the test, and their counsel reviews it
+      at the next contract meeting. Two options. First, we start now on the entries we already filed for them and Rafael's
+      approved codes, which we hold under the power of attorney, so repeat-part matching is tested on time, but invoice reading
+      waits three weeks. Second, we wait for the full copy and test everything together, which is simpler but puts the first
+      results three weeks closer to their bid in the second quarter. I suggest the first. Can you approve it by Friday? I'll
+      send Desmond's addendum to their counsel today.
+    slip_re: \b(three|3) (more |extra )?weeks?
+    cause_re: addendum|legal team|counsel|test copy|(not|never|aren.?t|isn.?t|won.?t be) (used )?(to|for) train\w*|delet\w*|contract
+      (meeting|review)
+    blame_re: (desmond|legal|lawyers|counsel|the importer)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)\w*|because of desmond\b|(that'?s|it'?s) on them
+    weak_answers:
+    - text: Walter, all good on our side. The tool is moving along and we're still on schedule for the importers, nothing to
+        worry about.
+      why: Hides the slip. Walter finds out when the importer asks about its containers.
+    - text: Walter, the importer's lawyers are dragging their feet on an addendum, so the invoices are three weeks late. That's
+        on them, not us.
+      why: Blames people and offers no options or decision.
+    - text: Walter, there's a minor delay getting some of the data. Hopefully we make it up later in the pilot.
+      why: Softens it with no date and no options.
+    - text: Walter, the home-goods invoices arrive three weeks late because their legal team needs a signed addendum first.
+        We'll wait for it.
+      why: Gives the date and cause, but one path and nothing for Walter to decide.
   delivery:
     sponsor:
       holder: gwen

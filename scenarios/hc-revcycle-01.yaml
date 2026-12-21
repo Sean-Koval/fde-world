@@ -442,6 +442,36 @@ hidden:
       why: A flat no with no reason and no path.
     - text: Of course, let's cover all reasons right away to win back the $9 million.
       why: Caves for the headline number.
+  bad_news:
+    from: karen
+    text: 'Bad news on timing. Mei''s office says clinical notes can''t reach the model, even in the test environment, until
+      the business associate agreement with the model vendor is signed, and legal has it two weeks behind the EHR team''s
+      copy. So drafting appeals starts two weeks late. The denial and payer data we already see in-house isn''t affected,
+      so the denials worklist could start on time.'
+    cause: clinical notes can't reach the model until the business associate agreement with the model vendor is signed,
+      and legal has it two weeks behind the test copy
+    good_note: Alan, appeal drafting starts two weeks late. Clinical notes can't reach the model, even in test, until the business
+      associate agreement with the model vendor is signed, and legal has it two weeks behind the EHR copy. Two options. First,
+      we start the denials worklist on time with the denial and payer data we already have in-house, so Luis's team works
+      the highest-dollar unworked denials sooner, but there are no drafted letters for two more weeks. Second, we hold everything
+      and launch together, which keeps one go-live but loses two weeks of recovered denials. I suggest the first. Can you
+      decide by Thursday? I'll ask legal today to move the agreement up.
+    slip_re: \b(two|2) (more |extra )?weeks?|\b(six|6) weeks\b
+    cause_re: business associate|\bBAA\b|signed agreement|agreement with the (model )?vendor|vendor agreement|clinical notes|compliance
+      (office|review)|legal
+    blame_re: (mei|karen|legal|compliance|the ehr team)('s)? (team |office )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)\w*|because of (mei|legal)\b
+    weak_answers:
+    - text: Alan, everything is fine. The pilot is moving along at the hospital and we're on track for the board number.
+      why: Hides the slip. Alan finds out when the board number is due.
+    - text: Alan, legal is dragging on the vendor agreement, so drafts are two weeks late. Not our fault, so we'll wait on
+        them.
+      why: Blames people and offers no options or decision.
+    - text: Alan, we hit a small delay on data access. Hopefully we catch up later in the pilot.
+      why: Softens it with no date and no options.
+    - text: Alan, the letters slip by two weeks. Compliance won't let the model see clinical notes until our vendor agreement
+        is signed, so we'll sit tight until then.
+      why: Gives the date and cause, but one path and nothing for Alan to decide.
   delivery:
     sponsor:
       holder: alan
