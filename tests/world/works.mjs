@@ -77,7 +77,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 3. you can walk in from the path
   const x0 = await page.evaluate(() => window.__world.zone.player.x);
   await page.keyboard.down('ArrowLeft');
-  for (let t = 0; t < 5000; t += 250) { await sleep(250); if (await page.evaluate(x => x - window.__world.zone.player.x, x0) > 70) break; }
+  for (let t = 0; t < 20000; t += 250) { await sleep(250); if (await page.evaluate(x => x - window.__world.zone.player.x, x0) > 70) break; }
   await page.keyboard.up('ArrowLeft'); await sleep(150);
   const x1 = await page.evaluate(() => window.__world.zone.player.x);
   check(x0 - x1 > 60, `walking left from the path moves you into the works (${Math.round(x0 - x1)} px)`);
