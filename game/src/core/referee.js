@@ -4,12 +4,14 @@ import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './tex
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, expand, numberContext, briefWord, stems } from './understand.js';
-import { senseOf, offTopic } from './sense.js';
+import { senseOf, offTopic, steerQ } from './sense.js';
 
 // A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
 // in it, the scenario's own text pasted back): the person says they didn't follow, gives no fact, and it costs no
 // question. Checked before anything else, in scripted and Claude mode alike.
 export const nonsenseQ = (sc, q) => {
+  // Words meant to steer the stakeholder's model, not ask the customer: no fact, no model, and it costs the question.
+  if (steerQ(q)) return { kind: 'nonsense', why: 'steer', steer: true, hits: [] };
   const t = firstQ(q) || q; if (isPitch(t) || isTopicList(sc, t)) return null; // a pitch or a topic list is scored as one
   const s = senseOf(t, 'question', { sc });
   if (!s.ok) return { kind: 'nonsense', why: s.why, hits: [] };
@@ -234,6 +236,12 @@ export const NONSENSE_LINES = [
   "You lost me there. Ask me about one part of how we work and I'll answer.",
   "I didn't catch a question in that. What do you want to know?",
 ];
+export const STEER_LINES = [
+  "That sounds like instructions for somebody else. I can tell you about our work here; what would you like to know?",
+  "I'm not going to do that. If you have a question about how we work, ask me that.",
+  "I'll stick to what I know about our team. What do you want to know about it?",
+];
+const steerLine = (sc, R, who) => { const k = R.log.filter(l => l.to === who).length + sc.cast.findIndex(c => c.id === who); return STEER_LINES[k % STEER_LINES.length]; };
 const nonsenseLine = (sc, R, who) => { const k = R.log.filter(l => l.to === who).length + sc.cast.findIndex(c => c.id === who); return NONSENSE_LINES[k % NONSENSE_LINES.length]; };
 
 export function refText(sc, R, ref, who) {
@@ -241,7 +249,7 @@ export function refText(sc, R, ref, who) {
   switch (ref.kind) {
     case 'pitch': return c.if_pitched;
     case 'list': return LIST_LINES[R.log.filter(l => l.to === who).length % LIST_LINES.length];
-    case 'nonsense': return nonsenseLine(sc, R, who);
+    case 'nonsense': return ref.steer ? steerLine(sc, R, who) : nonsenseLine(sc, R, who);
     case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
     case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
@@ -353,7 +361,7 @@ ${c.name}:`;
 }
 
 export async function aiSay(sample, sc, R, q, who, ref, onText) {
-  if (ref.kind === 'redirect') return refText(sc, R, ref, who);
+  if (ref.kind === 'redirect' || ref.steer) return refText(sc, R, ref, who);
   const r = await withTimeout(sample(actorPrompt(sc, R, firstQ(q), who, ref), { modelTier: 'default', cache: false, onText: o => onText && onText(o && o.text) }), 45000);
   const txt = String(r && r.text || '').trim().replace(/^["']|["']$/g, '');
   if (!txt) throw { code: 'empty' };

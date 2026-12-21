@@ -69,7 +69,7 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
   if (!ref && referee) { try { ref = await gatedRef(referee, sc, R, q, to); how = ref.by || 'model'; } catch (e) { ref = null; } }
   if (!ref) ref = scriptedRef(sc, R, q, to);
   let line = refText(sc, R, ref, to), voiced = false;
-  if (voice && ref.kind !== 'redirect' && !isRecap(sc, R, ref)) { try { line = await aiSay(voice, sc, R, q, to, ref); voiced = true; } catch (e) { /* scripted line */ } }
+  if (voice && ref.kind !== 'redirect' && !ref.steer && !isRecap(sc, R, ref)) { try { line = await aiSay(voice, sc, R, q, to, ref); voiced = true; } catch (e) { /* scripted line */ } }
   const r = applyAsk(sc, R, to, q, ref, line, voiced ? 'claude' : 'server');
   const fresh = R.found.filter(id => !before.has(id));
   r.facts = fresh.filter(id => !String(id).startsWith('S')).map(id => { const f = sc.facts.find(f => f.id === String(id).replace('+', '')); return f ? factView(f, String(id).endsWith('+') || R.found.includes(f.id + '+')) : null; }).filter(Boolean);
@@ -79,15 +79,15 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
 }
 
 function applyAsk(sc, R, to, q, ref, line, src) {
-  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'nonsense'; if (free) R.budget++;
+  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
   const i = R.log.length;
-  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
+  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h));
   const sh = discoveryShift(sc, R, to);
   if (sh) { R.found.push(sh.id); R.shiftAt[sh.id] = R.act; R.log.push({ i: R.log.length, to, q: '', a: sh.text, hits: [sh.id], kind: 'shift', src: 'server', fresh: true }); }
-  return { kind: ref.kind, id: ref.id || null, hits: ref.hits, redirect: ref.redirect || null, line, free, news: sh ? sh.text : null, news_id: sh ? sh.id : null, budget: R.budget };
+  return { kind: ref.kind, id: ref.id || null, hits: ref.hits, redirect: ref.redirect || null, line, free, ...(ref.steer ? { steer: true } : {}), news: sh ? sh.text : null, news_id: sh ? sh.id : null, budget: R.budget };
 }
 
 // Merge the client's cards into the server's round state (discovery stays the server's).

@@ -7,6 +7,7 @@ import { scriptedRef, refText, aiRef, gatedRef, aiSay, speakerState, elaborateRe
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP } from '../core/scoring.js';
 import { groundGap } from '../core/grounding.js';
+import { steerQ } from '../core/sense.js';
 import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
@@ -218,7 +219,7 @@ export function scrDiscovery(C) {
     const disc = discoveries(sc, R);
     const earlier = lines.slice(0, Math.max(0, lines.length - (news ? 2 : 1)));
     const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
-    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : last.kind === 'nonsense' ? '<span class="kind pitch">Not a question</span>' : '';
+    const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : last.kind === 'nonsense' ? `<span class="kind pitch">${last.steer ? 'Instructions, not a question' : 'Not a question'}</span>` : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
@@ -285,8 +286,8 @@ export async function ask(C, qText) {
       // page it also voices the line. With local play, the player's own CLI may voice the line the server allowed.
       const v = sv = await srvAsk(R, who, raw);
       takeEarned(sc, v); if (typeof v.hint_left === 'number') R.srv.hintLeft = v.hint_left;
-      ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined, line: String(v.line || '') }; rb = v.budget;
-      const voice = !v.voiced && useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !isRecap(sc, R, ref);
+      ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined, line: String(v.line || ''), ...(v.steer || steerQ(raw) ? { steer: true } : {}) }; rb = v.budget;
+      const voice = !v.voiced && useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !ref.steer && !isRecap(sc, R, ref);
       let said = null; // a voice that fails falls back to the server's line: the question is already counted there
       if (voice) { try { said = await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } }); } catch (e2) { aiOff(e2); said = null; streamed = false; } }
       ans = said || ref.line; src = said || v.voiced ? 'claude' : 'server';
@@ -313,8 +314,8 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'nonsense'; if (free) R.budget++;
-  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
+  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
   if (typeof rb === 'number') R.budget = rb; // the server's count wins
