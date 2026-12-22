@@ -72,4 +72,5 @@ exec:             # exactly 4 interruptions from this executive, in their voice,
 results:          # how version one really does, for the evals step
   overall: 0.94                      # share right on ordinary cases
   weak: {t: "...", re: "...", rate: 0.62}   # the kind of case it does badly on (one of the scenario's hard cases) and the words a player might use for that slice
+  miss: "..."                   # 8 to 28 words: which way the misses in that pile went, and why it matters
 ```

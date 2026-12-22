@@ -2,6 +2,9 @@
 // Opened by the Menu button, Esc, or (map only) the M key.
 // Emits on the bus: hud:career {tab} (team | profile | wardrobe | save | overview), hud:menu (settings sheet), hud:learn, hud:reset, hud:save.
 // Reads the city through world.city (lots, player, walkToLot) and the minimap base through the HUD.
+import { MapView, whereYouAre } from '../world/mapview.js';
+import { planRoute } from '../world/maproute.js';
+import { regionById } from '../world/worldgeo.js';
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { store } from '../world/util.js';
@@ -9,7 +12,7 @@ import { sfx, isMuted, isMusicOn } from '../audio/audio.js';
 import { icon, glyph, holdFocus, focusables, twoTap } from '../ui/ui.js';
 import { PLAYER_SPEC, portraitURL } from '../art/people.js';
 import { PROFILE, playerSpec } from '../core/profile.js';
-import { PRO } from '../core/progress.js';
+import { PRO, listCompanies } from '../core/progress.js';
 import { titleOf, nextUnlock } from '../core/career.js';
 import { readDraft } from '../core/storage.js';
 import index from '../data/index.json';
@@ -54,7 +57,7 @@ export class GameMenu {
   close() {
     if (!this.view) return;
     this.view = null; this.back.classList.add('hidden'); this.back.innerHTML = '';
-    cancelAnimationFrame(this.raf); this.raf = 0;
+    this.dropMap();
     this.free?.(); this.free = null;
     world.paused = false;
   }
@@ -86,7 +89,7 @@ export class GameMenu {
   // ---------------------------------------------------------------- pause menu
   open() {
     if (!this.canOpen()) { bus.emit('hud:menu', {}); return; }
-    cancelAnimationFrame(this.raf);
+    this.dropMap();
     this.hud.hush();
     this.view = 'menu'; this.fromMenu = false; world.paused = true;
     world.city?.cancelPath?.();
@@ -193,9 +196,7 @@ export class GameMenu {
     if (world.mode === 'zone') { this.close(); bus.emit('hud:worldmap', {}); return; }
     const city = world.city;
     const labels = this.hud.miniLabels || [];
-    const base = this.hud.miniBase;
-    if (!base) return;
-    cancelAnimationFrame(this.raf);
+    this.dropMap();
     this.hud.hush();
     this.view = 'map'; this.fromMenu = fromMenu; world.paused = true;
     city.cancelPath?.();
@@ -206,8 +207,7 @@ export class GameMenu {
       <button type="button" class="ui-btn sm" data-a="world" aria-label="World map" data-tip="Every place on one map">${icon('world')}<span class="w">World map</span></button>
       <button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button>`);
     const left = el('div', 'gm-mapwrap');
-    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map. The list beside it has every place on it.');
-    left.append(cv);
+    left.innerHTML = '<div class="wm-map"></div>';
     left.append(el('div', 'gm-key', ['active', 'weekly', 'played', 'open', 'locked'].map(s => `<span>${mark(s)}${STATE_TEXT[s]}</span>`).join('') + `<span>${icon('tram')}Tram</span>`));
     const legend = el('div', 'gm-legend');
     const items = destinations(city, labels);
@@ -227,7 +227,14 @@ export class GameMenu {
     const input = legend.querySelector('input');
     const rows = [...legend.querySelectorAll('[data-id]')];
     let selected = null;
-    const choose = b => { selected = byId.get(b?.dataset.id); };
+    const peek = (item) => {
+      const map = this.map; if (!map) return;
+      const here = park ? 'park' : 'city', r = regionById(here), me = whereYouAre(here), lot = item && map.P[here].lots.find(l => (l.id || l.kind) === item.id);
+      const to = !item ? null : lot ? { place: here, lot } : item.away ? { place: park ? 'city' : 'park' } : regionById(item.region) && item.region !== here ? { place: item.region } : null;
+      try { map.setRoute(to ? planRoute(map.P, here, [me.x - r.x, me.y - r.y], to, city.grid) : null); } catch (e) { map.setRoute(null); }
+      map.pointAt?.(item?.point ? [r.x + item.point.x / 16, r.y + item.point.y / 16] : null);
+    };
+    const choose = b => { const item = byId.get(b?.dataset.id); if (item !== selected) { selected = item; peek(item); } };
     const filter = () => {
       let count = 0;
       for (const b of rows) {
@@ -259,57 +266,14 @@ export class GameMenu {
     head.querySelector('[data-a="back"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.open(); });
     // the World Map: the city, the park and the zones round them, on one map (round/worldmap.js)
     head.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', fromMenu ? { back: true } : {}); });
-    // draw at a whole-number scale of the 2px-per-tile base, so pixels stay crisp
-    const K = 6;
-    cv.width = base.width * K; cv.height = base.height * K;
-    const ctx = cv.getContext('2d');
-    const layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
-    const lc = layer.getContext('2d'); lc.imageSmoothingEnabled = false;
-    lc.drawImage(base, 0, 0, layer.width, layer.height);
-    const s = this.hud.miniScale * K;
-    drawLabels(lc, labels.map(l => byId.get(l.id)), s, { size: 22, full: true });
-    const frame = (t) => {
-      if (this.view !== 'map') return;
-      ctx.drawImage(layer, 0, 0);
-      const target = selected?.point || selected;
-      if (Number.isFinite(target?.x)) {
-        ctx.strokeStyle = '#12272c'; ctx.lineWidth = 7;
-        ctx.beginPath();
-        if (target.w) {
-          ctx.rect((target.x - target.w / 2) * s - 6, target.top * s - 6,
-            target.w * s + 12, (target.bottom - target.top) * s + 12);
-        } else ctx.arc(target.x * s, target.y * s, 29, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#ffcb62'; ctx.lineWidth = 4; ctx.stroke();
-      }
-      const tram = city.tram?.at(20);
-      if (tram) {
-        ctx.fillStyle = '#133f40'; ctx.fillRect(tram.x * s - 10, tram.y * s - 10, 20, 20);
-        ctx.fillStyle = '#f7d680'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('T', tram.x * s, tram.y * s);
-      }
-      const pl = city.player;
-      if (pl) {
-        const x = pl.x * s, y = pl.y * s;
-        ctx.fillStyle = '#0b0c14'; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = world.reducedMotion || (t % 700) < 450 ? '#ffffff' : '#6fb7e8'; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
-      }
-      this.raf = requestAnimationFrame(frame);
-    };
-    this.raf = requestAnimationFrame(frame);
-    cv.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const r = cv.getBoundingClientRect();
-      // object-fit may letterbox the canvas on phones; map the click into canvas pixels
-      const scale = Math.min(r.width / cv.width, r.height / cv.height);
-      const ox = (r.width - cv.width * scale) / 2, oy = (r.height - cv.height * scale) / 2;
-      const wx = (e.clientX - r.left - ox) / scale / s, wy = (e.clientY - r.top - oy) / scale / s;
-      let best = null, bd = Infinity;
-      for (const l of labels) { const d = Math.hypot(l.x - wx, l.y - wy); if (d < bd) { bd = d; best = l; } }
-      if (best && bd < 5 * 16) this.go(best.id);
-      else { this.close(); world.city?.tapMove?.(wx, wy); }
-    });
+    // the painted map, held to this place (world/mapview.js). Looking at something, here or in the list, draws the way there.
+    const here = park ? 'park' : 'city', r = regionById(here);
+    this.map = new MapView(left.querySelector('.wm-map'), { here, focus: here, lock: here, list: listCompanies(), title: park ? 'Companies in Harbor Park' : 'Companies in the city',
+      onPick: (site) => site.id && this.go(site.id), onHover: (id) => { selected = null; peek(id ? byId.get(id) || { id } : null); },
+      onGround: (x, y) => { this.close(); world.city?.tapMove?.((x - r.x) * 16, (y - r.y) * 16); } });
+    if (selected) { const s0 = selected; selected = null; peek(s0); selected = s0; }
   }
+  dropMap() { this.map?.destroy(); this.map = null; }
   go(id) {
     sfx('click');
     this.close();
@@ -317,80 +281,4 @@ export class GameMenu {
     const l = (this.hud.miniLabels || []).find(x => x.id === id);
     if (ok === true && l) this.hud.toast(`Walking to ${l.name}.`);
   }
-}
-
-export function pixelFont() {
-  try { return getComputedStyle(document.body).getPropertyValue('--pixel').trim() || 'monospace'; } catch (e) { return 'monospace'; }
-}
-
-const SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-const RANK = { active: -1, weekly: 0, hq: 1, open: 2, played: 3, locked: 4 };
-const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-// Company names on a map canvas, each on a small dark plate so it reads over any colour.
-// s = canvas pixels per world pixel; opts.size = font size in canvas pixels.
-// full: the whole name, wrapped to fit inside its own building (the full map).
-// otherwise: the first word, placed above or below its building wherever it doesn't cover another name (the minimap).
-// Labels: {name, short, x, y, w, top, bottom, state}. Busy spots go to this week's company first.
-export function drawLabels(ctx, labels, s, opts) {
-  const { size } = opts; const full = !!opts.full;
-  const font = SANS;
-  const CW = ctx.canvas.width, CH = ctx.canvas.height;
-  const pad = Math.max(1, Math.round(size / 6));
-  const placed = [];
-  const order = labels.slice().sort((a, b) => (RANK[a.state] ?? 5) - (RANK[b.state] ?? 5));
-  const measure = (lines, fs) => { ctx.font = `bold ${fs}px ${font}`; return Math.max(...lines.map(t => ctx.measureText(t).width)); };
-  for (const l of order) {
-    const cx = l.x * s, lw = (l.w || 48) * s;
-    const top = (l.top ?? l.y - 16) * s, bottom = (l.bottom ?? l.y + 16) * s;
-    const cands = [];
-    if (full) {
-      for (let fs = size; fs >= size * 0.6; fs -= Math.max(1, size / 12)) {
-        ctx.font = `bold ${fs}px ${font}`;
-        const lines = wrap(l.name, lw * 0.92, ctx, fs, font, 3);
-        const w = measure(lines, fs);
-        if (w <= lw * 0.98 || fs - Math.max(1, size / 12) < size * 0.6) {
-          const h = lines.length * (fs + 1);
-          cands.push({ lines, fs, w: Math.min(w, lw * 0.98), h, y: (top + bottom) / 2 - h / 2 });
-          break;
-        }
-      }
-    } else {
-      const texts = [l.short, l.short.length > 6 ? l.short.slice(0, 5) + '.' : null].filter(Boolean);
-      for (const t of texts) for (const fs of [size, Math.round(size * 0.85 * 2) / 2]) {
-        const w = measure([t], fs), h = fs + 1;
-        cands.push({ lines: [t], fs, w, h, y: top - h - pad * 2 - 1 });
-        cands.push({ lines: [t], fs, w, h, y: bottom + pad + 2 });
-      }
-      // last resort before covering another name: over the building itself
-      for (const t of texts) { const fs = Math.round(size * 0.85 * 2) / 2, w = measure([t], fs), h = fs + 1; cands.push({ lines: [t], fs, w, h, y: (top + bottom) / 2 - h / 2 }); }
-    }
-    let pick = null;
-    for (const c of cands) {
-      const x = Math.max(pad, Math.min(CW - c.w - pad, cx - c.w / 2));
-      const y = Math.max(pad, Math.min(CH - c.h - pad, c.y));
-      const r = { x: x - pad, y: y - pad, w: c.w + pad * 2, h: c.h + pad * 2 };
-      const n = placed.reduce((a, p) => a + (hit(r, p) ? 1 : 0), 0);
-      if (n === 0) { pick = { ...c, x, y, r }; break; }
-      // Suppress a lower-priority label if every placement obscures another.
-    }
-    if (!pick) continue;
-    placed.push(pick.r);
-    ctx.fillStyle = full ? 'rgba(11,12,20,.66)' : 'rgba(11,12,20,.82)';
-    ctx.fillRect(Math.round(pick.r.x), Math.round(pick.r.y), Math.round(pick.r.w), Math.round(pick.r.h));
-    ctx.font = `bold ${pick.fs}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillStyle = l.state === 'locked' ? '#b9b6c6' : STATE_COLOR[l.state] || '#f4f1e8';
-    pick.lines.forEach((t, i) => ctx.fillText(t, Math.round(pick.x + pick.w / 2), Math.round(pick.y + i * (pick.fs + 1) + 1), pick.w));
-  }
-}
-function wrap(name, maxW, ctx, fs, font, most = 2) {
-  ctx.font = `bold ${fs}px ${font}`;
-  const words = name.split(/\s+/); const lines = []; let cur = '';
-  for (const w of words) {
-    const t = cur ? cur + ' ' + w : w;
-    if (cur && ctx.measureText(t).width > maxW) { lines.push(cur); cur = w; } else cur = t;
-  }
-  if (cur) lines.push(cur);
-  if (lines.length > most) return [...lines.slice(0, most - 1), lines.slice(most - 1).join(' ')];
-  return lines;
 }

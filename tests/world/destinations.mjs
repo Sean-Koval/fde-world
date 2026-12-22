@@ -59,14 +59,17 @@ try {
     await page.waitForSelector('.wm-pane input[type=search]');
     await page.type('.wm-pane input[type=search]', 'larchmont');
     await page.keyboard.press('Enter');
-    assert.ok(await page.evaluate(() => document.querySelector('.wm-destination').style.display !== 'none' &&
-      document.querySelector('.wm-svg').viewBox.baseVal.width < 212));
-    await press('[data-zoom="0"]');
-    assert.equal(await page.$eval('.wm-svg', el => el.viewBox.baseVal.width), 212);
-    await page.$eval('.wm-pane input[type=search]', el => el.select());
+    assert.equal(await page.$eval('.wm-info', el => el.dataset.id), 'fs-onboard-01');
+    assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-go')), true, 'the next Enter sets off');
+    await page.waitForFunction(() => { const m = window.__world.mapView; return m.cam.s > m.lo * 1.3; }); // the map goes to it
+    await page.$eval('.wm-pane input[type=search]', el => { el.focus(); el.select(); });
     await page.keyboard.type('marlo');
     await page.keyboard.press('Enter');
     assert.equal(await page.$eval('.wm-info', el => el.dataset.region), 'docks');
+    await page.$eval('.wm-pane input[type=search]', el => { el.focus(); el.select(); });
+    await page.keyboard.type('Harbor Junction');
+    await page.keyboard.press('Enter');
+    assert.ok(await page.$('.mv-route .spot'), 'a tram stop gets a ring on the map');
     assert.ok(await fit('.wm-pane'));
     if (process.argv.includes('--shots')) await page.screenshot({ path: 'tests/out/world-map-' + phone + '.png' });
     await page.keyboard.press('Escape');

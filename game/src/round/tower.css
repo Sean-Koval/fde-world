@@ -10,16 +10,6 @@
 .tw-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .tw-st { opacity: .8; white-space: nowrap; }
 .tw-crown { color: #f2c14e; }
-.wm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.wm-cell { min-height: 92px; padding: 8px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 4px; }
-.wm-cell.empty { background: transparent; border-color: transparent; }
-.wm-cell.city { border-color: rgba(242,193,78,.5); }
-.wm-cell.open { border-color: rgba(127,168,232,.6); }
-.wm-cell.soon { opacity: .7; }
-.wm-cell.park { border-color: rgba(95,184,232,.65); background: rgba(95,184,232,.06); }
-.wm-dir { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
-.wm-here { font-size: 11px; color: #f2c14e; }
-@media (max-width: 520px) { .wm-grid { grid-template-columns: 1fr; } .wm-cell.empty { display: none; } .wm-cell { min-height: 0; } }
 /* Inside the tower: the floor master above the question card. */
 .tw-master { display: grid; grid-template-columns: 48px 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
 .tw-mn { font-weight: 700; }

@@ -93,8 +93,9 @@ export function startGuided(C) {
   const sc = guideCo(); if (!sc) return;
   C.closeSheet(true); C.closeOverlay();
   $$('.rd-guide-pill', C.root).forEach(e => e.closest('.rd-float')?.remove());
-  if (C.R && !C.R.guided) C.R = null;
-  C.dropSaved(); setGuide('started');
+  if (C.R && !C.R.guided) { C.save(true); C.R = null; } // your own round waits; only an older guided one is replaced
+  for (const x of C.engagements()) if (x.guided) C.dropRound(x.id);
+  C.R = null; setGuide('started');
   C.startRound(sc.id, true, true);
 }
 

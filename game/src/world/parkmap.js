@@ -22,6 +22,7 @@
 // Pure: no Phaser, so the tests can build it.
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
+import { hamletLots } from './hamlet.js';
 import { CITY_VERTICALS, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
 
 export const PW = 64, PH = 50, T = 16;
@@ -119,6 +120,8 @@ export function buildPark(companies) {
   }
   for (const c of companies) if (!PARK_VERTICALS.includes(c.vertical) && !CITY_VERTICALS.includes(c.vertical)) console.warn('[park] no district for', c.id, c.vertical);
 
+  lots.push(...hamletLots(T)); // homes and shops on the hill, by the pond and at the point
+
   // ---------------- ground: lawn with soft patches of thicker grass (as in the city), a dark border
   const noise = (x, y) => {
     const sx = 5, sy = 4, cx = Math.floor(x / sx), cy = Math.floor(y / sy), fx = (x % sx) / sx, fy = (y % sy) / sy;
@@ -197,6 +200,7 @@ export function buildPark(companies) {
   for (let y = 39; y <= 40; y++) if (!g[y][50].startsWith('floor')) set(50, y, 'path');
   for (let y = 6; y < 14; y++) set(31, y, 'path'), set(32, y, 'path');
   fill(29, 5, 34, 6, 'path');
+  for (let x = 25; x <= 37; x++) set(x, 7, 'path');   // past the two front gardens on top
 
   // the line's bed of setts, laid again over the gravel walks it crosses
   for (const [x, y] of branchRails) if (!lanes.has(y * W + x)) set(x, y, 'plaza');
@@ -257,23 +261,23 @@ export function buildPark(companies) {
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
-  for (const x of [9, 16, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
-  for (const y of [18, 24]) { P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
+  for (const x of [9, 13, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
+  for (const y of [18, 24]) { if (y > 20) P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
   // the hilltop lawn: a lookout with benches, trees round it
   P('bench', 29, 4); P('bench', 34, 4);
-  for (const [x, y] of [[24, 4], [26, 8], [24, 12], [38, 4], [37, 8], [39, 12], [28, 10], [35, 10]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
-  P('flower_bed', 29.5, 8); P('flower_bed', 33.5, 8);
+  for (const [x, y] of [[21.4, 3.4], [28.6, 2.4], [34.2, 2.4], [42.2, 3.6], [21, 6.6], [42.6, 6.8]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
+  P('flower_bed', 33.4, 8.4);
   // the pond garden
-  for (const [x, y] of [[3, 18], [3, 23], [15, 18], [16, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
+  for (const [x, y] of [[3, 18], [3, 23], [17.4, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
-  P('lamp', 16, 21, { lamp: true }); P('lamp', 14, 24, { lamp: true });
+  P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
   for (const [x, y] of [[46, 19], [54, 18.8], [61, 19], [50, 21]]) at('tree_pine', x * T + 8, y * T + 12);
   P('bench_n', 58, 17); // facing the north walk and its passers-by
   // the point: the wind turbine, a ring of shrubs, a bench looking out to sea
   at('turbine', 56 * T + 8, 37 * T + 12, { turbine: true });
-  for (const [x, y] of [[50, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
-  P('bush', 53, 38); P('bush', 59, 37); P('bench', 49, 37); P('flower_bed', 52, 33);
+  for (const [x, y] of [[53, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
+  P('bush', 53, 38); P('bush', 59, 37); P('flower_bed', 58, 33);
   // the Freight Yard: trucks in the bay and on the apron, pallets by the loading doors
   at('truck_v', TRUCK_YARD.x0 * T + 16, 37 * T + 14, { truck: 'a' }, [[0, 0]]);
   at('truck_h', 6 * T, 31 * T + 6, { truck: 'b' }, [[0, 0], [8, 0], [-8, 0]]);

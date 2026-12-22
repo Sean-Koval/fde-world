@@ -1036,7 +1036,7 @@ export class CityScene extends Phaser.Scene {
   mapLabels() {
     const out = [];
     for (const lot of this.lots || []) {
-      if (lot.kind === 'decor') continue;
+      if (lot.kind === 'decor' || lot.kind === 'home') continue;
       // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
       const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
       if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
@@ -1092,11 +1092,13 @@ export class CityScene extends Phaser.Scene {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
       return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
+    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: 'done' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
     if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.open) return { title: c.company, status: 'You have a round open here, just as you left it', cls: 'ok' };
     if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
     return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }
@@ -1104,6 +1106,7 @@ export class CityScene extends Phaser.Scene {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
     if (lot.kind === 'resident') return this.peds.talk(lot);
+    if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'statue') { sfx('paper'); converse(this, lot.person, PLAQUE.lines, 'statue', PLAQUE.name); return; }
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }

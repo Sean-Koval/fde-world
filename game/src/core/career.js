@@ -1,7 +1,7 @@
 // Career layer over progress.js (no UI): drill history, the skill map, career titles, streaks, badges, unlocks and the
 // save file (export / import JSON). Everything persists under fdeg2.* in localStorage via store.
 import index from '../data/index.json';
-import { store } from './storage.js';
+import { store, openRounds, parked, roundId } from './storage.js';
 import { SET, saveSettings } from './settings.js';
 import { PRO, TIERS, savePro, _reload, isUnlocked } from './progress.js';
 import { today } from './text.js';
@@ -143,13 +143,29 @@ export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 
 /* ---------- save file ---------- */
 export const SAVE_APP = 'fde-world';
+// Every engagement under way goes in the file, so another device can carry on with it. A round the team server referees
+// stays with that server.
 export function exportSave(round = store.get('round', null)) {
+  const all = [...(round && round.sid ? [round] : []), ...openRounds().map(x => x.round)], ids = new Set();
+  const open = all.filter(r => { const id = roundId(r); if (r.srv || ids.has(id)) return false; ids.add(id); return true; }).slice(0, 12);
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round, profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
+    settings: Object.assign({}, SET), round, open, profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
 }
 export const exportText = round => JSON.stringify(exportSave(round), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
+// A round from a file: plain values only, no markup, bounded in depth and size. Text you wrote keeps its words.
+const plainText = s => s.slice(0, 6000).replace(/<(?=[a-z!/?])/gi, '< ').replace(/"/g, '\u201d');
+function plainValue(v, depth) {
+  if (v === null || typeof v === 'boolean') return v; if (typeof v === 'number') return Number.isFinite(v) ? v : undefined; if (typeof v === 'string') return plainText(v);
+  if (typeof v !== 'object' || depth <= 0) return undefined; if (Array.isArray(v)) return v.slice(0, 400).map(x => plainValue(x, depth - 1)).filter(x => x !== undefined);
+  const out = {}; for (const k of Object.keys(v).slice(0, 200)) { if (!/^[\w .:-]{1,60}$/.test(k) || ['__proto__', 'constructor', 'prototype'].includes(k)) continue; const x = plainValue(v[k], depth - 1); if (x !== undefined) out[k] = x; } return out;
+}
+export function cleanRound(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r) || r.srv || !index.scenarios.some(s => s.id === r.sid)) return null;
+  const o = plainValue(r, 9); if (!Array.isArray(o.log) || !Array.isArray(o.found) || typeof o.scr !== 'string' || !o.plan || typeof o.plan !== 'object' || !(+o.started > 0)) return null;
+  o.awardId = roundId(o); if (!/^[\w .:-]{1,128}$/.test(o.awardId)) return null; o.imp = true; return o;
+}
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function cleanScores(o, keys) { const out = {}; if (o && typeof o === 'object') for (const k of keys) if (o[k] != null && Number.isFinite(+o[k])) out[k] = num(o[k], 1, 0, 4); return out; }
 const DIMK = ['discovery', 'problem', 'plan', 'design', 'evals', 'exec'], WEAKK = ['framing', 'injection', 'judge', 'stats', 'constraint'];
@@ -191,17 +207,19 @@ export function parseSave(text) {
   if (s.mode === 'claude' || s.mode === 'scripted') settings.mode = s.mode;
   for (const k of ['sound', 'reducedMotion', 'fast', 'testing', 'curveT2', 'practiceAll']) if (typeof s[k] === 'boolean') settings[k] = s[k];
   const pf = o.profile && typeof o.profile === 'object' && cleanName(o.profile.name) ? { name: cleanName(o.profile.name), look: cleanLook(o.profile.look), board: o.profile.board !== false } : null;
-  const side = parseSide(o.side);
-  return { ok: true, data: { pro, drills, settings, profile: pf, side }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, side: Object.keys(side), exported: str(o.exported, 40) } };
+  const side = parseSide(o.side), had = new Set(hist.map(h => h.awardId).filter(Boolean)), ids = new Set();
+  const open = [o.round, ...(Array.isArray(o.open) ? o.open : [])].map(cleanRound).filter(r => { if (!r || had.has(r.awardId) || ids.has(r.awardId)) return false; ids.add(r.awardId); return true; }).slice(0, 12);
+  return { ok: true, data: { pro, drills, settings, profile: pf, side, open }, summary: { open: open.map(r => index.scenarios.find(s => s.id === r.sid).company), tier: pro.tier, rounds: hist.length, drills: drills.length, side: Object.keys(side), exported: str(o.exported, 40) } };
 }
-// Replace progress, drills, settings and the side games the file has with a parsed save. The round in progress is left
-// alone. The page reloads the side games' own state after this (round/career.js).
+// Replace progress, drills, settings and the side games the file has with a parsed save. Engagements under way here are
+// left alone, and the file's join them. The page reloads the side games' own state after this (round/career.js).
 export function importSave(text) {
   const r = parseSave(text); if (!r.ok) return r;
   store.set('pro', r.data.pro); store.set('drills', r.data.drills);
   Object.assign(SET, r.data.settings); saveSettings();
   if (r.data.profile && !PROFILE.p) saveProfile(r.data.profile);
   importSide(r.data.side);
+  { const here = new Set(openRounds().map(x => x.id)), add = r.data.open.filter(x => !here.has(x.awardId)); if (add.length) store.set('parked', [...parked(), ...add.map(x => ({ id: x.awardId, round: x }))].slice(0, 12)); }
   loadDrills(); _reload();
   return r;
 }

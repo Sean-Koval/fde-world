@@ -199,3 +199,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: "Dark, blurry or distant photos", re: "blur|dark|photo|picture|image|quality|unread|night|distan|far|wrong pole", rate: 0.61}
+  miss: "Most rated a serious finding as minor because the damage was hard to see. A few asked for a new photo."

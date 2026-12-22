@@ -25,9 +25,18 @@ export function readMeeting(sc, w) {
   return { first: cover(first), all: cover(all), met: met.length ? met.filter(Boolean).length / met.length : 1, asks: T.length - 1, open: asks.filter(a => !hit(a.ok_re, all)).map(a => a.about) };
 }
 // After the note about the slip, the one thing they write back about. parts: badScore's.
-export function badAsk(sc, r) {
+const SLIP = {
+  hid: from => [`${from} just told me something different. What moved?`, `That isn't what ${from} told me five minutes ago. What changed?`, `I just had ${from} on the phone. Is there something you haven't told me?`],
+  blame: () => ['I didn\'t ask whose fault it is. What do we do now?', 'I\'ll deal with them later. What happens next?', 'Leave the who. What are you doing about it?'],
+  date: () => ['So when do I actually get it?', 'Give me a date I can put in front of people.', 'What day should I tell my team?'],
+  cause: () => ['What caused it?', 'Why did this happen now?', 'What went wrong, in one line?'],
+  options: () => ['Is waiting the only way, or do I have a choice?', 'What are my choices here, and what does each one cost me?', 'Suppose I don\'t want to wait. What could we do?'],
+  ask: () => ['What do you need from me, and by when?', 'So what are you asking me to do?', 'What happens if I say nothing to this?'],
+};
+export function badAsk(sc, r, seed = '') {
+  const say = k => { const l = SLIP[k](from); return l[seededOrder(l.length, `${sc.id}:${seed}:${k}`)[0]]; };
   const p = (r && r.parts) || {}, from = sc.bad_news ? firstName((sc.cast.find(c => c.id === sc.bad_news.from) || { name: 'them' }).name) : 'them';
-  if (!r || r.kind === 'blank' || r.kind === 'hid') return `${from} just told me something different. What moved?`;
-  if (p.blame) return 'I didn\'t ask whose fault it is. What do we do now?'; if (p.date === false) return 'So when do I actually get it?'; if (p.cause === false) return 'What caused it?';
-  if (p.options === false || p.cost === false) return 'Is waiting the only way, or do I have a choice?'; if (p.ask === false || p.own === false) return 'What do you need from me, and by when?'; return null;
+  if (!r || r.kind === 'blank' || r.kind === 'hid') return say('hid');
+  if (p.blame) return say('blame'); if (p.date === false) return say('date'); if (p.cause === false) return say('cause');
+  if (p.options === false || p.cost === false) return say('options'); if (p.ask === false || p.own === false) return say('ask'); return null;
 }

@@ -12,6 +12,8 @@ import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
+import { streetScene } from '../world/streetview.js';
+import { currentSeason } from '../world/seasons.js';
 import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, MARGIN } from '../art/hd/bake.js';
 import { PIECES } from '../art/hd/furniture.js';
 import '../art/hd/sets/index.js';
@@ -64,11 +66,11 @@ export class OfficeScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ the building
   buildFloor() {
-    const night = Math.round((world.darkness || 0) * 4) / 4, key = `floor_${this.plan.id}_${night}`;
+    const night = Math.round((world.darkness || 0) * 4) / 4, winter = currentSeason() === 'winter', key = `floor_${this.plan.id}_${night}${winter ? 'w' : ''}`;
     if (!this.textures.exists(key)) {
       // one floor's picture is kept at a time: they are large
       for (const k of this.textures.getTextureKeys()) if (k.startsWith('floor_')) this.textures.remove(k);
-      const b = bakeFloor(this.plan, { night }); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens });
+      const b = bakeFloor(this.plan, { night, scene: streetScene(this.payload?.scenarioId, { night, winter }) }); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens });
     }
     this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [] }; this.night = night;
     this.add.image(-MARGIN.x * U, -MARGIN.top * U, key).setOrigin(0).setScale(0.5).setDepth(-20);
