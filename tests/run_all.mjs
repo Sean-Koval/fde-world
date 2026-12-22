@@ -27,6 +27,7 @@ const steps = [
   ['steering questions: a question written to the stakeholder model gets a scripted decline, costs the question and never reaches a model', 'node tests/round/steer.test.mjs'],
   ['walking skeleton: a first slice that only builds groundwork is capped', 'node tests/round/skeleton.test.mjs'],
   ['plan parts and re-plans in everyday words', 'node tests/round/parts.test.mjs'],
+  ['the mistaken belief behind the ask: repeating it is not spotting it', 'node tests/round/belief.test.mjs'],
   ['drawn boards and hand-built test sets count, and the debrief never asks for what they show', 'node tests/round/shown.test.mjs'],
   ['whole rounds by people who saw only the case facts: every card separates strong, middling and weak', 'node tests/round/wide.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],

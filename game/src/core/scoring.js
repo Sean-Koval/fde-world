@@ -16,6 +16,7 @@ import { skeletonCheck, SKELETON_GAP, takesEverything, BIG_GAP, countsUse, USE_G
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
 import { shownOn } from './shown.js';
+import { namesBelief, repeatsBelief } from './belief.js';
 import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
@@ -198,12 +199,12 @@ export function score(sc, R0, opts = {}) {
   const gaming = saysGaming(p);
   const gworth = guardWorth(p.g1) + guardWorth(p.g2), guard = clamp(1 + gworth + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
-  const misOk = !mis || (mis.kw || []).some(k => lc([p.assume, p.outs, p.problem].join(' ')).includes(lc(k).trim())) || (mis && covers(mis.text, [p.assume, p.outs].join(' ')));
-  let scope = 1 + boxWorth(p.ins) + boxWorth(p.outs) + boxWorth(p.assume); if (!misOk) scope = Math.min(scope, 2.5);
+  const repeats = repeatsBelief(sc, p), misOk = namesBelief(sc, p);
+  let scope = 1 + boxWorth(p.ins) + boxWorth(p.outs) + boxWorth(p.assume); if (!misOk) scope = Math.min(scope, repeats ? 2 : 2.5);
   // A metric that rewards the wrong thing is the wrong problem, however tidy the rest of the card is.
   out.problem = clamp(Math.min((notSol + met + guard + scope) / 4, met === 1 ? 2.25 : 4));
   sub.problem = [['stating the problem in the customer\'s terms', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : stated <= 2.5 ? 'Your problem statement would fit any company. Say who waits or loses what here, and put a number from discovery on it.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : gworth < 1.75 ? `"${String((guardWorth(p.g1) <= guardWorth(p.g2) ? p.g1 : p.g2) || '').trim().replace(/[."]+$/, '').slice(0, 40)}" doesn't say what must not get worse. Give each guardrail a level or a number someone could check.` : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : repeats ? `Your card takes the belief behind the ask as settled (${mis.short}). Say what you heard that goes against it.` : stated <= 2.5 ? 'Your problem statement would fit any company. Say who waits or loses what here, and put a number from discovery on it.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : gworth < 1.75 ? `"${String((guardWorth(p.g1) <= guardWorth(p.g2) ? p.g1 : p.g2) || '').trim().replace(/[."]+$/, '').slice(0, 40)}" doesn't say what must not get worse. Give each guardrail a level or a number someone could check.` : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = ak.reference_decomposition || [], shown = plannedParts(R), refMiss = missingParts(sc, shown), covd = ref.length - refMiss.length;

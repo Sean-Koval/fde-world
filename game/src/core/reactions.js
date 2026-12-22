@@ -15,6 +15,7 @@ import { missingParts, partsScore } from './parts.js';
 import { replanned, plannedParts, stillBlocked, saysMust, ownWork, safeWords, steerless, blockedDesign, guardWorth, statementCap } from './scoring.js';
 import { cleanRound } from './sense.js';
 import { shownOn } from './shown.js';
+import { namesBelief } from './belief.js';
 import { isGuard, saysGaming } from './scoring.js';
 import { metricScore } from './metric.js';
 
@@ -161,8 +162,7 @@ function problemCheck(sc, R) {
   const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = saysGaming(p);
   const guard = Math.min(4, 1 + guardWorth(p.g1) + guardWorth(p.g2) + (gaming ? 1 : 0)), stated = statementCap(sc, p.problem);
-  const mis = sc.facts.find(f => f.kind === 'misbelief');
-  const misOk = !mis || (mis.kw || []).some(k => [p.assume, p.outs, p.problem].join(' ').toLowerCase().includes(String(k).toLowerCase().trim())) || covers(mis.text, [p.assume, p.outs].join(' '));
+  const misOk = namesBelief(sc, p);
   let scope = 1 + ['ins', 'outs', 'assume'].filter(k => (p[k] || '').trim()).length; if (!misOk) scope = Math.min(scope, 2.5);
   const avg = (met + guard + scope + stated) / 4;
   const tone = metricBad ? 'weak' : toneOf(avg);
