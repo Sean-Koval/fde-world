@@ -1,0 +1,118 @@
+# room: lobby with a case of machined parts; the AP floor (eleven desks, a mail table, a phone that is kept clear); a
+# room: scanning corner; Dwayne's desk at the end of the row; Sofia's office, all binders; Priya's corner by the server
+# room: room; Greg's office upstairs with golf things; a project room with a whiteboard
+looks:
+  - id: small_touches
+    at: done_tray
+    kind: pile
+    title: Invoices a clerk opened this morning
+    source: Done tray on the AP floor
+    says: clue
+    about: F3
+    data:
+      cards:
+        - { head: "Gaskets, 400 units", lines: ["Goods match the order. Goods match the receipt.", "Freight: $11.40, not on the order"], stamp: OK }
+        - { head: "Cutting fluid, 6 drums", lines: ["Everything matches", "Tax: off by $0.37"], stamp: OK }
+        - { head: "Bearings", lines: ["Billed for 90, received 60", "Lorna is calling them"], stamp: NOT OK }
+        - { head: "Work gloves", lines: ["Everything matches", "Freight: $8.00, not on the order"], stamp: OK }
+    remark: Three of the four were always going to be okay.
+    note: Most of the invoices in a clerk's done tray had been opened over a few dollars of freight or tax, and all of those were stamped OK.
+  - id: callback_phone
+    at: callback_phone
+    kind: notice
+    title: The phone nobody else may use
+    source: Desk by the window on the AP floor
+    says: clue
+    about: F1
+    data: { head: "THIS PHONE CALLS SUPPLIERS", text: "Number comes from the file. Not from the email. Not from the email they send after that. If they say it's urgent, get a coffee first." }
+    note: One phone on the AP floor is kept for calling suppliers back, on the number in the file and never the one in the email.
+  - id: red_slide
+    at: priya_wall
+    kind: board
+    title: One slide, printed in red
+    source: Wall in the security corner
+    says: fact
+    about: F6
+    data:
+      lines: ["ERP key used by the AP tools  1", "Can create a vendor  yes", "Can change bank details  yes", "Can release a payment  yes", "Other keys  0"]
+    remark: Laminated, and hung at eye level.
+    note: The AP tools use one ERP key, and it can create vendors, change bank details and release payments.
+  - id: inbox_count
+    at: mail_table
+    kind: board
+    title: Last month's post, counted
+    source: Whiteboard over the mail table
+    says: fact
+    about: F4
+    data:
+      lines: ["Emails to the shared inbox  14,000", "Of those, invoices  6,300", "Invoices as PDF by email  70%", "Invoices by EDI  20%", "Invoices on paper  10%", "Men selling pallets  1, persistent"]
+    note: The shared inbox took 14,000 emails last month and 6,300 were invoices. Invoices come 70% as PDFs, 20% by EDI and 10% on paper.
+  - id: board_minutes
+    at: greg_desk
+    kind: notice
+    title: Board minutes, folded open
+    source: Desk in Greg's office
+    says: fact
+    about: F7
+    data: { head: "Item 6. Month-end close", text: "The board noted the close is slow and asked the CFO for a plan to speed it up. Staffing was not discussed. In the margin, in pen: fewer people = faster??" }
+    note: The board asked for a faster month-end close and didn't discuss staffing. The headcount idea is in the CFO's own handwriting.
+  - id: tally
+    at: tally_sheet
+    kind: board
+    title: Tally sheet with a pencil on a string
+    source: End of the row of AP desks
+    says: counter
+    about: F2b
+    against: { who: sofia, id: F2a }
+    data:
+      lines: ["Mon  |||| |||| |||| |||| |||| ||||", "Tue  |||| |||| |||| |||| ||||", "Wed  |||| |||| |||| |||| |||| |||| ||", "Didn't match  about one in four of these", "Needed a click  the rest"]
+    remark: The controls pack doesn't have a page for this.
+    note: AP keeps its own tally of every invoice a person opens, and only about one in four of those failed the match.
+  - id: brannock_ad
+    at: trade_paper
+    kind: notice
+    title: Job advert, circled
+    source: Trade paper on Dwayne's desk
+    says: counter
+    about: F7
+    against: { who: greg, id: R1 }
+    data: { head: "Brannock Steel seeks: Manager, outsourced invoice desk", text: "You will oversee our partner's team of 14 processing agents and three in-house staff. Dwayne has written 'THREE' in the margin and underlined it twice." }
+    remark: So that's where the other fourteen went.
+    note: The company Greg compares himself to has three people in AP and pays an outside firm for fourteen more.
+  - id: lorna_hour
+    at: lorna
+    kind: shadow
+    title: Sit with Lorna for ten minutes
+    source: Beside Lorna Quigg on the AP floor
+    says: color
+    data:
+      steps:
+        - { t: "9:12", do: "Lorna opens an invoice. The screen thinks about it.", say: "It's looking for the freight. There isn't any freight. There's never any freight." }
+        - { t: "9:15", do: "The freight box turns yellow. She types a code from memory.", say: "Forty-one. That means we don't mind." }
+        - { t: "9:18", do: "She clicks okay, and okay again to say she meant okay.", say: "Next." }
+        - { t: "9:19", do: "A real one. The supplier has billed for a pump nobody received. She picks up the phone.", say: "Now this I like. This one's got a person at the other end." }
+        - { t: "9:22", do: "She's on hold. She opens the next yellow one while she waits.", say: "Forty-one." }
+    note: Lorna spent six minutes telling the system that nobody minded a small freight charge, then did it again while on hold for a real problem.
+  - id: horse
+    at: pinboard
+    kind: notice
+    title: An invoice with a horse on it
+    source: Pinboard by the scanning corner
+    says: color
+    data: { head: "Hartnoll & Daughter, Saddle Repair", text: "One strap, mended. $35. Drawn underneath, in ballpoint: a horse, quite good. Someone at the plant uses a saddle strap on a conveyor and nobody has asked further." }
+staff:
+  - { id: lorna, name: Lorna Quigg, role: Senior AP clerk, look: lorna_hour, lines: ["Sit, sit. Don't touch the blue mug.", "I taught this system half of what it knows. The other half's why I've got a stapler.", "They say autonomous a lot upstairs. I looked it up."] }
+  - { id: amadou, name: Amadou Seck, role: Senior AP clerk, lines: ["I do the supplier calls with Lorna. You can tell a fake one, they never ask how your weekend was.", "Priya brings us donuts every few weeks. She doesn't say why. We know why."] }
+  - { id: trish, name: Trish Olander, role: Plant 2 manager, visiting, lines: ["I approve invoices when I remember. Nobody's ever told me one was running out of time.", "Do they pile up? I get one email. I get three hundred emails."] }
+  - { id: kelvin, name: Kelvin Ngo, role: IT support, lines: ["Sofia's ticket? The second email one? It's in the queue. It's a good ticket.", "I've closed forty things this week and that isn't one of them."] }
+back:
+  greg: You're back. Is it a number or is it a feeling?
+  sofia: Please, come in. I've kept my notes from last time.
+  dwayne: Oh good, you survived upstairs. What do you need?
+  priya: You locked your screen. Thank you. Go ahead.
+overheard:
+  - "Forty-one. Forty-one. No, that one's a real one, give it here."
+  - "He says it's urgent. They always say it's urgent. Call the number in the file."
+  - "Whose pump is this?"
+  - "Is it Friday? Then nothing's going out till next Friday, is it."
+  - "Don't say lean in front of Lorna."
