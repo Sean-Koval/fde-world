@@ -31,7 +31,7 @@ export default {
     '#eeeeeeeeeeeeee#                            ',
     '#####eee########                            ',
   ],
-  rooms: { e: { name: 'Reception and gallery', floor: 'law_chips_cool', wall: 'law_pale' }, o: { name: 'Associates', floor: 'whitewood', wall: 'law_pale' }, s: { name: 'Signing room', floor: 'carpet_sand', wall: 'navy' }, l: { name: "Knowledge partner's office", floor: 'herring', wall: 'teal' }, g: { name: 'Courtyard', floor: 'law_lawn', wall: 'whitebrick' }, p: { name: 'Project room', floor: 'whitewood', wall: 'office' }, b: { name: 'Precedent library', floor: 'carpet_teal', wall: 'library' } },
+  rooms: { e: { name: 'Reception and gallery', floor: 'law_chips_cool', wall: 'law_pale' }, o: { name: 'Associates', floor: 'whitewood', wall: 'law_pale' }, s: { name: 'Signing room', floor: 'carpet_sand', wall: 'navy' }, l: { name: "Knowledge partner's office", floor: 'herring', wall: 'teal' }, g: { out: true, name: 'Courtyard', floor: 'law_lawn', wall: 'whitebrick' }, p: { name: 'Project room', floor: 'whitewood', wall: 'office' }, b: { name: 'Precedent library', floor: 'carpet_teal', wall: 'library' } },
   walls: [
     ['window_wide', 1.6, 0, { seed: 2, m: 'honey' }], ['window_wide', 5, 0, { seed: 5, m: 'honey' }], ['tv', 8.4, 0, { id: 'queue', title: 'NDA DESK', art2: 'table' }], ['window_wide', 11.6, 0, { seed: 9, m: 'honey' }], ['window_wide', 15.4, 0, { seed: 7, m: 'honey' }],
     ['window_wide', 20.6, 0, { seed: 3, m: 'honey' }], ['law_hang', 23.8, 0, { kind: 'abstract', seed: 2 }], ['window_wide', 27, 0, { seed: 6, m: 'honey' }], ['cert', 30.2, 0],

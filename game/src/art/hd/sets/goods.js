@@ -335,6 +335,7 @@ add('goods_crashmat', 5, 1, 0, (c, w, d, o) => { const m = matOf(o.m || 'blue');
 // A wide harbour window: cranes, a loaded ship, gulls.
 mount('goods_harbour', 128, 48, 5, (c, o, env) => {
   const n = env.night || 0, dark = n > 0.5, W = 128, H = 47, x = 4, y = 4, w = W - 8, h = H - 8, m = matOf(o.m || 'white'), r = mulberry32((o.seed || 1) * 17), hz = 23; A(c, INK, 0.22, 2, H - 2, W, 5); R(c, m.o, 0, 0, W, H); R(c, m.l, 1, 1, W - 2, H - 2); R(c, m.h, 1, 1, W - 2, 1);
+  if (env.hole) env.hole(c, x, y, w, h); else {
   for (let k = 0; k < h; k++) { const u = Math.round(k / hz * 6) / 6; R(c, k < hz ? mix(dark ? P.u0 : P.u3, dark ? P.u1 : P.y3, dark ? u * 0.6 : u * 0.45) : mix(dark ? P.u0 : P.u2, dark ? INK : P.t1, (k - hz) / (h - hz) * 0.6), x, y + k, w, 1); }
   if (!dark) { for (const [q, z] of [[14, 5], [70, 8], [96, 4]]) { R(c, P.white, x + q, y + z, 14, 2); R(c, P.white, x + q + 4, y + z - 2, 7, 2); } } else for (let k = 0; k < 9; k++) R(c, P.y3, x + (r() * w | 0), y + (r() * 12 | 0), 1, 1);
   const far = dark ? mix(P.u0, INK, 0.4) : mix(P.u2, P.u4, 0.35); for (let q = 0; q < w; q += 9) R(c, far, x + q, y + hz - 3 - (q * 7 % 5), Math.min(9, w - q), 4 + (q * 7 % 5));
@@ -347,6 +348,7 @@ mount('goods_harbour', 128, 48, 5, (c, o, env) => {
   }
   for (let k = 0; k < 26; k++) R(c, dark ? mix(P.y1, P.u0, 0.4) : mix(P.u4, P.u2, 0.25), x + (r() * (w - 8) | 0), y + hz + 5 + (r() * (h - hz - 6) | 0), 3 + (r() * 5 | 0), 1);
   if (!dark) for (const [q, z] of [[12, 16], [92, 13], [85, 16]]) { R(c, P.s1, x + q, y + z, 2, 1); R(c, P.s1, x + q + 3, y + z, 2, 1); R(c, P.s1, x + q + 2, y + z + 1, 1, 1); }
+  }
   for (let k = 1; k < 4; k++) { const q = k * 32 - 1; R(c, m.l, q, 4, 3, h); R(c, m.s, q + 2, 4, 1, h); } if (!dark) { A(c, P.white, 0.25, 8, 6, 3, h - 6); A(c, P.white, 0.2, 72, 6, 3, h - 6); } R(c, m.o, -3, H - 1, W + 6, 5); R(c, m.h, -2, H, W + 4, 1); R(c, m.b, -2, H + 1, W + 4, 2);
 }, { light: 128 });
 mount('goods_swatches', 60, 42, 7, (c, o) => { board(c, 0, 0, 60, 42, o.m || 'walnut', P.c3, { b: 1 }); const T = ['coral', 'teal', 'gold', 'plum', 'blue', 'leaf', 'pink', 'red', 'sky', 'green', 'cream', 'navy']; for (let k = 0; k < 12; k++) { const m = matOf(T[(k + (o.seed || 0)) % 12]), x = 5 + (k % 6) * 9, y = 5 + (k / 6 | 0) * 17; R(c, INK, x, y, 8, 12); for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) R(c, k % 3 === 0 ? ((i + j) & 1 ? m.b : m.l) : k % 3 === 1 ? (j % 3 ? m.b : m.h) : (i % 3 ? m.b : m.s), x + 1 + i, y + 1 + j); for (let i = 0; i < 6; i += 2) R(c, m.b, x + 1 + i, y + 11, 1, 2); R(c, P.white, x + 1, y + 13, 6, 2); } });

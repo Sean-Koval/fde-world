@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
+import { floatBoat, Gulls } from '../world/harbour.js';
 import { world } from '../world/state.js';
 import { Pedestrians } from '../world/life.js';
 import { Grid } from '../world/pathfind.js';
@@ -17,7 +18,7 @@ import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath, docksCut } from '../world/docksline.js';
-import { drawStreetArt, PassingTram } from '../world/tram.js';
+import { PassingTram } from '../world/tram.js';
 import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 
@@ -219,10 +220,7 @@ function drawSmallProps(z) {
 // The Harbor Park line across the grass above the quay: rails from the north edge (the city) round one corner to
 // the east edge (Harbor Park), drawn like the city's, and a tram that runs through now and then.
 function drawLine(z) {
-  const key = 'docks_line';
-  const cut = docksCut(ZW, ZH);
-  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut } }));
-  z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
+  const cut = docksCut(ZW, ZH);                                 // the rails themselves are part of the ground (groundSpec)
   for (const [x, y] of cut) z.addStatic(x * T, y * T, T, T); // the fenced cuttings at the edges: tram only
   // the tram runs from the far edge of the skirt to the far edge of the skirt (Zone.js buildSkirt draws the rails on
   // out there), so on any window it rolls in along rails out of the scenery, never out of the dark past the map
@@ -231,24 +229,10 @@ function drawLine(z) {
   z.passingTram = new PassingTram(z, pts, { nightDepth: NIGHT_DEPTH });
 }
 
-// A rowboat bobbing in the west of the harbour, and a few glints on the water.
+// A rowboat bobbing in the west of the harbour, a buoy in the channel and gulls (the water itself: world/water.js).
 function drawWater(z) {
-  const key = 'docks_rowboat';
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(30, 12); const r = rectOn(ctx);
-    for (let y = 2; y < 12; y++) { const k = (y - 2) / 10, x0 = Math.round(1 + k * 4), x1 = Math.round(29 - k * 6); r('#0b0c14', x0 - 1, y, x1 - x0 + 2, 1); r(y < 4 ? '#e9dcb8' : '#c86b3c', x0, y, x1 - x0, 1); }
-    r('#6e4a30', 9, 3, 2, 2); r('#6e4a30', 18, 3, 2, 2); r('#0b0c14', 4, 0, 1, 3); r('#0b0c14', 24, 0, 1, 3);
-    z.textures.addCanvas(key, c);
-  }
-  const boat = z.add.image(3 * T + 8, 23 * T, key).setOrigin(0.5, 1).setDepth(23 * T);
-  const glints = z.add.graphics().setDepth(-7);
-  // glints on the harbour, and on the water past the map's edges (the skirt) so the open water moves too
-  const spots = [[4, 19], [13, 20], [16, 23], [3, 26], [11, 25], [27, 26], [37, 21], [24, 19], [33, 26],
-    [-3, 21], [-8, 25], [-14, 19], [-6, 30], [44, 20], [49, 24], [55, 27], [46, 31], [8, 30], [19, 33], [30, 29], [38, 34], [-11, 33], [60, 22]];
-  const draw = (t) => { glints.clear(); glints.fillStyle(0xd8f0ff, 0.55); spots.forEach(([x, y], i) => { const s = Math.sin(t / 700 + i * 1.7); if (s > 0.2) glints.fillRect(x * T + 3 + Math.round(s * 3), y * T + 6, 5, 1); }); };
-  draw(0);
-  z.water = { boat, glints, draw, t: 0 };
-  if (!world.reducedMotion) z.tweens.add({ targets: boat, y: '+=2', angle: { from: -2, to: 2 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const boat = floatBoat(z, 'boat_row', 3 * T + 8, 23 * T, { i: 1 }), buoy = floatBoat(z, 'buoy', 14 * T, 25 * T, { rock: 5, i: 2 });
+  z.water = { floats: [boat, buoy].filter(Boolean), gulls: new Gulls(z, { depth: NIGHT_DEPTH - 1 }), t: 0 };
 }
 
 // Walk on the quay and piers, using the same colliders as the player. The
@@ -288,6 +272,7 @@ export const DOCKS_LAYOUT = {
   // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
+  groundSpec: () => ({ cut: docksCut(ZW, ZH) }),
   rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)
   props: docksProps,
   landmark(z) { drawWater(z); drawLine(z); drawOffice(z); drawShip(z); drawCrane(z); },
@@ -306,8 +291,7 @@ export const DOCKS_LAYOUT = {
     z.peds.update(dt, z.player);
     z.passingTram?.update(dt, z.player);
     if (z.water && !world.reducedMotion) {
-      z.water.t += dt * 1000;
-      if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); }
+      z.water.t += dt; for (const b of z.water.floats) b.update(z.water.t); z.water.gulls.update(dt);
     }
   },
   hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to go in. Walk off the top for the city, or east along the quay for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E to go in. Walk off the top edge for the city, or east along the quay for Harbor Park.',

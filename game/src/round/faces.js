@@ -45,7 +45,7 @@ export function startFaces() {
   if (timer || typeof document === 'undefined') return;
   timer = setInterval(tick, TICK);
   // a line being typed out: the portrait beside it speaks until the line is done
-  bus.on('face:talk', ({ el, ms }) => { const box = el && el.closest && el.closest('.dlg, .react, .memo, .frame, .town-script'); talkFace(box && box.querySelector('.por, img[data-face]'), ms); });
+  bus.on('face:talk', ({ el, ms }) => { const box = el && el.closest && el.closest('.dlg, .react, .memo, .frame, .town-script, .sp-bubble.script'); talkFace(box && box.querySelector('.por, img[data-face]'), ms); });
 }
 /** This person is speaking for the next ms milliseconds (0 stops them). */
 export function talkFace(img, ms = 1500) {

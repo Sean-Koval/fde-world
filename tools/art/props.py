@@ -28,241 +28,7 @@ def foot(cv, y):
 
 
 # ------------------------------------------------------------- vegetation ---
-def tree_round(seed=0):
-    cv = Canvas(32, 44)
-    # trunk + root flare (behind canopy)
-    cv.rect(14, 22, 4, 16, 'w2')
-    cv.vline(14, 22, 16, 'w3')
-    cv.vline(17, 22, 16, 'w1')
-    cv.set(13, 37, 'w2')
-    cv.set(18, 37, 'w1')
-    cv.set(12, 38, 'w1')
-    cv.rect(13, 38, 6, 1, 'w1')
-    cv.set(15, 30, 'w1')
-    cv.set(16, 26, 'w3')
-    circles = [(10, 12, 7), (22, 11, 7.5), (16, 7, 7.5), (6.5, 19, 6), (25.5, 19, 6),
-               (16, 15, 8.5), (11, 22, 6), (21, 22, 6)]
-    blob(cv, circles, ['g0', 'g1', 'g2', 'g3', 'g4'], cuts=(-0.62, -0.25, 0.12, 0.5),
-         glob=(16, 14, 14), wl=0.45, wg=0.6)
-    # a few sunlit leaf glints on the upper-left
-    for (x, y) in [(10, 6), (13, 4), (7, 11), (17, 3)]:
-        if cv.name(x, y) in ('g3', 'g4'):
-            cv.set(x, y, 'g4')
-            cv.set(x + 1, y, 'g4' if cv.name(x + 1, y) else None)
-    cv.outline(bottom='ink2')
-    cv.shadow(16.5, 38.5, 11, 3.2)
-    add('tree_round', cv, foot(cv, 38), {'x': 12, 'y': 35, 'w': 8, 'h': 5})
-
-
-def tree_pine():
-    cv = Canvas(26, 46)
-    cv.rect(12, 34, 3, 6, 'w2')
-    cv.vline(12, 34, 6, 'w3')
-    cv.vline(14, 34, 6, 'w1')
-    tiers = [(3, 9, 4), (9, 17, 7), (15, 25, 9.5), (21, 35, 11.5)]  # (top, bottom, half-width)
-    for (t, b, hw) in tiers:
-        for y in range(t, b + 1):
-            f = (y - t) / float(b - t)
-            w = 1 + f * (hw - 1)
-            for x in range(int(13 - w), int(13 + w) + 1):
-                rel = (x + 0.5 - 13) / max(w, 1)
-                if y == b or (y == b - 1 and abs(rel) > 0.6):
-                    c = 'g0' if rel > 0 else 'g1'
-                elif rel < -0.35:
-                    c = 'g3'
-                elif rel < 0.25:
-                    c = 'g2'
-                else:
-                    c = 'g1'
-                if rel < -0.55 and y < t + (b - t) * 0.6:
-                    c = 'g4'
-                cv.set(x, y, c)
-        # jagged hem: notch every 3 px
-        for x in range(int(13 - hw) + 2, int(13 + hw), 3):
-            cv.set(x, b, None)
-    cv.set(13, 2, 'g3')
-    cv.set(13, 1, 'g4')
-    cv.outline(bottom='ink2')
-    cv.shadow(13.5, 40.5, 9, 2.6)
-    add('tree_pine', cv, foot(cv, 40), {'x': 10, 'y': 37, 'w': 7, 'h': 4})
-
-
-def bush():
-    cv = Canvas(22, 17)
-    blob(cv, [(6, 9, 5), (15, 8, 5.5), (10.5, 6, 5), (11, 11, 5.5)], ['g0', 'g1', 'g2', 'g3', 'g4'],
-         cuts=(-0.6, -0.2, 0.15, 0.55), glob=(11, 8, 8), wl=0.5, wg=0.55)
-    for (x, y) in [(5, 12), (14, 6), (9, 9)]:
-        cv.set(x, y, 'k1')
-        cv.set(x + 1, y, 'k0')
-    cv.outline(bottom='ink2')
-    cv.shadow(11, 15, 9, 2)
-    add('bush', cv, foot(cv, 15), {'x': 3, 'y': 10, 'w': 16, 'h': 6})
-
-
-def flower_bed():
-    cv = Canvas(32, 18)
-    # raised timber planter
-    cv.rect(1, 6, 30, 9, 'w2')
-    cv.rect(1, 6, 30, 3, 'w1')  # soil rim shadow
-    cv.rect(2, 7, 28, 4, 'w0')  # soil
-    cv.hline(1, 11, 30, 'w3')
-    cv.rect(1, 12, 30, 3, 'w2')
-    cv.hline(1, 14, 30, 'w1')
-    for x in (8, 16, 24):
-        cv.vline(x, 12, 3, 'w1')
-    # foliage
-    blob(cv, [(5, 7, 3.2), (11, 6, 3.4), (17, 7, 3.2), (23, 6, 3.4), (28, 7, 3)], ['g1', 'g2', 'g3', 'g4'],
-         cuts=(-0.3, 0.1, 0.5), wl=0.8)
-    r = Rng(4)
-    cols = [('r2', 'r3'), ('y2', 'y3'), ('k0', 'k1'), ('white', 'y3'), ('p1', 'k1')]
-    for i, x in enumerate(range(3, 30, 4)):
-        a, b = cols[i % len(cols)]
-        y = 3 + (i * 2) % 3
-        cv.set(x, y + 1, a)
-        cv.set(x + 1, y, a)
-        cv.set(x + 2, y + 1, a)
-        cv.set(x + 1, y + 2, a)
-        cv.set(x + 1, y + 1, b)
-    cv.outline(bottom='ink2')
-    add('flower_bed', cv, foot(cv, 15), {'x': 1, 'y': 8, 'w': 30, 'h': 8})
-
-
 # -------------------------------------------------------- street furniture ---
-def lamp(lit):
-    cv = Canvas(24, 46)
-    cx = 12
-    # base
-    cv.rect(cx - 3, 40, 6, 3, 's0')
-    cv.hline(cx - 3, 40, 6, 's1')
-    cv.rect(cx - 2, 38, 4, 2, 's0')
-    # pole
-    cv.rect(cx - 1, 12, 2, 26, 's0')
-    cv.vline(cx - 1, 12, 26, 's1')
-    cv.hline(cx - 2, 22, 4, 's1')
-    # lantern
-    cv.rect(cx - 4, 4, 8, 1, 's0')      # cap rim
-    cv.rect(cx - 3, 2, 6, 2, 's1')      # cap
-    cv.hline(cx - 2, 1, 4, 's1')
-    cv.set(cx, 0, 's1')
-    cv.hline(cx - 3, 2, 3, 's2')
-    glass = 'y3' if lit else 's3'
-    cv.rect(cx - 3, 5, 6, 6, glass)
-    if lit:
-        cv.rect(cx - 2, 6, 4, 4, 'white')
-        cv.vline(cx + 2, 5, 6, 'y2')
-    else:
-        cv.vline(cx - 2, 6, 3, 'u4')
-        cv.vline(cx + 2, 5, 6, 's2')
-    cv.vline(cx - 4, 5, 6, 's0')
-    cv.vline(cx + 3, 5, 6, 's0')
-    cv.hline(cx - 4, 11, 8, 's0')
-    cv.hline(cx - 2, 12, 4, 's1')
-    cv.outline(bottom='ink')
-    cv.shadow(cx + 1, 42.5, 5, 1.5)
-    if lit:
-        # soft glow halo around the lantern (drawn only on empty pixels)
-        g = Canvas(24, 46)
-        for (rx, a) in [(11.5, 30), (8.5, 38), (6, 50)]:
-            g.ellipse(cx, 8, rx, rx, 'y2', a=a)
-        # glow sits behind the lamp
-        g.paste(cv, 0, 0)
-        cv = g
-        # warm pool of light on the ground
-        for (rx, a) in [(9, 40), (6, 40)]:
-            for yy in range(40, 46):
-                for xx in range(cx - 10, cx + 11):
-                    dx = (xx + 0.5 - cx) / rx
-                    dy = (yy + 0.5 - 43) / (rx * 0.3)
-                    if dx * dx + dy * dy <= 1 and cv.get(xx, yy)[3] < 255:
-                        cv.blend(xx, yy, 'y2', a)
-    add('lamp_lit' if lit else 'lamp', cv, foot(cv, 42), {'x': 9, 'y': 39, 'w': 6, 'h': 4})
-
-
-def bench():
-    cv = Canvas(32, 20)
-    # back rest slats
-    for y, c in [(2, 'w3'), (5, 'w3')]:
-        cv.rect(2, y, 28, 2, c)
-        cv.hline(2, y, 28, 'w4')
-        cv.hline(2, y + 1, 28, 'w2')
-    # iron frame
-    for x in (4, 26):
-        cv.rect(x, 1, 2, 17, 's0')
-        cv.vline(x, 1, 17, 's1')
-    # seat slats (seen from above)
-    cv.rect(2, 9, 28, 5, 'w3')
-    cv.hline(2, 9, 28, 'w4')
-    cv.hline(2, 11, 28, 'w2')
-    cv.hline(2, 12, 28, 'w4')
-    cv.hline(2, 13, 28, 'w2')
-    cv.rect(2, 14, 28, 1, 'w1')
-    for x in (4, 26):
-        cv.rect(x, 14, 2, 4, 's0')
-        cv.set(x, 14, 's1')
-    cv.outline(bottom='ink')
-    cv.shadow(16, 17.5, 14, 2)
-    add('bench', cv, foot(cv, 18), {'x': 2, 'y': 12, 'w': 28, 'h': 6})
-
-
-def bin_():
-    cv = Canvas(12, 17)
-    cv.rect(2, 4, 8, 11, 'g1')
-    cv.vline(2, 4, 11, 'g2')
-    cv.vline(3, 5, 9, 'g2')
-    cv.vline(9, 4, 11, 'g0')
-    for x in (5, 7):
-        cv.vline(x, 6, 8, 'g0')
-    cv.rect(1, 2, 10, 2, 's1')  # rim
-    cv.hline(1, 2, 10, 's3')
-    cv.rect(3, 1, 6, 1, 's0')   # opening
-    cv.hline(2, 15, 8, 'g0')
-    cv.outline(bottom='ink')
-    cv.shadow(6.5, 16, 5, 1.3)
-    add('bin', cv, foot(cv, 16), {'x': 1, 'y': 12, 'w': 10, 'h': 4})
-
-
-def hydrant():
-    cv = Canvas(12, 15)
-    cv.rect(3, 4, 6, 8, 'r2')
-    cv.vline(3, 4, 8, 'r3')
-    cv.vline(8, 4, 8, 'r1')
-    cv.rect(2, 3, 8, 2, 'r1')
-    cv.hline(2, 3, 8, 'r3')
-    cv.rect(4, 1, 4, 2, 'r2')
-    cv.hline(4, 1, 4, 'r3')
-    cv.set(5, 0, 'r2')
-    cv.set(6, 0, 'r1')
-    cv.rect(1, 6, 2, 2, 'r2')   # outlets
-    cv.rect(9, 6, 2, 2, 'r1')
-    cv.rect(5, 6, 2, 2, 'y2')   # brass cap
-    cv.set(6, 7, 'y0')
-    cv.rect(2, 12, 8, 1, 'r1')
-    cv.outline(bottom='ink')
-    cv.shadow(6.5, 13.5, 5, 1.3)
-    add('hydrant', cv, foot(cv, 13), {'x': 2, 'y': 10, 'w': 8, 'h': 4})
-
-
-def mailbox():
-    cv = Canvas(14, 22)
-    cv.rect(2, 3, 10, 12, 'u1')
-    cv.rect(2, 1, 10, 3, 'u2')
-    cv.hline(3, 0, 8, 'u2')
-    cv.hline(3, 1, 8, 'u3')
-    cv.vline(2, 3, 12, 'u2')
-    cv.vline(11, 3, 12, 'u0')
-    cv.rect(4, 5, 6, 2, 'u0')   # slot
-    cv.hline(4, 7, 6, 'u2')
-    cv.rect(5, 9, 4, 3, 'white')  # label
-    cv.hline(5, 11, 4, 's4')
-    cv.set(6, 10, 'u2')
-    cv.set(7, 10, 'r2')
-    cv.rect(3, 15, 2, 5, 'u0')   # legs
-    cv.rect(9, 15, 2, 5, 'u0')
-    cv.outline(bottom='ink')
-    cv.shadow(7, 20.5, 6, 1.5)
-    add('mailbox', cv, foot(cv, 20), {'x': 2, 'y': 16, 'w': 10, 'h': 5})
-
-
 def bus_stop():
     cv = Canvas(44, 42)
     # rear glass panel (behind bench)
@@ -521,24 +287,6 @@ def chair():
     add('chair', cv, foot(cv, 18), {'x': 2, 'y': 12, 'w': 10, 'h': 6})
 
 
-def plant_pot():
-    cv = Canvas(16, 24)
-    blob(cv, [(5, 7, 4), (11, 6, 4), (8, 3, 3.5), (8, 9, 4.5)], ['g0', 'g1', 'g2', 'g3', 'g4'],
-         cuts=(-0.6, -0.2, 0.15, 0.55), glob=(8, 6, 7), wl=0.5, wg=0.55)
-    # long leaves arching out
-    for (x, y) in [(2, 11), (1, 12), (13, 11), (14, 12), (3, 1), (12, 2)]:
-        cv.set(x, y, 'g2')
-    cv.rect(4, 13, 8, 8, 'r2')       # terracotta pot
-    cv.vline(4, 13, 8, 'r3')
-    cv.vline(11, 13, 8, 'r1')
-    cv.rect(3, 12, 10, 2, 'r3')
-    cv.hline(3, 13, 10, 'r2')
-    cv.hline(5, 20, 6, 'r1')
-    cv.outline(bottom='ink')
-    cv.shadow(8, 21.5, 6, 1.5)
-    add('plant_pot', cv, foot(cv, 21), {'x': 3, 'y': 16, 'w': 10, 'h': 6})
-
-
 def whiteboard():
     cv = Canvas(34, 30)
     cv.rect(1, 1, 32, 20, 's2')
@@ -696,92 +444,18 @@ def door_mat():
     add('door_mat', cv, (0.5, 0.5), None)
 
 
-def coffee_cart():
-    cv = Canvas(36, 40)
-    # umbrella
-    for y in range(0, 10):
-        w = 3 + y * 1.7
-        for x in range(int(18 - w), int(18 + w) + 1):
-            seg = int((x - (18 - w)) / max(1, (2 * w + 1)) * 6)
-            cv.set(x, y + 1, 'r2' if seg % 2 == 0 else 'white')
-    cv.hline(3, 10, 31, 'r1')
-    for x in range(4, 33, 4):
-        cv.set(x, 11, 'r1')
-    cv.vline(18, 11, 9, 's0')
-    # cart body
-    cv.rect(4, 19, 28, 12, 'g1')
-    cv.rect(4, 19, 28, 3, 'w3')         # counter top
-    cv.hline(4, 19, 28, 'w4')
-    cv.rect(6, 23, 24, 6, 'g2')
-    cv.hline(6, 23, 24, 'g3')
-    cv.rect(13, 24, 10, 4, 'c4')        # menu board
-    cv.hline(14, 25, 6, 's2')
-    cv.hline(14, 26, 4, 's2')
-    # espresso machine + cups
-    cv.rect(7, 14, 7, 5, 's3')
-    cv.hline(7, 14, 7, 's5')
-    cv.rect(9, 17, 3, 2, 's0')
-    cv.rect(24, 16, 2, 3, 'white')
-    cv.rect(27, 16, 2, 3, 'white')
-    cv.set(25, 16, 'w1')
-    # wheels
-    for x in (7, 25):
-        cv.ellipse(x + 2, 33, 3, 3, 'ink2')
-        cv.ellipse(x + 2, 33, 1.6, 1.6, 's2')
-    cv.outline(bottom='ink')
-    cv.shadow(18, 36, 16, 2)
-    add('coffee_cart', cv, foot(cv, 36), {'x': 3, 'y': 26, 'w': 30, 'h': 10})
-
-
-def kiosk():
-    cv = Canvas(36, 42)
-    # roof
-    cv.rect(1, 4, 34, 6, 'g1')
-    cv.hline(1, 4, 34, 'g3')
-    cv.hline(1, 5, 34, 'g2')
-    cv.rect(3, 1, 30, 3, 'g2')
-    cv.hline(3, 1, 30, 'g3')
-    cv.rect(1, 10, 34, 2, 'g0')
-    for x in range(2, 35, 4):              # scalloped valance
-        cv.set(x, 12, 'g0')
-        cv.set(x + 1, 12, 'g0')
-    # booth
-    cv.rect(3, 13, 30, 22, 'g2')
-    cv.vline(3, 13, 22, 'g3')
-    cv.vline(32, 13, 22, 'g1')
-    cv.rect(6, 14, 24, 9, 'ink2')          # service window
-    cv.rect(7, 15, 22, 7, 'w1')
-    # magazines on racks
-    r = Rng(5)
-    for row, y in enumerate((24, 29)):
-        cv.rect(5, y, 26, 4, 'w3')
-        cv.hline(5, y, 26, 'w4')
-        for x in range(6, 30, 4):
-            c = r.pick(['r2', 'u2', 'y2', 't2', 'k0', 'white'])
-            cv.rect(x, y - 2, 3, 3, c)
-            cv.set(x, y - 2, 'white' if c != 'white' else 's4')
-    cv.rect(10, 16, 4, 6, 'c4')            # newspapers hanging
-    cv.rect(20, 16, 4, 6, 'y3')
-    cv.hline(11, 18, 2, 's2')
-    cv.hline(21, 18, 2, 'w2')
-    cv.rect(3, 35, 30, 2, 'g0')
-    cv.outline(bottom='ink')
-    cv.shadow(18, 38, 17, 2)
-    add('kiosk', cv, foot(cv, 37), {'x': 2, 'y': 28, 'w': 32, 'h': 10})
-
-
 def build():
     FRAMES.clear()
-    import trees  # the street trees, pines and the tree seat (tools/art/trees.py)
-    trees.build(add, foot)
-    bush()
-    flower_bed()
-    lamp(False)
-    lamp(True)
-    bench()
-    bin_()
-    hydrant()
-    mailbox()
+    import flora      # trees, pines, bushes, beds, planters, pots, in every season (2x)
+    import furniture  # benches, bikes, lamps, bins, posts, stalls, the big fountain, the statue (2x)
+    flora.build(add, foot)
+    furniture.build(add, foot)
+    import boats      # boats, buoys, gulls, pigeons, sparrows, butterflies (2x)
+    for n, (cv, m) in boats.build().items():
+        add(n, cv, m['a'])
+    import transit    # tram stops, cafe tables, trucks, pallets, the wind turbine (2x)
+    for n, (cv, a, c) in transit.build().items():
+        add(n, cv, a, dict(zip('xywh', c)) if c else None)
     bus_stop()
     for f in range(3):
         fountain(f)
@@ -791,7 +465,6 @@ def build():
     desk(False)
     desk(True)
     chair()
-    plant_pot()
     whiteboard()
     bookshelf()
     water_cooler()
@@ -799,10 +472,6 @@ def build():
     sofa()
     sign_plate()
     door_mat()
-    coffee_cart()
-    kiosk()
-    import streetprops
-    streetprops.build(add, foot)
     return list(FRAMES)
 
 
