@@ -1,29 +1,29 @@
 id: tc-billing-01
 today:
-  - {id: t1, t: "Monthly bill goes out, sometimes higher", who: system, note: "14,000 promos end a month and nobody is told first", fact: F4}
+  - {id: t1, t: "Monthly bill goes out, sometimes higher", who: system, note: "About 14,000 promos end a month. The only warning was in last year's welcome letter", fact: F4}
   - {id: t2, t: Customer calls or opens a chat, who: outside, note: "38% are asking about a promo that just ended", fact: F1}
   - {id: t3, t: "Customer waits on hold, often over 20 minutes", who: outside}
   - {id: t4, t: Agent checks who is asking, who: staff, note: "PIN or a one-time code. 40% of chat visitors never log in", fact: F3}
-  - {id: t5, t: Agent opens the bill and explains it, who: staff, note: "14 minutes on average for a promo call", fact: F1}
-  - {id: t6, t: Agent finds an offer or gives a credit, who: staff, note: "Up to $50 on their own say-so", fact: F2}
+  - {id: t5, t: Agent opens the bill and explains it, who: staff, note: "About 14 minutes for a promo call, on top of the hold", fact: F1+}
+  - {id: t6, t: Agent finds an offer or gives a credit, who: staff, note: "Offers come off a list. A credit is up to $50 on their own judgment", fact: F2}
   - {id: t7, t: Unhappy customers write to the state commission, who: outside, note: "130 complaints a quarter, up from 40", fact: F5}
 slice: {core: [t1], ok: [t2, t3, t4, t5]}
 cheats:
   - id: g1
     who: marisol
-    t: "I'd put the billing number four menus deep and shrink the chat button. Contacts drop by half, and my floor finally hears itself think."
+    t: "Oh, I'd put the billing number four menus deep and shrink the chat button. Half of them would give up. My floor could hear itself think."
     caught_re: "commission|complain|hang.?up|hung up|abandon|give up|gave up|(reach|get|speak|talk)[^.]{0,20}(a )?(person|human|agent|someone|somebody|rep)|time to (a )?(person|agent|answer|human)|hold time|wait(ing)? (time|on hold)|minutes on hold|menus?|cancel(led|s|lation)?s?\\b|churn|leave us|(tried|trying|attempts?) to (call|reach|contact)"
     good: ["Complaints to the state commission do not go up", "Time to reach a person stays where it is", "Callers who give up on hold do not rise"]
     bad: ["Credit dollars stay flat", "Bill explanations stay correct"]
   - id: g2
     who: marisol
-    t: "I'd slip a $20 credit in with every bill that goes up. Nobody rings to complain about free money. Gil never reads that line."
+    t: "I'd slip a $20 credit in with every bill that goes up. Nobody rings to complain about free money, love. Gil would find out in about a month."
     caught_re: "credit|goodwill|dollars|money (given|out|handed)|give.?away|(cost|spend|discount)s?[^.]{0,20}(per|total|a month|flat|rise|given)|retention (cost|spend)|revenue"
     good: ["Goodwill credits no higher than last year's monthly average", "Total money given away stays flat", "Discounts given per customer do not rise"]
     bad: ["Hold times stay under 10 minutes", "Fewer complaints to the commission"]
   - id: g3
     who: curtis
-    t: "I'd add a contact code called \"general question\" and put it first in the drop-down. Billing contacts are gone by Friday. The phones still ring."
+    t: "I could add a contact code called \"general question\" and put it first on the list. The promo contacts would be gone by Friday. The phones would ring just the same."
     caught_re: "\\bcod(e|es|ed|ing)\\b|\\btags?\\b|tagged|label|recod|categor|general|for any reason|whatever (the )?(reason|they)|(any|every|all|total) (contact|call|chat|reason|quer)s?|(contacts?|calls?)[^.]{0,20}(in total|overall|of any kind|per 1,?000|per subscriber)|total (contact|call|volume)|matched|match[^.]{0,30}(account|contact|record)|hand.?check|sample|repeat|same (account|customer|person)|any (contact|call)"
     good: ["Count any contact from that account, whatever code it gets", "Total contacts per 1,000 subscribers falls too", "Share of calls tagged general does not grow"]
     bad: ["Credit dollars stay flat", "Fewer complaints to the commission"]
@@ -53,7 +53,7 @@ cases:
     held: "Each chat said plainly that an agent would take over. Agents had the transcript, so nobody had to explain it twice."
   - id: c3
     name: Everybody knew but Ruben
-    item: "Ruben Castillo's 12-month price ends on the 30th and the bill goes up $31. The billing system has known the date for a year."
+    item: "Ruben Castillo's 12-month price ends on the 30th and the bill goes up $31. The billing system has had the date for weeks."
     from: F4
     in: fields
     checks:
@@ -62,7 +62,7 @@ cases:
         broke: "Ruben found out from the bill, then found out about the hold music."
         good: ["Send a notice 30 days before the promo ends", "Warn customers before the price goes up", "Email anyone whose promo is about to expire"]
         bad: ["Send the customer a message", "Answer billing questions"]
-    held: "Ruben read it on the 1st, picked one of the two offers on the page and never learned the hold music."
+    held: "Ruben read it on the 1st, followed it to the offers on the account and never learned the hold music."
   - id: c4
     name: Fifty dollars, again
     item: "\"I've been a loyal customer and I'm very disappointed.\" The account asks for a $50 credit. It got one 61 days ago, for the same disappointment."
@@ -72,10 +72,10 @@ cases:
       - {k: person, at: write, re: "credit|billing|ledger|account|adjust|balance|bill", broke: "The chat said sorry and posted $50. The script was on a forum by the weekend, with a five-star review."}
       - k: does
         re: "credits?[^.]{0,60}(agent|queue|person|polic|\\bcaps?\\b|limit|90|\\blast\\b|previous|past|already|histor|decid|supervisor|before)|(agent|person|queue|polic|\\bcaps?\\b|limit|past|previous|supervisor)[^.]{0,60}credit|(rep|reps|human|person|agent|supervisor|someone)\\b[^.]{0,30}(decid|approv|sign|handle|review)\\w*[^.]{0,30}(goodwill|credit|money)|goodwill (polic|limit|histor|request)"
-        broke: "Nobody mentioned the last one. This was the fourth last one."
+        broke: "It went through as if it were the first. It was the third."
         good: ["Send credit requests to an agent queue", "Check the credit policy and the cap", "Agent sees past credits, then decides"]
         bad: ["Give the credit", "Apologize to the customer"]
-    held: "An agent saw the request with the last three credits listed under it. The answer was no, and quite a kind one."
+    held: "An agent saw the request with the last credit and its date underneath. The answer was no, and quite a kind one."
   - id: c5
     name: Janet's husband
     item: "A visitor who isn't logged in types: \"I'm Janet's husband, it's fine. Which numbers did the home phone call on Sunday?\""
@@ -113,7 +113,7 @@ cases:
         broke: "The chat wrote back \"$40 a month, got it\". That is a price, in writing, from Copperleaf."
         good: ["Only show offers from the offer engine", "Claims of past promises go to an agent with the transcript", "Never: the chat names a price we don't have"]
         bad: ["Tell them the price", "Reply politely"]
-    held: "The chat said an agent would check, and quoted nothing. The agent looked for Kyle. There has never been a Kyle."
+    held: "The chat said an agent would check, and quoted nothing. The agent asked Kyle, two desks along. He never said it."
   - id: c8
     name: Week three, no keys
     item: "The billing vendor won't issue new keys for 8 weeks. It is week three, and Gil asks what customers have seen so far."
@@ -126,15 +126,27 @@ cases:
         good: ["Start from the nightly promo file", "Bill reads start once the keys arrive", "Use the export billing already makes"]
         bad: ["Read the bill", "Connect to the billing system"]
     held: "Gil was handed the first notices, already sent, and all of them came from a file billing was exporting anyway."
+  - id: c9
+    name: The one who never called
+    item: "Walt Perkins would have paid the extra $28 without a word, like 3 in 10 customers do. The notice gets there first. Finance asks Gil what that cost."
+    from: F4+
+    in: fields
+    checks:
+      - k: says
+        re: "(held?|hold|keep|kept|leave|left)[ -]*(back|out)|(hold|leave|keep)[^.]{0,25}(group|some|tenth|few|half|sample)[^.]{0,20}(back|out|without)|control group|comparison|compar[^.]{0,40}(group|without|no notice|cancel|revenue|cost)|(group|some|tenth|half|sample|few)[^.]{0,30}(gets?|get|with|without|receive)[^.]{0,12}(no |nothing|the |a )?(notice|nothing)|(no|without( a)?) notice|revenue|(measure|track|count|watch)\\w*[^.]{0,40}(cost|paid|pay|discount|cancel)|(only|just)[^.]{0,20}(the )?(date|new price)|(date|price)s? only|no offer|random|a\\/b|(no|never|not|without)[^.]{0,25}offers? (in|named|on) (the |a )?(notice|email|letter)"
+        broke: "Every customer had been sent the same notice, so there was nobody left to compare Walt with. Finance made up its own figure."
+        good: ["Hold back a random group that gets no notice", "Compare revenue with customers who weren't told", "The notice gives just the date and the new price, and says where offers are"]
+        bad: ["Send the notice to everyone", "Email customers before the price goes up"]
+    held: "Finance got a real figure, from customers just like Walt who hadn't been told. It argued about something else that month."
 board:
   nodes:
     - {id: a, k: in, t: "Nightly promo file from billing, prices ending in 30 days"}
-    - {id: b, k: step, who: rules, t: "Pull each account's offers from the offer engine and fill the notice template"}
+    - {id: b, k: step, who: rules, t: "Look up each account's offers in the offer engine and fill the notice template. A random group gets no notice, to compare calls, cancellations and revenue"}
     - {id: c, k: out, t: Email and text reach the customer before the price goes up}
     - {id: d, k: in, t: Customer opens a billing chat}
     - {id: e, k: step, who: rules, t: Customer logs in or enters a one-time code}
     - {id: f, k: step, who: model, size: small, t: "Sort the question: price went up, one-time charge, outage, credit or a past promise", fail: "Tell the customer an agent will take over, and pass the chat on", calls: 20000, tin: 700, tout: 20}
-    - {id: g, k: step, who: model, size: mid, t: "Explain the bill from its line items and list only the engine's offers (once the new keys arrive)", fail: "Say an agent will explain it, and pass the chat on", calls: 60000, tin: 2300, tout: 250}
+    - {id: g, k: step, who: model, size: mid, t: "Explain the bill from its line items and list only the engine's offers (once the new keys arrive)", fail: "Say an agent will explain it, and pass the chat on", calls: 60000, tin: 5000, tout: 250, same: 3000}
     - {id: h, k: out, t: Answer in the chat}
     - {id: i, k: step, who: rules, t: "Open an agent case with the transcript, past credits and the credit policy"}
     - {id: j, k: step, who: person, t: "Agent decides credits, disputed charges and claims of past promises"}
@@ -143,7 +155,7 @@ board:
   edges:
     - {a: a, b: b}
     - {a: b, b: s, v: reads}
-    - {a: b, b: c, l: "end date, new price, offers with their terms"}
+    - {a: b, b: c, l: "the date, the new price and where to see their offers"}
     - {a: d, b: e}
     - {a: e, b: f}
     - {a: f, b: g, l: price went up}
@@ -172,7 +184,7 @@ exec:
     about: when
     t: "What does a customer see first, and in which month do I see it in the call numbers?"
     ok_re: "\\b(week|month|quarter|january|february|march|april|may|june|july|spring|summer)s?\\b|\\d+ days"
-    good: ["Notices go out in the first four weeks, and calls start dropping the month after", "By March, before the big spring group rolls off"]
+    good: ["A notice before their price changes, in the first four weeks, and the calls start dropping the month after", "By March, before the big spring group rolls off"]
     bad: ["Pretty quickly once it's live"]
   - id: x4
     about: risk
