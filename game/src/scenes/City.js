@@ -31,6 +31,7 @@ import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
+import { legTo } from '../world/follow.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
@@ -769,19 +770,14 @@ export class CityScene extends Phaser.Scene {
       let tx = 0, ty = 0, run = inp.run, steer = 0, landed = false;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
       else if (this.path) {
-        // Where the body stands now: physics has already moved it this frame, the sprite follows after this update.
-        const x = p.x + body.position.x - body.prevFrame.x, y = p.y + body.position.y - body.prevFrame.y;
-        while (this.path.length > 1 && Math.hypot(this.path[0][0] - x, this.path[0][1] - y) < 3) this.path.shift();
-        const [wx, wy] = this.path[0];
-        const dx = wx - x, dy = wy - y, d = Math.hypot(dx, dy);
-        if (d < 3) { this.path.shift(); this.arrive(); landed = delta > 40; }
+        const top = ((run = run || this.pathRun) ? RUN : WALK) * (world.ride || 1);
+        let leg = legTo(p, ...this.path[0], top, delta);
+        while (this.path.length > 1 && leg.d < 3) { this.path.shift(); leg = legTo(p, ...this.path[0], top, delta); } // corners cost no pause
+        if (leg.d < 3) { this.path.shift(); this.arrive(); landed = leg.long; }
         else {
-          tx = dx / d; ty = dy / d; run = run || this.pathRun;
-          // A slow frame can carry you further than the next point: then you'd overshoot it, turn back and circle it.
-          // Such a frame goes straight at the point and no further.
-          const frame = Math.min(0.2, delta / 1000), top = (run ? RUN : WALK) * (world.ride || 1);
-          if (top * frame > 6) steer = Math.min(top, d / frame);
-          else if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; }
+          tx = leg.tx; ty = leg.ty;
+          if (leg.long) steer = leg.speed;
+          else if (leg.d < 10 && this.path.length === 1) { tx *= leg.d / 10; ty *= leg.d / 10; }
         }
         this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
         if (this.pathStuck > 0.8) this.cancelPath();
