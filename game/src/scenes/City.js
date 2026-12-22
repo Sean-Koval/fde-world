@@ -18,7 +18,7 @@ import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram } from '../world/tram.js';
-import { cityGround } from '../world/ground/layer.js';
+import { cityGround, groundAhead } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { signpost } from '../world/signpost.js';
 import { Critters } from '../world/critters.js';
@@ -95,6 +95,7 @@ export class CityScene extends Phaser.Scene {
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
     this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
+    { const other = this.place === 'park' ? 'city' : 'park'; groundAhead(this, other, () => (other === 'park' ? buildPark(this.companies) : buildCity(this.companies))); }
     this.buildMinimap();
     this.refreshProgress();
 

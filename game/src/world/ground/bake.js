@@ -19,7 +19,9 @@ const classOf = (n) => !n || n.startsWith('grass_dark') ? WOODS : n.startsWith('
 
 // map: { W, H, ground, x0, y0 (tiles, for a map with scenery past its edges), season, district(tx, ty), beds: Set of
 //   'x,y', rails, cut, squares, platforms, crossings, rings: { x, y } (px of a fountain the paving circles), clear(tx,ty) }
-export function bakeGround(map) {
+export function bakeGround(map) { const g = bakeSteps(map); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+// The same, a row of tiles at a time, so a place can be painted ahead of a visit without holding up a frame.
+export function* bakeSteps(map) {
   const { W, H, ground, season = 'summer' } = map, X0 = map.x0 || 0, Y0 = map.y0 || 0;
   const w = W * S, h = H * S, out = new Uint32Array(w * h), nz = noises(), mats = materials(season);
   const cls = new Uint8Array(W * H), bed = new Uint8Array(W * H);
@@ -60,7 +62,7 @@ export function bakeGround(map) {
   };
   const plain = (M, P, x, y, extra) => { const i = ((y & 255) << 8) | (x & 255); const t = MID + P.det[i] + extra + (mid[i] > 180 ? 1 : mid[i] < 62 ? -1 : 0); return M.ramp[t < 0 ? 0 : t > 10 ? 10 : t]; };
 
-  for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++) {
+  for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) {
     const ti = ty * W + tx, c0 = cls[ti], ox = (tx + X0) * S, oy = (ty + Y0) * S;
     let same = true;
     for (let b = -1; b <= 1 && same; b++) for (let a = -1; a <= 1; a++) if (cl(tx + a, ty + b) !== c0) { same = false; break; }
@@ -132,16 +134,17 @@ export function bakeGround(map) {
       } else if (D > -5 && best === WATER_ && gy < -0.45) { col = COPING[D > -1 ? 3 : 1]; wet[o] = 2; }     // a quay's wall
       out[o] = col;
     }
-  }
+  } }
+  yield;
   const depth = cls.includes(WATER_) ? paintWater(out, wet, w, h, X0 * S, Y0 * S, water, nz, curb) : null;
   const B = { out, w, h, W, H, X0, Y0, S, season, map, cls: cl, bedAt: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !!bed[y * W + x], mats, nz, dist, HARD, GRAVEL, WATER: WATER_, WOODS, LAWN };
-  bands(B, mat);
+  yield; bands(B, mat);
   if (map.crossings) drawCrossings(B);
   if (map.rings) drawPlazaRings(B);
   for (const s of map.squares || []) drawSquare(B, s);
   if (map.platforms) drawPlatforms(B);
   if (map.rails?.length) drawRails(B);
-  scatter(B);
+  yield; scatter(B); yield;
   for (const s of map.stamps || []) stamp(B, s);
   return { w, h, data: out, depth };
 }
