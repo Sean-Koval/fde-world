@@ -155,7 +155,7 @@ export function yardProps() {
   add('bench_e', OVERLOOK.x, OVERLOOK.y); add('lamp', 9, 12); add('bin', 10, 16);
   add('tree_round', 3, 9); add('bush', 4, 16); 
   // Dex's corner: a bench looking up at the Switch House, a bin at its end; a rack by the door; a hydrant
-  add('bench_n', 15, 17); add('bin', 17, 16); add('bike_rack', 20, 18); add('hydrant', 19, 12); add('toolbox', 30, 17); add('hut', 36, 18);
+  add('bench_n', 15, 17); add('bin', 17, 15); add('bike_rack', 20, 18); add('hydrant', 19, 12); add('toolbox', 30, 17); add('hut', 36, 18);
   // the break spot east of the house: coffee cart, a bench looking west at it, a bin, a lamp
   add('coffee_cart', 34, 13); add('bench_w', 36, 15); add('bin', 37, 13); add('lamp', 32, 16);
   // the freight platform: lamps between the wagons, crates, sacks and a trolley

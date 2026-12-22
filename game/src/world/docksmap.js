@@ -140,7 +140,7 @@ export function docksProps() {
   [[17, 14], [27, 17], [34, 16], [9, 16]].forEach(([x, y]) => add('bollard', x, y));
   // the woods: a tree on every other woods tile, clear of everything else
   for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
-    if (DOCKS_TERRAIN.code[y][x] !== ',' || (x + y) % 2 || hash2(x, y) % 6 === 0) continue;
+    if (DOCKS_TERRAIN.code[y][x] !== ',' || (x + y) % 2 || hash2(x, y) % 6 === 0 || (x > 36 && y > 14 && y < 17)) continue;   // the park sign stays clear
     let near = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (taken.has(`${x + dx},${y + dy}`)) near = true;
     if (!near) add(hash2(x, y) % 2 ? 'tree_pine' : 'tree_round', x, y);
   }
