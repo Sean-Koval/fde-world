@@ -500,7 +500,8 @@ def build_go_live(gl, sc):
             bad(f'needs {k}')
     ck, levers, folk = sc['checks'], [l['id'] for l in gl['levers']], [c['id'] for c in sc['cast']] + ['exec']
     facts = [f['id'] for f in sc['facts']] + [f['id'] + '+' for f in sc['facts'] if f.get('follow_up')]
-    names = {'flag': [x['label'] for x in ck['red_flags']], 'must': [x['label'] for x in ck['must_haves']],
+    flags = [x['label'] for x in ck['red_flags']]
+    names = {'flag': flags, 'worse': flags, 'must': [x['label'] for x in ck['must_haves']],
              'shift': [x['id'] for x in sc['shifts']], 'fact': facts}
     if len(set(levers)) != len(levers):
         bad('two levers share an id')
@@ -517,7 +518,7 @@ def build_go_live(gl, sc):
                 bad(f"lever {l['id']}: no {k} called {l[k]!r}")
         if l.get('check') and not ck.get(l['check']):
             bad(f"lever {l['id']}: no check called {l['check']!r}")
-    sets = {b['set'] for w in gl['weeks'] for beat in w['beats'] for b in [beat] + (beat.get('choices') or []) if b.get('set')}
+    sets = {'moved'} | {b['set'] for w in gl['weeks'] for beat in w['beats'] for b in [beat] + (beat.get('choices') or []) if b.get('set')}
     def refs(xs, where, also=()):
         for x in xs or []:
             if x.lstrip('!') not in levers and x.lstrip('!') not in also:
@@ -546,7 +547,7 @@ def build_go_live(gl, sc):
     m = gl['measure']
     if len(m['ramp']) != max(w['week'] for w in gl['weeks']):
         bad('measure.ramp needs one number a week')
-    refs([m[k]['if_not'] for k in ('surge', 'hype') if m.get(k)], 'measure')
+    refs([m[k]['if_not'] for k in ('surge', 'hype') if m.get(k)] + ([m['undone']['if']] if m.get('undone') else []), 'measure', sets)
     return gl
 
 # How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line

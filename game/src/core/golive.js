@@ -25,12 +25,13 @@ function fields(R) {
   for (const k of ['problem', 'metric', 'base', 'target', 'how', 'g1', 'g2', 'assume', 'ins', 'outs']) add('problem', p[k]);
   (pl.parts || []).forEach((x, i) => { if ((pl.st || [])[i] !== 'Later') add('plan', x); });
   add('plan', pl.slice); add('plan', pl.exit);
-  for (const k of ['flow', 'tools', 'safety', 'cost']) add('design', d[k]);
+  for (const k of ['safety', 'flow', 'tools', 'cost']) add('design', d[k]);
   add('evals', d.evals); add('evals', R.judgeCall);
   (R.probeAns || []).forEach(x => add('sam', x));
   add('exec', R.exec);
   return out;
 }
+const PCT = /\d\s?(%|percent)/i;
 const sentences = t => String(t || '').split(/(?<=[.!?;])\s+|\n+/).map(x => x.trim()).filter(Boolean);
 const clip = t => { const w = t.split(/\s+/); return w.length > 34 ? w.slice(0, 34).join(' ') + '...' : t; };
 // The player's first sentence that passes, as { card, quote }, or null.
@@ -61,8 +62,8 @@ export function readLevers(sc, R0) {
       r = { ok: !hit, cause: hit ? find(fs, ['design', 'plan'], raised) : null };
     } else if (l.evals) {
       // The number to pass can sit in the plan's exit criteria as well as on the eval plan.
-      const parts = scoreEvals(sc, R).parts, ok = l.evals.every(k => (parts.find(p => p.k === k) || {}).ok || (k === 'ship' && /\d+(\.\d+)?\s?(%|percent)/i.test(pl.exit || '')));
-      r = { ok, cause: ok ? find(fs, ['evals'], s => /\d/.test(s) && /ship|launch|before|gate|bar|at least|%|percent/i.test(s)) || find(fs, ['evals'], () => true) : null };
+      const parts = scoreEvals(sc, R).parts, ok = l.evals.every(k => (parts.find(p => p.k === k) || {}).ok || (k === 'ship' && PCT.test(pl.exit || '')));
+      r = { ok, cause: ok ? find(fs, ['evals', 'plan'], s => PCT.test(s) && /\b(ship|launch|go.?live|gate|bar|at least|catch\w*)\b/i.test(s)) || find(fs, ['evals', 'plan'], s => PCT.test(s)) : null };
     } else if (l.check) r = byText(ck[l.check], D);
     else if (l.must) r = byText((ck.must_haves.find(m => m.label === l.must) || {}).re, ALL);
     else if (l.shift) {
@@ -75,6 +76,8 @@ export function readLevers(sc, R0) {
       r = { ok, cause: find(fs, ['problem'], s => test(badM ? ck.metric_bad_re : ck.metric_good_re, s)) };
       if (!ok && !badM) r.cause = null;
     } else r = byText(l.good_re, (l.where || ALL).flatMap(c => c === 'design' ? D : [c]));
+    // A gap the player wrote down themselves ("log everything to the analytics vendor") is quoted; otherwise say what's missing.
+    if (!r.ok && l.worse) { const w = ck.red_flags.filter(f => f.label === l.worse); r.cause = find(fs, ['design', 'plan'], s => flagHits(w, s, 'design').length > 0); }
     if (!r.ok && !r.cause && l.missing) r.cause = { card: CARD[l.card], missing: l.missing };
     out[l.id] = { ok: !!r.ok, cause: r.cause || null };
   }
@@ -98,17 +101,18 @@ const round1 = v => Math.round(v * 10) / 10;
 export function playLive(sc, R, picks = {}) {
   const G = sc.go_live, M = G.measure;
   if (words(designText(Object.assign({}, cleanRound(sc, R).design, { shape: '' }))) < 5) {
-    return { none: true, beats: [], weeks: [], waiting: null, mood: { exec: -2 }, held: {}, start: {},
+    return { none: true, beats: [], weeks: [], waiting: null, mood: { exec: -2 }, kept: 0, keptLabel: G.measure.kept, held: {}, start: {},
       ending: { tone: 'bad', title: 'Nothing to launch', text: G.nothing } };
   }
   const read = readLevers(sc, R), held = {}, start = {}, drag = {}, mood = { exec: 0 };
   for (const l of G.levers) { held[l.id] = start[l.id] = read[l.id].ok; if (l.drag) drag[l.id] = l.drag; }
   for (const c of sc.cast) mood[c.id] = 0;
-  const set = new Set(), beats = [], weeks = []; let paused = 0, adds = 0;
+  const set = new Set(), beats = [], weeks = [], fixed = {}; let paused = 0, adds = 0;
   const is = c => { const no = c[0] === '!', k = no ? c.slice(1) : c, v = k in held ? held[k] : set.has(k); return no ? !v : v; };
   const all = w => (w || []).every(is);
   const apply = (e, week) => {
-    (e.fix || []).forEach(k => { held[k] = true; }); (e.break || []).forEach(k => { held[k] = false; });
+    // Adding a missing piece takes the rest of that week, so a gap still costs the week it's found in.
+    (e.fix || []).forEach(k => { if (!held[k]) fixed[k] = week; held[k] = true; }); (e.break || []).forEach(k => { held[k] = false; });
     if (e.set) set.add(e.set);
     if (e.pause) paused = Math.max(paused, week + e.pause - 1);
     if (e.adds) adds += e.adds;
@@ -116,12 +120,13 @@ export function playLive(sc, R, picks = {}) {
   };
   const rate = week => {
     if (paused >= week) return M.base;
+    const on = k => held[k] && fixed[k] !== week;
     if (M.hype && !held[M.hype.if_not]) return M.hype.rates[week - 1];
-    let v = M.base - (M.base - M.best) * M.ramp[week - 1] * Object.entries(drag).reduce((a, [k, d]) => held[k] ? a : a * d, 1);
-    if (M.surge && week >= M.surge.week && !held[M.surge.if_not]) v += M.surge.adds;
+    let v = M.base - (M.base - M.best) * M.ramp[week - 1] * Object.entries(drag).reduce((a, [k, d]) => on(k) ? a : a * d, 1);
+    if (M.surge && week >= M.surge.week && !on(M.surge.if_not)) v += M.surge.adds;
     return Math.max(M.best - 1.5, v + adds);
   };
-  const vars = () => { const w = weeks[weeks.length - 1]; const d = w ? w.drop : M.base; return { drop: d.toFixed(1), gap: Math.max(0, round1(M.base - d)).toFixed(1) }; };
+  const vars = () => { const w = weeks[weeks.length - 1]; const d = w ? w.drop : M.base; return { drop: d.toFixed(1), base: M.base.toFixed(1) }; };
   const fill = t => String(t || '').replace(/\{(\w+)\}/g, (m, k) => vars()[k] ?? m);
   let waiting = null;
   for (let week = 1; week <= WEEKS && !waiting; week++) {
@@ -133,14 +138,15 @@ export function playLive(sc, R, picks = {}) {
       const same = b.lever && held[b.lever] === start[b.lever];
       const e = { key, week, beat: b, text: fill(b.text), cause: same ? read[b.lever].cause : null, pick: null,
         heard: same && !held[b.lever] ? heard(sc, R, b.lever) : null, choices: (b.choices || []).map(c => Object.assign({}, c, { text: fill(c.text) })) };
-      apply(b, week); beats.push(e);
+      apply(b, week); e.mood = { ...mood }; beats.push(e);
       if (!e.choices.length) continue;
       const n = picks[key];
       if (!Number.isInteger(n) || !e.choices[n]) { waiting = key; break; }
-      e.pick = n; apply(e.choices[n], week);
+      e.pick = n; apply(e.choices[n], week); e.mood = { ...mood };
     }
     if (waiting) break;
     const apps = M.weekly * (M.surge && week >= M.surge.week ? M.surge.times : 1), drop = round1(rate(week));
+    set[M.base - drop >= 1.5 ? 'add' : 'delete']('moved');
     weeks.push({ week, apps, drop, kept: Math.max(0, Math.round(apps * (M.base - drop) / 100)) });
   }
   let ending = null;
@@ -149,7 +155,8 @@ export function playLive(sc, R, picks = {}) {
     const e = G.endings.find(x => all(x.when) && (!x.drop_over || last > x.drop_over));
     ending = { tone: e.tone, title: e.title, headline: e.headline || '', text: fill(e.text) };
   }
-  return { none: false, beats, weeks, waiting, mood, held, start, ending, kept: weeks.reduce((a, w) => a + w.kept, 0) };
+  return { none: false, beats, weeks, waiting, mood, held, start, ending,
+    kept: weeks.reduce((a, w) => a + w.kept, 0), keptLabel: M.undone && is(M.undone.if) ? M.undone.label : M.kept };
 }
 
 export const moodOf = v => v >= 1 ? { face: 'happy', label: v >= 2 ? 'Would hire you again' : 'Pleased' } : v <= -1 ? { face: 'worried', label: v <= -2 ? 'Has lost patience' : 'Uneasy' } : { face: 'neutral', label: 'Waiting to see' };

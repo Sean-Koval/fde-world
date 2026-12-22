@@ -304,6 +304,8 @@ hidden:
       best: 5.6
       weekly: 650
       kept: members kept
+      paper: The Larchmont Ledger
+      undone: {if: shut, label: sign-ups to check again}
       ramp: [0, 0, 0.5, 0.75, 0.9, 1, 1, 1]
       surge: {week: 5, times: 2, if_not: surge, adds: 2.5}
       hype: {if_not: people, rates: [7.4, 5.8, 5.0, 4.6, 4.4, 4.2, 4.2, 4.2]}
@@ -328,6 +330,7 @@ hidden:
     - id: logs
       label: Member IDs kept out of the logs
       check: safety_re
+      worse: raw ID images in analytics logs
       card: design
       missing: Your design never says what keeps ID images out of the logs.
       fact: T1
@@ -449,8 +452,9 @@ hidden:
         mood: {tom: -1}
         choices:
         - text: Put staff back on every approval, and leave the model to check documents.
-          result: Martin grumbles that it's slower. Tom tears up the memo he was writing.
-          fix: [people]
+          result: Martin grumbles that it's slower. Staff check its flags against their own before any member sees one. Tom tears up the memo he was writing.
+          fix: [people, bar]
+          pause: 2
           mood: {tom: 1, exec: -1}
         - text: Keep it running, and have staff sign the whole batch every Friday.
           result: Tom won't have it. "That's a signature, not a decision." He writes the date in his notebook.
@@ -494,8 +498,8 @@ hidden:
         mood: {renee: -1}
         choices:
         - text: Message the member the moment a document fails.
-          result: The first reply comes back in four minutes, with a better photo.
-          fix: [tell]
+          result: The first reply comes back in four minutes, at 11 pm, with a better photo.
+          fix: [tell, live]
           mood: {renee: 1}
         - text: Give staff a daily list of flagged files so they can email people.
           result: That's what they did before, with a nicer list. The pile stays where it was.
@@ -704,13 +708,28 @@ hidden:
           mood: {renee: -1, exec: -1}
         - text: Give it another quarter and the two will probably meet.
           result: He writes "another quarter?" and underlines the question mark.
+      - when: ['!shut', '!moved']
+        tone: bad
+        from: exec
+        text: Eight weeks, and the number has barely moved. The board meets at four. What am I telling them?
+        mood: {exec: -1}
+        choices:
+        - text: That it was switched off or held back, why that happened, and what changes now.
+          result: He writes it down word for word. It's a short meeting, and nobody shouts.
+          mood: {exec: 1}
+        - text: That eight weeks is too early to judge, and these things take a while to settle.
+          result: Someone asks why eight weeks was the plan. Martin doesn't have an answer, because you didn't give him one.
+          mood: {exec: -1}
+        - text: That the technology works, and the rollout is where Larchmont fell behind.
+          result: Renee and Tom both hear about that sentence by five o'clock.
+          mood: {exec: -1, renee: -1, tom: -1}
       - when: ['!shut', proof]
         tone: ask
         from: exec
         lever: proof
         text: The board meets at four. I get one sentence about this. What did it do for us?
         choices:
-        - text: In the same weeks, people with the check gave up {gap} points less often than people without it.
+        - text: Without the check, {base}% of people gave up. With it, in the same weeks, {drop}% did.
           result: One board member starts to ask about the campaign, then stops. "No, that covers it."
           mood: {exec: 1}
         - text: We've opened about twice as many accounts a week as we did before the check went live.
@@ -749,7 +768,7 @@ hidden:
       title: Under a finding
       headline: Examiners fault missing paperwork at Larchmont
       text: The drop-off number was real, and part of it was bought by asking for less. The examiners found the difference.
-    - drop_over: 8.5
+    - drop_over: 7.5
       tone: mid
       title: Still a pilot
       headline: Larchmont "pleased with early learnings"
