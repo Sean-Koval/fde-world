@@ -101,12 +101,12 @@ looks:
 staff:
   - { id: darrell, name: Darrell Voss, role: Member service rep, look: storm_desk, lines: ["I do the texts. I didn't apply for it. I knew how to sort a column.", "I read the top line and I answer the top line. There's four hundred behind it.", "Wade gives me the times. If he hasn't got one I don't make one up. Not any more."] }
   - { id: lupe, name: Lupe Arriaga, role: Member service rep, lines: ["They wait for me. They'll say, is Lupe there, I'll hold.", "My aunt got the English text and thought it was a bill."] }
-  - { id: gwen, name: Gwen Tolliver, role: Dispatcher, lines: ["If you're going to stand there, stand behind the yellow tape.", "Wire down comes to me on a sticky note. A sticky note!", "I like Marisol's people. I like them better when they knock."] }
-  - { id: ross, name: Ross Amundsen, role: Lineman, lines: ["Folks come out in their slippers to ask me when. I tell them it's when I climb down.", "Squirrel. It's always a squirrel."] }
-  - { id: lena, name: Lena Ortiz, role: Cybersecurity lead, lines: ["That network opens and closes real switches. So yes, I'm slow on purpose.", "Ask me early and I'm a delight."] }
+  - { id: gwen, name: Gwen Tolliver, role: Dispatcher, lines: ["If you're going to stand there, stand behind the yellow tape.", "Wire down comes to me on a sticky note. It should come straight to my screen.", "I like Marisol's people. I like them better when they knock."] }
+  - { id: ross, name: Ross Amundsen, role: Lineman, lines: ["Folks come out in their slippers to ask me when. I tell them it's when I climb down.", "We can't tell them much until somebody's driven the whole line."] }
+  - { id: lena, name: Lena Ortiz, role: Cybersecurity lead, lines: ["That network opens and closes real switches. So yes, I'm slow on purpose.", "Ask me early. A review takes about four weeks."] }
 back:
   marisol: There you are. I saved you a tomato.
-  wade: Back. Go ahead.
+  wade: Hello again. Go ahead.
 overheard:
   - "No ma'am, I don't have a time. I have a next update. It's six."
   - "Who let the cat in the control room?"

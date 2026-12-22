@@ -36,7 +36,7 @@ looks:
         - { head: "Two beds, both 60 cm", lines: ["One is for a spaniel", "One is for a doll. Asked for: breed size"], stamp: MOVED }
         - { head: "Two plastic bins", lines: ["One is storage", "One is toy storage. Asked for: capacity in liters"], stamp: MOVED }
         - { head: "Two tablet cases", lines: ["One has ears", "Asked for: laptop size"], stamp: MOVED BACK }
-    remark: The one with ears is winning.
+    remark: The third pair has been moved twice.
     note: Products on the wrong shelf had been asked for the wrong details, like a doll's bed listed with a dog breed.
   - id: flat_feed
     at: feed_wall
@@ -62,7 +62,7 @@ looks:
       cols: ["What a shopper sees", "What the supplier sent"]
       rows: [["Wooden stacking rings", "Wooden stacking rings"], ["Smooth, bright, fun for all", "Smooth, bright, fun for all"], ["(nothing)", "!A comment, addressed to whoever is reading this by machine"]]
       foot: "Status: live. Time from feed to site: under a minute."
-    remark: It's polite. It says "note to".
+    remark: A shopper would never see it.
     note: One live description holds a hidden comment written for software, which shoppers can't see.
   - id: intern_summer
     at: celeste_wall
@@ -97,14 +97,14 @@ looks:
     data: { head: "Vintage-style baby furniture, lovely condition", text: "A printed product page. Four stars. In pencil, across the bottom: who read this?" }
 staff:
   - { id: imogen, name: Imogen Clarke, role: Lighting and nursery specialist, look: imogen_hour, lines: ["I've got a chair and a moon. Sit down.", "If I don't know the height, I don't put a height.", "I used to do ceramics. Nothing in ceramics glows."] }
-  - { id: tomasz, name: Tomasz Bielak, role: Kitchen specialist, lines: ["Is it a garlic press or a lemon press? The supplier says yes.", "Fixed it Monday. Fixing it again. See you next week."] }
+  - { id: tomasz, name: Tomasz Bielak, role: Kitchen specialist, lines: ["Is it a garlic press or a lemon press? The supplier says yes.", "I fixed this one on Monday. I'm fixing it again now."] }
   - { id: aoife, name: Aoife Brennan, role: Seller relations, lines: ["I'm the one they ring. Please don't bounce their files on a Friday.", "The big sellers have a contract about nearly everything. I'd read it before you touch a word."] }
-  - { id: noor, name: Noor Haddad, role: Pipeline engineer, lines: ["Hugo says it's fine. When Hugo says it's fine I bring a charger.", "Don't lean on the glass. That drawing's permanent and so is he."] }
+  - { id: noor, name: Noor Haddad, role: Pipeline engineer, lines: ["Hugo says it's fine. When Hugo says it's fine I bring a charger.", "Don't lean on the glass, please. That drawing doesn't come off."] }
   - { id: felix, name: Felix Grant, role: Photographer, lines: ["I make the hoses look good. Somebody has to believe in the hoses."] }
 back:
   celeste: You're back! Did anybody say yes to anything?
-  ravi: Welcome back. I kept your place.
-  joanna: Sit down. What did you verify?
+  ravi: Welcome back. What would you like to see?
+  joanna: Come in. What have you found out?
   hugo: Hello again. Still green. Don't touch anything.
 overheard:
   - "It says 'one size'. One size of what?"

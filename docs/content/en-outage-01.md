@@ -46,9 +46,21 @@ answer they need is one the co-op already has.
 - The judge can gate, for tone only (1 of 48 bad replies passed; kappa from the counts is 0.91). Hazards and times never
   go to it.
 
+## Second read: the hostile engineer
+
+- **"Your safety step can't be done."** About 300 medical-needs members were out in July. At 4 minutes a call that's 20 hours of
+  calling, so a named group can't reach them in one. That objection won. Each of them now gets a text at once asking if they
+  need help, and the reps call everyone, starting with those who say yes or don't answer. Marisol says the 300.
+- "Buy the outage vendor's own notices" is right, and the key already says so. The model reads incoming texts.
+- The live feed is a month away and the slice is four weeks, so the July replay runs on a copy while the review goes on.
+- The target is 60% of everyone affected. The co-op can text 38,000 of 48,000, so that's 76% of those, not 80%.
+- "No, keep the safety check" was easy to guess. One wrong ship answer is now also a no, and trusts 60 out of 60 to clear a
+  bar it can't clear (its lower bound is 94%).
+- Wade is plain: serious and a little worried. Marisol lost some jokes.
+
 ## Still weak
 
 - 85% known within 5 minutes is plausible for a co-op but has no public source.
 - With two people in the room, Wade has only two facts, so his part is over sooner than Marisol's.
-- The policy that a person calls all 640 within an hour needs more people than the co-op has in a large outage. The key
-  says to free a named group; it doesn't settle whether a text first ("are you all right?") would be better.
+- A text first gets help to the right people sooner. It still doesn't meet the written policy, that a person calls everyone
+  within the hour, and nobody in the round is asked to change that policy.

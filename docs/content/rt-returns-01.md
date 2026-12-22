@@ -24,26 +24,39 @@ them from, and most of them need no model.
 
 1. **Noticed in 90 days?** Yes: days from scan to refund, and refund-status emails, both already counted. The median moves
    the week the rule goes on.
-2. **Simpler version?** That is the answer: one rule pays 6 returns in 10. A tablet form handles the rest. The model only
+2. **Simpler version?** That is the answer: one rule pays 6 returns in 10. A tablet form handles the rest. Simpler still is
+   a temp to type the slips. Worth doing in week one: it takes 5 days off and leaves the 3 before a box reaches a bench. The model only
    sorts mail and drafts status replies and exception recommendations.
 3. **Cost?** About $46 a month in model calls at today's volume. The real cost is about 46 wrong refunds a month at $70
    (roughly $3,300), against about $3,900 in chargeback fees and double refunds and some 250 hours of typing.
 4. **What breaks first?** People learn that a cheap return pays on sight. The bench keeps opening every box, so Dale sees
    the rate move. A lead can switch the rule off, and refunds go back to waiting for a grade.
-5. **Second good design?** Keep every refund behind inspection and capture the grade at the bench the same day. That gets
-   to about 3 days. The key accepts it as a metric and marks no red flag.
+5. **Second good design?** Keep every refund behind inspection and record the grade at the bench. That gets to about 4 days
+   with no wrong refunds. The key accepts it as a metric and marks no red flag.
 
 ## What changed and why
 
 - F4 now says what inspection changes by price. Before, every fact pointed at "refund after inspection", and nothing let a
   player question it. F2's follow-up says nobody chose that rule.
-- F2's delay now adds up: a day to inspect, about a week in the tray, one clerk.
+- F2's delay adds up: about 3 days waiting for a bench, 5 in the tray, and the refund goes out overnight.
 - The ship question is about the arrival rule, and the answer is yes. The trap is the upper end of an interval.
 - The metric can be gamed by paying the easy ones, so the target names the slowest tenth.
 - Leads disagree 31% of the time, so past exception decisions are no longer used as labels without deciding them again.
 - Exceptions are 22% of returns (1,360 a month), not 22% of messages. Cost redone. Judge kappa redone from its counts.
 - Jess's extra ask is a size suggestion, which suits returns better than gear picks. A trade is fine.
 - New red herring (R3): why returns went up. Players ask it, and it leads nowhere useful.
+
+## Second read: the hostile engineer
+
+- **"Hire a typist."** With a same-day bench and a week in the tray, somebody to key slips got the median to 2 days, and paying
+  on arrival cost about $3,300 a month in wrong refunds to save one more day. That objection won. Boxes now wait 3 days for a
+  bench as well, which no typist fixes, and paying plain returns at the scan also frees the bench for the boxes people wait on.
+- The pilot was apparel and packs only, so a yes for "every plain return" went further than the test did. It now pays every
+  second plain return: about 3,720 a month, 2,570 in three weeks, half of them near the 1,200 in the ship question.
+- "Only trust the order system" isn't safe here, because agents paste customer email into the order notes. The key says so.
+- The rule also checks for an open bank dispute, since 1 chargeback in 5 was already refunded.
+- One wrong ship answer is now also a yes, and goes too far (tents and watches).
+- Dale is plain: careful, literal, a little dull. Jess and Marisol lost about a third of their jokes.
 
 ## Still weak
 

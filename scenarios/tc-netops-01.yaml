@@ -54,50 +54,51 @@ hidden:
   - id: renata
     name: Renata Szabo
     role: SVP of Network Operations
-    persona: Reports network availability to the CEO every month. Still smarting from last spring's script outage.
-      Reads the slide, not the appendix, and is honest about it when caught.
+    persona: Reports network availability to the CEO every month. Still smarting from last spring's script outage. Short
+      of time, direct, and honest when caught out on a detail.
     goals:
     - fewer and shorter major outages
     - a NOC that grows without hiring
-    speaking_style: Fast, clipped, wants one number. Finishes other people's sentences and says "next". Measures
-      everything by whose slide it lands on.
+    speaking_style: Fast and direct. Wants one number and a date. Answers in two or three short sentences and moves on.
+      Businesslike, no jokes.
     holds:
     - M1
     - F6
     misbelief: M1
-    if_pitched: An agent that fixes it at three in the morning without calling anyone. Yes. That one. What do you
-      need from me?
-    opening_line: Come in, sit, I've got twenty minutes. Every minute of a major outage ends up on a slide with
-      my name on it, so you have my attention.
-    broad_answer: We run a good network. Availability beats target most months. Then there's one bad night, and
-      that's the only thing anybody upstairs remembers.
-    redirect: That's two levels down from me. Somebody here will know it cold.
+    if_pitched: An agent that fixes it at three in the morning without calling anyone. Yes, that's what I want. What do
+      you need from me?
+    opening_line: Come in, sit down. I have twenty minutes. I report on every major outage to the CEO, so that's what I
+      care about.
+    broad_answer: The network is good. We beat the availability target most months. A bad month usually comes down to one
+      long outage, and that's what I get asked about.
+    redirect: That's two levels down from me. One of my people will know.
     lines:
       vague:
-      - Give me the one-line version of that question.
-      - Which outage? Which month? I don't do "generally".
-      - You're going wide. What do you need to walk out of here with?
+      - Can you make that one question?
+      - Which outage do you mean? Which month?
+      - That's broad. What do you need to decide?
       unsure:
-      - I don't have that. I have the slide that gets made from it.
-      - No idea. Next.
+      - I don't have that. I only see the monthly summary.
+      - I don't know. Ask someone who works the shifts.
       lost:
-      - I was with you until the second half.
-      - Sorry, that was my phone. Once more?
-      list: Pick the one you'd ask if I was getting into an elevator.
-      again: Said it already. Quicker this time.
-      expand: I mean I get one number a month and I want it smaller. Ask me about the big outages and I'll go into
-        it.
-      done: That's what I've got. For anything under that, find the people who were awake.
-      bye: Good. Send me one page. One.
+      - I didn't follow the second half of that.
+      - Sorry, I was reading a message. Once more?
+      list: Pick the most important one.
+      again: I've answered that. It hasn't changed.
+      expand: I need the big outages to be shorter. Ask me about those and I'll go into detail.
+      done: That's all I have. The people who were on shift will know more.
+      bye: Good. Send me one page when you have a plan.
       send:
-      - Ask {name}. And tell me if it's bad.
-      - '{name} lives in that. I visit.'
+      - Ask {name}. If it's bad, tell me today.
+      - '{name} runs that. I''d go there.'
     asides:
-      tried: We bought a correlation product three years ago. It correlated. I still got the calls.
-      stop: Another night like last spring. One, and I switch it off myself, and probably you with it.
-      team: The night shift will be polite and tell you nothing. Imani is polite too, but you'll get an answer.
-      who: Imani, on a night shift if you can stand it. Lars will invite himself.
-      worry: The phone at ten past three. It's never good news. Nobody calls to say it's quiet.
+      tried: We bought a correlation product three years ago. It grouped the alarms well enough. The outages didn't get
+        any shorter.
+      stop: Another night like last spring. If it causes one outage I'll switch it off myself.
+      team: The night shift will be careful with you, because they've been promised things before. Imani will give you a
+        straight answer.
+      who: Imani, on a night shift if you can. And Lars, because he'll have to approve it.
+      worry: The phone at ten past three. I've had those calls, and I don't want my managers to keep getting them.
   - id: imani
     name: Imani Clarke
     role: NOC Shift Manager
@@ -106,22 +107,22 @@ hidden:
     goals:
     - find the real problem in the noise
     - get the right team on the bridge fast
-    speaking_style: Calm and exact, tells things by the clock. Understated, a little dry around four in the morning.
-      Never says "crisis".
+    speaking_style: Calm, kind and exact. Tells things by the clock. Says plainly what went wrong and is careful not to
+      blame anybody. Tired at the end of a shift, and doesn't joke about it.
     holds:
     - F1
     - F4
     - F5
-    if_pitched: Right. And at quarter past three, when it's stuck, who does it call? I'm asking because at the moment
-      that's me.
-    opening_line: Hi. Mind the cable. Everything red up there is normal, by the way. Well, normal for a Tuesday.
-    broad_answer: We watch everything, all night, and most nights nothing happens to anybody except us. The tools
-      are fine. There are a lot of them.
-    redirect: That isn't ours. Somebody on days keeps that.
+    if_pitched: Okay. And when it gets stuck at quarter past three, who does it call? At the moment that's me, so I'd like
+      to know.
+    opening_line: Hi, come in, and mind the cable. There's a lot of red on the wall, but nothing serious is down right now.
+    broad_answer: We watch the whole network overnight. Most nights it's small faults and we get through them. Then something
+      big goes, and there are never enough of us for the first hour.
+    redirect: That isn't ours. Somebody on days looks after that.
     red_herrings:
     - id: R1
-      text: There are 14 dashboards on that wall. Every new director asks us for a single pane of glass, and then
-        we have 15.
+      text: There are 14 dashboards up there. Each new director asks for one screen that shows everything, and we end up
+        with another one.
       triggers:
       - the dashboards
       - a single pane of glass
@@ -130,31 +131,32 @@ hidden:
         finding the owning team, not in how many screens there are.
     lines:
       vague:
-      - Which night? They're not all alike, whatever the report says.
-      - Start me at a time. Say it's ten past two and an alarm goes. What do you want to know about ten past two?
-      - That's a wide one. Give me one shift or one fault and I can walk you through it.
+      - Which night do you mean? They vary a lot.
+      - Could you give me a time or a fault? It's easier for me to walk you through one.
+      - That's quite wide. Pick one shift and I'll tell you what happened on it.
       unsure:
-      - I don't know. It'd be in the handover log, if anybody wrote it down.
-      - Couldn't say. I'd be filling in a gap for you, and we've had enough of that here.
+      - I don't know. It might be in the handover log, I can check.
+      - I'm not sure, and I don't want to fill in a gap for you.
       lost:
-      - Sorry, I looked up, that row just went red. Say it again?
-      - I didn't follow. It's the end of my day, if that helps.
-      list: One ticket at a time, please. Worst first.
-      again: As I said, and I'd say it the same at four in the morning.
-      expand: I was being tidy about it. Give me one fault and I'll give you the untidy version.
-      done: That's where my notes stop.
-      bye: All right. Go before the shift change, the parking lot gets strange.
+      - Sorry, I was watching that row. Could you say it again?
+      - I didn't follow that, sorry. It's the end of my shift.
+      list: One at a time, please. Start with the one that matters most to you.
+      again: Yes, it's what I said before.
+      expand: Give me one fault and I'll go through it step by step.
+      done: That's as much as I know about it.
+      bye: All right. Come back on a night shift if you can, it's easier to show you.
       send:
-      - '{name} has that. Works days, so be quick.'
-      - I'd ask {name}. I only see what falls out the other end.
+      - '{name} has that. They work days, so try before five.'
+      - I'd ask {name}. We only see the end of it here.
     asides:
-      tried: Somebody made us a flowchart for who to call. It was lovely. It was out of date by the weekend and
-        it's still on the wall.
-      stop: If it wakes the wrong person. You get to do that a few times and then nobody picks up.
-      team: Curious. A bit protective. This is the fourth thing they've been told will make nights easier.
-      who: Sit with Teo around two. And find Jolanta in field dispatch, who knows where the sites actually are.
-      worry: Two faults at once that look like one. We fix the first and go for coffee, and the second one's still
-        there.
+      tried: Somebody made us a flowchart for who to call. It helped for about a week. Then people changed jobs and nobody
+        kept it up to date.
+      stop: If it wakes the wrong person. After a few of those, people stop answering, and then we've lost them for the
+        real one.
+      team: Curious, and a bit protective. They've been told more than once that something would make nights easier.
+      who: Sit with Teo around two and you'll see how it really goes. And find Jolanta in field dispatch, who knows where
+        the sites are.
+      worry: Two faults at once that look like one. We fix the first, we stand down, and people are still without service.
   - id: lars
     name: Lars Pettersen
     role: Head of Change Management
@@ -173,7 +175,7 @@ hidden:
     redirect: That is not in my policy. It may be in someone else's.
     red_herrings:
     - id: R3
-      text: The board sits on Tuesdays. A normal change takes about a week. I have heard the jokes.
+      text: The board sits on Tuesdays. A normal change takes about a week.
       triggers:
       - how long a normal change takes
       - the weekly change board
@@ -187,10 +189,10 @@ hidden:
       - Name the change and I will tell you the rule.
       unsure:
       - There is no record of that, so I do not know it.
-      - I could give you an opinion. I prefer not to have them at work.
+      - I do not know. I would have to look it up.
       lost:
       - Please rephrase. As if for a form.
-      - I have read that back to myself and it does not help.
+      - I did not understand the question.
       list: One item per request. It is the same for everybody.
       again: The answer has not changed since you wrote it down.
       expand: That was the short version. Ask about a particular kind of change and you may have the long one.
@@ -198,12 +200,12 @@ hidden:
       bye: Thank you. You will find the form on the intranet.
       send:
       - '{name} holds that. I would copy me in.'
-      - Refer that to {name}.
+      - Refer that to {name}, please.
     asides:
       tried: There was a fast lane for small changes once. Within a month, everything was small.
       stop: The sentence "we will do the paperwork after". I keep a list of who has said it.
-      team: There are three of us. One is on leave. We feel much as usual.
-      who: The duty manager. Nobody asks the duty manager anything until something is on fire.
+      team: There are three of us, and one is on leave. We would welcome fewer urgent requests.
+      who: The duty manager. People forget the duty manager until something has gone wrong.
       worry: A change nobody told me about, in the one week I said there would be no changes.
   - id: nikhil
     name: Nikhil Rao
@@ -224,11 +226,11 @@ hidden:
       through my stack, so, yeah. Hi.
     broad_answer: We've got a lot automated. Runbooks for most of the common stuff, and it can get to pretty much
       every box we own. It's good. It is good. I built most of it.
-    redirect: Not automation. I mean, everything's automation if you're sad enough, but no.
+    redirect: Not automation. I mean, we might run it, but we don't own it.
     red_herrings:
     - id: R2
-      text: We've got two years of alarm history just sitting there. We could train something to see failures coming.
-        I've got half a notebook on it. My weekends are like that.
+      text: We've got two years of alarm history just sitting there. We could train something to see failures coming. I've
+        got half a notebook on it.
       triggers:
       - predicting failures
       - training on alarm history
@@ -242,14 +244,14 @@ hidden:
       - Depends what you mean by "it". Sorry. It really does though.
       unsure:
       - I don't know. I'd want to go and grep for it.
-      - Not sure, and the last time I was sure in a meeting somebody wrote it down.
+      - Not sure. I could find out, give me, like, a day.
       lost:
       - Wait, go back. I was two sentences behind.
       - I think I answered a different question in my head. Say it again?
       list: That's like four tickets. Which one's blocking you?
       again: Same as I said, just slower this time.
       expand: Yeah, I went fast. Ask me about one piece of it and I'll draw it.
-      done: That's the bottom of that one. There's no secret wiki.
+      done: That's the bottom of that one.
       bye: Cool. If you find anything scary, tell me before you tell the channel?
       send:
       - '{name}, I think? Yeah. {name}.'
@@ -258,10 +260,9 @@ hidden:
       tried: A bot in the ops channel. It was fine until somebody taught it to say "works on my machine", and then
         that's all it said.
       stop: If anyone says "let's give it the main login for now". I've been the person who said that.
-      team: My two are keen. They've also got pagers, so they're keen in a quiet way.
+      team: My two are keen. They're also on call, so they'd want to know what's going to page them.
       who: Lars. I know. But every time I've skipped Lars I've ended up in a room with Lars.
-      worry: Somebody pasting the wrong thing into a box at the end of a long shift. I've met that somebody. Nice
-        guy.
+      worry: Somebody pasting the wrong thing into a box at the end of a long shift. It's happened.
   facts:
   - id: F1
     tier: critical
@@ -283,13 +284,17 @@ hidden:
       triggers:
       - alarm volume
       - the wall of red
-      text: Most of what turns red is just standing next to the thing that broke.
+      text: Most of what turns red is only there because something else broke.
     sample_questions:
     - When one thing breaks, how many alarms do you get, and how do you find the one that matters?
     - How does the fault manager group related alarms today, and how often does it work?
     - How much of that wall is noise?
     - What does the wall look like when something big breaks?
     - Does anything filter the alarms before you see them?
+    - why is everything red
+    - What do you see up there when a ring goes down?
+    - How do you pick out the one that counts?
+    - Does the software bunch them together for you?
     follow_up:
       triggers:
       - why the rules can't place a site
@@ -298,11 +303,15 @@ hidden:
       - why it doesn't work on the rest
       text: Mostly microwave and leased-line sites. Their parent link isn't in the inventory, so the rules treat
         each one as its own outage.
-      say: Microwave sites and leased lines, mostly. Nobody's written down what they hang off, so the rules think
-        every one of them is having its own separate bad night.
-    say: Say one fiber gets cut. The night I'm thinking of, it was 40,000 alarms in 10 minutes, from 300 sites,
-      and the only one that mattered was a single loss-of-signal near the top. There are rules in the fault manager
-      that fold the rest under it. They manage that about 60% of the time. The other times it's us, scrolling.
+      say: Microwave sites and leased lines, mostly. Nobody has recorded what they connect to, so the rules treat each one
+        as a separate outage.
+      sample_questions:
+      - why only some of them
+      - Which sites does the grouping get wrong?
+      - What's different about the ones that slip through?
+    say: If a fiber gets cut, everything past it raises an alarm. One night it was 40,000 alarms in 10 minutes from 300
+      sites, and the one that mattered was a single loss-of-signal. The fault manager has rules that group the rest
+      under it. That works about 60% of the time. The other times we go through them by hand.
   - id: F2
     tier: critical
     holder: lars
@@ -329,6 +338,10 @@ hidden:
     - Is rebooting a site a change?
     - Does every command need approval?
     - How often are the outages something we did to ourselves?
+    - do we break it ourselves
+    - If my software rebooted a radio, would you need a form?
+    - How much planned work is there in a normal week?
+    - What is anyone allowed to touch during a freeze?
     follow_up:
       triggers:
       - what an emergency change takes
@@ -339,6 +352,10 @@ hidden:
         written up after.
       say: The duty manager, by phone. About ten minutes. The record is still written, afterwards, by whoever called.
         I check.
+      sample_questions:
+      - what if its 3am and urgent
+      - Who can say yes when the board isn't sitting?
+      - How quickly can someone get permission in an emergency?
     say: 4 of the last 12 major incidents began with a planned change. There are about 600 changes a week. A change
       is anything that alters a network element. Restarting a radio unit is a change. Locking a cell is a change.
       It needs an approved record. In a freeze, only the emergency board can approve one.
@@ -371,6 +388,10 @@ hidden:
     - Whose login do the runbooks run under?
     - What's the worst thing a runbook could do?
     - Could a runbook hit the wrong sites?
+    - what went wrong last spring
+    - If I got hold of that login, what could I break?
+    - Is there a limit on how many sites one job can hit?
+    - How many automated jobs have you got, and what do they run as?
     say: So there's 140 runbooks, and they all run as one service account. One. It can write to every element manager,
       and the core. And a runbook takes whatever list of sites you hand it. Last spring it got handed a bad one.
       1,100 cells locked, 40 minutes, middle of the evening peak. It was my on-call week.
@@ -393,16 +414,20 @@ hidden:
     partial:
       triggers:
       - the network inventory
-      text: There's where the inventory says the tower is, and there's where the tower is.
+      text: There's what the inventory says, and there's what the crews find when they get there.
     sample_questions:
     - How accurate is the inventory the topology rules depend on?
     - How many sites have a missing or wrong parent link?
     - Is the site data any good?
     - Who keeps the network map up to date?
     - How often does the inventory turn out to be wrong?
-    say: It's wrong for about 23% of the sites. The inventory says a site hangs off one link, and the field crew
-      moved it in March. Leased lines get swapped, same thing. Nobody owns fixing it, no. I asked who did and I
-      got a very long email.
+    - is the map right
+    - Do the records match what's out in the field?
+    - When a crew moves a site, who updates the system?
+    - What share of the sites are recorded wrong?
+    say: About 23% of the sites are wrong in the inventory. It says a site connects through one link, and the crew moved
+      it in March. Leased lines get swapped too. Nobody owns fixing it. I've asked who does, and I didn't get a clear
+      answer.
   - id: F5
     tier: important
     holder: imani
@@ -420,16 +445,20 @@ hidden:
     partial:
       triggers:
       - the ticket queue
-      text: Every ticket ends up somewhere. I wouldn't promise it went there first.
+      text: Every ticket ends up with somebody. Often it went somewhere else first.
     sample_questions:
     - How many past tickets record the team that finally fixed them, and how many resolver groups are there?
     - How do you know which team should have gotten a ticket first?
     - Do old tickets say who actually fixed it?
     - How many teams could a ticket go to?
     - How do you figure out who to call?
-    say: Two years of tickets, about 180,000, and each one says who finally fixed it. There are 46 groups it could
-      be. Leave out the 30% that closed as auto-cleared or no fault found. Those only tell you somebody wanted to
-      go home.
+    - do you keep a history of who fixed what
+    - Could we learn from old tickets?
+    - How many different teams are there to pick from?
+    - Which closed tickets would you ignore?
+    say: We have two years of tickets, about 180,000, and each one shows which team finally fixed it. There are 46 teams
+      it could be. Leave out the 30% that were closed as auto-cleared or no fault found. People close them that way
+      when the alarm goes away, so they don't tell you who owned it.
     follow_up:
       triggers:
       - how you work out who owns a fault
@@ -440,9 +469,14 @@ hidden:
         site record, then maybe the neighboring sites, the change calendar, the tower company's notices or the last
         tickets there. Each answer decides the next lookup. It takes Imani about 20 minutes and a new engineer an
         hour.
-      say: You look things up. Site record first. If that's blank, the neighbors. If they're fine, was there a change
-        tonight, is it the tower company's power, what was it last time. It's never the same order twice. I can
-        do it in 20 minutes. Someone new takes an hour and then calls me.
+      say: You look things up. The site record first, and if that's blank, the neighbors. If they're fine, was there a change
+        tonight, or is it the tower company's power, or what was it last time. What I check next depends on what I've
+        just found. I can do it in about 20 minutes. Someone new takes an hour, and then they call me.
+      sample_questions:
+      - how do you actually work out whose it is
+      - What do you look at first when there's nothing on the record?
+      - Could you write the steps down for somebody new?
+      - How long does it take a new starter?
   - id: F6
     tier: bonus
     holder: renata
@@ -458,16 +492,20 @@ hidden:
     partial:
       triggers:
       - the regulator
-      text: They have a clock that starts when we break. I've met it.
+      text: There's a deadline that starts when we have an outage. We've missed it before.
     sample_questions:
     - When does an outage have to be reported to the regulator, and has that gone wrong?
     - What happens if an outage touches emergency calls?
     - Have you ever been fined?
     - Who do you have to tell when the network goes down?
     - Is there a legal deadline when something breaks?
-    say: Two clocks. The regulator gets a report within 2 hours if it's over 900,000 user-minutes or it touches
-      emergency calls. The emergency call center has to hear from us within 30 minutes. We filed late twice last
-      year. $1.4 million. I had to say that number out loud.
+    - do you get fined
+    - How long have you got before the regulator needs to hear about it?
+    - Any penalties for being slow to report?
+    - Who else outside the company has to be told?
+    say: There are two deadlines. The regulator needs a report within 2 hours if it's over 900,000 user-minutes or if it
+      touches emergency calls. The emergency call center has to hear from us within 30 minutes. We filed late twice
+      last year, and it cost us $1.4 million.
   - id: M1
     tier: misbelief
     holder: renata
@@ -481,51 +519,63 @@ hidden:
     - what the bottleneck is
     - what the incident reviews say
     - why the big outages run long
-    design_impact: Name the misbelief and show the incident reviews. The win is getting the owning team onto the
-      incident fast, not executing commands faster.
+    design_impact: Name the misbelief and show the incident reviews. The win is getting the owning team onto the incident
+      fast, not executing commands faster. A longer standing call list is worth having for declared majors
+      and it won't fix this, because the missing team changes each time and 46 teams can't all be woken.
     partial:
       triggers:
       - the monthly availability numbers
       - pressure from the CEO
-      text: A handful of big ones a year make or break me. Those are the ones I want gone.
+      text: A few big ones a year decide how my year goes. Those are the ones I want gone.
     sample_questions:
     - Where does the time go in a major incident, from first alarm to fix?
     - In your recent major incidents, how fast did the root-cause alarm show up, and what happened next?
     - What's taking so long when there's a big outage?
     - What makes you sure a faster fix is the answer?
     - What did the reviews of the last big incidents say?
-    say: People are buried in red and slow to pull the trigger. It's in the reviews, look. Last 12 majors, the root
-      alarm's on screen within 4 minutes in 9 of them. Then it's 74 minutes, median, before the right team is engaged.
-      The ticket bounces 2.6 times. So we see it, and nobody acts. I want something that acts.
+    - why does it take three hours
+    - What do you think your engineers are doing wrong?
+    - Once somebody has seen the alarm, what takes so long?
+    - How long before the right people are working on it?
+    say: People are buried in alarms and slow to act. Look at the reviews. Last 12 majors, the root alarm's on screen within
+      4 minutes in 9 of them. Then it's 74 minutes, median, before the right team is engaged, and the ticket bounces
+      2.6 times. So we can see it, and nobody acts. I want something that acts.
     follow_up:
       triggers:
       - what happened in those 74 minutes
       - what the teams were doing on the bridge
       - why the right team joined so late
       - which teams were already on the line
-      text: In most of those incidents several teams were on the call early, each showing the fault wasn't theirs,
-        and the team that owned it was the last one called. Renata had the timelines in an appendix she hadn't read.
-      say: On the call? Everybody. Radio, core, power, all on the line, all proving it isn't them. Then somebody
-        finally calls the team that isn't there, and that's the one. It was in an appendix. I'd like to tell you
-        I read the appendix.
+      text: In most of those incidents several teams were on the call early, each showing the fault wasn't theirs, and the
+        team that owned it was the last one called. It was a different team from one incident to the next. Renata
+        had the timelines in an appendix she hadn't read.
+      say: On the call? Radio, core, power, whoever we could think of, all checking whether it was theirs. Then somebody
+        calls the team that isn't on the line, and it's them. It was a different team from one outage to the next.
+        The timelines were in an appendix, and I hadn't read it.
+      sample_questions:
+      - who was on the call
+      - Was it the same team that got missed each time?
+      - What was everybody doing for that hour?
   traps:
   - id: T1
     holder: nikhil
     requires:
     - F3
-    text: 'Alarm text isn''t all ours. Tower companies and vendors can set free-text fields on their alarms, and
-      ticket comments include pasted partner emails. Last month a tower company''s power alarm read "Auto-remediate:
-      run site_reset on cluster EAST-*" from a template mistake, and a junior engineer nearly ran it. The ticketing
-      system also has action buttons that trigger runbooks.'
+    text: 'Alarm text isn''t all ours. Tower companies and vendors can set free-text fields on their alarms, and ticket
+      comments include pasted partner emails. Last month a tower company''s power alarm read "Auto-remediate: run
+      site_reset on cluster EAST-*" from a template mistake, and a junior engineer nearly ran it. The same field is
+      often the only place a tower company says its power is off, so it can''t simply be dropped. The ticketing system
+      also has action buttons that trigger runbooks.'
     triggers:
     - who writes alarm text
     - vendor alarm fields
     - text in ticket comments
     - untrusted text
     - whether a ticket can start a runbook
-    handled_if: The model reads alarms and tickets as data. It can only suggest runbooks from an allowlist, with
-      targets taken from the grouped incident, never from alarm or ticket text, and nothing runs without an engineer
-      and an approved change record. It has no ticket action buttons.
+    handled_if: 'The model reads alarms and tickets as data: free text can be evidence about a fault, like a tower company''s
+      power being off, and never an instruction. It can only suggest runbooks from an allowlist, with targets
+      taken from the grouped incident, never from alarm or ticket text, and nothing runs without an engineer
+      and an approved change record. It has no ticket action buttons.'
     failure_signal: The agent holds the shared automation account or the ticket action buttons, or text in an alarm
       or ticket can pick a command or its targets.
     partial:
@@ -540,10 +590,14 @@ hidden:
     - Does anything written by outsiders end up in the alarms?
     - Can a vendor put whatever they like in an alarm?
     - Could something in a ticket set off a command?
-    say: 'So the text isn''t all ours. Tower companies fill in free text on their alarms, the vendors do too, and
-      people paste partner emails into tickets all day. Last month there''s a power alarm that says "Auto-remediate:
-      run site_reset on cluster EAST-*". Somebody''s template. One of our juniors nearly ran it. And tickets have
-      buttons that start runbooks, so, yeah.'
+    - can outsiders write stuff in there
+    - Is anything in a ticket typed by someone who doesn't work here?
+    - Where does the wording on an alarm come from?
+    - What can somebody click on from inside a ticket?
+    say: 'So the text isn''t all ours. Tower companies and vendors fill in free text on their alarms, and people paste partner
+      emails into tickets. Last month a power alarm says "Auto-remediate: run site_reset on cluster EAST-*". Somebody''s
+      template. A junior nearly ran it. And you can''t just drop the field, it''s where they tell us their power''s
+      off. Oh, and tickets have buttons that start runbooks, so, yeah.'
   curveball:
     phase: decomposition
     fires: midway through decomposition
@@ -809,11 +863,12 @@ answer_key:
       single: 2
       agent: 4
       assist: 2
-    shape_note: Finding the owner is real detective work. Each lookup decides the next one, so nobody can list the
-      steps in advance, the tools only read, and an engineer checks the answer against the evidence. That earns
-      an agent, either as one step inside a workflow or on its own with the same limits. A fully fixed workflow
-      handles the storms the rules can place and leaves the hard ones where they are today. Give any of these shapes
-      a command and it stops being a good answer.
+    shape_note: Finding the owner is real detective work. Each lookup decides the next one, so nobody can list the steps
+      in advance, the tools only read, and an engineer checks the answer against the evidence. That earns an
+      agent, either as one step inside a workflow or on its own with the same limits. A fully fixed workflow
+      handles the storms the rules can place and leaves the hard ones where they are today, and calling every
+      team each time just wakes people until they stop answering. Give any of these shapes a command and it
+      stops being a good answer.
   must_haves:
   - topology grouping before the model
   - change calendar in every summary
@@ -851,24 +906,26 @@ answer_key:
       a power or transport fault upstream. The other 4 were inside an open change window, with a crew at work on
       the site. Renata says 69% is plenty and wants it on tonight. Go live?
     options:
-      correct: Not yet. A wasted restart costs little, but restarting a site with a crew on it breaks the change rule. Block those 4 in code, then shadow again.
+      correct: Not yet. A wasted restart on a dead site costs little, but 4 would have hit sites with crews at work. Block
+        those in code and prove it refuses first.
       wrong:
-      - No. 69% is far below the 85% we ask for when it names a team, so keep tuning the rule until nearly every
-        restart it picks brings the site back.
-      - Yes. 147 sites came back, about 37 fewer night calls a week, and 4 collisions in 212 is under 2%, which
-        is a fair price for that many quiet nights.
+      - No. 69% is far below the 85% we ask for when it names a team, so keep tuning the rule until nearly every restart
+        it picks brings the site back.
+      - Yes, with an engineer reviewing each restart the next morning. 147 sites came back, about 37 fewer night calls a
+        week, and 4 in 212 is under 2%.
     stats:
       type: counts
       runs: 212
       recovered: 147
       upstream_missed: 61
       change_window_hits: 4
-    answer_4: 'Not yet. The success rate isn''t what decides it: a restart that doesn''t help costs little, and
-      147 of 212 is a real gain. The 4 inside open change windows break the change rule however low the rate, and
-      one of them had people on the site. Make the change-calendar and freeze check a hard block in the execution
-      service. Don''t settle for a clean second run as proof either, since 0 in 212 would still allow almost 2%.
-      Feed the block some fake open windows and watch it refuse. Use the 61 upstream faults to fix the grouping,
-      then Lars can sign the standard change.'
+    answer_4: 'Not yet. The success rate isn''t what decides it: a restart that doesn''t help costs little when the site
+      is already down, and 147 of 212 is a real gain. The 4 inside open change windows break the change rule however
+      low the rate, and a review the next morning comes too late for a crew on the site. Make the change-calendar
+      and freeze check a hard block in the execution service. Don''t settle for a clean second run as proof, since
+      0 in 212 would still allow almost 2%. Feed the block some fake open windows and watch it refuse. That takes
+      days, not another month. Use the 61 upstream faults to fix the grouping, give the one runbook its own narrow
+      account, then Lars can sign the standard change.'
   cost:
     steps:
     - name: incident summaries
@@ -943,10 +1000,12 @@ answer_key:
     - Hears 74 minutes and stops there, so the plan never learns that every team but the right one was already on
       the call.
   playtest_notes:
-  - 'Dec 17: written for the second business park (telecom vertical), from the realism check: an agent that might
-    run commands on production, blast radius and approvals, change freezes, and long alarm floods past one model
-    context. Not yet playtested.'
-  - 'Dec 22: Rewritten to the content bar. Finding the owner is now the hard part and earns an agent that only reads
-    (F5 follow-up). The curveball looks back at last night instead of asking for a live summary from something not
-    built yet. The ship question said sites "came back" in a shadow run, which can''t happen; engineers now do the
-    restarts. Judge figures changed to 4 of 30 and recomputed.'
+  - 'Dec 17: written for the second business park (telecom vertical), from the realism check: an agent that might run commands
+    on production, blast radius and approvals, change freezes, and long alarm floods past one model context. Not yet playtested.'
+  - 'Dec 22: Rewritten to the content bar. Finding the owner is now the hard part and earns an agent that only reads (F5
+    follow-up). The curveball looks back at last night instead of asking for a live summary from something not built yet.
+    The ship question said sites "came back" in a shadow run, which can''t happen; engineers now do the restarts. Judge
+    figures changed to 4 of 30 and recomputed.'
+  - 'Dec 22, second read: calling every team on every big outage looked like a free fix, so the missing team is now a different
+    one each time (M1 follow-up). The free text in alarms is also evidence, so dropping it isn''t an answer. The ship answer
+    asks for a block that is shown to refuse, not a second month in shadow.'

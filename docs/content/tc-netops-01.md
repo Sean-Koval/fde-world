@@ -24,7 +24,8 @@ figures too. She reads 74 minutes as slow engineers, when it is 74 minutes of th
 
 1. **Noticed in 90 days?** Yes, on the clock from root alarm to owning team. Majors come about once a month, too few to
    judge a six-week slice, so the same clock is read weekly on every multi-site incident.
-2. **Something simpler?** For storms the rules can place, a table of owners and a pager. No model. The change calendar
+2. **Something simpler?** For storms the rules can place, a table of owners and a pager. No model. A longer standing call list
+   for declared majors is worth having this week. The change calendar
    next to the incident is a query. The model is for what's left: sites with no parent link on record.
 3. **Cost to run, review and own?** About $508 a month, two thirds of it the lookups, capped by 12 calls each. The shift
    manager reads ten summaries a shift.
@@ -35,7 +36,7 @@ figures too. She reads 74 minutes as slow engineers, when it is 74 minutes of th
 
 ## What changed and why
 
-- Four voices that share nothing. Renata wants one number, Imani tells time, Lars quotes policy, Nikhil corrects himself.
+- Four voices that share nothing. Renata wants one number, Imani tells things by the clock, Lars quotes policy, Nikhil corrects himself.
 - Finding the owner is now visibly detective work (F5's follow-up and the night shift to sit in on), so an agent earns its place.
 - A follow-up on the 74 minutes: every team was on the call except the right one.
 - The curveball looks back at last night's cut. Before, it asked for a live summary from a system nobody had built.
@@ -43,6 +44,18 @@ figures too. She reads 74 minutes as slow engineers, when it is 74 minutes of th
 - The emergency call center's 30-minute clock is in, since missing it is worse than missing the regulator's.
 - The judge now passes 4 of 30 (13%), agreement 91%, kappa 0.73, recomputed. Usable with a daily sample.
 - The vendor's restart figure is 200 a month, to agree with 212 in four weeks of shadow.
+
+## Second read: the hostile engineer
+
+- **"Just call every team on every big outage."** Majors come once a month, so that looked free. It nearly won. The team that was
+  missing is now a different one each time (M1's follow-up), there are 46 of them, and Imani says people stop answering after a
+  few wrong calls. The answer is in M1's design impact and the shape note.
+- The ship answer asked for another month in shadow while the longer answer said a clean second run proves nothing. Both now
+  ask for the block to be coded, fed fake open windows and seen to refuse. The tempting yes adds a review the next morning.
+- "Strip the free text" would have beaten the trap. The same field is how tower companies say their power is off, so the text
+  has to be read as evidence and never as an order.
+- The note on the night shift said five lookups. The scene shows four.
+- Imani and Renata are plain now. Lars and Nikhil lost some jokes.
 
 ## Still weak
 
