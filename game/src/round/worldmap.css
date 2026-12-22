@@ -118,9 +118,9 @@
 .wm-steps li + li::after { content: ''; position: absolute; left: 6px; top: -10px; height: 12px; border-left: 2px dotted var(--doc-line-2); } .wm-steps .by-tram::before { background: #7ff0cf; border-radius: 1px; }
 .wm-pips { display: inline-flex; gap: 2px; vertical-align: -1px; margin-right: 4px; } .wm-pips i { width: 9px; height: 9px; background: var(--doc-line); border: 1px solid var(--doc-line-2); } .wm-pips i.on { background: #f2c14e; }
 @media (max-width: 860px) {
-  .wm-wrap { grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
+  .wm-wrap { grid-template: minmax(0, 1.75fr) minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
   .wm-bar { gap: 5px; } .wm-views { flex: 1 1 auto; } .wm-bar .wm-key { order: 3; } .wm-views { min-width: 0; } .wm-views > button { flex: 1; min-height: 44px; } .mv-zoom .ui-btn.sm { min-height: 44px; } .mv-zoom .ui-btn.sq.sm { width: 44px; }
-  .wm-key { font-size: 10.5px; gap: 2px 9px; }
+  .wm-key { font-size: 11px; gap: 2px 10px; } .wm-bar .wm-key { flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .wm-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; } .wm-side .wm-chip { min-height: 44px; padding: 5px 11px; flex: 0 0 auto; }
   .rd .wm-info .wm-acts .ui-btn { min-height: 44px; }
   .wm-info .wm-co { padding: 6px 0; }

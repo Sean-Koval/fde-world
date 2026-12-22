@@ -55,6 +55,7 @@ export function mapSites(companies) {
     for (const lot of P[place].lots) {
       if (lot.kind === 'decor') continue;
       const m = BUILDING_META[lot.style] || { w: 112, h: 112 }, s = { id: lot.id || lot.kind, kind: lot.kind, place, style: lot.kind === 'learn' ? 'learn' : lot.style, x: r.x + lot.cx / T, base: r.y + lot.bottom / T, w: m.w / T * k, h: m.h / T * k };
+      if (lot.kind === 'home') { out.push({ ...s, kind: 'mark', name: '', color: '#8a8798', state: '' }); continue; } // drawn, not named
       if (lot.kind === 'company') {
         const c = { ...lot.company, ...(byId[lot.id] || {}) }, d = districtFor(c.vertical) || {};
         Object.assign(s, { name: c.company, short: shortName(c.company), co: c, state: stateOf(c), stars: starsOf(c), color: d.color || '#c9c6d2', district: d.name || '', tier: c.tier });

@@ -25,7 +25,7 @@ let sizes = 0, bad = 0, unnamed = 0;
 for (const [who, P, r] of [['the city', city, regionById('city')], ['Harbor Park', park, regionById('park')]]) {
   for (const [name, W, H, f] of [['desktop', 904, 640, 11], ['a wide window', 1400, 900, 11], ['a short window', 724, 440, 11], ['a phone', 350, 330, 10], ['a narrow phone', 320, 300, 10], ['a tablet', 640, 700, 11]]) {
     const s = Math.min(W / (r.w + 2.4), H / (r.h + 2.5)), ox = (W - r.w * s) / 2, oy = (H - r.h * s) / 2;
-    const items = P.lots.filter(l => l.kind !== 'decor').map(l => { const m = BUILDING_META[l.style] || { w: 112, h: 112 }, w = m.w / 16 * s * 1.06, h = m.h / 16 * s * 1.06, n = l.company?.company || (l.kind === 'hq' ? 'Forward Deployed HQ' : 'Learning Center');
+    const items = P.lots.filter(l => l.kind !== 'decor' && l.kind !== 'home').map(l => { const m = BUILDING_META[l.style] || { w: 112, h: 112 }, w = m.w / 16 * s * 1.06, h = m.h / 16 * s * 1.06, n = l.company?.company || (l.kind === 'hq' ? 'Forward Deployed HQ' : 'Learning Center');
       return { id: l.id || l.kind, box: [ox + l.cx / 16 * s - w / 2, oy + l.bottom / 16 * s - h, w, h], must: true, tight: true, prio: 5, forms: [...(W < 520 ? [] : [form(wrap(n, w * 1.12, f), f), form([n], f)]), form([n.split(' ')[0]], f)] }; });
     const blocks = [...items.map(i => i.box), [W / 2 - 13, H / 2 - 40, 26, 40]], out = layoutLabels(items, blocks, [3, 3, W - 6, H - 6], { gap: 2, pad: 2, far: W >= 520 });
     const R = out.placed.map(p => [p.x, p.y, p.w, p.h]); sizes++;
