@@ -149,14 +149,6 @@ mount('cover_stormmap', 128, 50, 5, (c, o) => {
   R(c, P.u1, 3, 3, 122, 8); text(c, o.title || 'STORM DESK', 6, 5, P.y3); for (let k = 0; k < 5; k++) R(c, [P.u4, P.u3, P.y2, P.y1, P.r3][k], 96 + k * 5, 5, 4, 4); A(c, P.white, 0.08, 3, 3, 44, 44);
 }, { glow: true });
 
-// Where a lower front wall runs into a side wall that carries on toward you: the corner seen from outside, hung on the
-// one tile where they meet. l, r: the floors either side; wall: the building's front; tx, ty: the tile, so floors line up.
-mount('cover_corner', 32, 64, 0, (c, o) => {
-  const L = floorFn(o.l), Q = floorFn(o.r), X = (o.tx || 0) * 32, Y = (o.ty || 0) * 32, lawn = mix(P.g1, P.g2, 0.35), m = matOf(o.wall || 'brick'), cap = mix(P.s1, P.p0, 0.28), lit = mix(cap, P.white, 0.24), top = mix(cap, P.white, 0.14);
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 32; x++) { if (x > 22) R(c, o.rOut ? (y < 32 ? Q(X + x, Y + y) : lawn) : Q(X + x, Y + y), x, y); else if (x < 9 && o.l) R(c, o.lOut === false || y < 32 ? L(X + x, Y + y) : lawn, x, y); }
-  const [a, b] = o.rOut ? [22, 10] : [0, 10]; R(c, INK, a, 32, b, 38 - 6); R(c, lit, a, 33, b, 1); R(c, top, a, 34, b, 3); R(c, cap, a, 37, b, 5); for (let y = 44; y < 64; y += 6) for (let x = 0; x < b; x++) for (let k = 0; k < 5; k++) R(c, k ? m.b : m.l, a + x, y + k);
-  R(c, INK, 9, 0, 14, 64); R(c, cap, 10, 0, 12, 64); R(c, lit, 10, 0, 1, 64); R(c, top, 11, 0, 4, 64); R(c, mix(cap, INK, 0.35), 21, 0, 1, 64); if (!o.rOut) A(c, INK, 0.26, 23, 0, 4, 64);
-});
 
 // ================================================================ BAYLINE: policyholders by the sea
 function headset(c, x, y, col = P.r3) { for (let i = 0; i < 11; i++) R(c, INK, x + i, y + (i < 2 || i > 8 ? 3 : i < 4 || i > 6 ? 1 : 0), 1, 2); R(c, INK, x - 1, y + 4, 4, 6); R(c, col, x, y + 5, 2, 4); R(c, INK, x + 8, y + 4, 4, 6); R(c, col, x + 9, y + 5, 2, 4); R(c, INK, x + 3, y + 10, 4, 1); }

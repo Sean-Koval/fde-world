@@ -6,7 +6,7 @@ import { floorOf, standFor, PLANS } from '../../game/src/floors/index.js';
 import { PIECES } from '../../game/src/art/hd/furniture.js';
 import { MOUNTS } from '../../game/src/art/hd/mounts.js';
 import { FLOORS, WALLS } from '../../game/src/art/hd/grounds.js';
-import { blocked } from '../../game/src/floors/walk.js';
+import { blocked, slide } from '../../game/src/floors/walk.js';
 import { takeLook, ledBy, argues, LED_MAX } from '../../game/src/core/floor.js';
 import { newRound } from '../../game/src/core/round-state.js';
 import { scriptedRef } from '../../game/src/core/referee.js';
@@ -39,6 +39,8 @@ export function planProblems(id, plan, sc) {
   const g = f.g, okAt = (x, y) => { const c = f.nav.nearestWalkable(Math.floor(x / 8), Math.floor(y / 8), 2); return !!c && !!f.ok[f.nav.idx(...c)]; };
   if (blocked(f.solids, f.door.inside.x, f.door.inside.y)) say('the front door opens onto furniture');
   for (const k of Object.keys(plan.rooms)) { let n = 0, all = 0; for (let y = 0; y < f.nav.h; y++) for (let x = 0; x < f.nav.w; x++) if (g.at(x >> 1, y >> 1) === k && f.nav.walkable(x, y)) { all++; if (f.ok[f.nav.idx(x, y)]) n++; } if (!all) say(`room ${k} has no floor to walk on`); else if (n / all < 0.8) say(`${plan.rooms[k].name}: only ${Math.round(100 * n / all)}% of its floor can be reached from the door`); }
+  // push every way for a long while, from a few seeds: you never end up inside anything
+  const D8 = [[2, 0], [-2, 0], [0, 2], [0, -2], [1.4, 1.4], [-1.4, 1.4], [1.4, -1.4], [-1.4, -1.4]]; for (let seed = 1; seed < 5; seed++) { let x = f.door.inside.x, y = f.door.inside.y, r = 12345 * seed; for (let i = 0; i < 24000; i++) { if (i % 6 === 0) r = (r * 1103515245 + 12345) & 0x7fffffff; const [dx, dy] = D8[(r >> 8) % 8]; ({ x, y } = slide(f.solids, x, y, dx, dy)); if (blocked(f.solids, x, y)) { say(`walking gets you inside something at ${Math.round(x)}, ${Math.round(y)}`); seed = 9; break; } } }
   const near = (what, q, max = 44) => { const s = standFor(f, q), d = Math.hypot(s.x - q.x * 16, s.y - q.y * 16); if (!okAt(s.x, s.y)) say(`${what} can't be walked up to`); else if (d > max) say(`${what}: the nearest place to stand is ${Math.round(d)} units away`); return s; };
   const inside = (what, q) => { if (!plan.rooms[g.at(Math.floor(q.x), Math.floor(q.y - 0.1))]) say(`${what} stands in a wall`); };
   for (const c of sc ? sc.cast : []) { const q = (plan.people || {})[c.id]; if (!q) say(`${c.id} has no place`); else { near(c.id, q); inside(c.id, q); } }
