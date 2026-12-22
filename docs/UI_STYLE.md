@@ -1,0 +1,86 @@
+# Interface style
+
+One look for every menu, panel and card. Tokens and classes: `game/src/ui/ui.css`. Helpers: `game/src/ui/ui.js`.
+Icons: `tools/art/icons.py` draws `game/src/ui/icons.png`.
+
+## Three materials
+
+| Material | For | Looks like |
+|---|---|---|
+| **City** | anything the game says: HUD, windows, menus, toasts, tabs, docks | night blue, pixel type, 3px dark outline with the corner pixels missing |
+| **Document** | anything you read or write for the job: briefs, cards, findings, letters, debriefs | white paper, Inter, hairlines, soft shadow |
+| **Bubble** | anything a person says | white bubble with a tail (`hud/speech.js`) |
+
+A document lies *on* the city. Never put city type inside a document or paper texture in a menu. That contrast is the point.
+
+## Adopt it in five minutes
+
+1. Do nothing first: `.rd .btn`, `.rd .frame`, `.rd .card`, `.rd-sheet`, `.tabs`, `.tog`, fields and toasts already use it.
+2. Delete your own colours. Use the tokens below. No hex for a surface, a line or text.
+3. New markup uses the `ui-` classes. They work anywhere, with no `.rd` parent.
+4. Swap emoji and typed arrows (★ ✓ ✗ ‹ › 🔒) for `icon()` and `glyph()`.
+5. Give your sheet an icon in `SHEET_ICON` (`round/index.js`). The bar, Back and Close come with `C.openSheet`.
+
+## Tokens
+
+| Token | Use |
+|---|---|
+| `--ui-well` `--ui-1` `--ui-2` `--ui-3` | city surfaces from sunk to raised: field or track, window, box, button |
+| `--ui-hi` `--ui-line` | the light top edge; the dark outline |
+| `--ui-ink` `--ui-dim` `--ui-faint` | text on city surfaces; `faint` only for marks, never for sentences |
+| `--gold` `--gold-hi` `--gold-lo` `--gold-ink` | the one action per screen, and what is selected |
+| `--ok` `--no` `--info` | meaning, on dark. Add `-d` for the same meaning on paper or as a fill under white text |
+| `--doc` `--doc-2` `--doc-line` `--doc-line-2` `--doc-ink` `--doc-dim` | paper, tinted paper, hairline, field border, text, quiet text |
+| `--s1`..`--s5` | 4 8 12 16 24 px. Every gap is one of these |
+
+## Type
+
+- `--pixel-face` is Jersey 10, enlarged so 14px and 21px land on its pixel grid. City sizes: 11 (badges only), 12, 14, 21, 28.
+- `--body` is Inter. Documents: 24 title, 15 heading (650), 15 text, 13 the smallest. City sentences are Inter too; pixel type is for names, numbers and buttons, not for reading.
+- Inside `.frame`, `.card` and `.ui-doc`, `--pixel` *is* Inter, so labels turn plain by themselves. Stamps and verdicts ask for `--pixel-face`.
+- Sentence case everywhere. No all-caps labels, no letter-spaced headings.
+- Both fonts are inside the page. Nothing loads from Google, so tests and offline play look the same as the live page.
+
+## Parts
+
+| Class | What |
+|---|---|
+| `.ui-back` > `.ui-win` > `.ui-bar` `.ui-body` `.ui-foot` | a centred window; only the body scrolls |
+| `.ui-btn` + `.go` (the one gold action) `.no` (erases) `.flat` (quiet) `.sm` `.sq` | buttons |
+| `.ui-tile` | a place to go: icon, name, one line |
+| `.ui-box` + `.well` `.gold` | a group inside a window |
+| `.ui-tabs` > `.ui-tab[role=tab][aria-selected]` | tabs |
+| `.ui-seg[role=radiogroup]` > `button[role=radio][aria-checked]` | pick one of a few |
+| `.ui-in` | a field on a city surface (documents style their own) |
+| `.ui-chip` `.ui-badge` `.ui-key` `.ui-meter` `.ui-empty` `.ui-h` `.ui-kick` | small parts |
+| `.ui-doc` | paper, outside `.rd` |
+| `data-tip="..."` | a tip on hover or Tab; never the only place something is said |
+
+```js
+import { icon, glyph, winBar, holdFocus, twoTap } from '../ui/ui.js';
+icon('map')                       // a thing, in colour, 24px
+icon('trophy', { size: 48 })      // 24 or 48 only, so pixels stay whole
+glyph('close')                    // an act, in the text colour, 16px
+winBar('Wardrobe', { ic: 'shirt', back: 'Menu' })   // [data-ui-back] and [data-ui-close]
+const free = holdFocus(el); free();                 // keep Tab inside; give focus back
+twoTap(btn, 'Tap again to erase it', erase);        // anything you can't undo
+```
+
+Icon names are in `game/src/ui/icons.json`. To add one, write a function in `tools/art/icons.py` with `@icon` or `@glyph`
+and run it. 24x24, body inside 20x20, light from the upper left, the ink outline is added for you.
+
+## How menus behave
+
+- Close is always top right and always says "Close" to a screen reader. Back is top left, only when there is somewhere to go back to.
+- Escape closes the top layer, one at a time. A tap outside does the same, unless something would be lost.
+- Opening a window moves focus in, Tab stays in, closing puts focus back.
+- One gold button per screen. Anything that erases work asks twice, in the same place, in red.
+- Targets are 44px, or 36px in a dense row with a mouse. Fields are 16px on touch, so phones don't zoom.
+- Nothing scrolls sideways on a phone. If tabs don't fit, they wrap or show their icon.
+- Empty lists say what will fill them and offer the button that starts it.
+
+## Motion and sound
+
+- Windows rise 10px in 180ms. Buttons drop 3px. Meters fill in steps. Nothing loops except the loader.
+- `prefers-reduced-motion`, the Reduced motion setting and the calm look turn all of it off.
+- Sounds: `click` for a press, `paper` for a document or notebook, `door` for places, `success` and `fail` for results. One sound per act.

@@ -32,6 +32,28 @@ PALETTE = {
     'p0': '#5b3a6e', 'p1': '#8c5aa0', 'k0': '#d9779a', 'k1': '#f2aebe',
 }
 
+# Half steps between neighbours of each ramp (named after the darker one: 'g2h' sits between g2 and g3), for shading
+# at 2 pixels per world unit, and a few ramps for things the core palette has no colour for. Added for 2x art; the
+# core 45 stay the anchors. docs/ART_CONTRACT.md has the table.
+def _mix(a, b, k=0.5):
+    x, y = (tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in (a, b))
+    return '#%02x%02x%02x' % tuple(int(round(p + (q - p) * k)) for p, q in zip(x, y))
+
+
+CORE = dict(PALETTE)
+PALETTE.update({
+    # sunlit lawn and new growth (yellower than g3/g4), olive and straw, soil, sand, terracotta, copper green
+    'l0': '#4c8a3a', 'l1': '#7fb856', 'l2': '#c4de7c', 'l3': '#e3efa8',
+    'o0': '#4a5a2c', 'o1': '#6f7f3c', 'o2': '#9aa552', 'o3': '#c9b968',
+    'e0': '#2c1d1f', 'e1': '#4a322b', 'e2': '#6a4a38', 'e3': '#8d6a4c',
+    'n0': '#a58c62', 'n1': '#c9b083', 'n2': '#e2cfa3', 'n3': '#f2e6c4',
+    'q0': '#7d3b2b', 'q1': '#a85a3c', 'q2': '#c97f56', 'q3': '#e3a67c',
+})
+for _r in ('s', 'c', 'g', 'w', 'r', 'y', 'u', 't'):
+    _n = sorted(k for k in CORE if k[0] == _r and k[1:].isdigit())
+    for _a, _b in zip(_n, _n[1:]):
+        PALETTE[_a + 'h'] = _mix(CORE[_a], CORE[_b])
+
 RAMPS = {
     's': ['s0', 's1', 's2', 's3', 's4', 's5'],
     'c': ['c0', 'c1', 'c2', 'c3', 'c4'],
@@ -58,6 +80,12 @@ OUTLINE = {}
 for fam, ramp in RAMPS.items():
     for i, n in enumerate(ramp):
         OUTLINE[n] = 'ink' if i <= 1 else ramp[0]
+for _k in list(PALETTE):            # half steps outline like the darker neighbour they sit on
+    if _k.endswith('h') and _k[:-1] in OUTLINE:
+        OUTLINE[_k] = OUTLINE[_k[:-1]]
+for _r in ('l', 'o', 'e', 'n', 'q'):
+    for _i in range(4):
+        OUTLINE[f'{_r}{_i}'] = {'l': 'g0', 'o': 'o0', 'e': 'ink', 'n': 'n0', 'q': 'q0'}[_r] if _i else 'ink'
 OUTLINE.update({'ink': 'ink', 'ink2': 'ink', 'white': 's2', 'p0': 'ink', 'p1': 'p0', 'k0': 'r1', 'k1': 'r1',
                 'y0': 'w1', 'y1': 'w1', 'y2': 'w2', 'y3': 'w2', 'u0': 'ink', 'u1': 'ink',
                 'c0': 'ink2', 'c1': 'c0', 'c2': 'c0', 'c3': 'c1', 'c4': 'c1'})
@@ -105,6 +133,8 @@ class Rng:
 
 
 class Canvas:
+    d = 1   # art pixels per world unit
+
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -196,6 +226,7 @@ class Canvas:
 
     def copy(self):
         c = Canvas(self.w, self.h)
+        c.d = self.d
         c.im = self.im.copy()
         c.px = c.im.load()
         return c
@@ -283,11 +314,22 @@ def blob(cv, circles, ramp, cuts=(-0.45, -0.05, 0.38), glob=None, wl=0.55, wg=0.
                 cv.set(xx, yy, c)
 
 
-class Atlas:
-    """Shelf packer that places frames into one PNG and records rects."""
+class Art(Canvas):
+    """A canvas for 2x art: Art(w, h) is w x h WORLD UNITS (whole numbers), drawn in art pixels (cv.w, cv.h = twice that).
+    Everything on it is placed in art pixels; the frame's meta (anchor in fractions, collide, door...) stays in world units."""
+    d = 2
 
-    def __init__(self, width, pad=1):
+    def __init__(self, w, h):
+        Canvas.__init__(self, int(w * 2), int(h * 2))
+
+
+class Atlas:
+    """Shelf packer that places frames into one PNG and records rects. With density 2 the PNG has 2 pixels per world
+    unit, 1x canvases are enlarged into it as they are, and the rects come out in world units."""
+
+    def __init__(self, width, pad=1, density=1):
         self.width = width
+        self.density = density
         self.pad = pad
         self.items = []  # (name, canvas)
 
@@ -298,18 +340,22 @@ class Atlas:
         x = y = 0
         shelf_h = 0
         rects = {}
+        D = self.density
         for name, cv in self.items:
-            if x + cv.w > self.width:
+            assert cv.d <= D and cv.w % cv.d == 0 and cv.h % cv.d == 0, name
+            W, Hh = cv.w // cv.d, cv.h // cv.d
+            if x + W > self.width:
                 x = 0
                 y += shelf_h + self.pad
                 shelf_h = 0
-            rects[name] = (x, y, cv.w, cv.h)
-            x += cv.w + self.pad
-            shelf_h = max(shelf_h, cv.h)
+            rects[name] = (x, y, W, Hh)
+            x += W + self.pad
+            shelf_h = max(shelf_h, Hh)
         H = y + shelf_h
         H = (H + 3) // 4 * 4
-        out = Canvas(self.width, H)
+        out = Canvas(self.width * D, H * D)
         for name, cv in self.items:
             rx, ry, _, _ = rects[name]
-            out.paste(cv, rx, ry)
+            out.im.alpha_composite(cv.scaled(D // cv.d) if cv.d < D else cv.im, (rx * D, ry * D))
+        out.px = out.im.load()
         return out, rects

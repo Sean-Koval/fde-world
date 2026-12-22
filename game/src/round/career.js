@@ -252,7 +252,7 @@ function bindDrills(C, pane) {
 function saveHTML(C) {
   return `<p class="sm">Your progress lives in this browser and survives reloads. Browsers can still clear it, so keep a copy of the save file somewhere safe, or move it to another device.</p>
     <h2>Export</h2><div class="row"><button class="btn sm" id="svDl">Download save file</button><button class="btn ghost sm" id="svCopy">Copy to clipboard</button></div>
-    <label class="sr" for="svOut">Save file</label><textarea id="svOut" class="cr-ta" rows="5" readonly>${esc(exportText())}</textarea>
+    <label class="sr" for="svOut">Save file</label><textarea id="svOut" class="cr-ta" rows="5" readonly>${esc(exportText(C.R || undefined))}</textarea>
     <h2>Import</h2><p class="mute sm">Paste a save file or pick one. This replaces your rounds, drills and settings on this device, plus the side games, lessons and outfit the file has. A round in progress is kept.</p>
     <div class="row"><label class="btn ghost sm cr-file">Choose file<input type="file" id="svFile" accept=".json,application/json,text/plain"></label></div>
     <label class="sr" for="svIn">Paste save file</label><textarea id="svIn" class="cr-ta" rows="4" placeholder="Paste the save file here"></textarea>

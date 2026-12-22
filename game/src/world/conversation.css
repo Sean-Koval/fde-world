@@ -1,0 +1,56 @@
+#speech .town-script {
+  cursor: default;
+  width: min(355px, var(--sp-max));
+  padding: 10px 14px 12px;
+}
+#speech .town-script .sp-name, .town-choices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#speech .town-script .sp-name {
+  color: #743d26;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+.town-script canvas {
+  image-rendering: pixelated;
+  background: #d5e5d9;
+  border: 2px solid #342d38;
+  border-radius: 6px;
+  flex: none;
+}
+.town-script button {
+  border: 2px solid #222033;
+  background: #276056;
+  color: white;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  border-radius: 5px;
+  cursor: pointer;
+  font: 700 16px var(--body, system-ui);
+  padding: 4px 16px;
+}
+.town-script button:focus-visible { outline: 3px solid #b45429; outline-offset: 2px; }
+.town-script [data-close] {
+  font-size: 24px;
+  padding: 0;
+  background: transparent;
+  color: #312c3e;
+  border-color: transparent;
+}
+.town-choices {
+  margin-top: 10px;
+  color: #585362;
+  font-size: 14px;
+  font-weight: bold;
+}
+#speech .town-script .sp-text {
+  max-height: min(34vh, max(60px, calc(var(--sp-maxh, 100vh) - 102px)));
+}
+@media (max-height: 460px) {
+  #speech .town-script { padding: 4px 10px; }
+  #speech .town-script .sp-name, .town-choices { margin: 0; }
+  .town-script canvas { width: 36px; height: 36px; }
+}

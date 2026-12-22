@@ -45,7 +45,7 @@ const PROBE = (xt) => {
   const sum = (k) => { const d = data(k).data; let h = 2166136261; for (let i = 0; i < d.length; i += 3) { h ^= d[i]; h = Math.imul(h, 16777619); } return h >>> 0; };
   const hex = (d, i) => '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
   const colours = (k, x0, y0, wd, ht) => { const img = data(k), out = {}; for (let y = y0; y < y0 + ht; y++) for (let x = x0; x < x0 + wd; x++) { const i = (y * img.width + x) * 4; if (img.data[i + 3] !== 255) continue; const c = hex(img.data, i); out[c] = (out[c] || 0) + 1; } return out; };
-  const fr = (k, n) => { const f = T.get(k).get(n); return [f.cutX, f.cutY, f.cutWidth, f.cutHeight]; };
+  const fr = (k, n) => { const f = T.get(k).get(n), D = T.get(k).customData.density || 1; return [f.cutX * D, f.cutY * D, f.cutWidth * D, f.cutHeight * D]; };
   const label = document.querySelector('#hud .clock em')?.textContent || '';
   // the minimap base: the colour at the first plain lawn tile and the first open-water tile (2 px per tile)
   const mini = (() => {

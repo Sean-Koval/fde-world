@@ -93,6 +93,12 @@ const ASIDES = [
 const asideOf = (c, t) => { if (!c.asides) return null; const a = ASIDES.find(([k, re]) => c.asides[k] && re.test(t)); return a ? a[0] : null; };
 
 function keywordRef(sc, R, t, who) {
+  // Operational ownership is free context. Resolve it before generic words
+  // such as "after" can match an unrelated discovery trigger.
+  if (/\b(?:maintain\w*|own\w*|responsible|support\w*|on call)\b/.test(t) && /\b(?:ongoing support|in production|after (?:the )?(?:rollout|roll.out|deployment|launch)|post.launch)\b/.test(t)) {
+    const owner = (sc.delivery || []).find(d => d.topic === 'owner');
+    if (owner) return owner.holder === who ? { kind: 'delivery', id: owner.id, hits: [] } : { kind: 'redirect', redirect: owner.holder, hits: [] };
+  }
   const mineF = sc.facts.filter(f => f.holder === who);
   if (has(DELIVERY_STRONG, t)) { const d = myDelivery(sc, who, t); if (d) return { kind: 'delivery', id: d.id, hits: [] }; }
   const fu = mineF.find(f => f.follow_up && R.found.includes(f.id) && has(f.follow_up.kw, t));

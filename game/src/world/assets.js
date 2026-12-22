@@ -6,6 +6,9 @@ import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
 import { worn as wornItems, wornKey } from '../core/cosmetics.js';
 import { dressSheet, wornSpec } from '../art/cosmetics.js';
 import { initSeasons } from './seasons.js';
+import { setDensity } from './density.js';
+import { detailSheet, medalTier } from '../art/tailor.js';
+import { earnedIds } from '../core/career.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
 const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
@@ -39,7 +42,8 @@ export async function loadPeopleModule() {
         lookFor: mod.lookFor, drawSpritesheet: mod.drawSpritesheet,
         drawPortrait: mod.drawPortrait || placeholderPeople.drawPortrait,
         portraitURL: mod.portraitURL || placeholderPeople.portraitURL,
-        PLAYER_SPEC: mod.PLAYER_SPEC || placeholderPeople.PLAYER_SPEC,
+        DENSITY: mod.DENSITY || 1,
+        PLAYER_SPEC: mod.PLAYER_SPEC || placeholderPeople.PLAYER_SPEC, poses: mod.POSES,
       };
       A.peopleIsPlaceholder = false;
     }
@@ -58,7 +62,7 @@ function canvasFromImage(T, k) {
   const img = T.get('src_' + k).getSourceImage();
   const [c, ctx] = makeCanvas(img.width, img.height);
   ctx.drawImage(img, 0, 0);
-  T.addCanvas('art_' + k, c);
+  setDensity(T.addCanvas('art_' + k, c), art[k].json._meta?.density || 1);
   T.remove('src_' + k);
 }
 
@@ -101,7 +105,8 @@ export function buildTextures(scene) {
     }
     if (art[kind] && T.exists('art_' + kind)) {
       const tex = T.get('art_' + kind);
-      const img = tex.getSourceImage();
+      if (kind === 'ui') setDensity(tex, art.ui.json._meta?.density || 1);
+      const img = tex.source[0];                       // its size in world units, whatever its density
       const frames = framesOf(art[kind].json);
       let n = 0;
       for (const [name, f] of Object.entries(frames)) {
@@ -115,7 +120,7 @@ export function buildTextures(scene) {
   }
   // glow + particles + misc textures (world-owned, always generated)
   makeFxTextures(scene);
-  initSeasons(T, art.tiles?.json?.tiles);
+  initSeasons(T, art.tiles?.json?.tiles, A.frames);
 }
 
 export function tileGid(name, x = 0, y = 0) {
@@ -153,7 +158,8 @@ const DIRS = ['down', 'left', 'right', 'up'];
 export function ensurePlayer(scene) {
   if (A.people.placeholder || A.people.PLAYER_SPEC.placeholder) return ensurePerson(scene, 'ppl_player', A.people.PLAYER_SPEC);
   const { key, spec, dress } = playerLook();
-  return ensurePerson(scene, key, spec, dress);
+  const level = medalTier(earnedIds().length);
+  return ensurePerson(scene, level ? key + '_medal' + level : key, spec, dress, level);
 }
 // The player's texture key, body spec and how to dress it with what is worn (badge rewards). Also used by the
 // Wardrobe preview: playerSheet(w) draws the dressed 96x128 sheet without Phaser.
@@ -174,15 +180,19 @@ export function playerSheet(w) {
 // Idle: breathe in and out, blink now and then, glance aside once in a while ([column, ms] pairs, ~5 s loop).
 const IDLE_LOOP = [[0, 650], [1, 550], [0, 650], [1, 550], [2, 130], [0, 520], [1, 550], [0, 650], [1, 550], [3, 900], [0, 450], [1, 550]];
 const WALK_FPS = 16;   // 8 frames, two steps: about half a second a stride pair, as before
-export function ensurePerson(scene, key, spec, dress = null) {
+export function ensurePerson(scene, key, spec, dress = null, level = 0) {
   if (!scene.textures.exists(key)) {
     let canvas;
     try { canvas = A.people.drawSpritesheet(spec); } catch (e) { console.warn('[world] drawSpritesheet failed', e); canvas = placeholderPeople.drawSpritesheet(placeholderPeople.lookFor(key)); }
     if (dress) { try { canvas = dress(canvas); } catch (e) { console.warn('[world] dressing the player failed', e); } }
-    const tex = scene.textures.addCanvas(key, canvas);
+    // people.js may draw its sheet at 2x (docs/ART_CONTRACT.md): canvas.density, or an exported DENSITY, says so.
+    // A 1x sheet is tailored to 2x here (art/tailor.js: rounded corners, eye light, lapels, the medal).
+    let D = canvas.density || A.people.DENSITY || 1, sheet = canvas;
+    if (D === 1) { sheet = detailSheet(canvas, spec, A.people.poses, level, !!dress && !!wornItems().avatar); D = 2; }
+    const tex = setDensity(scene.textures.addCanvas(key, sheet), D), cw = sheet.width / D, ch = sheet.height / D;
     // 12 columns (idle0..3, walk0..7) from people.js, 6 (idle0..1, walk0..3) from the placeholder art.
     // A sheet with a ride has taller frames (extra rows on top), so read the frame height from the canvas.
-    const cols = Math.max(1, Math.round(canvas.width / 16)), fh = Math.round(canvas.height / 4);
+    const cols = Math.max(1, Math.round(cw / 16)), fh = Math.round(ch / 4);
     for (let d = 0; d < 4; d++) for (let p = 0; p < cols; p++) tex.add(d * cols + p, 0, p * 16, d * fh, 16, fh);
     tex.customData.cols = cols;
   }

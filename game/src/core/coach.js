@@ -134,6 +134,12 @@ export function coachFor(sc, R) {
     out.lessons = ['explain'];
     return out;
   }
+  if (scr === 'golive') {
+    out.title = 'Now it runs without you in the room.';
+    out.say = ['Eight weeks, one week at a time. When something goes wrong, look at the line of yours it quotes: that is where it was decided. Then pick what you would really do on Monday morning.'];
+    out.lessons = [];
+    return out;
+  }
   if (scr === 'selfgrade') {
     out.title = 'Grade yourself first.';
     out.say = ['Before the scores, guess your own: 1 is weak, 4 is a strong hire. The gap between your guess and the committee\'s is a skill in itself: real interviewers want you to know where your design is thin.'];

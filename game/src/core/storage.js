@@ -40,3 +40,35 @@ export function migrateV1(ls) {
   } catch (e) { out.error = String(e && e.message || e); }
   return out;
 }
+
+// Keep the existing round key and shape for cloud sync and older saves. A
+// previous local version is used only if a present key no longer parses.
+// An absent key means the player finished or abandoned the engagement.
+export function readDraft() {
+  try {
+    const raw = localStorage.getItem(P + 'round');
+    if (raw === null) return null;
+    const value = JSON.parse(raw);
+    if (value?.sid) return value;
+  } catch { /* try the last intact snapshot */ }
+  return store.get('roundPrevious', null);
+}
+
+export function saveDraft(round, sc, replace = false) {
+  const previous = readDraft();
+  if (!replace && round.saveSeq && (!previous || previous.awardId !== round.awardId || previous.saveSeq !== round.saveSeq)) return 'conflict';
+  const awardId = round.awardId || (round.srv?.id ? 'server.' + round.srv.id : round.sid + '.' + round.started);
+  const saveSeq = Math.max(previous?.saveSeq || 0, round.saveSeq || 0) + 1;
+  // A public round needs its earned facts as well as the draft. Do not claim
+  // success if the browser refused either part.
+  if ((round.srv || sc?.pack) && !store.set('roundsc', sc)) return 'failed';
+  if (!store.set('round', { ...round, awardId, saveSeq })) return 'failed';
+  Object.assign(round, { awardId, saveSeq });
+  if (previous && previous.sid === round.sid) store.set('roundPrevious', previous);
+  else store.del('roundPrevious');
+  return 'ok';
+}
+
+export function clearDraft() {
+  store.del('round'); store.del('roundsc'); store.del('roundPrevious');
+}
