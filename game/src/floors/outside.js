@@ -14,6 +14,7 @@ import { currentSeason, currentWeather } from '../world/seasons.js';
 import { treeFrameName } from '../world/trees.js';
 import { framePixels } from '../world/density.js';
 import { world } from '../world/state.js';
+import { MARGIN } from '../art/hd/bake.js';
 import { hash2, hashStr, makeCanvas, mulberry32 } from '../world/util.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -104,12 +105,12 @@ export function lawnPatch(T2, sky, st) {
 export function plantRound(T2, c, g, taken, sky, seed) {
   const r = mulberry32(seed), free = (x, y) => y < g.H && g.at(x, y) === ' ' && !taken(x, y), put = [];
   const one = (name, x, y) => { const f = frame('props', treeFrameName(name, x * 16 | 0, y * 16 | 0)) || frame('props', name), q = f && px(T2, f); if (!q) return; const w = q.w / q.d * 2, h = q.h / q.d * 2, [cv, k] = makeCanvas(w, h); draw(k, q, 0, 0); put.push([y, shaded(cv, sky, null), Math.round(x * 32 - w / 2), Math.round(y * 32 - h)]); };
-  for (let y = 0; y < g.H; y += 1) for (let x = -2; x < g.W + 2; x += 1) {
+  for (let y = 0; y < g.H; y += 1) for (let x = -MARGIN.x; x < g.W + MARGIN.x; x += 1) {
     if (r() > 0.2 || put.some(p => Math.abs(p[0] - y - 0.8) < 2 && Math.abs(p[4] - x - 0.5) < 2.2)) continue;
-    let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -3; b <= 0; b++) { const X = x + a, Y = y + b; if (Y < -2 || !(free(X, Y) || X < -2 || X > g.W + 1)) { ok = false; break; } }
+    let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -3; b <= 0; b++) { const X = x + a, Y = y + b; if (Y < -2 || !(free(X, Y) || X < -MARGIN.x || X >= g.W + MARGIN.x)) { ok = false; break; } }
     if (!ok) continue; one(r() < 0.35 ? 'tree_pine' : 'tree_round', x + 0.5, y + 0.8); if (put.length) put[put.length - 1][4] = x + 0.5;
   }
-  for (let x = -1.5; x < g.W + 1; x += 1.6 + r() * 2.6) if (free(Math.floor(x), -1)) one('bush', x, -0.75 + r() * 0.2); // a hedge line behind the back wall
+  for (let x = 0.4 - MARGIN.x; x < g.W + MARGIN.x; x += 1.6 + r() * 2.6) if (free(Math.floor(x), -1)) one('bush', x, -0.75 + r() * 0.2); // a hedge line behind the back wall
   put.sort((a, b) => a[0] - b[0]); for (const [, cv, x, y] of put) c.drawImage(cv, x, y);
 }
 // Weather on things that stand outdoors: night colours, and snow on whatever is green in winter.
