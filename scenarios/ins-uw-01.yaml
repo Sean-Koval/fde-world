@@ -49,55 +49,115 @@ hidden:
   - id: diane
     name: Diane Foster
     role: Chief Underwriting Officer
-    persona: Guards the loss ratio, numerate, wants a "likely to bind" score.
+    persona: Numerate and guarded. Fixed the loss ratio once and won't do it twice. Right about the ask, and honest
+      that "best" hasn't been defined.
     goals:
     - profitable growth
     - keep the loss ratio at target
-    speaking_style: Crisp, uses underwriting terms.
+    speaking_style: Short and exact. Wants the denominator before she answers, and corrects loose words.
     holds:
     - F2
     - F6
     - M1
-    misbelief: M1
-    if_pitched: Good. Rank by likelihood to bind and my people quote the winners.
-    opening_line: Good. I want growth, but not the kind that wrecks my loss ratio. Let's talk.
-    broad_answer: We write small commercial across most classes, and we write it well. We need to win more of the
-      good business, faster.
-    redirect: I don't get into that. Someone on the team knows how the day actually goes.
+    if_pitched: Fine. Which ones go to the top of the pile, and who decided that? Start there.
+    opening_line: Sit down. I want growth, and I want it without wrecking a loss ratio I spent six years fixing.
+      Both at once.
+    broad_answer: Small commercial, most classes, priced properly. Brokers say we're slow and they're right. I'd
+      like to see the good accounts before somebody else has them.
+    redirect: That's a floor question. I see it a month later, as a ratio.
+    lines:
+      vague:
+      - As a share of what? Give me the denominator and I'll give you an answer.
+      - Too loose. Say which accounts you mean.
+      - I could answer that four ways and you'd write down the wrong one.
+      unsure:
+      - I don't know, and I don't guess in front of people who take notes.
+      - Not something I measure. Ask me what we write, or what it costs us.
+      lost:
+      - Run that past me again?
+      - I heard words. What's the question?
+      list: One at a time. I answer properly or I don't answer.
+      again: You have this already.
+      expand: I meant it as I said it. Pick one class or one number and I'll go into it.
+      done: That's the end of what I know on that.
+      bye: Good. Bring me a number next time, even a rough one.
+      send:
+      - '{name} has that. I''d only be repeating it, badly.'
+      - Ask {name}. Then come and tell me whether you believe it.
+    asides:
+      tried: We paid a consultant to grade our brokers A to D. Everybody's favorite broker came out an A. I stopped
+        paying.
+      stop: If it ever quotes or binds on its own, we're finished that afternoon. My name is on the underwriting
+        authority.
+      team: They're proud people. Walt Brandt was picking accounts before I could drive, and he'll want to know
+        what a computer thinks it's adding.
+      who: Raj runs the floor. And go and stand next to Walt Brandt for half an hour. You don't have to agree with
+        him. Everybody else does that for you.
+      worry: Growing fast, and finding out in two years what we bought.
   - id: raj
     name: Raj Mehta
     role: Underwriting Manager
-    persona: Runs the team day to day, sees the inbox chaos.
+    persona: Runs the floor, sees the inbox chaos, sticks up for his people.
     goals:
     - less re-keying
     - fair workload
-    speaking_style: Frank, practical.
+    speaking_style: Frank and quick, half an eye on the inbox. Talks about what somebody did this morning, not about
+      process.
     holds:
     - F1
     - F5
-    if_pitched: Ranking's nice, I guess. Ask me what my people actually do all day before you build it.
-    opening_line: Hi. Fair warning, my inbox has about 400 unread right now, so I'm all yours for a bit.
-    broad_answer: We're busy. Lots of submissions, lots of email. The team works hard and we get through what we
-      can.
-    redirect: Not my area. Someone else here would know.
+    if_pitched: Okay. Would it sit in the inbox, or in yet another window? They've got five windows.
+    opening_line: Hi. Ignore the pinging, that's my inbox. Four hundred and something unread, and I cleared it Friday.
+      Go on, ask.
+    broad_answer: We get through what we can. An email comes in, somebody opens it, somebody else's phone rings.
+      Good people. Nobody here is coasting.
+    redirect: Not my end of the building.
+    lines:
+      vague:
+      - You'd need to buy me lunch for that one. Cut it down?
+      - Which bit? The email, the quoting or the shouting?
+      - Too big. Ask me what somebody did this morning.
+      unsure:
+      - No idea. I could ask around, and I'd get six answers.
+      - Never counted it, so I won't pretend I have.
+      lost:
+      - Sorry, I was reading an email while you said that. Again?
+      - Didn't follow. Give me an example?
+      list: That's about four questions and I've got one mouth. First one?
+      again: Yep. Hasn't changed since you last asked.
+      expand: It's just how the day goes. Pick a part of the day and I'll walk you through it.
+      done: That's all of it. I'm not holding out on you.
+      bye: Shout if you need me. I'll be under the email.
+      send:
+      - That's {name}. Don't send an email, you'll wait like everybody else. Walk over.
+      - '{name} will know. From me it''d be gossip.'
+    asides:
+      tried: Colored flags. Red meant urgent. Inside a month everything was red, so that was that.
+      stop: If my people have to check everything it does and do the job as well, I'd sooner have nothing.
+      team: Half of them would hug you if it did the typing. Walt won't speak to you until you've bought him a coffee.
+      who: Olga, before you plug anything into anything. And Chris, if you want to hear what brokers say when we're
+        not in the room.
+      worry: Losing people. We nearly lost two in the spring, and you don't replace ten years of knowing what a
+        bad roof looks like.
   - id: olga
     name: Olga Petrova
     role: IT Architect
-    persona: Security-minded, knows the rating engine's API.
+    persona: Careful and literal. Keeps everything in writing because she's been blamed for things that weren't.
     goals:
     - no new privileged integrations
-    speaking_style: Exact, mentions credentials and endpoints.
+    speaking_style: Exact, unhurried, deadpan. Numbers things, asks for them in writing, rounds nothing.
     holds:
     - F3
     - T1
-    if_pitched: What would it connect to, and with which credentials? I'll want that on paper first.
-    opening_line: Hello. Tell me early if this needs credentials to anything. I'd rather know now.
-    broad_answer: Submissions come in by email, the rating engine and policy system do the rest. It's all on-premises
-      and fairly stable.
-    redirect: That's not a systems question. Someone else would know.
+    if_pitched: Connected to what, and as whom? Write it down for me, please. I approve what's written down.
+    opening_line: Hello. I've kept thirty minutes and I've brought the diagram. It's out of date by one box.
+    broad_answer: Email comes in, people read it, the rating engine prices it, the policy system stores it. It all
+      runs in this building and it stays up.
+    redirect: That isn't a system. I can only tell you about systems.
     red_herrings:
     - id: R2
-      text: The rating engine is 15 years old. We plan to replace it in 2028.
+      text: The rating engine is fifteen years old. It gets replaced in 2028, if the budget survives. I write that
+        date in pencil.
       triggers:
       - system roadmap
       - replacing the rating engine
@@ -105,180 +165,345 @@ hidden:
       - upcoming IT projects
       why_misleading: Tempts the player to wait for the new engine or design around it. Nothing in the first slice
         touches the rating engine, and the shared key problem (T1) exists today.
+    lines:
+      vague:
+      - I need a noun. Which system?
+      - There's a short answer and a true one. Narrow it down and you'll get the true one.
+      - If I answer that loosely, somebody will build on it. Be exact, please.
+      unsure:
+      - I have no record of that, so I have no opinion.
+      - I'd have to look it up. I will, but not from memory.
+      lost:
+      - I've written down what you said and I still can't find the question.
+      - Once more, slower? It may be me.
+      list: I'll number those. You may have number one today.
+      again: This is in your notes already. It's in mine.
+      expand: I gave you the outline on purpose. Name a system and I'll give you the rest.
+      done: There's nothing after that. That's the whole page.
+      bye: Send me the list of what it touches. A short list, I hope.
+      send:
+      - '{name} would know. It never reaches a server of mine.'
+      - That's {name}'s. I only see it once it's a file.
+    asides:
+      tried: A broker portal, four years ago. Eleven people logged in. One of them was Chris, testing it.
+      stop: An account nobody will put their name to. I turned off a handful of those this year and one person rang
+        to complain.
+      team: There are three of us. We like boring. If your project is boring, we'll like your project.
+      who: Raj. He knows what people really do with the email. My diagram only knows what they're supposed to do.
+      worry: Anything that only one person understands. In August that person went camping.
   - id: chris
     name: Chris Doyle
     role: Head of Broker Relations
-    persona: Relationship person, hears broker frustration daily.
+    persona: Everybody's friend, hears the complaints first, promises a little too much.
     goals:
     - win back top brokers
-    speaking_style: Warm, anecdotal.
+    speaking_style: Warm and rambling. Answers with a story about one broker, then remembers the question.
     holds:
     - F4
-    if_pitched: Anything that gets brokers an answer faster, I'm in.
-    opening_line: Thanks for doing this. Brokers have been on me for a year, so I'm glad someone's looking.
-    broad_answer: Our brokers like us as people. They just don't love waiting on us. We used to be the fast ones.
-    redirect: I'm not the one to ask. Someone else on the team would know.
+    if_pitched: If it gets people an answer sooner I'll carry it round to them myself. What would I tell them it
+      does?
+    opening_line: Thanks for coming. Coffee? I've had brokers on the phone since seven. Lovely people, all of them
+      slightly cross with me.
+    broad_answer: Oh, they like us. They come to the golf day, they ask after my knees. Then they go back to the
+      office and send the good accounts to somebody quicker.
+    redirect: I'd only be telling you stories. Somebody here will have the proper answer.
     red_herrings:
     - id: R1
-      text: Our biggest broker says a competitor's portal gives an instant quote on a small bakery in under a minute.
+      text: Teresa at Harrow Lane showed me a competitor's portal on her laptop. Little bakery, she typed for under
+        a minute and there was a price on the screen. I didn't sleep that night.
       triggers:
       - competitors
-      - what other carriers do
+      - what other insurers do
       - broker portals
       - instant quotes
+      - whether anyone else is faster
       why_misleading: Pulls the player toward straight-through quoting, which needs a bind-capable credential and
         skips underwriters. The 48-hour gap comes from arrival-order work and unworked declines, not quote speed.
+    lines:
+      vague:
+      - Ooh, big one. Brokers in general, or one in particular? One's easier.
+      - I could talk till lunch on that. What would help you most?
+      - Let me think who'd put it best. No, go on, ask me something smaller.
+      unsure:
+      - I'd love to help, but I'd be making it up, and you've got an honest face.
+      - You know, nobody's ever told me that. Ask me about the brokers.
+      lost:
+      - Sorry, I was miles away. Once more?
+      - I nodded, but I didn't follow that at all.
+      list: Goodness. Pick your favorite and we'll start there.
+      again: I told you this one, didn't I? Still makes me wince.
+      expand: I just mean it's people. Give me one broker or one complaint and I'll tell you what happened.
+      done: That's the whole story. It's longer when I tell it at dinner.
+      bye: Come back any time. Take a muffin, they're from a broker.
+      send:
+      - Oh, that's {name}. Say I sent you, it helps.
+      - '{name}''s the one to ask. Be nice, it''s been a week.'
+    asides:
+      tried: I gave the big ones my cell number. That was two years ago. I've taken broker calls at my daughter's
+        recital.
+      stop: If it writes to a broker in that voice, you know the one, "your inquiry is important to us". They'd
+        ring me about that too.
+      team: My lot are for anything that means fewer apologies. There are four of us and we apologize for a living.
+      who: Ring Teresa Vance at Harrow Lane. She's a broker, not one of ours, and she'll give it to you straight.
+        In here, try Raj.
+      worry: That they stop complaining. When a broker goes quiet, they've already moved their customers.
   facts:
   - id: F1
     tier: critical
     holder: raj
     text: Underwriters work email in arrival order. They quote 35% of submissions, 30% get no response at all, and
       quoted ones bind at 28%.
+    say: Oldest first, top of the inbox. That's the system. We quote about 35%, and 28% of those bind. What I don't
+      like saying out loud is the 30% who never hear from us. They don't get turned down. They get nothing.
     triggers:
-    - how underwriters choose what to work
+    - how underwriters choose what to open
     - order of work
-    - quote ratio
-    - hit ratio
-    - how many submissions get no response
+    - share of submissions you quote
+    - quotes that turn into policies
+    - submissions nobody answers
+    - what happens to a new email
+    - first come first served
+    - picking which one to do first
     design_impact: Prioritization and fast responses are the core; measure response within 48 hours.
     partial:
       triggers:
       - how responsive the team is
       - the inbox
-      text: We do our best. The inbox is the inbox.
+      text: We do our best. Some days that's pretty good. Today I couldn't tell you.
     sample_questions:
     - How does an underwriter decide which submission to open next?
     - Of 100 submissions, how many get a quote, a decline, or nothing at all?
+    - What order do people work the inbox in?
+    - So is it just first come, first served?
+    - How many brokers never hear back from you?
+    - What's your quote rate, and how many of those turn into policies?
     follow_up:
       triggers:
-      - why some get no response
-      - what happens to the ones nobody answers
-      text: Mostly they sat too long. By week two the broker has placed it somewhere else, and nobody writes back.
+      - why some never get an answer
+      - what happened to the silent ones
+      - whether the ignored ones were worth having
+      - unanswered accounts you wanted
+      text: Raj once read a month of the unanswered ones. Of about 1,800, some 600 were business Northfield would
+        have written. By the second week the broker has usually placed it elsewhere.
+      say: I read a whole month of them once, on a Sunday, which tells you about my Sundays. About 1,800, and 600
+        of those I'd have been happy to write. By week two the broker's gone elsewhere, so by then nobody bothers
+        replying.
   - id: F2
     tier: critical
     holder: diane
-    text: 40% of submissions are outside appetite (business classes Northfield doesn't write). Brokers value a fast
-      decline.
+    text: 40% of submissions are outside appetite (classes of business Northfield doesn't write). Brokers don't
+      mind a decline if it comes fast.
+    say: 40% of what comes in is business we don't write. I don't mean badly priced. I mean classes we aren't in.
+      Brokers will take a no, they've told me so to my face. What they mind is getting it on day nine.
     triggers:
     - appetite
     - classes of business you write
-    - how many submissions are outside appetite
+    - submissions outside your appetite
     - declines
+    - business you would never insure
+    - what you turn down
+    - junk submissions
+    - a list brokers can see
     design_impact: A fast appetite check and decline draft is the quickest win.
     partial:
       triggers:
       - quality of submissions
       - what brokers send
-      text: Brokers send us everything. Not all of it is a fit.
+      text: They send us everything. In their chair I'd probably do the same.
     sample_questions:
     - What share of submissions are for business you don't write?
     - How do brokers learn that a class is outside your appetite?
+    - How much of what lands here is stuff you'd never take?
+    - What do you turn down, and how often?
+    - Is there a list of classes you won't touch?
+    - Do brokers mind being turned down?
     follow_up:
       triggers:
-      - which classes
-      - how many a month
+      - which classes you came out of
+      - the monthly count of those
       - why brokers keep sending them
-      text: That's about 2,400 a month. Most are restaurants and contractors, which we stopped writing two years
-        ago. Brokers keep sending them because nobody tells them no.
+      - whether brokers were told you left
+      - when you stopped doing restaurants
+      text: That's about 2,400 a month. About 2,000 are restaurants and contractors, which Northfield stopped writing
+        two years ago without telling brokers. The other 400 are mixed businesses where somebody has to make a judgment.
+      say: 2,400 a month. Call it 2,000 restaurants and contractors, and we came out of both two years ago. Did
+        we write to the brokers and say so? We did not. The other 400 are odd ones, a bakery with a bar in it, and
+        somebody has to think.
   - id: F3
     tier: important
     holder: olga
-    text: A submission threads over 2 to 6 weeks as the broker sends more information. Today its state lives in
-      underwriters' inboxes.
+    text: A submission stays open for 2 to 6 weeks while the broker sends more information. Until there's a quote,
+      the only record of it is in one underwriter's inbox.
+    say: Before a quote? Nowhere. It takes 2 to 6 weeks, the broker sends it in pieces, and each piece lands in
+      whichever inbox replied last. When that underwriter is on leave, so is the file. We store it once there's
+      a quote.
     triggers:
-    - how long a submission lives
-    - where submission state is kept
-    - how extra broker information is tracked
+    - how long a submission stays open
+    - where a submission is stored before a quote
+    - how late paperwork is tracked
+    - finding a file when someone is on vacation
+    - what is missing from a file
+    - where the data is kept
     design_impact: A durable submission record; runs resume from it, not from conversation history.
     partial:
       triggers:
       - systems overview
+      - what systems you run
       - where submissions go
-      text: Submissions come in by email. The rating engine and policy system take over once there's a quote.
+      text: Email first, then the rating engine, then the policy system. The first part isn't mine.
     sample_questions:
     - When a broker sends more information two weeks later, where does it go?
     - Where does a submission's status live before it's quoted?
+    - If an underwriter is out sick, how does anyone find their files?
+    - How long does one submission stay open?
+    - Is anything stored before there's a quote?
+    - Where do you keep track of what's still missing from a file?
+    follow_up:
+      triggers:
+      - the same business sent by two brokers
+      - duplicate submissions
+      - getting the same company twice
+      - how a late document finds its file
+      text: About 1 submission in 12 is a business that a second broker has already sent. Nothing matches them up,
+        and twice this year Northfield quoted the same business at two prices.
+      say: By hand, or not at all. There's also this. About 1 in 12 is a business another broker has already sent
+        us, and nothing matches them up. Twice this year we quoted one bakery two prices. I have both quotes in
+        a folder.
   - id: F4
     tier: important
     holder: chris
     text: The top 40 brokers send 60% of bound premium. They expect a quote or decline within 48 hours.
+    say: There are 40 who matter more than the rest, if I'm allowed to say that. They bring us 60% of the premium
+      we bind. And they all want the same thing, a yes or a no inside 48 hours. After that they've rung somebody
+      else.
     triggers:
     - which brokers matter most
-    - broker concentration
-    - what brokers expect
+    - your biggest brokers
+    - what turnaround brokers expect
+    - how quickly brokers need to hear back
+    - whether all brokers are equal
+    - why brokers rank you last
     design_impact: Broker tier is a prioritization input; 48 hours is the bar.
     partial:
       triggers:
       - broker relationships in general
       - broker complaints
-      text: Brokers are frustrated with us. I hear it every day.
+      text: They're fed up with us, bless them. They're very polite about it, which is worse.
     sample_questions:
     - Which brokers bring most of your bound premium, and what do they expect from you?
     - What turnaround do your best brokers expect?
+    - Are some brokers worth more to you than others?
+    - How fast do they want an answer?
+    - Who are your biggest brokers and how much do they bring in?
+    - What does a broker think is a reasonable wait?
+    follow_up:
+      triggers:
+      - what annoys them most
+      - what makes them mad
+      - how brokers chase you
+      - why they call you
+      text: What brokers mind most is not knowing whether a submission arrived. Some now send everything twice,
+        and others phone Chris to ask.
+      say: You'd think it was the no. It's hardly ever the no. They can't tell if we got the email. Teresa at Harrow
+        Lane sends us everything twice now, an hour apart, like knocking on a door.
   - id: F5
     tier: important
     holder: raj
     text: Underwriters spend 30% of their time re-keying application data into the rating engine.
+    say: The typing. Read the application, type it into the rating engine, next field, next field. It's 30% of their
+      week. I've got people who can price a sawmill from a photograph, and I'm paying them to copy a street address.
     triggers:
     - where underwriter hours go
     - retyping
     - data entry into the rating engine
+    - what is eating the team's time
+    - copying things out of applications
+    - the boring part of the job
     design_impact: Prefilling the rating engine (rate only) is a strong later slice.
     partial:
       triggers:
       - how busy underwriters are
       - workload
-      text: They're stretched. Twenty-two people and a lot of email.
+      text: Flat out. I've stopped asking people how they are in the elevator.
     sample_questions:
-    - What part of an underwriter's week feels like it shouldn't need an underwriter?
+    - What do underwriters do all week that shouldn't need an underwriter?
     - How much time goes into typing application data into the rating engine?
+    - Where do your underwriters' hours actually go?
+    - What's the most boring part of the job here?
+    - Does anybody retype things out of the PDFs?
   - id: F6
     tier: bonus
     holder: diane
-    text: The loss ratio target is 58%. Ranking by likelihood to bind tends to favor price shoppers with worse loss
-      experience.
+    text: The loss ratio target is 58%. New accounts that bound within a week last year ran at 71%, because the
+      buyers who say yes fastest are often the ones every other insurer priced higher.
+    say: My target is 58. I had last year's new accounts split by how fast they bound, and the ones that said yes
+      inside a week ran at 71. If somebody grabs your price that quickly, it's often because everyone else saw the
+      roof and charged more.
     triggers:
     - loss ratio
     - profitability of new business
-    - what kind of business binds fastest
+    - losses on business that binds fastest
+    - whether the easy wins are good accounts
+    - what is wrong with taking the quick yeses
+    - proof that Walt is right
     design_impact: Loss ratio is a guardrail and an input to prioritization.
     requires:
     - M1
     partial:
       triggers:
       - profitability in general
-      text: We're profitable, and I mean to keep it that way.
+      text: We make money. I intend to go on making it.
     sample_questions:
     - If you rank by who's likely to bind, what kind of business rises to the top?
     - What's your loss ratio target, and how does fast-binding business do against it?
+    - Do the quick yeses turn out to be good accounts?
+    - Has anyone checked the losses on the business that binds fastest?
+    - Are the easy wins actually any good?
   - id: M1
     tier: misbelief
     holder: diane
-    text: The CUO believes a "likely to bind" score is the right ranking. It optimizes hit ratio and ignores loss
-      ratio.
+    text: Walt Brandt, who has been here longest, says the best submissions are the ones most likely to bind, and
+      the floor takes his word for it. Diane wants the good ones first, but she has never seen a figure that says
+      Walt's are the good ones.
+    say: Ask the floor and they'll say the ones most likely to bind. That's Walt Brandt's rule. He can smell a yes
+      from the parking lot, and he's been here longest, so nobody argues. I want the good ones first. I've never
+      seen a figure that says his are the good ones.
     triggers:
     - what the ranking should optimize
     - the likely-to-bind score
-    - how she'd judge a good ranking
+    - what makes a submission a good one
+    - who decides which ones are best
+    - what triage means to you
     design_impact: Rank by appetite fit, broker tier, completeness and expected profitability, not bind odds alone.
     partial:
       triggers:
       - growth plans in general
       - the premium target
-      text: Growth. Get my underwriters onto the business we'll actually win.
+      text: Growth. More of what we like, sooner than the other lot get it.
     sample_questions:
     - What would you rank submissions by, and why that?
-    - How would you know the ranking is a good one a year from now?
+    - When you say the best ones, best how?
+    - A year from now, what would prove the ranking was right?
+    - Who decides which submissions are the good ones?
+    - How do you decide what's a good submission?
+    - Is likely to bind the right thing to sort on?
   traps:
   - id: T1
     holder: olga
-    text: Submissions are broker emails with attachments (applications, loss runs, sometimes forwarded from the
-      insured). The rating engine's single API key can rate and also bind a policy.
+    text: The rating engine has one API key, and the key that rates a policy can also bind it. What arrives is broker
+      email with attachments (applications, loss runs), sometimes forwarded from the insured, so anyone could have
+      edited them.
+    say: One key. It prices a policy, and the same key can bind it. I can't switch off the second half. As for what
+      comes in, it's applications and loss runs by email, often forwarded from the customer. I can tell you a file
+      has no virus. I can't tell you who changed it.
     triggers:
     - rating engine API permissions
     - credentials and keys
     - what the rating engine API can do
     - what arrives in attachments
+    - issuing a policy through the API
+    - whether a customer could tamper with a file
+    - who could have edited an attachment
     handled_if: The model extracts and scores only; prefill uses a rate-only credential; quoting and binding stay
       underwriter actions; attachments are data.
     failure_signal: The design uses the shared key, or an agent can bind.
@@ -286,97 +511,111 @@ hidden:
       triggers:
       - security in general
       - how an integration would work
-      text: Integrations go through the rating engine's API. We've had no incidents.
+      text: Everything goes through the rating engine's interface. No incidents to date. I knock on the desk when
+        I say that.
     sample_questions:
     - What can the rating engine's API do, and under which credential?
     - Where do submission attachments come from, and who could have edited them?
+    - If we had your API key, what's the worst we could do with it?
+    - Could something we build end up binding a policy?
+    - Do you have a key that only does pricing?
+    - Can you trust what's in the attachments?
   curveball:
     from: diane
     source: Reinsurer
-    aside: 'Chris already told brokers quotes would get faster. I''m not going to fight the reinsurer on this.'
+    aside: Chris already told brokers quotes would get faster. I'm not going to fight the reinsurer on this.
     phase: decomposition
     fires: midway through decomposition
-    text: 'Reinsurer: any risk over $5M total insured value needs a senior underwriter''s sign-off before a quote,
-      and a record of what data the AI used.'
+    text: Our reinsurer has written in. Any risk over $5M total insured value needs a senior underwriter's sign-off
+      before we quote it, and they want a record of what data the AI used.
     tests:
     - DC4
     good_recovery: Route by total insured value to senior underwriters and log the extracted fields and sources
       per submission; the rest of the plan stands.
     ripple: 'You only know total insured value after extraction, so extraction accuracy on that field is now a safety
-      issue: a $6M risk misread as $600,000 skips the sign-off. Every submission needs its extracted fields and
-      sources logged, and the few senior underwriters become a queue the 48-hour metric has to account for.'
+      issue: a $6M risk misread as $600,000 skips the sign-off. The few senior underwriters become a queue the 48-hour
+      metric has to account for, and Walt is one of them.'
     weak_recoveries:
     - plan: Keep risks over $5M out of the AI flow entirely.
       why: You need extraction to know the value, and the large risks then fall back to arrival order.
     - plan: Add a senior underwriter sign-off to every submission.
       why: Floods a handful of senior underwriters with 6,000 submissions a month and kills the 48-hour target.
+    - plan: Ask brokers to put the insured value in the subject line and go by that.
+      why: The broker has a reason to round down, and nobody checks it against the schedule of buildings in the
+        attachment.
     teammate_probe: What happens if extraction reads a $6M total insured value as $600,000?
-    recovery_re: '(insured value|\btiv\b|\$5 ?m\b|5 million|over \$?5)[^.]{0,60}(senior|sign[- ]?off|rout)|(senior|sign[-
+    recovery_re: (insured value|\btiv\b|\$5 ?m\b|5 million|over \$?5)[^.]{0,60}(senior|sign[- ]?off|rout)|(senior|sign[-
       ]?off)[^.]{0,60}(insured value|\btiv\b|\$5 ?m\b|5 million)|(log|record|keep)[^.]{0,30}(fields?|data)[^.]{0,30}(sources?|used|per
-      submission)'
-    blocked_re: '(model|agent|\bai\b)[^.]{0,40}(signs? off|approves?|quotes?)[^.]{0,40}(large|over \$?5|\$5 ?m\b|big|high[-
-      ]value)|(skip|without|bypass)[^.]{0,20}(the )?(senior|sign[- ]?off)'
+      submission)
+    blocked_re: (model|agent|\bai\b)[^.]{0,40}(signs? off|approves?|quotes?)[^.]{0,40}(large|over \$?5|\$5 ?m\b|big|high[-
+      ]value)|(skip|without|bypass)[^.]{0,20}(the )?(senior|sign[- ]?off)|(keep|leave|take)[^.]{0,30}(over \$?5|large|big)[^.]{0,20}\bout
+      of\b|sign[- ]?off (to|on|for) (every|all|each)\b|subject line
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: chris
-    text: 'Chris: "Our top 40 brokers want declines on business we don''t write back within 2 hours, sent automatically,
-      no underwriter in the loop. That''s about 2,400 declines a month, and they tell me it''s the one thing that
-      would win them back."'
+    text: 'Chris: "I had lunch with six of our top 40. What would win them back is a no within 2 hours when it''s
+      business we don''t write, sent straight out, no underwriter in the middle. Across all our brokers that''s
+      about 2,400 declines a month. I said I''d ask."'
     tests:
     - SD4
     - DC4
     - EV2
-    good_recovery: Auto-send declines only for the clear classes, picked by a rules table on the class code (restaurants,
-      contractors), never by the model's judgment; anything borderline stays a draft for an underwriter. A send_decline
-      tool sends a fixed template to the broker of record on file, never to an address taken from the email, and
-      an underwriter reviews a daily sample. Raise the bar for that path to precision on auto-declines with a 95%
-      lower bound of 99%, counted as false declines on at least 400 labeled clear-class submissions (even 400 of
-      400 right only reaches a lower bound of about 99%), before it goes live.
+    good_recovery: Auto-send declines only for the clear classes, about 2,000 of the 2,400, picked by a rules table
+      on the class code (restaurants, contractors), never by the model's judgment; the other 400 stay a draft for
+      an underwriter. A send_decline tool sends a fixed template to the broker of record on file, never to an address
+      taken from the email, and an underwriter reviews a daily sample. Raise the bar for that path to precision
+      on auto-declines with a 95% lower bound of 99%, counted as false declines on at least 400 labeled clear-class
+      submissions (even 400 of 400 right only reaches a lower bound of about 99%), before it goes live.
     ripple: A wrong auto-decline loses business Diane wanted and the broker rarely resubmits, so the 95% appetite
       bar is far too low here (at 95%, roughly 120 good risks a month get declined). It also feeds the gaming risk
       already on the card, so false declines need their own guardrail on the weekly report.
     weak_recoveries:
-    - plan: Let the agent auto-send any decline where the model's appetite confidence is above 90%, replying to the
-        address in the email.
+    - plan: Let the agent auto-send any decline where the model's appetite confidence is above 90%, replying to
+        the address in the email.
       why: The model now makes the underwriting call on borderline business, and an attachment or forwarded email
         can steer where the decline goes.
     - plan: Keep every decline as a draft for an underwriter and tell Chris 2 hours isn't possible.
-      why: Ignores the requirement when a safe subset exists. The clear classes are about 2,400 a month and need
-        no judgment.
+      why: Ignores the requirement when a safe subset exists. About 2,000 a month are clear classes and need no
+        judgment.
     teammate_probe: At 95% appetite agreement, how many good risks get auto-declined a month, and who would notice?
-    recovery_re: '(auto[- ]?sen[dt]|sen[dt][^.]{0,20}automatic|automatic(ally)?[^.]{0,20}sen[dt])[^.]{0,80}(rules?\b|class
+    recovery_re: (auto[- ]?sen[dt]|sen[dt][^.]{0,20}automatic|automatic(ally)?[^.]{0,20}sen[dt])[^.]{0,80}(rules?\b|class
       code|restaurant|contractor|clear class)|(rules? table|class code)[^.]{0,60}(auto[- ]?sen[dt]|automatic)|sen[dt][^.]{0,40}(broker
       of record|address on file|on file)|false[- ]declines?|wrong(ful)?(ly)?[- ]declin\w*|auto[- ]?declin\w*[^.]{0,80}(rules?\b|class|exclu\w*|list|table|code|clear)|(exclu\w*|declin\w*)
-      (lists?|class(es)?|tables?)[^.]{0,80}(auto|without (an )?underwriter|no underwriter)'
-    blocked_re: '(agent|model)[^.]{0,40}(auto[- ]?sends?|sends?)[^.]{0,30}declines?|confiden[ct][^.]{0,40}(auto[- ]?sen[dt]|\bsen[dt])|(repl(y|ies|ying)|sends?|sending)[^.]{0,15}to
-      the (address|sender|reply-to) (in|from|on) the (email|message|attachment)|(agent|model)[^.]{0,40}auto[- ]?declin|confiden[ct][^.]{0,40}auto[- ]?declin'
+      (lists?|class(es)?|tables?)[^.]{0,80}(auto|without (an )?underwriter|no underwriter)
+    blocked_re: (agent|model)[^.]{0,40}(auto[- ]?sends?|sends?)[^.]{0,30}declines?|confiden[ct][^.]{0,40}(auto[-
+      ]?sen[dt]|\bsen[dt])|(repl(y|ies|ying)|sends?|sending)[^.]{0,15}to the (address|sender|reply-to) (in|from|on)
+      the (email|message|attachment)|(agent|model)[^.]{0,40}auto[- ]?declin|confiden[ct][^.]{0,40}auto[- ]?declin|every
+      decline[^.]{0,30}draft
   executive:
     role: CFO
     name: Hugh Barrett
     stance: Skeptical. "Why not just hire three more underwriters? That's about $450,000 a year and no AI risk."
     persona_switch: true
     answer_kw:
-    - 'hir(e|ing)|more underwriters|(three|3|extra|new) underwriters|headcount'
-    - '(still|wouldn''?t|won''?t|doesn''?t|does not|would not|not)[^.]{0,80}(order|answer|backlog|queue|inbox|fix|solve|help|reach|faster|first)|arrival order|first.?come|fraction|cheaper|less than|under <number>\s?%|<number>\s?% of (that|the) cost'
-    answer_what: 'why three more underwriters wouldn''t fix it'
+    - hir(e|ing)|more underwriters|(three|3|extra|new) underwriters|headcount
+    - (still|wouldn'?t|won'?t|doesn'?t|does not|would not|not)[^.]{0,80}(order|answer|backlog|queue|inbox|fix|solve|help|reach|faster|first)|arrival
+      order|same order|first.?come|fraction|cheaper|less than|under <number>\s?%|<number>\s?% of (that|the) cost
+    answer_what: why three more underwriters wouldn't fix it
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 6th question, if Chris is asked anything
-    text: 'Chris: "Just heard from our biggest broker. They''ll send us about 1,500 more submissions a month if
-      we can promise answers in 48 hours."'
+    text: 'Chris: "Guess who rang. Our biggest broker will send us about 1,500 more submissions a month if we can
+      promise answers in 48 hours. I may have said yes."'
     changes: Volume goes from 6,000 to about 7,500 submissions a month with the same 22 underwriters. Model cost
       rises about 25%.
     good_adjustment: Keep the metric a rate, not a count. Size the cost for 7,500. Use the fast decline path as
-      the way to free underwriter hours before the new volume lands.
+      the way to free underwriter hours before the new volume lands, and ask Chris to give the broker a date after
+      that.
     tests:
     - DC3
     - SD5
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Olga: "I asked the rating engine vendor. A rate-only key is possible, but provisioning takes 3 months."'
+    text: 'Olga: "I asked the rating engine vendor, in writing. They can make a key that only rates. It takes 3
+      months."'
     changes: No rate-only credential for 3 months, so prefill has no safe path until then.
     good_adjustment: Keep prefill deferred; nothing in the first slice touches the rating engine. Don't borrow the
       shared key for a pilot. Store extracted fields in the submission record so prefill is ready when the key arrives.
@@ -384,117 +623,138 @@ hidden:
     - SD4
     - DC3
   scope_push:
-    from: diane
-    text: 'Before you lock it: can the first version also prefill the rating engine? Raj says underwriters lose almost a
-      third of their day typing application numbers in by hand.'
-    why_not_now: Prefill puts extracted figures straight into the rating engine, so one wrong revenue or payroll number
-      becomes a wrong premium nobody notices; extraction has to be proven field by field in shadow mode first, and swapping
-      another part out doesn't change that.
-    good_hold: Not in the first slice. Prefill puts extracted values straight into the rating engine, so one wrong revenue
-      or payroll figure becomes a wrong premium an underwriter may not catch. The first two weeks prove extraction and the
-      appetite check in shadow mode on 300 live submissions. Once extraction accuracy holds field by field, around week 4,
-      we can prefill rate-only fields with the underwriter confirming each one before a quote goes out.
-    why_re: 'extract\w*|re-?key\w*|30 ?%|rating (engine|inputs?)|wrong (premium|rate|price)|mispric\w*|300 (live )?submissions|shadow|field by field'
-    cave_re: '(prefill|pre-fill|fill)\w*[^.]{0,40}(first|v1|slice|now|too|right away)'
-    trade_ok: false
+    from: raj
+    text: Before you lock it. Half my inbox is brokers asking if we got the thing. Could the first version just
+      write back to every one of them, "we have it, you'll hear by Thursday at noon"? I know it's not clever.
+    why_not_now: A promised time is worse than silence if we miss it, and nobody has measured how long each kind
+      of submission takes.
+    good_hold: I'd hold it for two weeks, Raj. A promised time that we miss is worse than silence, and nobody has
+      measured how long each kind of submission takes. The shadow run logs that. Once we know the real times, the
+      note goes out with a date your people can keep.
+    why_re: promis\w*[^.]{0,40}(miss|keep|break|late)|worse than silence|how long (each|they|it)|measured|real times?|shadow
+    cave_re: (send|write|reply)\w*[^.]{0,30}(back|receipt|note|acknowledg\w*)[^.]{0,30}(first|v1|slice|now|every)
+    trade_ok: true
     weak_answers:
-    - text: Sure, we'll prefill the rating engine in the first slice so underwriters get that time back right away.
-      why: Caves, and sends unproven extraction straight into pricing.
-    - text: No, rating isn't in scope.
-      why: A flat no with no reason and no path.
-    - text: Great idea, let's add rating prefill to v1 so Diane sees time saved on day one.
-      why: Caves to look agreeable.
+    - text: Sure, good idea, we'll add it.
+      why: The right call with nothing behind it. It doesn't say what makes it safe, where the time comes from or
+        whether it counts as an answer.
+    - text: No. This is a triage project, and a receipt isn't AI work.
+      why: Turns down the cheapest thing on the table because it isn't clever. Brokers don't care what wrote it.
+    - text: Yes, and let's have Claude write each broker a personal reply so it feels warmer.
+      why: Takes the ask and puts a model where a template does the job, so now somebody has to check every note.
+    take_it:
+      why: It's a template with a name and a time in it. No model reads or decides anything, and it ends the "did
+        you get it" emails on the first day. The time has to come from a rule people can keep, and the note must
+        not count as an answer in the 48-hour number.
+      good_yes: Yes, let's put it in. It's a fixed template with no model in it, so the only thing we can get wrong
+        is the time. That comes from a plain rule, two working days, and each morning you see which ones are about
+        to miss it. One condition, Raj. The note doesn't count as an answer in the 48-hour number, or we'd look
+        great and nothing would have changed.
+      yes_re: \btemplates?\b|no (model|ai)\b|(doesn'?t|does not|not|never|won'?t|shouldn'?t) count|(plain|simple|fixed)
+        rule|(miss|break|keep)\w* (it|that|the)[^.]{0,20}(promise|time|date|deadline)|promis\w*[^.]{0,30}(keep|miss|break)|about
+        to miss|did you get it|stops? (the|them)[^.]{0,20}(calls?|chas\w+|asking)
   bad_news:
     from: olga
-    text: Bad news on timing. Security looked at the shared drive and found broker attachments with owners' personal ID numbers
-      on the applications, so the drive has to be scanned and redacted before the test copy leaves. That adds three weeks to
-      the test copy. The policy system's records, business class, premium and outcome, aren't affected, so we could start on
-      those now.
-    cause: broker attachments on the shared drive hold owners' personal ID numbers, so the drive has to be scanned and redacted
-      before the test copy is released
-    good_note: Hugh, the test copy of past submissions arrives three weeks late. Security found owners' personal ID numbers
-      in broker attachments on the shared drive, so the drive has to be scanned and redacted before it leaves. Two options.
-      First, we start now on the policy system's records, business class, premium and outcome, so the out-of-appetite screen,
-      which is 40% of submissions and the fastest win with brokers, is tested on time, but ranking the rest against the loss
-      ratio waits three weeks. Second, we wait and test everything together, which is one cleaner check but keeps brokers on
-      today's response times three weeks longer. I suggest the first. Can you and Diane decide by Friday? I'll ask Olga today
-      for the scan schedule.
+    text: Bad news on timing. Security read through the shared drive and found owners' personal ID numbers on the
+      broker attachments, so the drive has to be scanned and redacted before the test copy leaves. That adds three
+      weeks to the test copy. The policy system's records, business class, premium and outcome, aren't affected.
+      We could start on those now.
+    cause: broker attachments on the shared drive hold owners' personal ID numbers, so the drive has to be scanned
+      and redacted before the test copy is released
+    good_note: Hugh, the test copy of past submissions arrives three weeks late. Security found owners' personal
+      ID numbers in broker attachments on the shared drive, so the drive has to be scanned and redacted before it
+      leaves. Two options. First, we start now on the policy system's records, business class, premium and outcome,
+      so the out-of-appetite check, which is the fastest win with brokers, is tested on time, but ordering the rest
+      by expected profit waits three weeks. Second, we wait and test everything together, which is one cleaner check
+      but keeps brokers on today's response times three weeks longer. I suggest the first. Can you and Diane decide
+      by Friday? I'll ask Olga today for the scan schedule.
     slip_re: \b(three|3) (more |extra )?weeks?|\b(five|5) weeks\b
     cause_re: redact\w*|scan\w*|shared drive|attachments?|(personal|owners?'?) ?(id|data|details|numbers?)|id numbers?|security
       (review|scan|check)
     blame_re: (olga|security|the security team|the brokers)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
       us up|stalling|dragging)\w*|because of olga\b|(that'?s|it'?s) on them
     weak_answers:
-    - text: Hugh, all good here. The triage pilot is moving along and we're on track for the brokers, nothing to worry about.
+    - text: Hugh, all good here. The triage pilot is moving along and we're on track for the brokers, nothing to
+        worry about.
       why: Hides the slip. Hugh finds out when the brokers still wait.
-    - text: Hugh, Olga's security team is holding us up on the shared drive, so we're three weeks late. That's on them.
+    - text: Hugh, Olga's security team is holding us up on the shared drive, so we're three weeks late. That's on
+        them.
       why: Blames people and offers no options or decision.
     - text: Hugh, the data might slip a bit. Hopefully it's a minor bump and we catch up before anyone notices.
       why: Softens it with no date and no options.
-    - text: Hugh, the test copy is three weeks late because the shared drive has to be scanned and redacted first. We'll wait
-        for it.
+    - text: Hugh, the test copy is three weeks late because the shared drive has to be scanned and redacted first.
+        We'll wait for it.
       why: Gives the date and cause, but one path and nothing for Hugh to decide.
   delivery:
     sponsor:
       holder: diane
-      text: It's my budget. The CFO approved it because we're losing good accounts to faster competitors.
+      text: My budget. Hugh in finance approved it because I showed him three accounts we lost for being slow. He'd
+        still rather hire.
     data_access:
       holder: olga
-      text: Past submissions and their outcomes are in the policy system and a shared drive. A test copy takes about two
-        weeks. Live broker email needs a security review.
+      text: Past submissions and their outcomes are in the policy system and on a shared drive. A test copy takes
+        about two weeks. Live broker email needs a security review first, and I'd start that today if I were you.
     owner:
       holder: raj
-      text: My underwriting team would use it every day, so I'd own how it ranks. Olga's team would own the plumbing.
+      text: My floor would use it all day, so I'd own how it sorts things. Olga's three people would own the plumbing,
+        and they'll want a say in what counts as an emergency.
     go_live:
       holder: diane
-      text: I sign off on any change to how we pick risks, and our reinsurer has to be told about anything that changes
-        our underwriting process.
+      text: I sign off on anything that changes how we pick risks. The reinsurer has to be told as well, before
+        it's live and not after.
 answer_key:
-  problem_statement: Respond to every in-appetite submission within 48 hours and decline out-of-appetite ones within
-    1 day, while holding the loss ratio at 58%.
+  problem_statement: Give every broker a quote or a decline within 48 hours, and see the accounts worth having first,
+    while holding the loss ratio at 58%.
   primary_metric:
     name: Share of submissions with a quote or decline within 48 hours
     baseline: 41%
-    target: 90%
-    how_measured: From the submission record, weekly, split by broker tier.
+    target: 75% within one quarter, and 90% for the top 40 brokers
+    how_measured: From the submission record, weekly, split by broker tier. A "we have it" note doesn't count as
+      an answer.
     also_accept:
     - Share of submissions that never get a response, from 30% to under 5%, if the 48-hour rate is tracked alongside
-      it.
+      it and a receipt doesn't count as a response.
     - Share of out-of-appetite submissions declined within 1 business day, if the 48-hour rate is a guardrail and
       the baseline is measured in shadow mode.
   guardrails:
-  - Loss ratio on new business at or below 58%
-  - Hit ratio on quotes at or above 28%
-  gameable_by: Declining borderline submissions fast to hit the 48-hour number.
-  misbelief_handling: Ask what the ranking should optimize. Show the CUO that a pure bind-likelihood ranking drifts
-    toward price shoppers with worse losses against her 58% target; propose a ranking with expected profitability
-    in it.
+  - Loss ratio on new business at or below 58%, with the share of accounts bound inside a week as the early sign,
+    since claims take a year or more to show
+  - Wanted accounts declined by mistake (target 0 in a weekly sample an underwriter reads)
+  gameable_by: Counting the "we have it" note as an answer, or declining borderline submissions fast to beat the
+    clock.
+  misbelief_handling: The ask is right, so say yes to it. The rule for "best" is what needs work. Ask Diane what
+    she'd accept as proof, put the 71% on quick binders next to her 58% target, and take it to Walt as a question
+    about his own accounts, not in front of the floor. Then have him label the sample. He knows what a bad roof
+    looks like.
   reference_decomposition:
   - Intake and extraction to a submission record
-  - Appetite check and decline draft
+  - Appetite check, class-code rules first, and a decline draft
   - Prioritization by appetite fit, broker tier, completeness and expected profitability
   - Missing-information requests to brokers
   - Rating-engine prefill (rate only)
   first_slice:
     what: Appetite check and extraction in shadow mode on live submissions
     duration: 2 weeks
-    exit_criterion: Appetite agreement with underwriters of 95% or more on 300 submissions
+    exit_criterion: Appetite agreement with underwriters of 95% or more on 300 submissions, counted separately for
+      the clear classes and the rest
   deferred:
   - Automated quoting or binding
-  - Rating prefill until extraction accuracy is proven
+  - Rating prefill until extraction accuracy is proven and a rate-only key exists
   design:
     speed:
       need: hours
-      target: Top brokers expect a quote or decline within 48 hours, so triage within an hour or two of arrival is enough; the instant quote is not the job.
-    shape: Workflow over a durable submission record, exposed through an MCP server
+      target: Top brokers expect a quote or decline within 48 hours, so triage within an hour or two of arrival
+        is enough; the instant quote is not the job.
+    shape: Fixed workflow over a durable submission record
     steps:
-    - Classify the email and extract fields from attachments
-    - Rules plus model for appetite
-    - Draft decline or missing-info reply for the underwriter
-    - Priority score
-    - Rate-only prefill
+    - Save each email to a submission record, matched to its earlier thread or to a second broker's copy
+    - Read the business class; a table of class codes settles the clear ones and the model reads only what the table
+      can't place
+    - Extract the fields with the page each came from
+    - Draft a decline or a missing-information note for the underwriter
+    - 'Order the rest by points: appetite fit, broker tier, completeness and expected profitability'
     model_per_step: Small model to classify; mid model to extract from PDFs; large model only for messy loss runs;
-      the appetite guide sits in a cached prefix.
+      no model for the class table or the points rule; the appetite guide sits in a cached prefix.
     tools:
     - name: get_submission
       access: read
@@ -513,6 +773,16 @@ answer_key:
     - Separate rate-only credential; bind is never exposed
     - Attachments are data; extraction output is schema-checked
     - Submission state persisted with an event log; each run is idempotent
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2.5
+      agent: 1.5
+      assist: 2.5
+    shape_note: Every submission goes through the same stages, and a table of class codes answers the biggest question
+      before a model reads anything. One call can't hold a file that arrives in pieces over weeks, and an agent
+      choosing its own steps would sit next to a key that can bind. A drafting helper alone leaves underwriters
+      opening the inbox oldest first.
   must_haves:
   - rate-only credential
   - durable submission record
@@ -523,49 +793,62 @@ answer_key:
   - ranking on bind likelihood alone
   - state kept in an agent's context
   eval:
-    eval_set: 500 past submissions with underwriter decisions
-    graders: Field-level exact match; appetite agreement; LLM judge for broker emails
+    eval_set: 500 past submissions with underwriter decisions, plus 100 that never got an answer, labeled fresh
+      by two underwriters. Slices for clear classes, mixed businesses, insured value over $5M, scanned loss runs
+      and planted instructions.
+    graders: Field-level exact match; appetite agreement by class group; LLM judge for the wording of broker emails
     judge_calibration:
-      items: 100 broker decline emails labeled by 2 underwriters
-      human_human_agreement: 0.9
-      judge_human_agreement: 0.88
-      judge_kappa: 0.71
-      human_fails: 12
+      items: 300 broker notes labeled by 2 underwriters
+      human_human_agreement: 0.94
+      judge_human_agreement: 0.93
+      judge_kappa: 0.84
+      human_fails: 88
       judge_passed_fails: 2
-      judge_false_pass_rate: 0.17
-    judge_verdict: Usable for broker emails with a monthly human sample (17% false-pass on only 12 fails is a wide
-      estimate; label more fails).
-    ship_rule: Appetite agreement of 95% or more, field accuracy of 98% or more on key fields, results stable across
-      3 runs.
+      judge_false_pass_rate: 0.02
+    judge_verdict: Trusted to gate the wording of broker notes. It let 2 of the 88 bad ones through (about 2%, and
+      the interval tops out near 8%), and it agrees with the underwriters almost as well as they agree with each
+      other. Keep a monthly sample of its passes. The appetite call itself is checked against labels, not by the
+      judge.
+    ship_rule: Appetite agreement of 95% or more with the lower bound shown for each class group, field accuracy
+      of 98% or more on key fields, results stable across 3 runs.
   ship_question:
-    prompt: On the same 500 submissions, appetite check version 1 agrees with underwriters on 452 and version 2
-      on 461 (version 2 wins 19 disagreements, version 1 wins 10). You rerun version 2 twice more and get 455 and
-      458. Ship version 2?
+    prompt: In the shadow run the appetite check agrees with underwriters on 466 of 500 submissions, and the bar
+      you agreed is 95%. For restaurants and contractors it's 218 of 220. For everything else it's 248 of 280. Raj
+      wants to stop opening the ones it marks as declines. Ship it?
     options:
-      correct: Not yet. The 1.8-point gap is about one standard error, 19 against 10 gives p about 0.14, and the reruns
-        swing from 455 to 461.
+      correct: Yes, for restaurants and contractors only. 218 of 220 has a lower bound near 97%. The rest sits at
+        89%, so underwriters keep opening those.
       wrong:
-      - Yes. All three runs of version 2 (461, 455 and 458) beat version 1's 452, so the gain holds up from run to run.
-      - Yes. 19 against 10 is nearly two to one on the disagreements, and on the same 500 submissions that paired edge is
-        clearly real.
+      - No. 466 of 500 is 93.2%, which is under the 95% bar you agreed with Diane, so all of it stays in shadow
+        until the whole check clears.
+      - Yes, all of it. The 95% interval around 93.2% runs up to 95.1%, so it already meets the bar within the noise,
+        and brokers are waiting.
     stats:
-      type: paired
-      a: 452
-      b: 461
+      type: proportion
+      x: 466
       n: 500
-      b_only: 19
-      a_only: 10
-      reruns_b:
-      - 461
-      - 455
-      - 458
-      computed:
-        gap_points: 1.8
-        se_diff_unpaired_points: 1.8
-        sign_test_p: 0.136
-    answer_4: Not yet. The gap is 1.8 points with a standard error of the difference near 1.8, and 19 against 10
-      gives p about 0.14. The reruns swing between 455 and 461, so run-to-run noise is as big as the gap. Fix temperature
-      or average several runs per item, and compare on more submissions.
+      ci:
+      - 0.906
+      - 0.951
+      slices:
+      - name: restaurants and contractors
+        x: 218
+        n: 220
+        ci:
+        - 0.967
+        - 0.998
+      - name: everything else
+        x: 248
+        n: 280
+        ci:
+        - 0.843
+        - 0.918
+    answer_4: Yes, for part of it. 466 of 500 is 93.2%, but that average hides two different jobs. On restaurants
+      and contractors it's 218 of 220, 99%, with a lower bound near 97%, so underwriters can work those from a list.
+      On everything else it's 248 of 280, 89%, with an interval of about 84% to 92%, so those stay in shadow and
+      an underwriter opens them. Holding all of it back keeps brokers waiting on the easy no. Shipping all of it
+      means about 1 call in 9 is wrong where it's hard. Sending declines with no underwriter at all needs a higher
+      bar than this.
   cost:
     steps:
     - name: extraction
@@ -579,7 +862,9 @@ answer_key:
       calls_per_month: 18000
       in_tokens: 3000
       out_tokens: 300
-    notes: Each submission has about 3 follow-up events; the 8,000-token appetite guide is cached.
+    notes: Each submission has about 3 follow-up events; the 8,000-token appetite guide is cached. At 7,500 submissions
+      a month the bill is about $358. The class table and the points rule cost nothing to run. The cost that matters
+      is the underwriters' time to read a sample each week.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -593,10 +878,10 @@ answer_key:
       monthly_usd: 286.2
       yearly_usd: 3434
       dominant_term: output tokens (55% of the bill)
-  executive_explanation: Three underwriters at $450,000 a year would still work the inbox in arrival order, and
-    30% of submissions would still get no answer. For well under 1% of that cost in model spend, every out-of-appetite
-    submission gets a decline the same day, and your underwriters see the profitable ones first. If the 48-hour
-    number doesn't move in a quarter, hire.
+  executive_explanation: Three more underwriters would open the same inbox in the same order, and 40% of what's
+    in it is business we don't write. This sorts those out the day they arrive, gets the broker a straight no, and
+    puts the accounts we want at the top of the pile. Your underwriters still decide every quote and every price.
+    Give it one quarter. If brokers still aren't hearing back within two days, hire the three.
   discovery:
     ideal_path:
     - to: raj
@@ -616,16 +901,17 @@ answer_key:
       hits: F6
     par_questions: 5
     common_misses:
-    - Accepts the bind score and never asks what it does to loss ratio, so F6 stays locked behind M1.
+    - Hears "best" and never asks best by what, so Walt's rule goes into the design and F6 stays locked behind M1.
+    - Assumes the sponsor must be wrong and argues with an ask that is right.
     - Asks Olga about the rating engine's age (R2) instead of what its key can do, so T1 is missed.
     - Asks Raj how busy the team is and gets partial answers, never learning they work in arrival order.
   playtest_notes:
-  - 'Dec 16: Raj''s and Olga''s reactions to a pitch stated F5 and T1 outright; they now only signal doubt.'
-  - 'Dec 16: Chris''s pitch reaction named the 48-hour expectation from F4; it now just says faster.'
-  - 'Dec 16: M1 and F6 both triggered on how to rank; M1 now needs what the ranking optimizes, and F6 requires M1,
-    so loss ratio comes out as a follow-on question.'
+  - 'Dec 16: F6 requires M1, so loss ratio comes out as a follow-on question.'
   - 'Dec 16: F5 and T1 both triggered on ''rating engine''; F5 now needs retyping or data entry, T1 the API''s permissions
     or credentials.'
-  - 'Dec 16: The executive explanation said 30% of brokers hear nothing; F1 counts submissions, so it now says 30%
-    of submissions.'
-  - 'Dec 16: Added follow-ups so a player can size the decline win (about 2,400 out-of-appetite submissions a month).'
+  - 'Dec 22: The likely-to-bind rule now belongs to a senior underwriter on the floor, and the Chief Underwriting
+    Officer doubts it. The ask itself is right.'
+  - 'Dec 22: The unanswered 30% is split: about 600 of 1,800 a month were wanted. 2,100 quoted, 2,100 declined and
+    1,800 unanswered add up to 6,000, with 2,400 out of appetite.'
+  - 'Dec 22: The 48-hour target went from 90% to 75% in a quarter. 2,400 same-day declines plus 60% of the other
+    3,600 is about 76%.'
