@@ -123,7 +123,7 @@ the way around 1.5 or less, every weak answer 2.5 or less, and a note that fits 
 
 | Field | Meaning |
 |---|---|
-| `primary_metric.also_accept` | Other metrics that score full marks, with the condition for each. |
+| `primary_metric.also_accept` | Other metrics that score full marks, with the condition for each. Put the metric first, then ", from", ", to" or ", if": `core/metric.js` reads the part before it. |
 | `discovery.ideal_path` | List of `{to, q, hits}`: a short question path that finds every critical fact. |
 | `discovery.par_questions` | Equals the number of steps in `ideal_path` (checked by the build). The path finds every critical fact. |
 | `discovery.common_misses` | Where players usually go wrong in discovery for this scenario. |

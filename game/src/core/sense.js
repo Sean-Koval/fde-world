@@ -63,7 +63,7 @@ const REAL_RUN = /(tch|sch|ght|str|scr|spr|spl|thr|chr|phr|shr|nth|rst|nds|nts|m
 export function mashToken(w) {
   if (/\d/.test(w) || w.length < 3) return false;
   if (JOIN.has(w)) return false;
-  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)$/.test(w);
+  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)$/.test(w);
   if (/(.)\1\1/.test(w)) return true;
   if (/[^aeiouy]{5,}/.test(w.replace(REAL_RUN, 'a'))) return true;
   const seq = w.match(new RegExp(MASHSEQ.source, 'g')) || [];
@@ -109,7 +109,9 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (!raw) return { ok: false, why: 'blank' };
   const ws = tokens(raw), alpha = ws.filter(w => /^[a-z]+$/.test(w)), n = ws.length;
   if (!n) return { ok: false, why: 'blank' };
-  if (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && alpha.every(w => JUNK.has(w) || w.length === 1) && n <= 3)) return { ok: false, why: 'junk' };
+  // A figure with its unit ("$9M", "3d", "2x") is an answer, not a throwaway letter.
+  const figure = /^\W*\d[\d,.]*\s?[kmbdhwx]\b\W*$/i.test(raw);
+  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && alpha.every(w => JUNK.has(w) || w.length === 1) && n <= 3))) return { ok: false, why: 'junk' };
   const mash = alpha.filter(mashToken).length;
   if (alpha.length && mash / alpha.length >= 0.34) return { ok: false, why: 'mash' };
   const lorem = alpha.filter(w => LOREM.has(w)).length;

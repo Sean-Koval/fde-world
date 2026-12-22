@@ -14,6 +14,7 @@ import { pushScore, pushGap } from './scope.js';
 import { badScore, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
 import { cleanRound } from './sense.js';
+import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
   { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
@@ -71,9 +72,12 @@ function weakest(parts) { let w = null; for (const p of parts || []) if (p && (!
 const q4 = v => String(Math.round(v * 4) / 4);
 
 // A guardrail names something that must not get worse: a limit, a level to hold, a number.
-export const GUARD = /^\s*no\b|\bwithout\b|\bnone\b|\d|\b(stays?|holds?|keeps?|kept|remains?|maintain\w*|preserv\w*|protect\w*|no (more|new|higher|lower|worse|increase|rise|drop|fall|change|loss|missed|extra|added)|not (rise|go up|increase|drop|fall|exceed|get worse|worsen|slip|grow|go down)|never|at or (below|above|under|over)|(below|above|under|over|within|less than|more than|at least|at most|no more than|fewer than)\b|unchanged|no worse|zero|caps?|capped|limits?|max(imum)?|min(imum)?|thresholds?|baseline|today|current|flat|steady|stable|without (raising|increasing|lowering|hurting|adding|losing|more)|doesn'?t (rise|grow|drop|fall|increase|get worse|go up|go down)|don'?t (rise|grow|drop|fall|increase|get worse))\b/i;
+export const GUARD = /^\s*no\b|\bwithout\b|\bnone\b|\d|\b(stays?|holds?|keeps?(?! (an eye|working|going|running|track|talking))|kept|remains?|maintain\w*|preserv\w*|protect\w*|no (more|new|higher|lower|worse|increase|rise|drop|fall|change|loss|missed|extra|added)|not (rise|go up|increase|drop|fall|exceed|get worse|worsen|slip|grow|go down)|never|at or (below|above|under|over)|(below|above|under|over(?=\s+\S)(?! time)|within|less than|more than|at least|at most|no more than|fewer than)\b|unchanged|no worse|zero|caps?|capped|limits?|max(imum)?|min(imum)?|thresholds?|baseline|today|current|flat|steady|stable|for a (human|person)|only [^.]{0,40}\b(after|once|if|when)\b|without (raising|increasing|lowering|hurting|adding|losing|more)|doesn'?t (rise|grow|drop|fall|increase|get worse|go up|go down)|don'?t (rise|grow|drop|fall|increase|get worse|leave|leak)|still|same|nobody|no one|(must|should)(n'?t| not)|can'?t|cannot|won'?t|as \w+ as|only \w+ (can|may|approves?|signs?|decides?)|can always)\b/i;
 // A short label ("Compliance", "Clinical quality") still names what to protect.
 export const isGuard = g => !!String(g || '').trim() && (GUARD.test(g) || words(g) <= 4);
+// Says how the metric could be hit without helping anyone: names gaming outright, or describes someone doing it.
+const GAMING = /\bgam(e|es|ed|ing)\b|\bfak(e|es|ed|ing)\b|\bstop(s|ped|ping)? the clock\b|\bon paper\b|\blower\w* the bar\b|\bstop(s|ped|ping)? (record|report|count|log|flag)\w*|\bsplit(s|ting)? (one|a|each|it|them|cases?|jobs?|tickets?|files?)\b|\blooks? perfect\b|\bgood (score|number) by\b|\bcounts? (stays?|looks?) (low|good)\b|\bcounts? as (done|finished|resolved|closed|handled)\b|\bsit(s|ting)? on\b|\bempty (repl|answ|messag|email|note)\w*|cheat|loophole|too early|answers nothing|all set|\blooks? (quick|good|better|great|fine|fixed|fast|faster|done|complete)\b|inflat|without (reading|checking|looking|fixing|helping)|rubber.?stamp|cherry.?pick|\b(hit|meet|reach|beat|juice|improve|lower|raise|boost|game|make|move|flatter) (it|this|that|(the|our|their|your) (number|metric|target|average|median|share|rate|score|goal|stats?|clock|kpi))\b|\b(could|might|would|may|can|if|people|someone|staff|they|teams?|we|you) (\w+ ){0,3}(clos(e|es|ing)|marks?|marking|split(s|ting)?|skip(s|ping)?|reject(s|ing)?|hid(e|es|ing)|cherry|re-?class\w*|re-?label\w*|re-?cod\w*|park(s|ing)?|dump(s|ing)?|push(es|ing)? (off|out)|stop(s|ping)? (report|count|log|send|flag)\w*|leav(e|es|ing) (the |out )?(hard|tough|tricky|messy|big|old)\w*|rush(es|ing)?|pad(s|ding)?|back-?dat\w*|count(s|ing)? (a|an|the|it|any|every|only|auto)|told (it|they|that))\b/i;
+export const saysGaming = p => GAMING.test([p.assume, p.g1, p.g2].map(x => x || '').join('. '));
 // What a card that said nothing gets told, by what the sense check saw (sense.js).
 const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text about something else', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
 export function senseGap(R, k) {
@@ -104,12 +108,12 @@ export function score(sc, R0, opts = {}) {
   const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
   gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
-  const p = R.problem, pt = [p.problem, p.metric].join(' ');
+  const p = R.problem;
   const notSol = !String(p.problem || '').trim() ? 1 : R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
   const hasNum = s => /\d/.test(s || '');
-  const met = !pt.trim() ? 1 : test(ck.metric_bad_re, pt) ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (hasNum(p.base) && hasNum(p.target) ? 4 : 3) : 2;
+  const met = metricScore(sc, p).score;
   const gcount = [p.g1, p.g2].filter(isGuard).length;
-  const gaming = /gam(e|ed|ing)|cheat|loophole|too early|answers nothing|all set|look(s)? (quick|good)|inflat|without reading|rubber.?stamp/i.test((p.assume || '') + ' ' + (p.g1 || '') + ' ' + (p.g2 || ''));
+  const gaming = saysGaming(p);
   const guard = clamp(1 + gcount + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
   const misOk = !mis || (mis.kw || []).some(k => lc([p.assume, p.outs, p.problem].join(' ')).includes(lc(k).trim())) || (mis && covers(mis.text, [p.assume, p.outs].join(' ')));

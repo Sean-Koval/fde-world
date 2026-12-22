@@ -12,7 +12,8 @@ import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
 import { badScore, isAccess } from './badnews.js';
 import { cleanRound } from './sense.js';
-import { isGuard } from './scoring.js';
+import { isGuard, saysGaming } from './scoring.js';
+import { metricScore } from './metric.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -150,12 +151,12 @@ const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associ
 
 /* ---------- cards ---------- */
 function problemCheck(sc, R) {
-  const p = R.problem || {}, ck = sc.checks, pt = [p.problem, p.metric].join(' ');
-  const metricBad = test(ck.metric_bad_re, pt) || !(p.metric || '').trim();
+  const p = R.problem || {}, ms = metricScore(sc, p);
+  const metricBad = ms.kind === 'tool' || !(p.metric || '').trim();
   const nums = hasNum(p.base) && hasNum(p.target);
-  const met = metricBad ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (nums ? 4 : 3) : (nums ? 2.5 : 2);
+  const met = metricBad ? 1 : ms.kind === 'good' ? ms.score : (nums ? 2.5 : 2);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
-  const gaming = /gam(e|ed|ing)|cheat|loophole|inflat|rubber.?stamp|look(s)? (quick|good)/i.test([p.assume, p.g1, p.g2].join(' '));
+  const gaming = saysGaming(p);
   const guard = Math.min(4, 1 + gcount + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
   const misOk = !mis || (mis.kw || []).some(k => [p.assume, p.outs, p.problem].join(' ').toLowerCase().includes(String(k).toLowerCase().trim())) || covers(mis.text, [p.assume, p.outs].join(' '));
