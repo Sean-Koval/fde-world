@@ -99,8 +99,8 @@ export function litWindows(z, key, left, top, rects, { col = 0xffd58a, depth = N
     const X = left + x / 2, Y = top + y / 2, W = w / 2, H = h / 2;
     g.fillStyle(col, 1).fillRect(X, Y, W, H); g.fillStyle(0xfff0c4, 1).fillRect(X, Y, W, H * 0.45); g.fillStyle(0xb9853e, 0.75).fillRect(X + W / 2 - 0.5, Y, 1, H).fillRect(X, Y + H / 2 - 0.5, W, 1);
   });
-  const glow = z.add.graphics().setDepth(depth).setBlendMode('ADD'); glow.fillStyle(0xffb85c, 0.12);
-  rects.forEach(([x, y, w, h], i) => { if (skip && H3(i * 7, rects.length) % skip === 0) return; for (const r of [2, 4, 7]) glow.fillRect(left + x / 2 - r, top + y / 2 - r, w / 2 + 2 * r, h / 2 + 2 * r); });
+  const glow = z.add.graphics().setDepth(depth).setBlendMode('ADD'); glow.fillStyle(0xffb85c, 0.09);
+  rects.forEach(([x, y, w, h], i) => { if (skip && H3(i * 7, rects.length) % skip === 0) return; const small = Math.min(w, h) < 12; for (const r of small ? [1, 2, 3, 4.5] : [1.5, 3, 5, 7]) glow.fillRoundedRect(left + x / 2 - r, top + y / 2 - r, w / 2 + 2 * r, h / 2 + 2 * r, Math.min(r + 1, h / 4 + r, w / 4 + r)); });
   nightLights(z).push({ o: g, a }, { o: glow, a: 1 }); return [g, glow];
 }
 export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }

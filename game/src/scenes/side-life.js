@@ -55,7 +55,7 @@ export function seaFx(z, { rects, shore, calm = 1, reflect = [] }) {
   };
   const shine = () => {                                   // broken gold ladders under the lamps, sliding with the swell
     lights.clear(); const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.25) / 0.3)); if (!k) return;
-    reflect.forEach(([x, y, col], n) => { for (let i = 0; i < 13; i++) { const s = Math.sin(t * 2.1 + i * 1.3 + n * 2), w = (3 + 7 * Math.sin((i + 1) / 14 * Math.PI)) * (0.55 + 0.45 * s); if (w < 1) continue; lights.fillStyle(col, 0.5 * k * (1 - i / 15)).fillRect(x - w / 2 + Math.sin(t * 1.4 + i) * 2, y + i * 3.2, w, 1); } });
+    reflect.forEach(([x, y, col, rungs = 13], n) => { for (let i = 0; i < rungs; i++) { const s = Math.sin(t * 2.1 + i * 1.3 + n * 2), w = (3 + 7 * Math.sin((i + 1) / 14 * Math.PI)) * (0.55 + 0.45 * s); if (w < 1) continue; lights.fillStyle(col, 0.5 * k * (1 - i / 15)).fillRect(x - w / 2 + Math.sin(t * 1.4 + i) * 2, y + i * 3.2, w, 1); } });
   };
   const set = () => { for (const [a, b] of sheets) { a.tilePositionX = a.hx + t * 5 * calm; a.tilePositionY = a.hy + t * 3.4 * calm; b.tilePositionX = b.hx - t * 9 * calm + Math.sin(t * 0.6) * 5; b.tilePositionY = b.hy + t * 5.5 * calm; b.setAlpha(0.72 + 0.2 * Math.sin(t * 0.7)); } };
   set(); draw(); shine();

@@ -265,8 +265,8 @@ function drawLine(z) {
 
 /* ---------- the water and what floats on it ---------- */
 function drawWater(z) {
-  const near = docksProps(), lamps = near.filter(p => p.name === 'lamp' && p.ty >= 13).map(p => [p.x, (p.ty + 3) * T + 4, 0xffc87a]);
-  z.sea = seaFx(z, { reflect: [...lamps, [31 * T, 19.4 * T, 0xffe2a8], [18.4 * T, 27.2 * T, 0xff7a5c], [33.4 * T, 20.6 * T, 0xffd58a], [35 * T, 20.6 * T, 0xffd58a]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
+  const near = docksProps(), lamps = near.filter(p => p.name === 'lamp' && p.ty >= 13).map(p => { let y = p.ty; while (y < ZH - 1 && !['water', 'bridge'].includes(DOCKS_TERRAIN.kind[y][p.tx])) y++; return [p.x, y * T + 6, 0xffc87a, y - p.ty]; }).filter(l => l[3] < 5).map(l => [l[0], l[1], l[2], l[0] > SHIP.left ? 5 : 12]);          // short beside the ship: no light on its side
+  z.sea = seaFx(z, { reflect: [...lamps, [33.2 * T, 18.6 * T, 0xffe2a8, 4], [18.4 * T, 27.2 * T, 0xff7a5c]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
   const bob = (o, d, dur, ang = 0) => { if (!world.reducedMotion) z.tweens.add({ targets: o, y: `+=${d}`, ...(ang ? { angle: { from: -ang, to: ang } } : {}), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; };
   const float = (key, x, y, opt = {}) => { z.add.graphics().setDepth(-6).fillStyle(0x0a1c38, 0.28).fillEllipse(x + 1, y - 1, (opt.w || 30) * 1.02, 6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
   const boat = float(art.rowboatTex(z, 0), 11.6 * T, 21.3 * T, { w: 34, ang: 1.5 }); float(art.rowboatTex(z, 1), 18.9 * T, 23.6 * T, { w: 30, dur: 1900, ang: 1.5, flip: true }); float(art.rowboatTex(z, 2), 12 * T - 4, 17.5 * T, { w: 30, dur: 2100, ang: 1.2 });
