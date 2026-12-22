@@ -59,6 +59,8 @@ export async function loadPeople() {
 }
 export function specFor(sc, id, role, exec) {
   const m = People.mod; if (!m) return null;
+  // Sam is one person: the same face at every company, on the portrait and in the room (Office.js uses this look too)
+  if (id === 'sam_fde') { try { return m.lookFor('sam', 'senior FDE'); } catch (e) { return null; } }
   try { if (id === 'me') return playerSpec(m.PLAYER_SPEC); return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
 }
 const PAL = ['#c0504d', '#4f81bd', '#9bbb59', '#8064a2', '#4bacc6', '#f79646', '#2c8c7c', '#b5651d'];
