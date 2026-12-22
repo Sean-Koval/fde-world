@@ -27,7 +27,15 @@ Her people are drowning, reading invoices is a fair job for a model, and the big
 4. **What breaks first?** A code that was right last year and isn't now. The monthly blind re-check finds it, slowly, so the notices and the schedule have to be matched every night. Proposals can be switched off and the team codes by hand as today.
 5. **Second good design?** Yes. A bounded step that searches public rulings with read-only tools scores the same as a fixed workflow.
 
+## The strongest objections, and the answers
+
+- **"Your model writes the email faster. My importer still answers on Thursday."** This one nearly won. 2.3 of the 4.6 days are spent waiting for a reply, so a quicker draft alone can't reach 2 days. Mei-Lin now says what the rest is: a line sits a day before anybody opens it, and half the time the first answer is no use and they ask again. Asking the same morning, with the choices spelled out (steel or aluminum, part or tool), removes the first and most of the second.
+- **"Published models get about 40% right at 10 digits, so your proposals are a chore to correct."** True, and the exit rule no longer asks a model for 4.1%. It tests the codes brokers approve with the tool in view. If proposals don't save a broker any time, they go and the questions stay. That still leaves the chasing (52% of the hours) and the retyping (26%).
+- **"5.4% against 4.1% is close to a tie."** It is (the interval starts at 4.3%). But 4.1% is the team's rate on all new parts and these were the lines the model was surest of. A tie on the easy ones is a loss, and a broker has to approve new codes anyway.
+
 ## What changed and why
+
+- **Second read, Dec 22.** F1's follow-up, the exit rule and the ship rule, as above. Desmond (shy, literal) and Rafael (formal, conscientious) talk plainly. Gwen and Mei-Lin have fewer jokes.
 
 - **Volumes.** 36% new lines meant 57,600 a month, or about 900 approvals a day for each broker, and more coding hours than the team has. Now 4,000 new lines a month: 4,000 at 6 minutes is 400 hours, which is the 22% in the time study (11 people, about 1,760 hours). One new line holds the whole entry, which explains the waiting.
 - **T1 is now the filing history.** The transmit-and-pay login moved to Desmond's vaguer answer and his aside, the misleading footer to F4. Both stay in the safety controls.

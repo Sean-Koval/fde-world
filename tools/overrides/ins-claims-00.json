@@ -71,7 +71,12 @@
     "claimants email",
     "new claims in there",
     "hear back",
-    "wait to hear"
+    "wait to hear",
+    "what's going on with their",
+    "nobody has opened",
+    "all that mail",
+    "human see it",
+    "would a human"
    ],
    "hint_q": "Walk me through yesterday's inbox. What were most of the emails about?",
    "partial": {
@@ -96,7 +101,11 @@
      "same person",
      "second email",
      "third email",
-     "more than once"
+     "more than once",
+     "same folks",
+     "keep writing",
+     "asking twice",
+     "answering the first"
     ]
    }
   },
@@ -122,7 +131,14 @@
     "legally pay",
     "dollar limit",
     "without approval",
-    "state to state"
+    "state to state",
+    "signature",
+    "$900",
+    "legal limit",
+    "which state",
+    "anybody mind",
+    "skip a human",
+    "without a human"
    ],
    "hint_q": "Which rules decide who can approve a claim payment, and do they differ by state?",
    "partial": {
@@ -153,7 +169,10 @@
      "how fast",
      "how quickly",
      "examiners look",
-     "examiner look"
+     "examiner look",
+     "a clock on",
+     "inspect you",
+     "those three"
     ]
    }
   },
@@ -183,7 +202,11 @@
     "your time",
     "boring",
     "re-key",
-    "rekey"
+    "rekey",
+    "copy and paste",
+    "what you signed up for",
+    "eats your day",
+    "one chore"
    ],
    "hint_q": "What does a normal day look like for you, hour by hour?",
    "partial": {
@@ -208,7 +231,10 @@
      "still needs a person",
      "still need a person",
      "need a human",
-     "errors"
+     "errors",
+     "copy across",
+     "pasted in",
+     "wrong number"
     ]
    }
   },
@@ -232,7 +258,11 @@
     "records of",
     "old data",
     "test against",
-    "structured"
+    "structured",
+    "old cases",
+    "crooks",
+    "practice on",
+    "what was recorded"
    ],
    "hint_q": "What do you keep on past claims and their outcomes?",
    "partial": {
@@ -271,7 +301,12 @@
     "savings number",
     "cost you to handle",
     "to handle a claim",
-    "savings worked out"
+    "savings worked out",
+    "sums on",
+    "touched a small",
+    "that number come from",
+    "the number come from",
+    "promise the cfo"
    ],
    "hint_q": "How did you estimate where the savings would come from?",
    "partial": {
@@ -299,7 +334,10 @@
      "checked",
      "dana agree",
      "anyone check",
-     "come from"
+     "come from",
+     "sixty",
+     "run it past",
+     "just payments"
     ]
    }
   },
@@ -334,7 +372,14 @@
     "trick",
     "the api ",
     "can email",
-    "system open"
+    "system open",
+    "that login",
+    "stranger",
+    "read only",
+    "read-only",
+    "where the money goes",
+    "call that pays",
+    "one login"
    ],
    "hint_q": "What can the claims API do, and under which permissions?",
    "partial": {
@@ -362,7 +407,10 @@
      "been hacked",
      "scam",
      "ever tried",
-     "fooled"
+     "fooled",
+     "a crook",
+     "who spotted",
+     "swap the account"
     ]
    }
   }

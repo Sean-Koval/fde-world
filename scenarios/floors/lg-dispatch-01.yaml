@@ -79,7 +79,7 @@ looks:
     data:
       head: "Words to avoid when writing to customers"
       text: "Sorry. Our fault. We damaged. Make it right. Under the glass someone has added a yellow slip: Forwarded to customer in error, 9:12 AM."
-    remark: The frame is nicer than the memo.
+    remark: A whole list of ways to say it was us.
     note: Claims sent staff a list of words not to use with customers, all of them ways of accepting fault.
   - id: gate_code
     at: ticket_print
@@ -105,7 +105,7 @@ looks:
         - { head: "Wednesday: Where is my dishwasher?", lines: ["Stapled: driver's scan, Monday 8:20 AM", "Needs appointment"], stamp: WE KNEW }
         - { head: "Friday: Is my order lost??", lines: ["Stapled: driver's scan, Wednesday 1:05 PM", "Closed, gate locked"], stamp: WE KNEW }
         - { head: "Friday: Third time asking", lines: ["Stapled: nothing", "No scan on this one"], stamp: "" }
-    remark: She staples hard.
+    remark: Somebody went through these one by one.
     note: In Brenda's folder, two of three complaint letters have a driver's scan stapled to them from two days before the customer wrote.
   - id: tail_lights
     at: kasia
@@ -123,14 +123,14 @@ looks:
 staff:
   - { id: kasia, name: Kasia Wren, role: Exceptions clerk, look: tail_lights, lines: ["Sit, if you don't mind watching somebody listen to a phone ring.", "I know which ones I could save. I'm supposed to do them in order.", "Marcus is fair. He just grew up on a dock."] }
   - { id: theo, name: Theo Banerjee, role: Exceptions clerk, lines: ["CNEE is the consignee. SHPR's the shipper. OS&D is over, short and damaged. That's us.", "Half this job is knowing who picks up the phone at lunch."] }
-  - { id: lorraine, name: Lorraine Stubbs, role: Customer service rep, lines: ["I said sorry to a man for six minutes this morning. I still don't know what for.", "If somebody told me at noon, I could tell them at noon.", "Ask Brenda to read you one. You won't be able to stop her."] }
+  - { id: lorraine, name: Lorraine Stubbs, role: Customer service rep, lines: ["I was on the phone with one man for six minutes this morning. I had nothing to tell him.", "If somebody told me at noon, I could tell them at noon.", "Ask Brenda to read you one. You won't be able to stop her."] }
   - { id: naldo, name: Naldo Fitch, role: City driver, lines: ["I picked OTHER because it's at the top. My gloves are wet.", "I type it all out. I figure somebody reads it."] }
-  - { id: ines, name: Ines Oduya, role: Claims examiner, lines: ["Yolanda makes me read my emails out loud before I send them.", "A photo beats an adjective. Bring me photos."] }
+  - { id: ines, name: Ines Oduya, role: Claims examiner, lines: ["Yolanda makes me read my emails out loud before I send them.", "Photos help the most. Half the files don't have one."] }
 back:
   brenda: Quick, before the phone goes. What did they tell you down there?
   marcus: You're back. You get a donut or did you bring one?
-  yolanda: Do come in. I've thought of a better word since you left.
-  pete: Hey. I left your drawing up. I may have added a dragon.
+  yolanda: Come in. Did something come up about the wording?
+  pete: Hi again. I checked what I told you earlier, and it was right.
 overheard:
   - "No sir, it is not lost. It's in a building. We're discussing which building."
   - "Who types LOL on a damage report?"

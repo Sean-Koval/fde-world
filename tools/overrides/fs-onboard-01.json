@@ -61,7 +61,12 @@
     "after members upload",
     "arrive broken",
     "take so long",
-    "so long, really"
+    "so long, really",
+    "never finish",
+    "trips people",
+    "get wrong when",
+    "sail straight",
+    "held up"
    ],
    "hint_q": "Where do online applications get stuck between upload and decision?",
    "partial": {
@@ -87,7 +92,10 @@
      "happens to the stalled",
      "stalled ones",
      "ones that stall",
-     "quit"
+     "quit",
+     "new members a month",
+     "try again later",
+     "just disappear"
     ]
    }
   },
@@ -119,7 +127,10 @@
     "make the decision",
     "the law",
     "have to approve",
-    "regulator"
+    "regulator",
+    "let somebody in",
+    "let someone in",
+    "just say yes"
    ],
    "hint_q": "Who makes the customer identification decision today, and can that be automated?",
    "partial": {
@@ -141,7 +152,10 @@
      "notes look",
      "fix the finding",
      "fix that finding",
-     "examiners want"
+     "examiners want",
+     "same thing",
+     "want to read",
+     "bad note"
     ]
    }
   },
@@ -165,7 +179,10 @@
     "emailing members",
     "take your staff",
     "time go",
-    "bad file"
+    "bad file",
+    "writing to people",
+    "how long per",
+    "extra pair of hands"
    ],
    "hint_q": "How many minutes does a reviewer spend on a complete file versus one with a missing document?",
    "partial": {
@@ -191,7 +208,10 @@
      "common missing",
      "same four",
      "most common",
-     "emails to members"
+     "emails to members",
+     "four templates",
+     "over and over",
+     "wrong with the paperwork"
     ]
    }
   },
@@ -219,7 +239,10 @@
     "authentic",
     "who they say they are",
     "checks the ids",
-    "check the ids"
+    "check the ids",
+    "crooks",
+    "touch the id check",
+    "live person"
    ],
    "hint_q": "What tools already check that an ID is real?",
    "partial": {
@@ -254,7 +277,10 @@
     "most applications come",
     "night",
     "apply at",
-    "office hours"
+    "office hours",
+    "on the couch",
+    "anybody awake",
+    "go home"
    ],
    "hint_q": "When during the day do most applications come in?",
    "partial": {
@@ -307,7 +333,11 @@
     "who else can see",
     "outside companies",
     "ids end up",
-    "end up that"
+    "end up that",
+    "does it travel",
+    "send copies",
+    "has the pictures",
+    "contract that covers"
    ],
    "hint_q": "Where do uploaded documents go after a member submits them?",
    "partial": {
@@ -339,7 +369,10 @@
      "upload anything",
      "change what the",
      "steer",
-     "hidden in"
+     "hidden in",
+     "strangest file",
+     "talk the computer",
+     "dodgy"
     ]
    }
   }
@@ -404,14 +437,14 @@
   "metric_bad_re": "approval rate|auto.?approv|(accounts?|applications?) approved|% approved|percent approved"
  },
  "ship": {
-  "prompt": "On the same 200 past applications, today's rules-based check catches the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is wrong on 6. Ship the model check?",
+  "prompt": "On the same 200 past applications, the rules check you built during the vendor review catches the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is wrong on 6. Ship the model check?",
   "options": [
    "Yes. The model catches 8 more missing items, a clear 4-point gain.",
-   "No. The rules already catch 84% and cost almost nothing, so the model is not worth it.",
+   "No. The 6 rules-wins prove the model misses items that the rules catch, so it can never replace them. Keep the rules check alone.",
    "Not on this alone. Only the 20 disagreements matter, and 14 to 6 is within chance (p about 0.12). Run 500 or more and look at the 6 rules-wins."
   ],
   "correct": 2,
-  "answer_4": "Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points). Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding."
+  "answer_4": "Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points). Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding. Members don't have to wait for that. The rules check already finds 84% of missing items, so it can start sending the messages."
  },
  "samples": {
   "problem_weak": {

@@ -163,7 +163,7 @@ hidden:
     - what goes wrong with uploads
     - why members drop off
     design_impact: The problem is document completeness at upload time, not the approval decision. Instant feedback
-      to the member is the first slice. The abandonment number in the follow-up gives the baseline.
+      to the member is what keeps people, whether rules or a model spot the gap, so messages can start on the rules check. The abandonment number in the follow-up gives the baseline.
     partial:
       triggers:
       - how long it takes to open an account
@@ -178,6 +178,10 @@ hidden:
     - How long does a stuck application sit there?
     - So why does it take so long, really?
     - how many of these things arrive broken
+    - Why would somebody start and never finish?
+    - What trips people up on the way to joining?
+    - what do people get wrong when they sign up
+    - If ten people apply today, how many sail straight through?
     follow_up:
       triggers:
       - how many give up
@@ -190,6 +194,9 @@ hidden:
       - Of the ones that stall, how many give up?
       - Do they come back and finish?
       - How many members do we lose that way?
+      - What does that cost you in new members a month?
+      - Do any of them try again later?
+      - so do they just disappear
     say: A teacher sent us her license with glare right across the date, and nobody told her for a week! I had the
       team count after that. It's 41% of applications. Something's missing, or expired, or you just can't read it.
       The typical one sits 6 days.
@@ -220,6 +227,10 @@ hidden:
     - What would the examiners say if a computer opened the account?
     - Who signs off when an account gets opened?
     - did you get in trouble with the regulator
+    - Whose call is it to let somebody in?
+    - Did you make the examiners any promises?
+    - can the computer just say yes
+    - What would have to change before you'd let software open an account?
     follow_up:
       triggers:
       - what the exam finding said
@@ -233,6 +244,9 @@ hidden:
       - What exactly was wrong with the notes?
       - What would a good note look like to them?
       - How do you fix that finding?
+      - Would five reviewers write the same thing?
+      - What do the examiners want to read in the file?
+      - whats a bad note
     say: A trained person decides, and writes down why. The federal rule doesn't say it has to be a person. Our policy
       does. Last year the examiners found our notes on why we accept a document were uneven, so I promised them, in
       writing, a person on every account until they've been back.
@@ -260,6 +274,10 @@ hidden:
     - Where does your team's time go?
     - How much work is a bad file compared with a good one?
     - what are the five of them doing all day
+    - Is most of the job writing to people?
+    - What does each application cost you in wages?
+    - how long per person
+    - Where would you put an extra pair of hands?
     say: A complete file is 12 minutes. A stalled one is 20, and most of that is writing to somebody to say please
       send it again, but nicely. Dev has a whole folder of nice ways.
     follow_up:
@@ -275,6 +293,9 @@ hidden:
       - What do those emails actually say?
       - Is it the same few reasons every time?
       - What do you have to ask people for most?
+      - Could four templates cover nearly all of it?
+      - What do you find yourself typing over and over?
+      - whats usually wrong with the paperwork
   - id: F4
     tier: important
     holder: tom
@@ -299,6 +320,10 @@ hidden:
     - Is anyone checking the person is who they say they are?
     - Do we need to build something to spot fakes?
     - who checks the ids now
+    - How many crooks try to join?
+    - Are we paying somebody to spot forgeries already?
+    - would you want us to touch the id check
+    - How do you know the selfie is a live person?
     say: We have a vendor for that. It checks that the ID is genuine and that the face belongs to somebody alive.
       Fraud is 1.5% of applications. That part works. I'd ask you to leave it alone.
   - id: F5
@@ -323,6 +348,10 @@ hidden:
     - If I apply on a Saturday night, when do I hear from you?
     - What time do members usually do this?
     - does anyone work evenings
+    - When are people sitting on the couch filling this in?
+    - Is anybody awake here when the applications land?
+    - what happens after you all go home
+    - Would more staff during the day help with the ones that come in late?
     say: At night! 55% come in between 6 pm and 8 am. A nurse applied at midnight last week, straight off her shift.
       Nobody's here, so she heard nothing until the next business day. By Friday she'd given up on us.
   traps:
@@ -351,6 +380,10 @@ hidden:
     - Do any outside companies get the pictures?
     - What gets written to the logs?
     - is there anywhere the ids end up that they shouldnt
+    - Follow one license photo for me. Where does it travel?
+    - Does the phone app send copies to anybody?
+    - who else has the pictures
+    - Is there a contract that covers everyone who holds a member's ID?
     say: To our system, and to a second place I'm not proud of. The banking app logs everything a member sends, pictures
       included, with an outside analytics vendor. Their contract doesn't cover ID images or Social Security numbers.
       It's on my list. It has been on my list since June.
@@ -369,6 +402,9 @@ hidden:
       - Has anyone tried to trick the system with a document?
       - What if there are instructions hidden in an upload?
       - Could a doctored pay stub fool it?
+      - What's the strangest file anybody ever uploaded?
+      - Can a picture talk the computer into something?
+      - ever get a dodgy pay stub
   curveball:
     from: tom
     source: Compliance
@@ -1047,8 +1083,8 @@ answer_key:
     ship_rule: Missing-item recall of 90% or more on the 400, wrong-flag rate 5% or less, and no member message
       with a factual error in a 50-message staff check.
   ship_question:
-    prompt: On the same 200 past applications, today's rules-based check catches the missing item on 168 and the
-      model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is
+    prompt: On the same 200 past applications, the rules check you built during the vendor review catches
+      the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is
       wrong on 6. Ship the model check?
     options:
       correct: Not on this alone. Only the 20 disagreements count, and 14 to 6 is within chance (p about 0.12).
@@ -1072,6 +1108,8 @@ answer_key:
     answer_4: Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points).
       Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run
       more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding.
+      Members don't have to wait for that. The rules check already finds 84% of missing items, so it can start sending
+      the messages.
   cost:
     steps:
     - name: document extraction
@@ -1143,3 +1181,5 @@ answer_key:
   - 'Dec 22: The key said regulation forbids automatic approval. The federal identity rule doesn''t say who decides.
     It is now Larchmont''s own policy and a written promise to its examiners. Everything people say moved here from
     the override file.'
+  - 'Dec 22, second read: the ship question said "today''s rules-based check", which no one at Larchmont has. It is now
+    the check built during the vendor review, and the answer says messages can start on it.'

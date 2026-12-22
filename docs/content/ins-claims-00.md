@@ -34,7 +34,17 @@ an adjuster's whole day, and paying small claims is a small part of that day.
    Turning it off puts the email back in the inbox.
 5. **A second good design?** A person with a drafting helper scores 3. Someone still has to open and sort 9,000 emails a week.
 
+## The strongest objections, and the answers
+
+- **"Send everybody an automatic 'we got your email' and the inbox drops by a third."** It's cheap, and it's the first thing a hostile engineer says. People aren't asking whether the email arrived. The macro Dana describes already did this, and people wrote back about that. The key counts an automatic receipt as gaming the metric, and F1 now says why.
+- **"Twelve adjusters clicking send on 3,400 status replies a week is a new job."** 38% of 9,000 is 3,420. At a minute each that's 57 hours a week, about five hours an adjuster, and half of those emails stop coming once the first is answered. It's still why the storm news is a fair push from Tom, and why fixed templates can go out alone later.
+- **"What is it worth, then?"** We can't turn 40% retyping into dollars without the adjusters' cost, and nobody gives one. The key promises hours and days and no savings figure, on purpose.
+
+This is the sample round, so its story stays. Its trap (one key that can also change a payee) is the plain version. Two other companies that had the same one were changed instead.
+
 ## What changed
+
+- Second read, Dec 22: Ana and Wen talk plainly.
 
 - Everything people say now lives in the YAML. The override keeps keywords, checks and samples only.
 - Kappa was written as 0.64. With 85% agreement, 24 wrong replies and 5 of them passed, it works out at 0.55. The verdict was right already and is
