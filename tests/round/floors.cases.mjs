@@ -13,7 +13,12 @@ import { scriptedRef } from '../../game/src/core/referee.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/src/floors/plans');
 const json = f => JSON.parse(readFileSync(path.join(ROOT, 'game/src/data', f), 'utf8'));
 const KINDS = ['screen', 'chart', 'pile', 'binder', 'board', 'notice', 'shadow'], SAYS = ['fact', 'clue', 'counter', 'color'];
-export async function loadPlans() { for (const f of readdirSync(DIR)) { const m = await import(pathToFileURL(path.join(DIR, f)).href); PLANS[m.default.id] = m.default; } return PLANS; }
+const SETS = path.join(ROOT, 'game/src/art/hd/sets');
+export async function loadPlans(only) {
+  for (const f of readdirSync(SETS)) if (f !== 'index.js') try { await import(pathToFileURL(path.join(SETS, f)).href); } catch (e) { if (!only) throw e; console.log(`(${f} does not load: ${e.message})`); }
+  for (const f of readdirSync(DIR)) try { const m = await import(pathToFileURL(path.join(DIR, f)).href), id = m.default.id; if (!only || only.includes(id) || id === 'fs-onboard-01') PLANS[id] = m.default; } catch (e) { if (!only) throw e; console.log(`(${f} does not load: ${e.message})`); }
+  return PLANS;
+}
 export const scenarios = () => { const s = json('scenarios.json'), l = Array.isArray(s) ? s : Object.values(s.scenarios || s), f = json('floors.json'); return l.map(x => ({ ...x, floor: f[x.id] || null })); };
 const words = t => String(t).toLowerCase().replace(/[^a-z0-9%$. ]+/g, ' ').replace(/\.(\s|$)/g, ' ').split(/\s+/).filter(Boolean);
 export const strings = o => typeof o === 'string' ? [o] : typeof o === 'number' ? [String(o)] : Array.isArray(o) ? o.flatMap(strings) : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : [];
@@ -27,6 +32,8 @@ export function planProblems(id, plan, sc) {
   plan.map.forEach((r, i) => { if (r.length !== w) say(`map row ${i} is ${r.length} wide, not ${w}`); }); if (bad.length) return bad;
   for (const [n] of plan.items || []) if (!PIECES[n]) say(`no furniture called ${n}`); for (const [n] of plan.walls || []) if (!MOUNTS[n]) say(`no wall piece called ${n}`);
   for (const [k, r] of Object.entries(plan.rooms)) { if (!FLOORS[r.floor]) say(`room ${k}: no floor ${r.floor}`); if (!WALLS[r.wall]) say(`room ${k}: no wall ${r.wall}`); if (!r.name) say(`room ${k} has no name`); }
+  // weather belongs in outside walls; between two rooms it's a pane of glass
+  for (const [n, x, y] of plan.walls || []) if (/^window/.test(n)) { const up = (plan.map[y - 1] || '')[Math.floor(x + 0.5)] || ' ', here = (plan.map[y] || '')[Math.floor(x + 0.5)]; if (up !== ' ') say(`${n} at ${x}, ${y} hangs between two rooms (use glass)`); if (here !== '#') say(`${n} at ${x}, ${y} isn't on a wall`); }
   if (bad.length) return bad;
   try { f = floorOf(id, plan); } catch (e) { say('does not parse: ' + e.message); return bad; }
   const g = f.g, okAt = (x, y) => { const c = f.nav.nearestWalkable(Math.floor(x / 8), Math.floor(y / 8), 2); return !!c && !!f.ok[f.nav.idx(...c)]; };

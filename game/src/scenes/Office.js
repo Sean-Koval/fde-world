@@ -14,6 +14,7 @@ import { floorOf, planFor, standFor } from '../floors/index.js';
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
 import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, MARGIN } from '../art/hd/bake.js';
 import { PIECES } from '../art/hd/furniture.js';
+import '../art/hd/sets/index.js';
 import { floorData } from '../core/floor.js';
 import { getScenario } from '../core/scenarios.js';
 import { listCompanies } from '../core/progress.js';
