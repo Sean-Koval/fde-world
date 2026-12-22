@@ -7,7 +7,8 @@
 //     k 'sys'   a system or store of theirs  k 'step' something happens here
 //     step only: who 'rules' | 'model' | 'person' | null (null until the player says), fail (what happens when it breaks)
 //     model only: size 'small' | 'mid' | 'large' | null, loop true (it picks its own next look-up) with max (step limit),
-//                 calls (a month), tin, tout (tokens in and out per call)
+//                 calls (a month), tin, tout (tokens in and out per call), same (of tin, how many are the same every call,
+//                 so cached), batch (nobody waits, half price)
 //   edge: { id, a, b, v, l, f }     a and b are node ids; v 'reads' | 'writes' only when b is a system (null until the
 //     player says); l the arrow's words ("if something is missing"); f true: the way out when a fails
 export const BW = 1080, BH = 620, NW = 164, NH = 66;
@@ -27,7 +28,7 @@ export function cleanBoard(b) {
     const n = { id: String(q.id).slice(0, 12), k: q.k, t: str(q.t), x: +q.x || 0, y: +q.y || 0 }; ids.add(n.id);
     if (q.k === 'step') {
       n.who = WHOS[q.who] ? q.who : null; n.fail = str(q.fail);
-      if (n.who === 'model') { n.size = PRICE[q.size] ? q.size : null; n.loop = !!q.loop; n.max = num(q.max); n.calls = num(q.calls); n.tin = num(q.tin); n.tout = num(q.tout); }
+      if (n.who === 'model') { n.size = PRICE[q.size] ? q.size : null; n.loop = !!q.loop; n.max = num(q.max); n.calls = num(q.calls); n.tin = num(q.tin); n.tout = num(q.tout); n.same = num(q.same); n.batch = !!q.batch; }
     }
     out.nodes.push(n);
   }
@@ -48,12 +49,12 @@ export const drawn = b => !!b && Array.isArray(b.nodes) && b.nodes.length > 0;
 export function addNode(b, k, p = {}) {
   if (b.nodes.length >= MAX_NODES || !KINDS[k]) return null;
   const n = { id: 'n' + b.n++, k, t: '', ...freeSpot(b, p.after), ...(k === 'step' ? { who: null, fail: '' } : {}), ...p }; delete n.after;
-  if (n.k === 'step' && n.who === 'model') Object.assign(n, { size: null, loop: false, max: null, calls: null, tin: null, tout: null, ...n });
+  if (n.k === 'step' && n.who === 'model') Object.assign(n, { size: null, loop: false, max: null, calls: null, tin: null, tout: null, same: null, batch: false, ...n });
   b.nodes.push(n); return n;
 }
 export function setWho(n, who) {
   if (!n || n.k !== 'step' || !WHOS[who]) return; n.who = who;
-  if (who === 'model') for (const [k, v] of Object.entries({ size: null, loop: false, max: null, calls: null, tin: null, tout: null })) if (n[k] === undefined) n[k] = v;
+  if (who === 'model') for (const [k, v] of Object.entries({ size: null, loop: false, max: null, calls: null, tin: null, tout: null, same: null, batch: false })) if (n[k] === undefined) n[k] = v;
 }
 export function addEdge(b, a, c, p = {}) {
   const A = nodeOf(b, a), B = nodeOf(b, c); if (!A || !B || a === c || A.k === 'out') return null;
@@ -127,7 +128,10 @@ export function shapeName(b) {
 }
 // Dollars a month from the player's own numbers; null until a model step has all of them.
 export function costOf(b) {
-  const m = steps(b, 'model'), rows = m.map(n => ({ id: n.id, t: n.t, usd: n.size && n.calls && n.tin && n.tout ? n.calls * (n.tin * PRICE[n.size][0] + n.tout * PRICE[n.size][1]) / 1e6 : null, inUsd: n.size && n.calls && n.tin ? n.calls * n.tin * PRICE[n.size][0] / 1e6 : null }));
+  const rows = steps(b, 'model').map(n => {
+    const p = n.size && PRICE[n.size], same = Math.min(n.same || 0, n.tin || 0), cut = n.batch ? 0.5 : 1; if (!p || !n.calls || !n.tin || !n.tout) return { id: n.id, t: n.t, usd: null, inUsd: null };
+    const inUsd = n.calls * ((n.tin - same) + same * 0.1) * p[0] / 1e6 * cut; return { id: n.id, t: n.t, inUsd, usd: inUsd + n.calls * n.tout * p[1] / 1e6 * cut };
+  });
   const ready = rows.filter(r => r.usd !== null), total = ready.reduce((s, r) => s + r.usd, 0);
   return { rows, total: ready.length ? total : null, missing: rows.length - ready.length, top: ready.slice().sort((p, r) => r.usd - p.usd)[0] || null, inShare: total ? ready.reduce((s, r) => s + r.inUsd, 0) / total : 0 };
 }
@@ -148,7 +152,7 @@ export function boardText(b) {
     const use = b.edges.filter(e => e.b === s.id && e.v); if (!use.length) { tools.push(end(s.t)); continue; }
     for (const v of ['reads', 'writes']) { const by = use.filter(e => e.v === v).map(e => nodeOf(b, e.a).t).filter(Boolean); if (by.length) tools.push(`${s.t.trim()} (${v === 'reads' ? 'read' : 'write'}): ${end(by.join(', '))}`); }
   }
-  const c = costOf(b), cost = c.total !== null ? `About ${usd(c.total)} a month: ` + end(c.rows.filter(r => r.usd !== null).map(r => { const n = nodeOf(b, r.id); return `${(n.t || 'model step').trim()}, ${n.calls.toLocaleString('en-US')} calls of ${n.tin} tokens in and ${n.tout} out on a ${n.size} model, ${usd(r.usd)}`; }).join('; ')) : '';
+  const c = costOf(b), cost = c.total !== null ? `About ${usd(c.total)} a month: ` + end(c.rows.filter(r => r.usd !== null).map(r => { const n = nodeOf(b, r.id); return `${(n.t || 'model step').trim()}, ${n.calls.toLocaleString('en-US')} calls of ${n.tin} tokens in${n.same ? ` (${n.same} the same every time, cached)` : ''} and ${n.tout} out on a ${n.size} model${n.batch ? ', in batches at half price' : ''}, ${usd(r.usd)}`; }).join('; ')) : '';
   return { flow: flow.join(' '), tools: tools.join(' '), safety: b.never.filter(t => t.trim()).map(t => end('Never: ' + t.trim())).join(' '), cost, shape: shapeName(b) };
 }
 // Everything written on or beside the pieces, for a case that asks whether anything does a job.

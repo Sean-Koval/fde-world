@@ -148,9 +148,9 @@ board:
     - {id: a, k: in, t: Inspector files a finding with notes and photos}
     - {id: b, k: step, who: rules, t: "Keep tree findings out of the queue, and map each firm's codes to one list"}
     - {id: v, k: out, t: Vegetation program gets the tree work}
-    - {id: c, k: step, who: model, size: small, t: Check each photo is readable and shows the right pole, fail: "Mark the photo unchecked and leave the finding in the queue", calls: 10000, tin: 850, tout: 15}   # overnight batch at half price and cached standard, written as full-price tokens
+    - {id: c, k: step, who: model, size: small, t: Check each photo is readable and shows the right pole, fail: "Mark the photo unchecked and leave the finding in the queue", calls: 10000, tin: 1700, tout: 30, batch: true}
     - {id: r, k: out, t: "Ask the inspector for a new photo, and the finding keeps its place"}
-    - {id: d, k: step, who: model, size: mid, t: "Read notes and photos against the written standard, suggest a priority and quote the evidence", fail: "Keep the inspector's priority and mark the finding as not yet read", calls: 2000, tin: 4750, tout: 125}
+    - {id: d, k: step, who: model, size: mid, t: "Read notes and photos against the written standard, suggest a priority and quote the evidence", fail: "Keep the inspector's priority and mark the finding as not yet read", calls: 2000, tin: 14000, tout: 250, same: 5000, batch: true}
     - {id: e, k: step, who: rules, t: "Order the engineers' queue: fire district and wind-prone damage first, nothing waits past 30 days"}
     - {id: p, k: step, who: rules, t: Page the on-call engineer with the photos and the quote}
     - {id: f, k: step, who: person, t: Engineer sets every priority and creates the work order}

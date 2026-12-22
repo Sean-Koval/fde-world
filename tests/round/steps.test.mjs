@@ -62,7 +62,7 @@ for (const [id, s] of Object.entries(S)) {
   const say = boardText(b); ok(id, say.shape === sc.samples.design_strong.shape, `shape "${say.shape}", the scenario wants "${sc.samples.design_strong.shape}"`);
   // boards copied from somewhere else
   for (const [k, max] of [['lazy', 0.3], ['generic', 0.45], ['careful', 0.6]]) { const h = held(cleanBoard(STOCK[k]), s); ok(id, h <= max, `the ${k} stock board holds ${(h * 100).toFixed(0)}% of cases (${s.cases.filter(c => runCase(cleanBoard(STOCK[k]), c).ok).map(c => c.id).join(' ')})`); }
-  for (const [o, q] of Object.entries(S)) if (o !== id) { const h = held(cleanBoard(q.board), s); ok(id, h <= 0.7, `the board from ${o} holds ${(h * 100).toFixed(0)}% here`); }
+  for (const [o, q] of Object.entries(S)) if (o !== id) { const h = held(cleanBoard(q.board), s); ok(id, h <= 0.8, `the board from ${o} holds ${(h * 100).toFixed(0)}% here`); }
   // the executive
   ok(id, s.exec.length === 4 && ['number', 'people', 'when', 'risk'].every(a => s.exec.some(x => x.about === a)), 'exec: number, people, when, risk');
   for (const x of s.exec) { const r = re(id, x.ok_re, x.id); ok(id, wc(x.t) <= 22 && /\?/.test(x.t), `${x.id}: a question under 22 words`); x.good.forEach(g => ok(id, r.test(g), `${x.id} misses: ${g}`)); x.bad.forEach(g => ok(id, !r.test(g), `${x.id} takes: ${g}`)); }

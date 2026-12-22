@@ -148,7 +148,7 @@ board:
     - {id: a, k: in, t: Student asks about next term}
     - {id: b, k: step, who: rules, t: College login opens only that student's own record}
     - {id: c, k: step, who: rules, t: "Build a next-term plan from the degree audit: prerequisites, terms offered, program and aid fit"}
-    - {id: d, k: step, who: model, size: mid, t: "Explain the plan, citing the audit and the agreement's term, or write the advisor a summary", fail: "Show the plan the code built with a plain note, and offer an advisor", calls: 90000, tin: 3600, tout: 350}   # tin counts cached tokens at the price sheet's 10%
+    - {id: d, k: step, who: model, size: mid, t: "Explain the plan, citing the audit and the agreement's term, or write the advisor a summary", fail: "Show the plan the code built with a plain note, and offer an advisor", calls: 90000, tin: 9000, tout: 350, same: 6000}
     - {id: e, k: step, who: rules, t: Save the plan with its sources. Mark it provisional if its agreement is being rewritten}
     - {id: f, k: out, t: Student gets the plan and registers for classes themselves}
     - {id: h, k: step, who: person, t: "Advisor answers transfer, aid, major-change and waiver questions, riskiest first"}

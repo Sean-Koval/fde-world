@@ -147,7 +147,7 @@ board:
     - {id: e, k: step, who: model, size: small, t: "Screen every message for hazards and medical needs first, then sort the rest", fail: "Keyword rules take over, and anything unclear goes to a rep", calls: 30000, tin: 400, tout: 20}
     - {id: f, k: step, who: person, t: Dispatcher takes the hazard within 2 minutes}
     - {id: g, k: step, who: person, t: Named reps call members on the medical-needs list within the hour}
-    - {id: h, k: step, who: model, size: mid, t: "Answer bills, spoiled food and generators from approved answers", fail: "A rep calls the member back", calls: 6000, tin: 750, tout: 200}   # tin counts cached tokens at the price sheet's 10%
+    - {id: h, k: step, who: model, size: mid, t: "Answer bills, spoiled food and generators from approved answers", fail: "A rep calls the member back", calls: 6000, tin: 3000, tout: 200, same: 2500}
     - {id: i, k: step, who: rules, t: "Look up the member's outage, and block any time that isn't the official estimate"}
     - {id: j, k: out, t: Member gets a reply}
     - {id: s1, k: sys, t: Outage system with Wade's official estimate}

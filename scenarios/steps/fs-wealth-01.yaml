@@ -146,7 +146,7 @@ board:
     - {id: c, k: step, who: model, size: mid, t: "List what was promised and draft the follow-up email", fail: "Tell the advisor there is no draft, and they write it as they do today", calls: 9000, tin: 12000, tout: 700}
     - {id: d, k: step, who: person, t: Advisor edits the email and confirms the promises}
     - {id: e, k: step, who: rules, t: "Small service that holds the CRM key and can only create advisor tasks"}
-    - {id: f, k: step, who: rules, t: Is it one of compliance's fixed templates with nothing added?}
+    - {id: f, k: step, who: rules, t: "Is it one of compliance's fixed templates with nothing added?"}
     - {id: g, k: step, who: model, size: small, t: "Flag promissory or unbalanced wording, next to compliance's banned phrase list", fail: "Email joins the compliance queue marked as not pre-checked", calls: 9000, tin: 1500, tout: 100}
     - {id: h, k: step, who: person, t: "Compliance approves each email, and samples the template ones every week"}
     - {id: i, k: out, t: Follow-up goes to the client}

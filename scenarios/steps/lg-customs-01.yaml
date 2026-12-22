@@ -138,13 +138,13 @@ cases:
         good: ["Hold repeat parts if origin, value or quantity changed", "Stop anything from a different country than last time", "File overnight only when nothing has changed"]
         bad: ["File repeat parts overnight", "Broker reviews the new codes"]
     held: "It stopped for the night, Vietnam and China side by side. A broker dealt with it over coffee."
-board: # the second model's tokens in are after the cached prefix is counted at a tenth
+board:
   nodes:
     - {id: a, k: in, t: Importer sends an invoice and packing list}
     - {id: b, k: step, who: model, size: mid, t: Read the invoice and packing list lines into fields, fail: "Classifiers type the lines from a pile marked not read, oldest container first", calls: 42000, tin: 4000, tout: 900}
     - {id: c, k: step, who: rules, t: Check quantities and values add up to the invoice total}
     - {id: d, k: step, who: rules, t: "Look up repeat parts in that importer's own parts database, and check the code against the schedule in force"}
-    - {id: e, k: step, who: model, size: mid, t: "New parts: list the missing facts, or propose up to three codes with reasons and public rulings. A printed code is only a hint", fail: "The line goes to a classifier by hand", calls: 57600, tin: 2850, tout: 500}
+    - {id: e, k: step, who: model, size: mid, t: "New parts: list the missing facts, or propose up to three codes with reasons and public rulings. A printed code is only a hint", fail: "The line goes to a classifier by hand", calls: 57600, tin: 6000, tout: 500, same: 3500}
     - {id: f, k: step, who: model, size: small, t: "Draft the question to the importer: material, function, use", fail: "Classifier writes the question", calls: 21900, tin: 1500, tout: 250}
     - {id: g, k: step, who: person, t: Classifier checks the question and sends it}
     - {id: h, k: step, who: rules, t: Match open purchase orders against the affected tariff codes}

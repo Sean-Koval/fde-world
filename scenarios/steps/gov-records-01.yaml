@@ -152,11 +152,9 @@ board:
     - {id: c, k: step, who: person, t: "Clerk approves the letter, lawsuits go to the county attorney"}
     - {id: d, k: out, t: Requester gets a letter on day 1}
     - {id: e, k: step, who: rules, t: "Drop duplicates, newsletters and anything outside the narrowed dates, inside a daily token budget"}
-    # Tokens below are what the bill comes to after batch (half price) and the cached exemption guide (a tenth), so the
-    # price sheet's plain rates land on the scenario's cost. Raw sizes: 2,500 in and 60 out, then 1,400 in and 150 out.
-    - {id: f, k: step, who: model, size: mid, t: "Screen each email thread once for relevance, overnight in the state-approved region", fail: "Pick up from the last saved thread, and list any it can't read for a clerk", calls: 168000, tin: 575, tout: 30}
+    - {id: f, k: step, who: model, size: mid, t: "Screen each email thread once for relevance, overnight in the state-approved region", fail: "Pick up from the last saved thread, and list any it can't read for a clerk", calls: 168000, tin: 2500, tout: 60, same: 1500, batch: true}
     - {id: g, k: step, who: rules, t: "Save each thread's result, so a stopped job can resume"}
-    - {id: h, k: step, who: model, size: mid, t: "Propose each redaction with the exemption it falls under", fail: "Page goes to the clerk unmarked, with a note saying so", calls: 97000, tin: 295, tout: 75}
+    - {id: h, k: step, who: model, size: mid, t: "Propose each redaction with the exemption it falls under", fail: "Page goes to the clerk unmarked, with a note saying so", calls: 97000, tin: 1400, tout: 150, same: 900, batch: true}
     - {id: i, k: step, who: person, t: "Clerk approves every redaction and releases in batches, attorney takes the hard ones and lawsuits"}
     - {id: j, k: out, t: Records go to the requester with the exemptions cited}
     - {id: s, k: sys, t: "Results and audit log for each request, in the approved region"}

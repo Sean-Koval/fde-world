@@ -136,15 +136,15 @@ cases:
         good: ["Claims examiner decides cause and fault", "Damage goes to the claims team with photos", "Build the evidence packet for damaged freight"]
         bad: ["Person reviews the damage", "File the claim"]
     held: "By 11 the store knew which pallet was held and when they'd hear more. Whose fault it was stayed with Yolanda."
-board: # tokens in are after the cached prefix is counted at a tenth
+board:
   nodes:
     - {id: a, k: in, t: Driver scans an exception}
     - {id: b, k: in, t: Customer emails about a shipment}
-    - {id: c, k: step, who: model, size: small, t: "Turn the driver's note into a type and next step (past notes only until labor relations signs off)", fail: "The desk reads the note itself, sorted by scan code", calls: 18000, tin: 660, tout: 120}
+    - {id: c, k: step, who: model, size: small, t: "Turn the driver's note into a type and next step (past notes only until labor relations signs off)", fail: "The desk reads the note itself, sorted by scan code", calls: 18000, tin: 1200, tout: 120, same: 600}
     - {id: d, k: step, who: rules, t: "Sort the desk queue by scan code and what can still make the 4 PM cutoff"}
     - {id: e, k: step, who: model, size: small, t: Link the email to its shipment and latest scan, fail: "Email waits in the shared inbox for a rep", calls: 54000, tin: 1500, tout: 80}
     - {id: f, k: step, who: model, size: small, t: "Fill an approved notice template: what is held, the next step and a time", fail: "The desk fills in the template by hand", calls: 9000, tin: 1000, tout: 200}
-    - {id: g, k: step, who: model, size: mid, t: Match short reports to overages at other terminals, fail: "Claims searches by hand and no claim is paid yet", calls: 3200, tin: 8100, tout: 300}
+    - {id: g, k: step, who: model, size: mid, t: Match short reports to overages at other terminals, fail: "Claims searches by hand and no claim is paid yet", calls: 3200, tin: 9000, tout: 300, same: 1000}
     - {id: h, k: step, who: person, t: "Desk books the appointment, confirms damage scans and sends every notice"}
     - {id: i, k: step, who: person, t: Claims examiner decides damage and shortages from the evidence packet}
     - {id: j, k: out, t: Freight goes out on tomorrow's route}

@@ -71,7 +71,7 @@ export const CHECKS = {
   // The board says it anywhere: a step, a system, an arrow or a "never" note.
   says(b, c, k) {
     const n = b.nodes.find(q => has(k.re, pieceText(b, q))); if (n) return R(true, n.id);
-    return b.never.some(t => has(k.re, t)) ? R(true) : R(false, null, 'Nothing on the board says what happens to this.');
+    return b.never.some(t => t.trim() && (has(k.re, t) || has(k.re, 'never: ' + t))) ? R(true) : R(false, null, 'Nothing on the board says what happens to this.');
   },
   // Something happens before any model sees it (take the names out, check consent).
   before(b, c, k) {

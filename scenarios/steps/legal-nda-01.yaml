@@ -151,8 +151,7 @@ board:
   nodes:
     - {id: a, k: in, t: The other side's NDA arrives on a matter}
     - {id: b, k: step, who: rules, t: "Check intake for the client's written consent, and that it covers this tool"}
-    # 4,600 tokens in: the 4,000-token NDA plus the 6,000-token playbook read from the cache at a tenth of the price
-    - {id: c, k: step, who: model, size: mid, t: "Find each clause (scans go through OCR) and match it to a position, the client's overrides first", fail: "Tell the associate at once and leave the NDA in their queue to mark up by hand", calls: 92, tin: 4600, tout: 1200}
+    - {id: c, k: step, who: model, size: mid, t: "Find each clause (scans go through OCR) and match it to a position, the client's overrides first", fail: "Tell the associate at once and leave the NDA in their queue to mark up by hand", calls: 92, tin: 10000, tout: 1200, same: 6000}
     - {id: d, k: step, who: model, size: mid, t: "Draft a change where a clause misses its position, and cite the position id", fail: "Give the associate the clause list without drafted changes", calls: 92, tin: 2500, tout: 2600}
     - {id: e, k: step, who: rules, t: "Check every cited position id exists, and flag clauses and changes with no position"}
     - {id: f, k: step, who: rules, t: "Save as Word tracked changes, with the position in a comment on each one"}

@@ -144,7 +144,7 @@ board:
     - {id: b, k: step, who: rules, t: "Pull the essay, swap every name for an ID and skip students who opted out"}
     - {id: c, k: step, who: model, size: small, t: "Screen every essay for signs of harm, abuse or a threat", fail: "Keyword rules run instead, and the essay goes to the top of the teacher's pile", calls: 34000, tin: 1200, tout: 20}
     - {id: d, k: step, who: person, t: Teacher and counselor act the same day. No comments go back}
-    - {id: e, k: step, who: model, size: mid, t: "Draft a comment for each rubric trait, quoting the student's own sentence, with no score", fail: "Try again the next night, then the teacher writes the comments as before", calls: 34000, tin: 875, tout: 300}   # overnight batch at half price and cached rubric, written as full-price tokens
+    - {id: e, k: step, who: model, size: mid, t: "Draft a comment for each rubric trait, quoting the student's own sentence, with no score", fail: "Try again the next night, then the teacher writes the comments as before", calls: 34000, tin: 4000, tout: 600, same: 2500, batch: true}
     - {id: f, k: step, who: person, t: "Teacher edits the comments, sends them and sets the grade"}
     - {id: g, k: out, t: Student and parents see approved comments and the teacher's grade}
     - {id: s1, k: sys, t: Learning platform}

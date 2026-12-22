@@ -150,13 +150,13 @@ cases:
         good: ["Key each write on listing ID and a content hash", "Restart from where it stopped", "Skip anything already published"]
         bad: ["Retry the job", "Run the batch at night"]
     held: "It picked up at number 900,001. Hugo read about it over breakfast, and finished breakfast."
-board: # calls are the real monthly count. The batch discount and cached prefix are counted in the tokens
+board:
   nodes:
     - {id: a, k: in, t: Supplier feed arrives}
     - {id: b, k: step, who: rules, t: "Compare each update with the last version, so price and stock skip the model"}
     - {id: c, k: step, who: rules, t: "Check brand, model and words against the banned and recall lists"}
-    - {id: d, k: step, who: model, size: small, t: "Pick the category from the taxonomy, then fill its attributes from the supplier's text (overnight batch)", fail: "Current listing stays live and the item waits for the next batch", calls: 1620000, tin: 395, tout: 90}
-    - {id: e, k: step, who: model, size: mid, t: Second look at the category when the first was unsure, fail: "Goes to the catalog team's queue", calls: 160000, tin: 845, tout: 125}
+    - {id: d, k: step, who: model, size: small, t: "Pick the category from the taxonomy, then fill its attributes from the supplier's text (overnight batch)", fail: "Current listing stays live and the item waits for the next batch", calls: 1620000, tin: 1600, tout: 180, same: 900, batch: true}
+    - {id: e, k: step, who: model, size: mid, t: Second look at the category when the first was unsure, fail: "Goes to the catalog team's queue", calls: 160000, tin: 2500, tout: 250, same: 900, batch: true}
     - {id: f, k: step, who: rules, t: "Check each value against the category's allowed list. Safety claims and ages only from supplier documents, or left blank"}
     - {id: g, k: step, who: person, t: "Joanna's team checks anything banned, recalled or for children"}
     - {id: h, k: step, who: person, t: Catalog specialist settles what is still unsure and checks a sample}

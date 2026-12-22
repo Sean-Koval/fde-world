@@ -159,8 +159,7 @@ board:
     - {id: a, k: in, t: Files from 40 custodians on the review platform}
     - {id: b, k: step, who: rules, t: "Drop duplicates, thread emails and set aside non-responsive documents with the platform's own tool"}
     - {id: c, k: step, who: rules, t: "Run the lawyer name list, and split long threads by message with the names carried along"}
-    # Runs as a half-price nightly batch with cached guidance, so 7,000 tokens in and 150 out cost the same as 1,700 and 75 here
-    - {id: d, k: step, who: model, size: mid, t: "Screen each message for privilege, forwarded advice with no lawyer on it too, and suggest passages to redact", fail: "Retry twice, then leave the document on the unread list for the next night", calls: 155000, tin: 1700, tout: 75}
+    - {id: d, k: step, who: model, size: mid, t: "Screen each message for privilege, forwarded advice with no lawyer on it too, and suggest passages to redact", fail: "Retry twice, then leave the document on the unread list for the next night", calls: 155000, tin: 7000, tout: 150, same: 4000, batch: true}
     - {id: e, k: step, who: rules, t: "Save each suggestion once, record finished document ids and pick up where it stopped"}
     - {id: f, k: step, who: person, t: "Attorneys decide on each flagged document and approve every redaction"}
     - {id: g, k: step, who: model, size: mid, t: Draft a privilege log entry for each withheld document, fail: "Leave the entry blank for an attorney to write", calls: 9000, tin: 2000, tout: 200}

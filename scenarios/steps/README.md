@@ -58,6 +58,7 @@ board:            # the drawing a 4 makes, AFTER the curveballs. It must hold ev
     - {a: b, b: z, l: something is missing}
     - {a: b, b: p, f: true}          # the way out when b breaks
   never: ["..."]                     # 1 to 3
+  # model steps may add `same: 3000` (of tin, how many are the same every call, so cached) and `batch: true` (half price)
   # model calls and tokens must land the monthly cost within 25% of answer_key.cost.estimate (steps.test checks)
 
 exec:             # exactly 4 interruptions from this executive, in their voice, under 20 words, each a question

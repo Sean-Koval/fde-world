@@ -153,8 +153,7 @@ board:
     - {id: b, k: step, who: rules, t: "Database query checks the structured criteria, using the trial's current version"}
     - {id: j, k: out, t: "Ruled out, with the criterion that failed"}
     - {id: o, k: step, who: rules, t: Extract text from scanned outside records and lab PDFs}
-    # tokens in are the billed equivalent after the cached criteria and the batch price (12,000 raw)
-    - {id: c, k: step, who: model, size: mid, t: "For each free-text criterion, search all notes and answer met, not met or unknown, with a dated quote", fail: "Batch keeps its place, resumes the next night, and the morning list says who is still unread", calls: 7200, tin: 4000, tout: 300}
+    - {id: c, k: step, who: model, size: mid, t: "For each free-text criterion, search all notes and answer met, not met or unknown, with a dated quote", fail: "Batch keeps its place, resumes the next night, and the morning list says who is still unread", calls: 7200, tin: 12000, tout: 300, same: 3000, batch: true}
     - {id: e, k: step, who: person, t: Coordinator reads the quotes and settles the unknowns}
     - {id: f, k: step, who: person, t: Study doctor confirms every patient}
     - {id: g, k: step, who: model, size: small, t: Draft a short notice to the patient's own doctor from a template, fail: "Coordinator fills in the template by hand", calls: 400, tin: 2500, tout: 300}

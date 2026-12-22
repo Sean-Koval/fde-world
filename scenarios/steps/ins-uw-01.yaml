@@ -157,8 +157,7 @@ board:
   nodes:
     - {id: a, k: in, t: Broker email with attachments}
     - {id: b, k: step, who: model, size: small, t: "Work out if it is new or a follow-up, and match it to its open submission", fail: "Leave the email in the underwriters' queue, oldest first", calls: 24000, tin: 2600, tout: 300}
-    # 4,800 tokens in: 4,000 fresh plus the 8,000-token appetite guide read from the cache at a tenth of the price
-    - {id: c, k: step, who: model, size: mid, t: "Pull class, revenue, payroll, losses and total insured value from the attachments, each with its source page", fail: "Try twice, then an underwriter gets the email as it arrived", calls: 6000, tin: 4800, tout: 1500}
+    - {id: c, k: step, who: model, size: mid, t: "Pull class, revenue, payroll, losses and total insured value from the attachments, each with its source page", fail: "Try twice, then an underwriter gets the email as it arrived", calls: 6000, tin: 12000, tout: 1500, same: 8000}
     - {id: d, k: step, who: rules, t: Check the class code against the appetite guide}
     - {id: e, k: out, t: "Automatic decline from a fixed template, to the broker address on file"}
     - {id: f, k: step, who: rules, t: "Rank the rest by fit, broker tier, completeness and expected profit"}
