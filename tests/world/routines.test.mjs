@@ -13,8 +13,9 @@ function layout(map) {
   const block = r => { if (r) for (const [x, y] of blockedTiles(r)) grid.set(x, y, 0); };
   for (const p of map.props) block(propBoxes(p.name, p.x, p.y)?.base);
   for (const l of map.lots) {
-    block(lotBoxes(l)?.footprint);
-    l.stand = { x: l.cx, y: l.bottom + 10 };
+    const b = lotBoxes(l);
+    block(b?.footprint);
+    l.stand = { x: b ? b.apron.x + b.apron.w / 2 : l.cx, y: l.bottom + 10 }; // in front of the door as drawn
   }
   map.ground.forEach((row, y) => row.forEach((g, x) => {
     if (grid.walkable(x, y) && isPedTile(g)) mask[grid.idx(x, y)] = 1;

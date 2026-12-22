@@ -8,7 +8,7 @@ import { A, frame, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas } from '../world/util.js';
-import { groundBase } from '../world/occlude.js';
+import { standInZone } from '../world/bld3d.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
 import { YARD_TERRAIN, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TOWER, SLEEPERS, BRIDGE, yardTile, yardProps } from '../world/yardmap.js';
@@ -92,43 +92,8 @@ function drawCrates(z) {
   for (const p of z.props.filter(q => q.name === 'crates')) { z.add.image(p.x, p.y, key).setOrigin(0.5, 1).setDepth(p.y); z.addStatic(p.x - 8, p.y - 6, 16, 6); }
 }
 
-function drawHouse(z) {
-  const { w, h } = HOUSE, key = 'yard_switch_house';
-  const winRects = [{ x: 14, y: 50 }, { x: 34, y: 50 }, { x: 70, y: 50 }, { x: 90, y: 50 }];
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(w, h);
-    const rect = (col, x, y, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
-    rect('#0b0c14', 3, 28, w - 6, h - 28); rect('#8a4a3a', 4, 29, w - 8, h - 30);              // walls
-    for (let y = 31; y < h - 2; y += 5) { rect('rgba(11,12,20,0.16)', 4, y, w - 8, 1); for (let x = 4 + ((y / 5) % 2 ? 0 : 4); x < w - 4; x += 8) rect('rgba(11,12,20,0.14)', x, y, 1, 4); }
-    rect('#a35a46', 4, 29, 6, h - 30); rect('#6e392c', w - 10, 29, 6, h - 30);
-    rect('#0b0c14', 0, 22, w, 8); rect('#4b4f63', 1, 23, w - 2, 6); rect('#6a6f86', 1, 23, w - 2, 2);   // flat roof with a lip
-    // signal mast on the roof
-    rect('#0b0c14', w - 22, 0, 4, 23); rect('#3b3d4c', w - 21, 1, 2, 22); rect('#0b0c14', w - 27, 2, 14, 10); rect('#23243a', w - 26, 3, 12, 8);
-    rect('#e06e5a', w - 24, 5, 3, 3); rect('#6cc48a', w - 18, 5, 3, 3);
-    // sign plate
-    const label = 'SWITCH HOUSE', tw = textWidth(label);
-    rect('#0b0c14', w / 2 - tw / 2 - 4, 34, tw + 8, 11); rect('#23243a', w / 2 - tw / 2 - 3, 35, tw + 6, 9); rect('#f08a4b', w / 2 - tw / 2 - 3, 35, tw + 6, 2);
-    drawText(ctx, label, Math.round(w / 2 - tw / 2), 38, '#f4f1e8');
-    for (const r of winRects) { rect('#0b0c14', r.x - 1, r.y - 1, 10, 12); rect('#24273e', r.x, r.y, 8, 10); rect('#3a3f5e', r.x, r.y, 8, 2); rect('#0b0c14', r.x + 4, r.y, 1, 10); }
-    // double door
-    rect('#0b0c14', w / 2 - 12, h - 26, 24, 26); rect('#3c6db0', w / 2 - 11, h - 24, 22, 24); rect('#5a8ad0', w / 2 - 11, h - 24, 22, 2); rect('#0b0c14', w / 2, h - 24, 1, 24);
-    rect('#f2c14e', w / 2 - 4, h - 12, 2, 2); rect('#f2c14e', w / 2 + 3, h - 12, 2, 2);
-    rect('#0b0c14', w / 2 - 14, h - 28, 28, 2);
-    z.textures.addCanvas(key, c);
-  }
-  const left = Math.round(HOUSE.cx - w / 2), top = HOUSE.bottom - h;
-  z.house = { left, top, w, h, door: { x: HOUSE.cx, y: HOUSE.bottom - 1 } };
-  const sh = z.add.graphics().setDepth(-5);
-  sh.fillStyle(0x0b0c14, 0.22).fillRect(left + 8, HOUSE.bottom - 4, w, 8);
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(HOUSE.bottom);
-  // only the ground base blocks; you can walk round the back of the Switch House
-  z.house.base = groundBase({ x: left + 4, y: top + 30, w: w - 8, h: h - 30 });
-  z.addStatic(z.house.base.x, z.house.base.y, z.house.base.w, z.house.base.h);
-  z.occ?.add({ id: 'switch-house', rect: { x: left, y: top, w, h }, front: HOUSE.bottom, parts: [img] });
-  z.winGlow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
-  z.winGlow.fillStyle(0xffc870, 0.35);
-  for (const r of winRects) z.winGlow.fillRect(left + r.x - 2, top + r.y - 2, 12, 14);
-}
+// The Switch House, one of the 3D buildings (tools/art/vol/m_side.py).
+function drawHouse(z) { z.house = standInZone(z, 'switchhouse', { doorX: HOUSE.cx, bottom: HOUSE.bottom, id: 'switch-house' }); z.winGlow = null; }
 
 // The signal mast at the west end of the top platform: a lattice pole on a concrete plinth with a relay cabinet,
 // and a signal head of five lamps, one per Yard rank, lit up to your rank. Seen from the knoll as you arrive; stand

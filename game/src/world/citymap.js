@@ -30,6 +30,8 @@
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 import { cityWalk, railEnds, RAILS } from './edges.js';
+import { BLD } from './bld3d-meta.js';
+import { STOP_META } from './tram-meta.js';
 
 export const W = 72, H = 55, T = 16;
 export const ROAD_ROWS = [13, 32, 49];
@@ -533,7 +535,7 @@ export function buildCity(companies) {
           // the bench: on its own, or offset from the one across the strip when both sides get one
           const both = zs.length > 1 && n >= 5;
           const bpos = both ? (o === 0 ? a + 1 : b - 1) : m0, d = both ? 0 : (n % 2 ? 0 : 8);
-          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0]]);
+          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0], [16, 0], [-16, 0], [24, 0], [-24, 0]]);
           if (n >= 3) { const bin = both ? (o === 0 ? a : b) : (o === 0 ? other : lampEnd); place('bin', ...at(bin, o, bin < bpos ? -7 : 7), [[0, 0], [bin < bpos ? -2 : 2, 0]]); }
         } else if (n >= 3) place('planter', ...at(m0, o, n % 2 ? 0 : 8));
         if (n >= 4 && o === 2) { const q = at(other, o); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
@@ -653,8 +655,7 @@ export const PROP_META = {
   kiosk: { w: 36, h: 42, a: [0.5, 0.9048], c: [2, 28, 32, 10] },
   planter: { w: 20, h: 18, a: [0.5, 0.9444], c: [1, 9, 18, 7] },
   // world extras drawn in code (placeholder-art.js); no art frames yet
-  tram_stop: { w: 44, h: 36, a: [0.5, 0.9444], c: [3, 27, 38, 6] },
-  tram_stop_v: { w: 20, h: 54, a: [0.5, 0.9630], c: [6, 22, 8, 26] },
+  tram_stop: STOP_META.tram_stop, tram_stop_v: STOP_META.tram_stop_v, // drawn with the tram (tools/art/vol/tram.py)
   cafe_table: { w: 24, h: 16, a: [0.5, 0.9375], c: [3, 9, 18, 5] },
   bench_v: { w: 12, h: 32, a: [0.5, 0.9688], c: [2, 4, 8, 26] },
   // the city design pass (docs/CITY_DESIGN.md): benches in all four facings (`bench` faces south), bike racks with
@@ -710,6 +711,10 @@ export const BUILDING_META = {
   co_corranvale: { w: 96, h: 160, fp: [0, 14, 96, 142], door: [48, 160, 20, 21] },
   co_ashbykerr: { w: 96, h: 160, fp: [0, 10, 96, 120], door: [49, 160, 18, 26] },
 };
+// The 3D buildings (tools/art/vol) bring their own numbers, measured from the model that drew them: size, the ground they
+// cover (fp, its box; solid, the exact shape), the foot of the steps you go in by (door) and the threshold (sill).
+export const volMeta = (m) => ({ w: m.w, h: m.h, fp: [m.footprint.x, m.footprint.y, m.footprint.w, m.footprint.h], door: [m.door.x, m.h, m.door.w, m.door.h], sill: [m.sill.x, m.sill.y], solid: m.solid });
+for (const [name, m] of Object.entries(BLD)) if (m.door) BUILDING_META[name] = volMeta(m);
 export const FOLIAGE = new Set(['tree_round', 'tree_pine', 'bush']);
 
 // Where a building's door is drawn, in world pixels: { x, y, w, h } with x,y its top-left. `m` is the frame's
@@ -732,10 +737,15 @@ export function propBoxes(name, x, y) {
 // A lot's building: the ground it covers as drawn (no street furniture goes there), the base strip at its
 // front that actually blocks you (you can walk behind the rest), and the space in front of the door that must stay clear.
 export function lotBoxes(lot) {
-  const m = BUILDING_META[lot.kind === 'learn' ? 'hq' : lot.style]; if (!m) return null;
+  const m = BUILDING_META[lot.style] || BUILDING_META.hq; if (!BUILDING_META[lot.style] && lot.kind !== 'learn') return null;
   const left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
   const [dx, dy, dw, dh] = m.door, door = { x: left + dx, y: top + dy };
   const footprint = { x: left + m.fp[0], y: top + m.fp[1], w: m.fp[2], h: m.fp[3] };
+  if (m.solid) {
+    const sill = top + m.sill[1];
+    return { footprint, base: footprint, solid: m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h })), sprite: { x: left, y: top, w: m.w, h: m.h },
+      apron: { x: door.x - dw / 2 - 8, y: Math.min(sill, door.y - 8), w: dw + 16, h: door.y - Math.min(sill, door.y - 8) + 28 } };
+  }
   return {
     footprint,
     base: groundBase(footprint),

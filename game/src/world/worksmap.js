@@ -90,7 +90,8 @@ export const WORKS_GRID = { mat: MAT, lvl: LVL, legend: LEGEND };
 export const WORKS_TERRAIN = buildTerrain(WORKS_GRID);
 
 export const PATH = { x0: 31, y0: 13, y1: 15 };          // the path in from the east edge (rows 13-15)
-export const HALL = { cx: 13 * T, bottom: 13 * T, w: 144, h: 120 };
+// left: where the picture starts; cx: the middle of its door (world/bld3d-meta.js drafting.door)
+export const HALL = { left: 7 * T + 9, cx: 7 * T + 9 + 17.5, bottom: 13 * T, w: 175, h: 129 };
 export const RIG = { cx: 24 * T + 8, bottom: 9 * T, w: 160, h: 60 };
 export const WREN = { x: 21 * T + 8, y: 14 * T + 6 };
 export const TABLE_X = [7, 12, 17, 22], TABLE_ROW = 19;  // tile x of each table's centre; its bottom row
