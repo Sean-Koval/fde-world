@@ -2,7 +2,6 @@
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
-import { canExplore, toggleVisit } from './office-visit.js';
 import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
@@ -24,6 +23,8 @@ import { openWorldMap } from './worldmap.js';
 import { openYard } from './yard.js';
 import { openDocks } from './docks.js';
 import { openWorks } from './works.js';
+import { stage, spotOf, useFloor, onNear, stepAway, stepOut, roam, canRoam, walking, docName } from './floor.js';
+import { endDiscovery } from './discovery.js';
 import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE } from '../core/profile.js';
@@ -33,19 +34,21 @@ import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
-const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
+const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']], ['Evals', ['evals']],
   ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
-const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
+const CARDS = ['framing', 'plan', 'design', 'evals', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
-const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
+// Screens with a drawing board on them take the whole width.
+const WIDE = ['framing', 'plan', 'design', 'evals', 'review'];
+const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', evals: 'doc', review: 'doc', exec: 'doc',
   golive: 'full', selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
 const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
-const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
+const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign, evals: S.scrEvals,
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
@@ -64,6 +67,8 @@ export async function initRound({ root } = {}) {
   bus.on('round:open', p => { C.closeSent = false; C.lastSid = p && p.scenarioId; });
   bus.on('round:closed', () => { C.closeSent = true; });
   bus.on('round:rescue', () => C.rescue());
+  bus.on('floor:use', u => useFloor(C, u));
+  bus.on('floor:near', n => onNear(C, n));
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
   bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
@@ -120,7 +125,7 @@ function makeController(root) {
     dropSaved() { clearTimeout(C.saveT); clearDraft(); C.recovery = null; C.saveError = null; },
     save(now, replace = false) {
       const R = C.R; if (!R) return false;
-      clearTimeout(C.saveT);
+      clearTimeout(C.saveT); const at = spotOf(C); if (at) R.at = at;
       const write = () => {
         if (C.R !== R) return false;
         const result = saveDraft(R, C.sc, replace);
@@ -144,7 +149,7 @@ function makeController(root) {
         $('#draftExport', ov).onclick = () => C.career('save');
         const load = $('#draftLoad', ov);
         if (load) load.onclick = () => {
-          C.closeOverlay(); C.visit?.stop(); clearTimeout(C.saveT);
+          C.closeOverlay(); clearTimeout(C.saveT);
           C.recovery = null; C.saveError = null; C.resume();
         };
         $('#draftRetry', ov).onclick = () => {
@@ -220,6 +225,7 @@ function makeController(root) {
     resume() {
       const s = C.savedRound(); if (!s) return;
       C.sc = s.sc; C.R = s.R; C.locked = null; C.switching = null; C.newNotes = 0; C.judging = false;
+      C.back = new Set(C.R.log.filter(l => l.q).map(l => l.to)); if (!(C.R.draft || '').trim()) C.R.with = null; // you walk back in on your feet, unless you had a question half written
       C.open();
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
       C.toast(`Resumed ${C.sc.company}`);
@@ -232,7 +238,7 @@ function makeController(root) {
         scenarioId: sc.id, phase: C.R.scr,
         cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: spec(c.id, c.role) })),
         executive: { id: ex.id || 'exec', name: ex.name, role: ex.role, spec: spec(ex.id || 'exec', ex.role, true) },
-        teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' },
+        teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' }, at: C.R && C.R.at ? { ...C.R.at } : null,
       });
       C.busy = C.execBusy = C.samBusy = C.execBeat = false;
       C.lastScr = null; C.lastTick = Date.now();
@@ -261,15 +267,16 @@ function makeController(root) {
     exitOffice(sid) {
       C.closeSheet(); C.closeOverlay(); C.switching = null;
       const id = sid || (C.R && C.R.guided ? 'learn' : C.sc && C.sc.id);
-      C.sc = null; C.R = null; C.locked = null;
+      C.sc = null; C.R = null; C.locked = null; C.roaming = false; C.looking = null;
       bus.emit('round:closed', { scenarioId: id, verdict: null });
       C.render();
     },
+    stage() { stage(C); }, endDiscovery() { endDiscovery(C); }, stepAway() { stepAway(C); }, roam(on) { roam(C, on); },
     // The game menu's Back to HQ, from a half-way state: keep the round saved and clear the office screen.
     rescue() {
       if (C.R && !C.save(true)) C.recovery = { R: C.R, sc: C.sc };
       C.closeSheet(); C.closeOverlay();
-      C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true;
+      C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true; C.roaming = false; C.looking = null;
       C.render();
     },
     leaveAsk() {
@@ -338,7 +345,7 @@ function makeController(root) {
     go(scr) {
       const R = C.R; if (!R) return;
       if (PH[scr] !== PH[R.scr]) R.phase0 = R.act;
-      R.scr = scr;
+      R.scr = scr; C.roaming = false;
       if (scr === 'exec') C.typeExec = true;
       C.save(true); C.render();
       try { C.root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
@@ -358,15 +365,17 @@ function makeController(root) {
       C.applyLook();
     },
     render() {
-      if (C.visit && (!canExplore(C) || C.R !== C.visit.round || C.R.scr !== C.visit.phase)) C.visit.stop();
-      document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
-      const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
+      document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr) && !walking(C)));
+      const walk = walking(C);
+      const mode = walk ? 'walk' : C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
+      document.body.classList.toggle('rd-wide', !!(C.R && WIDE.includes(C.R.scr)));
       document.body.classList.toggle('rd-guided', !!(C.R && C.R.guided && !C.R.coachOff));
+      stage(C);
       if (C.R) {
         C.ensureShell(); C.updateTop();
         if (C.R.scr !== C.shownScr) { C.shownScr = C.R.scr; C.main.classList.remove('enter'); void C.main.offsetWidth; C.main.classList.add('enter'); C.root.scrollTop = 0; }
-        const f = SCREENS[C.R.scr] || S.scrBrief; f(C);
+        const f = walk ? S.scrDiscovery : SCREENS[C.R.scr] || S.scrBrief; f(C);
         if (C.R && C.R.guided) mountCoach(C);
         C.emitPhase();
         return;
@@ -404,14 +413,12 @@ function makeController(root) {
       bar.innerHTML = `<span class="co">${sc ? esc(sc.company) : 'Forward Deployed'}</span>
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
-        ${C.R && C.saveError ? '<button class="ib" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
-        ${canExplore(C) ? `<button class="ib" id="officeExplore" aria-pressed="${!!C.visit}" ${C.busy ? 'disabled' : ''}>${C.visit ? 'Return' : 'Explore'}</button>` : ''}
+        ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
+        ${canRoam(C) && !C.roaming ? '<button class="ib txt" id="tRoam">Walk around</button>' : ''}${C.R && C.R.scr !== 'judging' ? '<button class="ib txt" id="tOut">Step out</button>' : ''}
         <button class="ib" id="tNotes" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
         <button class="ib" id="tMenu" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
-      const issue = $('#draftIssue', bar);
-      if (issue) issue.onclick = () => C.saveProblem();
-      const explore = $('#officeExplore', bar);
-      if (explore) explore.onclick = () => toggleVisit(C);
+      { const w = $('#tRoam', bar), o = $('#tOut', bar); if (w) w.onclick = () => roam(C, true); if (o) o.onclick = () => stepOut(C); }
+      const issue = $('#draftIssue', bar); if (issue) issue.onclick = () => C.saveProblem();
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
       if (C.R) {
@@ -426,7 +433,7 @@ function makeController(root) {
       const R = C.R, clk = $('#clk', C.shell), rp = $('.rd-replan', C.shell);
       if (clk) {
         clk.textContent = fmtClock(R.act / 1000);
-        const lim = PHMIN[['review', 'exec'].includes(R.scr) ? 'design' : R.scr];
+        const lim = PHMIN[['evals', 'review', 'exec'].includes(R.scr) ? 'design' : R.scr];
         clk.classList.toggle('warn', !!lim && (R.act - R.phase0) / 60000 > lim);
       }
       if (rp) {
@@ -468,7 +475,7 @@ function makeController(root) {
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
       host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; C.visit?.dismiss(); setTimeout(() => C.pumpInts(), 0); } },
+    closeOverlay() { if (C.overlayEl) { const gone = C.overlayEl.onGone; C.overlayEl.remove(); C.overlayEl = null; if (gone) gone(); setTimeout(() => C.pumpInts(), 0); } },
     // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
     // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
     interrupt(key, fn) {
@@ -563,19 +570,21 @@ function makeController(root) {
     /* ---------- keyboard ---------- */
     onKey(e) {
       const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-      if (C.visit && !C.sheet && !C.overlayEl) { C.visit.key(e); return; }
       if (e.key === 'Escape') {
         if (C.sheet) { C.closeSheet(); e.preventDefault(); return; }
         if (C.overlayEl && C.overlayEl.dataset.dismiss) { C.closeOverlay(); e.preventDefault(); return; }
+        if (C.R && C.R.scr === 'discovery' && C.R.with && !C.busy) { e.preventDefault(); stepAway(C); return; }
+        if (C.R && C.roaming) { e.preventDefault(); roam(C, false); return; }
         if (typing) { t.blur(); return; }
         if (C.R || C.locked || SET.look === 'calm' || inOffice()) { C.menu(); e.preventDefault(); }
         return;
       }
+      if (C.overlayEl && C.overlayEl.lookKey && !typing && !C.sheet && !(e.metaKey || e.ctrlKey || e.altKey) && C.overlayEl.lookKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !C.R || C.sheet || C.overlayEl) return;
       if (e.key === 'Enter' && t?.closest?.('button')) return;
       if (C.R.scr === 'discovery') {
         if (/^[1-9]$/.test(e.key)) { const c = C.sc.cast[+e.key - 1]; if (c) { e.preventDefault(); S.pick(C, c.id); } return; }
-        if (e.key === 'Enter') { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
+        if (e.key === 'Enter' && C.R.with) { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
       }
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); C.notebook(); }
     },

@@ -772,13 +772,23 @@ export class CityScene extends Phaser.Scene {
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
       const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
-      let tx = 0, ty = 0, run = inp.run;
+      let tx = 0, ty = 0, run = inp.run, steer = 0, landed = false;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
       else if (this.path) {
+        // Where the body stands now: physics has already moved it this frame, the sprite follows after this update.
+        const x = p.x + body.position.x - body.prevFrame.x, y = p.y + body.position.y - body.prevFrame.y;
+        while (this.path.length > 1 && Math.hypot(this.path[0][0] - x, this.path[0][1] - y) < 3) this.path.shift();
         const [wx, wy] = this.path[0];
-        const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
-        if (d < 3) { this.path.shift(); if (!this.path.length) this.arrive(); }
-        else { tx = dx / d; ty = dy / d; run = run || this.pathRun; if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; } }
+        const dx = wx - x, dy = wy - y, d = Math.hypot(dx, dy);
+        if (d < 3) { this.path.shift(); this.arrive(); landed = delta > 40; }
+        else {
+          tx = dx / d; ty = dy / d; run = run || this.pathRun;
+          // A slow frame can carry you further than the next point: then you'd overshoot it, turn back and circle it.
+          // Such a frame goes straight at the point and no further.
+          const frame = Math.min(0.2, delta / 1000), top = (run ? RUN : WALK) * (world.ride || 1);
+          if (top * frame > 6) steer = Math.min(top, d / frame);
+          else if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; }
+        }
         this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
         if (this.pathStuck > 0.8) this.cancelPath();
         for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
@@ -788,6 +798,8 @@ export class CityScene extends Phaser.Scene {
       const moving = tx || ty;
       const k = 1 - Math.exp(-(moving ? 14 : 22) * dt);
       let vx = vx0 + (tx * speed - vx0) * k, vy = vy0 + (ty * speed - vy0) * k;
+      if (steer) { vx = tx * steer; vy = ty * steer; }
+      else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
       if (moving && this.solids) { const slip = cornerSlip(this.solids, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
       if (this.solids && (vx || vy)) ({ x: vx, y: vy } = steer(this.solids, body, vx, vy, Math.max(dt, 1 / 60) + 1 / 60));

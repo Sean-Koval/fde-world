@@ -58,6 +58,11 @@ export function badScore(sc, ans) {
   const kind = blame ? 'blamed' : hedge && !date ? 'hedged' : score >= 3.5 ? 'plain' : score <= 1.5 ? 'vague' : 'partial';
   return { score, kind, parts };
 }
+// The note and, when the executive had to write back, the answer to that. Saying it only once asked earns half the difference.
+export function badOf(sc, bad) {
+  const r = badScore(sc, bad.ans); if (!r || !bad.first) return r;
+  const a = badScore(sc, bad.first).score; return { ...r, score: Math.round((a + Math.max(a, r.score)) / 2 * 4) / 4 };
+}
 const exName = sc => firstName(sc.executive.name);
 const fromName = sc => firstName(person(sc, sc.bad_news.from).name);
 // One line for the debrief and the exec gap; '' when the note was strong.

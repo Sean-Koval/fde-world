@@ -1322,6 +1322,20 @@ def make_grounding(scs):
 
 # ------------------------------------------------------------------ main
 
+# The hands-on steps' content (scenarios/steps/<id>.yaml): copied as is, less the example wordings only the test reads.
+def steps_of(sid):
+    p = os.path.join(SCN_DIR, 'steps', sid + '.yaml')
+    if not os.path.exists(p):
+        return None
+    drop = lambda v: {k: drop(x) for k, x in v.items() if k not in ('good', 'bad', 'id_')} if isinstance(v, dict) else [drop(x) for x in v] if isinstance(v, list) else v
+    y = drop(yaml.safe_load(open(p)))
+    for e in y['board']['edges']:  # YAML reads a bare yes or no as true or false
+        if isinstance(e.get('l'), bool):
+            e['l'] = 'yes' if e['l'] else 'no'
+    y.pop('id', None)
+    return y
+
+
 def main():
     args = sys.argv[1:]
     if '--make-overrides' in args:
@@ -1380,6 +1394,8 @@ def main():
         sc['validation'] = {'pass_rate': summary[sc['id']]['rate'], 'cases': len(res), 'heldout': heldout}
     check_ship_shared(scs)
     make_grounding(scs)
+    for sc in scs:
+        sc['steps'] = steps_of(sc['id'])
     # report
     print(f"{'scenario':16} {'qual':5} {'pass':>9}  sample trig  part  fu   herr  gen  ideal | must  flags(s/w) inj safe met rec shifts xw")
     for sc in scs:

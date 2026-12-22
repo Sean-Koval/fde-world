@@ -11,8 +11,9 @@ const PUBLIC = !!process.env.FDE_PUBLIC;
 const publicData = () => ({
   name: 'fde-public-scenarios',
   enforce: 'pre',
-  resolveId(src, importer) { return PUBLIC && /scenarios\.json$/.test(src) && importer && /core[\\/]scenarios\.js$/.test(importer) ? '\0fde-public-scenarios' : null; },
+  resolveId(src, importer) { if (PUBLIC && /floors\.json$/.test(src)) return '\0fde-public-floors'; return PUBLIC && /scenarios\.json$/.test(src) && importer && /core[\\/]scenarios\.js$/.test(importer) ? '\0fde-public-scenarios' : null; },
   load(id) {
+    if (id === '\0fde-public-floors') return 'export default {};'; // what you learn by looking comes with the round
     if (id !== '\0fde-public-scenarios') return null;
     const d = JSON.parse(readFileSync(new URL('./src/data/scenarios.json', import.meta.url), 'utf8'));
     return `export default ${JSON.stringify({ version: d.version, public: true, scenarios: d.scenarios.map(listing) })};`;

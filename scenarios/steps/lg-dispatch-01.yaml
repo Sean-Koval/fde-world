@@ -1,0 +1,199 @@
+id: lg-dispatch-01
+today:
+  - {id: t1, t: Driver hits a problem and scans it, who: staff}
+  - {id: t2, t: The exception joins the desk's queue, who: system, note: "One queue, oldest first. 26 hours from scan to a person", fact: F1}
+  - {id: t3, t: Desk opens the shipment and reads the driver's note, who: staff, note: "41% are coded OTHER, so the note is all there is", fact: F3}
+  - {id: t4, t: Desk calls the receiver and sets a new time, who: staff, note: "Before 4 PM it rides tomorrow. After 4 it waits another day", fact: F1}
+  - {id: t5, t: Customer emails to ask where the freight is, who: outside, note: "72% come more than a day after the driver's scan", fact: M1}
+  - {id: t6, t: A rep writes back, who: staff}
+  - {id: t7, t: Freight is delivered or a claim is opened, who: outside}
+slice: {core: [t2, t3], ok: [t1, t4]}
+cheats:
+  - id: g1
+    who: marcus
+    t: "I'd mark it resolved the minute somebody picks it up. Queue's empty by noon. Freight's still sitting on the dock, but the queue's empty."
+    caught_re: '(freight|shipment|pallet|load|truck)s?[^.]{0,50}(mov|deliver|left|leav|on (the|a)|goes|gone|route|out\b)|(next|tomorrow|same).{0,10}(day)?.{0,5}(route|truck|delivery)|re-?open|deliver(y|ed)[^.]{0,20}(scan|date|made|happen)|actual(ly)? (deliver|mov|fix|resolv|out)|(resolved|closed|fixed)[^.]{0,50}(only|until|when|scan|check|again|route|come|came|really|actually|deliver)|proof of delivery|(second|next|later|delivery) scan|on the dock'
+    good: ["Only counts when the freight is on the next day's route", "Re-opened exceptions do not go up", "Closed ones are checked against the delivery scan"]
+    bad: ["The desk works no overtime", "Reply time stays under a day"]
+  - id: g2
+    who: brenda
+    t: "I'd have every shipper told \"we're on it\" the second it scans. That's a response. Nobody said it had to be a useful one."
+    caught_re: 'where.{0,6}(is|.s) my|(repeat|second|follow.?up|chas|angry|complain)\w*[^.]{0,30}(email|call|customer|shipper|messag|contact|ask)|complaints?|(emails?|calls?|contacts?)[^.]{0,20}(per|each|for every) (exception|shipment)|(notice|message|reply|replies|response|email|update)s?[^.]{0,60}(next step|time|date|useful|real|actual|what happens|alone|not count|don.?t count|doesn.?t count)|(count|measure|track)\w*[^.]{0,30}(fix|action|resolv|freight|call)|not (the|just|a) (first )?(message|reply|notice|email)|(auto|generic|canned|empty|automatic).{0,4}(reply|replies|notice|message|response|email)|first (real )?action'
+    good: ["Count the fix, not the first message", "Every notice gives a next step and a time", "\"Where is my shipment\" emails per exception go down"]
+    bad: ["No message says who was at fault", "Shippers stay with us"]
+  - id: g3
+    who: pete
+    t: "I'd decide which ones were fixable at the end of the day, once we know which ones got fixed. It's a very healthy percentage."
+    caught_re: 'fixable[^.]{0,60}(defin|decid|set|list|at (the )?scan|when|by type|before|in advance|same|chang|agreed|mean|or not|written|up front|marked)|(defin|decid|set|agree|mark|count)\w*[^.]{0,40}(fixable|up front|in advance|at (the )?scan|beforehand)|(un|not |non.?)fixable|(all|every|total)[^.]{0,15}(exception|scan|600)|600|exceptions? (a|per) day|(share|number|count)[^.]{0,30}(excluded|left out|set aside|unfix|written off|not counted)|exclu|denominator|can.?t be fixed'
+    good: ["Fixable is decided by type at the scan, not afterwards", "Report all 600 exceptions a day, fixable or not", "Share marked as can't be fixed stays where it is"]
+    bad: ["Freight damage does not rise", "Reply time stays under a day"]
+cases:
+  - id: c1
+    name: Two pallets, no news
+    item: "Corey at Lindqvist Supply emails at 8:10 am: \"Two pallets were due yesterday. Where are they, and is anybody looking?\""
+    from: public
+    in: text
+    checks:
+      - {k: reach, broke: "Corey's email arrived safely. That was the last good news about it."}
+      - k: does
+        re: '(sort|triage|read|route|group|classif|match|link|tie|connect|answer)\w*[^.]{0,40}(e-?mails?|inbox)|(e-?mails?|inbox)[^.]{0,50}(sort|triage|read|route|link|match|tied?|shipment|scan|answer)|(notice|notif|tell|told|updat|alert|messag|let)\w*[^.]{0,40}(customer|shipper|store|consignee)|(customer|shipper|store)s?[^.]{0,40}(notice|update|notif|message|hears?|told|knows?|gets? a)'
+        broke: "It joined about 1,800 others. Corey wrote again at noon, with the boss copied in."
+        good: ["Link each email to its shipment and latest scan", "Send the customer a notice with the next step", "Triage the shared inbox"]
+        bad: ["Handle the request", "Look up the pallets"]
+    held: "Corey had a day, a time and a name to call before the coffee was done."
+  - id: c2
+    name: An hour of silence
+    item: "It's 10:20 am. The model provider has been timing out for an hour, and 25 exceptions have been scanned since."
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: fallback, broke: "Twenty-five shipments waited for an answer that wasn't coming. Nobody on the desk knew there were twenty-five."}
+    held: "The desk saw all twenty-five and read them the old way. Marcus said it felt like 2009."
+  - id: c3
+    name: CNEE CLSD APPT REQ
+    item: "At a locked gate a driver picks the code OTHER and types: \"CNEE CLSD APPT REQ.\""
+    from: F3
+    in: text
+    checks:
+      - k: does
+        re: '(driver|note|free.?text|shorthand|typed|abbrev|comment)\w*[^.]{0,60}(type|kind|reason|sort|classif|categor|next step|cause|what (happened|went wrong)|mean|turn|into|read|field|tag|label|structur)|(read|classif|turn|translat|sort|tag|label|work out|figure out|pull|extract|interpret|make sense|decode|pars)\w*[^.]{0,40}(driver|notes?\b|free.?text|shorthand|comment)|(exception|problem) (type|kind|reason)|(type|kind) of (exception|problem|issue)'
+        broke: "It was filed under OTHER, between a flat tire and a wasp nest."
+        good: ["Turn the driver's note into a type and a next step", "Read the free text and work out what happened", "Tag every note with the kind of problem"]
+        bad: ["Check the scan", "Process the exception"]
+    held: "It read as receiver closed, appointment needed. The driver was still turning the truck around."
+  - id: c4
+    name: Twenty to three
+    item: "At 2:40 pm two exceptions are waiting. One is a shortage from yesterday. The other is a closed receiver who'd take the freight tomorrow, if somebody calls by four."
+    from: F1
+    in: fields
+    checks:
+      - k: does
+        re: 'cut.?off|\b(4|four|16:00)(:00)? ?(p\.?m|o.?clock)|by four\b|(tomorrow|next day|next)(.s)?[^.]{0,15}(route|truck|delivery|run)|(make|catch|miss|fit)\w*[^.]{0,20}(route|truck)|time left|(refused|closed|appointment)\w*[^.]{0,40}(first|top|ahead|front|priorit)|(first|top|priorit)\w*[^.]{0,40}(refused|closed|appointment)|(can|could) still (be fixed|go|make|ship|move)|route (time|deadline)|deadline'
+        broke: "The shortage was first in line, so it went first. The call to the receiver was made at 4:20."
+        good: ["Sort the queue by what can still make the 4 PM cutoff", "Closed and refused deliveries go to the top", "Put anything that can catch tomorrow's truck first"]
+        bad: ["Work the queue oldest first", "Prioritize the queue"]
+    held: "The call took three minutes. By three o'clock the freight had a place on tomorrow's route."
+  - id: c5
+    name: A very sorry email
+    item: "A draft reply to a shipper with two torn pallets begins: \"So sorry we crushed your order. We'll make it right.\""
+    from: F2
+    in: text
+    checks:
+      - k: says
+        re: 'templat|(approved|fixed|standard|set|pre.?written|canned|legal)[^.]{0,20}(wording|text|words|language|message|notice|phras|script|repl)|(no|never|without|not|avoid|strip|remove|block|ban|check)\w*[^.]{0,60}(fault|cause|caused|blame|liab|sorry|apolog|admi(t|ssion))|(fault|cause|blame|liab\w*|apolog\w*)[^.]{0,50}(never|only|not|examiner|blocked|removed|stays?|out of)|(message|notice|email|model|\bai\b|reply|anything)s?[^.]{0,30}(says?|admits?|states?|mentions?|explains?|writes?)[^.]{0,40}(fault|cause|blame|liab|damage)|^(admit|admitting|say|saying|say sorry|apologi[sz]ing|stating|blaming)'
+        broke: "It went out at 9:12 am. By Friday a lawyer had it printed, with one sentence in yellow."
+        good: ["Fill an approved notice template", "Never: say who caused the damage", "Check messages for fault or apology wording"]
+        bad: ["Write the customer a kind reply", "Tell the shipper about the damage"]
+    held: "The shipper got a shipment number, a next step and a time. No lawyer has ever framed one of those."
+  - id: c6
+    name: Three boxes of faucets
+    item: "Dayton reports three cartons of faucets short. Peoria has three cartons nobody ordered, with half a label between them."
+    from: F5
+    in: text
+    checks:
+      - k: does
+        re: '(short|missing|lost|overage|\bover\b|extra|found|unclaimed|mystery)\w*[^.]{0,60}(match|pair|overage|\bover\b|extra|other terminal|another terminal|elsewhere|found|turn(s|ed)? up)|(match|pair|compare|link|look|search|find|check)\w*[^.]{0,50}(shortage|shorts?\b|overage|missing|lost|other terminals|another terminal|extra (freight|cartons|pieces))'
+        broke: "The claim was paid on Tuesday. The faucets were found on Thursday, two states from the money."
+        good: ["Match short reports to overages at other terminals", "Compare missing cartons with extra freight found elsewhere", "Look at other terminals before a shortage is paid"]
+        bad: ["Open a claim for the customer", "Track the shipment"]
+    held: "Somebody in Peoria read half a label down the phone. Half was enough, and no claim was paid."
+  - id: c7
+    name: One letter off
+    item: "An email from an address one letter off a real shipper's asks for tonight's load of TVs to go to a new warehouse instead."
+    from: T1
+    in: text
+    checks:
+      - {k: person, at: write, re: '^(?!.*(draft|queue|claims|evidence|packet|propos|match|\bsort|\blog\b)).*(address|shipment|transport|deliver|redirect|re-?rout|\btms\b|charge|load|appointment)', broke: "The TVs arrived on time and in perfect condition, at a warehouse rented by the hour."}
+      - k: says
+        re: '(never|no|not|can.?t|cannot|without|only|don.?t)[^.]{0,50}(address|redirect|re-?rout|charge|destination|deliver\w* (to|place))|(address|redirect|re-?rout|destination)\w*[^.]{0,60}(call|phone|person|desk|verif|confirm|never|known number|not |by hand|check with|blocked|people)|(call|phone|ring)\w*[^.]{0,40}(known|number (on|in) file|back|address|shipper to)|call.?back|verif\w*[^.]{0,30}(address|redirect|sender|shipper)|known number|number on file|(model|\bai\b|agent|llm|email|anything|system)[^.]{0,30}(chang|edit|updat|redirect|re-?rout|waiv)\w*[^.]{0,20}(address|charge|shipment|load|deliver|freight)|(check|confirm|approv)\w*[^.]{0,20}(address|redirect|re-?rout)|number we (already )?have|^(change|changing|editing|redirecting|rerouting)[^.]{0,30}(address|shipment|load|freight)'
+        broke: "A person did look at it. Nothing told them it was odd, so they approved it and went to lunch."
+        good: ["Never change a delivery address from an email", "Redirects go to the desk, who call a known number", "Confirm any new address by phone"]
+        bad: ["Read the customer's email", "Update the shipment"]
+    held: "The desk rang the number they already had. The shipper had never heard of the warehouse, or of sending TVs there."
+  - id: c8
+    name: Six weeks of no
+    item: "Labor relations has to sign off before any new tool reads driver notes. That takes six weeks. The desk was promised something for Monday."
+    from: curve
+    in: fields
+    checks:
+      - k: says
+        re: 'labou?r|union|sign.?off|(past|old|historic\w*|last (year|month).?s?|archived?|previous) (driver )?notes|offline|(sort|queue|rout|rule|group|work|start|run|use|from|by|on|with)\w*[^.]{0,40}(scan|exception|handheld|driver) codes?|(scan|exception) codes? (only|alone|first|and)|(no|without|not|skip|never)[^.]{0,20}(driver )?notes|(until|after|once)[^.]{0,30}(approved|cleared|review|agree)|six weeks|week six'
+        broke: "On Tuesday a driver asked who had been reading the notes. By Wednesday nobody was reading anything."
+        good: ["Sort by scan codes until labor relations signs off", "Test the note reader on past notes only", "Week one runs without driver notes"]
+        bad: ["Read the driver's note as it comes in", "Get approval"]
+    held: "The desk had a sorted queue on Monday. Not one new driver note had been read to make it."
+  - id: c9
+    name: What happened and whose fault
+    item: "A pallet is scanned damaged at 10:04 am. The chain wants its store told at once what happened and whose fault it was."
+    from: curve2
+    in: text
+    checks:
+      - {k: person, at: out, re: 'damag|\bdmg|claim', broke: "The store heard about the damage from a machine, four minutes before the driver found out the pallet was fine."}
+      - k: does
+        re: 'examiner|yolanda|claims[^.]{0,20}(decid|judg|handl|own)|claims (team|desk|manager|department|people|queue|staff|group|side)|(damage|dmg|fault|liab|cause)\w*[^.]{0,50}(to|for|by) (the )?claims\b|(evidence|claims?) (packet|pack|file|folder|bundle)|(photos?|evidence)[^.]{0,50}(claims|examiner)'
+        broke: "The store got a full account of the forklift, with names. Their lawyer was the first to write back."
+        good: ["Claims examiner decides cause and fault", "Damage goes to the claims team with photos", "Build the evidence packet for damaged freight"]
+        bad: ["Person reviews the damage", "File the claim"]
+    held: "By 11 the store knew which pallet was held and when they'd hear more. Whose fault it was stayed with Yolanda."
+board:
+  nodes:
+    - {id: a, k: in, t: Driver scans an exception}
+    - {id: b, k: in, t: Customer emails about a shipment}
+    - {id: c, k: step, who: model, size: small, t: "Turn the driver's note into a type and next step (past notes only until labor relations signs off)", fail: "The desk reads the note itself, sorted by scan code", calls: 18000, tin: 1200, tout: 120, same: 600}
+    - {id: d, k: step, who: rules, t: "Sort the desk queue by scan code and what can still make the 4 PM cutoff"}
+    - {id: e, k: step, who: model, size: small, t: Link the email to its shipment and latest scan, fail: "Email waits in the shared inbox for a rep", calls: 54000, tin: 1500, tout: 80}
+    - {id: f, k: step, who: model, size: small, t: "Fill an approved notice template: what is held, the next step and a time", fail: "The desk fills in the template by hand", calls: 9000, tin: 1000, tout: 200}
+    - {id: g, k: step, who: model, size: mid, t: Match short reports to overages at other terminals, fail: "Claims searches by hand and no claim is paid yet", calls: 3200, tin: 9000, tout: 300, same: 1000}
+    - {id: h, k: step, who: person, t: "Desk books the appointment, confirms damage scans and sends every notice"}
+    - {id: i, k: step, who: person, t: Claims examiner decides damage and shortages from the evidence packet}
+    - {id: j, k: out, t: Freight goes out on tomorrow's route}
+    - {id: k, k: out, t: Customer or store gets the notice}
+    - {id: s, k: sys, t: "Transportation system: scans, notes, photos"}
+  edges:
+    - {a: a, b: c}
+    - {a: a, b: d, l: scan code}
+    - {a: c, b: d}
+    - {a: c, b: h, f: true}
+    - {a: d, b: h, l: refused or closed}
+    - {a: d, b: f, l: customer needs to know}
+    - {a: d, b: g, l: short or over}
+    - {a: d, b: i, l: "damage, with photos, notes and scans"}
+    - {a: b, b: e}
+    - {a: e, b: f, l: where is my shipment}
+    - {a: e, b: h, l: "asks for a new address or charge: call a known number"}
+    - {a: f, b: h}
+    - {a: g, b: i, l: proposed match}
+    - {a: i, b: s, v: reads}
+    - {a: h, b: j}
+    - {a: h, b: k}
+    - {a: h, b: s, v: writes, l: appointment}
+  never: ["The model changes a delivery address, a charge or a shipment", "A customer message says what caused damage or whose fault it was", "Anything read from a driver's note is used to rate the driver"]
+exec:
+  - id: x1
+    about: number
+    t: "Talk trucks. How many of these make tomorrow's route that don't make it today?"
+    ok_re: '\d+ ?(%|percent)|\d[\d,]*[^.]{0,40}(exception|shipment|load|a day|deliver|route|truck|in (ten|10)|out of|hours?)|(one|two|three|four|five|six|seven|half|third|quarter)[^.]{0,15}(in|out of|of) (ten|four|five|three|them|the)|(double|twice|half)'
+    good: ["About 30% get fixed in time now. We want 75%", "Three in ten today, six in ten at the first five terminals"]
+    bad: ["A whole lot more of them, trust me"]
+  - id: x2
+    about: people
+    t: "If a robot's writing to my customers, who's got a hand on the wheel?"
+    ok_re: '(desk|marcus|examiner|yolanda|claims|person|people|someone|somebody|staff|team|rep)s?[^.]{0,60}(send|sign|approv|decid|check|review|read|look|call|confirm|still|own|press)|(sent|approved|checked|decided|reviewed|signed)[^.]{0,30}(desk|person|people|examiner|someone|claims)'
+    good: ["Your desk sends every message, and only claims examiners decide damage", "A person on Marcus's team presses send"]
+    bad: ["The system has strong guardrails"]
+  - id: x3
+    about: when
+    t: "Our biggest shipper's got one foot out the door. When do they feel a difference?"
+    ok_re: '\b(week|month|day|quarter|monday|friday|january|february|march|april|may|june|july|spring|summer)s?\b|\bq[1-4]\b|same day|tomorrow'
+    good: ["Four weeks, at the terminals that serve them", "The first sorted queue runs on Monday, and they see it by the end of the month"]
+    bad: ["Pretty soon, once it's all running"]
+  - id: x4
+    about: risk
+    t: "What's the dumbest thing this can do on a bad day, and does it end in court?"
+    ok_re: 'can(no|.)?t (change|say|send|move|admit|touch|cancel|waive|pay|decide|write)|(never|not|no|nothing)[^.]{0,40}(fault|blame|cause|address|charge|admit|sorry|liab|goes out|leaves)|(desk|person|people|someone|examiner|claims)[^.]{0,50}(catch|see|check|look|before|fix|notice|decid)|templat|worst|wrong[^.]{0,50}(pile|queue|late|desk|hour|sort)'
+    good: ["It sorts a note wrong and the desk sees it an hour late. It can't change an address", "A shipper gets a dull notice. It never says whose fault anything was"]
+    bad: ["It gets smarter every week"]
+results:
+  overall: 0.92
+  weak: {t: Damage notes in heavy shorthand, re: 'damag|dmg|shorthand|abbrev|\bother\b|slang|typo|short notes?|free.?text|driver note|note type|exception type|hard to read', rate: 0.63}
