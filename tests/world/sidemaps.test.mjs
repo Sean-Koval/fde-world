@@ -1,13 +1,13 @@
-// The Integration Yard and Blueprint Works maps (no browser): neither is a flat, square yard any more, and the
+// The Integration Yard, Blueprint Works and Decomposition Docks maps (no browser): none is a flat, square yard, and the
 // terraces still walk.   node tests/world/sidemaps.test.mjs
-// What it proves, on the real maps (world/yardmap.js, world/worksmap.js) and on small made-up grids:
+// What it proves, on the real maps (world/yardmap.js, world/worksmap.js, world/docksmap.js) and on small made-up grids:
 //   1. the walkable ground is not a plain rectangle (it fills well under its bounding box and has many corners),
 //      and it has at least two levels joined by stairs or ramps;
 //   2. every wall or bank face stands on the lower tile south of higher ground, every stair and ramp joins a higher
 //      tile north to a lower one south, and stairs are at least two tiles wide;
 //   3. from the way in you can walk to every door, person, wagon, table and the rig's console, and to every walkable
 //      tile that props and buildings leave open (no pockets you can see but never reach);
-//   4. only the path rows touch the edge you leave by;
+//   4. only the paths' own rows or columns touch the edges you leave by;
 //   5. no prop stands on a face, a stair, a ramp, the tile at either end of one, water, the bridge or the path;
 //   6. every drop between walkable tiles has a collider across it, and no collider covers the middle of a tile you
 //      can walk on;
@@ -18,6 +18,7 @@ import path from 'node:path';
 import { buildTerrain, terrainColliders, dropEdges, reachable, route, turns, shapeOf, T } from '../../game/src/world/terrain.js';
 import * as Y from '../../game/src/world/yardmap.js';
 import * as K from '../../game/src/world/worksmap.js';
+import * as D from '../../game/src/world/docksmap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tiles = JSON.parse(readFileSync(path.join(ROOT, 'game/src/assets/tiles.json'), 'utf8')).tiles;
@@ -33,6 +34,7 @@ function propRects(props) {
   for (const p of props) {
     const m = frames[p.name]?.meta || frames[p.name];
     if (p.name === 'crates' || p.name === 'rolls') { out.push({ x: p.x - 8, y: p.y - 6, w: 16, h: 6, p }); continue; }
+    if (D.BODIES[p.name]) { const [w, h] = D.BODIES[p.name]; out.push({ x: p.x - w / 2, y: p.y - h, w, h, p }); continue; }
     if (p.name === 'signpost') { out.push({ x: p.x - 2, y: p.y - 4, w: 4, h: 4, p }); continue; }
     if (!m) continue;
     const a = m.anchor || [0.5, 1], left = p.x - a[0] * m.w, top = p.y - a[1] * m.h;
@@ -43,7 +45,7 @@ function propRects(props) {
 }
 const base = (b, depth = 28) => ({ x: b.x, y: b.y + b.h - Math.min(depth, b.h), w: b.w, h: Math.min(depth, b.h) });
 
-function checkMap(name, t, props, { spawn, exitX, must, solids }) {
+function checkMap(name, t, props, { spawn, exitX, exits, must, solids }) {
   // 1. shape and levels
   const sh = shapeOf(t);
   check(sh.fill < 0.85, `${name}: walkable ground is not a plain rectangle (fills ${(sh.fill * 100).toFixed(0)}% of its box)`);
@@ -80,9 +82,12 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) if (t.walkable(x, y) && !blocked(x, y) && !seen.has(`${x},${y}`)) pockets.push(`${x},${y}`);
   check(!pockets.length, `${name}: no walkable ground you can never reach${pockets.length ? ': ' + pockets.slice(0, 10).join(' ') : ''}`);
 
-  // 4. the edge you leave by
-  const edgeRows = []; for (let y = 0; y < t.H; y++) if (t.walkable(exitX, y)) edgeRows.push(y);
-  check(edgeRows.join() === '13,14,15', `${name}: only the path (rows 13-15) reaches the edge you leave by (${edgeRows.join(',')})`);
+  // 4. the edges you leave by: exits = { n|e|s|w: 'rows or columns you can walk on there' }
+  const want = exits || { [exitX ? 'e' : 'w']: '13,14,15' };
+  for (const [side, n] of [['w', t.H], ['e', t.H], ['n', t.W], ['s', t.W]]) {
+    const open = []; for (let k = 0; k < n; k++) if (side === 'w' ? t.walkable(0, k) : side === 'e' ? t.walkable(t.W - 1, k) : side === 'n' ? t.walkable(k, 0) : t.walkable(k, t.H - 1)) open.push(k);
+    if (side in want || exits) check(open.join() === (want[side] || ''), `${name}: only the ways out reach the ${side} edge (${open.join(',') || 'none'}, want ${want[side] || 'none'})`);
+  }
 
   // 5. where props stand
   const near = (x, y) => [[0, -1], [0, 1]].some(([dx, dy]) => t.isStep(x + dx, y + dy));
@@ -168,6 +173,25 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   check([32, 33, 34, 35, 36].every(x => t.walkable(x, 14) && t.step(x + 1, 14, x, 14)), 'Blueprint Works: the first steps west from where you arrive are open');
   const lv = (x, y) => t.level[y][x];
   check(lv(24, 9) > lv(13, 13) && lv(13, 13) > lv(12, 20), 'Blueprint Works: the rig stands highest, the hall in the middle, the tables lowest');
+}
+
+// ---- Decomposition Docks
+{
+  const t = D.DOCKS_TERRAIN, props = D.docksProps(), solids = Object.values(D.docksSolids()), at = n => props.find(p => p.name === n);
+  const must = { 'the Harbour Master\'s door': [D.OFFICE.cx / T | 0, (D.OFFICE.bottom + 11) / T | 0], 'Marlo': [D.HAND.x / T | 0, (D.HAND.y + 12) / T | 0],
+    'the ship\'s gangway': [21, 21], 'the job board': [at('jobboard').tx, at('jobboard').ty + 1], 'the berth sign': [at('berthsign').tx, at('berthsign').ty + 1],
+    'the fish market': [D.MARKET.cx / T | 0, 12], 'the warehouse': [D.WAREHOUSE.cx / T | 0, 12], 'the lookout': [D.LOOKOUT.x + 1, D.LOOKOUT.y],
+    'the end of the long pier': [20, 25], 'the end of the bent pier': [17, 19], 'the water taxi\'s pier': [36, 20], 'the beach': [5, 20], 'the lighthouse': [15, 25], 'the way to Harbor Park': [39, 13] };
+  checkMap('Decomposition Docks', t, props, { spawn: [20, 2], exits: { n: '19,20,21', e: '12,13,14' }, must, solids });
+  const lv = (x, y) => t.level[y][x], rows = [], tops = [];
+  check(lv(20, 5) > lv(20, 11) && lv(20, 11) > lv(5, 20), 'Decomposition Docks: the harbour road stands highest, the quay in the middle, the beach lowest');
+  // the quay is not a straight edge: its waterfront and the wall behind it both bend
+  for (let x = 2; x < 38; x++) { let y = 27; while (y > 0 && !(t.kind[y][x] === 'face' && t.style[y][x] === 'quaywall')) y--; rows.push(y); y = 0; while (y < 27 && t.style[y][x] !== 'seawall') y++; tops.push(y); }
+  check(new Set(rows.filter(y => y > 0)).size >= 4, `Decomposition Docks: the waterfront bends (its wall stands on rows ${[...new Set(rows)].sort((a, b) => a - b).join(',')})`);
+  check(new Set(tops.filter(y => y < 27)).size >= 4, `Decomposition Docks: the sea wall above the quay bends too (rows ${[...new Set(tops)].sort((a, b) => a - b).join(',')})`);
+  check(new Set(D.PIERS.map(p => p.y1 - p.y0)).size >= 2 && D.PIERS.length >= 3, 'Decomposition Docks: piers of different lengths');
+  // every building's base stands on the quay (or the breakwater), clear of walls, water and steps
+  for (const [id, r] of Object.entries(D.docksSolids())) for (const [px, py] of [[r.x + 1, r.y + 1], [r.x + r.w - 1, r.y + 1], [r.x + 1, r.y + r.h - 1], [r.x + r.w - 1, r.y + r.h - 1]]) check(t.kind[py / T | 0][px / T | 0] === 'walk', `Decomposition Docks: the ${id}'s foot stands on open ground (${px / T | 0},${py / T | 0} is ${t.kind[py / T | 0][px / T | 0]})`);
 }
 
 // ---- the rules on small grids
