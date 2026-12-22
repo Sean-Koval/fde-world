@@ -45,7 +45,7 @@
 .rd .dk-lane.wait .dk-box { height: 24px; background-image: repeating-linear-gradient(135deg, #ffffff30 0 5px, transparent 5px 10px); }
 .dk-box b { font-family: var(--pixel); font-size: 11px; font-weight: 400; flex: 0 0 auto; margin: 0 0 0 5px; }
 .dk-box span { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container (max-width: 46px) { .dk-box span { display: none; } .dk-box b { margin: 0 auto; } }
+@container (max-width: 64px) { .dk-box span { display: none; } .dk-box b { margin: 0 auto; } }
 .rd .dk-box:hover { filter: brightness(1.08); }
 .rd .dk-box.sel { outline: 3px solid #fffdf6; outline-offset: -1px; z-index: 3; }
 .rd .dk-box.lock { cursor: default; filter: saturate(.55) brightness(.85); }
@@ -102,7 +102,7 @@
 
 /* the end */
 .dk-chain { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--gold); background: #14151f; font-size: 14px; line-height: 1.5; } .dk-chain p { margin: 0; }
-.dk-chain ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; } .dk-chain li { display: flex; align-items: center; font-weight: 600; } .dk-chain li + li::before { content: ''; margin: 0 8px; border: 5px solid transparent; border-left: 7px solid var(--gold); border-right: 0; }
+.dk-chain ol { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 0; } .dk-chain li { display: flex; align-items: center; font-weight: 600; } .dk-chain li:not(:last-child)::after { content: ''; margin: 0 8px; border: 5px solid transparent; border-left: 7px solid var(--gold); border-right: 0; }
 .rd .dk-h { margin: 14px 0 4px; } .dk-opened { color: var(--gold); font-size: 15px; margin: 10px 0 0; }
 .dk-miss { padding: 8px 0; border-top: 1px solid #ffffff1f; font-size: 14px; line-height: 1.45; } .dk-miss b { display: block; } .dk-miss p { margin: 0; color: #cfcbdc; }
 .dk-ref { margin-top: 12px; font-size: 14px; } .dk-ref summary { cursor: pointer; color: var(--gold); min-height: 28px; } .dk-ref ol { margin: 6px 0; padding-left: 26px; line-height: 1.6; } .dk-ref p { margin: 0; color: #cfcbdc; font-size: 13px; }
@@ -138,5 +138,6 @@
   .dk-over { left: 0; }
   .rd .dk-asks .btn { min-height: 40px; }
   .dk-cards { grid-template-columns: 1fr 1fr; } .dk-c { min-height: 118px; padding-right: 6px; } .rd .dk-seg button { min-height: 40px; font-size: 12px; }
+  .dk-two.dk-out > .dk-side { order: -1; margin-top: 0; } /* the stars first, then the days */
   .dk-jobrow { align-items: flex-start; } .dk-pair { gap: 8px; } .rd .dk-pick { padding: 42px 10px 12px 18px; min-height: 120px; } .dk-pick b { font-size: 15px; }
 }

@@ -28,7 +28,7 @@ export const lastWord = (v, o) => ({ t: day(o.end), tone: o.late || o.lost.lengt
 const names = (v, ids) => and(ids.map(id => `"${crateIn(v, id)?.label}"`));
 export function verdict(o) { return o.stars === 3 ? 'A voyage to be proud of' : o.stars === 2 ? 'She sailed, with one thing to put right' : o.stars === 1 ? 'She sailed, but not the way they needed' : 'This one didn\'t work out'; }
 export function starLines(v, o) {
-  const one = o.wrong.length === 1, early = [...new Set(o.harm.filter(x => !x.stop).map(x => x.id))], stopped = o.harm.filter(x => x.stop).map(x => x.id);
+  const one = o.wrong.length === 1, stopped = o.harm.filter(x => x.stop).map(x => x.id), early = [...new Set(o.harm.map(x => x.id))].filter(id => !stopped.includes(id));
   const slice = o.working ? 'Everything the first release needs was on board and got finished.'
     : o.lost.length ? `${names(v, o.lost.slice(0, 2))} ${o.lost.length > 1 ? 'were' : 'was'} left behind${o.lost.length > 2 ? `, and ${plural(o.lost.length - 2, 'more crate')} too` : ''}, so what sailed doesn't work yet.`
       : `${names(v, o.stuck.slice(0, 2).map(x => x.id))} could never be finished.`;

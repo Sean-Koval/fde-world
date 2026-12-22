@@ -166,7 +166,7 @@ function loadHTML(st) {
       <div class="dk-foot"><button class="btn" id="dkSail"${left || !st.order.length ? ' disabled' : ''}>${st.stage === 'news' ? 'Carry on' : 'Set sail'}</button><span class="sm" id="dkNote">${left ? `Sort ${plural(left, 'more crate')} first.` : !st.order.length ? 'At least one crate has to sail.' : st.stage === 'news' ? 'The new plan starts today.' : 'Ready when you are.'}</span><button class="btn ghost sm" data-back>Leave</button></div>`;
   }
   const S = st.end || st.at, side = st.stage === 'run' ? feedHTML('What happens') : st.stage === 'defend' ? defendHTML(st.why, 'The captain asks about your choices') : resultHTML(st);
-  return `${headHTML(st)}<div class="dk-two dk-after"><div class="dk-main">${chartHTML(st, S, { gaps: true, chain: st.stage === 'out' ? st.out.chain : null })}${st.stage === 'out' ? chainHTML(st) : legendHTML(st)}</div><div class="dk-side">${side}</div></div>`;
+  return `${headHTML(st)}<div class="dk-two dk-after${st.stage === 'out' ? ' dk-out' : ''}"><div class="dk-main">${chartHTML(st, S, { gaps: true, chain: st.stage === 'out' ? st.out.chain : null })}${st.stage === 'out' ? chainHTML(st) : legendHTML(st)}</div><div class="dk-side">${side}</div></div>`;
 }
 const chainHTML = st => { const t = chainLine(st.v, st.out, st.order); return t ? `<div class="dk-chain"><div class="sd-cap">What decided the last day</div><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p>${esc(t.text)}</p></div>` : ''; };
 const legendHTML = st => `<ol class="dk-order still" aria-label="Your order">${st.order.map((id, i) => { const c = crateIn(st.v, id); return `<li><span class="${c.who}"><b>${i + 1}</b>${esc(c.short)}</span></li>`; }).join('')}</ol>`;
