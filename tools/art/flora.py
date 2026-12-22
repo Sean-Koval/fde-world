@@ -158,7 +158,7 @@ def limb(cv, x0, y0, x1, y1, w0, w1, B):
 def trunk(cv, cx, top, base, w, B, birch=False):
     for y in range(top, base + 1):
         k = (y - top) / max(1, base - top)
-        ww = w + (0 if k < 0.7 else int(round((k - 0.7) * 9)))
+        ww = w + (0 if k < 0.7 else int(round((k - 0.7) * (4 if birch else 9))))
         x0 = cx - ww // 2
         for i in range(ww):
             f = i / max(1, ww - 1)
@@ -166,11 +166,19 @@ def trunk(cv, cx, top, base, w, B, birch=False):
             g = hash2(i // 2, y // 4 + i, 5)
             if g < 0.2:
                 t = max(0, t - 1)
-            if birch and hash2(y // 2, i // 4, 8) < 0.22:
-                t = 0 if t < 3 else 1
-            cv.set(x0 + i, y, B[t])
+            c = B[t]
+            if birch:                                       # smooth pale bark, short dark dashes, dark and rough at the foot
+                c = B[3 if i <= 1 else 2 if i < ww - 1 else 1]
+                if (y + (i // 3) * 2) % 5 == 0 and (i < 2 or i > ww - 3) and hash2(y, i // 3, 8) < 0.7:
+                    c = B[0]
+                if k > 0.8:
+                    c = EARTHY[2 if i < ww // 2 else 1] if hash2(i, y, 9) < k - 0.25 else c
+            cv.set(x0 + i, y, c)
     for (dx, dy, t) in ((-w // 2 - 3, 0, 2), (-w // 2 - 4, 1, 1), (-w // 2 - 2, -1, 3), (w // 2 + 2, 0, 1), (w // 2 + 3, 1, 0), (w // 2 + 4, 1, 0), (-w // 2 - 5, 1, 1), (0, 1, 1), (2, 1, 1), (-2, 1, 1)):
-        cv.set(cx + dx, base + dy, B[t])
+        cv.set(cx + dx, base + dy, (EARTHY if birch else B)[t])
+
+
+EARTHY = ramp('#2f2426', '#4a3431', '#6d4c3c', '#8f684a', '#b08a63')
 
 
 def snow_on(cv, seed, p=0.75, deep=2, only=None):
