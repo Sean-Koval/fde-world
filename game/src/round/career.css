@@ -150,7 +150,7 @@
   .rd .cr-map { columns: 1; }
   .rd .cr-hero { gap: 12px; padding: 12px; flex-wrap: wrap; } .rd .cr-hero img { width: 56px; height: 56px; } .rd .cr-hero .cr-title { font-size: 19px; }
   .rd .cr-hero .btn { width: 100%; }
-  .rd .cr-steps li span { display: none; } .rd .cr-steps li b { font-size: 11px; line-height: 1.25; }
+  .rd .cr-steps li span { display: none; } .rd .cr-steps li b { font-size: 12px; line-height: 1.25; }
   .rd .cr-stats { gap: 6px; } .rd .cr-stats div { display: block; padding: 10px; } .rd .cr-stats b { display: block; margin-top: 4px; }
   .rd .cr-row { flex-wrap: wrap; gap: 10px 12px; } .rd .cr-row > .btn { width: 100%; } .rd .cr-row > .ui-ic { --s: 24px !important; align-self: flex-start; }
   .rd .tm-me { flex-wrap: nowrap; } .rd .tm-me .btn { width: auto; }

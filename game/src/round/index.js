@@ -53,7 +53,7 @@ const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFr
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
-const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'plug', yard: 'plug', docks: 'cards', tower: 'trophy' };
+const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'scroll', yard: 'plug', docks: 'cards', tower: 'trophy' };
 
 let C = null;
 

@@ -120,7 +120,7 @@ export function wardrobeHTML(C) {
         ${goals.length ? `<div class="cr-tag">Next to unlock</div>${goals.map(g => `<div class="wd-goal"><b>${esc(g.label)}</b> ${chip(g.rarity)}<small>${esc(g.how)}</small>${meter(g)}</div>`).join('')}` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
       </div>
     </div>
-    <h2>Emotes<small class="mute">Press 1 to ${EMOTES.length} in the city, or tap one here</small></h2>
+    <h2>Emotes <small class="mute">Press 1 to ${EMOTES.length} in the city, or tap one here</small></h2>
     <div class="wd-emotes">${emotes}</div>
     ${slots}
   </div>`;

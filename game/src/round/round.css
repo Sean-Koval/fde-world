@@ -305,7 +305,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 @media (max-width: 560px) { .rd .set-go { grid-template-columns: 1fr 1fr; } .rd .set-go .ui-tile { min-height: 52px; padding: 6px 8px; gap: 0 8px; } .rd .set-go small { display: none; } .rd .set-go .ui-ic { grid-row: auto; } }
 .rd .tog .lab small { display: block; font-weight: 400; color: var(--ink-dim); font-size: 13px; line-height: 1.4; }
 .rd .tog .opt { display: inline-flex; flex: none; gap: 2px; padding: 3px; background: var(--ui-well); box-shadow: inset 0 2px 0 #0007, 0 1px 0 #ffffff1f; }
-.rd .tog .opt button { appearance: none; border: 0; background: transparent; color: var(--ui-dim); padding: 4px 10px; min-height: 34px; min-width: 44px; font: 400 var(--t-sm)/1.1 var(--pixel); letter-spacing: .3px; cursor: pointer; }
+.rd .tog .opt button { appearance: none; border: 0; background: transparent; color: var(--ui-dim); padding: 4px 10px; min-height: 36px; min-width: 44px; font: 400 var(--t-sm)/1.1 var(--pixel); letter-spacing: .3px; cursor: pointer; }
 .rd .tog .opt button:hover { color: var(--ui-ink); background: #ffffff12; }
 .rd .tog .opt button.on { background: var(--gold); color: var(--gold-ink); box-shadow: inset 0 2px 0 var(--gold-hi), inset 0 -2px 0 var(--gold-lo); }
 .rd .foot { font-size: 13px; color: var(--ink-dim); margin-top: 18px; }
@@ -562,7 +562,7 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 .rd .take-back { margin-top: 12px; }
 .rd .take-kept { margin: 2px 0 10px; font-weight: 600; }
 /* Stamps that read the room: the word and colour follow the reaction to the card */
-.rd .stamp.txt, .rd .stamp.txt.txt { width: 112px; height: 112px; font-size: 11px; line-height: 1.2; text-align: center; padding: 8px; border: 5px double currentColor; }
+.rd .stamp.txt, .rd .stamp.txt.txt { width: 112px; height: 112px; font-size: 12px; line-height: 1.2; text-align: center; padding: 8px; border: 5px double currentColor; }
 .rd .stamp.t-good { color: var(--green); }
 .rd .stamp.t-mixed { color: var(--orange-d); }
 .rd .stamp.t-weak { color: var(--red); }
@@ -623,3 +623,5 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 .rd .fnote { font-size: 14px; margin: 8px 0 0; padding: 8px 10px; border: 2px solid var(--line); border-left: 6px solid var(--orange); background: #fff7e4; color: var(--ink2); }
 .rd .fline { font-size: 14px; margin-top: 8px; }
 @media (max-width: 520px) { .rd .fmap li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; } .rd .fmap li:not(:last-child)::before { left: 47px; } .rd .fmap button.fw { min-height: 40px; } }
+/* a phone on its side is short: every window fills it, so none hangs off one edge */
+@media (max-height: 480px) { .rd-sheet .pane.pane.pane { width: 100%; } }
