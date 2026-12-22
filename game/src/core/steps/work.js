@@ -9,7 +9,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const S = (v, n = 600) => (typeof v === 'string' ? v.slice(0, n) : ''), L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []), O = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 export const newWork = () => ({
   v: 1, done: {}, brief: { flags: [], hunch: '' }, evidence: { bins: {}, pins: [] }, metric: { cheat: '', caught0: null, caught: null, tries: 0, seen: [] },
-  plan: { size: [], wait: [], from: null, to: null, hit: [], move: { ask: null, out: null }, stamped: false }, shown: [], board: emptyBoard(), runs: [], claims: {},
+  plan: { size: [], wait: [], from: null, to: null, hit: [], move: { ask: null, out: null }, stamped: false }, shown: [0, 1], board: emptyBoard(), runs: [], claims: {},
   evals: { slices: [], from: '', grader: null, check: 0, checkWho: '', read: null, reps: 0, bar: { t: '', pct: null }, after: '', result: null, call: null, why: '' },
   exec: { turns: [], ask: null }, bad: { ask: '', say: '' }, fix: null,
 });

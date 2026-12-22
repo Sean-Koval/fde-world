@@ -14,6 +14,7 @@ import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
+import { lockProblem, stampCards, passEvals, sendNote, meet } from './steps-ui.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -193,7 +194,8 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
   if (kind === 'weak') await setVal(page, '#f_problem', 'Make the work faster for everyone.');
   if (shots) await shot(page, `${shots}-3-problem`);
-  await dock(page, 0); await waitScr(page, 'plan');
+  await lockProblem(page);
+  { const m = await page.evaluate(() => { const w = window.__round.R.work; return { t: w.metric.tries, n: (w.metric.caught0 || []).length, bins: Object.keys(w.evidence.bins).length }; }); check(m.t === 1 && m.bins > 0, `${sid} ${kind}: three people tried to cheat the number (${m.n} caught)`); }
   await checkReact(page, sid, kind, 'problem', shots && `${shots}-3b-react-problem`);
   await ackNews(page);
   // News after the problem card locks: the plan screen reopens the card. Strong fixes the baseline; weak leaves it.
@@ -215,7 +217,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   { const f = sc.curveball.from, lt = await page.evaluate(() => { const e = document.querySelector('#round .letter'); return e ? e.innerText : ''; });
     check(lt.includes(f.name) && (!f.source || (lt.includes('Passing on: ' + f.source) && lt.includes(f.aside))), `${sid} ${kind}: curveball letter comes from ${f.name}${f.source ? ', passing on ' + f.source : ''}`); }
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
-  await ackLetter(page);
+  await ackLetter(page); await stampCards(page);
   if (shots) await shot(page, `${shots}-5-plan`);
   await dock(page, 0);
   if (sc.scope_push) {
@@ -239,8 +241,9 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
     const st2 = await page.evaluate(() => ({ curve2: window.__round.R.curve2, designBefore: window.__round.R.designBefore })); check(st2.curve2 === 2 && !!st2.designBefore, `${sid} ${kind}: second requirement fired on the design card`);
   }
   if (shots) await shot(page, `${shots}-6-design`);
-  await dock(page, 0); await waitScr(page, 'review');
+  await dock(page, 0); await waitScr(page, 'evals');
   await checkReact(page, sid, kind, 'design', shots && `${shots}-6b-react-design`);
+  await passEvals(page, kind === 'strong' ? { fill: 'strong' } : { fill: 'weak', call: 'ship', why: 'It looks good to me' });
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   const ansP = kind === 'strong' ? [sc.answer_key.design && sc.answer_key.design.safety_controls ? String(sc.answer_key.design.safety_controls) : 'Rules check every field.', 'We compare the grader with two reviewers on 100 labelled cases first.'] : ['We will handle it.', 'It will be fine.'];
   await setVal(page, '[data-a="0"]', ansP[0]); await setVal(page, '[data-a="1"]', ansP[1]);
@@ -264,13 +267,13 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
     check(lt.includes(sc.bad_news.text.slice(0, 40)), `${sid} ${kind}: the bad news letter shows the slip`);
     await click(page, '#badSend'); await sleep(50);
     check(!!(await page.$('#round #baderr .err')) && !(await R(page)).bad, `${sid} ${kind}: an empty note is refused`);
-    await click(page, `[data-bfill="${kind}"]`); await click(page, '#badSend');
+    await click(page, `[data-bfill="${kind}"]`); await sendNote(page, kind === 'strong' ? undefined : 'It will be fine, trust us.');
     await page.waitForFunction(() => !!window.__round.R.bad && !document.querySelector('#round #badAns') && !!document.querySelector('#round #smS, #round #smW'), { timeout: 5000 });
   }
   await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
   if (shots) await shot(page, `${shots}-8-exec`);
   if (kind === 'weak') { const n = await page.evaluate(() => document.querySelectorAll('#round mark.jg').length); check(n >= 3, `${sid} weak: jargon highlighted in the explanation (${n})`); }
-  await dock(page, 0);
+  await meet(page, kind === 'strong' ? [] : ['It will be fine.', 'Soon.']);
   const ex = await page.evaluate(() => ({ r: window.__round.R.reacts && window.__round.R.reacts.exec, said: document.querySelector('#round .say.said') ? document.querySelector('#round .say.said').textContent : null, fast: !!JSON.parse(localStorage.getItem('fdeg2.settings') || '{}').fast }));
   check(!!ex.r && (ex.fast || ex.said === ex.r.line) && (kind === 'weak' ? ex.r.tone === 'weak' : ex.r.tone !== 'weak'), `${sid} ${kind}: the executive answers the explain-back (${ex.r && ex.r.tone}${ex.fast ? ', fast mode' : ', on screen'})`);
   if (shots && !ex.fast) { await sleep(300); await shot(page, `${shots}-8b-exec-reply`); }

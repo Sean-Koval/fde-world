@@ -22,7 +22,7 @@ export function scrExec(C) {
     ${SET.testing && !over ? '<div class="testing row"><button class="btn ghost sm" id="smS">Testing: fill strong</button><button class="btn ghost sm" id="smW">Testing: fill weak</button></div>' : ''}</div></div>`;
   const xa = $('#xa', C.main), up = () => {
     const n = words(w.exec.draft || ''), l = left(w) - n, j = jargonIn(w.exec.draft || '', execWords(sc)), c = $('#clock', C.main); c.classList.toggle('over', l < 0); c.classList.toggle('low', l >= 0 && l < 25); c.style.setProperty('--p', Math.max(0, l / WORDS)); $('b', c).textContent = l; c.setAttribute('aria-label', `${l} words left`);
-    const g = $('#jg', C.main); if (g) g.innerHTML = j.length ? `${esc(nm)} may not know: <b>${esc(j.join(', '))}</b>` : ''; C.dockEnable(0, over || (n > 0 && l >= 0));
+    const g = $('#jg', C.main); if (g) g.innerHTML = j.length ? `${esc(nm)} may not know: ${j.map(x => `<mark class="jg">${esc(x)}</mark>`).join(' ')}` : ''; C.dockEnable(0, over || (n > 0 && l >= 0));
   };
   if (xa) { xa.oninput = () => { w.exec.draft = xa.value; C.save(); up(); }; grow(xa); xa.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); say(C); } }; }
   const s = $('#smS', C.main), z = $('#smW', C.main), fill = t => { w.exec.draft = t; C.render(); }; if (s) s.onclick = () => fill(T.length ? 'Your team still makes the decision, and it starts in week one.' : sc.samples.exec); if (z) z.onclick = () => fill(T.length ? 'It will be fine.' : 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.');
