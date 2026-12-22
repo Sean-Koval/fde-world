@@ -440,6 +440,8 @@ export class ZoneScene extends Phaser.Scene {
       const dx = p.x - s.door.x, dy = p.y - s.door.y;
       if (Math.abs(dx) < 18 && dy > -2 && dy < 30) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = s; } }
     }
+    // Doors and authored interactions win over a passing resident.
+    if (!best) best = this.peds?.nearby(p) || null;
     // a spot is its kind and which one: walking from one wagon (or table) to the next picks the next one
     const key = (s) => (s ? `${s.kind}:${s.id ?? s.n ?? ''}` : '');
     if (key(best) !== key(this.active)) { this.active = best; if (best) sfx('pop'); }

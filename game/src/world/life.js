@@ -1,5 +1,9 @@
 // City life: pedestrians on the walking lanes. (The city has no cars; the tram is in tram.js.)
-// Object counts are modest and pooled (no allocation per frame) to keep 60 fps on mid phones.
+import { world } from './state.js';
+import { activitySpots, Reservations } from './routines.js';
+import { showActivity, clearActivity } from './activity-art.js';
+import { residentNames, residentLines, status } from './residents.js';
+import { converse } from './conversation.js';
 import { A, ensurePerson } from './assets.js';
 import { astar, simplify } from './pathfind.js';
 import { mulberry32 } from './util.js';
@@ -11,19 +15,99 @@ const ROLES = ['', '', '', 'Director', '', 'Analyst', '', 'VP of Sales', '', '']
 export class Pedestrians {
   constructor(scene, city, grid, pedMask, count = 11) {
     this.scene = scene; this.grid = grid; this.mask = pedMask; this.list = [];
-    this.tiles = []; for (let i = 0; i < pedMask.length; i++) if (pedMask[i]) this.tiles.push(i);
+    this.docks = city.place === 'docks';
+    this.spots = activitySpots(city, grid, pedMask);
+    this.routines = new Reservations();
+    this.turn = 0; this.nextActivity = this.docks ? 100 : 1100;
+    scene.events.once('shutdown', () => this.routines.clear());
+    const rails = new Set((city.tram?.rails || []).map(([x, y]) => grid.idx(x, y)));
+    const doors = (city.lots || []).map(l => l.stand).filter(Boolean);
+    this.tiles = [];
+    for (let i = 0; i < pedMask.length; i++) {
+      if (!pedMask[i] || rails.has(i)) continue;
+      const x = (i % grid.w) * T + 8, y = Math.floor(i / grid.w) * T + 12;
+      if (!doors.some(d => Math.hypot(d.x - x, d.y - y) < 25)) this.tiles.push(i);
+    }
     const rnd = mulberry32(Date.now() & 0xffff);
     this.rnd = rnd;
+    // Leave the old number of walkers even with a pair talking and two seated.
+    if (!this.docks) count += 4;
     for (let i = 0; i < count; i++) {
-      const id = 'ped' + i + '_' + ((rnd() * 9999) | 0);
+      const id = city.place + '_ped_' + i;
       let spec; try { spec = A.people.lookFor(id, ROLES[i % ROLES.length], { seed: i }); } catch (e) { spec = null; }
-      const key = ensurePerson(scene, 'ppl_ped' + i, spec || A.people.lookFor('ped' + i, ''));
-      const t = this.tiles[(rnd() * this.tiles.length) | 0];
+      const key = ensurePerson(scene, 'ppl_' + id, spec || A.people.lookFor('ped' + i, ''));
+      const t = city.starts?.[i] ?? this.tiles[(rnd() * this.tiles.length) | 0];
       const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
       const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5);
       s.play(`${key}_idle_down`);
-      this.list.push({ s, key, path: null, goal: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', held: 0, blocked: 0, passing: 0, stall: 0, cx: x, cy: y });
+      s.setDepth(y);
+      const person = { s, key, index: i, name: residentNames[(i + (this.docks ? 7 : 0)) % residentNames.length], path: null, goal: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', held: 0, blocked: 0, passing: 0, stall: 0, cx: x, cy: y };
+      person.spot = { kind: 'resident', id, person, door: { x, y }, stand: s };
+      this.list.push(person);
     }
+  }
+  // Demand is weighted toward the current neighborhood. Keep other people
+  // available for business visits, free walking and spontaneous conversations.
+  schedule(player) {
+    const kinds = this.docks ? ['fish'] : ['chat', 'bench', 'meal'];
+    const kind = kinds[this.turn++ % kinds.length];
+    if ([...this.routines.active].some(r => r.spot.kind === kind)) return;
+    const distance = a => Math.hypot(a.x - player.x, a.y - player.y);
+    const candidates = this.spots.filter(s => s.kind === kind && s.places.every(a => distance(a) > 48));
+    candidates.sort((a, b) => distance(a.places[0]) - distance(b.places[0]));
+    for (const spot of candidates.slice(0, 6)) if (this.startActivity(spot, player)) return;
+  }
+  startActivity(spot, player) {
+    const free = this.list.filter(p => !p.visit && !p.away && !p.activity && !p.talking &&
+      !p.cooldown && (!p.path || p.goal) && Math.hypot(player.x - p.s.x, player.y - p.s.y) > 30);
+    const people = [];
+    for (const a of spot.places) {
+      const distance = p => Math.hypot(p.s.x - a.x, p.s.y - a.y);
+      const p = free.filter(q => !people.includes(q)).sort((u, v) => distance(u) - distance(v))[0];
+      if (!p || distance(p) > 540) return false;
+      people.push(p);
+    }
+    const duration = { chat: 8700, bench: 13500, meal: 16500, fish: 24000 }[spot.kind] + this.rnd() * 3800;
+    const plan = this.routines.reserve(spot, people, duration, (p, r) => {
+      clearActivity(p, r);
+      p.path = p.goal = p.dest = p.onArrive = null;
+      p.wait = 80 + this.rnd() * 350;
+      p.cooldown = 4000;
+    });
+    if (!plan) return false;
+    for (const [i, p] of people.entries()) {
+      const a = spot.places[i];
+      const ok = this.sendTo(p, a.x, a.y, [[a.x, a.y]], q => {
+        if (q.activity !== plan) return;
+        q.s.setPosition(a.x, a.y).setDepth(a.y);
+        this.idle(q, a.dir);
+        this.routines.arrive(q);
+      });
+      if (!ok) { this.routines.cancel(plan); return false; }
+    }
+    return true;
+  }
+  nearby(player) {
+    if (this.scene.conversation || !player) return null;
+    let best = null, closest = 27;
+    for (const p of this.list) {
+      if (p.path || p.away || p.visit || p.talking || !p.s.visible || p.activity?.phase === 'going') continue;
+      const d = Math.hypot(p.s.x - player.x, p.s.y - player.y);
+      if (d >= closest) continue;
+      best = p.spot; closest = d;
+      best.door.x = p.s.x; best.door.y = p.s.y - (this.docks ? 10 : 0);
+      best.top = p.s.y - 35;
+    }
+    return best;
+  }
+  info({ person: p }) {
+    return { title: p.name, status: status[p.activity?.spot.kind] || 'Out for a walk', cls: 'done',
+      key: world.touch ? 'TAP TO TALK' : 'E TO TALK' };
+  }
+  talk({ person: p }) {
+    if (p.away || p.visit || p.path || p.talking) return;
+    if (!p.activity) this.idle(p, dirName(this.scene.player.x - p.s.x, this.scene.player.y - p.s.y));
+    converse(this.scene, p, residentLines(p), 'town-resident', p.name);
   }
   // Pick somewhere to walk to. Targets stay away from the player and from where other people are
   // standing or heading, so people spread out instead of gathering round someone who stands still.
@@ -84,6 +168,9 @@ export class Pedestrians {
   // way to clear. Only the errand's own time limit (world/visits.js) gives up on it.
   reroute(p, player, avoidPlayer) {
     const avoid = avoidPlayer ? this.aroundPlayer(player) : null;
+    // A blocked social outing can be abandoned. Both people are freed,
+    // and a pending arrival callback cannot restart an expired activity.
+    if (p.activity) this.routines.cancel(p.activity);
     if (p.visit && p.dest) {
       const { x, y, extra } = p.dest, onArrive = p.onArrive;
       if (!this.sendTo(p, x, y, extra, onArrive, avoid)) { p.held = 0; p.stall = 0; p.cx = p.s.x; p.cy = p.s.y; this.idle(p, p.dir); }
@@ -141,23 +228,36 @@ export class Pedestrians {
   }
   dropVisit(p) {
     const v = p.visit; p.visit = null; p.onArrive = null; p.dest = null;
+    if (v?.phase === 'going') { p.path = p.goal = null; p.wait = 0; }
     if (v && v.cancel) try { v.cancel(p); } catch (e) { /* ignore */ }
   }
   idle(p, dir) {
-    p.dir = dir;
+    p.dir = dir; p.s.anims.timeScale = 1;
     if (p.s.anims.currentAnim?.key !== `${p.key}_idle_${dir}`) p.s.play(`${p.key}_idle_${dir}`, true);
   }
   update(dt, player) {
     const ms = dt * 1000;
+    this.routines.advance(ms);
+    this.nextActivity -= ms;
+    if (this.nextActivity <= 0 && !world.paused && !this.scene.conversation) {
+      this.nextActivity = this.docks ? 1800 : 2600;
+      this.schedule(player);
+    }
     this.list.forEach((p, i) => {
       const s = p.s;
+      if (p.cooldown > 0) p.cooldown = Math.max(0, p.cooldown - ms);
+      if (p.talking) return;
+      if (p.activity?.arrived.has(p)) {
+        if (p.activity.phase === 'active') showActivity(this.scene, p);
+        return;
+      }
       if (p.away) return; // inside a business (see world/visits.js)
       if (!p.path) {
         p.wait -= ms;
         // don't linger right next to the player or on top of someone else who is standing
         const crowded = Math.hypot(player.x - s.x, player.y - s.y) < 24 ||
           this.list.some(q => q !== p && !q.path && !q.away && Math.hypot(q.s.x - s.x, q.s.y - s.y) < 14);
-        if (crowded) p.wait = Math.min(p.wait, 250);
+        if (crowded && this.scene.active !== p.spot) p.wait = Math.min(p.wait, 250);
         if (p.wait <= 0) { p.path = this.pickTarget(p, player); p.held = 0; p.stall = 0; p.cx = s.x; p.cy = s.y; if (!p.path) p.wait = 800; }
         return;
       }

@@ -8,6 +8,8 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
+import { Pedestrians } from '../world/life.js';
+import { Grid } from '../world/pathfind.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { groundBase } from '../world/occlude.js';
@@ -283,6 +285,24 @@ function drawWater(z) {
   if (!world.reducedMotion) z.tweens.add({ targets: boat, y: '+=2', angle: { from: -2, to: 2 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 }
 
+// Walk on the quay and piers, using the same colliders as the player. The
+// west edge of each pier faces open water and leaves a lane beside the angler.
+function addAnglers(z) {
+  const grid = new Grid(ZW, ZH), mask = new Uint8Array(ZW * ZH);
+  for (let y = QUAY.y0; y < ZH; y++) for (let x = QUAY.x0; x <= QUAY.x1; x++) {
+    const px = x * T + 8, py = y * T + 12;
+    if (docksTile(x, y) === 'water' || isDocksRail(x, y, ZW)) continue;
+    if (z.colliders.some(c => Math.abs(c.x - px) < c.width / 2 + 5 && Math.abs(c.y - py + 4) < c.height / 2 + 3)) continue;
+    mask[grid.idx(x, y)] = 1;
+  }
+  const map = { place: 'docks', props: [], lots: [{ stand: z.office.door }, z.hand, { stand: z.ship.door }],
+    starts: [grid.idx(8, 18), grid.idx(20, 17), grid.idx(23, 15)] };
+  const peds = z.peds = new Pedestrians(z, map, grid, mask, map.starts.length);
+  peds.spots = PIERS.map(({ x0: tx, y1: ty }) => ({ kind: 'fish',
+    places: [{ tx, ty, x: tx * T + 8, y: ty * T + 12, dir: 'left' }] }));
+  z.events.once('shutdown', () => { z.peds = null; });
+}
+
 export const DOCKS_LAYOUT = {
   exit: 'north',
   signLabel: 'TO THE CITY',
@@ -312,10 +332,18 @@ export const DOCKS_LAYOUT = {
     z.hand = { s: z.add.sprite(HAND.x, HAND.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(HAND.y), key, line: 0, door: { x: HAND.x, y: HAND.y - 12 }, stand: { x: HAND.x, y: HAND.y + 12 } };
     z.hand.s.play(`${key}_idle_right`);
     z.addStatic(HAND.x - 5, HAND.y - 5, 10, 5);
+    addAnglers(z);
   },
   refresh(z) { drawPennants(z); },
   sail(z) { sailShip(z); },
-  update(z, dt) { z.passingTram?.update(dt, z.player); if (z.water && !world.reducedMotion) { z.water.t += dt * 1000; if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); } } },
+  update(z, dt) {
+    z.peds.update(dt, z.player);
+    z.passingTram?.update(dt, z.player);
+    if (z.water && !world.reducedMotion) {
+      z.water.t += dt * 1000;
+      if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); }
+    }
+  },
   hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to go in. Walk off the top for the city, or east along the quay for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E to go in. Walk off the top edge for the city, or east along the quay for Harbor Park.',
   spots: z => [
     { kind: 'office', door: z.office.door, top: z.office.top + 26 },
@@ -324,6 +352,7 @@ export const DOCKS_LAYOUT = {
     { kind: 'parksign', door: z.parkSign.door, top: z.parkSign.top },
   ],
   info(z, spot) {
+    if (spot.kind === 'resident') return z.peds.info(spot);
     const tap = world.touch;
     if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job and fill the hold.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
@@ -331,6 +360,7 @@ export const DOCKS_LAYOUT = {
     return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path, or ride the tram from any city stop.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
   },
   interact(z, spot) {
+    if (spot.kind === 'resident') return z.peds.talk(spot);
     if (spot.kind === 'office') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'ship') { sfx('click'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:docks', { view: 'jobs' }); return; }
     if (spot.kind === 'hand') { z.talk(z.hand, HAND_LINES, 'docks-hand', HAND_NAME); return; }
