@@ -1,0 +1,66 @@
+/* The drawing board (board.js): slots, parts, drag, pins and packets. */
+.wk-c-u { --pc: #3f7cba; --pl: #6db1dc; } .wk-c-s { --pc: #767c94; --pl: #c4c7d3; } .wk-c-t { --pc: #217a78; --pl: #8fdcc3; }
+.wk-c-p { --pc: #8c5aa0; --pl: #d9b8e6; } .wk-c-r { --pc: #b2463f; --pl: #f2aebe; } .wk-c-g { --pc: #3f8443; --pl: #a6cf62; }
+.wk-c-y { --pc: #c06a2b; --pl: #f5c85a; } .wk-c-k { --pc: #d9779a; --pl: #fbe9a6; } .wk-c-w { --pc: #874f3a; --pl: #dba36a; } .wk-c-c { --pc: #6e5c55; --pl: #ddd0b8; }
+/* the board: a blueprint */
+.wk-board { margin-top: 8px; padding: 8px; border-radius: 6px; border: 2px solid #3f7cba; background-color: #1e2a4f;
+  background-image: linear-gradient(#6db1dc1a 1px, transparent 1px), linear-gradient(90deg, #6db1dc1a 1px, transparent 1px); background-size: 12px 12px; }
+.wk-cap { display: flex; justify-content: space-between; gap: 8px; font: 10px/1.4 var(--pixel, monospace); color: #b6e1f0; text-transform: uppercase; margin: 2px 0 4px; }
+.wk-cap .mute { text-transform: none; font: 11px/1.4 inherit; color: #8fb5d0; }
+.wk-lane { display: flex; align-items: center; gap: 4px; }
+.wk-end { flex: 0 0 auto; font: 9px/1 var(--pixel, monospace); color: #1e2a4f; background: #b6e1f0; padding: 6px 3px; border-radius: 3px; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: -1px; }
+.wk-out { background: #a6cf62; }
+.wk-slots { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 4px; position: relative; }
+.wk-slots:not(.wk-side)::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: repeating-linear-gradient(90deg, #b6e1f0 0 6px, transparent 6px 10px); opacity: .5; }
+.rd .wk-slot { position: relative; z-index: 1; min-height: 52px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 2px dashed #6db1dc88; border-radius: 5px; background: #16203d; color: #b6e1f0; cursor: pointer; text-align: center; overflow: hidden; }
+.rd .wk-slot:disabled { cursor: default; }
+.rd .wk-slot.full { border: 2px solid #0b0c14; background: var(--pc); color: #fbf7ef; box-shadow: inset 0 -3px 0 #0006, inset 0 2px 0 #ffffff33; }
+.wk-slot b { font: 10px/1 var(--pixel, monospace); letter-spacing: .3px; }
+.wk-sn { font-size: 10px; line-height: 1.1; opacity: .85; overflow-wrap: anywhere; }
+.wk-empty { font: 10px/1 var(--pixel, monospace); opacity: .6; }
+.wk-board.edit .wk-slot:hover:not(:disabled) { border-color: #f5c85a; }
+.wk-slot.over, .wk-slot.sel { outline: 3px solid #f5c85a; outline-offset: 1px; }
+.wk-slot:focus-visible { outline: 2px solid #f5c85a; outline-offset: 2px; }
+.wk-slot.hit { animation: wk-shake .35s ease-in-out 2; outline: 3px solid #dc6b4e; outline-offset: 1px; }
+.wk-slot.right { outline: 3px solid #6aa84f; outline-offset: 1px; }
+.wk-slot.wrong { outline: 3px solid #dc6b4e; outline-offset: 1px; }
+.wk-slot.full:not(:disabled):active { transform: translateY(1px); }
+/* the parts */
+.wk-does { margin: 8px 0 4px; min-height: 2.6em; }
+.wk-msg { color: #fbe9a6; }
+.wk-pal { margin-top: 4px; }
+.wk-pcap { font: 10px/1.4 var(--pixel, monospace); color: var(--gold, #f2c14e); text-transform: uppercase; margin: 6px 0 4px; }
+.wk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rd .wk-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 8px 4px 4px; border-radius: 5px; border: 2px solid #0b0c14; background: #2c2d47; color: inherit; cursor: grab; font-size: 12px; }
+.wk-chip b { font: 9px/1 var(--pixel, monospace); padding: 5px 4px; border-radius: 3px; background: var(--pc); color: #fbf7ef; min-width: 40px; text-align: center; }
+.rd .wk-chip.sel { border-color: #f5c85a; background: #3d3a2a; box-shadow: 0 0 0 2px #f5c85a55; }
+.rd .wk-chip.used { opacity: .35; cursor: default; }
+.wk-chip:focus-visible { outline: 2px solid #f5c85a; outline-offset: 2px; }
+/* With a mouse or pen, parts drag; on a touch screen a swipe still scrolls the sheet and parts go by tap, then tap. */
+@media (pointer: fine) { .rd .wk-chip, .rd .wk-board.edit .wk-slot.full { touch-action: none; } }
+.wk-ghost { position: fixed; z-index: 100; pointer-events: none; transform: translate(-50%, -60%) rotate(-4deg); padding: 8px 10px; border-radius: 5px; border: 2px solid #0b0c14; background: var(--pc); color: #fbf7ef; box-shadow: 0 6px 12px #0008; font: 10px/1 var(--pixel, monospace); }
+.wk-part { display: inline-flex; align-items: center; gap: 4px; }
+.wk-part b { font: 9px/1 var(--pixel, monospace); padding: 3px; border-radius: 3px; background: var(--pc); color: #fbf7ef; }
+/* packets running along the board */
+.wk-runwrap { position: relative; }
+.wk-fly { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.wk-pk { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 1px; background: #8fdcc3; box-shadow: 0 0 6px #8fdcc3; }
+.wk-pk.ok { background: #a6cf62; box-shadow: 0 0 8px #a6cf62; }
+.wk-pk.no { background: #dc6b4e; box-shadow: 0 0 8px #dc6b4e; animation: wk-drop .5s ease-in forwards; }
+/* a pin on a part, and the red string to whoever asked */
+.wk-string { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.wk-string path { fill: none; stroke: #e06e5a; stroke-width: 2; }
+.rd .wk-slot.pinned { outline: 3px solid #f5c85a; outline-offset: 1px; overflow: visible; }
+.wk-pin { position: absolute; top: -5px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fbe9e4 0 2px, #e06e5a 3px); border: 1px solid #0b0c14; z-index: 4; }
+@keyframes wk-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes wk-drop { to { transform: translateY(18px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wk-slot.hit { animation: none; } }
+@media (max-width: 560px) {
+  .wk-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wk-slots:not(.wk-side)::before { display: none; }
+  .wk-sn { display: none; }
+  .rd .wk-slot { min-height: 46px; }
+  .wk-chip span { display: none; }
+  .rd .wk-chip { padding: 4px; }
+}
