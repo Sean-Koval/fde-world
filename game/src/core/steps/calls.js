@@ -5,9 +5,10 @@ import { cheatsOf, catches } from './gaming.js';
 import { knownCases, runCase } from './cases.js';
 import { nextAsk, badAsk } from './meeting.js';
 import { results } from './evalset.js';
+import { readHit } from './planread.js';
 import { badScore } from '../badnews.js';
 
-export const STEP_CALLS = ['cheats', 'cases', 'run', 'ask', 'badask', 'results'];
+export const STEP_CALLS = ['cheats', 'cases', 'run', 'ask', 'badask', 'results', 'hit'];
 const pub = c => ({ id: c.id, name: c.name, item: c.item, from: c.from, in: c.in });
 export function stepAnswer(sc, R, what, arg = {}) {
   const w = workOf(R);
@@ -17,6 +18,7 @@ export function stepAnswer(sc, R, what, arg = {}) {
   if (what === 'ask') return { ask: nextAsk(sc, R, w.exec.turns, arg.allow || '') };
   if (what === 'badask') return { ask: R.bad ? badAsk(sc, badScore(sc, R.bad.ans)) : null };
   if (what === 'results') return { result: results(sc, R, w.evals) };
+  if (what === 'hit') { const h = readHit(sc, R, w); return h ? { left: h.real.filter(k => !(w.plan.hit || []).includes(k)).length, extra: (w.plan.hit || []).filter(k => !h.real.includes(k)).length, real: h.real.length } : null; }
   return null;
 }
 // What a page may hold before the debrief: how the work runs today, with nothing they haven't found.

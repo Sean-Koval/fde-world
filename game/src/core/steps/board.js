@@ -37,7 +37,7 @@ export function cleanBoard(b) {
   }
   let k = 1; const seen = new Set();
   for (const e of Array.isArray(b.edges) ? b.edges.slice(0, 40) : []) {
-    const a = String(e.a), c = String(e.b); if (!ids.has(a) || !ids.has(c) || a === c || seen.has(a + '>' + c)) continue; seen.add(a + '>' + c);
+    const a = String(e.a), c = String(e.b); if (!ids.has(a) || !ids.has(c) || a === c || seen.has(`${a}>${c}>${!!e.f}`)) continue; seen.add(`${a}>${c}>${!!e.f}`); // one ordinary arrow and one for when it breaks
     const sys = out.nodes.find(n => n.id === c).k === 'sys';
     out.edges.push({ id: String(e.id || 'e' + k++), a, b: c, v: sys && ['reads', 'writes'].includes(e.v) ? e.v : null, l: str(e.l, 80), f: !!e.f });
   }
@@ -64,7 +64,9 @@ export function addEdge(b, a, c, p = {}) {
   const A = nodeOf(b, a), B = nodeOf(b, c); if (!A || !B || a === c || A.k === 'out') return null;
   if (A.k === 'sys' && B.k !== 'sys') return addEdge(b, c, a, { v: 'reads', ...p }); // an arrow out of a system is a read
   if (B.k === 'in') return null;
-  const was = b.edges.find(e => e.a === a && e.b === c); if (was) { Object.assign(was, p); return was; }
+  const all = b.edges.filter(e => e.a === a && e.b === c), was = 'f' in p ? all.find(e => e.f === !!p.f) : all[0];
+  if (was && ('f' in p || 'v' in p || A.k !== 'step' || B.k === 'sys' || all.length > 1)) { Object.assign(was, p); return was; }
+  if (was) p = { ...p, f: !was.f }; // a second arrow between the same two pieces is the way it goes when the first one breaks
   const e = { id: 'e' + b.n++, a, b: c, v: null, l: '', f: false, ...p }; b.edges.push(e); return e;
 }
 export function removePiece(b, id) {
@@ -150,6 +152,7 @@ export function costOf(b) {
 }
 
 /* ---------- the drawing in words: what the card's text fields say, and what a reviewer reads ---------- */
+const brief = t => { const s = String(t || '').trim().split(/[,;:(]|\. | so | and then /)[0].trim(), w = s.split(/\s+/); return w.length > 9 ? w.slice(0, 9).join(' ') : s; }; // a piece's name where it is only mentioned
 const end = t => { const s = String(t || '').trim(); return !s ? '' : /[.!?]$/.test(s) ? s : s + '.'; };
 export const usd = v => '$' + (v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
 // Only what the player drew or wrote: no claim is added that they didn't make.
@@ -158,16 +161,16 @@ export function boardText(b) {
   for (const n of [...order, ...rest]) {
     if (n.k === 'sys' || !String(n.t).trim()) continue;
     const who = n.k === 'step' && n.who ? { rules: 'Rules', model: `${n.size ? n.size.charAt(0).toUpperCase() + n.size.slice(1) + ' model' : 'Model'}${n.loop ? `, picking its own look-ups${n.max ? `, at most ${n.max} steps` : ''}` : ''}`, person: 'Person' }[n.who] + ': ' : n.k === 'in' ? 'In: ' : n.k === 'out' ? 'Out: ' : '';
-    const forks = outs(b, n.id).filter(e => e.l && !e.f).map(e => `${e.l}: ${nodeOf(b, e.b).t || 'next'}`);
+    const forks = outs(b, n.id).filter(e => e.l && !e.f).map(e => `${e.l}, on to "${brief(nodeOf(b, e.b).t) || 'next'}"`);
     flow.push(end(who + n.t.trim()) + (forks.length ? ' ' + end(forks.join('; ')) : '') + (n.k === 'out' && n.by && n.by.trim() ? ' Has to get there: ' + end(n.by) : '') + (n.fail && n.fail.trim() ? ' If it breaks: ' + end(n.fail) : ''));
   }
   for (const s of b.nodes.filter(n => n.k === 'sys' && n.t.trim())) {
     const use = b.edges.filter(e => e.b === s.id && e.v); if (!use.length) { tools.push(end(s.t)); continue; }
-    for (const v of ['reads', 'writes']) { const by = use.filter(e => e.v === v).map(e => nodeOf(b, e.a).t).filter(Boolean); if (by.length) tools.push(`${s.t.trim()} (${v === 'reads' ? 'read' : 'write'}): ${end(by.join(', '))}`); }
+    for (const v of ['reads', 'writes']) { const by = use.filter(e => e.v === v).map(e => brief(nodeOf(b, e.a).t)).filter(Boolean); if (by.length) tools.push(`${s.t.trim()} (${v === 'reads' ? 'read' : 'write'}): ${end(by.join(', '))}`); }
   }
-  const c = costOf(b), cost = c.total !== null ? `About ${usd(c.total)} a month: ` + end(c.rows.filter(r => r.usd !== null).map(r => { const n = nodeOf(b, r.id); return `${(n.t || 'model step').trim()}, ${n.calls.toLocaleString('en-US')} calls of ${n.tin} tokens in${n.same ? ` (${n.same} the same every time, cached)` : ''} and ${n.tout} out on a ${n.size} model${n.batch ? ', in batches at half price' : ''}, ${usd(r.usd)}`; }).join('; ')) : '';
+  const c = costOf(b), cost = c.total !== null ? `About ${usd(c.total)} a month: ` + end(c.rows.filter(r => r.usd !== null).map(r => { const n = nodeOf(b, r.id); return `${brief(n.t) || 'model step'}, ${n.calls.toLocaleString('en-US')} times at ${n.tin} tokens in${n.same ? ` (${n.same} the same every time, cached)` : ''} and ${n.tout} out on a ${n.size} model${n.batch ? ', in batches at half price' : ''}, ${usd(r.usd)}`; }).join('; ')) : '';
   if (b.trade && b.trade.trim()) flow.push('Tradeoff: ' + end(b.trade));
-  return { flow: flow.join(' '), tools: tools.join(' '), safety: b.never.filter(t => t.trim()).map(t => end('Never: ' + t.trim())).join(' '), cost, shape: shapeName(b) };
+  return { flow: flow.join(' '), tools: tools.join(' '), safety: b.never.filter(t => t.trim()).map(t => end(/\b(no|never|not|nobody|nothing|only|can'?t|cannot|don'?t|doesn'?t)\b/i.test(t.trim().split(/\s+/).slice(0, 6).join(' ')) ? t.trim() : 'Never: ' + t.trim())).join(' '), cost, shape: shapeName(b) };
 }
 // Everything written on or beside the pieces, for a case that asks whether anything does a job.
 export const pieceText = (b, n) => [n.t, n.fail, ...b.edges.filter(e => e.a === n.id).map(e => e.l)].filter(Boolean).join('. ');
