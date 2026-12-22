@@ -36,7 +36,8 @@ async function desk() {
   await p.focus('#round #deckTop'); for (let i = 0; i < 40 && await p.$('#round #deckTop'); i++) { await p.keyboard.press('123'[i % 3]); await sleep(15); }
   const e = (await state(p)).work.evidence; assert.ok(Object.keys(e.bins).length >= 3 && new Set(Object.values(e.bins)).size === 3, 'cards went to all three piles');
   await press(p, '[data-pin]'); assert.equal((await state(p)).work.evidence.pins.length, 1);
-  await put(p, '#f_problem', 'Members give up before they finish opening an account.'); await put(p, '#f_metric', 'Share of applications completed');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#round .fr-part.shut').length), 3, 'the problem card starts with only the statement open');
+  await put(p, '#f_problem', 'Members give up before they finish opening an account.'); assert.ok(await p.evaluate(() => !document.querySelector('#round [data-part="num"]').classList.contains('shut')), 'a statement opens the number'); await put(p, '#f_metric', 'Share of applications completed');
   await put(p, '#f_base', '50%'); await put(p, '#f_target', '3 days'); assert.match(await p.$eval('#numNote', x => x.textContent), /target is in days/); await put(p, '#f_target', '60%');
   await lockProblem(p);
   await press(p, '[data-t]'); await put(p, '#pp0', 'Check the uploaded documents'); await put(p, '#pp1', 'Ask the member for missing items'); await put(p, '#f_slice', 'Show members which uploads are missing.');
