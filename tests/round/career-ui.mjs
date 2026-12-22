@@ -141,9 +141,10 @@ try {
 
   /* desktop, pixel city: menu -> drills */
   const p2 = await openPage(browser, { viewport: DESK, label: 'career-pixel', settings: { look: 'pixel', mode: 'scripted', fast: true, sound: false } });
-  await p2.evaluate(() => window.__bus.emit('hud:menu'));
+  await p2.evaluate(() => window.__world.hud.gameMenu.open());
   await sleep(200);
-  await click(p2, '[data-cr="drills"]');
+  await click(p2, '#hud .gm-item[data-a="career"]');
+  await click(p2, '[data-crtab="drills"]');
   check(await count(p2, '.cr-dk') === 4, 'pixel look: menu opens drills');
   await click(p2, '.cr-dk [data-drill="stats"]');
   check(!!(await p2.$('#crAns')), 'stats drill takes a typed number');

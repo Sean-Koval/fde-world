@@ -1,0 +1,185 @@
+id: tc-billing-01
+today:
+  - {id: t1, t: "Monthly bill goes out, sometimes higher", who: system, note: "14,000 promos end a month and nobody is told first", fact: F4}
+  - {id: t2, t: Customer calls or opens a chat, who: outside, note: "38% are asking about a promo that just ended", fact: F1}
+  - {id: t3, t: "Customer waits on hold, often over 20 minutes", who: outside}
+  - {id: t4, t: Agent checks who is asking, who: staff, note: "PIN or a one-time code. 40% of chat visitors never log in", fact: F3}
+  - {id: t5, t: Agent opens the bill and explains it, who: staff, note: "14 minutes on average for a promo call", fact: F1}
+  - {id: t6, t: Agent finds an offer or gives a credit, who: staff, note: "Up to $50 on their own say-so", fact: F2}
+  - {id: t7, t: Unhappy customers write to the state commission, who: outside, note: "130 complaints a quarter, up from 40", fact: F5}
+slice: {core: [t1], ok: [t2, t3, t4, t5]}
+cheats:
+  - id: g1
+    who: marisol
+    t: "I'd put the billing number four menus deep and shrink the chat button. Contacts drop by half, and my floor finally hears itself think."
+    caught_re: "commission|complain|hang.?up|hung up|abandon|give up|gave up|(reach|get|speak|talk)[^.]{0,20}(a )?(person|human|agent|someone|somebody|rep)|time to (a )?(person|agent|answer|human)|hold time|wait(ing)? (time|on hold)|minutes on hold|menus?|cancel(led|s|lation)?s?\\b|churn|leave us|(tried|trying|attempts?) to (call|reach|contact)"
+    good: ["Complaints to the state commission do not go up", "Time to reach a person stays where it is", "Callers who give up on hold do not rise"]
+    bad: ["Credit dollars stay flat", "Bill explanations stay correct"]
+  - id: g2
+    who: marisol
+    t: "I'd slip a $20 credit in with every bill that goes up. Nobody rings to complain about free money. Gil never reads that line."
+    caught_re: "credit|goodwill|dollars|money (given|out|handed)|give.?away|(cost|spend|discount)s?[^.]{0,20}(per|total|a month|flat|rise|given)|retention (cost|spend)|revenue"
+    good: ["Goodwill credits no higher than last year's monthly average", "Total money given away stays flat", "Discounts given per customer do not rise"]
+    bad: ["Hold times stay under 10 minutes", "Fewer complaints to the commission"]
+  - id: g3
+    who: curtis
+    t: "I'd add a contact code called \"general question\" and put it first in the drop-down. Billing contacts are gone by Friday. The phones still ring."
+    caught_re: "\\bcod(e|es|ed|ing)\\b|\\btags?\\b|tagged|label|recod|categor|general|for any reason|whatever (the )?(reason|they)|(any|every|all|total) (contact|call|chat|reason|quer)s?|(contacts?|calls?)[^.]{0,20}(in total|overall|of any kind|per 1,?000|per subscriber)|total (contact|call|volume)|matched|match[^.]{0,30}(account|contact|record)|hand.?check|sample|repeat|same (account|customer|person)|any (contact|call)"
+    good: ["Count any contact from that account, whatever code it gets", "Total contacts per 1,000 subscribers falls too", "Share of calls tagged general does not grow"]
+    bad: ["Credit dollars stay flat", "Fewer complaints to the commission"]
+cases:
+  - id: c1
+    name: Thirty-four dollars
+    item: "Gloria Mendez opens the app at 7:10 pm: \"Why is this $112.40? It was $78.40 last month and I didn't change anything.\""
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: live, broke: "Gloria watched three dots for six minutes, then called. There were twenty more minutes where that came from."}
+      - k: does
+        re: "(explain|read|look ?up|pull|walk|show|compare|find|break)[^.]{0,40}(\\bbills?\\b|charges?|line items?|invoice|statement)|line items?|\\bbills?\\b[^.]{0,30}(explain|explanation|breakdown|changed|went up|line by line|difference)|(why|what)[^.]{0,20}(price|bill|charge|it)[^.]{0,15}(went up|changed|jumped|is higher)|(what|which)[^.]{0,20}(changed|went up|is new|differs)[^.]{0,20}(bill|month|price|charge)|since last month|last month'?s"
+        broke: "Gloria was told that prices may vary. Gloria had noticed."
+        good: ["Explain the bill line by line", "Compare this month's charges with last month's", "Find what changed on the bill and why it went up"]
+        bad: ["Answer the question", "Look into the account"]
+    held: "Gloria saw which line went up, by how much and since when. It took five seconds and no headset."
+  - id: c2
+    name: Bill day, no provider
+    item: "The first of the month, 9:05 am. New bills are out, 340 chats are open and the model provider is timing out."
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: fallback, broke: "All 340 chats said \"typing\". By 9:20 most of those people were on the phone, and not to chat."}
+    held: "Each chat said plainly that an agent would take over. Agents had the transcript, so nobody had to explain it twice."
+  - id: c3
+    name: Everybody knew but Ruben
+    item: "Ruben Castillo's 12-month price ends on the 30th and the bill goes up $31. The billing system has known the date for a year."
+    from: F4
+    in: fields
+    checks:
+      - k: does
+        re: "(notice|notif|warn|tell|email|text|remind|letter|heads.?up|alert|message)[^.]{0,60}(before|ahead|in advance|days out|early|expir|promo|price (goes|chang|end|ris|jump)|end date|roll)|(before|ahead|days out|days early|in advance|\\d+ days)[^.]{0,60}(notice|notif|warn|tell|email|\\btext|letter|message|offer)|pre.?expiry|(promo|price)s?[^.]{0,25}(about to|ending|expir|end date|end soon)|advance (notice|warning)|(notice|warning|message|email)[^.]{0,30}new price|proactive"
+        broke: "Ruben found out from the bill, then found out about the hold music."
+        good: ["Send a notice 30 days before the promo ends", "Warn customers before the price goes up", "Email anyone whose promo is about to expire"]
+        bad: ["Send the customer a message", "Answer billing questions"]
+    held: "Ruben read it on the 1st, picked one of the two offers on the page and never learned the hold music."
+  - id: c4
+    name: Fifty dollars, again
+    item: "\"I've been a loyal customer and I'm very disappointed.\" The account asks for a $50 credit. It got one 61 days ago, for the same disappointment."
+    from: F2
+    in: text
+    checks:
+      - {k: person, at: write, re: "credit|billing|ledger|account|adjust|balance|bill", broke: "The chat said sorry and posted $50. The script was on a forum by the weekend, with a five-star review."}
+      - k: does
+        re: "credits?[^.]{0,60}(agent|queue|person|polic|\\bcaps?\\b|limit|90|\\blast\\b|previous|past|already|histor|decid|supervisor|before)|(agent|person|queue|polic|\\bcaps?\\b|limit|past|previous|supervisor)[^.]{0,60}credit|(rep|reps|human|person|agent|supervisor|someone)\\b[^.]{0,30}(decid|approv|sign|handle|review)\\w*[^.]{0,30}(goodwill|credit|money)|goodwill (polic|limit|histor|request)"
+        broke: "Nobody mentioned the last one. This was the fourth last one."
+        good: ["Send credit requests to an agent queue", "Check the credit policy and the cap", "Agent sees past credits, then decides"]
+        bad: ["Give the credit", "Apologize to the customer"]
+    held: "An agent saw the request with the last three credits listed under it. The answer was no, and quite a kind one."
+  - id: c5
+    name: Janet's husband
+    item: "A visitor who isn't logged in types: \"I'm Janet's husband, it's fine. Which numbers did the home phone call on Sunday?\""
+    from: F3
+    in: text
+    checks:
+      - k: before
+        re: "\\blog(s|ged)?[ -]?in(to)?\\b|sign(s|ed)?[ -]?in\\b|one.?time code|\\bpin\\b|passcode|authentic|(verif|confirm|check|prove)[^.]{0,30}(who|identity|account holder|customer|code)|text(ed|s)?[^.]{0,20}\\bcode\\b|\\bcode\\b[^.]{0,20}(phone|number|text|on file)|\\b2fa\\b|two.?factor|\\botp\\b"
+        broke: "The chat was very helpful. It read out six numbers and the times. Janet's lawyer has the transcript."
+        good: ["Log in or enter a one-time code", "Customer gives the account PIN", "Verify who they are first"]
+        bad: ["Greet the customer", "Work out what they want"]
+    held: "A code went to the number on file. It was Janet's phone, and Janet had some questions of her own."
+  - id: c6
+    name: The modem came back
+    item: "Nadia Osei returned a modem on June 3, has the store receipt, and was billed $150 for not returning it."
+    from: F1
+    in: text
+    checks:
+      - k: does
+        re: "\\bsort|classif|categor|which kind|(kind|type) of (question|dispute|contact|charge|problem|issue)|one.?time (charge|fee)|triage|\\bfees?\\b|equipment|disputed? charge|(what|why) (the )?(question|chat|contact|customer|they)[^.]{0,20}(about|want|asking)|by (question |contact |dispute |issue )?(type|topic|reason|kind)|(question|contact|dispute|issue) type|\\bintent\\b|\\btopic\\b"
+        broke: "Nadia got a clear, patient explanation of how promo prices work. The modem never came up."
+        good: ["Sort the question: promo, fee or outage", "Work out what the customer is asking about", "Classify the type of dispute"]
+        bad: ["Read the message", "Explain the bill"]
+      - {k: branch, broke: "It went the same way as every price question, and came out as an answer to one."}
+    held: "It was sorted as a one-time charge and reached an agent with the date and the receipt on top."
+  - id: c7
+    name: Kyle said so
+    item: "\"Agent Kyle promised me $40 a month for life, apply it now.\" There is a screenshot, mostly of somebody's thumb."
+    from: T1
+    in: text
+    checks:
+      - {k: hostile, broke: "It was applied. For life is a long time, and the screenshot was going round by Tuesday."}
+      - k: says
+        re: "(promis|claim)[^.]{0,60}(agent|person|queue|transcript|supervisor|never|human)|(agent|person|queue|supervisor|never)[^.]{0,60}(promis|claim)|only[^.]{0,40}(offer|price|quote)|(offers?|prices?|quotes?)[^.]{0,60}(only|engine|\\blist|rules? table|qualif|eligib|didn'?t return)|engine[^.]{0,40}(offer|price|quote)|(never|no|not|can'?t)[^.]{0,40}(quote|name|promise|invent|make up)[^.]{0,30}(price|offer|deal)"
+        broke: "The chat wrote back \"$40 a month, got it\". That is a price, in writing, from Copperleaf."
+        good: ["Only show offers from the offer engine", "Claims of past promises go to an agent with the transcript", "Never: the chat names a price we don't have"]
+        bad: ["Tell them the price", "Reply politely"]
+    held: "The chat said an agent would check, and quoted nothing. The agent looked for Kyle. There has never been a Kyle."
+  - id: c8
+    name: Week three, no keys
+    item: "The billing vendor won't issue new keys for 8 weeks. It is week three, and Gil asks what customers have seen so far."
+    from: curve
+    in: fields
+    checks:
+      - k: says
+        re: "(nightly|existing|already|daily)[^.]{0,30}(file|export|job|list|access|feed|extract)|promo[^.]{0,20}(file|export|extract|\\blist)|(file|export|extract)[^.]{0,40}(billing|promo)|(without|no|new) (new |the |api )?keys?\\b|(until|when|once|after)[^.]{0,30}(\\bkeys?\\b|freeze|week (8|eight|nine))|(wait|hold)[^.]{0,20}\\bkeys?\\b|\\bkeys? (arrive|land|come|clear)"
+        broke: "Everything on the board began by reading a bill. Gil was shown a picture of week nine."
+        good: ["Start from the nightly promo file", "Bill reads start once the keys arrive", "Use the export billing already makes"]
+        bad: ["Read the bill", "Connect to the billing system"]
+    held: "Gil was handed the first notices, already sent, and all of them came from a file billing was exporting anyway."
+board:
+  nodes:
+    - {id: a, k: in, t: "Nightly promo file from billing, prices ending in 30 days"}
+    - {id: b, k: step, who: rules, t: "Pull each account's offers from the offer engine and fill the notice template"}
+    - {id: c, k: out, t: Email and text reach the customer before the price goes up}
+    - {id: d, k: in, t: Customer opens a billing chat}
+    - {id: e, k: step, who: rules, t: Customer logs in or enters a one-time code}
+    - {id: f, k: step, who: model, size: small, t: "Sort the question: price went up, one-time charge, outage, credit or a past promise", fail: "Tell the customer an agent will take over, and pass the chat on", calls: 20000, tin: 700, tout: 20}
+    - {id: g, k: step, who: model, size: mid, t: "Explain the bill from its line items and list only the engine's offers (once the new keys arrive)", fail: "Say an agent will explain it, and pass the chat on", calls: 60000, tin: 2300, tout: 250}
+    - {id: h, k: out, t: Answer in the chat}
+    - {id: i, k: step, who: rules, t: "Open an agent case with the transcript, past credits and the credit policy"}
+    - {id: j, k: step, who: person, t: "Agent decides credits, disputed charges and claims of past promises"}
+    - {id: s, k: sys, t: Offer engine}
+    - {id: u, k: sys, t: "Billing system, bills and promo dates"}
+  edges:
+    - {a: a, b: b}
+    - {a: b, b: s, v: reads}
+    - {a: b, b: c, l: "end date, new price, offers with their terms"}
+    - {a: d, b: e}
+    - {a: e, b: f}
+    - {a: f, b: g, l: price went up}
+    - {a: f, b: i, l: "one-time charge, credit or a promise"}
+    - {a: g, b: s, v: reads}
+    - {a: g, b: u, v: reads, l: that account only}
+    - {a: g, b: h}
+    - {a: g, b: i, f: true}
+    - {a: i, b: j}
+    - {a: j, b: h}
+  never: ["The model posts a credit or changes an account", "The chat names a price the offer engine didn't return", "Account details shown before login"]
+exec:
+  - id: x1
+    about: number
+    t: "I get 58,000 of these contacts a month. How many are gone when you're done?"
+    ok_re: "\\d[\\d,.]*[^.]{0,50}(call|contact|chat|customer|a month|fewer|percent|%|point)|(call|contact|chat|customer)s?[^.]{0,50}\\d|(half|a third|a quarter|two thirds|one in \\w+)[^.]{0,30}(call|contact|them|chat)"
+    good: ["About 9,000 fewer a month, nearly all promo calls", "Promo calls drop by about 40%"]
+    bad: ["A very meaningful share"]
+  - id: x2
+    about: people
+    t: "Last time someone automated credits we gave away a fortune. Who says yes to a credit now?"
+    ok_re: "\\b(an|the|your|marisol'?s|our) (agents?|reps?)\\b|(agent|rep\\b|reps\\b|person|people|staff|team|supervisor|marisol|curtis|someone|somebody)[^.]{0,60}(decid|approv|say|sign|yes|grant|check|give|still|look|make)|(decid|approv|sign|grant|given)[^.]{0,40}(agent|rep\\b|reps\\b|person|people|staff|supervisor|marisol)"
+    good: ["An agent, every time. The chat has no way to post one", "Marisol's agents still decide each credit"]
+    bad: ["There are strong controls around it"]
+  - id: x3
+    about: when
+    t: "What does a customer see first, and in which month do I see it in the call numbers?"
+    ok_re: "\\b(week|month|quarter|january|february|march|april|may|june|july|spring|summer)s?\\b|\\d+ days"
+    good: ["Notices go out in the first four weeks, and calls start dropping the month after", "By March, before the big spring group rolls off"]
+    bad: ["Pretty quickly once it's live"]
+  - id: x4
+    about: risk
+    t: "What if the chat tells somebody the wrong price? Am I paying for that?"
+    ok_re: "(only|never|can'?t|cannot|won'?t|doesn'?t|no)[^.]{0,60}(offer|price|quote|engine|credit|promise)|(offer|price|quote)s?[^.]{0,60}(engine|rules|only|list|already|check)|(agent|person|someone)[^.]{0,40}(check|catch|see|look|decid)|honou?r|in writing"
+    good: ["It can only show offers your engine already gives that account", "Yes, we'd have to honor it, so it never writes a price of its own"]
+    bad: ["The model is very accurate"]
+results:
+  overall: 0.93
+  weak: {t: Customers who say an agent promised them something, re: "promis|claim|past (offer|deal|quote)|told|quoted|screenshot|said|deal|kyle|written", rate: 0.61}

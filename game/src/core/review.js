@@ -1,4 +1,6 @@
 // Sam (teammate) review of the design: two probing questions before the executive walks in.
+import { workOf } from './steps/work.js';
+import { knownCases, runCase } from './steps/cases.js';
 import { test } from './text.js';
 import { designText } from './round-state.js';
 import { withTimeout } from './ai.js';
@@ -8,6 +10,8 @@ import { speedProbe } from './speed.js';
 
 export function scriptedProbes(sc, R) {
   const d = R.design, t = designText(d), ck = sc.checks, out = [];
+  const w = R.work && workOf(R), broke = w && w.done.design && w.board.nodes.length ? knownCases(sc, R).find(c => !runCase(w.board, c, { claims: w.claims, reads: w.reads }).ok) : null;
+  if (broke) out.push(`${broke.item} What does your board do with that?`);
   if (R.curve2 && sc.curveball2 && sc.curveball2.teammate_probe) out.push(sc.curveball2.teammate_probe);
   else if (R.curve && sc.curveball.teammate_probe) out.push(sc.curveball.teammate_probe);
   if (!test(ck.safety_re, t) || (ck.injection_re && !test(ck.injection_re, t))) out.push(`What stops something written in a customer's message or upload from making the model do something it shouldn't?`);

@@ -34,7 +34,9 @@ async function start() {
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     input: { activePointers: 3 },
     render: { powerPreference: 'high-performance' },
-    fps: { target: 60, smoothStep: true },
+    // Phaser spends the first 120 frames after a start or a return to the tab at 1/60 s a frame, however long they really
+    // took. At 10 frames a second that is 12 seconds of walking through treacle. Six frames is enough to skip the hitch.
+    fps: { target: 60, smoothStep: true, panicMax: 6 },
     banner: false,
     scene: [BootScene, CityScene, OfficeScene, ZoneScene],
   });
@@ -46,7 +48,13 @@ async function start() {
   if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('game'));
   initDirector(game, hud);
   bus.on('settings', applySettings);
-  document.getElementById('boot-msg')?.remove();
+  // The start screen stays until the street is drawn, then fades. It never takes a tap, and never outstays 15 seconds.
+  const boot = document.getElementById('boot-msg'), since = Date.now();
+  const lift = () => {
+    if (!world.city?.player && world.look !== 'calm' && Date.now() - since < 15000) { setTimeout(lift, 60); return; }
+    boot.classList.add('gone'); setTimeout(() => boot.remove(), 320);
+  };
+  if (boot) lift();
 
   const root = document.getElementById('round');
   const loader = ROUND['./round/index.js'];

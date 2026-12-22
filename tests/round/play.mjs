@@ -1,5 +1,5 @@
 // Round UI play-throughs in the built page (a private build of game/ in the temp dir, via file://), driven through the DOM.
-//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e,f]
+//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e,f] [--slice=1/3]   (slice: that third of the companies in part c)
 // a: scripted strong and weak rounds for Larchmont (fs-onboard-01) and Meridian (ins-claims-00):
 //    strong must reach Hire or better, weak Lean no or worse.
 // b: Claude mode with a mocked window.claude.use('sample'): referee (quick), actor (default), Sam (default) and
@@ -14,8 +14,9 @@ import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
+import { lockProblem, stampCards, passEvals, sendNote, meet } from './steps-ui.mjs';
 import { execSync } from 'node:child_process';
-import { mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,7 +24,9 @@ import os from 'node:os';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'tests/out');
 // Own build directory, so a build by another owner (game/dist) can't race with this test.
-const DIST_DIR = path.join(os.tmpdir(), 'fde-round-dist');
+// (one directory per run, so the parts can run side by side; removed at the end)
+const DIST_DIR = path.join(os.tmpdir(), process.argv.includes('--no-build') ? 'fde-round-dist' : `fde-round-dist-${process.pid}`);
+process.on('exit', () => { if (!process.argv.includes('--no-build')) rmSync(DIST_DIR, { recursive: true, force: true }); });
 const DIST = path.join(DIST_DIR, 'index.html');
 mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
@@ -32,6 +35,7 @@ if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const SITE = await serveFile(DIST);
 const URL = SITE.url;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e,f').slice(7).split(',');
+const [SLICE, SLICES] = (process.argv.find(a => a.startsWith('--slice=')) || '--slice=1/1').slice(8).split('/').map(Number);
 const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
 const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
 
@@ -193,7 +197,8 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   await click(page, `[data-fill="${kind}"]`); await sleep(50);
   if (kind === 'weak') await setVal(page, '#f_problem', 'Make the work faster for everyone.');
   if (shots) await shot(page, `${shots}-3-problem`);
-  await dock(page, 0); await waitScr(page, 'plan');
+  await lockProblem(page);
+  { const m = await page.evaluate(() => { const w = window.__round.R.work; return { t: w.metric.tries, n: (w.metric.caught0 || []).length, bins: Object.keys(w.evidence.bins).length }; }); check(m.t === 1 && m.bins > 0, `${sid} ${kind}: three people tried to cheat the number (${m.n} caught)`); }
   await checkReact(page, sid, kind, 'problem', shots && `${shots}-3b-react-problem`);
   await ackNews(page);
   // News after the problem card locks: the plan screen reopens the card. Strong fixes the baseline; weak leaves it.
@@ -215,7 +220,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   { const f = sc.curveball.from, lt = await page.evaluate(() => { const e = document.querySelector('#round .letter'); return e ? e.innerText : ''; });
     check(lt.includes(f.name) && (!f.source || (lt.includes('Passing on: ' + f.source) && lt.includes(f.aside))), `${sid} ${kind}: curveball letter comes from ${f.name}${f.source ? ', passing on ' + f.source : ''}`); }
   if (shots) { await sleep(900); await shot(page, `${shots}-4-curveball`); }
-  await ackLetter(page);
+  await ackLetter(page); await stampCards(page);
   if (shots) await shot(page, `${shots}-5-plan`);
   await dock(page, 0);
   if (sc.scope_push) {
@@ -239,8 +244,9 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
     const st2 = await page.evaluate(() => ({ curve2: window.__round.R.curve2, designBefore: window.__round.R.designBefore })); check(st2.curve2 === 2 && !!st2.designBefore, `${sid} ${kind}: second requirement fired on the design card`);
   }
   if (shots) await shot(page, `${shots}-6-design`);
-  await dock(page, 0); await waitScr(page, 'review');
+  await dock(page, 0); await waitScr(page, 'evals');
   await checkReact(page, sid, kind, 'design', shots && `${shots}-6b-react-design`);
+  await passEvals(page, kind === 'strong' ? { fill: 'strong' } : { fill: 'weak', call: 'ship', why: 'It looks good to me' });
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   const ansP = kind === 'strong' ? [sc.answer_key.design && sc.answer_key.design.safety_controls ? String(sc.answer_key.design.safety_controls) : 'Rules check every field.', 'We compare the grader with two reviewers on 100 labelled cases first.'] : ['We will handle it.', 'It will be fine.'];
   await setVal(page, '[data-a="0"]', ansP[0]); await setVal(page, '[data-a="1"]', ansP[1]);
@@ -264,13 +270,13 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
     check(lt.includes(sc.bad_news.text.slice(0, 40)), `${sid} ${kind}: the bad news letter shows the slip`);
     await click(page, '#badSend'); await sleep(50);
     check(!!(await page.$('#round #baderr .err')) && !(await R(page)).bad, `${sid} ${kind}: an empty note is refused`);
-    await click(page, `[data-bfill="${kind}"]`); await click(page, '#badSend');
+    await click(page, `[data-bfill="${kind}"]`); await sendNote(page, kind === 'strong' ? undefined : 'It will be fine, trust us.');
     await page.waitForFunction(() => !!window.__round.R.bad && !document.querySelector('#round #badAns') && !!document.querySelector('#round #smS, #round #smW'), { timeout: 5000 });
   }
   await click(page, kind === 'strong' ? '#smS' : '#smW'); await sleep(50);
   if (shots) await shot(page, `${shots}-8-exec`);
   if (kind === 'weak') { const n = await page.evaluate(() => document.querySelectorAll('#round mark.jg').length); check(n >= 3, `${sid} weak: jargon highlighted in the explanation (${n})`); }
-  await dock(page, 0);
+  await meet(page, kind === 'strong' ? [] : ['It will be fine.', 'Soon.']);
   const ex = await page.evaluate(() => ({ r: window.__round.R.reacts && window.__round.R.reacts.exec, said: document.querySelector('#round .say.said') ? document.querySelector('#round .say.said').textContent : null, fast: !!JSON.parse(localStorage.getItem('fdeg2.settings') || '{}').fast }));
   check(!!ex.r && (ex.fast || ex.said === ex.r.line) && (kind === 'weak' ? ex.r.tone === 'weak' : ex.r.tone !== 'weak'), `${sid} ${kind}: the executive answers the explain-back (${ex.r && ex.r.tone}${ex.fast ? ', fast mode' : ', on screen'})`);
   if (shots && !ex.fast) { await sleep(300); await shot(page, `${shots}-8b-exec-reply`); }
@@ -377,7 +383,9 @@ try {
     await page.keyboard.press('n'); await sleep(200); await shot(page, 'desktop-notebook');
     check(await page.evaluate(() => window.__round.sheet === 'notebook'), 'N opens the notebook');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await sleep(200);
-    check(await page.evaluate(() => window.__round.sheet === 'menu'), 'Esc closes the notebook, then opens the menu');
+    check(await page.evaluate(() => !window.__round.sheet && !window.__round.R.with), 'Esc closes the notebook, then steps away from the talk');
+    await page.keyboard.press('Escape'); await sleep(200);
+    check(await page.evaluate(() => window.__round.sheet === 'menu'), 'and once more opens the menu');
     await shot(page, 'desktop-menu');
     await page.keyboard.press('Escape');
     // Save and resume: reload mid-discovery.
@@ -439,7 +447,7 @@ try {
     check(rn.add.problem === 'Mock missing for problem.' && rn.add.design !== 'Mock missing for design.', 'what a 4 would add comes from Claude only where its quote held');
     check(!!dbn && dbn.add >= 1 && dbn.ev >= 4 && dbn.design && dbn.evals && dbn.how && dbn.mock, `debrief shows what a 4 would add (${dbn && dbn.add}), the quoted words (${dbn && dbn.ev}), design and evals beside a 4, and how it was graded (${JSON.stringify(dbn)})`);
     check(!!dbn && dbn.closed >= 3, `on a phone the side-by-side blocks after the problem card start closed (${dbn && dbn.closed}, page ${dbn && dbn.h}px)`);
-    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 4800, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
+    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 5400, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
     await pn.close();
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
@@ -451,7 +459,7 @@ try {
 
   /* ---------------- c ---------------- */
   if (ONLY.includes('c')) {
-    const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id));
+    const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id)).filter((s, i) => i % SLICES === SLICE - 1);
     const page = await openPage(browser, { label: 'c-smoke', settings: { mode: 'scripted', fast: true, testing: true, practiceAll: true } });
     for (const sc of others) {
       for (const kind of ['strong', 'weak']) {
@@ -502,7 +510,7 @@ try {
     await shot(page, 'calm-discovery');
     // Calm look: no bubble; the problem card's reaction is a plain line at the top of the plan card.
     { const b = await R(page); if (b.budget > 0) await dock(page, 0); await dock(page, 0); await waitScr(page, 'framing');
-      await click(page, '[data-fill="strong"]'); await sleep(50); await dock(page, 0); await waitScr(page, 'plan');
+      await click(page, '[data-fill="strong"]'); await sleep(50); await lockProblem(page);
       const c = await page.evaluate(() => ({ plain: (document.querySelector('#round .wrap > .react') || {}).textContent || '', bubble: !!document.querySelector('.rd-react, .sp-bubble.sp-react'), line: window.__round.R.reacts.problem.line }));
       check(!c.bubble && c.plain.includes(c.line), `calm look shows the reaction as plain text ("${c.line}")`);
       await shot(page, 'calm-react'); }

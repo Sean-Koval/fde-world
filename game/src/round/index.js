@@ -2,7 +2,6 @@
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
-import { canExplore, toggleVisit } from './office-visit.js';
 import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
@@ -14,38 +13,43 @@ import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { winBar, holdFocus, twoTap } from '../ui/ui.js';
-import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
+import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
 import * as S from './screens.js';
-import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
-import { openCareer, afterRound } from './career.js';
+import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
+import { offerDrill, openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
 import { openTower } from './tower.js';
 import { openWorldMap } from './worldmap.js';
 import { openYard } from './yard.js';
 import { openDocks } from './docks.js';
 import { openWorks } from './works.js';
+import { stage, spotOf, useFloor, onNear, stepAway, stepOut, roam, canRoam, walking, docName } from './floor.js';
+import { endDiscovery } from './discovery.js';
 import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
-import { onProfile, PROFILE } from '../core/profile.js';
+import { onProfile, PROFILE, DEFAULT_LOOK } from '../core/profile.js';
+import { lookPortrait } from './team.js';
 import { connectTeam } from '../core/team.js';
 import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
 import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
-const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
+const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']], ['Evals', ['evals']],
   ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
-const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
+const CARDS = ['framing', 'plan', 'design', 'evals', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
-const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
+// Screens with a drawing board on them take the whole width.
+const WIDE = ['framing', 'plan', 'design', 'evals', 'review'];
+const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', evals: 'doc', review: 'doc', exec: 'doc',
   golive: 'full', selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
 const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
-const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
+const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign, evals: S.scrEvals,
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
@@ -64,9 +68,12 @@ export async function initRound({ root } = {}) {
   bus.on('round:open', p => { C.closeSent = false; C.lastSid = p && p.scenarioId; });
   bus.on('round:closed', () => { C.closeSent = true; });
   bus.on('round:rescue', () => C.rescue());
+  bus.on('floor:use', u => useFloor(C, u));
+  bus.on('floor:near', n => onNear(C, n));
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
   bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
+  bus.on('hud:resumeround', () => C.resume());
   bus.on('hud:reset', () => C.resetAll());
   bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
   bus.on('hud:tower', (p) => C.tower(p));
@@ -98,7 +105,7 @@ export async function initRound({ root } = {}) {
   // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
   if (PROFILE.p) connectTeam(window).catch(() => {});
   onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });
-  if (typeof window !== 'undefined') window.__round = C;
+  if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, promotion }; } // for tests and pictures
   return C;
 }
 
@@ -120,7 +127,7 @@ function makeController(root) {
     dropSaved() { clearTimeout(C.saveT); clearDraft(); C.recovery = null; C.saveError = null; },
     save(now, replace = false) {
       const R = C.R; if (!R) return false;
-      clearTimeout(C.saveT);
+      clearTimeout(C.saveT); const at = spotOf(C); if (at) R.at = at;
       const write = () => {
         if (C.R !== R) return false;
         const result = saveDraft(R, C.sc, replace);
@@ -134,17 +141,16 @@ function makeController(root) {
     },
     saveProblem(then, reason = C.saveError) {
       const conflict = reason === 'conflict';
-      C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Unsaved changes" style="max-width:460px">
-        <h2>${conflict ? 'Two versions of this round' : 'Changes are still in memory'}</h2>
-        <p>${conflict ? 'Another tab changed or removed the saved round. Choose which version to keep. Export this one first if you need both.' : 'Browser storage is unavailable or full. Keep this page open until you can save or export your draft.'}</p>
-        <div class="row"><button class="btn" id="draftRetry">${conflict ? 'Keep this version' : 'Retry save'}</button>
-        ${conflict && readDraft() ? '<button class="btn ghost" id="draftLoad">Load saved version</button>' : ''}
-        <button class="btn ghost" id="draftExport">Export</button><button class="btn ghost" id="draftStay">Stay</button></div></div>`, ov => {
+      C.ask({ title: conflict ? 'Two versions of this round' : 'Not saved yet', ic: 'save',
+        body: `<p>${conflict ? 'Another tab changed or removed the saved round. Choose which version to keep. Export this one first if you need both.' : 'Browser storage is unavailable or full. Keep this page open until you can save or export your draft.'}</p>`,
+        foot: `<button type="button" class="ui-btn go" id="draftRetry">${conflict ? 'Keep this version' : 'Try saving again'}</button>
+        ${conflict && readDraft() ? '<button type="button" class="ui-btn" id="draftLoad">Load saved version</button>' : ''}
+        <button type="button" class="ui-btn" id="draftExport">Export</button><button type="button" class="ui-btn flat" id="draftStay">Stay</button>` }, ov => {
         $('#draftStay', ov).onclick = () => C.closeOverlay();
         $('#draftExport', ov).onclick = () => C.career('save');
         const load = $('#draftLoad', ov);
         if (load) load.onclick = () => {
-          C.closeOverlay(); C.visit?.stop(); clearTimeout(C.saveT);
+          C.closeOverlay(); clearTimeout(C.saveT);
           C.recovery = null; C.saveError = null; C.resume();
         };
         $('#draftRetry', ov).onclick = () => {
@@ -220,6 +226,7 @@ function makeController(root) {
     resume() {
       const s = C.savedRound(); if (!s) return;
       C.sc = s.sc; C.R = s.R; C.locked = null; C.switching = null; C.newNotes = 0; C.judging = false;
+      C.back = new Set(C.R.log.filter(l => l.q).map(l => l.to)); if (!(C.R.draft || '').trim()) C.R.with = null; // you walk back in on your feet, unless you had a question half written
       C.open();
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
       C.toast(`Resumed ${C.sc.company}`);
@@ -232,7 +239,7 @@ function makeController(root) {
         scenarioId: sc.id, phase: C.R.scr,
         cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: spec(c.id, c.role) })),
         executive: { id: ex.id || 'exec', name: ex.name, role: ex.role, spec: spec(ex.id || 'exec', ex.role, true) },
-        teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' },
+        teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' }, at: C.R && C.R.at ? { ...C.R.at } : null,
       });
       C.busy = C.execBusy = C.samBusy = C.execBeat = false;
       C.lastScr = null; C.lastTick = Date.now();
@@ -251,39 +258,36 @@ function makeController(root) {
     drawSwitch() {
       const saved = C.switching, sc = C.sc;
       C.ensureShell(); C.updateTop();
-      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception</div><h1>${esc(sc.company)}</h1>
-        <p>You still have a round in progress at <b>${esc(saved.sc.company)}</b> (${esc(saved.R.scr)}). One engagement at a time.</p>
-        <p class="mute">Starting here drops that round. It won't count in your history.</p></div></div>`;
+      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception at ${esc(sc.company)}</div><h1>You have a round open at ${esc(saved.sc.company)}</h1>
+        <p>One engagement at a time. Go back to that one, or start here and drop it.</p>
+        <p class="mute">A dropped round doesn't count in your history.</p></div></div>`;
       let armed = false;
-      C.dock([{ label: `Start ${sc.company}`, fn: b => { if (!armed) { armed = true; b.textContent = 'Tap again to drop the other round'; return; } C.dropSaved(); C.startRound(sc.id); } },
-        { label: `Resume ${saved.sc.company}`, ghost: true, fn: () => C.resume() }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
+      C.dock([{ label: `Back to ${saved.sc.company}`, fn: () => C.resume() },
+        { label: `Start ${sc.company}`, ghost: true, fn: b => { if (!armed) { armed = true; b.textContent = 'Tap again to drop the other round'; return; } C.dropSaved(); C.startRound(sc.id); } }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
       C.closeSheet(); C.closeOverlay(); C.switching = null;
       const id = sid || (C.R && C.R.guided ? 'learn' : C.sc && C.sc.id);
-      C.sc = null; C.R = null; C.locked = null;
+      C.sc = null; C.R = null; C.locked = null; C.roaming = false; C.looking = null;
       bus.emit('round:closed', { scenarioId: id, verdict: null });
       C.render();
     },
+    stage() { stage(C); }, endDiscovery() { endDiscovery(C); }, stepAway() { stepAway(C); }, roam(on) { roam(C, on); },
     // The game menu's Back to HQ, from a half-way state: keep the round saved and clear the office screen.
     rescue() {
       if (C.R && !C.save(true)) C.recovery = { R: C.R, sc: C.sc };
       C.closeSheet(); C.closeOverlay();
-      C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true;
+      C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true; C.roaming = false; C.looking = null;
       C.render();
     },
     leaveAsk() {
       if (!C.R) { C.exitOffice(); return; }
-      C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Leave the round" style="max-width:420px">
-        <div class="tag">Leave ${esc(C.sc.company)}?</div><h1>Step out of the round</h1>
-        <p>Save this round and walk back in to pick up where you left off.</p>
-        <div class="row" style="margin-top:12px"><button class="btn" id="lvSave">Save and leave</button><button class="btn ghost" id="lvStay">Stay</button></div>
-        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="lvDrop">Abandon the round</button></div></div>`, ov => {
+      C.ask({ title: 'Leave the round?', ic: 'exit', body: `<p>${esc(C.sc.company)} will be here when you get back. Walk in any time to pick up where you left off.</p>`,
+        foot: `<button type="button" class="ui-btn go" id="lvSave">Save and leave</button><button type="button" class="ui-btn" id="lvStay">Stay</button><button type="button" class="ui-btn flat sm" id="lvDrop">Abandon the round</button>` }, ov => {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
         const leave = () => { C.exitOffice(); C.toast('Round saved'); };
         $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
-        let armed = false; const d = $('#lvDrop', ov);
-        d.onclick = () => { if (!armed) { armed = true; d.textContent = 'Tap again: this round is lost'; d.classList.add('danger'); return; } C.dropSaved(); C.R = null; C.exitOffice(); };
+        twoTap($('#lvDrop', ov), 'Tap again: this round is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
         $('#lvSave', ov).focus();
       }, true);
     },
@@ -327,7 +331,7 @@ function makeController(root) {
       if (C.R || SET.look === 'calm') return;
       const s = C.savedRound(); if (!s) return;
       const pill = document.createElement('div'); pill.className = 'rd rd-float';
-      pill.innerHTML = `<div class="rd-pill frame" role="status"><span>Round in progress at <b>${esc(s.sc.company)}</b>.</span><span class="row"><button class="btn sm" data-a="go">Resume</button><button class="btn ghost sm" data-a="x">Later</button></span></div>`;
+      pill.innerHTML = offerCard({ ic: 'brief', title: `Round in progress at ${esc(s.sc.company)}`, text: 'Pick up where you left off.', yes: 'Resume' });
       C.root.appendChild(pill);
       $('[data-a="go"]', pill).onclick = () => { pill.remove(); C.resume(); };
       $('[data-a="x"]', pill).onclick = () => { pill.remove(); C.render(); };
@@ -338,7 +342,7 @@ function makeController(root) {
     go(scr) {
       const R = C.R; if (!R) return;
       if (PH[scr] !== PH[R.scr]) R.phase0 = R.act;
-      R.scr = scr;
+      R.scr = scr; C.roaming = false;
       if (scr === 'exec') C.typeExec = true;
       C.save(true); C.render();
       try { C.root.scrollTop = 0; window.scrollTo(0, 0); } catch (e) { /* jsdom */ }
@@ -358,15 +362,17 @@ function makeController(root) {
       C.applyLook();
     },
     render() {
-      if (C.visit && (!canExplore(C) || C.R !== C.visit.round || C.R.scr !== C.visit.phase)) C.visit.stop();
-      document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
-      const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
+      document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr) && !walking(C)));
+      const walk = walking(C);
+      const mode = walk ? 'walk' : C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
+      document.body.classList.toggle('rd-wide', !!(C.R && WIDE.includes(C.R.scr)));
       document.body.classList.toggle('rd-guided', !!(C.R && C.R.guided && !C.R.coachOff));
+      stage(C);
       if (C.R) {
         C.ensureShell(); C.updateTop();
         if (C.R.scr !== C.shownScr) { C.shownScr = C.R.scr; C.main.classList.remove('enter'); void C.main.offsetWidth; C.main.classList.add('enter'); C.root.scrollTop = 0; }
-        const f = SCREENS[C.R.scr] || S.scrBrief; f(C);
+        const f = walk ? S.scrDiscovery : SCREENS[C.R.scr] || S.scrBrief; f(C);
         if (C.R && C.R.guided) mountCoach(C);
         C.emitPhase();
         return;
@@ -404,16 +410,16 @@ function makeController(root) {
       bar.innerHTML = `<span class="co">${sc ? esc(sc.company) : 'Forward Deployed'}</span>
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
-        ${C.R && C.saveError ? '<button class="ib" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
-        ${canExplore(C) ? `<button class="ib" id="officeExplore" aria-pressed="${!!C.visit}" ${C.busy ? 'disabled' : ''}>${C.visit ? 'Return' : 'Explore'}</button>` : ''}
-        <button class="ib" id="tNotes" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
-        <button class="ib" id="tMenu" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
-      const issue = $('#draftIssue', bar);
-      if (issue) issue.onclick = () => C.saveProblem();
-      const explore = $('#officeExplore', bar);
-      if (explore) explore.onclick = () => toggleVisit(C);
+        ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
+        ${canRoam(C) && !C.roaming ? '<button class="ib txt" id="tRoam">Walk around</button>' : ''}${C.R && C.R.scr !== 'judging' ? '<button class="ib txt" id="tOut">Step out</button>' : ''}
+        <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
+        <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
+        <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
+      { const w = $('#tRoam', bar), o = $('#tOut', bar); if (w) w.onclick = () => roam(C, true); if (o) o.onclick = () => stepOut(C); }
+      const issue = $('#draftIssue', bar); if (issue) issue.onclick = () => C.saveProblem();
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
+      $('#tSound', bar).onclick = () => { bus.emit('hud:togglesound', {}); C.updateTop(); };
       if (C.R) {
         const STEPS_ON = STEPS.filter(x => x[1][0] !== 'golive' || goLiveOn(C.sc)), cur = STEPS_ON.findIndex(x => x[1].includes(C.R.scr));
         steps.innerHTML = STEPS_ON.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
@@ -426,7 +432,7 @@ function makeController(root) {
       const R = C.R, clk = $('#clk', C.shell), rp = $('.rd-replan', C.shell);
       if (clk) {
         clk.textContent = fmtClock(R.act / 1000);
-        const lim = PHMIN[['review', 'exec'].includes(R.scr) ? 'design' : R.scr];
+        const lim = PHMIN[['evals', 'review', 'exec'].includes(R.scr) ? 'design' : R.scr];
         clk.classList.toggle('warn', !!lim && (R.act - R.phase0) / 60000 > lim);
       }
       if (rp) {
@@ -461,14 +467,21 @@ function makeController(root) {
 
     /* ---------- overlays, sheets, toasts ---------- */
     toast(msg) { toast(C.shell || C.root, msg); },
+    // A question about the game itself, not the work: the shared window with a title, a sentence and its answers.
+    ask({ title, ic, body, foot }, bind) {
+      C.overlay(`<div class="ui-win rd-ask" role="dialog" aria-modal="true" aria-label="${esc(title)}">${winBar(title, { ic })}<div class="ui-body">${body}</div><div class="ui-foot">${foot}</div></div>`, ov => {
+        $('[data-ui-close]', ov).onclick = () => { sfx('click'); C.closeOverlay(); };
+        bind && bind(ov);
+      }, true);
+    },
     overlay(html, bind, dismissable) {
       C.closeOverlay();
       const host = C.shell || C.root;
       const ov = document.createElement('div'); ov.className = 'rd-over'; ov.innerHTML = html;
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
-      host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
+      host.appendChild(ov); C.overlayEl = ov; C.overFree = holdFocus(ov, { while: () => C.overlayEl === ov && !C.sheet }); bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; C.visit?.dismiss(); setTimeout(() => C.pumpInts(), 0); } },
+    closeOverlay() { if (C.overlayEl) { const gone = C.overlayEl.onGone; C.overlayEl.remove(); C.overlayEl = null; if (C.overFree) { const f = C.overFree; C.overFree = null; f(); } if (gone) gone(); setTimeout(() => C.pumpInts(), 0); } },
     // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
     // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
     interrupt(key, fn) {
@@ -521,7 +534,7 @@ function makeController(root) {
       }
       C.sheet = name; document.body.classList.add('rd-sheet-open');
       bind && bind($('.pane', sh));
-      if (!sh.dataset.f) { sh.dataset.f = 1; try { $('#shX', sh).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      if (!sh.dataset.f) { sh.dataset.f = 1; try { const p = $('.pane', sh); p.tabIndex = -1; (touchUI() ? p : $('#shX', sh)).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     },
     // The window bar: the sheet's icon and name, Back when it was opened from the game menu, and Close, always top right.
     sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
@@ -548,7 +561,7 @@ function makeController(root) {
       C.newNotes = 0; C.updateTop(); sfx('paper');
       C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => $$('[data-tab]', pane).forEach(b => b.onclick = () => C.notebook(b.dataset.tab)));
     },
-    menu() { C.openSheet('menu', 'Menu', menuHTML(C), pane => bindMenu(C, pane)); },
+    menu() { C.openSheet('menu', menuTitle(C), menuHTML(C), pane => bindMenu(C, pane)); },
     progress() { C.career('overview'); },
     career(tab) { openCareer(C, tab); },
     tower(p) { openTower(C, p || {}); },
@@ -563,19 +576,21 @@ function makeController(root) {
     /* ---------- keyboard ---------- */
     onKey(e) {
       const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-      if (C.visit && !C.sheet && !C.overlayEl) { C.visit.key(e); return; }
       if (e.key === 'Escape') {
         if (C.sheet) { C.closeSheet(); e.preventDefault(); return; }
         if (C.overlayEl && C.overlayEl.dataset.dismiss) { C.closeOverlay(); e.preventDefault(); return; }
+        if (C.R && C.R.scr === 'discovery' && C.R.with && !C.busy) { e.preventDefault(); stepAway(C); return; }
+        if (C.R && C.roaming) { e.preventDefault(); roam(C, false); return; }
         if (typing) { t.blur(); return; }
         if (C.R || C.locked || SET.look === 'calm' || inOffice()) { C.menu(); e.preventDefault(); }
         return;
       }
+      if (C.overlayEl && C.overlayEl.lookKey && !typing && !C.sheet && !(e.metaKey || e.ctrlKey || e.altKey) && C.overlayEl.lookKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !C.R || C.sheet || C.overlayEl) return;
       if (e.key === 'Enter' && t?.closest?.('button')) return;
       if (C.R.scr === 'discovery') {
         if (/^[1-9]$/.test(e.key)) { const c = C.sc.cast[+e.key - 1]; if (c) { e.preventDefault(); S.pick(C, c.id); } return; }
-        if (e.key === 'Enter') { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
+        if (e.key === 'Enter' && C.R.with) { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
       }
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); C.notebook(); }
     },
@@ -595,9 +610,10 @@ function promotion(C, title, tier, open) {
   const wrap = document.createElement('div'); wrap.className = 'rd rd-float';
   const prev = document.activeElement, ov = document.createElement('div');
   ov.className = 'rd-promo' + (calmMotion() || SET.reducedMotion ? ' still' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
-  ov.innerHTML = `<div class="promo-card frame"><div class="tag">Promoted · tier ${tier}</div><h1 id="promoT">${esc(title)}</h1>
-    <p>${open.length ? `Now open: ${open.map(esc).join(', ')}.` : 'New companies are open.'}</p><p class="mute">Your padlocks are off in the city. Walk over when you're ready.</p>
-    <button class="btn" data-ok>Back to the city</button></div>`;
+  ov.innerHTML = `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">Promoted to tier ${tier}</p><img alt="" src="${lookPortrait(PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK, 'happy', PROFILE.p ? PROFILE.p.name : 'FDE')}">
+      <h1 id="promoT">${esc(title)}</h1>${PROFILE.p ? `<p class="mute">${esc(PROFILE.p.name)}</p>` : ''}</div>
+    <div class="promo-open ui-win"><b>${open.length ? `${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open` : 'New companies are open'}</b>${open.length ? `<p>${open.map(c => `<span class="ui-badge">${esc(c)}</span>`).join(' ')}</p>` : ''}
+      <button type="button" class="ui-btn go" data-ok>Back to the city</button></div></div>`;
   wrap.appendChild(ov); host.appendChild(wrap);
   const close = () => { wrap.remove(); document.removeEventListener('keydown', key, true); try { prev && prev.focus && prev.focus(); } catch (e) { /* ignore */ } };
   const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };

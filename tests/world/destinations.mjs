@@ -29,7 +29,7 @@ try {
     assert.ok(await fit('.gm-panel'));
     if (process.argv.includes('--shots')) await page.screenshot({ path: 'tests/out/menu-' + phone + '.png' });
     await press('.gm-panel [data-a="map"]');
-    assert.match(await page.$eval('.gm-co[data-id="fs-dispute-01"]', el => el.textContent), /Active/);
+    assert.match(await page.$eval('.gm-co[data-id="fs-dispute-01"]', el => el.textContent), /Round open/);
     await page.evaluate(() => localStorage.removeItem('fdeg2.round'));
     const search = '.gm-map input[type=search]';
     const filter = async query => {

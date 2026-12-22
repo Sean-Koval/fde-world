@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
+  ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
@@ -43,6 +44,7 @@ const steps = [
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
+  ['company floors: every room, person and thing reachable, looking round gives nothing away', 'node tests/round/floors.test.mjs'],
   ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['art density: square, even art pixels on every screen, 1x and 2x art side by side', 'node tests/world/density.test.mjs'],
@@ -71,22 +73,28 @@ const steps = [
   ['architectural projection, district profiles and entrance clearances', 'node --test tests/world/architecture.test.mjs tests/world/districts.test.mjs'],
   ['street furniture, tram doors and double-density character frames', 'node --test tests/world/streets.test.mjs tests/world/costume.test.mjs'],
   ['town activity reservations and routes', 'node --test tests/world/routines.test.mjs'],
-  ['editable engagement routes and sample runs', 'node --test tests/round/blueprint.test.mjs'],
+  ['engagement steps: the board, its cases, the test set, the meeting and their scores', 'node tests/round/steps.test.mjs'],
+  ['players who paste, guess or barely try never pass, and a careful one does', 'node tests/round/players.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
-  ['walkable offices and returning to discovery', 'node tests/round/office-visit.mjs --no-build'],
-  ['Larchmont engagement and a mobile clinic board', 'node tests/round/engagement.mjs --no-build'],
+  ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],
   ['go-live: eight weeks after a strong and a weak design, desktop and phone', 'node tests/round/golive-ui.mjs'],
   ['a round survives other tabs, stale replies and reloads', 'node tests/round/round-recovery.mjs --no-build'],
   ['side-area labs: load, timeouts, release threshold', 'node tests/round/side-learning.mjs --no-build'],
   ['town life: residents sit, eat, fish and talk', 'node tests/world/town-life.mjs --no-build'],
   ['search the city and world maps, zoom, and find the way', 'node tests/world/destinations.mjs --no-build'],
-  ['round play-throughs', 'node tests/round/play.mjs'],
+  ['round play-throughs: two companies in full, Claude mode', 'node tests/round/play.mjs --only=a,b'],
+  ['round play-throughs: every other company, 1 of 3', 'node tests/round/play.mjs --only=c --slice=1/3'],
+  ['round play-throughs: every other company, 2 of 3', 'node tests/round/play.mjs --only=c --slice=2/3'],
+  ['round play-throughs: every other company, 3 of 3', 'node tests/round/play.mjs --only=c --slice=3/3'],
+  ['round play-throughs: old saves, resuming and the rest', 'node tests/round/play.mjs --only=d,e,f'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
+  ['tap to walk lands where you tapped, 6 to 60 frames a second', 'node tests/world/tapwalk.mjs --no-build'],
+  ['front steps: rails block, the way round, the door at the landing', 'node tests/world/entrance.mjs --no-build'],
   ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
   ['never stuck inside a business', 'node tests/world/stuck.mjs --no-build'],
   ['side zones: map sign, the Spire, edges and the way back', 'node tests/world/zone.mjs --no-build'],
@@ -101,7 +109,9 @@ const steps = [
   ['World Map: one painted map, click or tap a place for its details, every way in, each side zone\'s own small map, desktop, Windows window and phone', 'node tests/world/worldmap.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['doorways open on the drawn door, up the steps', 'node tests/world/doors.mjs --no-build'],
-  ['people walk round office furniture', 'node tests/world/officewalk.mjs --no-build'],
+  ['walking every company, part 1 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=1/3'],
+  ['walking every company, part 2 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=2/3'],
+  ['walking every company, part 3 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=3/3'],
   ['never stuck walking one way: lost key releases and joystick let-go', 'node tests/world/heldkeys.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
@@ -158,7 +168,8 @@ const t0 = Date.now();
 for (const st of chosen) {
   process.stdout.write(`\n=== [${st.n}/${numbered.length}] ${st.name}\n`);
   const t = Date.now();
-  try { execSync(st.cmd, { stdio: 'inherit', timeout }); }
+  // exec: a step that runs out of time is stopped itself, not only its shell, so it can't go on using the machine
+  try { execSync(/[&|;]/.test(st.cmd) ? st.cmd : 'exec ' + st.cmd, { stdio: 'inherit', timeout }); }
   catch (e) { failedSteps.push(st); console.error(`FAILED: [${st.n}] ${st.name}${e.signal ? ` (${e.signal}, step timeout?)` : ''}`); }
   console.log(`--- ${st.n} took ${((Date.now() - t) / 1000).toFixed(0)}s`);
 }

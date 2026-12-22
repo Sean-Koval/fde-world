@@ -3,6 +3,7 @@
 // Writes PNGs named <size>-<nn>-<stage>.png to tests/out/ui (or --out). Plays Larchmont (or --id=scenario) scripted with the
 // card's sample fills, so the screens hold real text.
 import puppeteer from 'puppeteer';
+import { lockProblem, stampCards, passEvals, sendNote, meet } from '../tests/round/steps-ui.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -76,20 +77,22 @@ async function tour(browser, size) {
   await ev(() => window.__round.menu()); await shot('round-menu'); await ev(() => window.__round.closeSheet());
   for (let i = 0; i < 3 && !(await ev(() => window.__round.R.scr === 'framing')); i++) { await dock(0); await sleep(300); }
   await waitScr('framing'); await click('#round [data-fill="strong"]'); await sleep(200); await shot('problem');
-  await dock(0); await sleep(900); await shot('react-problem');
-  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack();
+  await lockProblem(page); await sleep(900); await shot('react-problem');
+  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack(); await shot('stamps'); await stampCards(page);
   await shot('plan');
   await dock(0); await sleep(500);
-  if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('#pushSend'); }
+  if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('.pl-ask [data-v="later"]'); await click('#pushSend'); }
   await waitScr('design'); await ack(); await click(`#round [data-fill="${PLAY}"]`); await sleep(300); await ack(); await shot('design');
-  await dock(0); await waitScr('review'); await ack();
+  await ev(() => document.querySelector('#runTop')?.click()); await sleep(3500); await shot('design-run'); await ev(() => document.querySelector('.stp-skip')?.click()); await sleep(1200);
+  await dock(0); await waitScr('evals'); await sleep(500); await click('#round [data-fill="strong"]'); await sleep(200); await shot('evals'); await click('#round #evGo'); await sleep(2600); await shot('evals-run'); await passEvals(page, { fill: null }); await ack();
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 }).catch(() => null);
   await ev(() => document.querySelectorAll('#round [data-a]').forEach(t => { t.value = 'Rules check every field and a person reviews anything the model is unsure of.'; t.dispatchEvent(new Event('input', { bubbles: true })); }));
   if (await ev(() => !!document.querySelector('#round #jca'))) await click('#round [data-jfill="strong"]');
   await shot('review');
-  await dock(0); await sleep(1200); await dock(0); await waitScr('exec'); await click('#round #smS'); await sleep(200); await shot('exec');
-  await dock(0); await sleep(700);
-  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await click('#badSend'); await sleep(700); await dock(0); }
+  await dock(0); await sleep(1200); await dock(0); await waitScr('exec'); await sleep(400);
+  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await sendNote(page); await sleep(400); }
+  await click('#round #smS'); await sleep(200); await shot('exec');
+  await dock(0); await sleep(1500); await shot('exec-asks'); await meet(page);
   await sleep(2500);
   if (await ev(() => window.__round.R.scr === 'golive')) { await shot('golive'); await dock(0); await sleep(600); await shot('golive-week'); await ev(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip/.test(b.textContent))?.click()); await sleep(900); }
   if (await ev(() => window.__round.R.scr === 'selfgrade')) {

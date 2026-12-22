@@ -31,6 +31,7 @@ import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
+import { legTo } from '../world/follow.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
@@ -766,13 +767,18 @@ export class CityScene extends Phaser.Scene {
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
       const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
-      let tx = 0, ty = 0, run = inp.run;
+      let tx = 0, ty = 0, run = inp.run, steer = 0, landed = false;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
       else if (this.path) {
-        const [wx, wy] = this.path[0];
-        const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
-        if (d < 3) { this.path.shift(); if (!this.path.length) this.arrive(); }
-        else { tx = dx / d; ty = dy / d; run = run || this.pathRun; if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; } }
+        const top = ((run = run || this.pathRun) ? RUN : WALK) * (world.ride || 1);
+        let leg = legTo(p, ...this.path[0], top, delta);
+        while (this.path.length > 1 && leg.d < 3) { this.path.shift(); leg = legTo(p, ...this.path[0], top, delta); } // corners cost no pause
+        if (leg.d < 3) { this.path.shift(); this.arrive(); landed = leg.long; }
+        else {
+          tx = leg.tx; ty = leg.ty;
+          if (leg.long) steer = leg.speed;
+          else if (leg.d < 10 && this.path.length === 1) { tx *= leg.d / 10; ty *= leg.d / 10; }
+        }
         this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
         if (this.pathStuck > 0.8) this.cancelPath();
         for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
@@ -782,6 +788,8 @@ export class CityScene extends Phaser.Scene {
       const moving = tx || ty;
       const k = 1 - Math.exp(-(moving ? 14 : 22) * dt);
       let vx = vx0 + (tx * speed - vx0) * k, vy = vy0 + (ty * speed - vy0) * k;
+      if (steer) { vx = tx * steer; vy = ty * steer; }
+      else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
@@ -1034,11 +1042,10 @@ export class CityScene extends Phaser.Scene {
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
-    const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
-    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')} · tier ${c.tier} ${stars}`, cls: 'done' };
-    if (c.weekly) return { title: c.company, status: `This week's engagement · tier ${c.tier} ${stars}`, cls: 'ok' };
-    return { title: c.company, status: `Open · tier ${c.tier} ${stars}`, cls: 'ok' };
+    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
+    return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }
   interact() {
     if (this.state !== 'city' || !this.active) return;
