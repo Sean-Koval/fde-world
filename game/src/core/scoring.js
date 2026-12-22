@@ -75,7 +75,9 @@ export function execAnswer(sc, x) {
   return { all: hit.every(Boolean), got: hit.filter(Boolean).length, of: hit.length };
 }
 // The executive's own words (question, stance, the push): repeating them back is not jargon.
-export const execWords = sc => [(sc.executive || {}).opener, (sc.executive || {}).stance, sc.pressure && sc.pressure.push].filter(Boolean).join(' ');
+// "Agent" is everyday talk where the customer's own people are called that.
+const PEOPLE_AGENTS = /\b(care|support|claims?|service|phone|call|desk|sales|human|billing|customer)[- ](?:\w+ )?agents?\b|\b\d[\d,]* (?:\w+ )?agents?\b/i;
+export const execWords = sc => [PEOPLE_AGENTS.test([...(sc.brief ? [sc.brief.situation, ...(sc.brief.public_numbers || [])] : [])].join('. ')) ? 'agent agents' : '', (sc.executive || {}).opener, (sc.executive || {}).stance, sc.pressure && sc.pressure.push].filter(Boolean).join(' ');
 // The question itself, for feedback: the opener's question sentences ("...this year. Why can't we approve faster?").
 export function execQuestion(sc) {
   const o = String((sc.executive || {}).opener || '').trim(), sn = o.match(/[^.?!]+[.?!]*/g) || [o], i = sn.findIndex(x => /\?/.test(x));
