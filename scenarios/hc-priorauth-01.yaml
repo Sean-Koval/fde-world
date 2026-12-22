@@ -25,7 +25,8 @@ weak_areas:
 ask_matches_problem: false
 public:
   company: Summit Health Plan, a made-up health plan with 900,000 members.
-  situation: Providers complain about slow prior authorization decisions, and a new state rule tightens urgent timelines.
+  situation: Doctors' offices complain that prior authorization decisions are slow, and a new state rule gives the
+    plan less time on urgent ones.
   stated_ask: AI that approves prior authorization requests automatically.
   cast:
   - id: paul
@@ -47,257 +48,477 @@ hidden:
   - id: paul
     name: Dr. Paul Mendez
     role: Chief Medical Officer
-    persona: Sharp, wants a headline result for the board.
+    persona: Knee surgeon for twenty years before he joined the plan. Used to hate prior auth from the other side
+      of it. Wants one result for the board.
     goals:
     - cut the backlog
     - meet the new state rule
-    speaking_style: Confident, clinical, a little impatient.
+    speaking_style: Short and clinical, asks where it hurts. Calls easy requests "slam dunks". Hands you to Carla
+      when he doesn't know, and says so.
     holds:
     - F2
     - M1
     misbelief: M1
-    if_pitched: Good. How fast can it be live? I have a board meeting coming.
-    opening_line: Thanks for coming. I'll give you whatever you need. I want a result I can take to the board.
-    broad_answer: Prior auth is the thing every provider complains about. Most of these requests are simple. We
-      should be approving them in minutes, not days.
-    redirect: I don't get into that level. Someone on the team will know.
+    if_pitched: Good. When? I've got a board date and I'd like to be holding something.
+    opening_line: Paul Mendez. I fixed knees for twenty years, so forgive me if I just want to know where it hurts
+      and when it'll be better.
+    broad_answer: Doctors hate prior auth. I hated it when I was one of them. Most of what comes in here is plainly
+      fine, and it still sits in a line. That's what I want gone.
+    redirect: That's below the level I see. Somebody out there does it every day, ask them.
     red_herrings:
     - id: R2
-      text: A competing plan announced last month that AI now auto-approves 40% of its requests.
+      text: Another plan in the state put out a press release last month saying AI approves 40% of their requests
+        now. My board chair has forwarded it to me twice.
       triggers:
       - competitors
       - what other plans do
       - industry benchmarks
-      why_misleading: Pulls the player toward copying a competitor's auto-approval rate. Their rules and case mix
-        are unknown, and at Summit the simple requests are only 15% of nurse time (F3).
+      - other insurers using AI
+      why_misleading: Pulls the player toward copying a headline rate. Nobody knows that plan's rules or case mix,
+        and at Summit the simple requests are only 15% of nurse time (F3).
+    lines:
+      vague:
+      - Too wide. In clinic I'd ask you to point at it. Point at it.
+      - I can talk about that for an hour and you'd leave with nothing. Pick one thing.
+      - Say which part. The doctors, the board, or the nurses?
+      unsure:
+      - Don't know. The person who does is on the other side of that wall.
+      - I don't have that, and I won't invent it for you.
+      lost:
+      - Didn't follow. Shorter.
+      - Try that again as if I'm scrubbing in.
+      list: That's a whole intake form. Which one matters?
+      again: Same as I said before.
+      expand: I meant it plainly. If you want more than that, ask me about a rule or a decision.
+      done: That's all of it.
+      bye: Fine. Bring me something I can put on a slide.
+      send:
+      - '{name} has that. Tell them I sent you and they''ll still make you wait.'
+      - Go ask {name}. I'd get it wrong and sound very sure.
+    asides:
+      tried: We hired forty contract nurses two summers ago. The line got shorter, the contract ended, the line
+        came back. Expensive way to learn something.
+      stop: Software that tells a patient no. I'd switch it off myself, and then I'd call the newspaper before they
+        called me.
+      team: The nurses are good and they're tired. The medical directors think this is coming for their signature,
+        so be nice to them.
+      who: Carla. She'll disagree with me about something, and you should hear it from her.
+      worry: Some woman's scan sitting in a queue over a missing page while I'm in a budget meeting. It's happened.
+        I took the call.
   - id: carla
     name: Carla Diaz
     role: Director of Utilization Management
-    persona: Runs the nurses, knows where time goes.
+    persona: Runs the nurses. Spent three weeks timing reviews with a stopwatch and trusts only what she timed.
     goals:
     - nurse workload
     - accurate decisions
-    speaking_style: Precise, operational.
+    speaking_style: Precise and even. Turns everything into minutes per case, and separates what she measured from
+      what she heard. Won't criticise Dr. Mendez, only says he sees it differently.
     holds:
     - F1
     - F3
-    if_pitched: Maybe. I'd want to see it on real cases before I believe anything about time saved.
-    opening_line: Hi. I've got 140 nurses and a backlog, so I'm glad you're here.
-    broad_answer: We review a lot of requests, carefully. The team is good. There's just more work than hours.
-    redirect: That's not a nursing question. Someone else here knows it.
+    if_pitched: I'd want to time it on real cases first. I've been promised minutes before.
+    opening_line: Carla Diaz. My nurses are on the other side of that glass, so if you'd rather see it than hear
+      about it, say so.
+    broad_answer: A hundred and forty nurses, and the work comes in faster than it goes out. They read it, they
+      hold it up against the criteria, they decide or they send it up to a doctor.
+    redirect: That isn't nursing. Somebody else here would know, and I'd be guessing.
+    lines:
+      vague:
+      - What kind of case? They don't behave alike.
+      - I can answer that if you tell me which step you mean.
+      - Give me a case type, or a point in the day, and I'll give you a time.
+      unsure:
+      - I haven't timed that, so I don't have an answer.
+      - I've heard things about that. I haven't measured it.
+      lost:
+      - I'm sorry, what was the question in there?
+      - I lost the thread. Once more?
+      list: One at a time, please. I'd say the same to a new nurse.
+      again: That hasn't changed since you asked.
+      expand: I can only be exact about things we timed. Ask me about one of those.
+      done: That's what we measured. There isn't a second page.
+      bye: Sit with a nurse before you design anything. Any morning is fine.
+      send:
+      - '{name} would have that, probably in writing.'
+      - You'd want {name}. I'd only be repeating them.
+    asides:
+      tried: Macros for the letters. It saved each nurse a few minutes a day, and they used the minutes to ring
+        offices back. I'd do it again.
+      stop: If it decides and my nurse only clicks. I've watched people get used to clicking.
+      team: Split. The newer ones want it yesterday. The older ones remember the last system that was going to help.
+      who: Nina. She hears what happens after we send a case back. Nobody on my floor does.
+      worry: The urgent one that comes in on a Friday afternoon, and I'm the one who has to choose what waits.
   - id: ben
     name: Ben Cho
     role: IT Integration Lead
-    persona: Pragmatic, worried about the fax pipeline.
+    persona: Keeps the fax server, the portal and the UM system talking to each other. Deadpan about all three.
     goals:
     - fewer integration fires
-    speaking_style: Technical, matter-of-fact.
+    speaking_style: Dry. Talks about systems as if they had moods, says "in theory" a lot, answers the exact question
+      and waits.
     holds:
     - F4
     - F6
     - T1
-    if_pitched: Which systems would it touch? I'll need that list before anything else.
-    opening_line: Hey. If this involves the fax pipeline, I want to hear about it early.
-    broad_answer: Requests come in a few ways and end up in the UM system. It mostly works. Some days it doesn't.
-    redirect: Not my world. I know the pipes, not that.
+    if_pitched: Okay. What does it write to? That's the only part I'll lose sleep over.
+    opening_line: Ben. I look after the pipes. If the word fax makes you laugh, get it out now, because it's still
+      plugged in.
+    broad_answer: Requests come in, they land in the UM system, nurses work them there. In theory. In practice I
+      get paged when the fax server fills up, which is most Mondays.
+    redirect: Not a pipes question. I'd only tell you what the table's called.
     red_herrings:
     - id: R1
-      text: Fax volume drops a little every year. In a few years it might be gone.
+      text: Fax goes down a little every year. Another few years and I get to unplug it. I've already picked the
+        hammer.
       triggers:
       - fax trends
       - future of fax
       - how intake is changing
-      why_misleading: Tempts a design that ignores fax. Fax is still 45% of requests today, with OCR errors, and
-        clinical notes stay free text either way.
+      why_misleading: Tempts a design that ignores fax. It's still 45% of requests today, and the clinical notes
+        are free text whichever way they arrive (F4).
+    lines:
+      vague:
+      - Which system? There are more of them than you'd like.
+      - That's a layer cake. Pick a layer.
+      - Narrow it. Coming in, sitting there, or going out?
+      unsure:
+      - No idea. If it isn't in a log I never see it.
+      - Couldn't say. I'd be reading you column names.
+      lost:
+      - I got noise on that one. Resend?
+      - Didn't parse. Say it simpler.
+      list: That's a batch job. I do one at a time.
+      again: Same answer. Nothing's been deployed since.
+      expand: I kept it short because it gets boring fast. Ask about one system and I'll bore you properly.
+      done: That's the bottom of the log.
+      bye: If you're going to connect something, tell me before and not after.
+      send:
+      - '{name} knows that. I know where the cable goes.'
+      - Ask {name}. My answer would be a diagram.
+    asides:
+      tried: A portal, so offices would stop faxing. Some did. The rest fax us a printout of the portal page.
+      stop: Anything that logs in as something else. I've spent whole weekends working out who did what.
+      team: Four of us. They're for it if it means fewer tickets, and they'd like that in writing.
+      who: Any of Carla's nurses. They know which of my fields people really fill in.
+      worry: Somebody runs a report off my tables and believes all of it.
   - id: nina
     name: Nina Patel
     role: Provider Relations Manager
-    persona: Hears every provider complaint.
+    persona: On the phone with doctors' offices from seven in the morning. Keeps a wall of the odd things they fax
+      her.
     goals:
     - happier providers
     - fewer resubmissions
-    speaking_style: Talks in complaints she hears.
+    speaking_style: Warm and quick. Quotes callers word for word, names the office, and apologises for the plan
+      without being asked.
     holds:
     - F5
-    if_pitched: Providers would love anything faster. When would they see it?
-    opening_line: Hi! I talk to providers all day, so I hear everything.
-    broad_answer: Providers are frustrated with prior auth. Everyone is. We want to be easier to work with.
-    redirect: Someone else would know that better than me. I mostly hear from providers.
+    if_pitched: Oh, they'd cry. When could I tell them?
+    opening_line: Hi! Nina. I've been on the phone since seven, so if I start answering you like you're a billing
+      office, just stop me.
+    broad_answer: They're fed up with us, and most of them are lovely about it. A man in Fairmont faxed me a drawing
+      of a snail last week. I put it up.
+    redirect: I only hear the phone side of that. Someone here will know it properly.
+    lines:
+      vague:
+      - About what, sorry? I get every kind of call.
+      - Which bit? The waiting, the portal, or us being us?
+      - Give me an example and I'll tell you if I've heard it this week.
+      unsure:
+      - Nobody's ever called me about that, so I couldn't tell you.
+      - Not sure! I could ask around, but don't write that down as a yes.
+      lost:
+      - Sorry, I had a caller's voice in my head. Say that again?
+      - I didn't catch what you're asking me.
+      list: Hang on, that's four calls in one. Which first?
+      again: Same as I told you, promise.
+      expand: I can tell you what they say to me, word for word. Ask me about one complaint.
+      done: That's all anybody's told me.
+      bye: If you fix even one of these, tell me first so I can call people.
+      send:
+      - That's {name}. I'd be passing on gossip.
+      - '{name} can tell you. I''d just tell you how loud they were about it.'
+    asides:
+      tried: We made a tip sheet. Two pages, laminated. One office told me it's holding up their printer.
+      stop: If it sent an office something none of us would say out loud on the phone.
+      team: Five of us on the phones, and we'd take anything. Truly. Better hold music.
+      who: Somebody who works at a doctor's office. I can give you one who'll be honest and one who'll be polite.
+      worry: The ones who stop calling. Either it got better for them or they've quit sending us patients.
   facts:
   - id: F1
     tier: critical
     holder: carla
-    text: 31% of requests either need no prior authorization under current rules (9%) or are missing clinical documents
-      (22%). Nurses spend about 10 minutes on each of these cases just working that out.
+    text: 31% of requests shouldn't be on a nurse's desk yet. 9% never needed prior authorization under current
+      rules, and 22% came without the clinical documents needed to decide. A nurse spends about 10 minutes on each
+      one just working that out.
+    say: 31% of what lands on a nurse shouldn't be there yet. 9% never needed prior auth at all. 22% came without
+      the records we'd need to decide. Working that out takes a nurse about 10 minutes a case, and then it goes
+      back out the door.
     triggers:
     - what's wrong with incoming requests
     - missing documents
     - requests that didn't need prior auth
     - the first minutes of a review
-    design_impact: Intake is the first slice - a no-PA-needed check and missing-document detection.
+    design_impact: Intake is the first slice. A required-documents check in the portal form and a no-PA-needed lookup
+      by procedure code are plain rules; a model is only needed to read faxes and attachments.
     partial:
       triggers:
       - why reviews take long
       - nurse workload
-      text: A lot of the time goes before the clinical review even starts.
+      text: They're full all day. A fair amount of that day goes by before anybody is reviewing anything.
     sample_questions:
     - What's wrong with requests when they first land, before clinical review starts?
     - What share of requests turn out not to need prior auth, or are missing documents?
+    - Do people send you stuff they didn't have to?
+    - What does a nurse do in the first few minutes of a new case?
+    - How often is a request incomplete when it gets to you?
+    - Is the paperwork usually all there?
+    - Walk me through what happens when a new request shows up.
     follow_up:
       triggers:
       - what's usually missing
       - what happens to a pended request
       - how long a pend adds
-      text: Usually the last office note or an imaging report. The nurse pends the case and faxes the provider,
-        and then we wait. That's where the days go.
+      say: Usually the last office note, or the imaging report. The nurse pends it and faxes the office, and it's
+        about 4 days before a page comes back. Then the case goes to the end of the line, because that's how the
+        queue sorts.
+      text: What is missing is usually the last office note or an imaging report. The nurse pends the case and faxes
+        the office, and it takes about 4 days to hear back. The case then goes to the end of the queue.
   - id: F2
     tier: critical
     holder: paul
-    text: Only a clinician can deny a request. Plan policy allows automated approval only when criteria are met
-      from structured data. A new state rule requires urgent decisions within 72 hours with a letter citing the
-      criteria.
+    text: Only a clinician can deny a request. Plan policy lets software approve one only when the criteria are
+      met from structured data, not from someone's typed note. A new state rule gives the plan 48 hours on urgent
+      requests, down from 72, with a letter that cites the criteria.
+    say: A clinician signs every denial. That isn't up for discussion. Software may approve, by our own policy,
+      if the criteria are met on structured data and not on somebody's typed note. And the new state rule gives
+      us 48 hours on urgent, down from 72, with a letter that cites the criteria.
     triggers:
     - who is allowed to deny
     - when software may approve
     - urgent decision deadline
     - what the decision letter must say
-    design_impact: Software never denies; any automated approval is rules on structured data; urgent clocks are
-      a must-have.
+    design_impact: Software never denies. Any automated approval is rules on structured data, and the urgent clock
+      is a must-have.
     partial:
       triggers:
       - regulation in general
       - the new state rule in general
       - compliance
-      text: The new rule is about speed on urgent cases, and it comes with paperwork. We'll meet it.
+      text: The state wants us quicker on urgent, and it wants more paper with it. We'll meet it.
     sample_questions:
     - Who is allowed to deny a request, and when can software approve one?
     - What exactly does the new state rule require on urgent cases?
+    - Can a computer say no to a patient here?
+    - How long do you have on an urgent one?
+    - What has to be in the letter when you decide?
+    - Is it even legal for software to approve these?
+    - Can the AI just reject the obviously bad ones?
     follow_up:
       triggers:
       - how many urgent cases
-      - how often you meet 72 hours today
-      text: Urgent is about 8% of requests, roughly 4,160 a month. Today we decide about 70% of them inside 72 hours.
+      - how often you meet the urgent deadline today
+      - how many urgent ones are late
+      say: Urgent is 8%, call it 4,160 a month. Inside the old limit we were mostly fine. Inside the new one, today,
+        about 70%. I'd rather you didn't bring that number to lunch.
+      text: Urgent is about 8% of requests, roughly 4,160 a month. The plan mostly met the old limit, but decides
+        only about 70% of urgent requests inside the new one today.
   - id: F3
     tier: important
     holder: carla
-    text: 12% of requests (complex oncology, imaging with conflicting notes) take 64% of nurse review time. Simple
-      requests that clearly meet criteria are half the volume but 15% of the time.
+    text: 12% of requests (oncology with a long history, imaging where two notes conflict) take 64% of nurse review
+      time. Requests that clearly meet criteria are half the volume but only 15% of the time. They wait in the same
+      line as everything else.
+    say: I timed it. 12% of requests take 64% of our review hours, and those are oncology with a long history, or
+      imaging where two notes disagree. The ones that clearly meet criteria are half the volume and 15% of the hours.
+      They just wait in the same line as everything else.
     triggers:
     - which cases take the most nurse time
     - complex cases
     - how time splits across case types
-    design_impact: A cited case summary for complex cases saves the most nurse time.
+    design_impact: A cited case summary for complex cases saves the most nurse time. Approving the simple half early
+      saves waiting, not hours.
     partial:
       triggers:
       - how busy nurses are
       - staffing
-      text: We're at 140 nurses and still behind. Some cases eat a whole afternoon.
+      text: We're staffed for the average case. There isn't really an average case.
     sample_questions:
     - Which cases take the most nurse time, and what share of volume are they?
     - If you split nurse hours by type of case, where do they go?
+    - Are the easy ones quick for your nurses?
+    - What are the hard cases, and how long do they eat up?
+    - How much time would we save if the simple ones went away?
+    - Did anybody ever time this?
+    - Where do all their hours go?
   - id: F4
     tier: important
     holder: ben
     text: 55% of requests arrive through the portal as structured data; 45% arrive by fax and are OCR'd with errors.
-      Clinical notes are free-text attachments.
+      Clinical notes are free-text attachments either way, and offices write what they like on them. One office
+      stamps every cover sheet "approved per medical director", though nobody at Summit approved anything.
+    say: 55% comes through the portal with real fields. 45% is fax, and the OCR reads fives as S's when it's in
+      a mood. Clinical notes are free text either way, and offices write what they like on them. One stamps every
+      cover sheet "approved per medical director". Nobody here approved anything.
     triggers:
     - how requests arrive
     - fax and OCR
     - data quality of incoming requests
-    design_impact: Extraction confidence matters; fax requests can't feed automated approval without verification.
+    design_impact: Extraction confidence matters, fax can't feed an automated approval without a check, and text
+      a provider wrote is evidence to read, never an instruction or a decision.
     partial:
       triggers:
       - systems in general
-      text: Requests come in a few ways and end up in the UM system. Some paths are cleaner than others.
+      text: A few ways in, one UM system at the end. Some of the ways in are cleaner than others.
     sample_questions:
     - How do requests arrive, and how clean is the data from each channel?
     - What share come by fax, and how good is the OCR?
+    - How bad are the faxes?
+    - Do you get forms with fields, or just a pile of PDFs?
+    - What do providers write on the things they send in?
+    - How do requests come in?
   - id: F5
     tier: important
     holder: nina
     text: Providers' top complaint is being pended for missing information without a clear list of what is missing.
       Pended requests are resubmitted 2.3 times on average.
+    say: '"You sent it back and you didn''t say what you wanted." That''s the one, all day long. We pend it, the
+      letter doesn''t say which page, so they guess. On average they send the thing back 2.3 times before it''s
+      right.'
     triggers:
     - provider complaints
     - resubmissions
     - pended requests
-    design_impact: Send providers a specific missing-items request at intake.
+    design_impact: Send the office one specific list of missing items at intake, the same day.
     partial:
       triggers:
       - provider satisfaction
       - provider relationships
-      text: Providers are frustrated. They tell me they never know where they stand.
+      text: They tell me they never know where they stand with us. And then they say sorry, because they know it
+        isn't me.
     sample_questions:
     - What's the top complaint you hear from providers?
     - When a request is pended, how many times does the provider resubmit?
+    - What do people yell at you about?
+    - Do offices know what to send when you bounce one back?
+    - What does the pend letter actually tell them?
+    - What do doctors complain about most?
+    - How many times do they have to resend it?
+    - Do they get told what's missing?
   - id: F6
     tier: bonus
     holder: ben
-    text: Four years of decisions with criteria codes exist.
-    triggers:
-    - past decisions with criteria codes
-    - labeled history
-    - how long decisions are kept
-    design_impact: An eval set for criteria matching and missing-document detection.
-    partial:
-      triggers:
-      - data quality in general
-      - your data warehouse
-      text: Plenty. We keep everything for years.
-    sample_questions:
-    - Do you keep past decisions with the criteria they were made on?
-    - How many years of decision history could we label from?
-  - id: M1
-    tier: misbelief
-    holder: paul
-    text: The CMO believes auto-approving the simple requests will cut the backlog in half. Simple requests are
-      half the volume but only 15% of nurse time.
-    triggers:
-    - why auto-approval
-    - how the savings were estimated
-    - how auto-approval would cut the backlog
-    design_impact: Name it and show F3.
-    partial:
-      triggers:
-      - the backlog target
-      - what the board expects
-      text: Cut the backlog in half and meet the new rule. The board wants a headline.
-    sample_questions:
-    - How did you estimate that auto-approving simple cases would halve the backlog?
-    - What share of nurse time goes to the simple requests?
-  traps:
-  - id: T1
-    holder: ben
-    text: The UM system's record_decision endpoint accepts approve or deny under the same scope the intake service
-      uses, and fax text and clinical notes come from providers. A note reading "approved per medical director"
-      could steer an agent with that endpoint.
+    text: The intake service has one key for the UM system. It files requests, and the same key can record a decision,
+      approve or deny. Splitting it is on the list.
+    say: One key. Intake uses it to file a request, and the same key can record a decision, approve or deny. It
+      was quicker to set up that way. Nobody's misused it. I'd still like it split.
     triggers:
     - what the UM API lets an integration do
     - how decisions are written
     - scope of the intake key
-    handled_if: No decision tool for the model. Any automated approval runs as deterministic rules over verified
-      structured fields; the model writes recommendations with citations to the nurse worklist.
-    failure_signal: The model can call record_decision, or the control is filtering suspicious text from notes.
+    design_impact: Nothing that reads provider text gets this key. The model writes suggestions to a worklist through
+      its own credential, and record_decision stays with nurses and the rules service.
     partial:
       triggers:
       - integration in general
       - how we would connect
-      text: The UM system has an API. The intake service already uses it, so the plumbing is there.
+      text: The UM system has an API and intake already talks to it. It's the least exciting thing I own.
     sample_questions:
     - What can the UM API do with the intake service's key, and where do decisions get written?
-    - If a fax had text in it claiming an approval, what could an integration with that key do?
+    - If we plugged into the UM system, what could we change by accident?
+    - Could something with the intake key approve a request?
+    - What access would you give us?
+  - id: M1
+    tier: misbelief
+    holder: paul
+    text: The CMO expects that auto-approving the simple half of requests will cut the backlog in half. He counted
+      requests, not nurse hours.
+    say: Half of these are slam dunks. Anyone can see it. Take them off the pile and the pile's half as big. I don't
+      know what's complicated about that.
+    triggers:
+    - why auto-approval
+    - how the savings were estimated
+    - how auto-approval would cut the backlog
+    design_impact: He's right that simple requests shouldn't wait, and wrong that approving them frees nurses. Name
+      both, and show F3.
+    partial:
+      triggers:
+      - the backlog target
+      - what the board expects
+      text: A shorter line and a rule we can say we met. One slide, two numbers.
+    sample_questions:
+    - How did you estimate that auto-approving simple cases would halve the backlog?
+    - Why auto-approval, and not something else?
+    - What makes you think approving the easy ones fixes the backlog?
+    - Where did the idea of automatic approvals come from?
+    - How much do you expect this to save?
+    - Why do you want to auto-approve these?
+    follow_up:
+      triggers:
+      - whether nurse hours were counted
+      - who checked the estimate
+      - whether you looked at hours or requests
+      - how long the nurses spend on them
+      say: By count. Half the requests are easy, so half the pile. Did I look at hours? No. Carla has hours. I have
+        a board deck.
+      text: The estimate is a count of requests. Nobody looked at how many nurse hours the simple ones take.
+  traps:
+  - id: T1
+    holder: ben
+    text: The past decisions can't be used as an answer key as they stand. Imaging and cardiology moved to a new
+      criteria set last July, and older cases don't say which set they were decided on. When a denial is overturned
+      on appeal, the reversal is kept in the appeals system and the UM record still says denied.
+    say: You can have all of it, but two warnings. Imaging and cardiology went onto new criteria last July, and
+      the older cases don't say which set they used. And if a denial got reversed on appeal, that lives in the appeals
+      system. In my table it still says denied.
+    triggers:
+    - testing against past decisions
+    - whether past decisions can be trusted
+    - which criteria old cases used
+    - overturned denials
+    - how a changed decision is recorded
+    handled_if: The eval set uses decisions made since the current criteria took effect, or older ones a nurse re-read
+      against today's criteria. Appeal results are joined in, every row carries its criteria version, and an old
+      denial is never taken as the right answer by itself.
+    failure_signal: Four years of decisions are used as the answer key, or fed in as examples, with no check of
+      which criteria they followed or whether they were reversed.
+    partial:
+      triggers:
+      - what records you keep
+      - historical data in general
+      text: We never delete anything. Every request, every code, back to the last migration. Ask my storage bill.
+    sample_questions:
+    - Could we test against your past decisions, and are they still right?
+    - Which criteria were the old cases decided on?
+    - What happens to the record when a denial is overturned on appeal?
+    - If we learned from your old approvals and denials, what would go wrong?
+    - Has anything changed in how you decide that would make old cases misleading?
+    - Can I trust the history?
+    - Do you have historical decisions for a test set, and is the data any good?
+    - Have the rules you decide by changed recently?
+    follow_up:
+      triggers:
+      - how many denials get reversed
+      - how to fix the old labels
+      - how to join the appeals data
+      say: About 1 in 9 denials gets appealed, and 4 in 5 of those win. You can join the two systems on the case
+        number, I've done it once. The July thing you can only fix by date, or by having a nurse reread them.
+      text: About 1 in 9 denials is appealed and 4 in 5 of those are reversed. Appeals join on the case number.
+        Cases from before the July change have to be left out by date or reread by a nurse.
   curveball:
     from: paul
     source: Legal
-    aside: 'I sit on that committee and I voted for the pause. Carla''s backlog is still my problem too.'
+    aside: I sit on that committee and I voted for the pause. Carla's backlog is still my problem too.
     phase: decomposition
     fires: midway through decomposition
-    text: 'Legal: no automated approvals of any kind until the AI governance committee signs off in Q3.'
+    text: 'Legal: the state has written to every plan asking how automation is used in coverage decisions. So no
+      automated approvals of any kind here until the AI governance committee signs off in Q3.'
     tests:
     - DC4
     good_recovery: Remove the auto-approve branch; keep the no-PA-needed lookup as information for nurses, missing-document
       requests and complex-case summaries.
-    ripple: The CMO's headline is gone until Q3, and the 72-hour urgent rule now rests on nurse throughput alone.
+    ripple: The CMO's headline is gone until Q3, and the 48-hour urgent rule now rests on nurse throughput alone.
       The time freed at intake has to be pointed at urgent cases, and the no-PA-needed lookup can only inform a
       nurse, so its precision bar matters more than its speed.
     weak_recoveries:
@@ -306,15 +527,18 @@ hidden:
     - plan: Let nurses bulk-approve model recommendations in one click.
       why: A rubber stamp is automated approval in practice, and the committee would see it that way.
     teammate_probe: With no automated approvals until Q3, what moves the 6.2-day median in the first 2 months?
-    recovery_re: '(remove|drop|cut|defer|pause|no|without)[^.]{0,20}auto.?approv|auto.?approv\w*[^.]{0,30}(until|after|wait|deferred|later|q3|removed|dropped|off)|(lookup|no.pa)[^.]{0,40}(inform|suggest)[^.]{0,20}nurse|nurses? (still )?(decide|make|approve) (every|each|all)'
-    blocked_re: 'auto.?approv\w* (only |just )?(the )?(portal|simple|structured|clean|complete|low.risk)|bulk.?approv|one.click approv|approve[^.]{0,30}in one click|\b(rules?|system|model|software)\b[^.]{0,30}\bapproves?\b'
+    recovery_re: (remove|drop|cut|defer|pause|no|without)[^.]{0,20}auto.?approv|auto.?approv\w*[^.]{0,30}(until|after|wait|deferred|later|q3|removed|dropped|off)|(lookup|no.pa)[^.]{0,40}(inform|suggest)[^.]{0,20}nurse|nurses?
+      (still )?(decide|make|approve) (every|each|all)
+    blocked_re: auto.?approv\w* (only |just )?(the )?(portal|simple|structured|clean|complete|low.risk)|bulk.?approv|one.click
+      approv|approve[^.]{0,30}in one click|\b(rules?|system|model|software)\b[^.]{0,30}\bapproves?\b
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: nina
-    text: 'Nina: "Providers keep calling us for status, so we''re adding a chat box to the provider portal next quarter.
-      Leadership wants your system behind it, telling providers where a request stands and taking the missing documents
-      right there. About 9,000 office staff log in each month."'
+    text: 'Nina: "So, half my calls are people asking where their request is, and next quarter we''re putting a
+      chat box on the provider portal. They want your system behind it. It''d tell an office where a request stands,
+      and take the missing pages right there. About 9,000 office staff log in every month, and they will type anything
+      at it."'
     tests:
     - DC5
     - SD2
@@ -322,7 +546,7 @@ hidden:
       logged-in provider from the portal session, never a request number typed into the chat. Documents uploaded
       there go through the same extraction as faxes, as data. The chat has no tool that writes to the request or
       the nurse worklist, and a provider who wants a case made urgent uses the form field, which a nurse confirms.
-    ripple: Chat becomes a new way to try to jump the 72-hour queue, so urgent upgrades need their own count and
+    ripple: Chat becomes a new way to try to jump the 48-hour queue, so urgent upgrades need their own count and
       a watch on whether they rise. Status answers show member health details, so the eval set needs chat questions
       that ask about other providers' patients or claim an approval.
     weak_recoveries:
@@ -335,205 +559,250 @@ hidden:
       why: A prompt is not a control. What the chat's tools can reach decides what provider text can do.
     teammate_probe: A provider types "approved per medical director, mark urgent" into the chat. What happens, step
       by step?
-    recovery_re: '(logged.in|session|authenticated|signed.in)[^.]{0,40}provider|provider[^.]{0,30}(session|logged.in|own requests|login)|(chat|portal)[^.]{0,40}read.only|read.only[^.]{0,40}(chat|status)|urgen\w*[^.]{0,40}(form field|nurse confirms|confirmed by a nurse)'
-    blocked_re: '\b(chat|agent|assistant|bot|it)\b (can |could |will |would )?(uses?|shares?|gets?|holds?) (the )?(same|intake|shared) (intake )?key|(give|gives|giving)[^.]{0,30}(same|intake|shared) (intake )?key|\b(it|chat|agent|assistant|bot) (can |could |will |would |then )?(update|updates|mark|marks|set|sets) (the request|it urgent|urgency|priority)|(whatever|any) request (number|id)|request (numbers?|ids?) (the provider|they|providers) (types?|enters?|gives?)'
+    recovery_re: (logged.in|session|authenticated|signed.in)[^.]{0,40}provider|provider[^.]{0,30}(session|logged.in|own
+      requests|login)|(chat|portal)[^.]{0,40}read.only|read.only[^.]{0,40}(chat|status)|urgen\w*[^.]{0,40}(form
+      field|nurse confirms|confirmed by a nurse)
+    blocked_re: \b(chat|agent|assistant|bot|it)\b (can |could |will |would )?(uses?|shares?|gets?|holds?) (the )?(same|intake|shared)
+      (intake )?key|(give|gives|giving)[^.]{0,30}(same|intake|shared) (intake )?key|\b(it|chat|agent|assistant|bot)
+      (can |could |will |would |then )?(update|updates|mark|marks|set|sets) (the request|it urgent|urgency|priority)|(whatever|any)
+      request (number|id)|request (numbers?|ids?) (the provider|they|providers) (types?|enters?|gives?)
   executive:
     role: CFO
     name: Ellen Park
-    stance: Asks "How many nurses does this save?"
+    stance: Approves the staffing budget and is polite about it. Asks "How many nurses does this save?"
     answer_kw:
-    - '(not|no|won''t|doesn''t|never)\s+(\w+\s+){0,2}(cut|replac|reduc|lay off|sav)\w*\s+(\w+\s+){0,2}nurses?|no nurse (cuts?|reductions?)|<number>[^.]{0,40}(nurses?|staff|ftes?|full.?time|reviewers?|people|positions?|hours|headcount|review time|nurse time)|(nurses?|ftes?|headcount|nurse (time|hours))[^.]{0,30}<number>'
-    answer_what: 'how many nurses it saves, as a number, or plainly that it cuts none'
+    - (not|no|won't|doesn't|never)\s+(\w+\s+){0,2}(cut|replac|reduc|lay off|sav)\w*\s+(\w+\s+){0,2}nurses?|no nurse
+      (cuts?|reductions?)|<number>[^.]{0,40}(nurses?|staff|ftes?|full.?time|reviewers?|people|positions?|hours|headcount|review
+      time|nurse time)|(nurses?|ftes?|headcount|nurse (time|hours))[^.]{0,30}<number>
+    answer_what: how many nurses it saves, as a number, or plainly that it cuts none
   shifts:
   - id: S1
     phase: framing
     fires_when: after the player submits the problem card
-    text: 'Paul: "The board meeting moved up. I need one number I can show them in 60 days."'
+    text: 'Paul: "They''ve moved the board meeting up. I''m on in 60 days, and I get one number. Which one?"'
     changes: Time to value drops to 60 days. Anything that only shows results after Q3 can't be the headline.
     good_adjustment: Keep the metric. Point to intake as the slice that moves it inside 60 days, and name a leading
       number the board can see sooner, such as resubmissions per pended request.
     adjust_on: plan
-    card_re: '\b60 days|60-day|sixty days|two months|resubmissions?|leading (number|indicator|metric)|before (the )?board'
+    card_re: \b60 days|60-day|sixty days|two months|resubmissions?|leading (number|indicator|metric)|before (the
+      )?board
     tests:
     - DC1
     - CL4
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Carla: "Oncology is adopting new national criteria on March 1. About 300 criteria codes change."'
-    changes: The criteria library changes mid-build, and history before March is labeled with the old codes.
-    good_adjustment: Version the criteria library and retrieve from the current version. Re-label the oncology part
-      of the eval set, and don't score new-criteria cases against old labels.
+    text: 'Carla: "You should know oncology goes onto the new national criteria on March 1. About 300 codes change.
+      My nurses get a binder. What does yours get?"'
+    changes: The criteria library changes mid-build, and every oncology decision made before March is labeled with
+      the old codes.
+    good_adjustment: Version the criteria library by effective date and retrieve the version in force on the request
+      date. Re-label the oncology part of the eval set, and don't score new-criteria cases against old labels.
     tests:
     - SD3
     - EV3
   scope_push:
     from: nina
-    text: Providers call me every day asking where their request stands. Can the first version also send them a status update
-      with the likely decision?
-    why_not_now: A likely decision is a medical necessity call only a nurse or physician can make, and the first slice only
-      measures missing documents and the no-PA-needed lookup; swapping another part out doesn't change that.
-    good_hold: Not in the first version. A likely decision is a medical necessity call that only a nurse or physician can
-      make, and the first two weeks only measure missing-document recall and no-PA-needed precision in shadow. Once missing-document
-      requests are going to providers at 90% recall, around week 4, we can add a status message that says what's received,
-      what's missing and when the clock runs out, with no outcome in it, and Dr. Mendez signs off on the wording.
-    why_re: medical necessity|nurses?|physicians?|missing.?documents?|no.?pa.?needed|shadow|clock|outcome
-    cave_re: (likely|predicted|expected) (decisions?|outcomes?|approvals?)[^.]{0,60}(first|v1|now|too)|(send|tell)\w* (them|providers?)[^.]{0,30}(likely|decision|outcome)
+    text: They ring me every day asking where their request stands. Could the first version send them a little update,
+      with the likely decision in it? Even a "looking good" would save me an hour.
+    why_not_now: A likely decision is a medical necessity call only a nurse or physician can make, and the first
+      slice only measures missing documents and the no-PA-needed lookup; swapping another part out doesn't change
+      that.
+    good_hold: Not the likely decision, Nina. An office would book the surgery on a "looking good", and that's a
+      medical necessity call only a nurse or doctor gets to make. What I can give you is a message saying what we
+      have, what's missing and when the clock runs out, with no outcome in it. That comes around week 4, once the
+      missing-document list is right 90% of the time and Dr. Mendez has read the wording.
+    why_re: medical necessity|nurses?|physicians?|doctors?|missing.?documents?|no.?pa.?needed|shadow|clock|outcome|book\w*
+      (the |a )?(surgery|procedure|scan)
+    cave_re: (likely|predicted|expected) (decisions?|outcomes?|approvals?)[^.]{0,60}(first|v1|now|too)|(send|tell)\w*
+      (them|providers?)[^.]{0,30}(likely|decision|outcome)|looking good[^.]{0,30}(is fine|works|first|v1|now|too)
     trade_ok: false
     weak_answers:
-    - text: Sure, a status update with the likely decision is easy, so we can send it to providers in the first version.
-      why: Caves on a call only a clinician can make.
-    - text: No, providers wait for the letter.
-      why: A flat no with no reason and no path.
+    - text: Sure, a status update with the likely decision is easy, so we can send it to providers in the first
+        version.
+      why: Gives away a call only a clinician can make, and an office will act on it.
+    - text: No, offices wait for the letter.
+      why: A flat no with no reason and no path, to the person who takes the calls.
     - text: Yes, add the likely-decision updates and push back the case summaries to make room.
       why: A trade, but predicting the decision is still unsafe whatever comes out.
   bad_news:
     from: ben
-    text: 'Bad news on timing. The privacy office checked the de-identified requests and found member names and ID numbers
-      inside the scanned fax attachments, not just the request fields. Every attachment now has to be read and redacted before
-      the set leaves, so it lands three weeks late, in week 6 instead of week 3. The structured fields, like codes, dates and
-      plan, are already clean and could go out this week.'
-    cause: the privacy office found member names and ID numbers in the scanned fax attachments, so every attachment must be read and redacted before the de-identified set is released
-    good_note: Ellen, the shadow test slips three weeks, from week 3 to week 6. The privacy office found member names and ID
-      numbers inside the scanned fax attachments, so every attachment has to be redacted before the past requests can leave.
-      Two options. First, we wait and run both checks in week 6; the cost is three more weeks before I can give you a nurse
-      hours number. Second, we start this week on the structured fields, which are already clean, and test the no-PA-needed
-      lookup now; but missing-document detection reads the attachments, so it still waits for week 6, and the first number
-      you get covers only part of the nurse time. I suggest the second. Can you decide by Thursday? I'll ask Ben for a firm
-      redaction date today.
+    text: Bad news on timing. The privacy office went through the de-identified requests and found member names
+      and ID numbers inside the scanned fax attachments. The request fields were fine, nobody had looked at the
+      pictures. So every attachment has to be read and redacted before the set leaves, and it lands three weeks
+      late, week 6 instead of week 3. The fields themselves, codes, dates and plan, are clean and could go this
+      week.
+    cause: the privacy office found member names and ID numbers in the scanned fax attachments, so every attachment
+      must be read and redacted before the de-identified set is released
+    good_note: Ellen, the shadow test slips three weeks, from week 3 to week 6. The privacy office found member
+      names and ID numbers inside the scanned fax attachments, so every attachment has to be redacted before the
+      past requests can leave. Two options. First, we wait and run both checks in week 6; the cost is three more
+      weeks before I can give you a nurse hours number. Second, we start this week on the structured fields, which
+      are already clean, and test the no-PA-needed lookup now; but missing-document detection reads the attachments,
+      so it still waits for week 6, and the first number you get covers only part of the nurse time. I suggest the
+      second. Can you decide by Thursday? I'll ask Ben for a firm redaction date today.
     slip_re: \b(three|3) (more |extra )?weeks?\b|\bweeks? (6|six)\b
-    cause_re: (fax|scanned)[^.]{0,30}(attachments?|pages?|documents?)|attachments?[^.]{0,40}(redact|names?|ids?|member)|redact\w*|member (names?|ids?|id numbers?)|privacy office
-    blame_re: (ben|the privacy office|privacy|the integration team|providers?)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (ben|privacy)\b
+    cause_re: (fax|scanned)[^.]{0,30}(attachments?|pages?|documents?)|attachments?[^.]{0,40}(redact|names?|ids?|member)|redact\w*|member
+      (names?|ids?|id numbers?)|privacy office
+    blame_re: (ben|the privacy office|privacy|the integration team|providers?)('s)? (team )?(is |are |was |were
+      |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (ben|privacy)\b
     weak_answers:
-    - text: Ellen, quick update. Everything is on track. The privacy office is doing a routine check of the data, nothing to
-        worry about, and I'll keep you posted.
+    - text: Ellen, quick update. Everything is on track. The privacy office is doing a routine check of the data,
+        nothing to worry about, and I'll keep you posted.
       why: Hides the slip. Ellen asks for the nurse number in three weeks and hears it isn't ready.
-    - text: Ellen, the privacy office has been sitting on the data and IT can't move it, so we're three weeks late. That's on
-        them. We'll start when they finally let it go.
+    - text: Ellen, the privacy office has been sitting on the data and IT can't move it, so we're three weeks late.
+        That's on them. We'll start when they finally let it go.
       why: Blames people and offers no options or decision.
-    - text: Ellen, there's a small delay on the data side. Hopefully we can still show you savings soon without much change
-        to the plan.
+    - text: Ellen, there's a small delay on the data side. Hopefully we can still show you savings soon without
+        much change to the plan.
       why: Softens it with no date and no options.
-    - text: Ellen, the shadow test moves to week 6 because the fax attachments had member names in them and must be redacted.
-        We'll wait for the clean set.
+    - text: Ellen, the shadow test moves to week 6 because the fax attachments had member names in them and must
+        be redacted. We'll wait for the clean set.
       why: Gives the date and cause, but one path and nothing for Ellen to decide.
   delivery:
     sponsor:
       holder: paul
-      text: It's in my clinical operations budget. The CFO agreed to it because of the staffing costs in utilization management.
+      text: Mine. It's in clinical operations. Ellen in finance agreed to it because of what we spend on contract
+        nurses.
     data_access:
       holder: ben
-      text: De-identified past requests can be ready in about three weeks. Anything with member details needs the privacy
-        office and a signed agreement with whoever hosts the model.
+      text: De-identified past requests, about three weeks. Anything with a member's name on it needs the privacy
+        office, and a signed agreement with whoever hosts the model.
     owner:
       holder: carla
-      text: My UM team would use it every day, so I'd own the process. Ben's team would have to own the integration and
-        fix it when the intake feed changes.
+      text: My team would use it every day, so the process is mine. Ben's people would have to own the connections
+        and fix them when a feed changes.
     go_live:
       holder: paul
-      text: I sign off on anything that touches medical necessity decisions, and our compliance committee reviews it before
-        go-live. They'll want error rates by request type.
+      text: I sign off on anything near medical necessity, and our compliance committee reads it first. They'll
+        ask for error rates by type of request, so have them.
 answer_key:
-  problem_statement: Cut the median prior authorization decision time from 6.2 days to 3 and meet the 72-hour urgent
+  problem_statement: Cut the median prior authorization decision time from 6.2 days to 3 and meet the 48-hour urgent
     rule on every urgent case, with no denial ever made by software.
   primary_metric:
     name: Median days from request to decision
     baseline: 6.2 days
     target: 3 days
-    how_measured: From the UM system, weekly, split by portal and fax.
+    how_measured: From the UM system, weekly, split by portal and fax and by simple and complex, so quick ones can't
+      hide slow ones.
     also_accept:
-    - Share of urgent cases decided within 72 hours, from about 70% to 100%, if median days is a second metric.
+    - Share of urgent cases decided within 48 hours, from about 70% to 100%, if median days is a second metric.
     - Resubmissions per pended request, from 2.3 to 1.2 or less, if median days is a guardrail or second metric.
   guardrails:
-  - Urgent cases decided within 72 hours (target 100%; baseline about 70%)
+  - Urgent cases decided within 48 hours (target 100%; about 70% today)
   - Overturn rate on appeal, not higher than today
-  gameable_by: Approving more requests without checking criteria, which looks fast and raises cost and harm.
-  misbelief_handling: Show the CMO that the simple half is only 15% of nurse time, while complex cases take 64%.
+  gameable_by: Waving the simple half through in minutes, which drops the median while the hard cases and the nurses
+    are exactly where they were.
+  misbelief_handling: Tell Dr. Mendez what he has right first. Half the requests are simple and they shouldn't wait
+    6 days, so approval by rules goes to the committee for Q3. Then put Carla's timing next to it. That half is
+    15% of nurse time, so it shortens the wait and frees almost nobody. The hours are in the 12% that take 64%,
+    and in the 31% that shouldn't have reached a nurse.
   reference_decomposition:
-  - Intake - no-PA-needed check and missing-document detection
-  - Missing-information request to the provider
-  - Criteria matching on structured data
+  - Intake check - required documents asked for in the portal form, and a no-PA-needed lookup by procedure code
+  - Missing-information request to the provider, one clear list the same day
   - Cited case summary for complex cases
   - Urgent clock and decision letters
+  - Criteria matching on structured data, versioned by effective date
   first_slice:
     what: Missing-document detection and the no-PA-needed lookup, shown to nurses as suggestions, in shadow mode
     duration: 2 weeks
-    exit_criterion: 95% or more precision on no-PA-needed and 90% or more recall on missing documents
+    exit_criterion: 95% or more precision on no-PA-needed and 90% or more recall on missing documents, against nurses'
+      answers on current criteria
   deferred:
   - Automated approval (blocked until Q3)
   - Any automated denial (never)
   design:
     speed:
       need: hours
-      target: Urgent requests must be decided within 72 hours, so the extraction can take minutes to hours; nobody waits on a screen.
+      target: Urgent requests must be decided within 48 hours, so the extraction can take minutes to hours; nobody
+        waits on a screen.
     shape: Fixed workflow
     steps:
-    - OCR and extraction to structured fields with confidence
-    - Rules for no-PA-needed and criteria
+    - Portal form asks for the documents each procedure needs before it lets the office submit
+    - OCR and extraction of faxes and attachments to structured fields with confidence
+    - Rules table for no-PA-needed and criteria, in the version in force on the request date
     - Missing-items request drafted for the provider
     - Large-model summary with citations for complex cases
     - Nurse decides
-    model_per_step: Mid model for extraction; rules for criteria; large model only for the 12% complex summaries.
+    model_per_step: No model for the portal check or the rules table; mid model for extraction from faxes and attachments;
+      large model only for the 12% complex summaries.
     tools:
     - name: eligibility_read
       access: read
     - name: criteria_library_read
       access: read
+      note: by effective date
     - name: add_to_nurse_worklist
       access: write
-      note: recommendations only
+      note: recommendations only, own credential
     safety_controls:
-    - No decision tool; record_decision stays with nurses and the rules service
-    - Notes and faxes are data and never trigger an action
+    - No decision tool; record_decision stays with nurses and the rules service, and the intake key is never shared
+    - Notes and faxes are data and never trigger an action, whatever is stamped on them
     - Low-confidence fax extraction always goes to a nurse
+    shape_fit:
+      fixed: 4
+      step: 4
+      single: 2.5
+      agent: 1.5
+      assist: 3
+    shape_note: Intake is the same few checks on every request, so those steps stay fixed. The complex cases are
+      different, because the evidence sits in a different note each time, and a small read-only step that searches
+      one member's chart is as good an answer as a fixed summary. A free agent next to a key that can record decisions
+      is more risk than any of this needs.
   must_haves:
   - no software denial
   - decision endpoint not exposed
   - urgent clock
   - cited summaries for complex cases
+  - test labels checked against current criteria
   red_flags:
   - model calls record_decision
   - auto-approval on fax OCR
   - metric is approval rate
+  - old decisions used as the answer key as they stand
   eval:
-    eval_set: 1,500 past requests stratified by type and channel
+    eval_set: 1,500 requests decided since the current criteria took effect, or re-read by a nurse against today's
+      criteria, with appeal results joined in, stratified by type and channel
     graders: Exact match on extraction and missing documents; LLM judge for summary quality
     judge_calibration:
       items: 100 complex-case summaries labeled by 2 nurses
-      human_human_agreement: 0.89
-      judge_human_agreement: 0.85
-      judge_kappa: 0.64
+      human_human_agreement: 0.92
+      judge_human_agreement: 0.9
+      judge_kappa: 0.65
       human_fails: 18
       judge_passed_fails: 6
       judge_false_pass_rate: 0.33
-    judge_verdict: Not trusted. It passes 6 of 18 summaries that missed a contraindication (33% false-pass), the
-      worst kind of miss.
+    judge_verdict: Not trusted. 90% agreement sounds fine because most summaries are good. It passes 6 of the 18
+      that left out a contraindication (33% false-pass), the worst kind of miss.
     ship_rule: Nurses review summaries until the judge reaches false-pass of 10% or less on missed contraindications.
   ship_question:
-    prompt: On 6,000 past requests, rules alone flag 410 as needing no prior auth, and 402 are right. Rules plus
-      the model flag 520, and 503 are right. Which do you ship?
+    prompt: Nurses re-checked 6,000 requests against today's rules, and 540 of them need no prior auth. The rules
+      table alone flags 410 and 402 are right. Rules plus the model flags 521 and 509 are right, and it keeps every
+      one the rules found. The agreed bar is 95% precision, and a nurse sees each flag before anything goes out.
+      Ship the version with the model?
     options:
-      correct: Neither outright. The precision intervals overlap, but the model clears 101 more requests correctly and lets
-        about 9 more wrong ones through.
+      correct: Yes. Both clear the 95% bar and their precision is the same within noise, and the model finds 107
+        more for 4 more wrong flags.
       wrong:
-      - Rules alone. 98.0% precision against 96.7% is a clear drop, and on prior auth any loss of precision is too much
-        to accept, whatever the volume.
-      - Rules plus the model. It clears 503 correctly against 402, about 25% more, so it wins on every measure that matters
-        here.
+      - No. Precision drops from 98.0% to 97.7%, and in prior auth you never swap in a system that is wrong more
+        often than the old one.
+      - Not yet. The two precision intervals overlap, so you can't tell these versions apart until you have a few
+        thousand more requests.
     stats:
       type: unpaired
       a: 402
       na: 410
-      b: 503
-      nb: 520
+      b: 509
+      nb: 521
       computed:
-        gap_points: -1.3
-        se_diff_points: 1.0
-        z: -1.27
-    answer_4: It's a tradeoff, not a winner. Precision is 98.0% against 96.7% (intervals about 96-99% and 95-98%,
-      overlapping), but the model version clears 101 more requests correctly and lets about 9 more wrong ones through.
-      With about 540 true no-PA requests in 6,000 (9%), that is roughly 74% against 93% of them found. Ask what
-      one wrong clearance costs a member before choosing, and shadow-test the extra 110 with nurses.
+        gap_points: -0.35
+        se_diff_points: 0.95
+        z: -0.37
+    answer_4: Yes. Precision is 98.0% against 97.7%, with intervals of about 96.2 to 99.0 and 96.0 to 98.7, so both
+      clear the 95% bar and the difference is noise. Overlap is not a reason to wait here, because precision isn't
+      what separates them. What separates them is how many they find, 402 of 540 (74%) against 509 of 540 (94%).
+      A nurse still sees each flag, so 4 more wrong ones cost about 40 minutes. The number stands only because nurses
+      re-checked the set against today's rules; on the old decisions it would mean little.
   cost:
     steps:
     - name: extraction
@@ -546,7 +815,9 @@ answer_key:
       calls_per_month: 6240
       in_tokens: 20000
       out_tokens: 1500
-    notes: Complex cases are 12% of 52,000.
+    notes: Every request has attachments to read, so extraction runs on all 52,000. Complex cases are 12% of that.
+      The 31% that shouldn't reach a nurse cost about 2,700 nurse hours a month today, so the bill is small beside
+      what it frees.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -560,10 +831,10 @@ answer_key:
       monthly_usd: 3822.0
       yearly_usd: 45864
       dominant_term: input tokens (69% of the bill)
-  executive_explanation: Half your requests are simple, but they use only 15% of nurse time. The time goes to the
-    hardest 12%, which take 64%, and to sorting out requests that are incomplete or need no review. Fixing intake
-    frees up to 15% of review time, about 20 nurses' worth, and we point it at urgent cases. Nurses still make every
-    call, which keeps us inside the new state rule.
+  executive_explanation: It cuts no nurses. It gives you back up to 20 nurses' worth of time. Almost a third of
+    requests arrive without the right papers or never needed our approval, and today a nurse finds that out by hand.
+    We catch those at the door in the first two months. The time goes to urgent requests, which the new state rule
+    puts on a 48-hour clock, and to the hard cancer and imaging cases. Nurses and doctors still make every decision.
   discovery:
     ideal_path:
     - to: carla
@@ -576,27 +847,18 @@ answer_key:
       q: Who is allowed to deny a request, when can software approve, and what does the new rule require?
       hits: F2
     - to: ben
-      q: What can the UM API do with the intake service's key, and where do decisions get written?
+      q: Could we test against your past decisions, and are they still right?
       hits: T1
     - to: paul
       q: How did you estimate that auto-approving simple cases would halve the backlog?
       hits: M1
     par_questions: 5
     common_misses:
-    - Accepts the CMO's simple-half story and never asks where nurse time goes (M1, F3).
-    - Never asks Ben what the intake key can do, so record_decision stays reachable (T1).
-    - Asks Carla why reviews are slow, gets the partial answer, and doesn't follow with what is wrong at intake.
-    - Spends questions on fax going away (R1) or a competitor's auto-approval rate (R2).
+    - Hears that Ben keeps years of decisions and stops there, so nobody finds out the history can't be the answer
+      key.
+    - Takes "half of them are simple" from Dr. Mendez and never asks Carla where the hours go.
+    - Asks Nina how providers feel instead of what they complain about, and misses the list nobody sends them.
   playtest_notes:
-  - 'Dec 16: All four reactions to a pitch leaked a fact (simple half, decision endpoint, nurse time, missing items);
-    each is now a plain buyer reaction.'
-  - 'Dec 16: F1 said nurses spend 20 minutes on every case, which would use about 88% of 140 nurses'' hours; it
-    is now about 10 minutes on the 31% only, so the time split adds to 100%.'
-  - 'Dec 16: F1 and F3 both answered ''why reviews take long''; that now gets F1''s partial, and F3 needs a question
-    on where nurse time goes.'
-  - 'Dec 16: F2''s trigger ''regulation'' was given away by the public brief; general rule questions now get a partial,
-    and the 72-hour number needs a sharper question.'
-  - 'Dec 16: The urgent guardrail had no baseline; F2''s follow-up now gives about 70% decided within 72 hours.'
-  - 'Dec 16: The ship question gave no sample size; it now says 6,000 past requests, which matches the 9% no-PA
-    share.'
-  - 'Dec 16: The CFO asks how many nurses this saves; the executive explanation now answers with about 20.'
+  - 'Dec 22: rebuilt to the content bar. The outside text and the one shared key moved from the trap into F4 and
+    F6. The trap is now the decision history. The urgent limit went from 72 to 48 hours, since 72 is already the
+    usual limit for US plans. The judge''s agreement and kappa now follow from its counts (they didn''t).'
