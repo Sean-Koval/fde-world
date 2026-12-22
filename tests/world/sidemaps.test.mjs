@@ -181,7 +181,7 @@ function checkMap(name, t, props, { spawn, exitX, exitY, exitSpan = '13,14,15', 
   const must = {
     'the Spire door': at(TW.x, TW.y + 13), 'the keeper': at(S.KEEPER_AT.x, S.KEEPER_AT.y + 12), 'behind the Spire': at(TW.x, TW.y - 48),
     'the reading nook over the stream': [4, 19], 'the nook under the lookout': [32, 21], 'the bench by the upper fall': [10, 15], 'the lookout': [32, 17],
-    'the observatory door': at(S.DOME.cx, S.DOME.bottom + 12), 'the pool': [12, 24],
+    'the observatory door': at(S.DOME.cx, S.DOME.bottom + 12), 'the pool': [13, 25],
   };
   checkMap('The Spire', t, props, { spawn: [20, 26], exitY: 27, exitSpan: '19,20,21', must, solids });
   const lv = (x, y) => t.level[y][x];
