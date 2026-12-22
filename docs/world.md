@@ -28,8 +28,27 @@ held still, so pictures repeat exactly.
   pixels in magenta when a view fails. When an art or layout change is wanted, look at the new pictures, then
   `node tests/world/screens.mjs --no-build --update` saves them as the new goldens; commit those with the change.
 
-The minimap and the full City Map follow the season too (`game/src/world/minimap-colors.js`): fresh lawns with
-blossoms in spring, olive lawns with fallen leaves in fall, snow, a frozen pond and snowy roofs in winter.
+### The painted maps
+
+The World Map, the City Map (M), the minimap and the side zones' small maps are one painting at different sizes:
+
+- `world/mapdata.js` lists what stands where on the shared map (`worldgeo.js` tiles) and how you stand with each company
+  (`weekly`, `played`, `open`, `locked`; one to three stars for Lean hire, Hire, Strong hire).
+- `world/mapart.js` paints any window of it at any number of pixels a tile. `terrain()` works out the lie of the land,
+  the sea, the stream, the roads and the woods once per page; `paintMap()` draws a window of that. Its colours are the
+  ramps in `minimap-colors.js` (`mapPalette(season)`); the state colours every map shares are there too.
+- `world/mapicons.js` brings each building's 3D art (`bld3d-meta.js`, the `bld_*.png` atlases) down to icon size and keeps
+  it crisp. A building with no 3D art yet gets a small drawn block from the `LOOK` table; the entry can go once its art
+  is in, and nothing else needs to change.
+- `world/maplabels.js` finds a spot for every name so none covers another, a building, the pin or the edge (pure).
+- `world/maproute.js` works out the way from where you stand to any place or door, on foot and by tram (pure).
+- `world/mapview.js` is the map you can use: pan, zoom, pinch, arrow keys, names as buttons, the pin and the route. The
+  World Map sheet (`round/worldmap.js`) and the City Map (`hud/gamemenu.js`) each hold one. `world/minimap.js` draws the
+  two small maps.
+
+Paintings are kept (the last eight), so opening a map again costs no painting. The season is in every colour ramp: fresh
+lawns and blossom in spring, rust and gold woods in fall, snow, a frozen pond and white roofs in winter.
+Tests: `tests/world/maplabels.test.mjs` (names and routes, no browser), `worldmap.mjs`, `gamemenu.mjs`.
 
 ### Walkways and the tram (`tests/world/walkways.test.mjs`, `tests/world/tram.mjs`)
 
@@ -49,7 +68,7 @@ once they step off, stands still (see-through) with the player inside it, and le
 | Walk to a spot | Click the ground (A* path, dotted trail, target marker) | Tap |
 | Walk to a building | Click the building (goes to its door) | Tap |
 | Enter / interact | E, Space or Enter at a door; or click the bubble | Tap the bubble or the ENTER button |
-| Minimap | M, or the MAP button; click the map to enlarge | MAP button |
+| Minimap | MAP button; click the map (or M) for the City Map | MAP button; tap the map |
 | Notebook / menu | N / Esc (emit `hud:notes` / `hud:menu`) | buttons top right |
 | Rain toggle | R | - |
 | Sound / music / fullscreen | buttons top right | buttons top right (no fullscreen) |
@@ -182,7 +201,7 @@ other map, and `create()` resets every per-place field). Places, tram stops and 
   other place opens with you on its platform. Any key or tap skips the glide. Under 2 s in all.
 - The weekly marker, the HUD arrow and Locate point at the stop you ride from when this week's company is in the
   other place, and the HUD weekly label adds "by tram". "Go to" from the full map walks to the tram stop. Back to
-  HQ from the park rides you home. The World Map has a Harbor Park cell (route text, "You are here"), the full map
+  HQ from the park rides you home. The World Map shows Harbor Park (its companies, the route, "You are here"), the full map
   and the minimap show the place you are in, and the career map shows the park's districts under the city's.
 - Position is saved with its place (`fdeg2.world.pos`), so a reload in the park resumes in the park.
 - Tests: `node tests/world/park.test.mjs` (map logic: placement, lanes, doors reach the paths, one network from the
