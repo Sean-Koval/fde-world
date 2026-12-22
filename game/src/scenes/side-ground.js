@@ -106,6 +106,7 @@ export function hdGround(z, t, spec) {
   }
   const img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.6);
   for (const r of terrainColliders(t)) z.addStatic(r.x, r.y, r.w, r.h).terrain = true;
+  z.layer?.setVisible(false);                              // the painted ground covers every tile (the sea sheets, the water)
   z.terrain = t;
   const pic = z.textures.get(key); return { key, img, canvas: pic.customData.big || pic.getSourceImage(), shore: SHORE[key] };
 }

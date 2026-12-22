@@ -45,7 +45,7 @@ const HAND_LINES = [
 const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Math.max(0, (x - 1.3) / 1.3) : 1);  // the walls run out into the woods at both ends
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
-  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => dressGround(p) });
+  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut: docksCut(ZW, ZH) } }), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
   // the sea keeps its depth past the map: the picture's last column and row carried on over the scenery's water, the
   // shallows there running out into deep water within a few tiles
   const key = `${g.key}_far`; if (!z.textures.exists(key)) {
@@ -57,7 +57,8 @@ function drawGround(z) {
     }
     ctx.putImageData(out, 0, 0); z.textures.addCanvas(key, c);
   }
-  z.add.image(0, 0, key).setOrigin(0, 0).setScale(T / 4).setDepth(-9.6);
+  const t = z.textures.get(key), w = ZW * 4, h = ZH * 4; if (!t.has('east')) { t.add('east', 0, w, 72, SKIRT.cols * 4, h - 72); t.add('south', 0, 0, h, w + SKIRT.cols * 4, SKIRT.rows * 4); }
+  z.add.image(ZW * T, 18 * T, key, 'east').setOrigin(0, 0).setScale(T / 4).setDepth(-9.6); z.add.image(0, ZH * T, key, 'south').setOrigin(0, 0).setScale(T / 4).setDepth(-9.6);
   z.shore = g.shore.filter(([x, y]) => !PIERS.some(p => x >= p.x0 * TP - 2 && x < (p.x1 + 1) * TP + 2 && y >= p.y0 * TP - 8 && y < (p.y1 + 1) * TP + 26));     // no foam over a deck
 }
 // Everything flat that lies on the ground: steps, the slipway, the piers' decks and legs, ladders and tyres on the quay
@@ -252,10 +253,6 @@ function drawFlags(z, t = 0) {
 // The Harbor Park line across the green above the quay: rails from the north edge (the city) round one corner to
 // the east edge (Harbor Park), drawn like the city's, and a tram that runs through now and then.
 function drawLine(z) {
-  const key = 'docks_line';
-  const cut = docksCut(ZW, ZH);
-  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut } }));
-  z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);      // the fenced cuttings at the edges block in the terrain: tram only
   // the tram runs from the far edge of the skirt to the far edge of the skirt (Zone.js buildSkirt draws the rails on
   // out there), so on any window it rolls in along rails out of the scenery, never out of the dark past the map
   const pts = docksLinePath(ZW, T).map(p => p.slice());

@@ -28,8 +28,9 @@ export function seaFx(z, { rects, shore, calm = 1, reflect = [] }) {
       for (let k = 0; k < w; k++) { const b = Math.round(-Math.sin(k / (w - 1) * Math.PI) * 2.4); g2.fillStyle = hi ? 'rgba(214,238,248,0.85)' : 'rgba(126,186,224,0.75)'; wrapDot(g2, x + k, y + b + 3, 1, 1); g2.fillStyle = 'rgba(28,70,124,0.45)'; wrapDot(g2, x + k, y + b + 5, 1, 1); }
     }
     z.textures.addCanvas('hd_sea_b', c2);
+    const [c3, g3] = makeCanvas(N, N); g3.drawImage(c, 0, 0); g3.globalAlpha = 0.8; g3.drawImage(c2, 0, 0); z.textures.addCanvas('hd_sea_c', c3);   // both in one, for a slow machine
   }
-  const sheets = rects.map(([x, y, w, h]) => ['hd_sea_a', 'hd_sea_b'].map((key, i) => {
+  const sheets = rects.map(([x, y, w, h]) => (world.lite ? ['hd_sea_c'] : ['hd_sea_a', 'hd_sea_b']).map((key, i) => {
     const s = z.add.tileSprite(x * T, y * T, w * T, h * T, key).setOrigin(0, 0).setDepth(-9.9 + i * 0.05); s.setTileScale(0.5, 0.5); s.hx = x * T * 2; s.hy = y * T * 2; return s;
   }));
   const g = z.add.graphics().setDepth(-9.3), season = currentSeason(), winter = season === 'winter';
@@ -57,7 +58,7 @@ export function seaFx(z, { rects, shore, calm = 1, reflect = [] }) {
     lights.clear(); const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.25) / 0.3)); if (!k) return;
     reflect.forEach(([x, y, col, rungs = 13], n) => { for (let i = 0; i < rungs; i++) { const s = Math.sin(t * 2.1 + i * 1.3 + n * 2), w = (3 + 7 * Math.sin((i + 1) / 14 * Math.PI)) * (0.55 + 0.45 * s); if (w < 1) continue; lights.fillStyle(col, 0.5 * k * (1 - i / 15)).fillRect(x - w / 2 + Math.sin(t * 1.4 + i) * 2, y + i * 3.2, w, 1); } });
   };
-  const set = () => { for (const [a, b] of sheets) { a.tilePositionX = a.hx + t * 5 * calm; a.tilePositionY = a.hy + t * 3.4 * calm; b.tilePositionX = b.hx - t * 9 * calm + Math.sin(t * 0.6) * 5; b.tilePositionY = b.hy + t * 5.5 * calm; b.setAlpha(0.72 + 0.2 * Math.sin(t * 0.7)); } };
+  const set = () => { for (const [a, b] of sheets) { a.tilePositionX = a.hx + t * 5 * calm; a.tilePositionY = a.hy + t * 3.4 * calm; if (!b) continue; b.tilePositionX = b.hx - t * 9 * calm + Math.sin(t * 0.6) * 5; b.tilePositionY = b.hy + t * 5.5 * calm; b.setAlpha(0.72 + 0.2 * Math.sin(t * 0.7)); } };
   set(); draw(); shine();
   return { sheets, g, splash(x, y) { rings.push({ x, y, a: 0 }); }, update(dt) {
     if (world.reducedMotion) return; t += dt; set();
