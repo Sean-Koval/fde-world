@@ -1,0 +1,149 @@
+# room: the district lobby with a trophy case; the English department office at Eastfield High (bags of essays, a
+# room: kettle, a long table); Marcus's office with a podium he borrowed; Dr. Watanabe's quiet corner; Rhea's office with
+# room: a safe; a counselor's nook; a project room with a classroom whiteboard
+looks:
+  - id: pile_board
+    at: dept_whiteboard
+    kind: board
+    title: Somebody has done the math
+    source: Whiteboard in the English department office
+    says: fact
+    about: F1
+    data:
+      lines:
+        - "One essay  14 min"
+        - "Reading it, deciding a score  4 min"
+        - "Writing comments  10 min"
+        - "Back in their hands  day 16"
+        - "Never touch it again  7 in 10"
+        - "Whose turn is it to buy milk  Hugh"
+    remark: The milk line has been underlined twice.
+    note: An essay takes about 14 minutes, 4 to read and score and 10 for comments. Students get it back after about 16 days, and about 7 in 10 never revise.
+  - id: counselor_binder
+    at: counselor_desk
+    kind: binder
+    title: When an essay isn't about writing
+    source: Binder in the counselor's nook
+    says: fact
+    about: F5
+    data:
+      pages:
+        - { title: How often, text: "About 1 essay in 400. It will not look like you expect. It's often on the last page." }
+        - { title: What you do, text: "If it's abuse, the teacher who read it has 24 hours to make the report, personally. Telling me is kind. Telling me isn't reporting. For self-harm or a threat, walk the student to me now." }
+        - { title: Why this page exists, text: "Last spring one was found after 11 days, at the bottom of a stack. Nobody did anything wrong. Please read the stack in any order you like, but read it." }
+    note: About 1 essay in 400 holds a disclosure. A teacher who learns of abuse has 24 hours to report it personally, and last spring one was found 11 days late.
+  - id: contract
+    at: union_corkboard
+    kind: notice
+    title: A page of the contract, highlighted
+    source: Association corkboard by the kettle
+    says: fact
+    about: F6
+    data:
+      head: Article 14, Professional Judgment
+      text: "Grades are the professional judgment of the teacher. No output of any software shall be used in the evaluation of a teacher. In green pen: this includes lists of who clicks what. Ask me. Y.P."
+    note: The teachers' contract makes grades the teacher's professional judgment and bars using a tool's output, including use by teacher, in evaluations.
+  - id: framed_essay
+    at: watanabe_wall
+    kind: pile
+    title: A framed essay with two slips
+    source: Wall beside Dr. Watanabe's desk
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "The essay, page one", lines: ["Why Our Town Should Keep Its Ugly Fountain"] }
+        - { head: "Slip clipped to the left", lines: ["Beautifully organized. Builds to the end. Among the best in the set."] }
+        - { head: "Slip clipped to the right", lines: ["No clear organization. Wanders. Needs a plan."] }
+    remark: Same essay. Both slips are signed.
+    note: Two trained teachers read the same essay and wrote opposite things about how it was organized.
+  - id: memo
+    at: watanabe_tray
+    kind: pile
+    title: A short memo
+    source: Top of the tray on Dr. Watanabe's desk
+    says: clue
+    about: F4
+    data:
+      cards:
+        - { head: "Vendor scoring pilot, results", lines: ["Overall: very good.", "By student group: see other side."] }
+        - { head: Other side, lines: ["Not very good.", "Recommend we stop."], stamp: STOPPED }
+    remark: Somebody spent longer on the staple.
+    note: Last year's scoring tool looked very good overall, looked different when the results were split by student group, and was stopped.
+  - id: integration
+    at: rhea_screen
+    kind: screen
+    title: Learning platform, connection settings
+    source: Second monitor in Rhea's office
+    says: clue
+    about: T1
+    data:
+      cols: [What it can do, Setting, Who chose it]
+      rows:
+        - [Read essays, "On", Rhea]
+        - [Read class lists, "On", Rhea]
+        - [Write comments, "On", Rhea]
+        - ["!Write to the gradebook", "!On", "!Came that way"]
+        - ["!Sync gradebook to parents", "!On, nightly", "!Came that way"]
+      foot: These can't be saved separately. Ticket open with the vendor.
+    note: The learning platform's connection can write to the gradebook and sync it to parents, because the settings came that way and can't be split.
+  - id: survey_cards
+    at: bellamy_box
+    kind: pile
+    title: The survey's comment cards
+    source: Shoebox outside Marcus's office, lid still taped
+    says: counter
+    about: M1
+    against: { who: bellamy, id: M1 }
+    data:
+      cards:
+        - { head: Card, lines: ["Help me say it faster. Please don't say it for me."] }
+        - { head: Card, lines: ["The score is the easy part. I know the score by the second page."] }
+        - { head: Card, lines: ["If it grades them, what did I read them for?"] }
+        - { head: Card, lines: ["Can it carry the bag"] }
+    remark: The tape hasn't been cut. You read these through the side.
+    note: On the fall survey's cards, teachers asked for help writing comments and said scoring was the easy part.
+  - id: appeal
+    at: rhea_folder
+    kind: notice
+    title: A letter from a student
+    source: Folder of detector quotes on Rhea's side table
+    says: counter
+    about: F4
+    against: { who: rhea, id: R2 }
+    data:
+      head: To whoever has the program
+      text: "At my last school it said a computer wrote my essay. I wrote it. I learned English from library books, so maybe I sound like one. My teacher believed me. I am asking you not to get the program here."
+    note: A student who learned English from books was wrongly accused by an AI detector at another school.
+  - id: free_period
+    at: hugh
+    kind: shadow
+    title: Sit with Hugh through a free period
+    source: Beside Hugh Abara in the English department office
+    says: color
+    data:
+      steps:
+        - { t: "1:10", do: "Hugh reads an essay about a dog, twice. He laughs once.", say: "That's a real sentence. I'm going to tell her that's a real sentence." }
+        - { t: "1:16", do: "He starts writing 'be more specific' and stops halfway.", say: "I've written that four times today. I wasn't being very specific." }
+        - { t: "1:24", do: "Next essay. He scores it on the way to the kettle.", say: "That's a four. The four's easy. Why it's a four is my whole evening." }
+        - { t: "1:31", do: "Another. He reads the last page again, slowly, and puts his pen down.", say: "Would you excuse me? I need to walk this one down the hall." }
+        - { t: "1:44", do: "He comes back and sits for a minute before he picks up the next one.", say: "She's all right. She's with somebody. Where were we? Dogs." }
+    remark: You don't ask what was on the last page.
+    note: In one free period Hugh scored essays in moments, struggled over comments, and took one essay straight to the counselor.
+staff:
+  - { id: hugh, name: Hugh Abara, role: Tenth grade English teacher, look: free_period, lines: ["Sit if you like. I've got till the bell and a very good essay about a dog.", "I don't mind the reading. I'd do the reading for free. I practically do.", "Kenji's the one to ask why we don't use last year's thing."] }
+  - { id: noor, name: Noor Haddadin, role: School counselor, lines: ["My door's open because of the hinge, but also on purpose.", "Tell me early and tell me rarely. If everything's an alarm I can't hear any of them."] }
+  - { id: bettina, name: Bettina Crowe, role: English learner specialist, lines: ["Read past the verbs. There's usually an argument in there and it's usually good.", "He got a page back covered in commas once. He'd written about leaving home. In commas!"] }
+  - { id: gus, name: Gus Pellerin, role: Learning platform engineer, lines: ["It came with everything switched on. I'd like it to come with everything switched off.", "White text on a white page. I only found it because I select everything. Habit."] }
+  - { id: delphine, name: Delphine Marsh, role: Front desk, lines: ["He's got a podium in there. He says it's on loan.", "Parents call about grades. They never once called about a comment."] }
+back:
+  bellamy: You're back! Tell me it's good news, or tell me fast.
+  yolanda: Sit. I'm down to sixty, so I'm almost pleasant.
+  watanabe: Welcome back. I hope you've brought me something with a sample size.
+  rhea: Back already? Please say nothing moved.
+overheard:
+  - "He used 'plethora' four times. I'm calling it a plethora."
+  - "Is it plagiarism if it's his brother's?"
+  - "No, the other bag. The heavy one. The heavier one."
+  - "She revised it. On her own! I nearly cried in front of the microwave."
+  - "What's a comment that isn't 'good job'? Asking for the next hour."
