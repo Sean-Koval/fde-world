@@ -99,8 +99,8 @@ const DRAW = {
 };
 const cache = new Map(), full = new Map();
 // The full-size picture of a site: its atlas frames put together (snow on top in winter), or a drawn one.
-function source(style, w, h, tint, season) {
-  const winter = season === 'winter', key = `${style}|${tint}|${winter}`, had = full.get(key);
+function source(style, w, h, tint, season, night) {
+  const winter = season === 'winter', key = `${style}|${tint}|${winter}|${night}`, had = full.get(key);
   if (had && (had.real || !BLD[style])) return had;
   let out = null;
   const m = BLD[style];
@@ -111,6 +111,10 @@ function source(style, w, h, tint, season) {
       const put = k => { const f = m.frames[k]; if (f) ctx.drawImage(img, f[0], f[1], f[2], f[3], f[4], f[5], f[2], f[3]); };
       for (const k of Object.keys(m.frames)) if (k.startsWith('day:')) put(k);
       if (winter) for (const k of Object.keys(m.frames)) if (k.startsWith('snow:')) put(k);
+      if (night) { // the walls go blue, then the lit windows, doors and signs on top
+        ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = '#101a3cb8'; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = 'source-over';
+        for (const k of Object.keys(m.frames)) if (k.startsWith('lit:')) put(k);
+      }
       out = { cv: c, real: true };
     }
   }
@@ -127,10 +131,10 @@ export const hasArt = style => !!BLD[style];
 
 // The icon: pw x ph map pixels. look: '' | 'locked' (dimmed) | 'gold' (this week's, with a gold edge). A canvas with a
 // margin of `pad` pixels all round for its outline.
-export function icon(style, w, h, pw, ph, { tint = '#8a8798', season = 'summer', look = '' } = {}) {
-  const key = `${style}|${tint}|${season === 'winter'}|${pw}x${ph}|${look}`;
+export function icon(style, w, h, pw, ph, { tint = '#8a8798', season = 'summer', look = '', night = false } = {}) {
+  const key = `${style}|${tint}|${season === 'winter'}|${pw}x${ph}|${look}|${night}`;
   if (cache.has(key)) return cache.get(key);
-  const src = source(style, w, h, tint, season), sw = src.w, sh = src.h, d = src.data, pad = 2, W = pw + pad * 2, H = ph + pad * 2;
+  const src = source(style, w, h, tint, season, night), sw = src.w, sh = src.h, d = src.data, pad = 2, W = pw + pad * 2, H = ph + pad * 2;
   const n = pw * ph, R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), Al = new Float32Array(n);
   // area average, colours weighted by how solid they are, so edges never go dark or milky
   for (let y = 0; y < ph; y++) {
