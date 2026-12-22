@@ -1,7 +1,8 @@
 // The Spire itself and the things that stand on its hill, at twice the map's density. See art-spire.js for the brush.
-import { hash2, shade } from '../world/util.js';
+import { hash2 as hash, shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
 import { tex, noise, boulder, shrub, flower, INK } from './art-spire.js';
+const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
 // ------------------------------------------------------------------ the tower
 // An octagon seen from the front: a lit left plane, the front, a shaded right plane, all the way up. Five stages, one

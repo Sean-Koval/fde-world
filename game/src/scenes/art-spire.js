@@ -1,10 +1,12 @@
-// The Spire's art, drawn in code at twice the map's density (32 art pixels a tile, shown at half scale): the hill's
+// The Spire's art, drawn in code at twice the map's density (32 art pixels a tile: world/density.js, docs/ART_CONTRACT.md): the hill's
 // ground and crags, the tower, and the things that stand on the hill. One light from the upper left, a dark outline
 // round everything, colours from art/palette.js. The rooms inside the tower are in art-spire-rooms.js.
-import { makeCanvas, hash2, hexToRgb, shade } from '../world/util.js';
+import { makeCanvas, hash2 as hash, hexToRgb, shade } from '../world/util.js';
+import { addArt } from '../world/density.js';
 import { A, tileGid } from '../world/assets.js';
 import { PALETTE as P } from '../art/palette.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
+const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
 export const D = 2;                                       // art pixels per world pixel
 export const INK = P.ink;
@@ -44,12 +46,12 @@ export function brush(ctx, w, h) {
   };
   return { ctx, w, h, r, ell, poly, line, outline, text };
 }
-// A texture drawn once; the image is shown at half scale by img().
+// A texture drawn once, w x h art pixels at density 2; img() places it in world units.
 export function tex(z, key, w, h, draw) {
-  if (!z.textures.exists(key)) { const [c, ctx] = makeCanvas(w, h); draw(brush(ctx, w, h)); z.textures.addCanvas(key, c); }
+  if (!z.textures.exists(key)) { const [c, ctx] = makeCanvas(w, h); draw(brush(ctx, w, h)); addArt(z.textures, key, c, D); }
   return key;
 }
-export const img = (z, key, x, y, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin(ox, oy).setScale(1 / D);
+export const img = (z, key, x, y, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin(ox, oy);
 
 // smooth value noise, 0..1, from a wrapped table
 let NZ = null;

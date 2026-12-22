@@ -5,8 +5,9 @@
 // windowRects, drawWindows and buildKeeper call the functions here.
 import Phaser from 'phaser';
 import { A, ensurePerson } from '../world/assets.js';
+import { addArt } from '../world/density.js';
 import { world } from '../world/state.js';
-import { hash2 } from '../world/util.js';
+import { hash2 as hash } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
 import { terrainColliders, route, turns, T } from '../world/terrain.js';
 import { terrainWalk } from '../world/terrain-draw.js';
@@ -16,6 +17,7 @@ import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
 import * as M from '../world/spiremap.js';
 import { paintHill, useTextures, tex, img, D } from './art-spire.js';
 import { TW, TH, paintTower, towerWindows, hallWindows, markerTex, thingTex, archTex, wallTex, parapetTex, bridgeTex, bridgeRail, domeTex } from './art-spire-tower.js';
+const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
 const NIGHT = 9000;                                       // Zone.js's night shade
 export const HEADROOM = 72;                               // the camera may look this far above the map, to the beacon
@@ -39,7 +41,7 @@ function buildHill(z) {
     useTextures(z.textures);
     for (const s of ['spring', 'summer', 'fall', 'winter']) for (const k of [`spire_hill_${s}`, `spire_banks_${s}`]) if (z.textures.exists(k)) z.textures.remove(k);  // one season at a time
     const a = paintHill(t, season, M);
-    z.textures.addCanvas(key, a.ground); z.textures.addCanvas(bank, a.banks); z.textures.get(bank).customData.x = a.bankX;
+    addArt(z.textures, key, a.ground, D); addArt(z.textures, bank, a.banks, D); z.textures.get(bank).customData.x = a.bankX;
   }
   img(z, key, 0, 0, 0, 0).setDepth(-9.6);
   img(z, bank, z.textures.get(bank).customData.x, 0, 0, 0).setDepth(-9.35);
