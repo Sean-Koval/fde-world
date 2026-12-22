@@ -55,6 +55,9 @@ export const icon = (name, opt = '') => { const n = OLD[name] || name, o = typeo
 
 // ---------- portraits: ART's people.js if present, else initials ----------
 import { playerSpec } from '../core/profile.js';
+import { worn } from '../core/cosmetics.js';
+import { pinned } from '../core/medals.js';
+import { wornSpec } from '../art/cosmetics.js';
 const PEOPLE = import.meta.glob('../art/people.js');
 export const People = { mod: null };
 export async function loadPeople() {
@@ -63,11 +66,13 @@ export async function loadPeople() {
   try { const m = await l(); if (typeof m.portraitURL === 'function' && typeof m.lookFor === 'function') People.mod = m; } catch (e) { console.warn('[round] people.js failed; initials portraits', e); }
   return People.mod;
 }
+// You, with what you are wearing: the same figure that walks the city.
+export function meSpec(m = People.mod) { try { return wornSpec(playerSpec(m.PLAYER_SPEC), { ...worn(), medals: pinned() }); } catch (e) { return playerSpec(m.PLAYER_SPEC); } }
 export function specFor(sc, id, role, exec) {
   const m = People.mod; if (!m) return null;
   // Sam is one person: the same face at every company, on the portrait and in the room (Office.js uses this look too)
   if (id === 'sam_fde') { try { return m.lookFor('sam', 'senior FDE'); } catch (e) { return null; } }
-  try { if (id === 'me') return playerSpec(m.PLAYER_SPEC); return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
+  try { if (id === 'me') return meSpec(m); return m.lookFor(id, role || '', { company: sc ? sc.id : '', exec: !!exec }); } catch (e) { return null; }
 }
 const PAL = ['#c0504d', '#4f81bd', '#9bbb59', '#8064a2', '#4bacc6', '#f79646', '#2c8c7c', '#b5651d'];
 const hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -79,10 +84,9 @@ export function initialsURL(name, key) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" shape-rendering="crispEdges"><rect width="48" height="48" fill="${col}"/><rect x="0" y="40" width="48" height="8" fill="#0002"/><text x="24" y="31" font-family="monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">${esc(ini)}</text></svg>`;
   return (cacheI[k] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
 }
-const MOODS = { talk: 'talk', think: 'think', happy: 'happy', worried: 'worried', neutral: 'neutral' };
 export function portraitURL(spec, mood, name, key) {
   const m = People.mod;
-  if (m && spec) { try { return m.portraitURL(spec, MOODS[mood] || 'neutral'); } catch (e) { /* fall through */ } }
+  if (m && spec) { try { return m.portraitURL(spec, mood || 'neutral'); } catch (e) { /* fall through */ } }
   return initialsURL(name, key);
 }
 
@@ -112,8 +116,8 @@ export function typeOut(el, text, opts = {}) {
   return new Promise(res => {
     if (calmMotion() || opts.instant || SET.look === 'calm') { el.textContent = text; res(); return; }
     let n = 0, lastBlip = 0, done = false; const t0 = performance.now(), cps = opts.cps || 45;
-    el.textContent = ''; el.classList.add('typing');
-    const finish = () => { if (done) return; done = true; clearInterval(iv); el.textContent = text; el.classList.remove('typing'); (opts.tapTarget || el).removeEventListener('click', finish); res(); };
+    el.textContent = ''; el.classList.add('typing'); bus.emit('face:talk', { el, ms: text.length / cps * 1000 });
+    const finish = () => { if (done) return; done = true; clearInterval(iv); bus.emit('face:talk', { el, ms: 0 }); el.textContent = text; el.classList.remove('typing'); (opts.tapTarget || el).removeEventListener('click', finish); res(); };
     const iv = setInterval(() => {
       if (!el.isConnected) { finish(); return; }
       const k = Math.floor((performance.now() - t0) / 1000 * cps);

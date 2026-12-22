@@ -1,6 +1,9 @@
 // Townspeople visit businesses near you. One walks up to a door, goes in for a few seconds, comes out and says what
 // they think of the place in a speech bubble: a complaint about the company's problem until you finish an engagement
 // there, relief once you have. Lines and the town mood are in core/town.js; this file only stages the visit.
+import { noticeLine } from '../core/medals.js';
+import { worn } from '../core/cosmetics.js';
+import { canAct, facePerson } from './people.js';
 import { world } from './state.js';
 import { visitLine, gossipLine } from '../core/town.js';
 import { mulberry32 } from './util.js';
@@ -105,7 +108,9 @@ export class Visits {
     const p = near[(this.rnd() * near.length) | 0];
     if (!p || !world.hud?.say) return;
     const companies = this.lots().map(l => l.company).filter(Boolean);
-    const line = gossipLine(companies, this.rnd);
+    const seen = noticeLine({ chance: 0.3, worn: worn(), r: this.rnd }); // now and then they've spotted a medal or your hat
+    const line = seen ? { text: seen, tone: 'good' } : gossipLine(companies, this.rnd);
+    if (canAct(p.s) && !p.path) facePerson(p.s, player.x, player.y, 'talk');
     this.lastSaid = this.lastGossip = now; this.gossiped = (this.gossiped || 0) + 1; p.lastLine = line;
     world.hud.say(this.scene, p.s, { key: 'town-gossip', name: 'Passer-by', text: line.text, tone: line.tone, ms: 5200 });
   }
