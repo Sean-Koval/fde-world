@@ -13,7 +13,7 @@ import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
 import { badScore, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
-import { missingParts, partsScore, answersNews } from './parts.js';
+import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
 import { metricScore } from './metric.js';
 
@@ -87,11 +87,12 @@ export function senseGap(R, k) {
   return `Nothing on this card read as an answer${w ? ` (it looked like ${w})` : ''}, so it earned nothing. Write a sentence or two about this customer.`;
 }
 
-// The re-plan answers the news: the key's pattern, or enough of its recovery in the player's own words. The bonus for a
-// quick re-plan is only for a plan that did.
+// The re-plan answers the news: the key's pattern, enough of its recovery in the player's own words, or a plan rewritten
+// around the news. The bonus for a quick re-plan is only for a plan that did.
 export function replanned(sc, R, nowTxt, all) {
   const b = R.planBefore || {};
-  return test(sc.curveball.recovery_re, all + ' ' + ((R.plan || {}).st || []).join(' ')) || answersNews(sc, nowTxt, [...(b.parts || []), b.slice].filter(Boolean).join('. '));
+  const was = [...(b.parts || []), b.slice].filter(Boolean).join('. ');
+  return test(sc.curveball.recovery_re, all + ' ' + ((R.plan || {}).st || []).join(' ')) || answersNews(sc, nowTxt, was) || rewrittenForNews(sc, all, was);
 }
 
 export function score(sc, R0, opts = {}) {
