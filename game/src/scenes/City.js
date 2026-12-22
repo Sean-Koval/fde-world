@@ -6,11 +6,12 @@ import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
+import { approachRails, atEntrance, bankTextures, buildingShape, projectBuilding, ROOF_PAD, SIDE_PAD } from '../world/architecture.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
-import { addArt, crispCamera } from '../world/density.js';
+import { addArt, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
@@ -18,6 +19,7 @@ import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram, drawStreetArt } from '../world/tram.js';
 import { drawPaving } from '../world/paving.js';
+import { propFamily, streetTexture } from '../world/street-detail.js';
 import { treeFrameName } from '../world/trees.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
@@ -147,9 +149,9 @@ export class CityScene extends Phaser.Scene {
     if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
     this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
     // each district's own paving at its doors (world/paving.js), under the rails and the squares
-    if (this.city.paving) {
+    if (this.city.ground) {
       const pk = 'paving_' + this.place;
-      if (!this.textures.exists(pk)) this.textures.addCanvas(pk, drawPaving(this.city));
+      if (!this.textures.exists(pk)) addArt(this.textures, pk, drawPaving(this.city), 2);
       this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
     }
   }
@@ -167,7 +169,9 @@ export class CityScene extends Phaser.Scene {
       const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['hq_b', 'hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
       const f = frame('buildings', ...names);
       if (!f) continue;
-      const m = f.meta, w = m.w, h = m.h;
+      const m = buildingShape(lot.style, f.meta), w = m.w, h = m.h;
+      lot.facade = m;
+      lot.art = f;
       const left = Math.round(lot.cx - w / 2), top = lot.bottom - h;
       Object.assign(lot, { left, top, w, h });
       const fp = m.footprint || { x: 0, y: Math.round(h * 0.35), w, h: Math.round(h * 0.65) - 2 };
@@ -182,6 +186,8 @@ export class CityScene extends Phaser.Scene {
       // only the ground base blocks: you can walk round the back of the building (world/occlude.js)
       lot.base = groundBase({ x: left + fp.x, y: top + fp.y, w: fp.w, h: fp.h });
       this.addStatic(lot.base.x, lot.base.y, lot.base.w, lot.base.h);
+      lot.rails = approachRails(m, left, top);
+      for (const r of lot.rails) this.addStatic(r.x, r.y, r.w, r.h);
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
@@ -195,7 +201,8 @@ export class CityScene extends Phaser.Scene {
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, verticalColor(lot.company.vertical));
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
       if (lot.kind === 'learn') this.makeSign(lot, 'Learning Center', LEARN_COLOR);
-      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w, h }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
+      const pad = lot.style === 'co_larchmont' ? 0 : ROOF_PAD;
+      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top-pad, w: w+(pad ? SIDE_PAD : 0), h: h+pad }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
       this.lots.push(lot);
     }
   }
@@ -203,7 +210,7 @@ export class CityScene extends Phaser.Scene {
     // The sign is painted onto the blank plate the building art leaves for it: same size, same face colour, one
     // line of the brand name, so it never spills over windows, columns or the roofline. Art without a plate gets a
     // small hanging board over the door. The full name shows in the door bubble and on the map.
-    const m = frame('buildings', lot.img.frame.name)?.meta;
+    const m = lot.facade;
     const plate = m?.sign && m.sign.w ? m.sign : null;
     let bw = plate ? plate.w : Math.min(lot.w - 14, 64); const bh = plate ? plate.h : 9;
     const face = plate?.face || '#23243a', ink = plate?.text || '#f4f1e8';
@@ -427,6 +434,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
+    this.streetProps = [];
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -438,6 +446,7 @@ export class CityScene extends Phaser.Scene {
         fountainFrames.push(obj);
       } else obj = this.add.image(p.x, p.y, f.key, f.frame);
       obj.setOrigin(ox, oy).setDepth(p.y);
+      if (propFamily(f.frame) && !f.placeholder && f.meta.px !== 2) this.streetProps.push({obj, f});
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
@@ -464,6 +473,7 @@ export class CityScene extends Phaser.Scene {
     if (tf) {
       const [tx, ty] = originOf(tf.meta);
       tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
+      if (!tf.placeholder && tf.meta.px !== 2) this.streetProps.push({obj:tree,f:tf});
       const ttop = cy + 1 - ty * tf.meta.h;
       this.trees.push({ x: p.x, y: ttop + 10, pine: false });
       this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
@@ -555,7 +565,7 @@ export class CityScene extends Phaser.Scene {
     cam.setBounds(0, 0, W * T, H * T);
     crispCamera(cam);
     this.onResize();
-    cam.startFollow(this.player, true, 0.12, 0.12, 0, 8);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
     cam.centerOn(this.player.x, this.player.y);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
@@ -563,7 +573,8 @@ export class CityScene extends Phaser.Scene {
   onResize() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    cam.setZoom(chooseZoom(width, height, 'city'));
+    const base = chooseZoom(width, height, 'city'), step = base % 2 ? 1 : 2; // stay on even zooms where the view does (density.js)
+    cam.setZoom(Math.max(step, base + step * (this.zoomSteps || 0)));
     cam.setDeadzone(Math.round(28), Math.round(18));
   }
   buildInput() {
@@ -581,6 +592,11 @@ export class CityScene extends Phaser.Scene {
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       // one-shot keys are read from DOM events so a very quick tap is never missed
       const k = e.key.toLowerCase();
+      if (['+', '=', '-', '0'].includes(k)) {
+        this.zoomSteps = k === '0' ? 0 : Phaser.Math.Clamp((this.zoomSteps || 0) + (k === '-' ? -1 : 1), -1, 1);
+        this.onResize();
+        return;
+      }
       if (k === 'e' || k === ' ' || k === 'enter') this.interact();
       else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
       else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
@@ -628,6 +644,37 @@ export class CityScene extends Phaser.Scene {
     const season = currentSeason();
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
+    for (const item of this.streetProps || []) {
+      const {obj, f} = item;
+      if (item.season === season) continue;
+      const key = 'streets_' + f.frame + '_' + season;
+      if (!this.textures.exists(key)) {
+        const canvas = streetTexture(framePixels(this.textures.getFrame(f.key, f.frame)), f, season);
+        addArt(this.textures, key, canvas, 2).add(f.frame, 0, 0, 0, canvas.width / 2, canvas.height / 2);
+      }
+      obj.setTexture(key, f.frame);
+      item.season = season;
+    }
+    for (const lot of this.lots) {
+      if (!lot.art || lot.art.placeholder || lot.art.meta.px === 2 || lot.artSeason === season) continue; // a building drawn at 2x keeps its own art
+      const { key, frame: name } = lot.art;
+      const k = 'architecture_' + name + '_' + season;
+      const bank = lot.style === 'co_larchmont';
+      try {
+        if (!this.textures.exists(k)) {
+          const {canvas, night} = bank ? bankTextures(lot.facade, season)
+            : { canvas: projectBuilding(framePixels(this.textures.getFrame(key, name)), lot.facade, season) };
+          addArt(this.textures, k, canvas, 2).add(name, 0, 0, 0, canvas.width / 2, canvas.height / 2);
+          if (night) addArt(this.textures, k + '_lit', night, 2);
+        }
+        lot.img.setTexture(k, name).setY(lot.top - (bank ? 0 : ROOF_PAD));
+        if (bank) lot.lit?.setTexture(k + '_lit');
+        lot.artSeason = season;
+      } catch (error) {
+        console.warn('Using original building art for', name, error);
+        lot.img.setTexture(key, name).setY(lot.top);
+      }
+    }
     const wx = currentWeather(season);
     this.season = season; this.weather = wx;
     this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
@@ -965,7 +1012,7 @@ export class CityScene extends Phaser.Scene {
     for (const lot of this.lots) {
       if (lot.kind === 'decor') continue;
       const dx = p.x - lot.door.x, dy = p.y - lot.door.y;
-      if (Math.abs(dx) < 17 && dy > -2 && dy < 26) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
+      if (atEntrance(lot, p.x, p.y)) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
     }
     const m = this.mapSign;
     if (m) { const dx = p.x - m.door.x, dy = p.y - m.door.y; if (Math.abs(dx) < 15 && dy > -4 && dy < 22) { const d = Math.abs(dx) + Math.abs(dy - 8); if (d < bd) { bd = d; best = m; } } }
@@ -974,9 +1021,11 @@ export class CityScene extends Phaser.Scene {
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
       for (const s of this.tramSpots) { const r = s.rect; if (tx >= r.x0 && tx <= r.x1 && ty >= r.y0 && ty <= r.y1) { best = s; break; } }
     }
+    if (!best) best = this.peds?.nearby?.(p) || null;
     if (best !== this.active) { this.active = best; if (best) sfx('pop'); }
   }
   lotInfo(lot) {
+    if (lot.kind === 'resident') return this.peds.info(lot);
     if (lot.kind === 'mapsign') return { title: 'World map', status: 'The city, and the zones past the ends of its roads.', cls: 'ok' };
     if (lot.kind === 'tram') {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
@@ -994,6 +1043,7 @@ export class CityScene extends Phaser.Scene {
   interact() {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
+    if (lot.kind === 'resident') return this.peds.talk(lot);
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
     if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }
@@ -1068,7 +1118,7 @@ export class CityScene extends Phaser.Scene {
     cam.stopFollow();
     cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 700, 'Sine.easeInOut');
     this.time.delayedCall(world.reducedMotion ? 1200 : 1700, () => {
-      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 600, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 8); });
+      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 600, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 30); });
     });
   }
   // Debug/test helper: waypoints (px) from the player to a point, using the walk grid.
@@ -1120,7 +1170,7 @@ export class CityScene extends Phaser.Scene {
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.setPosition(v.x - 2, v.y - 2).setSize(v.width + 4, v.height + 4);
+    this.night.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128);
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain

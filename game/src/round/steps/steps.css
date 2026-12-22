@@ -119,3 +119,9 @@ body.in-round.rd-wide:not(.look-calm):not(.rd-talk) .rd-dock .row, body.rd-wide 
 .db-say { min-height: 20px; } .db-say p { margin: 8px 0 0; } .db-say .ok { color: #2f6d3b; font-weight: 600; } .db-say .no { color: #a12b25; font-weight: 600; } .db-tabs { display: flex; gap: 6px; margin: 12px 0 0; } .rd .db-tabs button { appearance: none; border: 1px solid var(--doc-line-2); border-bottom: 0; background: var(--doc-2); color: var(--doc-ink); font-weight: 650; font-size: 13px; padding: 8px 12px; cursor: pointer; } .rd .db-tabs button.on { background: #6d7484; color: #fff; }
 .rd .sec h3 { font-size: 14.5px; margin: 14px 0 4px; }
 .rd .wrap > * { min-width: 0; } #dbB { min-width: 0; }
+/* Question starters above the box in discovery. */
+.rd .eng-leads { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rd .eng-leads small { flex-basis: 100%; color: var(--ink-dim); }
+.rd .eng-leads button { min-height: 36px; padding: 6px 11px; font: 600 13px/1.25 var(--body); background: var(--doc); color: var(--doc-ink); border: 1px solid var(--doc-line-2); border-radius: 3px; cursor: pointer; }
+.rd .eng-leads button:hover { background: var(--doc-2); }
+@media (pointer: coarse) { .rd .eng-leads button { min-height: 44px; } }

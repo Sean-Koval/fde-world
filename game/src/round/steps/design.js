@@ -18,7 +18,7 @@ let V = null; // the board on screen
 export const boardOn = () => V;
 export const runsLeft = R => { const w = workOf(R); return RUNS + (R.curve2 ? 1 : 0) - w.runs.length; };
 // Enough on the board to talk about: something comes in, and at least two steps that say what they do.
-export const boardReady = w => { const s = w.board.nodes.filter(n => n.k === 'step' && String(n.t).trim()); return s.length >= 2 && w.board.edges.length >= 2; };
+export const boardReady = w => { const s = w.board.nodes.filter(n => n.k === 'step' && String(n.t).trim()); return s.length >= 1 && w.board.edges.length >= 2; };
 
 export function scrDesign(C) {
   const sc = C.sc, R = C.R, d = R.design, w = workOf(R);

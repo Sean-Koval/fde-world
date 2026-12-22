@@ -1,7 +1,7 @@
 // Progress: tier ladder, round history, the company list for the city. Contract API (docs/ARCHITECTURE.md):
 // listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, sample}], onProgress(fn).
 import index from '../data/index.json';
-import { store, migrateV1 } from './storage.js';
+import { store, migrateV1, clearDraft } from './storage.js';
 import { SET, reloadSettings } from './settings.js';
 import { today } from './text.js';
 
@@ -14,7 +14,7 @@ export const TIERS = ['Guided', 'Practice', 'Interview', 'Senior', 'Staff'];
 export let PRO = loadPro();
 export function loadPro() { const p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, store.get('pro', {})); if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
 export function savePro() { store.set('pro', PRO); _notify(); }
-export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); store.del('round'); _notify(); }
+export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); clearDraft(); _notify(); }
 export function _reload() { PRO = loadPro(); _notify(); }
 
 const listeners = new Set();
@@ -82,9 +82,12 @@ export function _notify() { const l = listCompanies(); for (const fn of listener
 // moves the tier either way. The tier never drops below the lowest one with companies (FLOOR). Eval-statistics evidence comes from the round's evals score, never from the one ship pick.
 export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
+  const awardId = R.awardId;
+  if (awardId && PRO.hist.some(h => h?.awardId === awardId)) return 'duplicate';
+  const before = { tier: PRO.tier, up: [...PRO.up], down: PRO.down };
   const rep = seenBefore(sc.id);
   const weak = Object.assign({}, r.weak); if (weak.stats == null) delete weak.stats;
-  PRO.hist.push(Object.assign({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
+  PRO.hist.push(Object.assign({ ...(awardId ? { awardId } : {}), sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
     weak, self: R.self, take: R.take, af: r.af.length,
     mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) }, rep ? { rep: true } : {}));
   let moved = '';
@@ -96,7 +99,13 @@ export function recordRound(sc, R, extra = {}) {
   }
   if (PRO.up.length >= 2 && PRO.tier < 5) { PRO.tier++; PRO.up = []; PRO.down = 0; moved = 'up'; }
   else if (PRO.down >= 2 && PRO.tier > FLOOR) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
-  savePro();
+  // Do not notify badge, wardrobe or team listeners until the history write
+  // succeeds. A retry must see the original streak and tier.
+  if (!store.set('pro', PRO)) {
+    PRO.hist.pop(); Object.assign(PRO, before);
+    return 'failed';
+  }
+  _notify();
   return moved;
 }
 // What the history screen needs to show a past debrief without the round: gaps, auto-fails, missed facts, cards.

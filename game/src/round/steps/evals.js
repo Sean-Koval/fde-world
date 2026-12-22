@@ -10,6 +10,7 @@ import * as S from '../screens.js';
 const LEFT = e => Math.max(0, Math.floor((HOURS - used(e)) * 60 / PER));
 const rowsOf = e => e.slices.filter(s => String(s.t).trim() && +s.n > 0);
 const ready = e => rowsOf(e).length > 0 && e.grader && e.bar.pct;
+const goSay = e => { const l = [rowsOf(e).length ? '' : 'which cases go in, and how many', e.grader ? '' : 'who marks them', e.bar.pct ? '' : 'the bar'].filter(Boolean); return l.length ? `Still to decide: ${l.join(', ')}.` : 'Your set and your bar are fixed once you do.'; };
 export function scrEvals(C) {
   const R = C.R, w = workOf(R), e = w.evals, ran = !!e.result; if (!e.slices.length) e.slices = [{ t: '', n: 0 }, { t: '', n: 0 }];
   const ro = ran ? ' readonly' : '', dis = ran ? ' disabled' : '';
@@ -61,14 +62,14 @@ function check(C) {
 function refresh(C) {
   const e = workOf(C.R).evals, t = $('#evTime', C.main), h = used(e), n = total(e); if (t) t.innerHTML = `<span class="ev-clock"><i style="width:${Math.min(100, 100 * h / HOURS)}%"></i></span><b>${(HOURS - h).toFixed(h % 1 ? 1 : 0)} hours left</b>`;
   const r = $('#evRange', C.main); if (r) { const top = n ? range(n, n)[0] : null; r.innerHTML = n ? `<div class="ev-ax"><i class="ok" style="left:${Math.max(0, (top - 50) * 2)}%"></i>${e.bar.pct ? `<u style="left:${(e.bar.pct - 50) * 2}%"></u>` : ''}</div><p>If every one of your ${n} came out right, you could still only say it's better than ${Math.floor(top)}%.</p>` : '<p>Put some cases in your set to see what it could prove.</p>'; }
-  const b = $('#evGo', C.main); if (b) b.disabled = !ready(e);
+  const b = $('#evGo', C.main); if (b) { b.disabled = !ready(e); b.nextElementSibling.textContent = goSay(e); }
 }
 
 /* ---- version one on the set, and the call ---- */
 let busy = false;
 function run(C) {
   const el = $('#evRun', C.main), R = C.R, w = workOf(R), e = w.evals; if (!el) return;
-  if (!e.result) { el.innerHTML = `<div class="ev-go"><button type="button" class="btn" id="evGo"${ready(e) ? '' : ' disabled'}>Run version one on it</button><span>Your set and your bar are fixed once you do.</span></div>`; $('#evGo', el).onclick = () => go(C); return; }
+  if (!e.result) { el.innerHTML = `<div class="ev-go"><button type="button" class="btn" id="evGo"${ready(e) ? '' : ' disabled'}>Run version one on it</button><span role="status">${goSay(e)}</span></div>`; $('#evGo', el).onclick = () => go(C); return; }
   const rows = e.result.rows, n = rows.reduce((a, r) => a + r.n, 0), ok = rows.reduce((a, r) => a + r.ok, 0);
   el.innerHTML = `<section class="ev-res"><h2>Version one, on your set</h2><div id="evRows">${rows.map(r => rowHTML(r, e)).join('')}${rows.length > 1 ? rowHTML({ t: 'All of it', n, ok }, e, true) : ''}</div>
     <h2>Your call</h2>${seg('Your call', [['ship', 'Ship it'], ['more', 'Label more first'], ['hold', 'Hold it back']], e.call, 'id="evCall"')}<label class="l" for="ev_why">Why?</label><textarea id="ev_why" rows="2" maxlength="400">${esc(e.why)}</textarea></section>`;

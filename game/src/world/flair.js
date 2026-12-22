@@ -184,7 +184,7 @@ export function attachFlair(scene, opts = {}) {
   };
   const bodyEmote = (p, id) => {
     endBody();
-    const clone = scene.add.sprite(p.x, p.y, p.texture.key, p.frame.name).setOrigin(0.5, 1).setDepth(p.depth + 0.4);
+    const clone = scene.add.sprite(p.x, p.y, p.texture.key, p.frame.name).setScale(p.scaleX).setOrigin(0.5, 1).setDepth(p.depth + 0.4);
     p.setAlpha(0);
     const b = { clone, tweens: [] };
     F.body = b;

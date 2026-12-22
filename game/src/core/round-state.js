@@ -1,9 +1,9 @@
 // Round state: plain JSON so it can be saved and resumed.
 import { test } from './text.js';
-export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, evals: 4, review: 4, exec: 4, selfgrade: 5, judging: 5, debrief: 5 };
+export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, evals: 4, review: 4, exec: 4, golive: 5, selfgrade: 5, judging: 5, debrief: 5 };
 export const PHNAME = ['Brief', 'Discovery', 'Problem', 'Plan', 'Design', 'Debrief'];
 export const PHMIN = { discovery: 15, framing: 5, plan: 10, design: 15 };
-export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec', 'selfgrade', 'judging', 'debrief'];
+export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec', 'golive', 'selfgrade', 'judging', 'debrief'];
 
 export function newRound(sc, opts = {}) {
   return {
@@ -11,7 +11,7 @@ export function newRound(sc, opts = {}) {
     log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, hints: [], errs: 0, draft: '',
     problem: {}, problemAtLock: null, cardEdits: 0, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
-    curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '', push: null, bad: null,
+    curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '', push: null, bad: null, live: null,
     exec: '', self: null, res: null, ship: null, shipOrder: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
     mode: opts.mode || 'scripted', practice: !!opts.practice,
   };

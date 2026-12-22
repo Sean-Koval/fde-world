@@ -23,6 +23,9 @@ import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel, badWhat, isAccess } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
+import { bindLeads } from './steps/leads.js';
+import { goLiveOn } from '../core/golive.js';
+import { liveLine } from './golive.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
 export const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
@@ -203,12 +206,12 @@ export function scrDiscovery(C) {
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
       <p class="say" id="say">${esc(last ? last.a : c.greet)}</p>${kindTag}
-      ${last && sc.tier >= 3 && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
+      ${last && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
       ${news ? `<div class="news-bubble"><div class="tag">Then, news from ${esc(firstName(c.name))}</div><p class="say" id="sayNews">${esc(news.a)}</p>${disc[news.i] ? discTags(disc[news.i]) : ''}</div>` : ''}
     </div></div>
     ${R.budget > 0 ? `<div class="compose"><label class="sr" for="q">Your question to ${esc(firstName(c.name))}</label><textarea id="q" rows="2" placeholder="Ask ${esc(firstName(c.name))} one question" enterkeyhint="send">${esc(R.draft || '')}</textarea><button class="btn" id="ask">Ask</button></div><div id="qerr"></div>`
       : `<p class="err">That's all the time they have today.</p>`}
-    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${sc.tier >= 3 && l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
+    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
     </div>`;
   }
   const hint = hintPanel(sc, R);
@@ -220,6 +223,7 @@ export function scrDiscovery(C) {
   $$('.tq', C.main).forEach(el => el.onclick = () => { const q = $('#q', C.main); if (q) { q.value = el.dataset.q; R.draft = q.value; } });
   const q = $('#q', C.main);
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
+  bindLeads(C);
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
   const h = $('#hint', C.main); if (h) h.onclick = () => {
     if (!R.srv) { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } return; }
@@ -252,7 +256,9 @@ export async function ask(C, qText) {
   if (C.busy || !R || R.budget <= 0 || !R.with) return;
   const q = $('#q', C.main); const raw = String(qText != null ? qText : (q && q.value) || '').trim(); const err = $('#qerr', C.main);
   if (!raw) { if (err) err.innerHTML = '<p class="err">Type a question first.</p>'; return; }
-  const who = R.with; C.busy = true; R.budget--; sfx('click');
+  // A pending answer is not a spent question. Save the draft before the
+  // request and commit the reply and its cost together.
+  const who = R.with; C.busy = true; C.save(true); sfx('click');
   const say = $('#say', C.main), btn = $('#ask', C.main);
   if (btn) btn.disabled = true; if (q) q.disabled = true;
   if (say) { say.textContent = `${firstName(person(sc, who).name)} is thinking...`; say.classList.add('thinking'); }
@@ -264,6 +270,7 @@ export async function ask(C, qText) {
       // Server round: the team server's referee decides what the question earns and hands over the fact; on the hosted
       // page it also voices the line. With local play, the player's own CLI may voice the line the server allowed.
       const v = sv = await srvAsk(R, who, raw);
+      if (C.R !== R) return;
       takeEarned(sc, v); if (typeof v.hint_left === 'number') R.srv.hintLeft = v.hint_left;
       ref = { kind: v.kind, id: v.id || undefined, hits: Array.isArray(v.hits) ? v.hits : [], redirect: v.redirect || undefined, line: String(v.line || ''), ...(v.steer || steerQ(raw) ? { steer: true } : {}) }; rb = v.budget;
       const voice = !v.voiced && useAI(SET) && aiServes('default') && ref.kind !== 'redirect' && !ref.steer && !isRecap(sc, R, ref);
@@ -272,18 +279,21 @@ export async function ask(C, qText) {
       ans = said || ref.line; src = said || v.voiced ? 'claude' : 'server';
     } else if (useAI(SET) && aiServes('quick')) {
       ref = el || await gatedRef(AI.fn, sc, R, raw, who);
+      if (C.R !== R) return;
       ans = isRecap(sc, R, ref) || !aiServes('default') ? refText(sc, R, ref, who) : await aiSay(AI.fn, sc, R, raw, who, ref, t => { if (say && t) { streamed = true; say.classList.remove('thinking'); say.textContent = t; } });
       src = 'claude';
     } else { ref = el || scriptedRef(sc, R, raw, who); ans = refText(sc, R, ref, who); }
+    if (C.R !== R) return;
     R.errs = 0;
   } catch (e) {
+    if (C.R !== R) return;
     if (R.srv) {
       // The team server didn't answer: the question isn't spent; ask again.
-      R.budget++; C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
+      C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
       const e2 = $('#qerr', C.main); if (e2) e2.innerHTML = `<p class="err">The ${esc(boardName())} didn't answer. Try the question again.</p>`;
       return;
     }
-    const refused = aiOff(e); R.errs = (R.errs || 0) + 1; R.budget++; C.busy = false; C.speaker(who, 'idle');
+    const refused = aiOff(e); R.errs = (R.errs || 0) + 1; C.busy = false; C.speaker(who, 'idle');
     if (refused) { C.toast('Claude was not allowed, so stakeholders use scripted answers.'); C.render(); return; }
     if (R.errs >= 2) { SET.mode = 'scripted'; C.saveSettings(); C.toast('Claude is not answering, so stakeholders switched to scripted answers.'); }
     C.save(); C.render();
@@ -293,7 +303,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (!free) R.budget--;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';
@@ -306,7 +316,7 @@ export async function ask(C, qText) {
   const sh = sv ? (sv.news ? { id: sv.news_id, text: sv.news } : null) : discoveryShift(sc, R, who); // a server round's news comes from the server
   C.busy = false;
   C.typeNext = { text: ans, instant: streamed };
-  C.save(); C.render();
+  C.save(true); C.render();
   if (sh) {
     setTimeout(() => {
       if (!C.R || C.R !== R) return;
@@ -328,10 +338,12 @@ export function techBlock(C) {
   fieldErr(C, '#f_problem', "Say what the customer needs, not what you'd build. Leave the technology out of the problem statement."); return true;
 }
 export async function lockProblem(C) {
-  const p = C.R.problem, card = $('#card', C.main); if (techBlock(C)) return;
+  const R = C.R, p = R.problem, card = $('#card', C.main); if (techBlock(C)) return;
   C.R.locks.problem = C.R.act; C.R.problemAtLock = JSON.parse(JSON.stringify(p)); C.dockEnable(0, false);
   const r0 = await reactionFor(C, 'problem');
+  if (C.R !== R || R.scr !== 'framing') return;
   await stampOn(C, card, r0 && r0.tone);
+  if (C.R !== R || R.scr !== 'framing') return;
   const r = storeReact(C, 'problem', r0);
   const news = fireShifts(C.sc, C.R, 'framing');
   if (news.length) { C.newNotes += news.length; sfx('alert'); C.toast(`${firstName(person(C.sc, news[0].holder).name)} has a correction`); }
@@ -394,7 +406,9 @@ export async function lockPlan(C) {
   if (R.replanStart && R.replanSecs === null) R.replanSecs = Math.round((R.act - R.replanStart) / 1000);
   R.locks.plan = R.act; C.dockEnable(0, false);
   const r0 = await reactionFor(C, 'plan');
+  if (C.R !== R || R.scr !== 'plan') return;
   await stampOn(C, $('#card', C.main), r0 && r0.tone);
+  if (C.R !== R || R.scr !== 'plan') return;
   const r = storeReact(C, 'plan', r0);
   const news = fireShifts(C.sc, R, 'decomposition');
   if (news.length) { C.newNotes += news.length; sfx('alert'); }
@@ -431,7 +445,9 @@ export async function lockDesign(C) {
   if (R.redesignStart && R.redesignSecs === null) R.redesignSecs = Math.round((R.act - R.redesignStart) / 1000);
   R.locks.design = R.act; C.dockEnable(0, false);
   const r0 = await reactionFor(C, 'design');
+  if (C.R !== R || R.scr !== 'design') return;
   await stampOn(C, $('#card', C.main), r0 && r0.tone);
+  if (C.R !== R || R.scr !== 'design') return;
   const r = storeReact(C, 'design', r0);
   R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('evals'); bubble(C, r);
 }
@@ -441,7 +457,7 @@ export async function loadProbes(C) {
   const R = C.R, sc = C.sc; let p = null;
   if (R.srv) {
     // The server holds the answer key Sam's questions come from (and voices them on the hosted page).
-    let v = null; for (let k = 0; k < 3 && !v; k++) { try { v = await srvProbes(sc, R); } catch (e) { v = null; } }
+    let v = null; for (let k = 0; k < 3 && !v && C.R === R; k++) { try { v = await srvProbes(sc, R); } catch (e) { v = null; } }
     if (!C.R || C.R !== R) return;
     R.probes = v && Array.isArray(v.probes) && v.probes.length ? v.probes : ['Walk me through how you would know this works before launch.', 'What breaks first, and who notices?'];
     R.probeAns = R.probes.map(() => ''); R.probeSrc = v && v.src === 'claude' ? 'claude' : 'script'; R.judgeQ = v && v.judge_q || '';
@@ -477,10 +493,10 @@ export function reviewLeft(C, jc, press) {
 export { scrExec, showBad } from './steps/exec.js';
 export async function finishExec(C) {
   const R = C.R, n = words(R.exec); if ((badOn(C.sc) && !R.bad) || !n || n > 120 || C.execBeat || C.execBusy) return;
-  C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { C.execBusy = false; }
+  C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { if (C.R === R) C.execBusy = false; }
   if (C.R !== R) return;
   R.locks.exec = R.act; sfx('paper');
-  const r = storeReact(C, 'exec', said), next = selfGradeDue() ? 'selfgrade' : 'judging';
+  const r = storeReact(C, 'exec', said), next = goLiveOn(C.sc) ? 'golive' : selfGradeDue() ? 'selfgrade' : 'judging';
   C.speaker('exec', MOOD_STATE[r.mood], r.mood);
   // The executive answers for about two seconds before the scoring (fast mode, reduced motion and the calm look skip
   // the wait; their line then shows on the next screen).
@@ -525,7 +541,7 @@ export function scrJudging(C) {
       let res = null, err = null;
       if (R.srv && R.srv.id && !R.srv.done) {
         // The server scores the round and sends the whole scenario back for the debrief.
-        let v = null, e1 = null; for (let k = 0; k < 3 && !v; k++) { try { v = await srvSubmit(sc, R); } catch (e) { e1 = e; v = null; } }
+        let v = null, e1 = null; for (let k = 0; k < 3 && !v && C.R === R; k++) { try { v = await srvSubmit(sc, R); } catch (e) { e1 = e; v = null; } }
         if (!C.R || C.R !== R) return;
         if (v && v.result && typeof v.result.avg === 'number') {
           res = v.result; R.srv.done = true; R.srv.board = v.board; R.srv.why = v.why || '';
@@ -538,10 +554,12 @@ export function scrJudging(C) {
         void e1;
       }
       if (!res) ({ res, err } = await judgeRound(C.sc, R, ai ? AI.fn : null));
-      if (err) aiOff(err);
       if (!C.R || C.R !== R) return;
-      R.res = res; R.rev = 0; C.revealPending = true; C.save(); C.go('debrief');
-    } finally { C.judging = false; }
+      if (err) aiOff(err);
+      R.res = res; R.rev = 0; C.revealPending = true; C.save();
+      // A server round holds no answer key until it's scored, so there the eight weeks play now, before the verdict.
+      C.go(goLiveOn(C.sc) && !(R.live && R.live.done) ? 'golive' : 'debrief');
+    } finally { if (C.R === R) C.judging = false; }
   }, ai ? 60 : (calmMotion() ? 0 : 3200));
 }
 
@@ -568,7 +586,7 @@ export function scrDebrief(C) {
     <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
     ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}</div>`;
+    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}${liveLine(C)}</div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}${momentsHTML(sc, R)}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
