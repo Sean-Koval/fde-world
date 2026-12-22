@@ -11,7 +11,7 @@ export const newWork = () => ({
   v: 1, done: {}, brief: { flags: [], hunch: '' }, evidence: { bins: {}, pins: [] }, metric: { cheat: '', caught0: null, caught: null, tries: 0, seen: [] },
   plan: { size: [], wait: [], from: null, to: null, hit: [], move: { ask: null, out: null }, stamped: false }, shown: [], board: emptyBoard(), runs: [], claims: {},
   evals: { slices: [], from: '', grader: null, check: 0, checkWho: '', read: null, reps: 0, bar: { t: '', pct: null }, after: '', result: null, call: null, why: '' },
-  exec: { turns: [] }, bad: { ask: '', say: '' }, fix: null,
+  exec: { turns: [], ask: null }, bad: { ask: '', say: '' }, fix: null,
 });
 // The round's work, with every missing part filled in (an old save has none).
 export function workOf(R) {
@@ -31,7 +31,7 @@ export function cleanWork(w) {
   n.runs = L(w.runs, RUNS + 1).map(r => ({ cases: L(O(r).cases, 12).map(c => ({ id: S(O(c).id, 12), ok: !!O(c).ok, at: O(c).at ? S(c.at, 12) : null })) }));
   n.claims = Object.fromEntries(Object.entries(O(w.claims)).slice(0, 12).map(([k, x]) => [k.slice(0, 12), { at: S(O(x).at, 12) }]));
   n.evals = { slices: L(v.slices, 5).map(x => ({ t: S(O(x).t, 120), n: num(O(x).n, 400) })), from: S(v.from, 200), grader: ['rules', 'people', 'model'].includes(v.grader) ? v.grader : null, check: num(v.check, 400), checkWho: S(v.checkWho, 200), read: ['score', 'low'].includes(v.read) ? v.read : null, reps: num(v.reps, 5), bar: { t: S(O(v.bar).t, 200), pct: O(v.bar).pct == null ? null : num(v.bar.pct, 100) }, after: S(v.after, 300), result: v.result && typeof v.result === 'object' ? { rows: L(v.result.rows, 6).map(r => ({ t: S(O(r).t, 120), n: num(O(r).n, 400), ok: num(O(r).ok, 400) })) } : null, call: ['ship', 'hold', 'more'].includes(v.call) ? v.call : null, why: S(v.why, 400) };
-  n.exec = { turns: L(O(w.exec).turns, 4).map(t => ({ ask: S(O(t).ask, 300), about: S(O(t).about, 12), say: S(O(t).say, 900) })) };
+  n.exec = { turns: L(O(w.exec).turns, 4).map(t => ({ ask: S(O(t).ask, 300), about: S(O(t).about, 12), say: S(O(t).say, 900) })), ask: null };
   n.bad = { ask: S(O(w.bad).ask, 300), say: S(O(w.bad).say, 900) }; n.fix = w.fix ? S(w.fix, 12) : null;
   return n;
 }

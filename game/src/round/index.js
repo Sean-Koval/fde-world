@@ -37,7 +37,7 @@ const CARDS = ['framing', 'plan', 'design', 'evals', 'review', 'exec'];
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
 // Screens with a drawing board on them take the whole width.
-const WIDE = ['framing', 'plan', 'design', 'evals'];
+const WIDE = ['framing', 'plan', 'design', 'evals', 'review'];
 const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', evals: 'doc', review: 'doc', exec: 'doc',
   selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.

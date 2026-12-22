@@ -136,7 +136,7 @@ export async function reactionFor(C, card) {
 }
 let bubbleT = 0;
 const ROOM_KEY = 'round-react';
-const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); try { speech().close(ROOM_KEY, true); } catch (e) { /* no DOM */ } };
+export const clearBubble = C => { clearTimeout(bubbleT); const b = C.shell && $('.rd-react', C.shell); if (b) b.remove(); try { speech().close(ROOM_KEY, true); } catch (e) { /* no DOM */ } };
 // The office band, when it is big enough to hold a bubble beside someone (not the 76 px strip phones get on cards).
 function roomAnchor(C, id) {
   const o = world.office; if (!o || !o.sys || !o.sys.isActive() || !o.anchorFor) return null;
@@ -178,26 +178,8 @@ export function bubble(C, r) {
 }
 
 /* ======================= brief ======================= */
-export function scrBrief(C) {
-  const sc = C.sc, b = sc.brief;
-  const claude = useAI(SET);
-  // Your last takeaway comes back here, and the debrief checks it (core/takeaway.js). Fixed when the round starts.
-  if (C.R.prevTake === undefined && !C.R.guided) { C.R.prevTake = lastTakeaway(PRO.hist); C.R.been = returnLine(PRO.hist, sc.id); C.save(); }
-  const pt = C.R.prevTake, been = C.R.been;
-  C.main.innerHTML = `<div class="wrap"><div class="frame">
-    <div class="tag">Customer brief · tier ${sc.tier} · ${esc(sc.vertical)}${C.R.practice ? ' · practice' : ''}</div>
-    <h1>${esc(sc.company)}</h1>${been ? `<p class="mute">${esc(been)}</p>` : ''}<p>${esc(b.company)}</p><p>${esc(b.situation)}</p>
-    <h2>What they asked for</h2><blockquote>${esc(b.stated_ask)}</blockquote>
-    <h2>What you know</h2><div class="nums">${b.public_numbers.map(n => `<div>${esc(n)}</div>`).join('')}</div>
-    <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${por(C, c.id)}<span><b>${esc(c.name)}</b>, ${esc(c.role)}<br><span class="mute" style="font-size:13px">${esc(c.place)}</span></span></div>`).join('')}</div>
-    <p class="mute" style="margin-top:12px">${b.question_budget} questions. About ${b.time_box_minutes} minutes in all. The clock runs only while you play.</p>
-    <div class="modeline">${icon('icon_star')}<span><b>Stakeholders: ${claude ? 'played by Claude' : 'scripted'}</b><br>${claude
-      ? 'People answer in their own words; a hidden referee decides what each question earns.'
-      : sc.quality === 'auto' ? 'Scripted answers match keywords. This company\'s keyword lists are generated, so Claude mode plays it better.' : 'Scripted answers match keywords from a tuned list.'}</span></div>
-    ${pt ? `<div class="dlg take-back">${por(C, 'teammate', 'talk')}<div><div class="np">Sam Reyes<small>Your teammate</small></div><p class="say">${esc(samLine(pt))}</p></div></div>` : ''}
-  </div></div>`;
-  C.dock([{ label: 'Start discovery', fn: () => { C.go('discovery'); sfx('paper'); } }, { label: 'Leave', ghost: true, fn: () => C.leaveAsk() }]);
-}
+export { scrBrief } from './steps/brief.js';
+import { fixPick, bindFix, fixLine, momentsHTML, evidenceHTML, boardsHTML, bindBoards } from './steps/debrief.js';
 
 /* ======================= discovery ======================= */
 export function scrDiscovery(C) {
@@ -472,49 +454,11 @@ export async function loadProbes(C) {
 }
 
 /* ======================= Sam's review ======================= */
-const jRow = (k, v) => `<tr><td style="padding:2px 6px 2px 0">${k}</td><td style="padding:2px 0;text-align:right"><b>${v}</b></td></tr>`;
-const judgeTable = j => `<table class="jtab" style="width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px">${jRow('Labeled items', esc(j.items))}${j.base ? jRow('Real failures in the set', `${esc(j.fails)} of ${esc(j.n)} (${esc(j.base)})`) : ''}${jRow('People vs people', esc(j.hh))}${jRow('Judge vs people', `${esc(j.jh)} · kappa ${esc(j.kappa)}`)}${jRow('Real failures the judge passed', `${esc(j.passed)} of ${esc(j.fails)}${j.fprCI ? ` (${esc(j.fpr)}, 95% range ${j.fprCI[0]}% to ${j.fprCI[1]}%)` : ''}`)}</table>`;
-// A server round's pack carries the judge card the server worked out (the page has no answer key to work it from).
-const judgeOf = sc => sc.pack ? (sc.judge || null) : judgeCard(sc);
-export function scrReview(C) {
-  const R = C.R, jc = judgeOf(C.sc), said = R.reacts && R.reacts.sam, fresh = !!(said && C.samFresh); C.samFresh = false;
-  if (!R.probes.length) {
-    C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame"><div class="dlg">${por(C, 'teammate', 'think', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate, senior FDE</small></div><p class="say thinking"><span class="spin"></span>Sam is reading your design.</p></div></div></div></div>`;
-    C.speaker('teammate', 'think'); C.dock([]); return;
-  }
-  // Once Sam has replied, the answers are what they are: the replies react to them, and the button brings them in.
-  const ro = said ? ' readonly aria-readonly="true"' : '', an = fresh && !calmMotion() ? ' anim' : '';
-  const reply = (r, k) => r ? reactHTML(C, r, 'reply' + an).replace('class="react', `style="animation-delay:${k * 0.35}s" class="react`) : '';
-  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'design')}<div class="frame" id="dlgbox"><div class="dlg">${por(C, 'teammate', said ? said.overall.mood : 'talk', 'lg')}<div><div class="np">Sam Reyes<small>Your teammate · before the executive walks in</small></div>
-    <p class="say" id="say0"></p></div></div></div>
-    ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer"${ro}>${esc(R.probeAns[k] || '')}</textarea>${said ? reply(said.lines[k], k) : ''}</div>`).join('')}
-    ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(C.sc.answer_key ? judgeQuestion(C.sc, R) : (R.judgeQ || 'Can this judge gate the release?'))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?"${ro}>${esc(R.judgeCall || '')}</textarea>${said ? reply(said.judge, R.probes.length) : ''}${SET.testing && !said && C.sc.answer_key ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
-  const intro = jc ? 'Before you walk this into the room, two questions and one judge check. Answer like you would to the customer.' : 'Before you walk this into the room, two questions. Answer like you would to the customer.';
-  const s0 = $('#say0', C.main);
-  if (said) s0.textContent = said.overall.line;
-  else if (C.typeProbes) { C.typeProbes = false; C.speaker('teammate', 'talk'); typeOut(s0, intro, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('teammate', 'idle')); } else s0.textContent = intro;
-  if (!said) {
-    $$('[data-a]', C.main).forEach(el => el.oninput = () => { R.probeAns[+el.dataset.a] = el.value; C.save(); });
-    const ja = $('#jca', C.main); if (ja) ja.oninput = () => { R.judgeCall = ja.value; C.save(); };
-    $$('[data-jfill]', C.main).forEach(b => b.onclick = () => { R.judgeCall = judgeSamples(C.sc)[b.dataset.jfill]; C.save(); C.render(); });
-  }
-  if (fresh) { const first = $('.react.reply', C.main); try { first && first.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } }
-  // First press: Sam replies to each answer. Second press: the executive walks in.
-  C.dock([{ label: said ? 'Bring them in' : 'Bring in the executive', fn: () => {
-    if (!R.reacts || !R.reacts.sam) {
-      if (reviewLeft(C, jc, true)) return;
-      if (C.samBusy) return; C.samBusy = true;
-      reactionFor(C, 'sam').then(sr => { C.samBusy = false; if (C.R !== R) return; storeReact(C, 'sam', sr); C.samFresh = true; sfx('blip'); clearBubble(C); C.render();
-        C.speaker('teammate', MOOD_STATE[sr.overall.mood], sr.overall.mood); });
-      return;
-    }
-    sfx('door'); clearBubble(C); C.go('exec'); C.speaker('exec', 'arrive');
-  } }]);
-}
+export { scrReview } from './steps/review.js';
 
 // Sam's questions and the judge check all need an answer before the executive comes in. On a press with one empty,
 // say which in one line and take the player to the first one (the judge check sits below the fold on phones).
-function reviewLeft(C, jc, press) {
+export function reviewLeft(C, jc, press) {
   const R = C.R, left = R.probes.map((p, k) => (R.probeAns[k] || '').trim() ? null : [`#pa${k}`, `Sam's question ${k + 1}`]).filter(Boolean);
   if (jc && !(R.judgeCall || '').trim()) left.push(['#jca', 'the judge check']);
   if (!press) return left;
@@ -525,60 +469,13 @@ function reviewLeft(C, jc, press) {
   if (f) f.after(h); else $('.wrap', C.main).appendChild(h);
   h.textContent = say(left); sfx('fail');
   if (!h.dataset.w) { h.dataset.w = 1; const upd = () => { if (!h.isConnected) { C.main.removeEventListener('input', upd); return; } const l = reviewLeft(C, jc, false); if (!l.length) h.remove(); else h.textContent = say(l); }; C.main.addEventListener('input', upd); }
-  if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } try { (f.closest('.frame') || f).scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } }
+  if (f) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } try { (f.closest('.rv-c') || f.closest('.frame') || f).scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } }
   return left.length;
 }
 
 /* ======================= executive explain-back ======================= */
-function hl(t, allow) { const sp = jargonSpans(t, allow); let out = '', i = 0; for (const s of sp) { out += esc(t.slice(i, s.start)) + `<mark class="jg">${esc(t.slice(s.start, s.end))}</mark>`; i = s.end; } return out + esc(t.slice(i)); }
-export function scrExec(C) {
-  const sc = C.sc, R = C.R, ex = sc.executive;
-  const push = sc.pressure && sc.pressure.push ? `<div class="push"><b>${esc(firstName(ex.name))} pushes:</b> ${esc(sc.pressure.push)}</div>` : '';
-  C.main.innerHTML = `<div class="wrap"><div class="frame" id="dlgbox"><div class="dlg">${por(C, 'exec', 'worried', 'lg')}<div><div class="np">${esc(ex.name)}<small>${esc(ex.role)}</small></div>
-    <p class="say" id="say">${esc(ex.opener)}</p>${push}</div></div></div>
-    <div class="frame" style="margin-top:10px"><label class="l" for="xa" style="margin-top:0">Your answer: 120 words or fewer, in plain words</label>
-    <textarea id="xa" rows="6" placeholder="What are we doing, what does it get them, and what stays with people?">${esc(R.exec)}</textarea>
-    <div class="wc"><div class="meter" id="meter"><i></i></div><span id="wc"></span></div><div id="jg" class="mute" style="font-size:13px;margin-top:4px"></div>
-    <div class="preview" id="pv" aria-hidden="true"></div>${SET.testing ? '<div class="testing row"><button class="btn ghost sm" id="smS">Testing: fill strong</button><button class="btn ghost sm" id="smW">Testing: fill weak</button></div>' : ''}</div></div>`;
-  const up = () => {
-    const n = words(R.exec), j = jargonIn(R.exec, execWords(sc));
-    $('#wc', C.main).innerHTML = `<b style="${n > 120 ? 'color:var(--red)' : ''}">${n}</b> / 120 words`;
-    const m = $('#meter', C.main); m.classList.toggle('over', n > 120); m.firstChild.style.width = Math.min(100, n / 120 * 100) + '%';
-    $('#jg', C.main).innerHTML = j.length ? `${esc(firstName(ex.name))} may not know: <b>${esc(j.join(', '))}</b>` : (n ? 'No jargon spotted.' : '');
-    $('#pv', C.main).innerHTML = j.length ? hl(R.exec, execWords(sc)) : '';
-    $('#pv', C.main).style.display = j.length ? '' : 'none';
-    C.dockEnable(0, n > 0 && n <= 120);
-  };
-  $('#xa', C.main).oninput = e => { R.exec = e.target.value; C.save(); up(); };
-  const s = C.sc.samples && $('#smS', C.main); if (s) s.onclick = () => { R.exec = sc.samples.exec; C.render(); };
-  const w = $('#smW', C.main); if (w) w.onclick = () => { R.exec = 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.'; C.render(); };
-  // Bad news lands first: the explain-back waits until the player has written the executive a note about the slip.
-  if (badOn(sc) && !R.bad) { C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); if (!C.overlayEl) showBad(C); return; }
-  if (C.typeExec) { C.typeExec = false; C.speaker('exec', 'talk'); typeOut($('#say', C.main), ex.opener, { tapTarget: $('#dlgbox', C.main) }).then(() => C.speaker('exec', 'idle')); }
-  C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); up();
-}
-// Bad news: a date slipped (a review ran long, people were pulled away). Someone on the customer's side says so, and
-// the player writes the executive a short note before the explain-back (core/badnews.js). The same letter carries a
-// security team's no to production access (core/access.js). Not dismissable.
-export function showBad(C) {
-  const bn = C.sc.bad_news, p = person(C.sc, bn.from), ex = C.sc.executive, R = C.R, t0 = Date.now(); sfx('alert'); C.speaker(bn.from, 'new_fact');
-  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about ${isAccess(C.sc) ? 'access' : 'the timeline'}" style="max-width:560px">
-    <div class="tag">Before you meet ${esc(firstName(ex.name))}</div><div class="from">${C.portraitImg(bn.from, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
-    <p style="font-size:16px;margin:6px 0 10px">${esc(bn.text)}</p>
-    <label class="l" for="badAns">Write ${esc(firstName(ex.name))} a short note about it</label><textarea id="badAns" rows="5" placeholder="What ${esc(firstName(ex.name))} needs to know, and what you need from them"></textarea>
-    <div id="baderr"></div>${SET.testing ? '<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span><button class="btn ghost sm" data-bfill="strong">Fill strong</button><button class="btn ghost sm" data-bfill="weak">Fill weak</button></div>' : ''}
-    <div class="row" style="margin-top:10px"><button class="btn" id="badSend">Send the note</button></div></div>`, ov => {
-    const ta = $('#badAns', ov);
-    $$('[data-bfill]', ov).forEach(b => b.onclick = () => { ta.value = b.dataset.bfill === 'strong' ? bn.good_note : bn.weak_answers[0].text; });
-    $('#badSend', ov).onclick = () => {
-      const a = ta.value.trim();
-      if (words(a) < 3) { $('#baderr', ov).innerHTML = `<p class="err" role="alert">Write ${esc(firstName(ex.name))} at least a sentence.</p>`; try { ta.focus(); } catch (e) { /* ignore */ } return; }
-      R.bad = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; C.save(); C.closeOverlay(); C.speaker(bn.from, 'idle'); sfx('paper'); C.render();
-    };
-    try { ta.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-  });
-}
-async function finishExec(C) {
+export { scrExec, showBad } from './steps/exec.js';
+export async function finishExec(C) {
   const R = C.R, n = words(R.exec); if ((badOn(C.sc) && !R.bad) || !n || n > 120 || C.execBeat || C.execBusy) return;
   C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { C.execBusy = false; }
   if (C.R !== R) return;
@@ -618,7 +515,7 @@ export function scrSelf(C) {
 export function scrJudging(C) {
   const R = C.R, sc = C.sc, ai = useAI(SET) && aiServes('complex');
   C.main.innerHTML = `<div class="wrap">${execSaid(C)}<div class="frame"><div class="tag">Hiring committee</div><h1>Scoring your round</h1>
-    <div class="steps2"><div><span class="spin"></span>Running the checks</div>${ai ? '<div class="mute">Then ' + esc(AI.backend === 'artifact' ? 'Claude' : AI.label) + ' reads your cards. This can take up to a minute.</div>' : ''}</div></div></div>`;
+    <div class="steps2"><div><span class="spin"></span>Running the checks</div>${ai ? '<div class="mute">Then ' + esc(AI.backend === 'artifact' ? 'Claude' : AI.label) + ' reads your cards. This can take up to a minute.</div>' : ''}</div>${fixPick(R)}</div></div>`; bindFix(C);
   C.dock([]);
   if (C.judging) return;
   C.judging = true;
@@ -645,7 +542,7 @@ export function scrJudging(C) {
       if (!C.R || C.R !== R) return;
       R.res = res; R.rev = 0; C.revealPending = true; C.save(); C.go('debrief');
     } finally { C.judging = false; }
-  }, ai ? 60 : (calmMotion() ? 0 : 700));
+  }, ai ? 60 : (calmMotion() ? 0 : 3200));
 }
 
 /* ======================= debrief ======================= */
@@ -671,15 +568,15 @@ export function scrDebrief(C) {
     <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
     ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p></div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
+    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}</div>`;
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}${momentsHTML(sc, R)}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
     const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
     const fFound = sc.facts.filter(f => R.found.includes(f.id)), fMissed = sc.facts.filter(f => !R.found.includes(f.id));
     h += `<div class="frame sec"><h2>Facts</h2><p class="mute">You found ${fFound.length} of ${sc.facts.length}.</p>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.${hintedFinds(R).length ? ` ${hintedFinds(R).length === 1 ? 'One fact' : hintedFinds(R).length + ' facts'} came right after a hint that named who to ask and what about, so ${hintedFinds(R).length === 1 ? 'it' : 'they'} counted for less (half when the hint gave you the question).` : ''}</p>` : ''}` + fMissed.map(factRow).join('') + (fFound.length ? fold(`Facts you found (${fFound.length})`, fFound.map(factRow).join('')) : '');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
-    h += deliveryBlock(sc, R);
+    h += evidenceHTML(sc, R) + deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push, br = r.bad && sc.bad_news && R.bad;
     if (fired.length || c2r || pr || br) h += `<h2>Mid-round changes</h2>` + (br ? `<div class="miss" data-bad><div class="k${r.bad.score >= 3.5 ? ' ok' : ''}">${esc(badLabel(r.bad))} · ${esc(firstName(person(sc, sc.bad_news.from).name))} ${badWhat(sc)}</div>${esc(sc.bad_news.text)}<div class="mute">Your note to ${esc(firstName(sc.executive.name))}: “${esc(R.bad.ans)}”</div><div class="mute">What a 4 says: ${esc(sc.bad_news.good_note)}</div></div>` : '') + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
@@ -689,7 +586,7 @@ export function scrDebrief(C) {
     const st = sc.samples.problem_strong, cb = sc.curveball;
     h += `<div class="frame sec"><h2>Your card beside a 4</h2>${side('Problem and metric', `<div class="vs"><div><small>Your problem</small>${esc(R.problem.problem || '-')}<br><br><small>Your metric</small>${esc(R.problem.metric || '-')}</div><div class="four"><small>A 4</small>${esc(st.problem)}<br><br><small>Metric</small>${esc(st.metric)}</div></div>${r.problem_note ? `<p class="mute">${esc(r.problem_note)}</p>` : ''}`, true)}
       <h2>The plan a 4 writes</h2><div class="vs"><div class="four" style="grid-column:1/-1">${(sc.answer_key.reference_decomposition || []).map(esc).join('<br>')}<br><br><small>After the curveball</small>${esc(cb.good_recovery)}${cb.ripple ? `<br><br><small>What it ripples into</small>${esc(cb.ripple)}` : ''}${(cb.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${cb.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>
-      ${designBlock(sc, R)}${c2Block(sc, R)}${evalBlock(sc, R, r)}
+      ${boardsHTML(sc, R)}${designBlock(sc, R)}${c2Block(sc, R)}${evalBlock(sc, R, r)}
       ${side('Your explanation beside a 4', `<div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}`)}</div>`;
   }
   if (rev >= 4) {
@@ -714,7 +611,7 @@ export function scrDebrief(C) {
     const t1 = t0 + 300 * afs.length + 350; // the pause before the verdict
     lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 380 * k); });
   } else { lit(); $$('#tally .tl, .af.counting', C.main).forEach(x => x.classList.add('in')); }
-  bindLessons(C);
+  bindLessons(C); bindBoards(C);
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];

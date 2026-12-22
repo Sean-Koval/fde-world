@@ -11,7 +11,7 @@ import { RUBRIC, anchors, anchorText } from './rubric.js';
 import { shapeScore, shapeGap } from './shape.js';
 import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
-import { badScore, badGap, isAccess } from './badnews.js';
+import { badOf, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
@@ -207,7 +207,7 @@ export function score(sc, R0, opts = {}) {
   if (sc.pressure && sc.pressure.honest_answer) { pressureOk = covers(sc.pressure.honest_answer, x); xs += pressureOk ? 0.25 : -0.5; }
   // Bad news: a date slipped just before the explain-back and the player wrote the executive a note (null without one).
   // The note counts as much as the explanation: telling a sponsor a slip plainly is half of what this card tests.
-  const bad = R.bad ? badScore(sc, R.bad.ans) : null, badLine = bad ? badGap(sc, bad) : '';
+  const bad = R.bad ? badOf(sc, R.bad) : null, badLine = bad ? badGap(sc, bad) : '';
   out.exec = clamp(bad ? (xs + bad.score) / 2 : xs);
   sub.exec = [['plain words', jg.length > 1 ? 0 : 1], ['a number they care about', xNum ? 1 : 0], ['saying what your people still do', xPeople ? 1 : 0], ['the length', xLen ? 1 : 0], ['saying when it starts', xWhen ? 1 : 0]];
   if (ans) sub.exec.unshift(['answering the question they asked', ans.all ? 1 : 0.5 * ans.got / ans.of]);
