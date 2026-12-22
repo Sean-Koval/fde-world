@@ -1,9 +1,9 @@
 // Round state: plain JSON so it can be saved and resumed.
 import { test } from './text.js';
-export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, review: 4, exec: 4, selfgrade: 5, judging: 5, debrief: 5 };
+export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, evals: 4, review: 4, exec: 4, selfgrade: 5, judging: 5, debrief: 5 };
 export const PHNAME = ['Brief', 'Discovery', 'Problem', 'Plan', 'Design', 'Debrief'];
 export const PHMIN = { discovery: 15, framing: 5, plan: 10, design: 15 };
-export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'review', 'exec', 'selfgrade', 'judging', 'debrief'];
+export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec', 'selfgrade', 'judging', 'debrief'];
 
 export function newRound(sc, opts = {}) {
   return {

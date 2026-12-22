@@ -357,37 +357,8 @@ export async function lockProblem(C) {
 }
 
 /* ======================= plan + curveball ======================= */
-const ST = ['Now', 'Blocked', 'Later'];
-function boardHTML(pl) {
-  return `<div class="board" aria-hidden="true">${ST.map(s => `<div class="col ${s.toLowerCase()}"><h3>${s}</h3>${pl.parts.map((p, k) => p.trim() && pl.st[k] === s ? `<div class="note">${esc(p.length > 70 ? p.slice(0, 68) + '...' : p)}</div>` : '').join('')}</div>`).join('')}</div>`;
-}
-export function scrPlan(C) {
-  const sc = C.sc, R = C.R, pl = R.plan;
-  const fnews = shiftsFor(sc, R, ['framing']), edits = cardEdits(R);
-  const news = fnews.map(x => memo(C, x)).join('') + (fnews.length ? `<div class="row" style="margin:2px 0 10px;align-items:center;gap:8px"><button class="btn ghost sm" id="editCard">Update the problem card</button>${edits ? '<span class="mute" style="font-size:13px">Card updated after the news.</span>' : ''}</div>` : '');
-  const cb = sc.curveball;
-  const parts = pl.parts.map((v, k) => `<div class="part"><label class="sr" for="pp${k}">Plan part ${k + 1}</label><input id="pp${k}" data-p="${k}" value="${esc(v)}" placeholder="Part ${k + 1}" autocomplete="off">
-    <span class="seg" role="radiogroup" aria-label="Part ${k + 1} status">${ST.map(s => `<button type="button" role="radio" aria-checked="${pl.st[k] === s}" data-s="${k}" data-v="${s}" class="${pl.st[k] === s ? 'on' : ''}">${s}</button>`).join('')}</span></div>`).join('');
-  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'problem')}${news}<div class="card" id="card">${R.curve && R.replanSecs === null ? `<div class="tag" style="color:var(--red)">Re-plan: ${esc(cb.from.name)} changed the rules</div>` : '<div class="tag">Plan card · about 10 minutes</div>'}
-    <h1>Break it down</h1><p class="mute">Up to five parts. Mark each Now, Blocked or Later. Then pick the first slice you'd ship and how you'd know it worked.</p>
-    ${R.curve ? `<div class="memo"><div class="from">${esc(cb.from.name)}, ${esc(cb.from.role)}${cb.from.source ? ` · passing on: ${esc(cb.from.source)}` : ''}</div>${esc(cb.text)}${cb.from.aside ? `<div class="mute" style="font-style:italic;margin-top:4px">“${esc(cb.from.aside)}”</div>` : ''}</div>` : ''}
-    <div id="board">${boardHTML(pl)}</div>
-    <label class="l">Parts</label>${parts}
-    ${fieldHTML(pl, 'slice', 'First slice you would ship', 'Smallest piece that proves value', 2)}${fieldHTML(pl, 'exit', 'Exit criteria', 'The numbers that say it worked', 2)}
-    <div id="perr"></div>${testingRow(C)}
-    ${SET.testing && !R.curve && curveOn(sc, SET) ? '<button class="btn ghost sm" id="fireC" style="margin-top:6px">Testing: fire the curveball now</button>' : ''}</div></div>`;
-  const upBoard = () => { const b = $('#board', C.main); if (b) b.innerHTML = boardHTML(pl); };
-  $$('[data-p]', C.main).forEach(el => el.oninput = () => { pl.parts[+el.dataset.p] = el.value; C.save(); upBoard(); maybeCurve(C); });
-  $$('[data-s]', C.main).forEach(el => el.onclick = () => { const k = +el.dataset.s; pl.st[k] = el.dataset.v; sfx('click'); C.save(); $$(`[data-s="${k}"]`, C.main).forEach(b => { b.classList.toggle('on', b.dataset.v === pl.st[k]); b.setAttribute('aria-checked', b.dataset.v === pl.st[k]); }); upBoard(); });
-  bindFields(C, pl);
-  bindFill(C, k => { const s = sc.samples.plan; if (k === 'strong') { pl.parts = [...s.parts, '', '', '', '', ''].slice(0, 5); pl.st = [...s.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); pl.slice = s.slice; pl.exit = s.exit; } else { pl.parts = ['Build the full solution', 'Launch to everyone', '', '', '']; pl.st = ['Now', 'Now', 'Now', 'Now', 'Now']; pl.slice = 'Everything at once'; pl.exit = 'It works'; } });
-  const fc = $('#fireC', C.main); if (fc) fc.onclick = () => fireCurve(C);
-  const ec = $('#editCard', C.main); if (ec) ec.onclick = () => editCard(C);
-  queueNews(C, shiftsFor(sc, R, ['framing']));
-  if (R.curve === 1) queueCurve(C);
-  if (planParts(R) >= 2) setTimeout(() => maybeCurve(C), 0);
-  C.dock([{ label: 'Lock the plan', fn: () => lockPlan(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
-}
+export { scrPlan, showPush } from './steps/plan.js';
+import { showPush } from './steps/plan.js';
 // News that lands after the problem card locks (a corrected figure) can be answered on the card: the plan screen reopens it.
 // The card is a copy until Save, the technology-in-the-problem rule still holds, and no refusal is counted here.
 export function editCard(C) {
@@ -427,26 +398,6 @@ export function showCurve(C) {
     <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg(cb.from.id || 'curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}${cb.from.source ? `<br><span class="mute">Passing on: ${esc(cb.from.source)}</span>` : ''}</span></div>
     <p style="font-size:16px;margin:6px 0 ${cb.from.aside ? 6 : 12}px">${esc(cb.text)}</p>${cb.from.aside ? `<p class="mute" style="font-size:14px;font-style:italic;margin:0 0 12px">“${esc(cb.from.aside)}”</p>` : ''}<p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
     <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); });
-}
-// Scope push: just before the plan locks, a stakeholder asks to add something to the first version. The player answers
-// in a few sentences; the answer is scored with the plan (core/scope.js). Not dismissable: it has to be answered.
-export function showPush(C) {
-  const sp = C.sc.scope_push, p = person(C.sc, sp.from), R = C.R, t0 = Date.now(); sfx('alert'); C.speaker(sp.from, 'new_fact');
-  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has one more ask" style="max-width:560px">
-    <div class="tag">Before you lock the plan</div><div class="from">${C.portraitImg(sp.from, 'think')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
-    <p style="font-size:16px;margin:6px 0 10px">${esc(sp.text)}</p>
-    <label class="l" for="pushAns">What do you say back?</label><textarea id="pushAns" rows="4" placeholder="Answer ${esc(firstName(p.name))} in a few sentences"></textarea>
-    <div id="pusherr"></div>${SET.testing ? '<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span><button class="btn ghost sm" data-pfill="strong">Fill strong</button><button class="btn ghost sm" data-pfill="weak">Fill weak</button></div>' : ''}
-    <div class="row" style="margin-top:10px"><button class="btn" id="pushSend">Answer and lock the plan</button></div></div>`, ov => {
-    const ta = $('#pushAns', ov);
-    $$('[data-pfill]', ov).forEach(b => b.onclick = () => { ta.value = b.dataset.pfill === 'strong' ? sp.good_hold : sp.weak_answers[0].text; });
-    $('#pushSend', ov).onclick = () => {
-      const a = ta.value.trim();
-      if (words(a) < 3) { $('#pusherr', ov).innerHTML = `<p class="err" role="alert">Answer ${esc(firstName(p.name))} in at least a sentence.</p>`; try { ta.focus(); } catch (e) { /* ignore */ } return; }
-      R.push = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; C.save(); C.closeOverlay(); C.speaker(sp.from, 'idle'); sfx('paper'); lockPlan(C);
-    };
-    try { ta.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-  });
 }
 export async function lockPlan(C) {
   const R = C.R, pl = R.plan, n = planParts(R);
@@ -500,9 +451,10 @@ export async function lockDesign(C) {
   const r0 = await reactionFor(C, 'design');
   await stampOn(C, $('#card', C.main), r0 && r0.tone);
   const r = storeReact(C, 'design', r0);
-  R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('review'); bubble(C, r);
-  loadProbes(C);
+  R.probes = []; R.probeAns = []; if (R.reacts) delete R.reacts.sam; C.go('evals'); bubble(C, r);
 }
+export { scrEvals } from './steps/evals.js';
+export async function lockEvals(C) { const R = C.R; R.locks.evals = R.act; C.dockEnable(0, false); await stampOn(C, $('#card', C.main), true); C.go('review'); loadProbes(C); }
 export async function loadProbes(C) {
   const R = C.R, sc = C.sc; let p = null;
   if (R.srv) {

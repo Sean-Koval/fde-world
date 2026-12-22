@@ -75,3 +75,19 @@ stepNotes(sc, R) -> a short plain-text summary for the model grader's prompt
 ## scenarios/steps/<id>.yaml
 
 See `scenarios/steps/README.md`.
+
+## What the go-live step reads
+
+Go-live (core/golive.js, owned by the Codex agent) runs the player's design for eight weeks after the executive says yes.
+It can lean on these, all pure functions with no DOM:
+
+- `R.design.*` and `R.problem.*`, `R.plan.*`, `R.exec` are still plain sentences. The board and the eval set are written into
+  `R.design` by `syncDesign`, so levers that read text keep working.
+- `launchWeek(sc, R)` in `core/steps/replay.js`: every real case at that company in the order it turns up, known or not, with
+  `{ day, id, name, item, ok, at, path, line, heard, src }`. `ok` is whether the player's own board held, `at` the piece it
+  broke on, `line` what happened, and `src` who would have told them. A lever can point at a case id instead of a word list.
+- `planLoad(R, w)`: days of work in the first slice, how many weeks late it runs, and what it waits on.
+- `results(sc, R, w.evals)` and `supports(e, res)`: what their eval set showed and whether their ship call followed from it.
+- `mountBoard(el, { board, readOnly: true })`, then `.play(result)` or `.point(id)`, draws their board and walks a case over it.
+
+The debrief shows what the board held; living with it week by week belongs to go-live.
