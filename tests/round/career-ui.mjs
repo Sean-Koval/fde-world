@@ -116,19 +116,23 @@ try {
   await page.screenshot({ path: path.join(OUT, 'round-career-drill-done.png') });
 
   // save file: export, wipe, import, reload
+  await page.evaluate(() => localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 3, tries: { 3: 2 }, best: { 3: 4 }, found: {}, sorted: {}, run: null })));
+  await page.reload({ waitUntil: 'load' }); await sleep(700); await click(page, '#goProg');
   await click(page, '[data-crtab="save"]');
   check(await page.$eval('#svDl', b => !b.hidden), 'download button shown when opened as a plain file');
   const saved = await page.$eval('#svOut', el => el.value);
   let parsed = null; try { parsed = JSON.parse(saved); } catch (e) { /* fail below */ }
   check(parsed && parsed.app === 'fde-world' && parsed.pro.hist.length === 1 && parsed.drills.length === 1, 'export holds the round and the drill');
-  await page.evaluate(() => { localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 2, hist: [], seen: true, up: [], down: 0 })); localStorage.removeItem('fdeg2.drills'); });
+  await page.evaluate(() => { localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 2, hist: [], seen: true, up: [], down: 0 })); localStorage.removeItem('fdeg2.drills'); localStorage.removeItem('fdeg2.tower'); });
   await page.reload({ waitUntil: 'load' }); await sleep(700);
   await click(page, '#goProg'); await click(page, '[data-crtab="save"]');
   await page.$eval('#svIn', (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }, saved);
   check((await text(page, '#svMsg')).includes('1 round'), 'import preview summarizes the file');
+  check((await text(page, '#svMsg')).includes('the Spire'), 'and names the side games in it');
   await click(page, '#svLoad'); await click(page, '#svLoad');
   await page.reload({ waitUntil: 'load' }); await sleep(700);
   check((await ls(page, 'pro')).hist.length === 1 && (await ls(page, 'drills')).length === 1, 'imported save survives a reload');
+  check((await ls(page, 'tower')).top === 3, 'and so do the Spire floors');
   await page.$eval('#svIn', el => el.value, '').catch(() => {});
   await click(page, '#goProg'); await click(page, '[data-crtab="save"]');
   await page.$eval('#svIn', el => { el.value = '{"not":"a save"}'; el.dispatchEvent(new Event('input', { bubbles: true })); });

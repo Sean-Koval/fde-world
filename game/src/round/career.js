@@ -16,7 +16,13 @@ import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile } from '../core/profile.js';
 import { serviceLogHTML } from './yard.js';
 import { wardrobeHTML, bindWardrobe } from './wardrobe.js';
-import { rewardsForBadge } from '../core/cosmetics.js';
+import { rewardsForBadge, reloadWardrobe } from '../core/cosmetics.js';
+import { SIDE_LABELS } from '../core/sidesave.js';
+import { loadTower } from '../core/tower.js';
+import { loadYard } from '../core/yard.js';
+import { loadWorks } from '../core/works.js';
+import { loadDocks } from '../core/docks.js';
+import { reloadLearn } from '../core/lessons.js';
 import { PARK_DISTRICTS } from '../world/parkmap.js';
 import { placeOf } from '../world/places.js';
 
@@ -246,7 +252,7 @@ function saveHTML(C) {
   return `<p class="sm">Your progress lives in this browser and survives reloads. Browsers can still clear it, so keep a copy of the save file somewhere safe, or move it to another device.</p>
     <h2>Export</h2><div class="row"><button class="btn sm" id="svDl">Download save file</button><button class="btn ghost sm" id="svCopy">Copy to clipboard</button></div>
     <label class="sr" for="svOut">Save file</label><textarea id="svOut" class="cr-ta" rows="5" readonly>${esc(exportText())}</textarea>
-    <h2>Import</h2><p class="mute sm">Paste a save file or pick one. This replaces your rounds, drills and settings on this device. A round in progress is kept.</p>
+    <h2>Import</h2><p class="mute sm">Paste a save file or pick one. This replaces your rounds, drills and settings on this device, plus the side games, lessons and outfit the file has. A round in progress is kept.</p>
     <div class="row"><label class="btn ghost sm cr-file">Choose file<input type="file" id="svFile" accept=".json,application/json,text/plain"></label></div>
     <label class="sr" for="svIn">Paste save file</label><textarea id="svIn" class="cr-ta" rows="4" placeholder="Paste the save file here"></textarea>
     <div id="svMsg" class="sm" role="status"></div><div class="row"><button class="btn sm" id="svLoad" disabled>Check save file</button></div>`;
@@ -284,7 +290,7 @@ function bindSave(C, pane) {
     parsed = parseSave(t);
     if (!parsed.ok) { msg.innerHTML = `<span class="cr-bad">${esc(parsed.error)}</span>`; load.disabled = true; return; }
     const s = parsed.summary;
-    msg.innerHTML = `Found: tier ${s.tier}, ${s.rounds} round${s.rounds === 1 ? '' : 's'}, ${s.drills} drill${s.drills === 1 ? '' : 's'}${s.exported ? `, saved ${esc(s.exported.slice(0, 10))}` : ''}.`;
+    msg.innerHTML = `Found: tier ${s.tier}, ${s.rounds} round${s.rounds === 1 ? '' : 's'}, ${s.drills} drill${s.drills === 1 ? '' : 's'}${s.exported ? `, saved ${esc(s.exported.slice(0, 10))}` : ''}.${s.side.length ? ` Also ${s.side.map(k => SIDE_LABELS[k]).join(', ')}.` : ''}`;
     load.disabled = false; load.textContent = 'Load this save';
   };
   inp.oninput = check;
@@ -298,6 +304,7 @@ function bindSave(C, pane) {
     if (!armed) { armed = true; load.textContent = `Tap again: replace your ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'}`; load.classList.add('danger'); return; }
     const r = importSave(inp.value.trim());
     if (!r.ok) { msg.innerHTML = `<span class="cr-bad">${esc(r.error)}</span>`; return; }
+    loadTower(); loadYard(); loadWorks(); loadDocks(); reloadLearn(); reloadWardrobe();
     C.drill = null; store.del('drill'); C.histSel = null; C.mapSel = null; C.draft = null; C.pcache = {}; syncSoon();
     sfx('success'); C.toast(`Loaded: tier ${r.summary.tier}, ${r.summary.rounds} rounds, ${r.summary.drills} drills`);
     if (!C.R && !C.locked) C.render();

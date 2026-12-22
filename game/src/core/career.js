@@ -7,6 +7,7 @@ import { PRO, TIERS, savePro, _reload, isUnlocked } from './progress.js';
 import { today } from './text.js';
 import { DRILL_KINDS, PRACTICE_KINDS, drillScore } from './drills.js';
 import { PROFILE, saveProfile, cleanName, cleanLook } from './profile.js';
+import { exportSide, parseSide, importSide } from './sidesave.js';
 
 export const TITLES = ['Associate FDE', 'FDE', 'Senior FDE', 'Staff FDE', 'Principal FDE'];
 export const titleOf = tier => TITLES[Math.max(1, Math.min(5, tier || 2)) - 1];
@@ -139,7 +140,7 @@ export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 export const SAVE_APP = 'fde-world';
 export function exportSave() {
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null };
+    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
 }
 export const exportText = () => JSON.stringify(exportSave(), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
@@ -184,14 +185,17 @@ export function parseSave(text) {
   if (s.mode === 'claude' || s.mode === 'scripted') settings.mode = s.mode;
   for (const k of ['sound', 'reducedMotion', 'fast', 'testing', 'curveT2', 'practiceAll']) if (typeof s[k] === 'boolean') settings[k] = s[k];
   const pf = o.profile && typeof o.profile === 'object' && cleanName(o.profile.name) ? { name: cleanName(o.profile.name), look: cleanLook(o.profile.look), board: o.profile.board !== false } : null;
-  return { ok: true, data: { pro, drills, settings, profile: pf }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, exported: str(o.exported, 40) } };
+  const side = parseSide(o.side);
+  return { ok: true, data: { pro, drills, settings, profile: pf, side }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, side: Object.keys(side), exported: str(o.exported, 40) } };
 }
-// Replace progress, drills and settings with a parsed save. The round in progress is left alone.
+// Replace progress, drills, settings and the side games the file has with a parsed save. The round in progress is left
+// alone. The page reloads the side games' own state after this (round/career.js).
 export function importSave(text) {
   const r = parseSave(text); if (!r.ok) return r;
   store.set('pro', r.data.pro); store.set('drills', r.data.drills);
   Object.assign(SET, r.data.settings); saveSettings();
   if (r.data.profile && !PROFILE.p) saveProfile(r.data.profile);
+  importSide(r.data.side);
   loadDrills(); _reload();
   return r;
 }
