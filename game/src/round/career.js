@@ -7,7 +7,7 @@ import { esc } from '../core/text.js';
 import { store } from '../core/storage.js';
 import { PRO, TIERS, listCompanies, isUnlocked, openTier } from '../core/progress.js';
 import { DIMS, BANDS } from '../core/scoring.js';
-import { DRILL_KINDS, kindOf, makeDrill, gradeAnswer } from '../core/drills.js';
+import { DRILL_KINDS, kindOf, makeDrill, freshSeed, gradeAnswer } from '../core/drills.js';
 import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills } from '../core/career.js';
 import { $, $$, sfx, fx, icon, whenToastsDone } from './dom.js';
@@ -43,7 +43,8 @@ function liveDrill(C) {
 }
 const saveDrill = C => { if (C.drill) store.set('drill', { kind: C.drill.d.kind, seed: C.drill.d.seed, i: C.drill.i, res: C.drill.res, rec: !!C.drill.recorded }); else store.del('drill'); };
 export function startDrill(C, kind, seed) {
-  const d = makeDrill(kind, seed ?? ((Date.now() ^ (Math.random() * 1e9)) >>> 0)); if (!d) return;
+  if (seed === undefined || seed === null) loadDrills();
+  const d = makeDrill(kind, seed ?? freshSeed(kind, DRILLS.hist)); if (!d) return;
   C.drill = { d, i: 0, res: [], raw: '' }; saveDrill(C); sfx('paper');
   C.career('drills');
 }

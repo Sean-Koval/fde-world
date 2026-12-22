@@ -1,6 +1,6 @@
 // Cases for career.test.mjs (bundled by it with esbuild). A localStorage stand-in is installed before the core loads.
 import './ls-mock.mjs';
-import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, sweepLower, barSetSize, makeDrill, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
+import { kappaStats, judgeVerdict, seDiff, lehrN, pairedZ, sweepLower, barSetSize, makeDrill, freshSeed, gradeAnswer, parseNum, drillScore, DRILL_KINDS, INJECTION_BANK, FRAMING_BANK, GATE_OPTIONS } from '../../game/src/core/drills.js';
 import { PRO, _reload, recordRound, weeklyId, weekMonday, listCompanies, bestPlay, seenBefore, loadPro, isUnlocked, openTier, FLOOR } from '../../game/src/core/progress.js';
 import IDX from '../../game/src/data/index.json';
 import { DRILLS, recordDrill, skillLevel, skillMap, suggestDrill, streak, thisWeek, badges, nextUnlock, titleOf, exportText, parseSave, importSave,
@@ -74,8 +74,25 @@ export async function run(assert) {
     ok(/false passes/.test(d.questions[3].prompt), `judge seed ${seed}: gate question still names the false-pass rate`);
   }
   ok(liveN > 120 && liveN < 280, `live pass-rate question in about half of judge drills (${liveN}/400)`); ok(overN > 10 && underN > 10, `judge overstates and understates both appear (${overN}/${underN})`);
-  ok(INJECTION_BANK.length >= 8 && FRAMING_BANK.length >= 8, 'banks have enough items');
+  ok(INJECTION_BANK.length >= 14 && FRAMING_BANK.length >= 14, 'banks hold at least three drills\' worth of questions');
+  for (const b of [INJECTION_BANK, FRAMING_BANK]) ok(new Set(b.map(it => it.id)).size === b.length && new Set(b.map(it => it.prompt)).size === b.length, 'bank ids and prompts are unique');
   for (const it of [...INJECTION_BANK, ...FRAMING_BANK]) ok(it.bad.length === 3 && !it.bad.includes(it.good), `bank item ${it.id} has 3 distinct wrong options`);
+
+  /* a new bank drill skips what the last two asked */
+  for (const kind of ['injection', 'framing']) {
+    let s = 0; const draw = () => (s = (s * 1664525 + 1013904223) >>> 0), hist = [], ids = seed => makeDrill(kind, seed).questions.map(q => q.id);
+    let again = 0, older = 0;
+    for (let i = 0; i < 60; i++) {
+      const seed = freshSeed(kind, hist, draw), now = ids(seed);
+      if (hist.length) again += now.filter(id => ids(hist[hist.length - 1].seed).includes(id)).length;
+      if (hist.length > 1) older += now.filter(id => ids(hist[hist.length - 2].seed).includes(id)).length;
+      hist.push({ kind: 'judge', seed: 5 }, { kind, seed }); hist.splice(0, hist.length, ...hist.filter(h => h.kind === kind));
+    }
+    eq(again, 0, `${kind}: no question comes back in the very next drill`); ok(older <= 6, `${kind}: hardly any from the drill before that (${older} in 60)`);
+    eq(new Set(hist.flatMap(h => ids(h.seed))).size, kind === 'injection' ? INJECTION_BANK.length : FRAMING_BANK.length, `${kind}: every question still comes up`);
+  }
+  eq(freshSeed('judge', [{ kind: 'judge', seed: 7 }], () => 42), 42, 'number drills take the first seed'); eq(freshSeed('framing', [], () => 42), 42, 'no history takes the first seed');
+  ok(Number.isInteger(freshSeed('framing', [null, { kind: 'framing' }, { kind: 'framing', seed: 3 }])), 'odd history rows are ignored');
 
   /* grading tolerances */
   const pq = { kind: 'num', unit: '%', tol: 1, answer: 82.5 };
