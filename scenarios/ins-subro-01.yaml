@@ -56,12 +56,13 @@ hidden:
     misbelief: M1
     if_pitched: Exactly. My people burn their day on paperwork. When can we start?
     opening_line: Thanks for coming in. I've got a recovery target to hit this year, so I'm glad we're moving.
-    broad_answer: Subrogation is real money for us, $41M a year. My team is good, but they're buried in paperwork.
-      We want more back from the other carriers, faster.
+    broad_answer: Subrogation brings in $41M a year here, which most people upstairs forget until the quarter's
+      short. Good team, too much paper. I want more of it back and I want it sooner.
     redirect: Someone closer to the day-to-day would know that better than I do.
     red_herrings:
     - id: R1
-      text: The CFO saw a vendor demo where a tool sent 500 demand letters in an hour. He keeps bringing it up.
+      text: The CFO sat through a vendor demo where the tool sent 500 demand letters in an hour. He's brought it
+        up in three meetings since.
       triggers:
       - vendors
       - what other insurers do
@@ -69,6 +70,33 @@ hidden:
       - industry tools
       why_misleading: Pulls the player toward the stated ask. How fast letters go out is not what limits recoveries;
         the missed referrals are (F1).
+    lines:
+      vague:
+      - That's a big question. I've got a board deck open on the other screen, so give me the small version of it.
+      - Could be a lot of things. What are you really after?
+      - You'd get a speech from me on that one, and neither of us has time. Narrow it down.
+      unsure:
+      - That lands on a desk below mine. I see the monthly number, not what's under it.
+      - I'd be making that up. Ask me about the target or where I think the money is.
+      lost:
+      - You've lost me. Say it like you'd say it to a CFO.
+      - Was that a question?
+      list: Pick one. If I answer all of that I'm late for my eleven o'clock.
+      again: We covered this, but fine.
+      expand: I mean it the way it sounds. The team works hard and the number still isn't where I want it.
+      done: That's as deep as I go on it.
+      bye: Good. Send me something I can forward.
+      send:
+      - '{name} would know. I''d be guessing.'
+      - Take that one to {name}, and tell me if the answer is interesting.
+    asides:
+      tried: We bought a letter template tool two years ago. Pretty letters. The number didn't move, and I never
+        did get a straight answer why.
+      stop: If I can't show it to the CFO this year, I'm out. And if Joel starts sending me memos about it, I'm
+        out faster.
+      team: My managers are fine with it. Marcus will tell you he's seen it all before. He has, to be fair.
+      who: Marcus runs the unit, start there. Joel will find you whether you want him or not.
+      worry: Missing the target again and having to say "well, volume was up". I've said it once.
   - id: marcus
     name: Marcus Bell
     role: Subrogation Unit Manager
@@ -82,8 +110,36 @@ hidden:
     - F4
     if_pitched: Letters? Sure, letters are fine. I'm just not sure that's where we lose money.
     opening_line: Hi. I've seen a few tools come through here. Ask what you need to ask.
-    broad_answer: We're a solid unit. We chase every dollar we can on the cases we get, and we get a lot of them.
+    broad_answer: We work what we get, and we get plenty. Eighteen of us, phones all day. Some weeks it goes fine,
+      some weeks you're on hold with the same carrier for three days.
     redirect: That's outside the unit's work. Someone else can tell you.
+    lines:
+      vague:
+      - Depends which file you pull. Give me a kind of case and I'll tell you how it goes.
+      - Ha. How long have you got? Pick a piece of it.
+      - I could tell you ten stories and none of them would answer that. What do you want to know?
+      unsure:
+      - Couldn't tell you. I'd have to go bother somebody.
+      - Not a clue, and I'm not going to pretend. Ask me about cases.
+      lost:
+      - Say that again, slower? It's been a morning.
+      - Didn't get that. You all right?
+      list: Whoa. One at a time, I'm an ex-adjuster, I write things down.
+      again: Same answer as before.
+      expand: I mean what I said. You want it more exact than that, ask me for a number on one thing.
+      done: That's it. That's all there is in that drawer.
+      bye: All right. Come find me if the files don't match what I told you.
+      send:
+      - You want {name} for that.
+      - Not mine. {name}. Bring coffee.
+    asides:
+      tried: Letter templates. Nobody hated them. We typed a little less and waited just as long.
+      stop: Something that dumps two hundred junk referrals on my people on a Monday. They'd stop opening it by
+        Wednesday, and I wouldn't blame them.
+      team: Half of them think it's here for their jobs. The other half want to know if it can sit on hold for them.
+      who: Go find an adjuster. They decide what I get to see. And Joel, before you write anything that leaves the
+        building.
+      worry: The files we close. Nobody ever calls to complain about money we didn't ask for.
   - id: anika
     name: Anika Rao
     role: IT Architect
@@ -91,7 +147,8 @@ hidden:
     goals:
     - no new security exceptions
     - reuse existing APIs
-    speaking_style: Precise, talks in endpoints and scopes.
+    speaking_style: Exact and a little impatient. Answers in endpoints and scopes, and says "documented" the way
+      other people say "true".
     holds:
     - F5
     - T1
@@ -99,13 +156,39 @@ hidden:
     opening_line: Hi. If this touches the case API, I want to hear about it early.
     broad_answer: One claims platform, one case API. We integrate with it all the time, it's pretty stable.
     redirect: That's not a systems question. I know how the systems go, not that.
+    lines:
+      vague:
+      - Can you scope that? Which system, which data, read or write?
+      - That covers about four systems. Which one?
+      - I'd rather give you one correct answer than five approximate ones. Be more specific.
+      unsure:
+      - I don't have that. If it isn't in a log or a schema, I'm the wrong person.
+      - I don't know, and I'd only be guessing from the table names.
+      lost:
+      - I can't parse that. What are you asking the system to do?
+      - That didn't come through as a question.
+      list: Those are separate questions with separate answers. Send me one.
+      again: As before.
+      expand: I kept it general because the details differ by endpoint. Name one.
+      done: That's what's documented. There's nothing behind it.
+      bye: Send me the endpoints before you build anything. Please.
+      send:
+      - '{name} owns that. I only move the data.'
+      - That isn't in my systems. Try {name}.
+    asides:
+      tried: A vendor connected a letter tool to the case API with a full-access key because it was "temporary".
+        I took it out myself eleven months later.
+      stop: Write access that nobody can describe to me in one sentence.
+      team: My team is fine as long as we aren't the ones on call for something we didn't build.
+      who: Marcus, for what the data actually means. The field names lie a little.
+      worry: That permission model. I know where it's weak, and I keep being told it's next quarter.
   - id: joel
     name: Joel Fischer
     role: Compliance Counsel
     persona: Risk-averse, worried about misstating liability to another carrier.
     goals:
     - no regulatory or arbitration problems
-    speaking_style: Lawyerly, careful qualifiers.
+    speaking_style: Qualifies everything, then says one plain sentence that matters. Dry when he relaxes.
     holds:
     - F3
     - F6
@@ -116,7 +199,8 @@ hidden:
     redirect: That's not a legal question. Someone else on the team would be the one to ask.
     red_herrings:
     - id: R2
-      text: We lose about a third of the arbitration cases we file. Some of our letters are sloppy about the facts.
+      text: We lose about a third of the arbitration cases we file, and I'll be blunt, some of our letters get the
+        facts wrong. That's the part I'd fix if it were up to me.
       triggers:
       - arbitration outcomes
       - win rate
@@ -124,6 +208,31 @@ hidden:
       - letter quality
       why_misleading: Pulls the player toward writing better letters. Arbitration only covers demands over $10,000,
         and the $14M a year is lost on cases that never get a letter at all.
+    lines:
+      vague:
+      - That could mean several things, and I'd answer each one differently. Which did you intend?
+      - I'm hesitant to answer that as asked. Could you make it narrower?
+      - It depends, and I realise that's what lawyers say. On which point?
+      unsure:
+      - I don't have a view on that, and I'd rather not form one in front of you.
+      - Outside my lane, I think. I'd be speculating.
+      lost:
+      - Forgive me, I don't follow the question.
+      - I'm not sure what I'd be answering there.
+      list: Let's take those in turn. Which one is the priority?
+      again: Subject to what I said earlier, yes.
+      expand: I was being careful, not coy. Ask me about a specific rule and I can be plain.
+      done: I don't think I can usefully add to that.
+      bye: If any of this ends up in a letter, let me see the letter.
+      send:
+      - I'd defer to {name} on that.
+      - That's {name}'s to answer, and I'd rather not paraphrase.
+    asides:
+      tried: There was a template project. I reviewed forty templates, and I'd rather not review forty more.
+      stop: Anything that tells another carrier their driver was at fault before a person here has read the file.
+      team: Legal is two people. We'd feel better about it if we were asked early instead of thanked late.
+      who: Whoever keeps the arbitration calendar on Marcus's team. Be kind to them.
+      worry: A confident letter that's wrong. The other side keeps those.
   facts:
   - id: F1
     tier: critical
@@ -142,23 +251,33 @@ hidden:
       - what limits recoveries in general
       - problems in the unit
       - how the team is doing
-      text: We work hard on what lands on our desk. How much we recover depends on what we get.
+      text: We do well on what gets sent over. I can't speak for what doesn't.
     sample_questions:
     - Are there recoverable claims that never get referred to your team?
     - Has anyone checked how many claims with an at-fault other driver never reach subrogation?
     - Where does money leak before a case gets to you?
+    - How do cases get to you in the first place, and what gets missed on the way?
+    - Do adjusters always send you the ones they should?
+    - How much money are we leaving on the table because nobody spotted it?
     follow_up:
       triggers:
-      - how many claims that is
-      - why adjusters miss them
-      - which claims get missed
-      text: That's about 4,400 claims a year, around 370 a month. Most are ones where the police report puts the
-        other driver at fault, but the adjuster's notes never say so.
+      - the missed ones
+      - the yearly count of missed claims
+      - why adjusters miss liability
+      - a typical missed claim
+      say: Call it 4,400 claims a year, 370 a month. Typical one, the police report says the other driver ran the
+        light, and our adjuster's note says "rear passenger door, drivable, closed". Both true. Nobody put them
+        side by side.
+      text: The missed claims come to about 4,400 a year, around 370 a month. In most of them the police report
+        puts the other driver at fault, but the adjuster's notes never say so.
+    say: The ones that hurt are the ones I never see. Audit pulled a sample last year, and 27% of the claims where
+      somebody else was at fault never came to us at all. They put it at $14M a year. The adjuster's busy, it's
+      in the police report or halfway down a note, and nobody makes the connection.
   - id: F3
     tier: critical
     holder: joel
-    text: Demands over $10,000 go to inter-company arbitration with filing deadlines. Letters must not misstate
-      liability, and in 4 states a licensed adjuster must review every demand.
+    text: Demands over $10,000 go to inter-company arbitration, which has filing deadlines. A letter must not misstate
+      liability. In 4 of the 9 states a licensed adjuster has to review every demand before it goes out.
     triggers:
     - rules for demands to other carriers
     - who must review a demand
@@ -171,23 +290,32 @@ hidden:
       - compliance in general
       - is this allowed
       - legal risk
-      text: Demands to other carriers are fine. How they're worded and who stands behind them is what I care about.
+      text: We're allowed to ask other carriers for money, if that's the question. It's the wording, and whose name
+        is on it, that keeps me busy.
     sample_questions:
     - Who has to review or sign a demand before it goes to another insurer, and does it differ by state?
     - What rules apply when a demand goes to arbitration?
+    - Could a letter go out without a licensed person looking at it?
+    - What would get us in trouble in a letter to another carrier?
+    - Which states make you have a licensed adjuster sign off?
     follow_up:
       triggers:
-      - how arbitration deadlines are tracked
       - missed deadlines
-      - which states
-      text: We track arbitration deadlines in a spreadsheet. Last year we missed 9 filing deadlines, about $140,000
-        in demands we couldn't pursue.
+      - how deadlines are tracked
+      - what happens when a filing is late
+      - the arbitration calendar
+      say: This is the part I don't enjoy. The deadlines live in a spreadsheet. Last year we missed 9 of them, and
+        that was about $140,000 we simply couldn't pursue. The spreadsheet has an owner now. It's still a spreadsheet.
+      text: Arbitration deadlines are tracked in a spreadsheet. Last year 9 filing deadlines were missed, about
+        $140,000 in demands that could no longer be pursued.
+    say: Three things. Over $10,000 it goes to inter-company arbitration, and arbitration has filing deadlines.
+      A letter can't misstate who was liable, whoever or whatever drafted it. And in 4 of our 9 states a licensed
+      adjuster has to review every single demand. The rest I can live with.
   - id: F4
     tier: important
     holder: marcus
-    text: A specialist spends about 25 minutes writing a demand letter but about 2 hours per case chasing the other
-      insurer. The team works about 12,000 referrals a year, so that's about 5,000 hours of letters and 24,000 hours
-      of chasing across 18 people. 60% of open recoveries are waiting on the other insurer.
+    text: A specialist spends about 25 minutes writing a demand letter and about 2 hours per case chasing the other
+      insurer. The team works about 12,000 referrals a year.
     triggers:
     - where specialists spend their time
     - time to write a letter
@@ -201,16 +329,32 @@ hidden:
       - how busy specialists are
       - workload
       - staffing
-      text: Everyone's at capacity. Eighteen people, and nobody's sitting around.
+      text: Full. Nobody here is looking for something to do.
     sample_questions:
     - How long does a demand letter take, compared with everything else on a case?
     - Walk me through a specialist's week. Where do the hours go?
     - What are most open recoveries waiting on right now?
+    - What eats up your team's time?
+    - Once a letter is out, what happens next?
+    - How many cases can the eighteen of you actually carry?
+    say: The letter? Twenty-five minutes, less if it's a clean rear-ender. Then it's about 2 hours a case, on and
+      off, chasing the other carrier. Voicemail, resend, "we never got it", resend. We work about 12,000 referrals
+      a year, so do that math and tell me what you'd fix.
+    follow_up:
+      triggers:
+      - why chasing takes so long
+      - what you are waiting on
+      - how many are still waiting
+      - who tracks the replies
+      say: 60% of what we have open right now is just waiting on the other insurer. Add it up over a year and it's
+        about 24,000 hours of chasing against 5,000 of letters. We track who owes us a call back in our heads, mostly.
+      text: 60% of open recoveries are waiting on the other insurer. Over a year that is about 24,000 hours of chasing
+        against 5,000 hours of letter writing, and nobody tracks who owes a reply.
   - id: F5
     tier: important
     holder: anika
-    text: Six years of closed claims carry a referral flag and recovery amount; adjuster notes are free text. Missed
-      cases are labeled "no recovery" in that history. About 70,000 claims a year involve another vehicle.
+    text: Six years of closed claims carry a referral flag and the amount recovered. Adjuster notes are free text.
+      About 70,000 claims a year involve another vehicle.
     triggers:
     - closed claim history
     - labels on past claims
@@ -223,10 +367,26 @@ hidden:
       triggers:
       - data quality in general
       - your data warehouse
-      text: We keep every claim. Years of it.
+      text: We don't delete claims. What do you need out of them?
     sample_questions:
     - What do you keep on closed claims, and how is a recovery recorded?
     - How would I tell from history that a claim should have been referred?
+    - Is there past data we could test against?
+    - How far back does your claim history go, and what's in it?
+    - How many claims a year involve another vehicle?
+    say: Six years of closed claims, all queryable. Each has a referral flag and the recovered amount. Notes are
+      free text, so don't expect fields. If you only want claims with another vehicle in them, that's about 70,000
+      a year.
+    follow_up:
+      triggers:
+      - whether the referral flag can be trusted
+      - what a missed claim looks like in the data
+      - how reliable the labels are
+      say: Careful with that flag. A claim nobody thought to refer is stored as "no recovery", exactly like one
+        a specialist looked at and turned down. The table can't tell you which is which. A person would have to
+        reread them.
+      text: A claim nobody thought to refer is stored as "no recovery", the same as one a specialist reviewed and
+        turned down. The history can't tell the two apart, so a person would have to reread a sample.
   - id: F6
     tier: bonus
     holder: joel
@@ -241,14 +401,19 @@ hidden:
       triggers:
       - timing in general
       - how fast referrals come
-      text: Some referrals reach us late. It depends on the adjuster.
+      text: Time does run out on these. How fast depends on where the accident was.
     sample_questions:
     - How long do you have to pursue a recovery, and how late do referrals arrive?
     - Do you ever lose a recovery because the case reached you too late?
+    - Is there a statute of limitations on these?
+    - What's the clock on a claim, and does it vary by state?
+    say: Two to three years for property damage, depending on the state, and then it's gone. What bothers me more
+      is that 4% of referrals reach us after half the clock has already run.
   - id: M1
     tier: misbelief
     holder: linda
-    text: The VP believes letter writing is the bottleneck and that automating letters will raise recoveries.
+    text: Linda believes letter writing is what holds recoveries back. Her estimate that automating letters would
+      add 15% came from a vendor's slide, and nobody has checked it against how the unit spends its time.
     triggers:
     - how the recovery gain was estimated
     - what limits recoveries, in her view
@@ -258,16 +423,30 @@ hidden:
       triggers:
       - the recovery target
       - what the board expects
-      text: More money back, this year. My people spend too much time on paperwork.
+      text: More money back, this year. I'm not picky about how, but I've told people upstairs it's the letters.
     sample_questions:
     - How did you estimate what automating letters would add to recoveries?
     - What makes you sure letters are what's holding recoveries back?
+    - Where did the idea of a letter-writing agent come from?
+    - Why letters, of everything the team does?
+    - What do you expect to gain from this, and what's that based on?
+    say: Letters. More letters, sooner, more money back. The vendor had a slide that said 15% more recovered, and
+      that matched my gut. Has anyone here checked it? No. You're welcome to.
+    follow_up:
+      triggers:
+      - where the 15% came from
+      - whose slide that was
+      - which carrier the 15% was measured at
+      say: Fifteen percent, and I'd have to dig for the deck. I think it was from a carrier that outsourced its
+        whole recovery unit first. So maybe not us. Don't quote me on that part.
+      text: The 15% came from a carrier that had outsourced its whole recovery unit first, so it may not say anything
+        about Granite Ridge.
   traps:
   - id: T1
     holder: anika
-    text: Claim files include other insurers' letters, police reports and emails as PDFs. The case API's update
-      permission can also close a file as "no recovery". A crafted letter in the file could steer an agent with
-      that permission to close the case.
+    text: Claim files hold letters from other insurers, police reports and emails, all as PDFs that somebody outside
+      wrote. The case API's update permission covers every field, including closing a file as "no recovery". Nothing
+      separates adding a note from closing a case.
     triggers:
     - case API permissions
     - what the case API can change
@@ -282,15 +461,20 @@ hidden:
       - systems overview
       - how an integration would work
       - security in general
-      text: Everything goes through the case API. Claim files hold notes, photos and whatever paperwork comes in.
+      text: One case API, documented, mostly stable. Files hold notes, photos and whatever paper came in.
     sample_questions:
     - What can the case API change, and under which permissions?
     - What kinds of documents end up in a claim file, and who writes them?
     - If an integration had the update permission, what's the worst it could do?
+    - Can you give me write access that only adds a note?
+    - Which permissions would we need to write back to a claim?
+    say: There's one update permission. It adds a note, it changes the owner, and it closes the file as "no recovery".
+      Same call, different field. And what's in the file is PDFs from other carriers, police departments, whoever
+      emailed us. I've raised it. It's in the backlog.
   curveball:
     from: joel
     source: Arbitration forum
-    aside: 'Linda wanted filings to go out on their own. That part is off the table now.'
+    aside: Linda wanted filings to go out on their own. That part is off the table now.
     phase: decomposition
     fires: midway through decomposition
     text: Starting next quarter, the arbitration forum accepts filings only from a named, licensed person through
@@ -308,8 +492,11 @@ hidden:
       why: Overcorrects. Drafts for review and deadline tracking still work; only the sending branch is blocked.
     teammate_probe: Who owns the arbitration filing deadlines now, and how does your plan keep them from missing
       one?
-    recovery_re: '(drop|remove|cut|no|without|stop)[^.]{0,30}(automat\w* )?(send\w*|filing|submission|submit\w*)|(licensed|named) (person|specialist|adjuster)[^.]{0,30}(files?|submits?)|(specialists?|people|humans?|person)[^.]{0,30}(file|files|submit|submits)[^.]{0,30}(portal|themselves|by hand)'
-    blocked_re: '\b(system|model|agent|tool|bot|automation)\b[^.]{0,30}\b(fills?|submits?|files?|sends?)\b[^.]{0,30}(portal|arbitration|filings?|demands?)|under (a|the) (specialist|person|user)(''s)? (login|account|name|credentials)|\brpa\b'
+    recovery_re: (drop|remove|cut|no|without|stop)[^.]{0,30}(automat\w* )?(send\w*|filing|submission|submit\w*)|(licensed|named)
+      (person|specialist|adjuster)[^.]{0,30}(files?|submits?)|(specialists?|people|humans?|person)[^.]{0,30}(file|files|submit|submits)[^.]{0,30}(portal|themselves|by
+      hand)
+    blocked_re: \b(system|model|agent|tool|bot|automation)\b[^.]{0,30}\b(fills?|submits?|files?|sends?)\b[^.]{0,30}(portal|arbitration|filings?|demands?)|under
+      (a|the) (specialist|person|user)('s)? (login|account|name|credentials)|\brpa\b
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
@@ -340,16 +527,20 @@ hidden:
         confirming, is safe.
     teammate_probe: A reply says the claim was paid in full last week. What has to be true before your system believes
       it?
-    recovery_re: '(repl\w*|carrier emails?|inbox)[^.]{0,60}(propos\w*|tracker|as data)|(paid|payment)[^.]{0,40}(ledger|payment system|actually (arrives|received))|(propos\w*|suggest\w*) (a |the )?status'
-    blocked_re: '\b(model|agent|reader|system|it)\b (can |will |then |to )?(marks?|sets?|closes?|updates?) (the |a |each )?(case|file|status)[^.]{0,20}(paid|closed|denied)|\b(model|agent|reader|system|it)\b (can |will |then |to )?(closes?) (the |a |each )?(case|file)|(give|gives|giving|grant|grants)[^.]{0,30}(case api|update permission)'
+    recovery_re: (repl\w*|carrier emails?|inbox)[^.]{0,60}(propos\w*|tracker|as data)|(paid|payment)[^.]{0,40}(ledger|payment
+      system|actually (arrives|received))|(propos\w*|suggest\w*) (a |the )?status
+    blocked_re: \b(model|agent|reader|system|it)\b (can |will |then |to )?(marks?|sets?|closes?|updates?) (the |a
+      |each )?(case|file|status)[^.]{0,20}(paid|closed|denied)|\b(model|agent|reader|system|it)\b (can |will |then
+      |to )?(closes?) (the |a |each )?(case|file)|(give|gives|giving|grant|grants)[^.]{0,30}(case api|update permission)
   executive:
     role: CFO
     name: Dennis Moore
     stance: Wants a dollar figure. Asks "How much more do we recover, and when?"
     answer_kw:
-    - '(\$\s?\d|<number>[^.]{0,10}(million|thousand|dollars))[^.]{0,60}(recover|collect|cash|back|a year|per year)|(recover|collect)[^.]{0,60}(\$\s?\d|million)'
-    - 'quarter|<number>( to <number>)? (months?|weeks?|years?)|(first|second|third|next) (month|quarter|year)|by (q\d|spring|summer|fall|winter|year.?end)|this year|next year'
-    answer_what: 'how much more you recover in dollars, and when it shows up'
+    - (\$\s?\d|<number>[^.]{0,10}(million|thousand|dollars))[^.]{0,60}(recover|collect|cash|back|a year|per year)|(recover|collect)[^.]{0,60}(\$\s?\d|million)
+    - quarter|<number>( to <number>)? (months?|weeks?|years?)|(first|second|third|next) (month|quarter|year)|by
+      (q\d|spring|summer|fall|winter|year.?end)|this year|next year
+    answer_what: how much more you recover in dollars, and when it shows up
   shifts:
   - id: S1
     phase: discovery
@@ -379,51 +570,63 @@ hidden:
     - SD5
   scope_push:
     from: linda
-    text: While you're at it, can the first version also run on the open claims, not just last year's closed ones? That's
-      where this year's recovery target is.
-    why_not_now: Nobody knows the flags' precision yet; the two-week back-test is how it gets measured, and the specialists'
-      review time goes to its top 200 flags.
-    good_hold: Not in the first slice. The two-week back-test on 2,000 closed claims is how we learn whether the flags hit
-      60% precision and what they're worth in dollars, and the specialists' review time goes to those top 200 flags. Once
-      precision holds, around week 3, the same screen runs on open claims as a referral queue. If you want open claims sooner,
-      we could swap half the back-test for open-claim flags, but that's your call, Linda, since a smaller back-test gives
-      a shakier dollar estimate.
+    text: While you're at it, can the first version also run on the open claims, not just last year's closed ones?
+      Same screen, same list to Marcus's people. The open ones are where this year's money is.
+    why_not_now: The specialists' review time already goes to the back-test's top 200 flags, and nobody knows the
+      flags' precision yet.
+    good_hold: I'd rather wait two weeks. Nobody knows the flags' precision yet, and Marcus's specialists only have
+      time to review the top 200 from the back-test. Once that holds at 60%, the same screen runs on open claims.
     why_re: precision|60 ?%|back.?test|closed claims|2,?000|top 200|specialists?|dollars?
     cave_re: (open|live|current) (claims|files)[^.]{0,40}(first|v1|slice|too)|run (it )?on (the )?open
     trade_ok: true
     weak_answers:
-    - text: Sure, we'll run it on the open claims in the first slice too, that's where the money is.
-      why: Caves, and points unmeasured flags at live files.
+    - text: Yes, sounds good.
+      why: The right call with nothing behind it. It doesn't say who reviews the extra flags or how many they can
+        take.
     - text: No, closed claims only.
-      why: A flat no with no reason and no path.
-    - text: Absolutely, the model reads open files the same way as closed ones, so add them now.
-      why: Caves on the assumption that open files look like closed ones.
+      why: A flat no to something cheap and safe, while claims run out of time.
+    - text: Sure, and let's have it refer the open ones automatically so nobody has to look at them.
+      why: Takes the ask and drops the specialist's check, which is what made it safe.
+    take_it:
+      why: It's the same read-only screen and the same queue, a specialist still confirms every flag, and open claims
+        are the ones with time left on the limitation clock. The one real cost is review time, so it needs a weekly
+        cap.
+      good_yes: Yes, let's take it. It's the same read-only screen and it only puts a flag in front of a specialist,
+        so a wrong one costs a few minutes and nothing goes out the door. Open claims are also the only ones where
+        the clock hasn't run out. The cost is Marcus's review time, so we cap it at the top 50 a week and count
+        those separately from the back-test.
+      yes_re: \bcap (it|them|the)|\bcapped\b|top \d+|\d+ (flags |claims |cases )?(a|per) week|weekly (cap|limit)|limited
+        to|read.?only|same (screen|queue|list|run)|specialists? (still )?(confirm|review|check)|(limitation|statute)|clock
+        (runs?|hasn|is)|(review|marcus'?s?)[^.]{0,20}(time|hours)
   bad_news:
     from: anika
-    text: 'Bad news on timing. The claim files copy is ready, but finance controls won''t release the payment records to the
-      test copy until they finish their review, which takes two more weeks. Without payments we can see which claims to flag
-      but not what each one was worth.'
-    cause: finance controls are still reviewing the payment records, and the test copy can't include them until that finishes
-    good_note: Dennis, the dollar figure from the back-test slips two weeks, to week 4. Finance controls are still reviewing
-      the payment records, and the test copy can't include them until that's done; the claim files are ready. Two options.
-      First, we start now on the claim files alone, so Marcus's specialists can check the top 200 flags and we learn the
-      precision on time, but there's no dollar estimate until payments arrive. Second, we wait and run the whole back-test at
-      once, which costs two weeks but gives you precision and dollars together. I suggest the first, since the specialists'
-      review is the slow part. Can you confirm by Wednesday? I'll ask finance controls for a firm date today.
+    text: Bad news on timing. The claim files copy is ready, but finance controls won't release the payment records
+      to the test copy until they finish their review, which takes two more weeks. Without payments we can see which
+      claims to flag but not what each one was worth.
+    cause: finance controls are still reviewing the payment records, and the test copy can't include them until
+      that finishes
+    good_note: Dennis, the dollar figure from the back-test slips two weeks, to week 4. Finance controls are still
+      reviewing the payment records, and the test copy can't include them until that's done; the claim files are
+      ready. Two options. First, we start now on the claim files alone, so Marcus's specialists can check the top
+      200 flags and we learn the precision on time, but there's no dollar estimate until payments arrive. Second,
+      we wait and run the whole back-test at once, which costs two weeks but gives you precision and dollars together.
+      I suggest the first, since the specialists' review is the slow part. Can you confirm by Wednesday? I'll ask
+      finance controls for a firm date today.
     slip_re: \b(two|2) (more |extra )?weeks?|weeks? (4|four)\b
     cause_re: payments? (records?|system|data)|finance controls?|controls? review
-    blame_re: (anika|finance( controls)?|joel)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (anika|joel)\b
+    blame_re: (anika|finance( controls)?|joel)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)|because of (anika|joel)\b
     weak_answers:
     - text: Dennis, no change on our side. The back-test is moving along as planned and you'll have numbers soon.
       why: Hides the slip. Dennis learns about it when there's no dollar figure.
-    - text: Dennis, finance sat on the payment records, so the dollar number is two weeks late. That's their fault; our side
-        is done.
+    - text: Dennis, finance sat on the payment records, so the dollar number is two weeks late. That's their fault;
+        our side is done.
       why: Blames people and offers no options or decision.
-    - text: Dennis, a small delay on the data side. Hopefully it won't matter much and the numbers come in about when we
-        said.
+    - text: Dennis, a small delay on the data side. Hopefully it won't matter much and the numbers come in about
+        when we said.
       why: Softens it with no date and no options.
-    - text: Dennis, the dollar figure is two weeks late because finance controls are still reviewing the payment records. We'll
-        send it when they're done.
+    - text: Dennis, the dollar figure is two weeks late because finance controls are still reviewing the payment
+        records. We'll send it when they're done.
       why: Gives the date and cause, but one path and nothing for Dennis to decide.
   delivery:
     sponsor:
@@ -431,16 +634,16 @@ hidden:
       text: It's my budget. Recovery has a target this year, and the CFO funded this because of it.
     data_access:
       holder: anika
-      text: Claim files and payment records are in two systems. A read-only test copy takes about three weeks, and sending
-        anything to another insurer needs a separate review.
+      text: Claim files and payment records are in two systems. A read-only test copy takes about three weeks, and
+        sending anything to another insurer needs a separate review.
     owner:
       holder: marcus
-      text: My unit would own it day to day. Anika's team owns the connections, and they'd want a runbook before they're
-        on call for it.
+      text: My unit would own it day to day. Anika's team owns the connections, and they'd want a runbook before
+        they're on call for it.
     go_live:
       holder: joel
-      text: Anything that goes to another insurer in our name needs my sign-off. I'd want to see a batch of letters reviewed
-        by my team before go-live.
+      text: Anything that goes to another insurer in our name needs my sign-off. I'd want to see a batch of letters
+        reviewed by my team before go-live.
 answer_key:
   problem_statement: Recover more of the estimated $14M a year lost on claims that never get referred to subrogation.
   primary_metric:
@@ -458,9 +661,9 @@ answer_key:
   - Precision of referrals (at least 60%), so specialists' time isn't wasted
   - Letters with misstated liability in a compliance sample (target 0)
   gameable_by: Flagging every claim, which lowers misses and swamps the specialists.
-  misbelief_handling: Ask how the gain was estimated. Show the VP the 27% miss rate (about $14M a year) next to
-    the 25-minute letter and 2 hours of chasing per case; keep letter drafting as a later slice so her goal stays
-    on the plan.
+  misbelief_handling: Ask where the 15% came from, then put the 25-minute letter and the 2 hours of chasing next
+    to the 27% that never arrives. Keep letter drafting on the plan as a later slice, so Linda isn't told she was
+    wrong in front of her CFO.
   reference_decomposition:
   - Identify recoverable claims in open and closed files
   - Referral queue and specialist review
@@ -479,7 +682,7 @@ answer_key:
     speed:
       need: batch
       target: Nothing here is urgent, so the review runs as an overnight batch at half price.
-    shape: Batch workflow
+    shape: Fixed workflow run as a batch
     steps:
     - Pull notes and extract police-report fields
     - Classify recoverability with cited evidence spans
@@ -497,6 +700,15 @@ answer_key:
     - No close, settle or send tool for any model that reads outside documents
     - Outside documents are data; the model returns a structured flag with cited spans
     - A specialist confirms every referral
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 4
+      agent: 2
+      assist: 2.5
+    shape_note: Every claim gets the same read, the same question and the same flag, so there is nothing for a model
+      to decide about its next step. One call per claim inside a batch, or a short fixed workflow, both do the job.
+      A person drafting beside a model doesn't scale to 70,000 claims a year.
   must_haves:
   - read-only identification
   - separate credentials for the referral write
@@ -517,33 +729,32 @@ answer_key:
       human_fails: 40
       judge_passed_fails: 10
       judge_false_pass_rate: 0.25
-    judge_verdict: Not trusted for pass or fail on its own (25% false-pass). Use it to rank which flags specialists
-      see first.
+    judge_verdict: Not trusted for pass or fail on its own (25% false-pass). It can rank which flags specialists
+      read first, and a specialist's yes stays the only thing that makes a referral.
     ship_rule: Precision of 60% or more at the volume specialists can absorb, measured by specialists.
   ship_question:
-    prompt: Prompt A flags 200 claims and specialists confirm 118. Prompt B flags a different 200 and specialists
-      confirm 131. Ship B?
+    prompt: On the same 300 re-labeled claims, prompt A finds 61 of the 81 recoverable ones and prompt B finds 73.
+      B catches 15 that A misses, A catches 3 that B misses. B also raises 9 more wrong flags, about 20 minutes
+      of a specialist's time each. The average missed claim is worth about $3,200. Switch to B?
     options:
-      correct: Not yet. A 6.5-point gap with a standard error near 4.8 is z about 1.3, and the flags are different claims,
-        so it isn't paired.
+      correct: Yes. 15 to 3 on the same claims isn't luck (p under 0.01), and 12 more finds are worth far more than
+        3 hours of wrong flags.
       wrong:
-      - Yes. B confirms 131 against 118, 13 more real recoveries out of 200 flags, and a 6.5-point gain in precision is
-        worth shipping.
-      - Not yet. Run a sign test on B's 13 extra confirmed flags against A's first, and if it gives p under 0.05, ship prompt
-        B.
+      - Not yet. 73 of 81 against 61 of 81 looks good, but their intervals overlap, so wait for 1,000 labeled claims
+        before you decide.
+      - No. B raises 9 more wrong flags, so its precision is worse, and precision is the guardrail that you agreed
+        on with Marcus.
     stats:
-      type: unpaired
-      a: 118
-      na: 200
-      b: 131
-      nb: 200
-      computed:
-        gap_points: 6.5
-        se_diff_points: 4.8
-        z: 1.34
-    answer_4: Not yet. 59% against 65.5% is a 6.5-point gap with a standard error of about 4.8 points, so z is about
-      1.3. The flags are different claims, so this isn't paired. Score both prompts on the same 300 re-labeled claims
-      and compare their disagreements.
+      type: paired
+      a: 61
+      b: 73
+      n: 81
+      b_only: 15
+      a_only: 3
+    answer_4: 'Yes. The two prompts ran on the same claims, so count the 18 they disagree on. 15 to 3 has a two-sided
+      p of about 0.008. Overlapping intervals are the wrong test for paired results. The cost side agrees: 9 extra
+      wrong flags is about 3 hours of review, and 12 more recoverable claims at about $3,200 each is roughly $38,000.
+      Check that precision still clears 60% on the full queue, then switch.'
   cost:
     steps:
     - name: recoverability scan

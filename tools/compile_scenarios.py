@@ -29,6 +29,12 @@ try:
     HAND = json.load(open(os.path.join(ROOT, 'tools', 'overrides', 'checks_auto.json')))
 except FileNotFoundError:
     HAND = {}
+# One file per scenario beside it (tools/overrides/checks/<id>.json, same keys), so two people can tune two scenarios
+# without touching the same file. Entries there win over checks_auto.json.
+for _p in sorted(glob.glob(os.path.join(ROOT, 'tools', 'overrides', 'checks', '*.json'))):
+    _h, _id = json.load(open(_p)), os.path.basename(_p)[:-5]
+    for _k in ('must', 'flags'):
+        HAND.setdefault(_id, {}).setdefault(_k, {}).update(_h.get(_k) or {})
 
 # Delivery facts (added Dec 17): who pays, how long data access takes, who owns it after launch, who signs off on
 # go-live. Every scenario has the same four topics with fixed questions; the YAML gives who holds each and what they
@@ -388,6 +394,8 @@ def num_res(text):
 
 # Same rules as shapeOf in game/src/core/shape.js.
 SHAPE_OF = lambda s: ('Fixed workflow' if re.search(r'not an agent', s, re.I)
+                      else 'Human with a drafting assist' if re.search(r'^\s*(a )?(human|person)\b[^.;]{0,40}\bdraft', s, re.I)
+                      else 'Single model call' if re.search(r'^\s*(one|a? ?single) (model )?call', s, re.I)
                       else 'Workflow with one agent step' if re.search(r'agent step|bounded[^.;]{0,40}agent|agent[^.;]{0,20}step', s, re.I)
                       else 'Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'bounded', s, re.I)
                       else 'Fixed workflow')
@@ -417,6 +425,45 @@ def curve_from(cb, prefix, cast, ex, sid):
         return {'name': NAMES[h(sid) % len(NAMES)], 'role': prefix}
     return {'name': ex['name'], 'role': ex['role']}
 
+# What a person says when a question earns nothing (YAML hidden.stakeholders[].lines). Each contact has their own, so
+# two people never answer a vague question in the same words. No line holds a fact, a number or a hint.
+LINE_KINDS = {'vague': 3, 'unsure': 2, 'lost': 2, 'list': 1, 'send': 2, 'again': 1, 'expand': 1, 'done': 1, 'bye': 1}
+def build_lines(v, who, sid):
+    if not v:
+        return None
+    out = {}
+    for k, need in LINE_KINDS.items():
+        x = v.get(k)
+        x = [x] if isinstance(x, str) else list(x or [])
+        if len(x) < need:
+            raise SystemExit(f'{sid}: {who} needs {need} "{k}" line(s) under lines')
+        out[k] = [str(t).strip() for t in x]
+    if not all('{name}' in t for t in out['send']):
+        raise SystemExit(f'{sid}: {who} "send" lines need {{name}} (the colleague who knows)')
+    if set(v) - set(LINE_KINDS):
+        raise SystemExit(f'{sid}: {who} has unknown lines {sorted(set(v) - set(LINE_KINDS))}')
+    return out
+
+# Answers to the questions a good interviewer asks anyone (hidden.stakeholders[].asides, core/referee.js ASIDES).
+ASIDE_KINDS = ('tried', 'stop', 'team', 'who', 'worry')
+def build_asides(v, who, sid):
+    if not v:
+        return None
+    if set(v) != set(ASIDE_KINDS) or not all(str(x).strip() for x in v.values()):
+        raise SystemExit(f'{sid}: {who} asides needs exactly {ASIDE_KINDS}')
+    return {k: str(v[k]).strip() for k in ASIDE_KINDS}
+
+SHAPE_KEYS = ('fixed', 'step', 'single', 'agent', 'assist')
+def check_shape_fit(dz, sid):
+    """answer_key.design.shape_fit: how well each of the five shapes fits, 1 to 4 (game/src/core/shape.js)."""
+    fit = dz.get('shape_fit')
+    if not fit:
+        return
+    if set(fit) != set(SHAPE_KEYS) or not all(1 <= float(x) <= 4 for x in fit.values()):
+        raise SystemExit(f'{sid}: design.shape_fit needs all of {SHAPE_KEYS}, each 1 to 4')
+    if max(fit.values()) != 4 or not str(dz.get('shape_note') or '').strip():
+        raise SystemExit(f'{sid}: design.shape_fit needs at least one 4 and a shape_note')
+
 def build_curve2(c2, cast):
     """The layered second curveball: a new requirement that lands mid-design (tier 3 and up)."""
     if not c2:
@@ -443,7 +490,11 @@ def build_scope_push(sp, cast):
             raise SystemExit(f'scope_push needs {k}')
     if not any(c['id'] == sp['from'] for c in cast):
         raise SystemExit(f"scope_push.from {sp['from']} is not in the cast")
-    return {'from': sp['from'], 'text': sp['text'], 'why_not_now': sp['why_not_now'], 'good_hold': sp['good_hold'],
+    take = sp.get('take_it')
+    if take and not all(take.get(k) for k in ('why', 'good_yes', 'yes_re')):
+        raise SystemExit('scope_push.take_it needs why, good_yes and yes_re')
+    return {**({'take_it': {'why': take['why'], 'good_yes': take['good_yes'], 'yes_re': jsre(take['yes_re'])}} if take else {}),
+            'from': sp['from'], 'text': sp['text'], 'why_not_now': sp['why_not_now'], 'good_hold': sp['good_hold'],
             'why_re': jsre(sp['why_re']), 'cave_re': jsre(sp['cave_re']) if sp.get('cave_re') else '',
             'trade_ok': bool(sp.get('trade_ok')),
             'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in sp['weak_answers']]}
@@ -525,10 +576,13 @@ def build_base(Y, idx):
     cast = []
     for i, c in enumerate(pub['cast']):
         s = stake[c['id']]
+        ln = build_lines(s.get('lines'), s['id'], sid)
+        asd = build_asides(s.get('asides'), s['id'], sid)
         cast.append({
+            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}),
             'id': s['id'], 'name': s['name'], 'role': s['role'], 'place': PLACES[i % len(PLACES)],
             'persona': s.get('persona', ''), 'goals': s.get('goals') or [], 'speaking_style': s.get('speaking_style', ''),
-            'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': list(VAGUE),
+            'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': ln['vague'] if ln else list(VAGUE),
             'broad': s.get('broad_answer', ''), 'redirect_line': s.get('redirect', ''),
             'red_herrings': [{'id': r['id'], 'text': r['text'], 'triggers': r.get('triggers') or [], 'kw': [],
                               'why_misleading': r.get('why_misleading', '')} for r in s.get('red_herrings') or []],
@@ -537,7 +591,9 @@ def build_base(Y, idx):
     facts = []
     for f in hid['facts']:
         o = {'id': f['id'], 'kind': f.get('tier', 'important'), 'holder': f['holder'], 'text': f['text'],
-             'say': f['text'], 'short': short_of(f['text']), 'triggers': f.get('triggers') or [], 'kw': [],
+             # `say` is how the person puts it out loud; `text` is the plain record the notebook and the grader use.
+             # Both hold the same facts and numbers.
+             'say': f.get('say') or f['text'], 'short': short_of(f['text']), 'triggers': f.get('triggers') or [], 'kw': [],
              'hint_q': (f.get('sample_questions') or [trig_q((f.get('triggers') or ['this'])[0])])[0],
              'sample_questions': f.get('sample_questions') or [], 'design_impact': f.get('design_impact', ''),
              'requires': f.get('requires') or [], 'conflicts_with': f.get('conflicts_with')}
@@ -545,11 +601,11 @@ def build_base(Y, idx):
             o['partial'] = {'text': f['partial']['text'], 'triggers': f['partial'].get('triggers') or [], 'kw': []}
         if f.get('follow_up'):
             fu = f['follow_up']
-            o['follow_up'] = {'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
+            o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
                               'kw': []}
         facts.append(o)
     for t in hid.get('traps') or []:
-        o = {'id': t['id'], 'kind': 'trap', 'holder': t['holder'], 'text': t['text'], 'say': t['text'],
+        o = {'id': t['id'], 'kind': 'trap', 'holder': t['holder'], 'text': t['text'], 'say': t.get('say') or t['text'],
              'short': short_of(t['text']), 'triggers': t.get('triggers') or [], 'kw': [],
              'hint_q': (t.get('sample_questions') or [trig_q((t.get('triggers') or ['this'])[0])])[0],
              'sample_questions': t.get('sample_questions') or [], 'handled_if': t.get('handled_if', ''),
@@ -558,9 +614,10 @@ def build_base(Y, idx):
             o['partial'] = {'text': t['partial']['text'], 'triggers': t['partial'].get('triggers') or [], 'kw': []}
         if t.get('follow_up'):
             fu = t['follow_up']
-            o['follow_up'] = {'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
+            o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
                               'kw': []}
         facts.append(o)
+    check_shape_fit(ak.get('design') or {}, sid)
     names = {c['name'].split(' ')[0].lower(): c['id'] for c in cast}
     shifts = []
     for s in hid.get('shifts') or []:
@@ -1002,6 +1059,8 @@ def apply_overrides(sc, o):
         if not oc:
             continue
         for k, v in oc.items():
+            if k == 'vague' and c.get('lines'):
+                continue  # the YAML's own lines win over old tuned ones
             if k == 'red_herrings':
                 for r in c['red_herrings']:
                     if r['id'] in v:

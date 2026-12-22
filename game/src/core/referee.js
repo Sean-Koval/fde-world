@@ -46,19 +46,24 @@ export function elaborateRef(sc, R, q, who) {
   if ((last.kind === 'fact' || last.kind === 'follow') && f) return { kind: 'elab', from: last.kind, id: f.id, hits: [] };
   return { kind: 'elab', from: last.kind || 'vague', id: last.id, redirect: last.redirect, hits: [] };
 }
+// A contact's own words for an answer that earns nothing (YAML `lines`), or the shared line when they have none.
+const own = (c, kind, k, shared) => { const l = (c.lines || {})[kind]; return l && l.length ? l[k % l.length] : shared; };
+const askedOf = (R, who) => R.log.filter(l => l.to === who).length;
 function elabText(sc, R, ref, c) {
+  const n = askedOf(R, c.id);
   switch (ref.from) {
     case 'none': return "Happy to, but we've only just started. Ask me about one part of how things work here.";
-    case 'partial': return "I mean it's more involved than it looks from outside, and I'd rather not guess at the details. Ask me about one specific part and I'll be concrete.";
-    case 'fact': { const f = factOf(sc, ref.id); return `That's really the whole of it from my side. ${f.short}`; }
-    case 'follow': return "That's all the detail I have on it, honestly.";
-    case 'herring': return "That's about all I know about it, honestly.";
+    case 'partial': return own(c, 'expand', n, "I mean it's more involved than it looks from outside, and I'd rather not guess at the details. Ask me about one specific part and I'll be concrete.");
+    case 'fact': { const f = factOf(sc, ref.id); return `${own(c, 'done', n, "That's really the whole of it from my side.")} ${f.short}`; }
+    case 'follow': return own(c, 'done', n, "That's all the detail I have on it, honestly.");
+    case 'herring': return own(c, 'done', n, "That's about all I know about it, honestly.");
+    case 'aside': return own(c, 'done', n, "That's all I'd say on that.");
     case 'delivery': return "That's the whole picture from my side. The details would come later, once there's a plan to approve.";
     case 'redirect': { const o = sc.cast.find(x => x.id === ref.redirect); return o ? `Like I said, that's more ${firstName(o.name)}'s area than mine.` : c.redirect_line || "Like I said, that's not really my area."; }
     case 'pitch': return "I'm not sure what more to say about it. What problem are you trying to solve for us?";
     case 'nonsense': return "I didn't follow your last question, so there's nothing to add yet. What would you like to know?";
-    case 'list': return "I mean there's too much in that to answer well. Ask me about one of those things and I'll be specific.";
-    case 'broad': case 'vague': default: return 'I was speaking generally there. Pick one part of how it works and I can be specific.';
+    case 'list': return own(c, 'list', n, "I mean there's too much in that to answer well. Ask me about one of those things and I'll be specific.");
+    case 'broad': case 'vague': default: return own(c, 'expand', n, 'I was speaking generally there. Pick one part of how it works and I can be specific.');
   }
 }
 
@@ -73,6 +78,19 @@ const DELIVERY_STRONG = [' sponsors this', ' sponsors the project', ' project sp
   ' goes live', ' before launch'];
 const myDelivery = (sc, who, t) => (sc.delivery || []).find(d => d.holder === who && has(d.kw, t));
 export const deliveryOf = (sc, id) => (sc.delivery || []).find(d => d.id === id);
+
+// Questions a good interviewer asks anyone, whatever the company: what have you tried, what would make you say no, how
+// does your team feel about this, who else should I meet, what keeps you up. They match no fact, so they used to get a
+// shrug. Each contact answers in their own words (YAML `asides`). Free, and no finding: the answer may point somewhere,
+// it never holds a fact or a number the round makes you earn.
+const ASIDES = [
+  ['tried', /\b(tried|attempt\w*|tools? (you'?ve |have you )?(used|bought|looked at))\b[^?]{0,40}\b(before|already|in the past|so far|to fix|other|else|anything|any)?\b|\b(last|previous|earlier) (project|attempt|tool|vendor|pilot)\b|\bwhy (did|didn'?t) (it|that|they) (stop|work|fail)/],
+  ['stop', /\bwhat (would|could|might) (make|get|cause|lead) you (to )?(say no|stop|pull|kill|block|nervous|uncomfortable|walk away|regret|object)|\b(deal.?breakers?|red lines?|off.?limits|say no to)\b|\bwhat (can|should|must) (we|i|it|this) never\b/],
+  ['team', /\b(your|the) (team|people|staff|folks|nurses?|clerks?|agents?|reps?|teachers?|engineers?|advisors?)\b[^?]{0,30}\b(feel|think|react|say|afraid|scared|worried|nervous|excited|on board|open to|trust)\b|\bhow (do|does|will|would) (people|everyone|they|your \w+) (feel|react|take)\b/],
+  ['who', /\bwho else (should|can|could|do|would)\b|\banyone else (i|we) (should|could)\b|\bwho (should|can|could) (i|we) (talk|speak|meet)\b/],
+  ['worry', /\b(keeps?|keeping) you (up|awake)\b|\bwhat (are you|worries|scares|concerns|frustrates|bothers|annoys)\b[^?]{0,20}\b(worried|afraid|you|scared|most)\b|\b(biggest|main|greatest) (worry|fear|concern|headache|frustration)\b/],
+];
+const asideOf = (c, t) => { if (!c.asides) return null; const a = ASIDES.find(([k, re]) => c.asides[k] && re.test(t)); return a ? a[0] : null; };
 
 function keywordRef(sc, R, t, who) {
   const mineF = sc.facts.filter(f => f.holder === who);
@@ -199,8 +217,11 @@ export function scriptedRef(sc, R, q, who) {
     const rh = sc.cast.find(c => c.id === who).red_herrings.find(r => r.id === k.id);
     if ((rh.kw || []).filter(w => has([w], t)).every(w => briefWord(sc, w))) { const s = secondChance(sc, R, t, who, true); if (s) return s; }
   }
-  if (k) return k;
-  if (BROAD.test(t.trim())) return { kind: 'broad', hits: [] };
+  const as = asideOf(sc.cast.find(c => c.id === who), t);
+  // "Who else should I talk to?" is a question for this person, even when a word in it belongs to a colleague's topic.
+  if (k && !(as && k.kind === 'redirect')) return k;
+  if (BROAD.test(t.trim())) return { kind: 'broad', hits: [], ...(as ? { aside: as } : {}) };
+  if (as) return { kind: 'aside', id: 'A_' + as, aside: as, hits: [] };
   const s = secondChance(sc, R, t, who);
   if (s) return s;
   // A good open question that names no topic gets a lead: this person's general line on the thing it points at. It earns
@@ -219,12 +240,13 @@ const digsDeeper = (t, f) => DIG.test(t.trim()) || isFollow(t) || [...stems(f.fo
 // The answer to a specific question that earned nothing. Tier 1 and 2 name one topic this person can speak to (a
 // trigger of a fact not found yet, not a trap, with no numbers in it); tier 3 and up just say it isn't theirs.
 function nudge(sc, R, c, who) {
-  const k = R.log.filter(l => l.to === who).length;
+  const k = askedOf(R, who);
   if (sc.tier <= 2) {
     const topics = sc.facts.filter(f => f.holder === who && f.kind !== 'trap' && !R.found.includes(f.id) && reqsMet(f, R.found))
       .map(f => (f.triggers || []).find(x => !/\d/.test(x))).filter(Boolean);
-    if (topics.length) return `I don't really have an answer to that one. Ask me about ${topics[k % topics.length].replace(/[?.]$/, '')} and I can be concrete.`;
+    if (topics.length) return `${own(c, 'unsure', k, "I don't really have an answer to that one.")} Ask me about ${topics[k % topics.length].replace(/[?.]$/, '')} and I can be concrete.`;
   }
+  if (c.lines) return own(c, 'unsure', k, '');
   return ["That's not something I could tell you. Ask me about how my side of the work actually runs.", "I wouldn't know, honestly. Ask me about my own team's day-to-day and I can answer."][k % 2];
 }
 
@@ -252,19 +274,21 @@ export function refText(sc, R, ref, who) {
   const c = sc.cast.find(c => c.id === who);
   switch (ref.kind) {
     case 'pitch': return c.if_pitched;
-    case 'list': return LIST_LINES[R.log.filter(l => l.to === who).length % LIST_LINES.length];
-    case 'nonsense': return ref.steer ? steerLine(sc, R, who) : nonsenseLine(sc, R, who);
-    case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? 'Like I said. ' : '') + f.say; }
-    case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.text; }
+    case 'list': return own(c, 'list', askedOf(R, who), LIST_LINES[askedOf(R, who) % LIST_LINES.length]);
+    case 'nonsense': return ref.steer ? steerLine(sc, R, who) : own(c, 'lost', askedOf(R, who), nonsenseLine(sc, R, who));
+    case 'fact': { const f = factOf(sc, ref.id); return isRecap(sc, R, ref) ? recap(f.short) : (R.found.includes(f.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + f.say; }
+    case 'follow': { const fu = factOf(sc, ref.id).follow_up; return isRecap(sc, R, ref) ? recap(fu.short || fu.text) : fu.say || fu.text; }
     case 'partial': return factOf(sc, ref.id).partial.text;
     case 'herring': return c.red_herrings.find(r => r.id === ref.id).text;
     case 'delivery': return deliveryOf(sc, ref.id).text;
     case 'redirect': {
       const o = sc.cast.find(x => x.id === ref.redirect); if (!o) return c.redirect_line || c.vague[0];
+      const send = own(c, 'send', askedOf(R, who), ''); if (send) return send.replace(/\{name\}/g, firstName(o.name));
       const fn = firstName(o.name), where = /^(in|by|at|on|near)\b/.test(o.place || '') ? o.place : 'in ' + (o.place || 'the office');
       return `That's more ${fn}'s area. ${fn} sits ${where}.`;
     }
-    case 'broad': return c.broad || c.vague[0];
+    case 'aside': return c.asides[ref.aside];
+    case 'broad': return (ref.aside && (c.asides || {})[ref.aside]) || c.broad || c.vague[0];
     case 'elab': return elabText(sc, R, ref, c);
     default: { if (ref.specific) return nudge(sc, R, c, who); const k = R.log.filter(l => l.to === who).length; return c.vague[k % c.vague.length]; }
   }
@@ -307,7 +331,7 @@ Reply with JSON only: {"earn":null,"pitch":false,"broad":false,"redirect":null}`
 // check, tools/perf/gate_heldout.py), when the scripted referee names a fact it is the labeled fact 96% of the time,
 // and it called none of 445 generic starter questions a fact. When it names no fact (vague, partial, a side issue,
 // someone else's topic, a pitch) it is often wrong, so those still go to the model.
-export const SURE = ['fact', 'follow', 'broad', 'list', 'delivery', 'nonsense'];
+export const SURE = ['fact', 'follow', 'broad', 'aside', 'list', 'delivery', 'nonsense'];
 export async function gatedRef(sample, sc, R, q, who) {
   const s = scriptedRef(sc, R, q, who);
   // A short question the keywords missed reads as broad only because it is short: the model judges that one.
@@ -343,6 +367,7 @@ export function actorPrompt(sc, R, q, who, ref) {
     follow: `You may add this detail now, in your own voice, numbers exactly as written: "${base}"`,
     partial: `The question is too general to earn anything specific. Give only this vague answer, in your own voice, with no new numbers: "${base}"`,
     herring: `Share this, in your own voice, as if it matters to you: "${base}"`,
+    aside: `Answer in your own voice, meaning the same as: "${base}". Add no fact, number, system or problem that isn't there.`,
     delivery: `Share this practical detail, in your own voice, keeping every number and name exactly as written: "${base}"`,
     pitch: `The player just pitched a solution instead of asking about your work. React like this, with no facts or numbers: "${base}"`,
     broad: `The question is generic. Answer only in the spirit of: "${base}". Invite a narrower question.`,
@@ -373,4 +398,4 @@ export async function aiSay(sample, sc, R, q, who, ref, onText) {
 }
 
 // Map a referee result to an office-scene emote state.
-export const speakerState = kind => ({ nonsense: 'vague', fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', pitch: 'pitched', redirect: 'redirect', list: 'vague' }[kind] || 'talk');
+export const speakerState = kind => ({ nonsense: 'vague', fact: 'new_fact', follow: 'new_fact', partial: 'vague', vague: 'vague', broad: 'talk', elab: 'talk', herring: 'talk', delivery: 'talk', aside: 'talk', pitch: 'pitched', redirect: 'redirect', list: 'vague' }[kind] || 'talk');

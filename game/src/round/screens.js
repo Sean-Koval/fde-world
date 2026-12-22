@@ -315,7 +315,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = '';

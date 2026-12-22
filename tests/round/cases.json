@@ -16506,6 +16506,36 @@
    },
    {
     "who": "marcus",
+    "q": "How do cases get to you in the first place, and what gets missed on the way?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Do adjusters always send you the ones they should?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How much money are we leaving on the table because nobody spotted it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
     "q": "Can you tell me about claims that never get referred?",
     "found": [],
     "want": [
@@ -16586,7 +16616,7 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about how many claims that is?",
+    "q": "Can you tell me about the missed ones?",
     "found": [
      "F1"
     ],
@@ -16598,7 +16628,7 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about why adjusters miss them?",
+    "q": "Can you tell me about the yearly count of missed claims?",
     "found": [
      "F1"
     ],
@@ -16610,7 +16640,19 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about which claims get missed?",
+    "q": "Can you tell me about why adjusters miss liability?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about a typical missed claim?",
     "found": [
      "F1"
     ],
@@ -16633,6 +16675,36 @@
    {
     "who": "joel",
     "q": "What rules apply when a demand goes to arbitration?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "Could a letter go out without a licensed person looking at it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "What would get us in trouble in a letter to another carrier?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "Which states make you have a licensed adjuster sign off?",
     "found": [],
     "want": [
      "fact",
@@ -16722,18 +16794,6 @@
    },
    {
     "who": "joel",
-    "q": "Can you tell me about how arbitration deadlines are tracked?",
-    "found": [
-     "F3"
-    ],
-    "want": [
-     "follow",
-     "F3"
-    ],
-    "src": "follow_up"
-   },
-   {
-    "who": "joel",
     "q": "Can you tell me about missed deadlines?",
     "found": [
      "F3"
@@ -16746,7 +16806,31 @@
    },
    {
     "who": "joel",
-    "q": "Can you tell me about which states?",
+    "q": "Can you tell me about how deadlines are tracked?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "joel",
+    "q": "Can you tell me about what happens when a filing is late?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "joel",
+    "q": "Can you tell me about the arbitration calendar?",
     "found": [
      "F3"
     ],
@@ -16779,6 +16863,36 @@
    {
     "who": "marcus",
     "q": "What are most open recoveries waiting on right now?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "What eats up your team's time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Once a letter is out, what happens next?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How many cases can the eighteen of you actually carry?",
     "found": [],
     "want": [
      "fact",
@@ -16867,6 +16981,54 @@
     "src": "partial"
    },
    {
+    "who": "marcus",
+    "q": "Can you tell me about why chasing takes so long?",
+    "found": [
+     "F4"
+    ],
+    "want": [
+     "follow",
+     "F4"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about what you are waiting on?",
+    "found": [
+     "F4"
+    ],
+    "want": [
+     "follow",
+     "F4"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about how many are still waiting?",
+    "found": [
+     "F4"
+    ],
+    "want": [
+     "follow",
+     "F4"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "marcus",
+    "q": "Can you tell me about who tracks the replies?",
+    "found": [
+     "F4"
+    ],
+    "want": [
+     "follow",
+     "F4"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "anika",
     "q": "What do you keep on closed claims, and how is a recovery recorded?",
     "found": [],
@@ -16879,6 +17041,36 @@
    {
     "who": "anika",
     "q": "How would I tell from history that a claim should have been referred?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Is there past data we could test against?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "How far back does your claim history go, and what's in it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "How many claims a year involve another vehicle?",
     "found": [],
     "want": [
      "fact",
@@ -16957,6 +17149,42 @@
     "src": "partial"
    },
    {
+    "who": "anika",
+    "q": "Can you tell me about whether the referral flag can be trusted?",
+    "found": [
+     "F5"
+    ],
+    "want": [
+     "follow",
+     "F5"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "anika",
+    "q": "Can you tell me about what a missed claim looks like in the data?",
+    "found": [
+     "F5"
+    ],
+    "want": [
+     "follow",
+     "F5"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "anika",
+    "q": "Can you tell me about how reliable the labels are?",
+    "found": [
+     "F5"
+    ],
+    "want": [
+     "follow",
+     "F5"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "joel",
     "q": "How long do you have to pursue a recovery, and how late do referrals arrive?",
     "found": [],
@@ -16969,6 +17197,26 @@
    {
     "who": "joel",
     "q": "Do you ever lose a recovery because the case reached you too late?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "Is there a statute of limitations on these?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "What's the clock on a claim, and does it vary by state?",
     "found": [],
     "want": [
      "fact",
@@ -17048,6 +17296,36 @@
    },
    {
     "who": "linda",
+    "q": "Where did the idea of a letter-writing agent come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "Why letters, of everything the team does?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "What do you expect to gain from this, and what's that based on?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
     "q": "Can you tell me about how the recovery gain was estimated?",
     "found": [],
     "want": [
@@ -17097,6 +17375,42 @@
     "src": "partial"
    },
    {
+    "who": "linda",
+    "q": "Can you tell me about where the 15% came from?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "follow",
+     "M1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "linda",
+    "q": "Can you tell me about whose slide that was?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "follow",
+     "M1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "linda",
+    "q": "Can you tell me about which carrier the 15% was measured at?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "follow",
+     "M1"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "anika",
     "q": "What can the case API change, and under which permissions?",
     "found": [],
@@ -17119,6 +17433,26 @@
    {
     "who": "anika",
     "q": "If an integration had the update permission, what's the worst it could do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Can you give me write access that only adds a note?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Which permissions would we need to write back to a claim?",
     "found": [],
     "want": [
      "fact",
@@ -27501,13 +27835,13 @@
   },
   "ins-subro-01": {
    "quality": "auto",
-   "pass": 113,
-   "cases": 116,
+   "pass": 143,
+   "cases": 147,
    "rate": 97,
    "by": {
     "sample": [
-     17,
-     17
+     36,
+     36
     ],
     "trigger": [
      29,
@@ -27518,8 +27852,8 @@
      18
     ],
     "follow_up": [
-     5,
-     6
+     16,
+     18
     ],
     "herring": [
      8,
@@ -27539,8 +27873,8 @@
     ]
    },
    "heldout": [
-    14,
-    22
+    21,
+    41
    ]
   },
   "ins-uw-01": {
