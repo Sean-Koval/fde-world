@@ -380,7 +380,9 @@ try {
     await page.keyboard.press('n'); await sleep(200); await shot(page, 'desktop-notebook');
     check(await page.evaluate(() => window.__round.sheet === 'notebook'), 'N opens the notebook');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await sleep(200);
-    check(await page.evaluate(() => window.__round.sheet === 'menu'), 'Esc closes the notebook, then opens the menu');
+    check(await page.evaluate(() => !window.__round.sheet && !window.__round.R.with), 'Esc closes the notebook, then steps away from the talk');
+    await page.keyboard.press('Escape'); await sleep(200);
+    check(await page.evaluate(() => window.__round.sheet === 'menu'), 'and once more opens the menu');
     await shot(page, 'desktop-menu');
     await page.keyboard.press('Escape');
     // Save and resume: reload mid-discovery.
