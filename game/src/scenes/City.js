@@ -178,7 +178,7 @@ export class CityScene extends Phaser.Scene {
     for (const l of this.lamps) { const { x, y } = l.obj; lights.push({ x, y: y - 1, rx: 62, ry: 40, a: 0.86 }, { x, y: y - 30, rx: 30, ry: 26, a: 0.34 }); }
     for (const p of this.city.props) { const g = GLOWS[p.name]; if (g) lights.push({ ...g, x: p.x + (g.x || 0), y: p.y + (g.y || 0) }); }
     for (const lot of this.lots) {
-      if (lot.spill) spills.push(lot.spill);
+      if (lot.spill) { spills.push(lot.spill); lights.push({ x: lot.door.x, y: lot.door.y + 2, rx: 34, ry: 22, a: 0.42, color: LIGHT.shop }); } // and every way in is lit
       if (!lot.lit) continue;
       const f = lot.lit.frame, m = lot.art?.meta, w = f.width, h = f.height, base = m?.footprint ? m.footprint.y + m.footprint.h : h, px = framePixels(f), k = px.h / h;
       const row = spillFrom({ ...px, h: Math.min(px.h, base * k) }, w, Math.min(h, base)); if (row) spills.push({ x: lot.lit.x, y: lot.lit.y + base - 2, w, h: 52, row });

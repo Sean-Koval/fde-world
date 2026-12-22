@@ -32,13 +32,13 @@ const night = await page.evaluate(async () => {
   const lamps = c.lamps.map(l => at(l.obj.x, l.obj.y)), far = [];
   for (let y = 24; y < d.height * 2; y += 37) for (let x = 24; x < d.width * 2; x += 41) if (!c.lamps.some(l => Math.hypot(l.obj.x - x, l.obj.y - y) < 110) && !c.lots.some(l => l.door && Math.hypot(l.door.x - x, l.door.y - y) < 150)) far.push(at(x, y));
   far.sort((a, b) => a - b);
-  const shops = c.lots.filter(l => l.lit).map(l => at(l.door.x, l.lit.y + (l.art?.meta?.footprint ? l.art.meta.footprint.y + l.art.meta.footprint.h : l.lit.height) + 8));
-  return { lamps: Math.min(...lamps), n: lamps.length, far: far[far.length >> 1], shops: Math.min(...shops), nShops: shops.length, lit: c.night.lit, visible: c.night.visible, seas: c.sea.quads.length };
+  const shops = c.lots.filter(l => l.lit || l.spill).map(l => Math.max(...[-16, -8, 0, 8, 16].map(dx => at(l.door.x + dx, l.door.y + 4))));
+  return { lamps: Math.min(...lamps), n: lamps.length, far: far[far.length >> 1], shops: Math.min(...shops), all: c.lots.filter(l => l.lit || l.spill).map((l, i) => (l.style || l.kind) + ':' + shops[i]).join(' '), nShops: shops.length, lit: c.night.lit, visible: c.night.visible, seas: c.sea.quads.length };
 });
 check(night.visible && night.lit > 0.9, `the night is drawn with its lamps up (${night.lit})`);
 check(night.n > 20 && night.lamps > 300, `every one of ${night.n} lamps lights the ground at its foot (dimmest ${night.lamps} of 765)`);
 check(night.far < 40, `away from lamps and doors it stays dark (${night.far})`);
-check(night.nShops > 8 && night.shops > 200, `${night.nShops} buildings throw light from the door onto the pavement (dimmest ${night.shops})`);
+check(night.nShops > 8 && night.shops > 200, `${night.nShops} buildings throw light from the door onto the pavement (dimmest ${night.shops}: ${night.all})`);
 check(night.seas >= 1, `the city's pond is moving water (${night.seas})`);
 await page.evaluate(() => { window.__world.forceNight = 0; window.__world.city.updateDarkness(true); });
 
