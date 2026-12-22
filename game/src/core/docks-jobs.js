@@ -163,7 +163,7 @@ export const JOBS = [
       C('refills', 'Refill requests', 'Take refill requests', 2, 'us', 'blocked', 'What a bot may take down about medicine is the medical director\'s decision.', { after: { flow: 'There is no flow to add it to yet.' } }),
       C('advice', 'Medical advice', 'Let it give medical advice', 3, 'us', 'blocked', 'Clinical advice needs the medical director\'s sign-off and a safety case of its own.', { after: { flow: 'There is no flow to add it to yet.' } }),
       C('spanish', 'Spanish', 'Answer in Spanish too', 3, 'us', 'later', 'Patients at these clinics text in English.', { after: { flow: 'There is no flow to translate yet.' } }),
-      C('consent', 'Patient consent', 'Get patients to agree to automatic replies', 3, 'wait', 'later', 'Patients agreed to this kind of text when they registered.'),
+      C('consent', 'Patient consent', 'Get patients to agree to auto-replies', 3, 'wait', 'later', 'Patients agreed to this kind of text when they registered.'),
       C('avatar', 'Avatar', 'An animated avatar for the chat', 4, 'us', 'later', 'It is a text message. There is nowhere to put an avatar.'),
       C('scale', 'All 50 clinics', 'Launch at all 50 clinics at once', 5, 'them', 'later', 'Go wide once one clinic works. Fifty at once multiplies every mistake.', { after: { flow: 'There is nothing to launch yet.' }, harm: { eval: 'Fifty clinics got replies nobody had tested.' } }),
     ],

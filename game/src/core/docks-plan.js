@@ -97,7 +97,7 @@ export function sail(v, order, { from = null, until = 400, quick = false, sight 
   const started = new Set(locked(S)), gone = new Set(S.stuck.map(x => x.id));
   const aboard = [...started, ...order.filter(id => !started.has(id))];
   const pos = new Map(aboard.map((id, i) => [id, i]));
-  const q = { us: [], them: [] };
+  const q = { us: [], them: [] }, forced = new Set();
   for (const id of order) { const c = byId.get(id); if (c && !started.has(id) && !gone.has(id)) q[c.who === 'them' ? 'them' : 'us'].push(id); }
   const free = { us: 0, them: 0 };
   for (const it of S.items) if (it.lane !== 'wait') free[it.lane] = Math.max(free[it.lane], it.end);
@@ -113,7 +113,7 @@ export function sail(v, order, { from = null, until = 400, quick = false, sight 
       while (free[lane] <= t && q[lane].length) {
         const id = q[lane][0], c = byId.get(id);
         const need = sight === 'none' ? [] : Object.entries(c.after).filter(([on]) => { const d = byId.get(on); return d && (pos.has(on) || (sight === 'all' && d.bin === 'now')); });
-        if (sight !== 'none') for (const k of ['redo', 'harm']) for (const [on, why] of Object.entries(c[k])) if (pos.has(on) && byId.has(on) && pos.get(on) < pos.get(id) && !gone.has(on)) need.push([on, why]);
+        if (sight !== 'none' && !forced.has(id)) for (const k of ['redo', 'harm']) for (const [on, why] of Object.entries(c[k])) if (pos.has(on) && byId.has(on) && pos.get(on) < pos.get(id) && !gone.has(on)) need.push([on, why]);
         const lost = need.find(([on]) => !pos.has(on) || gone.has(on));
         if (lost) { // what it needs never came aboard
           q[lane].shift(); gone.add(id); S.stuck.push({ id, on: lost[0], why: lost[1], day: t });
@@ -149,8 +149,8 @@ export function sail(v, order, { from = null, until = 400, quick = false, sight 
     }
     // Everybody waits for everybody: someone finds a crate that can start, and it costs a day.
     if (!moved && (q.us.length || q.them.length) && S.items.every(it => it.end <= t)) {
-      let hit = null;
-      for (const lane of ['us', 'them']) for (const id of q[lane]) if (!hit && Object.keys(byId.get(id).after).every(on => { const d = byId.get(on); return !d || !(d.bin === 'now' || aboard.includes(on)) || finished(on, t); })) hit = { lane, id };
+      let hit = null; const can = (id, on) => !byId.has(on) || !pos.has(on) || gone.has(on) || finished(on, t);
+      for (const soft of [true, false]) for (const lane of ['us', 'them']) for (const id of q[lane]) if (!hit) { const c = byId.get(id); if ([...Object.keys(c.after), ...(soft ? [...Object.keys(c.redo), ...Object.keys(c.harm)] : [])].every(on => can(id, on))) { hit = { lane, id }; if (!soft) forced.add(id); } }
       if (!hit) { for (const lane of ['us', 'them']) for (const id of q[lane].splice(0)) { gone.add(id); S.stuck.push({ id, on: null, why: '', day: t }); } continue; }
       const L = q[hit.lane], head = L[0]; L.splice(L.indexOf(hit.id), 1); L.unshift(hit.id); S.snags++;
       S.items.push({ id: null, crate: head, on: hit.id, kind: 'snag', lane: hit.lane, start: t, end: t + 1 }); free[hit.lane] = t + 1;

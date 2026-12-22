@@ -97,7 +97,7 @@ function chartHTML(st, S, { gaps = false, chain = null, edit = false } = {}) {
   const hole = lane => { if (!gaps) return ''; const its = S.items.filter(i => i.lane === lane).sort((a, b) => a.start - b.start); let e = 0, out = ''; for (const it of its) { if (it.start > e) out += `<i class="dk-gap" data-s="${e}" data-e="${it.start}" style="left:${x(e)};width:${x(it.start - e)}"><span>waits</span></i>`; e = Math.max(e, it.end); } return out; };
   const lane = (k, items, h) => `<div class="dk-lane ${k}"><div class="dk-lname">${WHO[k]}</div><div class="dk-track" data-lane="${k}" style="height:${h}px">${k === 'wait' ? '' : hole(k)}${items.map(box).join('')}</div></div>`;
   const waits = pack(S.items.filter(i => i.lane === 'wait')), rows = Math.max(1, ...waits.map(w => w.row + 1));
-  const ticks = []; for (let d = 5; d < range; d += 5) if (Math.abs(d - line) > 1) ticks.push(`<span style="left:${x(d)}">${d}</span>`);
+  const ticks = []; for (let d = 5; d < range; d += 5) if (Math.abs(d - line) / range > 0.12) ticks.push(`<span style="left:${x(d)}">${d}</span>`);
   return `<div class="dk-chart" style="--days:${range};--sail:${line / range}" data-range="${range}" data-line="${line}">
       <div class="dk-cap" aria-hidden="true">The plan</div><div class="dk-scene"><canvas data-harbour height="96" aria-hidden="true"></canvas></div>
       <div class="dk-axis" aria-hidden="true"><em>Day</em>${ticks.join('')}<strong style="left:${x(line)}">Sails day ${line}</strong></div>
@@ -136,8 +136,8 @@ function headHTML(st) {
 function notesHTML(st) {
   const v = st.v, got = toldFacts(v), left = v.rules.asks - st.asked.length, ans = st.asked.map(k => ({ k, ...answerTo(v, k) }));
   const facts = [...got.map(f => ({ who: f.who, says: f.says })), ...ans.map(a => ({ who: a.who, says: a.says, fresh: a.k === st.asked[st.asked.length - 1] }))];
-  const asks = v.rules.asks && st.stage === 'plan' ? `<div class="dk-asks"><div class="sd-cap">${left ? `Ask before you sail: ${plural(left, 'question')} left` : 'No questions left'}</div>${left ? `<div>${v.asks.map((a, k) => (st.asked.includes(k) ? '' : `<button class="btn ghost sm" data-ask="${k}">${esc(a.q)}</button>`)).join('')}</div>` : ''}</div>` : '';
-  return factsHTML(facts) + asks;
+  const asks = v.rules.asks && st.stage === 'plan' ? `<div class="dk-asks"><div class="sd-cap">${left ? `${plural(left, 'question')} left to ask` : 'No questions left'}</div>${left ? `<div>${v.asks.map((a, k) => (st.asked.includes(k) ? '' : `<button class="btn ghost sm" data-ask="${k}">${esc(a.q)}</button>`)).join('')}</div>` : ''}</div>` : '';
+  return `<div class="dk-info${asks && left ? ' two' : ''}">${factsHTML(facts)}${asks}</div>`;
 }
 // The line under the chart: the picked crate and its buttons, or how the plan stands.
 function toolHTML(st, S) {
