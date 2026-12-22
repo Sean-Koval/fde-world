@@ -31,6 +31,7 @@ import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
+import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 
@@ -103,6 +104,7 @@ export class ZoneScene extends Phaser.Scene {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
+    this.solids3d = []; this.solids = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -204,53 +206,20 @@ export class ZoneScene extends Phaser.Scene {
     this.colliders.push(z);
     return z;
   }
-  // The tower is drawn here, in the game's own pixel style: stone, a slate roof with a beacon, 12 windows (one per floor).
+  // The Spire (tools/art/vol/m_side.py): its door at TOWER_BASE.x, its progress shown in the pairs of windows of the upper stage.
   buildTower() {
-    const w = 72, h = 184, key = 'zone_spire';
-    if (!this.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(w, h);
-      const rect = (col, x, y, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
-      rect('#0b0c14', 7, 26, 58, 158);                 // outline
-      rect('#8e8aa3', 8, 27, 56, 156);                 // stone
-      rect('#a4a0b8', 8, 27, 6, 156);                  // lit edge
-      rect('#6e6a84', 58, 27, 6, 156);                 // shade
-      for (let y = 30; y < 182; y += 6) for (let x = 8 + ((y / 6) % 2 ? 0 : 5); x < 64; x += 10) rect('rgba(11,12,20,0.18)', x, y, 1, 5);
-      for (let y = 32; y < 182; y += 6) rect('rgba(11,12,20,0.14)', 8, y, 56, 1);
-      rect('#5f5b75', 4, 176, 64, 8); rect('#0b0c14', 3, 175, 66, 1);  // plinth
-      // roof: a stepped point
-      for (let i = 0; i < 26; i++) { const half = Math.round(4 + i * 1.25); rect(i === 25 ? '#0b0c14' : '#4b3f7a', 36 - half, 2 + i, half * 2, 1); rect('#6b5aa8', 36 - half, 2 + i, Math.max(1, Math.round(half * 0.55)), 1); }
-      rect('#0b0c14', 35, 0, 2, 3);
-      // the sign plate over the door
-      const label = 'THE SPIRE', tw = textWidth(label);
-      rect('#0b0c14', 36 - tw / 2 - 4, 147, tw + 8, 11); rect('#23243a', 36 - tw / 2 - 3, 148, tw + 6, 9); rect('#f2c14e', 36 - tw / 2 - 3, 148, tw + 6, 2);
-      drawText(ctx, label, Math.round(36 - tw / 2), 151, '#f4f1e8');
-      // door: an arch
-      rect('#0b0c14', 26, 160, 20, 24); rect('#5a3a26', 27, 163, 18, 21); rect('#6e4a30', 27, 161, 18, 2); rect('#0b0c14', 35, 163, 1, 21);
-      rect('#f2c14e', 32, 173, 2, 2); rect('#f2c14e', 38, 173, 2, 2);
-      // window frames (dark until lit)
-      for (const wnd of this.windowRects()) { rect('#0b0c14', wnd.x - 1, wnd.y - 1, wnd.w + 2, wnd.h + 2); rect('#24273e', wnd.x, wnd.y, wnd.w, wnd.h); rect('#3a3f5e', wnd.x, wnd.y, wnd.w, 2); }
-      this.textures.addCanvas(key, c);
-    }
-    const left = Math.round(TOWER_BASE.x - w / 2), top = TOWER_BASE.y - h;
-    this.tower = { left, top, w, h, door: { x: TOWER_BASE.x, y: TOWER_BASE.y - 1 } };
-    const sh = this.add.graphics().setDepth(-5);
-    sh.fillStyle(0x0b0c14, 0.22).fillPoints([{ x: left + 64, y: top + 40 }, { x: left + 78, y: top + 54 }, { x: left + 78, y: TOWER_BASE.y + 6 }, { x: left + 18, y: TOWER_BASE.y + 6 }, { x: left + 8, y: TOWER_BASE.y }, { x: left + 64, y: TOWER_BASE.y }], true);
-    this.towerImg = this.add.image(left, top, key).setOrigin(0, 0).setDepth(TOWER_BASE.y);
-    // only the ground base blocks (the plinth and the door wall); you can walk round the back of the tower
-    this.tower.base = groundBase({ x: left + 6, y: top + 30, w: 60, h: h - 30 });
-    this.addStatic(this.tower.base.x, this.tower.base.y, this.tower.base.w, this.tower.base.h);
-    this.winLayer = this.add.graphics().setDepth(TOWER_BASE.y + 0.5);
-    this.occ.add({ id: 'spire', rect: { x: left, y: top, w, h }, front: TOWER_BASE.y, parts: () => [this.towerImg, this.winLayer] });
-    this.winGlow = this.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
-    this.beacon = this.add.image(TOWER_BASE.x, top + 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 2).setScale(0.45).setAlpha(0.5);
-    if (!world.reducedMotion) this.tweens.add({ targets: this.beacon, alpha: 0.95, scale: 0.6, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.tower = standInZone(this, 'spire', { doorX: TOWER_BASE.x, bottom: TOWER_BASE.y, id: 'spire' });
+    this.towerImg = this.tower.img;
+    this.winLayer = this.add.graphics().setDepth(this.tower.base.y + this.tower.base.h - 0.5);
+    this.tower.parts.push(this.winLayer);
+    this.winGlow = this.add.graphics().setDepth(NIGHT_DEPTH + 2).setBlendMode(Phaser.BlendModes.ADD);
     this.drawWindows();
   }
-  // Twelve windows, two per row, bottom left to top right. Each stands for an equal share of the floors (5 of 60):
+  // Twelve pairs of windows, three to a row, bottom left to top right. Each stands for an equal share of the floors (5 of 60):
   // lit once you have cleared all of its floors, blue while you are climbing them.
   windowRects() {
     const out = [], per = Math.max(1, Math.ceil(TOP / 12));
-    for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 2), col = (k - 1) % 2; out.push({ n: Math.min(TOP, k * per), lo: (k - 1) * per + 1, x: col ? 42 : 24, y: 128 - row * 19, w: 6, h: 9 }); }
+for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 1) % 3; out.push({ n: Math.min(TOP, k * per), lo: (k - 1) * per + 1, x: [37, 47, 56.5][col], x2: [41, 50.5, 60.5][col], y: [86, 81.5, 77, 72.5][row], w: 2, h: 2.5 }); }
     return out;
   }
   drawWindows() {
@@ -261,9 +230,12 @@ export class ZoneScene extends Phaser.Scene {
     for (const r of this.windowRects()) {
       const lit = r.n <= TOWER.top, isNext = next >= r.lo && next <= r.n && TOWER.top < TOP;
       if (!lit && !isNext) continue;
-      g.fillStyle(lit ? 0xf2c14e : 0x8fd0ff, lit ? 1 : 0.85).fillRect(left + r.x, top + r.y, r.w, r.h);
-      g.fillStyle(lit ? 0xfff1b8 : 0xd8f0ff, 1).fillRect(left + r.x + 1, top + r.y + 1, 2, 3);
-      glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.35).fillRect(left + r.x - 2, top + r.y - 2, r.w + 4, r.h + 4);
+      for (const x of [r.x, r.x2]) {
+        g.fillStyle(lit ? 0xf5c85a : 0x8fd0ff, 1).fillRect(left + x, top + r.y, r.w, r.h).fillRect(left + x + 0.5, top + r.y - 0.5, r.w - 1, 0.5);
+        g.fillStyle(lit ? 0xfff1b8 : 0xe4f5ff, 1).fillRect(left + x + 0.5, top + r.y + 0.5, 0.5, 1);
+        glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.35).fillRect(left + x - 1, top + r.y - 1, r.w + 2, r.h + 2);
+        glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.12).fillCircle(left + x + 1, top + r.y + 1, 5);
+      }
     }
     this.litCount = TOWER.top;
   }
@@ -405,6 +377,11 @@ export class ZoneScene extends Phaser.Scene {
     let vx = body.velocity.x + (tx * speed - body.velocity.x) * k, vy = body.velocity.y + (ty * speed - body.velocity.y) * k;
     if (!(tx || ty) && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
     if (steer >= 0) { vx = tx * steer; vy = ty * steer; } // a long frame: straight at the point, and dead on it
+    if (this.solids3d.length) { // the 3D buildings' walls: round their small steps, never into them (as in the city)
+      this.solids ||= new SolidIndex(this.solids3d);
+      const slip = tx || ty ? cornerSlip(this.solids, body, tx * speed, ty * speed) : null; if (slip) { vx += slip.x; vy += slip.y; }
+      if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
+    }
     body.setVelocity(vx, vy);
     this.animate(vx, vy, run, dt);
     p.setDepth(p.y);
@@ -412,6 +389,7 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);
+    if (this.flourishes.length) updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
@@ -520,6 +498,7 @@ export class ZoneScene extends Phaser.Scene {
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
     for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
+    for (const o of this.litParts) o.setAlpha(lit);
   }
   applyMotion() {
     const cam = this.cameras.main; const l = world.reducedMotion ? 1 : 0.12; cam.setLerp(l, l);

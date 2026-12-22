@@ -8,6 +8,8 @@ import { pinned } from '../core/medals.js';
 import { wornSpec } from '../art/cosmetics.js';
 import { ensurePerson as ensureFigure, ensurePlayerPerson, fitFeet, PERSON_DIRS as DIRS } from './people.js';
 import { initSeasons } from './seasons.js';
+import { queueBuildings, registerBuildings } from './bld3d.js';
+import { tramProps } from './tram.js';
 import { setDensity } from './density.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
@@ -55,6 +57,7 @@ export async function loadPeopleModule() {
 const SEASONAL = ['tiles', 'props', 'buildings'];
 export function queueArt(scene) {
   for (const k of KINDS) if (art[k]) scene.load.image((SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url);
+  queueBuildings(scene);
 }
 function canvasFromImage(T, k) {
   if (!T.exists('src_' + k) || T.exists('art_' + k)) return;
@@ -117,6 +120,8 @@ export function buildTextures(scene) {
       A.usingArt[kind] = n > 0;
     }
   }
+  Object.assign(A.frames.props = A.frames.props || {}, tramProps(scene)); // the tram stops' shelters, drawn with the tram
+  registerBuildings(scene); // the 3D buildings (tools/art/vol) take the place of any flat drawing of the same name
   // glow + particles + misc textures (world-owned, always generated)
   makeFxTextures(scene);
   initSeasons(T, art.tiles?.json?.tiles, A.frames);

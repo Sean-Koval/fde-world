@@ -102,3 +102,5 @@
 @keyframes bd-point { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .bd-n, .bd-tok { animation: none !important; transition: none !important; } }
 .rd.calm-motion .bd-n, .rd.calm-motion .bd-tok { animation: none !important; transition: none !important; }
+.bd-l.num { width: 22px; height: 22px; min-width: 0; padding: 0; display: block; line-height: 18px; border: 2px solid #39424f; border-radius: 50%; background: #fbfcf8; z-index: 2; } .rd button.bd-l.num { line-height: 18px; } .bd-l.num.fail { border-color: #b4322c; }
+.bd-key { margin: 0; padding: 8px 10px 10px 34px; background: #f4f7f3; border-top: 1px solid #c9d0d6; color: #39424f; font-size: 13px; line-height: 1.4; }
