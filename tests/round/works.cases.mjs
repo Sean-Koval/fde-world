@@ -135,9 +135,8 @@ export async function run(assert) {
   const before = DRILLS.hist.length;
   const o1 = finishDraft('pinecrest', refDesign(briefById('pinecrest')));
   ok(o1.stars === 3 && o1.best && starsOf('pinecrest') === 3, 'a finished design keeps its stars');
-  ok(DRILLS.hist.length === before + 1 && DRILLS.hist.at(-1).kind === 'works', 'it counts toward the skill map');
-  const map = skillMap(), design = map.find(s => s.id === 'design');
-  ok(design && design.level > 0, 'System design has evidence on the skill map');
+  ok(DRILLS.hist.length === before + 1 && DRILLS.hist.at(-1).kind === 'works' && DRILLS.hist.at(-1).tag === 'practice', 'it is kept as practice');
+  ok(!(skillMap().find(s => s.id === 'design').level > 0), 'a finished draft is no evidence of system design: a defended one is (worksreview.cases.mjs)');
   ok(kindOf('works')?.label === 'Blueprint Works' && !DRILL_KINDS.some(k => k.id === 'works'), 'works is a practice kind, not a five-minute drill');
   finishDraft('pinecrest', emptyDesign());
   ok(starsOf('pinecrest') === 3 && WORKS.briefs.pinecrest.tries === 2, 'a worse run keeps the best stars');

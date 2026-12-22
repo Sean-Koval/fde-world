@@ -404,12 +404,17 @@ export function simulate(b, design, curved = false) {
 
 /* ---------- saved state ---------- */
 const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 } });
+// The design review's part of a brief's record: its best result, the seal, and the questions asked last time.
+function cleanRv(r) {
+  if (!r || typeof r !== 'object') return {};
+  return { rv: { best: Math.max(0, Math.min(3, r.best | 0)), def: !!r.def, asked: (Array.isArray(r.asked) ? r.asked : []).filter(x => typeof x === 'string' && x.length < 24).slice(-8) } };
+}
 export const WORKS = fresh();
 export function loadWorks() {
   const s = store.get('works', null);
   Object.assign(WORKS, fresh());
   if (s && typeof s === 'object') {
-    if (s.briefs && typeof s.briefs === 'object') for (const [id, v] of Object.entries(s.briefs)) if (briefById(id) && v && typeof v === 'object') WORKS.briefs[id] = { stars: Math.max(0, Math.min(3, v.stars | 0)), tries: Math.max(0, v.tries | 0) };
+    if (s.briefs && typeof s.briefs === 'object') for (const [id, v] of Object.entries(s.briefs)) if (briefById(id) && v && typeof v === 'object') WORKS.briefs[id] = { stars: Math.max(0, Math.min(3, v.stars | 0)), tries: Math.max(0, v.tries | 0), ...cleanRv(v.rv) };
     if (s.breaks && typeof s.breaks === 'object') WORKS.breaks = { tries: Math.max(0, s.breaks.tries | 0), best: Math.max(0, Math.min(BREAK_N, s.breaks.best | 0)), clears: Math.max(0, s.breaks.clears | 0) };
   }
   return WORKS;
@@ -438,7 +443,23 @@ export function finishDraft(id, design, curved = false) {
   out.best = out.stars > v.stars; out.first = !v.tries;
   v.tries++; v.stars = Math.max(v.stars, out.stars);
   save();
-  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, out.stars, 3, { misses: out.weak.slice(0, 4) });
+  // Practice: it counts as a day's work, and not as evidence of system design (a design you defended does).
+  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, out.stars, 3, { misses: out.weak.slice(0, 4), tag: 'practice' });
+  return out;
+}
+export const isDefended = id => !!WORKS.briefs[id]?.rv?.def;
+export const askedBefore = id => WORKS.briefs[id]?.rv?.asked || [];
+// Keep a design review's result (core/worksreview.js judges it). Stars earned before the review existed stay.
+export function finishReview(id, out, asked = []) {
+  const b = briefById(id); if (!b || !out || !out.review) return null;
+  const v = WORKS.briefs[id] || (WORKS.briefs[id] = { stars: 0, tries: 0 }), r = v.rv || { best: 0, def: false };
+  out.first = !v.rv; out.best = out.stars > r.best; out.sealed = out.stars === 3 && !r.def;
+  v.tries++; v.stars = Math.max(v.stars, out.stars);
+  v.rv = { best: Math.max(r.best, out.stars), def: r.def || out.stars === 3, asked: asked.slice(-8) };
+  save();
+  // Skill-map evidence: how well the answers went, and at most a 2 when the design itself didn't hold.
+  const m = out.review.holds ? out.review.mean : Math.min(2, out.review.mean);
+  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, Math.round((m - 1) / 3 * 20), 20, { misses: out.weak.slice(0, 4), tag: 'review' });
   return out;
 }
 
@@ -500,7 +521,7 @@ export function finishBreaks(seed, picks) {
   const right = res.filter(x => x.ok).length, cleared = right >= BREAK_CLEAR;
   WORKS.breaks.tries++; WORKS.breaks.best = Math.max(WORKS.breaks.best, right); if (cleared) WORKS.breaks.clears++;
   save();
-  recordDrill({ kind: 'works', seed }, right, cs.length, { misses: res.filter(x => !x.ok).map(x => x.brief) });
+  recordDrill({ kind: 'works', seed }, right, cs.length, { misses: res.filter(x => !x.ok).map(x => x.brief), tag: 'practice' });
   return { res, right, total: cs.length, cleared };
 }
 

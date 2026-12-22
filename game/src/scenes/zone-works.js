@@ -25,6 +25,7 @@ const WREN_LINES = [
   'I\'m Wren. I run the drafting hall. Every brief in here is a real kind of deployment with the names filed off.',
   'Before you draw a box, ask who waits for the answer, how many of them, what it may change, and what data it touches.',
   'Draw the request path left to right, in the order a request meets each part. Order matters: redacting after the model is too late.',
+  'Some customers want to hear it from you. Briefs marked review go to their table first: say what each part buys them, or take it off.',
   'If the steps never change, build a workflow. Save agents for when the model has to choose what to do next.',
   'Put the person in front of writes, not reads. The chat stays fast, and nothing changes without an OK.',
   'Customer text is data, never instructions. And if a teller can\'t open a file, the answer can\'t quote it.',
