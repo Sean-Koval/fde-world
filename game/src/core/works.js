@@ -31,6 +31,8 @@ export const PARTS = [
     does: 'Screens untrusted text for instructions aimed at the model, and wraps it as data.' },
   { id: 'retriever', name: 'Retriever + vector store', short: 'SEARCH', lane: 'path', ms: 250, cost: 0.2, color: 'g',
     does: 'Finds the passages in the customer\'s own documents that answer the question.' },
+  { id: 'rules', name: 'Rules check', short: 'RULES', lane: 'path', ms: 10, cost: 0.01, color: 't',
+    does: 'Plain code that applies written rules to fields: exact, instant and nearly free. It can\'t read free text.' },
   { id: 'llm', name: 'LLM call', short: 'MODEL', lane: 'path', ms: 0, cost: 0, color: 'y',
     does: 'The model reads what reached it and writes the answer, the fields or the next action.' },
   { id: 'review', name: 'Human review', short: 'REVIEW', lane: 'path', ms: 0, cost: 0, color: 'k',
@@ -62,12 +64,14 @@ export const REQ_TEXT = {
   eu: 'Data stays in the EU',
   audit: 'Every change must be traceable',
   prove: 'They need proof it stays good',
+  exact: 'Same facts, same decision, every time',
 };
 
 // Briefs, by level. ref is a design that holds every event (the tests check it earns three stars).
 // llm: the model call's cents per request and p95 ms. latency: live p95 target in ms (null: back office, nobody waits).
 // maxCost: cents per request (null: no cap). cacheHit: share of repeat questions. curve: a requirement that lands mid-design
-// (add: new requirements; maxCost: a new cap; latency: a tighter live p95 target).
+// (add: new requirements; maxCost: a new cap; latency: a tighter live p95 target). rules: the input is fields and the policy
+// is written down, so a rules check can do the deciding with no model on the line (no napkin card: there is no model bill).
 export const LEVELS = [
   { n: 1, name: 'Drafting basics', blurb: 'Get a working line: the right parts, in the right order, inside the budget.' },
   { n: 2, name: 'Load and trust', blurb: 'Spikes, floods, untrusted text and writes that need a person.' },
@@ -208,6 +212,17 @@ export const BRIEFS = [
     say: { spike: 'Snow day: calls jump to 6x for the morning rush.', flood: 'A robocaller starts dialing the trip line 200 times a minute.' },
     ref: { path: ['gateway', 'queue', 'router', 'retriever', 'llm'], side: ['evals', 'fallback'] },
   },
+  {
+    id: 'harrow', level: 4, company: 'Harrow Point Water', title: 'Late fee refund agent',
+    what: 'They asked for an AI agent. Customers fill in a web form: account number, bill date and a reason picked from a list of six. A one-page policy says who gets the fee back, and refunds over $50 need a person\'s OK.',
+    volume: '2,500 forms a day, from anyone with a bill.',
+    latency: 3000, maxCost: null, llm: { cost: 1.4, ms: 1600 }, cacheHit: 0, rules: true,
+    reqs: ['write', 'approve', 'public', 'audit'],
+    // The lesson is that no model belongs here. Before the replay lands a model holds up; after it, only plain rules do.
+    curve: { at: 3, from: 'Internal audit', says: 'We will replay old forms through it. The same facts must get the same decision every time, and it has to name the line of the policy that decided.', add: ['exact'] },
+    say: { flood: 'A script starts posting the refund form 300 times a second.', write: 'A form qualifies for a $90 refund.', audit: 'An auditor asks why account 4471 got its fee back.' },
+    ref: { path: ['gateway', 'rules', 'review', 'tool'], side: ['audit'] },
+  },
 ];
 export const briefById = id => BRIEFS.find(b => b.id === id) || null;
 
@@ -242,6 +257,8 @@ const has = (d, id) => line(d).includes(id) || d.side.includes(id);
 const before = (d, a, b) => idx(d, a) >= 0 && idx(d, b) >= 0 && idx(d, a) < idx(d, b);
 const fmt = ms => ms >= 60000 ? (ms >= 3600000 ? 'an hour' : 'minutes') : `${(ms / 1000).toFixed(1)} s`;
 
+// The part that does the deciding: the model, or a rules check on a brief whose rules are written down.
+const doerOf = (b, d) => (b.rules && has(d, 'rules') ? 'rules' : 'llm');
 // Review gates only writes when a tool write comes after it; otherwise a person reads every answer.
 const reviewGatesWrites = d => before(d, 'review', 'tool');
 // Live p95 in ms: every step a waiting user passes through. The write and the review in front of it happen after the reply.
@@ -272,9 +289,10 @@ export function costOf(b, d) {
 /* ---------- running traffic ---------- */
 // Each weakness: what it's called and the principle it teaches. Events below say what happened in this brief.
 export const WEAK = {
-  'no-model': { name: 'Nothing answers', lesson: 'Every line needs a step that does the work. Put an LLM call on the request path.' },
+  'no-model': { name: 'Nothing answers', lesson: 'Every line needs a step that does the work: an LLM call when the input is free text, or a rules check when it is fields and a written policy.' },
+  'model-for-rules': { name: 'A model doing a rule\'s job', lesson: 'When the input is already fields and the policy is written down, plain code gives the same answer every time, costs next to nothing and can name the rule it used. Save the model for text that rules can\'t read, and tell the customer so, even if they asked for AI.' },
   'no-retrieval': { name: 'Answers from memory', lesson: 'A model alone makes up plausible policy. Put a retriever in front of it so answers come from the customer\'s own documents, and can cite them.' },
-  'no-tool': { name: 'The job never gets done', lesson: 'If the system has to change something, a tool write has to come after the model has decided what to change.' },
+  'no-tool': { name: 'The job never gets done', lesson: 'If the system has to change something, a tool write has to come after the step that decides what to change.' },
   'slow': { name: 'Too slow for a live user', lesson: 'Budget latency step by step on the live path. A router to a smaller model, or fewer steps in front of the user, buys time back.' },
   'batch-live': { name: 'A batch job in a live chat', lesson: 'Batch pricing is half off because nobody is waiting. When someone is waiting, it is the wrong tool.' },
   'review-live': { name: 'A person reads every answer', lesson: 'Review belongs in front of writes, not reads. Put it just before the tool write, so only writes wait for a person.' },
@@ -303,6 +321,7 @@ const EV = {
   residency: { name: 'Residency check', what: 'Legal traces where an EU customer\'s request was processed.' },
   audit: { name: 'Audit request', what: 'An auditor asks who changed record 4471, when, and why.' },
   quality: { name: 'Quality question', what: 'The customer asks: "How do we know the answers are good, and that they stay good?"' },
+  replay: { name: 'Replay test', what: 'Internal audit sends last month\'s 200 forms through twice.' },
   cost: { name: 'Cost audit', what: 'Finance checks the bill.' },
 };
 // Which events a brief's traffic run includes, in order.
@@ -317,6 +336,7 @@ export function eventsFor(b) {
   if (r.has('write')) out.push('write');
   if (r.has('eu')) out.push('residency');
   if (r.has('audit')) out.push('audit');
+  if (r.has('exact')) out.push('replay');
   if (r.has('prove')) out.push('quality');
   if (b.maxCost != null) out.push('cost');
   return out;
@@ -326,12 +346,12 @@ const brk = (w, at, text) => ({ w, at, text, name: WEAK[w].name, lesson: WEAK[w]
 // fails ('end' when nothing on the path fails, the gap is in what you can show afterwards).
 function runEvent(ev, b, d) {
   const r = new Set(b.reqs), out = [];
-  const llm = has(d, 'llm') ? 'llm' : 'end';
+  const doer = doerOf(b, d), llm = has(d, doer) ? doer : 'end';
   if (ev === 'normal') {
-    if (!has(d, 'llm')) out.push(brk('no-model', 'end', 'Requests reach the end of the line and nothing has written an answer.'));
+    if (!has(d, doer)) out.push(brk('no-model', 'end', b.rules ? 'Forms reach the end of the line and nothing has decided anything.' : has(d, 'rules') ? 'The rules check can\'t read free text, so requests reach the end with no answer.' : 'Requests reach the end of the line and nothing has written an answer.'));
     else {
       if (r.has('knowledge') && !before(d, 'retriever', 'llm')) out.push(brk('no-retrieval', 'llm', has(d, 'retriever') ? 'The retriever sits after the model, so the model answered before it had the documents.' : 'With no documents in front of it, the model answered from memory. One answer quotes a policy that doesn\'t exist.'));
-      if (r.has('write') && !before(d, 'llm', 'tool')) out.push(brk('no-tool', has(d, 'tool') ? 'tool' : 'end', has(d, 'tool') ? 'The write runs before the model has decided anything, so it writes nothing useful.' : 'The model decides what to do, and nothing does it.'));
+      if (r.has('write') && !before(d, doer, 'tool')) out.push(brk('no-tool', has(d, 'tool') ? 'tool' : 'end', has(d, 'tool') ? `The write runs before ${doer === 'rules' ? 'the rules have' : 'the model has'} decided anything, so it writes nothing useful.` : `${doer === 'rules' ? 'The rules decide' : 'The model decides'} what to do, and nothing does it.`));
       if (b.latency) {
         if (has(d, 'batch')) out.push(brk('batch-live', 'batch', 'Live users wait for the hourly batch. Most close the chat.'));
         else if (has(d, 'review') && !reviewGatesWrites(d)) out.push(brk('review-live', 'review', 'Every answer waits in a person\'s inbox. Replies take minutes.'));
@@ -341,7 +361,7 @@ function runEvent(ev, b, d) {
   } else if (ev === 'spike') {
     if (!(before(d, 'queue', 'llm') || before(d, 'batch', 'llm'))) out.push(brk('no-queue', llm, 'Requests pass the model provider\'s rate limit and come back 429. About 40% are dropped.'));
   } else if (ev === 'flood') {
-    if (!before(d, 'gateway', 'llm')) out.push(brk('no-gateway', llm, 'The script uses the whole rate limit. Everyone else gets errors until someone blocks it by hand.'));
+    if (!before(d, 'gateway', doer)) out.push(brk('no-gateway', llm, b.rules ? 'The script fills the line with junk forms. Real customers get errors until someone blocks it by hand.' : 'The script uses the whole rate limit. Everyone else gets errors until someone blocks it by hand.'));
   } else if (ev === 'timeout') {
     if (!has(d, 'fallback')) out.push(brk('no-fallback', llm, 'Slow calls hang with no deadline. Users stare at a spinner, then give up.'));
   } else if (ev === 'twin') {
@@ -357,7 +377,10 @@ function runEvent(ev, b, d) {
   } else if (ev === 'residency') {
     if (!has(d, 'region')) out.push(brk('no-region', llm, 'The model call went to a US data centre. That breaks the customer\'s residency promise.'));
   } else if (ev === 'audit') {
-    if (!has(d, 'audit')) out.push(brk('no-audit', has(d, 'tool') ? 'tool' : 'end', 'There is no record of what the model saw or why it made the change.'));
+    if (!has(d, 'audit')) out.push(brk('no-audit', has(d, 'tool') ? 'tool' : 'end', b.rules ? 'There is no record of what the form said or which rule made the change.' : 'There is no record of what the model saw or why it made the change.'));
+  } else if (ev === 'replay') {
+    // A model anywhere before the write can change the decision; one after it (say, wording the letter) can't.
+    if (has(d, 'llm') && !(before(d, 'rules', 'tool') && before(d, 'tool', 'llm'))) out.push(brk('model-for-rules', 'llm', '11 of the 200 forms got a different decision the second time, and nobody can say which line of the policy decided.'));
   } else if (ev === 'quality') {
     if (!has(d, 'evals')) out.push(brk('no-evals', 'end', 'You have demos and a good feeling, but no labeled set, no score and no alert if it slips.'));
   } else if (ev === 'cost') {
@@ -428,12 +451,13 @@ function flawsOf(b) {
   for (const id of R.path) out.push({ kind: 'remove', part: id, d: pack(R.path.filter(x => x !== id), R.side) });
   for (const id of R.side) out.push({ kind: 'remove', part: id, d: pack(R.path, R.side.filter(x => x !== id)) });
   // misplaced: a part that must come before the model moved to just after it; review moved after the write
-  const li = R.path.indexOf('llm');
-  for (const id of R.path.slice(0, li)) { const p = R.path.filter(x => x !== id); p.splice(p.indexOf('llm') + 1, 0, id); out.push({ kind: 'move', part: id, d: pack(p, R.side) }); }
+  const core = b.rules ? 'rules' : 'llm', li = R.path.indexOf(core);
+  for (const id of R.path.slice(0, li)) { const p = R.path.filter(x => x !== id); p.splice(p.indexOf(core) + 1, 0, id); out.push({ kind: 'move', part: id, d: pack(p, R.side) }); }
   if (R.path.includes('review') && R.path.includes('tool')) { const p = R.path.filter(x => x !== 'review'); p.push('review'); out.push({ kind: 'move', part: 'review', d: pack(p, R.side) }); }
   // added where it hurts: a cache on an account-specific line, a batch on a live one
   if (b.reqs.includes('personal') && R.path.length < PATH_N) { const p = R.path.slice(); p.splice(p.indexOf('llm'), 0, 'cache'); out.push({ kind: 'add', part: 'cache', d: pack(p, R.side) }); }
-  if (b.latency && R.path.length < PATH_N) { const p = R.path.slice(); p.splice(p.indexOf('llm'), 0, 'batch'); out.push({ kind: 'add', part: 'batch', d: pack(p, R.side) }); }
+  if (b.rules) out.push({ kind: 'swap', part: 'llm', d: pack(R.path.map(x => (x === 'rules' ? 'llm' : x)), R.side) });
+  if (b.latency && R.path.length < PATH_N) { const p = R.path.slice(); p.splice(p.indexOf(core), 0, 'batch'); out.push({ kind: 'add', part: 'batch', d: pack(p, R.side) }); }
   return out;
 }
 // Every flaw whose first break lands on a part you can point at, on a line with at least two parts
@@ -467,7 +491,7 @@ export function breakCase(seed) {
 }
 export function judgeBreak(c, slot) {
   const ok = slot === c.answer;
-  const flawText = c.flaw === 'remove' ? `${partById(c.part).name} was missing.` : c.flaw === 'move' ? `${partById(c.part).name} was in the wrong place.` : `${partById(c.part).name} should not be on this line.`;
+  const flawText = c.flaw === 'remove' ? `${partById(c.part).name} was missing.` : c.flaw === 'move' ? `${partById(c.part).name} was in the wrong place.` : c.flaw === 'swap' ? `${partById(c.part).name} was doing a job for plain rules.` : `${partById(c.part).name} should not be on this line.`;
   return { ok, answer: c.answer, at: c.at, flaw: flawText, text: c.text, lesson: c.lesson, name: c.name };
 }
 export function finishBreaks(seed, picks) {

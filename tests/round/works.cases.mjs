@@ -21,7 +21,7 @@ export async function run(assert) {
   // data
   ok(new Set(PARTS.map(p => p.id)).size === PARTS.length && PARTS.every(p => p.name && p.short && p.does && ['path', 'side'].includes(p.lane)), 'parts are unique, named and placed on a lane');
   ok(PARTS.every(p => p.short.length <= 6), 'part labels fit a slot (six letters at most)');
-  ok(BRIEFS.length >= 10 && BRIEFS.length <= 13, `ten to thirteen briefs (${BRIEFS.length})`);
+  ok(BRIEFS.length >= 10 && BRIEFS.length <= 14, `ten to fourteen briefs (${BRIEFS.length})`);
   ok(new Set(BRIEFS.map(b => b.id)).size === BRIEFS.length, 'brief ids are unique');
   ok(LEVELS.length >= 3 && LEVELS.every(L => BRIEFS.filter(b => b.level === L.n).length >= 2), 'three or more levels, each with at least two briefs');
   for (let i = 1; i < BRIEFS.length; i++) ok(BRIEFS[i].level >= BRIEFS[i - 1].level, `${BRIEFS[i].id}: briefs run in level order`);
@@ -74,6 +74,24 @@ export async function run(assert) {
   const noQ = without(wSlow, 'queue');
   ok(latencyOf(wf, noQ).ms < latencyOf(wf, wSlow).ms && W('wrenfield', noQ).includes('no-queue'), 'dropping the queue to save time drops calls at the spike');
   ok(/quality/.test(wf.curve.says) && refDesign(wf).side.includes('evals'), 'the latency cut names the quality trade, and the working design keeps evals to show it');
+  // no model at all: the customer asks for an AI agent, but the input is fields and the policy is written down
+  const hp = briefById('harrow'), withLlm = d => ({ path: d.path.map(x => (x === 'rules' ? 'llm' : x)), side: d.side });
+  const P = (path, side = ['audit']) => cleanDesign({ path, side });
+  ok(!hp.ref.path.includes('llm') && hp.ref.path.includes('rules') && BRIEFS.filter(b => b.rules).length === 1, 'one brief is best with no model on the line');
+  ok(simulate(hp, withLlm(ref('harrow')), false).stars === 3, 'before the replay lands, a model on the line holds');
+  ok(W('harrow', withLlm(ref('harrow'))).join() === 'model-for-rules', 'after it, a model making a rule\'s decision is the one weakness');
+  ok(W('harrow', P(['gateway', 'rules', 'llm', 'review', 'tool'])).includes('model-for-rules') && W('harrow', P(['gateway', 'llm', 'rules', 'review', 'tool'])).includes('model-for-rules'), 'a model next to the rules, before the write, still changes decisions');
+  const letter = simulate(hp, P(['gateway', 'rules', 'review', 'tool', 'llm']), true);
+  ok(letter.stars === 3 && letter.extra.join() === 'llm', 'a model after the write decides nothing: it holds, and is listed as not needed');
+  ok(W('harrow', without(ref('harrow'), 'rules')).includes('no-model') && W('harrow', P(['gateway', 'review', 'tool', 'rules'])).includes('no-tool'), 'nothing deciding, or deciding after the write, is caught');
+  ok(W('harrow', P(['rules', 'gateway', 'review', 'tool'])).includes('no-gateway'), 'the gateway has to come before the rules');
+  ok(!reqChips(hp).some(c => /same decision/.test(c)) && reqChips(briefNow(hp, true)).some(c => /same decision/.test(c)), 'the replay shows as a new chip');
+  ok(!/no model|plain code|rules check/i.test([hp.title, hp.what, hp.volume, hp.curve.says].join(' ')), 'the brief doesn\'t give the answer away');
+  for (const b of BRIEFS.filter(x => !x.rules)) {
+    const sw = { path: b.ref.path.map(x => (x === 'llm' ? 'rules' : x)), side: b.ref.side };
+    ok(simulate(b, sw, true).weak.includes('no-model'), `${b.id}: a rules check can't do the model's job here`);
+    if (b.ref.path.length < PATH_N) { const x = simulate(b, { path: ['rules', ...b.ref.path], side: b.ref.side }, true); ok(x.stars === 3 && x.extra.includes('rules'), `${b.id}: an extra rules check breaks nothing and is listed as not needed`); }
+  }
   // order matters on the path
   const swap = (d, a, b2) => ({ path: d.path.map(x => (x === a ? b2 : x === b2 ? a : x)), side: d.side });
   ok(W('fernhill', swap(ref('fernhill'), 'review', 'tool')).includes('no-approval'), 'review after the write does not count');
@@ -126,7 +144,7 @@ export async function run(assert) {
   ok(!levelOpen(2), 'one brief with two stars does not open the next level');
   finishDraft('brightkettle', without(refDesign(briefById('brightkettle')), 'evals'));
   ok(starsOf('brightkettle') === 2 && levelOpen(2) && briefOpen('fernhill') && !levelOpen(3), 'two briefs with two stars or more open the next level');
-  ok(totalStars() === 5 && /5 of 39 stars/.test(worksLine()), `the board counts stars (${worksLine()})`);
+  ok(totalStars() === 5 && /5 of 42 stars/.test(worksLine()), `the board counts stars (${worksLine()})`);
   loadWorks(); ok(starsOf('pinecrest') === 3 && starsOf('brightkettle') === 2, 'stars survive a reload');
   const ps = parseSave(exportText()); ok(ps.ok && ps.data.drills.some(d => d.kind === 'works'), 'the save file keeps Works results');
 
@@ -137,6 +155,8 @@ export async function run(assert) {
   ok(pool.every(c => c.design.path.filter(Boolean).length >= 2), 'every case has at least two parts to choose between (no free answers)');
   let oneOk = true; for (let sd = 1; sd <= 3000; sd++) if (breakCase(sd).some(c => c.design.path.filter(Boolean).length < 2)) { oneOk = false; break; }
   ok(oneOk, 'no seeded round deals a one-part line');
+  const swp = pool.filter(c => c.flaw === 'swap');
+  ok(swp.length === 1 && swp[0].at === 'llm' && /plain rules/.test(judgeBreak(swp[0], swp[0].answer).flaw), 'one case is a model doing a rule\'s job, and it says so');
   ok(new Set(pool.map(c => c.at)).size >= 4, `the part that fails first varies (${[...new Set(pool.map(c => c.at))].join(', ')})`);
   ok(pool.some(c => c.at !== c.part), 'often the part that fails is not the part that was missing');
   const c1 = breakCase(9);
