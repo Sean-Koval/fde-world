@@ -15,7 +15,7 @@ export function look(sel) {
      if (c[3] > 0) stack.push(c); if (c[3] >= .98) break; if (/url\(/.test(s.backgroundImage)) return null; } return stack.reverse().reduce((a, c) => over(c, a), [20, 21, 40, 1]); };
   const out = { dim: [], tiny: [], small: [], wide: [], cut: [], noname: [], typed: [] };
   for (const e of win.querySelectorAll('*')) {
-    if (e.closest('svg') || !shown(e)) continue;
+    if (e.closest('svg, .mv') || !shown(e)) continue; // names painted on a map are set for the map; the same places are in the list beside it
     const r = e.getBoundingClientRect(), s = getComputedStyle(e), own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
     const pans = (() => { for (let n = e.parentElement; n && n !== win; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 1) return true; return false; })();
     if (!pans && (r.right > Math.min(W, box.right) + 2 || r.left < Math.max(0, box.left) - 2)) out.wide.push(say(e));
