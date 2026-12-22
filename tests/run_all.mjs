@@ -27,6 +27,7 @@ const steps = [
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
+  ['the save file carries side games, lessons and outfit', 'node tests/round/sidesave.test.mjs'],
   ['town mood and townspeople lines', 'node tests/round/town.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
