@@ -46,6 +46,9 @@ const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Ma
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
   const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => dressGround(p) });
+  // the sea keeps its depth past the map: the picture's last column and row carried on over the scenery's water
+  const tex = z.textures.get(g.key), y0 = 18 * T, far = (n, x, y, w, h, X, Y, W, H) => { if (!tex.has(n)) tex.add(n, 0, x, y, w, h); z.add.image(X, Y, g.key, n).setOrigin(0, 0).setDisplaySize(W, H).setDepth(-9.6); };
+  far('east', ZW * T - 0.5, y0, 0.5, ZH * T - y0, ZW * T, y0, SKIRT.cols * T, ZH * T - y0); far('south', T, ZH * T - 0.5, ZW * T - T, 0.5, T, ZH * T, ZW * T - T, SKIRT.rows * T); far('corner', ZW * T - 0.5, ZH * T - 0.5, 0.5, 0.5, ZW * T, ZH * T, SKIRT.cols * T, SKIRT.rows * T);
   z.shore = g.shore.filter(([x, y]) => !PIERS.some(p => x >= p.x0 * TP - 2 && x < (p.x1 + 1) * TP + 2 && y >= p.y0 * TP - 8 && y < (p.y1 + 1) * TP + 26));     // no foam over a deck
 }
 // Everything flat that lies on the ground: steps, the slipway, the piers' decks and legs, ladders and tyres on the quay

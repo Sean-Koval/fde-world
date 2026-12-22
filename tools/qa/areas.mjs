@@ -17,7 +17,7 @@ async function shot([area, night]) {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage();
   await page.setViewport({ width: 1280, height: 896 });
   page.on('pageerror', e => console.log(`[${area}] ${e.message}`));
-  await page.evaluateOnNewDocument((season, save) => { try { localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season, weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 59 })); if (save) for (const [k, v] of Object.entries(JSON.parse(save))) localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }, season, save);
+  await page.evaluateOnNewDocument((season, save) => { try { localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season, weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 59 })); if (save) for (const [k, v] of Object.entries(JSON.parse(save))) localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }, season, save);
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
   const [id, sub] = area.split('-');

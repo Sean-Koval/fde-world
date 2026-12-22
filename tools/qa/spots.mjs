@@ -24,7 +24,7 @@ async function open(size) {
   await page.setRequestInterception(true);
   page.on('request', r => (/^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' })));
   page.on('pageerror', e => errors.push(`[${size}] ${e.message}`));
-  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season: 'summer', weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); } catch (e) {} });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season: 'summer', weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); } catch (e) {} });
   const t0 = Date.now();
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });

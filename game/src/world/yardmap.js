@@ -140,6 +140,7 @@ export const OVERLOOK = { x: 11, y: 12 };               // the bench on the knol
 
 export function yardTile(x, y) {
   if (!YARD_TERRAIN.inside(x, y)) return 'grass_dark';
+  if (x === ZW - 1 && YARD_TERRAIN.kind[y][x] === 'face') return 'grass_dark';                  // the edge column repeats past the map (world/skirt.js): woods there, not a strip of wall
   const g = YARD_TERRAIN.ground[y][x]; return g === 'gravel' ? 'sidewalk' : g;                   // the tile sheet has no gravel; side-ground.js paints it
 }
 

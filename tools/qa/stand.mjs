@@ -13,7 +13,7 @@ const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', 
 const jobs = []; for (const s of arg('sizes', 'desk').split(',')) for (const n of arg('night', '0').split(',').map(Number)) jobs.push([s, n]);
 await Promise.all(jobs.map(async ([size, night]) => {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage(); await page.setViewport(SIZES[size]); page.on('pageerror', e => console.log('page error', e.message));
-  await page.evaluateOnNewDocument(season => { try { localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season, weather: 'clear', testing: true })); } catch (e) {} }, season);
+  await page.evaluateOnNewDocument(season => { try { localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season, weather: 'clear', testing: true })); } catch (e) {} }, season);
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
   await page.evaluate((id, n) => { const w = window.__world; w.forceNight = n ? 0.75 : 0; w.forceWeather = 'clear'; w.city.updateDarkness?.(true); w.city.enterZone(window.__zones.find(z => z.id === id), 'north'); }, area, night);
   await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 20000, polling: 100 }); await sleep(900);
