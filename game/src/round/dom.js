@@ -3,6 +3,8 @@
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
+import { icon as uiIcon, glyph, hasIcon } from '../ui/ui.js';
+export { glyph };
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -40,7 +42,10 @@ export async function loadUIArt(root) {
 // Tags on a log line that turned up something new (see discoveries() in core/round-state.js).
 const DISC = { finding: ['new', 'New finding'], 'follow-up': ['new', 'Follow-up'], news: ['news', 'News'] };
 export const discTags = (tags) => (tags || []).map(t => { const [cls, lab] = DISC[t.kind] || DISC.finding; return `<span class="kind ${cls} disc">${lab}${t.topic ? ': ' + esc(t.topic) : ''}</span>`; }).join(' ');
-export const icon = (name, alt = '') => UI.urls[name] ? `<img class="ic" src="${UI.urls[name]}" alt="${esc(alt)}" aria-hidden="${alt ? 'false' : 'true'}">` : '';
+// Menu icons come from the shared set (ui/icons.png); the older names still work. Anything else is a frame of ui.png.
+const OLD = { icon_notes: 'notes', icon_menu: 'gear', icon_brief: 'brief', icon_clock: 'clock', icon_star: 'star', icon_lock: 'lock', icon_check: 'good', icon_sound: 'sound', icon_mute: 'mute' };
+export const icon = (name, opt = '') => { const n = OLD[name] || name, o = typeof opt === 'string' ? { label: opt } : opt || {};
+  return hasIcon(n) ? uiIcon(n, { cls: 'ic', ...o }) : UI.urls[name] ? `<img class="ic" src="${UI.urls[name]}" alt="${esc(o.label || '')}" aria-hidden="${o.label ? 'false' : 'true'}">` : ''; };
 
 // ---------- portraits: ART's people.js if present, else initials ----------
 import { playerSpec } from '../core/profile.js';

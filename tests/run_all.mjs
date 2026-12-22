@@ -44,6 +44,7 @@ const steps = [
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
   ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
+  ['art density: square, even art pixels on every screen, 1x and 2x art side by side', 'node tests/world/density.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['street furniture makes sense: benches face where you stand, racks serve doors and stops, map posts at decision points', 'node tests/world/placement.test.mjs'],
   ['Harbor Park map: lanes, doors, one network, rails, props and the gate to the Docks', 'node tests/world/park.test.mjs'],

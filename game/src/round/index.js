@@ -10,6 +10,7 @@ import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
+import { winBar, holdFocus, twoTap } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
@@ -46,6 +47,9 @@ const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } 
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign, evals: S.scrEvals,
   review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
+// The icon each window carries in its bar.
+const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'plug', yard: 'plug', docks: 'cards', tower: 'trophy' };
+
 let C = null;
 
 export async function initRound({ root } = {}) {
@@ -60,12 +64,12 @@ export async function initRound({ root } = {}) {
   bus.on('round:closed', () => { C.closeSent = true; });
   bus.on('round:rescue', () => C.rescue());
   bus.on('hud:notes', () => C.notebook());
-  bus.on('hud:menu', () => C.menu());
-  bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
+  bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
+  bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
   bus.on('hud:reset', () => C.resetAll());
-  bus.on('hud:learn', p => C.learn(p && p.lesson));
+  bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
   bus.on('hud:tower', (p) => C.tower(p));
-  bus.on('hud:worldmap', () => C.worldMap());
+  bus.on('hud:worldmap', p => { C.fromMenu(p && p.back); C.worldMap(); });
   bus.on('hud:yard', p => C.yardSheet(p));
   bus.on('hud:docks', p => C.docksSheet(p));
   bus.on('hud:works', p => openWorks(C, p || {}));
@@ -464,18 +468,28 @@ function makeController(root) {
       sh.dataset.name = name; document.body.dataset.rdSheet = name;
       if (old) {
         old.className = 'pane'; old.onkeydown = null; old.setAttribute('aria-label', title);
-        $('.top b', old).textContent = title;
+        if (!same) { $('.top', old).outerHTML = C.sheetBar(name, title); C.bindBar(old); } else $('.top b', old).textContent = title;
         $('#shB', old).innerHTML = html;
         if (!same) old.scrollTop = 0;
       } else {
-        sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="top"><b class="pix">${esc(title)}</b><button class="btn ghost sm" id="shX">Close</button></div><div id="shB">${html}</div></div>`;
-        $('#shX', sh).onclick = () => C.closeSheet();
+        sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}">${C.sheetBar(name, title)}<div id="shB">${html}</div></div>`;
+        C.bindBar($('.pane', sh)); C.freeFocus = holdFocus(sh, { while: () => !dockedNotebook() && !C.overlayEl });
       }
       C.sheet = name; document.body.classList.add('rd-sheet-open');
       bind && bind($('.pane', sh));
       if (!sh.dataset.f) { sh.dataset.f = 1; try { $('#shX', sh).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     },
+    // The window bar: the sheet's icon and name, Back when it was opened from the game menu, and Close, always top right.
+    sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
+    bindBar(pane) {
+      $('#shX', pane).onclick = () => { sfx('click'); C.closeSheet(); };
+      const b = $('[data-ui-back]', pane); if (b) b.onclick = () => { sfx('click'); C.closeSheet(); bus.emit('hud:gamemenu', {}); };
+    },
+    // from: opened by the game menu, so the bar offers one step back to it.
+    fromMenu(on) { C.sheetBack = !!on; },
     closeSheet(silent) {
+      if (C.freeFocus) { const f = C.freeFocus; C.freeFocus = null; setTimeout(f, 0); }
+      C.sheetBack = false;
       const sh = $('.rd-sheet', C.root); if (sh) sh.remove();
       const fl = $('.rd-float', C.root); if (fl && !$('.rd-pill', fl)) fl.remove();
       const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;

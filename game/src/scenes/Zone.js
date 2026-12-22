@@ -8,6 +8,7 @@
 // data { id, room: 'inside' }, a baked room in place of the zone's map.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
+import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
@@ -182,17 +183,15 @@ export class ZoneScene extends Phaser.Scene {
     // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
     // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
     // sorted by their feet, those above the map sat under the ground, unseen).
-    const w = cw * T, h = ch * T, [c, ctx] = makeCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
+    const w = cw * T, h = ch * T, [c, ctx] = artCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
       if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y); continue; }
       const fr = this.textures.getFrame(f.key, f.frame);
-      ctx.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight,
-        Math.round(t.x - ox * fr.width + SKIRT.cols * T), Math.round(t.y - oy * fr.height + SKIRT.rows * T), fr.cutWidth, fr.cutHeight);
+      drawFrame(ctx, fr, t.x - ox * fr.width + SKIRT.cols * T, t.y - oy * fr.height + SKIRT.rows * T, c.density);
     }
-    if (this.textures.exists(forest)) this.textures.remove(forest); // the season may have changed since the last visit
-    this.textures.addCanvas(forest, c);
+    addArt(this.textures, forest, c); // drawn again each visit: the season may have changed since the last one
     this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
@@ -321,7 +320,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildCamera() {
     const cam = this.cameras.main;
-    cam.setRoundPixels(true);
+    crispCamera(cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
@@ -337,7 +336,7 @@ export class ZoneScene extends Phaser.Scene {
     // A business room (fit) zooms in, in whole steps, until it fills as much of a big screen as fits.
     // A layout with its own zoom (the Docks: a tall map that has to fit a short window) picks it from the city's.
     const city = chooseZoom(width, height, 'city');
-    let zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : city;
+    let zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6 * Math.ceil(world.px), Math.floor(Math.min(width / ww, height / wh) / 2) * 2)) : city;
     if (this.skirt) zoom = skirtZoom(width, height, zoom, this.W, this.H);   // never a view bigger than map + skirt
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
@@ -369,7 +368,7 @@ export class ZoneScene extends Phaser.Scene {
     this.input.on('pointerup', (p) => {
       if (!this.down || world.paused || world.mode !== 'zone') { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
-      if (moved < 12 && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
+      if (moved < 12 * world.px && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
       this.down = null;
     });
   }
