@@ -1,5 +1,5 @@
 // Round UI play-throughs in the built page (a private build of game/ in the temp dir, via file://), driven through the DOM.
-//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e,f]
+//   node tests/round/play.mjs [--no-build] [--only=a,b,c,d,e,f] [--slice=1/3]   (slice: that third of the companies in part c)
 // a: scripted strong and weak rounds for Larchmont (fs-onboard-01) and Meridian (ins-claims-00):
 //    strong must reach Hire or better, weak Lean no or worse.
 // b: Claude mode with a mocked window.claude.use('sample'): referee (quick), actor (default), Sam (default) and
@@ -16,7 +16,7 @@ import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import { lockProblem, stampCards, passEvals, sendNote, meet } from './steps-ui.mjs';
 import { execSync } from 'node:child_process';
-import { mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
@@ -24,7 +24,9 @@ import os from 'node:os';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(ROOT, 'tests/out');
 // Own build directory, so a build by another owner (game/dist) can't race with this test.
-const DIST_DIR = path.join(os.tmpdir(), 'fde-round-dist');
+// (one directory per run, so the parts can run side by side; removed at the end)
+const DIST_DIR = path.join(os.tmpdir(), process.argv.includes('--no-build') ? 'fde-round-dist' : `fde-round-dist-${process.pid}`);
+process.on('exit', () => { if (!process.argv.includes('--no-build')) rmSync(DIST_DIR, { recursive: true, force: true }); });
 const DIST = path.join(DIST_DIR, 'index.html');
 mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
@@ -33,6 +35,7 @@ if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const SITE = await serveFile(DIST);
 const URL = SITE.url;
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '--only=a,b,c,d,e,f').slice(7).split(',');
+const [SLICE, SLICES] = (process.argv.find(a => a.startsWith('--slice=')) || '--slice=1/1').slice(8).split('/').map(Number);
 const DATA = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8'));
 const RANK = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
 
@@ -456,7 +459,7 @@ try {
 
   /* ---------------- c ---------------- */
   if (ONLY.includes('c')) {
-    const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id));
+    const others = DATA.scenarios.filter(s => !['fs-onboard-01', 'ins-claims-00'].includes(s.id)).filter((s, i) => i % SLICES === SLICE - 1);
     const page = await openPage(browser, { label: 'c-smoke', settings: { mode: 'scripted', fast: true, testing: true, practiceAll: true } });
     for (const sc of others) {
       for (const kind of ['strong', 'weak']) {
