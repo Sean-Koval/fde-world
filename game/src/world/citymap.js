@@ -31,6 +31,7 @@ import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 import { cityWalk, railEnds, RAILS } from './edges.js';
 import { BLD } from './bld3d-meta.js';
+import { STOP_META } from './tram-meta.js';
 
 export const W = 72, H = 55, T = 16;
 export const ROAD_ROWS = [13, 32, 49];
@@ -654,8 +655,7 @@ export const PROP_META = {
   kiosk: { w: 36, h: 42, a: [0.5, 0.9048], c: [2, 28, 32, 10] },
   planter: { w: 20, h: 18, a: [0.5, 0.9444], c: [1, 9, 18, 7] },
   // world extras drawn in code (placeholder-art.js); no art frames yet
-  tram_stop: { w: 44, h: 36, a: [0.5, 0.9444], c: [3, 27, 38, 6] },
-  tram_stop_v: { w: 20, h: 54, a: [0.5, 0.9630], c: [6, 22, 8, 26] },
+  tram_stop: STOP_META.tram_stop, tram_stop_v: STOP_META.tram_stop_v, // drawn with the tram (tools/art/vol/tram.py)
   cafe_table: { w: 24, h: 16, a: [0.5, 0.9375], c: [3, 9, 18, 5] },
   bench_v: { w: 12, h: 32, a: [0.5, 0.9688], c: [2, 4, 8, 26] },
   // the city design pass (docs/CITY_DESIGN.md): benches in all four facings (`bench` faces south), bike racks with

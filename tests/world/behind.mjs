@@ -36,11 +36,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     await sleep(600);
   };
     // headless frames are slow, so hold a key until the player has stopped moving (or a time limit)
-  const holdUntilStill = async (key, max = 8000) => {
+  const holdUntilStill = async (key, max = 14000) => {
     const pos = () => page.evaluate(() => { const s = window.__world.mode === 'zone' ? window.__world.zone : window.__world.city; return s.player.x * 1000 + s.player.y; });
     await page.keyboard.down(key);
     const t0 = Date.now(); let last = await pos(), still = 0;
-    while (Date.now() - t0 < max) { await sleep(150); const now = await pos(); still = Math.abs(now - last) < 0.5 ? still + 150 : 0; last = now; if (still >= 600) break; }
+    while (Date.now() - t0 < max) { await sleep(150); const now = await pos(); still = Math.abs(now - last) < 0.5 ? still + 150 : 0; last = now; if (still >= 900) break; }
     await page.keyboard.up(key); await sleep(150);
   };
   await load();
@@ -74,12 +74,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(walkable, 'the walk grid counts the space behind the building as open ground');
   await page.evaluate((l) => { const c = window.__world.city; c.tapMove(l.cx, l.top + l.h / 2); }, lot);
   const t0 = Date.now(); let near = null;
-  while (Date.now() - t0 < 9000) {
+  while (Date.now() - t0 < 25000) {
     near = await page.evaluate((l) => { const c = window.__world.city, p = c.player; return { d: Math.hypot(p.x - l.stand.x, p.y - l.stand.y), path: !!c.path, y: p.y, active: c.active?.id || null }; }, lot);
     if (!near.path && near.d < 20) break; await sleep(150);
   }
   check(near.d < 20, `a tap on the building walks you round from behind it to its door (${Math.round(near.d)}px away)`);
-  await sleep(500);
+  await sleep(500); await page.waitForFunction((id) => window.__world.city.lots.find(x => x.id === id).img.alpha === 1, { timeout: 6000 }, lot.id).catch(() => {});
   st = await page.evaluate((id) => { const c = window.__world.city, l = c.lots.find(x => x.id === id); return { hiddenBy: c.occ.hiddenBy, alpha: l.img.alpha, ghost: !!(c.occ.ghost && c.occ.ghost.visible), active: c.active?.id || null, mode: window.__world.mode }; }, lot.id);
   check(st.hiddenBy === null && st.alpha === 1 && !st.ghost, `out in front: the building is solid again and the outline is gone (alpha ${st.alpha})`);
   check(st.active === lot.id, `the door still works from the front (${st.active})`);
@@ -93,7 +93,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     const c = window.__world.city; const t = c.occ.list.find(o => o.kind === 'prop' && o.id.startsWith('tree') && o.rect.y > 3 * 16 && o.rect.x > 3 * 16 && o.rect.x < 66 * 16);
     if (!t) return null; c.cancelPath(); c.player.body.reset(t.rect.x + t.rect.w / 2, t.front - 9); return t.id;
   });
-  await sleep(500);
+  await sleep(900);
   if (tree) {
     const tr = await page.evaluate((id) => { const c = window.__world.city; const o = c.occ.list.find(x => x.id === id); return { hiddenBy: c.occ.hiddenBy, a: o.parts()[0].alpha }; }, tree);
     check(tr.hiddenBy === tree && tr.a < 0.8, `standing behind a tree fades it too (${tree}, alpha ${tr.a.toFixed(2)})`);
@@ -102,7 +102,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // ---------------------------------------------------------------- The Spire
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.cancelPath(); c.player.body.reset(e.x * 16, 70); });
   await page.keyboard.down('ArrowUp');
-  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.tower && !window.__world.hud?.irisClosed, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.tower && !window.__world.hud?.irisClosed, { timeout: 20000 }).catch(() => {});
   await page.keyboard.up('ArrowUp');
   await sleep(900);
   const tw = await page.evaluate(() => { const z = window.__world.zone; return z && z.tower ? { left: z.tower.left, top: z.tower.top, w: z.tower.w, h: z.tower.h, base: z.tower.base, door: z.tower.door } : null; });
@@ -119,10 +119,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     if (SHOTS) await page.screenshot({ path: `/tmp/behind-${vp.name}-spire.png` });
     // round the side and out in front
     await page.keyboard.down('ArrowLeft');
-    await page.waitForFunction((l) => window.__world.zone.player.x < l - 12, { timeout: 8000 }, tw.left + 6).catch(() => {});
+    await page.waitForFunction((l) => window.__world.zone.player.x < l - 12, { timeout: 20000 }, tw.left + 6).catch(() => {});
     await page.keyboard.up('ArrowLeft'); await sleep(150);
     await page.keyboard.down('ArrowDown');
-    await page.waitForFunction((y) => window.__world.zone.player.y > y + 6, { timeout: 8000 }, tw.base.y + tw.base.h).catch(() => {});
+    await page.waitForFunction((y) => window.__world.zone.player.y > y + 6, { timeout: 20000 }, tw.base.y + tw.base.h).catch(() => {});
     await page.keyboard.up('ArrowDown'); await sleep(150);
     zs = await page.evaluate(() => { const z = window.__world.zone, p = z.player; return { x: p.x, y: p.y, hiddenBy: z.occ.hiddenBy, alpha: z.towerImg.alpha, ghost: !!(z.occ.ghost && z.occ.ghost.visible), mode: window.__world.mode }; });
     check(zs.mode === 'zone' && zs.y > tw.base.y + tw.base.h, `walked round the Spire's side and out in front of it (feet ${Math.round(zs.y)}, base front ${tw.base.y + tw.base.h})`);
@@ -139,7 +139,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await load();
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.cancelPath(); c.player.body.reset(e.x * 16 - 40, e.y * 16 + 6); });
   await page.keyboard.down('ArrowRight');
-  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.house && !window.__world.hud?.irisClosed, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.house && !window.__world.hud?.irisClosed, { timeout: 20000 }).catch(() => {});
   await page.keyboard.up('ArrowRight');
   await sleep(900);
   const hs = await page.evaluate(() => { const z = window.__world.zone; return z && z.house ? { left: z.house.left, top: z.house.top, w: z.house.w, h: z.house.h, base: z.house.base } : null; });

@@ -7,6 +7,7 @@ import { worn as wornItems, wornKey } from '../core/cosmetics.js';
 import { dressSheet, wornSpec } from '../art/cosmetics.js';
 import { initSeasons } from './seasons.js';
 import { queueBuildings, registerBuildings } from './bld3d.js';
+import { tramProps } from './tram.js';
 import { setDensity } from './density.js';
 import { detailSheet, medalTier } from '../art/tailor.js';
 import { earnedIds } from '../core/career.js';
@@ -120,6 +121,7 @@ export function buildTextures(scene) {
       A.usingArt[kind] = n > 0;
     }
   }
+  Object.assign(A.frames.props = A.frames.props || {}, tramProps(scene)); // the tram stops' shelters, drawn with the tram
   registerBuildings(scene); // the 3D buildings (tools/art/vol) take the place of any flat drawing of the same name
   // glow + particles + misc textures (world-owned, always generated)
   makeFxTextures(scene);

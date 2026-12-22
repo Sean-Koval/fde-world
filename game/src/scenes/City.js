@@ -460,7 +460,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
-    this.streetProps = [];
+    this.streetProps = []; this.stopLit = []; this.stopSnow = [];
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -483,6 +483,11 @@ export class CityScene extends Phaser.Scene {
       if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
       let parts = [obj];
+      for (const o of m.over || []) { // a tram stop's lit panes and its snow lie over it
+        const im = this.add.image(left + o.x, top + o.y, f.key, o.frame).setOrigin(0, 0);
+        if (o.kind === 'lit') { im.setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0); this.stopLit.push(im); }
+        else { im.setDepth(p.y + 0.1).setVisible(false); this.stopSnow.push(im); parts.push(im); }
+      }
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
@@ -683,6 +688,7 @@ export class CityScene extends Phaser.Scene {
     }
     const wx = currentWeather(season);
     for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');
+    for (const p of this.stopSnow) p.setVisible(season === 'winter');
     this.season = season; this.weather = wx;
     this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
     world.season = season; world.weatherNow = wx.kind + (wx.heavy ? ' heavy' : '');
@@ -1190,6 +1196,7 @@ export class CityScene extends Phaser.Scene {
     this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
     for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
+    for (const p of this.stopLit) p.setAlpha(lit);
     this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
