@@ -10,8 +10,8 @@ export const blocked = (solids, x, y) => solids.some(s => hit(s, x, y));
 export function slide(solids, x, y, dx, dy) {
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 2)), sx = dx / n, sy = dy / n; let bx = false, by = false;
   for (let i = 0; i < n; i++) {
-    if (sx) { if (!blocked(solids, x + sx, y)) x += sx; else { bx = true; if (!dy) { const k = nudge(solids, x + sx, y, 'y'); if (k) y += k * Math.min(1, Math.abs(sx)); } } }
-    if (sy) { if (!blocked(solids, x, y + sy)) y += sy; else { by = true; if (!dx) { const k = nudge(solids, x, y + sy, 'x'); if (k) x += k * Math.min(1, Math.abs(sy)); } } }
+    if (sx) { if (!blocked(solids, x + sx, y)) x += sx; else { bx = true; if (!dy) { const k = nudge(solids, x + sx, y, 'y'), t = y + k * Math.min(1, Math.abs(sx)); if (k && !blocked(solids, x, t)) y = t; } } }
+    if (sy) { if (!blocked(solids, x, y + sy)) y += sy; else { by = true; if (!dx) { const k = nudge(solids, x, y + sy, 'x'), t = x + k * Math.min(1, Math.abs(sy)); if (k && !blocked(solids, t, y)) x = t; } } }
   }
   return { x, y, bx, by };
 }

@@ -11,7 +11,7 @@ import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, revealChec
 import { freshOrder, isOrder } from '../core/shuffle.js';
 import { coachFor, GUIDE_SID } from '../core/coach.js';
 import { kindOf } from '../core/drills.js';
-import { $, $$, sfx, fx } from './dom.js';
+import { $, $$, sfx, fx, offerCard } from './dom.js';
 import { startDrill } from './career.js';
 
 const guideCo = () => getScenario(GUIDE_SID);
@@ -141,8 +141,8 @@ export function offerGuide(C) {
   setGuide('offered');
   if (SET.look === 'calm') return true; // the calm list shows its own card
   const host = document.createElement('div'); host.className = 'rd rd-float';
-  host.innerHTML = `<div class="rd-pill frame rd-guide-pill" role="dialog" aria-label="A guided first round"><span><b>New here?</b> Sam, a senior FDE, can walk you through your first engagement step by step. Or explore the city and visit the Learning Center any time.</span>
-    <span class="row"><button class="btn sm" data-a="go">Walk me through it</button><button class="btn ghost sm" data-a="x">I'll explore</button></span></div>`;
+  host.innerHTML = offerCard({ img: C.portrait('teammate', 'happy'), cls: 'rd-guide-pill', label: 'A guided first round', title: 'New here?', yes: 'Walk me through it', no: "I'll explore",
+    text: 'Sam, a senior FDE, can walk you through your first engagement step by step.' });
   C.root.appendChild(host);
   $('[data-a="go"]', host).onclick = () => { host.remove(); startGuided(C); };
   $('[data-a="x"]', host).onclick = () => { host.remove(); setGuide('skipped'); C.toast('The Learning Center is on the plaza, and in the menu.'); };

@@ -10,7 +10,7 @@ import { DIMS, BANDS } from '../core/scoring.js';
 import { DRILL_KINDS, kindOf, makeDrill, freshSeed, gradeAnswer } from '../core/drills.js';
 import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills } from '../core/career.js';
-import { $, $$, sfx, fx, icon, glyph, whenToastsDone } from './dom.js';
+import { $, $$, sfx, fx, icon, glyph, offerCard, whenToastsDone } from './dom.js';
 import { profileHTML, bindProfile, teamHTML, bindTeam, lookPortrait } from './team.js';
 import { onTeam, syncSoon } from '../core/team.js';
 import { hasProfile, PROFILE, DEFAULT_LOOK } from '../core/profile.js';
@@ -347,7 +347,7 @@ export function offerDrill(C) {
   const k = suggestDrill();
   const old = $('.cr-offer', C.root); if (old) old.closest('.rd-float')?.remove();
   const pill = document.createElement('div'); pill.className = 'rd rd-float';
-  pill.innerHTML = `<div class="rd-pill frame cr-offer" role="status"><span>Five-minute drill while it's fresh: <b>${esc(k.label)}</b></span><span class="row"><button class="btn sm" data-a="go">Start</button><button class="btn ghost sm" data-a="x">Later</button></span></div>`;
+  pill.innerHTML = offerCard({ ic: DRILL_ICON[k.id] || 'cards', cls: 'cr-offer', title: `Five-minute drill: ${esc(k.label)}`, text: "Try it while it's fresh.", yes: 'Start' });
   C.root.appendChild(pill);
   $('[data-a="go"]', pill).onclick = () => { pill.remove(); startDrill(C, k.id); };
   $('[data-a="x"]', pill).onclick = () => pill.remove();

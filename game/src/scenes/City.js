@@ -1062,11 +1062,10 @@ export class CityScene extends Phaser.Scene {
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
-    const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
-    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')} · tier ${c.tier} ${stars}`, cls: 'done' };
-    if (c.weekly) return { title: c.company, status: `This week's engagement · tier ${c.tier} ${stars}`, cls: 'ok' };
-    return { title: c.company, status: `Open · tier ${c.tier} ${stars}`, cls: 'ok' };
+    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
+    return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }
   interact() {
     if (this.state !== 'city' || !this.active) return;

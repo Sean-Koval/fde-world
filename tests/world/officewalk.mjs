@@ -1,7 +1,7 @@
 // Walking a company: you come in at the front door, walk up to people and things, and every panel closes with Escape, a
 // tap outside and its cross. Staff talks are numbered. Walls and furniture hold. People who walk in or out end where they
 // belong. You can step out at any point and come back to the same spot with everything kept.
-//   node tests/world/officewalk.mjs [--no-build] [--dist=DIR] [--only=id,id]
+//   node tests/world/officewalk.mjs [--no-build] [--dist=DIR] [--only=id,id] [--part=1/3]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -17,7 +17,8 @@ if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let failed = false; const errors = [];
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const FLOORS = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/floors.json'), 'utf8')), ids = arg('only', '') ? arg('only', '').split(',') : Object.keys(FLOORS);
+const FLOORS = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/floors.json'), 'utf8')), PLANS = path.join(ROOT, 'game/src/floors/plans'), all = readdirSync(PLANS).map(f => (readFileSync(path.join(PLANS, f), 'utf8').match(/id: '([a-z]+-[a-z]+-\d+)'/) || [])[1]).filter(Boolean).sort();
+const [pk, pn] = arg('part', '1/1').split('/').map(Number), ids = arg('only', '') ? arg('only', '').split(',') : all.filter((_, i) => i % pn === pk - 1);
 
 const site = await serveFile(DIST), browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage(); await page.setViewport({ width: 900, height: 640 });
@@ -45,7 +46,7 @@ for (const id of ids) {
     s = await state(); check(s.seen === 1, `${id}: seen once, kept once`);
   }
   // a numbered talk: on, back, on to the end, and out
-  const st = (FLOORS[id].staff || []).find(p => p.lines.length > 1 && T.some(t => t.id === p.id)); if (st) {
+  const st = ((FLOORS[id] || {}).staff || []).find(p => p.lines.length > 1 && T.some(t => t.id === p.id)); if (st) {
     await put('staff', st.id); await until(i => window.__world.office.near?.id === i, 1500, st.id); await page.keyboard.press('e'); const n = st.lines.length; await until(() => document.querySelector('.sp-bubble.script'), 1500); const a = (await state()).talk; await page.keyboard.press('e'); const b = (await state()).talk; await page.keyboard.press('Backspace'); const c = (await state()).talk; for (let i = 1; i < n; i++) await page.keyboard.press('e'); const d = await state(), done = await ev(() => document.querySelector('.sp-bubble.script .go').textContent); await page.keyboard.press('e'); await sleep(80); const e = await state();
     check(a === `1 of ${n}` && b === `2 of ${n}` && c === a && d.talk === `${n} of ${n}` && /^Done/.test(done) && e.talk === null, `${id}: ${st.name}'s lines are numbered (${a}, ${b}, back, ${d.talk}, ${done}) and end`);
     for (const [k, how] of [['Escape', () => page.keyboard.press('Escape')], ['the cross', () => ev(() => document.querySelector('.sp-x').click())], ['a tap elsewhere', () => page.mouse.click(700, 400)], ['walking off', () => ev(() => { const o = window.__world.office, d = o.f.door.inside; o.px = d.x; o.py = d.y; })]]) { await put('staff', st.id); await until(i => window.__world.office.near?.id === i, 1500, st.id); await sleep(260); await page.keyboard.press('e'); const up = await until(() => document.querySelector('.sp-bubble.script'), 1500); await sleep(30); await how(); const gone = await until(() => !document.querySelector('.sp-bubble.script:not(.out)'), 1500); check(up && gone && !(await state()).sheet, `${id}: a staff talk closes with ${k}`); }

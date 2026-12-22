@@ -22,14 +22,15 @@ export function pageList(C) {
   const list = listCompanies();
   const saved = C.savedRound();
   const byTier = [1, 2, 3, 4, 5].map(t => [t, list.filter(c => c.tier === t)]).filter(([, l]) => l.length);
+  const st = c => c.unlocked ? (c.verdict ? `<span class="cr-v ${/hire/i.test(c.verdict) && !/lean/i.test(c.verdict) ? 'g1' : /lean hire/i.test(c.verdict) ? 'm' : 'b'}">${esc(c.verdict)}</span>` : 'Open') : `${icon('lock')} Locked`;
   C.main.innerHTML = `<div class="wrap"><div class="hero"><h1>Forward Deployed</h1><p class="mute">Tier ${PRO.tier}, ${TIERS[PRO.tier - 1]}. Pick a company to start an engagement.</p>
-    <div class="row"><button class="btn ghost sm" id="goProg">${icon('icon_star')} Career</button><button class="btn ghost sm" id="goDrill">5-minute drill</button><button class="btn ghost sm" id="goLearn">Learning Center</button><button class="btn ghost sm" id="goTeam">Team board</button><button class="btn ghost sm" id="goMenu">${icon('icon_menu')} Menu</button></div></div>
+    <div class="row"><button class="btn ghost sm" id="goProg">${icon('brief')} Career</button><button class="btn ghost sm" id="goDrill">${icon('cards')} 5-minute drill</button><button class="btn ghost sm" id="goLearn">${icon('cap')} Learning Center</button><button class="btn ghost sm" id="goTeam">${icon('team_board')} Team board</button><button class="btn ghost sm" id="goMenu">${icon('gear')} Menu</button></div></div>
     ${saved ? '' : calmGuideHTML()}
     ${saved ? `<div class="frame resume"><div class="tag">Round in progress</div><p style="margin:4px 0 8px"><b>${esc(saved.sc.company)}</b>, ${esc(saved.R.scr)} phase.</p><div class="row"><button class="btn" id="resume">Resume</button><button class="btn ghost" id="drop">Leave it</button></div></div>` : ''}
-    ${byTier.map(([t, l]) => `<h2>Tier ${t} · ${TIERS[t - 1]}</h2><div class="co-list" role="list">${l.map(c => `<button role="listitem" class="co-item${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''}" data-id="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', best verdict ' + esc(c.verdict) : ''}">
-      <span class="tier">T${c.tier}</span><span><span class="nm">${esc(c.company)}</span><br><span class="sub">${esc(c.title.replace(c.company + ', ', ''))} · ${esc(c.vertical)}${placeOf(c) === 'park' ? ' · Harbor Park' : ''}${getScenario(c.id)?.quality === 'auto' ? ' · best with Claude' : ''}</span></span>
-      <span class="st">${c.weekly ? `${icon('icon_star')} This week<br>` : ''}${c.unlocked ? (c.verdict ? esc(c.verdict) : 'Open') : `${icon('icon_lock')} Locked`}</span></button>`).join('')}</div>`).join('')}
-    <p class="foot">Companies, people and numbers are made up. Plain list look: no animation, no canvas. Switch to the pixel city in the menu.</p></div>`;
+    ${byTier.map(([t, l]) => `<h2>Tier ${t}, ${TIERS[t - 1]}</h2><div class="co-list" role="list">${l.map(c => `<button role="listitem" class="co-item${c.unlocked ? '' : ' locked'}${c.weekly ? ' weekly' : ''}" data-id="${c.id}" aria-label="${esc(c.company)}, tier ${c.tier}${c.unlocked ? '' : ', locked'}${c.verdict ? ', best verdict ' + esc(c.verdict) : ''}">
+      <span class="tier">${c.tier}</span><span><span class="nm">${esc(c.company)}</span><br><span class="sub">${[esc(c.title.replace(c.company + ', ', '').replace(/^./, x => x.toUpperCase())), esc(c.vertical), placeOf(c) === 'park' ? 'Harbor Park' : '', getScenario(c.id)?.quality === 'auto' ? 'best with Claude' : ''].filter(Boolean).join(', ')}</span></span>
+      <span class="st">${c.weekly ? `<span class="wk">${icon('flag')} This week</span>` : ''}${st(c)}</span></button>`).join('')}</div>`).join('')}
+    <p class="foot">Companies, people and numbers are made up. This is the plain list: no animation. The pixel city is in the menu, under Look.</p></div>`;
   $$('.co-item', C.main).forEach(b => b.onclick = () => { sfx('door'); C.enter(b.dataset.id); });
   $('#goProg', C.main).onclick = () => C.progress();
   $('#goDrill', C.main).onclick = () => C.career('drills');

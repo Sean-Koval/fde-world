@@ -420,7 +420,7 @@ function readNote(z, id) {
   if (!fresh) return;
   o.found = true; z.tweens.killTweensOf(o.spark); o.spark.setVisible(false); o.img.setAlpha(0.55);
   const got = notesFound(n).length;
-  world.hud?.toast?.(got >= 2 ? `Both notes found on floor ${n}. ${starText(n)}` : `Note found (1 of 2). ${masterOf(n).name} will see it next to the questions.`, 3200);
+  world.hud?.toast?.(got >= 2 ? `Both notes found on floor ${n}. That's ${starText(n)}.` : `Note found (1 of 2). ${masterOf(n).name} will see it next to the questions.`, 3200);
 }
 
 function masterSay(z, text) {
@@ -521,7 +521,7 @@ export const SPIRE_FLOOR_LAYOUT = {
       const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of ${rulesOf(n).count}` : ''}. Ask again for practice.`
           : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} right to open the stairs.`;
-      return { title: `${m.name}, ${m.title}`, status: `${starText(n)} ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
+      return { title: `${m.name}, ${m.title}`, status: `${starText(n)}. ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     }
     if (spot.kind === 'piece') {
       const pc = z.piece.pc;
