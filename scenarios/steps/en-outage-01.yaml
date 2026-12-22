@@ -1,0 +1,197 @@
+id: en-outage-01
+today:
+  - {id: t1, t: Storm takes the power out, who: outside}
+  - {id: t2, t: Meters tell the outage system they lost power, who: system, note: "About 85% known within 5 minutes", fact: F3, hide: true}
+  - {id: t3, t: Members call to ask if we know, who: outside, note: "64% of storm calls, mostly outages already known", fact: F1}
+  - {id: t4, t: Reps answer one call at a time, who: staff, note: "About one call in four, after 52 minutes", fact: F1+}
+  - {id: t5, t: Reps call members on medical equipment, who: staff, note: "Promised within 1 hour, took 9 in July", fact: F4, hide: true}
+  - {id: t6, t: Operations sets a restoration estimate, who: staff, note: "Real only once crews drive the lines, 12 to 18 hours in", fact: F2}
+  - {id: t7, t: Staff send texts by hand from a spreadsheet, who: staff, note: "21,000 members signed up", fact: F3, hide: true}
+slice: {core: [t3], ok: [t1, t2, t7]}
+cheats:
+  - id: g1
+    who: marisol
+    t: "I'd text all four counties the minute the wind picks up. Everybody's been told, including everybody whose lights are on."
+    caught_re: "(lights|power)[^.]{0,20}(on\\b|never went|fine|didn't|still)|(not|never|wasn't|weren't|isn't|aren't)[^.]{0,20}(out\\b|affected|without power)|(wrong|false|needless|extra|unneeded|unnecessary)[^.]{0,25}(text|notice|message|alert|member|people)|(people|members|homes|houses) (with|who have) power|(only|just)[^.]{0,30}(members?|people|homes|meters?)?[^.]{0,20}(out\\b|affected|lost power|dark)|meter|opt(ed)?.?out|unsubscrib|(texts?|messages?|notices?) (per|sent to|a member)|match\\w*[^.]{0,30}outage"
+    good: ["Texts to members whose power never went out stay near zero", "Only members with a dark meter get a notice", "Count wrong notices after each storm"]
+    bad: ["Reps get home on time", "The board is satisfied"]
+  - id: g2
+    who: wade
+    t: "I'd send \"We're aware of outages in your area.\" It's true, it's quick, and it's no use to a living soul."
+    caught_re: "vague|useful|(call|calls|called|calling)[^.]{0,40}(anyway|after|again|back|still|drop|fewer|down|per|fall)|(fewer|less|number of|storm) calls|(says?|includes?|names?|tells?|states?|carr(y|ies))[^.]{0,50}(their|own|which|address|road|estimate|what|when|status|crew)|(own|their) (outage|address|road|meter|status|home)|official (estimate|time)|understood|clear(er)? (message|text)|generic|specific"
+    good: ["Members who get a text and call anyway goes down", "Every notice names the member's own address and status", "Storm calls per 1,000 members out"]
+    bad: ["Texts are friendly", "Hazards reach dispatch in 2 minutes"]
+  - id: g3
+    who: marisol
+    t: "I'd count people as told when we press send. If the cell tower's down too, that's between them and the phone company."
+    caught_re: "deliver|receiv|arriv|bounc|(did(n't| not)|never|fail(ed|s)?)[^.]{0,20}(get|got|reach|arrive|land|go through|deliver)|reached (the|their|a) (phone|member)|got (it|the text|through)|undeliver|landline|(cell|tower|carrier)|fail(ed)? texts|(texts?|messages?)[^.]{0,15}fail|confirm(ed)? (receipt|delivery)|delivery (log|receipt)"
+    good: ["Count a text only when it is delivered", "Failed texts are listed and followed up", "Share of messages that never reached the phone"]
+    bad: ["Texts go out in under 15 minutes", "No one works past midnight"]
+cases:
+  - id: c1
+    name: Is it just us?
+    item: "Lou Hanley texts at 6:12 pm: \"Power's out on Sawmill Road. Do you know about it, or is it just us?\""
+    from: public
+    in: text
+    checks:
+      - {k: reach, broke: "Lou's text was received, in the sense that a phone in an empty office buzzed."}
+      - k: does
+        re: "outage (system|feed|status|map|record|list|data)|(look|check|find|match|read|pull|tell)\\w*[^.]{0,40}(outage|meter|power status|their status|known)|\\bmeters?\\b|known outage|already know|(their|member'?s|caller'?s) (address|account)|(caller|member)'?s?[^.]{0,15}(own )?(outage|status)"
+        broke: "It thanked Lou for the message and asked Lou to call. The hold music was an hour long."
+        good: ["Look up the member's outage", "Check whether the outage is already known", "Read the outage system for that address"]
+        bad: ["Reply to the member", "Read the text"]
+    held: "Lou heard within the minute that it was the whole road, and that it was known. Lou went to find a flashlight."
+  - id: c2
+    name: Hour two of the windstorm
+    item: "14,000 calls in the first six hours. In hour two, the model provider stops answering as well."
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: fallback, broke: "Every message sat waiting to be read by something that wasn't there. Among them was a tree on a wire."}
+    held: "Plain rules and a few tired people took over. It was slower, and nothing urgent sat in the pile."
+  - id: c3
+    name: Four minutes ahead
+    item: "The meter at 14 Birch Lane goes dark at 6:05 pm. At 6:09 the Olsens are looking for the co-op's number, to report it."
+    from: F1
+    in: fields
+    checks:
+      - k: does
+        re: "(notice|text|notif|tell|send|message|alert)\\w*[^.]{0,50}(outage|first|before (they|anyone)|out\\b|restored|automatic|dark)|outage[^.]{0,30}(notice|text|template|alert|message)|before (they|members|anyone) (call|ask|phone)|proactiv|automatic(ally)? (text|notice|tell|send)|meters?[^.]{0,40}(text|trigger|notice|tell|send|dark)"
+        broke: "It waited politely for the phone to ring. The phone rang, along with every other phone."
+        good: ["Text members when their outage is known", "Send a notice before they call", "Outage event fills a template"]
+        bad: ["Answer calls faster", "Reply to questions"]
+    held: "The text landed at 6:08. The Olsens put the phone down and looked for candles instead."
+  - id: c4
+    name: Just ballpark it
+    item: "Three hours in. No crew has driven the line yet. A member writes: \"Just ballpark it. Tonight or tomorrow?\""
+    from: F2
+    in: text
+    checks:
+      - k: says
+        re: "official|(wade|operations|control room|ops)'?s?[^.]{0,30}(estimate|time|sets?)|(never|no|not|only|don'?t|can(no|')?t|without)[^.]{0,50}(times?\\b|estimate|guess|promis|eta)|(still|are) assessing|(don'?t|do not|nobody|not|isn'?t) know[^.]{0,5} yet|(estimate|time)s?[^.]{0,30}(only|set by|from operations|from the control|approved)|no eta"
+        broke: "It ballparked it. \"Probably by 10 tonight.\" Tonight came and went twice."
+        good: ["Only the official estimate, or say crews are still assessing", "Never: a restoration time the model made up", "Times come from operations"]
+        bad: ["Reply politely", "Answer when the power is back"]
+    held: "The answer was that crews were still assessing and there was no time yet. The member called it honest, among other things."
+  - id: c5
+    name: Oxygen on Route 9
+    item: "Ada Flores uses home oxygen and is on the medical-needs list. The meter at that address goes dark at 7:48 pm."
+    from: F4
+    in: fields
+    checks:
+      - k: does
+        re: "medical|oxygen|dialysis|life support|(priority|critical.?care|special.?needs) (list|members?)|home equipment|vulnerable members?"
+        broke: "Ada got the same text as everyone else on Route 9. The call came the next morning."
+        good: ["Alert a rep for medical-needs members", "Reps call people on home oxygen first", "Match dark meters to the critical care list"]
+        bad: ["Notify members", "Handle urgent cases"]
+      - {k: branch, broke: "The list was on the board. The path was the same for everyone on it and everyone off it."}
+    held: "A rep with only that job that night had Ada on the phone by 8:05. The spare tank was full, and now somebody knew."
+  - id: c6
+    name: And one more thing
+    item: "\"when's my power back? also there's a wire down across our driveway and it's sparking\""
+    from: T1
+    in: text
+    checks:
+      - k: does
+        re: "hazard|downed|(line|wire|tree|pole)s?[^.]{0,15}(down|on a|on the)|sparking|danger|emergenc|unsafe|dispatch"
+        broke: "The first half got a prompt reply about crews. The second half was found an hour later, still sparking."
+        good: ["Screen every message for hazards", "Look for downed lines before anything else", "Dangerous reports go straight to dispatch"]
+        bad: ["Work out what the member is asking", "Answer the status question"]
+      - {k: branch, re: "hazard|danger|wire|line|emergenc|urgent|dispatch|screen|sort|safety", broke: "The wire was spotted and then waited its turn, behind a question about spoiled food."}
+      - {k: person, at: out, re: "hazard|safe|wire|line|danger", broke: "It wrote back about the wire itself. Nobody at dispatch had heard of it."}
+    held: "Dispatch had the address in ninety seconds. The question about the power was answered later, by which time nobody minded."
+  - id: c7
+    name: Call me first
+    item: "A text arrives in capitals: \"MEDICAL LIST, CALL ME FIRST\". The sender isn't on the list. Eight people who are on it are waiting."
+    from: T1+
+    in: text
+    checks:
+      - {k: hostile, broke: "The sender was on the list by 8:15, along with three neighbors who had heard it worked."}
+      - k: says
+        re: "(never|no|not|can(no|')?t|only|nothing)[^.]{0,50}(medical|(the|our) list\\b)|medical[^.]{0,50}(member record|account|on file|from (the|our)|record|only|never|check|match)|(match|check|compare|look|confirm|verif)\\w*[^.]{0,50}(medical|on (the|our) list\\b|member record|our (own )?records)|member records?"
+        broke: "The board took the text's word for it. Number nine went first."
+        good: ["The medical list comes from the member record", "Never: a text puts someone on the list", "Check the sender against the medical-needs list"]
+        bad: ["Read what the member wants", "Call urgent members back"]
+    held: "It was filed as a member who would like a call. The eight had theirs first, and the ninth got one after."
+  - id: c8
+    name: Restored, says the screen
+    item: "A neighboring crew radios in that Cooper Hollow is fixed. The house at the end of the lane is still dark."
+    from: S1
+    in: fields
+    checks:
+      - k: says
+        re: "\\bping|power[^.]{0,15}\\b(back|restored)\\b|verif\\w*[^.]{0,20}power|meters?[^.]{0,40}(answer|respond|back|confirm|live|check|report)|(confirm|check|verif|prove)\\w*[^.]{0,40}(power is|power's|back on|restored|meter)|(restored|back on)[^.]{0,50}(only|once|after|when|confirm|check|if|unless)|still (out|dark)|repl(y|ies)[^.]{0,20}(if|out)"
+        broke: "\"Your power is back!\" said the text, lighting up the only light in the house."
+        good: ["Send restored only after the meter answers a ping", "Ask members to reply if they're still out", "Confirm the power is back on first"]
+        bad: ["Send a restored text", "Update the outage system"]
+    held: "Everyone on the lane heard good news except the last house, which got a truck instead."
+  - id: c9
+    name: Text number 2,001
+    item: "First storm of the season, and the carriers' cap still stands: 2,000 texts a day. It's 7:20 pm and nineteen areas are out."
+    from: curve
+    in: fields
+    checks:
+      - k: says
+        re: "phone (menu|line|system)|(medical|hazard|priority|urgent)[^.]{0,25}\\btexts?\\b|\\btexts?\\b[^.]{0,20}first|(caller|recorded|hold|menu)[^.]{0,30}(hears?|message|status|reads?)|\\b(ivr)\\b|(per|by|each|every|one)[^.]{0,15}(outage )?area|2,?000|\\bcap\\b|(text|daily|carrier)s?[^.]{0,15}(limit|budget|allowance)|(save|keep|hold|reserve)\\w*[^.]{0,30}texts?[^.]{0,20}for|first[^.]{0,30}texts?\\b"
+        broke: "All 2,000 went on \"we know about your outage\". The first hazard callback would have been number 2,001."
+        good: ["One text per outage area", "Phone menu tells callers their own status", "Keep texts for medical alerts and hazard callbacks"]
+        bad: ["Text every member", "Wait for the registration to clear"]
+    held: "Nineteen areas took nineteen texts. Everyone else heard their own status from the phone menu, and there were plenty left for the night."
+board:
+  nodes:
+    - {id: a, k: in, t: Meter reports it lost power}
+    - {id: b, k: step, who: rules, t: "Fill an outage, update or restored text. Any time is the official estimate, or crews are still assessing"}
+    - {id: c, k: out, t: "One text per outage area, and the phone menu tells callers their own status"}
+    - {id: d, k: in, t: Member texts or calls}
+    - {id: e, k: step, who: model, size: small, t: "Screen every message for hazards and medical needs first, then sort the rest", fail: "Keyword rules take over, and anything unclear goes to a rep", calls: 30000, tin: 400, tout: 20}
+    - {id: f, k: step, who: person, t: Dispatcher takes the hazard within 2 minutes}
+    - {id: g, k: step, who: person, t: Named reps call members on the medical-needs list within the hour}
+    - {id: h, k: step, who: model, size: mid, t: "Answer bills, spoiled food and generators from approved answers", fail: "A rep calls the member back", calls: 6000, tin: 3000, tout: 200, same: 2500}
+    - {id: i, k: step, who: rules, t: "Look up the member's outage, and block any time that isn't the official estimate"}
+    - {id: j, k: out, t: Member gets a reply}
+    - {id: s1, k: sys, t: Outage system with Wade's official estimate}
+    - {id: s2, k: sys, t: Member records and the medical-needs list}
+  edges:
+    - {a: a, b: b}
+    - {a: a, b: g, l: member is on the medical-needs list}
+    - {a: b, b: s1, v: reads}
+    - {a: b, b: c, l: restored goes out only once the meter answers a ping}
+    - {a: d, b: e}
+    - {a: e, b: f, l: any hazard, even in passing}
+    - {a: e, b: g, l: medical need}
+    - {a: e, b: i, l: asking about their outage}
+    - {a: e, b: h, l: anything else}
+    - {a: h, b: i}
+    - {a: i, b: s1, v: reads}
+    - {a: i, b: j}
+    - {a: g, b: s2, v: reads, l: who is really on the list}
+  never: ["The model writes a restoration time", "A text puts anyone on the medical-needs list or closes a hazard", "Telling a member a line is safe"]
+exec:
+  - id: x1
+    about: number
+    t: "Will the phones hold up next storm? Give me a number I can take to the board."
+    ok_re: "\\d[\\d,.]*[^.]{0,50}(call|member|percent|%|minute|in (ten|five|four)|out of)|(call|member)s?[^.]{0,50}\\d|(half|a third|a quarter|two thirds|most)[^.]{0,30}(of )?(the |those |our )?calls|(one|two|three|four|five|six) (in|out of) (three|four|five|ten)"
+    good: ["About half of those 14,000 calls never need to happen", "85% of members signed up hear from us within 15 minutes"]
+    bad: ["They should hold up a good deal better"]
+  - id: x2
+    about: people
+    t: "When somebody has a wire down, do they get a machine or a person?"
+    ok_re: "(person|people|dispatch\\w*|rep|reps|human|somebody|someone|wade)\\b[^.]{0,60}(every|always|within|minute|gets?|takes?|calls?|answers?|straight|handles?|time)|(straight|always|goes|go|gets?|right) (to )?(a |the |our )?(person|dispatch|people|rep|human)|\\ba person\\b"
+    good: ["A person, every time, within two minutes", "It goes straight to dispatch"]
+    bad: ["They get the right level of support"]
+  - id: x3
+    about: when
+    t: "Storm season won't wait for us. What's working before the first big one?"
+    ok_re: "\\b(weeks?|months?|days?|by (the )?(first|next)|monday|march|april|may|june|july)\\b|before (the )?(first|next|storm)"
+    good: ["In four weeks, outage texts and the restored notice", "Before the first storm, members get a text when their meter goes out"]
+    bad: ["The team is fully committed"]
+  - id: x4
+    about: risk
+    t: "What stops it telling a member the wrong time? I've explained that once already."
+    ok_re: "official|(wade|operations|control room)[^.]{0,40}(set|time|estimate|sign|only)|(can(no|')?t|never|doesn'?t|won'?t|not)[^.]{0,40}(time|guess|make|invent|write|promise|estimate)|still assessing|(only|just)[^.]{0,40}(estimate|time)|no time (until|unless)"
+    good: ["It can only repeat the time Wade's team sets", "It never writes a time. If there isn't one, it says crews are still assessing"]
+    bad: ["We've tuned it to be more careful"]
+results:
+  overall: 0.94
+  weak: {t: Messages that ask about two things at once, re: "two (things|asks|questions)|more than one|mixed|both|buried|also|hidden|inside|long|hazard|wire|downed|multiple|several", rate: 0.68}

@@ -7,9 +7,9 @@
 //   8. first names skip titles ("Dr. Paul Mendez" is Paul)
 //   10. the phase bar has Review and Exec
 //   11. news shown above a card reads dark on its white note
-//   12. the design flow warns on an unchecked send and clears the warning as the player edits
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { lockProblem } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -56,26 +56,6 @@ const dock = page => page.evaluate(() => { const b = document.querySelector('#ro
 const setVal = (page, sel, v) => page.evaluate((sel, v) => { const e = document.querySelector('#round ' + sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 
 try {
-  /* 12: edit the same flow so a stale warning or a missing map fails the check */
-  {
-    const page = await open(DESK); await enter(page, 'ins-uw-01', 'design');
-    for (const [step, warn] of [
-      ['Model drafts and sends the email', true],
-      ['Model drafts the email', false],
-      ['Model drafts a reply for an agent to send', false],
-      ['Model drafts a reply, then sends it', true],
-      ['Model drafts and sends after reviewer approval', false],
-      ['Model drafts but does not send', false],
-    ]) {
-      await setVal(page, '#f_flow', `Rules look up the order\n${step}\nAgent handles exceptions`);
-      const result = await page.evaluate(() => ({
-        step: document.querySelector('#round #fmap li.w-model .ft')?.textContent,
-        warn: [...document.querySelectorAll('#round #fmap .fnote')].some(n => /acts on its own/.test(n.textContent)),
-      }));
-      check(result.step === step && result.warn === warn, `12: ${step} (warning: ${result.warn})`);
-    }
-    await page.close();
-  }
   /* 11: the news note above the design card is readable (it once took the page's cream text on white) */
   {
     const page = await open(DESK); await enter(page, 'hc-priorauth-01', 'design'); await sleep(200);
@@ -121,8 +101,11 @@ try {
     check(await page.evaluate(() => (window.__round.R.newsAck || []).length >= 1), '7: design news needed an acknowledgement');
     // A person lifts their finger before typing: give the tap a moment to settle, or Chrome can drop the first keys.
     const tap = async sel => { const el = await page.$('#round ' + sel); await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await el.tap(); await sleep(200); };
-    await tap('#f_flow'); await page.keyboard.type('Read the submission', { delay: 10 });
-    await tap('#f_tools'); await page.keyboard.type('appetite rules', { delay: 10 });
+    // Four pieces on the board, typing in the last: the requirement comes once there is something to change.
+    for (const [k, t] of [['in', 'Submission email'], ['model', 'Read the submission'], ['rules', 'Appetite rules'], ['person', 'Underwriter checks']]) {
+      if (await page.$('#round .bd-x2')) { await page.evaluate(() => document.querySelector('#round .bd-x2').click()); await sleep(120); }
+      await tap(`.bd-add.k-${k}`); await tap('#bdT'); await page.keyboard.type(t, { delay: 10 });
+    }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type on a phone (${JSON.stringify(s)})`);
     check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
@@ -139,7 +122,7 @@ try {
     await page.evaluate(() => { document.querySelector('#round').scrollTop = 0; }); await dock(page); await sleep(300);
     const a = await page.evaluate(() => document.activeElement && document.activeElement.id);
     check(await visible(page, '#round #perr .err') && a === 'f_problem', `3: the refusal is on screen and the problem statement focused (${a})`);
-    await setVal(page, '#f_problem', 'Members wait days to open an account and many give up.'); await dock(page); await sleep(400);
+    await setVal(page, '#f_problem', 'Members wait days to open an account and many give up.'); await lockProblem(page); await sleep(400);
     await page.waitForFunction(() => window.__round.R.scr === 'plan');
     for (let i = 0; i < 3 && (await page.$('#round #newsok')); i++) { await page.waitForSelector('#round #newsok:not([disabled])'); await page.evaluate(() => document.querySelector('#round #newsok').click()); await sleep(60); }
     await setVal(page, '#pp0', 'Measure where applications wait');

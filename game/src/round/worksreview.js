@@ -6,11 +6,11 @@ import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { AI, useAI, aiOff, aiServes, withTimeout } from '../core/ai.js';
 import { SET } from '../core/settings.js';
-import { briefById, briefNow, reqChips, partById, newSeed, askedBefore, finishReview } from '../core/works.js';
+import { briefById, briefNow, reqChips, partById, newSeed, askedBefore, keptBefore, finishReview } from '../core/works.js';
 import { newFlow } from '../core/flow.js';
 import { runFlow } from './board.js';
 import { REVIEW_N, tryWithout, reviewOf, reviewCast, startReview, reviewDone, takeOff, nextQuestion, scoreAnswer, blendAnswer, gradePrompt, wantsPush,
-  backLine, verdictLine, settle, letGo, judgeReview } from '../core/worksreview.js';
+  backLine, verdictLine, settle, letGo, judgeReview, sayBack, heardBack, keepsOf } from '../core/worksreview.js';
 import { $, sfx, specFor, portraitURL } from './dom.js';
 
 const VERDICT = { defended: ['Defended', 'ok'], partly: ['Partly', 'mid'], not: ['Not yet', 'no'] };
@@ -32,7 +32,7 @@ export function dialHTML(st) {
 export function bindDial(st, pane, calm, path = () => st.design.path) {
   const f = reviewOf(st.id).flow, L = st.live, b = briefById(st.id), r = $('#wkMult', pane), bot = $('#wkBot', pane), out = $('#wkRead', pane);
   if (!r || !L) return;
-  const k = () => ({ path: path(), perMin: f.perMin, limit: f.limit, mult: L.mult, reuse: b.cacheHit || 0, personal: b.reqs.includes('personal'), bots: L.bots ? f.bots : 0 });
+  const k = () => ({ path: path(), perMin: f.perMin, limit: f.limit, rules: !!b.rules, mult: L.mult, reuse: b.cacheHit || 0, personal: b.reqs.includes('personal'), bots: L.bots ? f.bots : 0 });
   const go = () => runFlow(pane, L.s, k, { out, still: calm });
   r.oninput = () => { L.mult = +r.value; $('output', r.parentElement).textContent = dialText(f, L.mult); if (calm) go(); };
   if (bot) bot.onchange = () => { L.bots = bot.checked; if (calm) go(); };
@@ -41,10 +41,11 @@ export function bindDial(st, pane, calm, path = () => st.design.path) {
 
 // The drawing goes to the table. Questions from the last review wait their turn.
 export function openReview(st) {
-  st.rv = startReview(st.id, st.design, newSeed(), [...askedBefore(st.id), ...(st.asked || [])]);
-  st.rvw = { txt: '', push: null, note: '', busy: false, view: 'ask' };
+  st.rv = startReview(st.id, st.design, newSeed(), [...askedBefore(st.id), ...(st.asked || [])], [...(st.kept || []), ...keptBefore(st.id)]);
+  const n = st.rv.kept, left = REVIEW_N - n;
+  st.rvw = { txt: '', push: null, busy: false, view: 'ask', note: n ? `${n === 1 ? 'One of your answers' : 'Two of your answers'} from last time still stand${n === 1 ? 's' : ''}. ${left === 1 ? 'One question' : 'Two questions'} to go.` : '' };
 }
-export function leaveReview(st) { if (st.rv) st.asked = [...(st.asked || []), ...st.rv.used].slice(-8); st.rv = null; st.rvw = null; }
+export function leaveReview(st) { if (st.rv) { st.asked = [...(st.asked || []), ...st.rv.used].slice(-8); st.kept = keepsOf(st.rv); } st.rv = null; st.rvw = null; }
 
 export function reviewHTML(st, ui) {
   const b = briefById(st.id), rv = st.rv, v = st.rvw, verdict = v.view === 'verdict', x = verdict ? rv.done.at(-1) : null;
@@ -56,7 +57,7 @@ export function reviewHTML(st, ui) {
   const board = ui.boardHTML(st.design, { mode: 'view', pin: q && q.part }) + (verdict || !q ? '' : dialHTML(st));
   if (!q) return `<div class="wk-table"><div>${brief}${board}</div><div><div class="frame wk-ask"><p>No more questions. Let's see how it runs.</p></div><div class="row" style="margin-top:10px"><button class="btn" id="rvRun">Run traffic</button></div></div></div>`;
   const c = reviewCast(st.id, q.who), mood = x ? { defended: 'happy', partly: 'neutral', not: 'worried' }[x.verdict] : 'think';
-  const says = x ? x.back : v.push ? v.push.ask : q.ask;
+  const says = x ? x.back : v.back ? 'Let me say that back, so I tell my team the right thing. Which one do you mean?' : v.push ? v.push.ask : q.ask;
   const ask = `<div class="frame wk-ask" data-ask>${face(st.id, q.who, mood)}<div class="wk-says"><b>${esc(c.name)}</b><span class="wk-role">${esc(c.role)}</span><p${x ? '' : ' id="rvQ"'}>${esc(says)}</p></div></div>`;
   const head = `<div class="wk-qn"><span>Question ${n} of ${REVIEW_N}</span><span class="mute">${q.part ? `about: ${esc(partById(q.part).name)}` : 'about the whole design'}</span></div>`;
   const demo = !verdict && v.demo ? `<div class="wk-demo" role="status"><b>Without it</b><div class="wk-demos">${v.demo.events.map(e => `<span class="${e.held ? 'ok' : 'no'}">${esc(e.name)}</span>`).join('')}</div><p>${esc(v.demo.text)}</p></div>` : '';
@@ -66,6 +67,8 @@ export function reviewHTML(st, ui) {
     body = `<div class="wk-verdict ${cls}" role="status"><div class="wk-vh"><b>${t}</b><span>${left ? `${left} question${left === 1 ? '' : 's'} left` : 'That was the last one'}</span></div><p>${esc(verdictLine(x.r))}</p></div>
       <div class="row" style="margin-top:10px">${gone ? `<button class="btn" data-go="off">Take it off</button><button class="btn ghost" data-go="keep">Leave it on</button>`
         : `<button class="btn" data-go="keep">${reviewDone(rv) ? 'Run traffic' : 'Next question'}</button>`}</div>`;
+  } else if (v.back) {
+    body = `<p class="wk-said back">You said: "${esc(v.said)}"</p><div class="wk-back" role="group" aria-labelledby="rvQ">${v.back.lines.map((l, i) => `<button data-say="${i}"><i>${i + 1}</i><span>${esc(l)}</span></button>`).join('')}${v.again ? '' : '<button class="none" data-say="none"><i>4</i><span>None of these. Let me put it better.</span></button>'}</div>`;
   } else {
     body = `<div class="frame wk-answer"><label class="wk-alab" for="rvA">${v.push ? 'Add to your answer' : 'Your answer, in a sentence or two'}</label>
       ${v.push ? `<p class="wk-said">You said: "${esc(v.push.text)}"</p>` : ''}
@@ -86,8 +89,8 @@ export function bindReview(C, pane, ui) {
   bindDial(st, pane, ui.calm(), () => (v.demo ? st.design.path.map(x => (x === rv.cur?.part ? null : x)) : st.design.path));
   if (v.demo && rv.cur?.part) { const s = $(`[data-part-id="${rv.cur.part}"]`, pane); if (s) s.classList.add('lifted'); }
   const run = () => {
-    const out = finishReview(st.id, judgeReview(rv, st.design, st.curved), rv.used);
-    st.out = out; st.tries++; st.step = 0; st.rv = null; st.rvw = null; syncSoon(); bus.emit('works:progress', {});
+    const out = finishReview(st.id, judgeReview(rv, st.design, st.curved), rv.used, keepsOf(rv));
+    st.kept = null; st.out = out; st.tries++; st.step = 0; st.rv = null; st.rvw = null; syncSoon(); bus.emit('works:progress', {});
     sfx('whoosh'); ui.open(C);
     const p = $('#round .rd-sheet .pane'); if (p) p.scrollTop = 0;
   };
@@ -105,6 +108,19 @@ export function bindReview(C, pane, ui) {
   const off = $('#rvOff', pane);
   if (off) off.onclick = () => { const name = partById(rv.cur.part).name; st.design = takeOff(rv, st.design); v.note = `${name} is off the drawing. The run will show whether it was needed. Here's another question.`; sfx('paper'); ask(); };
   const tr = $('#rvTry', pane); if (tr) tr.onclick = () => { rv.demo = rv.cur.part; v.demo = tryWithout(rv, st.design, st.curved); sfx('whoosh'); go(finePointer() ? '#rvA' : '#rvGo'); };
+  const close = (r, text) => {
+    v.demo = null; v.back = null; v.again = false; settle(rv, r, text); const x = rv.done.at(-1); x.back = backLine(rv, r);
+    v.view = 'verdict'; v.push = null; v.txt = '';
+    if (here()) { sfx(x.verdict === 'defended' ? 'success' : x.verdict === 'partly' ? 'pop' : 'fail'); go('[data-go]'); }
+  };
+  // They said it back: tap the version you meant.
+  pane.querySelectorAll('[data-say]').forEach(b => b.onclick = () => {
+    if (!v.back) return;
+    // None of them fits: they get their words back to change, once, and it counts like an answer that needed a push.
+    if (b.dataset.say === 'none') { v.txt = v.said; v.back = null; v.again = true; sfx('paper'); go('#rvA'); return; }
+    close(heardBack(v.r, v.back, +b.dataset.say), v.said);
+  });
+  if (v.back) ui.keys(pane, '[data-say]');
   const ta = $('#rvA', pane), btn = $('#rvGo', pane);
   if (!ta) return;
   pane.querySelectorAll('[data-num]').forEach(b => b.onclick = () => {
@@ -121,20 +137,21 @@ export function bindReview(C, pane, ui) {
     const q = rv.cur, first = v.push, text = first ? `${first.text} ${v.txt.trim()}` : v.txt.trim();
     // Text they have seen: this question's strong answer, and what they already said in this review.
     const shown = [q.strong, ...rv.done.map(x => x.text)];
-    let r = scoreAnswer(st.id, q, text, { shown, pushed: !!first });
+    let r = scoreAnswer(st.id, q, text, { shown, pushed: !!first || !!v.again });
     if (live() && ['said', 'gone'].includes(r.kind)) {
       v.busy = true; go('#rvA');
-      try { r = blendAnswer(r, await withTimeout(AI.fn.json(gradePrompt(st.id, q, text), { modelTier: 'default', cache: false }), 25000), text, !!first); } catch (e) { aiOff(e); /* the scripted grade stands */ }
+      try { r = blendAnswer(r, await withTimeout(AI.fn.json(gradePrompt(st.id, q, text), { modelTier: 'default', cache: false }), 25000), text, !!first || !!v.again); } catch (e) { aiOff(e); /* the scripted grade stands */ }
       v.busy = false;
       if (st.rv !== rv || rv.cur !== q) return;
     }
     // What they add never makes an answer worse.
     if (first && r.score < first.r.score) r = first.r;
     v.note = '';
-    if (!first && wantsPush(r)) { v.push = { text, r, ask: r.push }; v.txt = ''; if (here()) { sfx('pop'); go(finePointer() ? '#rvA' : '#rvGo'); } return; }
-    v.demo = null; settle(rv, r, text); const x = rv.done.at(-1); x.back = backLine(rv, r);
-    v.view = 'verdict'; v.push = null; v.txt = '';
-    if (here()) { sfx(x.verdict === 'defended' ? 'success' : x.verdict === 'partly' ? 'pop' : 'fail'); go('[data-go]'); }
+    if (!first && !v.again && wantsPush(r)) { v.push = { text, r, ask: r.push }; v.txt = ''; if (here()) { sfx('pop'); go(finePointer() ? '#rvA' : '#rvGo'); } return; }
+    // An answer that passed gets said back to them before it counts.
+    const back = sayBack(st.id, q, r, rv.seed);
+    if (back) { v.back = back; v.said = text; v.r = r; v.push = null; v.txt = ''; if (here()) { sfx('pop'); go('[data-say]'); try { $('#round [data-ask]').scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ } } return; }
+    close(r, text);
   };
 }
 

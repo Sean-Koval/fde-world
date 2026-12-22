@@ -41,7 +41,7 @@ async function openPage(browser, opts, label) {
   await page.evaluateOnNewDocument((touch) => {
     try { localStorage.clear(); } catch (e) {}
     window.__events = [];
-    const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v)))]); return em.call(window.__bus, e, p); }; };
+    const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v && v.sys ? null : v)))]); return em.call(window.__bus, e, p); }; };
     hook();
   }, !!opts.touch);
   await page.goto(URL, { waitUntil: 'load' });

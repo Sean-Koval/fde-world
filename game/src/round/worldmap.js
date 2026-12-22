@@ -13,6 +13,7 @@ import { listCompanies } from '../core/progress.js';
 import { zoneById } from '../world/zones.js';
 import { TOWER, TOP, loadTower } from '../core/tower.js';
 import { world } from '../world/state.js';
+import { glyph } from '../ui/ui.js';
 import { destinations, includesQuery, navigate } from '../world/destinations.js';
 import { yardLine } from '../core/yard.js';
 import { docksLine } from '../core/docks.js';
@@ -232,7 +233,7 @@ export function worldMapHTML(here, selected = here) {
         <g class="wm-destination" aria-hidden="true" pointer-events="none" style="display:none"><circle r="3.2" stroke="#163b3e" stroke-width="1.6" fill="none"/><circle r="3.2" stroke="#fff1b8" stroke-width=".8" fill="none"/></g>
       </svg>
         <div class="wm-zoom" role="group" aria-label="Map zoom">
-          <button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="0">Reset</button><button data-zoom="1" aria-label="Zoom in">+</button>
+          <button data-zoom="-1" aria-label="Zoom out">${glyph('minus')}</button><button data-zoom="0">Reset</button><button data-zoom="1" aria-label="Zoom in">${glyph('plus')}</button>
         </div>
       </div>
       <div class="wm-side">
@@ -258,7 +259,7 @@ function bindMap(pane, here, C) {
     frame();
     info.parentElement.scrollTop = 0;
     // on a narrow screen the details sit under the map: bring them into view
-    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) info.scrollIntoView({ block: 'nearest', behavior: world.reducedMotion ? 'instant' : 'smooth' });
+    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) (info.firstElementChild || info).scrollIntoView({ block: 'nearest', behavior: world.reducedMotion ? 'instant' : 'smooth' });
   };
   const input = pane.querySelector('.wm-search input'), results = pane.querySelector('.wm-results');
   const directory = world.city ? destinations(world.city, world.city.mapLabels()) : [];

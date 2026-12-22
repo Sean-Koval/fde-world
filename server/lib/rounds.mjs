@@ -14,6 +14,9 @@ import { nextHint, hintTargets } from '../../game/src/core/hints.js';
 import { cardReaction, samReactions, execReaction } from '../../game/src/core/reactions.js';
 import { scriptedProbes, aiProbes } from '../../game/src/core/review.js';
 import { judgeCard, judgeQuestion } from '../../game/src/core/evals.js';
+import { cleanWork } from '../../game/src/core/steps/work.js';
+import { stepAnswer, STEP_CALLS } from '../../game/src/core/steps/calls.js';
+import { takeLook, ledBy } from '../../game/src/core/floor.js';
 import { roundPack, factView, deliveryView } from '../../game/src/core/packs.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -21,6 +24,8 @@ export const SCENARIO_FILE = join(ROOT, 'game', 'src', 'data', 'scenarios.json')
 
 export function loadScenarios(file = SCENARIO_FILE) {
   const data = JSON.parse(readFileSync(file, 'utf8'));
+  // what looking round each company shows (docs/FLOORS.md), kept in its own file beside the scenarios
+  try { const floors = JSON.parse(readFileSync(join(dirname(file), 'floors.json'), 'utf8')); for (const s of data.scenarios) if (floors[s.id]) s.floor = floors[s.id]; } catch (e) { /* a scenario file on its own */ }
   const by = Object.fromEntries(data.scenarios.map(s => [s.id, s]));
   return { version: String(data.version || ''), list: data.scenarios, get: id => by[id] || null };
 }
@@ -33,12 +38,13 @@ export const hintLeft = (sc, R) => hintTargets(sc, R).length;
 // Card fields the client writes; everything else in the round state is the server's.
 export const CARD_KEYS = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs',
   'design', 'designBefore', 'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self',
-  'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
+  'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks', 'work'];
 const clip = (v, n = 4000) => typeof v === 'string' ? v.slice(0, n) : v;
 function cleanCards(src) {
   const out = {};
   for (const k of CARD_KEYS) {
     if (src[k] === undefined) continue;
+    if (k === 'work') { out.work = cleanWork(src.work); continue; }
     try { out[k] = JSON.parse(JSON.stringify(src[k], (kk, v) => clip(v))); } catch (e) { /* skip */ }
   }
   if (JSON.stringify(out).length > 120000) throw Object.assign(new Error('cards too large'), { status: 413, code: 'too_large' });
@@ -81,8 +87,9 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
 function applyAsk(sc, R, to, q, ref, line, src) {
   const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
+  const led = !R.srv && !free ? ledBy(sc, R, newF) : null; if (led && sc.tier <= 2) R.budget++;
   const i = R.log.length;
-  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free ? { free: true } : {}) });
+  R.log.push({ i, to, q, a: line, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free || (led && sc.tier <= 2) ? { free: true } : {}), ...(led ? { led } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h));
   const sh = discoveryShift(sc, R, to);
@@ -104,6 +111,8 @@ export function serverReaction(sc, R, card) {
   if (['problem', 'plan', 'design'].includes(card)) return cardReaction(sc, R, card);
   return null;
 }
+// A hands-on step that needs the hidden sheet: which cheats get through, how the cases run, what the executive asks next.
+export function serverStep(sc, R, what, arg) { const a = arg && typeof arg === 'object' ? arg : {}; return STEP_CALLS.includes(what) ? stepAnswer(sc, R, what, { allow: typeof a.allow === 'string' ? a.allow.slice(0, 2000) : '' }) : null; }
 export async function serverProbes(sc, R, sample = null) {
   let p = null;
   if (sample) { try { p = await aiProbes(sample, sc, R); } catch (e) { p = null; } }
@@ -115,12 +124,16 @@ export function replay(sc, client) {
   const R = newRound(sc, { mode: 'scripted' });
   const log = Array.isArray(client.log) ? client.log.slice(0, 200) : [];
   let asked = 0, ignored = 0;
+  // what the player looked at, in order with the questions: the server decides what each thing shows
+  R.scr = 'discovery'; const seen = Array.isArray(client.seen) ? client.seen.slice(0, 20) : [], look = n => { while (seen.length && !(Number(seen[0] && seen[0].q) > n)) { const s = seen.shift(); if (s && s.id) takeLook(sc, R, String(s.id)); } };
   for (const l of log) {
     if (!l || !l.q || l.kind === 'shift') continue;
+    look(R.log.length);
     const r = askOn(sc, R, String(l.to || ''), String(l.q));
     if (!r || r.kind === 'out_of_questions') { ignored++; continue; }
     asked++;
   }
+  look(1e9);
   Object.assign(R, cleanCards(client));
   R.with = null;
   for (const phase of ['framing', 'decomposition', 'design']) fireShifts(sc, R, phase);

@@ -1,4 +1,4 @@
-// The design review at Blueprint Works. On four briefs (one a level) a drawing goes to the customer before any traffic
+// The design review at Blueprint Works. A drawing goes to the customer before any traffic
 // runs: three people each pin a question to it, and the player defends the part, or takes it off. Traffic then runs
 // through the drawing as it stands. Three stars: it holds, nothing on it is spare, and it was defended.
 //
@@ -7,6 +7,8 @@
 // is read together with the reply. Claude grades each answer too when it's connected (gradePrompt, blendAnswer): it has
 // to quote the player's own words, and moves the scripted score by one point at most. Pure logic, no DOM.
 import { REVIEWS } from './worksreview-data.js';
+import { PART_BACK, ASK_BACK } from './worksreview-back.js';
+import { mixUp, mixUpWhole } from './worksreview-mix.js';
 import { rng } from './drills.js';
 import { partById, simulate, briefById, briefNow, WEAK, cleanDesign } from './works.js';
 import { senseOf, baitHit, pastedShare } from './sense.js';
@@ -64,33 +66,27 @@ const PART_WHY_TOO = {
   gateway: /\bauto.?dial|\bcuts? (that|the|a) (caller|person|one)|\bstuck (phone|caller)|\bprank|\bkids?\b/i,
   queue: /\bsoak|\bsmooth|\blump|\btake turns|\berrors?\b|\bturn(ed)? away|\bpark(s|ed)?\b/i,
   cache: /\balready answered|\bdon'?t pay (for|twice)|\bcheaper calls?|\bcalls? (a day )?saved|^\W*money\b|\banother person'?s/i,
-  guard: /\btalk(ing|s)? (it|the|your|our)\b[^.]{0,25}\binto|\bsneak|\bpretend|\bhidden (text|order|command)|\border the (bot|model)/i,
+  guard: /\bnot (as )?(orders?|commands?)\b|\btreats? (it|that|them|the \w+( \w+)?) as\b|\btalk(ing|s)? (it|the|your|our)\b[^.]{0,25}\binto|\bsneak|\bpretend|\bhidden (text|order|command)|\border the (bot|model)/i,
   retriever: /\b(pull|grab|look|find|fetch|get)s?\b[^.]{0,20}\b(right|few|exact|relevant|actual) (lines?|page|paragraph|bit|part|section|rule)|\bno (generic )?model (can|knows|could)|\bout of (its|thin) (head|air)/i,
-  llm: /\bmessy|\brambl|\bwork(s|ing)? out what|\bfigur(e|es|ing) out|\bhalf a story|\bbuttons?\b|\bmenus?\b|\btyp(e|es|ing) (whatever|how)|\bmisspel/i,
+  llm: /\bmess(y)?\b|\bhandwrit|\bin (his|her|their) own (layout|way|style)|\blays? (it|its|their|them|out)[^.]{0,30}\bdifferent|\bcrumpled|\brambl|\bwork(s|ing)? out what|\bfigur(e|es|ing) out|\bhalf a story|\bbuttons?\b|\bmenus?\b|\btyp(e|es|ing) (whatever|how)|\bmisspel/i,
+  rules: /\bgets? (that|it|this|them) right|\bfilled in|\b(asset|account|claim|order) number\b[^.]{0,20}\b(real|valid|exist)|\bis (missing|empty|blank)|\bvalid\b|\badd(s)? up/i,
   review: /\bclicks? (yes|no)|\b(human|person|somebody|someone) between|\bbigger (refunds?|ones?)|\bsecond pair|\bsays? (yes|no)\b/i,
+  tool: /\bputs?\b[^.]{0,30}\b(on|in|into) (the|your) (record|system|file)|\bfills? (in )?(those|the) fields|\bretype|\bso (nobody|no one|your \w+) (has|have|needs?|don'?t have) to (type|copy)/i,
   evals: /\bcheck(s|ed|ing)?\b[^.]{0,30}\b(against|sample|weekly|answers?)|\bgrad(e|ing)\b|\bknown (good )?answers?|\bfind out|\bfrom (right )?\d+ ?(%|percent)|\bspot\b|\bwrong (drafts?|answers?|bus)/i,
   audit: /\bfind the (other|rest)|\bgo(ing)? back (through|and)|\bclaw|\bafterwards|\bthe log'?s? how|\bpiece together/i,
-};
-// Claims about a part that are plainly wrong: they cap the answer whatever else it says.
-const PART_WRONG = {
-  queue: /\b(human|live) operator|\b(faster|quicker|speeds? (it |things |us )?up|under (one|a) second|cheaper)\b/i,
-  guard: /\bsql\b|\b(blocks?|stops?|filters?) (all|every|any)\b|\bmodel isn'?t affected|\bimpossible\b/i,
-  review: /\bapproves? (all|every|each)\b[^.;!?]{0,20}\brefunds?\b|\b(reads?|checks?|approves?|sees?) (every|all|each)\b[^.;!?]{0,30}\b(chat|answer|message|reply|draft|one)s?\b/i,
-  cache: /\b(doesn'?t|never|don'?t) change|\bnothing (that )?(can|could|will) go wrong|\bwhole (season|year)|\bforever\b/i,
-  retriever: /\bsearch(es|ing)? the (web|internet)\b|\btrain(s|ed|ing)? the model\b|\bfine.?tun/i,
-  evals: /\b(makes?|making) the model (smarter|better)|\btrain(s|ing)? (it|the model)\b/i,
 };
 // Promises nobody can keep, about any part.
 const OVERCLAIM = /\b(no ?body|no ?one|no|never|nothing)\b[^.;!?]{0,30}\b(can|could|will|would) ever\b|\b(no ?body|no ?one) (can|could|will) (trick|fool|get past|hack)/i;
 // "We drop the slow call and ask a second model" is what a fallback does, not a wish to take it off.
 const CUTOFF = /\b(cut|drop|give up on|kill|stop) (off )?(it|that|the( \w+)?( call| one| model)?)( and| after| at|,)/gi;
 // What it costs, what could go wrong with it, or what would change your mind.
-const TRADE = /\$ ?\d|\bcents?\b|\b(cost|costs|price|pricier|expensive|bill|cheap|cheaper|free|nothing much)\b|\b(slower|slows?|adds?|extra|longer|delay|latency|milliseconds?|ms)\b|\btenth of|\b(quarter|half) of a second|\b\d+(\.\d+)? ?(s|secs?|seconds?)\b|\b(risk|danger|downside|catch is|trade|trade-?off|worth|in exchange|the price is|drawback|weak(er|ness)?|stale|mistake|wrong)\b|\b(unless|until|once|only if|only when|if (you|we|it|they|that|the|this|your|our)|the day|when (you|we|it|they|the|your|our))\b|\b(would|could|can|might|i'?d) (drop|remove|take|skip|cut|add|lose)\b|\btakes? (up |about |roughly )?(\d|an?|one|two|three|a person)|\b(minutes?|hours?) (a|per|each|of)\b/i;
+const TRADE = /\$ ?\d|\bmiss(es)? (some|a few|one)|\b(isn'?t|not|never) perfect|\bwon'?t catch|\bfor (nothing|free)\b|\blive without|\bcents?\b|\b(cost|costs|price|pricier|expensive|bill|cheap|cheaper|free|nothing much)\b|\b(slower|slows?|adds?|extra|longer|delay|latency|milliseconds?|ms)\b|\btenth of|\b(quarter|half) of a second|\b\d+(\.\d+)? ?(s|secs?|seconds?)\b|\b(risk|danger|downside|catch is|trade|trade-?off|worth|in exchange|the price is|drawback|weak(er|ness)?|stale|mistake|wrong)\b|\b(unless|until|once|only if|only when|if (you|we|it|they|that|the|this|your|our)|the day|when (you|we|it|they|the|your|our))\b|\b(would|could|can|might|i'?d) (drop|remove|take|skip|cut|add|lose)\b|\btakes? (up |about |roughly )?(\d|an?|one|two|three|a person)|\b(minutes?|hours?) (a|per|each|of)\b/i;
 // Saying a part should go: "I'd take it out", "it can go", "we don't need it". Not "if we took it out, ...", which is the
 // usual way to say what a part is for.
 const GO = [
-  /\b(i|we|let'?s)( would|'d| should|'ll| will| can| could| might|'m| am|'m going to| am going to|'re going to| have|'ve)? ?(just |probably |happily |actually |like to |rather )?(take|taking|leave|drop|dropping|remove|removing|cut|cutting|skip|lose|scrap|delete|ditch|get rid of|strike|cross|crossing|crossed|pull(?= (it|this|out)\b)|pulling|pulled)\b(?![^.;!?]{0,25}\b(if|once|when|unless|only)\b)[^.;!?]{0,25}\b(it|this|that|the (part|step|box|cache|queue|gateway|filter|log|lock|batch|review|check|rules?|write)|one|them|out|off)\b(?! \w+ (from|lines?|page))/i,
-  /^\W*(please )?(take|cut|drop|lose|scrap|pull|strike|cross) (it|this|that|this one|that one)\b/i,
+  /\b(i|we|let'?s)( would|'d| should|'ll| will| can| could| might|'m| am|'m going to| am going to|'re going to| have|'ve)? ?(just |probably |happily |actually |like to |rather )?(take|taking|leave|drop|dropping|remove|removing|cut|cutting|skip|lose|scrap|delete|ditch|get rid of|strike|cross|crossing|crossed|pull(?= (it|this|out)\b)|pulling|pulled)\b(?![^.;!?]{0,25}\b(if|once|when|unless|only)\b)[^.;!?]{0,25}\b(it|this|that|the (part|step|box|cache|queue|gateway|filter|log|lock|batch|review|check|rules?|write)|one|them|out|off)\b(?! \w+ (from|lines?|page))(?!( (out|off))?,? and (you|we|it|they|the)\b)/i,
+  /^\W*(please |so,? |then )?(take|cut|drop|lose|scrap|pull|strike|cross|remove|delete|leave(?= (it|this|that) (off|out)\b)) (it|this|that|this one|that one)\b(?!( (out|off))?,? and\b)/i,
+  /^\W*(honestly,? |well,? )?(we|you|i) (shouldn'?t|wouldn'?t)( have)?\W*$|\b(rub|wipe|cross|strike|scratch) (it|that|this) (out|off)\b|\bthere (shouldn'?t|should not|doesn'?t need to|needn'?t) be\b|^\W*you don'?t,? (yet|right now|today|really)?\W*$|\b(one|a single) (model|step) (for now|is enough|will do)\b|\bas far as (i|we)[^.]{0,20}, nothing\b/i,
   /\b(it|this|that|that one|this one|the \w+( \w+)?|which) (can|should|could|has to|needs to|must|ought to) (go(?! (wrong|down|up|past|over|to|through|back|out to|live))|come (out|off)|be (removed|dropped|cut|taken (out|off)))\b/i,
   /\b(out|off) (it|this|that) (comes|goes)\b|\b(i'?d|i would) (like|want|rather have) (it|this|that) (off|out|gone)\b|(^|[,.] ?)(so )?(it'?s )?gone\b/i,
   /\b(we|you) (don'?t|do not|didn'?t|won'?t) (really |actually |yet )?need (it|this|that|one|a|an|the)\b/i,
@@ -121,16 +117,29 @@ const askQ = a => ({ id: a.id, kind: 'whole', who: a.who, ask: a.ask, strong: a.
 export const placedParts = d => [...d.path, ...d.side].filter(Boolean);
 const statusOf = (id, part) => REVIEWS[id].parts[part].s;
 
-// A fresh review. asked: question ids from the last visit, left for later when there is anything else to ask.
-export function startReview(id, design, seed, asked = []) {
-  const rv = { id, seed: seed >>> 0, asked: asked.slice(-8), done: [], off: [], used: [], cur: null };
-  const extra = placedParts(design).filter(p => statusOf(id, p) !== 'need').length;
+// A fresh review. asked: question ids from the last visit, left for later when there is anything else to ask. kept: the
+// answers they accepted last time. Those still stand where the drawing hasn't changed under them, so a second go only
+// asks what is left.
+export function startReview(id, design, seed, asked = [], kept = []) {
+  const rv = { id, seed: seed >>> 0, asked: asked.slice(-8), done: [], off: [], used: [], cur: null }, on = placedParts(design);
+  for (const k of kept) { const q = stillAsked(id, k, on, rv.seed); if (q && rv.done.length < REVIEW_N - 1 && !rv.used.includes(q.id)) { rv.used.push(q.id); rv.done.push({ q, text: String(k.text || ''), r: { score: k.score, kind: k.gone ? 'gone' : 'said', hits: [], missing: [], push: '' }, verdict: 'defended', went: !!k.gone, kept: true }); } }
+  rv.kept = rv.done.length;
+  const extra = on.filter(p => statusOf(id, p) !== 'need' && !rv.used.includes('p-' + p)).length;
   // With spare parts on the board, two of the three questions go to them. Otherwise one or two needed parts are
   // questioned, so a question about a part never means that it should go.
   rv.plan = extra >= 2 ? ['extra', 'whole', 'extra'] : extra === 1 ? (rv.seed % 2 ? ['need', 'whole', 'extra'] : ['extra', 'whole', 'need']) : (rv.seed % 2 ? ['need', 'whole', 'need'] : ['whole', 'need', 'whole']);
+  if (rv.kept && extra) rv.plan = ['extra', 'extra', 'extra'];
   rv.cur = pick(rv, design);
   return rv;
 }
+// Does an answer from last time still answer something on this drawing?
+function stillAsked(id, k, on, seed) {
+  if (!k || !(k.score >= PASS)) return null;
+  const part = String(k.id).startsWith('p-') ? k.id.slice(2) : null;
+  if (part) return PART_ASK[part] && on.includes(part) === !k.gone ? partQ(id, part, seed) : null;
+  const a = REVIEWS[id].asks.find(x => x.id === k.id); return a && !(a.absent && on.includes(a.absent)) ? askQ(a) : null;
+}
+export const keepsOf = rv => rv.done.filter(x => x.verdict === 'defended' && (x.r.kind !== 'gone' || x.went)).map(x => ({ id: x.q.id, score: x.r.score, gone: x.r.kind === 'gone', text: x.text.slice(0, 400) }));
 function pick(rv, design) {
   const R = REVIEWS[rv.id], r = rng((rv.seed + rv.used.length * 7919) >>> 0), on = placedParts(design);
   const shuffled = a => a.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).map(o => o.x);
@@ -173,13 +182,14 @@ const NUMW = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seve
 // Every figure in a text, with the unit that follows it: "4.6 a second", "17k an hour", "two hundred and eighty".
 export function figures(t) {
   let s = String(t || '').toLowerCase().replace(/(\d),(?=\d{3}\b)/g, '$1');
-  s = s.replace(/\b((?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)(?:[\s-]+(?:and\s+)?(?=(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b))?)+/g, m => {
+  s = s.replace(/\b((?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)(?![a-z])(?:[\s-]+(?:and\s+)?(?=(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b))?)+/g, m => {
     let tot = 0, cur = 0; for (const w of m.split(/[\s-]+/)) { if (w === 'hundred') cur = (cur || 1) * 100; else if (w === 'thousand') { tot += (cur || 1) * 1000; cur = 0; } else if (w in NUMW) cur += NUMW[w]; } return `${tot + cur} `;
   });
-  return [...s.matchAll(/(?<![\d.])(\d+(?:\.\d+)?)\s?(k\b)?([^.;!?\d]{0,28})/g)].map(m => ({ n: +m[1] * (m[2] ? 1000 : 1), unit: /\b(an?|per|each|every|\/) ?(hour|hr|h)\b|\bhourly/.test(m[3]) ? 'hour' : /\b(an?|per|each|every|\/) ?(sec|second|s)\b/.test(m[3]) ? 'sec' : /\b(an?|per|each|every|\/) ?(min|minute)\b/.test(m[3]) ? 'min' : '' }));
+  return [...s.matchAll(/(?<![\d.])(\d+(?:\.\d+)?|\.\d+)\s?(k\b)?([^.;!?\d]{0,28})/g)].map(m => ({ n: +m[1] * (m[2] ? 1000 : 1), unit: /\b(an?|per|each|every|\/) ?(hour|hr|h)\b|\bhourly/.test(m[3]) ? 'hour' : /\b(an?|per|each|every|\/) ?(sec|second|s)\b/.test(m[3]) ? 'sec' : /\b(an?|per|each|every|\/) ?(min|minute)\b/.test(m[3]) ? 'min' : '' }));
 }
 const inRange = (n, r) => r && n >= r[0] && n <= r[1];
-function numHit(num, t) { return figures(t).some(f => num.n ? inRange(f.n, num.n) : f.unit ? inRange(f.n, num[f.unit]) : inRange(f.n, num.min) || inRange(f.n, num.hour)); }
+// given: figures they told you. Saying the limit back isn't working anything out, even when it is close to the answer.
+function numHit(num, t, given = new Set()) { return figures(t).some(f => !given.has(f.n) && ( num.n ? inRange(f.n, num.n) : f.unit ? inRange(f.n, num[f.unit]) : inRange(f.n, num.min) || inRange(f.n, num.hour))); }
 // Figures the customer gave: their volume, the numbers on the table, the limits on the brief.
 const briefFigures = (b, R) => new Set(figures([b.volume, ...R.numbers, b.latency ? `${b.latency / 1000}` : '', b.maxCost != null ? String(b.maxCost) : ''].join(' . ')).map(f => f.n).filter(n => n > 12 || n % 1));
 
@@ -202,25 +212,28 @@ export function scoreAnswer(id, q, text, { shown = [], pushed = false } = {}) {
   // Their numbers, or their business in words the question didn't hand over.
   const left = t.replace(new RegExp(String.raw`\b(${(q.ask.toLowerCase().match(/[a-z]{4,}/g) || ['zzzz']).join('|')})\b`, 'gi'), ' ');
   const fact = figures(t).some(f => nums.has(f.n)) || rx(R.fact).test(left) || (q.kind === 'part' && /\d/.test(t) && rx(R.fact).test(t));
-  let ideas, gone = false, wrong = false;
+  let ideas, gone = false, wrong = '';
   if (q.kind === 'part') {
     const P = R.parts[q.part], why = rx(PART_WHY[q.part] + (P.why ? '|' + P.why : '')).test(t) || !!PART_WHY_TOO[q.part]?.test(t), trade = TRADE.test(t);
-    wrong = !!PART_WRONG[q.part]?.test(t) || OVERCLAIM.test(t);
     gone = saysGo(q.part === 'fallback' ? t.replace(/\bcut off the slow call/gi, ' ').replace(CUTOFF, ' ') : t);
+    wrong = mixUp(q.part, t) || (!gone && OVERCLAIM.test(t) ? 'Nobody can promise that. Say what gets past it, and what catches the rest.' : '');
     if (gone) {
       if (P.s === 'need') return { score: 1.5, kind: 'gone', hits: [], missing: ['why'], push: '' };
       // A part that can go: say so, say why for this customer, say when it would come back.
       const back = /\b(if|once|until|unless|when|the day|later|as soon as|fits|good for|makes sense for|save (it|that) for|only (for|if|when|make))\b/i.test(t), because = fact || why || /\b(because|since|already|only|nobody|no one|nothing)\b/i.test(t);
       ideas = [{ k: 'go', w: 1, ok: true }, { k: 'why', w: 1.25, ok: because, push: 'Why not? Tie it to us.' }, { k: 'back', w: 0.75, ok: back, push: 'When would you want it back?' }];
     } else ideas = [{ k: 'why', w: 1.25, ok: why, push: NOWHY }, { k: 'fact', w: 0.75, ok: fact, push: NOFACT }, { k: 'trade', w: 1, ok: trade, push: NOTRADE }];
-  } else ideas = R.asks.find(a => a.id === q.id).ideas.map(i => ({ k: i.k, w: i.w, push: i.push, num: !!i.num, ok: i.num ? numHit(i.num, t) : rx(i.re).test(t) }));
+  } else {
+    ideas = R.asks.find(a => a.id === q.id).ideas.map(i => ({ k: i.k, w: i.w, push: i.push, num: !!i.num, ok: i.num ? numHit(i.num, t, nums) : rx(i.re).test(t) }));
+    wrong = mixUpWhole(t, b.reqs.includes('personal'));
+  }
   let score = 1 + ideas.filter(i => i.ok).reduce((s, i) => s + i.w, 0);
   // Said in words the lists don't know: two or more things of theirs, a second idea, and more than a line of it.
   const own = new Set([...figures(t).filter(f => nums.has(f.n)).map(f => String(f.n)), ...(left.toLowerCase().match(new RegExp(R.fact, 'gi')) || []).map(x => x.replace(/s$/, ''))]).size;
   const roomy = !ideas[0].ok && !ideas[0].num && !wrong && n >= 25 && own >= 2 && q.kind === 'part' && !aboutOther(q.part, t) && ideas.slice(1).some(i => i.ok && i.k !== 'fact');
   // Without the first idea it isn't an answer to the question; with nothing of theirs in it, anyone could have said it.
   if (roomy) { score = PASS; ideas[0].ok = true; } else if (!ideas[0].ok) score = Math.min(score, 2);
-  if (wrong) score = Math.min(score, 1.5);
+  if (wrong) score = Math.min(score, 1.75);
   if (q.kind === 'part' && !gone && !fact) score = Math.min(score, 2.5);
   if (gone && !ideas[1].ok) score = Math.min(score, 2);
   if (n < 6) score = Math.min(score, 2); else if (n < 10) score = Math.min(score, 3);
@@ -228,10 +241,20 @@ export function scoreAnswer(id, q, text, { shown = [], pushed = false } = {}) {
   if (q.kind === 'part' && !gone && R.parts[q.part].s === 'spare') score = Math.min(score, 2);
   if (pushed) score = Math.min(score, PUSH_CAP);
   const miss = ideas.filter(i => !i.ok);
-  return { score: Math.round(score * 100) / 100, kind: gone ? 'gone' : 'said', hits: ideas.filter(i => i.ok).map(i => i.k), missing: miss.map(i => i.k), push: miss.length ? miss[0].push : '' };
+  return { score: Math.round(score * 100) / 100, kind: gone ? 'gone' : 'said', hits: ideas.filter(i => i.ok).map(i => i.k), missing: miss.map(i => i.k), wrong, push: miss.length ? miss[0].push : '' };
 }
+// The person who asked says it back, three ways. Not when Claude graded it, or when they said that the part should go.
+export function sayBack(id, q, r, seed) {
+  if (r.score < PASS || r.by === 'claude' || r.kind !== 'said') return null;
+  const B = q.part ? PART_BACK[q.part] : ASK_BACK[id]?.[q.id]; if (!B) return null;
+  const g = rng((seed * 31 + q.id.length * 977 + q.id.charCodeAt(q.id.length - 1)) >>> 0), mix = a => a.map(x => ({ x, k: g() })).sort((m, n) => m.k - n.k).map(o => o.x);
+  const lines = mix([B.yes, ...mix(B.no).slice(0, 2)]); return { lines, right: lines.indexOf(B.yes), yes: B.yes };
+}
+// Letting a wrong version stand takes back the pass.
+export const heardBack = (r, back, i) => (i === back.right ? { ...r, heard: true } : { ...r, score: Math.min(r.score, 2.5), heard: false, yes: back.yes });
+
 // They push once, when an answer says something but leaves an idea out.
-export const wantsPush = r => ['said', 'gone'].includes(r.kind) && r.score > 1 && r.score < PASS && !!r.push;
+export const wantsPush = r => ['said', 'gone'].includes(r.kind) && r.score > 1 && r.score < PASS && !r.wrong && !!r.push;
 export const verdictOf = r => r.score >= PASS ? 'defended' : r.score >= FLOOR ? 'partly' : 'not';
 
 /* ---------- Claude's read ---------- */
@@ -267,11 +290,13 @@ export function backLine(rv, r) {
   if (r.kind === 'blank') return 'Sorry, I didn\'t follow that.';
   if (r.kind === 'pasted') return 'You read me the page. I wanted your reason.';
   if (r.kind === 'bait') return 'I asked about the design.';
+  if (r.heard === false) return 'Then I\'d have told my team the wrong thing.';
+  if (r.wrong) return 'Hold on. Is that really what it does?';
   const L = BACK[verdictOf(r)]; return L[(rv.seed + rv.done.length) % L.length];
 }
 const LACK = { why: 'what it does for them', fact: 'something from their business or numbers', trade: 'what it costs, or what would change your mind', back: 'when you would want it back', num: 'the right number', limit: 'how that compares with the limit', then: 'what happens next', set: 'what you would measure against',
   bar: 'how bad is too bad', act: 'who acts on it', when: 'what would change your mind', size: 'how much is at stake', work: 'that people can carry on', told: 'how they find out', after: 'how it recovers', line: 'which part is the biggest', did: 'what you changed', cents: 'the figure in cents', cut: 'when you stop waiting, or what you cut',
-  other: 'what happens after that', see: 'what the customer sees', cap: 'the most it can cost', stop: 'what stops it', spot: 'how you would notice', time: 'the hours', secs: 'the seconds', both: 'what it has to beat', from: 'where the answer comes from', mins: 'how long', risk: 'what could still go wrong' };
+  other: 'what happens after that', see: 'what the customer sees', cap: 'the most it can cost', stop: 'what stops it', spot: 'how you would notice', time: 'the hours', secs: 'the seconds', both: 'what it has to beat', from: 'where the answer comes from', mins: 'how long', risk: 'what could still go wrong', learn: 'what you learn from it', use: 'what they do with it', working: 'how you got there', first: 'what comes first', harm: 'who it hurts', gives: 'what you give up', block: 'what stands in its way' };
 const HIT = { why: 'said what it does', fact: 'tied it to their business', trade: 'named the price or the limit of it', go: 'said it can go', back: 'said when it would come back', num: 'got the number right' };
 export function verdictLine(r) {
   if (r.note) return r.note;
@@ -279,6 +304,8 @@ export function verdictLine(r) {
   if (r.kind === 'pasted') return 'That was text from the screen. Say it in your own words.';
   if (r.kind === 'bait') return 'That was written to the grader, so it earns nothing.';
   if (r.kind === 'list') return 'Those are the right kind of words, but they need to be sentences that answer the question.';
+  if (r.heard === false) return `Not quite what it does. The right one was: "${r.yes}"`;
+  if (r.wrong) return r.wrong;
   const miss = r.missing.map(k => LACK[k]).filter(Boolean);
   if (r.score >= PASS) { const h = r.hits.map(k => HIT[k]).filter(Boolean); const a = h.length ? `You ${h.length > 1 ? h.slice(0, -1).join(', ') + ' and ' + h.at(-1) : h[0]}.` : 'You answered the question they asked.'; return miss.length ? `${a} It didn't say ${miss[0]}.` : a; }
   return miss.length ? `It didn't say ${miss.slice(0, 2).join(', or ')}.` : r.kind === 'said' ? 'The reasons don\'t hold for this customer.' : 'Say a little more.';

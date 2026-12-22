@@ -68,7 +68,7 @@ export function coachFor(sc, R) {
     out.title = 'Welcome. I will walk you through this one.';
     out.say = [
       `I'm Sam, a senior FDE. ${sc.company} asked for something specific. Read it, then notice: the ask is already a solution. Our job is to find the problem behind it before we build anything.`,
-      'A round has six steps: brief, discovery, problem card, plan, design, debrief. I will suggest what to do at each one. My suggestions are free and this round is practice, so it will not change your tier.',
+      'A round goes brief, discovery, problem, plan, design, evals, review, the executive, debrief. I will suggest what to do at each one. My suggestions are free and this round is practice, so it will not change your tier.',
       `You get ${R.max} questions. Most strong rounds use about half.`,
     ];
     out.lessons = ['engagement'];
@@ -95,8 +95,8 @@ export function coachFor(sc, R) {
   }
   if (scr === 'framing') {
     out.title = 'Write the problem, not the solution.';
-    out.say = ['Say what the client needs in their words, with no technology in it. Then one number that says it worked, where it is today, and where it should get to.',
-      'Guardrails are what must not get worse. Assumptions include how someone could game your number. Write scope both ways: in, and out for now.'];
+    out.say = ['Sort what you heard first: solid if somebody counted it, unchecked if they only believe it. Pin up to three cards that back your statement, and tap a number on them to use it as today\'s.',
+      'Then say what the client needs in their words, with no technology in it, and the one number that says it worked. Three people will try to hit your number without helping anyone, so think about what must not get worse.'];
     out.list = found.filter(f => f.kind !== 'trap').map(f => f.short);
     if (out.list.length) out.say.push('What you found that belongs on this card:');
     out.lessons = ['problem', 'scoping'];
@@ -104,7 +104,7 @@ export function coachFor(sc, R) {
   }
   if (scr === 'plan') {
     out.title = 'Break it into parts, then pick a thin slice.';
-    out.say = ['Write 3 to 5 parts that each produce something. Mark each Now, Blocked or Later; a blocked part should say what it waits on.',
+    out.say = ['Tap where your first slice starts and stops in the way they work today. Then make 3 to 5 cards that each produce something, size them, and keep the first two weeks inside the line. A card that waits on somebody should say who.',
       'Put the eval set early: real past cases with the right answers. Then pick the smallest end-to-end slice you could run with real users, cheap to undo, and write the numbers that say it worked.'];
     out.list = found.map(impactOf).filter(Boolean).slice(0, 4);
     if (out.list.length) out.say.push('What your findings mean for the plan:');
@@ -112,14 +112,21 @@ export function coachFor(sc, R) {
     return out;
   }
   if (scr === 'design') {
-    out.title = 'Design the first slice, and name the risks.';
-    out.say = ['Pick the simplest shape that works. If people must make the decision, the model drafts or checks and a person decides.',
-      'List each tool and whether it reads or writes. Say what stops the worst thing happening, how you will test it, and what it costs a month on the price sheet.'];
+    out.title = 'Draw it, run it, fix it.';
+    out.say = ['Put down what comes in, then each thing that happens to it, and join them with arrows. Give each piece to rules, a model or a person. If people must make the decision, the model drafts or checks and a person decides.',
+      'Say what happens when a piece breaks, and mark whether an arrow to a system reads or changes it. Then run the real cases. A case that breaks shows you the piece to fix, and you have three dry runs.'];
     out.list = found.map(f => impactOf(f)).filter(Boolean);
     const inj = (sc.facts || []).find(f => f.follow_up && /inject|hidden|instruction|untrusted/i.test((f.follow_up.triggers || []).join(' ') + ' ' + f.follow_up.text));
     if (inj && (R.found || []).includes(inj.id)) out.list.push('Uploads are untrusted text. The step that reads them must not be able to approve or change anything.');
     if (out.list.length) out.say.push('Your design should answer each of these:');
     out.lessons = ['design', 'untrusted'];
+    return out;
+  }
+  if (scr === 'evals') {
+    out.title = 'Decide what would prove it.';
+    out.say = ['Split your test set into kinds of cases, and give the hard kind enough of them to say something. Set a bar this many cases can show, then run version one.',
+      'Read the low end of each range, kind by kind, before you make the call. A good average can hide the one kind that fails.'];
+    out.lessons = ['evals'];
     return out;
   }
   if (scr === 'review') {
