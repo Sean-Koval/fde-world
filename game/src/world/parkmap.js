@@ -179,6 +179,9 @@ export function buildPark(companies) {
   fill(POND.x0, POND.y0, POND.x1, POND.y1, 'water');
   for (let x = POND.x0 - 1; x <= POND.x1 + 1; x++) { set(x, POND.y0 - 1, 'path'); set(x, POND.y1 + 1, 'path'); }
   for (let y = POND.y0 - 1; y <= POND.y1 + 1; y++) { set(POND.x0 - 1, y, 'path'); set(POND.x1 + 1, y, 'path'); }
+  // (an oval, not a box: the corners of the pond are bank, the corners of the walk are lawn)
+  for (const [x, y] of [[POND.x0, POND.y0], [POND.x1, POND.y0], [POND.x0, POND.y1], [POND.x1, POND.y1]]) set(x, y, 'path');
+  for (const [x, y] of [[POND.x0 - 1, POND.y0 - 1], [POND.x1 + 1, POND.y0 - 1], [POND.x0 - 1, POND.y1 + 1], [POND.x1 + 1, POND.y1 + 1]]) set(x, y, 'grass_lush');
   for (let y = 16; y < POND.y0 - 1; y++) set(POND.x0 + 3, y, 'path');                  // up to the north walk
   for (let x = POND.x1 + 2; x < GREEN.x0 - 2; x++) set(x, my, 'path');                  // east to the green's walk
   for (let y = POND.y1 + 2; y < TRUCK_YARD.y0; y++) set(TRUCK_YARD.x0 + 1, y, 'path');  // south to the truck yard
@@ -207,6 +210,7 @@ export function buildPark(companies) {
   }
   // pond coping (the harbour's open water keeps plain water)
   for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) {
+    if (g[y][x] !== 'water') continue;
     const dry = (a, b) => !g[b]?.[a]?.startsWith('water');
     const sides = [dry(x, y - 1) && 'n', dry(x, y + 1) && 's', dry(x + 1, y) && 'e', dry(x - 1, y) && 'w'].filter(Boolean).join('');
     if (sides) g[y][x] = 'water_' + sides;

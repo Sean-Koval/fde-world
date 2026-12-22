@@ -424,6 +424,71 @@ def planter(season):
     return cv
 
 
+def wild(kind, season):
+    """16 x 16 units: a clump of something that grows by itself on lawns, banks and under the trees. No footprint: you
+    walk through it. All of it bends in the wind (world/wind.js)."""
+    cv = Art(16, 16)
+    r = Rng(sum(map(ord, kind)) + 7)
+    G = {'summer': ramp('#256043', '#3a7a40', '#5c9c48', '#8cc05a', '#c4de7c', '#e6f2a8'), 'spring': ramp('#2f7048', '#4a9148', '#74b554', '#a8d368', '#dcf096', '#f4fbc4'),
+         'fall': ramp('#5a4a2c', '#806a34', '#a88f45', '#cdb35e', '#ecd68c', '#fff0b8'), 'winter': ramp('#5b6f74', '#8098a0', '#a8bcc4', '#ccdbe2', '#eaf2f7', '#ffffff')}[season]
+
+    def blade(x, h, lean, t, w=1):
+        for i in range(h):
+            k = i / h
+            X = int(round(x + lean * k * k))
+            for j in range(w if k < 0.6 else 1):
+                cv.set(X + j, 29 - i, G[min(5, max(0, t + (1 if k > 0.55 else 0) - (1 if k < 0.2 else 0) - j))])
+
+    if kind == 'grass':
+        for i in range(20):
+            x = 5 + r.next() * 22
+            blade(x, int(9 + r.next() * 12), (x - 16) * 0.35 + r.next() * 4 - 2, 1 + int(r.next() * 3))
+    elif kind == 'fern':
+        R = LEAF['maple'][season] if season != 'winter' else G
+        for k in range(9):
+            a = -2.9 + k * 0.33
+            L = 12 + r.next() * 4
+            for i in range(int(L * 2)):
+                f = i / (L * 2)
+                x, y = 16 + math.cos(a) * L * f, 27 + math.sin(a) * L * f + f * f * 7
+                cv.set(int(x), int(y), R[4 if math.cos(a) < 0.2 else 3])
+                w = int(3.4 * math.sin(min(1, f + 0.15) * math.pi))
+                if i % 2 == 0:
+                    for d in range(1, w + 1):
+                        cv.set(int(x - math.sin(a) * d), int(y + math.cos(a) * d), R[3 if math.cos(a) < 0.2 else 2])
+                        cv.set(int(x + math.sin(a) * d), int(y - math.cos(a) * d), R[2 if math.cos(a) < 0.2 else 1])
+    elif kind == 'reed':
+        for i in range(13):
+            x = 6 + r.next() * 20
+            blade(x, int(13 + r.next() * 11), r.next() * 5 - 2, 1 + int(r.next() * 2))
+        for i in range(4):
+            x, h = 8 + i * 5 + int(r.next() * 2), int(20 + r.next() * 6)
+            for y in range(29 - h, 29):
+                cv.set(x, y, G[2])
+            for y in range(29 - h, 36 - h):
+                cv.set(x, y, 'e3'); cv.set(x + 1, y, 'e2')
+            cv.set(x, 28 - h, G[3])
+    else:                                               # flowers: three kinds, each its own colours
+        for i in range(13):
+            x = 5 + r.next() * 22
+            blade(x, int(6 + r.next() * 8), r.next() * 4 - 2, 1 + int(r.next() * 2))
+        pets = {'summer': {'flowers': [('white', 's5', 'y2')], 'flowers_b': [('r3', 'r2', 'e0'), ('y2', 'y1', 'w2')], 'flowers_c': [('p1', 'p0', 'k1'), ('u3', 'u2', 'white')]},
+                'spring': {'flowers': [('y2', 'y1', 'y0'), ('white', 's5', 'y2')], 'flowers_b': [('k1', 'k0', 'y3'), ('r3', 'r2', 'y2')], 'flowers_c': [('u3', 'u2', 'y3'), ('p1', 'p0', 'white')]},
+                'fall': {'flowers': [('y1', 'y0', 'w1')], 'flowers_b': [('r3', 'r2', 'w1')], 'flowers_c': [('p1', 'p0', 'y2')]}, 'winter': {}}[season].get(kind, [])
+        if pets:
+            for i in range(9):
+                x, y = 4 + int(r.next() * 21), 11 + int(r.next() * 13)
+                for k in range(y + 3, 28):
+                    cv.set(x + 1, k, G[2])
+                bloom(cv, x, y, pets[i % len(pets)], 2 if kind == 'flowers_c' else 1 if kind == 'flowers_b' else 0)
+        elif season == 'winter':
+            for i in range(5):
+                x, y = 6 + int(r.next() * 19), 14 + int(r.next() * 8)
+                cv.set(x, y, 'e3'); cv.set(x + 1, y, 'white'); cv.set(x, y - 1, 'white')
+    cv.shadow(17, 29, 9, 1.8, 46)
+    return cv
+
+
 def plant_pot():
     """16 x 24 units: a big-leaved plant in a glazed pot (indoors and at doors, so no seasons)."""
     cv = Art(16, 24)
@@ -468,6 +533,8 @@ def build(add, foot):
     a('bush', bush, 15, 17, {'x': 3, 'y': 10, 'w': 16, 'h': 6})
     a('flower_bed', flower_bed, 15, 18, {'x': 1, 'y': 8, 'w': 30, 'h': 8})
     a('planter', planter, 16, 18, {'x': 1, 'y': 9, 'w': 18, 'h': 7})
+    for k in ('grass', 'fern', 'reed', 'flowers', 'flowers_b', 'flowers_c'):
+        a('wild_' + k, lambda s, k=k: wild(k, s), 14, 16, None)
     add('plant_pot', plant_pot(), (0.5, 22 / 24), {'x': 3, 'y': 16, 'w': 10, 'h': 6})
 
 

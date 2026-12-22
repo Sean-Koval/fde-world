@@ -22,6 +22,8 @@ import { cityGround } from '../world/ground/layer.js';
 import { converse } from '../world/conversation.js';
 import { PLAQUE } from '../data/plaque.js';
 import { treeFrameName } from '../world/trees.js';
+import { greenery, forest } from '../world/greenery.js';
+import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -441,7 +443,7 @@ export class CityScene extends Phaser.Scene {
         obj = this.add.sprite(p.x, p.y, f.key, f.frame).play(ak);
         fountainFrames.push(obj);
       } else obj = this.add.image(p.x, p.y, f.key, f.frame);
-      obj.setOrigin(ox, oy).setDepth(p.y);
+      obj.setOrigin(ox, oy).setDepth(p.y); obj.bend = bendOf(p.name);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (p.name === 'statue') this.addStatue(p, obj, f, top);
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
@@ -457,6 +459,12 @@ export class CityScene extends Phaser.Scene {
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
     this.fountains = fountainFrames;
+    // what grows by itself, and the depth of the woods behind the border trees: nothing here blocks anyone
+    startWind(this.game);
+    for (const p of [...forest(this.city), ...greenery(this.city)]) {
+      const f = frame('props', treeFrameName(p.name, p.x, p.y)); if (!f) continue;
+      const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
+    }
   }
   // The statue on Harbor Park's green: walk up to its plaque and read it, like talking to someone.
   addStatue(p, obj, f, top) {
@@ -478,7 +486,7 @@ export class CityScene extends Phaser.Scene {
     let tree = null;
     if (tf) {
       const [tx, ty] = originOf(tf.meta);
-      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
+      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1); tree.bend = bendOf('tree_round');
       const ttop = cy + 1 - ty * tf.meta.h;
       this.trees.push({ x: p.x, y: ttop + 10, pine: false });
       this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
@@ -757,6 +765,7 @@ export class CityScene extends Phaser.Scene {
   }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    blow(time);
     const p = this.player, body = p.body;
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {

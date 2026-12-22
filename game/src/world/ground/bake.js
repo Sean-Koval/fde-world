@@ -119,7 +119,7 @@ export function bakeGround(map) {
       } else {
         const isBed = best === LAWN && bdw[1] > bdw[0];
         if (best === LAWN && vote[WATER_] > 0.26) {   // a natural bank: wet mud, then sand and grass
-          const e = (0.5 - vote[WATER_] / others) * S + f2 * 0.35; col = e < 1 ? soil[0] : e < 2.4 ? soil[1] : e < 4 ? soft.path.ramp[winter ? 9 : 5] : grass(px, py, -1);
+          const e = (0.5 - vote[WATER_] / others) * S + f2 * 0.35; col = e < 0.8 ? soil[1] : e < 2 ? soil[2] : e < 4 ? soft.path.ramp[winter ? 9 : 5] : grass(px, py, -1);
         } else if (isBed) col = D > -5 + f2 * 0.6 ? soil[D > -2 ? 0 : 1] : plain(soft.long, PG, px, py, D > -8 ? -1 : 0);
         else if (best === WOODS) col = plain(soft.wood, PW, px, py, 0);
         else col = grass(px, py, vote[WOODS] > 0.3 ? -1 : 0);

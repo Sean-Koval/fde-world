@@ -14,6 +14,8 @@ import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, f
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
+import { greenery } from '../world/greenery.js';
+import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -175,7 +177,7 @@ export class ZoneScene extends Phaser.Scene {
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
-      if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y); continue; }
+      if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y).bend = bendOf(t.name); continue; }
       const fr = this.textures.getFrame(f.key, f.frame);
       drawFrame(ctx, fr, t.x - ox * fr.width + SKIRT.cols * T, t.y - oy * fr.height + SKIRT.rows * T, c.density);
     }
@@ -257,7 +259,7 @@ export class ZoneScene extends Phaser.Scene {
     for (const p of this.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
-      const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y);
+      const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y); obj.bend = bendOf(p.name);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       else if (p.name.startsWith('tree')) this.addStatic(p.x - 4, p.y - 6, 8, 6);
@@ -267,6 +269,15 @@ export class ZoneScene extends Phaser.Scene {
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
         this.lamps.push({ obj, glow, pool });
       }
+    }
+    // tall grass, ferns, reeds and wildflowers on the zone's own lawns (outdoors only); they block nobody
+    startWind(this.game);
+    if (!this.ground || this.room || this.floor) return;
+    const t = this.terrain, t2 = this.tower, off = [...(this.colliders || [])].map((c) => ({ x: c.x - c.width / 2, y: c.y - c.height / 2, w: c.width, h: c.height }));
+    const ok = (x, y) => !(t && t.kind[y][x] !== 'walk') && !(t2 && x * T + 16 > t2.left && x * T < t2.left + t2.w && y * T + 16 > t2.top && y * T < t2.top + t2.h) && !off.some((r) => x * T + 14 > r.x && x * T + 2 < r.x + r.w && y * T + 16 > r.y - 4 && y * T < r.y + r.h);
+    for (const p of greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok })) {
+      const f = frame('props', p.name); if (!f) continue;
+      const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
     }
   }
   // A post by the path that says the way back.
@@ -373,6 +384,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    blow(time);
     const p = this.player, body = p.body;
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false;
     const blocked = world.paused || world.mode !== 'zone' || this.leaving || document.body.classList.contains('rd-sheet-open');
