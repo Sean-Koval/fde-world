@@ -1,17 +1,18 @@
 // Moving water for every pond, stream and harbour in the ground picture (world/ground). The bake leaves a map of how far
 // each spot of water is from its bank; this draws over it: slow swell in light and dark bands, a net of light sliding
 // across the shallows, foam that laps up the bank and slides back, glints, rings where rain lands, and after dark the
-// lamps and windows on the bank drawn out in shivering streaks. One quad per body of water, only while it is on screen.
+// lamps and windows on the bank drawn out in shivering streaks. Only while there is water on screen.
 // With reduced motion the water holds one still pose.
 import { world } from './state.js';
-import { GLSL_HEAD, CLAMP, CLAMP_NEAR, lightUniforms } from './light.js';
+import { pixelQuad } from './pixel-quad.js';
+import { GLSL_HEAD, CLAMP, CLAMP_NEAR, lightUniforms, useNoise } from './light.js';
 
 const FRAG = GLSL_HEAD + `
-uniform vec3 uShine; uniform vec3 uDeep; uniform float uRain; uniform float uDark; uniform vec2 uFlow; uniform float uIce;
+uniform vec3 uShine; uniform vec3 uDeep; uniform float uRain; uniform float uDark; uniform vec2 uFlow; uniform vec4 uIce;
 void main() {
-  vec2 p = uAt + vec2(fragCoord.x, resolution.y - fragCoord.y); p = (floor(p * 2.0) + 0.5) * 0.5;
-  float d = depthAt(p); if (d <= 0.0) discard;
-  if (uIce > 0.0) { // frozen over: milky at the bank, clear and dark further out, cracks, scratches, snow blown into drifts
+  vec2 p = uAt + fragCoord * 0.5;
+  float d = depthAt(p); if (d <= 0.0) discard; bool iced = p.x > uIce.x && p.y > uIce.y && p.x < uIce.z && p.y < uIce.w;
+  if (iced) { // frozen over: milky at the bank, clear and dark further out, cracks, scratches, snow blown into drifts
     float q0 = noise(p * vec2(0.05, 0.08)), crack = abs(noise(p * vec2(0.045, 0.07) + 31.0) - 0.5), scr = abs(noise(p * vec2(0.12, 0.03) + 7.0) - noise(p.yx * vec2(0.03, 0.11) + 19.0));
     vec3 ice = mix(vec3(0.86, 0.92, 0.97), vec3(0.60, 0.76, 0.88), smoothstep(2.0, 16.0, d)); float ia = 0.92;
     if (crack < 0.012) ice = vec3(0.95, 0.98, 1.0); else if (crack < 0.024) ice = vec3(0.47, 0.63, 0.79);
@@ -86,26 +87,25 @@ export function movingWater(scene, ground, { season, night, depth = -9.6, flow =
   }
   const bodies = waterBodies(dep); if (!bodies.length) { scene.textures.remove(key); return none; }
   const at = { x: ground.img.x, y: ground.img.y }, size = { x: dep.w, y: dep.h }, tone = TONE[season] || TONE.summer, slow = season === 'winter' ? 0.55 : 1;
-  const base = new Phaser.Display.BaseShader('water', FRAG, undefined, { ...lightUniforms(), uShine: { type: '3f', value: v3(tone[0]) }, uDeep: { type: '3f', value: v3(tone[1]) }, uRain: { type: '1f', value: 0 }, uDark: { type: '1f', value: 0 }, uIce: { type: '1f', value: 0 }, uFlow: { type: '2f', value: { x: flow[0], y: flow[1] } } });
-  const quads = bodies.map((b) => {
-    const s = scene.add.shader(base, at.x + b.x, at.y + b.y, b.w, b.h).setOrigin(0, 0).setDepth(depth), u = s.uniforms;
-    s.setSampler2D('iChannel0', key, 0, CLAMP_NEAR); if (night?.lightKey) s.setSampler2D('iChannel1', night.lightKey, 1, CLAMP);
-    if (season === 'winter' && b.x > 0 && b.y > 0 && b.x + b.w < dep.w && b.y + b.h < dep.h) u.uIce.value = 1;   // still ponds freeze; a stream or the harbour runs off the map and stays open
-    u.uAt.value = { x: s.x, y: s.y }; u.uDepAt.value = at; u.uDep.value = size; u.uT.value = 12;
-    if (night?.bounds) { u.uMapAt.value = { x: night.bounds.x, y: night.bounds.y }; u.uMap.value = { x: night.bounds.w, y: night.bounds.h }; }
-    return s;
-  });
-  night?.setWater(key, at, size);
-  scene.events.once('shutdown', () => scene.textures.exists(key) && scene.textures.remove(key));
+  const base = new Phaser.Display.BaseShader('water', FRAG, undefined, { ...lightUniforms(), uShine: { type: '3f', value: v3(tone[0]) }, uDeep: { type: '3f', value: v3(tone[1]) }, uRain: { type: '1f', value: 0 }, uDark: { type: '1f', value: 0 }, uIce: { type: '4f', value: { x: 0, y: 0, z: 0, w: 0 } }, uFlow: { type: '2f', value: { x: flow[0], y: flow[1] } } });
+  const boxes = bodies.map((b) => ({ x: at.x + b.x, y: at.y + b.y, w: b.w, h: b.h, still: b.x > 0 && b.y > 0 && b.x + b.w < dep.w && b.y + b.h < dep.h }));
+  const q = pixelQuad(scene, base, { depth, setup(S) {
+    S.setSampler2D('iChannel0', key, 0, CLAMP_NEAR); S.setSampler2D('iChannel1', night?.lightKey || key, 1, CLAMP); useNoise(S);
+  } });
+  q.set('uDepAt', at); q.set('uDep', size);
+  if (night?.bounds) { q.set('uMapAt', { x: night.bounds.x, y: night.bounds.y }); q.set('uMap', { x: night.bounds.w, y: night.bounds.h }); }
+  night?.setWater?.(key, at, size);
+  const drop = () => scene.textures.exists(key) && scene.textures.remove(key);
+  scene.events.once('shutdown', drop);
   return {
-    quads, key,
+    quads: boxes, key, quad: q,
     update(view, { rain = 0 } = {}) {
-      const t = world.reducedMotion ? 12 : (scene.time.now / 1000 * slow) % 3600;
-      for (const s of quads) {
-        const vis = s.x < view.right && s.y < view.bottom && s.x + s.width > view.x && s.y + s.height > view.y; s.setVisible(vis); if (!vis) continue;
-        const u = s.uniforms; u.uT.value = t; u.uRain.value = world.reducedMotion ? 0 : rain; u.uLit.value = night?.lit || 0; u.uDark.value = Math.min(1, (world.darkness || 0) / 0.78);
-      }
+      const seen = boxes.filter((b) => b.x < view.right && b.y < view.bottom && b.x + b.w > view.x && b.y + b.h > view.y);
+      q.img.setVisible(seen.length > 0); if (!seen.length) return;
+      const ice = season === 'winter' && seen.find((b) => b.still);                       // still ponds freeze; a stream or the harbour runs off the map and stays open
+      Object.assign(q.values, { uT: world.reducedMotion ? 12 : (scene.time.now / 1000 * slow) % 3600, uRain: world.reducedMotion ? 0 : rain, uLit: night?.lit || 0, uDark: Math.min(1, (world.darkness || 0) / 0.78), uIce: ice ? { x: ice.x, y: ice.y, z: ice.x + ice.w, w: ice.y + ice.h } : { x: 0, y: 0, z: 0, w: 0 } });
+      q.update(view);
     },
-    destroy() { for (const s of quads) s.destroy(); if (scene.textures.exists(key)) scene.textures.remove(key); },
+    destroy() { q.destroy(); drop(); },
   };
 }

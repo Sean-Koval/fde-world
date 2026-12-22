@@ -27,7 +27,10 @@ export function greenery(map) {
     const kerb = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => hard(tile(x + a, y + b)));
     const drift = at(nz.big, x * 13 + 70, y * 13 + 31) / 255, kind = ['flowers', 'flowers_b', 'flowers_c'][Math.floor(rnd(x >> 3, y >> 3, 7) * 3)];
     if (kerb && drift > 0.4 && r(11) < 0.5) add(r(12) < 0.7 ? kind : 'grass', px + 4 + r(13) * 8, py + 7 + r(14) * 7);  // borders along the walks
-    else if (drift > 0.62 && r(15) < 0.62) add(r(16) < 0.55 ? kind : 'grass', px + 3 + r(17) * 10, py + 5 + r(18) * 10);
+    else if (drift > 0.52) {                                   // meadows: thin at the rim, thick with one kind of flower in the middle
+      const thick = Math.min(1, (drift - 0.52) / 0.2);
+      for (let k = 0; k < 3; k++) if (r(20 + k) < thick * (k ? 0.55 : 0.8)) add(r(24 + k) < 0.35 + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(32 + k) * 11);
+    }
     else if (r(19) < 0.05) add('grass', px + 3 + r(20) * 10, py + 6 + r(21) * 9);
   }
   return out;

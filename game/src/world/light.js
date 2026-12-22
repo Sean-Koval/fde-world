@@ -10,6 +10,7 @@
 //   night.setAmbient([r, g, b], lit) 0..255 and how far the lamps are up, 0..1
 //   night.follow(cam.worldView)      every frame
 import { world } from './state.js';
+import { pixelQuad } from './pixel-quad.js';
 
 export const LIGHT = { lamp: [255, 206, 132], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
 // The ripple both shaders share, so a streak on the water and the light around it are one thing.
@@ -20,10 +21,10 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 resolution; uniform float uT; uniform float uLit; uniform vec2 uAt; uniform vec2 uMapAt; uniform vec2 uMap; uniform vec2 uDepAt; uniform vec2 uDep;
-uniform sampler2D iChannel0; uniform sampler2D iChannel1;
+uniform sampler2D iChannel0; uniform sampler2D iChannel1; uniform sampler2D iChannel2;
 varying vec2 fragCoord;
 float hash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); return texture2D(iChannel2, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0).r; } // one look-up: the texture's own blending does the four corners
 vec3 lightAt(vec2 p) { vec2 q = (p - uMapAt) / uMap; return (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) ? vec3(0.0) : texture2D(iChannel1, q).rgb; }
 float depthAt(vec2 p) { vec2 q = (p - uDepAt) / uDep; return (uDep.x < 1.0 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) ? 0.0 : texture2D(iChannel0, q).r * 127.5; }
 vec3 streaks(vec2 p) { // light on the far bank, drawn down the water toward you
@@ -37,7 +38,7 @@ vec3 streaks(vec2 p) { // light on the far bank, drawn down the water toward you
 const FRAG = GLSL_HEAD + `
 uniform vec3 uAmb;
 void main() {
-  vec2 p = uAt + vec2(fragCoord.x, resolution.y - fragCoord.y); p = (floor(p * 2.0) + 0.5) * 0.5;
+  vec2 p = uAt + fragCoord * 0.5;
   vec3 c = uAmb;
   if (uLit > 0.0) {
     vec3 l = depthAt(p) > 0.0 ? streaks(p) : lightAt(p);
@@ -52,6 +53,17 @@ void main() {
 let serial = 0;
 export const CLAMP = { wrapS: 'clamp_to_edge', wrapT: 'clamp_to_edge', magFilter: 'linear', minFilter: 'linear' };
 export const CLAMP_NEAR = { ...CLAMP, magFilter: 'nearest', minFilter: 'nearest' };
+const TILE = { wrapS: 'repeat', wrapT: 'repeat', magFilter: 'linear', minFilter: 'linear' };
+// 256 x 256 random greys that both shaders read their noise from
+export function useNoise(q) {
+  const T = q.scene.textures, key = 'fx_noise256';
+  if (!T.exists(key)) {
+    const [c, ctx] = canvas(256, 256), im = ctx.createImageData(256, 256); let r = 1234567;
+    for (let i = 0; i < 65536; i++) { r = (Math.imul(r, 1103515245) + 12345) & 0x7fffffff; const v = (r >> 16) & 255; im.data.set([v, v, v, 255], i * 4); }
+    ctx.putImageData(im, 0, 0); T.addCanvas(key, c);
+  }
+  q.setSampler2D('iChannel2', key, 2, TILE);
+}
 export const lightUniforms = () => ({ uT: { type: '1f', value: 0 }, uLit: { type: '1f', value: 0 }, uAt: { type: '2f', value: { x: 0, y: 0 } }, uMapAt: { type: '2f', value: { x: 0, y: 0 } }, uMap: { type: '2f', value: { x: 1, y: 1 } }, uDepAt: { type: '2f', value: { x: 0, y: 0 } }, uDep: { type: '2f', value: { x: 0, y: 0 } } });
 
 // The lamplight picture: lights are round pools, spills are the strips of light a lit shopfront throws on the pavement.
@@ -108,14 +120,16 @@ export function nightLight(scene, depth, B) {
       setAmbient(rgb, lit) { r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
   const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
-  const q = scene.add.shader(base, 0, 0, 10, 10).setOrigin(0, 0).setDepth(depth).setVisible(false);
-  { const draw = q.flush, R = scene.game.renderer; q.flush = function () { R.setBlendMode(Phaser.BlendModes.MULTIPLY, true); draw.call(this); R.setBlendMode(0, true); }; } // Phaser puts the blend back to normal just before a shader draws
-  q.lightKey = key; q.lit = 0; q.bounds = B;
-  q.setSampler2D('iChannel0', key, 0, CLAMP); q.setSampler2D('iChannel1', key, 1, CLAMP);
-  q.uniforms.uMapAt.value = { x: B.x, y: B.y }; q.uniforms.uMap.value = { x: B.w, y: B.h };
-  q.paint = (lights, spills = []) => { paintLight(ctx, B, lights, spills); tex.refresh(); return q; };
-  q.setWater = (k, at, size) => { q.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.uniforms.uDepAt.value = at; q.uniforms.uDep.value = size; return q; };
-  q.setAmbient = (rgb, lit) => { q.uniforms.uAmb.value = { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }; q.lit = lit; q.uniforms.uLit.value = lit; return q; };
-  q.follow = (v) => { const x = Math.floor(v.x) - 64, y = Math.floor(v.y) - 64; q.setPosition(x, y); q.width = Math.ceil(v.width) + 130; q.height = Math.ceil(v.height) + 130; q.uniforms.uAt.value.x = x; q.uniforms.uAt.value.y = y; if (!world.reducedMotion) q.uniforms.uT.value = (scene.time.now / 1000) % 3600; };
-  return q;
+  let water = null;
+  const q = pixelQuad(scene, base, { depth, blend: Phaser.BlendModes.MULTIPLY, setup(S) {
+    S.setSampler2D('iChannel0', water?.key || key, 0, water ? CLAMP_NEAR : CLAMP); S.setSampler2D('iChannel1', key, 1, CLAMP); useNoise(S);
+  } });
+  q.set('uMapAt', { x: B.x, y: B.y }); q.set('uMap', { x: B.w, y: B.h });
+  return Object.assign(q.img, {
+    quad: q, lightKey: key, lit: 0, bounds: B,
+    paint(lights, spills = []) { paintLight(ctx, B, lights, spills); tex.refresh(); q.dirty = true; return this; },
+    setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
+    setAmbient(rgb, lit) { this.lit = lit; q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
+    follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },
+  });
 }

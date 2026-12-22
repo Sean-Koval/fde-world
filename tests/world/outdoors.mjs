@@ -60,7 +60,7 @@ check(await page.evaluate(() => !!document.body.innerText.match(/Tolliver|plaque
 await page.keyboard.press('Escape'); await sleep(200);
 const still = await page.evaluate(async () => {
   const w = window.__world, c = w.city; w.reducedMotion = true; await new Promise(r => setTimeout(r, 400));
-  const grab = () => JSON.stringify([c.sea.quads.map(q => q.uniforms.uT.value), c.harbour.boats.map(b => [b.x, b.y])]); const a = grab(); await new Promise(r => setTimeout(r, 700)); return a === grab();
+  const grab = () => JSON.stringify([c.sea.quad.shader?.uniforms.uT.value, c.harbour.boats.map(b => [b.x, b.y])]); const a = grab(); await new Promise(r => setTimeout(r, 700)); return a === grab();
 });
 check(still, 'with reduced motion the water and the boats hold still');
 check(!errors.length, `no console or shader errors (${errors.slice(0, 3).join(' | ')})`);
