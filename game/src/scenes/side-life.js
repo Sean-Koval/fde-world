@@ -9,7 +9,8 @@ const T = 16;
 // ------------------------------------------------------------------ the sea
 // rects: where the water shows, in tiles [x, y, w, h] (land is painted over it); shore: points along the waterline in
 // 2x art px, [x, y, 'wall'|'sand'|'rock'|'side'|'top'] (scenes/side-ground.js finds them).
-export function seaFx(z, { rects, shore, calm = 1 }) {
+// reflect: lights that lie on the water at night, [x, y, colour] in world px.
+export function seaFx(z, { rects, shore, calm = 1, reflect = [] }) {
   const N = 192, base = [63, 124, 186], tone = (k) => `rgb(${base.map(v => Math.max(0, Math.min(255, Math.round(v + k)))).join(',')})`;
   // two seamless sheets: long low swells, and short bright crests that slide across them
   const wrapDot = (g, x, y, w, h) => { for (const ox of [0, N]) for (const oy of [0, N]) if (x + w > N || y + h > N || (!ox && !oy)) g.fillRect(((x % N) + N) % N - (x + w > N || ox ? ox : 0), ((y % N) + N) % N - oy, w, h); };
@@ -35,6 +36,7 @@ export function seaFx(z, { rects, shore, calm = 1 }) {
   const pts = shore.map(([x, y, k], i) => ({ x: x / 2, y: y / 2, k, h: hash2(x, y) })).filter((p, i) => p.k !== 'top' || p.h % 2);
   // open water for sparkles: any point of the rects inside the map that no shore point is near
   const sparks = []; for (let i = 0; i < 150 && sparks.length < 46; i++) { const r = rects[hash2(i, 1) % rects.length], x = (r[0] + (hash2(i, 2) % 1000) / 1000 * r[2]) * T, y = (r[1] + (hash2(i, 5) % 1000) / 1000 * r[3]) * T; if (z.terrain?.kind[Math.floor(y / T)]?.[Math.floor(x / T)] && z.terrain.kind[Math.floor(y / T)][Math.floor(x / T)] !== 'water') continue; sparks.push({ x, y, ph: i * 1.7 }); }
+  const lights = z.add.graphics().setDepth(9001).setBlendMode('ADD');
   const rings = []; let t = 0, tick = 0, rain = 0;
   const draw = () => {
     g.clear();
@@ -42,7 +44,7 @@ export function seaFx(z, { rects, shore, calm = 1 }) {
       const s = Math.sin(t * 1.5 + p.x * 0.045 + (p.h % 5) * 0.12), q = Math.sin(t * 0.8 + p.x * 0.02);
       if (p.k === 'sand') {                               // the swash: a white lip that runs up and slides back, wet lace behind it
         const o = Math.round((q + 1) * 2.4); g.fillStyle(0xffffff, 0.85).fillRect(p.x, p.y + 1 + o, 1.5, 1); if (p.h % 3) g.fillStyle(0xdaf2f2, 0.45).fillRect(p.x, p.y + 3 + o * 1.3 + (p.h % 3), 1.5, 0.5); if (p.h % 4 === 0) g.fillStyle(0xffffff, 0.35).fillRect(p.x, p.y + 7 + s, 2, 0.5);
-      } else if (p.k === 'side') g.fillStyle(0xe8f5fb, 0.32 + 0.22 * s).fillRect(p.x - 0.5, p.y, 1.5, 1.5);
+      } else if (p.k === 'side') { if (p.h % 3) g.fillStyle(0xe8f5fb, 0.3 + 0.22 * s).fillRect(p.x - 0.5 + (p.h % 2) * 0.5, p.y, 1 + (p.h % 3) * 0.5, 1 + (p.h % 2)); }
       else if (p.k === 'top') g.fillStyle(0xe8f5fb, 0.4 + 0.2 * s).fillRect(p.x, p.y - 0.5 + (s > 0 ? 0 : 0.5), 1.5, 1);
       else {                                              // against stone: a broken line that lifts and drops, flecks below
         const lift = p.k === 'rock' ? s * 1.6 : s * 0.8; if (p.h % 6) g.fillStyle(0xf2fafd, 0.55 + 0.3 * s).fillRect(p.x, p.y + 0.5 - lift, 1.5, p.h % 3 ? 1 : 1.5); if (p.h % 5 === 0) g.fillStyle(0xcfe8f4, 0.4).fillRect(p.x, p.y + 3 + s, 2, 0.5); if (p.k === 'rock' && p.h % 11 === 0 && s > 0.55) g.fillStyle(0xffffff, 0.8).fillRect(p.x, p.y - 3 - (s - 0.55) * 9, 1, 1);
@@ -51,13 +53,17 @@ export function seaFx(z, { rects, shore, calm = 1 }) {
     if ((world.darkness || 0) < 0.5) for (const p of sparks) { const s = Math.sin(t * 1.9 + p.ph); if (s > 0.55) { const a = (s - 0.55) * 1.9; g.fillStyle(0xffffff, a).fillRect(p.x - 1.5, p.y, 3, 0.5).fillRect(p.x, p.y - 1, 0.5, 2.5); } }
     for (const r of rings) { const k = r.a / 1.1, rx = 1 + 5 * k; g.lineStyle(0.5, 0xe0f2fb, 0.6 * (1 - k)).strokeEllipse(r.x, r.y, rx * 2, rx); }
   };
+  const shine = () => {                                   // broken gold ladders under the lamps, sliding with the swell
+    lights.clear(); const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.25) / 0.3)); if (!k) return;
+    reflect.forEach(([x, y, col], n) => { for (let i = 0; i < 13; i++) { const s = Math.sin(t * 2.1 + i * 1.3 + n * 2), w = (3 + 7 * Math.sin((i + 1) / 14 * Math.PI)) * (0.55 + 0.45 * s); if (w < 1) continue; lights.fillStyle(col, 0.5 * k * (1 - i / 15)).fillRect(x - w / 2 + Math.sin(t * 1.4 + i) * 2, y + i * 3.2, w, 1); } });
+  };
   const set = () => { for (const [a, b] of sheets) { a.tilePositionX = a.hx + t * 5 * calm; a.tilePositionY = a.hy + t * 3.4 * calm; b.tilePositionX = b.hx - t * 9 * calm + Math.sin(t * 0.6) * 5; b.tilePositionY = b.hy + t * 5.5 * calm; b.setAlpha(0.72 + 0.2 * Math.sin(t * 0.7)); } };
-  set(); draw();
+  set(); draw(); shine();
   return { sheets, g, splash(x, y) { rings.push({ x, y, a: 0 }); }, update(dt) {
     if (world.reducedMotion) return; t += dt; set();
     for (const r of rings) r.a += dt; while (rings.length && rings[0].a > 1.1) rings.shift();
     if (!winter && currentWeather(season).kind === 'rain' && (rain -= dt) <= 0 && sparks.length) { rain = 0.05; const p = sparks[hash2(Math.floor(t * 60), 3) % sparks.length]; rings.push({ x: p.x + (hash2(Math.floor(t * 50), 1) % 60) - 30, y: p.y + (hash2(Math.floor(t * 40), 8) % 40) - 20, a: 0 }); }
-    if ((tick -= dt) <= 0) { tick = 0.09; draw(); }
+    if ((tick -= dt) <= 0) { tick = 0.09; draw(); shine(); }
   } };
 }
 

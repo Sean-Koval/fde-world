@@ -40,21 +40,28 @@ const HAND_LINES = [
 
 
 /* ---------- the ground ---------- */
-const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2 ? Math.max(0, (x - 0.6) / 1.4) : 1);  // the walls run out into the woods at both ends
+const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Math.max(0, (x - 1.3) / 1.3) : 1);  // the walls run out into the woods at both ends
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
   const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => dressGround(p) });
-  z.shore = g.shore;
+  z.shore = g.shore.filter(([x, y]) => !PIERS.some(p => x >= p.x0 * TP - 2 && x < (p.x1 + 1) * TP + 2 && y >= p.y0 * TP - 8 && y < (p.y1 + 1) * TP + 26));     // no foam over a deck
 }
 // Everything flat that lies on the ground: steps, the slipway, the piers' decks and legs, ladders and tyres on the quay
 // wall, crane rails, worn paint, puddles.
 function dressGround(g) {
   for (const s of STAIRS) steps(g, s.x0, s.x1, s.y0, s.y1, { n: s.y1 > s.y0 ? 4 : 5 });
-  // the slipway: old setts running down into the sand, two iron rails, a green foot
-  { const X = SLIP.x0 * TP, Y = SLIP.y0 * TP - 4, w = (SLIP.x1 - SLIP.x0 + 1) * TP, h = 2 * TP + 18;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) { const r = Math.floor(y / 7), k = Math.floor((x + (r % 2) * 6) / 12), m = y % 7 === 6 || (x + (r % 2) * 6) % 12 === 0; const c = m ? '#7d705e' : ['#b3a48c', '#a89981', '#bcae97'][hash2(k, r) % 3]; g.px(c, X + x, Y + y, 2, 1); if (y > h - 26 && hash2(x, y) % 40 < (y - h + 26) * 1.4) g.px('#5e7a50', X + x, Y + y, 2, 1); }
-    g.px('rgba(20,16,24,0.22)', X, Y, 8, h); for (const x of [0, w - 7]) { g.px('#6e604f', X + x - 1, Y - 3, 9, h); g.px('#c9bba3', X + x, Y - 3, 7, h - 2); g.px('#e6dbc6', X + x, Y - 3, 2, h - 2); }
-    for (const x of [42, 78]) { g.px('#4a3a30', X + x, Y + 4, 5, h - 6); g.px('#9a8f8a', X + x + 1, Y + 4, 2, h - 6); } if (g.winter) for (let i = 0; i < 60; i++) g.px('rgba(244,247,251,0.8)', X + 8 + hash2(i, 1) % (w - 24), Y + hash2(i, 2) % (h - 30), 6, 2); }
+  // the slipway: a cobbled slope running down through the wall into the sand, a timber cradle track up its middle, low
+  // stone sides that sink with it, green at the foot where the tide reaches
+  { const X = SLIP.x0 * TP, Y = SLIP.y0 * TP - 6, w = (SLIP.x1 - SLIP.x0 + 1) * TP, h = 2 * TP + 26;
+    for (let y = 0; y < h; y++) {
+      const k = y / h, spread = Math.round(k * 7), rowH = 5 + Math.round(k * 3), r = Math.floor(y / rowH), f = y % rowH;
+      for (let x = -spread; x < w + spread; x += 2) { const xx = x + spread + (r % 2) * 7, c = Math.floor(xx / 14), hh = hash2(c, r * 3); let col = f === rowH - 1 || xx % 14 < 2 ? '#8d7f6a' : ['#cbbca2', '#c0b197', '#d4c6ae', '#b8a98f'][hh % 4]; if (y > h - 34 && (hash2(x >> 1, y >> 1) % 34) < y - h + 34) col = hh % 2 ? '#6d8558' : '#5f774d'; g.px(col, X + x, Y + y, 2, 1); }
+      if (y % rowH === 0) g.px('rgba(255,250,235,0.22)', X - spread, Y + y, w + 2 * spread, 1);
+      g.px(`rgba(24,18,20,${(0.2 * (1 - k)).toFixed(3)})`, X - spread, Y + y, w + 2 * spread, 1);
+      for (const s of [-1, 1]) { const ex = s < 0 ? X - spread - 6 : X + w + spread, hh = Math.max(3, Math.round(9 * (1 - k))); if (y > h - 8) continue; g.px('#e2d8c4', ex, Y + y - hh + 6, 6, 1); if (y % 14 === 0) g.px('#a89a82', ex, Y + y - hh + 6, 6, 1); if (s > 0) g.px('#8d7f6a', ex + 6, Y + y - hh + 7, 2, 1); else g.px('rgba(24,18,20,0.3)', ex + 6, Y + y, 5, 1); }
+    }
+    for (let y = 6; y < h - 6; y += 9) { g.px('#5d3d25', X + w / 2 - 24, Y + y, 48, 5); g.px('#8a6238', X + w / 2 - 24, Y + y, 48, 2); } for (const x of [-17, 13]) { g.px('#4a3a30', X + w / 2 + x, Y + 2, 5, h - 8); g.px('#b3a9a6', X + w / 2 + x, Y + 2, 2, h - 8); }
+    if (g.winter) for (let i = 0; i < 90; i++) g.px('rgba(244,247,251,0.85)', X + hash2(i, 1) % (w - 12), Y + hash2(i, 2) % (h - 36), 9, 3); }
   // the piers: shadow on the water, legs under their seaward end, a planked deck with edge beams
   for (const p of PIERS) {
     const X = p.x0 * TP, w = (p.x1 - p.x0 + 1) * TP, Y = p.y0 * TP - (p.id === 'bend' ? 0 : 6), h = (p.y1 + 1) * TP - Y;
@@ -106,7 +113,11 @@ function drawBuildings(z) {
 }
 function drawBeam(l) {
   const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.25) / 0.3)); l.beam.clear(); if (!k) return;
-  for (const s of [0, Math.PI]) { const a = l.a + s, c = Math.cos(a), sn = Math.sin(a) * 0.5, L = 190 + 60 * Math.abs(c), w = 0.13; for (let i = 0; i < 3; i++) { const q = w * (1 - i * 0.28); l.beam.fillStyle(0xfff0b8, 0.075 * k).fillTriangle(0, 0, Math.cos(a - q) * L, Math.sin(a - q) * L * 0.5, Math.cos(a + q) * L, Math.sin(a + q) * L * 0.5); } }
+  for (const s of [0, Math.PI]) {                         // each beam fades along its length
+    const a = l.a + s, c = Math.cos(a), sn = Math.sin(a), L = 250;
+    for (let i = 0; i < 12; i++) { const r0 = i / 12 * L, r1 = (i + 1) / 12 * L, f = (1 - i / 12) ** 1.6 * 0.2 * k; for (const q of [0.12, 0.06]) { const pt = (r, o) => ({ x: Math.cos(a + o) * r, y: Math.sin(a + o) * r * 0.5 }); l.beam.fillStyle(0xfff0b8, f * 0.6).fillPoints([pt(r0, -q), pt(r1, -q), pt(r1, q), pt(r0, q)], true); } }
+    if (sn * 0.5 > 0.12) l.beam.fillStyle(0xfff0b8, 0.05 * k).fillEllipse(c * L * 0.8, sn * L * 0.4, 60, 16);
+  }
 }
 
 /* ---------- the ship ---------- */
@@ -175,8 +186,8 @@ function drawCrane(z) {
 }
 function moveCrane(c, dt) {
   c.t += dt; const k = (Math.sin(c.t * 0.28 - 1.2) + 1) / 2, e = k * k * (3 - 2 * k), a = 0.62 + 0.14 * Math.sin(c.t * 0.28 + 0.4), L = art.JIB.w / 2 - 5;
-  c.jib.setRotation(a); const tx = c.px - Math.cos(a) * L, ty = c.py - Math.sin(a) * L, len = 40 + e * 62, sway = Math.sin(c.t * 1.3) * 1.6, hx = tx + sway, hy = ty + len;
-  c.load = [hx, hy]; c.hook.setPosition(hx, hy).setRotation(-sway * 0.012);
+  c.jib.setRotation(a); const tx = c.px - Math.cos(a) * L, ty = c.py - Math.sin(a) * L, len = 46 + e * 168, sway = Math.sin(c.t * 1.3) * 1.6, hx = tx + sway, hy = ty + len;
+  c.load = [hx, hy]; c.hook.setPosition(hx, hy).setRotation(-sway * 0.012).setDepth(hy > 17.4 * T ? SHIP.bottom + 0.8 : CRANE.bottom + 0.4); c.ropes.setDepth(hy > 17.4 * T ? SHIP.bottom + 0.7 : CRANE.bottom + 0.25);
   c.ropes.clear(); c.ropes.lineStyle(0.75, 0x23252f, 1).lineBetween(c.mast[0], c.mast[1], tx + 4, ty + 1).lineBetween(c.mast[0], c.mast[1], c.px - Math.cos(a) * L * 0.55, c.py - Math.sin(a) * L * 0.55 - 3).lineBetween(tx, ty + 1, hx, hy + 1).lineBetween(tx + 1.5, ty + 1, hx + 1, hy + 1);
 }
 
@@ -185,7 +196,7 @@ function drawSmallProps(z) {
   for (const p of z.props) {
     if (!art.hasSmall(p.name)) continue;
     const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y, { depth: p.y }); const b = BODIES[p.name]; if (b) z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
-    if (['cargo', 'signalmast'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: [img] });
+    if (['cargo', 'cargo2', 'signalmast'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: [img] });
     z.add.graphics().setDepth(-5).fillStyle(0x10131f, 0.2).fillEllipse(p.x + 4, p.y - 1, Math.max(12, img.displayWidth * 0.8), 6);
     if (p.name === 'parksign') { z.parkSign = { x: p.x, y: p.y, door: { x: p.x, y: p.y + 1 }, top: p.y - 29 }; pool(z, p.x, p.y - 20, 0.6, 0.4, { a: 0.35 }); }
     if (p.name === 'signalmast') z.mast = { x: p.x, y: p.y, top: p.y - 86, door: { x: p.x + 2, y: p.y + 1 } };
@@ -240,7 +251,8 @@ function drawLine(z) {
 
 /* ---------- the water and what floats on it ---------- */
 function drawWater(z) {
-  z.sea = seaFx(z, { rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
+  const near = docksProps(), lamps = near.filter(p => p.name === 'lamp' && p.ty >= 13).map(p => [p.x, (p.ty + 3) * T + 4, 0xffc87a]);
+  z.sea = seaFx(z, { reflect: [...lamps, [31 * T, 19.4 * T, 0xffe2a8], [18.4 * T, 27.2 * T, 0xff7a5c], [33.4 * T, 20.6 * T, 0xffd58a], [35 * T, 20.6 * T, 0xffd58a]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
   const bob = (o, d, dur, ang = 0) => { if (!world.reducedMotion) z.tweens.add({ targets: o, y: `+=${d}`, ...(ang ? { angle: { from: -ang, to: ang } } : {}), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; };
   const float = (key, x, y, opt = {}) => { z.add.graphics().setDepth(-6).fillStyle(0x0a1c38, 0.28).fillEllipse(x + 1, y - 1, (opt.w || 30) * 1.02, 6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
   const boat = float(art.rowboatTex(z, 0), 11.6 * T, 21.3 * T, { w: 34, ang: 1.5 }); float(art.rowboatTex(z, 1), 18.9 * T, 23.6 * T, { w: 30, dur: 1900, ang: 1.5, flip: true }); float(art.rowboatTex(z, 2), 12 * T - 4, 17.5 * T, { w: 30, dur: 2100, ang: 1.2 });

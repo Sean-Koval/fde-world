@@ -30,10 +30,10 @@ async function shot([area, night]) {
   if (sub) { await page.evaluate(sub => { const z = window.__world.zone; if (sub === 'in') z.goRoom('inside', 'outside'); else window.__bus.emit('zone:goto', { id: 'spire', floor: +sub, from: 'lift' }); }, sub); await sleep(1800); }
   await page.evaluate(() => {
     const st = document.createElement('style'); st.textContent = '#hud,#round{visibility:hidden!important}'; document.head.append(st);
-    const w = window.__world, z = w.zone, cam = z.cameras.main; cam.stopFollow(); w.city.updateDarkness?.(true); z.updateDarkness?.();
+    const w = window.__world, z = w.zone, cam = z.cameras.main; cam.stopFollow(); w.city.updateDarkness?.(true); z.updateDarkness?.(); z.nightT = 0;
     z.onResize = () => {}; const W = z.W * 16, H = z.H * 16; cam.removeBounds(); cam.setZoom(Math.min(1280 / W, 896 / H)); cam.centerOn(W / 2, H / 2);
   });
-  await sleep(900);
+  await sleep(2600);
   await page.screenshot({ path: path.join(OUT, `${area}-${night ? 'night' : 'day'}.png`) });
   await ctx.close();
 }

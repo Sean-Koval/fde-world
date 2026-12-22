@@ -188,7 +188,7 @@ export const shipTex = (z) => tex(z, 'docks_ship', SHIP.w * 2, SHIP.h * 2, (a) =
   }
   for (const [x, l] of [[44, 26], [126, 18], [214, 22], [292, 15], [362, 24]]) for (let i = 0; i < l; i++) a.px(`rgba(150,84,48,${(0.5 * (1 - i / l)).toFixed(2)})`, x + (HM(i, x) % 2), sheer(x) + 12 + i, 2, 1);  // rust from the scuppers
   for (let x = 26; x < 400; x += 24) { const y = sheer(x) + 14; if (x > 104 && x < 230) continue; a.oval(x, y + 6, 4, 4, '#cfd6e2'); a.oval(x, y + 6, 3, 3, '#1b2436'); a.px('#6d8db0', x - 2, y + 4, 2, 2); a.meta.glass.push([x - 2, y + 4, 4, 4]); }
-  a.text('MV FIRST SLICE', 122, 193, '#fbf8ef', 2); a.text('MV FIRST SLICE', 330, 172, '#fbf8ef', 1); for (let i = 0; i < 4; i++) a.text(String(8 - i * 2), 26, 196 + i * 9, '#f1ece0', 1);
+  a.text('MV FIRST SLICE', 122, 193, '#fbf8ef', 2); for (let i = 0; i < 4; i++) a.text(String(8 - i * 2), 26, 196 + i * 9, '#f1ece0', 1);
   a.px('#16171f', 384, 172, 8, 8).px('#c9ced8', 386, 178, 2, 12).px('#c9ced8', 381, 188, 12, 3).px('#c9ced8', 380, 184, 3, 5).px('#c9ced8', 391, 184, 3, 5);  // anchor
   // hatches with their covers, a stack of the crates that made the cut, deck pipes
   for (let i = 0; i < 4; i++) { const hx = 118 + i * 50, hy = sheer(hx + 20) - 20; a.poly([[hx, hy + 6], [hx + 7, hy], [hx + 44, hy], [hx + 40, hy + 6]], '#c0905a'); a.rect(hx, hy + 6, 40, 11, vboards(['#a5793f', '#98703a', '#b08347'], 8)); a.px('#5f4522', hx, hy + 15, 40, 3).px('#dcb27a', hx, hy + 6, 40, 1).px('#5f4522', hx + 19, hy, 2, 17); a.poly([[hx + 40, hy + 6], [hx + 44, hy], [hx + 44, hy + 11], [hx + 40, hy + 18]], '#6e5128'); }
@@ -206,7 +206,7 @@ export const shipTex = (z) => tex(z, 'docks_ship', SHIP.w * 2, SHIP.h * 2, (a) =
   // foremast with a derrick, forecastle rail
   a.px('#23252f', 320, 12, 5, 146).px('#d7b36a', 321, 12, 3, 146).px('#f3dca2', 321, 12, 1, 146).px('#23252f', 306, 44, 33, 3).px('#a8843f', 306, 44, 33, 1); a.line('#8a6a2f', 322, 120, 262, 96, 3); a.line('#23252f', 322, 46, 262, 96); a.line('#23252f', 324, 16, 414, 136);
   for (let x = 346; x < 416; x += 8) a.px('#f7f4ec', x, sheer(x) - 12, 1, 13); for (let x = 346; x < 412; x++) a.px('#f7f4ec', x, sheer(x) - 12, 1, 1); a.px('#4a4c5a', 356, sheer(356) - 10, 16, 8).px('#8c8f9b', 356, sheer(356) - 10, 16, 2);  // windlass
-  for (const x of [150, 210, 270]) { a.oval(x, 204, 6, 6, '#16171f'); a.oval(x, 204, 3, 3, '#3b3d4c'); }
+  for (const x of [100, 250, 300]) { a.oval(x, 204, 6, 6, '#16171f'); a.oval(x, 204, 3, 3, '#3b3d4c'); }
   if (a.winter) for (let x = 24; x < 410; x += 3) if (HM(x, 9) % 3) a.px(SNOWC, x, sheer(x) - 1, 3, 2);
   a.outline();
 });
@@ -243,6 +243,10 @@ S.bollard = [20, 24, (a) => { a.px('#23252f', 3, 19, 14, 4); a.drum(10, 6, 19, 5
 S.cargo = [76, 72, (a) => {
   const box = (x, y, w, h, c, mark) => { a.poly([[x, y], [x + 9, y - 8], [x + w + 9, y - 8], [x + w, y]], a.winter ? SNOWC : shade(c, 0.22)); a.rect(x, y, w, h, vboards([c, shade(c, -0.06), shade(c, 0.05)], 7)); a.poly([[x + w, y], [x + w + 9, y - 8], [x + w + 9, y + h - 8], [x + w, y + h]], (xx, yy) => (yy + xx) % 9 === 0 ? shade(c, -0.5) : shade(c, -0.36)); const e = shade(c, -0.3); a.px(e, x, y, w, 3).px(e, x, y + h - 3, w, 3).px(e, x, y, 3, h).px(e, x + w - 3, y, 3, h); if (mark) a.text(mark, x + w / 2 - textWidth(mark, 2) / 2, y + h / 2 - 5, '#f6f1e2', 2); };
   box(2, 40, 32, 30, '#4f8f5c', 'V1'); box(36, 42, 28, 28, '#3f6fae'); box(12, 12, 30, 27, '#c2604c'); a.px('#d9c08a', 25, 12, 3, 27); a.drum(56, 22, 40, 7, 7, (k) => (k > 0.2 && k < 0.3) || (k > 0.7 && k < 0.8) ? '#4a4c5a' : '#a97a4e', { curve: 0.3 }); a.oval(56, 22, 7, 2.5, '#c99a66');
+}];
+S.cargo2 = [72, 62, (a) => {
+  const pal = '#8a6238'; a.px(pal, 3, 54, 62, 6).px('#5d3d25', 3, 58, 62, 2); const sack = (x, y, c) => { a.oval(x, y, 11, 8, c); a.oval(x - 3, y - 3, 6, 3, shade(c, 0.22)); a.px(shade(c, -0.35), x - 1, y - 9, 4, 3).px(shade(c, -0.2), x - 7, y + 3, 14, 2); };
+  sack(15, 46, '#cbb48a'); sack(36, 47, '#c2a97d'); sack(56, 46, '#d3bd95'); sack(25, 34, '#d3bd95'); sack(46, 34, '#cbb48a'); sack(35, 22, '#c9b084'); if (a.winter) { a.oval(35, 15, 9, 3, SNOWC); }
 }];
 S.barrels = [48, 44, (a) => { for (const [x, y] of [[13, 10], [34, 10], [23, 16]]) { a.drum(x, y, y + 22, 9, 9, (k) => (k > 0.14 && k < 0.24) || (k > 0.74 && k < 0.84) ? '#3f4252' : (Math.round(k * 22) % 2 ? '#9d6f43' : '#a5764a'), { curve: 0.3 }); a.oval(x, y, 9, 3, '#6e4a2c'); a.oval(x, y, 7, 2, a.winter ? SNOWC : '#c08e5a'); } }];
 S.crabpots = [46, 44, (a) => { const pot = (x, y) => { a.px('#5d3d25', x, y + 12, 26, 3); a.rect(x, y, 26, 13, (xx, yy) => (xx + yy) % 5 === 0 || (xx - yy + 60) % 5 === 0 ? '#c7a566' : '#4a3a2a'); a.px('#8a6238', x, y - 1, 26, 2).px('#8a6238', x, y, 2, 14).px('#8a6238', x + 24, y, 2, 14); }; pot(2, 26); pot(16, 26); pot(9, 11); a.oval(38, 38, 5, 5, '#e2614f'); a.px('#fff', 35, 37, 6, 2); }];

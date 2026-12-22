@@ -135,8 +135,8 @@ export function docksProps() {
   add('tree_round', 37, 10); add('parksign', 36, 14); add('bush', 36, 16);
   [[3, 14], [12, 14], [23, 12], [30, 13], [25, 16], [33, 14]].forEach(([x, y]) => add('lamp', x, y));
   // work: cargo by the crane, fish boxes by the market, barrels and crab pots by the office, bollards at the edge
-  add('cargo', 28, 15); add('cargo', 36, 12); add('fishcrates', 25, 13); add('barrels', 10, 11); add('crabpots', 2, 16);
-  add('handcart', 28, 13); add('anchor', 10, 14); add('berthsign', 23, 14);
+  add('cargo', 28, 15); add('cargo2', 36, 12); add('fishcrates', 26, 13); add('barrels', 10, 11); add('crabpots', 2, 16);
+  add('handcart', 28, 13); add('anchor', 10, 14); add('berthsign', 24, 14);
   [[17, 14], [27, 17], [34, 16], [9, 16]].forEach(([x, y]) => add('bollard', x, y));
   // the woods: a tree on every other woods tile, clear of everything else
   for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
@@ -147,7 +147,7 @@ export function docksProps() {
   return out;
 }
 // What blocks you at the foot of each thing the layout draws itself (w x h px, its bottom edge at the prop's y).
-export const BODIES = { bollard: [8, 5], cargo: [28, 10], jobboard: [30, 5], berthsign: [6, 4], barrels: [20, 8], crabpots: [18, 8], fishcrates: [22, 8], handcart: [20, 7], anchor: [16, 6], telescope: [6, 5], signalmast: [8, 6], parksign: [4, 4] };
+export const BODIES = { bollard: [8, 5], cargo: [28, 10], cargo2: [30, 9], jobboard: [30, 5], berthsign: [6, 4], barrels: [20, 8], crabpots: [18, 8], fishcrates: [22, 8], handcart: [20, 7], anchor: [16, 6], telescope: [6, 5], signalmast: [8, 6], parksign: [4, 4] };
 // Every building's and landmark's ground base, in px: what the scene blocks and the map test walks round.
 export function docksSolids() {
   const base = (b, inset, depth) => ({ x: Math.round(b.cx - b.w / 2 + inset), y: b.bottom - depth, w: b.w - 2 * inset, h: depth });

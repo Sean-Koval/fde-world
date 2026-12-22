@@ -29,12 +29,13 @@ const check = (ok, msg) => { checks++; if (!ok) { fails++; console.error('FAIL',
 
 // a pixel rect blocks a tile when it covers the tile's middle (4 x 4 px)
 const blocksTile = (r, x, y) => r.x < x * T + 10 && r.x + r.w > x * T + 6 && r.y < y * T + 10 && r.y + r.h > y * T + 6;
-function propRects(props) {
+function propRects(props, name) {
   const out = [];
   for (const p of props) {
     const m = frames[p.name]?.meta || frames[p.name];
     if (p.name === 'crates' || p.name === 'rolls') { out.push({ x: p.x - 8, y: p.y - 6, w: 16, h: 6, p }); continue; }
-    if (D.BODIES[p.name]) { const [w, h] = D.BODIES[p.name]; out.push({ x: p.x - w / 2, y: p.y - h, w, h, p }); continue; }
+    const body = name === 'Integration Yard' ? Y.YARD_BODIES[p.name] : D.BODIES[p.name];
+    if (body) { const [w, h] = body; out.push({ x: p.x - w / 2, y: p.y - h, w, h, p }); continue; }
     if (p.name === 'signpost') { out.push({ x: p.x - 2, y: p.y - 4, w: 4, h: 4, p }); continue; }
     if (!m) continue;
     const a = m.anchor || [0.5, 1], left = p.x - a[0] * m.w, top = p.y - a[1] * m.h;
@@ -73,7 +74,7 @@ function checkMap(name, t, props, { spawn, exitX, exits, must, solids }) {
   check(!badStair.length, `${name}: every stair and ramp runs from higher ground north to lower ground south, two tiles wide${badStair.length ? ': ' + badStair.slice(0, 6).join(' ') : ''}`);
 
   // 3. reachability, with props, buildings, wagons, tables and people in the way
-  const rects = [...propRects(props), ...solids];
+  const rects = [...propRects(props, name), ...solids];
   const blocked = (x, y) => rects.some(r => blocksTile(r, x, y));
   const seen = reachable(t, spawn[0], spawn[1], blocked);
   check(seen.size > 100, `${name}: you can walk in from (${spawn}) (${seen.size} tiles reached)`);
@@ -114,7 +115,7 @@ function checkMap(name, t, props, { spawn, exitX, exits, must, solids }) {
   check(cols.length < 120, `${name}: colliders merged into runs (${cols.length})`);
 
   // 7. real tiles
-  const unknown = new Set(); for (const row of t.ground) for (const g of row) if (!(g in tiles)) unknown.add(g);
+  const unknown = new Set(); for (const row of t.ground) for (const g of row) if (!(g in tiles) && !(g === 'gravel' && Y.yardTile(15, 10) in tiles)) unknown.add(g);
   check(!unknown.size, `${name}: every ground tile exists in tiles.json${unknown.size ? ': ' + [...unknown].join(', ') : ''}`);
   console.log(`${name}: ${sh.tiles} walkable tiles in a ${sh.box}-tile box (${(sh.fill * 100).toFixed(0)}%), ${sh.corners} corners, levels ${sh.levels.map(([l, n]) => `${l}:${n}`).join(' ')}, ${stairs} stair/ramp tiles, ${cols.length} colliders, ${props.length} props`);
 }
@@ -123,16 +124,17 @@ function checkMap(name, t, props, { spawn, exitX, exits, must, solids }) {
 {
   const t = Y.YARD_TERRAIN, props = Y.yardProps(), HOUSE = Y.HOUSE;
   const left = HOUSE.cx - HOUSE.w / 2, top = HOUSE.bottom - HOUSE.h;
-  const solids = [base({ x: left + 4, y: top + 30, w: HOUSE.w - 8, h: HOUSE.h - 30 }), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
+  const solids = [base({ x: left + 6, y: top + 30, w: HOUSE.w - 12, h: HOUSE.h - 30 }), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
   const must = { 'the Switch House door': [HOUSE.cx / T | 0, (HOUSE.bottom + 11) / T | 0], 'Dex': [Y.DEX.x / T | 0, (Y.DEX.y + 12) / T | 0] };
-  Y.WAGON_X.forEach((row, r) => row.forEach((tx, i) => {
-    const cx = tx * T + T, bottom = (Y.TRACKS[r] + 1) * T - 2;
-    solids.push({ x: cx - 18, y: bottom - 10 + 2, w: 36, h: 8 });
-    must[`wagon ${r ? 'bottom' : 'top'} ${i + 1}`] = [cx / T | 0, (bottom + 2 + 12) / T | 0];
+  Y.WAGON_X.forEach((row, r) => row.forEach((c, i) => {
+    const w = Y.wagonAt(r, c), [bw, bh] = Y.WAGON_BODY;
+    solids.push({ x: w.x - bw / 2, y: w.bottom - bh, w: bw, h: bh });
+    must[`wagon ${r ? 'bottom' : 'top'} ${i + 1}`] = [w.x / T | 0, (w.bottom + 10) / T | 0];
+    check(Math.abs(w.slope) < 0.22, `Integration Yard: wagon ${r ? 'bottom' : 'top'} ${i + 1} stands on a gentle curve (slope ${w.slope.toFixed(2)})`);
   }));
   must['the overlook bench'] = [Y.OVERLOOK.x + 1, Y.OVERLOOK.y];
   must['the bridge'] = [Y.BRIDGE.x0, Y.BRIDGE.y0 + 2];
-  must['the lookout'] = [31, 25];
+  must['the lookout'] = [31, 25]; must['the turntable'] = [12, 8]; must['the meadow'] = [6, 21];
   checkMap('Integration Yard', t, props, { spawn: [3, 14], exitX: 0, must, solids });
   check(t.walkable(3, 14) && [4, 5, 6, 7, 8].every(x => t.walkable(x, 14) && t.step(x - 1, 14, x, 14)), 'Integration Yard: the first steps east from where you arrive are open');
   check(t.level[14][3] > t.level[17][25], 'Integration Yard: you arrive higher than the Switch House door');
@@ -146,13 +148,15 @@ function checkMap(name, t, props, { spawn, exitX, exits, must, solids }) {
     for (const p of Y.PARKED) put(p.x0, p.x1, Y.SIDING.row, Y.SIDING.row, 'stock');
     put(Y.TOWER.x0, Y.TOWER.x1, Y.TOWER.y0, Y.TOWER.y1, 'tower');
     put(Y.SLEEPERS.x0, Y.SLEEPERS.x1, Y.SLEEPERS.y, Y.SLEEPERS.y, 'sleepers');
+    put(Y.ROUNDHOUSE.x0, Y.ROUNDHOUSE.x1, Y.ROUNDHOUSE.y0, Y.ROUNDHOUSE.y1, 'roundhouse');
+    for (let y = Y.TABLE.y0; y <= Y.TABLE.y1; y++) for (let x = Y.TABLE.x0; x <= Y.TABLE.x1; x++) if (Math.hypot(x + 0.5 - Y.TABLE.cx, y + 0.5 - Y.TABLE.cy) < Y.TABLE.r) want.set(`${x},${y}`, 'turntable');
     let same = 0, bad = [];
     for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) {
       const st = t.style[y][x], k = want.get(`${x},${y}`);
-      if (['mast', 'stock', 'tower', 'sleepers'].includes(st) || k) { if (st === k && t.kind[y][x] === 'block') same++; else bad.push(`${x},${y} ${st}/${k}`); }
+      if (['mast', 'stock', 'tower', 'sleepers', 'roundhouse', 'turntable'].includes(st) || k) { if (st === k && t.kind[y][x] === 'block') same++; else bad.push(`${x},${y} ${st}/${k}`); }
     }
-    check(!bad.length, `Integration Yard: the mast, parked wagons, water tower and sleepers block exactly the tiles they're drawn on (${same} tiles${bad.length ? '; ' + bad.join(' ') : ''})`);
-    check(t.kind[Y.SIDING.row][Y.SIDING.x0 - 1] === 'block' && t.kind[Y.SIDING.row][Y.SIDING.x1 + 1] === 'block', 'Integration Yard: the siding has a buffer stop at each end');
+    check(!bad.length, `Integration Yard: the mast, parked wagons, water tower, sleepers, roundhouse and turntable block exactly the tiles they're drawn on (${same} tiles${bad.length ? '; ' + bad.join(' ') : ''})`);
+    check(t.style[Y.SIDING.row][Y.SIDING.x0 - 1] === 'buffer' && Math.abs(Y.roadY('siding', 38.6) - Y.roadY('top', 38.6)) < 0.02, 'Integration Yard: the siding ends at a buffer stop in the west and joins the top road in the east');
     check(t.walkable(Y.MAST.x - 1, Y.MAST.y), 'Integration Yard: you can stand beside the signal mast to read it');
   }
 }

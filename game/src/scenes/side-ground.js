@@ -61,7 +61,7 @@ const MATS = {
   setts: () => stones([8], 9, 13, H('#a9a5a6', '#9c989b', '#b3afae', '#a39c98'), rgb('#76727a')),
   brick: () => stones([6, 7, 6, 7, 6], 11, 13, H('#b98d74', '#b0836c', '#c2977d', '#a97c66', '#bb9079'), rgb('#8d6857'), { bevel: 0.07 }),
   sand: () => pat((x, y) => { const w = Math.sin((x + 9 * Math.sin(y * Math.PI / 32)) * Math.PI / 32 + y * Math.PI / 8), h = hash2(x, y); let c = w > 0.86 ? rgb('#d9c291') : rgb('#e8d5a6'); if (h % 61 === 0) c = rgb('#c9ad78'); if (h % 173 === 0) c = rgb('#fbf3dc'); return c; }),
-  rock: () => cells(34, H('#8d8d92', '#7f8087', '#9b9a9c', '#86837f', '#a3a09c'), rgb('#4c4e59')),
+  rock: () => cells(64, H('#8d8d92', '#7f8087', '#9b9a9c', '#86837f', '#a3a09c'), rgb('#4c4e59')),
   concrete: () => pat((x, y) => { if (x % 64 === 63 || y % 64 === 63) return rgb('#8b8d97'); const h = hash2(x, y); let c = mul(rgb('#b3b4bb'), 1 + (vnoise(x, y, 16, 3) - 0.5) * 0.05); if (x % 64 === 0 || y % 64 === 0) c = mul(c, 1.07); if (h % 71 === 0) c = rgb('#9fa0a9'); if (h % 97 === 0) c = rgb('#c6c7cc'); return c; }),
   ballast: () => cells(420, H('#8f887f', '#7d776f', '#a09890', '#887c70', '#96918c', '#6f6a66'), rgb('#59544f'), { flat: 1 }),
   gravel: () => speck(H('#bfae95', '#b8a68c', '#c5b59d'), H('#9c8a72', '#ded2bd', '#a99a86', '#8f8070'), 22),
@@ -76,9 +76,11 @@ const WALLS = {
   quay: { h: 1, base: H('#b7a88f', '#ab9b83', '#c0b299', '#a39179'), mortar: '#7a6a58', cap: '#e2d8c4', course: 9, w: 24, tide: true },
   stone: { h: 1, base: H('#b9ad96', '#ad9f88', '#c4b8a1', '#a5967e'), mortar: '#7c6f5e', cap: '#e4dac6', course: 7, w: 18, ivy: true },
   concrete: { h: 1, base: H('#9a9ca6', '#94969f', '#a0a2ab'), mortar: '#6d6f7b', cap: '#c9cad1', course: 32, w: 32, rust: true },
+  bank: { bank: true, base: H('#55803f', '#5d8a45', '#4d7539'), cap: '#7fae57', mortar: '#3f5b2c' },
   brick: { h: 1, base: H('#9a5b49', '#8c5040', '#a56553', '#93584a'), mortar: '#6b3f34', cap: '#d3c7b2', course: 5, w: 12 },
 };
-function wallAt(W, x, d, hgt, tone) {
+function wallAt(W, x, d, hgt, tone, winter) {
+  if (W.bank) { const h = hash2(x >> 1, d >> 1), t = hash2(x, 3) % 5; if (winter && (d < 9 || h % 3)) return h % 5 ? [236, 241, 248] : [206, 216, 230]; let c = d < 3 + t ? rgb(W.cap) : W.base[h % 3]; if (d > 8 && h % 13 === 0) c = rgb('#8a7049'); if (d > 5 && hash2(x, d >> 3) % 9 === 0) c = rgb('#3f6331'); return mul(c, 1.02 + tone * 0.16 - (d / hgt) * 0.3); }
   const cap = 6;
   if (d < cap) return d === cap - 1 ? mul(rgb(W.mortar), 0.75) : mul(rgb(W.cap), d < 2 ? 1.05 : 0.97 + tone * 0.1);
   const y = d - cap, r = Math.floor(y / W.course), off = (r * (W.w >> 1) + (hash2(r, 3) % 5)), k = Math.floor((x + off) / W.w), fx = (x + off) - k * W.w, fy = y - r * W.course;
@@ -174,7 +176,7 @@ function paint(z, t, spec, season) {
       let yl = yt, yr = yt; while (yl > yt - 14 && CL[yl * W + xl] < k) yl--; while (yl < yt + 14 && yl + 1 < HH && CL[(yl + 1) * W + xl] >= k) yl++;
       while (yr > yt - 14 && CL[yr * W + xr] < k) yr--; while (yr < yt + 14 && yr + 1 < HH && CL[(yr + 1) * W + xr] >= k) yr++;
       const tone = Math.max(-1, Math.min(1, (yr - yl) / 14));      // the edge falls to the right: it faces the light
-      let col = wallAt(WALLS[k === 3 ? spec.walls.hi : spec.walls.mid], x, d, hgt, tone);
+      const style = spec.wallStyle?.(x / TP, yt / TP, k) || (k === 3 ? spec.walls.hi : spec.walls.mid); let col = wallAt(WALLS[style], x, d, hgt, tone, winter);
       if (winter && d < 5) col = SNOW;
       put(o, col); continue;
     }
@@ -220,7 +222,7 @@ function paint(z, t, spec, season) {
     put(o, col);
   }
   ctx.putImageData(id, 0, 0);
-  spec.over?.(ctx, { season, winter, fall, spring, W, H: HH, px: (col, x, y, w = 1, h = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); } });
+  spec.over?.(ctx, { season, winter, fall, spring, W, H: HH, mat: (name, x, y) => { const c = at3(matOf(name), Math.round(x), Math.round(y)); return `rgb(${c.map(Math.round).join(',')})`; }, px: (col, x, y, w = 1, h = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); } });
   return { canvas, shore };
 }
 
