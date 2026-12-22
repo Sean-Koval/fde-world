@@ -1,3 +1,4 @@
+import { stepsPack } from './steps/calls.js';
 // What of a scenario a page may hold, and when. Used by the team server (server/lib/rounds.mjs) and by the
 // public build of the page (vite.config.js, FDE_PUBLIC=1), which ships no facts, answer keys or samples.
 //
@@ -30,6 +31,7 @@ export function roundPack(sc, extra = {}) {
     executive: sc.executive ? pick(sc.executive, ['id', 'name', 'role', 'stance', 'opener', 'persona_switch']) : sc.executive,
     ship: sc.ship ? pick(sc.ship, ['prompt', 'options']) : sc.ship,
     speed: sc.speed ? {} : sc.speed,
+    steps: stepsPack(sc),
     pack: 'round',
   }, extra);
 }

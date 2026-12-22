@@ -1,4 +1,5 @@
 // Pages outside the round: calm company list, progress ladder, notebook and menu sheets.
+import { flagged } from './steps/brief.js';
 import { placeOf } from '../world/places.js';
 import { esc, firstName } from '../core/text.js';
 import { SET } from '../core/settings.js';
@@ -74,8 +75,8 @@ export function notebookHTML(C, tab) {
   } else if (tab === 'systems') {
     h += serviceLogHTML();
   } else {
-    const b = sc.brief;
-    h += `<div class="find"><b>Ask</b>${esc(b.stated_ask)}</div>${b.public_numbers.map(n => `<div class="note2">${esc(n)}</div>`).join('')}<h2>People</h2>${sc.cast.map(c => `<div class="note2">${C.portraitImg(c.id)} <b>${esc(c.name)}</b>, ${esc(c.role)}</div>`).join('')}`;
+    const b = sc.brief, fl = flagged(sc, R);
+    h += `${fl.length ? `<h2>You flagged</h2>${fl.map(l => `<div class="find">${esc(l.t)}</div>`).join('')}` : ''}<div class="find"><b>Ask</b>${esc(b.stated_ask)}</div>${b.public_numbers.map(n => `<div class="note2">${esc(n)}</div>`).join('')}<h2>People</h2>${sc.cast.map(c => `<div class="note2">${C.portraitImg(c.id)} <b>${esc(c.name)}</b>, ${esc(c.role)}</div>`).join('')}`;
   }
   return h;
 }

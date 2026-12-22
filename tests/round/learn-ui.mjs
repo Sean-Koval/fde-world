@@ -2,6 +2,7 @@
 // guided round with Sam from the brief to the debrief, where Study next links back to lessons. Desktop and phone.
 // Needs a built page (npm run build). Usage: node tests/round/learn-ui.mjs [--shots dir] [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
+import { lockProblem, stampCards, passEvals, meet, goLive } from './steps-ui.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -124,9 +125,9 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', 
   // Finish discovery and play the rest with the testing fills.
   st = await R(); if (st.budget > 0) await dock(); await dock(); await waitScr('framing');
   check(!!(await p.$('#round #coach')), 'Sam is on the problem card');
-  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('plan');
+  await tap('#round [data-fill="strong"]'); await sleep(80); await lockProblem(p); await waitScr('plan');
   check(!!(await p.$('#round #coach')), 'Sam is on the plan');
-  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80);
+  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80); await stampCards(p);
   await dock();
   // The guided scenario has a scope push: a stakeholder asks to add to v1 as the plan locks. Hold the slice.
   if (await p.evaluate(() => !!window.__round.sc.scope_push)) {
@@ -136,11 +137,11 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', 
   }
   await waitScr('design');
   check(!!(await p.$('#round #coach')), 'Sam is on the design');
-  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('review');
+  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await passEvals(p); await waitScr('review');
   await p.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   for (const k of [0, 1]) await p.evaluate(k => { const e = document.querySelector(`#round [data-a="${k}"]`); e.value = 'Uploads are untrusted data; rules check every field and staff sign the decision. We compare the grader with two reviewers on 100 labelled cases.'; e.dispatchEvent(new Event('input', { bubbles: true })); }, k);
   if (await p.$('#round #jca')) await tap('#round [data-jfill="strong"]');
-  await dock(); await p.waitForSelector('#round .react.reply', { timeout: 5000 }); await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await dock();
+  await dock(); await p.waitForSelector('#round .react.reply', { timeout: 5000 }); await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await meet(p); await goLive(p, 4);
   await p.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R()).scr === 'selfgrade') { for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await tap(`#round [data-d="${d}"][data-n="3"]`); await dock(); }
   await waitScr('debrief', 30000); await sleep(400);

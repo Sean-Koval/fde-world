@@ -1,0 +1,93 @@
+# The steps of an engagement, and what you do in each
+
+Every step has one real skill, something to do with your hands, and words where words are the skill. This page is the plan
+and the contract: `R.work` is what the steps save, `core/steps/*` is the logic with no DOM, `round/steps/*` is the screens.
+The board has its own page: `DESIGN_BOARD.md`. Per-company content lives in `scenarios/steps/<id>.yaml` (format below).
+
+## What each step was, and what it becomes
+
+Played on cc00938 in Larchmont (tier 2), Harborview (tier 3) and Tessellate (tier 5).
+
+| Step | The real skill | Dull or guessable before | Now |
+|---|---|---|---|
+| Brief | Hear a request without taking it as the answer | A page to read, then a button | Mark the lines you'd check, and leave a first hunch. Both come back later |
+| Discovery | Ask one good question at a time | (the Interiors thread owns the room) | What people said becomes the evidence you sort |
+| Problem | Tell what is known from what is believed, then frame it | Ten text boxes. "Two guardrails" was worth full marks whatever they said | Deal the evidence into solid, unchecked and beside the point. Pin up to three to the statement. Then play the person who games your number, and see who gets past your guardrails |
+| Plan | Cut the work up, ship something small that reaches a person | Five text boxes and a board that was only a picture of them | Cards you size, order and move. Two people have two weeks: the first slice has room for ten days of work. Mark where the slice starts and ends on their real workflow |
+| The surprise | Re-plan what is on the board, not from scratch | Retype the boxes | Stamp the cards it stops, move them, and watch the first result date move |
+| An extra ask | Hold or trade scope, kindly | A letter with a text box | Their card lands on your slice. Leave it, trade something out or move it, and say why |
+| Design | Draw a system, say who decides and what fails | A radio button of five shapes and five text boxes. "Read only" anywhere earned safety | A whiteboard with the customer beside it. The shape is what you drew, never a pick. Run real cases through it and watch where they break |
+| The second requirement | See what a change breaks | Retype the boxes | It lands on the board as new cases to survive |
+| Evals | Choose what to test and what number is enough | One text box, scored on vocabulary | Spend labeling hours on slices, say who labels and what checks the grader, set the bar, then get the results back and make the call |
+| Sam's review | Defend a choice | Two text boxes under a table | Sam points at a piece of your board. Answer, or go and change it |
+| Bad news | Say it plainly, with a way forward | A text box | They write back about what you left out, once |
+| Executive | Short, plain, their question first | One text box of 120 words | 120 words for the whole meeting. They interrupt |
+| Debrief | See what your own choices did | Pages of text | Launch week: every case hits your board, including the ones you never heard about. Then your round, decision by decision |
+
+## Rules for every step
+
+- Nothing gives the answer away: no color, order, count or default. Choices start empty. Orders are shuffled per round.
+- The player's own words stay the player's. A field is filled from the board only with what they drew or typed.
+- A copied or lazy board scores low: cases ask for things only this customer needs.
+- Saved at every change. A round saved before this page opens as before; missing parts start empty.
+- Everything works by mouse, touch and keyboard, in the calm look and with reduced motion.
+
+## R.work
+
+Plain JSON, saved in the round, uploaded with it (`core/board.js` roundBody, `server/lib/rounds.mjs` CARD_KEYS). Every part
+may be missing. `core/steps/work.js` has `workOf(R)` (fills blanks) and `cleanWork(w)` (for anything from outside).
+
+```
+R.work = {
+  v: 1,
+  brief:    { flags: ['ask', 'n0', ...], hunch: 'text' },
+  evidence: { bins: { <card id>: 'solid' | 'unchecked' | 'beside' }, pins: [<card id>, up to 3], ms },
+  metric:   { cheat: 'how the player would game it', caught0: [ids caught on the first try] , caught: [ids], tries: 0..2 },
+  plan:     { size: [1|3|5|null per part], wait: ['' | person id | 'part:<k>' per part], from, to (ids in steps.today),
+              hit: [part numbers the player stamped as stopped], move: { ask: 'later' | 'trade' | 'in', out: k | null } },
+  board:    see DESIGN_BOARD.md,
+  runs:     [{ at, board: 'short hash', cases: [{ id, ok, at }] }]   (dry runs, up to three),
+  claims:   { <case id>: { at: <piece id> } },
+  evals:    { slices: [{ t, n }], from: 'who labels, from where', grader: 'rules' | 'people' | 'model' | null, check: n, checkWho: 'text',
+              read: 'score' | 'low' | null, reps: n, bar: { t, pct }, after: 'text', result: {...}, call: 'ship' | 'hold' | 'more' | null, why },
+  exec:     { turns: [{ ask, say }] },
+  bad:      { ask, say },
+  fix:      'the card the player would fix first'
+}
+```
+
+The old text fields (`R.problem`, `R.plan`, `R.design`, `R.exec`) stay the record a reader sees. The steps write them:
+`syncDesign(R)` puts the board and the eval plan into `R.design` as sentences.
+
+## For the grader
+
+`core/steps/score.js` turns the choices into evidence next to the text. It never reads prose for quality; `core/scoring.js` does that.
+
+```
+stepScores(sc, R) -> { problem, plan, design, evals, exec }
+  each null (the player did not use that step's hands-on part, for example an old save) or
+  { score: 1..4, w: share of the card it should carry, parts: [[label, 0..1]], gap: 'one plain sentence', facts: {...} }
+stepNotes(sc, R) -> a short plain-text summary for the model grader's prompt
+```
+
+`scoring.js` blends each: `out[k] = (1 - w) * text + w * hands`. The debrief uses `parts` and `gap`.
+
+## scenarios/steps/<id>.yaml
+
+See `scenarios/steps/README.md`.
+
+## What the go-live step reads
+
+Go-live (core/golive.js, owned by the Codex agent) runs the player's design for eight weeks after the executive says yes.
+It can lean on these, all pure functions with no DOM:
+
+- `R.design.*` and `R.problem.*`, `R.plan.*`, `R.exec` are still plain sentences. The board and the eval set are written into
+  `R.design` by `syncDesign`, so levers that read text keep working.
+- `launchWeek(sc, R)` in `core/steps/replay.js`: every real case at that company in the order it turns up, known or not, with
+  `{ day, id, name, item, ok, at, path, line, heard, src }`. `ok` is whether the player's own board held, `at` the piece it
+  broke on, `line` what happened, and `src` who would have told them. A lever can point at a case id instead of a word list.
+- `planLoad(R, w)`: days of work in the first slice, how many weeks late it runs, and what it waits on.
+- `results(sc, R, w.evals)` and `supports(e, res)`: what their eval set showed and whether their ship call followed from it.
+- `mountBoard(el, { board, readOnly: true })`, then `.play(result)` or `.point(id)`, draws their board and walks a case over it.
+
+The debrief shows what the board held; living with it week by week belongs to go-live.

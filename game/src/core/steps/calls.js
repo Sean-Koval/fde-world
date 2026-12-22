@@ -1,0 +1,23 @@
+// The step questions that need the hidden sheet: which cheats get past the card, how the cases run, what the executive
+// asks next, how version one does. The page answers them itself; in a server round the server does, with the same code.
+import { workOf } from './work.js';
+import { cheatsOf, catches } from './gaming.js';
+import { knownCases, runCase } from './cases.js';
+import { nextAsk, badAsk } from './meeting.js';
+import { results } from './evalset.js';
+import { badScore } from '../badnews.js';
+
+export const STEP_CALLS = ['cheats', 'cases', 'run', 'ask', 'badask', 'results'];
+const pub = c => ({ id: c.id, name: c.name, item: c.item, from: c.from, in: c.in });
+export function stepAnswer(sc, R, what, arg = {}) {
+  const w = workOf(R);
+  if (what === 'cheats') { const c = catches(sc, R.problem || {}, arg.reads); return { cheats: cheatsOf(sc).map(x => ({ id: x.id, who: x.who, t: x.t })), caught: c }; }
+  if (what === 'cases') return { cases: knownCases(sc, R).map(pub) };
+  if (what === 'run') return { results: knownCases(sc, R).map(c => runCase(w.board, c, { claims: w.claims, reads: arg.reads })), cases: knownCases(sc, R).map(pub) };
+  if (what === 'ask') return { ask: nextAsk(sc, R, w.exec.turns, arg.allow || '') };
+  if (what === 'badask') return { ask: R.bad ? badAsk(sc, badScore(sc, R.bad.ans)) : null };
+  if (what === 'results') return { result: results(sc, R, w.evals) };
+  return null;
+}
+// What a page may hold before the debrief: how the work runs today, with nothing they haven't found.
+export const stepsPack = sc => sc.steps ? { today: (sc.steps.today || []).map(t => ({ id: t.id, who: t.who, t: t.hide ? '' : t.t })) } : null;

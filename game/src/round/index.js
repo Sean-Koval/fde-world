@@ -33,19 +33,21 @@ import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
-const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
+const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']], ['Evals', ['evals']],
   ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
-const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
+const CARDS = ['framing', 'plan', 'design', 'evals', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
-const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
+// Screens with a drawing board on them take the whole width.
+const WIDE = ['framing', 'plan', 'design', 'evals', 'review'];
+const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', evals: 'doc', review: 'doc', exec: 'doc',
   golive: 'full', selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
 const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
-const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
+const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign, evals: S.scrEvals,
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
@@ -363,6 +365,7 @@ function makeController(root) {
       document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
       const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
+      document.body.classList.toggle('rd-wide', !!(C.R && WIDE.includes(C.R.scr)));
       document.body.classList.toggle('rd-guided', !!(C.R && C.R.guided && !C.R.coachOff));
       if (C.R) {
         C.ensureShell(); C.updateTop();
@@ -429,7 +432,7 @@ function makeController(root) {
       const R = C.R, clk = $('#clk', C.shell), rp = $('.rd-replan', C.shell);
       if (clk) {
         clk.textContent = fmtClock(R.act / 1000);
-        const lim = PHMIN[['review', 'exec'].includes(R.scr) ? 'design' : R.scr];
+        const lim = PHMIN[['evals', 'review', 'exec'].includes(R.scr) ? 'design' : R.scr];
         clk.classList.toggle('warn', !!lim && (R.act - R.phase0) / 60000 > lim);
       }
       if (rp) {
