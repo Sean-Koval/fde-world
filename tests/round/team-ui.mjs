@@ -107,8 +107,8 @@ try {
   await sleep(800);
   const k0 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(/^ppl_player_/.test(k0 || ''), 'city player uses the profile look');
-  await p2.evaluate(() => window.__bus.emit('hud:menu')); await sleep(200);
-  await click(p2, '[data-cr="profile"]');
+  await p2.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
+  await click(p2, '#hud .gm-item[data-a="character"]');
   await click(p2, '[data-next="outfit"]'); await click(p2, '#tmSave'); await sleep(300);
   const k1 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(k1 && k1 !== k0, 'saving a new look swaps the walking sprite');
