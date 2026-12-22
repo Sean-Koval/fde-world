@@ -273,9 +273,9 @@ hidden:
       transfer database, each with the term it takes effect. Last year 410 students lost credit for at least one
       course when they transferred.
     say: Off the guides. So, 140 PDFs, one per program, and we update them by hand, whoever has a free afternoon.
-      I went through the lot last fall. 38% were older than the agreement they're supposed to describe. The current
-      ones are in the state's transfer database, with the term they start. Last year 410 students lost credit on
-      the way over. Some of those were mine.
+      I checked the lot last fall and 38% were older than the agreement they describe. The current ones are in the
+      state's transfer database, with the term they start. Last year 410 students lost credit on the way over. Some
+      were mine.
     triggers:
     - the transfer guides
     - articulation agreements
@@ -305,19 +305,18 @@ hidden:
       text: Ines pulled 90 of those files. In 60 the plan matched one of the district's guides, and the guide was
         out of date. The university usually accepts the course but only as an elective, so the student has to take
         it again. It comes to about 7 credits each.
-      say: I pulled 90 of the files. 60 of them had followed our guide, and the guide was old. And the thing is
-        the university doesn't refuse the class, mostly. It takes it as an elective. So it's there on the transcript,
-        counting for nothing, and they sit through statistics twice. About 7 credits each.
+      say: I pulled 90 of the files. 60 had followed our guide, and the guide was old. And the university doesn't
+        refuse the class, mostly. It takes it as an elective. So it's on the transcript, counting for nothing, and
+        they sit through statistics twice. About 7 credits each.
   - id: F2
     tier: critical
     holder: szabo
     text: A wrong plan costs a student time or aid. Some required courses are offered once a year, and missing one
       moves graduation back a semester. 290 students were delayed that way last year. Federal aid counts only courses
       that belong to the student's declared program, so a course outside it can reduce that term's aid.
-    say: It costs a semester, or it costs money. Certain required courses are offered once a year. A student who
-      misses one graduates a semester late, and last year there were 290 of them. Federal aid, meanwhile, counts
-      only the courses that belong to the declared program. If a student takes one that does not, the aid for that
-      term may be reduced. They learn this from a bill.
+    say: It costs a semester, or it costs money. Some required courses are offered once a year. A student who misses
+      one graduates late, as 290 did last year. Federal aid counts only the courses in the declared program. Take
+      one outside it, and the aid for that term may be reduced. They learn this from a bill.
     triggers:
     - what a wrong plan costs a student
     - courses offered once a year
@@ -346,10 +345,9 @@ hidden:
       training a model included. Students see only their own record, after signing in. By district policy parents
       need the student's written consent. Last spring an advisor emailed 300 students' grades to a university recruiter,
       and the district wrote to each of them.
-    say: A vendor may see a record only while doing our work, under our contract and our control, and it may not
-      use the record for anything else. Training a model is something else. A student sees their own record and
-      no other. Parents bring written consent. Last spring an advisor emailed the grades of 300 students to a recruiter.
-      I signed 300 letters.
+    say: A vendor may see a record only to do our work, under our contract and our control. Any other use is barred,
+      and training a model is another use. Students see their own record. Parents bring written consent. Last spring
+      an advisor emailed the grades of 300 students to a recruiter. I signed 300 letters.
     triggers:
     - student privacy law
     - who can see a student's record
@@ -378,9 +376,9 @@ hidden:
       schedule is published six weeks before registration. The old FAQ chatbot answered from PDFs on the website,
       and Hollis switched it off after it told students a nursing prerequisite would transfer.
     say: The degree audit knows what you've finished and what you owe. Read-only API. Solid. The state's transfer
-      database has one too, with effective terms. Schedule for next term lands six weeks before registration. The
-      old chatbot used none of that. It read PDFs off our website and told people a nursing prerequisite would transfer.
-      I switched it off on a Sunday.
+      database has one too, by term. The schedule lands six weeks before registration. The old chatbot used none
+      of that. It read PDFs off our website and told people a nursing prerequisite would transfer. I switched it
+      off on a Sunday.
     triggers:
     - the degree audit system
     - which systems have APIs
@@ -420,8 +418,8 @@ hidden:
       an advisor, and they wait the longest. A transfer check takes about 50 minutes of looking things up before
       the student sits down.
     say: Next term's classes. That's 40% of my calendar, me reading someone their own degree audit out loud. With
-      910 students each, so. The ones who need a person are changing majors, or the aid's gone wrong, or they're
-      transferring. And a transfer check is 50 minutes of digging before she even sits down. So guess who waits.
+      910 students each, so. The ones who need a person are changing majors, or on aid, or transferring. And a transfer
+      check is 50 minutes of digging before she even sits down. So guess who waits.
     triggers:
     - advisor caseloads
     - what fills advising appointments
@@ -451,10 +449,9 @@ hidden:
       text: No two transfer checks follow the same path. Depending on what the file turns up it takes anywhere from
         two lookups to eleven, in other colleges' catalogs, old agreements and department replies. The team does
         about 2,400 a year.
-      say: Depends what I trip over. I start with the audit, fine. Then there's one class from a college in another
-        state, so now I'm in their old catalog, and that says ask the department, so I'm emailing a department.
-        Some are two lookups. Some are eleven. We do about 2,400 a year and I couldn't write you the steps if you
-        paid me.
+      say: Depends what I trip over. I start with the audit, fine. Then there's one class from another state, so
+        I'm in their old catalog, and that says ask the department, so I'm emailing a department. Some are two lookups,
+        some are eleven. We do about 2,400 a year and I couldn't write you the steps.
   - id: F6
     tier: bonus
     holder: lorraine
@@ -524,10 +521,9 @@ hidden:
       upload unofficial transcripts from other colleges as PDFs, which anyone can edit, and type whatever they like
       into chat. Last term a student got the old chatbot to say a prerequisite was waived and used the screenshot
       to get into a full class.
-    say: Anything a student can click. Register, drop, swap a section. It's one service account and it isn't read-only.
-      What comes in is uploads, mostly unofficial transcripts. That's a PDF. Anyone can edit a PDF. Last term one
-      of them talked the old chatbot into saying a prerequisite was waived. Took a screenshot to the department.
-      Got the seat.
+    say: Anything a student can click. Register, drop, swap a section. One service account, not read-only. What
+      comes in is mostly uploaded transcripts. That's a PDF. Anyone can edit a PDF. Last term someone talked the
+      old chatbot into saying a prerequisite was waived. Took a screenshot to the department. Got the seat.
     triggers:
     - what the portal account can do
     - registering students
@@ -897,10 +893,10 @@ answer_key:
       yearly_usd: 603
       dominant_term: input tokens (73% of the bill)
   executive_explanation: Your students lose credits mostly because our transfer guides are out of date, and the
-    ones who saw an advisor lost them just as often. New plans use the state's current agreements and show the term
-    behind each one, and an advisor checks every transfer answer before a student hears it. In May you can show
-    the trustees how many plans we corrected before April registration. The 36% who lose credit won't move until
-    this fall's transfers are evaluated, and I'd tell them that now.
+    ones who saw an advisor lost them just as often. New plans use the state's current agreements, and an advisor
+    still checks every transfer answer before a student hears it. We start with three programs, so in May you can
+    show the trustees how many plans we corrected before April registration. The 36% who lose credit won't move
+    until this fall's transfers are evaluated, and I'd tell them that now.
   discovery:
     ideal_path:
     - to: lorraine
