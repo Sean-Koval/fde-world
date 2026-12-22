@@ -7,6 +7,7 @@
 // The Docks, the Works and the Yard each have a business you can walk into (zone-rooms.js): the same scene with
 // data { id, room: 'inside' }, a baked room in place of the zone's map.
 import Phaser from 'phaser';
+import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
@@ -461,12 +462,11 @@ export class ZoneScene extends Phaser.Scene {
     if (world.mode !== 'zone' || !this.active || this.leaving) return;
     this.L.interact(this, this.active);
   }
-  // Turn a guide toward the player and show their next line.
+  // Turn a guide toward the player and open their script.
   talk(g, lines, speaker, name) {
-    const line = lines[g.line % lines.length]; g.line++;
     sfx('blip', { speaker });
     g.s.play(`${g.key}_idle_${this.player.x < g.s.x ? 'left' : 'right'}`, true);
-    world.hud?.say(this, g.s, { key: speaker, name, text: line });
+    converse(this, g, lines, speaker, name);
   }
   spireInfo(spot) {
     if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO GO IN' : 'E TO GO IN' };
@@ -503,7 +503,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   updateHud() {
     const hud = world.hud; if (!hud) return;
-    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(GUIDE_KEYS[this.active.kind] && hud.speech?.has(GUIDE_KEYS[this.active.kind]))) {
+    if (!this.conversation && this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(GUIDE_KEYS[this.active.kind] && hud.speech?.has(GUIDE_KEYS[this.active.kind]))) {
       const a = this.active;
       const topY = a.top != null ? a.top : a.door.y - 12;
       const [sx, sy] = this.toScreen(a.door.x, topY);

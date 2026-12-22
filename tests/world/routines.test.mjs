@@ -39,6 +39,7 @@ test('city and park approaches are adjacent, on footpaths, off rails and clear o
     const { grid, mask, spots } = layout(map);
     assert.ok(spots.some(s => s.kind === 'bench'));
     assert.ok(spots.some(s => s.kind === 'chat'));
+    assert.ok(spots.some(s => s.kind === 'meal'), map.place + ' needs a reachable table');
     for (const spot of spots) {
       for (const a of spot.places) {
         assert.ok(grid.walkable(a.tx, a.ty) && mask[grid.idx(a.tx, a.ty)]);

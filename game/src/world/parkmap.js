@@ -244,7 +244,9 @@ export function buildPark(companies) {
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
   for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
-  P('bin', 28, 21); P('bin', 35, 25);
+  // Two picnic tables on the south lawn, served from the cross walk.
+  P('cafe_table', 28, 24); P('cafe_table', 35, 24);
+  P('bin', 28, 21); P('bin', 35, 21);
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
@@ -270,7 +272,7 @@ export function buildPark(companies) {
   at('truck_h', 6 * T, 31 * T + 6, { truck: 'b' }, [[0, 0], [8, 0], [-8, 0]]);
   P('pallets', 2.6, 30.6); P('pallets', 15.6, 31.6);
   for (const [x, y] of [[19, 32], [17, 29.6]]) at('tree_pine', x * T + 8, y * T + 12);
-  // Retail Row: a coffee cart and a kiosk on the lawn behind the shops, cafe tables between them
+  // Retail Row: a coffee cart by the boardwalk
   at('coffee_cart', 32 * T + 14, 37 * T + 13);
   // bikes park at the tram stop, where people change to the tram (racks only ever serve a stop, a door or a gate)
   P('bike_rack', STOP.to - 1, STOP.row, {}, [[-4, 0], [-6, 0], [-4, 2]]);
