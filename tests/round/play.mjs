@@ -14,7 +14,7 @@ import puppeteer from 'puppeteer';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
-import { lockProblem, stampCards, passEvals, sendNote, meet } from './steps-ui.mjs';
+import { lockProblem, stampCards, passEvals, sendNote, meet, goLive } from './steps-ui.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -277,7 +277,7 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   const ex = await page.evaluate(() => ({ r: window.__round.R.reacts && window.__round.R.reacts.exec, said: document.querySelector('#round .say.said') ? document.querySelector('#round .say.said').textContent : null, fast: !!JSON.parse(localStorage.getItem('fdeg2.settings') || '{}').fast }));
   check(!!ex.r && (ex.fast || ex.said === ex.r.line) && (kind === 'weak' ? ex.r.tone === 'weak' : ex.r.tone !== 'weak'), `${sid} ${kind}: the executive answers the explain-back (${ex.r && ex.r.tone}${ex.fast ? ', fast mode' : ', on screen'})`);
   if (shots && !ex.fast) { await sleep(300); await shot(page, `${shots}-8b-exec-reply`); }
-  await page.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
+  await goLive(page, 4); await page.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R(page)).scr === 'selfgrade') {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(page, `[data-d="${d}"][data-n="${kind === 'strong' ? 4 : 2}"]`);
     if (shots) await shot(page, `${shots}-9-selfgrade`);
