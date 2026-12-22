@@ -2,6 +2,7 @@
 // talks are hud/speech.js (script); what an object shows is looks.js; the walking HUD is floor.js.
 import { esc, firstName } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
+import { demeanor } from '../core/demeanor.js';
 import { AI, useAI, aiOff, aiServes } from '../core/ai.js';
 import { srvAsk, srvHint, takeEarned, boardName } from '../core/board.js';
 import { scriptedRef, refText, gatedRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
@@ -61,7 +62,7 @@ export function scrDiscovery(C) {
     const news = tail && tail.kind === 'shift' && prev && prev.q ? tail : null, last = news ? prev : tail;
     const disc = discoveries(sc, R);
     const earlier = lines.slice(0, Math.max(0, lines.length - (news ? 2 : 1)));
-    const mood = !last ? 'happy' : last.kind === 'pitch' ? 'worried' : last.kind === 'fact' || last.kind === 'follow' ? 'talk' : last.kind === 'vague' || last.kind === 'partial' ? 'think' : 'talk';
+    const mood = demeanor(news ? lines.slice(0, -1) : lines); // their face follows how the talk is going
     const welcome = C.back && C.back.has(w), saw = R.budget > 0 && seenNotes(sc, R).slice(-4).reverse();
     const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : last.kind === 'nonsense' ? `<span class="kind pitch">${last.steer ? 'Instructions, not a question' : 'Not a question'}</span>` : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>

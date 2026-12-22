@@ -127,7 +127,7 @@ export function worksProps() {
   // the foot of the grand stair: planters either side, where Wren stands
   add('planter', 19, 12); add('planter', 23, 12);
   // the quiet spot on the shelf: a bench looking west over the stream, a lamp, trees
-  add('bench_w', 5, 14); add('lamp', 5, 10); add('tree_round', 7, 7); add('tree_pine', 5, 6);
+  add('bench_w', 5, 14); add('lamp', 5, 10); add('tree_round', 6, 8); add('tree_pine', 5, 6);
   // the test pad: rolls of blueprints in front of the rig, a coffee cart at its east end, a lamp
   add('rolls', 27, 10); add('coffee_cart', 32, 9); add('lamp', 33, 5);
   // the sunken garden: benches looking north at the tables, a bin and blueprint rolls between them, lamps,

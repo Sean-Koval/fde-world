@@ -18,7 +18,7 @@ export const EVAL_PARTS = [
 ];
 
 // People who can review or send in the scenarios, for backstop and comparison patterns.
-const WHO = String.raw`(?:people|persons?|humans?|staff|nurses?|adjusters?|associates?|attorneys?|lawyers?|reviewers?|specialists?|clerks?|underwriters?|compliance|analysts?|agents? on the team|someone|a person|team)`;
+const WHO = String.raw`(?:people|persons?|humans?|staff|nurses?|adjusters?|associates?|attorneys?|lawyers?|reviewers?|specialists?|clerks?|underwriters?|compliance|analysts?|agents? on the team|someone|a person|team|advis[oe]rs?|teachers?|engineers?|reps?|representatives?|coordinators?|counselors?|dispatchers?|brokers?|coders?|doctors?|physicians?|pharmacists?|examiners?|auditors?|managers?|officers?|supervisors?|inspectors?|merchandisers?|paralegals?|partners?|experts?|operators?|labelers?|raters?|(?:two|2|three|3) (?:of (?:the|our|their) )?\w+s)`;
 const w = (src, f = 'i') => new RegExp(src, f);
 // Reading how many real failures the judge lets through: "5 of 24", "6/18", "6 out of 18", "one in five", "a fifth",
 // "lets about a fifth through", "21% false-pass", "misses bad ones".
@@ -27,13 +27,13 @@ const FAIL_SRC = String.raw`\b\d+\s?(?:of|out of)\s(?:the\s)?\d+\b|\b\d+\s?\/\s?
 // "Agreement with people" alone is not one.
 const BACK_SRC = String.raw`spot.?check|\bbackstop|in the loop|deterministic|exact.?match|checklist|rule.?based|phrase check|code check|second (?:check|reviewer|pass|look)|label (?:more|another)|more (?:labels|labeled fails|fails)|(?:weekly|monthly|daily|random|ongoing|live|human|staff|nurse|people)\s(?:spot.?check|sample|audit|review|check)|\bsample (?:of )?(?:its|the judge'?s?) (?:passes|outputs|grades)|\bonly (?:to |for |as |helps? (?:to )?|used (?:to |for )?)?(?:rank|sort|triage|flag|order|prioriti|first.?pass|a first pass)|\b(?:use|keep) it (?:to|for) (?:rank|sort|triage|flag|order|prioriti)|\b(?:keep|have|leave|put|need)\s(?:a\s|the\s|an\s|our\s|every\s)?(?:\w+\s)?${WHO}\b|\b${WHO}\s(?:\w+\s){0,2}?(?:review|check|approv|send|sign|read|grad|look|stay|keep|vet|own|gate|catch|audit|spot|sample)\w*|\b(?:human|people|staff|manual|person)[- ](?:review|sample|check|spot|approv|sign|send|gate)\w*|stays? the gate`;
 const RE = {
-  label: /label|ground truth|outcome|reviewed|decision|reference|graded by|annotat|known correct|redline/i,
-  slices: /slice|stratif|edge case|hard case|per (type|class|category|reason|state|channel)|by (\w+ )?(type|class|category|channel|reason)|each (type|class|category)|of each|oversampl|adversarial|inject|red.?team|attack|hidden (text|instruction)|rare|by (type|class|category|channel)/i,
-  judge: /judge|grader|llm.?as|model.?grad|auto.?grad/i,
+  label: /label|ground truth|outcome|reviewed|decision|reference|graded by|annotat|known (correct|answers?)|redline|\b(re-?)?mark(s|ed)?\b|\btag(s|ged)?\b|right answers?|\bactual(ly)?\b|\bon their own\b|separately|independent|settles?\b|breaks? (the )?ties|adjudicat|\brated?\b|(two|2|three|second|another) (\w+ ){0,3}(checks?|checked|agree|read|scored?|review|confirm|sort|decide)/i,
+  slices: /slice|stratif|edge case|hard case|per (type|class|category|reason|state|channel)|by (\w+ )?(type|class|category|channel|reason)|each (type|class|category)|of each|oversampl|adversarial|inject|red.?team|attack|hidden (text|instruction)|rare|by (type|class|category|channel)|\b(nasty|tricky|awkward|messy|weird|odd|sneaky|fake|forged|blurry|trap|tricks?|traps?|hardest|difficult|borderline|disguised|concealed|planted|manipulat\w*|spoof\w*|embedded|constructed)\b|\b(weighted|heavy|skewed|enriched|balanced|topped up|boosted) (towards?|on|with|across|between)|\b\d+ (of them|of those|of which)\b|\bat least \d+ (of each|each|with|from|\w+ (ones|cases))|\b(half|a third|a quarter) (of (them|it) )?(with|from|won|lost|missing|incomplete|bad|defective)|\bincluding (at least )?\d+|\bresults? (are )?(broken|split|reported)|\breported? (separately|by)/i,
+  judge: /\bjudge(s|d)?\b(?! (by|from|on|whether|if|the))|\bgrader\b|llm.?as|model.?grad|auto.?grad|\b(a|the|another|second) (small |mid |large )?(model|ai|llm) (only |just |also |then )?(grades?|scores?|rates?|marks|checks?)\b/i,
   // Words that say the judge was compared with people anywhere in the plan.
   judgeCmp: w(String.raw`kappa|agree\w*|calibrat\w*|` + FAIL_SRC),
   // In the same sentence as the judge: a comparison ("checked against", "versus", "compared with") and people or labels.
-  judgeVs: /\b(against|versus|vs\.?|compared?|comparing|checked|tested|validated|calibrat\w*|scored on|measured on)\b/i,
+  judgeVs: /\b(against|versus|vs\.?|compared?|comparing|comparison|checked|check it|tested|validated|calibrat\w*|scored on|measured on|match(es|ed)?|lines? up|same (answer|call|verdict) as|side by side)\b/i,
   judgeNear: w(String.raw`\b(?:people|humans?|labe?l\w*|ground truth)\b|\b` + WHO + String.raw`\b`),
   judgeFull: w(String.raw`kappa|` + FAIL_SRC),
   backstop: w(String.raw`until|alongside|pair(?:ed)? with|` + BACK_SRC),
@@ -42,11 +42,11 @@ const RE = {
   judgeOkBut: /\b(but|though|however|yet|too (high|low|many)|not (enough|good|on its own|alone)|below|under|hides?)\b/i,
   determ: /exact match|deterministic|rule|code check|recall|precision|checklist|field.?level|agreement with|against (the )?(labels|reviewers|specialists)/i,
   // Noise handled with a named method or a number: an interval, a lower bound, repeat runs, a margin in points.
-  noise: /confidence interval|\bintervals?\b|\bci\b|plus or minus|±|lower bound|wilson|error bars?|standard error|\bstd\.? err|run (each|it|them|the set|the eval)?\s?(\d+|twice|three|four|five|several) times|\d+ (runs|seeds|repeats)|(three|five|ten|several) (runs|seeds)|repeat(ed)? runs|margin of error|bootstrap|\d+(\.\d+)?\s?(points?|pts|percentage points)\s(either way|each way|up or down)/i,
+  noise: /confidence interval|\bintervals?\b|\bci\b|plus or minus|±|lower bound|wilson|error bars?|standard error|\bstd\.? err|run (each|it|them|the set|the eval)?\s?(\d+|twice|three|four|five|several) times|\d+ (runs|seeds|repeats)|(three|five|ten|several) (runs|seeds)|repeat(ed)? runs|margin of error|bootstrap|\d+(\.\d+)?\s?(points?|pts|percentage points)\s(either way|each way|up or down)|\b(too|so) (few|small)\b|\b(small|tiny|thin) (pile|sample|number|set|count|base)\b|\bsample (is |was )?(too |so )?(small|thin|tiny)|\bonly \d+ (\w+ ){0,3}(bad|failed|failures|rejected|wrong|fails)|\bcould (easily |well |really )?be (\w+ )?(worse|higher|above|over|nearer|closer)|\btrue (miss )?rate\b|\bby (luck|chance)\b|\bhuman ceiling\b|\b(re-?mark|re-?label|relabel|double[- ]?mark|re-?do|redoes)\w* (another )?\d+/i,
   // Only says noise matters, with no method and no number: part credit.
   noiseVague: /variance|noise|noisy|significan|stable across|fluctuat|either way|statistic/i,
-  ship: /(ship|launch|go.?live|gate|bar|threshold|before|until|rule)(?:[^.]|\.(?=\d)){0,90}\d+(\.\d+)?\s?(%|percent)|\d+(\.\d+)?\s?(%|percent)(?:[^.]|\.(?=\d)){0,60}(ship|launch|before|gate|bar)|ship rule/i,
-  monitor: /production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|live (traffic|sample|outputs)|holdout|canary|dashboard|after launch|in the field/i,
+  ship: /(ship|launch|go.?live|gate|bar|threshold|before|until|rule)(?:[^.]|\.(?=\d)){0,90}\d+(\.\d+)?\s?(%|percent)|\d+(\.\d+)?\s?(%|percent)(?:[^.]|\.(?=\d)){0,60}(ship|launch|before|gate|bar)|ship rule|\b(at least|has to|have to|must|needs? to|needs|want(s)? to|requires?|required|requirements?|requiring|catch(es|ing)?|caught|no more than|at most|under|fewer than|less than|below|above|over|accept(ing)?|threshold( of)?|target( is)?|tolerance)(?:[^.;]|\.(?=\d)){0,45}?(\d+(\.\d+)?\s?(%|percent)|\b\d+ (in|of|out of|times in) (every )?(\d+|a hundred))|\b\d+(\.\d+)?\s?(%|percent) (recall|right|correct|caught|or better|or more|or higher|overall|of (the )?(\w+ ){0,3}(caught|found|flagged))|\b\d+ (in|of|out of) (every )?100\b|\b(zero|no|none|not one|any|all \d+|every one)\b[^.;]{0,60}\b(missed|misses|get through|allowed|fails? (the )?(release|run)|or we don'?t|have to|has to|must|wrong|caught|tolerance|leaks?)\b|\b(missed|misses|leaks?|errors?|wrong)\b[^.;]{0,30}\b(zero|none|pass\/fail)\b|zero tolerance|pass\/fail/i,
+  monitor: /production|monitor|shadow|spot.?check|weekly|daily|monthly|drift|live (traffic|sample|outputs)|holdout|canary|dashboard|after (launch|go-?live|release|it'?s live)|in the field|\b(each|every|a|per|once a) (day|week|month|quarter)\b|\bre-?runs?\b|\bre-?test\w*|\brecheck\w*|keep checking|once (it'?s|we'?re) live/i,
   callFail: w(FAIL_SRC + String.raw`|real failures|wrong (?:ones|replies|answers)`),
   callBack: w(BACK_SRC),
   // The people who labeled the set disagree too much for any judge to be checked against them: fix the rubric first.
@@ -63,8 +63,15 @@ export const namesBackstop = t => RE.callBack.test(t || '');
 export const readsFalsePass = t => w(FAIL_SRC).test(t || '');
 const sentences = t => (t || '').split(/(?<!\d)[.!?](?!\d)|\n/);
 // Was any judge in this text compared with people? Strong words count anywhere; weak ones only beside the judge.
+// The judge only gets used after a check of what it lets by, or people grade that part until it does.
+const HELD_BACK = /\b(judge|grader)\b[^.;]{0,90}\b(only|once|after|until|unless|monthly|weekly)\b[^.;]{0,90}\b(check\w*|miss rate|match(es|ed)?|shown|proven?|compar\w*|calibrat\w*|lets? by|labels?)\b|\bcompared (with|to|against) (the )?\w+s\b/i;
+const PEOPLE_GRADE = /\b(assessed|judged|graded|scored|rated|checked) by (the |two |three |senior )*\w+s\b[^.;]{0,60}\b(because|until|while|since)\b[^.;]{0,60}\bjudge\b/i;
+// Takes the judge at its word: its scores stand in for people, with nothing said about what it lets through.
+const TRUSTS = /\b(no|not|don'?t|won'?t|without)\b[^.;]{0,20}\b(need\w*|require\w*|further|more)\b[^.;]{0,30}\b(humans?|people|person|review\w*|engineers?|label\w*|staff|\w+s to)\b|\bno \w+ time (is )?needed\b|\b(scores?|ratings?|judge|it|results?)\b[^.;]{0,30}\b(can be trusted|(are|is) (reliable|trustworthy|dependable)|proved? itself)\b|\breview its own\b|\b(good|close|high) enough to (gate|approve|ship)\b|\bat human parity\b|\bapprove (each|every|the) releases?\b/i;
+export const trustsJudge = t => sentences(t).some(s => RE.judge.test(s) && TRUSTS.test(s)) || (RE.judge.test(t || '') && /\breview its own\b|\b(good|close|high) enough to gate\b/i.test(t || ''));
 export function judgeComparedToPeople(t) {
   if (RE.judgeCmp.test(t || '')) return true;
+  if (sentences(t).some(s => RE.judge.test(s) && HELD_BACK.test(s)) || PEOPLE_GRADE.test(t || '')) return true;
   return sentences(t).some(s => RE.judge.test(s) && RE.judgeVs.test(s) && RE.judgeNear.test(s.replace(RE.judge, ' ')));
 }
 // Does the plan call the judge good enough?
@@ -167,6 +174,8 @@ const UPPER = /(?:under|below|less than|at most|no more than|up to|upper bound|f
 export function barCheck(t) {
   const txt = String(t || '');
   const ns = [...txt.matchAll(COUNT)].map(m => +m[1].replace(/,/g, '')).filter(n => n >= 50 && n < 1e6);
+  // A small number could count anything, so under 50 only the set's own size is read ("30 past cases", "40 labeled emails").
+  if (!ns.length) { const m = /\b([1-4]\d) (?:past|old|real|labell?ed|historical|closed) (?:\w+ )?(?:cases|examples|items|emails|messages|calls|files|records|tickets|claims|documents|requests)\b/i.exec(txt); if (m) ns.push(+m[1]); }
   if (!ns.length) return null;
   let bar = 0;
   for (const sen of txt.split(/(?<!\d)[.;!?](?!\d)|\n/)) {
@@ -199,7 +208,8 @@ export function scoreEvals(sc, R) {
   // Calling the judge good enough when the key says it can't gate on its own caps the judge part.
   if (judgeMention && judgeGate(sc) === 'no' && callsJudgeOk(t)) got.judge = Math.min(got.judge, 0.35);
   // A named method or number is full credit; only saying noise or variance matters is half.
-  got.noise = has(RE.noise, t) ? 1 : has(RE.noiseVague, t) ? 0.5 : 0;
+  // The size of the sample is often read on Sam's judge card ("15 bad ones is too few to be sure"): that is the same skill.
+  got.noise = has(RE.noise, t + '. ' + (R.judgeCall || '')) ? 1 : has(RE.noiseVague, t) ? 0.5 : 0;
   got.ship = has(RE.ship, t) ? 1 : 0;
   // A bar the set is too small to show is a number, not a ship bar: half credit, and statistics can't score above 2.5.
   const bar = got.ship ? barCheck(ev) : null;
@@ -210,7 +220,9 @@ export function scoreEvals(sc, R) {
   let all = 0, sum = 0;
   const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip: k === 'ship' && bar ? barLine(bar) : tip }; });
   let score = ev.trim() ? 1 + 3 * sum / all : 1;
+  const trusts = judgeMention && judgeGate(sc) !== 'yes' && !PEOPLE_GRADE.test(ev) && trustsJudge(ev);
+  if (trusts) { got.judge = 0; score = Math.min(score, 2); }
   if (judgeMention && !judgeChecked) score = Math.min(score, 1.75);
   const judgeT = 1 + 3 * ((got.judge + (hasCard ? got.call : got.judge)) / 2);
-  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, judge: judgeT, noise: bar ? Math.min(2.5, 1 + 3 * got.noise) : 1 + 3 * got.noise, bar, empty: !ev.trim() };
+  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, trusts, judge: judgeT, noise: bar ? Math.min(2.5, 1 + 3 * got.noise) : 1 + 3 * got.noise, bar, empty: !ev.trim() };
 }

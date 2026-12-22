@@ -32,7 +32,7 @@ export default {
     '             #ggggggg#hhhhhhhh#pppppppppppp#',
     '             ############hhh################',
   ],
-  rooms: { t: { name: 'Truck bay', floor: 'concrete', wall: 'grid_depot' }, y: { name: 'Pole yard', floor: 'grid_gravel', wall: 'brick' }, h: { name: 'Muster hall', floor: 'grid_terrazzo', wall: 'school' }, d: { name: 'Drawing office', floor: 'ash', wall: 'whitebrick' }, b: { name: 'Asset data', floor: 'carpet_blue', wall: 'office' }, o: { name: "Gail's office", floor: 'walnut', wall: 'navy' }, g: { name: 'Gear room', floor: 'rubber', wall: 'steel' }, p: { name: 'Project room', floor: 'oak', wall: 'whitebrick' } },
+  rooms: { t: { name: 'Truck bay', floor: 'concrete', wall: 'grid_depot' }, y: { out: true, name: 'Pole yard', floor: 'grid_gravel', wall: 'brick' }, h: { name: 'Muster hall', floor: 'grid_terrazzo', wall: 'school' }, d: { name: 'Drawing office', floor: 'ash', wall: 'whitebrick' }, b: { name: 'Asset data', floor: 'carpet_blue', wall: 'office' }, o: { name: "Gail's office", floor: 'walnut', wall: 'navy' }, g: { name: 'Gear room', floor: 'rubber', wall: 'steel' }, p: { name: 'Project room', floor: 'oak', wall: 'whitebrick' } },
   walls: [
     ['grid_roller', 1.4, 0, { text: 'BAY 1' }], ['grid_roller', 5.9, 0, { text: 'BAY 2' }], ['extinguisher', 10.2, 0], ['window_wide', 14, 0, { m: 'steel', seed: 3 }],
     ['window_wide', 18.6, 0, { m: 'iron', seed: 5 }], ['board', 21.4, 0, { seed: 3, id: 'tally' }], ['window_wide', 24.6, 0, { m: 'iron', seed: 8 }], ['clock', 27.6, 0],

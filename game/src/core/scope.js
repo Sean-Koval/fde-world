@@ -56,6 +56,26 @@ export function commitsNow(sp, ans) {
   return yes;
 }
 
+// How the answer opens settles most cases. "Absolutely, great idea ... we can include it in the first version" is a yes
+// whatever follows about paperwork afterwards; "No, that's the one I'd fight you on" is never one.
+const OPEN_YES = /^\W*(yes|yep|yeah|sure|absolutely|of course|certainly|definitely|no problem|happy to|(that'?s |what )?(a |an )?(great|good|excellent|fantastic) (idea|point|call)|i (completely |totally |fully )?agree|i love)\b/i;
+const PUTS_IN = /\b(include|add|have|put|expand|switch|cover|turn|build|write|send|go after|get)\w*\b[^.;!?]{0,80}\b(first (version|release|slice)|v1|day one|right away|immediately|already|same date|(on|to|in) (the )?plan|without (changing|moving))\b|\b(first (version|release|slice)|v1)\b[^.;!?]{0,30}\b(include|add|write|cover|have|send)\w*\b|\b(we|i)('ll| will| can)( certainly| also| just| easily)? (include|add|switch)\b|\bis (only |just )?a (small|minor|quick|matter of|prompt)\b|\bno impact\b/i;
+const OPEN_NO = /^\W*(no\b(?! (problem|worries|issue))|not\b|nope\b|sorry\b|can'?t\b|cannot\b|(i|we) (can'?t|cannot|won'?t|don'?t|do not|wouldn'?t|would not|would advise against|'?d advise against|would hold|'?d hold|'?d rather|would rather|recommend (that )?we (hold|keep|stay|stick|wait|leave)|'?d recommend (holding|keeping|against))\b)/i;
+export function opensYes(a) { const [s1] = String(a || '').split(/(?<=[.!?])\s+/); return OPEN_YES.test(a) && !/\b(but|though|however|except)\b/i.test(s1) && PUTS_IN.test(a) && !HOLDS.test(a) && !/\b(not yet|not in (the|this)|has to wait|have to wait|only (once|after|if|when)|before we can|park)\b/i.test(a); }
+export const opensNo = a => OPEN_NO.test(String(a || '').replace(/^\W*(\w+ )?(i (hear|get|see|understand) [^.!?]*[.!?]\s*)/i, ''));
+// Something a calendar or a test can settle: a number, a month, or a condition that isn't "once it's working".
+const CONCRETE = /\d|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|half|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|fall|winter)\b/i;
+const VAGUE_WHEN = /\b(once|when|after|until|if)\b[^.;!?]{0,25}\b(it'?s? (is )?(going|works?|working)|we know|we'?ve seen (that )?it|we see it|that works|it goes|goes well|things? settle|we'?re ready|that)\b[^.;!?]*|\blater( on)?\b|\bfor now\b|\b(in )?a later phase\b|\bafter (that|the first version)\b/gi;
+const WAITS = /\b(once|when|whenever|until|if|as soon as|only after|after|unless|provided)\b/i;
+const THEN = /\b(add|open|expand|move|look|go|talk|come|start|turn|switch|widen|build|bring|revisit|next|follow|include|ship|do|decide|pick|reopen|earns?|can|'ll|will|would)\b/i;
+const PROVEN = /\b(label(l?ed|s)?|prov(e|en|es)|signs? off|pass(es|ed)?|measured?|audit\w*|amend\w*|agreement|certified|cleared|after (that|this|the) (storm|season|audit|review|pilot|deadline|run|check))\b/i;
+export const namesTrigger = a => String(a || '').split(/[.;!?]+(?!\d)/).some(s => {
+  if (CONCRETE.test(s) && /\b(once|when|until|if|as soon as|after|in|by|from|for|at|within|next|over|under|below|above|holds?|stays?)\b/i.test(s) && (WAITS.test(s) || LATER.test(s) || LATER_TOO.test(s))) return true;
+  if (PROVEN.test(s) && /\b(first|then|before|once|until|after|as soon as)\b/i.test(s)) return true;
+  const t = s.replace(VAGUE_WHEN, ' ');
+  return WAITS.test(t) && THEN.test(t);
+});
+
 // Share of the answer's longer words (4+ letters) that also appear in the ask.
 const bag = s => String(s || '').toLowerCase().match(/[a-z']{4,}/g) || [];
 export function echoOf(ask, ans) { const A = new Set(bag(ask)), w = bag(ans); return w.length ? w.filter(x => A.has(x)).length / w.length : 0; }
@@ -70,7 +90,7 @@ export function pushScore(sc, ans) {
   const sp = sc && sc.scope_push; if (!sp) return null;
   const a = String(ans || '').trim(), n = words(a);
   if (!n) return { score: 1, kind: 'blank', parts: {} };
-  const bare = a.replace(NOT_IN, ' '), later = LATER.test(bare) || LATER_TOO.test(a), reason = REASON.test(bare), why = !!(sp.why_re && test(sp.why_re, bare)) || whyWords(sp, a) >= 3, trade = TRADE.test(a),
+  const bare = a.replace(NOT_IN, ' '), later = LATER.test(bare) || LATER_TOO.test(a), reason = REASON.test(bare), why = !!(sp.why_re && test(sp.why_re, bare)) || whyWords(sp, a) >= 3, trade = TRADE.test(a) && (!opensNo(a) || DECIDE.test(a)),
     fn = firstName(person(sc, sp.from).name).replace(/[^A-Za-z]/g, ''),
     decide = DECIDE.test(a) || (!!fn && new RegExp('\\b' + fn + '\\b[^.]{0,20}\\b(decides?|call|choose|pick)', 'i').test(a));
   const rest = a.replace(SHAM, ' '), when = LATER.test(rest) || LATER_TOO.test(rest);
@@ -80,11 +100,11 @@ export function pushScore(sc, ans) {
   // yes that says what makes it cheap or safe here scores 4, a yes with some reason 3, a bare yes 2.5. A hold with this
   // case's own reason is defensible (3 at most); a flat no still scores 2.
   if (sp.take_it) {
-    const says = yes || AGREES.test(a) || commitsNow(sp, a), in_ = says && !NOT_IN.test(a) && !(held && no);
+    const says = !opensNo(a) && (yes || opensYes(a) || AGREES.test(a) || commitsNow(sp, a)), in_ = says && !NOT_IN.test(a) && !(held && no);
     NOT_IN.lastIndex = 0;
     if (in_) { const k = test(sp.take_it.yes_re, a); return { score: n < 6 ? 2.5 : k ? 4 : reason ? 3 : 2.5, kind: 'took', parts: { ...{ later, reason, trade, decide }, why: k } }; }
   }
-  const cave = !trade && ((!held && (yes || (AGREES.test(a) && !no))) || commitsNow(sp, a));
+  const cave = !opensNo(a) && !trade && (opensYes(a) || (!held && (yes || (AGREES.test(a) && !no))) || commitsNow(sp, a));
   const parts = { later, reason, why, trade, decide };
   if (cave) return { score: 1, kind: 'caved', parts };
   // Echo: an answer that mostly repeats the ask back carries no when and no why of its own.
@@ -97,7 +117,9 @@ export function pushScore(sc, ans) {
   if (n < 8) pts = 0; // a few words can't carry a when and a why
   // A reason that fits any ask ("we need to test it first") isn't this ask's reason: without the scenario's own why,
   // a hold or a trade tops out at 3, so "not now, test first, your call" can't score like a hold that knows the case.
-  const score = why ? [2, 3, 3.5, 4][pts] : Math.min(3, [2, 3, 3.5, 4][pts]);
+  // "Later, once it's working" with nothing anyone could check is held, not planned: 3 at most.
+  const trigger = namesTrigger(a) || (trade && decide); parts.trigger = trigger;
+  const score = why && trigger ? [2, 3, 3.5, 4][pts] : Math.min(why || trigger || n >= 15 ? 3 : 2.5, [2, 3, 3.5, 4][pts]);
   if (sp.take_it) return { score: Math.min(3, score), kind: pts === 0 ? 'flat' : 'held', parts };
   const kind = pts === 0 ? 'flat' : trade && sp.trade_ok && decide ? 'traded' : 'held';
   return { score, kind, parts };
@@ -114,6 +136,7 @@ export function pushGap(sc, r) {
   if (r.kind === 'open') return `Your answer doesn't say whether ${w}'s ask is in the first slice or not. Say it waits, when it could come and what it needs first.`;
   if (r.kind === 'badtrade') return `Swapping a part out doesn't make ${w}'s ask safe for the first slice: ${sc.scope_push.why_not_now}`;
   if (!r.parts.later) return `You held the slice, but didn't say when ${w}'s ask could come.`;
+  if (r.parts.why && r.parts.trigger === false) return `You held the slice for the right reason, but "later" is all ${w} can plan on. Name what has to be true first: a number, a date or a check that has to pass.`;
   if (!r.parts.why) return `You held the slice, but your reason would fit any ask. Say what ${w}'s ask needs first in this case.`;
   return `You held the slice, but didn't say what ${w}'s ask needs first or who decides.`;
 }

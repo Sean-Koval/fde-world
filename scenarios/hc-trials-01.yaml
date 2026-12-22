@@ -644,12 +644,9 @@ hidden:
       and will it save the oncology trials by June?"
     persona_switch: true
     answer_kw:
-    - (don'?t|doesn'?t|never|won'?t|not|no) (\w+ ){0,2}(summari[sz]\w*|cut|trim\w*|truncat\w*)|(exact|dated) (line|quote|sentence)|reads?
-      (all|every|the whole)[^.]{0,30}(notes?|charts?|records?)|(doctor|okafor|physician|investigator)[^.]{0,30}(confirm|sign|check|approv)
-    - oncology|june|deadline|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a
-      couple of)\s+(days?|weeks?|months?)|contact\w*[^.]{0,40}(more|faster|sooner|before)|enrollment targets?
-    answer_what: why it won't miss old history the way the last vendor did, and whether it helps the oncology trials
-      by June
+    - '(don''?t|doesn''?t|never|won''?t|not|no) (\w+ ){0,2}(summari[sz]\w*|cut|trim\w*|truncat\w*)|(exact|dated) (line|quote|sentence)|reads? (all|every|the whole)[^.]{0,30}(notes?|charts?|records?)|(doctor|okafor|physician|investigator)[^.]{0,30}(confirm|sign|check|approv)|(don''?t|doesn''?t|never|won''?t|not|no) (\w+ ){0,2}(summari[sz]\w*|cut|trim\w*|truncat\w*)|(exact|dated) (line|quote|sentence)|condenses? nothing|every note|all (the )?years|nothing (is |gets )?(cut|dropped|thrown|left out)|reads? (all|every|the whole)[^.]{0,30}(notes?|charts?|records?)|(doctor|okafor|physician|investigator)[^.]{0,30}(confirm|sign|check|approv)'
+    - 'oncology|june|deadline|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of)\s+(days?|weeks?|months?)|contact\w*[^.]{0,40}(more|faster|sooner|before)|enrollment targets?'
+    answer_what: 'why it won''t miss old history the way the last vendor did, and whether it helps the oncology trials by June'
   shifts:
   - id: S1
     phase: discovery

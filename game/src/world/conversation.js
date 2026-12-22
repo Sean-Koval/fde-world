@@ -3,8 +3,9 @@
 import { canvasBounds, spriteAnchor } from '../hud/speech.js';
 import { world } from './state.js';
 import { held } from './held.js';
-import { makeCanvas } from './util.js';
-import { framePixels } from './density.js';
+import { A } from './assets.js';
+import { personOf } from './people.js';
+import { bus } from '../bus.js';
 import './conversation.css';
 
 export function converse(scene, person, lines, key, name) {
@@ -45,13 +46,10 @@ export function converse(scene, person, lines, key, name) {
   bubble.setAttribute('aria-label', name);
   const heading = bubble.querySelector('.sp-name'), message = bubble.querySelector('.sp-text');
   message.setAttribute('aria-live', 'polite');
-  // Use this person's actual front frame, including outfit and accessories.
-  const f = scene.textures.getFrame(person.key, 0);
-  const [portrait, ctx] = makeCanvas(48, 48);
-  const px = framePixels(f);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(px.img, px.x, px.y, px.w, px.h / 2, 0, 0, 48, 48);
-  portrait.setAttribute('aria-hidden', 'true');
+  // The same person, close up: their own face and clothes (art/people), blinking and talking like a client's.
+  const portrait = document.createElement('img');
+  portrait.alt = ''; portrait.dataset.face = ''; portrait.width = portrait.height = 60;
+  portrait.src = A.people.portraitURL(personOf(person.key)?.spec, 'happy');
   heading.prepend(portrait);
   const done = document.createElement('button');
   done.dataset.close = '';
@@ -67,6 +65,7 @@ export function converse(scene, person, lines, key, name) {
   message.after(footer);
   function render() {
     message.textContent = lines[i];
+    bus.emit('face:talk', { el: message, ms: Math.min(5000, lines[i].length * 42) });
     message.scrollTop = 0;
     count.textContent = `${i + 1} of ${lines.length}`;
     action.textContent = i === lines.length - 1 ? 'Close' : 'Next';

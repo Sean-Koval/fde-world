@@ -35,6 +35,11 @@ for _p in sorted(glob.glob(os.path.join(ROOT, 'tools', 'overrides', 'checks', '*
     _h, _id = json.load(open(_p)), os.path.basename(_p)[:-5]
     for _k in ('must', 'flags'):
         HAND.setdefault(_id, {}).setdefault(_k, {}).update(_h.get(_k) or {})
+# The must-haves in everyday words, added to each check's own pattern: a player who writes "code sends a fixed notice"
+# has notices from templates. Read on the plan and design only (scoring.js: saysMust). An entry is a regex, or a pair whose two halves sit in one sentence in either order.
+# `_second` does the same for the requirement that lands mid-design (curveball_2).
+OWN_WORDS = json.load(open(os.path.join(ROOT, 'tools', 'overrides', 'own_words.json')))
+OWN_HONEST = r"out of scope|not in (v1|this|the first)|won'?t (do|fix|get|touch|reach|cover)|phase (2|two)|stays? (with|manual)|\blater\b"
 
 # Delivery facts (added Dec 17): who pays, how long data access takes, who owns it after launch, who signs off on
 # go-live. Every scenario has the same four topics with fixed questions; the YAML gives who holds each and what they
@@ -1032,6 +1037,22 @@ def make_checks(sc, samples):
             'write_tool_re': jsre(GEN_WRITE), 'metric_good_re': jsre('|'.join(good) or 'zzzz'),
             'metric_bad_re': jsre('|'.join(bad))}
 
+def own_re(entries):
+    pair = lambda a, b: f'(?:{a})[^.!?\\n]{{0,90}}(?:{b})|(?:{b})[^.!?\\n]{{0,90}}(?:{a})'
+    return jsre('|'.join(OWN_HONEST if e == '@honest' else e if isinstance(e, str) else pair(*e) for e in entries))
+
+def add_own_words(sc):
+    own = dict(OWN_WORDS.get(sc['id'], {}))
+    second = own.pop('_second', None)
+    must = sc['checks'].get('must_haves') or []
+    if set(own) - {m['label'] for m in must}:
+        raise SystemExit(f"own_words.json: {sc['id']} has no must-have called {sorted(set(own) - {m['label'] for m in must})}")
+    for m in must:
+        if own.get(m['label']):
+            m['own'] = own_re(own[m['label']])
+    if second:
+        sc['curveball2']['own_re'] = own_re(second)
+
 def make_curve_res(sc):
     cb = sc['curveball']
     if cb.get('hand_res'):
@@ -1447,6 +1468,7 @@ def main():
         gl = build_go_live(Y['hidden'].get('go_live'), sc)
         if gl:
             sc['go_live'] = gl
+        add_own_words(sc)
         add_eval_rigor(sc['samples']['design_strong'])
         if sc.get('speed') and 'Speed:' not in (sc['samples']['design_strong'].get('cost') or ''):
             ds = sc['samples']['design_strong']

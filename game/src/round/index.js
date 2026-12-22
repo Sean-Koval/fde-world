@@ -14,6 +14,9 @@ import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { winBar, holdFocus, twoTap, glyph } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
+import { noteRound } from '../core/medals.js';
+import { startFaces } from './faces.js';
+import { onWardrobe } from '../core/cosmetics.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
 import { offerDrill, openCareer, afterRound } from './career.js';
@@ -62,6 +65,7 @@ export async function initRound({ root } = {}) {
   if (C) return C;
   C = makeController(root);
   await Promise.all([loadPeople(), loadUIArt(root)]).catch(() => {});
+  startFaces();
   // UI art is set on root as CSS vars; also mark the shell when it exists.
   bus.on('world:enter', p => C.onEnter(p && p.scenarioId));
   // Track whether an office is open, so the round UI can never leave you inside one with nothing to press.
@@ -105,6 +109,7 @@ export async function initRound({ root } = {}) {
   { const t = takeSyncNote(); if (t) setTimeout(() => C.toast(t), 1200); } // a save loaded or merged from the team server
   // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
   if (PROFILE.p) connectTeam(window).catch(() => {});
+  onWardrobe(() => { C.pcache = {}; });
   onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });
   if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, promotion }; } // for tests and pictures
   return C;
@@ -342,6 +347,7 @@ function makeController(root) {
       if (!C.save(true)) { C.saveProblem(C.closeRound); return; }
       const moved = recordRound(sc, R);
       if (moved === 'failed') { C.saveProblem(C.closeRound, 'failed'); return; }
+      noteRound(sc, R); // medals: what the record itself does not keep
       C.dropSaved();
       C.R = null; C.sc = null;
       bus.emit('round:closed', { scenarioId: sc.id, verdict: R.res.verdict });

@@ -22,6 +22,7 @@
 // Pure: no Phaser, so the tests can build it.
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
+import { hamletLots } from './hamlet.js';
 import { CITY_VERTICALS, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
 
 export const PW = 64, PH = 50, T = 16;
@@ -82,10 +83,13 @@ export const boardwalkTop = (x) => shoreRow(x) - 3;
 export function harbourBoats(park) {
   const m = park.marina, pierY0 = (park.H - 3) * T, mx = m.x1 + 2;
   return [
-    { kind: 'sail', x: (m.x0 - 1) * T + 2, y: pierY0 - 8, w: 30, hull: 8 },
-    { kind: 'motor', x: mx * T + 2, y: (shoreRow(mx) + 2) * T + 10, w: 26, hull: 8 },
+    { kind: 'trawler', art: 'boat_trawler', x: (m.x0 - 2) * T + 2, y: pierY0 - 8, w: 54, hull: 12 },
+    { kind: 'motor', art: 'boat_motor', flip: true, x: mx * T + 10, y: (shoreRow(mx) + 2) * T + 10, w: 36, hull: 8 },
     // sails east the whole width, on the row below the marina pier's end (row 47), so it never sails through the pier
-    { kind: 'cruiser', x: 18 * T, y: 48 * T + 14, w: 30, hull: 8, sails: true },
+    { kind: 'cruiser', art: 'boat_sail', x: 18 * T, y: 48 * T + 14, w: 38, hull: 9, sails: true },
+    { kind: 'row', art: 'boat_row', x: 24 * T, y: (shoreRow(24) + 1) * T + 8, w: 32, hull: 8 },
+    { kind: 'buoy', art: 'buoy', x: 11 * T + 8, y: (shoreRow(11) + 3) * T, w: 8, hull: 5 },
+    { kind: 'buoy', art: 'buoy', x: 40 * T + 8, y: (shoreRow(40) + 3) * T, w: 8, hull: 5 },
   ];
 }
 
@@ -115,6 +119,8 @@ export function buildPark(companies) {
     });
   }
   for (const c of companies) if (!PARK_VERTICALS.includes(c.vertical) && !CITY_VERTICALS.includes(c.vertical)) console.warn('[park] no district for', c.id, c.vertical);
+
+  lots.push(...hamletLots(T)); // homes and shops on the hill, by the pond and at the point
 
   // ---------------- ground: lawn with soft patches of thicker grass (as in the city), a dark border
   const noise = (x, y) => {
@@ -179,6 +185,9 @@ export function buildPark(companies) {
   fill(POND.x0, POND.y0, POND.x1, POND.y1, 'water');
   for (let x = POND.x0 - 1; x <= POND.x1 + 1; x++) { set(x, POND.y0 - 1, 'path'); set(x, POND.y1 + 1, 'path'); }
   for (let y = POND.y0 - 1; y <= POND.y1 + 1; y++) { set(POND.x0 - 1, y, 'path'); set(POND.x1 + 1, y, 'path'); }
+  // (an oval, not a box: the corners of the pond are bank, the corners of the walk are lawn)
+  for (const [x, y] of [[POND.x0, POND.y0], [POND.x1, POND.y0], [POND.x0, POND.y1], [POND.x1, POND.y1]]) set(x, y, 'path');
+  for (const [x, y] of [[POND.x0 - 1, POND.y0 - 1], [POND.x1 + 1, POND.y0 - 1], [POND.x0 - 1, POND.y1 + 1], [POND.x1 + 1, POND.y1 + 1]]) set(x, y, 'grass_lush');
   for (let y = 16; y < POND.y0 - 1; y++) set(POND.x0 + 3, y, 'path');                  // up to the north walk
   for (let x = POND.x1 + 2; x < GREEN.x0 - 2; x++) set(x, my, 'path');                  // east to the green's walk
   for (let y = POND.y1 + 2; y < TRUCK_YARD.y0; y++) set(TRUCK_YARD.x0 + 1, y, 'path');  // south to the truck yard
@@ -191,6 +200,7 @@ export function buildPark(companies) {
   for (let y = 39; y <= 40; y++) if (!g[y][50].startsWith('floor')) set(50, y, 'path');
   for (let y = 6; y < 14; y++) set(31, y, 'path'), set(32, y, 'path');
   fill(29, 5, 34, 6, 'path');
+  for (let x = 25; x <= 37; x++) set(x, 7, 'path');   // past the two front gardens on top
 
   // the line's bed of setts, laid again over the gravel walks it crosses
   for (const [x, y] of branchRails) if (!lanes.has(y * W + x)) set(x, y, 'plaza');
@@ -207,6 +217,7 @@ export function buildPark(companies) {
   }
   // pond coping (the harbour's open water keeps plain water)
   for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) {
+    if (g[y][x] !== 'water') continue;
     const dry = (a, b) => !g[b]?.[a]?.startsWith('water');
     const sides = [dry(x, y - 1) && 'n', dry(x, y + 1) && 's', dry(x + 1, y) && 'e', dry(x - 1, y) && 'w'].filter(Boolean).join('');
     if (sides) g[y][x] = 'water_' + sides;
@@ -238,9 +249,9 @@ export function buildPark(companies) {
 
   // the tram stop: a shelter and a bench
   at('tram_stop', tramStops[0].shelter.x, tramStops[0].shelter.y, { stop: 'park' });
-  // the green: a fountain in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
-  at('fountain', (mx + 1) * T, (my + 1) * T + 14, { anim: true });
-  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [28, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
+  // the green: the statue of the legendary field engineer in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
+  at('statue', (mx + 1) * T, (my + 1) * T + 10);
+  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [27.3, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
   for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
@@ -250,23 +261,23 @@ export function buildPark(companies) {
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
-  for (const x of [9, 16, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
-  for (const y of [18, 24]) { P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
+  for (const x of [9, 13, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
+  for (const y of [18, 24]) { if (y > 20) P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
   // the hilltop lawn: a lookout with benches, trees round it
   P('bench', 29, 4); P('bench', 34, 4);
-  for (const [x, y] of [[24, 4], [26, 8], [24, 12], [38, 4], [37, 8], [39, 12], [28, 10], [35, 10]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
-  P('flower_bed', 29.5, 8); P('flower_bed', 33.5, 8);
+  for (const [x, y] of [[21.4, 3.4], [28.6, 2.4], [34.2, 2.4], [42.2, 3.6], [21, 6.6], [42.6, 6.8]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
+  P('flower_bed', 33.4, 8.4);
   // the pond garden
-  for (const [x, y] of [[3, 18], [3, 23], [15, 18], [16, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
+  for (const [x, y] of [[3, 18], [3, 23], [17.4, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
-  P('lamp', 16, 21, { lamp: true }); P('lamp', 14, 24, { lamp: true });
+  P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
   for (const [x, y] of [[46, 19], [54, 18.8], [61, 19], [50, 21]]) at('tree_pine', x * T + 8, y * T + 12);
   P('bench_n', 58, 17); // facing the north walk and its passers-by
   // the point: the wind turbine, a ring of shrubs, a bench looking out to sea
   at('turbine', 56 * T + 8, 37 * T + 12, { turbine: true });
-  for (const [x, y] of [[50, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
-  P('bush', 53, 38); P('bush', 59, 37); P('bench', 49, 37); P('flower_bed', 52, 33);
+  for (const [x, y] of [[53, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
+  P('bush', 53, 38); P('bush', 59, 37); P('flower_bed', 58, 33);
   // the Freight Yard: trucks in the bay and on the apron, pallets by the loading doors
   at('truck_v', TRUCK_YARD.x0 * T + 16, 37 * T + 14, { truck: 'a' }, [[0, 0]]);
   at('truck_h', 6 * T, 31 * T + 6, { truck: 'b' }, [[0, 0], [8, 0], [-8, 0]]);

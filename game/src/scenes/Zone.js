@@ -11,10 +11,12 @@ import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
-import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
+import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
-import { drawStreetArt } from '../world/tram.js';
+import { greenery } from '../world/greenery.js';
+import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -22,6 +24,10 @@ import { makeCanvas, hash2 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
+import { zoneGround } from '../world/ground/layer.js';
+import { signpost } from '../world/signpost.js';
+import { movingWater } from '../world/water.js';
+import { nightLight } from '../world/light.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
@@ -30,6 +36,7 @@ import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
+import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
@@ -102,8 +109,8 @@ export class ZoneScene extends Phaser.Scene {
   create() {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
-    this.colliders = []; this.lamps = [];
-    this.solids3d = []; this.solids = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
+    this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = [];
+    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -116,7 +123,10 @@ export class ZoneScene extends Phaser.Scene {
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
-    this.night = this.add.rectangle(shade.x, shade.y, shade.w, shade.h, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = nightLight(this, NIGHT_DEPTH, shade);
+    const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
+    this.night.paint([...lights, ...(this.L.lights?.(this) || [])], [...this.spills, ...(this.L.spills?.(this) || [])]);
+    this.sea = this.groundArt ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
@@ -159,7 +169,7 @@ export class ZoneScene extends Phaser.Scene {
     for (let y = 0; y < ZH; y++) { this.ground.push([]); for (let x = 0; x < ZW; x++) { const n = this.L.tile(x, y); this.ground[y].push(n); layer.putTileAt(tileGid(n, x, y), x, y); } }
     layer.setCollision(tileGidsFor('water'));
     for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) if (this.ground[y][x] === 'water') { const t = layer.getTileAt(x, y); if (t) t.setCollision(true); }
-    layer.setDepth(-10);
+    layer.setDepth(-10).setVisible(false);      // for collisions; what you see is world/ground (buildSkirt)
     this.layer = layer;
     this.physics.world.setBounds(0, 0, ZW * T, ZH * T);
   }
@@ -167,23 +177,9 @@ export class ZoneScene extends Phaser.Scene {
   // map shows more grass, water and trees, never black bands; rails that leave the map run on through it.
   buildSkirt() {
     const g = this.ground, cw = ZW + 2 * SKIRT.cols, ch = ZH + 2 * SKIRT.rows;
-    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: cw, height: ch });
-    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
-    const layer = map.createBlankLayer('skirt', sets, -SKIRT.cols * T, -SKIRT.rows * T);
-    for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) {
-      // under the map too: if the map's layer and this one ever round apart by a pixel (a fractional camera on a
-      // scaled display), the gap shows the same ground, never the black background
-      const x = gx - SKIRT.cols, y = gy - SKIRT.rows;
-      layer.putTileAt(tileGid(skirtName(g, x, y), x, y), gx, gy);
-    }
-    layer.setDepth(-11);
-    const rails = this.L.rails?.(ZW, ZH);
-    if (rails && rails.length) {
-      const shifted = skirtRails(rails, ZW, ZH).map(([x, y]) => [x + SKIRT.cols, y + SKIRT.rows]);
-      const key = `skirt_rails_${this.zoneId}`;
-      if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt({ W: cw, H: ch, squares: [], tramStops: [], tram: { rails: shifted } }));
-      this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, key).setOrigin(0, 0).setDepth(-10.5);
-    }
+    // the map and the scenery past its edges, baked as one picture at two art pixels per unit (world/ground)
+    this.groundArt = zoneGround(this, this.zoneId, g, { rails: this.L.rails?.(ZW, ZH) || [], spec: this.L.groundSpec?.(this) || {} });
+    const layer = this.groundArt.img;
     // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
     // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
     // sorted by their feet, those above the map sat under the ground, unseen).
@@ -191,7 +187,7 @@ export class ZoneScene extends Phaser.Scene {
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
-      if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y); continue; }
+      if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y).bend = bendOf(t.name); continue; }
       const fr = this.textures.getFrame(f.key, f.frame);
       drawFrame(ctx, fr, t.x - ox * fr.width + SKIRT.cols * T, t.y - oy * fr.height + SKIRT.rows * T, c.density);
     }
@@ -243,7 +239,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     for (const p of this.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
-      const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y);
+      const obj = this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y); obj.bend = bendOf(p.name);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       else if (p.name.startsWith('tree')) this.addStatic(p.x - 4, p.y - 6, 8, 6);
@@ -254,20 +250,20 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
         this.lamps.push({ obj, glow, pool });
       }
     }
+    // tall grass, ferns, reeds and wildflowers on the zone's own lawns (outdoors only); they block nobody
+    startWind(this.game);
+    if (!this.ground || this.room || this.floor) return;
+    const t = this.terrain, t2 = this.tower, off = [...(this.colliders || [])].map((c) => ({ x: c.x - c.width / 2, y: c.y - c.height / 2, w: c.width, h: c.height }));
+    const ok = (x, y) => !(t && t.kind[y][x] !== 'walk') && !(t2 && x * T + 16 > t2.left && x * T < t2.left + t2.w && y * T + 16 > t2.top && y * T < t2.top + t2.h) && !off.some((r) => x * T + 14 > r.x && x * T + 2 < r.x + r.w && y * T + 16 > r.y - 4 && y * T < r.y + r.h);
+    for (const p of greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok })) {
+      const f = frame('props', p.name); if (!f) continue;
+      const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
+    }
   }
   // A post by the path that says the way back.
   buildSigns() {
     const label = this.L.signLabel || 'TO THE CITY', key = `zone_sign_${this.zoneId}`;
-    const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 12;
-    if (!this.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(bw, H2);
-      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
-      ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
-      ctx.fillStyle = '#f08a4b'; ctx.fillRect(1, bh - 3, bw - 2, 2);
-      drawText(ctx, label, 5, 3, '#f4f1e8');
-      this.textures.addCanvas(key, c);
-    }
+    signpost(this.textures, key, label, '#f08a4b', { post: 12 });
     const sp = this.props.find(p => p.name === 'signpost'); const x = sp.x, y = sp.y;
     this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
     this.addStatic(x - 2, y - 4, 4, 4);
@@ -359,6 +355,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
   }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    blow(time);
     const p = this.player, body = p.body;
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false;
     const blocked = world.paused || world.mode !== 'zone' || this.leaving || document.body.classList.contains('rd-sheet-open');
@@ -366,8 +363,9 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      const leg = legTo(p, this.target.x, this.target.y, (run ? RUN : WALK) * (world.ride || 1), delta);
-      if (leg.d < 3) { this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between
+      const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
+      if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
@@ -382,7 +380,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
       if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
     }
     body.setVelocity(vx, vy);
-    this.animate(vx, vy);
+    this.animate(vx, vy, run, dt);
     p.setDepth(p.y);
     this.occ.update(dt, p, world.reducedMotion);
     this.arriveT = Math.max(0, this.arriveT - dt);
@@ -392,25 +390,14 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
+    { const v = this.cameras.main.worldView; this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
-  animate(vx, vy) {
-    const p = this.player, spd = Math.hypot(vx, vy);
-    if (spd > 10) {
-      let dir = this.facing; const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver; else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
-      this.stepDist = (this.stepDist || 0) + spd / 60;
-      if (this.stepDist > 15) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
-    }
+  animate(vx, vy, run, dt) {
+    this.facing = dir4(stepPerson(this.player, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
+    const spd = Math.hypot(vx, vy);
+    if (spd > 10 && (this.stepDist = (this.stepDist || 0) + spd * dt) > (run ? 24 : 18)) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
   }
   checkTargets() {
     const p = this.player; let best = null, bd = 1e9;
@@ -504,10 +491,10 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let c;
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    this.night.setAmbient(c, lit).setVisible(dark > 0.01);
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
-    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
     for (const o of this.litParts) o.setAlpha(lit);
   }

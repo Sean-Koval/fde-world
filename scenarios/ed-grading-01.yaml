@@ -666,11 +666,8 @@ hidden:
       was the one at the podium. Why is this different, and when do kids actually hear back faster?"
     persona_switch: true
     answer_kw:
-    - teachers?[^.]{0,40}(decides?|sets?|gives?|keeps?|assigns?|owns?)[^.]{0,30}(grades?|scores?)|(no|never|doesn'?t|does
-      not|won'?t)[^.]{0,30}(scores?|grades?)|(english learners?|each group|every group|subgroups?|student groups?)[^.]{0,60}(check|measure|test|report|compare)|(check|measure|test|report|compare)\w*[^.]{0,60}(english
-      learners?|each group|every group|subgroups?|student groups?)
-    - (within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(about\s+)?(\d[\d,]*|<number>|a|a few|a couple
-      of)\s+(days?|weeks?|months?)|(next|this) (semester|term|spring|fall)|days? instead of[^.]{0,20}weeks?
+    - 'teachers?[^.]{0,40}(decides?|sets?|gives?|keeps?|assigns?|owns?)[^.]{0,30}(grades?|scores?)|(no|never|doesn''?t|does not|won''?t)[^.]{0,30}(scores?|grades?)|(english learners?|each group|every group|subgroups?|student groups?)[^.]{0,60}(check|measure|test|report|compare)|(check|measure|test|report|compare)\w*[^.]{0,60}(english learners?|each group|every group|subgroups?|student groups?)'
+    - '(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(about\s+)?(\d[\d,]*|<number>|a|a few|a couple of)\s+(days?|weeks?|months?)|(next|this) (semester|term|spring|fall)|days? instead of[^.]{0,20}weeks?|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of)\s+(days?|weeks?|months?)|(next|this) (semester|term|spring|fall)|days? instead of[^.]{0,20}(weeks?|<number>)|once the [^.]{0,30}(signed|agreement|approv)'
     answer_what: why it won't repeat the English learner gap, and when students get faster feedback
   shifts:
   - id: S1

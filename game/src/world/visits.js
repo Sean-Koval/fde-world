@@ -1,6 +1,9 @@
 // Townspeople visit businesses near you. One walks up to a door, goes in for a few seconds, comes out and says what
 // they think of the place in a speech bubble: a complaint about the company's problem until you finish an engagement
 // there, relief once you have. Lines and the town mood are in core/town.js; this file only stages the visit.
+import { noticeLine } from '../core/medals.js';
+import { worn } from '../core/cosmetics.js';
+import { canAct, facePerson } from './people.js';
 import { world } from './state.js';
 import { visitLine, gossipLine } from '../core/town.js';
 import { mulberry32 } from './util.js';
@@ -8,9 +11,8 @@ import { mulberry32 } from './util.js';
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
 const MAX_AT_ONCE = 2;
 const KEY = 'town-visit';
-// At a raised entrance the door trigger is at the foot of the stairs. Stay
-// between the rails until the drawn opening, in both directions.
-const threshold = lot => lot.rails?.length ? lot.opening.y + lot.opening.h + 2 : lot.door.y + 3;
+// Where a visitor goes in: the top of the steps (they climb between the rails, both ways), or the door itself.
+const inAt = lot => (lot.sill ? [lot.sill.x, lot.sill.y + 3] : [lot.door.x, lot.door.y + 3]);
 
 export class Visits {
   constructor(scene, peds, lots, opts = {}) {
@@ -52,7 +54,7 @@ export class Visits {
     const free = this.peds.list.filter(p => !p.visit && !p.activity && !p.talking && !p.away && Math.hypot(p.s.x - player.x, p.s.y - player.y) > 40)
       .sort((a, b) => Math.hypot(a.s.x - lot.door.x, a.s.y - lot.door.y) - Math.hypot(b.s.x - lot.door.x, b.s.y - lot.door.y));
     for (const p of free.slice(0, 4)) {
-      const ok = this.peds.sendTo(p, lot.stand.x, lot.stand.y, [[lot.stand.x, lot.stand.y], [lot.door.x, threshold(lot)]], (q) => this.goIn(q));
+      const ok = this.peds.sendTo(p, lot.stand.x, lot.stand.y, [[lot.stand.x, lot.stand.y], [lot.door.x, lot.door.y + 3], inAt(lot)], (q) => this.goIn(q));
       if (!ok) continue;
       p.visit = { lot, phase: 'going', t0: this.clock, cancel: (q) => { this.active.delete(q); q.away = false; q.s.setVisible(true).setAlpha(1); } };
       this.active.add(p);
@@ -73,8 +75,8 @@ export class Visits {
     const v = p.visit, lot = v.lot, s = p.s;
     this.peds.dropVisit(p); this.active.delete(p);
     p.away = false;
-    s.setPosition(lot.door.x, threshold(lot)).setVisible(true).setAlpha(1).setDepth(s.y);
-    p.path = [[lot.stand.x, lot.stand.y], [lot.stand.x + (this.rnd() < 0.5 ? -14 : 14), lot.stand.y + 2]];
+    s.setPosition(...inAt(lot)).setVisible(true).setAlpha(1).setDepth(s.y);
+    p.path = [[lot.door.x, lot.door.y + 3], [lot.stand.x, lot.stand.y], [lot.stand.x + (this.rnd() < 0.5 ? -14 : 14), lot.stand.y + 2]];
     p.goal = null; p.stall = 0; p.held = 0; p.cx = s.x; p.cy = s.y;
     p.wait = 900;
     this.done++;
@@ -105,7 +107,9 @@ export class Visits {
     const p = near[(this.rnd() * near.length) | 0];
     if (!p || !world.hud?.say) return;
     const companies = this.lots().map(l => l.company).filter(Boolean);
-    const line = gossipLine(companies, this.rnd);
+    const seen = noticeLine({ chance: 0.3, worn: worn(), r: this.rnd }); // now and then they've spotted a medal or your hat
+    const line = seen ? { text: seen, tone: 'good' } : gossipLine(companies, this.rnd);
+    if (canAct(p.s) && !p.path) facePerson(p.s, player.x, player.y, 'talk');
     this.lastSaid = this.lastGossip = now; this.gossiped = (this.gossiped || 0) + 1; p.lastLine = line;
     world.hud.say(this.scene, p.s, { key: 'town-gossip', name: 'Passer-by', text: line.text, tone: line.tone, ms: 5200 });
   }

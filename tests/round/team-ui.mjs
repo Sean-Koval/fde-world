@@ -72,7 +72,7 @@ try {
   check(await count(page, '.tm-row') === 2, 'teammates listed before you join');
   check(!(await page.$('.tm-row b b')), 'names are shown as text, not markup');
   await click(page, '[data-crgo="profile"]');
-  check(!!(await page.$('#tmSprite')) && !!(await page.$('#tmPor')), 'profile maker shows sprite and portrait');
+  check(!!(await page.$('#tmStage canvas')) && !!(await page.$('#tmPor')), 'profile maker shows sprite and portrait');
   const por0 = await page.$eval('#tmPor', el => el.src);
   await click(page, '[data-pick="hair"][data-v="bob"]'); await click(page, '[data-pick="top"][data-v="navy"]'); await click(page, '[data-acc="glasses"]');
   check((await page.$eval('#tmPor', el => el.src)) !== por0, 'changing parts redraws the portrait');
