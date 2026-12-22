@@ -2,7 +2,7 @@
    scene frames itself around whatever the page covers, so moving between talking and walking never resizes it. */
 body.in-round:not(.look-calm) #game { inset: 0; height: auto; border-bottom: 0; }
 body.in-round.rd-talk:not(.look-calm) #game { inset: 0 !important; }
-.rd-top .ib.txt { min-width: 0; padding: 0 10px; font-size: 11px; white-space: nowrap; }
+.rd-top .ib.txt { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 8px; font: 400 12px/1.2 var(--pixel); white-space: nowrap; }
 
 /* Phones: without this, Chrome skips painting the canvas above an opaque scroller. */
 body.in-round:not(.look-calm):not(.rd-walk) #round { opacity: .999; }
@@ -18,9 +18,9 @@ body.rd-walk:not(.look-calm) .rd-main > .fl-hud { position: fixed; z-index: 3; l
 body.rd-walk .fl-hud .chips { display: flex; flex-direction: column; gap: 6px; margin: 0; }
 body.rd-walk .fl-hud .chip { width: 100%; min-height: 0; padding: 4px 8px 4px 4px; }
 body.rd-walk .fl-hud .chip .por { width: 42px; height: 42px; }
-.chip .rm { display: block; font-size: 11px; line-height: 1.25; opacity: .72; }
+.chip .rm { display: block; font-size: 12px; line-height: 1.25; opacity: .72; }
 .fl-hud .budget { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .fl-hud .budget > span { white-space: nowrap; }
-.fl-seen { display: flex; flex-direction: column; gap: 6px; font-family: var(--pixel); font-size: 11px; }
+.fl-seen { display: flex; flex-direction: column; gap: 6px; font-family: var(--pixel); font-size: 12px; }
 .fl-seen .pips { display: flex; gap: 4px; flex-wrap: wrap; } .fl-seen .pips i { width: 9px; height: 9px; background: #ffffff1c; box-shadow: 0 0 0 1px #0008; } .fl-seen .pips i.on { background: #7cc4cf; }
 .fl-how { font-size: 12px; line-height: 1.4; color: var(--ink-dim, #b9b5c8); }
 .fl-hud .hints { font-size: 13px; margin: 0; } .fl-hud .hints .hint-row { flex-wrap: wrap; gap: 6px; }
@@ -30,7 +30,7 @@ body.rd-walk:not(.look-calm) .rd-dock .row { padding: 0 12px; } body.rd-walk .rd
   box-shadow: 0 4px 0 #0006; font-size: 14px; line-height: 1.2; cursor: pointer; pointer-events: auto; text-align: left; max-width: min(300px, 90vw); }
 .fl-prompt[hidden] { display: none; }
 .fl-prompt kbd { font-family: var(--pixel); font-size: 12px; display: grid; place-items: center; width: 24px; height: 24px; background: #f2c14e; border: 2px solid #0b0c14; box-shadow: inset 0 -3px 0 #c9952a; flex: none; }
-.fl-prompt small { display: block; font-size: 11.5px; color: #5d5468; }
+.fl-prompt small { display: block; font-size: 12px; color: #5d5468; }
 body.rd-walk .rd > .rd-main > .fl-hud .frame.coach { max-width: none; }
 
 /* touch: the stick and the button from the city, over the floor */
@@ -47,8 +47,8 @@ body.in-round.rd-walk #hud .act.city-only.show { display: grid !important; }
   .fl-seen .pips { display: none; } body.rd-walk:not(.look-calm) .rd-main > .fl-hud { flex-direction: row; flex-wrap: wrap; } .fl-hud .chips { order: -1; flex: 1 0 100%; }
   body.in-round.rd-walk #hud .tr, body.in-round.rd-look #hud .tr { display: none; }
   body.rd-walk:not(.look-calm) .rd-dock { bottom: max(16px, env(safe-area-inset-bottom)); left: 150px; right: 104px; padding: 0; } body.rd-walk:not(.look-calm) .rd-dock .row { padding: 0; justify-content: center; }
-  body.rd-walk .rd-dock .btn { min-height: 40px; font-size: 11px; padding: 6px 9px; } body.rd-walk .rd-dock .btn + .btn { display: none; }
-  .rd-top .ib.txt { padding: 0 7px; font-size: 10px; }
+  body.rd-walk .rd-dock .btn { min-height: 40px; font-size: 12px; padding: 6px 9px; } body.rd-walk .rd-dock .btn + .btn { display: none; }
+  .rd-top .ib.txt:has(span) { padding: 0; justify-content: center; } .rd-top .ib.txt span { display: none; }
 }
 
 /* ---------- the way out of a talk ---------- */
