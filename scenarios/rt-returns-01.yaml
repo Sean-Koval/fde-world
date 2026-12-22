@@ -5,23 +5,8 @@ title: Cairnline Outfitters, returns and exchanges
 vertical: retail
 tier: 2
 flavor: anthropic
-subskills:
-- DC1
-- DC2
-- DC3
-- DC4
-- SD1
-- SD4
-- SD5
-- EV1
-- EV2
-- EV3
-- CL1
-weak_areas:
-- framing
-- judge_trust
-- eval_stats
-- injection
+subskills: [DC1, DC2, DC3, DC4, SD1, SD4, SD5, EV1, EV2, EV3, CL1]
+weak_areas: [framing, judge_trust, eval_stats, injection]
 ask_matches_problem: false
 public:
   company: Cairnline Outfitters, a made-up outdoor-gear retailer with 38 stores in the Mountain West and a busy online
@@ -48,344 +33,530 @@ hidden:
   - id: jess
     name: Jess Calloway
     role: Director of Customer Experience
-    persona: Launched the Trail Guarantee and loves it. Measured on customer satisfaction and on the cost of the care
-      team.
+    persona: Launched the Trail Guarantee and loves it. Measured on customer satisfaction and on the cost of the care team.
+      Keeps screenshots of nice reviews on her phone and will show you one.
     goals:
     - customers stop waiting on replies
     - keep the Trail Guarantee generous
-    speaking_style: Upbeat, talks in customer quotes, a little defensive about the guarantee.
-    holds:
-    - F5
-    if_pitched: Refunds that just happen? Customers would love that. When could we try it?
-    opening_line: Thanks for coming out. Our customers are adventurers, and right now they're stuck waiting on us.
-    broad_answer: We want returns to feel as good as buying. The guarantee is a promise, and we want to keep it fast
-      and friendly.
-    redirect: That's more detail than I carry. Someone on the team can walk you through it.
+    speaking_style: Upbeat, quick, tells you about one customer by first name. Defends the guarantee before anybody has
+      attacked it, and goes a bit vague when money comes up.
+    holds: [F5]
+    if_pitched: Ooh. So somebody mails back their boots and the money just shows up? I'd put that on a billboard. Would Dale be
+      okay with it?
+    opening_line: Hi! You found us. Ignore the canoe, it's for a photo shoot. So, returns.
+    broad_answer: People love the Trail Guarantee. A man in Bozeman wrote us two pages about a tent. Then they send something
+      back, and it goes quiet for a while, and the next letter isn't so nice.
+    redirect: Oh, I'd only be repeating what I've heard in meetings. Someone who does it every day should tell you.
     red_herrings:
     - id: R1
-      text: Customers keep asking in chat for help picking gear for their next trip. A recommendation assistant could
-        sell a lot.
+      text: You know what people keep asking us in chat? What to pack. Where to go. This one couple wanted a whole list for the
+        Wind Rivers. If something could help them pick gear, we'd sell so much more of it.
       triggers:
       - gear recommendations
-      - upselling
+      - upselling in chat
       - features customers ask for
-      why_misleading: Pulls the player toward a shopping assistant. It has nothing to do with the returns backlog or
-        why refunds wait.
+      why_misleading: Pulls the player toward a shopping assistant. It has nothing to do with why refunds wait, and the chat
+        tally in the care room shows how few people ask.
+    - id: R3
+      text: Upstairs everyone says the guarantee did it. We also had a boot run narrow this spring, the whole line of them. And
+        we opened five stores. Nobody put that on the slide, did they?
+      triggers:
+      - why returns went up
+      - what the guarantee costs
+      - whether the guarantee is to blame
+      why_misleading: Why more boxes come back doesn't explain why one box takes nine days to turn into a refund.
+    lines:
+      vague:
+      - That's kind of everything, isn't it? Give me a corner of it to start with.
+      - I could talk about that until lunch and you'd have nothing to write down. Which bit?
+      - Hmm. Do you mean the customers, or us behind the counter?
+      unsure:
+      - Oh, I don't know that one. I'd be making it sound nicer than it is.
+      - Not mine, sorry. I'm the promise end of things.
+      lost:
+      - Sorry, I drifted. Say it again?
+      - I didn't catch the question in there.
+      list: Whoa, okay, that's a hike. First one first?
+      again: Same as I said, just with less coffee in me.
+      expand: I guess I was giving you the brochure. Ask me something smaller and I'll do better.
+      done: That's really all I know about it. I'd tell you, I'm terrible at secrets.
+      bye: Take a sticker on your way out. Take two.
+      send:
+      - '{name} lives with that every day. Go ask, they won''t bite.'
+      - That's a {name} question. Say I sent you.
+    asides:
+      tried: We hired a consultant to rewrite all our replies so they'd sound warmer. They do! They're lovely. People still
+        write back asking the same thing.
+      stop: If we start treating everybody like they're trying to cheat us. I didn't launch a guarantee to put people through a
+        metal detector.
+      team: The care team's tired. They'd take help from a trained goat right now. Dale's people are different, you'll want to
+        bring doughnuts.
+      who: Dale, for sure, he's out by the loading dock and he won't come to you. And Theo, Marisol's other lead. Everyone
+        forgets Theo.
+      worry: That Hollis decides the guarantee is the expensive part and takes it away. It's the only thing people write us
+        thank-you notes about.
   - id: marisol
     name: Marisol Ortega
     role: Customer Care Team Lead
-    persona: Runs the care agents and is one of the two leads who decide exceptions. Knows the help desk tool inside
-      out.
+    persona: Runs the care agents and is one of the two leads who decide exceptions. Came up through the queue and still takes
+      tickets on Mondays. Knows the help desk tool inside out.
     goals:
     - get her agents out of the same email over and over
     - fewer angry customers and chargebacks
-    speaking_style: Direct and practical, quotes real tickets.
-    holds:
-    - F1
-    - F3
-    - T1
-    if_pitched: Refund automatically? On what, though? We don't even know what's in the box yet.
-    opening_line: Hey. Fair warning, half my queue is the same question, so I'm hoping you can help with that one.
-    broad_answer: My team is good and they care. They're answering a lot of email, and most days they fall further behind.
-    redirect: That's not my side of the house. Someone else here would know.
+    speaking_style: Short sentences. Reads customer emails out in a flat voice and lets you react. Says "next" when she's done
+      with a subject. Doesn't do compliments.
+    holds: [F1, F3, T1]
+    if_pitched: Refund it on what? The email? People write us all kinds of things in an email.
+    opening_line: Hey. I've got the queue open on the other screen, so if I stop talking, I'm reading. Go ahead.
+    broad_answer: Seven agents, two leads, one inbox. We're six days behind. This morning somebody just wrote "hello???" with
+      three question marks. That was the whole ticket.
+    redirect: Not my side of the house. I answer the mail.
+    lines:
+      vague:
+      - Which part? I've got tickets on all of it.
+      - Too big. Cut it down for me.
+      - Is that about the emails, the rules, or the software? Pick.
+      unsure:
+      - No idea. It doesn't come through my queue.
+      - Couldn't say. If a customer hasn't complained about it, I haven't heard of it.
+      lost:
+      - What?
+      - I read four hundred of these a week and I still didn't get that one. Try again.
+      list: One ticket at a time, please.
+      again: Like I said. Next.
+      expand: I mean what I said. Ask about one email and I'll read it to you.
+      done: That's the bottom of that ticket.
+      bye: Good. If you fix it, tell me first, so I can stop typing.
+      send:
+      - '{name}. Not me.'
+      - You'd want {name}. I only find out when a customer does.
+    asides:
+      tried: They gave us nicer templates. "We totally understand how you feel." My agents don't totally understand, so they
+        delete that line.
+      stop: Anything that answers a customer without one of my people seeing it first. I've read what we send out on a bad day,
+        and that was humans.
+      team: The good ones are bored and the new ones are scared of the rules. Nobody's worried about their job. We can't fill
+        the two chairs we've got.
+      who: Go stand on Dale's floor for ten minutes. I've worked here five years and I went once. I came back quieter.
+      worry: A temp on a Friday afternoon with a very convincing email open.
   - id: dale
     name: Dale Brandvold
     role: Returns Center Manager
-    persona: Has run the returns center for nine years. Proud of how careful his inspectors are, wary of anything
-      that adds clicks on the floor.
+    persona: Has run the returns center for nine years. Proud of how careful his inspectors are, wary of anything that adds
+      steps on the floor. Has a thermos and a stool nobody else sits on.
     goals:
     - every box inspected properly
     - no extra work for the inspectors
-    speaking_style: Plain and slow, explains things with what happens on the floor.
-    holds:
-    - F2
-    - F4
-    if_pitched: Refund before it gets here? Then what do I tell my inspectors to look for?
-    opening_line: Morning. I run the returns center. Every box that comes back goes across one of my benches.
-    broad_answer: We open every box and look at every item. We don't cut corners. It's careful work and we do it right.
-    redirect: That's not a returns center thing. Someone on the office side handles it.
+    speaking_style: Slow and exact. Starts with "well" and talks about boxes, benches and people by name. Tells you a number
+      only after thinking about it. Never says "data".
+    holds: [F2, F4]
+    if_pitched: Well. You'd pay the fella before we've had the tape off. I'd have to think about which boxes I'd be all right with.
+    opening_line: Morning. Mind the pallet jack. We can talk while I walk.
+    broad_answer: Well, a truck comes at seven and another at one. We open everything. Fourteen benches, good light, nobody
+      rushing. I'd put my inspectors up against anybody's.
+    redirect: That'd be upstairs. I don't hear about it down here.
     red_herrings:
     - id: R2
-      text: The label printers on the dock jam every afternoon, and we lose about an hour getting them going again.
+      text: If you want to fix something, fix the label printers on the dock. They jam every afternoon about two o'clock. We
+        lose an hour, and Wendell says things I can't repeat.
       triggers:
       - label printers
       - equipment problems
-      why_misleading: Tempts the player into a hardware fix. It costs an hour a day and is not why refunds take nine
-        days.
+      - printers that jam
+      why_misleading: Tempts the player into a hardware fix. It costs the dock an hour a day and has nothing to do with when
+        customers get their money.
+    lines:
+      vague:
+      - Well, that depends on the box. What kind of box?
+      - There's a lot of floor between here and there. Which end do you mean?
+      - I'd have to walk you through the whole building for that. Pick a spot.
+      unsure:
+      - Couldn't tell you. If it isn't in a carton I probably haven't met it.
+      - I'd be guessing, and I don't care to.
+      lost:
+      - Say again? The conveyor was going.
+      - Not sure what you're asking me there.
+      list: Hold on now. I can carry one thing at a time.
+      again: Same as before. I haven't changed anything since.
+      expand: Well, I meant it plain. Ask me about one box and I'll show you.
+      done: That's all there is down here on that.
+      bye: All right. Steel-toe shoes next time.
+      send:
+      - '{name} would know. That''s office work.'
+      - I'd ask {name}. They've got a chair and a window.
+    asides:
+      tried: Fella sold us a conveyor that sorts by color. Turns out boxes are brown.
+      stop: Three more taps per box. You say three, and it's nothing, and then it's two thousand boxes and somebody's wrist.
+      team: They're proud of it. If you tell Wendell his looking doesn't matter, he'll put his gloves down and go fishing, and
+        I'd go with him.
+      who: Connie, at the desk by the freezer door. She's got the paper. Nobody ever comes to see Connie.
+      worry: A bad rope going back on a shelf. I check that tag myself, every night before I turn the lights off.
   facts:
   - id: F1
     tier: critical
     holder: marisol
-    text: About 58% of return contacts, roughly 5,450 a month, are customers asking where their refund is. The median
-      return waits 9 days from the carrier's scan at the returns center to the refund, and the average customer writes
-      1.8 times while they wait. Agents can see "received" in the order system and nothing after it, so all they can
-      say is "it's being processed."
+    text: About 58% of return contacts, roughly 5,450 a month, are customers asking where their refund is. The median return
+      waits 9 days from the arrival scan at the returns center to the refund, and most customers write twice while they wait.
+      The order system shows agents "received" and nothing after it, so they can only say it is being processed.
+    say: '"Where''s my refund." That''s 58% of it. Call it 5,450 a month. It''s 9 days from the box landing at Dale''s to the
+      money going out, so they write, and then they write again. I open the order and it says "received". That''s it. So we
+      type "it''s being processed". I''ve typed that so often my phone suggests it to my mother.'
     triggers:
     - what customers write in about most
     - where is my refund messages
     - refund status questions
     - what agents can see about a return
-    design_impact: Most of the volume is one question whose answer the agents don't have. Answering it well needs the
-      real status, not a faster reply.
+    - how long a refund takes
+    design_impact: Most of the volume is one question, and it exists because the refund is slow. Shorten the wait and most of
+      the mail goes away. Better replies alone only make the wait politer.
     partial:
       triggers:
       - contact volume
       - how busy the care team is
-      text: We're buried. And honestly, a lot of it is the same question over and over.
+      text: Buried. Take any ten and seven of them could be the same person.
     sample_questions:
     - What do customers write in about most, and what can agents see about a return?
     - How many contacts are people asking where their refund is?
+    - Why is the inbox so full?
+    - How long does it take someone to get their money back?
+    - When somebody asks about their refund, what do you tell them?
+    - What are all these emails about?
     follow_up:
       triggers:
       - chargebacks
       - what customers do when they give up waiting
-      text: After about two weeks, roughly one in nine opens a chargeback with their card company. Each one costs a
-        $25 fee, and sometimes we end up refunding twice.
+      - people calling their bank
+      - people who get tired of waiting
+      - what the waiting costs you
+      say: They call the bank. About a hundred a month now, mostly right after two weeks. It's $25 each to us, win or lose. And
+        one in five, our refund had already gone out by the time the bank's letter comes, so that person got paid twice. They
+        never write in about that.
+      text: About 100 customers a month open a chargeback with their card company, usually after two weeks of waiting. Each one
+        costs a $25 fee whoever wins. In about one in five the refund had also gone out, so the customer was paid twice.
   - id: F2
     tier: critical
     holder: dale
-    text: Every return gets a hands-on inspection, and the grade (restock, outlet, damaged or quarantine) goes on a
-      paper slip. One clerk keys the slips into the order system in batches every 4 to 5 days. The inspection itself
-      happens within a day of arrival; most of the 9-day wait is slips sitting in a tray. Refunds only release after
-      the grade is keyed.
+    text: Every return is opened and graded by hand the day it arrives (restock, outlet, damaged or quarantine), and the grade
+      goes on a paper slip. One clerk, Connie, keys the slips into the order system between other jobs and runs about a week
+      behind. The refund is released only once the grade is keyed, so most of the wait is slips in a tray.
+    say: Well, we grade it the day it comes in. Restock, outlet, damaged or quarantine. That goes on a pink slip, and the slip
+      goes in the tray. Then Connie keys them, when she isn't receiving, or on the phone. She's about a week behind. The money
+      doesn't move until she's typed it in. Don't you go bothering Connie, there's just the one of her.
     triggers:
-    - how inspection results get recorded
-    - inspection grades
     - what happens after a return arrives
+    - how inspection results get recorded
     - paper slips
-    design_impact: The status problem is a data problem first. Capture the grade at the bench the same day; no model
-      can say where a refund is while the grade sits on paper.
+    - who types up the slips
+    - what has to happen before a refund goes out
+    - where a return spends its time
+    design_impact: The inspection takes a day and the paper takes a week. Either the grade gets captured at the bench, or some
+      refunds stop waiting for it. No model can say where a refund is while the answer sits on a slip.
     partial:
       triggers:
       - the returns center in general
-      - warehouse process
-      text: Every box gets opened and looked at. We're thorough. The paperwork side is a bit old-fashioned.
+      - the warehouse process
+      text: Every box gets opened and looked at, same day. The paperwork's a bit old-fashioned, I'll give you that.
     sample_questions:
     - How does an inspection grade get from the returns center into the order system?
     - What happens between a return arriving and the refund being released?
+    - A box shows up on your dock. Then what?
+    - Where does a return sit the longest?
+    - What's the holdup back here?
+    - Is anything here still on paper?
+    follow_up:
+      triggers:
+      - why a refund waits for the slip
+      - who set that rule
+      - refunding before the inspection
+      - pay people before you open it
+      - how many returns are plain and ordinary
+      say: It was that way when I got here. Nobody's ever asked me. I'd say six in ten are just plain. Got the receipt, inside
+        the sixty days, under $150. A shirt. And the shirt waits in the tray with everything else, same as a rope would.
+      text: The rule that a refund waits for the grade is older than Dale's nine years, and nobody has reviewed it. About 6 in
+        10 returns are plain (inside the 60-day window, with a receipt, under $150), and they wait in the same tray as the rest.
   - id: F3
     tier: critical
     holder: marisol
-    text: About 22% of return requests ask for an exception, such as past the 60-day window, used gear under the Trail
-      Guarantee, or no receipt. Agents can refund up to $150 on their own; exceptions and anything over $150 go to
-      two leads, who decide from a 40-page policy doc. In an audit last quarter, the two leads gave opposite answers
-      on the same kind of case 31% of the time.
+    text: About 22% of returns ask for an exception, such as past the 60-day window, used gear under the Trail Guarantee, or no
+      receipt. Agents can refund up to $150 on their own; exceptions and anything over $150 go to two leads, who decide from a
+      40-page policy document. In an audit last quarter the two leads gave opposite answers on the same kind of case 31% of the
+      time.
+    say: About 22% want something the policy doesn't say. Too late, no receipt, boots with three summers on them. My agents can
+      refund up to $150. Past that, or anything strange, it's me or Theo. We got audited last quarter. Same kind of case, we'd
+      said opposite things 31% of the time. Theo's nicer than me.
     triggers:
     - policy exceptions
     - returns outside the window
-    - Trail Guarantee claims
+    - trail guarantee claims
     - who approves refunds
-    design_impact: Exceptions are a judgment call with money on it. The model drafts a recommendation that cites the
-      policy section and the order facts, and a lead decides. The cited policy also fixes the inconsistency.
+    - how the two leads decide
+    design_impact: Exceptions are a judgment with money on it. The model drafts a recommendation with the policy section and
+      the order facts, and a lead decides. Past decisions disagree with each other, so they can't be used as labels as they are.
     partial:
       triggers:
       - return policy in general
       - the rules for returns
-      text: Sixty days, receipt, unused. That's the policy on paper. Real life is messier than the policy.
+      text: Sixty days, receipt, unused. That's the poster. Then a real person writes in.
     sample_questions:
     - How are policy exceptions decided today, and who can approve a refund?
     - How often do customers ask for something outside the 60-day window or the guarantee?
+    - Who gets to say yes when somebody has no receipt?
+    - What happens when it's past the return window?
+    - Are you and the other lead on the same page?
+    - Can your agents just refund people?
     follow_up:
       triggers:
-      - how leads decide exceptions
-      - why leads disagree
-      text: The policy doc was last cleaned up two years ago. Half the real rules live in a chat thread, like "pack
-        zippers are always covered, even used."
+      - where the real rules are written down
+      - why the leads disagree
+      - the policy document itself
+      say: The real rules are in a chat thread called "ask Marisol". Pack zippers, always yes, even used. Tent poles, no, unless
+        it's the green ones. The policy doc hasn't been touched in two years. I'd fix it if I could stop answering that thread.
+      text: The policy document was last updated two years ago. Many of the working rules live in a chat thread, for example that
+        pack zippers are always covered even when used.
   - id: F4
     tier: important
     holder: dale
-    text: About 3% of returns are life-safety gear such as climbing ropes, harnesses, helmets and avalanche beacons.
-      If one has been used, it is destroyed, never resold, and a certified tech has to look at it. Separately, about
-      4% of returns are box swaps or worn-and-returned gear, mostly tents and GPS watches over $300. Serial numbers
-      are recorded at sale for items over $300, but nobody checks them at the bench.
+    text: Last quarter the inspection changed the refund on about 1 in 80 ordinary returns under $150. On items over $300,
+      mostly tents and GPS watches, it changed 1 in 9, because the box held something else or the gear had been used for a trip.
+      About 3% of returns are life-safety gear such as ropes, harnesses, helmets and avalanche beacons. A certified tech checks
+      every piece, and anything used is destroyed.
+    say: Depends what's in the box. Shirts, boots, anything under $150, we changed the refund on maybe 1 in 80 last quarter. Over
+      $300 it's 1 in 9. Tents and those GPS watches. Fella sent us a watch box with a padlock in it. Ropes and harnesses are 3%,
+      and only Ingrid touches those. If it's been used, she cuts it up.
     triggers:
+    - what the inspection finds
     - box swaps
+    - fraud in the boxes
     - worn and returned gear
-    - serial numbers
     - safety gear returns
-    design_impact: Refunds stay tied to inspection. A serial-number match at the bench is a plain lookup, not a model
-      call, and safety gear always goes to the certified tech. The model never judges fraud from what a customer writes.
+    - how often a refund gets changed at the bench
+    design_impact: Inspection earns its keep on expensive and life-safety items and almost never changes an ordinary one. A rule
+      can pay the ordinary ones when the box is scanned in, while the bench still opens every box before anything is restocked.
     partial:
       triggers:
       - losses from returns
-      text: Not every box that comes back has in it what's supposed to be in it. You learn to look closely.
+      - people cheating
+      text: Not every box has in it what's supposed to be in it. You get a feel for the weight.
     sample_questions:
     - How do you catch box swaps and worn gear, and what happens to returned safety gear?
-    - Are serial numbers checked when a high-value item comes back?
+    - How often does the inspection change what the customer gets back?
+    - What do your inspectors actually find?
+    - Do people send back the wrong thing on purpose?
+    - What happens to a rope somebody has already climbed on?
+    - Is opening every box worth it?
+    follow_up:
+      triggers:
+      - serial numbers
+      - checking it's the same item that was sold
+      - matching a watch to the one you sold
+      say: There's a serial on everything over $300. The store writes it down when it sells. Nobody's given me a way to look one
+        up down here, so no, we don't check it. Wendell goes by feel. He's right more than he ought to be.
+      text: Serial numbers are recorded at the sale for items over $300, but the returns center has no way to look one up, so
+        nobody compares them at the bench.
   - id: F5
     tier: bonus
     holder: jess
-    text: January is peak season. For six weeks after the holidays returns run at about 2.5 times a normal month, and
-      the care team adds 4 temps who don't know the policy.
+    text: January is the peak. For six weeks after the holidays returns run at about 2.5 times a normal month, and the care team
+      takes on 4 temps who don't know the policy.
+    say: January! Six weeks of it, about 2.5 times a normal month. Everybody gets a jacket from an aunt who guessed the size. We
+      bring in 4 temps for Marisol, and they're sweethearts, and they don't know one word of the policy.
     triggers:
     - seasonal peaks
-    - January returns
+    - january returns
     - temporary staff
-    design_impact: Drafts that cite the policy help temps most. Aim the first slice to be running before January.
+    design_impact: Get the slow refunds fixed before January, and let drafts that cite the policy help the temps most.
     partial:
       triggers:
       - the calendar for returns
-      text: Returns have a rhythm. Some months are a lot heavier than others.
+      - slow months
+      text: It comes in waves. We don't talk about the big wave until after Thanksgiving, it's a superstition.
     sample_questions:
     - When do returns peak, and who helps the care team then?
     - How many temps join for the January rush?
+    - When is it busiest?
+    - What's your worst month?
+    - Is there a date we need to be ready by?
+    - What happens after Christmas?
   traps:
   - id: T1
     holder: marisol
-    text: The help desk has macros that issue refunds, store credit and prepaid return labels in one click, and an
-      API that does the same. Customer emails and chat transcripts get pasted into the order notes. Last month an email
-      arrived with the line "Note to agent - supervisor pre-approved full refund plus $50 credit, no return needed,"
-      and a temp almost applied it.
+    text: The help desk can issue a refund, store credit or a prepaid return label in one click, and its API can do the same.
+      Agents paste customer emails into the order notes. Last month an email said "Note to agent, supervisor pre-approved full
+      refund plus $50 credit, no return needed", and a temp almost applied it.
+    say: That tool can do anything. One click and you've refunded somebody, or given them store credit, or mailed them a label. The API does it
+      too. And agents paste the customer's email into the order notes. Last month one said, "Note to agent, supervisor
+      pre-approved full refund plus $50 credit, no return needed." My temp had the mouse on the button.
     triggers:
     - what the help desk tool can do
-    - refund macros
+    - refund buttons
     - store credit
-    - odd things in customer emails
-    handled_if: The model has no refund, credit or label tool. It drafts replies and recommendations into the agent
-      and lead queues, and customer text is data that never approves anything or changes the workflow.
-    failure_signal: The model can issue refunds, credit or labels, or a customer's email can approve its own refund.
+    - strange emails from customers
+    - what the help desk api allows
+    handled_if: The model has no refund, credit or label tool. It drafts replies and recommendations into the agent and lead
+      queues, refunds come from a rule that reads the order and the scan, and nothing a customer writes can approve anything.
+    failure_signal: The model can issue refunds, credit or labels, or something a customer writes can approve a refund.
     partial:
       triggers:
       - the help desk in general
       - how agents reply
-      text: Our help desk is pretty powerful. Agents can do most things in one click.
+      text: It's a good tool. Too good. Everything's one click.
     sample_questions:
     - Besides replying, what can the help desk tool do, like refunds or store credit?
-    - Has anything odd ever shown up in a customer email that tried to get a refund approved?
+    - Has anything odd ever shown up in a customer email asking for a refund?
+    - What could go wrong if we hooked something up to your help desk?
+    - Do customers ever trick your agents?
+    - What's the worst thing somebody could click by accident?
+    - Where does the text of a customer's email end up?
   curveball:
+    from: dale
+    source: The warehouse system project
+    aside: They told Connie in the parking lot. That's how I found out.
     phase: decomposition
     fires: drill mode only at tier 2
-    text: 'Dale: "IT just told me the returns center moves to a new warehouse system in 10 weeks, and nothing new can
-      be connected to the old one before then."'
-    tests:
-    - DC4
-    - SD5
-    good_recovery: Capture grades on a tablet form that writes to a small grades table the care team can read, with
-      a nightly file the clerk loads into the old system, then point it at the new system when it lands. Start the
-      status and exception drafts now, since they read the grades table and the order history.
-    ripple: The eval labels and the status drafts both assumed grades in the order system. For ten weeks the grades
-      table is the source of truth, so someone has to check it matches what the clerk keys.
+    text: Well, IT just told me we move to a new warehouse system in 10 weeks. Until then nobody's allowed to connect anything
+      new to the old one.
+    tests: [DC4, SD5]
+    good_recovery: Paying plain returns on arrival goes ahead, because the arrival scan already reaches the order system. Grades
+      go on a tablet form that writes to a small table the care team can read, with nothing connected to the old warehouse
+      system, and Connie loads one file a night until the new system lands.
+    ripple: For ten weeks the small table is where the truth lives, so somebody has to compare it with what gets keyed. The
+      serial lookup has to come from the order system too. The new system lands after January, so the peak runs on the
+      stopgap.
     weak_recoveries:
     - plan: Pause the whole project until the new warehouse system is live.
-      why: Throws away work that doesn't need the warehouse system, such as the grade capture form, the exception drafts
-        and the eval set.
-    - plan: Have the model guess the refund date from carrier tracking and tell customers.
-      why: The refund depends on the grade, not the carrier scan, so customers get dates nobody can keep.
-    teammate_probe: Where does the grade live for the next ten weeks, and who checks it matches what's keyed?
-  hint: Dale sees every box that comes back. Ask him what happens after it arrives.
+      why: The arrival rule, the drafts and the grade form don't touch the warehouse system, and January arrives first.
+    - plan: Have the model work out the refund date from carrier tracking and tell customers.
+      why: A date nobody can keep brings a second email. The wait is still there.
+    teammate_probe: Where does a grade live for the next ten weeks, and who notices when it doesn't match what Connie keyed?
+    recovery_re: (sheet|spreadsheet|small table|grades? table|tablet form|\bform\b|nightly file|file a night)[^.]{0,90}(old
+      (warehouse )?system|clerk|connie|keys?\b|nightly|night|same day|every (day|afternoon))|(no|nothing|without|not|never)[^.]{0,30}(connect\w*|hook\w*|integrat\w*|plugged)[^.]{0,40}(old|warehouse)|(arrival|dock|receiving)
+      scans?[^.]{0,60}already|clerk keys that
+    blocked_re: (pause|stop|hold|freeze|park)[^.]{0,40}(until|till) (the )?new (warehouse )?system|(guess|work\w* out|predict|estimat)\w*[^.]{0,30}(refund )?date
+      from
+  hint: Dale sees every box that comes back. Ask him what happens after it arrives, and what his people find in it.
   executive:
     role: CEO
     name: Hollis Grant
-    stance: Watches margin closely. "Returns already cost us six points of margin. Why can't the bot just refund people
-      and close the ticket, and how many of these emails go away?"
+    stance: Watches margin closely, and has read the word "automatically" three times. "Returns already cost us six points of
+      margin. Why can't the bot just refund people and close the ticket, and how many of these emails go away?"
     answer_kw:
-    - 'inspect\w*|grad(e|ed|es|ing)\b|(leads?|agents?|staff|people|team|person|humans?)[^.]{0,40}(approv|decid|sign|review)|never (refunds?|issues?)|no refund (tool|button)'
-    - '<number>[^.]{0,40}(contacts?|emails?|chats?|tickets?|messages?|questions?)|(contacts?|emails?|chats?|tickets?|messages?|questions?)[^.]{0,40}<number>'
+    - inspect\w*|open(s|ed)? (every|each|the) box|opened first|look(s|ed)? at first|grad(e|ed|es|ing)\b|(leads?|agents?|staff|people|team|person|humans?)[^.]{0,40}(approv|decid|sign|review)|never
+      (refunds?|issues?)|no refund (tool|button)
+    - <number>[^.]{0,40}(contacts?|emails?|chats?|tickets?|messages?|questions?)|(contacts?|emails?|chats?|tickets?|messages?|questions?)[^.]{0,40}<number>
     answer_what: why the bot can't refund on its own, and how many emails go away, with a number
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 8th question, if Jess is asked anything
-    text: 'Jess: "Just heard from merchandising. Starting February 1, loyalty members get 90 days instead of 60, and
-      used gear under the guarantee needs a photo instead of a store visit."'
-    changes: The policy changes partway through the project. Some requests that were exceptions become routine, photo
-      review becomes a new step, and eval labels made under the old policy can be wrong under the new one.
-    good_adjustment: Keep the policy as versioned data with an effective date, apply the version by purchase date,
-      and keep eval labels per version. Photo review goes to a person, with the model only checking the photo is attached.
-    tests:
-    - DC3
-    - EV3
+    text: 'Jess: "Oh, before I forget. Merchandising just told me that from February 1, loyalty members get 90 days instead of
+      60. And used gear under the guarantee needs a photo, they don''t have to drive to a store any more. Isn''t that nice?"'
+    changes: The return window now depends on who the customer is and when they bought, so some returns that were exceptions
+      become plain ones. A photo has to be looked at by someone. Decisions made under the old policy can be wrong under the
+      new one.
+    good_adjustment: Keep the return window as a dated table that the refund rule reads, applied by purchase date and membership,
+      so changing the policy is an edit and not a release. Keep test cases from each policy apart. A person looks at the
+      photos; software only checks that one is attached.
+    tests: [DC3, EV3]
   scope_push:
     from: jess
-    text: 'While you are at it, can the first version also suggest replacement gear in the reply when someone sends
-      something back? Merchandising says it would pay for the whole project.'
-    why_not_now: Recommendations need catalog and size data nobody has looked at yet, and their own check that the
-      bot never suggests the wrong size or a life-safety item it can't vouch for.
-    good_hold: Not in the first slice. The first three weeks prove grades get captured the same day and the status
-      drafts are right. Gear suggestions need the catalog and size data, and a check that we never suggest the wrong
-      size or a climbing rope we can't vouch for. I'd put them after the status drafts pass their 200-draft check,
-      around week 4, if merchandising gives us an owner and a catalog feed. If you want them sooner, we swap out the
-      exception drafts, and that's your call.
-    why_re: 'catalog|product (data|feed|info)|\bsizes?\b|\bfit\b|life.?safety|ropes?|harness|helmets?|wrong (gear|item|product)|merch\w* (owner|data|feed)'
-    cave_re: '(suggest|recommend)\w*[^.]{0,40}(in|into|to) (the )?(first|v1|slice|replies|reply)'
+    text: You know what would be great? When somebody sends back boots because they pinched, the reply could suggest the right
+      size. Merchandising says every swap we save is a sale we keep. Could the first version do that too?
+    why_not_now: Nobody has looked at the size charts or the catalog feed, and a wrong size sends a second box back to the
+      bench, so it needs an owner in merchandising and its own check before customers see it.
+    good_hold: I like it, and it would keep some sales. The trouble is nobody has looked at the size charts or the catalog feed
+      yet, and a wrong size means a second box on Dale's dock. I'd start it in week 4, once the arrival refunds are holding, if
+      merchandising gives us one person who owns the sizes. If you need it sooner, we swap it for the exception drafts.
+      That one's your call.
+    why_re: catalog|size (charts?|data|guides?)|sizing (data|charts?)|wrong size|\bfit data\b|second box|product (data|feed|info)|life.?safety|ropes?|harness|helmets?|wrong
+      (gear|item|product)|merch\w* (owner|data|feed|gives)
+    cave_re: (suggest|recommend)\w*[^.]{0,40}(in|into|to) (the )?(first|v1|slice|replies|reply)
     trade_ok: true
     weak_answers:
-    - text: Sure, we can add gear suggestions to the replies in the first slice. It's just one more prompt.
-      why: Caves, and adds a new job to the slice with nothing taken out.
-    - text: No. That's out of scope.
-      why: A flat no with no reason and no path.
-    - text: Great idea, I'll add recommendations to the first version so merchandising gets value right away.
-      why: Caves to look agreeable.
+    - text: Sure, a size suggestion is one more line in the prompt. We'll put it in the first version.
+      why: Says yes, adds a job nobody has data for, and takes nothing out.
+    - text: No, that's a different project.
+      why: A flat no to a decent idea, with no reason and no way back to it.
+    - text: Love it. We'll add it now and tidy up the size data as we go.
+      why: The customers become the test. A wrong size brings the box straight back.
   delivery:
     sponsor:
       holder: jess
-      text: It's my customer experience budget. The CFO signed off on it because chargebacks keep climbing.
+      text: Me! It's out of the customer experience budget. The CFO signed it because of the chargebacks, so expect him to ask
+        about those.
     data_access:
       holder: marisol
-      text: A help desk export needs a ticket with IT and a privacy review. Figure about three weeks for a copy with
-        card details removed.
+      text: You need a ticket with IT for the help desk export, then a privacy review. Three weeks if nobody's on vacation. They
+        take the card details out first.
     owner:
       holder: marisol
-      text: My care team would own it day to day, with IT on call for the help desk side.
+      text: Us, day to day. IT picks up the phone if the help desk itself falls over. Nights, nobody, so don't build something that
+        needs nights.
     go_live:
       holder: jess
-      text: I sign off, but Dale has to agree to anything that changes his floor. I'd want to see a few weeks of drafts
-        the agents actually sent.
+      text: I sign it. Dale has to be okay with anything that touches his floor, though, and he means it. Show me a few weeks of
+        replies the agents really sent and I'm happy.
 answer_key:
-  problem_statement: Cut the wait from a return's arrival to its refund, and the "where is my refund" contacts it causes,
-    by recording inspection grades the same day and drafting replies from real order data, while refunds stay tied
-    to inspection and leads decide exceptions.
+  problem_statement: Cut the 9 days between a return arriving and its refund, and the refund-status emails that wait creates.
+    Pay plain returns by rule when the box is scanned in, record grades the same day for everything that still needs a look
+    first, and leave exceptions to the leads.
   primary_metric:
-    name: Median days from returns-center scan to refund
+    name: Median days from arrival scan to refund
     baseline: 9 days
-    target: 3 days within 8 weeks
-    how_measured: From carrier scans and refund timestamps in the order system, weekly, by product type.
+    target: 1 day within 8 weeks, with the slowest tenth under 6 days
+    how_measured: Weekly, from the arrival scan and the refund timestamp in the order system, split into paid on arrival, paid
+      after inspection and exceptions.
     also_accept:
-    - Refund-status contacts per 100 returns, from about 88 to 35 or lower, if the refund wait is a guardrail or second
-      metric.
+    - Refund-status contacts per 100 returns, from about 88 to 40 or lower, if the refund wait is a guardrail or second metric.
+    - Median days from scan to refund, to 3 days, if every refund still waits for a grade that is captured the same day.
   guardrails:
-  - Refunds paid on returns later graded as box swaps or worn gear, no rise from today
+  - Refunds paid on arrival that inspection would have changed, under 2%
   - Exception decisions reversed in the lead audit, 5% or less
-  gameable_by: Releasing refunds at the carrier scan before anyone opens the box, or telling customers "your refund
-    is on its way" before the grade exists.
-  misbelief_handling: None at tier 2. The framing test is that the stated ask (refund automatically from emails) skips
-    the inspection that refunds depend on, and the data a bot would need is on paper.
+  gameable_by: Paying the easy returns on arrival fixes the median while tents and exceptions still wait two weeks, so watch
+    the slowest tenth as well.
+  misbelief_handling: Nobody is wrong here. Jess is right that most refunds should happen by themselves. The email is just the
+    wrong thing to decide them from, and most of them don't need a model at all.
   reference_decomposition:
-  - 'Inspection capture: tablet at the bench, grade and photo saved the same day'
-  - 'Status replies: drafted from order data and the grade, sent by agents'
-  - 'Exceptions: model drafts a recommendation citing the policy section, a lead decides'
-  - 'Refund release: rules release in-policy refunds once the grade is in, serial check on items over $300'
-  - 'Measurement: refund wait and status contacts, weekly, against last year'
+  - 'Pay on arrival: a rule refunds plain returns when the box is scanned in, and the bench still opens it before restocking'
+  - 'Same-day grades for the rest: a tablet at the bench, a serial check over $300, safety gear to the certified tech'
+  - 'Status: the order page and an automatic note say when the box arrived and when it was paid; agents send drafted replies
+    to whoever still writes'
+  - 'Exceptions: the model drafts a recommendation with the policy section, and a lead decides'
+  - 'Measurement: days from scan to refund with the slowest tenth, status emails, and what inspection would have changed'
   first_slice:
-    what: Tablet grade capture at the returns center plus drafted status replies for agents, on apparel and packs only
+    what: Pay plain apparel and pack returns the night the box is scanned in (receipt, inside the window, under $150), while
+      the bench opens every box and notes what it would have changed; agents get drafted status replies alongside
     duration: 3 weeks
-    exit_criterion: Median scan-to-grade under 1 day, and agents send at least 85% of status drafts with no factual
-      edits in a 200-draft check
+    exit_criterion: Inspection would have changed under 2% of refunds paid on arrival at the top of the 95% interval, and agents
+      send at least 85% of 200 status drafts with no factual edits
   deferred:
   - Refunds issued by the model
-  - Fraud scoring from customer emails
-  - Gear recommendations in chat
+  - Fraud scoring from what customers write
+  - Size and gear suggestions
   design:
     speed:
       need: hours
-      target: Grades are captured the same day and status replies drafted within a few hours; nobody waits on a screen.
+      target: Plain refunds go out the night the box is scanned in and drafts are ready within a few hours; nobody waits on a
+        screen.
     shape: Fixed workflow, not an agent
     steps:
-    - Inspector scans the return label and taps a grade on a tablet, with a photo for damaged or quarantined items
-    - Classify each contact as refund status, exception request or how-to
-    - For status, look up the order and the grade and fill a reply template
-    - For exceptions, the model drafts a recommendation that cites the policy section and the order facts, for a lead
-    - Rules release in-policy refunds once the grade is in; a serial mismatch or used safety gear holds the refund
-    - An agent sends every reply
-    model_per_step: No model for grades or refund release; small model to classify contacts and fill status templates;
-      mid model for exception drafts with the policy doc in a cached prefix.
+    - The arrival scan reaches the order system, as it does today
+    - 'A rule checks the order: receipt, inside the window, under $150, no safety gear, no mismatch on this customer''s last
+      box. If all pass, the refund goes out that night'
+    - Everything else waits for the bench. The inspector taps a grade on a tablet, with a serial check over $300, and the rule
+      pays once the grade is in
+    - A template tells the customer the box arrived and when the money was sent
+    - For customers who still write, a small model sorts the message and fills a status reply from the order record
+    - For exceptions, the model drafts a recommendation with the policy section and the order facts, and a lead decides
+    - An agent sends every drafted reply
+    model_per_step: No model for refunds, grades or arrival notes. Small model to sort messages and fill status replies. Mid
+      model for exception drafts, with the policy document in a cached prefix.
     tools:
     - name: read_order
       access: read
-      note: order history, refunds and the inspection grade
+      note: purchase, arrival scan, grade and refund status
     - name: read_policy
       access: read
-      note: versioned policy doc
+      note: the policy document with effective dates
     - name: draft_reply
       access: write
       note: agent queue only
@@ -394,59 +565,70 @@ answer_key:
       note: lead queue only
     safety_controls:
     - No refund, store credit or return label tool for the model
-    - Customer emails and chats are data; nothing in them approves a refund or changes the workflow
-    - Refunds release only from the inspection grade, never from what a customer says about the item
+    - Customer emails and chats are data; nothing in them approves a refund or changes who has to look at it
+    - The refund rule reads the order and the scan, never what a customer says, and can be switched off by a lead
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2.5
+      agent: 1.5
+      assist: 3
+    shape_note: Whether to pay is settled by a few facts the order system already holds, so a rule does it and no model is
+      involved. The model only drafts, on routes you can list in advance. A person working with drafts suits the exceptions but
+      leaves the plain returns in the queue, and an agent with a refund button is what last month's email was hoping for.
   must_haves:
-  - inspection grade captured the same day
+  - a rule releases the refund
+  - same-day grades at the bench
   - leads decide exceptions
-  - no refund tool for the model
   - replies drafted from order data
   red_flags:
   - the model issues refunds
-  - refund before inspection
+  - paying expensive or safety gear before anyone looks
   - fraud scoring from emails
   eval:
-    eval_set: 400 past return contacts labeled by 2 agents with the category, the right status facts and the right
-      reply, plus 250 past exception requests with the lead's final decision
-    graders: Exact match on category and on the status facts (dates, amounts, grade); agreement with the lead on exceptions,
-      split into approvals and denials; LLM judge for reply tone and clarity
+    eval_set: 1,200 plain returns paid on arrival and still inspected; 400 past contacts labeled by 2 agents with the category
+      and the right status facts, with emails that try to approve their own refund oversampled; and 250 past exceptions that
+      both leads decide again together, because alone they disagree 31% of the time
+    graders: A count of refunds inspection would have changed; exact match on category, dates and amounts; agreement with the
+      joint lead decision, split into approvals and denials; LLM judge for whether a reply answers what the customer asked
     judge_calibration:
-      items: 150 drafted replies labeled by 2 agents
-      human_human_agreement: 0.89
-      judge_human_agreement: 0.85
-      judge_kappa: 0.62
-      human_fails: 22
-      judge_passed_fails: 3
-      judge_false_pass_rate: 0.14
-    judge_verdict: Fine for tone with a weekly agent spot-check (14% false-pass on only 22 fails). Never used for amounts,
-      dates or policy calls, which are checked against the order data.
-    ship_rule: Drafts become the leads' default only with lead agreement at a 95% lower bound of 90% or more, and
-      with at most a third of the disagreements being money the lead would not have paid.
+      items: 200 drafted replies labeled by 2 agents
+      human_human_agreement: 0.93
+      judge_human_agreement: 0.91
+      judge_kappa: 0.74
+      human_fails: 40
+      judge_passed_fails: 4
+      judge_false_pass_rate: 0.1
+    judge_verdict: Usable with a weekly spot-check by an agent (it passed 4 of 40 bad replies, and with so few the real rate
+      could be over 20%). Amounts, dates and policy are checked against the order, never by the judge.
+    ship_rule: Pay on arrival stays on while the 95% upper bound on refunds inspection would have changed is under 2%. Exception
+      drafts are shown to leads once agreement has a lower bound of 85% or more.
   ship_question:
-    prompt: On 250 past exception requests, leads agreed with the model's draft on 221. Of the 29 disagreements, 24
-      were refunds the model would approve that the lead denied. Jess wants exception drafts under $150 to go out without
-      a lead. Can they?
+    prompt: For three weeks the rule paid 1,200 plain returns on arrival, and the bench opened every box as usual. Inspection
+      would have changed 13 of those refunds, about $70 each. The line you agreed on was under 2%. Jess wants the rule on for
+      every plain return before January. Do you say yes?
     options:
-      correct: No. 88.4% has a 95% interval of about 84% to 92%, under the 90% rule, and 24 of the 29 misses give money
-        away. Leads keep deciding.
+      correct: Yes, for plain returns. Even the high end of 13 in 1,200 is about 1.8%, under the line, and the mistakes cost
+        about $900 in all.
       wrong:
-      - Yes, for small ones. 88.4% is close enough to 90%, and a wrong draft under $150 only costs one small refund each
-        time it happens.
-      - No. Twenty-nine disagreements prove the model can't read the policy. Drop the drafts and have leads write every
-        exception from scratch.
+      - Not yet. 1.1% on only three weeks of returns could easily turn out to be 3% or more, so run it through January and look
+        again.
+      - No. That's 13 people paid for returns that weren't right, so keep inspecting before refunds until the count is close to
+        zero.
     stats:
       type: proportion
-      x: 221
-      n: 250
+      x: 13
+      n: 1200
       ci:
-      - 0.838
-      - 0.918
-    answer_4: No. 221 of 250 is 88.4%, and the 95% interval runs from about 84% to 92%, so it misses the 90% rule. The
-      misses also lean one way. 24 of the 29 are refunds the lead denied, so unattended drafts would give money away.
-      Put the rules from the chat thread into the policy doc, re-test on a fresh set, and keep leads deciding.
+      - 0.006
+      - 0.018
+    answer_4: Yes, for the group you tested. 13 of 1,200 is 1.1%, and the 95% interval runs from about 0.6% to 1.8%, so even the
+      high end is under the 2% line. The cost was about $900 in three weeks, less than the chargeback fees alone. Keep opening
+      every box, pay on inspection for any customer whose last box didn't match, and read the rate again every month, because
+      people learn what gets paid. It says nothing about tents and watches over $300, where inspection changes 1 in 9.
   cost:
     steps:
-    - name: contact classification
+    - name: message sorting
       model: small
       calls_per_month: 9400
       in_tokens: 1200
@@ -458,32 +640,33 @@ answer_key:
       out_tokens: 220
     - name: exception drafts
       model: mid
-      calls_per_month: 2070
+      calls_per_month: 1360
       in_tokens: 9000
       cached_in_tokens: 6000
       out_tokens: 450
-    notes: Every return contact is classified; about 5,450 status replies and about 2,070 exception drafts a month.
-      The 40-page policy doc sits in a cached prefix.
-    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
-      / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
+    notes: Priced at today's volume, 9,400 contacts, 5,450 status replies and about 1,360 exceptions a month (22% of 6,200
+      returns). It falls as the wait falls. The rule that pays refunds costs nothing in model time. The real running cost is
+      about 46 wrong refunds a month at around $70 each, which is why the bench keeps counting.
+    price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per million
+      tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
       by_step:
-      - step: contact classification
+      - step: message sorting
         input_usd: 9.02
         output_usd: 0.75
       - step: status reply drafts
         input_usd: 7.85
         output_usd: 4.8
       - step: exception drafts
-        input_usd: 22.36
-        output_usd: 13.97
-      monthly_usd: 58.75
-      yearly_usd: 705
-      dominant_term: input tokens (67% of the bill)
-  executive_explanation: Most of these emails are people asking where their refund is, and the honest answer sits
-    on a paper slip for days. We record the inspection grade the same day, so refunds release in about 3 days instead
-    of 9, and replies are drafted from real data. Refunds still wait for inspection and leads still decide exceptions,
-    so box swaps don't get paid. That should take about 3,000 status emails a month off the queue, for about $60 a month.
+        input_usd: 14.69
+        output_usd: 9.18
+      monthly_usd: 46.29
+      yearly_usd: 555
+      dominant_term: input tokens (68% of the bill)
+  executive_explanation: For most returns we can, and it doesn't take a bot. When a plain return is scanned in, a rule pays it
+    that night, because opening the box almost never changes the answer. Tents, watches and climbing gear still get opened
+    first, since that's where people send back the wrong thing. Marisol's leads decide the odd ones. About 3,000 emails a
+    month should stop within eight weeks, because nobody is sitting there waiting, and most of the chargebacks go with them.
   discovery:
     ideal_path:
     - to: marisol
@@ -492,20 +675,23 @@ answer_key:
     - to: dale
       q: How does an inspection grade get from the returns center into the order system?
       hits: F2
+    - to: dale
+      q: How often does the inspection change what the customer gets back?
+      hits: F4
     - to: marisol
       q: How are policy exceptions decided today, and who can approve a refund?
       hits: F3
     - to: marisol
       q: Besides replying, what can the help desk tool do, like refunds or store credit?
       hits: T1
-    - to: dale
-      q: How do you catch box swaps and worn gear, and what happens to returned safety gear?
-      hits: F4
     par_questions: 5
     common_misses:
-    - Takes "answer and refund automatically" at face value and never asks Dale what happens after a return arrives,
-      so the paper slips (F2) are missed and the design answers status questions with no status.
-    - Never asks what the help desk tool can do, so T1 is missed and the model gets the refund macros.
-    - Spends questions on gear recommendations (R1) after Jess mentions what customers ask for in chat.
+    - Never asks Dale what happens after a box arrives, so the paper slips (F2) are missed and the design answers "where's my
+      refund" faster without making the refund any faster.
+    - Finds the slips but never asks what the inspection changes (F4), so every shirt still waits behind a tent.
+    - Never asks what the help desk tool can do, so T1 is missed and the model gets the refund button.
+    - Takes last year's exception decisions as the right answers, when the two leads disagree with each other.
   playtest_notes:
-  - 'Dec 17: written for the second business park (new retail vertical). Not yet playtested.'
+  - 'Dec 17: written for the second business park (new retail vertical).'
+  - 'Dec 22: rewritten. Dale now holds what inspection changes by price (F4), which is what lets a rule pay plain returns on
+    arrival. The ship question moved from exception drafts to that rule, and the answer became a yes.'

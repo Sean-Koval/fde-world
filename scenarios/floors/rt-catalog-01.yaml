@@ -1,0 +1,114 @@
+# room: lobby with a wall of sample products; the catalog floor (twelve desks, a sample shelf, Ravi's desk with a shoe rack);
+# room: the photo corner; Celeste's glass office with flowers; Joanna's room (door shut, framed page); Hugo's pipeline room
+# room: (feed screens, glass wall with a drawing); a project room with a whiteboard
+looks:
+  - id: fix_log
+    at: corrections_screen
+    kind: screen
+    title: The corrections log
+    source: Screen at the end of the catalog floor
+    says: fact
+    about: F4
+    data:
+      cols: ["Catalog corrections", "Count"]
+      rows: [["Fixed by hand each week", "3,000"], ["Undone by a supplier feed within a month", "!about a third"], ["Logged since March, before and after", "120,000"], ["Most fixed listing", "Nursery lamp, moon shape"], ["Times fixed", "!11"]]
+      foot: "Supplier feeds reload in full every night at 1:00"
+    remark: Somebody has drawn a small moon next to the eleven.
+    note: Catalog operations fixes about 3,000 listings a week and logs each one, 120,000 since March. About a third are overwritten by the nightly supplier feed within a month.
+  - id: freeze_tape
+    at: hugo_door
+    kind: notice
+    title: Notice taped to a door frame
+    source: The doorway of the pipeline room
+    says: fact
+    about: F5
+    data: { head: "Code freeze, November 1 to January 5", text: "40% of the year goes through here in one quarter. If it isn't on fire, it waits. If it is on fire, ring first. The tape is real tape." }
+    note: There's a code freeze from November 1 to January 5, because the fourth quarter is 40% of yearly sales.
+  - id: sample_shelf
+    at: lookalike_shelf
+    kind: pile
+    title: Ravi's shelf of twins
+    source: Sample shelf on the catalog floor
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Two beds, both 60 cm", lines: ["One is for a spaniel", "One is for a doll. Asked for: breed size"], stamp: MOVED }
+        - { head: "Two plastic bins", lines: ["One is storage", "One is toy storage. Asked for: capacity in liters"], stamp: MOVED }
+        - { head: "Two tablet cases", lines: ["One has ears", "Asked for: laptop size"], stamp: MOVED BACK }
+    remark: The one with ears is winning.
+    note: Products on the wrong shelf had been asked for the wrong details, like a doll's bed listed with a dog breed.
+  - id: flat_feed
+    at: feed_wall
+    kind: screen
+    title: The feed, going past
+    source: Big screen in the pipeline room
+    says: clue
+    about: F3
+    data:
+      cols: ["Listing", "What changed"]
+      rows: [["Garden hose, green", "stock, one fewer"], ["Bath mat", "price, down a cent"], ["Bath mat", "price, up a cent"], ["Cot sheet, stars", "stock"], ["Patio heater", "!description"], ["Bath mat", "price, down a cent"], ["Doormat", "stock"], ["Garden hose, green", "stock, one fewer"]]
+      foot: "One queue. Everything waits its turn."
+    remark: Somebody is having an argument with a bath mat.
+    note: Nearly every update going past on Hugo's screen was a price or a stock count, all in one queue.
+  - id: blank_page
+    at: page_source
+    kind: screen
+    title: A product page, turned inside out
+    source: Second monitor in the pipeline room
+    says: clue
+    about: T1
+    data:
+      cols: ["What a shopper sees", "What the supplier sent"]
+      rows: [["Wooden stacking rings", "Wooden stacking rings"], ["Smooth, bright, fun for all", "Smooth, bright, fun for all"], ["(nothing)", "!A comment, addressed to whoever is reading this by machine"]]
+      foot: "Status: live. Time from feed to site: under a minute."
+    remark: It's polite. It says "note to".
+    note: One live description holds a hidden comment written for software, which shoppers can't see.
+  - id: intern_summer
+    at: celeste_wall
+    kind: chart
+    title: Shoppers who bought something, last year
+    source: Printout behind Celeste's door
+    says: counter
+    about: M1
+    against: { who: celeste, id: M1 }
+    data: { type: bars, labels: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"], values: [2.6, 2.6, 2.5, 2.5, 2.5, 2.5, 2.4], mark: [2, 3, 4], unit: "%", foot: "Marked: the summer the titles were rewritten by hand" }
+    remark: The marked months are the pretty ones.
+    note: Sales per visit didn't move during the summer when four interns rewrote titles by hand.
+  - id: imogen_hour
+    at: imogen
+    kind: shadow
+    title: Sit with Imogen while she does lighting
+    source: Beside Imogen Clarke on the catalog floor
+    says: color
+    data:
+      steps:
+        - { t: "9:02", do: "Imogen opens her list. The moon lamp is at the top.", say: "Good morning, moon." }
+        - { t: "9:03", do: "She moves it from Outdoor Lighting to Nursery and fills in bulb, height and plug.", say: "Somebody typed 'garden theme'. So the feed thinks it lives outside." }
+        - { t: "9:09", do: "She opens a lamp with no height. She measures it off the photo, against a mug.", say: "That's a guess, so I leave it blank and write to them. They won't answer." }
+        - { t: "9:15", do: "She checks the next one against the supplier's PDF, line by line.", say: "This one's for a child's room, so I read it. I don't skim those." }
+    note: Imogen moved the same nursery lamp again, left a height blank instead of guessing it, and read a child's item line by line.
+  - id: framed_listing
+    at: joanna_frame
+    kind: notice
+    title: A framed page, turned toward the chair
+    source: Joanna's desk
+    says: color
+    data: { head: "Vintage-style baby furniture, lovely condition", text: "A printed product page. Four stars. In pencil, across the bottom: who read this?" }
+staff:
+  - { id: imogen, name: Imogen Clarke, role: Lighting and nursery specialist, look: imogen_hour, lines: ["I've got a chair and a moon. Sit down.", "If I don't know the height, I don't put a height.", "I used to do ceramics. Nothing in ceramics glows."] }
+  - { id: tomasz, name: Tomasz Bielak, role: Kitchen specialist, lines: ["Is it a garlic press or a lemon press? The supplier says yes.", "Fixed it Monday. Fixing it again. See you next week."] }
+  - { id: aoife, name: Aoife Brennan, role: Seller relations, lines: ["I'm the one they ring. Please don't bounce their files on a Friday.", "The big sellers have a contract about nearly everything. I'd read it before you touch a word."] }
+  - { id: noor, name: Noor Haddad, role: Pipeline engineer, lines: ["Hugo says it's fine. When Hugo says it's fine I bring a charger.", "Don't lean on the glass. That drawing's permanent and so is he."] }
+  - { id: felix, name: Felix Grant, role: Photographer, lines: ["I make the hoses look good. Somebody has to believe in the hoses."] }
+back:
+  celeste: You're back! Did anybody say yes to anything?
+  ravi: Welcome back. I kept your place.
+  joanna: Sit down. What did you verify?
+  hugo: Hello again. Still green. Don't touch anything.
+overheard:
+  - "It says 'one size'. One size of what?"
+  - "Is a gnome lighting or garden?"
+  - "They've sent the file as a photograph of the file."
+  - "No, the other spiralizer."
+  - "Who put sleigh under furniture?"
