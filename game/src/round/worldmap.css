@@ -54,3 +54,38 @@
   .wm-key { margin-left: 0; display: flex; margin-top: 4px; }
   .wm-chip { padding: 7px 9px; }
 }
+
+.rd-sheet[data-name="worldmap"] .wm-pane {
+  background: #113638; color: #fff2d6; border: 3px solid #0b2228;
+  box-shadow: inset 0 0 0 2px #4a7470, 0 6px 0 #07192080;
+}
+.rd-sheet .wm-pane > .top { background: #113638; color: #f6c774; }
+.wm-svg.zoomed .wm-label { font-size: 3px; stroke-width: 1px; }
+.wm-pane .wm-map { background: #143d41; border-color: #0b2427; border-radius: 7px; }
+.wm-pane .wm-side { scrollbar-color: #73978b #113638; }
+.wm-pane .wm-info { background: #fff4df; color: #183436; padding: 14px; }
+.wm-pane .wm-name, .wm-pane .wm-info .mute { color: #275757; }
+.wm-pane .wm-info .wm-route { font-weight: 600; }
+.wm-pane .wm-sec { padding-top: 8px; border-top: 1px solid #d1c6aa; }
+.wm-pane .wm-k { color: #5c4327; font-weight: bold; }
+.wm-pane .wm-list li { line-height: 1.45; }
+.wm-zoom { display: flex; gap: 4px; position: absolute; bottom: 7px; left: 7px; }
+.wm-zoom button, .wm-results button, .wm-selection button, .wm-pane .wm-chip {
+  background: #123f41; color: #fff3dc; border: 1px solid #668985; border-bottom: 2px solid #102429;
+  font: 600 13px/1.3 var(--body); cursor: pointer; border-radius: 5px; padding: 8px; min-height: 38px;
+}
+.wm-zoom button { min-width: 40px; box-shadow: 0 2px 3px #091f2355; }
+.wm-zoom button:disabled { color: #a3b7ad; cursor: default; }
+.wm-pane .wm-chip.on, .wm-pane .wm-selection button { background: #f0bf69; color: #122c31; }
+.wm-pane button:focus-visible, .wm-pane input:focus-visible { outline: 2px solid #ffce6e; outline-offset: 1px; }
+.wm-pane .wm-results { display: grid; max-height: 180px; overflow: auto; gap: 4px; font-size: 14px; }
+.wm-results:not(:empty) { margin-top: 6px; }
+.wm-results button { text-align: left; }
+.wm-results button:hover { background: #28595a; }
+.wm-selection { display: grid; gap: 5px; font-size: 14px; margin-bottom: 12px; }
+.wm-selection strong { font-size: 17px; }
+.wm-selection button { margin-top: 3px; }
+@media (max-width: 760px) {
+  .wm-zoom button { min-height: 36px; min-width: 38px; }
+  .wm-pane .wm-chip, .wm-pane .wm-results button { min-height: 44px; }
+}
