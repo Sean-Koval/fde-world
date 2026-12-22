@@ -6,118 +6,46 @@
 // (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
 // The rails, the platforms' edges and the squares' artwork are part of the ground (world/ground/artwork.js).
 import { makeCanvas } from './util.js';
-import { addArt } from './density.js';
+import { setDensity } from './density.js';
+import { TRAM, STOP_META } from './tram-meta.js';
 import { doorPhase } from './street-detail.js';
 import { world } from './state.js';
 import { sfx } from '../audio/audio.js';
 
 const T = 16;
-const CAR = 32, GAP = 2;          // car length along the rails and the gap between the two cars (px)
+const CAR = 40, GAP = 2;          // car length along the rails and the gap between the two cars (px)
 const VMAX = 38, ACC = 16, DEC = 34; // px/s, px/s^2
 const DWELL = 4.2;                // seconds at a stop
 const BODY = CAR * 2 + GAP;       // the whole tram, front to back
 const LATERAL = 12;               // how close to the rails' middle counts as "on the rails" (px)
 
 // ------------------------------------------------------------------ art
-const C = {
-  body: '#efe6cf', bodyD: '#d6c9a8', band: '#2f6f5a', bandL: '#4f9a7e', skirt: '#3b3d4c', roof: '#c9c7d2', roofD: '#9c99a8',
-  glass: '#5d93b2', glassL: '#9fd0ea', ink: '#1d1a24', lit: '#ffd77a', steel: '#5f5b66',
-};
-const rect = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-function outline(ctx, w, h) {
-  const img = ctx.getImageData(0, 0, w, h), d = img.data, out = new Uint8ClampedArray(d);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = (y * w + x) * 4; if (d[i + 3] > 0) continue;
-    const n = (a, b) => a >= 0 && b >= 0 && a < w && b < h && d[(b * w + a) * 4 + 3] > 128;
-    if (n(x - 1, y) || n(x + 1, y) || n(x, y - 1) || n(x, y + 1)) { out[i] = 0x1d; out[i + 1] = 0x1a; out[i + 2] = 0x24; out[i + 3] = 255; }
-  }
-  ctx.putImageData(new ImageData(out, w, h), 0, 0);
-}
-const pantograph = (ctx, x, y) => { // a little diamond frame on the roof, touching the (unseen) wire
-  rect(ctx, x - 1, y + 5, 3, 1, C.skirt);
-  ctx.fillStyle = C.skirt;
-  for (let k = 0; k < 4; k++) { ctx.fillRect(x - k, y + 4 - k, 1, 1); ctx.fillRect(x + k, y + 4 - k, 1, 1); }
-  rect(ctx, x - 4, y, 9, 1, C.skirt);
-};
-// Side view, facing right (east). 32 x 26; the bottom row is where it meets the ground.
-function drawH(ctx, front, lit) {
-  const w = 32, h = 26;
-  if (lit) { for (let x = 4; x < 27; x += 6) rect(ctx, x, 11, 4, 4, C.lit); rect(ctx, 28, 11, 2, 4, C.lit); return; }
-  ctx.globalAlpha = 0.28; rect(ctx, 2, 23, 28, 3, '#141020'); ctx.globalAlpha = 1;
-  rect(ctx, 1, 6, 30, 3, C.roof); rect(ctx, 1, 6, 30, 1, '#e3e1ea'); rect(ctx, 1, 8, 30, 1, C.roofD); // roof
-  rect(ctx, 1, 9, 30, 12, C.body); rect(ctx, 1, 9, 30, 1, '#fbf6e8');
-  for (let x = 4; x < 27; x += 6) { rect(ctx, x, 11, 4, 4, C.glass); rect(ctx, x, 11, 1, 2, C.glassL); } // windows
-  rect(ctx, 28, 10, 3, 6, C.glass); rect(ctx, 29, 10, 1, 2, C.glassL); // the cab's windscreen
-  rect(ctx, 1, 16, 30, 3, C.band); rect(ctx, 1, 16, 30, 1, C.bandL);
-  rect(ctx, 14, 10, 4, 10, C.bodyD); rect(ctx, 15, 11, 2, 4, C.glass); // door
-  rect(ctx, 1, 19, 30, 2, C.skirt);
-  rect(ctx, 4, 21, 7, 2, C.ink); rect(ctx, 21, 21, 7, 2, C.ink); // bogies
-  rect(ctx, 30, 17, 1, 1, front ? '#fff2c4' : '#d8434a');
-  if (front) pantograph(ctx, 15, 0);
-  outline(ctx, w, h);
-}
-// Seen from behind and above, facing down (south): roof on top, the cab's face at the bottom. 20 x 40.
-function drawV(ctx, front, lit) {
-  const w = 20, h = 40;
-  if (lit) { for (let y = 10; y < 28; y += 6) { rect(ctx, 2, y, 1, 4, C.lit); rect(ctx, 17, y, 1, 4, C.lit); } rect(ctx, 5, 31, 10, 3, C.lit); return; }
-  ctx.globalAlpha = 0.28; rect(ctx, 2, 36, 16, 3, '#141020'); ctx.globalAlpha = 1;
-  rect(ctx, 2, 6, 16, 24, C.body); // sides
-  for (let y = 10; y < 28; y += 6) { rect(ctx, 2, y, 1, 4, C.glass); rect(ctx, 17, y, 1, 4, C.glass); }
-  rect(ctx, 4, 4, 12, 26, C.roof); rect(ctx, 4, 4, 12, 1, '#e3e1ea'); rect(ctx, 4, 4, 1, 26, '#e3e1ea'); rect(ctx, 15, 4, 1, 26, C.roofD); // roof
-  rect(ctx, 2, 30, 16, 8, C.body); rect(ctx, 5, 31, 10, 3, C.glass); rect(ctx, 5, 31, 3, 1, C.glassL); // the cab's face
-  rect(ctx, 2, 35, 16, 2, C.band); rect(ctx, 2, 37, 16, 1, C.skirt);
-  rect(ctx, 3, 36, 1, 1, front ? '#fff2c4' : '#d8434a'); rect(ctx, 16, 36, 1, 1, front ? '#fff2c4' : '#d8434a');
-  if (front) { pantograph(ctx, 10, 9); }
-  outline(ctx, w, h);
-}
-// Draw the tram insets at half-unit resolution over the silhouette. The three
-// frames share an origin so doors can slide without moving the carriage.
-function carriage(ctx,axis,front,phase) {
-  const r=(...args)=>rect(ctx,...args);
-  if (axis==='h') {
-    for(const x of [4,10,20,25]) {
-      r(x,10.5,3,5,'#123748');r(x+.5,11,2,3.5,'#528898');r(x+.5,11,.5,3,'#b2dad5');
-    }
-    for(const x of [5,9,22,26]) {
-      r(x-1,21,2,2.5,'#111d2c');r(x-.5,21.5,1,1,'#a8a8a0');
-    }
-    r(1,18.5,30,.5,'#f3b847'); r(4,6.5,7,1,'#719097');r(20,6.5,7,1,'#719097');
-    r(13,10,6,11,'#142b3b');
-    for(const side of [-1,1]) {
-      const x=(side===-1?13:16)+side*phase;
-      r(x,10,2.5,10,'#18736e');r(x+.5,11,1.5,4,'#89bfc2');r(x+.5,16,1.5,.5,'#ecc171');
-    }
-    if(phase) {r(14,20,4,1,'#ffd35b');r(14,21,4,.5,'#ffeab6');}
-    if(front) {r(22,8,8,2,'#102732');r(23,8.5,1,1,'#edb544');r(25,8.5,4,.5,'#ffdb81');}
-  } else {
-    for(const x of [2,17]) {
-      r(x,15,1,6,'#1f6565');r(x,18-phase,1,phase*2,'#192834');
-      if(phase) r(x===2?1:18,16,1,4,'#ffd35b');
-    }
-    for(const yy of [7,21]) {
-      r(7,yy,6,5,'#64757d');r(7,yy,6,.5,'#fbf3d9');
-      for(let j=1;j<=4;j++)r(8,yy+j,4,.5,'#a8b7b3');
-    }
-    r(4,29,12,2,'#173441');r(5,29.5,2,1,'#f2b63d');r(8,29.5,6,.5,'#ffe799');
-    r(9.5,31,1,3,'#223448');
-  }
+// The cars are drawn by tools/art/vol/tram.py, one picture for each way a car can run (e, w, n, s), as the leading or the
+// trailing car, with its doors shut, ajar or open. Every picture's origin is the middle of the car on the rails.
+export function tramFrame(axis, dx, dy, front, phase) {
+  return `${axis === 'h' ? (dx < 0 ? 'w' : 'e') : (dy < 0 ? 'n' : 's')}_${front ? 'front' : 'rear'}_${phase}`;
 }
 export function makeTramTextures(scene) {
-  const TX = scene.textures;
-  for (const [axis, draw, w, h] of [['h', drawH, 32, 26], ['v', drawV, 20, 40]]) for (const front of [true, false]) for (const lit of [false, true]) {
-    const key = `tram_${axis}_${front ? 'front' : 'rear'}${lit ? '_lit' : ''}`;
-    if (TX.exists(key)) continue;
-    const [base, b] = makeCanvas(w,h);
-    draw(b, front, lit);
-    if (lit) { TX.addCanvas(key,base); continue; }
-    const [c,ctx] = makeCanvas(w*6,h*2);
-    ctx.scale(2,2);
-    for(let i=0;i<3;i++) {
-      ctx.drawImage(base,0,0); carriage(ctx,axis,front,i); ctx.translate(w,0);
-    }
-    const tex=addArt(TX,key,c,2);
-    for(let i=0;i<3;i++) tex.add(i,0,i*w,0,w,h);
-  }
+  const tex = scene.textures.get('bld_tram'); if (!tex || tex.has('e_front_0|day')) return;
+  if (!tex.customData.density) setDensity(tex, 2);
+  for (const [n, m] of Object.entries(TRAM)) for (const [k, f] of Object.entries(m.f)) if (!tex.has(`${n}|${k}`)) tex.add(`${n}|${k}`, 0, f[0] / 2, f[1] / 2, f[2] / 2, f[3] / 2);
+}
+// The stops' shelters stand among the street furniture (world/assets.js): their frame, size, anchor and what blocks you.
+export function tramProps(scene) {
+  if (!scene.textures.exists('bld_tram')) return {};
+  makeTramTextures(scene);
+  const out = {};
+  for (const name of ['tram_stop', 'tram_stop_v']) { const m = STOP_META[name]; out[name] = { key: 'bld_tram', frame: `${name}|day`, meta: { w: m.w, h: m.h, anchor: m.a, collide: { x: m.c[0], y: m.c[1], w: m.c[2], h: m.c[3] }, over: ['lit', 'snow'].map(k => { const f = TRAM[name].f, [, , , , ox, oy] = f[k]; return { kind: k, frame: `${name}|${k}`, x: (ox - f.day[4]) / 2, y: (oy - f.day[5]) / 2 }; }) }, placeholder: false }; }
+  return out;
+}
+function dressCar(c, at, phase, dark) {
+  const g = at.seg, n = tramFrame(g.axis, g.dx, g.dy, c.front, phase), m = TRAM[n], x = Math.round(at.x * 2) / 2, y = Math.round((at.y + (g.axis === 'h' ? 3 : 0)) * 2) / 2;
+  if (c.name !== n) { c.name = n; c.s.setTexture('bld_tram', `${n}|day`).setOrigin(0, 0); c.lit.setTexture('bld_tram', m.f.lit ? `${n}|lit` : `${n}|day`).setOrigin(0, 0); }
+  // x0, u1: the frame's left and top measured from the car's middle on the rails
+  c.s.setPosition(x + m.x0 + m.f.day[4] / 2, y - m.u1 + m.f.day[5] / 2);
+  const l = m.f.lit || m.f.day; // the gangway end of a car has nothing that shines
+  c.lit.setPosition(x + m.x0 + l[4] / 2, y - m.u1 + l[5] / 2).setAlpha(m.f.lit && dark > 0.25 ? Math.min(0.95, dark * 1.2) : 0);
+  c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + CAR / 2);
 }
 
 // ------------------------------------------------------------------ the tram itself
@@ -154,8 +82,8 @@ export class Tram {
     // start standing at the first stop
     this.next = 0; this.s = this.wrap(this.stops[0].s + BODY / 2); this.v = 0; this.dwell = 1.5; this.stopped = this.stops[0].id;
     this.cars = [true, false].map(front => {
-      const s = scene.add.image(0, 0, 'tram_h_front');
-      const lit = scene.add.image(0, 0, 'tram_h_front_lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0);
+      const s = scene.add.image(0, 0, 'bld_tram', 'e_front_0|day');
+      const lit = scene.add.image(0, 0, 'bld_tram', 'e_front_0|lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0);
       return { front, s, lit };
     });
     this.glow = scene.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setScale(0.45).setAlpha(0).setDepth(nightDepth + 1);
@@ -189,15 +117,7 @@ export class Tram {
   place() {
     const dark = world.darkness || 0;
     this.cars.forEach((c, i) => {
-      const at = this.at(CAR / 2 + i * (CAR + GAP)), g = at.seg;
-      const key = `tram_${g.axis}_${c.front ? 'front' : 'rear'}`;
-      if (c.s.texture.key !== key) { c.s.setTexture(key); c.lit.setTexture(key + '_lit'); }
-      const phase=doorPhase(this.stopped,this.dwell);
-      if(c.s.frame.name!==phase) c.s.setFrame(phase);
-      if (g.axis === 'h') { c.s.setOrigin(0.5, 1).setPosition(Math.round(at.x), Math.round(at.y + 6)).setFlip(g.dx < 0, false); }
-      else { c.s.setOrigin(0.5, 0.6).setPosition(Math.round(at.x), Math.round(at.y)).setFlip(false, g.dy < 0); }
-      c.lit.setOrigin(c.s.originX, c.s.originY).setPosition(c.s.x, c.s.y).setFlip(c.s.flipX, c.s.flipY).setAlpha(dark > 0.25 ? Math.min(0.9, dark * 1.15) : 0);
-      c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + 14);
+      dressCar(c, this.at(CAR / 2 + i * (CAR + GAP)), doorPhase(this.stopped, this.dwell), dark);
     });
     const f = this.at(0), g = f.seg;
     if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + g.dx * 3, f.y + g.dy * 8 - (g.axis === 'h' ? 2 : 0)).setAlpha(Math.min(0.8, dark));
@@ -344,8 +264,8 @@ export class PassingTram {
     this.every = every; this.wait = first; this.run = null; this.next = 0; this.u = 0; this.v = 0; this.passes = 0; this.heldFor = 0;
     this.cars = [true, false].map(front => ({
       front,
-      s: scene.add.image(-999, -999, 'tram_h_front').setVisible(false),
-      lit: scene.add.image(-999, -999, 'tram_h_front_lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0).setVisible(false),
+      s: scene.add.image(-999, -999, 'bld_tram', 'e_front_0|day').setVisible(false),
+      lit: scene.add.image(-999, -999, 'bld_tram', 'e_front_0|lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0).setVisible(false),
     }));
   }
   at(back) { return polyAt(this.run, this.u - back); }
@@ -363,13 +283,7 @@ export class PassingTram {
   place() {
     const dark = world.darkness || 0;
     this.cars.forEach((c, i) => {
-      const at = this.at(CAR / 2 + i * (CAR + GAP)), g = at.seg;
-      const key = `tram_${g.axis}_${c.front ? 'front' : 'rear'}`;
-      if (c.s.texture.key !== key) { c.s.setTexture(key); c.lit.setTexture(key + '_lit'); }
-      if (g.axis === 'h') c.s.setOrigin(0.5, 1).setPosition(Math.round(at.x), Math.round(at.y + 6)).setFlip(g.dx < 0, false);
-      else c.s.setOrigin(0.5, 0.6).setPosition(Math.round(at.x), Math.round(at.y)).setFlip(false, g.dy < 0);
-      c.lit.setOrigin(c.s.originX, c.s.originY).setPosition(c.s.x, c.s.y).setFlip(c.s.flipX, c.s.flipY).setAlpha(dark > 0.25 ? Math.min(0.9, dark * 1.15) : 0);
-      c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + 14);
+      dressCar(c, this.at(CAR / 2 + i * (CAR + GAP)), 0, dark);
     });
   }
   start() {

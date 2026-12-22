@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import { A, frame } from './assets.js';
 import { makeCanvas } from './util.js';
+import { BLD } from './bld3d-meta.js';
 import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
 import { world } from './state.js';
 
@@ -937,7 +938,7 @@ let atlas = null; // { canvas, frames: name -> {x,y,w,h,...} }
 function drawAtlas(snow) {
   const items = [];
   for (const [name, m] of Object.entries(PARK_BUILDING_META)) {
-    const draw = BUILD[name]; if (!draw) continue;
+    const draw = BUILD[name]; if (!draw || BLD[name]) continue; // the 3D buildings (world/bld3d.js) have their own art
     const [c, ctx] = makeCanvas(m.w, m.h), k = kit(ctx, snow);
     k.shadow(m.w, m.h);
     const { sign } = draw(k, m.w, m.h);
@@ -976,7 +977,7 @@ export function ensureParkArt(scene, season = 'summer') {
   const tex = T.addCanvas('park_art', atlas.canvas);
   for (const [name, f] of Object.entries(atlas.frames)) {
     tex.add(name, 0, f.x, f.y, f.w, f.h);
-    const kind = PARK_BUILDING_META[name] || f.overlay_for ? 'buildings' : 'props';
+    const kind = BUILD[name] || f.overlay_for ? 'buildings' : 'props';
     A.frames[kind] = A.frames[kind] || {};
     A.frames[kind][name] = { key: 'park_art', frame: name, meta: f, placeholder: false };
   }

@@ -67,11 +67,18 @@ export function useNoise(q) {
 export const lightUniforms = () => ({ uT: { type: '1f', value: 0 }, uLit: { type: '1f', value: 0 }, uAt: { type: '2f', value: { x: 0, y: 0 } }, uMapAt: { type: '2f', value: { x: 0, y: 0 } }, uMap: { type: '2f', value: { x: 1, y: 1 } }, uDepAt: { type: '2f', value: { x: 0, y: 0 } }, uDep: { type: '2f', value: { x: 0, y: 0 } } });
 
 // The lamplight picture: lights are round pools, spills are the strips of light a lit shopfront throws on the pavement.
-export function paintLight(ctx, B, lights, spills) {
+export function paintLight(ctx, B, lights, spills, textures) {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
   ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
   for (const s of spills) {                                  // s: { x, y, w, h?, row: canvas one pixel high }
+    if (s.key) { // a 3D building's own pool of light, worked out window by window from its model (world/bldlights.js)
+      const t = textures.get(s.key).getSourceImage(), x = (s.x - B.x) / 2, y = (s.y - B.y) / 2, w = t.width / 4, h = t.height / 4, low = Math.min(h, 26);
+      for (const k of [1, 0.8]) { ctx.globalAlpha = k; ctx.drawImage(t, x, y, w, h); }
+      // and on across the street, wider and fainter: a shopfront lights more than its own doorstep
+      ctx.globalAlpha = 0.75; ctx.drawImage(t, 0, t.height - low * 4, t.width, low * 4, x - 6, y + h - low + 2, w + 12, low * 2.1);
+      continue;
+    }
     const depth = s.h || 46;
     for (let k = 0; k < depth; k += 2) {
       const f = 1 - k / depth, grow = k * 0.42;
@@ -116,7 +123,7 @@ export function nightLight(scene, depth, B) {
   if (!gl) { // no shaders: the plain tint, and the pools laid over it
     const r = scene.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     const over = scene.add.image(B.x, B.y, key).setOrigin(0, 0).setScale(2).setDepth(depth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
-    return Object.assign(r, { lightKey: key, paint: (l, s) => { paintLight(ctx, B, l, s); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,
+    return Object.assign(r, { lightKey: key, paint: (l, s) => { paintLight(ctx, B, l, s, scene.textures); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,
       setAmbient(rgb, lit) { r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
   const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
@@ -127,7 +134,7 @@ export function nightLight(scene, depth, B) {
   q.set('uMapAt', { x: B.x, y: B.y }); q.set('uMap', { x: B.w, y: B.h });
   return Object.assign(q.img, {
     quad: q, lightKey: key, lit: 0, bounds: B,
-    paint(lights, spills = []) { paintLight(ctx, B, lights, spills); tex.refresh(); q.dirty = true; return this; },
+    paint(lights, spills = []) { paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; return this; },
     setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
     setAmbient(rgb, lit) { this.lit = lit; q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
     follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },

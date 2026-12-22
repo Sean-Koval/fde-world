@@ -14,110 +14,6 @@ STEEL = ramp('#6b7386', '#9aa2b4', '#c8ccd6', '#eceef0', '#ffffff')
 H = lambda c, a=255: tuple(hex2rgb(c)) + (a,)
 
 
-def roundel(cv, cx, cy, r=6):
-    for y in range(-r, r + 1):
-        for x in range(-r, r + 1):
-            d = math.hypot(x, y)
-            if d <= r:
-                cv.set(cx + x, cy + y, CREAM[4] if d > r - 1.7 else GREEN[2 if y < 0 else 1])
-    for k in range(-3, 4):                                  # a little tram face: roof, window band, wheels
-        cv.set(cx + k, cy - 3, CREAM[4]); cv.set(cx + k, cy + 2, CREAM[4])
-    for y in range(-2, 2):
-        cv.set(cx - 3, cy + y, CREAM[4]); cv.set(cx + 3, cy + y, CREAM[4]); cv.set(cx, cy + y, CREAM[4])
-    cv.set(cx - 2, cy + 4, CREAM[4]); cv.set(cx + 2, cy + 4, CREAM[4])
-
-
-def pane(cv, x0, y0, w, h, a=120):
-    for y in range(y0, y0 + h):
-        for x in range(x0, x0 + w):
-            k = (x - x0) + (y - y0)
-            c = GLASS[3 if k % 34 in (8, 9, 10, 11, 15) else 2 if y < y0 + 2 else 1]
-            cv.set(x, y, c, a + (60 if k % 34 in (8, 9, 10, 11, 15) else 0))
-
-
-def tram_stop():
-    cv = Art(44, 36)
-    pane(cv, 12, 18, 64, 26, 105)
-    for x in (32, 54):                                      # mullions, a rail along the bottom
-        for y in range(18, 46):
-            cv.set(x, y, GREEN[1]); cv.set(x + 1, y, GREEN[3])
-    box(cv, 12, 44, 64, 3, GREEN, 2)
-    for y, q in ((44, 4), (47, 3)):
-        slat(cv, 16, 52, y, 3, y, q)
-    for x in (18, 34, 49):                                  # bench brackets
-        tube(cv, x, 50, 62, 2, IRON, 2)
-        for k in range(5):
-            cv.set(x - 1 + k, 62, IRON[2])
-    # the timetable: a lit board with the line drawn on it
-    box(cv, 60, 22, 14, 21, IRON, 1)
-    for y in range(24, 41):
-        for x in range(62, 72):
-            cv.set(x, y, CREAM[4 if y < 27 else 3])
-    for x in range(62, 72):
-        cv.set(x, 25, GREEN[2])
-    for y in range(28, 40):
-        cv.set(64, y, GREEN[3])
-    for k, y in enumerate((29, 33, 37)):
-        cv.set(63, y, BRASS[2]); cv.set(64, y, BRASS[3]); cv.set(65, y, BRASS[2])
-        for x in range(67, 71 - k % 2):
-            cv.set(x, y, IRON[2])
-    for x in (8, 77):                                       # cast posts with a foot and a bracket to the roof
-        tube(cv, x, 16, 66, 4, GREEN, 2)
-        box(cv, x - 1, 62, 6, 5, GREEN, 1)
-        for k in range(6):
-            cv.set(x + (4 + k if x < 40 else -1 - k), 17 + (5 - k), GREEN[2])
-            cv.set(x + (4 + k if x < 40 else -1 - k), 18 + (5 - k), GREEN[0])
-    for y in range(3, 17):                                  # the roof: standing-seam green copper over a deep fascia
-        inset = max(0, 5 - y)
-        for x in range(1 + inset, 87 - inset):
-            f = x / 88
-            if y < 11:
-                c = GREEN[4 if y == 3 else 3 if f < 0.7 else 2]
-                if (x - 4) % 9 == 0:
-                    c = GREEN[1]
-                elif (x - 5) % 9 == 0:
-                    c = GREEN[4]
-            else:
-                c = GREEN[3 if y == 11 else 1 if y < 16 else 0]
-                if 12 <= y <= 14 and 22 < x < 74 and (x * 7 + y * 3) % 5 < 3 and (x // 4) % 5 != 4:
-                    c = BRASS[4]                            # the stop's name in brass dots
-            cv.set(x, y, c)
-    roundel(cv, 11, 7)
-    rim(cv, 0.55, 0.38)
-    cv.shadow(46, 66, 40, 4, 66)
-    return cv
-
-
-def tram_stop_v():
-    cv = Art(20, 54)
-    for x in (8, 29):
-        tube(cv, x, 80, 101, 3, GREEN, 2); box(cv, x - 1, 98, 5, 4, GREEN, 1)
-    for y in range(84, 92):                                 # the bench seen end on
-        for x in range(14, 26):
-            cv.set(x, y, OAK[4 if y < 86 else 3 if (x % 4) else 1])
-    tube(cv, 16, 92, 99, 2, IRON, 2); tube(cv, 22, 92, 99, 2, IRON, 2)
-    for y in range(8, 84):                                  # the glazed roof from above
-        for x in range(3, 37):
-            edge = x < 6 or x > 33 or y < 11 or y > 77
-            c = GREEN[4 if x == 3 or y == 8 else 3 if x < 6 else 1 if x > 33 else 2] if edge else None
-            if not edge:
-                if (y - 11) % 22 < 2 or x in (19, 20):
-                    c = GREEN[3 if (y - 11) % 22 == 0 or x == 19 else 1]
-                else:
-                    k = (x + y) % 23
-                    c = GLASS[3 if k in (3, 4, 5, 9) else 2 if x < 19 else 1]
-            if y > 79:
-                c = GREEN[1 if y < 83 else 0]
-            cv.set(x, y, c)
-    for x in range(8, 32):
-        if (x * 5) % 7 < 4:
-            cv.set(x, 81, BRASS[4])
-    roundel(cv, 20, 8)
-    rim(cv, 0.55, 0.38)
-    cv.shadow(21, 100, 15, 4, 66)
-    return cv
-
-
 def cafe_table():
     cv = Art(24, 16)
     for (x0, flip) in ((2, False), (37, True)):             # bistro chairs, turned in to the table
@@ -371,13 +267,12 @@ def turbine_blades():
 def build():
     """name: (canvas, anchor, collide)"""
     f = {
-        'tram_stop': (tram_stop(), (0.5, 0.9444), (3, 27, 38, 6)), 'tram_stop_v': (tram_stop_v(), (0.5, 0.963), (6, 22, 8, 26)),
         'cafe_table': (cafe_table(), (0.5, 0.9375), (3, 9, 18, 5)),
         'truck_v': (truck_v(), (0.5, 0.96), (2, 4, 22, 44)), 'truck_h': (truck_h(), (0.5, 0.93), (2, 14, 48, 14)),
         'turbine': (turbine(), (0.5, 0.97), (14, 120, 12, 10)), 'pallets': (pallets(), (0.5, 0.94), (1, 6, 20, 9)),
         'turbine_blades': (turbine_blades(), (0.5, 0.5), None),
     }
-    for n in ('tram_stop', 'tram_stop_v', 'cafe_table', 'truck_v', 'truck_h', 'pallets', 'turbine'):
+    for n in ('cafe_table', 'truck_v', 'truck_h', 'pallets', 'turbine'):
         cv, a, c = f[n]
         w = cv.copy(); snow_on(w, len(n), 0.9, 3)
         f[n + '@winter'] = (w, a, None)
