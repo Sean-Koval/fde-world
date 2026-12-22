@@ -55,7 +55,7 @@ export default {
     ['law_cart', 1.2, 16.4, { m: 'coral' }], ['table_round', 5.4, 18.6, { on: 'coffee' }], ['stool', 4.5, 19.4, { m: 'gold' }], ['stool', 7.4, 19.4, { m: 'teal' }], ['table_round', 2, 20.6, { on: 'plant', seed: 5 }], ['stool', 4, 21.4, { m: 'gold' }], ['table_round', 6.4, 21.8, { seed: 3, on: 'coffee' }], ['stool', 5.5, 22.8, { m: 'teal' }], ['plant_tall', 1, 23.2, { seed: 6 }],
     ['mat', 10.5, 23.4, {}], ['planter', 14, 23.4, { m: 'honey' }], ['rug', 16.6, 20.6, { w: 4, h: 3.6, m: 'gold' }], ['sofa', 17, 21, { m: 'teal' }], ['coffee_table', 17.8, 22.6, { m: 'honey' }], ['plant_tall', 21.9, 23.2, { seed: 4 }],
   ],
-  people: { lorraine: { x: 27.9, y: 4.4, face: 'down' }, ines: { x: 27.9, y: 15.5, face: 'down' }, szabo: { x: 18.3, y: 5.8, face: 'down' }, hollis: { x: 41.9, y: 13.8, face: 'down' } },
+  people: { lorraine: { x: 29.6, y: 4.4, face: 'down' }, ines: { x: 29.6, y: 15.5, face: 'down' }, szabo: { x: 18.3, y: 5.8, face: 'down' }, hollis: { x: 41.9, y: 13.8, face: 'down' } },
   exec: { x: 42.8, y: 6.6, face: 'left' }, teammate: { x: 34.6, y: 7.4, face: 'right' }, desk: { x: 39, y: 7.4, face: 'up' },
   meet: [[37, 4.6, 'down'], [39.8, 4.6, 'down'], [42.6, 5.4, 'left'], [35, 5.8, 'right']],
   staff: [
