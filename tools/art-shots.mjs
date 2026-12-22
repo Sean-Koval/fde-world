@@ -33,7 +33,7 @@ const t0 = Date.now();
 await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
 if (has('perf')) console.log('boot ms', Date.now() - t0);
-await page.evaluate((n) => { window.__world.forceNight = n; }, NIGHT);
+await page.evaluate((n) => { window.__world.forceNight = n; window.__world.city.updateDarkness(true); }, NIGHT);
 await sleep(500);
 let at = 'city';
 const go = async (place) => {

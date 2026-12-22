@@ -129,9 +129,9 @@ function drawWeirs(z) {
   const g = z.add.graphics().setDepth(-9.5);
   for (const w of [FALLS, WEIR]) {
     const x0 = w.x0 * T, x1 = (w.x1 + 1) * T, y = w.y * T;
-    g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 1, x1 - x0, 1);
-    g.fillStyle(0x8c8676, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xb9b2a2, 1).fillRect(x0, y, x1 - x0, 1);
-    for (let x = x0; x < x1; x += 5) g.fillStyle(0x6e6a5e, 1).fillRect(x, y + 1, 1, 2);       // the joints in the sill (the water: world/water-fx.js)
+    g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 0.5, x1 - x0, 0.5);
+    g.fillStyle(0x9a8f7a, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xd9ccaf, 1).fillRect(x0, y, x1 - x0, 1); g.fillStyle(0x5f5040, 1).fillRect(x0, y + 2.5, x1 - x0, 0.5);
+    for (let x = x0 + 3; x < x1; x += 6) { g.fillStyle(0x5f5040, 1).fillRect(x, y, 0.5, 3); g.fillStyle(0xfbf1d6, 1).fillRect(x + 0.5, y, 2, 0.5); }  // the joints in the sill (the water: world/water-fx.js)
   }
 }
 
@@ -209,6 +209,7 @@ function drawTables(z) {
 export const WORKS_LAYOUT = {
   exit: 'east',
   signLabel: 'TO THE CITY',
+  flow: [0, 26],            // the stream runs south (world/water.js)
   spawn: (z, from) => from === 'inside' ? { x: HALL.cx, y: HALL.bottom + 14, facing: 'down' } : { x: 37 * T, y: 14 * T + 10, facing: 'left' },
   setup(z) {
     loadWorks();

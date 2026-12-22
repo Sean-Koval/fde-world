@@ -121,7 +121,7 @@ export class ZoneScene extends Phaser.Scene {
     this.night = nightLight(this, NIGHT_DEPTH, shade);
     const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
     this.night.paint([...lights, ...(this.L.lights?.(this) || [])], this.L.spills?.(this) || []);
-    this.sea = this.groundArt ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night }) : null;
+    this.sea = this.groundArt ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];

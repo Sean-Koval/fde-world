@@ -53,7 +53,7 @@ export class Gulls {
     this.list.forEach((g, i) => {
       const t = o.t - i * 0.45, k = Math.max(0, t) * 46; if (k > o.len) { g.setVisible(false); return; }
       alive = true;
-      const beat = (t * 0.6 + i * 0.3) % 1, fr = beat < 0.45 ? [0, 1, 2, 3][Math.floor(t * 9) % 4] : 1, fl = frame('props', 'gull_' + fr);
+      const beat = (Math.max(0, t) * 0.6 + i * 0.3) % 1, fr = beat < 0.45 ? Math.floor(Math.max(0, t) * 9) % 4 : 1, fl = frame('props', 'gull_' + fr);
       g.setVisible(t > 0).setTexture(fl.key, fl.frame).setFlipX(!o.left)
         .setPosition(o.x + (o.left ? k : -k), o.y + i * 13 + Math.sin(k / 60 + i) * o.sway).setAngle((o.left ? 1 : -1) * Math.cos(k / 60 + i) * 9);
     });

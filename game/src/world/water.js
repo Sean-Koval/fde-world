@@ -7,10 +7,20 @@ import { world } from './state.js';
 import { GLSL_HEAD, CLAMP, CLAMP_NEAR, lightUniforms } from './light.js';
 
 const FRAG = GLSL_HEAD + `
-uniform vec3 uShine; uniform vec3 uDeep; uniform float uRain; uniform float uDark; uniform vec2 uFlow;
+uniform vec3 uShine; uniform vec3 uDeep; uniform float uRain; uniform float uDark; uniform vec2 uFlow; uniform float uIce;
 void main() {
   vec2 p = uAt + vec2(fragCoord.x, resolution.y - fragCoord.y); p = (floor(p * 2.0) + 0.5) * 0.5;
   float d = depthAt(p); if (d <= 0.0) discard;
+  if (uIce > 0.0) { // frozen over: milky at the bank, clear and dark further out, cracks, scratches, snow blown into drifts
+    float q0 = noise(p * vec2(0.05, 0.08)), crack = abs(noise(p * vec2(0.045, 0.07) + 31.0) - 0.5), scr = abs(noise(p * vec2(0.12, 0.03) + 7.0) - noise(p.yx * vec2(0.03, 0.11) + 19.0));
+    vec3 ice = mix(vec3(0.86, 0.92, 0.97), vec3(0.60, 0.76, 0.88), smoothstep(2.0, 16.0, d)); float ia = 0.92;
+    if (crack < 0.012) ice = vec3(0.95, 0.98, 1.0); else if (crack < 0.024) ice = vec3(0.47, 0.63, 0.79);
+    if (scr < 0.01) ice = mix(ice, vec3(1.0), 0.6);
+    if (q0 + (noise(p * 0.4) - 0.5) * 0.25 > 0.66) ice = vec3(0.96, 0.97, 1.0);
+    if (d < 1.6 + noise(p * 0.3) * 1.5) ice = vec3(0.97, 0.98, 1.0);
+    if (uLit > 0.0) ice += streaks(p) * uLit * 0.35;
+    gl_FragColor = vec4(min(ice, 1.0) * ia, ia); return;
+  }
   vec3 col = vec3(0.0); float a = 0.0; vec2 q = p - uFlow * uT;
   float open = smoothstep(4.0, 26.0, d);
   // swell: long soft bands rolling toward the near bank
@@ -76,10 +86,11 @@ export function movingWater(scene, ground, { season, night, depth = -9.6, flow =
   }
   const bodies = waterBodies(dep); if (!bodies.length) { scene.textures.remove(key); return none; }
   const at = { x: ground.img.x, y: ground.img.y }, size = { x: dep.w, y: dep.h }, tone = TONE[season] || TONE.summer, slow = season === 'winter' ? 0.55 : 1;
-  const base = new Phaser.Display.BaseShader('water', FRAG, undefined, { ...lightUniforms(), uShine: { type: '3f', value: v3(tone[0]) }, uDeep: { type: '3f', value: v3(tone[1]) }, uRain: { type: '1f', value: 0 }, uDark: { type: '1f', value: 0 }, uFlow: { type: '2f', value: { x: flow[0], y: flow[1] } } });
+  const base = new Phaser.Display.BaseShader('water', FRAG, undefined, { ...lightUniforms(), uShine: { type: '3f', value: v3(tone[0]) }, uDeep: { type: '3f', value: v3(tone[1]) }, uRain: { type: '1f', value: 0 }, uDark: { type: '1f', value: 0 }, uIce: { type: '1f', value: 0 }, uFlow: { type: '2f', value: { x: flow[0], y: flow[1] } } });
   const quads = bodies.map((b) => {
     const s = scene.add.shader(base, at.x + b.x, at.y + b.y, b.w, b.h).setOrigin(0, 0).setDepth(depth), u = s.uniforms;
     s.setSampler2D('iChannel0', key, 0, CLAMP_NEAR); if (night?.lightKey) s.setSampler2D('iChannel1', night.lightKey, 1, CLAMP);
+    if (season === 'winter' && b.x > 0 && b.y > 0 && b.x + b.w < dep.w && b.y + b.h < dep.h) u.uIce.value = 1;   // still ponds freeze; a stream or the harbour runs off the map and stays open
     u.uAt.value = { x: s.x, y: s.y }; u.uDepAt.value = at; u.uDep.value = size; u.uT.value = 12;
     if (night?.bounds) { u.uMapAt.value = { x: night.bounds.x, y: night.bounds.y }; u.uMap.value = { x: night.bounds.w, y: night.bounds.h }; }
     return s;
