@@ -192,6 +192,7 @@ export function bestPlan(v, { from = null, ids = null } = {}) {
 // The change lands. Crates already under way keep the place they had when they were loaded. Returns the voyage as it is now, with the
 // new sailing day; `ref` is where a good plan would stand, so nobody is punished for news that couldn't be seen.
 export function bringNews(v, state) {
+  state.day = Math.max(state.day, v.newsDay); // a short plan may have been done already
   const ch = v.change, set = changeSet(v.p, ch), under = new Set(locked(state));
   const order = bestPlan(v).order, ref = sail(v, order, { until: v.newsDay, quick: true });
   const next = { ...v, changed: true, crates: [...v.crates.map(copy), ...v.extra.map(copy).filter(c => set[c.id])], extra: [], added: v.extra.filter(c => set[c.id]).map(c => c.id), touched: [], oldDeadline: v.deadline };
@@ -249,6 +250,7 @@ const POOR = {
   later: ['It is hard to build, and the first release should hold only easy work.', 'Nobody at the customer has ever mentioned it, so it can\'t matter.', 'The crew has no time for it, and time is the only thing that decides.'],
   blocked: ['The crew doesn\'t know how to build it yet, so it has to wait.', 'It would cost too much, and the customer wants to spend less this year.', 'It can start once the pilot is over and everybody has seen the results.'],
 };
+const USUAL = { now: 'On most jobs like this one it sails.', later: 'On most jobs like this one it can wait.', blocked: 'On most jobs like this one nobody has agreed to it yet.', opt: 'On most jobs like this one it can go either way.' };
 // Questions from this voyage's own facts: every crate that something the customer said has moved.
 export function defendItems(v) {
   const r = rng(subSeed(v.seed, 61)), base = id => v.p.crates.find(c => c.id === id), out = [];
@@ -258,7 +260,8 @@ export function defendItems(v) {
     const q = c.bin === 'now' ? `Why does "${L}" sail on this voyage?` : c.bin === 'blocked' ? `Why can't "${L}" sail yet?` : `Why did "${L}" stay ashore this time?`;
     // The tempting wrong answer is the usual reason: true at most customers, not at this one.
     const usual = [b.text, ...v.p.facts.map(f => f.set[c.id]?.why)].filter(t => t && t !== c.text);
-    out.push({ q, good: c.text, bad: [...new Set([...usual, ...shuffled(r, POOR[c.bin])])].slice(0, 3), why: c.text });
+    const from = [v.changed && v.change, ...v.facts.map(id => v.p.facts.find(f => f.id === id))].find(f => f && (f.set || changeSet(v.p, f))[c.id]?.bin === c.bin);
+    out.push({ q, good: c.text, bad: [...new Set([...usual, ...shuffled(r, POOR[c.bin])])].slice(0, 3), why: `${USUAL[b.bin]}${from ? ` The note from "${from.who}" changed that here.` : ''}` });
   }
   return out;
 }
@@ -292,7 +295,7 @@ export function quickCall(p, r) {
     const x = pick(r, close.length && r() < 0.75 ? close : pool); if (!x) continue;
     const who = { us: 'your crew', them: 'the customer\'s people', wait: 'a request that waits on its own' };
     const ids = shuffled(r, x.first ? [x.first, x.then] : [x.a, x.b]), [A, B] = ids.map(id => crateIn(v, id));
-    return { pid: p.id, company: p.company, job: p.job, who: f.who, says: f.says, ids, labels: [A.label, B.label], lanes: [A.who, B.who], answer: x.first ? ids.indexOf(x.first) : 2, then: x.then || x.a,
+    return { kind: x.first ? depsOf(v, x.then).find(d => d.on === x.first).kind : 'both', pid: p.id, company: p.company, job: p.job, who: f.who, says: f.says, ids, labels: [A.label, B.label], lanes: [A.who, B.who], answer: x.first ? ids.indexOf(x.first) : 2, then: x.then || x.a,
       why: x.first ? x.why : `Neither one needs the other. One is ${who[A.who]}, the other is ${who[B.who]}, so they run side by side.` };
   }
   return null;
