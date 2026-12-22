@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
+  ['game master sheets and briefs match the scenarios', 'python3 tools/make_docs.py --check'],
   ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
