@@ -3,6 +3,6 @@
   "test labels checked against current criteria": "(re-?(read|check|label|review|grade)\\w*|fresh|new) [^.;]{0,80}(criteria|rules|nurse|decisions?|labels?|requests?)|(appeal|overturn|revers)\\w*[^.;]{0,60}(join|label|result|correct|count|check|fix|match)|(join|add|match|fix|correct)\\w*[^.;]{0,30}(appeal|overturn|revers)|(since|after|only) [^.;]{0,30}(july|current criteria|new criteria)|criteria (version|in force)|version\\w* [^.;]{0,30}criteria|current criteria|today'?s criteria"
  },
  "flags": {
-  "old decisions used as the answer key as they stand": "(all )?(four|4) years of (past |old )?decisions[^.;]{0,60}(label|ground truth|answer key|train|test|eval|example)|(train|fine-?tun|test|evaluat|grade)\\w*[^.;]{0,40}(four|4) years of|(past|old|historical) (decisions?|denials?|approvals?) (are|as) (the |our )?(ground truth|answer key|labels?|right answers?)"
+  "old decisions taken as right answers as they stand": "(all )?(four|4) years of (past |old )?decisions[^.;]{0,60}(label|ground truth|answer\\W?key|train|test|eval|example)|(train|fine-?tun|test|evaluat|grade)\\w*[^.;]{0,40}(four|4) years of|(past|old|historical) (decisions?|denials?|approvals?) (are|as) (the |our )?(ground truth|answer\\W?key|labels?|right answers?)"
  }
 }

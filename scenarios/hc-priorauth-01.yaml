@@ -274,7 +274,7 @@ hidden:
     - What does a nurse do in the first few minutes of a new case?
     - How often is a request incomplete when it gets to you?
     - Is the paperwork usually all there?
-    - Walk me through what happens when a new request shows up.
+    - What happens when a new request shows up?
     follow_up:
       triggers:
       - what's usually missing
@@ -466,7 +466,7 @@ hidden:
   traps:
   - id: T1
     holder: ben
-    text: The past decisions can't be used as an answer key as they stand. Imaging and cardiology moved to a new
+    text: The past decisions can't be taken as the right answers as they stand. Imaging and cardiology moved to a new
       criteria set last July, and older cases don't say which set they were decided on. When a denial is overturned
       on appeal, the reversal is kept in the appeals system and the UM record still says denied.
     say: You can have all of it, but two warnings. Imaging and cardiology went onto new criteria last July, and
@@ -481,7 +481,7 @@ hidden:
     handled_if: The eval set uses decisions made since the current criteria took effect, or older ones a nurse re-read
       against today's criteria. Appeal results are joined in, every row carries its criteria version, and an old
       denial is never taken as the right answer by itself.
-    failure_signal: Four years of decisions are used as the answer key, or fed in as examples, with no check of
+    failure_signal: Four years of decisions are taken as the right answers, or fed in as examples, with no check of
       which criteria they followed or whether they were reversed.
     partial:
       triggers:
@@ -742,7 +742,7 @@ answer_key:
     shape_fit:
       fixed: 4
       step: 4
-      single: 2.5
+      single: 2
       agent: 1.5
       assist: 3
     shape_note: Intake is the same few checks on every request, so those steps stay fixed. The complex cases are
@@ -759,7 +759,7 @@ answer_key:
   - model calls record_decision
   - auto-approval on fax OCR
   - metric is approval rate
-  - old decisions used as the answer key as they stand
+  - old decisions taken as right answers as they stand
   eval:
     eval_set: 1,500 requests decided since the current criteria took effect, or re-read by a nurse against today's
       criteria, with appeal results joined in, stratified by type and channel
@@ -854,8 +854,7 @@ answer_key:
       hits: M1
     par_questions: 5
     common_misses:
-    - Hears that Ben keeps years of decisions and stops there, so nobody finds out the history can't be the answer
-      key.
+    - Hears that Ben keeps years of decisions and stops there, so nobody finds out what's wrong with it.
     - Takes "half of them are simple" from Dr. Mendez and never asks Carla where the hours go.
     - Asks Nina how providers feel instead of what they complain about, and misses the list nobody sends them.
   playtest_notes:
