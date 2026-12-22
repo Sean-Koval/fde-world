@@ -34,7 +34,9 @@ async function start() {
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     input: { activePointers: 3 },
     render: { powerPreference: 'high-performance' },
-    fps: { target: 60, smoothStep: true },
+    // Phaser spends the first 120 frames after a start or a return to the tab at 1/60 s a frame, however long they really
+    // took. At 10 frames a second that is 12 seconds of walking through treacle. Six frames is enough to skip the hitch.
+    fps: { target: 60, smoothStep: true, panicMax: 6 },
     banner: false,
     scene: [BootScene, CityScene, OfficeScene, ZoneScene],
   });
