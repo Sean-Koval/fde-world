@@ -28,6 +28,26 @@ held still, so pictures repeat exactly.
   pixels in magenta when a view fails. When an art or layout change is wanted, look at the new pictures, then
   `node tests/world/screens.mjs --no-build --update` saves them as the new goldens; commit those with the change.
 
+### 3D buildings, walls and light
+
+One model per building (`tools/art/vol`, see its README) gives everything the game knows about it, so what you see and what
+stops you always agree. `python3 tools/art/vol/export.py` writes the pictures and `world/bld3d-meta.js`.
+
+- `world/bld3d.js` stands a building in the city (`standBuilding`) or a side area (`standInZone`): day picture, lit windows
+  after dark, snow, shadows that turn with the hour, smoke and beacons.
+- `world/solid.js` is feet against walls, with no Phaser in it: `SolidIndex.hits` (can feet stand here?), `wallsAhead` (never
+  walk into a wall), `cornerSlip` (round a clipped corner), `atEntrance` (at the door, by its own steps), `feetBetween` (the
+  walk grid's check for walls thinner than a tile).
+- `lot.door` is the foot of a building's steps and `lot.sill` the top of them.
+- `world/bldlights.js` paints each building's pool of light on the ground; `lightsOf()` gives the same lights as data.
+- `world/streetview.js` paints what a company's office windows look out on: the real neighbours behind it.
+- `world/zoneway.js` finds the way round things for a tap in a side area. The city has its own walk grid.
+- `world/hamlet.js` holds Harbor Park's homes and shops: what stands where, and what you hear when you knock.
+- The tram and its shelters come from `tools/art/vol/tram.py` (`world/tram-meta.js`).
+
+Tests: `boundaries.test.mjs` walks every wall, rail and step pixel by pixel with no browser; `boundaries.mjs` does it with the
+game's own movement; `entrance.mjs`, `doors.mjs` and `zoneway.test.mjs` cover steps, doors and taps.
+
 ### The painted maps
 
 The World Map, the City Map (M), the minimap and the side zones' small maps are one painting at different sizes:
@@ -38,8 +58,7 @@ The World Map, the City Map (M), the minimap and the side zones' small maps are 
   the sea, the stream, the roads and the woods once per page; `paintMap()` draws a window of that. Its colours are the
   ramps in `minimap-colors.js` (`mapPalette(season)`); the state colours every map shares are there too.
 - `world/mapicons.js` brings each building's 3D art (`bld3d-meta.js`, the `bld_*.png` atlases) down to icon size and keeps
-  it crisp. A building with no 3D art yet gets a small drawn block from the `LOOK` table; the entry can go once its art
-  is in, and nothing else needs to change.
+  it crisp. A plain block stands in for the moment before the art has loaded.
 - `world/maplabels.js` finds a spot for every name so none covers another, a building, the pin or the edge (pure).
 - `world/maproute.js` works out the way from where you stand to any place or door, on foot and by tram (pure).
 - `world/mapview.js` is the map you can use: pan, zoom, pinch, arrow keys, names as buttons, the pin and the route. The
