@@ -1,6 +1,6 @@
 // Everybody, in the running game: each company's room with the people in it, and the player in every reward and medal.
 //   node tools/qa/people.mjs --dist=DIR --out=DIR [--part=1/2] [--only=rooms|wear]
-// Rooms: <scenario>.png with the first contact talking. Wear: wear-<item>.png, a close crop on the street.
+// Rooms: <scenario>.png with the first contact talking, and <scenario>-cast-<id>.png or -staff-<id>.png, a crop of each person. Wear: wear-<item>.png, a close crop on the street.
 import puppeteer from 'puppeteer';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -37,6 +37,13 @@ if (only !== 'wear') for (const id of ids) {
   await page.evaluate(() => { window.__round.go('discovery'); }); await sleep(400);
   await page.evaluate(() => document.querySelector('.chip[data-id]')?.click()); await sleep(900);
   await page.screenshot({ path: path.join(OUT, `${id}.png`) });
+  // everyone on the floor, one close crop each, with the panel out of the way
+  const crowd = await page.evaluate(() => { const o = window.__world.office; if (!o || !o.castPeople || !o.staff) return []; o.setMode?.({ mode: 'walk' }); o.aim = () => {}; document.querySelector('#round').style.visibility = 'hidden'; return [...o.castPeople().map(p => ['cast', p.id]), ...o.staff.map(p => ['staff', p.staffId])]; });
+  if (only !== 'talks') for (const [kind, who] of crowd) {
+    await page.evaluate(([kind, who]) => { const o = window.__world.office, p = kind === 'cast' ? o.castPeople().find(q => q.id === who) : o.staff.find(q => q.staffId === who); o.cameras.main.centerOn(p.s.x, p.s.y - 12); }, [kind, who]); await sleep(260);
+    await page.screenshot({ path: path.join(OUT, `${id}-${kind}-${who}.png`), clip: { x: 555, y: 325, width: 170, height: 150 } });
+  }
+  await page.evaluate(() => { document.querySelector('#round').style.visibility = ''; delete window.__world.office.aim; });
   await page.evaluate(() => { const C = window.__round; C.dropSaved(); C.R = null; C.sc = null; C.exitOffice(); });
   await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 15000 }).catch(() => {}); await sleep(500);
 }

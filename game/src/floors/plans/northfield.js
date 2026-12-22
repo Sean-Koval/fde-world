@@ -56,7 +56,7 @@ export default {
     ['counter', 19.05, 21.2, { m: 'green', top: 'white' }], ['table_round', 20, 23.2, { on: 'coffee', m: 'white' }], ['stool', 19.1, 24.6, { m: 'red' }], ['stool', 22, 24.6, { m: 'red' }],
     ['server', 25, 20, { seed: 3 }], ['server', 25, 21.2, { seed: 6 }], ['desk', 26, 23, { m: 'steel', dual: 1, seed: 1 }], ['chair', 27, 22, { dir: 'down', m: 'red' }], ['safe', 25, 24.6, { id: 'log' }], ['files', 28.8, 24.8],
   ],
-  people: { diane: { x: 36.7, y: 5.4, face: 'down' }, raj: { x: 26.1, y: 7.4, face: 'down' }, olga: { x: 27.5, y: 22.8, face: 'down' }, chris: { x: 11.2, y: 7.8, face: 'left' } },
+  people: { diane: { x: 36.7, y: 5.4, face: 'down' }, raj: { x: 26.1, y: 7.4, face: 'down' }, olga: { x: 27.5, y: 22.8, face: 'down' }, chris: { x: 9.2, y: 8.3, face: 'left' } },
   exec: { x: 9.6, y: 24.4, face: 'left' }, teammate: { x: 1.8, y: 24.4, face: 'right' }, desk: { x: 4.5, y: 21.9, face: 'up' },
   meet: [[6.3, 22.5, 'down'], [7.7, 22.5, 'down'], [8.9, 23.4, 'left'], [1.9, 23.2, 'right'], [5.4, 25.2, 'up']],
   staff: [
