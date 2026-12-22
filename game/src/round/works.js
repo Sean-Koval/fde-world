@@ -10,8 +10,11 @@ import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loadWorks, partById, briefById, briefNow, reqChips, emptyDesign,
   cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak,
-  finishBreaks, newSeed, napkinCase } from '../core/works.js';
+  finishBreaks, newSeed, napkinCase, isDefended } from '../core/works.js';
+import { hasReview } from '../core/worksreview.js';
+import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML, dialHTML, bindDial } from './worksreview.js';
 import { $, $$, sfx, fx } from './dom.js';
+import { boardHTML as drawBoard, placePart, bindDrag, flyPackets } from './board.js';
 import { SET } from '../core/settings.js';
 
 const TITLE = 'Blueprint Works';
@@ -30,13 +33,18 @@ export function openWorks(C, p = {}) {
   if (p && p.game === 'breaks' && !(C.works && C.works.game === 'breaks' && !C.works.out)) C.works = newBreaks();
   const st = C.works;
   stopTimers(st);
-  const wide = bind => pane => { pane.classList.add('yd-pane', 'wk-pane'); bind(pane); };
-  if (st && st.game === 'draft') { C.openSheet('works', TITLE, st.out ? resultHTML(st) : draftHTML(st), wide(pane => (st.out ? bindResult(C, pane) : bindDraft(C, pane)))); return; }
+  const wide = (bind, cls) => pane => { pane.classList.add('yd-pane', 'wk-pane'); if (cls) pane.classList.add(cls); bind(pane); };
+  if (st && st.game === 'draft') {
+    const [html, bind] = st.out ? [resultHTML(st), bindResult] : st.rv ? [reviewHTML(st, REVIEW_UI), (c, pane) => bindReview(c, pane, REVIEW_UI)] : [draftHTML(st), bindDraft];
+    C.openSheet('works', TITLE, html, wide(pane => bind(C, pane), st.rv && !st.out ? 'wk-atable' : '')); return;
+  }
   if (st && st.game === 'breaks') { C.openSheet('works', TITLE, breaksHTML(st), wide(pane => bindBreaks(C, pane))); return; }
   C.openSheet('works', TITLE, menuHTML(), wide(pane => bindMenu(C, pane)));
 }
 function stopTimers(st) { if (st && st.timers) { st.timers.forEach(t => clearTimeout(t)); st.timers = []; } }
 const later = (st, ms, f) => { st.timers = st.timers || []; st.timers.push(setTimeout(f, ms)); };
+const boardHTML = (d, o = {}) => drawBoard(d, { byId: partById, ...o });
+function place(st, id, key) { const r = placePart(st.design, partById(id), key); st.msg = r.msg; if (r.ok) st.sel = null; return r.ok; }
 // Every change redraws the sheet; put keyboard focus back on what was just used. A new brief starts at its top (fresh).
 function redraw(C, sel, fresh) {
   const old = $('#round .rd-sheet .pane'), top = old && !fresh ? old.scrollTop : 0;
@@ -46,21 +54,24 @@ function redraw(C, sel, fresh) {
   if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 }
 
+const REVIEW_UI = { calm, boardHTML, redraw: (...a) => redraw(...a), open: c => openWorks(c) };
+
 /* ---------- menu ---------- */
 function menuHTML() {
   const levels = LEVELS.map(L => {
     const open = levelOpen(L.n), bs = BRIEFS.filter(b => b.level === L.n);
-    const rows = bs.map(b => `<button class="wk-brief" data-brief="${b.id}"${open ? '' : ' disabled'}><span class="wk-bt"><b>${esc(b.company)}</b><span class="sm">${esc(b.title)}</span></span>${b.curve ? '<span class="wk-flag">curveball</span>' : ''}${starRow(starsOf(b.id))}</button>`).join('');
+    const rows = bs.map(b => `<button class="wk-brief" data-brief="${b.id}"${open ? '' : ' disabled'}><span class="wk-bt"><b>${esc(b.company)}</b><span class="sm">${esc(b.title)}</span></span>${hasReview(b.id) ? (isDefended(b.id) ? '<span class="wk-flag def">defended</span>' : '<span class="wk-flag rev">review</span>') : ''}${b.curve ? '<span class="wk-flag">curveball</span>' : ''}${starRow(starsOf(b.id))}</button>`).join('');
     return `<div class="cr-card wk-level${open ? '' : ' locked'}"><div class="cr-tag">Level ${L.n} · ${esc(L.name)}${open ? '' : ' · locked'}</div>
       <p class="sm mute" style="margin:2px 0 6px">${esc(L.blurb)}${open ? '' : ` Earn two stars on two level ${L.n - 1} briefs to open it.`}</p><div class="wk-briefs">${rows}</div></div>`;
   }).join('');
   const b = WORKS.breaks;
   return `<p class="sm">A customer tells you what they need. You draw the system on the drafting board, then run a day of traffic through it: a spike, an injected instruction, a slow model, a write that needs a person's OK, a cost audit. Each break shows where it failed and why. Every company is fictional. ${esc(worksLine())}</p>
     <div class="cr-card"><div class="cr-tag">Draft and Test · about 4 min a brief</div><p class="sm" style="margin:4px 0">Lay parts out on the request path, in order, and on the watch rail. No breaks: three stars. One weakness: two. More: one.</p></div>
+    <div class="cr-card"><div class="cr-tag">Design review · about 8 min a brief</div><p class="sm" style="margin:4px 0">Briefs marked <span class="wk-flag rev">review</span> go to the customer before any traffic runs. Three people ask about your drawing, and you answer in your own words. One star if it holds, one if nothing on it is spare, one if you can defend it.</p></div>
     ${levels}
     <div class="cr-card"><div class="cr-tag">Find the Break · about 3 min</div><p class="sm" style="margin:4px 0">Four finished designs, each with one flaw, and an incident. Pick the part that fails first. It is often not the part that is missing. ${BREAK_CLEAR} of ${BREAK_N} clears it.</p>
       <div class="row"><button class="btn sm" data-game="breaks">Start</button><span class="mute sm">${b.tries ? `Best ${b.best} of ${BREAK_N}${b.clears ? ` · cleared ${b.clears} time${b.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet'}</span></div></div>
-    <p class="mute sm">Both count toward System design on your skill map.</p>`;
+    <p class="mute sm">The design reviews count toward System design on your skill map. The rest is practice.</p>`;
 }
 function bindMenu(C, pane) {
   $$('[data-brief]', pane).forEach(b => b.onclick = () => { if (!briefOpen(b.dataset.brief)) return; sfx('paper'); C.works = newDraft(b.dataset.brief); redraw(C, '[data-part]', true); });
@@ -72,22 +83,6 @@ const newDraft = id => ({ game: 'draft', id, design: emptyDesign(), sel: null, c
 const placedCount = d => d.path.filter(Boolean).length + d.side.filter(Boolean).length;
 const isPlaced = (d, id) => d.path.includes(id) || d.side.includes(id);
 
-function boardHTML(d, { mode = 'edit', sel = null, pick = null, judged = null, active = true } = {}) {
-  const slot = (lane, i, id) => {
-    const p = id && partById(id), key = `${lane}${i}`;
-    let cls = 'wk-slot' + (p ? ` full wk-c-${p.color}` : '') + (pick === i && lane === 'p' ? ' sel' : '');
-    if (judged) { if (lane === 'p' && i === judged.answer) cls += ' right'; else if (lane === 'p' && i === pick) cls += ' wrong'; }
-    const can = mode === 'edit' || (mode === 'pick' && lane === 'p' && p && active);
-    const label = p ? `${p.name}${mode === 'edit' ? ', tap to move it' : ''}` : `${lane === 'p' ? 'Path' : 'Rail'} slot ${i + 1}, empty`;
-    return `<button class="${cls}" data-slot="${key}" data-part-id="${id || ''}" aria-label="${esc(label)}"${can ? '' : ' disabled'}>${p ? `<b>${esc(p.short)}</b><span class="wk-sn">${esc(p.name)}</span>` : `<span class="wk-empty">${sel && partById(sel)?.lane === (lane === 'p' ? 'path' : 'side') ? '+' : i + 1}</span>`}</button>`;
-  };
-  return `<div class="wk-board${mode === 'edit' ? ' edit' : ''}" data-board>
-      <div class="wk-cap"><span>Request path</span><span class="mute">users on the left, done on the right</span></div>
-      <div class="wk-lane"><span class="wk-end wk-in" data-end="in">USERS</span><div class="wk-slots">${d.path.map((id, i) => slot('p', i, id)).join('')}</div><span class="wk-end wk-out" data-end="out">DONE</span></div>
-      <div class="wk-cap"><span>Watch rail</span><span class="mute">watches the whole line</span></div>
-      <div class="wk-slots wk-side">${d.side.map((id, i) => slot('s', i, id)).join('')}</div>
-    </div>`;
-}
 function meterHTML(B, d) {
   const out = [];
   if (B.latency) {
@@ -106,7 +101,7 @@ function briefHTML(b, st) {
   return `<div class="cr-card wk-bcard"><div class="cr-tag">Level ${b.level} · ${esc(b.company)}</div>
     <div class="wk-btitle">${esc(b.title)}</div>
     <p class="sm" style="margin:4px 0">${esc(b.what)} <span class="mute">${esc(b.volume)}</span></p>
-    <div class="wk-reqs">${chips.map(c => `<span class="wk-req${base.has(c) ? '' : ' new'}">${esc(c)}</span>`).join('')}</div>${curve}</div>`;
+    <div class="wk-reqs">${chips.map(c => `<span class="wk-req${base.has(c) ? '' : ' new'}">${esc(c)}</span>`).join('')}</div>${hasReview(b.id) ? numbersHTML(b.id) : ''}${curve}</div>`;
 }
 function draftHTML(st) {
   const b = briefById(st.id), d = st.design, B = briefNow(b, st.curved);
@@ -116,26 +111,12 @@ function draftHTML(st) {
     : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   return `${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
+    ${hasReview(b.id) ? dialHTML(st) : ''}
     ${meterHTML(B, d)}
     ${does}
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>Run traffic</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>`;
-}
-// Put a part in a slot. On the path, a part dropped on a full slot slides the rest along to make room.
-function place(st, id, key) {
-  const p = partById(id); if (!p) return false;
-  const lane = key[0] === 'p' ? 'path' : 'side', i = +key.slice(1), d = st.design;
-  if (p.lane !== lane) { st.msg = p.lane === 'side' ? `${p.name} watches the whole line: it goes on the watch rail.` : `${p.name} sits on the request path, not the rail.`; return false; }
-  const arr = lane === 'path' ? d.path : d.side;
-  for (const a of [d.path, d.side]) { const k = a.indexOf(id); if (k >= 0) a[k] = null; }
-  if (arr[i] && lane === 'path') {
-    const after = arr.indexOf(null, i), beforeIdx = arr.lastIndexOf(null, i);
-    if (after >= 0) { arr.splice(after, 1); arr.splice(i, 0, id); }
-    else if (beforeIdx >= 0) { arr.splice(beforeIdx, 1); arr.splice(i, 0, id); }
-    else arr[i] = id;
-  } else arr[i] = id;
-  st.msg = ''; st.sel = null;
-  return true;
+    <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>${hasReview(b.id) ? 'Take it to review' : 'Run traffic'}</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>
+    ${hasReview(b.id) ? '<p class="mute sm">Three people from the customer ask about it before traffic runs. Leave out what you can\'t explain.</p>' : ''}`;
 }
 function afterChange(C, st, sel) {
   const b = briefById(st.id);
@@ -158,12 +139,14 @@ function bindDraft(C, pane) {
     if ((e.key === 'Delete' || e.key === 'Backspace') && el.dataset.partId) { e.preventDefault(); const k = el.dataset.slot, arr = k[0] === 'p' ? st.design.path : st.design.side; arr[+k.slice(1)] = null; sfx('paper'); redraw(C, `[data-slot="${k}"]`); }
   });
   bindDrag(pane, {
+    byId: partById,
     from: (el) => el.dataset.part ? (isPlaced(st.design, el.dataset.part) ? null : el.dataset.part) : el.dataset.partId || null,
     drop: (id, el, src) => {
       if (el && el.dataset.slot) { if (place(st, id, el.dataset.slot)) { sfx('stamp'); afterChange(C, st, `[data-slot="${el.dataset.slot}"]`); } else { sfx('fail'); redraw(C); } return; }
       if (src.dataset.slot) { const k = src.dataset.slot, arr = k[0] === 'p' ? st.design.path : st.design.side; arr[+k.slice(1)] = null; sfx('paper'); redraw(C); }
     },
   });
+  if (hasReview(st.id)) bindDial(st, pane, calm());
   const cl = $('[data-clear]', pane); if (cl) cl.onclick = () => { st.design = emptyDesign(); st.sel = null; st.msg = ''; sfx('paper'); redraw(C, '[data-part]'); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; openWorks(C); };
   const run = $('#wkRun', pane);
@@ -171,48 +154,11 @@ function bindDraft(C, pane) {
     if (!placedCount(st.design) || st.out) return;
     // The curveball always lands before the first run, if it hasn't already.
     if (b.curve && !st.curved) { st.curved = true; st.curveNow = true; sfx('alert'); redraw(C, '#wkRun'); return; }
+    if (hasReview(st.id)) { openReview(st); sfx('door'); redraw(C, finePointer() ? '#rvA' : '#rvBack', true); return; }
     st.out = finishDraft(st.id, st.design, st.curved); st.tries++; st.step = 0; syncSoon(); bus.emit('works:progress', {});
     sfx('whoosh'); openWorks(C);
   };
 }
-// Drag a part from the palette or the board onto a slot (mouse, pen or touch). A short press is still a tap.
-function bindDrag(pane, { from, drop }) {
-  let drag = null;
-  const off = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cancel); };
-  // The browser took the gesture (a scroll on a touch screen): drop nothing, move nothing.
-  const cancel = () => { off(); if (drag && drag.ghost) drag.ghost.remove(); drag = null; $$('.wk-slot.over', pane).forEach(s => s.classList.remove('over')); };
-  const up = (e) => {
-    off();
-    if (!drag) return;
-    const d = drag; drag = null;
-    if (!d.ghost) return;
-    d.ghost.remove(); d.src.dataset.dragged = '1'; setTimeout(() => { delete d.src.dataset.dragged; }, 0);
-    $$('.wk-slot.over', pane).forEach(s => s.classList.remove('over'));
-    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
-    drop(d.id, el && pane.contains(el) ? el : null, d.src);
-  };
-  const move = (e) => {
-    if (!drag) return;
-    if (!drag.ghost) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
-      const p = partById(drag.id);
-      drag.ghost = document.createElement('div'); drag.ghost.className = `wk-ghost wk-c-${p.color}`; drag.ghost.innerHTML = `<b>${esc(p.short)}</b>`;
-      document.body.appendChild(drag.ghost);
-    }
-    e.preventDefault();
-    drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
-    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
-    $$('.wk-slot.over', pane).forEach(s => { if (s !== over) s.classList.remove('over'); });
-    if (over && pane.contains(over)) over.classList.add('over');
-  };
-  $$('[data-part], [data-slot]', pane).forEach(el => el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    const id = from(el); if (!id) return;
-    drag = { id, src: el, x: e.clientX, y: e.clientY, ghost: null };
-    document.addEventListener('pointermove', move, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cancel);
-  }));
-}
-
 /* ---------- the traffic run ---------- */
 function resultHTML(st) {
   const b = briefById(st.id), o = st.out, B = o.brief, shown = calm() ? o.events.length : st.step;
@@ -224,13 +170,14 @@ function resultHTML(st) {
   const held = o.events.filter(e => e.held).length;
   const weak = o.weak.map(w => { const x = o.events.flatMap(e => e.breaks).find(y => y.w === w); return `<div class="note2"><div class="q2">${esc(x.name)}</div><span class="yd-card">${esc(x.lesson)}</span></div>`; }).join('');
   const nextB = BRIEFS[BRIEFS.indexOf(b) + 1];
-  const extra = o.extra.length ? `<p class="mute sm">Not needed for this brief: ${o.extra.map(id => esc(partById(id).name)).join(', ')}. Every part costs time or money.</p>` : '';
+  const extra = o.extra.length && !o.review ? `<p class="mute sm">Not needed for this brief: ${o.extra.map(id => esc(partById(id).name)).join(', ')}. Every part costs time or money.</p>` : '';
   const reveal = st.showRef ? `<div class="cr-card"><div class="cr-tag">A design that holds</div>${boardHTML(refDesign(b), { mode: 'view' })}<p class="mute sm">Not the only one. Compare the order of your path with this one.</p></div>` : '';
-  const summary = done ? `<div class="cr-card yd-res ${o.stars === 3 ? 'ok' : ''} wk-sum"><div class="cr-title">${o.stars === 3 ? 'It holds' : o.stars === 2 ? 'Nearly' : 'Back to the board'}: ${held} of ${o.events.length} events held</div>
+  const summary = done ? `<div class="cr-card yd-res ${o.stars === 3 ? 'ok' : ''} wk-sum"><div class="cr-title">${o.stars === 3 ? (o.review ? 'Defended' : 'It holds') : o.stars === 2 ? 'Nearly' : o.review && o.review.holds ? 'It holds, so far' : 'Back to the board'}: ${held} of ${o.events.length} events held</div>
       <div class="yd-sum">${starRow(o.stars)}<span class="sm">${o.stars} of 3 stars${o.best && !o.first ? ' · <b>new best</b>' : ''}</span></div>
+      ${o.review ? reviewStars(o) : ''}
       ${meterHTML(B, st.design)}
-      ${weak ? `<div class="wk-lessons">${weak}</div>` : '<p class="sm">Every event held. That is a design you could defend in a review.</p>'}${extra}</div>${reveal}
-    <div class="row" style="margin-top:10px"><button class="btn" data-edit>${o.stars === 3 ? 'Edit the design' : 'Fix the design'}</button>${nextB && briefOpen(nextB.id) ? `<button class="btn${o.stars >= 2 ? '' : ' ghost sm'}" data-next="${nextB.id}">Next brief</button>` : ''}${o.stars < 3 && st.tries >= 2 && !st.showRef ? '<button class="btn ghost sm" data-ref>Show a design that holds</button>' : ''}<button class="btn ghost sm" data-back>Back to briefs</button></div>`
+      ${weak ? `<div class="wk-lessons">${weak}</div>` : o.review ? '' : '<p class="sm">Every event held. That is a design you could defend in a review.</p>'}${extra}</div>${o.review ? reviewTalk(st, o) : ''}${reveal}
+    <div class="row" style="margin-top:10px"><button class="btn" data-edit>${o.stars === 3 ? 'Edit the design' : 'Fix the design'}</button>${nextB && briefOpen(nextB.id) ? `<button class="btn${o.stars >= 2 ? '' : ' ghost sm'}" data-next="${nextB.id}">Next brief</button>` : ''}${o.stars < 3 && !(o.review && o.review.holds) && st.tries >= 2 && !st.showRef ? '<button class="btn ghost sm" data-ref>Show a design that holds</button>' : ''}<button class="btn ghost sm" data-back>Back to briefs</button></div>`
     : `<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-skip>Skip to the result</button></div>`;
   return `${briefHTML(b, st)}
     <div class="wk-runwrap">${boardHTML(st.design, { mode: 'view' })}<div class="wk-fly" aria-hidden="true"></div></div>
@@ -238,7 +185,7 @@ function resultHTML(st) {
 }
 function bindResult(C, pane) {
   const st = C.works, o = st.out;
-  const ed = $('[data-edit]', pane); if (ed) ed.onclick = () => { st.out = null; st.curveNow = false; st.showRef = false; sfx('paper'); redraw(C, '#wkRun'); };
+  const ed = $('[data-edit]', pane); if (ed) ed.onclick = () => { leaveReview(st); st.out = null; st.curveNow = false; st.showRef = false; sfx('paper'); redraw(C, '#wkRun'); };
   const nx = $('[data-next]', pane); if (nx) nx.onclick = () => { sfx('paper'); C.works = newDraft(nx.dataset.next); redraw(C, '[data-part]', true); };
   const rf = $('[data-ref]', pane); if (rf) rf.onclick = () => { st.showRef = true; sfx('paper'); redraw(C); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; openWorks(C); };
@@ -269,22 +216,6 @@ function finishRun(C, st) {
   const p = $('#round .rd-sheet .pane'), sum = p && $('.wk-sum', p);
   if (sum) try { sum.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
 }
-function flyPackets(pane, e) {
-  const wrap = $('.wk-runwrap', pane), fly = $('.wk-fly', pane), start = $('[data-end="in"]', pane);
-  if (!wrap || !fly || !start || typeof Element.prototype.animate !== 'function') return;
-  const at = e.held ? null : e.breaks[0].at;
-  const target = at && at !== 'end' ? $(`[data-part-id="${at}"]`, pane) : $('[data-end="out"]', pane);
-  if (!target) return;
-  const W = wrap.getBoundingClientRect(), a = start.getBoundingClientRect(), t = target.getBoundingClientRect();
-  const x0 = a.left + a.width / 2 - W.left, y0 = a.top + a.height / 2 - W.top, x1 = t.left + t.width / 2 - W.left, y1 = t.top + t.height / 2 - W.top;
-  for (let k = 0; k < 4; k++) {
-    const dot = document.createElement('i'); dot.className = 'wk-pk'; fly.appendChild(dot);
-    const an = dot.animate([{ transform: `translate(${x0}px, ${y0 + (k - 1.5) * 3}px)`, opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${x1}px, ${y1 + (k - 1.5) * 3}px)`, opacity: 1 }],
-      { duration: 800, delay: k * 90, easing: 'ease-in-out', fill: 'forwards' });
-    an.onfinish = () => { dot.classList.add(e.held ? 'ok' : 'no'); };
-  }
-}
-
 /* ---------- Find the Break ---------- */
 const newBreaks = () => ({ game: 'breaks', seed: newSeed(), i: 0, picks: Array(BREAK_N).fill(null), done: Array(BREAK_N).fill(false), out: null });
 function breaksHTML(st) {
