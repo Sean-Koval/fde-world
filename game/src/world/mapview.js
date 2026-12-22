@@ -79,7 +79,7 @@ export class MapView {
     c.x = w <= mx * 2 ? x + w / 2 : Math.max(x + mx, Math.min(x + w - mx, c.x)); c.y = h <= my * 2 ? y + h / 2 : Math.max(y + my, Math.min(y + h - my, c.y)); return c;
   }
   focus(name, now = false) { this.size(); this.focusName = name; this.go(this.bound(this.fit(this.boxOf(name))), now); this.onFocus?.(name); }
-  lookAt(x, y, s = this.cam.s) { this.size(); this.focusName = null; this.go(this.bound({ x, y, s })); }
+  lookAt(x, y, s = this.cam.s) { this.size(); this.focusName = null; this.onFocus?.(null); this.go(this.bound({ x, y, s })); }
   middleOf(site) { const [x, y, w, h] = siteBox(site); return [x + w / 2, y + h / 2]; } // a building's middle, in map tiles
   zoomBy(k, px = this.vw / 2, py = this.vh / 2) { const u = this.cam.x + (px - this.vw / 2) / this.cam.s, v = this.cam.y + (py - this.vh / 2) / this.cam.s, s = Math.max(this.lo, Math.min(this.hi, this.cam.s * k)); this.go(this.bound({ s, x: u - (px - this.vw / 2) / s, y: v - (py - this.vh / 2) / s })); this.named(); }
   named() { const c = this.want || this.cam; this.focusName = c.s <= this.lo * 1.02 ? (this.lock || 'world') : null; this.onFocus?.(this.focusName); }
@@ -147,9 +147,11 @@ export class MapView {
       const on = this.sel === st.id; if (!st.name || !(on || (close ? st.kind !== 'mark' || !small : st.state === 'weekly'))) continue;
       items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' }) });
     }
-    const { placed, dropped } = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small });
+    const laid = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small }), { dropped } = laid, of = Object.fromEntries(items.map(i => [i.id, i]));
+    // a district's name only where it sits over, under or on its own block: further off it would name the wrong streets
+    const placed = laid.placed.filter(p => { const d = of[p.id].district && of[p.id].box; const x = p.x + p.w / 2, y = p.y + p.h / 2; return !d || (x > d[0] - 6 && x < d[0] + d[2] + 6 && y > d[1] - 34 && y < d[1] + d[3] + 34); });
     this.labels = placed; this.dropped = dropped; this.blocks = blocks;
-    const at = Object.fromEntries(placed.map(p => [p.id, p])), of = Object.fromEntries(items.map(i => [i.id, i]));
+    const at = Object.fromEntries(placed.map(p => [p.id, p]));
     const plate = (p, ox, oy, cls, col) => `<span class="mv-name ${cls}" style="left:${p.x - ox}px;top:${p.y - oy}px;width:${p.w}px;height:${p.h}px${col ? `;--c:${col}` : ''}">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>`;
     const px = v => v.toFixed(1), html = [], reach = !close && sites.length && sites.find(([st]) => st.kind === 'company')?.[1][2] >= 28;
     for (const p of placed) if (of[p.id].district) html.push(plate(p, 0, 0, 'dist', of[p.id].district.color));
