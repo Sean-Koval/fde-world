@@ -13,14 +13,18 @@ import { PRO } from '../core/progress.js';
 import { titleOf, nextUnlock } from '../core/career.js';
 import { readDraft } from '../core/storage.js';
 import index from '../data/index.json';
+import { destinations, includesQuery, navigate } from '../world/destinations.js';
 import './gamemenu.css';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const STATE_COLOR = { weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#6a6878', hq: '#f08a4b', learn: '#8fd694' };
+export const STATE_COLOR = { active: '#7ed08a', weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#8b8fb8', tram: '#a9dfce', area: '#f4c88a', hq: '#f08a4b', learn: '#8fd694' };
 const hintsLabel = () => `${icon('bulb')}Hints: ${world.hints === 'hard' ? 'Hard' : 'Easy'}`;
 const HINT_TIP = 'Hard: one hint a round. Easy: as many as you need.';
-const STATE_TEXT = { weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
+const STATE_TEXT = { active: 'Round open', weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
+// what a place is, at a glance: a drawn icon, or a square in the colour it has on the map
+const STATE_ICON = { active: 'run', weekly: 'flag', locked: 'lock', hq: 'home', learn: 'cap', tram: 'tram', area: 'world' };
+const mark = (state) => icon(STATE_ICON[state]) || `<i class="dot" style="--c:${STATE_COLOR[state]}"></i>`;
 
 // Last explicit or automatic save, for the menu's line.
 export function lastSaved() { return store.get('fdeg2.world.savedAt', 0); }
@@ -37,8 +41,9 @@ export class GameMenu {
     this.view = null; // 'menu' | 'map' | null
     this.onKey = (e) => {
       if (!this.view) return;
+      if (e.key !== 'Escape' && e.target.tagName === 'INPUT') return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (this.view === 'map' && this.fromMenu) this.open(); else this.close(); }
-      else if ((e.key === 'm' || e.key === 'M') && this.view === 'map' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
+      else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); if (this.view === 'map') this.close(); else this.openMap(true); }
       else if (/^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); this.move(e.key.slice(5)); }
     };
     window.addEventListener('keydown', this.onKey, true);
@@ -81,6 +86,8 @@ export class GameMenu {
   // ---------------------------------------------------------------- pause menu
   open() {
     if (!this.canOpen()) { bus.emit('hud:menu', {}); return; }
+    cancelAnimationFrame(this.raf);
+    this.hud.hush();
     this.view = 'menu'; this.fromMenu = false; world.paused = true;
     world.city?.cancelPath?.();
     const p = el('div', 'gm-panel ui-win');
@@ -117,11 +124,12 @@ export class GameMenu {
       <div class="ui-foot gm-foot">
         <button type="button" class="ui-btn sm" data-a="save">${icon('save')}<span>Save game</span></button>
         <p class="gm-sub" role="status">${this.savedLine()}</p>
+        ${world.mode === 'city' ? `<span class="gm-zoom" role="group" aria-label="City zoom"><button type="button" class="ui-btn sm sq" data-camera="-1" aria-label="Zoom out" data-tip="See more of the street">${glyph('minus')}</button><button type="button" class="ui-btn sm" data-camera="0" aria-label="Reset zoom" data-tip="Back to normal">Zoom</button><button type="button" class="ui-btn sm sq" data-camera="1" aria-label="Zoom in" data-tip="Closer">${glyph('plus')}</button></span>` : ''}
         <button type="button" class="ui-btn sm sq" data-a="sound"></button>
         <button type="button" class="ui-btn sm sq" data-a="music"></button>
         <button type="button" class="ui-btn sm gm-item" data-a="hints" data-tip="${HINT_TIP}">${hintsLabel()}</button>
         <button type="button" class="ui-btn sm" data-a="hq">${icon('home')}Back to HQ</button>
-        <button type="button" class="ui-btn flat sm" data-a="reset">${icon('reset')}Reset</button>
+        <button type="button" class="ui-btn flat sm" data-a="reset">Reset</button>
       </div>`;
     const $ = (a) => p.querySelector(`[data-a="${a}"]`);
     const noise = () => {
@@ -153,6 +161,15 @@ export class GameMenu {
       hq: () => { this.close(); world.city?.backToHQ?.(); },
     };
     p.querySelectorAll('[data-a]').forEach(b => { const f = act[b.dataset.a]; if (f) b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); f(); }); });
+    const cam = [...p.querySelectorAll('[data-camera]')], zoomed = () => cam.forEach(b => { b.disabled = +b.dataset.camera !== 0 && (world.city.zoomSteps || 0) === +b.dataset.camera; });
+    zoomed();
+    cam.forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation(); sfx('click');
+      const step = +b.dataset.camera, city = world.city;
+      city.zoomSteps = step ? Math.max(-1, Math.min(1, (city.zoomSteps || 0) + step)) : 0;
+      city.onResize(); zoomed();
+      if (b.disabled) cam[1].focus();
+    }));
     twoTap($('reset'), 'Tap again to erase every round, drill and your place in the city', () => { this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); });
     this.show(p, 'Game menu', '[data-a="resume"]');
   }
@@ -178,6 +195,8 @@ export class GameMenu {
     const labels = this.hud.miniLabels || [];
     const base = this.hud.miniBase;
     if (!base) return;
+    cancelAnimationFrame(this.raf);
+    this.hud.hush();
     this.view = 'map'; this.fromMenu = fromMenu; world.paused = true;
     city.cancelPath?.();
     const wrap = el('div', 'gm-map ui-win');
@@ -187,26 +206,59 @@ export class GameMenu {
       <button type="button" class="ui-btn sm" data-a="world" aria-label="World map" data-tip="Every place on one map">${icon('world')}<span class="w">World map</span></button>
       <button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button>`);
     const left = el('div', 'gm-mapwrap');
-    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map. The list beside it has every company.');
+    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map. The list beside it has every place on it.');
     left.append(cv);
-    left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + `<span>${world.touch ? 'Tap' : 'Click'} a company to walk there</span>`));
+    left.append(el('div', 'gm-key', ['active', 'weekly', 'played', 'open', 'locked'].map(s => `<span>${mark(s)}${STATE_TEXT[s]}</span>`).join('') + `<span>${icon('tram')}Tram</span>`));
     const legend = el('div', 'gm-legend');
-    const byName = (a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name);
-    const cos = labels.filter(l => l.state !== 'hq' && l.state !== 'learn').slice().sort(byName);
-    const learn = labels.find(l => l.state === 'learn');
-    const mark = l => l.state === 'locked' ? icon('lock') : l.state === 'weekly' ? icon('flag') : `<i style="--c:${STATE_COLOR[l.state]}"></i>`;
-    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${mark(l)}<span>${esc(l.name)}</span><em>${l.state === 'weekly' || l.state === 'played' ? STATE_TEXT[l.state] + (l.tier ? ', ' : '') : ''}${l.tier ? 'tier ' + l.tier : STATE_TEXT[l.state]}</em></button>`;
-    // the companies in the other place: tapping one walks you to the tram that goes there
-    const away = (city.awayLabels?.() || []).slice().sort(byName);
-    legend.innerHTML = (learn ? `<button type="button" class="ui-row gm-co st-learn" data-id="learn">${icon('cap')}<span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4 class="ui-h">${cos.length} companies${park ? ' in Harbor Park' : ' in the city'}</h4>` + cos.map(row).join('')
-      + (away.length ? `<h4 class="ui-h gm-away">${away.length} in ${park ? 'the city' : 'Harbor Park'}, by tram</h4>` + away.map(row).join('') : '');
+    const items = destinations(city, labels);
+    const byId = new Map(items.map(item => [item.id, item]));
+    const far = items.filter(l => l.away && l.tier);
+    const groups = [
+      [park ? 'Harbor Park' : 'The city', items.filter(l => !l.away && l.tier)],
+      ['Landmarks and trams', items.filter(l => !l.tier)],
+      [`${far.length} in ${park ? 'the city' : 'Harbor Park'}, by tram`, far],
+    ];
+    const say = l => [l.detail || (l.tier && (l.state === 'open' || l.state === 'locked') ? '' : STATE_TEXT[l.state]), l.tier ? `${l.detail || (l.state !== 'open' && l.state !== 'locked') ? 't' : 'T'}ier ${l.tier}` : ''].filter(Boolean).join(', ');
+    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${mark(l.state)}<span>${esc(l.name)}</span><em>${esc(say(l))}</em></button>`;
+    legend.innerHTML = `<div class="gm-search"><input type="search" class="ui-in" aria-label="Find a destination" placeholder="Find a company or place" autocomplete="off"><span class="gm-count" role="status"></span></div>` +
+      groups.map(([title, entries], i) => `<section><h4 class="ui-h${i === 2 ? ' gm-away' : ''}">${title}</h4>${
+        entries.sort((a, b) => (b.state === 'active') - (a.state === 'active') || (b.state === 'weekly') - (a.state === 'weekly') || a.name.localeCompare(b.name)).map(row).join('')
+      }</section>`).join('');
+    const input = legend.querySelector('input');
+    const rows = [...legend.querySelectorAll('[data-id]')];
+    let selected = null;
+    const choose = b => { selected = byId.get(b?.dataset.id); };
+    const filter = () => {
+      let count = 0;
+      for (const b of rows) {
+        const item = byId.get(b.dataset.id);
+        b.hidden = !includesQuery(item, input.value);
+        if (!b.hidden) count++;
+      }
+      for (const group of legend.querySelectorAll('section')) group.hidden = !group.querySelector('button:not([hidden])');
+      legend.querySelector('.gm-count').textContent = !count ? 'No matches. Try a district or a tram stop.' : input.value.trim() ? `${count} place${count === 1 ? '' : 's'}. Pick one to walk there.` : 'Pick a place to walk there.';
+      choose(input.value.trim() ? rows.find(b => !b.hidden) : null);
+      legend.scrollTop = 0;
+    };
+    input.oninput = filter;
+    input.onkeydown = e => {
+      const first = rows.find(b => !b.hidden);
+      if (!first || (e.key !== 'Enter' && e.key !== 'ArrowDown')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Enter') first.click();
+      else first.focus();
+    };
+    for (const b of rows) {
+      b.onfocus = b.onmouseenter = () => choose(b);
+      b.onclick = () => { sfx('click'); this.close(); navigate(city, byId.get(b.dataset.id), this.hud); };
+    }
+    filter();
     const body = el('div', 'gm-mapbody'); body.append(left, legend);
     wrap.append(head, body);
-    this.show(wrap, park ? 'Harbor Park map' : 'City map', '.gm-legend [data-id]');
+    this.show(wrap, 'Destination map', 'input[type=search]');
     head.querySelector('[data-a="back"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.open(); });
     // the World Map: the city, the park and the zones round them, on one map (round/worldmap.js)
     head.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', fromMenu ? { back: true } : {}); });
-    legend.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); this.go(b.dataset.id); }));
     // draw at a whole-number scale of the 2px-per-tile base, so pixels stay crisp
     const K = 6;
     cv.width = base.width * K; cv.height = base.height * K;
@@ -215,17 +267,32 @@ export class GameMenu {
     const lc = layer.getContext('2d'); lc.imageSmoothingEnabled = false;
     lc.drawImage(base, 0, 0, layer.width, layer.height);
     const s = this.hud.miniScale * K;
-    drawLabels(lc, labels, s, { size: 22, full: true });
+    drawLabels(lc, labels.map(l => byId.get(l.id)), s, { size: 22, full: true });
     const frame = (t) => {
       if (this.view !== 'map') return;
       ctx.drawImage(layer, 0, 0);
+      const target = selected?.point || selected;
+      if (Number.isFinite(target?.x)) {
+        ctx.strokeStyle = '#12272c'; ctx.lineWidth = 7;
+        ctx.beginPath();
+        if (target.w) {
+          ctx.rect((target.x - target.w / 2) * s - 6, target.top * s - 6,
+            target.w * s + 12, (target.bottom - target.top) * s + 12);
+        } else ctx.arc(target.x * s, target.y * s, 29, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffcb62'; ctx.lineWidth = 4; ctx.stroke();
+      }
+      const tram = city.tram?.at(20);
+      if (tram) {
+        ctx.fillStyle = '#133f40'; ctx.fillRect(tram.x * s - 10, tram.y * s - 10, 20, 20);
+        ctx.fillStyle = '#f7d680'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('T', tram.x * s, tram.y * s);
+      }
       const pl = city.player;
       if (pl) {
         const x = pl.x * s, y = pl.y * s;
         ctx.fillStyle = '#0b0c14'; ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = (t % 700) < 450 ? '#ffffff' : '#6fb7e8'; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.font = `bold 20px ${pixelFont()}`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-        ctx.lineWidth = 5; ctx.strokeStyle = '#0b0c14'; ctx.strokeText('YOU', x, y - 15); ctx.fillStyle = '#ffffff'; ctx.fillText('YOU', x, y - 15);
+        ctx.fillStyle = world.reducedMotion || (t % 700) < 450 ? '#ffffff' : '#6fb7e8'; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
       }
       this.raf = requestAnimationFrame(frame);
     };
@@ -257,7 +324,7 @@ export function pixelFont() {
 }
 
 const SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
-const RANK = { weekly: 0, hq: 1, open: 2, played: 3, locked: 4 };
+const RANK = { active: -1, weekly: 0, hq: 1, open: 2, played: 3, locked: 4 };
 const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 // Company names on a map canvas, each on a small dark plate so it reads over any colour.
@@ -267,7 +334,7 @@ const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a
 // Labels: {name, short, x, y, w, top, bottom, state}. Busy spots go to this week's company first.
 export function drawLabels(ctx, labels, s, opts) {
   const { size } = opts; const full = !!opts.full;
-  const font = full ? pixelFont() : SANS;
+  const font = SANS;
   const CW = ctx.canvas.width, CH = ctx.canvas.height;
   const pad = Math.max(1, Math.round(size / 6));
   const placed = [];
@@ -284,7 +351,7 @@ export function drawLabels(ctx, labels, s, opts) {
         const w = measure(lines, fs);
         if (w <= lw * 0.98 || fs - Math.max(1, size / 12) < size * 0.6) {
           const h = lines.length * (fs + 1);
-          cands.push({ lines, fs, w, h, y: (top + bottom) / 2 - h / 2 });
+          cands.push({ lines, fs, w: Math.min(w, lw * 0.98), h, y: (top + bottom) / 2 - h / 2 });
           break;
         }
       }
@@ -298,14 +365,14 @@ export function drawLabels(ctx, labels, s, opts) {
       // last resort before covering another name: over the building itself
       for (const t of texts) { const fs = Math.round(size * 0.85 * 2) / 2, w = measure([t], fs), h = fs + 1; cands.push({ lines: [t], fs, w, h, y: (top + bottom) / 2 - h / 2 }); }
     }
-    let pick = null, least = Infinity;
+    let pick = null;
     for (const c of cands) {
       const x = Math.max(pad, Math.min(CW - c.w - pad, cx - c.w / 2));
       const y = Math.max(pad, Math.min(CH - c.h - pad, c.y));
       const r = { x: x - pad, y: y - pad, w: c.w + pad * 2, h: c.h + pad * 2 };
       const n = placed.reduce((a, p) => a + (hit(r, p) ? 1 : 0), 0);
       if (n === 0) { pick = { ...c, x, y, r }; break; }
-      if (n < least) { least = n; pick = { ...c, x, y, r }; }
+      // Suppress a lower-priority label if every placement obscures another.
     }
     if (!pick) continue;
     placed.push(pick.r);
@@ -313,7 +380,7 @@ export function drawLabels(ctx, labels, s, opts) {
     ctx.fillRect(Math.round(pick.r.x), Math.round(pick.r.y), Math.round(pick.r.w), Math.round(pick.r.h));
     ctx.font = `bold ${pick.fs}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.fillStyle = l.state === 'locked' ? '#b9b6c6' : STATE_COLOR[l.state] || '#f4f1e8';
-    pick.lines.forEach((t, i) => ctx.fillText(t, Math.round(pick.x + pick.w / 2), Math.round(pick.y + i * (pick.fs + 1) + 1)));
+    pick.lines.forEach((t, i) => ctx.fillText(t, Math.round(pick.x + pick.w / 2), Math.round(pick.y + i * (pick.fs + 1) + 1), pick.w));
   }
 }
 function wrap(name, maxW, ctx, fs, font, most = 2) {

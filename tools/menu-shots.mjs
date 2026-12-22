@@ -36,7 +36,7 @@ await Promise.all(arg('sizes', 'desk,phone').split(',').map(async size => {
     localStorage.setItem('fdeg2.guide', JSON.stringify('no'));
   }, HIST);
   await page.goto(URL, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__world?.hud && window.__world.mode === 'city', { timeout: 60000 }); await sleep(2500);
+  await page.waitForFunction(() => window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 60000 }); await sleep(2500);
   let n = 0;
   for (const [name, fn, a] of VIEWS) {
     n++; if (ONLY.length && !ONLY.some(o => name.startsWith(o))) continue;

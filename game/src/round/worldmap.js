@@ -13,6 +13,8 @@ import { listCompanies } from '../core/progress.js';
 import { zoneById } from '../world/zones.js';
 import { TOWER, TOP, loadTower } from '../core/tower.js';
 import { world } from '../world/state.js';
+import { glyph } from '../ui/ui.js';
+import { destinations, includesQuery, navigate } from '../world/destinations.js';
 import { yardLine } from '../core/yard.js';
 import { docksLine } from '../core/docks.js';
 import { worksLine } from '../core/works.js';
@@ -115,8 +117,15 @@ function paint(season, P) {
     const block = (x, y, w, h, col, roof) => { // a building, seen from above, outlined like the minimap's
       if (!inside(x + w / 2, y + h / 2)) return;
       const X = Math.round((r.x + x) * S), Y = Math.round((r.y + y) * S), Wd = Math.max(2, Math.round(w * S)), Hd = Math.max(2, Math.round(h * S));
+      px(X + 2, Y + 3, '#15252d55', Wd, Hd);
       px(X - 1, Y - 1, '#0b0c14', Wd + 2, Hd + 2); px(X, Y, col, Wd, Hd);
       if (roof) px(X, Y, roof, Wd, Math.max(1, Math.round(Hd / 4)));
+      if (Wd >= 10 && Hd >= 10) {
+        px(X, Y, '#fff1bf80', Wd, 1);
+        px(X, Y, '#fff1bf55', 1, Hd - 2);
+        px(X, Y + Hd - 3, '#172f36aa', Wd, 3);
+        for (let i = 2; i < Wd - 2; i += 4) px(X + i, Y + Hd - 2, '#ffe09d', 2, 1);
+      }
       if (season === 'winter') px(X, Y, '#fbf7ef', Wd, 1);
     };
     const railSet = r.id === 'city' ? P.city.tram.rails : r.id === 'park' ? P.park.tram.rails : r.id === 'docks' ? docksRails(ZW) : [];
@@ -221,14 +230,22 @@ export function worldMapHTML(here, selected = here) {
         <g class="wm-regions">${shapes}</g>
         <g class="wm-labels" aria-hidden="true">${lab}</g>
         <g class="wm-pin" aria-hidden="true" transform="translate(${pxx.toFixed(1)} ${pyy.toFixed(1)})"><circle r="4" class="wm-pulse"/><circle r="1.8"/><text y="-3.6" class="wm-pin-t">You are here</text></g>
-      </svg></div>
+        <g class="wm-destination" aria-hidden="true" pointer-events="none" style="display:none"><circle r="3.2" stroke="#163b3e" stroke-width="1.6" fill="none"/><circle r="3.2" stroke="#fff1b8" stroke-width=".8" fill="none"/></g>
+      </svg>
+        <div class="wm-zoom" role="group" aria-label="Map zoom">
+          <button data-zoom="-1" aria-label="Zoom out">${glyph('minus')}</button><button data-zoom="0">Reset</button><button data-zoom="1" aria-label="Zoom in">${glyph('plus')}</button>
+        </div>
+      </div>
       <div class="wm-side">
+        <div class="wm-search"><input type="search" aria-label="Find a place on the world map" autocomplete="off" placeholder="Find a company or place">
+          <div class="wm-results" aria-live="polite"></div>
+        </div>
         <div class="wm-chips" role="group" aria-label="Places">${REGIONS.map(r => `<button class="wm-chip${r.id === selected ? ' on' : ''}" data-region="${r.id}" aria-pressed="${r.id === selected}">${esc(r.name)}${r.id === here ? ' ·' : ''}</button>`).join('')}</div>
         <div class="wm-info" aria-live="polite" data-region="${selected}">${regionInfo(selected, here, list)}</div>
       </div>
     </div>`;
 }
-function bindMap(pane, here) {
+function bindMap(pane, here, C) {
   pane.classList.add('wm-pane');
   let list = []; try { list = listCompanies(); } catch (e) { /* not loaded */ }
   const info = pane.querySelector('.wm-info');
@@ -237,9 +254,81 @@ function bindMap(pane, here) {
     info.dataset.region = id; info.innerHTML = regionInfo(id, here, list);
     pane.querySelectorAll('.wm-region').forEach(p => p.classList.toggle('sel', p.dataset.region === id));
     pane.querySelectorAll('.wm-chip').forEach(b => { const on = b.dataset.region === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    target = null;
+    input.value = ''; results.replaceChildren();
+    frame();
+    info.parentElement.scrollTop = 0;
     // on a narrow screen the details sit under the map: bring them into view
-    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) info.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) info.scrollIntoView({ block: 'nearest', behavior: world.reducedMotion ? 'instant' : 'smooth' });
   };
+  const input = pane.querySelector('.wm-search input'), results = pane.querySelector('.wm-results');
+  const directory = world.city ? destinations(world.city, world.city.mapLabels()) : [];
+  const svg = pane.querySelector('.wm-svg');
+  const marker = svg.querySelector('.wm-destination');
+  let zoom = 1, target = null;
+  function frame() {
+    const r = regionById(info.dataset.region), w = WORLD.w / zoom, h = WORLD.h / zoom;
+    const cx = target?.x ?? r.x + r.w / 2, cy = target?.y ?? r.y + r.h / 2;
+    const x = Math.min(WORLD.w - w, Math.max(0, cx - w / 2));
+    const y = Math.min(WORLD.h - h, Math.max(0, cy - h / 2));
+    svg.classList.toggle('zoomed', zoom > 1);
+    svg.setAttribute('viewBox', [x, y, w, h].join(' '));
+    pane.querySelector('[data-zoom="-1"]').disabled = zoom <= 1;
+    pane.querySelector('[data-zoom="1"]').disabled = zoom >= 3;
+    marker.style.display = target ? '' : 'none';
+    if (target) marker.setAttribute('transform', `translate(${target.x} ${target.y})`);
+  }
+  pane.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+    const d = Number(b.dataset.zoom);
+    zoom = d ? Math.max(1, Math.min(3, zoom + d)) : 1;
+    frame();
+  });
+  function select(item) {
+    pick(item.region);
+    const r = regionById(item.region);
+    const lot = places(list)[r.id]?.lots.find(l => l.id === item.id || l.kind === item.id);
+    const stop = places(list)[r.id]?.tramStops.find(s => 'tram_' + s.id === item.id);
+    const point = lot ? { x: lot.cx, y: lot.bottom } : stop?.shelter;
+    if (point) target = { x: r.x + point.x / T, y: r.y + point.y / T };
+    zoom = 2;
+    frame();
+    const card = document.createElement('div');
+    card.className = 'wm-selection';
+    const action = item.away || (item.state === 'area' && !item.point) ? 'Walk to tram'
+      : item.state === 'area' ? 'Walk to exit' : 'Walk there';
+    const co = list.find(c => c.id === item.id);
+    const details = co ? [item.district, 'Tier ' + co.tier, item.state === 'active' ? 'Active' : co.verdict ? 'Completed' : co.unlocked ? 'Open' : 'Locked'].join(' · ') : item.detail;
+    card.innerHTML = `<strong>${esc(item.name)}</strong><span>${esc(details || r.name)}</span>` +
+      (world.mode === 'city' ? `<button type="button">${action}</button>` : '');
+    const go = card.querySelector('button');
+    if (go) go.onclick = () => { C.closeSheet(); navigate(world.city, item, world.hud); };
+    info.prepend(card);
+    input.value = item.name;
+    results.replaceChildren();
+    info.parentElement.scrollTop = 0;
+    (go || input).focus({ preventScroll: true });
+  }
+  input.oninput = () => {
+    results.replaceChildren();
+    if (!input.value.trim()) return;
+    const matches = directory.filter(item => includesQuery(item, input.value));
+    if (!matches.length) results.textContent = 'No matches. Try a district or a tram stop.';
+    for (const item of matches) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = item.name + ' · ' + regionById(item.region).name;
+      b.onclick = () => select(item);
+      results.append(b);
+    }
+  };
+  input.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === 'ArrowDown') {
+      e.preventDefault(); e.stopPropagation();
+      const first = results.querySelector('button');
+      if (e.key === 'Enter') first?.click();
+      else first?.focus();
+    }
+  };
+  frame();
   pane.querySelectorAll('.wm-region').forEach(p => {
     p.addEventListener('click', () => pick(p.dataset.region));
     // the game listens for Enter and Space too (talk, open): a key used here stops here
@@ -251,5 +340,5 @@ function bindMap(pane, here) {
 
 export function openWorldMap(C) {
   const here = world.mode === 'zone' ? (world.zone?.zoneId || 'spire') : world.city?.place === 'park' ? 'park' : 'city';
-  C.openSheet('worldmap', 'World map', worldMapHTML(here), pane => bindMap(pane, here));
+  C.openSheet('worldmap', 'World map', worldMapHTML(here), pane => bindMap(pane, here, C));
 }

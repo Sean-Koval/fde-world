@@ -100,7 +100,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     check(await page.evaluate(() => !window.__round.sheet && window.__world.hud.gameMenu.view === null), 'Esc closes the settings sheet without opening the game menu');
   } else { await page.evaluate(() => window.__round.closeSheet()); await sleep(150); }
 
-  // save, reload, same place
+  // save, reload, same place (first walk well away from HQ, however slowly this machine draws)
+  await page.evaluate(() => { const c = window.__world.city; c.walkToLot('fs-onboard-01'); });
+  await page.waitForFunction(() => { const c = window.__world.city, h = c.lots.find(l => l.kind === 'hq'); return Math.hypot(c.player.x - h.stand.x, c.player.y - h.stand.y) > 60; }, { timeout: 15000 }).catch(() => {});
   await page.evaluate(() => { window.__world.city.cancelPath(); window.__world.city.player.body.setVelocity(0, 0); });
   await sleep(200);
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(150);

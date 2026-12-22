@@ -4,7 +4,7 @@
   min-height: 100%; display: flex; flex-direction: column; font-family: var(--body); color: var(--ink);
   background: var(--bg, #14151f); font-size: 15px; line-height: 1.5; position: relative; }
 .rd * { box-sizing: border-box; }
-.rd button, .rd input, .rd textarea, .rd select { font: inherit; color: inherit; }
+:where(.rd) button, .rd input, .rd textarea, .rd select { font: inherit; color: inherit; } /* :where, so the shared .ui- buttons keep their own type */
 .rd .pix { font-family: var(--pixel); letter-spacing: .3px; }
 .rd .mute { color: var(--ink-dim); }
 .rd .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px; }

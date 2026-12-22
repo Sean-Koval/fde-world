@@ -54,3 +54,34 @@
   .wm-key { margin-left: 0; display: flex; margin-top: 4px; }
   .wm-chip { padding: 7px 9px; }
 }
+
+/* The window around the map: the shared night-blue frame and controls, with the place's details on paper. */
+.rd-sheet[data-name="worldmap"] .wm-pane { color: var(--ui-ink); }
+.wm-svg.zoomed .wm-label { font-size: 3px; stroke-width: 1px; }
+.wm-pane .wm-map { border: 0; border-radius: 0; margin: 3px; width: calc(100% - 6px); background: #2f6aa8; box-shadow: 0 0 0 3px var(--ui-line); }
+.wm-pane .wm-side { scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; padding: 3px; }
+.wm-pane .wm-search input { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--ui-hi); border-radius: 0; background: var(--ui-well); color: var(--ui-ink); font: 400 16px/1.4 var(--body); }
+.wm-pane .wm-search input::placeholder { color: var(--ui-faint); }
+.wm-pane .wm-info { background: var(--doc); color: var(--doc-ink); border: 0; border-radius: 3px; box-shadow: 0 2px 0 #cfc8b6; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
+.wm-pane .wm-name { font: 650 18px/1.25 var(--body); color: var(--doc-ink); } .wm-pane .wm-info .mute { color: var(--doc-dim); }
+.wm-pane .wm-dir, .wm-pane .wm-k { font: 600 12px/1.4 var(--body); letter-spacing: 0; text-transform: none; opacity: 1; color: var(--doc-accent); }
+.wm-pane .wm-info .wm-route { font-weight: 600; }
+.wm-pane .wm-sec { padding-top: 8px; border-top: 1px solid var(--doc-line); }
+.wm-pane .wm-list li { line-height: 1.45; }
+.wm-zoom { display: flex; gap: 8px; position: absolute; bottom: 10px; left: 10px; }
+.wm-zoom button, .wm-results button, .wm-selection button, .wm-pane .wm-chip { appearance: none; border: 0; border-radius: 0; cursor: pointer; min-height: 38px; padding: 6px 11px 8px; background: var(--ui-2); color: var(--ui-ink); font: 400 var(--t-sm)/1.2 var(--pixel-face); letter-spacing: .3px;
+  box-shadow: 0 -2px 0 var(--ui-line), 0 2px 0 var(--ui-line), -2px 0 0 var(--ui-line), 2px 0 0 var(--ui-line), inset 0 2px 0 var(--ui-hi), inset 0 -3px 0 #171a33; }
+.wm-zoom button { min-width: 40px; display: grid; place-items: center; }
+.wm-zoom button:disabled { color: var(--ui-faint); cursor: default; }
+.wm-pane .wm-chips { gap: 8px; padding: 2px; }
+.wm-pane .wm-chip:hover, .wm-zoom button:hover:not(:disabled), .wm-results button:hover { background: var(--ui-3); }
+.wm-pane .wm-chip.on, .wm-pane .wm-selection button { background: var(--gold); color: var(--gold-ink); box-shadow: 0 -2px 0 var(--ui-line), 0 2px 0 var(--ui-line), -2px 0 0 var(--ui-line), 2px 0 0 var(--ui-line), inset 0 2px 0 var(--gold-hi), inset 0 -3px 0 var(--gold-lo); }
+.wm-pane button:focus-visible, .wm-pane input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wm-pane .wm-results { display: grid; max-height: 200px; overflow: auto; gap: 6px; font-size: 14px; }
+.wm-results:not(:empty) { margin-top: 8px; padding: 2px; }
+.wm-results button { text-align: left; font: 500 14px/1.35 var(--body); letter-spacing: 0; }
+.wm-selection { display: grid; gap: 5px; font-size: 14px; margin-bottom: 14px; }
+.wm-selection strong { font: 650 18px/1.25 var(--body); }
+.wm-selection button { margin: 5px 2px 2px; min-height: 44px; }
+.wm-key { font-size: 12px; color: var(--ui-dim); opacity: 1; }
+@media (max-width: 760px) { .wm-pane .wm-chip, .wm-pane .wm-results button { min-height: 44px; } }

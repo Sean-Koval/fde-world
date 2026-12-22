@@ -524,7 +524,7 @@ function makeController(root) {
       }
       C.sheet = name; document.body.classList.add('rd-sheet-open');
       bind && bind($('.pane', sh));
-      if (!sh.dataset.f) { sh.dataset.f = 1; try { $('#shX', sh).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+      if (!sh.dataset.f) { sh.dataset.f = 1; try { const p = $('.pane', sh); p.tabIndex = -1; (touchUI() ? p : $('#shX', sh)).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     },
     // The window bar: the sheet's icon and name, Back when it was opened from the game menu, and Close, always top right.
     sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
