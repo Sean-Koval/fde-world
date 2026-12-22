@@ -3,7 +3,7 @@
 // the next step) scores 4; hiding it, softening it with no date or blaming someone scores 2 or less. The note counts
 // for half the exec score, and shows in the exec gap, the executive's reaction, the grader prompt and the debrief.
 import { readFileSync } from 'node:fs';
-import { badScore, badGap, badOn, badLabel } from '../../game/src/core/badnews.js';
+import { badScore, badGap, badOn, badLabel, isAccess } from '../../game/src/core/badnews.js';
 import { score, judgePrompt, saidBy } from '../../game/src/core/scoring.js';
 import { execReaction } from '../../game/src/core/reactions.js';
 import { newRound } from '../../game/src/core/round-state.js';
@@ -13,7 +13,7 @@ import { senseOf } from '../../game/src/core/sense.js';
 const all = JSON.parse(readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url)));
 const list = all.scenarios;
 let bad = 0; const fail = m => { bad++; console.log('FAIL', m); }; const check = (c, m) => { if (!c) fail(m); };
-const withBad = list.filter(badOn);
+const withBad = list.filter(s => badOn(s) && !isAccess(s)); // blocked access has its own rules: access.test.mjs
 check(withBad.length >= 2, `at least two scenarios have bad news (${withBad.length})`);
 const labs = new Set(withBad.map(s => s.flavor)); check(labs.has('anthropic') && labs.has('openai'), 'bad news in both labs');
 

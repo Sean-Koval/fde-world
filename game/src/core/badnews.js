@@ -8,8 +8,13 @@
 import { test, words, firstName } from './text.js';
 import { person } from './round-state.js';
 import { echoOf } from './scope.js';
+import { accessScore, accessGap, accessLabel } from './access.js';
 
 export const badOn = sc => !!(sc && sc.bad_news && sc.bad_news.text);
+// The same letter and note can carry a different blocker: security turned down production access (core/access.js).
+export const isAccess = sc => !!(sc && sc.bad_news && sc.bad_news.kind === 'access');
+// What the letter was about, for the letter's label and the debrief's heading ("Wade ...").
+export const badWhat = sc => isAccess(sc) ? 'said security turned down access' : 'said a date slipped';
 // A length or a date (used when the scenario gives no slip_re): "three weeks", "3 more weeks", "week 6", "by March 2", "on the 14th".
 const NUMW = '(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|a couple of|a few)';
 const DATE = new RegExp(`\\b(${NUMW}( more| extra)? (business )?(days?|weeks?|months?)|weeks? \\d+|(by|on|until|to) (mon|tue|wed|thu|fri|sat|sun)\\w*|(by|on|until|to) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\\w* \\d+|(by|on|until|to) the \\d+(st|nd|rd|th)|end of (the )?(month|quarter|week))\\b`, 'i');
@@ -30,6 +35,7 @@ const optCount = a => { const m = String(a).match(OPT) || []; return m.length; }
 // Returns null when no bad news was answered, else { score 1-4, kind, parts }.
 export function badScore(sc, ans) {
   const bn = sc && sc.bad_news; if (!bn) return null;
+  if (isAccess(sc)) return accessScore(sc, ans);
   const a = String(ans || '').trim(), n = words(a);
   if (!n) return { score: 1, kind: 'blank', parts: {} };
   // The date counts only as the case's own slip when the scenario names it (slip_re): the wrong length isn't a date.
@@ -55,6 +61,7 @@ const fromName = sc => firstName(person(sc, sc.bad_news.from).name);
 // One line for the debrief and the exec gap; '' when the note was strong.
 export function badGap(sc, r) {
   if (!r || r.score >= 3.5) return '';
+  if (isAccess(sc)) return accessGap(sc, r);
   const x = exName(sc);
   if (r.kind === 'blank' || r.kind === 'hid') return `${fromName(sc)}'s news means a date moved, and your note to ${x} didn't say so. Say it early and plainly: the new date, why, two options and what each costs, and what you need from ${x}.`;
   if (r.kind === 'echo') return `Your note passed ${fromName(sc)}'s words on to ${x}. Say what it means: the new date, two options and what each costs, and what you need decided.`;
@@ -67,4 +74,4 @@ export function badGap(sc, r) {
   if (!(p.ask && p.own)) miss.push(`what you need ${x} to decide, and by when`);
   return `Your note to ${x} was missing ${miss.join('; ')}.`;
 }
-export const badLabel = r => !r ? '' : r.score >= 3.5 ? 'You said it plainly' : r.kind === 'hid' || r.kind === 'blank' ? 'The slip went unsaid' : r.kind === 'blamed' ? 'You blamed someone' : r.kind === 'hedged' ? 'You softened it with no date' : r.kind === 'echo' ? 'You passed the words on' : r.kind === 'vague' ? 'Too vague to act on' : 'You said it, partly';
+export const badLabel = r => !r ? '' : r.access ? accessLabel(r) : r.score >= 3.5 ? 'You said it plainly' : r.kind === 'hid' || r.kind === 'blank' ? 'The slip went unsaid' : r.kind === 'blamed' ? 'You blamed someone' : r.kind === 'hedged' ? 'You softened it with no date' : r.kind === 'echo' ? 'You passed the words on' : r.kind === 'vague' ? 'Too vague to act on' : 'You said it, partly';
