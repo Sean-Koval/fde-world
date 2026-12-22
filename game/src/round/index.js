@@ -12,7 +12,7 @@ import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
-import { winBar, holdFocus, twoTap } from '../ui/ui.js';
+import { winBar, holdFocus, twoTap, glyph, icon as uiIcon } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
@@ -411,7 +411,7 @@ function makeController(root) {
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
         ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
-        ${canRoam(C) && !C.roaming ? '<button class="ib txt" id="tRoam">Walk around</button>' : ''}${C.R && C.R.scr !== 'judging' ? '<button class="ib txt" id="tOut">Step out</button>' : ''}
+        ${canRoam(C) && !C.roaming ? `<button class="ib txt" id="tRoam" aria-label="Walk around" title="Walk around">${glyph('walk')}<span>Walk around</span></button>` : ''}${C.R && C.R.scr !== 'judging' ? `<button class="ib txt" id="tOut" aria-label="Step out to the city" title="Step out">${uiIcon('exit')}<span>Step out</span></button>` : ''}
         <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
         <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
         <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${icon('icon_menu') || '='}</button>`;

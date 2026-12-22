@@ -63,7 +63,7 @@
 .rd-top .ib .badge { position: absolute; top: -5px; right: -5px; background: var(--no-d); color: #fff; font: 400 var(--t-xs)/18px var(--pixel); min-width: 18px; height: 18px; padding: 0 3px; text-align: center; box-shadow: 0 0 0 2px var(--ui-line); }
 .rd-top .ib.bounce { animation: rd-bounce .5s; }
 .rd-steps { display: flex; gap: 4px; padding: 0 12px 8px; max-width: 760px; margin: 0 auto; }
-.rd-steps .st { flex: 1; text-align: center; font: 400 var(--t-xs)/1.2 var(--pixel); color: var(--ui-faint); }
+.rd-steps .st { flex: 1; min-width: 0; text-align: center; font: 400 var(--t-xs)/1.2 var(--pixel); color: var(--ui-faint); }
 .rd-steps .st i { display: block; height: 8px; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #0006; margin-bottom: 5px; }
 .rd-steps .st.done { color: var(--ui-dim); }
 .rd-steps .st.done i { background: var(--ok-d); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 var(--ok); }
@@ -371,7 +371,7 @@ body.rd-sheet-open #round, body:has(.rd-promo) #round { z-index: 7; }
 .rd-dock[hidden] { display: none; }
 .rd-replan[hidden], .rd-steps[hidden] { display: none; }
 /* Calm look: the world's HUD keeps its sound and music buttons at the top right; leave room for them. */
-@media (max-width: 480px) { .rd-top .ib.snd { display: none; } } /* on a phone, sound is one tap away in the menu */
+@media (max-width: 480px) { .rd-top .ib.snd, .rd-top .mode { display: none; } } /* on a phone, sound is one tap away in the menu */
 /* Phones and narrow screens: show toasts at the foot of the office band, so they never cover the answer or the composer. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
   body.in-round:not(.look-calm) .rd-toast { bottom: auto; top: calc(var(--band-h, 38vh) - 56px); }
@@ -625,3 +625,7 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 @media (max-width: 520px) { .rd .fmap li { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; } .rd .fmap li:not(:last-child)::before { left: 47px; } .rd .fmap button.fw { min-height: 40px; } }
 /* a phone on its side is short: every window fills it, so none hangs off one edge */
 @media (max-height: 480px) { .rd-sheet .pane.pane.pane { width: 100%; } }
+/* every step keeps its whole name; the walk buttons are icons until there is room for their words. A window is open: news waits at its foot instead of covering its words */
+@media (min-width: 561px) { .rd-steps .st { flex: 1 1 auto; } }
+@media (min-width: 561px) and (max-width: 1399px) { .rd-top .ib.txt span { display: none; } .rd-top .ib.txt { padding: 0; justify-content: center; } }
+body.rd-sheet-open.rd-sheet-open.rd-sheet-open .rd-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); }

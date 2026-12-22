@@ -2,7 +2,7 @@
    scene frames itself around whatever the page covers, so moving between talking and walking never resizes it. */
 body.in-round:not(.look-calm) #game { inset: 0; height: auto; border-bottom: 0; }
 body.in-round.rd-talk:not(.look-calm) #game { inset: 0 !important; }
-.rd-top .ib.txt { min-width: 0; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+.rd-top .ib.txt { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px 0 8px; font: 400 12px/1.2 var(--pixel); white-space: nowrap; }
 
 /* Phones: without this, Chrome skips painting the canvas above an opaque scroller. */
 body.in-round:not(.look-calm):not(.rd-walk) #round { opacity: .999; }
@@ -48,7 +48,7 @@ body.in-round.rd-walk #hud .act.city-only.show { display: grid !important; }
   body.in-round.rd-walk #hud .tr, body.in-round.rd-look #hud .tr { display: none; }
   body.rd-walk:not(.look-calm) .rd-dock { bottom: max(16px, env(safe-area-inset-bottom)); left: 150px; right: 104px; padding: 0; } body.rd-walk:not(.look-calm) .rd-dock .row { padding: 0; justify-content: center; }
   body.rd-walk .rd-dock .btn { min-height: 40px; font-size: 12px; padding: 6px 9px; } body.rd-walk .rd-dock .btn + .btn { display: none; }
-  .rd-top .ib.txt { padding: 0 7px; font-size: 12px; }
+  .rd-top .ib.txt { padding: 0; justify-content: center; } .rd-top .ib.txt span { display: none; }
 }
 
 /* ---------- the way out of a talk ---------- */
