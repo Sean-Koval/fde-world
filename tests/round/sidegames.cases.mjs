@@ -20,8 +20,10 @@ export async function run(assert) {
     ok(firsts.size >= 2, `${s.id}: the right plan doesn't always sit in the same place`);
   }
   ok(recallCard('nope', 1) === null, 'an unknown wagon has no card');
-  // napkin: every brief has an everyday volume; the right bill is volume x 30 (a day's volume) x cents / 100
-  for (const b of BRIEFS) ok(b.napkin && b.napkin.n > 0 && ['day', 'month'].includes(b.napkin.per), `${b.id}: has a napkin volume`);
+  // napkin: every brief with a model on the line has an everyday volume; the right bill is volume x 30 (a day's volume) x cents / 100
+  for (const b of BRIEFS.filter(x => !x.rules)) ok(b.napkin && b.napkin.n > 0 && ['day', 'month'].includes(b.napkin.per), `${b.id}: has a napkin volume`);
+  const priced = BRIEFS.filter(b => b.napkin);
+  ok(BRIEFS.filter(b => b.rules).every(b => !b.napkin), 'a brief with no model has no model bill to price');
   const seen = new Set(), modes = new Set();
   for (let seed = 1; seed <= 400; seed++) {
     const c = napkinCase(seed), b = BRIEFS.find(x => x.id === c.id); seen.add(c.id);
@@ -53,6 +55,6 @@ export async function run(assert) {
   ok(modes.has('cents') && modes.has('tokens') && modes.has('latency'), 'the board gives cents-a-request, token and latency cards');
   let latN = 0; for (let seed = 1; seed <= 3000; seed++) if (napkinCase(seed).mode === 'latency') latN++;
   ok(latN > 300 && latN < 1000, `latency cards are a share, not most (${latN} of 3000)`);
-  ok(seen.size === BRIEFS.length, `the board draws on every brief over time (${seen.size} of ${BRIEFS.length})`);
+  ok(seen.size === priced.length, `the board draws on every priced brief over time (${seen.size} of ${priced.length})`);
   return n;
 }
