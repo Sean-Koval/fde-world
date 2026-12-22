@@ -2,7 +2,7 @@
 // anyone; a guardrail, a wider way of counting or a named assumption catches it. No DOM.
 import { rx, words } from '../text.js';
 
-export const guardText = (p, w) => [p.g1, p.g2, p.assume, p.how].filter(x => String(x || '').trim()).join('. ') + (w ? '' : '');
+export const guardText = (p, w) => [p.g1, p.g2, p.assume, p.how, p.outs].filter(x => String(x || '').trim()).join('. ') + (w ? '' : '');
 const PLAIN = [{ id: 'g0', who: null, t: 'I would count only the easy ones. The hard ones can wait outside the number.', caught_re: 'every|\\ball\\b|total|hard|exclu|count' }];
 export const cheatsOf = sc => (sc.steps && sc.steps.cheats) || PLAIN.map(c => ({ ...c, who: sc.cast[0].id }));
 // Who gets caught by what is on the card now. reads: ids a model says are caught.

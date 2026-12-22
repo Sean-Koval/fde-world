@@ -39,9 +39,9 @@ export function mountBoard(el, o) {
   // Where a line from one piece's middle to another's leaves the edge of the box.
   function port(p, q) { const dx = q.cx - p.cx, dy = q.cy - p.cy, s = Math.min(dx ? (NW / 2 + 3) / Math.abs(dx) : 9, dy ? (NH / 2 + 3) / Math.abs(dy) : 9); return [p.cx + dx * s, p.cy + dy * s]; }
   function geom(e) {
-    const A = box(nodeOf(b, e.a)), B = box(nodeOf(b, e.b)), back = b.edges.some(q => q.a === e.b && q.b === e.a), [x1, y1] = port(A, B), [x2, y2] = port(B, A), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const A = box(nodeOf(b, e.a)), B = box(nodeOf(b, e.b)), back = b.edges.some(q => q.a === e.b && q.b === e.a), twin = b.edges.some(q => q !== e && q.a === e.a && q.b === e.b), [x1, y1] = port(A, B), [x2, y2] = port(B, A), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, d = Math.hypot(x2 - x1, y2 - y1) || 1;
     // A line that would cross another piece bows round it.
-    const cross = b.nodes.some(n => n.id !== e.a && n.id !== e.b && near(n, x1, y1, x2, y2)), bow = cross ? Math.min(96, 40 + d * 0.16) : back ? 22 : 0, nx = -(y2 - y1) / d, ny = (x2 - x1) / d, cx = mx + nx * bow, cy = my + ny * bow;
+    const cross = b.nodes.some(n => n.id !== e.a && n.id !== e.b && near(n, x1, y1, x2, y2)), bow = (cross ? Math.min(96, 40 + d * 0.16) : back ? 22 : 0) + (twin ? (e.f ? 34 : -16) : 0), nx = -(y2 - y1) / d, ny = (x2 - x1) / d, cx = mx + nx * bow, cy = my + ny * bow;
     return { d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`, lx: mx + nx * bow / 2, ly: my + ny * bow / 2, len: d, flat: Math.abs(x2 - x1) > Math.abs(y2 - y1) * 1.5 };
   }
   const near = (n, x1, y1, x2, y2) => { for (let k = 1; k < 12; k++) { const x = x1 + (x2 - x1) * k / 12, y = y1 + (y2 - y1) * k / 12; if (x > n[X] - 4 && x < n[X] + NW + 4 && y > n[Y] - 4 && y < n[Y] + NH + 4) return true; } return false; };
@@ -59,7 +59,7 @@ export function mountBoard(el, o) {
     sel = id; if (id && nodeOf(b, id)) last = id; draw(); inspect(); if (o.onPick) o.onPick(id);
     if (focus && insp) { const f = $('[data-f="t"]', insp); if (f && !(touch() && focus !== 'force')) { try { f.focus({ preventScroll: tall }); f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* ignore */ } } }
   }
-  function finishJoin(id) { const a = join; join = null; el.classList.remove('joining'); if (id === a) { sel = a; draw(); inspect(); return; } snap(); const e = addEdge(b, a, id); if (e) { sfx('click'); change('join'); const s = nodeOf(b, e.b).k === 'sys' && !e.v; sel = s ? e.id : null; last = id; say(`Arrow to ${nodeOf(b, id).t || KINDS[nodeOf(b, id).k]}`); } else { undo.pop(); sel = a; say('That arrow can\'t go there.'); sfx('fail'); } draw(); inspect(); }
+  function finishJoin(id) { const a = join; join = null; el.classList.remove('joining'); if (id === a) { sel = a; draw(); inspect(); return; } snap(); const e = addEdge(b, a, id); if (e) { sfx('click'); change('join'); const s = nodeOf(b, e.b).k === 'sys' && !e.v; sel = s || (e.f && b.edges.some(q => q !== e && q.a === e.a && q.b === e.b)) ? e.id : null; last = id; say(`Arrow to ${nodeOf(b, id).t || KINDS[nodeOf(b, id).k]}`); } else { undo.pop(); sel = a; say('That arrow can\'t go there.'); sfx('fail'); } draw(); inspect(); }
   const seg = (name, opts, v) => `<span class="bd-seg" role="radiogroup" aria-label="${esc(name)}">${opts.map(([k, t]) => `<button type="button" role="radio" aria-checked="${v === k}" class="${v === k ? 'on' : ''}" data-seg="${name}" data-v="${k}">${esc(t)}</button>`).join('')}</span>`;
   const n0 = v => (v ? v : ''), numF = (f, t, v, ph) => `<label class="bd-num"><span>${t}</span><input data-f="${f}" data-num="1" inputmode="numeric" value="${n0(v)}" placeholder="${ph}" autocomplete="off"></label>`;
   let costOpen = false;
@@ -91,7 +91,7 @@ export function mountBoard(el, o) {
       f.onkeydown = q => { if (q.key === 'Enter' && !q.shiftKey) { q.preventDefault(); pick(null); const x = $(`[data-id="${it.id}"]`, nodesEl); if (x) x.focus(); else f.blur(); } if (q.key === 'Escape') { q.preventDefault(); q.stopPropagation(); pick(null); const x = $(`[data-id="${it.id}"]`, nodesEl); if (x) x.focus({ preventScroll: true }); } }; });
     const cd = $('.bd-cost', insp); if (cd) cd.ontoggle = () => { costOpen = cd.open; };
     $$('[data-seg]', insp).forEach(s => { s.onclick = () => { snap(); it[s.dataset.seg] = s.dataset.v; sfx('click'); change('edit'); draw(); inspect(); const again = $(`[data-seg="${s.dataset.seg}"][data-v="${s.dataset.v}"]`, insp); if (again) again.focus({ preventScroll: true }); }; });
-    $$('[data-c]', insp).forEach(c => { c.onchange = () => { snap(); it[c.dataset.c] = c.checked; sfx('click'); change('edit'); draw(); inspect(); }; });
+    $$('[data-c]', insp).forEach(c => { c.onchange = () => { snap(); it[c.dataset.c] = c.checked; if (e && c.dataset.c === 'f') { const t = b.edges.find(q => q !== e && q.a === e.a && q.b === e.b); if (t) t.f = !e.f; } sfx('click'); change('edit'); draw(); inspect(); }; });
     $$('[data-a]', insp).forEach(a => { a.onclick = () => { if (a.dataset.a === 'close') pick(null); if (a.dataset.a === 'del') remove(); if (a.dataset.a === 'join') startJoin(sel); }; });
   }
   // The empty board says how to begin; after that one line along the bottom says what can be done.
