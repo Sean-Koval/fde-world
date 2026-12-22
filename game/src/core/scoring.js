@@ -121,7 +121,7 @@ export function score(sc, R0, opts = {}) {
   /* discovery */
   const PTS = { critical: 2, trap: 2, important: 1, bonus: 0.5, misbelief: 1 }; let all = 0, got = 0;
   sc.facts.forEach(f => { all += PTS[f.kind] || 1; if (R.found.includes(f.id)) got += (PTS[f.kind] || 1) * factCredit(R, f.id); if (f.follow_up) { all += 0.5; if (R.found.includes(f.id + '+')) got += 0.5 * factCredit(R, f.id + '+'); } });
-  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
+  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free && !l.led).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
   const eff = nf ? (q / nf <= 1.5 ? 4 : q / nf <= 2.5 ? 3 : q / nf <= 4 ? 2 : 1) : 1;
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;

@@ -28,7 +28,7 @@ export const BUILD = 'fde-world-2';
 export function roundBody(sc, R) {
   const keep = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs', 'design', 'designBefore',
     'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self', 'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks', 'work'];
-  const round = { log: (R.log || []).filter(l => l.q).map(l => ({ to: l.to, q: l.q, at: l.at })) };
+  const round = { log: (R.log || []).filter(l => l.q).map(l => ({ to: l.to, q: l.q, at: l.at })), seen: (R.seen || []).map(s => ({ id: s.id, q: s.q || 0 })) };
   for (const k of keep) if (R[k] !== undefined) round[k] = R[k];
   return round;
 }

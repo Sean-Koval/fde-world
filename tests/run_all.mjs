@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
+  ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
@@ -43,6 +44,7 @@ const steps = [
   ['lessons and the guide', 'node tests/round/learn.test.mjs'],
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
+  ['company floors: every room, person and thing reachable, looking round gives nothing away', 'node tests/round/floors.test.mjs'],
   ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
   ['art density: square, even art pixels on every screen, 1x and 2x art side by side', 'node tests/world/density.test.mjs'],
@@ -73,7 +75,6 @@ const steps = [
   ['engagement steps: the board, its cases, the test set, the meeting and their scores', 'node tests/round/steps.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
-  ['walkable offices and returning to discovery', 'node tests/round/office-visit.mjs --no-build'],
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],
   ['go-live: eight weeks after a strong and a weak design, desktop and phone', 'node tests/round/golive-ui.mjs'],
@@ -102,7 +103,7 @@ const steps = [
   ['World Map: one painted map, click or tap a place for its details, every way in, each side zone\'s own small map, desktop, Windows window and phone', 'node tests/world/worldmap.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['doorways open on the drawn door, up the steps', 'node tests/world/doors.mjs --no-build'],
-  ['people walk round office furniture', 'node tests/world/officewalk.mjs --no-build'],
+  ['walking a company: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build'],
   ['never stuck walking one way: lost key releases and joystick let-go', 'node tests/world/heldkeys.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
