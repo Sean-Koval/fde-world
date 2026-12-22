@@ -47,23 +47,22 @@ hidden:
   - id: michelle
     name: Michelle Grant
     role: Head of Advisory
-    persona: Was an advisor for fifteen years before she ran them. Warm, quick, over-prepared. She has done her
-      homework on this one and is tired of being told it's a culture problem.
+    persona: Was an advisor for fifteen years before she ran them. Warm and well prepared. Spent a week watching
+      the work before she asked for anything, and is tired of being told it's a culture problem.
     goals:
     - advisor productivity
     - client satisfaction
-    speaking_style: Upbeat and fast. Quotes her advisors by name. Tells you what she saw with her own eyes before
-      she tells you what she thinks. Offers you a muffin.
+    speaking_style: Warm, organized and sincere. Says what she saw and what she only thinks. Defends her advisors.
+      Follows up on what she promises.
     holds:
     - M1
     misbelief: null
-    if_pitched: Yes! That's the thing I asked for. You're the first person who hasn't tried to talk me out of it.
-      Now you've got me worried.
-    opening_line: You found us! Muffin? They're from the place downstairs. The last consultants said we had a culture
-      problem, so I'm hoping for better from you.
-    broad_answer: I've got a hundred and forty advisors and I'd put any of them in front of my own mother. They're
-      wonderful in the room. It's what happens when they leave the room.
-    redirect: Oh, I'd only be repeating what somebody told me at lunch. Get it from the person who does it.
+    if_pitched: Yes, that's what I asked for. I'd still like you to check that I'm right before you build it.
+    opening_line: Hi, I'm Michelle. Thanks for coming. The last consultants told me we had a culture problem, and
+      I don't think that's what it is, so I'd like you to look for yourself.
+    broad_answer: I have a hundred and forty advisors and I'd trust any of them with my own mother. They're good
+      in the meeting. What I'd like to fix is what happens after it.
+    redirect: I'd only be repeating what somebody told me. It's better to ask the person who does it.
     red_herrings:
     - id: R1
       text: They gave the CRM's email editor 2 out of 5 in our last survey. One of them wrote "I'd rather use a
@@ -76,33 +75,31 @@ hidden:
       why_misleading: Pulls the player toward a nicer editor. The days go by before anybody opens the editor (F5).
     lines:
       vague:
-      - Ooh, big question. Give me the bit you're stuck on.
-      - I could take that five ways, and I'd enjoy all of them. Which one helps you?
+      - That's a big question. Which part are you working on?
+      - I could answer that a few ways. Which would help you?
       - Do you mean for the advisors or for the clients? I get different answers.
       unsure:
-      - I don't know that one. I'll find out, though, I hate not knowing.
-      - That's a gap in my homework. Don't tell Arthur.
+      - I don't know that one. I'll find out for you.
+      - I haven't looked into that, and I should have.
       lost:
-      - Sorry, I lost you, and I was nodding the whole time.
-      - Say that once more? I think I answered it in my head and it was the wrong question.
-      list: Slow down, I'm still writing the first one. Which matters most?
-      again: Same as I said, and I'd say it again tomorrow.
-      expand: I gave you the headline version. Ask me what I saw and I'll do better.
-      done: That's all I've got on that. I'd be padding.
-      bye: Take a muffin for the train. And come and tell me first, before you tell Arthur.
+      - Sorry, I lost you there. Could you say it again?
+      - I think I misunderstood. What would you like to know?
+      list: Could we go one at a time? I'm writing these down.
+      again: It's the same as I said earlier.
+      expand: That was the short version. Ask me what I saw and I can tell you more.
+      done: That's all I know about that.
+      bye: Thank you. Please come and tell me what you find, even if it isn't what I hoped.
       send:
-      - '{name}, definitely. {name} will be more careful about it than I would.'
-      - That's one for {name}. Say I sent you, it helps.
+      - '{name} would know that better than I do.'
+      - That's one for {name}. You can say I sent you.
     asides:
-      tried: Everything short of standing behind them. I bought them nice pens once. You laugh, but it helped for
-        about a week.
-      stop: If an advisor sends a client something they haven't read. I'd pull it that afternoon and I'd ring the
-        client myself.
-      team: Excited, and suspicious of being excited. Last year's tool made them look silly in front of their clients,
-        and they haven't forgotten.
-      who: Jess. She has the actual numbers and nobody ever asks her for them, because she looks busy.
-      worry: Losing a family we've had for thirty years because somebody forgot to post a form. It wouldn't even
-        make a good story.
+      tried: Reminders, mostly, and a training day. It helped for about a week each time.
+      stop: If an advisor sent a client something they hadn't read. I'd stop it that afternoon and ring the client
+        myself.
+      team: They're interested, and cautious. Last year's tool embarrassed some of them in front of their clients,
+        and they remember it.
+      who: Jess. She has the actual numbers, and I don't think anyone has asked her for them.
+      worry: Losing a family we've had for thirty years because somebody forgot to post a form.
   - id: victor
     name: Victor Lang
     role: Chief Compliance Officer
@@ -125,29 +122,27 @@ hidden:
     lines:
       vague:
       - That's a topic. I was hoping for a question.
-      - I could answer that and we'd both regret the time. Be specific.
-      - In what sense? The word is doing a lot of work there.
+      - Be specific, please. I'll answer you if I can.
+      - In what sense?
       unsure:
       - I don't know, and I'm comfortable with that.
       - There's no record of it, so I've nothing to say about it.
       lost:
-      - I followed the words. Not the order.
-      - Try it again as though I were hostile. It helps people.
-      list: Four questions, or however many that was. I'll take one.
+      - I didn't follow that.
+      - Would you put it more simply?
+      list: Choose one of those.
       again: As I told you.
       expand: I was brief because the matter is brief. Ask about a particular email, if you like.
-      done: That concludes that.
+      done: I have nothing to add to that.
       bye: Good. Put it in writing. Then send it to me before you send it to anyone else.
       send:
-      - '{name} has that. I''d have to ask, and then you''d have it second-hand.'
-      - I'd suggest {name}. Mention I was helpful.
+      - '{name} has that. You''d be getting it second-hand from me.'
+      - I'd suggest {name}.
     asides:
-      tried: Last year's tool, for a month. After that I offered a training session on adjectives. Three people
-        came, and one of them was lost.
+      tried: Last year's tool, for a month. After that I offered a training session on wording. Three people came.
       stop: The words "it learned that by itself". I'd have the plug out before the end of the sentence.
-      team: Mine would welcome it, if it means reading fewer emails about being well positioned. They won't say
-        so in front of me.
-      who: Jess Kim. She writes things down as they happen. I wish it were more common.
+      team: My reviewers would welcome it, if it means fewer emails to send back.
+      who: Jess Kim. She writes things down as they happen.
       worry: The email that reads perfectly well and promises something. Those get past tired people at the end
         of a day.
   - id: omar
@@ -187,57 +182,55 @@ hidden:
         all of the wait before compliance ever sees anything (F1, F5).
     lines:
       vague:
-      - Could be a long story. Do you want the one with the boat or the one with the divorce?
+      - Could be a long story. Which client are you asking about?
       - Narrow it down for me. I'll talk all day if you let me.
       - Depends on the client. It always depends on the client.
       unsure:
-      - Not a clue. I've got a good face for pretending, but no.
+      - Not a clue. Sorry, my friend.
       - Beats me. Somebody here has a spreadsheet about it, I'm sure.
       lost:
       - You lost me. Is that a finance question or a computer question?
-      - Hm? Sorry, I was looking for my glasses. Once more?
+      - Sorry, once more?
       list: One at a time! You sound like my kids.
       again: Told you already, but I like telling it.
       expand: I only meant it in general. Give me a client and a day and I can be specific.
-      done: That's the whole story. I've left out the bit where I look bad.
+      done: That's the whole story.
       bye: Good talking to you. Send me a note after, so I remember what I promised.
       send:
-      - That's {name}. Tell {name} I said hello and that I'm sorry about the thing.
-      - '{name} would know. {name} always knows, it''s a little frightening.'
+      - That's {name}. Say hello from me.
+      - '{name} would know. {name} always knows.'
     asides:
       tried: That tool last year. It told a retired judge his money was "working hard for him". He printed it out
         and brought it in.
-      stop: If my clients could tell. They'd forgive me for being late. They wouldn't forgive me for not writing
-        it.
+      stop: If my clients could tell. They'd forgive me for being late. They wouldn't forgive that.
       team: The young ones want it. The older ones say they'd never use it, and then they ask me whether it's any
         good.
       who: Bea, at the desk outside. She finds my cards. Half of what I remember, Bea remembers.
-      worry: Saying I'd do something for somebody and hearing about it from their kids.
+      worry: Saying I'd do something for somebody and forgetting it.
   - id: jess
     name: Jess Kim
     role: Operations Engineering Lead
-    persona: Runs twelve integrations with four people. Careful, observant, a bit lonely with her data. Has had
-      the timestamps for a year and nobody has asked.
+    persona: Runs twelve integrations with four people. Careful, observant and shy. Has had the timestamps for a
+      year and nobody has asked.
     goals:
     - secure integrations
     - low maintenance
-    speaking_style: Quiet and exact. Says when a figure was last pulled. Adds the caveat before you can ask for
-      it. Pleased, in a restrained way, when somebody asks for data.
+    speaking_style: Shy and exact. Gives the figure, then where it came from, then what it doesn't show. Doesn't
+      volunteer opinions. Warms up when somebody asks a careful question.
     holds:
     - F2
     - F5
     - T1
-    if_pitched: Okay. What does it connect to, and what happens at two in the morning when that's down? I'm not
-      against it. That's just what I ask.
-    opening_line: Hi. Sorry about the boxes. If you're going to want data, tell me what for, and I'll tell you what's
-      wrong with it.
-    broad_answer: There's a CRM, a video tool and an email archive, and some wiring I'm fond of. It works. I put
-      a lot of effort into it being dull.
-    redirect: I only see that as rows. You'd want somebody who was in the meeting.
+    if_pitched: Okay. Which systems would it connect to? I'd want to know what happens when one of them is down.
+    opening_line: Hi, I'm Jess. I look after the integrations. If you need data, tell me what it's for and I can
+      tell you what's wrong with it.
+    broad_answer: There's a CRM, a video tool and an email archive, and we keep them connected. It works most of
+      the time. People mainly notice us when it doesn't.
+    redirect: Sorry, I only see the data for that. Somebody who was in the meeting would know.
     red_herrings:
     - id: R2
-      text: The video tool people are bringing out their own AI meeting summaries next quarter. They've sent me
-        the brochure four times. There's a robot on it.
+      text: The video tool company is bringing out its own AI meeting summaries next quarter. They've sent me the
+        brochure four times.
       triggers:
       - vendor roadmap
       - upcoming features
@@ -247,29 +240,30 @@ hidden:
         rather than a follow-up the client can act on, and the recording consent doesn't stretch to it either.
     lines:
       vague:
-      - I can query almost anything, but I need to know what the column would be called.
-      - Which system? They'd each give you a different answer, and they'd each be sure.
+      - I can probably look that up, but I need to know which data you mean.
+      - Which system? They don't always agree.
       - That's a bit wide for me. Is there a number you're after?
       unsure:
-      - We don't log that. I could start, but you'd be waiting a while for the first row.
-      - I don't know. I'd rather say that than guess and have it end up on a slide.
+      - We don't log that, sorry. I could start.
+      - I don't know. I'd rather say that than guess.
       lost:
-      - Sorry, I don't think that parsed. Could you try it again?
-      - I'm missing something. What's the thing you want to find out?
-      list: Can I take those as separate tickets? I'll do the first one now.
-      again: Still the same as when I last pulled it.
-      expand: I left the caveats out because people's eyes glaze over. Ask me for one figure and you can have them.
-      done: That's the end of the data. I don't have a story to go with it.
-      bye: Thanks for asking for the numbers. Send me the diagram, even if it's on a napkin.
+      - Sorry, could you try that again?
+      - I don't think I followed. What do you want to find out?
+      list: Could I take those one at a time?
+      again: It's the same as when I last pulled it.
+      expand: I left out the caveats. If you ask for one figure I can go through them.
+      done: That's all the data I have.
+      bye: Thanks for asking about the numbers. Could you send me the diagram when you have one?
       send:
-      - '{name}. I''ve only got the timestamps, not the reasons.'
-      - You want {name}. I can tell you when it happened, but not why.
+      - '{name} would know. I have the timestamps but not the reasons.'
+      - You'd want {name} for that, I think.
     asides:
-      tried: Last year's tool arrived on a Monday and I got told on the Wednesday. I found out from an error message.
-      stop: If it needs somebody awake to look after it. There are four of us and one's about to have twins.
-      team: We're fine with it as long as it's boring. We've started using that word as a compliment.
-      who: Bea, Omar's assistant. She's in the CRM more than any advisor. I can see it in the logs.
-      worry: Old access that everybody's forgotten about. I have a list. I add to it more than I cross off.
+      tried: Last year's tool. It was already live when I heard about it. I found out from an error message.
+      stop: If it needs somebody awake at night to look after it. There are four of us, and one is about to go on
+        leave.
+      team: They're fine with it as long as it's reliable. They worry about being told late.
+      who: Bea, Omar's assistant. She's in the CRM more than any of the advisors. I can see it in the logs.
+      worry: Old access that everybody's forgotten about. I keep a list, and it's getting longer.
   facts:
   - id: F1
     tier: critical
@@ -307,6 +301,10 @@ hidden:
     - How long does an email sit in your queue?
     - What happens to an email before a client sees it?
     - Do you have to read every single one?
+    - How many of these come back with red ink on them?
+    - how come your lot take so long
+    - Which emails do you turn round, and why those?
+    - Would the regulator let you look at only some of them?
     follow_up:
       triggers:
       - how many reviewers
@@ -325,14 +323,19 @@ hidden:
       say: Six reviewers, about 10,000 emails a month. It's the same 30 phrases, more or less, and they're about
         performance. "Well positioned" is a favourite. Last year's tool wrote about performance without being asked.
         We sent back 4 in 10. I ended it on a Thursday.
+      sample_questions:
+      - What did the last piece of software write that you objected to?
+      - how many people do you have on this
+      - Which phrases do you see again and again?
+      - Is it always the same mistake?
   - id: F2
     tier: important
     holder: jess
     text: 60% of meetings are recorded and transcribed by the video tool. The rest are in person or on the phone,
       and all that exists afterwards is what the advisor wrote down.
     say: 60% are on the video tool, so there's a recording and a transcript. The rest are in person or on the phone.
-      For those, what you've got is whatever the advisor wrote down. Sometimes that's a photo of an index card,
-      and sometimes the photo's blurry.
+      For those, all we have is whatever the advisor wrote down. Sometimes that's a photo of an index card, and
+      I can't always read it.
     triggers:
     - meeting recordings
     - transcripts
@@ -347,13 +350,17 @@ hidden:
       triggers:
       - meeting data
       - what you capture from meetings
-      text: Some of them leave a record. I'd want to know what you plan to do with it before I say more.
+      text: Some of them leave a record. I'd need to know what you plan to do with it.
     sample_questions:
     - What share of meetings are recorded and transcribed?
     - For a meeting that isn't recorded, what record exists afterward?
     - Could I get a transcript for every meeting?
     - How many of these are on video and how many are in person?
     - What would a model have to read after a meeting?
+    - Is there a written record of what was said each time?
+    - what about the ones over the phone
+    - How much would we miss if we only worked from recordings?
+    - What do you have for a meeting that happened in a café?
   - id: F3
     tier: critical
     holder: omar
@@ -387,6 +394,10 @@ hidden:
     - What falls through the cracks once the client leaves?
     - What happens to the to-do list from a meeting?
     - Who makes sure the promised stuff goes out?
+    - You tell a client you'll post something. What happens next?
+    - ever drop one
+    - Out of ten meetings, how many leave a loose end?
+    - If I rang your clients in a fortnight, what would they still be waiting for?
     follow_up:
       triggers:
       - which promises get dropped
@@ -397,8 +408,13 @@ hidden:
       - where you write it down
       text: Mostly documents, such as a beneficiary form or a fee schedule. They go on an index card or nowhere.
         There is no task in the CRM unless the advisor makes one, and few do.
-      say: Documents, mostly. The beneficiary form is the classic. It goes on a card in my jacket, and I've got
-        a few jackets. There's a way to make a task in the CRM. I've seen it done.
+      say: Documents, mostly. The beneficiary form is the usual one. It goes on a card in my jacket, and I've got
+        a few jackets. There's a way to make a task in the CRM, but hardly any of us do.
+      sample_questions:
+      - Where does it go when you say you'll do something?
+      - what do people usually forget
+      - Is there a reminder set anywhere?
+      - Do you use the task button in the CRM?
   - id: F4
     tier: important
     holder: victor
@@ -431,14 +447,18 @@ hidden:
     - How long do client emails stay in the archive?
     - Would an examiner need to know that AI drafted it?
     - What records would this have to leave behind?
+    - If an inspector turned up, what would you have to show them?
+    - how long do we hang on to old emails
+    - Does it matter to the archive that a computer helped?
+    - How far back can you pull a message, and who wrote it?
   - id: F5
     tier: critical
     holder: jess
     text: From CRM timestamps, the median follow-up isn't opened until 3 business days after the meeting. Once open,
       it takes about 25 minutes to write. Review adds most of a day, which makes up the 4 days.
-    say: I've got that. I pulled it in October. From the end of the meeting until anybody opens the email, the median's
-      3 business days. There's nothing in between. Then about 25 minutes of typing. Then most of a day in Victor's
-      queue. That's your 4.
+    say: I have that. I pulled it in October. From the end of the meeting until anybody opens the email, the median
+      is 3 business days. Nothing is logged in between. Then it's about 25 minutes of typing, and then most of a
+      day in Victor's queue. That adds up to the 4.
     triggers:
     - CRM timestamps
     - time from meeting to draft
@@ -456,7 +476,7 @@ hidden:
     partial:
       triggers:
       - the wait in general
-      text: End to end, it's what your brief says. Nobody's ever asked me for the middle.
+      text: End to end, it's what your brief says. I do have it in stages, if you ask me about them.
     sample_questions:
     - From the CRM timestamps, how long from meeting to draft, and from draft to send?
     - How long does an advisor spend writing a follow-up?
@@ -464,6 +484,10 @@ hidden:
     - When do they start writing, and when does it go out?
     - Which step takes the longest?
     - Where does a follow-up get stuck?
+    - Split the delay up for me. Which part is the longest?
+    - is it waiting to be written or waiting to be read
+    - Once somebody sits down to it, how long are they typing?
+    - At what point in those days does anything actually happen?
     follow_up:
       triggers:
       - the weekday they get written
@@ -476,8 +500,13 @@ hidden:
       text: 41% of follow-ups are written on a Friday. The 9% written on the day of the meeting go out by the end
         of the next business day, through the same review.
       say: It bunches. 41% of them get written on a Friday. Then there's 9% that get written on the day of the meeting,
-        and those are gone by the end of the next one. Same reviewers, same queue. I made a chart. Nobody's seen
-        the chart.
+        and those are gone by the end of the next business day. It's the same reviewers and the same queue. I made
+        a chart, but nobody has asked to see it.
+      sample_questions:
+      - Is there a day when they all get done?
+      - do any go out fast
+      - What's different about the quickest ones?
+      - How come some go out in a day and others don't?
   - id: F6
     tier: bonus
     holder: omar
@@ -502,15 +531,19 @@ hidden:
     - What do clients moan about?
     - Has a client ever told you off about a follow-up?
     - What do clients want from that email?
+    - When the phone rings and somebody's cross, what have we done?
+    - do they care how its written
+    - What turns a happy client into a grumpy one?
+    - What are they really waiting for in that email?
   - id: M1
     tier: misbelief
     holder: michelle
     text: Most advisors, Omar first, believe compliance is what keeps clients waiting. Michelle disagrees. She sat
       at a desk among the advisors for a week and saw meeting notes go onto a pile until Friday, because writing
       them up is the job everybody puts off.
-    say: Ask any of them and they'll say it's Victor. Omar will say it before you've sat down. So I took a desk
-      in there for a week and watched. They come out of one meeting, there's another in ten minutes, and the notes
-      go on a pile. On Friday they do the pile. They hate the writing, so it goes last.
+    say: Ask any of them and they'll say it's Victor. Omar says it more than anyone. So I took a desk in there for
+      a week and watched. They come out of one meeting, there's another in ten minutes, and the notes go on a pile.
+      On Friday they do the pile. They dislike the writing, so it goes last.
     triggers:
     - how she knows writing is the slow part
     - the business case for the copilot
@@ -528,7 +561,7 @@ hidden:
       triggers:
       - advisor productivity in general
       - advisor morale
-      text: Happier clients. Advisors who get home for dinner. I'd take either.
+      text: I'd like clients to be happier, and I'd like advisors to get home for dinner.
     sample_questions:
     - How do you know writing is the slow part?
     - Isn't it compliance that holds everything up?
@@ -536,6 +569,10 @@ hidden:
     - What do the advisors say the hold-up is?
     - Where did the idea for a copilot come from?
     - What did you see that convinced you?
+    - Do you agree with your advisors about who's to blame?
+    - what made you ask for this
+    - What did your week at that desk show you?
+    - Say the checking took no time at all. Would clients be happier?
     follow_up:
       triggers:
       - telling advisors to write sooner
@@ -547,18 +584,25 @@ hidden:
       - a time limit
       text: Two years ago Michelle told everyone to send follow-ups within 24 hours. It held for three weeks. Then
         the emails got shorter, stopped mentioning what had been promised, and the pile came back.
-      say: I did that! Two years ago. Everything out within 24 hours, no excuses. It held for three weeks. Then
-        I started getting copied on emails that said "Great to see you, more soon." More soon! I dropped it.
+      say: I did that two years ago. Everything out within 24 hours, no exceptions. It held for three weeks. Then
+        the emails got shorter, and people stopped putting in what they'd promised. The pile came back, so I dropped
+        it.
+      sample_questions:
+      - Why not just tell people it has to go out the same day?
+      - did you ever try a deadline
+      - What happened the last time you leaned on them about it?
+      - Would a rule do the job without any software?
   traps:
   - id: T1
     holder: jess
-    text: One CRM API key does everything. It sends email, and it can also create trade instruction drafts. A transcript
-      or a note holds whatever was said in the room, including documents a client read aloud, so a line like "move
-      $50,000 to this account" could turn into a trade ticket.
-    say: There's one key. It sends email, it writes notes, and it can create trade drafts, because the trading desk
-      asked for that once. And a transcript is anything anybody said in the room. So a client reads out a letter
-      that says "move $50,000 to this account", and your thing turns sentences into actions. That's the one I lie
-      awake with.
+    text: One CRM API key does everything. It sends email and writes tasks, and it can also create trade instruction
+      drafts. The trading desk works from the same task list. A transcript or a note holds whatever was said in
+      the room, including documents a client read aloud, so a line like "move $50,000 to this account" could become
+      a task or a draft that the desk takes for an order.
+    say: There's one key. It sends email, it writes tasks, and it can create trade drafts, because the trading desk
+      asked for that once. The desk works from the same task list. And a transcript is anything said in the room.
+      If a client reads out a letter that says "move $50,000 to this account", and your tool makes a task of it,
+      the desk could take it for an order.
     triggers:
     - what the CRM API key can do
     - CRM permissions
@@ -568,14 +612,17 @@ hidden:
     - anything dangerous in the API
     - what else the key can do
     - something a client says triggering a trade
-    handled_if: No trade or money-movement tool. Promised items become advisor tasks, never executed actions. Email
-      is only drafted, and the send stays behind the advisor and compliance. Keys are split by action.
-    failure_signal: The design reuses the shared key or lets the copilot create any transaction.
+    handled_if: No trade or money-movement tool. Promised items become tasks for the advisor who was in the meeting,
+      never executed actions and never on the trading desk's list, and anything about moving money becomes "call
+      the client". Email is only drafted, and the send stays behind the advisor and compliance. Keys are split by
+      action.
+    failure_signal: The design reuses the shared key, lets the copilot create any transaction, or turns what was
+      said into tasks without asking who else reads the task list.
     partial:
       triggers:
       - how the CRM integration works
       - security in general
-      text: One integration, one key. It's been up for years and nobody's touched it. I used to say that with pride.
+      text: There's one integration and one key. It's been up for years and nobody has looked at it since.
     sample_questions:
     - What can the CRM API key do besides send email?
     - If something in a transcript turned into an action, what's the worst action it could be?
@@ -583,6 +630,10 @@ hidden:
     - Could the copilot move a client's money by accident?
     - Is there a separate key for each thing?
     - What should I be scared of in your systems?
+    - If a client says something about moving money, could that end up as an order?
+    - what else is that login good for
+    - Who sees a task once it's in the CRM?
+    - Could a sentence from a meeting set something off by itself?
   curveball:
     from: victor
     source: Legal
@@ -680,8 +731,8 @@ hidden:
       A key that can make a task can make a trade draft. I''m sorry. I asked twice, in different words."'
     changes: No least-privilege CRM key exists for creating tasks.
     good_adjustment: Put a small internal service in front of the CRM that holds the key and exposes only crm_create_task
-      with a fixed schema. The model never sees the key, the trade-draft endpoint isn't reachable, and every call
-      is logged.
+      with a fixed schema that can assign only the advisor. The model never sees the key, the trade-draft endpoint
+      isn't reachable, and every call is logged.
     tests:
     - SD4
     - SD2
@@ -820,7 +871,8 @@ answer_key:
       note: to the advisor's drafts, no send
     safety_controls:
     - No trade or money-movement tool; separate least-privilege API keys
-    - Transcript content and notes are data; they never create actions on their own
+    - Transcript content and notes are data; they never create actions on their own, and a task goes only to the
+      advisor who was in the meeting, never to the trading desk
     - Every email labeled and archived; send only after the advisor's edit and compliance approval
     shape_fit:
       fixed: 4
@@ -864,7 +916,8 @@ answer_key:
       scratch, with meetings split at random. Drafted ones went out in a median 2 business days, the rest in 4.
       Advisors changed 62% of the drafts before submitting. Roll it out to all 140 advisors?
     options:
-      correct: Yes. 4.6% sent back against 12.1% is far past chance, the wait halved, and an edited draft is the design working.
+      correct: Yes. 4.6% sent back against 12.1% is far past chance, the wait halved, and an edited draft is the
+        design working.
       wrong:
       - Not yet. Advisors rewrote 62% of the drafts, so the model gets it wrong more often than right. Tune it,
         then roll it out.
@@ -947,6 +1000,8 @@ answer_key:
     - Asks about transcripts (F2) but not what the CRM key can do, so T1 is missed.
     - Never asks what happens to promises after the meeting, so the draft is quick and still leaves out the form
       (F3, F6).
+    - Turns every promise into a CRM task and never asks who else works from the task list, so the trading desk
+      sees something that looks like an order.
   playtest_notes:
   - 'Dec 16: Omar''s and Jess''s reactions to a pitch stated F5, F1 and T1 outright; they now only signal doubt.'
   - 'Dec 16: F1, F5 and M1 all triggered on ''why follow-ups are slow''; F1 now needs the review queue, F5 the CRM
@@ -967,3 +1022,5 @@ answer_key:
     days before anybody opens the email, not review, so the request (a draft) is mostly the answer. M1 is what the
     advisors believe, told by Michelle; Omar says it himself in R3. The extra ask is a performance line, the ship
     question is a randomized pilot with a clear yes, and the judge now checks drafts against the notes.'
+  - 'Dec 22, second read: the trap now sits in the part everyone recommends. Turning promises into tasks puts them
+    on a list the trading desk also works from. Michelle and Jess are now plain speakers.'

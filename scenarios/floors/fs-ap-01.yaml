@@ -24,7 +24,7 @@ looks:
     source: Desk by the window on the AP floor
     says: clue
     about: F1
-    data: { head: "THIS PHONE CALLS SUPPLIERS", text: "Number comes from the file. Not from the email. Not from the email they send after that. If they say it's urgent, get a coffee first." }
+    data: { head: "THIS PHONE CALLS SUPPLIERS", text: "Number comes from the file. Not from the email. Not from the email they send after that. If they say it's urgent, get a coffee first. (Added in blue pen: and look at when the number in the file last changed.)" }
     note: One phone on the AP floor is kept for calling suppliers back, on the number in the file and never the one in the email.
   - id: red_slide
     at: priya_wall
@@ -102,14 +102,14 @@ looks:
     data: { head: "Hartnoll & Daughter, Saddle Repair", text: "One strap, mended. $35. Drawn underneath, in ballpoint: a horse, quite good. Someone at the plant uses a saddle strap on a conveyor and nobody has asked further." }
 staff:
   - { id: lorna, name: Lorna Quigg, role: Senior AP clerk, look: lorna_hour, lines: ["Sit, sit. Don't touch the blue mug.", "I taught this system half of what it knows. The other half's why I've got a stapler.", "They say autonomous a lot upstairs. I looked it up."] }
-  - { id: amadou, name: Amadou Seck, role: Senior AP clerk, lines: ["I do the supplier calls with Lorna. You can tell a fake one, they never ask how your weekend was.", "Priya brings us donuts every few weeks. She doesn't say why. We know why."] }
+  - { id: amadou, name: Amadou Seck, role: Senior AP clerk, lines: ["I do the supplier calls with Lorna. The new phone number one? I'd spoken to them that week, so I knew it was wrong. That was luck.", "Priya brings us donuts every few weeks. She doesn't say why. We know why."] }
   - { id: trish, name: Trish Olander, role: Plant 2 manager, visiting, lines: ["I approve invoices when I remember. Nobody's ever told me one was running out of time.", "Do they pile up? I get one email. I get three hundred emails."] }
   - { id: kelvin, name: Kelvin Ngo, role: IT support, lines: ["Sofia's ticket? The second email one? It's in the queue. It's a good ticket.", "I've closed forty things this week and that isn't one of them."] }
 back:
   greg: You're back. Is it a number or is it a feeling?
-  sofia: Please, come in. I've kept my notes from last time.
+  sofia: Please, come in. I have my notes from last time.
   dwayne: Oh good, you survived upstairs. What do you need?
-  priya: You locked your screen. Thank you. Go ahead.
+  priya: Hi. Has something changed, or is it a new question?
 overheard:
   - "Forty-one. Forty-one. No, that one's a real one, give it here."
   - "He says it's urgent. They always say it's urgent. Call the number in the file."

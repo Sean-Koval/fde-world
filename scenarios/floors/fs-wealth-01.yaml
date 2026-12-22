@@ -77,8 +77,8 @@ looks:
     about: T1
     data:
       head: "Things nobody remembers asking for"
-      text: "Fax gateway (still works). Badge for the old building. CRM key: sends mail, writes notes, and something for the trading desk. Ask who. Asked. Nobody."
-    note: Jess keeps a list of old access that nobody owns, and the CRM key on it can do something for the trading desk.
+      text: "Fax gateway (still works). Badge for the old building. CRM key: sends mail, writes tasks, and something for the trading desk. Task list: the desk still gets a copy of everything. Ask who set that up. Asked. Nobody."
+    note: Jess keeps a list of old access that nobody owns, and on it are a CRM key that can do something for the trading desk and a task list the desk still reads.
   - id: review_queue
     at: compliance_screen
     kind: screen
@@ -135,10 +135,10 @@ staff:
   - { id: anselm, name: Anselm Okoye, role: Compliance reviewer, lines: ["We're usually clear by five. Nobody believes that, so I've stopped saying it.", "If I never read 'well positioned' again it'll be too soon."] }
   - { id: gloria, name: Gloria Pruitt, role: Reception, lines: ["Michelle's been sitting in with the advisors. She brings her own chair.", "The fire's not real. Mr. Pellham asked me to stop telling people."] }
 back:
-  michelle: You're back! I saved you the lemon one. Well?
+  michelle: Hi, welcome back. What did you find?
   victor: Again. I take it something I said turned out to be true.
   omar: Ah, my favorite question machine. Sit, sit.
-  jess: Hi. I re-ran that figure, in case you came back. It held.
+  jess: Hi. I checked that figure again after you left. It's still right.
 overheard:
   - "I'll send you that. I will. I'm writing it on my hand."
   - "Can a portfolio be 'cheerful'?"

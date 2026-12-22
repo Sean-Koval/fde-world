@@ -25,7 +25,8 @@ against 63%).
 
 ## The five questions
 
-1. **Noticed in 90 days?** Yes, but not in the lost-credit number, which universities only settle in the fall. In 90 days
+1. **Noticed in 90 days?** Yes, but not in the lost-credit number. Universities settle it in the fall, and the students leaving this
+   fall took their classes on old plans, so the target is set for the group after them. In 90 days
    she sees the wait fall (40% of appointment time goes away) and a count of corrected plans.
 2. **Simpler version?** Yes, and the key says so. Retiring the PDF guides and building the next-term list from the degree
    audit need no model and do most of the good. The model is left with the transfer lookups that no database covers.
@@ -47,6 +48,13 @@ against 63%).
   true fact that 4 of 500 has an upper bound of 2.04%.
 - The executive answer no longer promises the trustees a lower number in May. It can't exist by then.
 - Judge kappa was 0.50, which its own counts don't give. 160 lines, 30 fails, 10 passed and 81% agreement make it 0.45.
+- **Second read, the strongest objection:** "The state database covers 70% of transfers and retiring the PDFs is free. Why an agent?"
+  It nearly wins. The answer is in the shape note: the database settles most lines, not most checks, because one class from
+  elsewhere starts the digging. If the shadow weeks show that code settles most checks whole, leave the agent out.
+- **Second read, the trap.** It was one more key that can write. Now the account is read-only and Hollis says so. The harm came from
+  words: a screenshot of the chatbot got a student a seat. A player who only asks about permissions hears "read-only" and has to
+  listen to the rest of the answer.
+- **Second read, voices.** Ines is hurried and worried, Hollis is literal. Lorraine and Szabo keep their manner with fewer jokes.
 - Szabo is a little wrong about the August guide review, and a clipboard in his corridor shows it.
 - All four contacts rewritten with their own words, asides, and five or six ways to ask for each fact.
 

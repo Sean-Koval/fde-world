@@ -108,13 +108,13 @@ looks:
         - { t: "10:19", do: "She queues it for the doctor and takes the next one.", say: "That goes in tonight's pile. The doctor's, I mean. Mine's this one." }
     note: One routine refill took Tova about ten minutes with a phone call in the middle, and then went into the pile the doctors sign in the evening.
 staff:
-  - { id: tova, name: Tova Brandt, role: Triage nurse, look: triage_hour, lines: ["Pull up the stool. Not that one, that one's for blood draws.", "I like the messages, mostly. People say things they'd never say to your face.", "If I get to the end of the list before six I assume it's broken."] }
+  - { id: tova, name: Tova Brandt, role: Triage nurse, look: triage_hour, lines: ["Pull up the stool. Not that one, that one's for blood draws.", "I like the messages, mostly. People say things they'd never say to your face.", "We had an alert on the word 'pain' one year. It went off all day, so we stopped looking at it."] }
   - { id: desmond, name: Desmond Achterberg, role: Front desk, lines: ["I tell everybody to use the message box. It's the only button I can find.", "The kiosk froze in October. We still say good morning to it."] }
-  - { id: marisol, name: Marisol Quint, role: Medical assistant, lines: ["You want to know about refills? Ask me what's in my dreams.", "Grace counted them with stickers. We ran out of the green ones."] }
+  - { id: marisol, name: Marisol Quint, role: Medical assistant, lines: ["You want to know about refills? I could do the form with my eyes shut.", "Grace counted them with stickers. We ran out of the green ones."] }
   - { id: halloran, name: Dr. Iris Halloran, role: Family doctor, lines: ["I sign at six, all of them, with a yogurt. It's the calmest part of my day.", "Nobody's told me people were waiting on that. How long are they waiting?"] }
   - { id: walt, name: Walt Pruitt, role: Patient, waiting, lines: ["I'm early. I'm always early, it's them that's late.", "I sent them a message Monday. Then I figured I'd come and be the message."] }
 back:
-  grace: You found me. I've got as long as this coffee lasts.
+  grace: Hi again. I have a few minutes. What else do you need?
   kevin: Back already? Tell me it's a number.
 overheard:
   - "No, honey, we got it. It's in the pile. No, it's a good pile."

@@ -132,12 +132,12 @@ staff:
   - { id: joss, name: Joss Whitlow, role: Front desk, lines: ["Take a number. It's a real number, I promise.", "Most of them only want to know what to sign up for. I tell them to look at their audit. They look at me instead."] }
   - { id: adaeze, name: Adaeze Nwosu, role: Financial aid counselor, lines: ["Pottery is lovely. Pottery is not in the welding program, and guess what aid thinks of that.", "They find out from me. I hate being how they find out."] }
   - { id: perrin, name: Perrin Cole, role: Student worker and transfer hopeful, lines: ["I work here and I still don't know which of my classes count.", "I've got two plans. One's from an app somebody made. It's prettier."] }
-  - { id: rufus, name: Rufus Teague, role: Accounting program lead, lines: ["I sign the guide review every August. I seem to be the only one who's scared of Bernard.", "Mine's right. I couldn't tell you about the others."] }
+  - { id: rufus, name: Rufus Teague, role: Accounting program lead, lines: ["I sign the guide review every August. I've noticed not everybody does.", "Mine's right. I couldn't tell you about the others."] }
 back:
   lorraine: You came back! Sit, sit. Did you find something, or did you find somebody crying?
-  ines: Okay, quick, she's parking. What?
+  ines: Hi again. I have a few minutes before the next one.
   szabo: You have returned. I trust there is a question.
-  hollis: Still up. Ask.
+  hollis: Hello again. Which system is it this time?
 overheard:
   - "Number forty-four? Forty-four? They've gone to work."
   - "It transferred. It just didn't count. No, I know. I know."

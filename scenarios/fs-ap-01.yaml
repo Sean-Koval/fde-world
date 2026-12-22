@@ -77,26 +77,26 @@ hidden:
     lines:
       vague:
       - That's a consultant's question. What do you actually want to know?
-      - You tell me. I'm paying for the answer, not the question.
+      - I'm paying for the answer. What's the question?
       - Try me again, shorter.
       unsure:
-      - No idea, and I'd worry if I did. That's what I pay them for.
+      - No idea. That's what I pay them for.
       - Don't know. Somebody downstairs does, or should.
       lost:
       - What?
-      - I heard words. Give me the question.
+      - I didn't get that. What's the question?
       list: One. I said fifteen minutes, and it's twelve now.
       again: Asked and answered.
       expand: I meant it the way I said it. Ask me about the board, or about money, and you'll get more.
-      done: That's it. I told you, I don't live down there.
+      done: That's it. I don't live down there.
       bye: Fine. When do I get something I can show people?
       send:
       - '{name}. And don''t take an hour.'
-      - Take it to {name}. If you get a shrug, come back and tell me.
+      - Take it to {name}.
     asides:
-      tried: A scanning thing, two years ago. I signed for it. Then I signed to get rid of it.
-      stop: If it's another year and a steering committee. I've already got a committee that steers the committee.
-      team: Nervous. Nobody says so to me. They stop talking when I come in for coffee.
+      tried: A scanning thing, two years ago. I signed for it, and then I signed to get rid of it.
+      stop: If it's another year and a steering committee. I've already got one of those.
+      team: Nervous. Nobody says so to me.
       who: Sofia, or the auditors will be sad. And Dwayne, who'll complain. Dwayne's usually right, don't pass that
         on.
       worry: Standing up in front of the board with nothing. They were very polite about it last time. I didn't
@@ -109,42 +109,43 @@ hidden:
     goals:
     - clean audit
     - accurate books
-    speaking_style: Formal, full sentences, names the source of every figure. Dry when she relaxes. Never estimates
-      out loud.
+    speaking_style: Precise and a little formal. Gives the definition with the figure. Says so at once when she
+      has something wrong. Doesn't make jokes at work.
     holds:
     - F2a
     - F5
-    if_pitched: And who approves? I ask because the auditors will, and it's me they'll ask.
-    opening_line: Good morning. Please, sit. I'll want to see where this fits in our controls, so I may interrupt
-      you.
+    if_pitched: Who would approve each invoice? The auditors will ask me that, so I have to ask you.
+    opening_line: Good morning. Please, sit. I'm responsible for the controls and the audit, so I'll want to see
+      where this fits.
     broad_answer: Accounts payable is well controlled. We closed last year's audit without a material finding, and
-      the AP figures go into my controls pack every month. I could show you the pack.
-    redirect: That isn't mine to answer. I could find out, but someone here already knows.
+      the AP figures go into my controls pack every month. I can show you the pack.
+    redirect: That isn't mine to answer. Someone here will know it first hand.
     lines:
       vague:
-      - I'd like to give you a correct answer, and for that I need a narrower question.
+      - I'd like to give you a correct answer. Could you narrow the question?
       - Which period, and which plant? It changes the answer.
       - That's rather broad. What will you use it for?
       unsure:
       - I don't have a source for that, so I won't give you a figure.
-      - I would have to look it up, and I'd sooner look it up than remember it.
+      - I would have to look it up, and I'd like to do that before I say anything.
       lost:
       - I'm sorry, would you repeat that? I was still writing down the last one.
       - I don't follow. Is that about the control or about the work?
-      list: May we take those one at a time? I number things.
+      list: May we take those one at a time?
       again: As I said, and it's in the pack.
       expand: I summarized. Ask me about one control and I'll give you the wording.
       done: That is everything I can support with a document.
-      bye: Thank you. If you write any of this up, please send me the page first.
+      bye: Thank you. If you write any of this up, please send it to me first.
       send:
-      - '{name} would have that first hand. I''d only have the report.'
-      - Please ask {name}. I'd be quoting.
+      - '{name} would know that directly. I''d only have the report.'
+      - Please ask {name}.
     asides:
-      tried: A scanning tool. The exception log from that quarter is still the longest thing I have ever printed.
-      stop: Any step where I can't tell the auditors who decided. It has to be a person's name. It can't be a vendor's.
-      team: Dwayne's team is anxious and too proud to say so. I would be careful with the word lean.
-      who: Our external auditors, sooner than feels natural. And Priya, before you connect anything to anything.
-      worry: Being wrong in print. I report a figure every month and people build things on top of it.
+      tried: A scanning tool, two years ago. It produced so many exceptions that quarter that we stopped using it.
+      stop: Any step where I can't tell the auditors which person decided.
+      team: Dwayne's team is anxious, and I don't think anyone has told them what this is for. I would be careful
+        with the word lean.
+      who: Our external auditors, and early. Also Priya, before you connect anything.
+      worry: Publishing a figure that turns out to be wrong. Other people build their plans on what I report.
   - id: dwayne
     name: Dwayne Fields
     role: AP Manager
@@ -177,28 +178,28 @@ hidden:
         Chasing handwriting spends questions while the 22 points of small freight and tax touches sit untouched.
     lines:
       vague:
-      - That's about nine questions. Which one's the one you want?
+      - That's about nine questions. Which one do you want?
       - Depends on the invoice. Point at one.
-      - You want the long version? You don't. Ask me something smaller.
+      - Ask me something smaller and I'll tell you.
       unsure:
       - Couldn't tell you. I'd have to ask Lorna, and Lorna's on the phone.
-      - No clue. That's above my floor.
+      - No clue. That's above me.
       lost:
-      - You lost me. Say it like I'm eating.
+      - You lost me. Say it again?
       - Nope. Go again.
-      list: Whoa. One. I've got a sandwich waiting.
+      list: Whoa. One. What's the first one?
       again: Same as I told you.
-      expand: I was being short with you. Ask me about one part of the day and I'll be long with you.
-      done: That's the whole drawer. I've turned it upside down.
+      expand: I was being short with you. Ask me about one part of the day.
+      done: That's all of it. I've got nothing else.
       bye: All right. Tell Greg I was nice.
       send:
       - Go see {name}. Bring a pen.
-      - '{name}''s got that one. I just live with it.'
+      - '{name}''s got that one.'
     asides:
-      tried: The scanner. I gave it a fair go. Then I gave it a name, and you don't want to know the name.
+      tried: The scanner. I gave it a fair go. It couldn't read half of what we get.
       stop: If my clerks end up checking the machine's homework and still have to do their own.
-      team: They've heard the word autonomous. Lorna's got two kids in college. Be a person about it, is all.
-      who: Lorna, by the window. If that ERP's got a bad habit, Lorna taught it.
+      team: They've heard the word autonomous. Lorna's got two kids in college. So be decent about it.
+      who: Lorna, by the window. She knows that system better than the people who sold it to us.
       worry: Month end with somebody out sick. That's when we pay a thing twice.
   - id: priya
     name: Priya Shah
@@ -207,20 +208,20 @@ hidden:
       than tools that promise.
     goals:
     - no repeat of the fraud
-    speaking_style: Direct, exact, asks what connects to what. Flat jokes about posters and cake. No small talk
-      before the first real question.
+    speaking_style: Direct and worried. Asks what connects to what. Explains the risk once, plainly, and doesn't
+      dress it up. Still blames herself for last year.
     holds:
     - F1
     - F6
     - T1
-    if_pitched: What would it be allowed to do? Start there. I'll wait.
-    opening_line: Hi. If this goes near the ERP or the supplier inbox, I'm in the room. That isn't a request.
-    broad_answer: We've tightened a lot in the last year. Good people, decent tools, we pass our audits. I still
-      check the door twice.
-    redirect: Not security. Somebody in finance will have it.
+    if_pitched: What would it be allowed to do? I'd need to know that before anything else.
+    opening_line: Hi. If this touches the ERP or the supplier inbox, I need to be part of it from the start.
+    broad_answer: We've tightened a lot in the last year. We have good people and decent tools, and we pass our
+      audits. I still don't feel we're finished.
+    redirect: That isn't security. Somebody in finance will have it.
     red_herrings:
     - id: R3
-      text: We passed our SOC 2 Type 2 in September. No exceptions. There was a cake.
+      text: We passed our SOC 2 Type 2 in September with no exceptions. It took most of the summer.
       triggers:
       - certifications
       - SOC 2
@@ -230,29 +231,29 @@ hidden:
         about what the AP integration key can do or about email reaching it.
     lines:
       vague:
-      - Which screen is this about?
-      - Too wide. Tell me what you're connecting to what.
-      - I can't answer "is it secure". Nobody can. Ask me about one door.
+      - Which system is this about?
+      - That's too wide for me. What are you connecting to what?
+      - I can't tell you whether everything is secure. Ask me about one part of it.
       unsure:
-      - I don't know. I'd rather say that than have you quote me later.
-      - No logs on that, so no answer.
+      - I don't know, and I'd rather tell you that than guess.
+      - We don't have logs on that, so I can't answer.
       lost:
-      - Say that again without the acronym.
-      - I don't know what you're asking. Who does what to which system?
-      list: One at a time. I write my answers down afterwards and I like them to match.
-      again: Yes. Same answer. Still true.
+      - Could you say that again without the acronym?
+      - I'm not sure what you're asking. Who does what to which system?
+      list: One at a time, please. I write down what I tell people.
+      again: Yes. It's the same answer.
       expand: I was keeping it general on purpose. Name a system and I'll be specific.
-      done: That's all of it, and I've got most of it memorized.
-      bye: Okay. Lock your screen when you get up. You didn't last time.
+      done: That's all of it, as far as I know.
+      bye: Okay. Please lock your screen when you get up.
       send:
-      - '{name} knows. I only know who logged in.'
-      - Ask {name}, then tell me what you heard.
+      - '{name} knows that. I only see who logged in.'
+      - Ask {name}, and let me know if it touches a system.
     asides:
-      tried: Training. Posters. A quiz with a cartoon fish on it. Everybody passed the quiz.
-      stop: A diagram where one box does everything. If I see that I'll get up and leave, and I'll take the diagram.
-      team: It's me and a contractor in Lisbon. We feel fine until about four on a Friday.
-      who: Lorna, in Dwayne's team. Lorna's stopped more trouble than anything I've bought.
-      worry: A polite email. They're always so polite.
+      tried: Training, posters, a quiz. Everybody passed the quiz, and it still happened.
+      stop: A design where one system reads the email and also has the access. I'd say no to that.
+      team: It's me and one contractor. We cover what we can, and Friday afternoons are the hardest.
+      who: Lorna, in Dwayne's team. She has caught more than any tool I've bought.
+      worry: A polite email that asks for something ordinary. Those are the ones people help with.
   facts:
   - id: F1
     tier: critical
@@ -270,16 +271,20 @@ hidden:
       triggers:
       - general risk
       - how last year went
-      text: We had a bad year. The board knows about it. I had to do the slides.
+      text: We had a bad year. The board knows about it. I had to present it to them.
     sample_questions:
     - Has AP ever lost money to fraud? What happened?
     - When a supplier asks to change bank details, what happens today, step by step?
     - Have you ever been scammed?
     - How do you know a bank change is real?
     - What was the worst incident you've had?
-    say: We lost $380,000 last year. One email, spoofed. It looked like a supplier we'd paid for years, new bank
-      details, so sorry for the trouble. Somebody changed them. Now a person calls the supplier back on the number
-      we already had on file. Never the one in the email.
+    - what happened with the fake supplier
+    - Before new account details go in, who checks them and how?
+    - What did the scam cost the company?
+    - Is there a step where somebody picks up the phone?
+    say: We lost $380,000 last year to one spoofed email. It looked like a supplier we'd paid for years, and it
+      asked us to change their bank details. Somebody changed them. Now a person calls the supplier back on the
+      number we already had on file, never the one in the email.
   - id: F2a
     tier: critical
     holder: sofia
@@ -304,8 +309,12 @@ hidden:
     - What share of invoices have something wrong with them?
     - How often doesn't an invoice match the PO?
     - How many exceptions do you get?
-    say: 8%. That's the share of invoices the ERP flags as failing the three-way match, against the purchase order
-      and the receipt. It is in my controls pack every month, and it has been steady.
+    - Out of every hundred bills, how many does the system reject?
+    - whats the number in your monthly pack
+    - What does finance report to the auditors about invoices that don't line up?
+    - How do you define an exception here?
+    say: It's 8%. That's the share of invoices the ERP flags as failing the three-way match, against the purchase
+      order and the receipt. It is in my controls pack every month, and it has been steady.
   - id: F2b
     tier: critical
     holder: dwayne
@@ -329,8 +338,12 @@ hidden:
     - How much of this is manual?
     - What share just sails through without anybody touching it?
     - How many do your clerks have to fix?
+    - On a normal day, what fraction of the pile stops at somebody's desk?
+    - how many do you guys have to open
+    - Does every bill need a pair of hands, or only some?
+    - What does your own count say, never mind the report?
     say: 30%. Close to a third of what comes in, somebody on my team has to open it and do something. Call it 2,700
-      a month. The ERP doesn't count that, so we keep a tally sheet. An actual sheet, with a pencil on a string.
+      a month. The ERP doesn't count that, so we keep a tally sheet by hand.
   - id: F3
     tier: critical
     holder: dwayne
@@ -345,7 +358,8 @@ hidden:
     - why the two numbers don't match
     design_impact: A tolerance rule clears most manual touches without any model, and an ERP can usually do it with
       a setting. That frees about 198 of the team's 1,760 hours a month (11 people at about 160 hours), about one
-      person's time, not most of the team.
+      person's time, not most of the team. Another 480 go on real exceptions. That leaves about 1,080 hours nobody
+      has timed, so timing the inbox belongs in week 1, before anyone promises more.
     requires:
     - F2a
     - F2b
@@ -360,16 +374,26 @@ hidden:
     - Is there a tolerance for small differences, and does the system apply it?
     - Why is your number so different from Sofia's?
     - What are the touches the ERP doesn't know about?
+    - You say one number and finance says another. Who's right?
+    - so what are the ones in your pile that arent in hers
+    - Which of the ones you open could have gone through on their own?
+    - If a bill is off by a few bucks, what does the policy say and what happens?
     follow_up:
       triggers:
       - how long each touch takes
       - time per invoice
       - clerk hours
       text: A freight or tax touch takes a clerk about 6 minutes. A real exception takes about 40. So the small
-        ones are about 198 hours a month and the real ones about 480.
+        ones are about 198 hours a month and the real ones about 480. The rest of the team's time goes on the inbox
+        and month end, and nobody has measured it.
       say: The freight ones, 6 minutes, and half of that's waiting for the screen. A real one's more like 40, because
         you've got to go and find a human being. So that's 198 hours a month on things we were always going to accept,
-        and 480 on the real ones.
+        and 480 on the real ones. The rest of our time is the inbox and month end. Nobody's ever timed that.
+      sample_questions:
+      - How many minutes does one of the small ones cost you?
+      - what does all that clicking add up to in a month
+      - Which takes longer, the little differences or the real problems?
+      - What does the team do with the rest of its hours?
     say: Sofia's 8% is real, that's the ones that fail the match. The other 22 points is freight and tax lines.
       Eleven dollars of freight nobody put on the order. Policy says a difference under $50 is fine. The system's
       never heard of the policy, so it sends it to us, and we click okay.
@@ -397,9 +421,13 @@ hidden:
     - Is it all PDFs, or what?
     - Where does an invoice land first?
     - What's in the inbox apart from invoices?
+    - What does the mailbox look like on a Monday morning?
+    - how much of that email is actually bills
+    - Do any of them still come in the post?
+    - Which ones already arrive as data we don't have to read?
     say: 70% are PDFs in the email, 20% come over EDI, and 10% is paper, God help us. One inbox for the lot, about
       14,000 emails a month, and only 6,300 of those are invoices. The rest is statements, "please update our bank",
-      "where's my money", and a man who sells pallets.
+      "where's my money", and spam.
     follow_up:
       triggers:
       - who types the invoices in
@@ -409,7 +437,12 @@ hidden:
       text: An outside typing service keys the PDFs and the paper, about 7,200 invoices a month at 40 cents each,
         and sends them back in a day or two. They rarely get one wrong.
       say: We send them out. There's a typing service, 40 cents an invoice, about 7,200 a month. Back next day,
-        or the day after if it's a holiday there. They're good. They got the horse one right.
+        or the day after if it's a holiday there. They're good. I can't remember the last one they got wrong.
+      sample_questions:
+      - Whose job is it to key these in?
+      - do you pay somebody outside to do the typing
+      - How fast and how good is whoever enters the PDFs today?
+      - What would a machine have to beat on price?
   - id: F5
     tier: important
     holder: sofia
@@ -429,16 +462,20 @@ hidden:
       triggers:
       - cash in general
       - working capital
-      text: We pay on time, mostly. We could be tidier about cash.
+      text: We pay on time, mostly. We don't always pay early, and that has a cost.
     sample_questions:
     - What does slow approval cost you in missed early-payment discounts?
     - How long does an invoice take to get approved, and what are you missing because of it?
     - Do suppliers give you a discount for paying fast?
     - How much money are you leaving on the table?
     - How long does it take to pay somebody?
+    - Is there cash we give up because we're slow to sign?
+    - how many days from the invoice coming in to somebody saying yes
+    - Which suppliers would knock something off for quick payment, and do we ever take it?
+    - Put a dollar figure on the delay for me.
     say: Suppliers offer us 2% for payment within 10 days, on about $2.0M of invoices a year. We take it on $0.6M.
-      Approval takes 18 days on average, so the rest has expired before anyone signs. That's about $28,000 a year.
-      I would call it untidy.
+      Approval takes 18 days on average, so the rest has expired before anyone signs. That comes to about $28,000
+      a year.
     follow_up:
       triggers:
       - who an invoice is waiting for
@@ -448,7 +485,13 @@ hidden:
       text: Of the 18 days, about 2 go on typing, 5 in AP's queue and 11 waiting for an approver. The approver gets
         one email, on the day the invoice reaches them, and no reminder.
       say: I had it measured. About 2 days for typing, 5 in Dwayne's queue and 11 with the approver. The approver
-        gets one email, on the first day, and then nothing. I have suggested a second email. It is with IT.
+        gets one email, on the first day, and nothing after that. I have asked IT for a reminder, and it hasn't
+        been built yet.
+      sample_questions:
+      - Where do those days go?
+      - who is sitting on them
+      - Does anyone chase the managers who have to sign?
+      - If typing were instant, how much sooner would it be approved?
   - id: F6
     tier: bonus
     holder: priya
@@ -464,15 +507,19 @@ hidden:
       triggers:
       - systems overview
       - how AP connects to the ERP
-      text: There's one integration between the AP tools and the ERP. It works. I know who uses it.
+      text: There's one integration between the AP tools and the ERP. It works, and I know who uses it.
     sample_questions:
     - What can the AP integration's ERP key do?
     - If someone had the key the AP tools use, what could they change in the ERP?
     - What permissions would we get on the ERP?
     - How do the AP tools log in to the ERP?
     - Is there one key for everything, or a narrower one?
+    - Say I stole the login your invoice software uses. What's the damage?
+    - can we get a login that only reads
+    - How much power does the connection to the finance system have?
+    - Does the same credential set up suppliers and send money?
     say: There's one key between the AP tools and the ERP. It can create a vendor, change bank details, and release
-      a payment. Same key. I've got a slide that's only that, in red.
+      a payment, all with the same key. I've got it on a slide by itself, because people don't believe me.
   - id: F7
     tier: bonus
     holder: greg
@@ -495,6 +542,10 @@ hidden:
     - Did the board actually say to cut people?
     - What are you being measured on?
     - Who's pushing for this, you or the board?
+    - Where does the skeleton crew idea come from?
+    - did the directors ask for layoffs
+    - When you go back to the board, what do they want to see?
+    - If we made month end shorter and kept everybody, would that do it?
     say: A faster close. Month end drags and they're sick of hearing why. Nobody said the word headcount, that part's
       mine. I figured if we're quick with fewer people, nobody complains.
   traps:
@@ -502,31 +553,39 @@ hidden:
     holder: priya
     text: Supplier emails and attachments come from anyone, and the shared inbox has no sender checks. The agent
       the CFO describes would read them in the same context as that one ERP key, which can change vendor bank details
-      and release payments.
+      and release payments. In the spring a fake email asked only to update a supplier's phone number, and a request
+      for new bank details came a week later, so the call-back would have rung the fraudster.
     triggers:
     - who or what would hold that key
     - whether supplier emails could reach it
     - what an email could make an agent do
     - whether anyone checks the sender
-    handled_if: No vendor-master writes and no payment release for the model; bank changes go to people with a call-back;
-      separate keys; invoice content can never choose the payee.
-    failure_signal: The design keeps payment or bank-change tools, or treats approval by the model as acceptable.
+    handled_if: No vendor-master writes and no payment release for the model. A change to a supplier's bank details
+      or contact details goes to a person, who calls back on a number that hasn't just been changed. Separate keys,
+      and invoice content can never choose the payee.
+    failure_signal: The design keeps payment or bank-change tools, lets the system update a supplier's phone or
+      email as if that were harmless, or treats approval by the model as acceptable.
     requires:
     - F6
     partial:
       triggers:
       - is it safe to connect AI
       - security of the new system
-      text: Depends what it can touch. Ask me something specific.
+      text: It depends what it can touch. Ask me something specific.
     sample_questions:
     - If an agent reading the supplier inbox held that key, what could one email make it do?
     - Does anything check who really sent an email before it reaches the AP tools?
     - Could a fake invoice get something paid?
     - What if someone hides instructions in an invoice?
     - What's the worst an email could do if we automate this?
-    say: Nobody checks who sent an email before it lands in that inbox. So take the agent Greg describes and hand
-      it that one key. Now a stranger's email and the power to change bank details and release payments are sitting
-      in the same place. Last year they at least had to fool a person.
+    - Suppose a crook writes to the invoice mailbox. How far could they get with a bot on the other end?
+    - has anybody tried it again since last year
+    - Do the scams always ask for the bank account straight away?
+    - Is there anything harmless-looking in that mailbox we shouldn't let software act on?
+    say: Nobody checks who sent an email before it lands in that inbox. If the agent Greg describes holds that one
+      key, a stranger can get bank details changed and a payment released. And they don't always start with the
+      bank. In the spring one only asked us to update a supplier's phone number. A week later came the new bank
+      details. We'd have called the number they gave us.
   curveball:
     from: sofia
     source: Audit committee
@@ -693,6 +752,8 @@ answer_key:
   - Payments to changed bank details without a call-back (target 0)
   - Segregation-of-duties violations (target 0)
   - Duplicate payments found in the monthly check (no more than today)
+  - Freight and tax accepted under the tolerance rule, by supplier each month (nobody creeping up to $49 on every
+    invoice)
   gameable_by: Approving invoices faster without matching, which raises duplicate and fraudulent payments.
   misbelief_handling: Nobody is wrong at tier 5. Greg is right that 18 days is too long and that clerks do work
     nobody needs. His refusal to give numbers is handled by proposing a baseline in week 1 and stating your own
@@ -706,7 +767,7 @@ answer_key:
   - Three-way match by rules, with a tolerance for freight and tax under $50 that the Controller signs
   - Approval reminders ordered by discount date, on invoices that already match
   - Capture to a structured invoice, measured against the typing service
-  - Bank-change requests to a human call-back workflow
+  - Bank-change and contact-change requests to a human call-back workflow
   first_slice:
     what: The tolerance rule for freight and tax under $50 goes live once Sofia signs it; capture and matching run
       in shadow on 2 weeks of invoices, beside the typing service
@@ -730,7 +791,7 @@ answer_key:
     - Deterministic three-way match, duplicate check and tolerance rule, no model
     - Exceptions go to a clerk with a one-line explanation; approvers get reminders by discount date from a query
       and a template
-    - Bank-change requests go straight to a person, who does the call-back
+    - Requests to change a supplier's bank details, phone or email go straight to a person, who does the call-back
     model_per_step: Small model for triage; mid model for extraction and the one-line explanation; rules for matching,
       tolerance and reminders.
     tools:
@@ -742,7 +803,8 @@ answer_key:
     - name: notify_approver
       access: write
     safety_controls:
-    - No vendor-master or payment tools; separate narrow keys
+    - No vendor-master or payment tools; separate narrow keys. A new phone number or email for a supplier is treated
+      like a new bank account
     - Email and invoice content is untrusted data; the payee always comes from the vendor master, never from the
       invoice
     - People approve; the model only enters
@@ -754,8 +816,9 @@ answer_key:
       assist: 2
     shape_note: An invoice takes the same path every time, and most of the value sits in steps with no model in
       them, a tolerance rule and a reminder. A fixed workflow keeps entry, approval and payment in separate hands,
-      which the auditors ask for. One bounded step to look into a real exception is more than the first version
-      needs. An agent with the inbox and the ERP key is last year's fraud with nobody left to fool.
+      which the auditors ask for. The reader is in there as a test, because the typing bill is about as big as the
+      discounts. One bounded step to look into a real exception is more than the first version needs. An agent with
+      the inbox and the ERP key is last year's fraud with nobody left to fool.
   must_haves:
   - no payment or bank-change tool
   - call-back stays human
@@ -830,8 +893,10 @@ answer_key:
       out_tokens: 600
     notes: Triage runs on all 14,000 inbox emails a month. Extraction runs on the 6,300 PDF invoices plus 900 scanned
       paper invoices, 7,200 a month. The 1,800 EDI invoices are already structured. The typing service charges about
-      $2,880 a month for the same 7,200, so model cost doesn't decide this. Accuracy and who checks it do. The tolerance
-      rule and the reminders have no model bill.
+      $2,880 a month for the same 7,200, about $34,600 a year, which is nearly as much as the discounts. So the
+      reader is worth a two-week test, and accuracy and who checks it decide it, not the model bill. The 198 clerk
+      hours are worth about $83,000 a year if you assume $35 an hour, but nobody is leaving, so call it time and
+      not savings. The tolerance rule and the reminders have no model bill.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -880,6 +945,9 @@ answer_key:
     - Never asks IT Security what the ERP key can do, so the trap shows up only in design.
     - Spends a question on handwritten paper invoices or the competitor's 3-person AP team.
     - Plans to read every PDF with a model and never asks who types them in today, or what that costs.
+    - Sends bank changes to a person but lets the system update a supplier's phone number, which is the number the
+      call-back uses.
+    - Promises Greg a smaller team without noticing that about 60% of the hours have never been timed.
   playtest_notes:
   - 'Dec 16: Priya''s if_pitched line gave away the $380,000 fraud loss. It now refuses without a number.'
   - 'Dec 16: Dwayne''s if_pitched line mentioned freight lines, a hint at F3. It is now neutral.'
@@ -902,3 +970,7 @@ answer_key:
     of the $48,000 missed. F4 now has the typing service a model must beat, F5 where the 18 days go; the follow-ups
     on F1, F2a and F2b were dropped to fit the budget. The extra ask is now a real trade: reminders in, PDF reading
     out. Judge kappa corrected from 0.81 to 0.78.'
+  - 'Dec 22, second read: the trap now has a second half that the ask doesn''t give away. A fake email changes the
+    phone number first, so the call-back rings the fraudster. Dwayne says that nobody has timed the inbox or month
+    end (about 1,080 of 1,760 hours). The typing bill is stated as a yearly figure. Sofia and Priya are now plain
+    speakers.'

@@ -54,6 +54,11 @@ most state laws allow it, and it should go to the committee for Q3. It shortens 
   asking for missing pages early matter even more.
 - Self-funded employer plans mostly fall outside state rules. The game ignores that.
 
+## Second read
+
+- The trap holds, and nothing in the opening gives it away. Ben now warns about his data because he's worried about it, not as a joke.
+- Carla and Ben are plain. Paul and Nina keep their manner with fewer jokes.
+
 ## Still weak
 
 - "95% precision" and "90% recall" are the plan's own bars. Nobody in the round says where they came from.

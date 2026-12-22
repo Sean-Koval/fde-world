@@ -50,8 +50,8 @@ looks:
     about: T1
     data:
       head: "Re: your request for a second, smaller key"
-      text: "Thank you for your letter. The product issues one key to each customer. We have noted your interest in others. (Underneath, in pen: noted since the spring. O.P.)"
-    note: Olga asked the rating engine vendor for a second, more limited key and was told each customer gets one.
+      text: "Thank you for your letter. The product issues one key to each customer. We have noted your interest in others. Quote emails to brokers are a standard feature and cannot be turned off. (Underneath, in pen: asked twice. O.P.)"
+    note: Olga asked the rating engine vendor for a second, more limited key and was told each customer gets one, and that the engine's quote emails to brokers can't be turned off.
   - id: regrets
     at: decline_tray
     kind: pile
@@ -109,9 +109,9 @@ staff:
   - { id: gwen, name: Gwen Achebe, role: Broker support, lines: ["Broker support, please hold. Sorry, not you.", "Today's score is fourteen calls and thirteen of them were 'did you get it'.", "Raj knows. Raj has the same calls, only by email."] }
   - { id: sunil, name: Sunil Bhatt, role: IT support, lines: ["Olga's in there with the vendor's letter. I'd give it a minute.", "We don't touch the rating engine on Fridays. We don't really touch it Mondays either."] }
 back:
-  diane: You're back. Did you bring a number?
+  diane: Hello again. What did you find?
   raj: Four hundred and thirty now. Go on, distract me.
-  olga: Good. I have your last question here. What is the next one?
+  olga: Hello. I have your last question written down. What is the next one?
   chris: There you are! I told a broker about you. Nothing specific, don't worry.
 overheard:
   - "Is a food truck a restaurant or a truck?"

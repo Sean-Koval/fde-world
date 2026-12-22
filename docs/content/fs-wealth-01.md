@@ -43,6 +43,13 @@ The timings (3 days, 25 minutes, 41% on a Friday, 12% sent back) are invented.
 - The ship question is a pilot split at random with a clear yes: 19 of 410 against 49 of 405, a gap of 7.5 points, interval 3.7 to 11.2.
 - The judge now checks whether a draft sticks to the notes (3 of 48 passed, interval 2% to 17%, kappa 0.80).
 
+## Second read
+
+- **Strongest objection:** "Your action-items step is the injection route." The key turned promises into CRM tasks and only guarded
+  against trades. Jess now says the trading desk works from the same task list, so a task can pass for an order. Tasks go to the
+  advisor alone. That also makes the trap hard to guess from other companies, where it's a key that can write.
+- Michelle is sincere and organized, Jess is shy and exact. Victor and Omar keep their manner with fewer jokes.
+
 ## Still weak
 
 - The game's debrief says "the belief behind the ask" when a player misses M1. Here it isn't behind the ask. That's a wording change in code.

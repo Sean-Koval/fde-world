@@ -112,8 +112,8 @@ staff:
   - { id: lena, name: Lena Vos, role: Phone representative, lines: ["Please hold. Not you. Well, also you.", "Nina knows every office manager by first name. I know them by hold time."] }
 back:
   paul: You again. Good. Is it better or worse than I told you?
-  carla: Come in. I've got a few minutes and I know exactly how many.
-  ben: Still plugged in, before you ask.
+  carla: Come in. I have ten minutes. What do you need?
+  ben: Hi. Is this about the same system, or a different one?
   nina: You came back! Hang on, let me put this one on hold.
 overheard:
   - "It says see attached. There is no attached."

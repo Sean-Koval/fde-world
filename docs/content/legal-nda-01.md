@@ -29,6 +29,14 @@ Nearly all of it. NDAs are high volume, repetitive, lawyer-reviewed and priced a
 4. What breaks first? The list goes stale. Partners notice, since corrections go up; the monthly sample shows it. Off switch: associates go back to typing, same day.
 5. Second good design? Yes. A drafting assist in Word that the associate starts. Scored 4 too.
 
+## Second read
+
+- **Strongest objection, and it won.** The key put a comment citing the playbook position beside each change, in the Word file that
+  then goes to opposing counsel. A lawyer on the client side would stop the meeting there. Citations now sit on a review sheet in
+  the firm's file. Elena says the system sends comments along with the file, and a closed ticket on her noticeboard shows it.
+- That also makes the trap harder to guess. "The tool can send" is a common one. What it sends with the document isn't.
+- Theo is plain now. Elena keeps her dryness with fewer jokes.
+
 ## What changed and why
 
 - Theo now says where the 45 minutes go (new fact F6). Without it the player couldn't tell what the list fixes and what the model fixes.

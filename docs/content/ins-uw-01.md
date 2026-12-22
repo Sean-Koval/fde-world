@@ -52,6 +52,15 @@ The month adds up: 2,100 quoted, 2,100 declined, 1,800 unanswered. Of the 2,400 
 Statistics recomputed: 466/500 is 93.2% (90.6 to 95.1), 218/220 is 99.1% (96.7 to 99.8), 248/280 is 88.6% (84.3 to 91.8), 2/88 is
 2.3% (0.6 to 7.9), kappa 0.84 at 93% agreement.
 
+## Second read
+
+- **Strongest objection:** "Raj loses 30% of the week to typing. Fill in the rating engine first and the ranking can use a real
+  price." With only "the key can bind" in the way, a careful engineer could answer that they'd never call bind. Olga now says that
+  pricing a policy emails the broker a quote the firm honors for 30 days (house practice, invented; 30 days is a common life for a
+  quote). So filling it in early sends offers nobody has read.
+- The trap can no longer be guessed from "one key does too much" alone.
+- Diane is serious and brisk, Olga is exact and polite. Raj and Chris keep their manner with fewer jokes.
+
 ## Still weak
 
 - The 40% has only soft support in public sources.
