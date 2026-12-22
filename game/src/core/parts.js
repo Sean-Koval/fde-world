@@ -85,3 +85,9 @@ export function answersNews(sc, now, before) {
   const t = gstems(now), was = gstems(before), hit = good.filter(w => t.has(w));
   return hit.length >= 3 && hit.length / good.length >= 0.15 && hit.some(w => !was.has(w));
 }
+// The other way to answer it: rewrite the plan around the news. Enough of the whole plan is new since the first one, and
+// some of the new words are the news's own ("sign-off", "warehouse"). Swapping a word or two, or the news alone, is not.
+export function rewrittenForNews(sc, all, before) {
+  const news = gstems((sc.curveball || {}).text), was = gstems(before), fresh = [...gstems(all)].filter(w => !was.has(w) && !ANY.has(w));
+  return fresh.length >= 15 && fresh.filter(w => news.has(w)).length >= 3;
+}
