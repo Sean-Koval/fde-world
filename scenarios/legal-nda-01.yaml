@@ -475,9 +475,9 @@ hidden:
       text: The head of the corporate practice and our general counsel, both, before it's used on a live deal. They'll
         want to see it on past NDAs first, and so will I.
 answer_key:
-  problem_statement: Cut associate time per NDA from 45 to 20 minutes with no rise in partner corrections, by giving
-    associates a drafted markup built from the positions partners really use, on matters where the client has agreed
-    to AI.
+  problem_statement: Cut associate time per NDA from 45 to 20 minutes with no rise in partner corrections, by starting
+    associates from a markup built on the positions partners really use, on matters where the client has agreed
+    to it.
   primary_metric:
     name: Associate minutes per NDA
     baseline: 45 minutes
