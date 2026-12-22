@@ -9,9 +9,11 @@
 import Phaser from 'phaser';
 import { BLD } from './bld3d-meta.js';
 import { A } from './assets.js';
+import { setDensity, DENSITY } from './density.js';
+export { SolidIndex, cornerSlip, steer, atEntrance } from './solid.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
-export const ART = 2;                 // art pixels per world pixel
+export const ART = DENSITY;           // art pixels per world unit: the atlases' rectangles are in art pixels
 const BX = 0.25, CY = 0.5;            // the art's projection: depth runs right and up (tools/art/vol/core.py)
 const texKey = (atlas) => 'bld_' + atlas;
 
@@ -24,14 +26,16 @@ export function registerBuildings(scene) {
   for (const [name, m] of Object.entries(BLD)) {
     const key = texKey(m.atlas); if (!scene.textures.exists(key)) continue;
     const tex = scene.textures.get(key);
-    for (const [k, f] of Object.entries(m.frames)) if (!tex.has(`${name}|${k}`)) tex.add(`${name}|${k}`, 0, f[0], f[1], f[2], f[3]);
+    if (!tex.customData.density) setDensity(tex, ART);
+    const add = (id, x, y, w, h) => { if (!tex.has(id)) tex.add(id, 0, x / ART, y / ART, w / ART, h / ART); };
+    for (const [k, f] of Object.entries(m.frames)) add(`${name}|${k}`, f[0], f[1], f[2], f[3]);
     // the strips of the main picture
     const f = m.frames['day:main'];
     m.strips = m.slices.map(([x0, x1, y], i) => {
       const a = Math.max(f[4], x0 * ART), b = Math.min(f[4] + f[2], x1 * ART);
       if (b <= a) return null;
       const id = `${name}|s${i}`;
-      if (!tex.has(id)) tex.add(id, 0, f[0] + a - f[4], f[1], b - a, f[3]);
+      add(id, f[0] + a - f[4], f[1], b - a, f[3]);
       return { id, x: a / ART, y: f[5] / ART, line: y };
     }).filter(Boolean);
     A.frames.buildings[name] = { key, frame: `${name}|day:main`, meta: { ...m, windows_lit: null }, placeholder: false, vol: true };
@@ -43,7 +47,7 @@ export const isVolume = (f) => !!f?.vol;
 export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}) {
   const m = BLD[name], key = texKey(m.atlas);
   const parts = [], lit = [], snow = [];
-  const put = (id, x, y, depth) => scene.add.image(left + x, top + y, key, id).setOrigin(0, 0).setScale(1 / ART).setDepth(depth);
+  const put = (id, x, y, depth) => scene.add.image(left + x, top + y, key, id).setOrigin(0, 0).setDepth(depth);
   // a hair under the line itself, so someone standing right at the wall is always in front of it
   for (const s of m.strips) parts.push(put(s.id, s.x, s.y, top + s.line - 1));
   const back = Math.max(...m.strips.map(s => top + s.line - 1));
@@ -59,7 +63,7 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
     const tex = scene.textures.get(key);
     m.slices.forEach(([x0, x1, y], i) => {
       const a = Math.max(sf[4], x0 * ART), b = Math.min(sf[4] + sf[2], x1 * ART); if (b <= a) return;
-      const id = `${name}|w${i}`; if (!tex.has(id)) tex.add(id, 0, sf[0] + a - sf[4], sf[1], b - a, sf[3]);
+      const id = `${name}|w${i}`; if (!tex.has(id)) tex.add(id, 0, (sf[0] + a - sf[4]) / ART, sf[1] / ART, (b - a) / ART, sf[3] / ART);
       snow.push(put(id, a / ART, sf[5] / ART, top + y - 0.9).setVisible(false));
     });
   }
@@ -99,20 +103,35 @@ export class GroundShadows {
     this.scene = scene; this.items = []; this.hour = null;
     // one flat layer at a single alpha: overlapping shadows don't add up into dark blotches
     this.g = scene.add.graphics().setDepth(depth);
-    this.rt = scene.add.renderTexture(0, 0, w, h).setOrigin(0, 0).setDepth(depth);
+    this.rt = scene.make.renderTexture({ x: 0, y: 0, width: w, height: h }, false).setOrigin(0, 0);
+    // shown in squares, and only the squares that hold any shadow, so bare ground costs nothing to draw
+    this.cells = []; this.cell = 96;
+    for (let y = 0; y < h; y += 96) for (let x = 0; x < w; x += 96) {
+      const id = `sh${x}_${y}`, tex = this.rt.texture; if (!tex.has(id)) tex.add(id, 0, x, y, Math.min(96, w - x), Math.min(96, h - y));
+      this.cells.push(scene.add.image(x, y, tex, id).setOrigin(0, 0).setDepth(depth).setVisible(false));
+    }
+    this.cols = Math.ceil(w / 96); this.rows = Math.ceil(h / 96);
     this.g.setVisible(false);
+    scene.events.once('shutdown', () => this.rt.destroy());
   }
   add(cast, left, streetY) { this.items.push({ cast, left, streetY }); }
   draw(hour) {
     const sun = sunAt(hour); this.hour = hour;
     const g = this.g; g.clear().setVisible(true); g.fillStyle(0x141226, 1);
-    for (const it of this.items) for (const b of it.cast) g.fillPoints(shadowOutline(b, it.left, it.streetY, sun), true);
-    this.rt.clear(); this.rt.draw(g); this.rt.setAlpha(sun.k); g.clear().setVisible(false);
+    const used = new Uint8Array(this.cells.length), n = (v, max) => Math.max(0, Math.min(max - 1, Math.floor(v / this.cell)));
+    for (const it of this.items) for (const b of it.cast) {
+      const pts = shadowOutline(b, it.left, it.streetY, sun); g.fillPoints(pts, true);
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      for (let y = n(Math.min(...ys), this.rows); y <= n(Math.max(...ys), this.rows); y++) for (let x = n(Math.min(...xs), this.cols); x <= n(Math.max(...xs), this.cols); x++) used[y * this.cols + x] = 1;
+    }
+    this.rt.clear(); this.rt.draw(g); g.clear().setVisible(false);
+    this.cells.forEach((c, i) => c.setVisible(!!used[i]).setAlpha(sun.k));
   }
   // follows the clock; night has no sun (the lamps have their own pools)
   update(hour, dark) {
     if (this.hour == null || Math.abs(hour - this.hour) > 0.2) this.draw(hour);
-    this.rt.setAlpha(sunAt(hour).k * (1 - Math.min(1, dark / 0.6) * 0.75));
+    const a = sunAt(hour).k * (1 - Math.min(1, dark / 0.6) * 0.75);
+    if (a !== this.alpha) { this.alpha = a; for (const c of this.cells) c.setAlpha(a); }
   }
 }
 
@@ -159,36 +178,4 @@ export function updateFlourishes(list, time, view, still) {
       }
     }
   }
-}
-
-// ------------------------------------------------------------------ walking
-// Solid ground kept as rectangles in buckets, for "can feet stand here?" questions.
-export class SolidIndex {
-  constructor(rects, cell = 32) {
-    this.cell = cell; this.map = new Map();
-    for (const r of rects) for (let y = Math.floor(r.y / cell); y <= Math.floor((r.y + r.h) / cell); y++) for (let x = Math.floor(r.x / cell); x <= Math.floor((r.x + r.w) / cell); x++) {
-      const k = y * 4096 + x; if (!this.map.has(k)) this.map.set(k, []); this.map.get(k).push(r);
-    }
-  }
-  hits(x, y, w, h) {
-    const c = this.cell;
-    for (let j = Math.floor(y / c); j <= Math.floor((y + h) / c); j++) for (let i = Math.floor(x / c); i <= Math.floor((x + w) / c); i++)
-      for (const r of this.map.get(j * 4096 + i) || []) if (x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y) return true;
-    return false;
-  }
-}
-// Walls run back at a slant, so walking straight up beside one meets its little steps. Rather than stop dead, slide the
-// few pixels sideways that clear the way. body: the feet box; vx, vy: where you want to go. Returns a push (px/s) or null.
-export function cornerSlip(index, body, vx, vy, reach = 7) {
-  const { x, y, width: w, height: h } = body;
-  if (Math.abs(vy) > 1 && Math.abs(vx) < Math.abs(vy) * 0.4) {
-    const ny = y + Math.sign(vy) * 2;
-    if (!index.hits(x, ny, w, h)) return null;
-    for (let d = 1; d <= reach; d++) for (const s of [1, -1]) if (!index.hits(x + s * d, ny, w, h) && !index.hits(x + s * d, y, w, h)) return { x: s * 52, y: 0 };
-  } else if (Math.abs(vx) > 1 && Math.abs(vy) < Math.abs(vx) * 0.4) {
-    const nx = x + Math.sign(vx) * 2;
-    if (!index.hits(nx, y, w, h)) return null;
-    for (let d = 1; d <= reach; d++) for (const s of [1, -1]) if (!index.hits(nx, y + s * d, w, h) && !index.hits(x, y + s * d, w, h)) return { x: 0, y: s * 52 };
-  }
-  return null;
 }

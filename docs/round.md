@@ -252,6 +252,13 @@ can speak to, tier 3 and up just say it isn't theirs); asking again about a fact
 follow-up left, gets a short recap tagged "(you have this)" and costs no question, and discovery efficiency ignores
 those recaps. Auto scenarios still say "best with Claude" in the list and the brief.
 
+A good open question that names no topic ("Walk me through the last case that went wrong") gets a **lead**
+(`leadFor` in `understand.js`), only when everything above found nothing: the person's own general line (the `partial`)
+on the weightiest fact they hold that speaks to what the question is after (where it hurts, how the work runs, how
+long, how many, rules, tools, who decides). It earns nothing; asking why, or asking them to go further, earns the
+fact. Traps are never brought up. On five open questions put to all 89 people, answers that get somewhere went from 92
+of 445 (21%) to 333 (75%), and facts given away stayed at 25 (`tests/round/leads.test.mjs`).
+
 ## Tests
 
 - `node tests/round/validate.test.mjs`: JS keyword pass matches the Python compiler on every case; the second chance

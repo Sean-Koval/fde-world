@@ -3,6 +3,7 @@
 // and with no arguments for the plain list. Logic lives in core/tower.js.
 import './career.css';
 import './tower.css';
+import { towerLab, bindThreshold } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
@@ -141,10 +142,11 @@ function listHTML() {
       <span class="tw-st sm">${esc(st)}</span>${open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-floor="${f.n}">${cleared ? 'Again' : 'Climb'}</button>` : ''}</div>`;
   }).join('');
   return `<p class="sm">${esc(towerLine())} Floors 1 to 12: get ${CLEAR_AT} of 4 right. Floors 13 to 36: 4 of 5. Floors 37 and up: 5 of 6, and the summit asks 7 of 8. Every fourth floor is a landing with a mixed boss.</p>
-    ${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: the questions change each time.</p>' : ''}
+    ${towerLab}${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: the questions change each time.</p>' : ''}
     <div class="tw-list">${rows}</div>`;
 }
 function bindList(C, pane) {
+  bindThreshold(pane);
   $$('[data-floor]', pane).forEach(b => b.onclick = () => { const n = +b.dataset.floor; if (!startFloor(n)) return; sfx('door'); openTower(C); });
 }
 
@@ -161,13 +163,14 @@ function runHTML(run) {
   else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span class="mute">${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
   const ml = mode.floor ? masterLine(run) : null;
   return `${ml ? masterHTML(run.n, ml[0], ml[1]) + doubtHTML(run) + notesHTML(run.n) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
-    <div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss || run.floor.mix ? ` · ${esc(kind)}` : ''}</div>
+    ${towerLab}<div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss || run.floor.mix ? ` · ${esc(kind)}` : ''}</div>
       ${i === 0 && !done && !ml ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
       ${done ? `<div class="reveal cr-rev ${done.ok ? 'ok' : 'no'}"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}</div>` : ''}</div>
     <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < run.questions.length ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">${mode.floor ? 'Stop for now' : 'Leave this floor'}</button></div>`;
 }
 function bindRun(C, pane) {
+  bindThreshold(pane);
   const submit = (raw) => { const g = answerRun(raw); if (!g) return; sfx(g.ok ? 'success' : 'fail'); openTower(C); };
   $$('[data-opt]', pane).forEach(b => b.onclick = () => submit(+b.dataset.opt));
   const inp = $('#crAns', pane), chk = $('#crCheck', pane);

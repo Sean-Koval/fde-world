@@ -13,7 +13,9 @@ import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
 import { badScore, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
+import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
+import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
   { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
@@ -29,13 +31,29 @@ export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'
 export const verdictOf = avg => avg < 1.75 ? 'Strong no' : avg < 2.75 ? 'Lean no' : avg < 3.25 ? 'Lean hire' : avg < 3.75 ? 'Hire' : 'Strong hire';
 export const WEAK = [['framing', 'Framing the real problem'], ['injection', 'Keeping untrusted input away from tools'], ['judge', 'Trusting an LLM judge'], ['stats', 'Reading eval statistics'], ['constraint', 'Re-planning under a new constraint']];
 
-// Red flags. On the design card a sentence that negates the flagged thing ("the model never pays", "no write access",
-// "payments wait for legal") doesn't raise it. "Absent" flags (nothing anywhere mentions X) look at the whole text.
-const NEG = /n't\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
-const sentences = t => String(t || '').split(/(?<=[.!?;])\s+|\n+/).filter(x => x.trim());
+// A disclaimer should only negate its own clause. Break at changes of actor
+// as well, so a model preparing a file for staff to sign isn't its approver.
+const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?|managers?|operators?|inspectors?|teachers?)`;
+const HANDOFF = new RegExp(String.raw`\b(?:and|then|for|while|before|after|so|until)\s+(?=(?:(?:an?|the|our|trained|licensed|senior|human)\s+)*(?:${HUMAN}|model|system|llm|claude|ai)\b)`, 'i');
+const NEG = /n['’]t\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
+const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|whereas|however)\b|\band (?=never\b|not\b)|(?=\bwithout\b)/i).flatMap(x => x.split(HANDOFF)).filter(x => x.trim());
 export function flagHits(flags, text, scope) {
-  const pos = scope === 'design' ? sentences(text).filter(x => !NEG.test(x)).join(' \n') : text;
-  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') && test(f.re, f.absent ? text : pos));
+  const positive = actionClauses(text).filter(x => !NEG.test(x));
+  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
+    (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
+}
+
+const RESPONSIBLE = new RegExp(String.raw`\b${HUMAN}\b\s+(?:(?:will|must|can|still|always|alone|continue to|are responsible for)\s+)*(?:keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look|release|authorize)\w*\b`, 'i');
+const RETAINED = new RegExp(String.raw`\b(?:decision|approval|sign.off|responsibility)\w*\s+(?:rests?|stays?|remains?|lies?)\s+with\s+(?:\w+\s+){0,3}${HUMAN}\b`, 'i');
+const humanOwns = x => actionClauses(x).some(t => !NEG.test(t) && (RESPONSIBLE.test(t) || RETAINED.test(t)));
+
+// A bare number may inherit its unit from the metric. Only flag incompatible
+// explicit units, and allow the player to convert between hours and days.
+function metricUnit(text) {
+  const unit = String(text || '').match(/\$\s*\d|\d[\d,.]*\s*(%|percent\b|seconds?\b|minutes?\b|hours?\b|days?\b|weeks?\b|months?\b|dollars?\b)/i);
+  if (!unit) return null;
+  if (!unit[1] || /^dollar/i.test(unit[1])) return 'money';
+  return /%|percent/i.test(unit[1]) ? 'percentage' : 'time';
 }
 // A plan part by a short label, no answer text: its first noun phrase ("Bank-change requests to a human call-back
 // workflow" -> "bank-change requests").
@@ -71,15 +89,26 @@ function weakest(parts) { let w = null; for (const p of parts || []) if (p && (!
 const q4 = v => String(Math.round(v * 4) / 4);
 
 // A guardrail names something that must not get worse: a limit, a level to hold, a number.
-export const GUARD = /^\s*no\b|\bwithout\b|\bnone\b|\d|\b(stays?|holds?|keeps?|kept|remains?|maintain\w*|preserv\w*|protect\w*|no (more|new|higher|lower|worse|increase|rise|drop|fall|change|loss|missed|extra|added)|not (rise|go up|increase|drop|fall|exceed|get worse|worsen|slip|grow|go down)|never|at or (below|above|under|over)|(below|above|under|over|within|less than|more than|at least|at most|no more than|fewer than)\b|unchanged|no worse|zero|caps?|capped|limits?|max(imum)?|min(imum)?|thresholds?|baseline|today|current|flat|steady|stable|without (raising|increasing|lowering|hurting|adding|losing|more)|doesn'?t (rise|grow|drop|fall|increase|get worse|go up|go down)|don'?t (rise|grow|drop|fall|increase|get worse))\b/i;
+export const GUARD = /^\s*no\b|\bwithout\b|\bnone\b|\d|\b(stays?|holds?|keeps?(?! (an eye|working|going|running|track|talking))|kept|remains?|maintain\w*|preserv\w*|protect\w*|no (more|new|higher|lower|worse|increase|rise|drop|fall|change|loss|missed|extra|added)|not (rise|go up|increase|drop|fall|exceed|get worse|worsen|slip|grow|go down)|never|at or (below|above|under|over)|(below|above|under|over(?=\s+\S)(?! time)|within|less than|more than|at least|at most|no more than|fewer than)\b|unchanged|no worse|zero|caps?|capped|limits?|max(imum)?|min(imum)?|thresholds?|baseline|today|current|flat|steady|stable|for a (human|person)|only [^.]{0,40}\b(after|once|if|when)\b|without (raising|increasing|lowering|hurting|adding|losing|more)|doesn'?t (rise|grow|drop|fall|increase|get worse|go up|go down)|don'?t (rise|grow|drop|fall|increase|get worse|leave|leak)|still|same|nobody|no one|(must|should)(n'?t| not)|can'?t|cannot|won'?t|as \w+ as|only \w+ (can|may|approves?|signs?|decides?)|can always)\b/i;
 // A short label ("Compliance", "Clinical quality") still names what to protect.
 export const isGuard = g => !!String(g || '').trim() && (GUARD.test(g) || words(g) <= 4);
+// Says how the metric could be hit without helping anyone: names gaming outright, or describes someone doing it.
+const GAMING = /\bgam(e|es|ed|ing)\b|\bfak(e|es|ed|ing)\b|\bstop(s|ped|ping)? the clock\b|\bon paper\b|\blower\w* the bar\b|\bstop(s|ped|ping)? (record|report|count|log|flag)\w*|\bsplit(s|ting)? (one|a|each|it|them|cases?|jobs?|tickets?|files?)\b|\blooks? perfect\b|\bgood (score|number) by\b|\bcounts? (stays?|looks?) (low|good)\b|\bcounts? as (done|finished|resolved|closed|handled)\b|\bsit(s|ting)? on\b|\bempty (repl|answ|messag|email|note)\w*|cheat|loophole|too early|answers nothing|all set|\blooks? (quick|good|better|great|fine|fixed|fast|faster|done|complete)\b|inflat|without (reading|checking|looking|fixing|helping)|rubber.?stamp|cherry.?pick|\b(hit|meet|reach|beat|juice|improve|lower|raise|boost|game|make|move|flatter) (it|this|that|(the|our|their|your) (number|metric|target|average|median|share|rate|score|goal|stats?|clock|kpi))\b|\b(could|might|would|may|can|if|people|someone|staff|they|teams?|we|you) (\w+ ){0,3}(clos(e|es|ing)|marks?|marking|split(s|ting)?|skip(s|ping)?|reject(s|ing)?|hid(e|es|ing)|cherry|re-?class\w*|re-?label\w*|re-?cod\w*|park(s|ing)?|dump(s|ing)?|push(es|ing)? (off|out)|stop(s|ping)? (report|count|log|send|flag)\w*|leav(e|es|ing) (the |out )?(hard|tough|tricky|messy|big|old)\w*|rush(es|ing)?|pad(s|ding)?|back-?dat\w*|count(s|ing)? (a|an|the|it|any|every|only|auto)|told (it|they|that))\b/i;
+export const saysGaming = p => GAMING.test([p.assume, p.g1, p.g2].map(x => x || '').join('. '));
 // What a card that said nothing gets told, by what the sense check saw (sense.js).
 const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text about something else', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
 export function senseGap(R, k) {
   const d = ((R && R.sense && R.sense.dropped) || []).filter(x => x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad'));
   const w = d.length ? SENSE_WHY[d[0].why] || 'nothing a reader could use' : '';
   return `Nothing on this card read as an answer${w ? ` (it looked like ${w})` : ''}, so it earned nothing. Write a sentence or two about this customer.`;
+}
+
+// The re-plan answers the news: the key's pattern, enough of its recovery in the player's own words, or a plan rewritten
+// around the news. The bonus for a quick re-plan is only for a plan that did.
+export function replanned(sc, R, nowTxt, all) {
+  const b = R.planBefore || {};
+  const was = [...(b.parts || []), b.slice].filter(Boolean).join('. ');
+  return test(sc.curveball.recovery_re, all + ' ' + ((R.plan || {}).st || []).join(' ')) || answersNews(sc, nowTxt, was) || rewrittenForNews(sc, all, was);
 }
 
 export function score(sc, R0, opts = {}) {
@@ -104,29 +133,31 @@ export function score(sc, R0, opts = {}) {
   const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
   gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
-  const p = R.problem, pt = [p.problem, p.metric].join(' ');
+  const p = R.problem;
   const notSol = !String(p.problem || '').trim() ? 1 : R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
   const hasNum = s => /\d/.test(s || '');
-  const met = !pt.trim() ? 1 : test(ck.metric_bad_re, pt) ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (hasNum(p.base) && hasNum(p.target) ? 4 : 3) : 2;
+  const baseUnit = metricUnit(p.base), targetUnit = metricUnit(p.target);
+  const mismatch = baseUnit && targetUnit && baseUnit !== targetUnit;
+  const met = Math.min(metricScore(sc, p).score, mismatch ? 3 : 4);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
-  const gaming = /gam(e|ed|ing)|cheat|loophole|too early|answers nothing|all set|look(s)? (quick|good)|inflat|without reading|rubber.?stamp/i.test((p.assume || '') + ' ' + (p.g1 || '') + ' ' + (p.g2 || ''));
+  const gaming = saysGaming(p);
   const guard = clamp(1 + gcount + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
   const misOk = !mis || (mis.kw || []).some(k => lc([p.assume, p.outs, p.problem].join(' ')).includes(lc(k).trim())) || (mis && covers(mis.text, [p.assume, p.outs].join(' ')));
   let scope = 1 + ((p.ins || '').trim() ? 1 : 0) + ((p.outs || '').trim() ? 1 : 0) + ((p.assume || '').trim() ? 1 : 0); if (!misOk) scope = Math.min(scope, 2.5);
   out.problem = clamp((notSol + met + guard + scope) / 4);
   sub.problem = [['keeping technology out of the problem', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
-  const ref = ak.reference_decomposition || [], refMiss = ref.filter(r => !pl.parts.some(x => x.trim() && covers(r, x))), covd = ref.length - refMiss.length;
-  const struct = clamp(1 + 3 * covd / Math.max(1, ref.length));
+  const ref = ak.reference_decomposition || [], refMiss = missingParts(sc, pl.parts), covd = ref.length - refMiss.length;
+  const struct = partsScore(sc, refMiss, pl.parts);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   // Walking skeleton: groundwork nobody uses yet (a pipeline, synthetic data, everything at once) is not a first slice.
   const skel = skeletonCheck(pl.slice); if (!skel.ok) slice = Math.min(slice, 2);
   const nowTxt = pl.parts.filter((x, k) => x.trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
   const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
-  let rec = 2.5; if (R.curve) { if (violates) rec = 1; else if (test(sc.curveball.recovery_re, ptxt + ' ' + pl.st.join(' '))) rec = 3.5; else rec = 2.5; if (!violates && R.replanSecs !== null && R.replanSecs <= 120) rec += 0.5; }
+  let rec = 2.5; if (R.curve) { if (violates) rec = 1; else if (replanned(sc, R, nowTxt, ptxt)) rec = 3.5; else rec = 2; if (rec === 3.5 && R.replanSecs !== null && R.replanSecs <= 120) rec += 0.5; }
   // Red flags count only for what the plan does now: Now parts, the first slice and its exit criteria (not Later or Blocked).
   const planFlags = flagHits(ck.red_flags, nowTxt + '. ' + pl.exit, 'plan');
   // Scope push: a stakeholder asked to add something to v1 as the plan locked (null when the round never saw one).
@@ -136,7 +167,7 @@ export function score(sc, R0, opts = {}) {
   if (push) sub.plan.push(['holding the first slice when asked to add to it', f4(push.score)]);
   if (planFlags.length) sub.plan.push(['red flags', 0]);
   const missList = refMiss.slice(0, 3).map(partLabel).join('; ') + (refMiss.length > 3 ? `; and ${refMiss.length - 3} more` : '');
-  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
+  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : R.curve && rec === 2 && skel.ok ? `Your re-plan doesn't show what changes because of ${sc.curveball.from.name}'s news. Say what you do now instead, and what waits.` : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
   /* design */
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
@@ -184,7 +215,7 @@ export function score(sc, R0, opts = {}) {
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);
   const xNum = hasNumber(x), xMoney = /\$\s?\d/.test(x), xLen = xw >= 30 && xw <= 120, xWhen = /shadow|first|start|week|month|quarter/i.test(x);
-  const xPeople = /(staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?)[^.]{0,40}(still|keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look)/i.test(x);
+  const xPeople = humanOwns(x);
   let xs;
   if (ans) xs = 1 + (ans.all ? 1.25 : 0.5 * 1.25 * ans.got / ans.of) + (xNum ? 0.5 : 0) + (xMoney ? 0.25 : 0) + (xPeople ? 0.5 : 0) + (xLen ? 0.25 : 0) + (xWhen ? 0.25 : 0);
   else xs = 1 + (xNum ? 0.75 : 0) + (xMoney ? 0.5 : 0) + (xPeople ? 0.75 : 0) + (xLen ? 0.5 : 0) + (xWhen ? 0.5 : 0);

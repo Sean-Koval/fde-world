@@ -15,9 +15,13 @@ export const titleOf = tier => TITLES[Math.max(1, Math.min(5, tier || 2)) - 1];
 /* ---------- drill history ---------- */
 export const DRILLS = { hist: store.get('drills', []) };
 export function loadDrills() { const v = store.get('drills', []); DRILLS.hist = Array.isArray(v) ? v : []; return DRILLS.hist; }
+// Blueprint Works marks its results: 'practice' never counts as skill evidence, and of 'review' results only the latest
+// for each brief does. Results from before the marks count as they always did.
+export const DRILL_TAGS = ['practice', 'review'];
 export function recordDrill(d, correct, total, extra = {}) {
   const e = { kind: d.kind, seed: d.seed, date: extra.date || today(), at: extra.at || Date.now(), correct, total, score: drillScore(correct, total),
     misses: (extra.misses || []).slice(0, 4) };
+  if (DRILL_TAGS.includes(extra.tag)) e.tag = extra.tag;
   DRILLS.hist.push(e);
   if (DRILLS.hist.length > 400) DRILLS.hist.splice(0, DRILLS.hist.length - 400);
   store.set('drills', DRILLS.hist);
@@ -51,7 +55,8 @@ export function evidence(skill, hist = PRO.hist, drills = DRILLS.hist) {
     if (skill.fin && h.fin && h.fin[skill.fin] != null) ev.push({ v: +h.fin[skill.fin], t, w: rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
     if (skill.weak && h.weak && h.weak[skill.weak] != null) ev.push({ v: +h.weak[skill.weak], t: t + 0.1, w: (skill.fin ? 0.5 : 1) * rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
   });
-  if (skill.drill) (drills || []).filter(d => d.kind === skill.drill).forEach((d, i) => ev.push({ v: +d.score, t: d.at || Date.parse(d.date) || i, w: 0.7, src: 'drill', date: d.date }));
+  const later = d => d.tag === 'review' && (drills || []).some(x => x !== d && x.kind === d.kind && x.tag === 'review' && x.seed === d.seed && (x.at || 0) > (d.at || 0));
+  if (skill.drill) (drills || []).filter(d => d.kind === skill.drill && d.tag !== 'practice' && !later(d)).forEach((d, i) => ev.push({ v: +d.score, t: d.at || Date.parse(d.date) || i, w: 0.7, src: 'drill', date: d.date }));
   return ev.filter(e => Number.isFinite(e.v)).sort((a, b) => a.t - b.t);
 }
 export const REPLAY_W = 0.3, RUSTY_DAYS = 30;
@@ -138,11 +143,11 @@ export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 
 /* ---------- save file ---------- */
 export const SAVE_APP = 'fde-world';
-export function exportSave() {
+export function exportSave(round = store.get('round', null)) {
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
+    settings: Object.assign({}, SET), round, profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
 }
-export const exportText = () => JSON.stringify(exportSave(), null, 1);
+export const exportText = round => JSON.stringify(exportSave(round), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -155,6 +160,7 @@ function cleanHist(h) {
   if (h.self && typeof h.self === 'object') e.self = cleanScores(h.self, DIMK);
   if (Number.isFinite(+h.at)) e.at = +h.at;
   if (h.rep) e.rep = true;
+  if (typeof h.awardId === 'string') e.awardId = str(h.awardId, 128);
   e.imp = true; // loaded from a save file: kept for your history, but it doesn't score on the team board
   if (h.dbf && typeof h.dbf === 'object') {
     const g = {}; if (h.dbf.gap && typeof h.dbf.gap === 'object') DIMK.forEach(k => { if (typeof h.dbf.gap[k] === 'string') g[k] = str(h.dbf.gap[k], 400); });
@@ -171,7 +177,7 @@ function cleanDrill(d) {
   if (!d || typeof d !== 'object' || ![...DRILL_KINDS, ...PRACTICE_KINDS].some(k => k.id === d.kind) || !DATE.test(d.date)) return null;
   const total = num(d.total, 0, 0, 20), correct = num(d.correct, 0, 0, total);
   return { kind: d.kind, seed: num(d.seed, 1, 0, 4294967295), date: d.date, at: num(d.at, 0, 0, 1e15), correct, total, score: drillScore(correct, total),
-    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], imp: true };
+    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], ...(DRILL_TAGS.includes(d.tag) ? { tag: d.tag } : {}), imp: true };
 }
 // Parse and validate a save file. Returns {ok, error?, data?, summary?}. Does not write anything.
 export function parseSave(text) {

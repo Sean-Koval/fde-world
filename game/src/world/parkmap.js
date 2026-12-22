@@ -63,8 +63,8 @@ export const PARK_DISTRICTS = [
   { name: 'Campus Commons', vertical: 'education', color: '#e8a0d8', x: 7, y: 16, slots: [[6.5, 13, 'park_college'], [15.5, 13, 'park_school']] },
   { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish'], [57.5, 13, 'park_mast']] },
   { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar']] },
-  { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear'], [37.5, 38, 'park_catalog']] },
-  { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [17.5, 38, 'park_customs']] },
+  { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear'], [38.2, 38, 'park_catalog']] },
+  { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [18, 38, 'park_customs']] },
 ];
 export const PARK_VERTICALS = PARK_DISTRICTS.map(d => d.vertical);
 
@@ -244,20 +244,22 @@ export function buildPark(companies) {
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
   for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
-  P('bin', 28, 21); P('bin', 35, 25);
+  // Two picnic tables on the south lawn, served from the cross walk.
+  P('cafe_table', 28, 24); P('cafe_table', 35, 24);
+  P('bin', 28, 21); P('bin', 35, 21);
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
-  for (const x of [5, 11, 17, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
+  for (const x of [9, 16, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
   for (const y of [18, 24]) { P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
   // the hilltop lawn: a lookout with benches, trees round it
   P('bench', 29, 4); P('bench', 34, 4);
   for (const [x, y] of [[24, 4], [26, 8], [24, 12], [38, 4], [37, 8], [39, 12], [28, 10], [35, 10]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   P('flower_bed', 29.5, 8); P('flower_bed', 33.5, 8);
   // the pond garden
-  for (const [x, y] of [[3, 18], [3, 23], [15, 18], [16, 25], [14, 27], [4, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
+  for (const [x, y] of [[3, 18], [3, 23], [15, 18], [16, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
-  P('lamp', 4, 19, { lamp: true }); P('lamp', 14, 24, { lamp: true });
+  P('lamp', 16, 21, { lamp: true }); P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
   for (const [x, y] of [[46, 19], [54, 18.8], [61, 19], [50, 21]]) at('tree_pine', x * T + 8, y * T + 12);
   P('bench_n', 58, 17); // facing the north walk and its passers-by
@@ -270,8 +272,8 @@ export function buildPark(companies) {
   at('truck_h', 6 * T, 31 * T + 6, { truck: 'b' }, [[0, 0], [8, 0], [-8, 0]]);
   P('pallets', 2.6, 30.6); P('pallets', 15.6, 31.6);
   for (const [x, y] of [[19, 32], [17, 29.6]]) at('tree_pine', x * T + 8, y * T + 12);
-  // Retail Row: a coffee cart and a kiosk on the lawn behind the shops, cafe tables between them
-  at('coffee_cart', 32 * T + 14, 37 * T + 13);
+  // Retail Row: a coffee cart by the boardwalk
+  at('coffee_cart', 33 * T + 4, 38 * T + 11);
   // bikes park at the tram stop, where people change to the tram (racks only ever serve a stop, a door or a gate)
   P('bike_rack', STOP.to - 1, STOP.row, {}, [[-4, 0], [-6, 0], [-4, 2]]);
   for (const [x, y] of [[26, 32.4], [41, 32.4]]) at('bush', x * T + 8, y * T + 12);

@@ -2,14 +2,18 @@
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
+import { canExplore, toggleVisit } from './office-visit.js';
+import { scrGoLive } from './golive.js';
+import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
-import { store } from '../core/storage.js';
+import { store, readDraft, clearDraft, saveDraft } from '../core/storage.js';
 import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/settings.js';
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
+import { winBar, holdFocus, twoTap } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
@@ -30,19 +34,22 @@ import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
 const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
-  ['Review', ['review']], ['Exec', ['exec']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
+  ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
 const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
 const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
-  selfgrade: 'full', judging: 'full', debrief: 'full' };
+  golive: 'full', selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
 const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
-  review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
+  review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
+
+// The icon each window carries in its bar.
+const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'plug', yard: 'plug', docks: 'cards', tower: 'trophy' };
 
 let C = null;
 
@@ -58,12 +65,12 @@ export async function initRound({ root } = {}) {
   bus.on('round:closed', () => { C.closeSent = true; });
   bus.on('round:rescue', () => C.rescue());
   bus.on('hud:notes', () => C.notebook());
-  bus.on('hud:menu', () => C.menu());
-  bus.on('hud:career', p => C.career((p && p.tab) || 'overview'));
+  bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
+  bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
   bus.on('hud:reset', () => C.resetAll());
-  bus.on('hud:learn', p => C.learn(p && p.lesson));
+  bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
   bus.on('hud:tower', (p) => C.tower(p));
-  bus.on('hud:worldmap', () => C.worldMap());
+  bus.on('hud:worldmap', p => { C.fromMenu(p && p.back); C.worldMap(); });
   bus.on('hud:yard', p => C.yardSheet(p));
   bus.on('hud:docks', p => C.docksSheet(p));
   bus.on('hud:works', p => openWorks(C, p || {}));
@@ -78,7 +85,8 @@ export async function initRound({ root } = {}) {
   root.addEventListener('focusin', e => C.onFieldFocus(e.target));
   root.addEventListener('focusout', () => setTimeout(() => C.onFieldFocus(document.activeElement), 350));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { const f = C.typingField(); if (f) C.keepVisible(f); });
-  document.addEventListener('visibilitychange', () => { C.lastTick = Date.now(); });
+  document.addEventListener('visibilitychange', () => { C.lastTick = Date.now(); if (document.hidden && C.R) C.save(true); }, true);
+  window.addEventListener('pagehide', () => { if (C.R) C.save(true); }, true);
   setInterval(() => C.tick(), 1000);
   bus.emit('settings', { ...SET });
   C.applyLook();
@@ -102,18 +110,49 @@ function makeController(root) {
 
     /* ---------- state ---------- */
     savedRound() {
-      const R = store.get('round', null); if (!R || !R.sid) return null;
+      if (C.recovery) return C.recovery;
+      const R = readDraft(); if (!R || !R.sid) return null;
       // A round from the team server keeps its own copy of what it was given (the page itself holds only the listing).
       const kept = store.get('roundsc', null), base = getScenario(R.sid);
       const sc = kept && kept.id === R.sid && (R.srv || (base && base.pack === 'listing')) ? kept : base; if (!sc || sc.pack === 'listing') return null;
       return { R: upgradeRound(R, sc), sc };
     },
-    dropSaved() { store.del('round'); store.del('roundsc'); },
-    save(now) {
-      if (!C.R) return;
+    dropSaved() { clearTimeout(C.saveT); clearDraft(); C.recovery = null; C.saveError = null; },
+    save(now, replace = false) {
+      const R = C.R; if (!R) return false;
       clearTimeout(C.saveT);
-      const w = () => { if (C.R) { store.set('round', C.R); if (C.sc && (C.R.srv || C.sc.pack)) store.set('roundsc', C.sc); } };
-      if (now) w(); else C.saveT = setTimeout(w, 250);
+      const write = () => {
+        if (C.R !== R) return false;
+        const result = saveDraft(R, C.sc, replace);
+        const error = result === 'ok' ? null : result;
+        if (C.saveError !== error) { C.saveError = error; C.updateTop(); }
+        if (!error) C.recovery = null;
+        return !error;
+      };
+      if (now) return write();
+      C.saveT = setTimeout(write, 250);
+    },
+    saveProblem(then, reason = C.saveError) {
+      const conflict = reason === 'conflict';
+      C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Unsaved changes" style="max-width:460px">
+        <h2>${conflict ? 'Two versions of this round' : 'Changes are still in memory'}</h2>
+        <p>${conflict ? 'Another tab changed or removed the saved round. Choose which version to keep. Export this one first if you need both.' : 'Browser storage is unavailable or full. Keep this page open until you can save or export your draft.'}</p>
+        <div class="row"><button class="btn" id="draftRetry">${conflict ? 'Keep this version' : 'Retry save'}</button>
+        ${conflict && readDraft() ? '<button class="btn ghost" id="draftLoad">Load saved version</button>' : ''}
+        <button class="btn ghost" id="draftExport">Export</button><button class="btn ghost" id="draftStay">Stay</button></div></div>`, ov => {
+        $('#draftStay', ov).onclick = () => C.closeOverlay();
+        $('#draftExport', ov).onclick = () => C.career('save');
+        const load = $('#draftLoad', ov);
+        if (load) load.onclick = () => {
+          C.closeOverlay(); C.visit?.stop(); clearTimeout(C.saveT);
+          C.recovery = null; C.saveError = null; C.resume();
+        };
+        $('#draftRetry', ov).onclick = () => {
+          if (!C.save(true, conflict)) { C.saveProblem(then); return; }
+          C.closeOverlay(); then?.();
+        };
+        $('#draftRetry', ov).focus();
+      }, true);
     },
     saveSettings() { saveSettings(); },
     setSetting(k, v) {
@@ -190,11 +229,12 @@ function makeController(root) {
       const spec = (id, role, ex) => specFor(sc, id, role, ex);
       const ex = sc.executive;
       bus.emit('round:open', {
-        scenarioId: sc.id,
+        scenarioId: sc.id, phase: C.R.scr,
         cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: spec(c.id, c.role) })),
         executive: { id: ex.id || 'exec', name: ex.name, role: ex.role, spec: spec(ex.id || 'exec', ex.role, true) },
         teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' },
       });
+      C.busy = C.execBusy = C.samBusy = C.execBeat = false;
       C.lastScr = null; C.lastTick = Date.now();
       C.render(); C.emitPhase();
     },
@@ -227,7 +267,7 @@ function makeController(root) {
     },
     // The game menu's Back to HQ, from a half-way state: keep the round saved and clear the office screen.
     rescue() {
-      if (C.R) C.save(true);
+      if (C.R && !C.save(true)) C.recovery = { R: C.R, sc: C.sc };
       C.closeSheet(); C.closeOverlay();
       C.sc = null; C.R = null; C.locked = null; C.switching = null; C.closeSent = true;
       C.render();
@@ -236,11 +276,12 @@ function makeController(root) {
       if (!C.R) { C.exitOffice(); return; }
       C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Leave the round" style="max-width:420px">
         <div class="tag">Leave ${esc(C.sc.company)}?</div><h1>Step out of the round</h1>
-        <p>Your round is saved. Walk back in to pick up where you left off.</p>
+        <p>Save this round and walk back in to pick up where you left off.</p>
         <div class="row" style="margin-top:12px"><button class="btn" id="lvSave">Save and leave</button><button class="btn ghost" id="lvStay">Stay</button></div>
         <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="lvDrop">Abandon the round</button></div></div>`, ov => {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
-        $('#lvSave', ov).onclick = () => { C.save(true); C.exitOffice(); C.toast('Round saved'); };
+        const leave = () => { C.exitOffice(); C.toast('Round saved'); };
+        $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
         let armed = false; const d = $('#lvDrop', ov);
         d.onclick = () => { if (!armed) { armed = true; d.textContent = 'Tap again: this round is lost'; d.classList.add('danger'); return; } C.dropSaved(); C.R = null; C.exitOffice(); };
         $('#lvSave', ov).focus();
@@ -258,11 +299,14 @@ function makeController(root) {
         return;
       }
       const badgesBefore = earnedIds();
+      if (!C.save(true)) { C.saveProblem(C.closeRound); return; }
       const moved = recordRound(sc, R);
+      if (moved === 'failed') { C.saveProblem(C.closeRound, 'failed'); return; }
       C.dropSaved();
       C.R = null; C.sc = null;
       bus.emit('round:closed', { scenarioId: sc.id, verdict: R.res.verdict });
       C.render();
+      if (moved === 'duplicate') { C.toast('This result is already in your history.'); return; }
       if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); promotion(C, titleOf(PRO.tier), PRO.tier, open); }
       else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
       else { const last = PRO.hist[PRO.hist.length - 1]; C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.${last && last.rep ? ' You had seen its answers, so it counts as practice and leaves your tier as it is.' : ''}`); }
@@ -275,7 +319,7 @@ function makeController(root) {
       afterRound(C, { moved, badgesBefore });
     },
     resetAll() {
-      resetProgress(); store.del('drills'); store.del('drill'); loadDrills(); C.drill = null; C.closeSheet();
+      C.dropSaved(); resetProgress(); store.del('drills'); store.del('drill'); loadDrills(); C.drill = null; C.closeSheet();
       if (C.R) { const id = C.sc.id; C.R = null; C.sc = null; bus.emit('round:closed', { scenarioId: id, verdict: null }); }
       C.render(); C.toast('Progress reset');
     },
@@ -314,6 +358,7 @@ function makeController(root) {
       C.applyLook();
     },
     render() {
+      if (C.visit && (!canExplore(C) || C.R !== C.visit.round || C.R.scr !== C.visit.phase)) C.visit.stop();
       document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
       const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
@@ -359,13 +404,19 @@ function makeController(root) {
       bar.innerHTML = `<span class="co">${sc ? esc(sc.company) : 'Forward Deployed'}</span>
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
+        ${C.R && C.saveError ? '<button class="ib" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
+        ${canExplore(C) ? `<button class="ib" id="officeExplore" aria-pressed="${!!C.visit}" ${C.busy ? 'disabled' : ''}>${C.visit ? 'Return' : 'Explore'}</button>` : ''}
         <button class="ib" id="tNotes" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
         <button class="ib" id="tMenu" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
+      const issue = $('#draftIssue', bar);
+      if (issue) issue.onclick = () => C.saveProblem();
+      const explore = $('#officeExplore', bar);
+      if (explore) explore.onclick = () => toggleVisit(C);
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
       if (C.R) {
-        const cur = STEPS.findIndex(x => x[1].includes(C.R.scr));
-        steps.innerHTML = STEPS.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
+        const STEPS_ON = STEPS.filter(x => x[1][0] !== 'golive' || goLiveOn(C.sc)), cur = STEPS_ON.findIndex(x => x[1].includes(C.R.scr));
+        steps.innerHTML = STEPS_ON.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
         steps.hidden = false;
       } else steps.hidden = true;
       C.tickTop();
@@ -417,7 +468,7 @@ function makeController(root) {
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
       host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; setTimeout(() => C.pumpInts(), 0); } },
+    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; C.visit?.dismiss(); setTimeout(() => C.pumpInts(), 0); } },
     // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
     // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
     interrupt(key, fn) {
@@ -461,18 +512,28 @@ function makeController(root) {
       sh.dataset.name = name; document.body.dataset.rdSheet = name;
       if (old) {
         old.className = 'pane'; old.onkeydown = null; old.setAttribute('aria-label', title);
-        $('.top b', old).textContent = title;
+        if (!same) { $('.top', old).outerHTML = C.sheetBar(name, title); C.bindBar(old); } else $('.top b', old).textContent = title;
         $('#shB', old).innerHTML = html;
         if (!same) old.scrollTop = 0;
       } else {
-        sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="top"><b class="pix">${esc(title)}</b><button class="btn ghost sm" id="shX">Close</button></div><div id="shB">${html}</div></div>`;
-        $('#shX', sh).onclick = () => C.closeSheet();
+        sh.innerHTML = `<div class="pane" role="dialog" aria-modal="true" aria-label="${esc(title)}">${C.sheetBar(name, title)}<div id="shB">${html}</div></div>`;
+        C.bindBar($('.pane', sh)); C.freeFocus = holdFocus(sh, { while: () => !dockedNotebook() && !C.overlayEl });
       }
       C.sheet = name; document.body.classList.add('rd-sheet-open');
       bind && bind($('.pane', sh));
       if (!sh.dataset.f) { sh.dataset.f = 1; try { $('#shX', sh).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     },
+    // The window bar: the sheet's icon and name, Back when it was opened from the game menu, and Close, always top right.
+    sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
+    bindBar(pane) {
+      $('#shX', pane).onclick = () => { sfx('click'); C.closeSheet(); };
+      const b = $('[data-ui-back]', pane); if (b) b.onclick = () => { sfx('click'); C.closeSheet(); bus.emit('hud:gamemenu', {}); };
+    },
+    // from: opened by the game menu, so the bar offers one step back to it.
+    fromMenu(on) { C.sheetBack = !!on; },
     closeSheet(silent) {
+      if (C.freeFocus) { const f = C.freeFocus; C.freeFocus = null; setTimeout(f, 0); }
+      C.sheetBack = false;
       const sh = $('.rd-sheet', C.root); if (sh) sh.remove();
       const fl = $('.rd-float', C.root); if (fl && !$('.rd-pill', fl)) fl.remove();
       const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
@@ -502,6 +563,7 @@ function makeController(root) {
     /* ---------- keyboard ---------- */
     onKey(e) {
       const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if (C.visit && !C.sheet && !C.overlayEl) { C.visit.key(e); return; }
       if (e.key === 'Escape') {
         if (C.sheet) { C.closeSheet(); e.preventDefault(); return; }
         if (C.overlayEl && C.overlayEl.dataset.dismiss) { C.closeOverlay(); e.preventDefault(); return; }
@@ -510,6 +572,7 @@ function makeController(root) {
         return;
       }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !C.R || C.sheet || C.overlayEl) return;
+      if (e.key === 'Enter' && t?.closest?.('button')) return;
       if (C.R.scr === 'discovery') {
         if (/^[1-9]$/.test(e.key)) { const c = C.sc.cast[+e.key - 1]; if (c) { e.preventDefault(); S.pick(C, c.id); } return; }
         if (e.key === 'Enter') { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }

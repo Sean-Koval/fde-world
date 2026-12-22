@@ -7,7 +7,9 @@
 // The Docks, the Works and the Yard each have a business you can walk into (zone-rooms.js): the same scene with
 // data { id, room: 'inside' }, a baked room in place of the zone's map.
 import Phaser from 'phaser';
+import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
+import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
@@ -182,17 +184,15 @@ export class ZoneScene extends Phaser.Scene {
     // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
     // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
     // sorted by their feet, those above the map sat under the ground, unseen).
-    const w = cw * T, h = ch * T, [c, ctx] = makeCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
+    const w = cw * T, h = ch * T, [c, ctx] = artCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
       if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y); continue; }
       const fr = this.textures.getFrame(f.key, f.frame);
-      ctx.drawImage(fr.source.image, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight,
-        Math.round(t.x - ox * fr.width + SKIRT.cols * T), Math.round(t.y - oy * fr.height + SKIRT.rows * T), fr.cutWidth, fr.cutHeight);
+      drawFrame(ctx, fr, t.x - ox * fr.width + SKIRT.cols * T, t.y - oy * fr.height + SKIRT.rows * T, c.density);
     }
-    if (this.textures.exists(forest)) this.textures.remove(forest); // the season may have changed since the last visit
-    this.textures.addCanvas(forest, c);
+    addArt(this.textures, forest, c); // drawn again each visit: the season may have changed since the last one
     this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
@@ -321,7 +321,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildCamera() {
     const cam = this.cameras.main;
-    cam.setRoundPixels(true);
+    crispCamera(cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
@@ -337,7 +337,7 @@ export class ZoneScene extends Phaser.Scene {
     // A business room (fit) zooms in, in whole steps, until it fills as much of a big screen as fits.
     // A layout with its own zoom (the Docks: a tall map that has to fit a short window) picks it from the city's.
     const city = chooseZoom(width, height, 'city');
-    let zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6, Math.floor(Math.min(width / ww, height / wh)))) : city;
+    let zoom = this.L.zoom ? this.L.zoom(width, height, city) : this.L.fit ? Math.max(city, Math.min(6 * Math.ceil(world.px), Math.floor(Math.min(width / ww, height / wh) / 2) * 2)) : city;
     if (this.skirt) zoom = skirtZoom(width, height, zoom, this.W, this.H);   // never a view bigger than map + skirt
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
@@ -369,7 +369,7 @@ export class ZoneScene extends Phaser.Scene {
     this.input.on('pointerup', (p) => {
       if (!this.down || world.paused || world.mode !== 'zone') { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
-      if (moved < 12 && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
+      if (moved < 12 * world.px && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
       this.down = null;
     });
   }
@@ -439,6 +439,8 @@ export class ZoneScene extends Phaser.Scene {
       const dx = p.x - s.door.x, dy = p.y - s.door.y;
       if (Math.abs(dx) < 18 && dy > -2 && dy < 30) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = s; } }
     }
+    // Doors and authored interactions win over a passing resident.
+    if (!best) best = this.peds?.nearby(p) || null;
     // a spot is its kind and which one: walking from one wagon (or table) to the next picks the next one
     const key = (s) => (s ? `${s.kind}:${s.id ?? s.n ?? ''}` : '');
     if (key(best) !== key(this.active)) { this.active = best; if (best) sfx('pop'); }
@@ -461,12 +463,11 @@ export class ZoneScene extends Phaser.Scene {
     if (world.mode !== 'zone' || !this.active || this.leaving) return;
     this.L.interact(this, this.active);
   }
-  // Turn a guide toward the player and show their next line.
+  // Turn a guide toward the player and open their script.
   talk(g, lines, speaker, name) {
-    const line = lines[g.line % lines.length]; g.line++;
     sfx('blip', { speaker });
     g.s.play(`${g.key}_idle_${this.player.x < g.s.x ? 'left' : 'right'}`, true);
-    world.hud?.say(this, g.s, { key: speaker, name, text: line });
+    converse(this, g, lines, speaker, name);
   }
   spireInfo(spot) {
     if (spot.kind === 'tower') return { title: 'The Spire', status: towerLine(), cls: 'ok', key: world.touch ? 'TAP TO GO IN' : 'E TO GO IN' };
@@ -503,7 +504,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   updateHud() {
     const hud = world.hud; if (!hud) return;
-    if (this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(GUIDE_KEYS[this.active.kind] && hud.speech?.has(GUIDE_KEYS[this.active.kind]))) {
+    if (!this.conversation && this.active && world.mode === 'zone' && !this.leaving && !document.body.classList.contains('rd-sheet-open') && !(GUIDE_KEYS[this.active.kind] && hud.speech?.has(GUIDE_KEYS[this.active.kind]))) {
       const a = this.active;
       const topY = a.top != null ? a.top : a.door.y - 12;
       const [sx, sy] = this.toScreen(a.door.x, topY);

@@ -14,22 +14,36 @@ for (const [n, h] of Object.entries({ ...PALETTE, ...SEASON_EXTRA })) INT[n] = p
 const NAME = new Map(Object.entries(PALETTE).map(([n, h]) => [parseInt(h.slice(1), 16), n]));
 const rnd = (x, y, salt = 0) => hash2(x * 7 + salt * 1013, y * 13 + salt * 7919) / 4294967296;
 
+// step: how many real pixels one x or y is. Old 1x art sits enlarged in a 2x atlas, so its rules keep their numbers and
+// read and write 2x2 blocks (step 2); art drawn at 2x is worked on pixel by pixel (step 1).
 class Px {
-  constructor(img) { this.d = img.data; this.w = img.width; this.h = img.height; }
+  constructor(img, step = 1) { this.d = img.data; this.W = img.width; this.step = step; this.w = Math.floor(img.width / step); this.h = Math.floor(img.height / step); }
+  at(x, y) { return (y * this.step * this.W + x * this.step) * 4; }
   get(x, y) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return null;
-    const i = (y * this.w + x) * 4, d = this.d;
+    const i = this.at(x, y), d = this.d;
     if (d[i + 3] !== 255) return null;
     return NAME.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) || null;
   }
-  opaque(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[(y * this.w + x) * 4 + 3] > 0; }
+  opaque(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.d[this.at(x, y) + 3] > 0; }
   set(x, y, c) {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
     const v = INT[c]; if (v == null) return;
-    const i = (y * this.w + x) * 4, d = this.d;
-    d[i] = (v >> 16) & 255; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255; d[i + 3] = 255;
+    const d = this.d;
+    for (let b = 0; b < this.step; b++) for (let a = 0; a < this.step; a++) {
+      const i = this.at(x, y) + (b * this.W + a) * 4;
+      d[i] = (v >> 16) & 255; d[i + 1] = (v >> 8) & 255; d[i + 2] = v & 255; d[i + 3] = 255;
+    }
   }
-  clear(x, y) { this.d[(y * this.w + x) * 4 + 3] = 0; }
+  clear(x, y) { for (let b = 0; b < this.step; b++) for (let a = 0; a < this.step; a++) this.d[this.at(x, y) + (b * this.W + a) * 4 + 3] = 0; }
+  // copy one rectangle over another of the same size, transparent pixels too
+  copy(from, to) {
+    const n = to.w * this.step * 4;
+    for (let y = 0; y < to.h * this.step; y++) {
+      const a = this.at(from.x, from.y) + y * this.W * 4, b = this.at(to.x, to.y) + y * this.W * 4;
+      this.d.copyWithin(b, a, a + n);
+    }
+  }
 }
 
 // table: name -> colour name, or (x, y, name) => colour name | null (keep) | 'none' (make transparent).
@@ -244,13 +258,31 @@ function buildingsWinter(px, frames) {
 // Build one season's copy of an atlas. kind: tiles | props | buildings. img is modified in place.
 // meta: tiles -> { json, cols }; props/buildings -> { frames }.
 export function seasonAtlas(kind, img, season, meta, opts = {}) {
+  const D = meta.density || 1;
+  if (kind !== 'tiles') {
+    // Frames that come with their own drawing for the season ('tree_round@winter', the same size) are simply swapped
+    // in. What is left is old 1x art, repainted by the rules below, and 2x art with none, which keeps its summer look
+    // (2x buildings still get snow on every upward edge in winter).
+    const fine = new Px(img, 1), old = {}, up = (f) => ({ x: f.x * D, y: f.y * D, w: f.w * D, h: f.h * D });
+    const pick = (n) => (opts.holiday && meta.frames[`${n}@${season}_holiday`]) || meta.frames[`${n}@${season}`];
+    for (const [name, f] of Object.entries(meta.frames)) {
+      if (name.includes('@') || name === '__BASE') continue;
+      const s = pick(name);
+      if (s && s.w === f.w && s.h === f.h) { if (f.w) fine.copy(up(s), up(f)); }
+      else if (f.px > 1) { if (kind === 'buildings' && season === 'winter' && name.startsWith('co_') && !name.endsWith('_lit')) snowCaps(fine, up(f)); }
+      else old[name] = f;
+    }
+    const px = new Px(img, D);
+    if (kind === 'props') propsSeason(px, old, season, !!opts.holiday);
+    else if (season === 'winter') buildingsWinter(px, old);
+    return img;
+  }
   const px = new Px(img);
-  if (kind === 'tiles') {
+  {
     if (season === 'winter') tilesWinter(px, meta.json, meta.cols);
     else if (season === 'fall') tilesFall(px, meta.json, meta.cols);
     else if (season === 'spring') tilesSpring(px, meta.json, meta.cols);
-  } else if (kind === 'props') propsSeason(px, meta.frames, season, !!opts.holiday);
-  else if (kind === 'buildings' && season === 'winter') buildingsWinter(px, meta.frames);
+  }
   return img;
 }
 // Which atlases a season changes (the rest keep the summer art).

@@ -63,7 +63,7 @@ const REAL_RUN = /(tch|sch|ght|str|scr|spr|spl|thr|chr|phr|shr|nth|rst|nds|nts|m
 export function mashToken(w) {
   if (/\d/.test(w) || w.length < 3) return false;
   if (JOIN.has(w)) return false;
-  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)$/.test(w);
+  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)$/.test(w);
   if (/(.)\1\1/.test(w)) return true;
   if (/[^aeiouy]{5,}/.test(w.replace(REAL_RUN, 'a'))) return true;
   const seq = w.match(new RegExp(MASHSEQ.source, 'g')) || [];
@@ -109,7 +109,9 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (!raw) return { ok: false, why: 'blank' };
   const ws = tokens(raw), alpha = ws.filter(w => /^[a-z]+$/.test(w)), n = ws.length;
   if (!n) return { ok: false, why: 'blank' };
-  if (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && alpha.every(w => JUNK.has(w) || w.length === 1) && n <= 3)) return { ok: false, why: 'junk' };
+  // A figure with its unit ("$9M", "3d", "2x") is an answer, not a throwaway letter.
+  const figure = /^\W*\d[\d,.]*\s?[kmbdhwx]\b\W*$/i.test(raw);
+  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && alpha.every(w => JUNK.has(w) || w.length === 1) && n <= 3))) return { ok: false, why: 'junk' };
   const mash = alpha.filter(mashToken).length;
   if (alpha.length && mash / alpha.length >= 0.34) return { ok: false, why: 'mash' };
   const lorem = alpha.filter(w => LOREM.has(w)).length;
@@ -145,6 +147,16 @@ export function offTopic(sc, text, min = 12) {
   const own = st.filter(s => terms[s]).length, work = new Set(ws.filter(w => WORK.has(w))).size;
   return own <= 1 && work <= 1;
 }
+
+// A plain reply to an extra ask often names nothing from the case ("let's keep v1 as planned and pick this up in phase
+// two"). It is on topic when it uses two different kinds of words about what goes in and when; scope.js then grades it.
+const SCOPE_TALK = [
+  /\b(v ?[12]|(first|next|this|second|later|initial|current|original) (version|release|slice|phase|round|cut|pass|build|launch|step|one)|phase (one|two|1|2)|pilot|scope|go-?live|launch(es|ed)?|roll-?out|roadmap|backlog|the plan|as planned|(what|one|thing) we('ve| have|'re)? ?(agreed|planned|have|building)|we agreed|second-round|(small|first|smaller|narrow\w*) (version|one|thing)|the core|the schedule|this project|(later|the) list|slack|half-finished|day one)\b/i,
+  /\b(next (week|month|quarter|year)|later on|not (yet|now|right now|today|this time)|for now|hold(ing)? (off|this|that|it)|park (it|this|that)|(come|circle|get) back to|revisit|pick (it|this|that) up|(once|after|until|when) (we|it|that|this|the)|a (week|month|few weeks|couple of weeks) of|then (talk|look|widen|we'll|see)|keep us|narrow|pile on|(get|got) lost|write it down|reopen\w*|before we (start|add|do))\b/i,
+  /\b(add(ing)? (it|this|that|to|more|another|anything)|(put|get|squeeze|fit|include|build|slot|work|bring|take|leave|keep) (it|this|that|them)|(goes|go|going|put|come|comes|coming|stays?|left) (in|out|off)|take on|say (yes|no)|happy to|we (can|could|will|won'?t)|we'll|let'?s|(throw|fit) (it|that) in|(it|that|consider it) included|fine by me|works for me|convinced me|makes (total |a lot of )?sense|can'?t do it|won'?t be doing|promise you)\b/i,
+  /\b(swap|trade|instead|in exchange|give up|make room|something else|your call|you (decide|choose|pick|tell me)|up to you|which (one|matters)|what (would|can) you|make space|out to make|(i can see|i hear|see) (why )?you|you want it|you need it|look at yours|(your|the) (folks|people|team|group|engineers))\b/i,
+];
+const scopeTalk = t => SCOPE_TALK.filter(re => re.test(t)).length >= 2;
 
 // Which fields of a round are text the player wrote, and what kind each is.
 const PROBLEM_KIND = { problem: 'long', metric: 'short', base: 'short', target: 'short', how: 'short', g1: 'short', g2: 'short', assume: 'long', ins: 'short', outs: 'short' };
@@ -194,7 +206,7 @@ export function cleanRound(sc, R) {
   if (offTopic(sc, [d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
   if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
-  if (push && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
+  if (push && !scopeTalk(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
   if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
   if (offTopic(sc, String(judgeCall || ''))) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
   pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });

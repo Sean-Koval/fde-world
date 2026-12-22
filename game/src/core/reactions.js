@@ -11,8 +11,11 @@ import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
 import { badScore, isAccess } from './badnews.js';
+import { missingParts, partsScore } from './parts.js';
+import { replanned } from './scoring.js';
 import { cleanRound } from './sense.js';
-import { isGuard } from './scoring.js';
+import { isGuard, saysGaming } from './scoring.js';
+import { metricScore } from './metric.js';
 
 export const MOOD = { good: 'happy', mixed: 'think', weak: 'worried' };
 // round:speaker states the office scene already animates, by mood (happy leans in, think ponders, worried frowns).
@@ -150,12 +153,12 @@ const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associ
 
 /* ---------- cards ---------- */
 function problemCheck(sc, R) {
-  const p = R.problem || {}, ck = sc.checks, pt = [p.problem, p.metric].join(' ');
-  const metricBad = test(ck.metric_bad_re, pt) || !(p.metric || '').trim();
+  const p = R.problem || {}, ms = metricScore(sc, p);
+  const metricBad = ms.kind === 'tool' || !(p.metric || '').trim();
   const nums = hasNum(p.base) && hasNum(p.target);
-  const met = metricBad ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (nums ? 4 : 3) : (nums ? 2.5 : 2);
+  const met = metricBad ? 1 : ms.kind === 'good' ? ms.score : (nums ? 2.5 : 2);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
-  const gaming = /gam(e|ed|ing)|cheat|loophole|inflat|rubber.?stamp|look(s)? (quick|good)/i.test([p.assume, p.g1, p.g2].join(' '));
+  const gaming = saysGaming(p);
   const guard = Math.min(4, 1 + gcount + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
   const misOk = !mis || (mis.kw || []).some(k => [p.assume, p.outs, p.problem].join(' ').toLowerCase().includes(String(k).toLowerCase().trim())) || covers(mis.text, [p.assume, p.outs].join(' '));
@@ -168,13 +171,12 @@ function problemCheck(sc, R) {
 function planCheck(sc, R) {
   const pl = R.plan, parts = pl.parts.filter(x => (x || '').trim()), ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = sc.answer_key.reference_decomposition || [];
-  const covd = ref.filter(r => parts.some(x => covers(r, x))).length;
-  const struct = 1 + 3 * covd / Math.max(1, ref.length);
+  const miss = missingParts(sc, parts), covd = ref.length - miss.length, struct = partsScore(sc, miss, parts);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   const nowTxt = pl.parts.filter((x, k) => (x || '').trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
   const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
   let rec = 2.5, slow = false;
-  if (R.curve) { rec = violates ? 1 : test(sc.curveball.recovery_re, ptxt + ' ' + pl.st.join(' ')) ? 3.5 : 2.5; slow = R.replanSecs != null && R.replanSecs > 120; }
+  if (R.curve) { rec = violates ? 1 : replanned(sc, R, nowTxt, ptxt) ? 3.5 : 2; slow = R.replanSecs != null && R.replanSecs > 120; }
   const flags = (sc.checks.red_flags || []).filter(f => f.re && f.scope !== 'design' && test(f.re, ptxt));
   const avg = (struct + slice + rec) / 3 - 0.5 * flags.length;
   const push = R.push ? pushScore(sc, R.push.ans) : null, pushWeak = !!push && push.score <= 2;

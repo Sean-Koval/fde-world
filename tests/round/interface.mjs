@@ -7,6 +7,7 @@
 //   8. first names skip titles ("Dr. Paul Mendez" is Paul)
 //   10. the phase bar has Review and Exec
 //   11. news shown above a card reads dark on its white note
+//   12. the design flow warns on an unchecked send and clears the warning as the player edits
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
 import { seedFirstLoad } from '../seed.mjs';
@@ -55,6 +56,26 @@ const dock = page => page.evaluate(() => { const b = document.querySelector('#ro
 const setVal = (page, sel, v) => page.evaluate((sel, v) => { const e = document.querySelector('#round ' + sel); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v);
 
 try {
+  /* 12: edit the same flow so a stale warning or a missing map fails the check */
+  {
+    const page = await open(DESK); await enter(page, 'ins-uw-01', 'design');
+    for (const [step, warn] of [
+      ['Model drafts and sends the email', true],
+      ['Model drafts the email', false],
+      ['Model drafts a reply for an agent to send', false],
+      ['Model drafts a reply, then sends it', true],
+      ['Model drafts and sends after reviewer approval', false],
+      ['Model drafts but does not send', false],
+    ]) {
+      await setVal(page, '#f_flow', `Rules look up the order\n${step}\nAgent handles exceptions`);
+      const result = await page.evaluate(() => ({
+        step: document.querySelector('#round #fmap li.w-model .ft')?.textContent,
+        warn: [...document.querySelectorAll('#round #fmap .fnote')].some(n => /acts on its own/.test(n.textContent)),
+      }));
+      check(result.step === step && result.warn === warn, `12: ${step} (warning: ${result.warn})`);
+    }
+    await page.close();
+  }
   /* 11: the news note above the design card is readable (it once took the page's cream text on white) */
   {
     const page = await open(DESK); await enter(page, 'hc-priorauth-01', 'design'); await sleep(200);

@@ -22,6 +22,7 @@ from core import render, S, BX, CY  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 ASSETS = os.path.join(ROOT, 'game', 'src', 'assets')
+LIGHTS_JS = os.path.join(ROOT, 'game', 'src', 'world', 'bld-lights-data.js')
 META_JS = os.path.join(ROOT, 'game', 'src', 'world', 'bld3d-meta.js')
 CACHE = os.path.join(HERE, '.cache')
 # atlas -> the modules whose BUILDINGS go in it
@@ -48,7 +49,7 @@ def ground_mask(m, r):
         x = XX - y * BX
         return (x - cx) ** 2 + (y - cy) ** 2 <= (rad + .4) ** 2
 
-    big = [b for b in m.solid if b[4] <= .01 and min(b[1] - b[0], b[3] - b[2]) > 10]
+    big = [b for b in m.solid if min(b[1] - b[0], b[3] - b[2]) > (10 if b[4] <= .01 else 30)]
     small = [b for b in m.solid if b not in big]
     mask = np.zeros((H, W), bool)
     for b in big:
@@ -184,6 +185,51 @@ def describe(m, r):
     return meta
 
 
+def spill(m, r):
+    """What this building throws on the ground at night: lit glass near the street, lamps, the door. Frame units:
+    front: [x0, x1, y, colour, strength 0..1, height], light falls towards you from the line y between x0 and x1;
+    side:  [x0, y0, x1, y1, ...] the same for the wall that runs back on the right, light falls to the right;
+    lamps: [x, y, radius, colour, strength] round pools under lanterns and post lamps."""
+    x0, u1 = r['x0'], r['u1']
+    out = {'front': [], 'side': [], 'lamps': []}
+    hexs = lambda c: '#%02x%02x%02x' % tuple(int(min(255, max(0, v)) // 17 * 17) for v in c)
+
+    def runs(val, gap):
+        xs = np.nonzero(val)[0]
+        if not len(xs):
+            return []
+        cut = np.nonzero(np.diff(xs) > gap)[0]
+        return [(int(g[0]), int(g[-1]) + 1) for g in np.split(xs, cut + 1)]
+
+    for layer, (best, hit, emi, nor, pos) in r['depths'].items():
+        shine = hit & (emi.sum(-1) > 160) & (pos[..., 2] < 32)
+        for name, ax, other, pick in (('front', 0, 1, nor[..., 1] < -.75), ('side', 1, 0, nor[..., 0] > .75)):
+            w = shine & pick
+            if not w.any():
+                continue
+            planes = np.round(pos[..., other][w] / 6).astype(int)          # walls standing at different depths
+            for pl in np.unique(planes):
+                q = planes == pl
+                a, o, z, c = pos[..., ax][w][q], pos[..., other][w][q], pos[..., 2][w][q], emi[w][q]
+                lo = np.floor(a.min()); idx = (a - lo).astype(int); n = np.bincount(idx)
+                for g0, g1 in runs(n > 1, 3):
+                    k = (idx >= g0) & (idx < g1)
+                    if k.sum() < 24 or g1 - g0 < 3:
+                        continue
+                    col = c[k].mean(0); z0 = float(z[k].min()); d = float(np.median(o[k]))
+                    s = min(1., k.sum() / 4 / (g1 - g0) / 16) * max(.25, 1 - z0 / 34) * float(col.max()) / 255
+                    a0, a1 = lo + g0, lo + g1
+                    if name == 'front':
+                        y = u1 - d * CY
+                        out['front'].append([round(a0 + d * BX - x0, 1), round(a1 + d * BX - x0, 1), round(y, 1), hexs(col), round(s, 2), round(z0)])
+                    else:
+                        out['side'].append([round(d + a0 * BX - x0, 1), round(u1 - a0 * CY, 1), round(d + a1 * BX - x0, 1), round(u1 - a1 * CY, 1), hexs(col), round(s, 2), round(z0)])
+    for (lx, ly, lz, lr, lc, lk) in m.lights:
+        if lz < 40:
+            out['lamps'].append([round(lx + ly * BX - x0, 1), round(u1 - ly * CY, 1), round(lr * 1.1), hexs(lc), round(min(1, lk) * max(.3, 1 - lz / 60), 2)])
+    return {k: v for k, v in out.items() if v}
+
+
 def source_hash():
     h = hashlib.sha1()
     for n in ('core.py', 'kit.py'):
@@ -205,7 +251,7 @@ def draw(fn, modname, only=None, base=''):
     m = fn()
     r = render(m)
     meta = describe(m, r)
-    v = dict(name=m.name, meta=meta, day=r['day'], lit=r['lit'], snow=r['snow'])
+    v = dict(name=m.name, meta=meta, spill=spill(m, r), day=r['day'], lit=r['lit'], snow=r['snow'])
     with open(p, 'wb') as f:
         pickle.dump((key, v), f)
     print('  drew', m.name, f"{r['w']}x{r['h']}", 'solid', len(meta['solid']), 'slices', len(meta['slices']), flush=True)
@@ -250,12 +296,14 @@ def main():
     only = set(sys.argv[1:])
     base = source_hash()
     jobs = []
+    # m_legal draws with helpers from m_insurance: a change there redraws it too
+    dep = {'m_legal': 'm_insurance'}
     for st, mods in SETS.items():
         for mn in mods:
             if not os.path.exists(os.path.join(HERE, mn + '.py')):
                 continue
             mod = importlib.import_module(mn)
-            jobs += [(st, (mn, f.__name__, only, base)) for f in mod.BUILDINGS]
+            jobs += [(st, (mn, f.__name__, only, base + (hashlib.sha1(open(os.path.join(HERE, dep[mn] + '.py'), 'rb').read()).hexdigest() if mn in dep else ''))) for f in mod.BUILDINGS]
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as ex:
         res = list(ex.map(_job, [j for _, j in jobs]))
@@ -295,6 +343,12 @@ def main():
         f.write('export const BLD = {\n')
         for n, meta in all_meta.items():
             f.write(f'  {n}: {json.dumps(meta, separators=(",", ":"))},\n')
+        f.write('};\n')
+    with open(LIGHTS_JS, 'w') as f:
+        f.write('// Generated by tools/art/vol/export.py: the light each building throws on the ground at night. Use world/bldlights.js.\n')
+        f.write('export const SPILL = {\n')
+        for v in res:
+            f.write(f'  {v["name"]}: {json.dumps(v["spill"], separators=(",", ":"))},\n')
         f.write('};\n')
     for s in sizes:
         print('bld_%s.png %dx%d %.0f KB' % (s[0], s[1], s[2], s[3] / 1024))

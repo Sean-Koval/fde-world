@@ -534,7 +534,7 @@ export function buildCity(companies) {
           // the bench: on its own, or offset from the one across the strip when both sides get one
           const both = zs.length > 1 && n >= 5;
           const bpos = both ? (o === 0 ? a + 1 : b - 1) : m0, d = both ? 0 : (n % 2 ? 0 : 8);
-          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0]]);
+          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0], [16, 0], [-16, 0], [24, 0], [-24, 0]]);
           if (n >= 3) { const bin = both ? (o === 0 ? a : b) : (o === 0 ? other : lampEnd); place('bin', ...at(bin, o, bin < bpos ? -7 : 7), [[0, 0], [bin < bpos ? -2 : 2, 0]]); }
         } else if (n >= 3) place('planter', ...at(m0, o, n % 2 ? 0 : 8));
         if (n >= 4 && o === 2) { const q = at(other, o); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }

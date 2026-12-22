@@ -1,0 +1,141 @@
+/* Shared interface style: tokens, frames, buttons, tabs, inputs, badges, tips, icons, motion. See docs/UI_STYLE.md.
+   Two materials, never mixed on one surface:
+     city      crisp game frames in night blue, pixel type, notched corners (HUD, menus, windows, toasts)
+     document  clean paper, Inter, hairlines (briefs, cards, findings, anything you read or write for work)
+   Loaded before every screen's own CSS, so a screen can still add to it. */
+@font-face { font-family: 'FDE Pixel'; src: url(./fonts/jersey-10.woff2) format('woff2'); size-adjust: 143%; ascent-override: 74%; descent-override: 18%; line-gap-override: 0%; font-display: block; }
+@font-face { font-family: 'Inter'; src: url(./fonts/inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+
+:root {
+  /* type. 14px and 21px of the pixel face sit exactly on its grid (20 and 30 real pixels); 11px is the floor. */
+  --pixel-face: 'FDE Pixel', ui-monospace, monospace;
+  --pixel: var(--pixel-face);
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t-xs: 11px; --t-sm: 12px; --t-md: 14px; --t-lg: 21px; --t-xl: 28px;
+  /* city: night blue, four steps, and one light edge */
+  --ui-line: #0b0c14; --ui-well: #14162a; --ui-1: #1f2241; --ui-2: #2b3058; --ui-3: #3b4279; --ui-hi: #5a64ab;
+  --ui-ink: #f8f4e9; --ui-dim: #b9bbd8; --ui-faint: #8b8fb8;
+  /* one action colour, and what the others mean */
+  --gold: #f2c14e; --gold-hi: #ffe59c; --gold-lo: #b8742a; --gold-ink: #2a1a0c;
+  --ok: #7ed08a; --ok-d: #2f7d43; --no: #f08a78; --no-d: #b8413a; --info: #8cc4ee; --info-d: #2f62ad;
+  /* document */
+  --doc: #fffdf8; --doc-2: #f6f2e7; --doc-line: #d9d3c4; --doc-line-2: #8d8799; --doc-ink: #232136; --doc-dim: #5c5870; --doc-accent: #9a5218;
+  /* spacing steps and motion */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --quick: 90ms; --ease: 180ms;
+  --ui-sheet: url(./icons.png);
+  /* older names, kept so every screen picks the new colours up */
+  --ink: var(--ui-ink); --ink-dim: var(--ui-dim); --panel: var(--ui-1); --panel-2: var(--ui-2); --edge: var(--ui-line);
+  --accent: var(--gold); --good: var(--ok); --bad: var(--no); --cool: var(--info);
+}
+
+/* ---------- icons: <i class="ui-ic" style="--x:3;--y:1"> from ui.js icon(); glyphs take the text colour ---------- */
+.ui-ic, .ui-gl { --s: 24px; display: inline-block; flex: none; width: var(--s); height: var(--s); vertical-align: middle; font-style: normal; image-rendering: pixelated; }
+.ui-ic { background: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat; }
+.ui-gl { background: currentColor; -webkit-mask: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat;
+  mask: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat; }
+.ui-gl { --s: 16px; }
+.ui-ic.x2 { --s: 48px; }
+.ui-off .ui-ic, .ui-ic.off { filter: grayscale(1) brightness(.75); opacity: .7; }
+
+/* ---------- city surfaces ---------- */
+/* The notch: four offset shadows draw a 3px outline with its corner pixels missing. Nothing here uses border-radius. */
+.ui-win, .ui-box, .ui-btn, .ui-tile, .ui-chip, .ui-tip { --l: 3px; --lc: var(--ui-line); --drop: 0 0 0 0 transparent; border: 0; border-radius: 0;
+  box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc), var(--drop), inset 0 2px 0 var(--hi, var(--ui-3)), inset 0 -2px 0 var(--lo, #0003); }
+/* a window: title bar, body, one way out */
+.ui-win { position: relative; display: flex; flex-direction: column; min-height: 0; max-height: 100%; background: var(--ui-1); color: var(--ui-ink); font-family: var(--body); font-size: 14px; line-height: 1.5;
+  --hi: var(--ui-hi); --drop: 0 10px 0 #0006; }
+.ui-win::before, .ui-win::after { content: ''; position: absolute; z-index: 3; top: -1px; width: 5px; height: 5px; background: var(--gold); box-shadow: inset -1px -1px 0 var(--gold-lo); pointer-events: none; }
+.ui-win::before { left: -1px; } .ui-win::after { right: -1px; }
+.ui-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 14px; background: var(--ui-2); box-shadow: inset 0 2px 0 var(--ui-hi), 0 3px 0 var(--ui-line); position: relative; z-index: 2; }
+.ui-bar h2, .ui-bar .ttl { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-lg)/1.1 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
+.ui-foot { flex: none; display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 12px 16px; background: var(--ui-well); box-shadow: 0 -3px 0 var(--ui-line); }
+.ui-back { position: fixed; inset: 0; display: grid; place-items: center; background: #080913c7;
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+/* a box inside a window; .well sinks, .gold marks the one that matters */
+.ui-box { background: var(--ui-2); padding: 12px 14px; --l: 2px; }
+.ui-box.well { background: var(--ui-well); --hi: #0006; --lo: #ffffff0d; }
+.ui-box.gold { --lc: var(--gold); }
+.ui-h { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font: 400 var(--t-md)/1.2 var(--pixel-face); letter-spacing: .3px; color: var(--gold); }
+.ui-h:first-child { margin-top: 0; }
+.ui-h::after { content: ''; flex: 1; height: 2px; background: var(--ui-3); }
+.ui-kick { font: 400 var(--t-sm)/1.2 var(--pixel-face); color: var(--gold); letter-spacing: .3px; }
+.ui-dim { color: var(--ui-dim); }
+
+/* ---------- buttons ---------- */
+.ui-btn { --hi: var(--ui-hi); --lo: #171a33; appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 3px; padding: 8px 16px 11px;
+  background: var(--ui-3); color: var(--ui-ink); font: 400 var(--t-md)/1.15 var(--pixel-face); letter-spacing: .3px; text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc), 0 calc(var(--l) + 3px) 0 #0005, inset 0 2px 0 var(--hi), inset 0 -4px 0 var(--lo); transition: background-color var(--quick) steps(2); }
+.ui-btn:hover:not(:disabled) { background: #4a5292; }
+.ui-btn:active:not(:disabled), .ui-btn.down { transform: translateY(3px); padding-block: 10px 9px;
+  box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc), inset 0 2px 0 var(--lo); }
+.ui-btn.go { background: var(--gold); color: var(--gold-ink); --hi: var(--gold-hi); --lo: var(--gold-lo); }
+.ui-btn.go:hover:not(:disabled) { background: #ffd368; }
+.ui-btn.no { background: var(--no-d); color: #fff; --hi: #e98476; --lo: #7a2523; }
+.ui-btn.no:hover:not(:disabled) { background: #cc4d45; }
+.ui-btn.flat { background: transparent; --hi: transparent; --lo: transparent; --lc: var(--ui-3); --l: 2px; color: var(--ui-ink); padding-block: 9px; box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc); }
+.ui-btn.flat:hover:not(:disabled) { background: #ffffff12; --lc: var(--ui-hi); }
+.ui-btn.sm { min-height: 36px; padding: 5px 12px 8px; font-size: var(--t-sm); }
+.ui-btn.sq { width: 44px; padding-inline: 0; } .ui-btn.sq.sm { width: 36px; }
+.ui-btn:disabled { cursor: default; opacity: .5; filter: saturate(.4); }
+.ui-btn .ui-ic { margin-block: -4px; }
+/* Focus: one gold ring outside the outline; white where the thing itself is gold. Never removed. */
+:where(.ui-btn, .ui-tile, .ui-tab, .ui-seg button, .ui-row, .ui-in, #hud button, #hud [tabindex], #hud [role=button], .ui-win a):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.ui-btn.go:focus-visible { outline-color: #fff; }
+
+/* a tile: an icon, a name and one line. For places to go. */
+.ui-tile { appearance: none; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 12px; margin: 3px; padding: 10px 12px; min-height: 64px; text-align: left; cursor: pointer;
+  background: var(--ui-2); color: var(--ui-ink); --hi: var(--ui-3); --lo: #171a33; font: 400 var(--t-md)/1.2 var(--pixel-face); letter-spacing: .3px; transition: background-color var(--quick) steps(2); }
+.ui-tile .ui-ic { grid-row: 1 / span 2; }
+.ui-tile small { grid-column: 2; font: 500 12px/1.35 var(--body); letter-spacing: 0; color: var(--ui-dim); }
+.ui-tile:hover, .ui-tile:focus-visible { background: var(--ui-3); --hi: var(--ui-hi); }
+.ui-tile:active { transform: translateY(2px); }
+/* a row in a list: same idea, full width */
+.ui-row { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 2px solid #ffffff12; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ui-row:hover { background: #ffffff0f; }
+
+/* ---------- tabs, switches, inputs ---------- */
+.ui-tabs { display: flex; gap: 3px; margin: 0; padding: 0; }
+.ui-tab { appearance: none; border: 0; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 6px 10px; cursor: pointer; background: var(--ui-well); color: var(--ui-dim);
+  font: 400 var(--t-sm)/1.1 var(--pixel-face); letter-spacing: .3px; box-shadow: inset 0 -3px 0 var(--ui-line); }
+.ui-tab:hover { color: var(--ui-ink); background: var(--ui-2); }
+.ui-tab[aria-selected=true], .ui-tab.on { background: var(--ui-2); color: var(--ui-ink); box-shadow: inset 0 3px 0 var(--gold); }
+.ui-seg { display: inline-flex; flex: none; gap: 2px; padding: 3px; background: var(--ui-well); box-shadow: inset 0 2px 0 #0007, 0 1px 0 #ffffff1f; }
+.ui-seg button { appearance: none; border: 0; min-height: 34px; min-width: 44px; padding: 4px 10px; background: transparent; color: var(--ui-dim); font: 400 var(--t-sm)/1.1 var(--pixel-face); letter-spacing: .3px; cursor: pointer; }
+.ui-seg button:hover { color: var(--ui-ink); background: #ffffff12; }
+.ui-seg button.on, .ui-seg button[aria-checked=true] { background: var(--gold); color: var(--gold-ink); box-shadow: inset 0 2px 0 var(--gold-hi), inset 0 -2px 0 var(--gold-lo); }
+.ui-in { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--ui-hi); border-radius: 0; background: var(--ui-well); color: var(--ui-ink); font: 400 16px/1.4 var(--body); }
+.ui-in::placeholder { color: var(--ui-faint); }
+
+/* ---------- small things ---------- */
+.ui-chip { display: inline-flex; align-items: center; gap: 8px; margin: 2px; padding: 5px 10px; min-height: 32px; background: #1f2241f0; color: var(--ui-ink); --l: 2px; --hi: var(--ui-3); font: 400 var(--t-sm)/1.2 var(--pixel-face); letter-spacing: .3px; }
+.ui-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 3px; background: var(--ui-3); color: var(--ui-ink); font: 400 var(--t-xs)/1.2 var(--pixel-face); letter-spacing: .3px; white-space: nowrap; }
+.ui-badge.gold { background: var(--gold); color: var(--gold-ink); } .ui-badge.ok { background: var(--ok-d); color: #fff; } .ui-badge.no { background: var(--no-d); color: #fff; } .ui-badge.info { background: var(--info-d); color: #fff; }
+.ui-key { display: inline-block; min-width: 22px; padding: 1px 6px 3px; text-align: center; background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; font: 400 var(--t-xs)/1.35 var(--pixel-face); }
+.ui-meter { display: block; height: 12px; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #0007; position: relative; overflow: hidden; }
+.ui-meter i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: var(--c, var(--gold)); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -2px 0 #0003; transition: width .5s steps(12); }
+.ui-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 16px; text-align: center; color: var(--ui-dim); }
+.ui-empty b { font: 400 var(--t-md)/1.2 var(--pixel-face); color: var(--ui-ink); }
+.ui-empty p { margin: 0; max-width: 38ch; }
+/* tips: any element with data-tip; ui.js places this one bubble */
+.ui-tip { position: fixed; z-index: 90; left: 0; top: 0; max-width: 260px; padding: 7px 11px 8px; background: var(--ui-ink); color: var(--doc-ink); --l: 2px; --hi: #fff; --lo: #d8d2c0; font: 500 13px/1.35 var(--body); pointer-events: none; opacity: 0; }
+.ui-tip.on { opacity: 1; }
+
+/* ---------- documents ---------- */
+/* Inside a document the pixel face is off: --pixel becomes Inter, so any screen's labels turn into plain readable type.
+   Stamps, verdicts and buttons ask for --pixel-face by name and keep it. */
+.ui-doc { --pixel: var(--body); --ink: var(--doc-ink); --ink-dim: var(--doc-dim); position: relative; background: var(--doc); color: var(--doc-ink); border: 1px solid #fff; border-radius: 3px;
+  box-shadow: 0 0 0 1px #0000001f, 0 2px 0 #cfc8b6, 0 14px 34px #0007; padding: 22px 26px; font: 400 15px/1.55 var(--body); }
+.ui-doc h1 { font: 650 24px/1.2 var(--body); letter-spacing: -.012em; margin: 0 0 8px; }
+.ui-doc h2 { font: 650 15px/1.3 var(--body); letter-spacing: 0; margin: 22px 0 8px; color: var(--doc-ink); text-transform: none; }
+
+/* ---------- motion ---------- */
+@keyframes ui-in { from { transform: translateY(10px); opacity: 0; } }
+@keyframes ui-up { from { transform: translateY(28px); opacity: 0; } }
+@keyframes ui-fade { from { opacity: 0; } }
+.ui-back { animation: ui-fade var(--ease) both; }
+.ui-back > * { animation: ui-in var(--ease) cubic-bezier(.2, .9, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .ui-back, .ui-back > *, .ui-meter i { animation: none !important; transition: none !important; } }
+body.ui-still .ui-back, body.ui-still .ui-back > *, body.ui-still .ui-meter i { animation: none !important; transition: none !important; }
+@media (max-width: 560px) { .ui-body { padding: 14px 12px; } .ui-doc { padding: 18px 16px; } .ui-bar { padding-left: 12px; } }

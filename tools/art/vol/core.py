@@ -437,6 +437,7 @@ def render(model, ao=True):
     W, H = (x1 - x0) * S, (u1 - u0) * S
     X, U = np.meshgrid(x0 + (np.arange(W) + .5) / S, u1 - (np.arange(H) + .5) / S)
     res = {'x0': x0, 'u1': u1, 'w': x1 - x0, 'h': u1 - u0, 'day': {}, 'lit': {}, 'snow': {}}
+    depths = {}
     for layer in model.layers:
         best = np.full((H, W), 1e9)
         rgb = np.zeros((H, W, 3))
@@ -575,6 +576,13 @@ def render(model, ao=True):
             snow[lip] = (214, 222, 240, 255) if k_ > 1 else (240, 243, 250, 255)
         snow[snow[..., 3] == 0] = 0
         res['snow'][layer] = snow
+        depths[layer] = (best, hit, emi, nor, pos)
         if layer == 'main':
             res['pos'], res['hit'], res['ids'], res['nor'] = pos, hit, ids, nor
+    # the night overlays lie on top of everything, so what a nearer layer hides must not shine through it
+    for a, (ba, ha, *_) in depths.items():
+        for b, (bb, hb, *_) in depths.items():
+            if a != b:
+                res['lit'][a][ha & hb & (bb < ba - .01)] = 0
+    res['depths'] = depths
     return res

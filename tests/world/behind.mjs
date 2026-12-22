@@ -50,9 +50,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     const c = window.__world.city;
     // a company building on a southern block: the sidewalk runs right behind it
     const l = c.lots.filter(l => l.kind === 'company' && l.top > 32 * 16).sort((a, b) => a.cx - b.cx)[0] || c.lots.find(l => l.kind === 'company');
-    return { id: l.id, cx: l.left + l.w / 2, left: l.left, top: l.top, w: l.w, h: l.h, depth: l.depth, base: l.base, stand: l.stand };
+    return { id: l.id, cx: l.left + l.w / 2, left: l.left, top: l.top, w: l.w, h: l.h, depth: l.depth, base: l.base, vol: !!l.vol, stand: l.stand };
   });
-  check(!!lot.base && lot.base.h <= 30, `${lot.id}: only a ground strip blocks (${lot.base && lot.base.h}px of a ${lot.h}px building)`);
+  check(!!lot.base && lot.base.h <= (lot.vol ? lot.h * 0.45 : 30), `${lot.id}: only the ground it stands on blocks (${lot.base && lot.base.h}px of a ${lot.h}px building)`);
   // start on the sidewalk just behind (above) the building and walk down into the space behind it
   await page.evaluate((l) => { const c = window.__world.city; c.cancelPath(); c.player.body.reset(l.cx + 6, l.top - 4); }, lot);
   await sleep(200);

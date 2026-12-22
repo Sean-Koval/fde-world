@@ -298,7 +298,8 @@ def meridian():
     sign(m, 'MERIDIAN', 45, H - 9, gy - 1, face='u0', ink='y3', rim='y1', w=46)
     # porch
     px0, px1 = 31, 59
-    m.box(px0, px1, -6, gy, 0, 4, front='c2', side='c1', top='c4', solid=True, ground=False)
+    m.box(px0, px1, -6, gy, 0, 4, front='c2', side='c1', top='c4', solid=False, ground=False)
+    m.solid.append((px0, px1, -6, gy + 14, 0))      # one mass with the house, so the way in can be cut out of it
     m.walkable([(px0 + 3, -6, 4), (px1 - 3, -6, 4), (px1 - 3, gy, 4), (px0 + 3, gy, 4)])
     steps(m, px0 + 3, px1 - 3, -6, n=2, rise=2, run=4, c='c4')
     for x in (px0 + 1.6, px1 - 1.6):

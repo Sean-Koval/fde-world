@@ -223,7 +223,7 @@ def college():
     m.solid.append((PX0, PX1, 8, Y0 + 4, 0))
     for x in (43, 50, 70, 77):
         column(m, x, 10.5, 1.9, 6, 37, lime)
-    m.walkable([(PX0 + 13, 8, 6), (PX1 - 13, 8, 6), (PX1 - 13, Y0, 6), (PX0 + 13, Y0, 6)])
+    m.walkable([(PX0 + 12.2, 8, 6), (PX1 - 12.2, 8, 6), (PX1 - 12.2, Y0, 6), (PX0 + 12.2, Y0, 6)])
     m.box(PX0 - 1, PX1 + 1, 7, Y0, 37, 41, front=lime, side='c3', top=lime, solid=False, ground=False)
     g = front_face(PX1 - PX0 + 2, 10, 'c3')
     g.ellipse(41, 13, 5, 5, 'y1'); g.ellipse(41, 13, 3.6, 3.6, 'u1')
@@ -314,8 +314,8 @@ def college():
     # ---- life in the quad
     lamp_post(m, 33, 1, 30, banner=('u1', 'y2'), side=-1)
     lamp_post(m, 87, 1, 30, banner=('u1', 'y2'), side=1)
-    seated(m, 71, -1, 4, 'k0', 'w1', prop='book')
-    m.box(62.5, 66.5, 3, 5, 4, 8.5, front='y1', side='y0', top='y2', solid=True, ground=False)
+    seated(m, 72.5, -5, 2, 'k0', 'w1', prop='book')
+    m.box(71, 75, 3, 5, 4, 8.5, front='y1', side='y0', top='y2', solid=True, ground=False)
     planter(m, 27, 38, 10, 16, h=5, c='c2', seed=3)
     # noticeboard
     def board(f):

@@ -1,7 +1,8 @@
-// World owner. Boots Phaser (pixelArt, integer zoom, Scale.RESIZE), the DOM HUD, audio, and the round UI.
+// World owner. Boots Phaser (pixelArt, whole-number zoom, canvas sized by fitView in world/state.js), the DOM HUD, audio, and the round UI.
+import { installUI } from './ui/ui.js'; // first, so every screen's own CSS comes after the shared style
 import Phaser from 'phaser';
 import { bus } from './bus.js';
-import { world, applySettings } from './world/state.js';
+import { world, applySettings, fitView, watchSpeed } from './world/state.js';
 import { loadPeopleModule } from './world/assets.js';
 import { initAudio } from './audio/audio.js';
 import { Hud } from './hud/hud.js';
@@ -12,6 +13,7 @@ import { ZoneScene } from './scenes/Zone.js';
 import { initDirector } from './world/director.js';
 import { installHeldKeys } from './world/held.js';
 
+installUI();
 installHeldKeys(); // before anything else listens, so no handler can hide a key release from the movement code
 
 const ROUND = import.meta.glob('./round/index.js');
@@ -28,7 +30,7 @@ async function start() {
     pixelArt: true,
     roundPixels: true,
     antialias: false,
-    scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight, autoRound: true },
+    scale: { mode: Phaser.Scale.NONE, width: window.innerWidth, height: window.innerHeight, autoRound: true }, // fitView sizes it
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     input: { activePointers: 3 },
     render: { powerPreference: 'high-performance' },
@@ -38,6 +40,10 @@ async function start() {
   });
   world.game = game;
   window.__world = world;
+  const fit = () => { try { fitView(game); } catch (e) { /* not ready */ } };
+  game.events.once('ready', () => { fit(); watchSpeed(game); });
+  window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('game'));
   initDirector(game, hud);
   bus.on('settings', applySettings);
   document.getElementById('boot-msg')?.remove();

@@ -1,0 +1,98 @@
+// Shared interface helpers. No Phaser, no game state. See docs/UI_STYLE.md.
+//   icon('map')            colour icon (things)         icon('map', { size: 48, label: 'Map' })
+//   glyph('close')         one-colour shape (acts)      takes the text colour
+//   winBar(title, opts)    a window's title bar with Back and Close
+//   holdFocus(el)          keeps Tab inside el; returns a function that puts focus back where it was
+//   twoTap(btn, ask, fn)   a button that asks once more before it does something you can't undo
+//   installUI()            tips on [data-tip], arrow keys in tab lists and radio groups (main.js calls it once)
+import './ui.css';
+import M from './icons.json';
+
+const at = i => `--x:${i % M.cols};--y:${Math.floor(i / M.cols)}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+if (typeof document !== 'undefined') document.documentElement.style.setProperty('--ui-cols', M.cols);
+
+export const hasIcon = n => n in M.icons;
+export function icon(name, { size, label, cls = '' } = {}) {
+  const i = M.icons[name]; if (i == null) return '';
+  return `<i class="ui-ic${cls ? ' ' + cls : ''}" style="${at(i)}${size ? `;--s:${size}px` : ''}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}></i>`;
+}
+export function glyph(name, { size, cls = '' } = {}) {
+  const i = M.glyphs[name]; if (i == null) return '';
+  return `<i class="ui-gl${cls ? ' ' + cls : ''}" style="${at(i)}${size ? `;--s:${size}px` : ''}" aria-hidden="true"></i>`;
+}
+
+// The bar every window has: where you are, one step back when there is one, and a way out in the same corner every time.
+export function winBar(title, { ic = '', back = '', closeId = '', closeLabel = 'Close', extra = '' } = {}) {
+  return `<div class="ui-bar top">${back ? `<button type="button" class="ui-btn sm" data-ui-back>${glyph('back')}<span>${esc(back)}</span></button>` : ''}${ic ? icon(ic) : ''}<b class="ttl pix">${esc(title)}</b>${extra}
+    <button type="button" class="ui-btn sm sq" data-ui-close${closeId ? ` id="${closeId}"` : ''} aria-label="${esc(closeLabel)}" data-tip="Close (Esc)">${glyph('close')}</button></div>`;
+}
+
+const FOCUS = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+const shown = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+export const focusables = el => [...el.querySelectorAll(FOCUS)].filter(shown);
+// while(): skip the hold for a panel that sits beside the page (the docked notebook).
+export function holdFocus(el, { while: active = () => true } = {}) {
+  const was = document.activeElement;
+  const key = e => {
+    if (e.key !== 'Tab' || !el.isConnected || !active()) return;
+    const f = focusables(el); if (!f.length) return;
+    const a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (!el.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  };
+  document.addEventListener('keydown', key, true);
+  return () => { document.removeEventListener('keydown', key, true); try { if (was && was.isConnected && was !== document.body) was.focus({ preventScroll: true }); } catch (e) { /* gone */ } };
+}
+
+// Two taps for anything that erases work. It calms down again after 4 seconds, so a tap an hour later is a first tap.
+export function twoTap(btn, ask, fn) {
+  let armed = false, t = 0; const html = btn.innerHTML;
+  const calm = () => { armed = false; btn.classList.remove('no', 'armed'); btn.innerHTML = html; };
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (armed) { clearTimeout(t); fn(e); return; }
+    armed = true; btn.classList.add('no', 'armed'); btn.textContent = ask;
+    clearTimeout(t); t = setTimeout(() => { if (btn.isConnected) calm(); }, 4000);
+  });
+}
+
+let on = false, tabbed = false, tipEl = null, tipFor = null, tipT = 0;
+function hideTip() { clearTimeout(tipT); tipFor = null; if (tipEl) tipEl.classList.remove('on'); }
+function showTip(t) {
+  tipFor = t;
+  if (!tipEl || !tipEl.isConnected) { tipEl = document.createElement('div'); tipEl.className = 'ui-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+  tipEl.textContent = t.dataset.tip;
+  const r = t.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight, m = 10;
+  const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2)), y = r.top - h - m >= m ? r.top - h - m : Math.min(innerHeight - h - m, r.bottom + m);
+  tipEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  tipEl.classList.add('on');
+}
+export function installUI() {
+  if (on || typeof document === 'undefined') return; on = true;
+  // Tips: a mouse that rests, or the keyboard. Never on touch, where a tip would sit under the finger.
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t === tipFor) return;
+    hideTip(); if (t) { tipFor = t; tipT = setTimeout(() => { if (tipFor === t && t.isConnected) showTip(t); }, 350); }
+  });
+  document.addEventListener('focusin', e => { const t = e.target; if (tabbed && t.dataset && t.dataset.tip) { hideTip(); showTip(t); } });
+  for (const ev of ['focusout', 'pointerdown', 'wheel']) document.addEventListener(ev, hideTip, { capture: true, passive: true });
+  document.addEventListener('keydown', e => {
+    tabbed = e.key === 'Tab'; // a tip for the keyboard only when someone tabs to it, not when a window opens
+    if (e.key === 'Escape') hideTip();
+    // Arrow keys move along tabs and radio choices, as they do everywhere else.
+    if (!/^Arrow|^Home$|^End$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const b = e.target.closest && e.target.closest('[role=tab], [role=radio]'); if (!b) return;
+    const list = b.closest('[role=tablist], [role=radiogroup]'); if (!list) return;
+    const all = [...list.querySelectorAll(`[role=${b.getAttribute('role')}]`)].filter(shown), i = all.indexOf(b); if (i < 0) return;
+    const n = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + all.length) % all.length;
+    e.preventDefault(); e.stopPropagation();
+    const pick = all[n], id = ['data-crtab', 'data-tab', 'data-set'].map(k => pick.hasAttribute(k) ? `[${k}="${pick.getAttribute(k)}"]${pick.dataset.v != null ? `[data-v="${pick.dataset.v}"]` : ''}` : '').join('');
+    pick.focus(); pick.click();
+    // Picking redraws most sheets: find the same choice again and keep the keyboard on it.
+    if (!pick.isConnected && id) { const again = document.querySelector(id); if (again) again.focus(); }
+  }, true);
+}

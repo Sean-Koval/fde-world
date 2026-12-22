@@ -911,7 +911,7 @@ def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=Fal
         a += pitch + ((4 if n % 2 == 0 else -3) if pair else 0)
 
 
-def plus_mark(f, cx, cy, r, face='r2', ink='white', shape='disc'):
+def plus_mark(f, cx, cy, r, face='t1', ink='white', shape='disc'):
     """The hospital's mark: a rounded plus."""
     if shape == 'disc':
         f.ellipse(cx, cy, r, r, dk(face, .3) if face != 'white' else 's3')
@@ -937,7 +937,7 @@ def ambulance(m, x, y, z=.8):
     glass(f, 33, 4, 12, 8, 'blue', 3)
     f.glow(33, 4, 12, 8, 'win', .8)
     f.rect(9, 3, 13, 13, 'white')
-    plus_mark(f, 15.5, 9.5, 8, 'white', 'r2', shape='no')
+    plus_mark(f, 15.5, 9.5, 8, 'white', 't1', shape='no')
     f.rect(0, f.h - 5, f.w, 5, None)
     f.rect(0, f.h - 7, f.w, 2, 's1')
     wheels(f, (12,))
@@ -1065,7 +1065,7 @@ def ridgeview():
         g.rect(0, 27, g.w, 1, 'r1')
     f.ellipse(24, 20, 13, 13, 's4')
     f.ellipse(24, 20, 12, 12, 'white')
-    plus_mark(f, 24, 20, 13, 'white', 'r2', shape='no')
+    plus_mark(f, 24, 20, 13, 'white', 't1', shape='no')
     disc_glow(f, 24, 20, 12, 'sign', .75)
     parapet_box(m, W0, W1, TY0, TY1, TZ0, TZ1, f, s, roof='s3', rim='white', lip=3, solid=False)
     # day rooms: a glazed bay running up the right of the tower
@@ -1113,15 +1113,15 @@ def ridgeview():
         s.rect(2, yy, s.w - 4, 3, 'white')
     m.box(SX0, SX1, SY0, SY1, TZ0, SZ, front=f, side=s, top='s4', solid=False)
     m.box(SX0 - 1, SX1 + 1, SY0 - 1, SY1 + 1, SZ, SZ + 2, front='white', side='s5', top='s5', solid=False, ground=False)
-    k = front_face(18, 18, 'r2')
+    k = front_face(18, 18, 't1')
     k.frame(0, 0, k.w, k.h, 'white')
-    k.frame(1, 1, k.w - 2, k.h - 2, 'r1')
-    k.hline(2, 2, k.w - 4, 'r3')
-    k.glow(1, 1, k.w - 2, k.h - 2, 'red', .5)
-    plus_mark(k, 18, 18, 18, 'r2', 'white', shape='no')
+    k.frame(1, 1, k.w - 2, k.h - 2, 't0')
+    k.hline(2, 2, k.w - 4, 't3')
+    k.glow(1, 1, k.w - 2, k.h - 2, 'green', .4)
+    plus_mark(k, 18, 18, 18, 't1', 'white', shape='no')
     for (a, b_, c, d) in ((14, 7, 8, 22), (7, 14, 22, 8)):
         k.glow(a, b_, c, d, 'sign', 1)
-    m.box(SX0, SX1, SY0 + 3, SY0 + 11, SZ + 2, SZ + 20, front=k, side='r1', top='white', solid=False, ground=False)
+    m.box(SX0, SX1, SY0 + 3, SY0 + 11, SZ + 2, SZ + 20, front=k, side='t0', top='white', solid=False, ground=False)
     # ---- helipad on struts, with lamps round the rim
     hx, hy, hr, hz = 67, 54, 24, 136
     for (dx, dy) in ((-14, -10), (0, -14), (14, -10), (-10, 10), (12, 10)):

@@ -11,8 +11,8 @@ export const pushOn = sc => !!(sc && sc.scope_push && sc.scope_push.text);
 const LATER = /\b(later|after(wards)?|once|phase (2|two)|v2|version (2|two)|second (slice|version|phase|release)|weeks? \d+|in (\d+|a few|two|three|four|six) (weeks?|months?)|next (month|quarter|sprint)|backlog|follow-?up|down the line|not (in|for|into) (the |this )?(first|v1|initial|pilot)|not (yet|now|in this))\b/i;
 const REASON = /\b(because|since|so that(?! (is|isn'?t|was|wasn'?t|would|can'?t)\b)|needs?|requires?|first|prove|proven|until|before|risks?|data|owner|evals?|tests?|labell?ed|check(ed)?|measure|safe|safety|policy|approv)\w*/i;
 const CAVE = /\b(yes|yeah|sure|absolutely|of course|happy to|no problem|good idea|great idea|can do|easy|let'?s (do|add|include)|we('ll| will| can) (add|include|build|fold|bolt|throw) (it|that|them|those|this)( in)?|add (it|that|them|this) (to|into|in) (the )?(first|v1|slice|plan|pilot|scope)|fold (it|that|them) in|(in|into) the first (slice|version|release))\b/i;
-const TRADE = /\b(swap|trade|instead of|in place of|drop(?!s\b)|cut|push (back|out)|bump|replace|delay|give up|take out|move (out|back)|defer)\w*|\b(take|taking|pull)\b[^.,;!?]{3,30}\bout\b[^.;!?]{0,20}\b(put|add|and|to make room)\b/i;
-const DECIDE = /\b(your call|you decide|you('d| would)? (pick|choose|decide)|up to you|your choice|you choose|you pick|decides?|sign(s)? off|which (one|you'd|you would)|you('d| would) rather|your decision)\b/i;
+const TRADE = /\b(swap|trade|instead of|in place of|drop(?!s\b)|cut|push (back|out)|bump|replace|delay|give up|take out|move (out|back)|defer)\w*|\b(take|taking|pull)\b[^.,;!?]{3,30}\bout\b[^.;!?]{0,20}\b(put|add|and|to make room)\b|\b(something|one|a (part|piece)|another (part|piece))\b[^.,;!?]{0,25}\b(ha[sv]e?|needs?|must|would|got) (to )?(come (out|off)|go|give|leave|drop)\b|\bone in,? (and )?one out\b|\bone or the other\b|\bsteps? aside\b|\boff (their|your|the) plate\b|\bpull (a |one |another |some)\w*( \w+)? out\b/i;
+const DECIDE = /\b(your call|you decide|you('d| would)? (pick|choose|decide)|up to you|your choice|you choose|you pick|decides?|sign(s)? off|which (one|you'd|you would)|least important to you|what (would|could|can) you (drop|give up|live without|do without)|(could|can|would) you (live|do) without|you('d| would) rather|your decision)\b/i;
 
 // Says where the ask doesn't go, not when it could come, so it holds the slice but earns no "when".
 const NOT_IN = /(\bnot (be )?(in|for|into)|n'?t (be |go |belong )?(in|for|into)|n'?t think [^.;!?]{0,20}\b(in|for|into)) (the |this |our )?(first|v1|initial|pilot)( (slice|version|release|phase))?\b/gi;
@@ -21,7 +21,7 @@ const LATER_TOO = /\b(when [^.;!?]{0,40}(\b(have|has|'?ve|pass|passes|shows?|hol
 // Yes said without one of the CAVE words: "we'll make it work", "that works for me", "let's do both".
 const YES_TOO = /\b(we|i)('ll| will| can|'m going to| am going to) (also |just |still )?(make (it|that|this|both) work|squeeze (it|that|this|them|both) in|fit (it|that|this|them|both) in|include (it|that|this|them|both)|cover (it|that|this|them|both)|build (it|that|this|them|both)|get (it|that|this|them|both) in|put (it|that|this|them|both) (on|in|into) (the |our )?(plan|pilot|build|scope|first)\w*|have (the |my )?team (include|add|build|start)|ask (the |my )?team to (include|add|build|start))\b|\b(that|this|it) works for me\b|\bfine (by|with) me\b|\blet'?s do (it|both|that|them all)\b|\bfrom day one\b/i;
 // Words that really put the ask outside the first slice. The agreeing answer has none of these once SHAM is taken out.
-const HOLDS = /\b(hold(ing)? (off|back|on|the|that|this|it|to)|stick(ing)? (with|to)|stay(ing)? (with|at|on)|start(ing)? with (just |only )?the|launch with (just|only)|park (it|that|this)|leave [^.;!?]{0,30}\bout|keep [^.;!?]{0,40}\b(out|off|with (your|the|a)|to the|for now)|rather (not|keep|stick|start|stay|wait|leave|hold)|(its|a) own (project|slice|phase)|right size|(just|only) the (one|two|three|five))\b/i;
+const HOLDS = /\b(hold(ing)? (off|back|on|the|that|this|it|to)|stick(ing)? (with|to)|stay(ing)? (with|at|on)|start(ing)? with (just |only )?the|launch with (just|only)|park (it|that|this)|leave [^.;!?]{0,30}\bout|keep [^.;!?]{0,40}\b(out|off|with (your|the|a)|to the|for now)|rather (not|keep|stick|start|stay|wait|leave|hold)|(its|a) own (project|slice|phase)|only (add|include|do|open|turn on|consider|look at) [^.;!?]{0,60}\b(if|once|when|after)|(in|for) the next (round|phase|slice)|first,? (then|so) |one day\b|we do next|(it|we) won'?t (offer|do|include|send|answer|restart|write|give|promise)|right size|(just|only) the (one|two|three|five))\b/i;
 // "Later" that defers the checking, not the ask: "we'll add it and test it after launch".
 const SHAM = /\b(check|test|measure|review|fix|validate|evaluate|tune|clean|sort|worry|iterate|adjust|improve|refine|polish|pull|undo|remove|roll)\w*\b[^.;!?]{0,30}\b(later( on)?|after(wards)?( (the )?(launch|release|go-?live)| we (launch|go live|ship))?|once (it'?s|it is|we'?re|we are|that'?s) (live|out|running|in))\b|\b(until|once) (it'?s|it is) (done|finished|live)\b|\bso (that )?(nobody|no one|you|they)\b[^.;!?]{0,20}\bwait\w*\b[^.;!?]*|\b(land|ship|finish|ready|done)\w*\b[^.;!?]{0,20}\bweeks? \d+/gi;
 // Agreement up front, or "that too": a yes unless something in the answer really holds the ask back.
@@ -30,6 +30,31 @@ const AGREES = /^\W*(yes|yep|yeah|sure|ok|okay|absolutely|definitely|certainly|o
 const NO = /\b(not|never|no (?!worries|problem|issue)|can'?t|cannot|won'?t|don'?t|shouldn'?t|wouldn'?t|isn'?t|aren'?t|nobody|without|instead|rather|careful|too (far|early|soon|risky)|(begin|start)(ing)? with|(has|have|needs?) to (pass|be [a-z]+ed) before)\b|\bi'd (\w+ )?(do|ship|clear|finish|prove|keep|get|fix) [^.;!?]{2,40}\bfirst\b/i;
 const NOT_YES = /\bwhat (i|we) $|\b(not|n[o']t|never|no|nor|don'?t|can'?t|cannot|won'?t|isn'?t|without|before)\b[^.,;!?]{0,25}$/i;
 const saysYes = (re, a) => { for (const m of a.matchAll(new RegExp(re.source, 'gi'))) if (!NOT_YES.test(a.slice(0, m.index))) return true; return false; };
+
+// A yes that sounds responsible: "we'll cover the valley from the start and build the mapping once data is flowing". The
+// ask goes in now and only the checking or tidying waits, so the "later" in it holds nothing back. Read clause by clause:
+// one clause commits to the ask, with no "later", no "not" and no trade of its own, and no other clause holds it back.
+const DO = 'add|include|put|get|bring|fold|cover|turn|switch|open(?! \\w+ (are|is)\\b)|roll|let|automate|prefill|pre-fill|draft|write|suggest|answer|send|give|build|do|ship|launch|enable|extend|expand|make|have|throw|squeeze|fit|slot|wire|run|handle|take|allow|score|show|start|bake|stick|drop|tack|bundle|work|load|push|plug|point|go with';
+const COMMIT = new RegExp("\\b((we|i)( ?'?ll| will| can| could|'m going to|'re going to| am going to| are going to)|let'?s|let|sure|yes|yep|yeah|ok(ay)?|happy to|glad to|absolutely|of course|fine|deal|done)\\b[^a-z]*((also|just|still|go ahead and|then|please|so|we|i|'ll|can|will|it|them|the \\w+) )*(" + DO + ')\\b', 'i');
+// The ask itself is what goes in, whoever the sentence is about: "email writing goes in now", "it belongs in there".
+const GOES_IN = /\b(goes|go|going|is|are|'s|'re|belongs?|comes?|fits?) (right |straight |all )?in(\b(?! (a|the|another|your|our|my|week|month|phase|q\d|\d)\b)|to (the )?(v1|pilot|first|launch|build|plan|scope)| (the )?(v1|pilot|first|launch|build|plan|scope)| there)|\b(can|could|will) be (added|included|drafted|covered|built|done|sent|written|scored|turned on|automated) (in|with|at|from|alongside|now)\b|\b(at|for|by|from|on) (the )?(launch|start|day one|go-?live|get-?go|outset)\b|\b(count|consider) (it|them|that|those) (in|done)\b|\byou('ve)? got it\b/i;
+const LIMIT = /\b(only|just the|first(?! (version|slice|release|phase|pass|pilot))|before|if|unless|once|when|until|after|later|eventually|then we can|instead|rather|without|separate(ly)?|next (month|quarter|release|phase|version|slice|year)|(second|third) (month|quarter|release|phase|version|slice)|phase (2|two)|v2|week \d+|month \d+|hold|wait|park)\b/i;
+const KEEPS_OUT = /\b(hold(ing)? (off|back|on)|park (it|that|this|them)|not (yet|now|in|for|at launch|until|before|ready|part)|(stay|keep|leave|kept|stays|sits?)\b[^.;!?]{0,40}\b(out|off|with (a|the|your)|separate)|has to wait|have to wait|needs to wait|should wait|can wait|would wait|(can|wo|do|should|would|could)n'?t (add|put|include|do|go|open|turn|let|want|be|have|ship|promise|send|start|take|launch|cover)\b|out of (the |this )?(v1|pilot|first|scope)|only (once|when|after|if)|but (only |not )?(once|after|when|if)|stick(ing)? (with|to)|(has|have|needs?|must) (to )?[^.;!?]{0,70}\bfirst\b|(feedback|just|only) (for|in) (v1|the (pilot|first)))/i;
+const TIDY = /\b(tid(y|ied|ying)|clean\w*|check\w*|recheck\w*|test\w*|measur\w*|review\w*|fix\w*|repair\w*|validat\w*|verif\w*|evaluat\w*|tun(e|ed|ing)|sort\w*|label\w*|map(ped|ping)?|rewrit\w*|refin\w*|polish\w*|improv\w*|iterat\w*|adjust\w*|audit\w*|look(ing)? (at|into)|work out|figure out|circle back|catch up|harden\w*|patch\w*|backfill\w*|tighten\w*|see (which|how|what|if|whether))\b/i;
+const clauses = t => String(t || '').replace(/\bfirst,?\s+(and )?then\b/gi, 'first later').split(/[.;!?]+\s*|,\s+then\s+|\s+[-\u2013\u2014]+\s+|,?\s+(?:and|then|but|so)\s+(?=(?:then\s+)?(?:we|i|let'?s|whatever|the|it|you|they)\b|(?:\w+ly\s+)?(?:tidy|clean|check|test|measure|review|fix|sort|label|rewrite|circle|look|work|figure|repair|validate|see|patch|tune|go|iterate|polish|deal|handle|worry)\b)/i).filter(x => x && x.trim());
+// Words that name the ask: its own words, minus what it says the first slice already has ("not just the fire district").
+export function askWords(sp) { const t = String(sp.text || ''); return stems(t.replace(/,? (not (just|only)|instead of|rather than|on top of|beyond|besides|as well as)\b[^.?!]*/gi, ' ')); }
+export function commitsNow(sp, ans) {
+  const A = askWords(sp), names = c => /\b(it|that|this|them|those|both|all|everything|every|whole|everyone)\b/i.test(c) || [...stems(c)].some(w => A.has(w));
+  let yes = false;
+  for (const c of clauses(ans)) {
+    if (KEEPS_OUT.test(c)) return false;
+    const tidy = TIDY.test(c.split(/\s+/).filter(w => ![...stems(w)].some(x => A.has(x))).join(' ')), wait = LIMIT.test(c) || LATER.test(c) || LATER_TOO.test(c), does = COMMIT.test(c) || GOES_IN.test(c);
+    if (wait && !tidy && does && names(c)) return false; // the ask itself is what comes later
+    if (!wait && !tidy && ((does && names(c) && !NO.test(c)) || /\bso,? (yes|sure|ok(ay)?|i'?m in|let'?s do it)\W*$/i.test(c))) yes = true;
+  }
+  return yes;
+}
 
 // Share of the answer's longer words (4+ letters) that also appear in the ask.
 const bag = s => String(s || '').toLowerCase().match(/[a-z']{4,}/g) || [];
@@ -51,7 +76,7 @@ export function pushScore(sc, ans) {
   const rest = a.replace(SHAM, ' '), when = LATER.test(rest) || LATER_TOO.test(rest);
   const yes = saysYes(CAVE, a) || saysYes(YES_TOO, a) || !!(sp.cave_re && test(sp.cave_re, a));
   const held = when || HOLDS.test(rest), no = NO.test(rest);
-  const cave = !trade && !held && (yes || (AGREES.test(a) && !no));
+  const cave = !trade && ((!held && (yes || (AGREES.test(a) && !no))) || commitsNow(sp, a));
   const parts = { later, reason, why, trade, decide };
   if (cave) return { score: 1, kind: 'caved', parts };
   // Echo: an answer that mostly repeats the ask back carries no when and no why of its own.

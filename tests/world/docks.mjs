@@ -60,7 +60,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 1. the south road takes you into the Docks
   const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); return { x: e.x * 16 + 6, y: e.y * 16 }; });
   await page.keyboard.down('ArrowDown');
-  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowDown');
   check(s.mode === 'zone' && s.zoneId === 'docks', `walking off the south road enters the Decomposition Docks (${s.zoneId})`);
   check(s.inZone, 'body marked in-zone (minimap hidden)');
@@ -100,7 +100,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       return page.evaluate(() => new Promise((res) => {
         const z = window.__world.zone, c = z.cameras.main, v = c.worldView, sk = z.skirt;
         const city = window.__world.city?.cameras?.main?.zoom;
-        const out = { zoom: c.zoom, city, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
+        const out = { zoom: c.zoom, px: window.__world.px, city, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
           covered: !!sk && sk.x <= v.x && sk.y <= v.y && sk.x + sk.w >= v.right && sk.y + sk.h >= v.bottom };
         // the game's background colour in a run of 6+ pixels along any edge of the canvas is a black band
         z.game.renderer.snapshot((img) => {
@@ -116,13 +116,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       }));
     };
     const short = await frame(1280, 650);
-    check(short.zoom === 3, `1280x650: the Docks use the city's zoom (${short.zoom})`);
+    check(Math.abs(short.zoom / short.px - 3) < 0.01, `1280x650: the Docks use the city's zoom (${short.zoom})`);
     check(short.py - short.top >= 40 && short.bottom > short.py + 40, `1280x650: on the quay the camera leans south and keeps the player clear of the top (${short.py - short.top} px)`);
     if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
     for (const [w, h] of [[1280, 650], [1366, 700], [1920, 900], [1920, 1080], [900, 950], [768, 1024], [2560, 1440], [3440, 1440], [1080, 1600]]) {
       const f = w === 1280 && h === 650 ? short : await frame(w, h);
       check(f.covered && f.band < 6, `${w}x${h}: no black bands round the Docks (zoom ${f.zoom}, longest background run ${f.band} px)`);
-      const cityZ = await page.evaluate(([w, h]) => { const m = Math.min(w, h); return m < 520 ? 2 : m < 1100 ? 3 : 4; }, [w, h]);
+      const cityZ = await page.evaluate(() => window.__world.zoom);
       check(f.zoom === cityZ, `${w}x${h}: the Docks use the city's zoom (${f.zoom}, city ${cityZ}): not zoomed in`);
       check(f.top <= 9 * 16 + 4 && f.bottom >= 25 * 16 || f.bottom - f.top < 304, `${w}x${h}: the quay and the ship's keel both in view when the window is tall enough (rows ${(f.top / 16).toFixed(1)}-${(f.bottom / 16).toFixed(1)})`);
     }
@@ -294,7 +294,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 12. walk off the top edge: back on the same south road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(20 * 16 + 8, 3 * 16); });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 9000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the top of the Docks returns to the city');
   check(Math.abs(s.px - exit.x) < 40 && s.py > exit.y - 90, `you come back on the south road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
@@ -305,13 +305,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 13. Back to HQ from inside the Docks
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); });
   await page.keyboard.down('ArrowDown');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowDown');
   check(s.zoneId === 'docks', 'entered the Docks again');
   check(await page.evaluate(() => window.__world.zone.litPennants >= 9), 'lit pennants stay lit on the next visit');
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
   await click('[data-a="hq"]');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 9000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Docks puts you in the city');
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);

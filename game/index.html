@@ -6,19 +6,12 @@
 <meta name="theme-color" content="#14151f">
 <title>FDE game prototype</title>
 <meta name="claude:search" content="A pixel-art training game for forward deployed engineering. You walk a small city between made-up client companies, interview their staff, frame the real problem, plan a first slice, design the system and explain it to an executive, then get a scored debrief. Top-down retro RPG look with day and night, also playable as a plain list.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #f4f1e8; --ink-dim: #b9b5c8; --bg: #14151f; --panel: #23243a; --panel-2: #2e3050;
-    --edge: #0b0c14; --accent: #f2c14e; --good: #6cc489; --bad: #e0675c; --cool: #6fb7e8;
-    --pixel: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
-    --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --band-h: 38dvh; --band-w: 45vw;
+    --bg: #14151f; --band-h: 38dvh; --band-w: 45vw;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--body);
+  html, body { margin: 0; height: 100%; background: var(--bg); color: #f8f4e9; font-family: Inter, system-ui, sans-serif;
     overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
   body { touch-action: none; user-select: none; -webkit-user-select: none; }
   #game { position: fixed; inset: 0; background: #0f1018; overflow: hidden; z-index: 1; }
@@ -51,13 +44,17 @@
   body.in-round #hud .city-only { display: none !important; }
   body.in-zone #hud .minimap { display: none !important; }
 
-  #boot-msg { position: fixed; inset: 0; display: grid; place-items: center; font-family: var(--pixel); font-size: 14px;
-    color: var(--ink-dim); z-index: 0; letter-spacing: 1px; }
+  #boot-msg { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font: 14px ui-monospace, monospace;
+    color: #b9bbd8; z-index: 0; }
+  #boot-msg i { display: block; width: 168px; height: 12px; background: #14162a; box-shadow: 0 0 0 3px #3b4279; overflow: hidden; }
+  #boot-msg i::after { content: ''; display: block; width: 36px; height: 12px; background: #f2c14e; box-shadow: inset 0 3px 0 #ffe59c, inset 0 -2px 0 #b8742a; animation: boot 1.1s steps(11) infinite; }
+  @keyframes boot { from { transform: translateX(-36px); } to { transform: translateX(168px); } }
+  @media (prefers-reduced-motion: reduce) { #boot-msg i::after { animation: none; width: 84px; } }
   noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 </style>
 </head>
 <body>
-  <div id="boot-msg">Loading the city...</div>
+  <div id="boot-msg" role="status">Loading the city<i></i></div>
   <div id="game"></div>
   <div id="round"></div>
   <div id="hud"></div>
