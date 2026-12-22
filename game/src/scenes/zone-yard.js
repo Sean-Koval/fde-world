@@ -99,7 +99,7 @@ function drawHouse(z) {
   const { w, h, cx, bottom } = HOUSE, key = art.houseTex(z), left = Math.round(cx - w / 2), top = bottom - h, m = metaOf(key);
   z.house = { left, top, w, h, door: { x: cx, y: bottom - 1 } };
   shadow(z, cx, bottom, w - 22, 20);
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setScale(0.5).setDepth(bottom);
+  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(bottom);
   // only the ground base blocks; you can walk round the back of the Switch House
   z.house.base = groundBase({ x: left + 6, y: top + 30, w: w - 12, h: h - 30 });
   z.addStatic(z.house.base.x, z.house.base.y, z.house.base.w, z.house.base.h);
@@ -111,10 +111,10 @@ function drawHouse(z) {
 }
 function drawRoundhouse(z) {
   const key = art.roundhouseTex(z), w = art.RH.w / 2, h = art.RH.h / 2, left = TABLE.cx * T - w / 2, top = 2, m = metaOf(key), front = 5 * T + 2;
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setScale(0.5).setDepth(front); z.occ?.add({ id: 'roundhouse', rect: { x: left, y: top, w, h }, front, parts: [img] });
+  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(front); z.occ?.add({ id: 'roundhouse', rect: { x: left, y: top, w, h }, front, parts: [img] });
   for (const [x, y] of m.bays) { pool(z, left + x / 2, top + y / 2 - 9, 0.62, 0.8, { col: 0xffb45c, a: 0.75 }); pool(z, left + x / 2, top + y / 2 + 6, 0.7, 0.6, { a: 0.4 }); }
   // the turntable's bridge: it swings round now and then, stops against a road, and waits
-  const cx = TABLE.cx * T, cy = TABLE.cy * T, b = z.add.image(cx, cy, art.tableTex(z)).setScale(0.44).setDepth(-5.5), sh = z.add.image(cx + 3, cy + 5, art.tableTex(z)).setScale(0.44).setDepth(-5.6).setTintFill(0x0b0c14).setAlpha(0.3);
+  const cx = TABLE.cx * T, cy = TABLE.cy * T, b = z.add.image(cx, cy, art.tableTex(z)).setScale(0.88).setDepth(-5.5), sh = z.add.image(cx + 3, cy + 5, art.tableTex(z)).setScale(0.88).setDepth(-5.6).setTintFill(0x0b0c14).setAlpha(0.3);
   z.table = { b, sh, a: 0, from: 0, to: 0, u: 1, wait: 6, stops: [0, Math.PI / 2, 1.1, Math.PI / 2, 2.05, 0], i: 0, vents: m.vents.map(([x, y]) => [left + x / 2, top + y / 2]), smoke: z.add.graphics().setDepth(front + 0.5), puffs: [], t: 0 };
 }
 function moveTable(z, dt) {
@@ -152,7 +152,7 @@ function drawTerrace(z) {
     const cx = (p.x0 + p.x1 + 1) / 2, y = Math.round(roadY('siding', cx) * T + 5), img = put(z, art.parkedTex(z, p.kind), cx * T, y, { depth: y }); shadow(z, cx * T, y, 44, 8, 0.2);
     z.occ?.add({ id: `parked-${p.kind}`, rect: { x: cx * T - 24, y: y - 30, w: 48, h: 30 }, front: y, parts: [img] });
   }
-  { const bottom = (TOWER.y1 + 1) * T, left = TOWER.x0 * T, img = z.add.image(left - 1, bottom, art.towerTex(z)).setOrigin(0, 1).setScale(0.5).setDepth(bottom); shadow(z, left + 16, bottom, 28, 12, 0.18); z.occ?.add({ id: 'water-tower', rect: { x: left, y: bottom - 98, w: 46, h: 98 }, front: bottom, parts: [img] }); }
+  { const bottom = (TOWER.y1 + 1) * T, left = TOWER.x0 * T, img = z.add.image(left - 1, bottom, art.towerTex(z)).setOrigin(0, 1).setDepth(bottom); shadow(z, left + 16, bottom, 28, 12, 0.18); z.occ?.add({ id: 'water-tower', rect: { x: left, y: bottom - 98, w: 46, h: 98 }, front: bottom, parts: [img] }); }
   // buffer stops at the roads' west ends, and the spare sleepers
   const g = z.add.graphics(); g.setDepth(-7); const px = (c, x, y, w, h) => g.fillStyle(c, 1).fillRect(x, y, w, h);
   for (const [x, y] of [[SIDING.x0 * T - 8, roadY('siding', 14.7) * T], [13.3 * T, roadY('bottom', 13.7) * T]]) { px(0x16171f, x - 4, y - 11, 13, 20); px(0xb23f33, x - 3, y - 10, 11, 7); px(0xd8604f, x - 3, y - 10, 11, 2); px(0xf6f1e2, x - 1, y - 8, 3, 4); px(0xf6f1e2, x + 4, y - 8, 3, 4); px(0x5d6272, x - 3, y - 3, 3, 11); px(0x5d6272, x + 5, y - 3, 3, 11); px(0x8c8f9b, x - 3, y - 3, 1, 11); px(0x3b3d4c, x, y - 1, 5, 9); if (winter) px(0xf1f5fb, x - 3, y - 11, 11, 1); }
@@ -165,7 +165,7 @@ function drawTerrace(z) {
 function drawBridge(z) {
   const rows = BRIDGE.y1 - BRIDGE.y0 + 1, key = art.bridgeTex(z, rows), x = BRIDGE.x0 * T - 3, y = BRIDGE.y0 * T - 8;
   z.add.graphics().setDepth(-7.5).fillStyle(0x0b0c14, 0.32).fillRect(BRIDGE.x0 * T + 6, BRIDGE.y0 * T + 8, 2 * T + 8, rows * T - 8);
-  z.add.image(x, y, key).setOrigin(0, 0).setScale(0.5).setDepth(-5.8); for (const [lx, ly] of metaOf(key).lamps) { pool(z, x + lx / 2, y + ly / 2 - 2, 0.35, 0.35, { a: 0.9 }); } pool(z, x + 19, y + rows * 8, 1.2, 1.6, { a: 0.22 });
+  z.add.image(x, y, key).setOrigin(0, 0).setDepth(-5.8); for (const [lx, ly] of metaOf(key).lamps) { pool(z, x + lx / 2, y + ly / 2 - 2, 0.35, 0.35, { a: 0.9 }); } pool(z, x + 19, y + rows * 8, 1.2, 1.6, { a: 0.22 });
 }
 function drawSmall(z) {
   for (const p of z.props) {

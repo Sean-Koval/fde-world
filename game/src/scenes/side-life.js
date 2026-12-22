@@ -76,7 +76,7 @@ export class Rounds {
   constructor(z, key, stops, { speed = 24, carryKey = null, start = 0 } = {}) {
     this.z = z; this.key = key; this.stops = stops; this.speed = speed; this.i = start % stops.length; const a = stops[this.i];
     this.s = stander(z, key, a.x, a.y, a.face || 'down'); this.wait = a.wait || 1; this.dir = a.face || 'down'; this.legs = [];
-    this.box = carryKey ? z.add.image(a.x, a.y, carryKey).setOrigin(0.5, 1).setScale(0.5).setVisible(false) : null; this.carry = false;
+    this.box = carryKey ? z.add.image(a.x, a.y, carryKey).setOrigin(0.5, 1).setVisible(false) : null; this.carry = false;
   }
   play(kind, dir) { const k = `${this.key}_${kind}_${dir}`; if (this.s.anims.currentAnim?.key !== k || !this.s.anims.isPlaying) this.s.play(k); }
   update(dt, player) {
@@ -97,7 +97,7 @@ export class Gulls {
   constructor(z, keys, { perches, wheel }) {
     this.z = z; this.k = keys; this.t = 0;
     this.list = [...perches.map(([x, y], i) => ({ x, y, hx: x, hy: y, st: 'sit', t: i * 1.3, i, high: 0 })), ...wheel.map(([cx, cy, r], i) => ({ cx, cy, r, st: 'wheel', t: i * 2.1, i, high: 34 + i * 7 }))];
-    for (const b of this.list) { b.s = z.add.image(b.x ?? b.cx, b.y ?? b.cy, keys[b.st === 'sit' ? 0 : 1]).setOrigin(0.5, 1).setScale(0.5).setDepth(b.st === 'sit' ? b.y + 1 : 8000); b.sh = z.add.ellipse(0, 0, 7, 2.5, 0x0b1020, 0.22).setDepth(-5).setVisible(b.st !== 'sit'); if (b.st === 'wheel') this.fly(b, 0); }
+    for (const b of this.list) { b.s = z.add.image(b.x ?? b.cx, b.y ?? b.cy, keys[b.st === 'sit' ? 0 : 1]).setOrigin(0.5, 1).setDepth(b.st === 'sit' ? b.y + 1 : 8000); b.sh = z.add.ellipse(0, 0, 7, 2.5, 0x0b1020, 0.22).setDepth(-5).setVisible(b.st !== 'sit'); if (b.st === 'wheel') this.fly(b, 0); }
   }
   fly(b, dt) { b.t += dt; const a = b.t * 0.55 + b.i, x = b.cx + Math.cos(a) * b.r, y = b.cy + Math.sin(a) * b.r * 0.42; b.s.setPosition(x, y - b.high + Math.sin(b.t * 1.3) * 3).setFlipX(Math.sin(a) > 0); b.sh.setPosition(x, y); const f = Math.sin(b.t * 0.9 + b.i) > 0.25 ? 2 : [1, 2, 3, 2][Math.floor(b.t * 8) % 4]; if (b.f !== f) { b.f = f; b.s.setTexture(this.k[f]); } }
   update(dt, player) {

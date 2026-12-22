@@ -41,7 +41,7 @@ async function openPage(browser, opts, label) {
   await page.evaluateOnNewDocument((touch) => {
     try { localStorage.clear(); } catch (e) {}
     window.__events = [];
-    const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v)))]); return em.call(window.__bus, e, p); }; };
+    const hook = () => { if (!window.__bus) return setTimeout(hook, 5); const em = window.__bus.emit; window.__bus.emit = (e, p) => { window.__events.push([e, p && JSON.parse(JSON.stringify(p, (k, v) => (k === 'spec' ? undefined : v && v.sys ? null : v)))]); return em.call(window.__bus, e, p); }; };
     hook();
   }, !!opts.touch);
   await page.goto(URL, { waitUntil: 'load' });
@@ -81,10 +81,10 @@ const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', 
 try {
   // ---------------------------------------------------------------- desktop
   const page = await openPage(browser, { viewport: { width: 1280, height: 800 } }, 'desktop');
-  const info = await page.evaluate(() => ({ ph: window.__world.placeholders, zoom: window.__world.city.cameras.main.zoom, ready: window.__events.some(e => e[0] === 'world:ready') }));
+  const info = await page.evaluate(() => ({ ph: window.__world.placeholders, zoom: window.__world.city.cameras.main.zoom / window.__world.px, ready: window.__events.some(e => e[0] === 'world:ready') }));
   console.log('placeholders:', info.ph, 'zoom:', info.zoom);
   check(info.ready, 'world:ready emitted');
-  check(info.zoom === 3, 'desktop integer zoom 3');
+  check(Math.abs(info.zoom - 3) < 0.01, `desktop: a unit is 3 CSS px (${info.zoom})`);
   await shot(page, 'city-desktop.png');
   // walk with the keyboard to this week's engagement door
   const door = await page.evaluate(() => { const c = window.__world.city; const l = c.weekly; return { id: l.id, x: l.stand.x, y: l.stand.y, name: l.company.company }; });
@@ -172,7 +172,7 @@ try {
   // ---------------------------------------------------------------- phone
   const phone = await openPage(browser, { viewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, touch: true,
     ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }, 'phone');
-  const pz = await phone.evaluate(() => ({ zoom: window.__world.city.cameras.main.zoom, touch: window.__world.touch }));
+  const pz = await phone.evaluate(() => ({ zoom: window.__world.city.cameras.main.zoom / window.__world.px, touch: window.__world.touch }));
   check(pz.zoom === 2 && pz.touch, 'phone zoom 2 with touch controls');
   await shot(phone, 'city-phone.png');
   // joystick drag

@@ -100,7 +100,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       return page.evaluate(() => new Promise((res) => {
         const z = window.__world.zone, c = z.cameras.main, v = c.worldView, sk = z.skirt;
         const city = window.__world.city?.cameras?.main?.zoom;
-        const out = { zoom: c.zoom, city, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
+        const out = { zoom: c.zoom, px: window.__world.px, city, top: Math.round(v.y), bottom: Math.round(v.y + v.height), py: Math.round(z.player.y),
           covered: !!sk && sk.x <= v.x && sk.y <= v.y && sk.x + sk.w >= v.right && sk.y + sk.h >= v.bottom };
         // the game's background colour in a run of 6+ pixels along any edge of the canvas is a black band
         z.game.renderer.snapshot((img) => {
@@ -116,13 +116,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       }));
     };
     const short = await frame(1280, 650);
-    check(short.zoom === 3, `1280x650: the Docks use the city's zoom (${short.zoom})`);
+    check(Math.abs(short.zoom / short.px - 3) < 0.01, `1280x650: the Docks use the city's zoom (${short.zoom})`);
     check(short.py - short.top >= 40 && short.bottom > short.py + 40, `1280x650: on the quay the camera leans south and keeps the player clear of the top (${short.py - short.top} px)`);
     if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
     for (const [w, h] of [[1280, 650], [1366, 700], [1920, 900], [1920, 1080], [900, 950], [768, 1024], [2560, 1440], [3440, 1440], [1080, 1600]]) {
       const f = w === 1280 && h === 650 ? short : await frame(w, h);
       check(f.covered && f.band < 6, `${w}x${h}: no black bands round the Docks (zoom ${f.zoom}, longest background run ${f.band} px)`);
-      const cityZ = await page.evaluate(([w, h]) => { const m = Math.min(w, h); return m < 520 ? 2 : m < 1100 ? 3 : 4; }, [w, h]);
+      const cityZ = await page.evaluate(() => window.__world.zoom);
       check(f.zoom === cityZ, `${w}x${h}: the Docks use the city's zoom (${f.zoom}, city ${cityZ}): not zoomed in`);
       check(f.top <= 9 * 16 + 4 && f.bottom >= 25 * 16 || f.bottom - f.top < 304, `${w}x${h}: the quay and the ship's keel both in view when the window is tall enough (rows ${(f.top / 16).toFixed(1)}-${(f.bottom / 16).toFixed(1)})`);
     }

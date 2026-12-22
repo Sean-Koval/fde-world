@@ -133,7 +133,7 @@ export function docksProps() {
   // the quay under the wall: green corners, the job board at the foot of the stairs, lamps
   add('tree_round', 2, 10); add('bush', 2, 12); add('jobboard', 16, 12); add('bench', 13, 12); add('planter', 23, 9);
   add('tree_round', 37, 9); add('parksign', 36, 15);
-  [[3, 14], [12, 14], [23, 12], [30, 13], [25, 16], [33, 14]].forEach(([x, y]) => add('lamp', x, y));
+  [[3, 14], [12, 14], [23, 12], [29, 11], [25, 16], [31, 14]].forEach(([x, y]) => add('lamp', x, y));
   // work: cargo by the crane, fish boxes by the market, barrels and crab pots by the office, bollards at the edge
   add('cargo', 28, 15); add('cargo2', 36, 11); add('fishcrates', 26, 13); add('barrels', 32, 12); add('crabpots', 2, 16);
   add('handcart', 28, 13); add('anchor', 10, 14); add('berthsign', 24, 14);

@@ -1,3 +1,4 @@
+import { stepsPack } from './steps/calls.js';
 // What of a scenario a page may hold, and when. Used by the team server (server/lib/rounds.mjs) and by the
 // public build of the page (vite.config.js, FDE_PUBLIC=1), which ships no facts, answer keys or samples.
 //
@@ -17,6 +18,13 @@ export function listing(sc) {
   });
 }
 
+// Looking round on a server round: the people, the signs and the colour, without saying which is which. Objects that show
+// a fact in full stay on the server, like every other fact.
+export function floorPack(f) {
+  if (!f) return undefined;
+  return { staff: f.staff, back: f.back, overheard: f.overheard, looks: (f.looks || []).filter(l => l.says !== 'fact').map(l => pick(l, ['id', 'at', 'kind', 'title', 'source', 'data', 'remark', 'note'])) };
+}
+
 export function roundPack(sc, extra = {}) {
   const cb = c => c ? pick(c, ['from', 'phase', 'fires', 'text', 'short']) : c;
   return Object.assign(pick(sc, ['id', 'title', 'company', 'vertical', 'tier', 'flavor', 'sample', 'quality', 'brief']), {
@@ -30,6 +38,8 @@ export function roundPack(sc, extra = {}) {
     executive: sc.executive ? pick(sc.executive, ['id', 'name', 'role', 'stance', 'opener', 'persona_switch']) : sc.executive,
     ship: sc.ship ? pick(sc.ship, ['prompt', 'options']) : sc.ship,
     speed: sc.speed ? {} : sc.speed,
+    steps: stepsPack(sc),
+    floor: floorPack(sc.floor),
     pack: 'round',
   }, extra);
 }

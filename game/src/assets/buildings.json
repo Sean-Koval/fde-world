@@ -5,7 +5,8 @@
   "footprint": "collision rect (pixels, relative to frame top-left)",
   "sign": "blank plate where the game draws the company name (pixels, relative to frame top-left); centre text in it; text = suggested text colour for that plate, face = plate colour",
   "windows_lit": "name of a same-size overlay frame: draw it on top at night",
-  "aliases": "<style> (e.g. bank) is the same frame as <style>_a"
+  "aliases": "<style> (e.g. bank) is the same frame as <style>_a",
+  "density": 2
  },
  "frames": {
   "bank_a": {

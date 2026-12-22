@@ -69,7 +69,7 @@ export class Occluders {
       g.setVisible(this.ghostA > 0).setAlpha(this.ghostA);
       if (this.ghostA > 0) {
         if (g.texture.key !== player.texture.key || g.frame.name !== player.frame.name) g.setTexture(player.texture.key, player.frame.name);
-        g.setPosition(player.x, player.y).setFlipX(player.flipX);
+        g.setPosition(player.x, player.y).setScale(player.scaleX).setFlipX(player.flipX);
       }
     }
   }

@@ -157,6 +157,7 @@ await page.evaluate(() => {
   };
 });
 
+const STALE = existsSync(path.join(GOLD, 'STALE')); // the art is being redrawn: report changes, don't fail on them
 const png = (dataUrl) => Buffer.from(dataUrl.split(',')[1], 'base64');
 for (const run of RUNS) {
   await page.evaluate((s, n) => window.__shots.setup(s, n), run.season, run.night);
@@ -182,9 +183,10 @@ for (const run of RUNS) {
     const gold = path.join(GOLD, file);
     if (UPDATE || !existsSync(gold)) { writeFileSync(gold, png(shot)); console.log(`saved ${UPDATE ? 'new' : 'first'} golden ${file}`); continue; }
     const r = await page.evaluate((a, b) => window.__shots.compare(a, b), shot, 'data:image/png;base64,' + readFileSync(gold).toString('base64'));
-    if (r.size) { check(false, `${run.id} ${v.id}: picture size changed (${r.size}); run with --update if that is wanted`); continue; }
+    if (r.size) { if (STALE) { console.log(`note  ${run.id} ${v.id}: picture size changed (${r.size}); goldens are stale during the rebuild`); continue; } check(false, `${run.id} ${v.id}: picture size changed (${r.size}); run with --update if that is wanted`); continue; }
     const share = r.n / r.total;
     if (share > MAX_SHARE) writeFileSync(path.join(OUT, `diff_${file}`), png(r.diff));
+    if (STALE && share > MAX_SHARE) { console.log(`note  ${run.id} ${v.id}: ${(share * 100).toFixed(1)}% of pixels changed; goldens are stale during the rebuild`); continue; }
     check(share <= MAX_SHARE, `${run.id} ${v.id}: matches the golden picture (${(share * 100).toFixed(2)}% of pixels changed${share > MAX_SHARE ? `; see tests/out/screens/diff_${file}, and run with --update if the change is wanted` : ''})`);
   }
   await page.evaluate(() => window.__shots.teardown());

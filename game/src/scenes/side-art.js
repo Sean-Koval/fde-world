@@ -2,6 +2,7 @@
 // scale): polygons filled with a texture, tapering cylinders, lettering, and an outline in the thing's own darker
 // colour. The light comes from the upper left everywhere, so right-hand faces and undersides are the dark ones.
 import { makeCanvas, hash2, shade } from '../world/util.js';
+import { addArt } from '../world/density.js';
 import { currentSeason } from '../world/seasons.js';
 import { drawText } from '../world/pixelfont.js';
 import { world } from '../world/state.js';
@@ -77,13 +78,13 @@ export function win(a, x, y, w, h, { frame = '#f0ead9', glass, bars = [1, 1], si
 // One canvas per key and season, drawn once.
 export function tex(z, name, w, h, draw) {
   const key = `hd_${name}_${currentSeason() === 'winter' ? 'w' : 's'}`;
-  if (!z.textures.exists(key)) { const a = new Art(w, h); draw(a); META[key] = a.meta || {}; z.textures.addCanvas(key, a.c); }
+  if (!z.textures.exists(key)) { const a = new Art(w, h); draw(a); META[key] = a.meta || {}; addArt(z.textures, key, a.c, 2); }
   return key;
 }
 const META = {};
 export const metaOf = (key) => META[key] || {};
 // Adds a texture at half scale with its bottom centre (or origin) at x, y.
-export function put(z, key, x, y, { depth = y, ox = 0.5, oy = 1, flip = false } = {}) { return z.add.image(x, y, key).setOrigin(ox, oy).setScale(0.5).setDepth(depth).setFlipX(flip); }
+export function put(z, key, x, y, { depth = y, ox = 0.5, oy = 1, flip = false } = {}) { return z.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setFlipX(flip); }
 // A cast shadow on the ground: a soft-edged slab falling to the lower right of a w px wide base at (x, y), len px long.
 export function shadow(z, x, y, w, len, a = 0.24) { const g = z.add.graphics().setDepth(-5); g.fillStyle(0x10131f, a).fillPoints([{ x: x - w / 2 + 2, y: y - 3 }, { x: x + w / 2, y: y - len * 0.55 }, { x: x + w / 2 + len, y: y - len * 0.2 }, { x: x + w / 2 + len * 0.8, y: y + 4 }, { x: x - w / 2 + 8, y: y + 4 }], true); return g; }
 

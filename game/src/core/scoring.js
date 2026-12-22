@@ -11,10 +11,11 @@ import { RUBRIC, anchors, anchorText } from './rubric.js';
 import { shapeScore, shapeGap } from './shape.js';
 import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
-import { badScore, badGap, isAccess } from './badnews.js';
+import { badOf, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
+import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
@@ -31,13 +32,29 @@ export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'
 export const verdictOf = avg => avg < 1.75 ? 'Strong no' : avg < 2.75 ? 'Lean no' : avg < 3.25 ? 'Lean hire' : avg < 3.75 ? 'Hire' : 'Strong hire';
 export const WEAK = [['framing', 'Framing the real problem'], ['injection', 'Keeping untrusted input away from tools'], ['judge', 'Trusting an LLM judge'], ['stats', 'Reading eval statistics'], ['constraint', 'Re-planning under a new constraint']];
 
-// Red flags. On the design card a sentence that negates the flagged thing ("the model never pays", "no write access",
-// "payments wait for legal") doesn't raise it. "Absent" flags (nothing anywhere mentions X) look at the whole text.
-const NEG = /n't\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
-const sentences = t => String(t || '').split(/(?<=[.!?;])\s+|\n+/).filter(x => x.trim());
+// A disclaimer should only negate its own clause. Break at changes of actor
+// as well, so a model preparing a file for staff to sign isn't its approver.
+const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?|managers?|operators?|inspectors?|teachers?)`;
+const HANDOFF = new RegExp(String.raw`\b(?:and|then|for|while|before|after|so|until)\s+(?=(?:(?:an?|the|our|trained|licensed|senior|human)\s+)*(?:${HUMAN}|model|system|llm|claude|ai)\b)`, 'i');
+const NEG = /n['’]t\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
+const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|whereas|however)\b|\band (?=never\b|not\b)|(?=\bwithout\b)/i).flatMap(x => x.split(HANDOFF)).filter(x => x.trim());
 export function flagHits(flags, text, scope) {
-  const pos = scope === 'design' ? sentences(text).filter(x => !NEG.test(x)).join(' \n') : text;
-  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') && test(f.re, f.absent ? text : pos));
+  const positive = actionClauses(text).filter(x => !NEG.test(x));
+  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
+    (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
+}
+
+const RESPONSIBLE = new RegExp(String.raw`\b${HUMAN}\b\s+(?:(?:will|must|can|still|always|alone|continue to|are responsible for)\s+)*(?:keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look|release|authorize)\w*\b`, 'i');
+const RETAINED = new RegExp(String.raw`\b(?:decision|approval|sign.off|responsibility)\w*\s+(?:rests?|stays?|remains?|lies?)\s+with\s+(?:\w+\s+){0,3}${HUMAN}\b`, 'i');
+const humanOwns = x => actionClauses(x).some(t => !NEG.test(t) && (RESPONSIBLE.test(t) || RETAINED.test(t)));
+
+// A bare number may inherit its unit from the metric. Only flag incompatible
+// explicit units, and allow the player to convert between hours and days.
+function metricUnit(text) {
+  const unit = String(text || '').match(/\$\s*\d|\d[\d,.]*\s*(%|percent\b|seconds?\b|minutes?\b|hours?\b|days?\b|weeks?\b|months?\b|dollars?\b)/i);
+  if (!unit) return null;
+  if (!unit[1] || /^dollar/i.test(unit[1])) return 'money';
+  return /%|percent/i.test(unit[1]) ? 'percentage' : 'time';
 }
 // A plan part by a short label, no answer text: its first noun phrase ("Bank-change requests to a human call-back
 // workflow" -> "bank-change requests").
@@ -104,7 +121,7 @@ export function score(sc, R0, opts = {}) {
   /* discovery */
   const PTS = { critical: 2, trap: 2, important: 1, bonus: 0.5, misbelief: 1 }; let all = 0, got = 0;
   sc.facts.forEach(f => { all += PTS[f.kind] || 1; if (R.found.includes(f.id)) got += (PTS[f.kind] || 1) * factCredit(R, f.id); if (f.follow_up) { all += 0.5; if (R.found.includes(f.id + '+')) got += 0.5 * factCredit(R, f.id + '+'); } });
-  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
+  const cov = 1 + 3 * got / all, q = R.log.filter(l => l.q && !l.free && !l.led).length, nf = R.found.filter(id => !String(id).startsWith('S')).length;
   const eff = nf ? (q / nf <= 1.5 ? 4 : q / nf <= 2.5 ? 3 : q / nf <= 4 ? 2 : 1) : 1;
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;
@@ -120,7 +137,9 @@ export function score(sc, R0, opts = {}) {
   const p = R.problem;
   const notSol = !String(p.problem || '').trim() ? 1 : R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
   const hasNum = s => /\d/.test(s || '');
-  const met = metricScore(sc, p).score;
+  const baseUnit = metricUnit(p.base), targetUnit = metricUnit(p.target);
+  const mismatch = baseUnit && targetUnit && baseUnit !== targetUnit;
+  const met = Math.min(metricScore(sc, p).score, mismatch ? 3 : 4);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = saysGaming(p);
   const guard = clamp(1 + gcount + (gaming ? 1 : 0));
@@ -129,7 +148,7 @@ export function score(sc, R0, opts = {}) {
   let scope = 1 + ((p.ins || '').trim() ? 1 : 0) + ((p.outs || '').trim() ? 1 : 0) + ((p.assume || '').trim() ? 1 : 0); if (!misOk) scope = Math.min(scope, 2.5);
   out.problem = clamp((notSol + met + guard + scope) / 4);
   sub.problem = [['keeping technology out of the problem', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = ak.reference_decomposition || [], refMiss = missingParts(sc, pl.parts), covd = ref.length - refMiss.length;
@@ -197,7 +216,7 @@ export function score(sc, R0, opts = {}) {
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);
   const xNum = hasNumber(x), xMoney = /\$\s?\d/.test(x), xLen = xw >= 30 && xw <= 120, xWhen = /shadow|first|start|week|month|quarter/i.test(x);
-  const xPeople = /(staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?)[^.]{0,40}(still|keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look)/i.test(x);
+  const xPeople = humanOwns(x);
   let xs;
   if (ans) xs = 1 + (ans.all ? 1.25 : 0.5 * 1.25 * ans.got / ans.of) + (xNum ? 0.5 : 0) + (xMoney ? 0.25 : 0) + (xPeople ? 0.5 : 0) + (xLen ? 0.25 : 0) + (xWhen ? 0.25 : 0);
   else xs = 1 + (xNum ? 0.75 : 0) + (xMoney ? 0.5 : 0) + (xPeople ? 0.75 : 0) + (xLen ? 0.5 : 0) + (xWhen ? 0.5 : 0);
@@ -206,13 +225,15 @@ export function score(sc, R0, opts = {}) {
   if (sc.pressure && sc.pressure.honest_answer) { pressureOk = covers(sc.pressure.honest_answer, x); xs += pressureOk ? 0.25 : -0.5; }
   // Bad news: a date slipped just before the explain-back and the player wrote the executive a note (null without one).
   // The note counts as much as the explanation: telling a sponsor a slip plainly is half of what this card tests.
-  const bad = R.bad ? badScore(sc, R.bad.ans) : null, badLine = bad ? badGap(sc, bad) : '';
+  const bad = R.bad ? badOf(sc, R.bad) : null, badLine = bad ? badGap(sc, bad) : '';
   out.exec = clamp(bad ? (xs + bad.score) / 2 : xs);
   sub.exec = [['plain words', jg.length > 1 ? 0 : 1], ['a number they care about', xNum ? 1 : 0], ['saying what your people still do', xPeople ? 1 : 0], ['the length', xLen ? 1 : 0], ['saying when it starts', xWhen ? 1 : 0]];
   if (ans) sub.exec.unshift(['answering the question they asked', ans.all ? 1 : 0.5 * ans.got / ans.of]);
   if (pressureOk === false) sub.exec.push(['saying plainly what the first slice will and won\'t do', 0]);
   if (bad) sub.exec.push([isAccess(sc) ? 'telling them plainly what is blocked' : 'telling them plainly what slipped', f4(bad.score)]);
   gap.exec = bad && bad.score <= 2.5 ? badLine : ans && !ans.all ? `${exName(sc.executive.name)} asked: '${execQuestion(sc)}' Your answer didn't say ${sc.executive.answer_what || 'that'}.` : jg.length > 1 ? `Too much jargon for a ${sc.executive.role}: ${jg.join(', ')}.` : pressureOk === false ? `Under pressure, say plainly what the first slice will and won't do.` : !xNum ? 'Give one number they care about.' : 'Clear and short.';
+  /* the hands-on steps: each card is part text, part what the player did (docs/ENGAGEMENT_STEPS.md) */
+  const hands = blendSteps(sc, R, out, gap, sub);
   /* auto-fails */
   const trapFlag = [...planFlags, ...desFlags].find(f => /log|endpoint|payee|exposed|send scope|credit tool|bank|key/i.test(f.label));
   if (writeBad || trapFlag) af.push(trapFlag ? `Unsafe path: ${trapFlag.label}.` : 'A write tool or data path the facts rule out, with no control on it.');
@@ -249,7 +270,7 @@ export function score(sc, R0, opts = {}) {
     out[k] = 1; sub[k] = (sub[k] || []).map(([l]) => [l, 0]);
     gap[k] = S.wrote[k] ? senseGap(R, k) : k === 'evals' ? gap.evals : 'You left this card blank, so it earned nothing.';
   }
-  return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
+  return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, hands, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
 
 // What the player wrote, per dimension: where the grader's evidence quote has to come from. Discovery is the
@@ -335,7 +356,7 @@ ${qs.join('\n') || '(none)'}
 <plan>${JSON.stringify(R.plan)}${R.planBefore && planHasText(R.planBefore) ? ' (before the curveball: ' + JSON.stringify(R.planBefore) + ')' : ''}</plan>${R.push && sc.scope_push ? `\n<scope_answer>${JSON.stringify(String(R.push.ans || ''))}</scope_answer>` : ''}
 <design>${JSON.stringify(R.design)}</design>
 <answers_to_reviewer>${JSON.stringify(R.probeAns || [])}</answers_to_reviewer>
-<judge_call>${JSON.stringify(R.judgeCall || '')}</judge_call>
+<judge_call>${JSON.stringify(R.judgeCall || '')}</judge_call>${R.work ? `\n<what_they_did>${JSON.stringify(stepNotes(sc, R)).slice(0, 6000)}</what_they_did>` : ''}
 <explanation>${JSON.stringify(R.exec || '')}</explanation>${R.bad && sc.bad_news ? `\n<bad_news_note>${JSON.stringify(String(R.bad.ans || ''))}</bad_news_note>` : ''}
 
 For each dimension return:
@@ -399,7 +420,7 @@ export function blend(s, j, sc) {
   });
   let avg = DIMS.reduce((a, [k]) => a + fin[k], 0) / DIMS.length; if (s.af.length) avg = Math.min(avg, 2.5);
   return {
-    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
+    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, hands: s.hands || {}, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
     avg: Math.round(avg * 100) / 100, verdict: verdictOf(avg), judged: !!(isNew || isOld), how: isNew ? 'claude-first' : isOld ? 'legacy' : 'scripted',
     problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? clip(j.problem_note, 400) : '',
     exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? clip(j.exec_note, 400) : '',

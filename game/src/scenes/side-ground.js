@@ -13,6 +13,7 @@
 // concrete, ballast, setts, gravel. The water itself is left clear with only its shallows and depth tinted over it.
 import { T, terrainColliders } from '../world/terrain.js';
 import { makeCanvas, hash2 } from '../world/util.js';
+import { addArt } from '../world/density.js';
 import { currentSeason } from '../world/seasons.js';
 import { A, tileGid } from '../world/assets.js';
 
@@ -101,9 +102,9 @@ export function hdGround(z, t, spec) {
   const season = currentSeason(), key = `hd_${spec.id}_${season}`;
   if (!z.textures.exists(key)) {
     const out = paint(z, t, spec, season);
-    z.textures.addCanvas(key, out.canvas); SHORE[key] = out.shore;
+    addArt(z.textures, key, out.canvas, S); SHORE[key] = out.shore;
   }
-  const img = z.add.image(0, 0, key).setOrigin(0, 0).setScale(1 / S).setDepth(-9.6);
+  const img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.6);
   for (const r of terrainColliders(t)) z.addStatic(r.x, r.y, r.w, r.h).terrain = true;
   z.terrain = t;
   return { key, img, shore: SHORE[key] };
@@ -128,8 +129,8 @@ function paint(z, t, spec, season) {
     cls[i] = RANK[c.cls || (kd === 'water' ? 'sea' : t.level[y][x] >= 2 ? 'hi' : t.level[y][x] >= 1 ? 'mid' : 'low')];
   }
   // the tile sheet, for grass and paths
-  const sheets = A.tilesets.map(ts => { const src = z.textures.get(ts.key).getSourceImage(); const [c, g] = makeCanvas(src.width, src.height); g.drawImage(src, 0, 0); return { ts, w: src.width, d: g.getImageData(0, 0, src.width, src.height).data }; });
-  const atlas = (name, tx, ty, px, py) => { const gid = tileGid(name, tx, ty), s = sheets.find(q => gid >= q.ts.firstgid && gid < q.ts.firstgid + q.ts.count) || sheets[0], i = gid - s.ts.firstgid; const ax = (i % s.ts.columns) * T + px, ay = Math.floor(i / s.ts.columns) * T + py, o = (ay * s.w + ax) * 4; return [s.d[o], s.d[o + 1], s.d[o + 2]]; };
+  const sheets = A.tilesets.map(ts => { const src = z.textures.get(ts.key).getSourceImage(); const [c, g] = makeCanvas(src.width, src.height); g.drawImage(src, 0, 0); return { ts, w: src.width, q: src.width / (ts.columns * T), d: g.getImageData(0, 0, src.width, src.height).data }; });
+  const atlas = (name, tx, ty, px, py) => { const gid = tileGid(name, tx, ty), s = sheets.find(q => gid >= q.ts.firstgid && gid < q.ts.firstgid + q.ts.count) || sheets[0], i = gid - s.ts.firstgid; const ax = ((i % s.ts.columns) * T + px) * s.q, ay = (Math.floor(i / s.ts.columns) * T + py) * s.q, o = (ay * s.w + ax) * 4; return [s.d[o], s.d[o + 1], s.d[o + 2]]; };
   // how far each tile of water is from land, smoothed: the sea gets deeper as it leaves the shore
   const far = new Float32Array(t.W * t.H).fill(99); { const q = []; for (let i = 0; i < far.length; i++) if (cls[i]) { far[i] = 0; q.push(i); } while (q.length) { const i = q.shift(), x = i % t.W, y = (i / t.W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * t.W + nx; if (nx < 0 || ny < 0 || nx >= t.W || ny >= t.H || far[j] <= far[i] + 1) continue; far[j] = far[i] + 1; q.push(j); } } }
   // quadratic B-spline weights: an edge between two tiles runs straight along their border, and rounds every corner

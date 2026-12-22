@@ -255,7 +255,7 @@ in `townsfolk.json`.
 
 Walk off a west road end of the city. Files: `game/src/scenes/zone-works.js` (layout), `game/src/core/works.js`
 (rules and saved state, no DOM), `game/src/round/works.js` + `works.css` (the sheet, bus `hud:works`).
-Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
+Tests: `node tests/round/works.test.mjs` and `worksreview.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
 
 - Layout (40 x 28 tiles): a paved campus with the Drafting Hall (a room you walk into, see "Business insides"), the Test Rig (a wind tunnel
   where packets of traffic stream through and now and then one drops; its console opens Find the Break), four blueprint
@@ -270,6 +270,19 @@ Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs
   tool write; rail: evals + monitoring, audit log, EU region lock, timeouts + fallback. Place by tap-then-tap, drag
   (pointer events, works with touch), or keys (Enter on a part then a slot; Delete removes). Live meters show p95
   latency and cents per request against the brief's targets.
+- Design review, on four briefs so far (one a level, marked `review`): `core/worksreview.js` (rules and grading),
+  `core/worksreview-data.js` (people, numbers, questions, strong answers), `round/worksreview.js` (the screen). Before any
+  traffic runs, three people from the customer each ask one question, with a pin on the part they mean. The player answers
+  in their own words, takes the part off, or once a review shows them a day without it. A half answer gets one follow-up.
+  Scripted grading listens for ideas (what it does here, where it shows in their business, what it costs) and Claude's
+  grade moves it by a point at most, with a real quote. Three stars: it holds, nothing on it is spare, and two of three
+  answers held up. Stars from before stay; the `defended` seal and the skill map only come from reviews. A plain finished
+  draft and Find the Break are practice (`tag` on the drill record, `core/career.js`).
+  Tests: `node tests/round/worksreview.test.mjs`; `worksreview.answers.json` holds 434 answers written by someone who
+  had not seen the grader. They have been tuned against since, so write new ones before quoting a pass rate.
+- Live traffic (`core/flow.js`, drawn by `runFlow` in `round/board.js`, see `docs/BOARD.md`): on review briefs, requests
+  run along the drawing at the customer's real rate while it is being drawn. A dial goes from a normal day to their worst
+  rush. It shows, and judges nothing: `simulate()` in `core/works.js` still decides what holds.
 - Run traffic: the brief's events run one by one (normal day, spike, flood, timeout, two customers same words, personal
   data, prompt injection, a write that matters, residency, audit, quality question, cost audit). Packets fly along the
   path to DONE, or stop red at the part that failed. Each break names the weakness and the principle. Stars by distinct

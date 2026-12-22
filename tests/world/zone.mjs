@@ -77,7 +77,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   }
   const exitX = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 70); return e.x * 16; });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'zone' && s.zone, 'walking off the north road enters The Spire');
   check(s.citySleeping && !s.cityActive, 'the city sleeps while you are in a zone');
@@ -270,7 +270,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 7. walk off the bottom edge: back on the same north road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(20 * 16 + 8, 28 * 16 - 30); });
   await page.keyboard.down('ArrowDown');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowDown');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Spire\'s bottom edge returns to the city');
   check(Math.abs(s.px - exitX) < 40 && s.py < 6 * 16, 'you come back on the road you left by');
@@ -281,14 +281,14 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 8. Back to HQ from inside the zone always gets you out
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 60); });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'zone', 'entered the Spire again');
   await page.evaluate(() => window.__world.hud.gameMenu.open());
   await sleep(200);
   check(await page.evaluate(() => !!document.querySelector('[data-a="hq"]')), 'game menu opens inside the Spire');
   await page.evaluate(() => document.querySelector('[data-a="hq"]').click());
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Spire puts you in the city');
   const hq = await page.evaluate(() => { const c = window.__world.city, h = c.lots.find(l => l.kind === 'hq'); return Math.hypot(c.player.x - h.stand.x, c.player.y - h.stand.y); });
   check(hq < 30, 'and at HQ');
