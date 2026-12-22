@@ -49,6 +49,41 @@ for (const sc of withPush) {
   check(rg.tone === 'good', `${sc.id}: holding with a strong plan gets a good reaction (${rg.tone}: ${rg.line})`);
   check(pushLabel(g) && pushLabel(pushScore(sc, sp.weak_answers[0].text)) === 'You added it to the first slice', `${sc.id}: labels`);
 }
+// Answers in words the scoring doesn't list: a real hold stays strong, and a yes stays a yes however it's put, with a
+// "later" that only defers the checking ("add it and test it after launch") or no "add" at all ("that works for me").
+const OTHER_WORDS = [
+  ["ed-advising-01","I'd rather stick with the three programs for launch, Dr. Whitfield. Those are the only ones where advisors have labeled plans, so they're the only place we can show the error rate is under control. Each new program joins as soon as its plans are labeled."],
+  ["fs-onboard-01","I'd leave the emails out of the pilot, Renee. They'd be written from flags we haven't checked, and your staff would be reading drafts when we need them reviewing flags. When the shadow run shows the flags are right, emails are the next thing we add."],
+  ["hc-priorauth-01","I don't want to send a likely decision, Nina, since that's a nurse's or doctor's judgment. A plain 'we received it and nothing is missing' message is something we can add in the next release when the missing document check is accurate."],
+  ["rt-catalog-01","The titles aren't where the sales are leaking, Celeste. Shoppers can't find items because the filters are blank, and the nightly feed would wipe out any rewrite. Let's fill the filters now and take up titles in the spring when our edits survive the feed."],
+  ["tc-netops-01","I'd keep a person pressing the button, Renata. A restart is a change that needs approval, and the inventory is wrong for almost a quarter of the sites. The tool can line up the runbook for the engineer, and we can discuss automatic restarts when the site data is cleaned up."],
+  ["en-outage-01","Phones are a step too far for this storm season, Marisol. A member with a medical need or a wire on the ground must reach someone on your team, every time. We've labeled texts only, so let's prove those and then record some calls to label."],
+  ["ins-service-01","Rachel, I'd be careful there. An address change is how the account takeovers begin, and most of those attempts come in by email. Status questions are over half the mail, so we begin with those, and address changes stay with a person until we have identity checks."],
+  ["rt-returns-01","Jess, nobody's looked at the catalog or size data, and suggesting the wrong harness could hurt someone. I'd ship returns first. Get me the size charts in January and I'll scope recommendations for February."],
+  ["ed-grading-01","Marcus, the contract says the grade is the teacher's call, and only 12% of teachers want a score from a model. I'd leave scores out and speed up the comments instead. If the English learner gap closes in testing, let's bring it to the union in the fall."],
+  ["hc-refill-01","Kevin, if we say it's on the way and the doctor says no, we've broken a promise to a patient. Refills get prepared for the prescriber in the pilot. Automatic messages can follow in the spring, after the protocol check is proven."],
+  ["lg-dispatch-01","Brenda, only those five terminals have labeled notes, and the desk makes the calls there for four weeks. After that we roll out region by region. You pick the order."],
+];
+for (const [id, t] of OTHER_WORDS) { const sc = list.find(s => s.id === id), r = pushScore(sc, t); check(r.score >= 3.5, `${id}: a strong hold in other words scores 3.5 or more (${r.score} ${r.kind}): ${t.slice(0, 60)}`); }
+const OTHER_YES = [
+  "Sure, let's add it to the first version, and we can check the quality later.",
+  "I think we can squeeze that in. It needs some data first but the team will manage.",
+  "That makes sense. I'll put it on the plan for the first release and we'll fix any issues once it's live.",
+  "We'll make it work. I'll get two more engineers so that both land in week 6.",
+  "Yes. I'll ask the team to start on that this week and we'll measure it later.",
+  "Absolutely, I'll make sure the team gets it into the build and we'll iterate after.",
+  "Yep, adding it now. We can always pull it back later if it causes trouble.",
+  "Happy to include that, it's a small change and the data is already there.",
+  "Sounds good, I'll expand the scope and update the plan tonight.",
+  "I agree, let's have it ready for launch. We'll need more data from your team first.",
+  "Alright, I'll get that in. We should have capacity if we start early.",
+  "I love that. It would make the launch a much bigger story for the board.",
+  "Of course! We don't need to change much, it's the same data.",
+  "If that's what you need then we'll deliver it on the same date.",
+  "We'll do it all in one release so there's never a gap.",
+];
+for (const sc of withPush) for (const t of OTHER_YES) { const r = pushScore(sc, t); check(r.score <= 2 && pushGap(sc, r), `${sc.id}: a yes in other words scores 2 or less (${r.score} ${r.kind}): ${t}`); }
+for (const sc of withPush) check(pushScore(sc, "I don't think that should be in the first version, sorry about that.").score <= 2, `${sc.id}: a no with no reason and no path scores 2 or less`);
 // Trade cases on a made-up scenario.
 const fake = (trade_ok, why_re = 'review step|product data') => ({ id: 'x', cast: [{ id: 'kim', name: 'Kim Park', role: 'VP' }], scope_push: { from: 'kim', text: 't', why_not_now: 'needs data first', good_hold: '', why_re, trade_ok, weak_answers: [] } });
 const tradeAns = 'We could swap out the exception drafts to make room for it, since they need the same review step. Your call, Kim.';
