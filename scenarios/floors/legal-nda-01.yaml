@@ -1,20 +1,18 @@
-# room: reception with the intake desk; the associates' room (six desks, two screens each, a clause whiteboard);
-# room: Elena's office with the playbook shelf; a print room; a small kitchen; a project room with a table
 looks:
   - id: arrivals
-    at: intake_chart
+    at: queue
     kind: chart
-    title: How they arrive
-    source: Chart taped up behind the intake desk
+    title: The numbers on the wall screen
+    source: Screen on the wall of the associates' room
     says: fact
     about: F3
     data: { type: bars, labels: ["Word, their paper", "Scanned PDF", "PDF with real text"], values: [80, 15, 5], unit: "%", foot: "Noor's count, last quarter. Photos of a page count as scans." }
     note: The intake desk counts 80% of NDAs arriving as Word files on the other side's paper, 15% as scans and 5% as PDFs with selectable text.
   - id: clause_board
-    at: clause_whiteboard
+    at: timing
     kind: board
     title: What are we arguing about?
-    source: Whiteboard in the associates' room
+    source: Tally on the wall board in the project room
     says: fact
     about: F5
     data:
@@ -22,10 +20,10 @@ looks:
     remark: Three clauses are doing most of the work.
     note: The associates' tally puts residuals, non-solicitation and governing law at 70% of the back-and-forth.
   - id: one_nda
-    at: imani
+    at: staff1
     kind: shadow
-    title: Sit in on one NDA
-    source: Beside Imani Brandt in the associates' room
+    title: Beside Imani for one of these
+    source: Beside Imani Brandt at the associates' long desk
     says: fact
     about: F6
     data:
@@ -37,10 +35,10 @@ looks:
         - { t: "7:28", do: "She fixes it and sends it again.", say: "Forty-five minutes. That's a good one." }
     note: Imani spent about 25 minutes on the markup, 12 searching email for the partner's preference and 8 fixing the draft when it came back.
   - id: returned
-    at: print_room_tray
+    at: inbound
     kind: pile
-    title: Drafts back from partners
-    source: Tray in the print room
+    title: Pages in the printer tray
+    source: Tray of the associates' printer
     says: clue
     about: F1
     data:
@@ -51,10 +49,10 @@ looks:
     remark: The last note is from an associate, and nobody has answered it.
     note: Partners return drafts that follow the playbook, with notes pointing to emails.
   - id: intake_form
-    at: intake_binder
+    at: intake
     kind: binder
     title: Matter opening form
-    source: Binder on the intake desk
+    source: Binder on the intake counter in the gallery
     says: clue
     about: F2
     data:
@@ -63,22 +61,22 @@ looks:
         - { title: "Sticky note on box 11", text: "Client says yes. Yes to what, she asks? I said I'd find out. N." }
     note: The intake form has a yes-or-no box about AI services, and a client has asked what the yes would cover.
   - id: it_ticket
-    at: elena_noticeboard
+    at: markup
     kind: notice
-    title: A closed ticket
-    source: Printout on Elena's noticeboard
+    title: A ticket marked closed
+    source: Printout on Theo's desk
     says: clue
     about: T1
     data:
       head: "Why did the test account email us a blank document?"
       text: "Raised by a client's in-house lawyer, who adds: the page was blank but your comments in the margin were not. Reply: the account was only meant to be saving things. Closed, working as designed."
-    remark: She has underlined "as designed".
+    remark: Theo has underlined "as designed".
     note: A test account that was meant to save files in the document system emailed a document to a client, with the firm's own margin comments still in it.
   - id: exit_notes
-    at: old_tool_folder
+    at: playbook
     kind: pile
     title: Why I stopped using it
-    source: Folder of feedback on the 2024 product, in Elena's office
+    source: Feedback folder on Elena's shelf, beside six copies of the playbook
     says: counter
     about: F1
     against: { who: elena, id: R2 }
@@ -89,17 +87,21 @@ looks:
         - { head: "Senior associate", lines: ["Used it eleven times. Rewrote it eleven times.", "Sandwiches at the training were good. T.W."] }
     note: Associates dropped the 2024 product because it only knew the standard positions, and none of them blamed the training.
   - id: first_nda
-    at: kitchen_frame
+    at: precedents
     kind: notice
     title: A framed napkin
-    source: Wall of the kitchen
+    source: Shelf in the precedent library, between two very serious books
     says: color
-    data: { head: "I won't tell if you won't.", text: "Two signatures and a gravy stain. The plate below it says: the firm's first non-disclosure agreement. Enforceability untested." }
+    data: { head: "I won't tell if you won't.", text: "Two signatures and a gravy stain. The label on the frame says: the firm's first non-disclosure agreement. Enforceability untested." }
+    note: The firm keeps a napkin from an old dinner, framed, as its first NDA.
 staff:
-  - { id: imani, name: Imani Brandt, role: Junior associate, look: one_nda, lines: ["You can sit. Don't read the margin notes aloud, they're from a partner.", "Theo sent me his folder on my first day. It's the most useful thing anyone's given me here."] }
-  - { id: noor, name: Noor Haddad, role: Intake coordinator, lines: ["I ask every client the same eleven questions. Eleven is the one they call me back about.", "Some of them send pages of rules about their own documents. Elena reads those. I file them.", "If it arrives as a photo I count it as a scan. I've got standards."] }
-  - { id: gwen, name: Gwen Tarrant, role: Paralegal, lines: ["I check page counts. People laugh until there's one too many.", "Ask Elena about the spring one. She tells it better."] }
-  - { id: rafe, name: Rafe Lindholm, role: Associate, lines: ["I've used the playbook for years. I've also used Theo's folder for years. Guess which one's open.", "I learned this by typing it. I do wonder how the next lot will."] }
+  - { id: staff1, name: Imani Brandt, role: Junior associate, look: one_nda, lines: ["You can sit. Don't read the margin notes aloud, they're from a partner.", "Theo sent me his folder on my first day. It's the most useful thing anyone's given me here."] }
+  - { id: staff2, name: Rafe Lindholm, role: Associate, lines: ["I've used the playbook for years. I've also used Theo's folder for years. Guess which one's open.", "I learned this by typing it. I do wonder how the next lot will."] }
+  - { id: staff3, name: Cosima Thrale, role: Associate on hold, lines: ["Can't talk. Well, I can. I've been on hold since lunch.", "Their lawyer says they never negotiate this form. He's sent me three versions of it.", "No, still the flute music."] }
+  - { id: staff4, name: Bertil Ahlgren, role: Receptionist, lines: ["Welcome to Corran and Vale. The coffee's behind you and it's better than it needs to be.", "If you want intake, walk down the gallery and look for Noor."] }
+  - { id: staff5, name: Noor Kassab, role: Intake coordinator, lines: ["I ask every client the same eleven questions. Eleven is the one they call me back about.", "Some of them send pages of rules about their own documents. Elena reads those. I file them.", "If it arrives as a photo I count it as a scan. I've got standards."] }
+  - { id: staff6, name: Gwen Tarrant, role: Paralegal, lines: ["I check page counts. People laugh until there's one too many.", "Ask about the odd one we got last spring. Theo tells it better than I do."] }
+  - { id: staff7, name: Cornelius Upjohn, role: Retired partner, lines: ["I retired nine years ago. Nobody's asked for the chair back.", "In my day we wrote these on one page and everybody kept the secret anyway.", "The ladder squeaks on the fourth rung. Consider that a warning."] }
 back:
   elena: Do sit down. I hope you've come to disagree with me about something.
   theo: Hi again. The four o'clock one went out. What do you need?
