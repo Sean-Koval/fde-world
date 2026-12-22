@@ -233,7 +233,8 @@ export function longestChain(v, state) {
   const out = []; let id = last.id, guard = 0;
   while (id && guard++ < 30) {
     out.unshift(id);
-    const start = Math.min(...byId(id).map(x => x.start)), lane = byId(id).find(x => x.kind !== 'wait')?.lane;
+    let start = Math.min(...byId(id).map(x => x.start)); const lane = byId(id).find(x => x.kind !== 'wait')?.lane;
+    for (let s; (s = state.items.find(x => x.kind === 'snag' && x.lane === lane && x.end === start));) start = s.start; // a lost day belongs to the row too
     if (start === 0) break;
     const deps = depsOf(v, id).filter(d => d.kind === 'after' && state.done[d.on] === start).map(d => d.on);
     const before = items.find(x => x.lane === lane && x.end === start && x.id !== id && !out.includes(x.id));

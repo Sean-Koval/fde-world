@@ -37,7 +37,7 @@ export function starLines(v, o) {
     : blockedAboard && one ? `${names(v, [blockedAboard.id])} sailed before anybody said yes to it.` : `${o.wrong.length} crates were in the wrong place. One is allowed.`;
   const on = o.onDay ? `Finished on day ${o.end}, and she sails on day ${o.deadline}. Nothing had to be done twice.`
     : !o.working ? 'She can\'t be on time while part of the first release is missing.'
-      : [o.late ? `Finished on day ${o.end}, ${plural(o.late, 'day')} late.` : '', o.redo.length ? `${names(v, o.redo.map(x => x.id))} had to be done twice.` : '', early.length ? `${names(v, early)} went ahead too early.` : '', stopped.length ? `${names(v, stopped)} had nobody's yes and was stopped.` : ''].filter(Boolean).join(' ');
+      : [o.late ? `Finished on day ${o.end}, ${plural(o.late, 'day')} late.` : '', o.redo.length ? `${names(v, o.redo.map(x => x.id))} had to be done twice.` : '', early.length ? `${names(v, early)} went ahead too early.` : '', stopped.length ? `${names(v, stopped)} had nobody's yes and ${stopped.length > 1 ? 'were' : 'was'} stopped.` : ''].filter(Boolean).join(' ');
   return [{ on: o.working, label: 'A working first release.', why: slice }, { on: o.cargo, label: 'The right cargo.', why: cargo }, { on: o.onDay, label: 'On the day.', why: on }];
 }
 const PLACE = { now: 'on this voyage', later: 'for later', blocked: 'as blocked' };
