@@ -56,6 +56,8 @@ const steps = [
   ['skirt: the side zones carry on past their edges, never black', 'node tests/world/skirt.test.mjs'],
   ['tram network: the city and Harbor Park loops joined by one line', 'node tests/world/tramline.test.mjs'],
   ['World Map geography: every place on one map, wavy edges, roads and the tram where the game joins them, a way everywhere', 'node tests/world/worldgeo.test.mjs'],
+  ['map names and routes: no name covers anything at any size, a way to every door', 'node tests/world/maplabels.test.mjs'],
+  ['side zones: a tap walks round what is in between', 'node tests/world/zoneway.test.mjs'],
   ['map edges: one table pairs every walking exit and every rail crossing', 'node tests/world/edges.test.mjs'],
   ['buildings block only their ground base', 'node tests/world/behind.test.mjs'],
   ['speech bubbles stay on screen and step aside', 'node tests/world/speech.test.mjs'],

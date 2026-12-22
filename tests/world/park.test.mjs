@@ -45,17 +45,18 @@ check(!city.lots.some(l => l.kind === 'company' && !CITY_VERTICALS.includes(l.co
 
 for (const [label, list] of [['all companies', cos], ['three companies', parkCos.slice(0, 3)]]) {
   const park = buildPark(list);
+  park.companies = park.lots.filter(l => l.kind === 'company');
   const { W, H } = park, g = park.ground, idx = (x, y) => y * W + x, inMap = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const expect = list.filter(c => placeOf(c) === 'park');
-  check(park.lots.length === expect.length, `${label}: one lot per park company (${park.lots.length} of ${expect.length})`);
-  check(new Set(park.lots.map(l => l.id)).size === park.lots.length, `${label}: no company twice`);
-  for (const l of park.lots) {
+  check(park.companies.length === expect.length, `${label}: one lot per park company (${park.companies.length} of ${expect.length})`);
+  check(new Set(park.companies.map(l => l.id)).size === park.companies.length, `${label}: no company twice`);
+  for (const l of park.companies) {
     const d = PARK_DISTRICTS.find(x => x.vertical === l.company.vertical);
     check(!!d && d.slots.some(s => s[2] === l.style), `${label}: ${l.id} stands in its district (${l.company.vertical}, ${l.style})`);
     check(!!PARK_BUILDING_META[l.style], `${label}: ${l.id} has park art (${l.style})`);
   }
   if (label === 'all companies') {
-    const styles = new Set(park.lots.map(l => l.style));
+    const styles = new Set(park.companies.map(l => l.style));
     check(styles.size === 10, `every park company has a building of its own look (${styles.size} looks)`);
   }
 
@@ -92,8 +93,8 @@ for (const [label, list] of [['all companies', cos], ['three companies', parkCos
     const dx = Math.floor((b.apron.x + b.apron.w / 2) / T), foot = Math.floor((b.footprint.y + b.footprint.h) / T);
     let dy = foot; while (dy < H && !walk(dx, dy)) dy++; // the first clear tile straight out of the door
     check(dy - foot <= 2, `${label}: ${l.id}'s door opens onto a clear tile (${name(dx, foot)})`);
-    const d = laneDist(dx, dy, 6);
-    check(d >= 0, `${label}: ${l.id}'s door reaches a walking lane within 6 steps (${d})`);
+    const far = l.kind === 'home' ? 14 : 6, d = laneDist(dx, dy, far); // (a house on the hill has a garden path first)
+    check(d >= 0, `${label}: ${l.id}'s door reaches a walking lane within ${far} steps (${d})`);
   }
 
   // 4. one network of paved tiles, from the west gate
