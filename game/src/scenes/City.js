@@ -1170,7 +1170,7 @@ export class CityScene extends Phaser.Scene {
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.setPosition(v.x - 2, v.y - 2).setSize(v.width + 4, v.height + 4);
+    this.night.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128);
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain
