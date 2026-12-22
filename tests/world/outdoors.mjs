@@ -1,0 +1,69 @@
+// The outdoors at night and in motion: water moves on every pond and the harbour, lamps and lit shopfronts throw light
+// on the ground (bright under a lamp, dark away from one), birds fly up when you walk into them, the statue on the
+// green can be read, and with reduced motion all of it holds still.
+//   node tests/world/outdoors.mjs [--no-build]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let fails = 0; const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage(); await page.setViewport({ width: 960, height: 600 });
+const errors = [];
+page.on('console', (m) => { if ((m.type() === 'error' || /shader|GLSL/i.test(m.text())) && !/net::|Failed to load/.test(m.text())) errors.push(m.text()); });
+page.on('pageerror', (e) => errors.push(String(e)));
+await page.setRequestInterception(true);
+page.on('request', (r) => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: 'summer', weather: 'clear' })); } catch (e) { /* none */ } });
+await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 40000 });
+await sleep(500);
+const stand = (x, y) => page.evaluate(async (x, y) => { const c = window.__world.city; c.state = 'city'; c.player.body.reset(x, y); c.cameras.main.centerOn(x, y); await new Promise(r => setTimeout(r, 900)); }, x, y);
+
+// ---- night in the city
+const night = await page.evaluate(async () => {
+  const w = window.__world, c = w.city; w.forceNight = 0.78; c.updateDarkness(true);
+  const src = c.textures.get(c.night.lightKey).getSourceImage(), d = src.getContext('2d').getImageData(0, 0, src.width, src.height);
+  const at = (x, y) => { const i = (Math.round(y / 2) * d.width + Math.round(x / 2)) * 4; return d.data[i] + d.data[i + 1] + d.data[i + 2]; };
+  const lamps = c.lamps.map(l => at(l.obj.x, l.obj.y)), far = [];
+  for (let y = 24; y < d.height * 2; y += 37) for (let x = 24; x < d.width * 2; x += 41) if (!c.lamps.some(l => Math.hypot(l.obj.x - x, l.obj.y - y) < 110) && !c.lots.some(l => l.door && Math.hypot(l.door.x - x, l.door.y - y) < 150)) far.push(at(x, y));
+  far.sort((a, b) => a - b);
+  const shops = c.lots.filter(l => l.lit || l.spill).map(l => Math.max(...[-16, -8, 0, 8, 16].map(dx => at(l.door.x + dx, l.door.y + 4))));
+  return { lamps: Math.min(...lamps), n: lamps.length, far: far[far.length >> 1], shops: Math.min(...shops), all: c.lots.filter(l => l.lit || l.spill).map((l, i) => (l.style || l.kind) + ':' + shops[i]).join(' '), nShops: shops.length, lit: c.night.lit, visible: c.night.visible, seas: c.sea.quads.length };
+});
+check(night.visible && night.lit > 0.9, `the night is drawn with its lamps up (${night.lit})`);
+check(night.n > 20 && night.lamps > 300, `every one of ${night.n} lamps lights the ground at its foot (dimmest ${night.lamps} of 765)`);
+check(night.far < 40, `away from lamps and doors it stays dark (${night.far})`);
+check(night.nShops > 8 && night.shops > 200, `${night.nShops} buildings throw light from the door onto the pavement (dimmest ${night.shops}: ${night.all})`);
+check(night.seas >= 1, `the city's pond is moving water (${night.seas})`);
+await page.evaluate(() => { window.__world.forceNight = 0; window.__world.city.updateDarkness(true); });
+
+// ---- birds
+const fl = await page.evaluate(() => { const f = window.__world.city.critters.flocks[0]; return f && { x: f.at.x, y: f.at.y, n: f.birds.length }; });
+check(fl && fl.n >= 3, `a flock on the paving (${fl?.n})`);
+await stand(fl.x, fl.y);
+check(await page.evaluate(() => window.__world.city.critters.flocks[0].state !== 'down'), 'walking into it sends it up');
+
+// ---- Harbor Park: the statue and the harbour
+await page.evaluate(() => { window.__world.city.switchPlace('park', { tram: true }); });
+await page.waitForFunction(() => window.__world.mode === 'city' && window.__world.city.city.place === 'park' && !window.__world.hud?.irisClosed, { timeout: 30000 });
+await sleep(1500);
+const st = await page.evaluate(() => { const c = window.__world.city, s = c.statue; return { x: s.stand.x, y: s.stand.y, seas: c.sea.quads.length, boats: c.harbour.boats.length }; });
+check(st.seas >= 2 && st.boats >= 4, `the park's pond and harbour move (${st.seas}), with ${st.boats} things afloat`);
+await stand(st.x, st.y + 2); await sleep(500);
+await page.keyboard.press('e'); await sleep(900);
+check(await page.evaluate(() => !!document.body.innerText.match(/Tolliver|plaque|field/i)), 'the statue has a plaque you can read');
+await page.keyboard.press('Escape'); await sleep(200);
+const still = await page.evaluate(async () => {
+  const w = window.__world, c = w.city; w.reducedMotion = true; await new Promise(r => setTimeout(r, 400));
+  const grab = () => JSON.stringify([c.sea.quad.shader?.uniforms.uT.value, c.harbour.boats.map(b => [b.x, b.y])]); const a = grab(); await new Promise(r => setTimeout(r, 700)); return a === grab();
+});
+check(still, 'with reduced motion the water and the boats hold still');
+check(!errors.length, `no console or shader errors (${errors.slice(0, 3).join(' | ')})`);
+await browser.close();
+if (fails) { console.log(`\n${fails} check(s) failed`); process.exit(1); }
+console.log('\noutdoors ok');

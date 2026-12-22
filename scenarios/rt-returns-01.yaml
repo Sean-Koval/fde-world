@@ -279,7 +279,7 @@ hidden:
     stance: Watches margin closely. "Returns already cost us six points of margin. Why can't the bot just refund people
       and close the ticket, and how many of these emails go away?"
     answer_kw:
-    - 'inspect\w*|grad(e|ed|es|ing)\b|(leads?|agents?|staff|people|team|person|humans?)[^.]{0,40}(approv|decid|sign|review)|never (refunds?|issues?)|no refund (tool|button)'
+    - 'inspect\w*|grad(e|ed|es|ing)\b|(leads?|agents?|staff|people|team|person|humans?)[^.]{0,40}(approv|decid|sign|review)|never (refunds?|issues?)|no refund (tool|button)|(somebody|someone|a person)[^.]{0,20}(checks?|looks?)|pay for the empty|empty box\w*'
     - '<number>[^.]{0,40}(contacts?|emails?|chats?|tickets?|messages?|questions?)|(contacts?|emails?|chats?|tickets?|messages?|questions?)[^.]{0,40}<number>'
     answer_what: why the bot can't refund on its own, and how many emails go away, with a number
   shifts:

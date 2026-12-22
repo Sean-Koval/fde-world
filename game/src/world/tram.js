@@ -4,7 +4,7 @@
 // you are inside its outline, where it turns see-through), and it rings now and then if you keep it waiting.
 // When you ride to the other place it leaves the loop at the junction and runs out along the Harbor Park line
 // (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
-// Also here: the street art that lies on the paving (rails, the squares' paving, the platforms' edges).
+// The rails, the platforms' edges and the squares' artwork are part of the ground (world/ground/artwork.js).
 import { makeCanvas } from './util.js';
 import { setDensity } from './density.js';
 import { TRAM, STOP_META } from './tram-meta.js';
@@ -46,99 +46,6 @@ function dressCar(c, at, phase, dark) {
   const l = m.f.lit || m.f.day; // the gangway end of a car has nothing that shines
   c.lit.setPosition(x + m.x0 + l[4] / 2, y - m.u1 + l[5] / 2).setAlpha(m.f.lit && dark > 0.25 ? Math.min(0.95, dark * 1.2) : 0);
   c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + CAR / 2);
-}
-
-// The paving details: rails (with the curve at each corner), the squares' paving rings and mosaics, and the
-// tactile edge of each tram platform. One canvas, laid just above the ground tiles.
-export function drawStreetArt(city) {
-  const { W, H } = city;
-  const [cv, ctx] = makeCanvas(W * T, H * T);
-  const railSet = new Set(city.tram.rails.map(([x, y]) => y * W + x));
-  const isRail = (x, y) => railSet.has(y * W + x);
-  // squares: a ring of granite setts round the middle, and the feature's own paving
-  for (const s of city.squares) {
-    const cx = (s.fx + 0.5) * T, cy = (s.fy + 0.5) * T;
-    const x0 = s.c * T, y0 = s.r * T, sz = 3 * T;
-    ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, sz, sz); ctx.clip();
-    if (s.feature === 'mosaic') {
-      const cols = ['#c86b3c', '#e9dcb8', '#2f6f5a', '#e9dcb8'];
-      for (let k = 0; k < 16; k++) { // a compass rose
-        const a0 = (k / 16) * Math.PI * 2, a1 = ((k + 1) / 16) * Math.PI * 2, rr = k % 2 ? 13 : 19;
-        ctx.fillStyle = cols[k % 4]; ctx.globalAlpha = 0.85;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a0) * rr, cy + Math.sin(a0) * rr); ctx.lineTo(cx + Math.cos(a1) * rr, cy + Math.sin(a1) * rr); ctx.closePath(); ctx.fill();
-      }
-      ctx.globalAlpha = 1; ctx.strokeStyle = '#8a7656'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 21, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#f2c14e'; ctx.fillRect(cx - 1, cy - 1, 3, 3);
-    } else {
-      const r = s.feature === 'fountain' ? 23 : 15;
-      // a round seat under the tree is seen from the side, so its gravel bed is an oval of the seat's own shape
-      // (a round bed would show round the seat as a ring floating on the paving); a lone tree keeps the round bed
-      const seat = s.feature === 'tree_ring' && (city.props || []).some(p => p.name === 'tree_seat' && Math.abs(p.x - cx) < 12 && Math.abs(p.y - 8 - cy) < 12);
-      if (seat) {
-        ctx.globalAlpha = 0.5; ctx.fillStyle = '#a88e66'; ctx.beginPath(); ctx.ellipse(cx, cy + 1, 24, 10, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.globalAlpha = 0.55; ctx.fillStyle = '#a88e66'; ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.9; ctx.fillStyle = '#c9b38a'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = 0.5; ctx.strokeStyle = '#8a7656'; ctx.lineWidth = 1;
-        for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.lineTo(cx + Math.cos(a) * (r + 3), cy + Math.sin(a) * (r + 3)); ctx.stroke(); }
-        ctx.globalAlpha = 1;
-        if (s.feature === 'tree_ring') { ctx.fillStyle = '#5a3c2a'; ctx.beginPath(); ctx.arc(cx, cy + 4, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#4f9446'; ctx.beginPath(); ctx.arc(cx, cy + 4, 5, 0, Math.PI * 2); ctx.fill(); }
-      }
-    }
-    ctx.restore();
-    // a granite edge round the square's middle
-    ctx.fillStyle = 'rgba(120,104,84,0.45)';
-    ctx.fillRect(x0, y0, sz, 1); ctx.fillRect(x0, y0 + sz - 1, sz, 1); ctx.fillRect(x0, y0, 1, sz); ctx.fillRect(x0 + sz - 1, y0, 1, sz);
-  }
-  // platforms: a pale edge with a yellow tactile strip on the rails' side
-  for (const s of city.tramStops) {
-    const p = s.platform;
-    for (let y = p.y0; y <= p.y1; y++) for (let x = p.x0; x <= p.x1; x++) {
-      ctx.fillStyle = 'rgba(244,241,232,0.35)'; ctx.fillRect(x * T, y * T, T, T);
-      ctx.fillStyle = '#e8c45a';
-      if (s.axis === 'h') { const yy = s.side > 0 ? y * T + 13 : y * T + 1; for (let k = 1; k < T; k += 3) ctx.fillRect(x * T + k, yy, 2, 2); }
-      else { const xx = s.side > 0 ? x * T + 13 : x * T + 1; for (let k = 1; k < T; k += 3) ctx.fillRect(xx, y * T + k, 2, 2); }
-    }
-  }
-  // the tram's own cutting at a map's edge (world/edges.js): yellow hatching on the setts and a low fence either
-  // side, so it reads as no way through on foot
-  for (const [x, y] of city.tram.cut || []) {
-    const px = x * T, py = y * T, vert = isRail(x, y - 1) || isRail(x, y + 1);
-    ctx.save(); ctx.beginPath(); ctx.rect(px, py, T, T); ctx.clip();
-    ctx.fillStyle = 'rgba(232,196,90,0.55)';
-    for (let k = -T; k < T * 2; k += 6) { ctx.beginPath(); ctx.moveTo(px + k, py); ctx.lineTo(px + k + 3, py); ctx.lineTo(px + k + 3 - T, py + T); ctx.lineTo(px + k - T, py + T); ctx.closePath(); ctx.fill(); }
-    ctx.restore();
-    ctx.fillStyle = '#3b3d4c';
-    if (vert) { ctx.fillRect(px, py, 2, T); ctx.fillRect(px + T - 2, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + 2, 2, 2); ctx.fillRect(px + T - 2, py + 2, 2, 2); }
-    else { ctx.fillRect(px, py, T, 2); ctx.fillRect(px, py + T - 2, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + 2, py, 2, 2); ctx.fillRect(px + 2, py + T - 2, 2, 2); }
-  }
-  // rails: a darker bed of setts with two grooved rails; corners curve
-  for (const [x, y] of city.tram.rails) {
-    const n = isRail(x, y - 1), s = isRail(x, y + 1), e = isRail(x + 1, y), w = isRail(x - 1, y);
-    const px = x * T, py = y * T;
-    ctx.fillStyle = 'rgba(70,62,78,0.16)';
-    const vert = (n || s) && !(e || w), hor = (e || w) && !(n || s);
-    if (hor) ctx.fillRect(px, py + 2, T, 12); else if (vert) ctx.fillRect(px + 2, py, 12, T); else ctx.fillRect(px + 2, py + 2, 12, 12);
-    const line = (x0, y0, x1, y1) => { ctx.fillStyle = '#5f5b66'; ctx.fillRect(x0, y0, x1 - x0 || 2, y1 - y0 || 2); };
-    if (hor) { for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px, py + o, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + o, T, 1); } }
-    else if (vert) { for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px + o, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + o, py, 1, T); } }
-    else {
-      // A corner: arcs centred on the tile corner between the two directions the rails leave by. At a junction
-      // (three ways out) the straight runs right through and a curve joins it to each side branch.
-      if (n && s) for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px + o, py, 2, T); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px + o, py, 1, T); }
-      if (e && w) for (const o of [4, 10]) { ctx.fillStyle = '#5f5b66'; ctx.fillRect(px, py + o, T, 2); ctx.fillStyle = '#c9c6d2'; ctx.fillRect(px, py + o, T, 1); }
-      for (const [ve, vs] of [[true, true], [true, false], [false, true], [false, false]]) {
-        const hasH = ve ? e : w, hasV = vs ? s : n;
-        if (!hasH || !hasV) continue;
-        const ax = px + (ve ? T : 0), ay = py + (vs ? T : 0);
-        const a0 = Math.atan2(py + T / 2 - ay, px + T / 2 - ax);
-        for (const rr of [12, 5]) { ctx.strokeStyle = '#5f5b66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ax, ay, rr, a0 - Math.PI / 4, a0 + Math.PI / 4); ctx.stroke(); }
-      }
-      void line;
-    }
-  }
-  return cv;
 }
 
 // ------------------------------------------------------------------ the tram itself

@@ -12,10 +12,9 @@ import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { playPerson, actPerson, setExpression, stepPerson, dir8 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
+import { Outside, VIEW, frontStreet, lawnPatch, plantRound, weathered } from '../floors/outside.js';
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
-import { streetScene } from '../world/streetview.js';
-import { currentSeason } from '../world/seasons.js';
-import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, MARGIN } from '../art/hd/bake.js';
+import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, offPlan, MARGIN } from '../art/hd/bake.js';
 import { PIECES } from '../art/hd/furniture.js';
 import '../art/hd/sets/index.js';
 import { floorData } from '../core/floor.js';
@@ -71,23 +70,45 @@ export class OfficeScene extends Phaser.Scene {
 
   // ------------------------------------------------------------------ the building
   buildFloor() {
-    const night = Math.round((world.darkness || 0) * 4) / 4, winter = currentSeason() === 'winter', key = `floor_${this.plan.id}_${night}${winter ? 'w' : ''}`;
+    // what it is like outside decides the light in here and what the windows and the front step show
+    const out = this.outside = new Outside(this.textures, this.payload.scenarioId), sky = out.sky, night = Math.round((world.darkness || 0) * 4) / 4, key = `floor_${this.plan.id}_${night}_${sky.key}_${Math.round(sky.hour / 2)}`;
     if (!this.textures.exists(key)) {
       // one floor's picture is kept at a time: they are large
       for (const k of this.textures.getTextureKeys()) if (k.startsWith('floor_')) this.textures.remove(k);
-      const b = bakeFloor(this.plan, { night, scene: streetScene(this.payload?.scenarioId, { night, winter }) }); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens });
+      const T2 = this.textures, W = this.f.W + 2 * MARGIN.x * U, env = { night, sky, view: true };
+      try { env.lawn = lawnPatch(T2, sky, out.st); env.wear = (cv) => weathered(cv, sky); env.plant = (c, g, taken) => plantRound(T2, c, g, taken, sky, hashStr(this.plan.id)); if (out.st) env.street = frontStreet(T2, out.st, sky, W, MARGIN.bottom * U, this.f.door.x + MARGIN.x * U); } catch (e) { console.warn('[world] street view', e); }
+      const b = bakeFloor(this.plan, env); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens, glass: b.glass });
     }
-    this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [] }; this.night = night;
+    this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [], glass: [] }; this.night = night;
     this.add.image(-MARGIN.x * U, -MARGIN.top * U, key).setOrigin(0).setScale(0.5).setDepth(-20);
-    this.fgrid = this.f.nav;
+    this.fgrid = this.f.nav; this.buildViews();
+  }
+  // The windows: the floor's picture is open where the glass is, and the live view hangs behind it. Far things look the
+  // same from every window; only a little changes as you walk past.
+  buildViews() {
+    const key = 'floor_view'; if (this.textures.exists(key)) this.textures.remove(key);
+    this.viewTex = this.textures.addCanvas(key, this.outside.canvas); this.viewT = 0;
+    this.panes = (this.info.glass || []).map(q => { const x = q.x / 2 - MARGIN.x * U, y = q.y / 2 - MARGIN.top * U; return { ...q, wx: x + q.w / 4, x, y, img: this.add.image(x, y, key).setOrigin(0).setScale(0.5).setDepth(-21) }; });
+    this.syncViews();
+  }
+  syncViews() {
+    for (const p of this.panes) {
+      const from = VIEW.w / 2 + (p.wx / this.f.W - 0.5) * 190 - ((this.px ?? this.f.W / 2) - p.wx) * 0.09 - p.w / 2, sx = Math.max(0, Math.min(VIEW.w - p.w, Math.round(from))), sy = Math.max(0, VIEW.h - p.h - 1);
+      if (p.sx === sx) continue; p.sx = sx; p.img.setCrop(sx, sy, p.w, p.h).setPosition(p.x - sx / 2, p.y - sy / 2);
+    }
+  }
+  updateViews(dt) {
+    if (!this.panes.length) return; this.syncViews(); if (world.reducedMotion) return;
+    this.viewT += dt; if (this.viewT < 0.1) return; const v = this.cameras.main.worldView, near = this.panes.some(p => p.x < v.right && p.x + p.w / 2 > v.x && p.y < v.bottom && p.y + p.h / 2 > v.y);
+    const step = Math.min(0.2, this.viewT); this.viewT = 0; if (near) { this.outside.tick(step); this.viewTex.refresh(); }
   }
   // Every piece of furniture on this floor goes on one sheet, so the room draws in a handful of calls.
   buildPieces() {
-    const list = (this.plan.items || []).filter(([n]) => PIECES[n] && !PIECES[n].flat), key = `pieces_${this.plan.id}`;
+    const list = (this.plan.items || []).filter(([n]) => PIECES[n] && !PIECES[n].flat), key = `pieces_${this.plan.id}_${this.outside.sky.key}`, g = this.f.g, wild = (n, x, y, o) => offPlan(g, n, x, y, o, this.plan.rooms), sigOf = (n, x, y, o) => n + JSON.stringify(o) + (wild(n, x, y, o) ? '~' : '');
     if (!this.textures.exists(key)) {
       for (const k of this.textures.getTextureKeys()) if (k.startsWith('pieces_')) this.textures.remove(k);
       const seen = new Map(), art = [];
-      for (const [n, , , o = {}] of list) { const { id, look, ...draw } = o, sig = n + JSON.stringify(draw); if (!seen.has(sig)) { const p = pieceCanvas(n, draw); seen.set(sig, p); art.push([sig, p]); } }
+      for (const [n, x, y, o = {}] of list) { const { id, look, ...draw } = o, sig = sigOf(n, x, y, draw); if (!seen.has(sig)) { const p = pieceCanvas(n, draw); if (sig.endsWith('~')) weathered(p.canvas, this.outside.sky); seen.set(sig, p); art.push([sig, p]); } }
       doorHeads(this.f.g).forEach(h => { const sig = 'head' + h.w; if (!seen.has(sig)) { seen.set(sig, 1); art.push([sig, { canvas: doorHeadArt(h.w, this.plan.doors), w: h.w * 32 + 12, h: 76 }]); } });
       wallTops(this.f.g).slice(0, 1).forEach(t => art.push(['walltop', { canvas: t.canvas, w: 14, h: t.canvas.height }]));
       art.sort((a, b) => b[1].h - a[1].h); const W = 1024; let x = 0, y = 0, rh = 0; const at = [];
@@ -98,7 +119,7 @@ export class OfficeScene extends Phaser.Scene {
     }
     const info = PIECE_INFO.get(key); this.sheet = key; this.blockers = [];
     for (const [n, x, y, o = {}] of list) {
-      const { id, look, ...draw } = o, sig = n + JSON.stringify(draw), q = info.get(sig), p = PIECES[n], s = p.solid && p.solid !== true ? p.solid : null;
+      const { id, look, ...draw } = o, sig = sigOf(n, x, y, draw), q = info.get(sig), p = PIECES[n], s = p.solid && p.solid !== true ? p.solid : null;
       const img = this.add.image(x * U + q.dx / 2, y * U + q.dy / 2, key, sig).setOrigin(0).setScale(0.5).setDepth((y + (s ? s[1] + s[3] : p.fd - 0.05)) * U);
       img.piece = n; if (id) img.itemId = id; this.blockers.push(img);
       if (p.rise > 40 || p.front) this.fades.push(img);
@@ -250,7 +271,7 @@ export class OfficeScene extends Phaser.Scene {
   aim(k) {
     const cam = this.cameras.main, v = this.view(), z = cam.zoom; let tx = this.px, ty = this.py - 12;
     if (this.mode === 'talk') { const p = this.people.get(slug(this.modeId)); if (p) { tx = (tx + p.s.x) / 2; ty = (ty + p.s.y) / 2 - 8; } }
-    const vw = v.w / z, vh = v.vh / z, m = 26, x0 = -m, x1 = this.f.W + m, y0 = -MARGIN.top * U + 4, y1 = this.f.H + 34;
+    const vw = v.w / z, vh = v.vh / z, m = 26, x0 = -m, x1 = this.f.W + m, y0 = -MARGIN.top * U + 4, y1 = this.f.H + 54;
     tx = x1 - x0 <= vw ? (x0 + x1) / 2 : Math.max(x0 + vw / 2, Math.min(x1 - vw / 2, tx)); ty = y1 - y0 <= vh ? (y0 + y1) / 2 : Math.max(y0 + vh / 2, Math.min(y1 - vh / 2, ty));
     const oy = (v.h / 2 - v.cy) / z, gx = tx, gy = ty + oy; if (this.cx == null || k >= 1) { this.cx = gx; this.cy = gy; } else { this.cx += (gx - this.cx) * k; this.cy += (gy - this.cy) * k; }
     // whole art pixels, so nothing shimmers
@@ -421,7 +442,7 @@ export class OfficeScene extends Phaser.Scene {
     // out of the front door
     if (this.py > this.f.door.y + 5 && !this.walkIn && !this.leaving && this.mode === 'walk') { this.leaving = true; bus.emit('floor:use', { kind: 'door', id: 'door' }); }
     if (walkMode && !this.leaving) this.checkNear(); else if (this.shown) { this.shown = null; this.near = null; bus.emit('floor:near', null); }
-    this.moveStaff(dt, delta); this.fadeFront(dt);
+    this.moveStaff(dt, delta); this.fadeFront(dt); this.updateViews(dt);
     const calm = world.reducedMotion; for (const m of this.spark) { m.y = m.base - (m.t.kind === 'look' ? 0 : calm ? 0 : Math.abs(Math.sin(time / 260 + m.k)) * 3); if (m.t.kind === 'look') m.setAlpha(calm ? 0.9 : 0.35 + 0.65 * Math.abs(Math.sin(time / 420 + m.k))).setScale(calm ? 1 : 0.8 + 0.5 * Math.abs(Math.sin(time / 420 + m.k))); if (m.t.p) { m.x = m.t.p.s.x; } }
     this.marks.setVisible(this.mode === 'walk');
     for (const q of [...new Set(this.people.values())]) if (q.s._emote) q.s._emote.setPosition(q.s.x, q.s.y - 34);

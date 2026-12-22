@@ -105,3 +105,21 @@ person to walk in, a board to point at) emits `round:speaker` or `round:phase` a
 What looking round left in the round: `R.seen = [{ id, at, q }]`, `R.foundBy = { factId: lookId }`, `R.heard = [staffId]`,
 `R.at = { x, y, facing }`. `seenNotes(sc, R)` in `core/floor.js` turns `R.seen` into notes with their source, for any
 step that wants to offer what the player saw as evidence.
+
+## What you see outside
+
+`floors/outside.js` paints the street from the City's own map and art, so the view is the company's real one.
+
+- **Windows** (`window`, `window_wide`, `window_tall`, `cover_port`, `cover_arch`, `money_arch`, `goods_harbour`) leave the
+  glass open in the floor's picture. The scene hangs one small live canvas (`Outside`, 420 x 62 art pixels) behind all of them: the
+  buildings across the road, that street's trees and lamps, people, the tram where there are rails, the sea by the harbour, rain, snow,
+  fog, the hour. A new window mount calls `env.hole(c, x, y, w, h)` for its glass (or clears it itself and calls `env.glass`).
+  Between rooms use `glass`, which shows no weather.
+- **In front of the door** `frontStreet()` lays the City's real tiles, paving, rails and street furniture. Things tall enough
+  to stand over the front rooms are left out. The other sides get this season's grass and the City's trees and bushes.
+- **No roof:** a room marked `out: true`, and anything standing off the plan, takes night colours and snow.
+- **Light** through the windows leans with the sun, reddens at dusk, goes flat under cloud and is a lamp's glow at night.
+- `world.forceSeason`, `forceWeather`, `forceNight` and `forceHour` set it for tests. `tests/world/outside.mjs` checks all 25.
+
+Furniture made for one trade lives in `art/hd/sets/`.
+

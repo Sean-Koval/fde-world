@@ -5,10 +5,10 @@
 // (assets.js A.frames), so the city scene draws them like any other building or prop. In winter the roofs carry
 // snow: applyParkSeason redraws the canvas in place.
 import Phaser from 'phaser';
-import { A } from './assets.js';
+import { A, frame } from './assets.js';
 import { makeCanvas } from './util.js';
 import { BLD } from './bld3d-meta.js';
-import { PARK_BUILDING_META, PARK_PROP_META, harbourBoats } from './parkmap.js';
+import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
 import { world } from './state.js';
 
 const INK = '#1d1a24';
@@ -921,48 +921,6 @@ const BUILD = {
 
 // ------------------------------------------------------------------ props
 const PROPS = {
-  // a box truck backed into the bay: we see its rear doors, the cab beyond
-  truck_v(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(2, h - 3, w - 3, 3, '#141020'); ctx.globalAlpha = 1;
-    R(4, 1, w - 8, 10, '#c0463a'); R(6, 2, w - 12, 4, GLASS); R(6, 2, 3, 1, GLASS_L);   // the cab, seen over the box
-    R(1, 10, w - 2, h - 14, '#efedf4'); R(1, 10, w - 2, 2, '#ffffff');                  // the box roof
-    R(1, 18, w - 2, 3, '#c0463a');
-    R(2, h - 18, w - 4, 12, '#d9d6de'); for (let x = 4; x < w - 4; x += 3) R(x, h - 17, 1, 10, '#b9b6c6'); // rear roll door
-    R(1, h - 6, w - 2, 3, '#3b3d4c'); R(2, h - 6, 3, 2, '#d8434a'); R(w - 5, h - 6, 3, 2, '#d8434a');
-    R(3, h - 3, 5, 2, INK); R(w - 8, h - 3, 5, 2, INK);
-    outline(ctx, w, h);
-  },
-  // the same truck from the side, cab to the right
-  truck_h(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(3, h - 3, w - 4, 3, '#141020'); ctx.globalAlpha = 1;
-    R(1, 2, 34, 22, '#efedf4'); R(1, 2, 34, 2, '#ffffff'); R(1, 14, 34, 3, '#c0463a');
-    R(4, 7, 26, 5, '#d9d6de'); R(5, 8, 3, 3, '#c0463a'); R(9, 9, 18, 1, '#c0463a');      // the livery
-    R(35, 8, 15, 16, '#c0463a'); R(35, 8, 15, 2, '#e06e5a'); R(42, 10, 7, 6, GLASS); R(43, 10, 2, 2, GLASS_L);
-    R(48, 19, 2, 2, '#fff2c4');
-    R(1, 23, 49, 2, '#3b3d4c');
-    for (const x of [6, 22, 40]) { R(x, 22, 7, 7, INK); R(x + 2, 24, 3, 3, '#8d8ba0'); }
-    outline(ctx, w, h);
-  },
-  // the tower of a wind turbine; the blades turn on their own sprite (turbineBlades)
-  turbine(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(8, h - 4, 26, 4, '#141020'); ctx.globalAlpha = 1;
-    const cx = w / 2;
-    for (let y = 14; y < h - 4; y++) { const half = 2 + Math.round((y - 14) * 0.035); R(cx - half, y, half * 2, 1, '#f4f1e8'); R(cx + half - 1, y, 1, 1, '#c9c6d4'); }
-    R(cx - 7, 8, 16, 8, '#efedf4'); R(cx - 7, 8, 16, 2, '#ffffff'); R(cx + 7, 10, 3, 4, '#c9c6d4'); // nacelle
-    R(cx - 8, h - 6, 16, 4, '#9c99a8'); R(cx - 8, h - 6, 16, 1, '#c9c6d4');
-    R(cx - 2, h - 20, 4, 8, '#8d8ba0');                                                  // the door
-    outline(ctx, w, h);
-  },
-  pallets(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    R(1, 11, w - 2, 4, '#a5814a'); for (let x = 2; x < w - 2; x += 5) R(x, 12, 3, 3, '#6e542c');
-    R(3, 2, 10, 9, '#c9a66b'); R(3, 2, 10, 1, '#e0c48a'); R(7, 2, 2, 9, '#a5814a');
-    R(13, 5, 7, 6, '#b88f52'); R(13, 5, 7, 1, '#d8b070');
-    outline(ctx, w, h);
-  },
   bollard(ctx, w, h) {
     const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
     R(1, 1, 6, 8, '#3b3d4c'); R(2, 2, 4, 2, '#5a5c6b'); R(0, 3, 8, 2, '#2a2a36');
@@ -973,19 +931,6 @@ const PROPS = {
     R(0, 3, w, 1, '#8a5232'); R(1, 2, 2, 7, '#6e4a30'); R(w - 3, 2, 2, 7, '#6e4a30');
   },
 };
-// Turbine blades: three, round a hub, on a square sprite the scene spins.
-function drawBlades(ctx, s) {
-  const c = s / 2;
-  for (let k = 0; k < 3; k++) {
-    const a = -Math.PI / 2 + k * (Math.PI * 2 / 3);
-    for (let r = 2; r < c - 1; r++) {
-      const half = r < 6 ? 1.6 : Math.max(0.6, 1.8 - (r - 6) * 0.06);
-      const x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, nx = -Math.sin(a), ny = Math.cos(a);
-      for (let t = -half; t <= half; t += 0.5) { ctx.fillStyle = t > 0.4 ? '#c9c6d4' : '#fbfaff'; ctx.fillRect(Math.round(x + nx * t), Math.round(y + ny * t), 1, 1); }
-    }
-  }
-  ctx.fillStyle = '#e9e7f0'; ctx.fillRect(c - 2, c - 2, 4, 4); ctx.fillStyle = '#9c99a8'; ctx.fillRect(c - 1, c - 1, 2, 2);
-}
 
 // ------------------------------------------------------------------ the atlas
 const PAD = 2;
@@ -1012,7 +957,6 @@ function drawAtlas(snow) {
     const [c, ctx] = makeCanvas(m.w, m.h); draw(ctx, m.w, m.h);
     items.push({ name, canvas: c, meta: { w: m.w, h: m.h, anchor: m.a, collide: { x: m.c[0], y: m.c[1], w: m.c[2], h: m.c[3] } } });
   }
-  { const s = 64; const [c, ctx] = makeCanvas(s, s); drawBlades(ctx, s); items.push({ name: 'turbine_blades', canvas: c, meta: { w: s, h: s } }); }
   // shelf packing
   const width = 1024; let x = 0, y = 0, row = 0;
   for (const it of items) {
@@ -1050,86 +994,10 @@ export function applyParkSeason(scene, season) {
   atlas.snow = snow;
 }
 
-// ------------------------------------------------------------------ the harbour's life
-// Boats moored at the marina and one sailing slowly across, gulls wheeling over the water, glints on it, and a
-// railing along the boardwalk's edge. Returns an object the scene updates each frame.
-export class Harbour {
-  constructor(scene, park, { nightDepth = 9000 } = {}) {
-    this.scene = scene; this.park = park;
-    const T = 16, W = park.W, H = park.H;
-    const tex = (key, w, h, draw) => { if (!scene.textures.exists(key)) { const [c, ctx] = makeCanvas(w, h); draw(ctx); scene.textures.addCanvas(key, c); } return key; };
-    const R = (ctx) => (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-    const sail = tex('park_sailboat', 30, 34, (ctx) => {
-      const r = R(ctx);
-      for (let i = 0; i < 22; i++) r(15 - Math.round(i * 0.45), 2 + i, Math.round(i * 0.45), 1, '#fbfaff'); // mainsail
-      for (let i = 0; i < 16; i++) r(16, 8 + i, Math.round(i * 0.55), 1, '#f2c14e');                       // jib
-      r(15, 1, 1, 26, '#6e4a30');
-      for (let y = 26; y < 33; y++) { const k = (y - 26) / 7; r(Math.round(2 + k * 4), y, Math.round(26 - k * 8), 1, y < 28 ? '#f4f1e8' : '#2b4a7a'); }
-      outline(ctx, 30, 34);
-    });
-    const motor = tex('park_motorboat', 26, 14, (ctx) => {
-      const r = R(ctx);
-      for (let y = 6; y < 13; y++) { const k = (y - 6) / 6; r(Math.round(1 + k * 3), y, Math.round(24 - k * 7), 1, y < 8 ? '#f4f1e8' : '#c0463a'); }
-      r(9, 2, 9, 5, '#efedf4'); r(10, 3, 4, 2, GLASS); r(15, 3, 2, 2, GLASS_L);
-      outline(ctx, 26, 14);
-    });
-    tex('park_gull', 9, 5, (ctx) => { const r = R(ctx); r(0, 1, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 1, 3, 1, '#fbfaff'); r(1, 0, 1, 1, '#9c99a8'); r(7, 0, 1, 1, '#9c99a8'); r(4, 2, 1, 1, '#f2c14e'); });
-    tex('park_gull2', 9, 5, (ctx) => { const r = R(ctx); r(0, 3, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 3, 3, 1, '#fbfaff'); r(4, 2, 1, 1, '#f2c14e'); });
-    const m = park.marina, pierY0 = (H - 3) * T;
-    // where each boat floats comes from parkmap.js harbourBoats, which the park test checks is all water
-    this.boats = harbourBoats(park).map(b => scene.add.image(b.x, b.y, b.kind === 'motor' ? motor : sail).setOrigin(0.5, 1).setDepth(b.y).setFlipX(b.kind === 'motor'));
-    this.cruiser = this.boats[2]; this.cruiseT = 0;
-    if (!world.reducedMotion) this.boats.forEach((b, i) => scene.tweens.add({ targets: b, y: '+=2', duration: 1500 + i * 230, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
-    // the railing along the water's edge and posts on the pier (flat art, just above the ground)
-    const g = scene.add.graphics().setDepth(-9.4);
-    for (let x = 0; x < W - 2; x++) {
-      const y = park.ground.findIndex((row, yy) => yy > 30 && row[x].startsWith('water'));
-      if (y < 0 || (x >= m.x0 && x <= m.x1)) continue;
-      g.fillStyle(0x6e4a30, 1).fillRect(x * T, y * T - 3, T, 2);
-      g.fillStyle(0x8a5232, 1).fillRect(x * T, y * T - 3, T, 1);
-      g.fillStyle(0x5a3a26, 1).fillRect(x * T + 2, y * T - 6, 2, 5);
-      if (park.ground[y - 1]?.[x + 1]?.startsWith('water')) g.fillStyle(0x5a3a26, 1).fillRect(x * T + 14, y * T - 6, 2, 5);
-    }
-    for (let y = Math.round(pierY0 / T) - 4; y <= H - 3; y += 2) { g.fillStyle(0x3b3d4c, 1).fillRect(m.x0 * T, y * T + 6, 3, 4).fillRect((m.x1 + 1) * T - 3, y * T + 6, 3, 4); }
-    this.glints = scene.add.graphics().setDepth(-7);
-    this.spots = [];
-    for (let i = 0; i < 22; i++) { const x = 2 + (i * 7) % (W - 4), y = 43 + (i * 5) % 6; if (park.ground[y]?.[x]?.startsWith('water')) this.spots.push([x, y]); }
-    this.gulls = [0, 1, 2].map(() => scene.add.image(-50, -50, 'park_gull').setDepth(nightDepth - 1).setVisible(false));
-    this.gullT = 2000; this.t = 0; this.tick = 0;
-    this.draw();
-  }
-  draw() {
-    const g = this.glints, T = 16; g.clear(); g.fillStyle(0xd8f0ff, 0.55);
-    this.spots.forEach(([x, y], i) => { const s = Math.sin(this.t / 700 + i * 1.7); if (s > 0.2) g.fillRect(x * T + 3 + Math.round(s * 3), y * T + 6, 5, 1); });
-  }
-  update(dt) {
-    if (world.reducedMotion) return;
-    this.t += dt * 1000;
-    if ((this.tick += dt) > 0.15) { this.tick = 0; this.draw(); }
-    // one boat sails slowly east and comes round again from the west
-    const b = this.cruiser, W = this.park.W * 16;
-    b.x += dt * 9; if (b.x > W + 30) b.x = -30;
-    // gulls: a few wheel across over the water now and then
-    this.gullT -= dt * 1000;
-    const cam = this.scene.cameras.main, v = cam.worldView;
-    if (this.gullT <= 0 && !this.gullsOut) {
-      this.gullT = 9000 + Math.random() * 9000; this.gullsOut = true;
-      const fromLeft = Math.random() < 0.5, y0 = v.y + 20 + Math.random() * v.height * 0.5;
-      this.gulls.forEach((gl, i) => {
-        gl.setVisible(true).setPosition(fromLeft ? v.x - 20 - i * 14 : v.right + 20 + i * 14, y0 + i * 9).setFlipX(!fromLeft);
-        this.scene.tweens.add({ targets: gl, x: fromLeft ? v.right + 60 : v.x - 60, y: gl.y + Phaser.Math.Between(-40, 30), duration: 7000 + i * 400, ease: 'Sine.easeInOut',
-          onComplete: () => { gl.setVisible(false); if (i === 2) this.gullsOut = false; } });
-      });
-    }
-    if (this.gullsOut) { const fl = Math.floor(this.t / 220) % 2 ? 'park_gull' : 'park_gull2'; this.gulls.forEach(gl => gl.setTexture(fl)); }
-  }
-  parts() { return [...this.boats, this.glints, ...this.gulls]; }
-}
-
 // The turbine's blades: a sprite on the nacelle that turns slowly (still with reduced motion).
 export function addTurbineBlades(scene, prop, nightDepth = 9000) {
   const m = PARK_PROP_META.turbine, top = prop.y - m.a[1] * m.h;
-  const b = scene.add.image(prop.x, top + 12, 'park_art', 'turbine_blades').setDepth(prop.y + 1);
+  const f = frame('props', 'turbine_blades'), b = scene.add.image(prop.x + 1, top + 12, f.key, f.frame).setDepth(prop.y + 1);
   if (!world.reducedMotion) scene.tweens.add({ targets: b, angle: 360, duration: 7000, repeat: -1 });
   const light = scene.add.image(prop.x, top + 9, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xff6a5a).setScale(0.2).setDepth(nightDepth + 1).setAlpha(0);
   return { blades: b, light };

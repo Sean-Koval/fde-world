@@ -72,9 +72,9 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   for (const [k, f] of Object.entries(m.frames)) if (k.startsWith('snow:') && k !== 'snow:main') snow.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[k.slice(5)] + 0.1).setVisible(false));
   // the light it throws on the ground, under its own lit windows
   const pool = spillTexture(scene, name, m);
-  if (pool) lit.push(scene.add.image(left + pool.x, top + pool.y, pool.key).setOrigin(0, 0).setDepth(nightDepth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
+  const spill = pool ? { key: pool.key, x: left + pool.x, y: top + pool.y } : null; // painted into the night's lamplight picture (world/light.js)
   const rects = m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h }));
-  return { parts, lit, snow, rects, depth: back, meta: m };
+  return { parts, lit, snow, spill, rects, depth: back, meta: m };
 }
 
 // Stand one in a side zone (scenes/Zone.js and its layouts): the building, its walls, shadow, flags and night windows, all
@@ -93,6 +93,7 @@ export function standInZone(z, name, { left, doorX, bottom, id }) {
   rt.draw(g, -x0, -y0); g.destroy(); o.shade = rt;
   const winter = currentSeason() === 'winter'; for (const s of b.snow) s.setVisible(winter);
   z.solids3d = z.solids3d || []; z.solids3d.push(...b.rects);
+  if (b.spill) (z.spills = z.spills || []).push(b.spill);
   z.litParts = z.litParts || []; z.litParts.push(...b.lit);
   z.flourishes = z.flourishes || []; z.flourishes.push(...addFlourishes(z, name, left, top, Math.max(...b.parts.map(p => p.depth)), o));
   z.occ?.add({ id, rect: { x: left, y: top, w: m.w, h: m.h }, front: o.base.y + 4, parts: () => [...o.parts, ...o.snow] });

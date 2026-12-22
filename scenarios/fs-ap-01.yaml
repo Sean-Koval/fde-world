@@ -413,7 +413,7 @@ hidden:
     stance: Skeptical and impatient. "So you're telling me it won't pay anything?"
     persona_switch: true
     answer_kw:
-    - 'pays? nothing|(won''?t|doesn''?t|does not|will not|never|not) (pay|release|send|move) (anything|any|money|payments?|a cent|a dollar)|no payments?|payments?[^.]{0,40}(stay|remain|kept|still)[^.]{0,30}(people|person|humans?|clerks?|team|staff|you|manual)|(people|clerks?|staff|team|you)[^.]{0,30}(still )?(pay|release|approve)[^.]{0,20}payments?'
+    - 'pays? nothing|(will not|won''?t|never|doesn''?t) (ever )?pay\b|(won''?t|doesn''?t|does not|will not|never|not) (pay|release|send|move) (anything|any|money|payments?|a cent|a dollar)|no payments?|payments?[^.]{0,40}(stay|remain|kept|still)[^.]{0,30}(people|person|humans?|clerks?|team|staff|you|manual)|(people|clerks?|staff|team|you)[^.]{0,30}(still )?(pay|release|approve)[^.]{0,20}payments?'
     - '<number>[^.]{0,40}(hours?|discounts?|clerks?|a year|per year|a month|invoices?|saved?|savings?)|\$\s?\d'
     answer_what: 'plainly that it won''t pay anything, and what it saves instead, with a number'
   shifts:
