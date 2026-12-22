@@ -55,7 +55,7 @@
 /* companies: the building is the button, its name a dark plate with the district's colour along the foot */
 .mv-site i { position: absolute; inset: -3px; border-radius: 4px; pointer-events: none; }
 .mv-site:hover i { box-shadow: 0 0 0 2px #ffffffd0; } .mv-site.sel i { box-shadow: 0 0 0 2px #ffd86a, 0 0 0 4px #1b1726; } .mv-site:focus-visible i { box-shadow: 0 0 0 2px #1b1726, 0 0 0 5px #fff; }
-.mv-name { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; font: 700 var(--fs, 12px)/calc(var(--fs, 11px) + 2px) var(--pixel, monospace);
+.mv-name { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; white-space: nowrap; font: 700 var(--fs, 12px)/calc(var(--fs, 12px) + 2px) var(--pixel, monospace);
   color: #f4f1e8; background: #1b1726f2; border: 1px solid #0b0c14; border-bottom: 2px solid var(--c, #0b0c14); border-radius: 2px; }
 .mv-name.st-weekly { background: #f2c14e; color: #1b1726; border-color: #7a5512; } .mv-name.st-played { color: #a5dcff; } .mv-name.st-locked { color: #c6c3d6; background: #1b1726d8; }
 .mv-name.st-hq { color: #ffb385; } .mv-name.st-learn { color: #a9eaae; }

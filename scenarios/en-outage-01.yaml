@@ -272,10 +272,10 @@ hidden:
     stance: Burned by last July. "The commission had me in front of the board over those texts. Why won't this tell a member
       a wrong time, and will the phones hold up next storm?"
     answer_kw:
-    - (official|wade'?s?|operations'?|control room'?s?) (restoration )?(estimate|time)|never (\w+ ){0,3}(guess|invent|make[s]?
+    - never makes? up|(never|only)[^.]{0,60}(wade|official\w*|posted)|time[^.]{0,50}(officially|posted)|(official|wade'?s?|operations'?|control room'?s?) (restoration )?(estimate|time)|never (\w+ ){0,3}(guess|invent|make[s]?
       up|estimat|promis)\w*|(only|just) (\w+ ){0,3}(official|published|set by)|(no|never a) (restoration )?time (until|unless|that)
     - calls?[^.]{0,60}(fewer|drop|down|cut|less|half|stop)|(fewer|less)[^.]{0,30}calls?|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a
-      few|a couple of)\s+(minutes?|hours?|days?|weeks?)|before (the )?(next )?storm|storm season
+      few|a couple of)\s+(minutes?|hours?|days?|weeks?)|before (the )?(next )?storm|storm season|phones?[^.]{0,60}(better|perfect|promise|waits?|hold)|calls? off
     answer_what: why it won't give a member a wrong restoration time, and whether the phones hold up in the next storm
   shifts:
   - id: S1

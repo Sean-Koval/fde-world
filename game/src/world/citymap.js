@@ -669,6 +669,7 @@ export const PROP_META = {
   bike_rack_v: { w: 16, h: 38, a: [0.5, 0.9737], c: [2, 6, 12, 30] },
   bike_rack_v_b: { w: 16, h: 38, a: [0.5, 0.9737], c: [2, 6, 12, 30] },
   fountain_lg: { w: 72, h: 54, a: [0.5, 0.9815], c: [3, 24, 66, 28] },
+  statue: { w: 48, h: 74, a: [0.5, 0.9459], c: [6, 58, 36, 13] },   // Harbor Park's green
   wayfinder: { w: 14, h: 32, a: [0.5, 0.9688], c: [4, 27, 6, 4] },
   // district dress (docs/CITY_DESIGN.md, "Districts"): lamps with the same pole and base as `lamp`, Legal Lane's
   // heritage lamp, the Insurance Quarter's hanging baskets, the main street's banners; the Financial District's

@@ -39,7 +39,6 @@ export default {
     ['money_arch', 29.6, 8, { seed: 1 }], ['money_arch', 32, 8, { seed: 2 }], ['sign_big', 34.94, 8, { text: 'HARBORVIEW' }], ['sconce', 34, 8], ['sconce', 38.6, 8], ['money_arch', 39.5, 8, { seed: 3 }], ['money_arch', 41.9, 8, { seed: 4 }],
   ],
   items: [
-    ['money_harbour', 28, -2, { w: 20, h: 10 }],
     // compliance: quiet, files to the ceiling
     ['money_stack', 1.1, 2, { id: 'files' }], ['shelf_low', 6.2, 2, { m: 'walnut', id: 'binder', on: 'none' }], ['rug', 1.8, 4.6, { w: 5.4, h: 2.9, m: 'plum' }], ['desk', 2.9, 5.6, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 3.9, 4.6, { dir: 'down', m: 'red' }], ['lamp_floor', 9, 3.4], ['plant', 1, 6.8, { m: 'gold' }], ['armchair', 7.4, 4.4, { m: 'red' }],
     // the cage
