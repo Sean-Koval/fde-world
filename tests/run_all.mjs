@@ -9,6 +9,7 @@ const steps = [
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
   ['scope push: holding the first slice when asked to add to it', 'node tests/round/scope.test.mjs'],
   ['bad news: telling the executive a date slipped', 'node tests/round/badnews.test.mjs'],
+  ['access blocked: a way inside the rules', 'node tests/round/access.test.mjs'],
   ['a list of topics in one question earns nothing', 'node tests/round/topic-list.test.mjs'],
   ['news after the problem card locks counts only when answered', 'node tests/round/card-edit.test.mjs'],
   ['delivery facts: sponsor, data access, owner, go-live', 'node tests/round/delivery.test.mjs'],

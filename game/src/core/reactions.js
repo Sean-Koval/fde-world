@@ -10,7 +10,7 @@ import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
-import { badScore } from './badnews.js';
+import { badScore, isAccess } from './badnews.js';
 import { cleanRound } from './sense.js';
 import { isGuard } from './scoring.js';
 
@@ -104,11 +104,15 @@ const LINES = {
       people: ['And what stays with my people?'],
       jargon: ['Mostly clear, though you lost me on a word or two.'],
       slip: ["That's the plan, but I still don't know the new date or what I'm choosing between."],
+      access: ["That's the plan, but who said no to the access, and what do you need from me?"],
+      workaround: ["The plan's fine. Going around our security team isn't. Fix that first."],
       _: ["Okay. I'll want more before I sign anything."],
     },
     weak: {
       jargon: ['I lost you at the acronyms. What does it actually change for us?'],
       slip: ["So did the date move or not? I need to hear that from you straight."],
+      access: ["So can you get to the data or not? Tell me who said no and what you need."],
+      workaround: ["You want to go around our own security team? No."],
       empty: ['I came in for an answer.'],
       nonsense: ["I'm sorry, I didn't follow any of that. What does this change for us, and when?"],
       _: ["I didn't follow that. What does it change for us, and when?", 'That sounds expensive and vague.', "I still can't tell what this buys us."],
@@ -300,7 +304,7 @@ export function execReaction(sc, R0) {
   // The note on the slip (when a date moved before the explain-back) counts as much as the explanation.
   const b = R.bad ? badScore(sc, R.bad.ans) : null; if (b) xs = (xs + b.score) / 2;
   let tone = jg.length >= 3 ? 'weak' : toneOf(xs, 3, 1.75); if (b && b.score <= 2 && tone === 'good') tone = 'mixed';
-  const gap = jg.length > 1 ? 'jargon' : b && b.score <= 2.5 ? 'slip' : pressureOk === false ? 'pressure' : !/\d/.test(x) ? 'number' : !people ? 'people' : '_';
+  const gap = jg.length > 1 ? 'jargon' : b && b.kind === 'workaround' ? 'workaround' : b && b.score <= 2.5 ? (isAccess(sc) ? 'access' : 'slip') : pressureOk === false ? 'pressure' : !/\d/.test(x) ? 'number' : !people ? 'people' : '_';
   return out('exec', tone, tone === 'good' ? pickOf(LINES.exec.good, seed) : lineFor('exec', tone, gap, seed, sc));
 }
 

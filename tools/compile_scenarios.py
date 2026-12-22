@@ -465,6 +465,29 @@ def build_bad_news(bn, cast, ex):
             'blame_re': jsre(bn['blame_re']) if bn.get('blame_re') else '',
             'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in bn['weak_answers']]}
 
+def build_access_block(ab, cast, ex):
+    """Security turns down production access just before the explain-back; the player writes the executive a note.
+    Compiled into the bad_news slot with kind 'access' and scored by game/src/core/access.js."""
+    if not ab:
+        return None
+    for k in ('from', 'text', 'cause', 'path', 'good_note', 'cause_re', 'owner_re', 'path_re', 'weak_answers'):
+        if not ab.get(k):
+            raise SystemExit(f'access_block needs {k}')
+    if not any(c['id'] == ab['from'] for c in cast):
+        raise SystemExit(f"access_block.from {ab['from']} is not in the cast")
+    if any(c['id'] == ab['from'] and c['name'] == ex['name'] for c in cast):
+        raise SystemExit('access_block.from must not be the executive (the note goes to them)')
+    return {'kind': 'access', 'from': ab['from'], 'text': ab['text'], 'cause': ab['cause'], 'path': ab['path'],
+            'good_note': ab['good_note'], 'cause_re': jsre(ab['cause_re']), 'owner_re': jsre(ab['owner_re']),
+            'path_re': jsre(ab['path_re']), 'blame_re': jsre(ab['blame_re']) if ab.get('blame_re') else '',
+            'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in ab['weak_answers']]}
+
+def build_news(hid, cast, ex):
+    """One letter per round: a slipped date or blocked access, never both."""
+    if hid.get('bad_news') and hid.get('access_block'):
+        raise SystemExit('a scenario has bad_news or access_block, not both')
+    return build_bad_news(hid.get('bad_news'), cast, ex) or build_access_block(hid.get('access_block'), cast, ex)
+
 # How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line
 # target the debrief quotes after the round. Scored by game/src/core/speed.js; the strong sample's cost line says it.
 SPEED_NEEDS = ('live', 'minutes', 'hours', 'batch')
@@ -575,7 +598,7 @@ def build_base(Y, idx):
                       'hand_res': bool(cb.get('recovery_re'))},
         'curveball2': build_curve2(hid.get('curveball_2'), cast),
         'scope_push': build_scope_push(hid.get('scope_push'), cast),
-        'bad_news': build_bad_news(hid.get('bad_news'), cast, ex),
+        'bad_news': build_news(hid, cast, ex),
         'executive': {'id': next((c['id'] for c in cast if c['name'] == ex['name']), 'exec'), 'name': ex['name'],
                       'role': ex['role'], 'stance': ex.get('stance', ''), 'opener': opener,
                       'persona_switch': bool(ex.get('persona_switch')),

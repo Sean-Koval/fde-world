@@ -20,7 +20,7 @@ import { seededOrder, isOrder } from '../core/shuffle.js';
 import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/reactions.js';
 import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
-import { badOn, badLabel } from '../core/badnews.js';
+import { badOn, badLabel, badWhat, isAccess } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
@@ -654,10 +654,11 @@ export function scrExec(C) {
   C.dock([{ label: 'Send', off: true, fn: () => finishExec(C) }]); up();
 }
 // Bad news: a date slipped (a review ran long, people were pulled away). Someone on the customer's side says so, and
-// the player writes the executive a short note before the explain-back (core/badnews.js). Not dismissable.
+// the player writes the executive a short note before the explain-back (core/badnews.js). The same letter carries a
+// security team's no to production access (core/access.js). Not dismissable.
 export function showBad(C) {
   const bn = C.sc.bad_news, p = person(C.sc, bn.from), ex = C.sc.executive, R = C.R, t0 = Date.now(); sfx('alert'); C.speaker(bn.from, 'new_fact');
-  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about the timeline" style="max-width:560px">
+  C.overlay(`<div class="frame letter" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about ${isAccess(C.sc) ? 'access' : 'the timeline'}" style="max-width:560px">
     <div class="tag">Before you meet ${esc(firstName(ex.name))}</div><div class="from">${C.portraitImg(bn.from, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 10px">${esc(bn.text)}</p>
     <label class="l" for="badAns">Write ${esc(firstName(ex.name))} a short note about it</label><textarea id="badAns" rows="5" placeholder="What ${esc(firstName(ex.name))} needs to know, and what you need from them"></textarea>
@@ -777,7 +778,7 @@ export function scrDebrief(C) {
     h += deliveryBlock(sc, R);
     const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push, br = r.bad && sc.bad_news && R.bad;
-    if (fired.length || c2r || pr || br) h += `<h2>Mid-round changes</h2>` + (br ? `<div class="miss" data-bad><div class="k${r.bad.score >= 3.5 ? ' ok' : ''}">${esc(badLabel(r.bad))} · ${esc(firstName(person(sc, sc.bad_news.from).name))} said a date slipped</div>${esc(sc.bad_news.text)}<div class="mute">Your note to ${esc(firstName(sc.executive.name))}: “${esc(R.bad.ans)}”</div><div class="mute">What a 4 says: ${esc(sc.bad_news.good_note)}</div></div>` : '') + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
+    if (fired.length || c2r || pr || br) h += `<h2>Mid-round changes</h2>` + (br ? `<div class="miss" data-bad><div class="k${r.bad.score >= 3.5 ? ' ok' : ''}">${esc(badLabel(r.bad))} · ${esc(firstName(person(sc, sc.bad_news.from).name))} ${badWhat(sc)}</div>${esc(sc.bad_news.text)}<div class="mute">Your note to ${esc(firstName(sc.executive.name))}: “${esc(R.bad.ans)}”</div><div class="mute">What a 4 says: ${esc(sc.bad_news.good_note)}</div></div>` : '') + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
   }
   if (rev >= 3) {

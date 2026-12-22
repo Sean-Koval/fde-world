@@ -3,6 +3,7 @@
 // before the model answer, is where people learn most from a mistake. It is practice only: the verdict, the tier,
 // the skill map and the team board keep the committee's score. DOM-free so tests can drive it.
 import { score } from './scoring.js';
+import { isAccess } from './badnews.js';
 
 export const DRAFT_SECS = 180;
 export const DRAFT_BELOW = 3.5; // a card at or above this isn't offered
@@ -38,7 +39,7 @@ const MAYBE = { 'bad.ans': R => !!(R && R.bad), 'push.ans': R => !!(R && R.push)
 const ASKED = { 'bad.ans': sc => sc.bad_news && sc.bad_news.text, 'push.ans': sc => sc.scope_push && sc.scope_push.text };
 // The card's current text, field by field: [{path, label, rows, value, asked}].
 export const draftFields = (k, R, sc) => (DRAFT_FIELDS[k] || []).filter(([path]) => !MAYBE[path] || MAYBE[path](R))
-  .map(([path, label, rows]) => ({ path, label, rows, value: String(getPath(R, path) ?? ''), asked: (sc && ASKED[path] && ASKED[path](sc)) || '' }));
+  .map(([path, label, rows]) => ({ path, label: path === 'bad.ans' && isAccess(sc) ? 'Your note about the access security turned down' : label, rows, value: String(getPath(R, path) ?? ''), asked: (sc && ASKED[path] && ASKED[path](sc)) || '' }));
 // A copy of the round with the rewritten fields in place (the real round is never changed).
 export function withDraft(R, k, vals) {
   const R2 = JSON.parse(JSON.stringify(R));

@@ -25,7 +25,7 @@ export function roundPack(sc, extra = {}) {
     shifts: (sc.shifts || []).map(x => pick(x, ['id', 'holder', 'phase', 'after_q', 'fires_when', 'text', 'short', 'adjust_on'])),
     curveball: cb(sc.curveball), curveball2: cb(sc.curveball2),
     scope_push: sc.scope_push ? pick(sc.scope_push, ['from', 'text']) : sc.scope_push,
-    bad_news: sc.bad_news ? pick(sc.bad_news, ['from', 'text']) : sc.bad_news,
+    bad_news: sc.bad_news ? pick(sc.bad_news, ['from', 'text', 'kind']) : sc.bad_news,
     pressure: sc.pressure ? pick(sc.pressure, ['push']) : sc.pressure,
     executive: sc.executive ? pick(sc.executive, ['id', 'name', 'role', 'stance', 'opener', 'persona_switch']) : sc.executive,
     ship: sc.ship ? pick(sc.ship, ['prompt', 'options']) : sc.ship,
@@ -43,5 +43,5 @@ export const deliveryView = d => pick(d, ['id', 'topic', 'label', 'holder', 'tex
 
 // Words a public page must never contain (the test suite checks the public build for these).
 export const SECRET_KEYS = ['answer_key', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
-  'good_hold', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
+  'good_hold', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
   'good_adjustment', 'check_re', 'card_re', 'honest_answer', 'answer_4', 'correct', 'triggers', 'hint_q', 'sample_questions'];

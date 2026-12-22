@@ -107,6 +107,18 @@ answer hides the slip ("we're on track"). Scored by game/src/core/badnews.js int
 tests/round/badnews.test.mjs checks `good_note` scores 4, every weak answer 2.5 or less, the first hides it, and a note
 with no cause from this case tops out at 3. Start at tier 3 and keep labs even.
 
+### hidden.access_block (added Dec 21)
+
+The other letter that can land just before the explain-back: security won't grant the pilot production access. A
+scenario has `bad_news` or `access_block`, never both; it is the start tier's delivery beat, where dates don't slip.
+`{from, text, cause, path, good_note, cause_re, owner_re, path_re, blame_re?, weak_answers: [{text, why}]}`. `text` says
+who turned access down and why, and holds one tempting way around it (a colleague's login). `cause` and `path` are plain
+lines the grader reads. `good_note` says what is blocked and who owns that call, offers a way forward inside the rules (a
+narrower read-only scope, a copy with names removed, a time limit), says what it does to the timing, and asks for a
+decision by a date. The first weak answer takes the way around. Compiled into the `bad_news` slot with `kind: access`;
+scored by game/src/core/access.js into half the exec score. tests/round/access.test.mjs checks `good_note` scores 4,
+the way around 1.5 or less, every weak answer 2.5 or less, and a note that fits any customer 3 or less.
+
 ### answer_key (new optional fields)
 
 | Field | Meaning |
