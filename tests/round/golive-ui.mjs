@@ -25,12 +25,17 @@ const CARDS = {
   weak: { problem: S.problem_weak, plan: { parts: ['Read the uploads', 'Approve accounts automatically', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: 'All members, all at once', exit: '' }, design: S.design_weak, exec: 'We automate approvals with AI.', found: [] },
 };
 
-async function run(browser, view, kind) {
-  const L = `${view} ${kind}`, ctx = await browser.createBrowserContext(), page = await ctx.newPage(), errs = [];
+// Each run has its own browser: only the front tab of a browser draws, and the runs go side by side.
+async function run(view, kind) {
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+  try { await play(await browser.newPage(), view, kind); } finally { await browser.close(); }
+}
+async function play(page, view, kind) {
+  const L = `${view} ${kind}`, errs = [];
   await page.setViewport(VIEW[view]); page.on('pageerror', e => errs.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) errs.push(m.text()); });
-  await seedFirstLoad(page, { mode: 'scripted', fast: true });
-  await page.goto(SITE.url, { waitUntil: 'load' });
+  const unseed = await seedFirstLoad(page, set => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(set)); }, { mode: 'scripted', fast: true });
+  await page.goto(SITE.url, { waitUntil: 'load' }); await unseed();
   await page.waitForFunction(() => window.__round && window.__bus, { timeout: 30000 });
   await page.evaluate(() => window.__round.startRound('fs-onboard-01', true));
   await page.waitForFunction(() => window.__round.R && window.__round.R.scr === 'brief', { timeout: 10000 });
@@ -76,9 +81,7 @@ async function run(browser, view, kind) {
   await page.waitForFunction(() => window.__round.R.scr === 'debrief', { timeout: 15000 });
   check(await page.evaluate(t => (document.querySelector('#liveLine') || {}).textContent.includes(t), end), `${L}: the debrief names the ending`);
   check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
-  await ctx.close();
 }
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
-try { await Promise.all(Object.keys(VIEW).flatMap(v => ['strong', 'weak'].map(k => run(browser, v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))))); }
-finally { await browser.close(); if (SITE.close) SITE.close(); }
+await Promise.all(Object.keys(VIEW).flatMap(v => ['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`)))));
+await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);
