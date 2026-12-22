@@ -26,6 +26,12 @@ const strongRound = (sc, ans) => {
   if (ans !== undefined) R.bad = { ans, secs: 60 };
   return R;
 };
+// Strong notes that name the options and the ask in words the answer key doesn't use.
+const OTHER_WORDS = {
+  'gov-records-01': "Greg, I have a delay to report. The redaction test moves to week 6 because the security review of the attorney archive isn't finished. We could hold and keep going on the narrowing letters, though you'd see no redaction results until then. The alternative is Aisha's team labeling 60 requests by hand, which gets us moving but isn't enough to prove recall. I lean toward the first. Are you comfortable with that? I need an answer by Friday.",
+  'rt-catalog-01': "Priscilla, we're three weeks behind on search logs. Shoppers' emails turned up in them and privacy wants them scrubbed. Option A is starting with catalog data and sales now, at the price of not linking to search conversion yet. Option B is waiting, at the price of results landing close to the spring board meeting. I prefer A. Let me know by Wednesday if you agree.",
+  'tc-netops-01': "Renata, live alarms are four weeks late since the security board only meets monthly. One path is replaying the 60 old storms meanwhile; nothing would run live. Another path is the radio-only feed, but it misses transport faults. I'd do both. Does that work for you? I'll call Nikhil today.",
+};
 const GENERIC = [
   'Hi, there is a delay. Two options: wait, or start smaller but riskier. Your call by Friday, I will follow up on it.',
   'Things slipped because of reasons outside our control. We can either wait or cut scope, which costs coverage. Can you decide by Thursday? I will chase it.',
@@ -42,6 +48,7 @@ for (const sc of withBad) {
   check(badScore(sc, '').kind === 'blank' && badScore(sc, 'Sorry, we are late.').score <= 1.5, `${sc.id}: blank and one-line notes score low`);
   check(badScore(sc, bn.text).score <= 1.5, `${sc.id}: passing the news on word for word scores low`);
   check(badScore(sc, 'delay weeks options decide Friday cost').score <= 2, `${sc.id}: a keyword run scores low`);
+  if (OTHER_WORDS[sc.id]) { const r = badScore(sc, OTHER_WORDS[sc.id]); check(r.score >= 3.5, `${sc.id}: a strong note in other words scores 3.5 or more (${r.score})`); }
   for (const t of GENERIC) { const r = badScore(sc, t); check(r.score <= 3, `${sc.id}: a note with no cause from this case scores 3 or less (${r.score}): ${t.slice(0, 50)}`); }
   // Wrong length: a note that names the scenario's cause but a slip of the wrong size gets no date credit.
   { const wrong = bn.good_note.replace(new RegExp(bn.slip_re, 'gi'), 'ten days').replace(/\b(three|two) weeks\b/gi, 'ten days').replace(/\bweek 6\b/gi, 'soon').replace(/the 15th/gi, 'later'); const r = badScore(sc, wrong); check(!r.parts.date && r.score <= 3.25, `${sc.id}: the wrong slip length earns no date credit (${r.score})`); }
