@@ -10,7 +10,7 @@ import { judgeGate, lowCeiling } from './evals.js';
 import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
-import { badScore, isAccess } from './badnews.js';
+import { badOf, isAccess } from './badnews.js';
 import { missingParts, partsScore } from './parts.js';
 import { replanned } from './scoring.js';
 import { cleanRound } from './sense.js';
@@ -304,7 +304,7 @@ export function execReaction(sc, R0) {
   const pressureOk = sc.pressure && sc.pressure.honest_answer ? covers(sc.pressure.honest_answer, x) : null;
   if (pressureOk !== null) xs += pressureOk ? 0.25 : -0.5;
   // The note on the slip (when a date moved before the explain-back) counts as much as the explanation.
-  const b = R.bad ? badScore(sc, R.bad.ans) : null; if (b) xs = (xs + b.score) / 2;
+  const b = R.bad ? badOf(sc, R.bad) : null; if (b) xs = (xs + b.score) / 2;
   let tone = jg.length >= 3 ? 'weak' : toneOf(xs, 3, 1.75); if (b && b.score <= 2 && tone === 'good') tone = 'mixed';
   const gap = jg.length > 1 ? 'jargon' : b && b.kind === 'workaround' ? 'workaround' : b && b.score <= 2.5 ? (isAccess(sc) ? 'access' : 'slip') : pressureOk === false ? 'pressure' : !/\d/.test(x) ? 'number' : !people ? 'people' : '_';
   return out('exec', tone, tone === 'good' ? pickOf(LINES.exec.good, seed) : lineFor('exec', tone, gap, seed, sc));

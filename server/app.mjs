@@ -7,7 +7,7 @@
 // On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
 import { cleanSave, MAX_SAVE } from '../game/src/core/cloudsave.js';
-import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, hintLeft } from './lib/rounds.mjs';
+import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, serverStep, hintLeft } from './lib/rounds.mjs';
 import { newRound } from '../game/src/core/round-state.js';
 import { boardPage } from './lib/board-page.mjs';
 import { shortName } from './lib/store.mjs';
@@ -44,7 +44,7 @@ export function createApp(opts) {
     if (req.method === 'GET' && p === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (!p.startsWith('/api/v1/')) return fail(res, 404, 'not_found');
     const route = p.slice('/api/v1'.length);
-    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[\w-]+\/open|save|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
+    if (surface === 'upload' && !/^\/(practice|rounds(\/[\w-]+(\/(ask|submit|hint|react|probes|step))?)?|scenarios\/[\w-]+\/open|save|me|leaderboard)$/.test(route)) return fail(res, 404, 'not_found');
     // Browsers: same origin only for writes (the page calls its own origin; local play goes through the bridge, server to server).
     const origin = req.headers.origin;
     if (req.method !== 'GET' && origin && origin !== `https://${req.headers.host}` && origin !== `http://${req.headers.host}`) return fail(res, 403, 'bad_origin');
@@ -123,7 +123,7 @@ export function createApp(opts) {
       return send(res, 200, { round_id: live.id, pack: publicPack(sc), pack_version: scenarios.version, budget: R.budget, hint_left: hintLeft(sc, R),
         practice, counts: R.srvMeta.fresh, models: opts.gateway ? opts.gateway.tiers() : [] });
     }
-    const m = route.match(/^\/rounds\/([\w-]+)\/(ask|submit|hint|react|probes)$/);
+    const m = route.match(/^\/rounds\/([\w-]+)\/(ask|submit|hint|react|probes|step)$/);
     if (m && req.method === 'POST') {
       const live = await store.getRanked(m[1]);
       if (!live || live.user !== user) return fail(res, 404, 'no_round');
@@ -158,6 +158,12 @@ export function createApp(opts) {
         R.probes = r.probes;
         await store.saveRanked(live.id, R, 'open');
         return send(res, 200, r);
+      }
+      if (m[2] === 'step') {
+        mergeCards(R, body.round);
+        const r = serverStep(sc, R, String(body.what || ''), body.arg);
+        await store.saveRanked(live.id, R, 'open');
+        return r ? send(res, 200, r) : fail(res, 400, 'bad_step');
       }
       // submit: the server's discovery and hints, the client's cards, scored by the server (with its grader when it has one)
       mergeCards(R, body.round);

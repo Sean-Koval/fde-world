@@ -14,6 +14,8 @@ import { nextHint, hintTargets } from '../../game/src/core/hints.js';
 import { cardReaction, samReactions, execReaction } from '../../game/src/core/reactions.js';
 import { scriptedProbes, aiProbes } from '../../game/src/core/review.js';
 import { judgeCard, judgeQuestion } from '../../game/src/core/evals.js';
+import { cleanWork } from '../../game/src/core/steps/work.js';
+import { stepAnswer, STEP_CALLS } from '../../game/src/core/steps/calls.js';
 import { roundPack, factView, deliveryView } from '../../game/src/core/packs.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -33,12 +35,13 @@ export const hintLeft = (sc, R) => hintTargets(sc, R).length;
 // Card fields the client writes; everything else in the round state is the server's.
 export const CARD_KEYS = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs',
   'design', 'designBefore', 'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self',
-  'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
+  'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks', 'work'];
 const clip = (v, n = 4000) => typeof v === 'string' ? v.slice(0, n) : v;
 function cleanCards(src) {
   const out = {};
   for (const k of CARD_KEYS) {
     if (src[k] === undefined) continue;
+    if (k === 'work') { out.work = cleanWork(src.work); continue; }
     try { out[k] = JSON.parse(JSON.stringify(src[k], (kk, v) => clip(v))); } catch (e) { /* skip */ }
   }
   if (JSON.stringify(out).length > 120000) throw Object.assign(new Error('cards too large'), { status: 413, code: 'too_large' });
@@ -104,6 +107,8 @@ export function serverReaction(sc, R, card) {
   if (['problem', 'plan', 'design'].includes(card)) return cardReaction(sc, R, card);
   return null;
 }
+// A hands-on step that needs the hidden sheet: which cheats get through, how the cases run, what the executive asks next.
+export function serverStep(sc, R, what, arg) { const a = arg && typeof arg === 'object' ? arg : {}; return STEP_CALLS.includes(what) ? stepAnswer(sc, R, what, { allow: typeof a.allow === 'string' ? a.allow.slice(0, 2000) : '' }) : null; }
 export async function serverProbes(sc, R, sample = null) {
   let p = null;
   if (sample) { try { p = await aiProbes(sample, sc, R); } catch (e) { p = null; } }

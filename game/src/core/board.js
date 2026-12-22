@@ -27,7 +27,7 @@ export const BUILD = 'fde-world-2';
 // Fields of a round that upload: questions and cards, never the stakeholders' spoken lines.
 export function roundBody(sc, R) {
   const keep = ['problem', 'problemAtLock', 'cardEdits', 'refusals', 'plan', 'planBefore', 'curve', 'curveAt', 'replanStart', 'replanSecs', 'design', 'designBefore',
-    'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self', 'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks'];
+    'probes', 'probeAns', 'curve2', 'curve2At', 'redesignStart', 'redesignSecs', 'judgeCall', 'push', 'bad', 'exec', 'self', 'ship', 'shipOrder', 'take', 'hints', 'hintUsed', 'act', 'locks', 'work'];
   const round = { log: (R.log || []).filter(l => l.q).map(l => ({ to: l.to, q: l.q, at: l.at })) };
   for (const k of keep) if (R[k] !== undefined) round[k] = R[k];
   return round;
@@ -48,6 +48,8 @@ export async function srvAsk(R, to, question, fetchFn) { return withTimeout(post
 export async function srvHint(R, mode, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/hint`), { mode }, fetchFn), 15000); }
 export async function srvReact(sc, R, card, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/react`), { card, round: roundBody(sc, R) }, fetchFn), 15000); }
 export async function srvProbes(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/probes`), { round: roundBody(sc, R) }, fetchFn), 60000); }
+// A hands-on step that needs the hidden sheet (core/steps/calls.js): the server runs the same code on this round.
+export async function srvStep(sc, R, what, arg, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/step`), { what, arg: arg || {}, round: roundBody(sc, R) }, fetchFn), 20000); }
 export async function srvSubmit(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/submit`), { round: roundBody(sc, R), build: BUILD }, fetchFn), 120000); }
 
 // Facts and delivery details a question earned join the page's copy of the round pack.
