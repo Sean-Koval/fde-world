@@ -35,7 +35,7 @@ const S = 4; // canvas pixels per tile
 const T = 16;
 const LABEL = { city: ['The city'], spire: ['The Spire'], works: ['Blueprint', 'Works'], yard: ['Integration', 'Yard'], docks: ['Decomposition', 'Docks'], park: ['Harbor Park'] };
 // where each place's name sits, in its own tiles
-const LABEL_AT = { city: [36, 6.5], spire: [20, 22], works: [16, 22], yard: [22, 25.5], docks: [12, 22.5], park: [32, 9] };
+const LABEL_AT = { city: [36, 6.5], spire: [20, 16.5], works: [16, 22], yard: [22, 25.5], docks: [12, 22.5], park: [32, 9] };
 // ------------------------------------------------------------------ painting
 let cache = null;
 function places(companies) {

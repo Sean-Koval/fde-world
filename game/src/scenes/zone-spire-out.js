@@ -95,9 +95,10 @@ export function buildTower(z) {
   z.tower.base = { x: AT.x - AT.base.w / 2, y: AT.y - 8 - AT.base.h, ...AT.base };                 // only its foot blocks: you can walk all the way round
   z.addStatic(z.tower.base.x, z.tower.base.y, z.tower.base.w, z.tower.base.h);
   z.winLayer = z.add.graphics().setDepth(AT.y - 5.5);
-  const parts = () => [z.towerImg, z.winLayer];
-  z.occ.add({ id: 'spire', rect: { x: left + 10, y: AT.y - 66, w: w - 20, h: 60 }, front: AT.y - 8, parts });   // the hall
-  z.occ.add({ id: 'spire', rect: { x: AT.x - 30, y: top, w: 60, h: h - 66 }, front: AT.y - 8, parts });         // the shaft above it
+  // the hall and the shaft are two boxes of one picture: it is as faint as the fainter of the two, wherever you walk behind it
+  const two = [], fade = { active: true, setAlpha() { const a = Math.min(...two.map(o => o.a)); z.towerImg.setAlpha(a); z.winLayer.setAlpha(a); } }, parts = () => [fade];
+  two.push(z.occ.add({ id: 'spire', rect: { x: left + 10, y: AT.y - 66, w: w - 20, h: 60 }, front: AT.y - 8, parts }),  // the hall
+    z.occ.add({ id: 'spire', rect: { x: AT.x - 30, y: top, w: 60, h: h - 66 }, front: AT.y - 8, parts }));         // the shaft above it
   z.winGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(ADD);
   z.beacon = z.add.image(AT.x, top + 4, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 2).setScale(0.5).setAlpha(0.5);
   if (!world.reducedMotion) z.tweens.add({ targets: z.beacon, alpha: 1, scale: 0.78, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
