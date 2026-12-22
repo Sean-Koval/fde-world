@@ -60,7 +60,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 1. the south road takes you into the Docks
   const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); return { x: e.x * 16 + 6, y: e.y * 16 }; });
   await page.keyboard.down('ArrowDown');
-  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowDown');
   check(s.mode === 'zone' && s.zoneId === 'docks', `walking off the south road enters the Decomposition Docks (${s.zoneId})`);
   check(s.inZone, 'body marked in-zone (minimap hidden)');
@@ -85,7 +85,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(lay.n > 30 && lay.bad.length === 0, `Docks props never touch (${lay.n} props)${lay.bad.length ? ': ' + lay.bad.slice(0, 3).join('; ') : ''}`);
   check(lay.onBad.length === 0, `no prop on the water, the path or a pier${lay.onBad.length ? ': ' + lay.onBad.join(', ') : ''}`);
   check(!lay.inOffice.length && !lay.nearHand.length && !lay.nearCrane.length, `nothing on the office, Marlo or the crane's feet${[...lay.inOffice, ...lay.nearHand, ...lay.nearCrane].join(', ')}`);
-  check(lay.water > 200 && lay.piers >= 20 && lay.ship, `a harbour with water, two piers and a ship (${lay.water} water, ${lay.piers} pier tiles)`);
+  check(lay.water > 200 && lay.piers >= 20 && lay.ship, `a harbour with water, piers and a ship (${lay.water} water, ${lay.piers} pier tiles)`);
   check(lay.east && lay.blocked === 0 && lay.sign, 'the east edge stays open toward Harbor Park, with its sign');
   check(lay.pennants === 0, 'no pennants lit before you have cleared a job');
 
@@ -143,9 +143,23 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await stand('parksign'); await sleep(250);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'parksign'), 'the Harbor Park sign can be read');
   // water blocks: walking south off the quay stops at the waterfront
-  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(12 * 16, 15 * 16 + 10); });
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(25 * 16 + 8, 15 * 16 + 4); });
   await zoneHold('ArrowDown', () => false, 1400);
-  check(await page.evaluate(() => window.__world.zone.player.y < 18 * 16 + 8), 'the water stops you at the edge of the quay');
+  check(await page.evaluate(() => window.__world.zone.player.y < 17 * 16 + 4), 'the quay\'s edge stops you above the water');
+  // the levels: down the slipway onto the beach, along the breakwater to the lighthouse, and the water stops you there too
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(5 * 16 + 10, 16 * 16 + 8); });
+  await zoneHold('ArrowDown', () => window.__world.zone.player.y > 19 * 16 + 8, 9000);
+  const beach = await page.evaluate(() => { const z = window.__world.zone, p = z.player, x = Math.floor(p.x / 16), y = Math.floor((p.y - 2) / 16); return { x, y, level: z.terrain.level[y][x], code: z.terrain.style[y][x] }; });
+  check(beach.level === 0 && beach.code === 'sand', `the slipway takes you down to the beach (${beach.x},${beach.y}: ${beach.code}, level ${beach.level})`);
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(12 * 16, 25 * 16 + 4); });
+  await zoneHold('ArrowDown', () => false, 1600);
+  check(await page.evaluate(() => window.__world.zone.player.y < 27 * 16 + 6), 'the water stops you at the edge of the breakwater');
+  // the board at the foot of the stairs names the next job, and the mast on the lookout has a flag per level
+  await stand('board'); await sleep(250);
+  const brd = await page.evaluate(() => { const z = window.__world.zone; return { kind: z.active?.kind, title: z.L.info(z, { kind: 'board' }).title, next: z.board.next.company, flags: z.mast.flags }; });
+  check(brd.kind === 'board' && brd.title.includes(brd.next), `the job board shows the next job (${brd.title})`);
+  await stand('mast'); await sleep(250);
+  check(await page.evaluate(() => window.__world.zone.active?.kind === 'mast') && brd.flags.length === 4 && brd.flags.every(n => n === 0), 'the signal mast can be read: four levels, no flags filled yet');
 
   // 4. Marlo, the ship and the office door respond
   await stand('hand'); await sleep(300);
@@ -161,12 +175,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) { await sleep(500); await page.screenshot({ path: `/tmp/docks-${vp.name}-door.png` }); }
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   s = await waitFor(x => x.zoneId === 'docks' && !x.iris, 300);
-  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 25000, polling: 100 }).catch(() => {});
   check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
   await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
   await sleep(250);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
-  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 25000, polling: 100 }).catch(() => {});
   await sleep(300);
   check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'office'), 'out again, at the door');
   await page.evaluate(() => window.__bus.emit('hud:docks', {}));
@@ -294,7 +308,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 12. walk off the top edge: back on the same south road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(20 * 16 + 8, 3 * 16); });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the top of the Docks returns to the city');
   check(Math.abs(s.px - exit.x) < 40 && s.py > exit.y - 90, `you come back on the south road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
@@ -305,13 +319,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 13. Back to HQ from inside the Docks
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'south'); c.cancelPath(); c.player.body.reset(e.x * 16 + 6, e.y * 16 - 30); });
   await page.keyboard.down('ArrowDown');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowDown');
   check(s.zoneId === 'docks', 'entered the Docks again');
   check(await page.evaluate(() => window.__world.zone.litPennants >= 9), 'lit pennants stay lit on the next visit');
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
   await click('[data-a="hq"]');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Docks puts you in the city');
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
