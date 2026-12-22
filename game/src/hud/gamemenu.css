@@ -1,0 +1,84 @@
+/* Game menu and city map windows. Frames, bars, buttons and tiles come from src/ui; this file only lays them out. */
+#hud .gm-back { z-index: 40; pointer-events: auto; font-family: var(--body); }
+#hud .gm-back.hidden { display: none; }
+#hud .gm-back > :focus { outline: none; }
+#hud .gm-panel { width: min(900px, 100%); }
+#hud .gm-body { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 20px; padding: 18px; }
+
+/* your pass: a paper badge on a lanyard clip */
+#hud .gm-side { display: flex; flex-direction: column; gap: 16px; }
+#hud .gm-pass { position: relative; display: grid; justify-items: center; gap: 2px; padding: 30px 16px 16px; text-align: center; appearance: none; cursor: pointer; font: inherit; }
+#hud .gm-pass::before { content: ''; position: absolute; top: 10px; left: 50%; width: 48px; height: 9px; margin-left: -24px; background: #20223c; box-shadow: inset 0 3px 0 #0b0c14; }
+#hud .gm-pass:hover { background: #fff; }
+#hud .gm-pass .pic { width: 104px; height: 104px; background: #cfe3ee; box-shadow: 0 0 0 1px var(--doc-line-2), inset 0 -14px 0 #b4cddb; overflow: hidden; }
+#hud .gm-pass img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#hud .gm-pass .nm { margin-top: 10px; font: 650 18px/1.25 var(--body); overflow-wrap: anywhere; }
+#hud .gm-pass .ro { font: 500 13px/1.4 var(--body); color: var(--doc-dim); }
+#hud .gm-pass .up { width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--doc-line); display: grid; gap: 6px; font: 500 12px/1.4 var(--body); color: var(--doc-dim); }
+#hud .gm-pass .steps { display: flex; gap: 4px; }
+#hud .gm-pass .steps i { flex: 1; height: 8px; background: #e4dece; }
+#hud .gm-pass .steps i.on { background: var(--doc-accent); }
+
+/* the job in hand: one line and one button */
+#hud .gm-now { display: grid; gap: 8px; margin: 2px; }
+#hud .gm-now b { font: 400 var(--t-md)/1.25 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); }
+#hud .gm-now p { margin: 0; font: 500 13px/1.45 var(--body); color: var(--ui-dim); }
+
+#hud .gm-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#hud .gm-resume { min-height: 52px; font-size: var(--t-lg); }
+#hud .gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+#hud .gm-grid .ui-tile { min-height: 72px; }
+#hud .gm-grid .ui-ic { --s: 48px; margin: -4px -4px -4px -6px; }
+
+#hud .gm-foot { justify-content: flex-start; gap: 4px 6px; padding: 10px 14px 12px; }
+#hud .gm-foot .gm-sub { flex: 1 1 200px; margin: 0 8px 0 4px; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
+#hud .gm-foot .gm-sub button { appearance: none; border: 0; background: none; padding: 4px 0; margin: 0; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
+#hud .gm-foot .ui-btn[aria-pressed=false] .ui-ic { filter: grayscale(1); }
+
+/* city map */
+#hud .gm-map { width: min(1160px, 100%); }
+#hud .gm-maphead .ttl { order: 1; } #hud .gm-maphead .ui-btn { order: 2; } #hud .gm-maphead .gm-bk { order: 0; } #hud .gm-maphead b { font-weight: 400; }
+#hud .gm-mapbody { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 280px; min-height: 0; }
+#hud .gm-mapwrap { min-width: 0; min-height: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+#hud .gm-mapwrap canvas { width: 100%; min-height: 0; object-fit: contain; image-rendering: pixelated; display: block; cursor: pointer; background: var(--ui-line); box-shadow: 0 0 0 3px var(--ui-line); }
+#hud .gm-legend { overflow: auto; height: 0; min-height: 100%; padding: 12px 10px; background: var(--ui-well); box-shadow: -3px 0 0 var(--ui-line); scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
+#hud .gm-legend .ui-h { margin: 14px 4px 6px; } #hud .gm-legend .ui-h:first-child { margin-top: 2px; }
+#hud .gm-co { min-height: 44px; padding: 6px 8px; gap: 10px; font: 500 13px/1.3 var(--body); }
+#hud .gm-co > i:not(.ui-ic) { flex: none; width: 12px; height: 12px; background: var(--c); box-shadow: 0 0 0 2px var(--ui-line); margin: 0 6px; }
+#hud .gm-co span { flex: 1; min-width: 0; }
+#hud .gm-co em { font: 400 var(--t-xs)/1.2 var(--pixel-face); color: var(--ui-dim); white-space: nowrap; }
+#hud .gm-co.st-weekly { background: #f2c14e1f; box-shadow: inset 3px 0 0 var(--gold); } #hud .gm-co.st-weekly em { color: var(--gold); }
+#hud .gm-co.st-locked span { color: var(--ui-dim); }
+#hud .gm-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
+#hud .gm-key b { display: inline-block; width: 10px; height: 10px; margin-right: 7px; box-shadow: 0 0 0 2px var(--ui-line); }
+
+@media (max-width: 760px) {
+  #hud .gm-body { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 10px; }
+  #hud .gm-side { gap: 12px; }
+  #hud .gm-pass { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 12px; padding: 10px 12px; }
+  #hud .gm-pass::before { display: none; }
+  #hud .gm-pass .pic { grid-row: 1 / span 3; width: 64px; height: 64px; box-shadow: 0 0 0 1px var(--doc-line-2), inset 0 -9px 0 #b4cddb; }
+  #hud .gm-pass .nm { margin: 0; font-size: 16px; }
+  #hud .gm-pass .up { margin-top: 4px; padding: 0; border: 0; } #hud .gm-pass .up span:not(.steps) { display: none; }
+  #hud .gm-now { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 8px 10px; }
+  #hud .gm-now p { grid-column: 1; font-size: 12px; } #hud .gm-now .ui-btn { grid-column: 2; grid-row: 1 / span 2; }
+  #hud .gm-main { gap: 10px; }
+  #hud .gm-resume { min-height: 46px; font-size: var(--t-md); }
+  #hud .gm-grid { gap: 5px; } #hud .gm-grid .ui-tile { min-height: 52px; padding: 6px 8px; gap: 0 8px; }
+  #hud .gm-grid .ui-ic { --s: 24px; margin: 0; } #hud .gm-grid small { display: none; }
+  #hud .gm-grid .ui-tile .ui-ic { grid-row: auto; }
+  #hud .gm-foot { padding: 8px 8px 10px; gap: 2px 3px; }
+  #hud .gm-foot .gm-sub { flex-basis: 120px; }
+  #hud .gm-foot [data-a=sound] { display: none; }  /* it is on the street display above */
+  #hud .gm-foot [data-a=hq] .ui-ic, #hud .gm-foot [data-a=reset] .ui-ic { display: none; }
+  #hud .gm-foot [data-a=hints] { flex: 1 1 auto; } #hud .gm-foot .ui-btn { padding-inline: 10px; }
+  #hud .gm-maphead .ui-btn span.w { display: none; }
+  #hud .gm-mapbody { display: block; overflow: auto; }
+  #hud .gm-mapwrap { padding: 10px 6px; }
+  #hud .gm-mapwrap canvas { max-height: 56vh; }
+  #hud .gm-legend { height: auto; min-height: 0; overflow: visible; box-shadow: 0 -3px 0 var(--ui-line); }
+}
+@media (min-width: 761px) and (max-height: 720px) {
+  #hud .gm-pass { padding-top: 24px; padding-bottom: 12px; } #hud .gm-pass .pic { width: 80px; height: 80px; }
+  #hud .gm-body { padding: 14px; } #hud .gm-side { gap: 12px; } #hud .gm-grid .ui-tile { min-height: 60px; }
+}

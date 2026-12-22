@@ -96,7 +96,7 @@ body.in-zone #hud .zmini.ready:not(.hidden) { display: block; }
 #hud .tag { position: absolute; left: 8px; bottom: 6px; font-size: var(--t-xs); color: #f8f4e98c; }
 
 /* In a round and in the plain list the round's own top bar has these buttons. */
-body.in-round #hud .tr, body.look-calm #hud .tr, body.in-round #hud .tag { display: none; }
+body.in-round:has(#round .rd-top) #hud .tr, body.look-calm #hud .tr, body.in-round #hud .tag { display: none; }
 
 @media (max-width: 760px) {
   #hud .tl { max-width: calc(100vw - 184px); }

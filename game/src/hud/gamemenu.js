@@ -5,63 +5,21 @@
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { store } from '../world/util.js';
-import { sfx } from '../audio/audio.js';
-
-const CSS = `
-#hud .gm-back { position: fixed; inset: 0; z-index: 40; background: rgba(8,8,14,.72); display: grid; place-items: center; pointer-events: auto;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-#hud .gm-back.hidden { display: none; }
-#hud .gm-panel { background: #1b1c29; border: 3px solid #0b0c14; box-shadow: inset 0 0 0 3px #3a3c5c, 0 6px 0 rgba(0,0,0,.45); border-radius: 4px;
-  color: var(--ink); width: min(420px, 100%); max-height: 100%; overflow: auto; padding: 16px 16px 14px; }
-#hud .gm-title { font-size: 14px; letter-spacing: 1px; color: var(--accent); margin: 0 0 4px; text-align: center; }
-#hud .gm-sub { font-size: 10px; color: var(--ink-dim); text-align: center; margin: 0 0 14px; line-height: 1.5; white-space: normal; }
-#hud .gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#hud .gm-item { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; cursor: pointer; padding: 10px 11px; min-height: 58px;
-  background: #24263a; border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c, 0 3px 0 rgba(0,0,0,.35); border-radius: 3px;
-  color: var(--ink); font-family: var(--pixel); font-size: 12px; }
-#hud .gm-item small { font-size: 9px; color: var(--ink-dim); line-height: 1.35; white-space: normal; }
-#hud .gm-item:hover, #hud .gm-item:focus-visible { box-shadow: inset 0 0 0 2px var(--accent), 0 3px 0 rgba(0,0,0,.35); outline: none; }
-#hud .gm-item:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px var(--accent), 0 1px 0 rgba(0,0,0,.35); }
-#hud .gm-item.wide { grid-column: 1 / -1; align-items: center; text-align: center; min-height: 0; }
-#hud .gm-item.primary { background: #f2c14e; color: #1d1a24; box-shadow: inset 0 0 0 2px #fff1c2, 0 3px 0 rgba(0,0,0,.35); }
-#hud .gm-item.danger { box-shadow: inset 0 0 0 2px #c8574a, 0 3px 0 rgba(0,0,0,.35); }
-#hud .gm-item.danger.armed { background: #c8574a; color: #fff; }
-#hud .gm-foot { font-size: 9px; color: var(--ink-dim); text-align: center; margin: 12px 0 0; line-height: 1.5; white-space: normal; }
-#hud .gm-row { display: flex; gap: 8px; margin-top: 8px; }
-#hud .gm-row .gm-item { flex: 1; }
-#hud .gm-map { width: min(1100px, 100%); max-height: 100%; display: flex; gap: 12px; align-items: stretch; }
-#hud .gm-map .gm-panel { width: auto; padding: 10px; }
-#hud .gm-mapwrap { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-#hud .gm-mapwrap canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; cursor: pointer; border-radius: 2px; }
-#hud .gm-maphead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--accent); }
-#hud .gm-mapbtns { display: flex; gap: 6px; }
-#hud .gm-close { font-family: var(--pixel); font-size: 11px; padding: 6px 10px; cursor: pointer; background: #24263a; color: var(--ink);
-  border: 2px solid #0b0c14; box-shadow: inset 0 0 0 2px #3a3c5c; border-radius: 3px; }
-#hud .gm-legend { flex: 0 0 250px; overflow: auto; font-size: 11px; }
-#hud .gm-legend h4 { margin: 2px 0 8px; font-size: 11px; color: var(--ink-dim); font-weight: 400; }
-#hud .gm-legend h4.gm-away { margin-top: 12px; }
-#hud .gm-co { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; margin: 0 0 4px; cursor: pointer; text-align: left;
-  background: #24263a; border: 2px solid #0b0c14; border-radius: 3px; color: var(--ink); font-family: var(--pixel); font-size: 11px; line-height: 1.3; }
-#hud .gm-co:hover, #hud .gm-co:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); outline: none; }
-#hud .gm-co i { flex: 0 0 10px; height: 10px; border: 2px solid #0b0c14; border-radius: 2px; }
-#hud .gm-co span { flex: 1; min-width: 0; white-space: normal; }
-#hud .gm-co em { font-style: normal; font-size: 9px; color: var(--ink-dim); white-space: nowrap; }
-#hud .gm-co.st-weekly em { color: var(--accent); }
-#hud .gm-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 9px; color: var(--ink-dim); }
-#hud .gm-key b { display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; border: 1px solid #0b0c14; }
-@media (max-width: 760px) {
-  #hud .gm-map { flex-direction: column; overflow: auto; }
-  #hud .gm-legend, #hud .gm-mapwrap { flex: 0 0 auto; max-height: none; overflow: visible; }
-  #hud .gm-mapwrap canvas { max-height: 62vh; object-fit: contain; }
-}
-`;
+import { sfx, isMuted, isMusicOn } from '../audio/audio.js';
+import { icon, glyph, holdFocus, focusables, twoTap } from '../ui/ui.js';
+import { PLAYER_SPEC, portraitURL } from '../art/people.js';
+import { PROFILE, playerSpec } from '../core/profile.js';
+import { PRO } from '../core/progress.js';
+import { titleOf, nextUnlock } from '../core/career.js';
+import { readDraft } from '../core/storage.js';
+import index from '../data/index.json';
+import './gamemenu.css';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const STATE_COLOR = { weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#6a6878', hq: '#f08a4b', learn: '#8fd694' };
-const hintsLabel = () => world.hints === 'hard'
-  ? 'Hints: Hard<small>One hint a round. Tap for Easy: ask for as many as you need.</small>'
-  : 'Hints: Easy<small>Ask for as many hints as you need. Tap for Hard: one hint a round.</small>';
+const hintsLabel = () => `${icon('bulb')}Hints: ${world.hints === 'hard' ? 'Hard' : 'Easy'}`;
+const HINT_TIP = 'Hard: one hint a round. Easy: as many as you need.';
 const STATE_TEXT = { weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
 
 // Last explicit or automatic save, for the menu's line.
@@ -71,8 +29,7 @@ const fmtTime = (t) => { try { return new Date(t).toLocaleString([], { weekday: 
 export class GameMenu {
   constructor(hud) {
     this.hud = hud;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    this.back = el('div', 'gm-back hidden hud-hit');
+    this.back = el('div', 'gm-back ui-back hidden hud-hit');
     this.back.setAttribute('role', 'dialog'); this.back.setAttribute('aria-modal', 'true');
     this.back.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === this.back) this.close(); });
     this.back.addEventListener('click', (e) => e.stopPropagation());
@@ -82,6 +39,7 @@ export class GameMenu {
       if (!this.view) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (this.view === 'map' && this.fromMenu) this.open(); else this.close(); }
       else if ((e.key === 'm' || e.key === 'M') && this.view === 'map' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
+      else if (/^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); this.move(e.key.slice(5)); }
     };
     window.addEventListener('keydown', this.onKey, true);
   }
@@ -92,70 +50,123 @@ export class GameMenu {
     if (!this.view) return;
     this.view = null; this.back.classList.add('hidden'); this.back.innerHTML = '';
     cancelAnimationFrame(this.raf); this.raf = 0;
+    this.free?.(); this.free = null;
     world.paused = false;
+  }
+  // Every window: labelled, keeps Tab inside, one way out.
+  show(win, label, first) {
+    this.free?.();
+    this.back.innerHTML = ''; this.back.append(win); this.back.setAttribute('aria-label', label);
+    this.back.classList.remove('hidden');
+    this.free = holdFocus(this.back);
+    win.querySelector('[data-a="close"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); });
+    win.tabIndex = -1;
+    setTimeout(() => (world.touch ? win : win.querySelector(first))?.focus({ preventScroll: true }), 0);
+  }
+  // Arrow keys go to the nearest button that way, so the tiles work like a game menu.
+  move(dir) {
+    const all = focusables(this.back), at = document.activeElement;
+    if (!all.includes(at)) { all[0]?.focus(); return; }
+    const mid = (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const [x, y] = mid(at); let best = null, bd = Infinity;
+    for (const b of all) {
+      if (b === at) continue;
+      const [bx, by] = mid(b), dx = bx - x, dy = by - y;
+      const [f, side] = dir === 'Left' ? [-dx, dy] : dir === 'Right' ? [dx, dy] : dir === 'Up' ? [-dy, dx] : [dy, dx];
+      if (f < 6) continue;
+      const d = f + Math.abs(side) * 2.2; if (d < bd) { bd = d; best = b; }
+    }
+    best?.focus();
   }
   // ---------------------------------------------------------------- pause menu
   open() {
     if (!this.canOpen()) { bus.emit('hud:menu', {}); return; }
     this.view = 'menu'; this.fromMenu = false; world.paused = true;
     world.city?.cancelPath?.();
-    const saved = lastSaved();
-    this.back.innerHTML = '';
-    const p = el('div', 'gm-panel');
-    p.innerHTML = `<h2 class="gm-title">GAME MENU</h2>
-      <p class="gm-sub">${saved ? 'Last saved ' + esc(fmtTime(saved)) + '. ' : ''}Your rounds and drills save as you play.</p>
-      <div class="gm-grid">
-        <button class="gm-item wide primary" data-a="resume">Resume</button>
-        <button class="gm-item wide" data-a="wardrobe">Wardrobe<small>Outfits, avatars, emotes and effects your badges unlock</small></button>
-        <button class="gm-item" data-a="map">Map<small>The whole city, with every company</small></button>
-        <button class="gm-item" data-a="world">World map<small>Every place on one map: the city, Harbor Park and the zones</small></button>
-        <button class="gm-item" data-a="board">Leaderboard<small>Your team's points</small></button>
-        <button class="gm-item" data-a="character">Character<small>Change your name and look</small></button>
-        <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
-        <button class="gm-item" data-a="career">Career<small>Skills, past rounds, drills</small></button>
-        <button class="gm-item" data-a="learn">Learning Center<small>Lessons and a guided first round</small></button>
-        <button class="gm-item" data-a="settings">Settings<small>Look, sound, Claude, testing</small></button>
-        <button class="gm-item wide gm-hints" data-a="hints">${hintsLabel()}</button>
+    const p = el('div', 'gm-panel ui-win');
+    const name = PROFILE.p?.name || 'You', up = nextUnlock();
+    const draft = readDraft(), open = draft?.sid ? index.scenarios.find(x => x.id === draft.sid) : null;
+    const wk = world.city?.weeklyCo, away = world.city?.weeklyAway, zone = world.mode === 'zone';
+    const now = open ? { t: `Round open at ${open.company}`, d: 'Pick up where you left off.', a: 'round', b: 'Go back in' }
+      : wk ? { t: `This week: ${wk.company}`, d: away ? 'In Harbor Park, by tram.' : `Tier ${wk.tier}. Your client until Sunday.`, a: 'weekly', b: zone ? 'Show me' : 'Walk there' } : null;
+    const tile = (a, ic, t, d) => `<button type="button" class="ui-tile gm-item" data-a="${a}">${icon(ic)}<span>${t}</span><small>${d}</small></button>`;
+    p.innerHTML = `<div class="ui-bar"><b class="ttl">Game menu</b><button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button></div>
+      <div class="ui-body gm-body">
+        <div class="gm-side">
+          <button type="button" class="gm-pass ui-doc" data-a="pass" aria-label="Your badge: ${esc(name)}, ${esc(titleOf(PRO.tier))}. Open your career">
+            <span class="pic"><img src="${portraitURL(playerSpec(PLAYER_SPEC), 'happy')}" alt=""></span>
+            <span class="nm">${esc(name)}</span><span class="ro">${esc(titleOf(PRO.tier))}, tier ${PRO.tier}</span>
+            ${up ? `<span class="up"><span class="steps">${Array.from({ length: up.need }, (_, i) => `<i class="${i < up.have ? 'on' : ''}"></i>`).join('')}</span><span>${Math.max(0, up.need - up.have)} strong ${up.need - up.have === 1 ? 'round' : 'rounds'} to ${esc(up.title)}</span></span>` : ''}
+          </button>
+          ${now ? `<div class="gm-now ui-box"><b>${esc(now.t)}</b><p>${esc(now.d)}</p><button type="button" class="ui-btn sm" data-a="${now.a}">${icon(open ? 'door' : 'walk') || glyph('walk')}${now.b}</button></div>` : ''}
+        </div>
+        <div class="gm-main">
+          <button type="button" class="ui-btn go gm-resume" data-a="resume">Resume</button>
+          <div class="gm-grid">
+            ${tile('map', 'map', 'City map', 'Tap a company to walk there')}
+            ${tile('world', 'world', 'World map', 'Harbor Park and the places to learn')}
+            ${tile('career', 'brief', 'Career', 'Skills, past rounds and drills')}
+            ${tile('board', 'team_board', 'Leaderboard', "Your team's points")}
+            ${tile('learn', 'cap', 'Learning Center', 'Lessons and a guided first round')}
+            ${tile('wardrobe', 'shirt', 'Wardrobe', 'Outfits, emotes and effects')}
+            ${tile('character', 'person', 'Character', 'Your name and look')}
+            ${tile('settings', 'gear', 'Settings', 'Screen, sound, Claude and testing')}
+          </div>
+        </div>
       </div>
-      <div class="gm-row">
-        <button class="gm-item wide" data-a="hq">Back to HQ</button>
-        <button class="gm-item wide danger" data-a="reset">Reset game</button>
-      </div>
-      <p class="gm-foot">Esc closes this menu. M opens the map.</p>`;
-    this.back.append(p);
-    this.back.classList.remove('hidden');
-    let armed = false;
-    p.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', (e) => {
-      e.stopPropagation(); sfx('click');
-      const a = b.dataset.a;
-      if (a === 'resume') return this.close();
-      if (a === 'map') return this.openMap(true);
-      if (a === 'world') { this.close(); return bus.emit('hud:worldmap', {}); }
-      if (a === 'board') { this.close(); return bus.emit('hud:career', { tab: 'team' }); }
-      if (a === 'wardrobe') { this.close(); return bus.emit('hud:career', { tab: 'wardrobe' }); }
-      if (a === 'character') { this.close(); return bus.emit('hud:career', { tab: 'profile' }); }
-      if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
-      if (a === 'settings') { this.close(); return bus.emit('hud:menu', {}); }
-      if (a === 'learn') { this.close(); return bus.emit('hud:learn', {}); }
-      if (a === 'save') return this.saveNow(b);
-      if (a === 'hints') { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); b.innerHTML = hintsLabel(); return; }
-      if (a === 'hq') { this.close(); world.city?.backToHQ?.(); return; }
-      if (a === 'reset') {
-        if (!armed) { armed = true; b.classList.add('armed'); b.textContent = 'Tap again to erase every round, drill and your place in the city'; return; }
-        this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); return;
-      }
-    }));
-    setTimeout(() => p.querySelector('[data-a="resume"]')?.focus(), 0);
+      <div class="ui-foot gm-foot">
+        <button type="button" class="ui-btn sm" data-a="save">${icon('save')}<span>Save game</span></button>
+        <p class="gm-sub" role="status">${this.savedLine()}</p>
+        <button type="button" class="ui-btn sm sq" data-a="sound"></button>
+        <button type="button" class="ui-btn sm sq" data-a="music"></button>
+        <button type="button" class="ui-btn sm gm-item" data-a="hints" data-tip="${HINT_TIP}">${hintsLabel()}</button>
+        <button type="button" class="ui-btn sm" data-a="hq">${icon('home')}Back to HQ</button>
+        <button type="button" class="ui-btn flat sm" data-a="reset">${icon('reset')}Reset</button>
+      </div>`;
+    const $ = (a) => p.querySelector(`[data-a="${a}"]`);
+    const noise = () => {
+      const s = !isMuted(), m = isMusicOn();
+      $('sound').innerHTML = icon(s ? 'sound' : 'mute'); $('music').innerHTML = icon(m ? 'music' : 'music_off');
+      $('sound').setAttribute('aria-pressed', s); $('music').setAttribute('aria-pressed', m);
+      $('sound').setAttribute('aria-label', 'Sound'); $('music').setAttribute('aria-label', 'Music');
+      $('sound').dataset.tip = `Sound is ${s ? 'on' : 'off'}`; $('music').dataset.tip = `Music is ${m ? 'on' : 'off'}`;
+    };
+    noise();
+    const leave = (ev, x = {}) => { this.close(); bus.emit(ev, { back: true, ...x }); };
+    const act = {
+      resume: () => this.close(),
+      map: () => this.openMap(true),
+      world: () => leave('hud:worldmap'),
+      board: () => leave('hud:career', { tab: 'team' }),
+      wardrobe: () => leave('hud:career', { tab: 'wardrobe' }),
+      character: () => leave('hud:career', { tab: 'profile' }),
+      career: () => leave('hud:career', { tab: 'overview' }),
+      pass: () => leave('hud:career', { tab: 'overview' }),
+      settings: () => leave('hud:menu'),
+      learn: () => leave('hud:learn'),
+      round: () => { this.close(); bus.emit('hud:resumeround', {}); },
+      weekly: () => { const id = wk.id; if (zone) { this.close(); bus.emit('hud:locate', {}); } else this.go(id); },
+      save: () => this.saveNow($('save')),
+      sound: () => { this.hud.toggleSound(); noise(); },
+      music: () => { this.hud.toggleMusic(); noise(); },
+      hints: () => { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); $('hints').innerHTML = hintsLabel(); },
+      hq: () => { this.close(); world.city?.backToHQ?.(); },
+    };
+    p.querySelectorAll('[data-a]').forEach(b => { const f = act[b.dataset.a]; if (f) b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); f(); }); });
+    twoTap($('reset'), 'Tap again to erase every round, drill and your place in the city', () => { this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); });
+    this.show(p, 'Game menu', '[data-a="resume"]');
   }
+  savedLine(t = lastSaved()) { return `${t ? `Last saved ${esc(fmtTime(t))}. ` : ''}Rounds and drills save as you play.`; }
   saveNow(btn) {
     const ok = world.city?.savePosition?.() !== false;
     bus.emit('hud:save', {});
     const t = Date.now(); store.set('fdeg2.world.savedAt', t);
     if (!ok) { this.hud.toast('This browser blocks saving, so progress lasts only until you close the page.', 3800); return; }
     if (btn) {
-      btn.innerHTML = `Saved ${esc(fmtTime(t))}<small>Want a copy? <u data-dl>Download a save file</u></small>`;
-      btn.querySelector('[data-dl]')?.addEventListener('click', (e) => { e.stopPropagation(); this.close(); bus.emit('hud:career', { tab: 'save' }); });
-      const sub = this.back.querySelector('.gm-sub'); if (sub) sub.textContent = `Last saved ${fmtTime(t)}. Your rounds and drills save as you play.`;
+      btn.innerHTML = `${icon('good')}<span>Saved</span>`;
+      const sub = this.back.querySelector('.gm-sub');
+      if (sub) { sub.innerHTML = `Last saved ${esc(fmtTime(t))}. <button type="button" data-dl>Download a copy</button>`; sub.querySelector('[data-dl]').addEventListener('click', (e) => { e.stopPropagation(); this.close(); bus.emit('hud:career', { tab: 'save', back: true }); }); }
+      return; // the button and the line beside it already say so
     }
     this.hud.toast('Game saved.');
   }
@@ -169,28 +180,32 @@ export class GameMenu {
     if (!base) return;
     this.view = 'map'; this.fromMenu = fromMenu; world.paused = true;
     city.cancelPath?.();
-    this.back.innerHTML = '';
-    const wrap = el('div', 'gm-map');
-    const left = el('div', 'gm-panel gm-mapwrap');
+    const wrap = el('div', 'gm-map ui-win');
     const park = city.place === 'park';
-    left.innerHTML = `<div class="gm-maphead"><span>${park ? 'HARBOR PARK MAP' : 'CITY MAP'}</span><span class="gm-mapbtns"><button class="gm-close" data-a="world" title="Every place on one map">World map</button><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></span></div>`;
-    const cv = document.createElement('canvas');
+    const head = el('div', 'ui-bar gm-maphead', `<span class="ttl">${park ? 'Harbor Park map' : 'City map'}</span>
+      ${fromMenu ? `<button type="button" class="ui-btn sm gm-bk" data-a="back">${glyph('back')}<b>Menu</b></button>` : ''}
+      <button type="button" class="ui-btn sm" data-a="world" aria-label="World map" data-tip="Every place on one map">${icon('world')}<span class="w">World map</span></button>
+      <button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button>`);
+    const left = el('div', 'gm-mapwrap');
+    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map. The list beside it has every company.');
     left.append(cv);
-    left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + '<span>Tap a company to walk there</span>'));
-    const legend = el('div', 'gm-panel gm-legend');
-    const cos = labels.filter(l => l.state !== 'hq' && l.state !== 'learn').slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
+    left.append(el('div', 'gm-key', ['weekly', 'played', 'open', 'locked'].map(s => `<span><b style="background:${STATE_COLOR[s]}"></b>${STATE_TEXT[s]}</span>`).join('') + `<span>${world.touch ? 'Tap' : 'Click'} a company to walk there</span>`));
+    const legend = el('div', 'gm-legend');
+    const byName = (a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name);
+    const cos = labels.filter(l => l.state !== 'hq' && l.state !== 'learn').slice().sort(byName);
     const learn = labels.find(l => l.state === 'learn');
-    const row = l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i style="background:${STATE_COLOR[l.state]}"></i><span>${esc(l.name)}</span><em>${STATE_TEXT[l.state]}${l.tier ? ' · T' + l.tier : ''}</em></button>`;
+    const mark = l => l.state === 'locked' ? icon('lock') : l.state === 'weekly' ? icon('flag') : `<i style="--c:${STATE_COLOR[l.state]}"></i>`;
+    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${mark(l)}<span>${esc(l.name)}</span><em>${l.state === 'weekly' || l.state === 'played' ? STATE_TEXT[l.state] + (l.tier ? ', ' : '') : ''}${l.tier ? 'tier ' + l.tier : STATE_TEXT[l.state]}</em></button>`;
     // the companies in the other place: tapping one walks you to the tram that goes there
-    const away = (city.awayLabels?.() || []).slice().sort((a, b) => (a.state === 'weekly' ? -1 : b.state === 'weekly' ? 1 : 0) || a.name.localeCompare(b.name));
-    legend.innerHTML = (learn ? `<button class="gm-co st-learn" data-id="learn"><i style="background:${STATE_COLOR.learn}"></i><span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4>${cos.length} companies${park ? ' in Harbor Park' : ' in the city'}</h4>` + cos.map(row).join('')
-      + (away.length ? `<h4 class="gm-away">${away.length} in ${park ? 'the city' : 'Harbor Park'} · by tram</h4>` + away.map(row).join('') : '');
-    wrap.append(left, legend);
-    this.back.append(wrap);
-    this.back.classList.remove('hidden');
-    left.querySelector('[data-a="close"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); if (fromMenu) this.open(); else this.close(); });
+    const away = (city.awayLabels?.() || []).slice().sort(byName);
+    legend.innerHTML = (learn ? `<button type="button" class="ui-row gm-co st-learn" data-id="learn">${icon('cap')}<span>Learning Center</span><em>Lessons</em></button>` : '') + `<h4 class="ui-h">${cos.length} companies${park ? ' in Harbor Park' : ' in the city'}</h4>` + cos.map(row).join('')
+      + (away.length ? `<h4 class="ui-h gm-away">${away.length} in ${park ? 'the city' : 'Harbor Park'}, by tram</h4>` + away.map(row).join('') : '');
+    const body = el('div', 'gm-mapbody'); body.append(left, legend);
+    wrap.append(head, body);
+    this.show(wrap, park ? 'Harbor Park map' : 'City map', '.gm-legend [data-id]');
+    head.querySelector('[data-a="back"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.open(); });
     // the World Map: the city, the park and the zones round them, on one map (round/worldmap.js)
-    left.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', {}); });
+    head.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', fromMenu ? { back: true } : {}); });
     legend.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); this.go(b.dataset.id); }));
     // draw at a whole-number scale of the 2px-per-tile base, so pixels stay crisp
     const K = 6;

@@ -16,7 +16,7 @@ import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '..
 import { winBar, holdFocus, twoTap } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
 import * as S from './screens.js';
-import { pageList, progressHTML, notebookHTML, menuHTML, bindMenu } from './pages.js';
+import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
 import { openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
 import { openTower } from './tower.js';
@@ -67,6 +67,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
   bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
+  bus.on('hud:resumeround', () => C.resume());
   bus.on('hud:reset', () => C.resetAll());
   bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
   bus.on('hud:tower', (p) => C.tower(p));
@@ -406,14 +407,16 @@ function makeController(root) {
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
         ${C.R && C.saveError ? '<button class="ib" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
         ${canExplore(C) ? `<button class="ib" id="officeExplore" aria-pressed="${!!C.visit}" ${C.busy ? 'disabled' : ''}>${C.visit ? 'Return' : 'Explore'}</button>` : ''}
-        <button class="ib" id="tNotes" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
-        <button class="ib" id="tMenu" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
+        <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
+        <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
+        <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
       const issue = $('#draftIssue', bar);
       if (issue) issue.onclick = () => C.saveProblem();
       const explore = $('#officeExplore', bar);
       if (explore) explore.onclick = () => toggleVisit(C);
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
+      $('#tSound', bar).onclick = () => { bus.emit('hud:togglesound', {}); C.updateTop(); };
       if (C.R) {
         const STEPS_ON = STEPS.filter(x => x[1][0] !== 'golive' || goLiveOn(C.sc)), cur = STEPS_ON.findIndex(x => x[1].includes(C.R.scr));
         steps.innerHTML = STEPS_ON.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
@@ -548,7 +551,7 @@ function makeController(root) {
       C.newNotes = 0; C.updateTop(); sfx('paper');
       C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => $$('[data-tab]', pane).forEach(b => b.onclick = () => C.notebook(b.dataset.tab)));
     },
-    menu() { C.openSheet('menu', 'Menu', menuHTML(C), pane => bindMenu(C, pane)); },
+    menu() { C.openSheet('menu', menuTitle(C), menuHTML(C), pane => bindMenu(C, pane)); },
     progress() { C.career('overview'); },
     career(tab) { openCareer(C, tab); },
     tower(p) { openTower(C, p || {}); },

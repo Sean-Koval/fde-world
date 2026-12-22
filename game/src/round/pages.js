@@ -8,6 +8,10 @@ import { PRO, TIERS, listCompanies, lastPlay } from '../core/progress.js';
 import { DIMS, WEAK } from '../core/scoring.js';
 import { noteOf, person, discoveries } from '../core/round-state.js';
 import { getScenario } from '../core/scenarios.js';
+import { bus } from '../bus.js';
+import { world } from '../world/state.js';
+import { isMusicOn } from '../audio/audio.js';
+import { twoTap } from '../ui/ui.js';
 import { $, $$, sfx, icon, discTags } from './dom.js';
 import { calmGuideHTML } from './learn.js';
 import { serviceLogHTML } from './yard.js';
@@ -76,22 +80,42 @@ export function notebookHTML(C, tab) {
   return h;
 }
 
-const tog = (label, key, opts, note) => `<div class="tog"><div class="lab">${label}${note ? `<small>${note}</small>` : ''}</div><span class="opt" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, l]) => `<button role="radio" aria-checked="${String(SET[key]) === String(v)}" data-set="${key}" data-v="${v}" class="${String(SET[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</span></div>`;
+/* ---------- settings, and the menu you get inside a round ---------- */
+const sw = (label, opts, now, attrs, note, ic) => `<div class="tog">${ic ? icon(ic) : ''}<div class="lab">${label}${note ? `<small>${note}</small>` : ''}</div><span class="opt" role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, l]) => { const on = String(now) === String(v); return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" ${attrs} data-v="${v}" class="${on ? 'on' : ''}">${l}</button>`; }).join('')}</span></div>`;
+const tog = (label, key, opts, note, ic) => sw(label, opts, SET[key], `data-set="${key}"`, note, ic);
+const ONOFF = [['true', 'On'], ['false', 'Off']];
+// Kept by the street display, not in the settings object: the same switches as its buttons, for phones where those are hidden.
+const live = (label, key, now, note, ic) => sw(label, ONOFF, now, `data-hud="${key}"`, note, ic);
+const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
+export const menuTitle = C => (C.R || C.sc || inOffice() || SET.look === 'calm' ? 'Menu' : 'Settings');
+const go = (attr, ic, label, note) => `<button type="button" class="ui-tile" ${attr}>${icon(ic)}<span>${label}</span><small>${note}</small></button>`;
 export function menuHTML(C) {
-  return `<div class="row cr-menu" style="margin-bottom:12px"><button class="btn sm" data-cr="overview">Career</button><button class="btn ghost sm" id="mLearn">Learning Center</button><button class="btn ghost sm" data-cr="team">Team board</button><button class="btn ghost sm" data-cr="profile">Profile</button><button class="btn ghost sm" data-cr="drills">Drills</button><button class="btn ghost sm" data-cr="history">Past rounds</button><button class="btn ghost sm" data-cr="skills">Skills</button><button class="btn ghost sm" data-cr="save">Save file</button></div>
-    ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.')}
-    ${tog('Stakeholders', 'mode', [['claude', AI.backend === 'artifact' ? 'Claude' : 'AI'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.')}
-    ${boardOn() ? tog('Team server', 'ranked', [['true', 'Ranked'], ['false', 'Practice']], `Ranked: the ${esc(boardName())} decides what each question earns and scores the round. Practice: played here and uploaded as self-reported.`) : ''}
-    ${tog('Sound', 'sound', [['true', 'On'], ['false', 'Off']])}
-    ${tog('Reduced motion', 'reducedMotion', [['true', 'On'], ['false', 'Off']], 'No stamps, envelopes or screen shake.')}
-    ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month: trees, grass and roofs change with it.')}
-    ${tog('Weather', 'weather', [['auto', 'Auto'], ['clear', 'Clear'], ['rain', 'Rain'], ['snow', 'Snow']], "Auto picks each day's weather for the season. R toggles rain.")}
-    ${tog('Fast mode', 'fast', [['true', 'On'], ['false', 'Off']], 'Skips walking and typing animations.')}
-    ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: ask for as many hints as you need, each one more specific. Hard: one hint a round. Each hint costs a little discovery score, and a fact you find from a hint that names who and what to ask counts for less.')}
-    ${tog('Curveball at tier 2', 'curveT2', [['true', 'On'], ['false', 'Off']])}
-    ${tog('Practice any company', 'practiceAll', [['true', 'On'], ['false', 'Off']], 'Unlocks all 15 companies.')}
-    ${tog('Testing tools', 'testing', [['true', 'On'], ['false', 'Off']], 'Sample answers and quick questions, for trying the round.')}
-    <div class="row" style="margin-top:14px">${C.R ? '<button class="btn ghost" id="mLeave">Leave this round</button>' : C.sc || (typeof document !== 'undefined' && document.body.classList.contains('in-round')) ? '<button class="btn ghost" id="mLeave">Leave</button>' : ''}<button class="btn ghost" id="mReset">Reset progress</button></div>
+  const round = !!C.R, inside = round || !!C.sc || inOffice(), calm = SET.look === 'calm', full = typeof document !== 'undefined' && document.fullscreenEnabled && !world.touch;
+  // Inside an office, and in the plain list, this sheet is the whole menu. In the city the game menu has these places.
+  const places = inside ? `<div class="set-now ui-box${round ? ' gold' : ''}"><div><b>${esc((C.sc && C.sc.company) || 'In the office')}</b><p>${round ? 'Your round saves as you play.' : 'No round open here.'}</p></div>
+      <button type="button" class="ui-btn go" id="mBack">${round ? 'Back to the round' : 'Back'}</button><button type="button" class="ui-btn" id="mLeave">${icon('exit')}${round ? 'Leave this round' : 'Leave'}</button></div>` : '';
+  const more = inside || calm ? `<div class="set-go">${round ? go('id="mNotes"', 'notes', 'Notebook', 'What you found so far') : ''}${go('data-cr="overview"', 'brief', 'Career', 'Title, tier and companies')}${go('id="mLearn"', 'cap', 'Learning Center', 'Lessons')}${go('data-cr="skills"', 'target', 'Skills', 'What to practise next')}${go('data-cr="team"', 'team_board', 'Leaderboard', "Your team's points")}${calm ? go('data-cr="profile"', 'person', 'Character', 'Your name and look') : ''}</div>` : '';
+  return `${places}${more}
+    <section class="set-g"><h2>Screen and sound</h2>
+      ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.', 'eye')}
+      ${tog('Sound', 'sound', ONOFF, '', 'sound')}
+      ${live('Music', 'music', isMusicOn(), '', 'music')}
+      ${tog('Reduced motion', 'reducedMotion', ONOFF, 'No stamps, envelopes or screen shake.', 'still')}
+      ${tog('Fast mode', 'fast', ONOFF, 'Skips walking and typing animations.', 'run')}
+      ${full ? live('Full screen', 'full', !!document.fullscreenElement, '', 'full') : ''}</section>
+    ${calm ? '' : `<section class="set-g"><h2>The city</h2>
+      ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month: trees, grass and roofs change with it.', 'leaf')}
+      ${tog('Weather', 'weather', [['auto', 'Auto'], ['clear', 'Clear'], ['rain', 'Rain'], ['snow', 'Snow']], `Auto picks each day's weather for the season.${world.touch ? '' : ' R toggles rain.'}`, 'rain')}
+      ${live('Small map', 'map', world.minimap, 'The map in the corner of the street.', 'map')}</section>`}
+    <section class="set-g"><h2>Rounds</h2>
+      ${tog('Stakeholders', 'mode', [['claude', AI.backend === 'artifact' ? 'Claude' : 'AI'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.', 'chat')}
+      ${boardOn() ? tog('Team server', 'ranked', [['true', 'Ranked'], ['false', 'Practice']], `Ranked: the ${esc(boardName())} decides what each question earns and scores the round. Practice: played here and uploaded as self-reported.`, 'team_board') : ''}
+      ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: as many as you need. Hard: one a round. Each hint costs a little discovery score, and a fact you find from it counts for less.', 'bulb')}
+      ${tog('Curveball at tier 2', 'curveT2', ONOFF, 'News in the middle of a round, as at tier 3 and up.', 'bolt')}</section>
+    <section class="set-g"><h2>Practice and testing</h2>
+      ${tog('Practice any company', 'practiceAll', ONOFF, 'Opens every company, whatever your tier.', 'lock')}
+      ${tog('Testing tools', 'testing', ONOFF, 'Sample answers and quick questions, for trying the round.', 'flask')}</section>
+    <section class="set-g"><h2>Your progress</h2><div class="set-end"><button type="button" class="ui-btn sm" data-cr="save">${icon('save')}Save file</button><button type="button" class="ui-btn flat sm" id="mReset">${icon('reset')}Reset progress</button></div></section>
     <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. ${AI.backend === 'artifact' ? 'Your text goes to Claude only in Claude mode.' : `Your text goes to ${esc(AI.label)} only when AI stakeholders are on.`}${boardOn() ? ` Finished rounds (your questions and cards, not the stakeholders' lines) upload to the ${esc(boardName())}.` : ''}</p>`;
 }
 export function bindMenu(C, pane) {
@@ -100,10 +124,16 @@ export function bindMenu(C, pane) {
     if (k === 'mode' && v === 'claude' && AI.state === 'refused') AI.state = AI.fn ? 'on' : 'unavailable';
     sfx('click'); C.setSetting(k, val); C.menu();
   });
+  $$('[data-hud]', pane).forEach(b => b.onclick = () => {
+    if (b.classList.contains('on')) return;
+    sfx('click'); bus.emit('hud:toggle' + b.dataset.hud, {}); setTimeout(() => { if (C.sheet === 'menu') C.menu(); }, b.dataset.hud === 'full' ? 250 : 0);
+  });
   $$('[data-cr]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.career(b.dataset.cr); });
-  const lc = $('#mLearn', pane); if (lc) lc.onclick = () => { sfx('paper'); C.learn(); };
-  const l = $('#mLeave', pane); if (l) l.onclick = () => { C.closeSheet(); C.leaveAsk(); };
-  let armed = false; const r = $('#mReset', pane);
-  r.onclick = () => { if (!armed) { armed = true; r.textContent = 'Tap again to erase all rounds and drills'; r.classList.add('danger'); return; } C.resetAll(); };
+  const on = (id, f) => { const b = $(id, pane); if (b) b.onclick = f; };
+  on('#mLearn', () => { sfx('paper'); C.learn(); });
+  on('#mNotes', () => C.notebook());
+  on('#mBack', () => { sfx('click'); C.closeSheet(); });
+  on('#mLeave', () => { C.closeSheet(); C.leaveAsk(); });
+  twoTap($('#mReset', pane), 'Tap again to erase all rounds and drills', () => C.resetAll());
 }
 export { lastPlay };
