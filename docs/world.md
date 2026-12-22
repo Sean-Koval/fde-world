@@ -262,7 +262,7 @@ Tests: `node tests/round/works.test.mjs` and `worksreview.test.mjs` (logic) and 
   tables (one per level, covered until the level opens; star pips show progress) and Wren, the chief draftsperson
   (six lines on AI system design). The way back is the path east; walking off the right edge returns you to the same
   west road. The hall and the rig block only their ground base (walk-behind occluders), like the Yard's Switch House.
-- Draft and Test: 12 fictional customer briefs in 4 levels (Drafting basics, Load and trust, Regulated, Curveballs).
+- Draft and Test: 14 fictional customer briefs in 4 levels (Drafting basics, Load and trust, Regulated, Curveballs).
   Each brief states requirements (live latency target, cost cap, documents, writes, approvals, untrusted input,
   personal data, account-specific answers, public access, spikes, slow model, EU residency, audit, proof of quality).
   The board has an 8-slot request path (order matters: users left, done right) and a 4-slot watch rail. Parts:
@@ -270,17 +270,24 @@ Tests: `node tests/round/works.test.mjs` and `worksreview.test.mjs` (logic) and 
   tool write; rail: evals + monitoring, audit log, EU region lock, timeouts + fallback. Place by tap-then-tap, drag
   (pointer events, works with touch), or keys (Enter on a part then a slot; Delete removes). Live meters show p95
   latency and cents per request against the brief's targets.
-- Design review, on four briefs so far (one a level, marked `review`): `core/worksreview.js` (rules and grading),
-  `core/worksreview-data.js` (people, numbers, questions, strong answers), `round/worksreview.js` (the screen). Before any
+- Design review, on every brief: `core/worksreview.js` (rules and grading), `core/worksreview-data.js` and
+  `worksreview-more.js` (people, numbers, questions, strong answers), `round/worksreview.js` (the screen). Before any
   traffic runs, three people from the customer each ask one question, with a pin on the part they mean. The player answers
   in their own words, takes the part off, or once a review shows them a day without it. A half answer gets one follow-up.
   Scripted grading listens for ideas (what it does here, where it shows in their business, what it costs) and Claude's
   grade moves it by a point at most, with a real quote. Three stars: it holds, nothing on it is spare, and two of three
-  answers held up. Stars from before stay; the `defended` seal and the skill map only come from reviews. A plain finished
-  draft and Find the Break are practice (`tag` on the drill record, `core/career.js`).
-  Tests: `node tests/round/worksreview.test.mjs`; `worksreview.answers.json` holds 434 answers written by someone who
-  had not seen the grader. They have been tuned against since, so write new ones before quoting a pass rate.
-- Live traffic (`core/flow.js`, drawn by `runFlow` in `round/board.js`, see `docs/BOARD.md`): on review briefs, requests
+  answers held up. Stars from before stay; the `defended` seal and the skill map only come from reviews. Find the Break is
+  practice (`tag` on the drill record, `core/career.js`).
+  - Right words, wrong idea: `core/worksreview-mix.js` lists what people get wrong about each part ("evals fix the bad
+    ones") with one line that puts it right. An answer built on one fails, and the player reads that line.
+  - Said back: an answer that passes is said back three ways (`core/worksreview-back.js`) and the player taps the one they
+    mean. A wrong one takes back the pass. It is skipped when Claude graded the answer.
+  - A second go keeps the answers that were accepted, as long as the drawing under them still fits (`kept` in the save).
+  - Tests: `node tests/round/worksreview.test.mjs`. `worksreview.answers.json` has been tuned against.
+    `worksreview.fresh.json` (392 answers, all briefs, by a writer who never saw the grader) has not: strong 87 of 98,
+    filler 2 of 98, wrong 50 of 196 pass on words alone. In a trial where a reader who believed each wrong answer picked
+    the version they meant, about 21 of the 196 would have got through. Don't tune on it, or replace it if you do.
+- Live traffic (`core/flow.js`, drawn by `runFlow` in `round/board.js`, see `docs/BOARD.md`): requests
   run along the drawing at the customer's real rate while it is being drawn. A dial goes from a normal day to their worst
   rush. It shows, and judges nothing: `simulate()` in `core/works.js` still decides what holds.
 - Run traffic: the brief's events run one by one (normal day, spike, flood, timeout, two customers same words, personal
@@ -289,6 +296,12 @@ Tests: `node tests/round/works.test.mjs` and `worksreview.test.mjs` (logic) and 
   weaknesses: none 3, one 2, more 1. A level opens when two briefs of the level before have 2+ stars. Level 4 briefs
   drop a curveball (a new requirement) once enough parts are placed, or before the first run.
 - Find the Break: four seeded cases, each a working design with one part removed, misplaced or added where it hurts,
-  and an incident. Pick the part that fails first (often not the missing one). 3 of 4 clears it.
+  and an incident. Pick the part that fails first (often not the missing one), then the one change that fixes it. Each
+  change is run for a whole day, so exactly one of the three holds (`breakFixes`). A case counts when both are right, and
+  3 of 4 clears it.
+- Napkin board: a bill or a wait to work out. How many of the wrong figures sit below the right one is drawn first, so its
+  place among the four says nothing.
+- Look: `art/works-art.js` paints the hall, rig, tables, lanterns, beds and paving with `art/paint.js` (see
+  `docs/ART_CONTRACT.md`); `world/worksmap.js` holds the layout and the planting.
 - Saved in `fdeg2.works` (best stars per brief, Find the Break tries); both games count toward System design on the
   skill map (practice kind `works`). Test hook: `window.__works`.
