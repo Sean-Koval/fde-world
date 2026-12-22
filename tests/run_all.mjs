@@ -74,6 +74,7 @@ const steps = [
   ['street furniture, tram doors and double-density character frames', 'node --test tests/world/streets.test.mjs tests/world/costume.test.mjs'],
   ['town activity reservations and routes', 'node --test tests/world/routines.test.mjs'],
   ['engagement steps: the board, its cases, the test set, the meeting and their scores', 'node tests/round/steps.test.mjs'],
+  ['players who paste, guess or barely try never pass, and a careful one does', 'node tests/round/players.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
   ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
