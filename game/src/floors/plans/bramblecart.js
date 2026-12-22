@@ -48,7 +48,7 @@ export default {
     // test corner
     ['goods_rig', 25.4, 4.6, { id: 'rig' }], ['goods_highchair', 28.8, 4.4, { m: 'gold' }], ['goods_highchair', 30, 4.4, { m: 'coral' }], ['kids_rug', 25.2, 6.4], ['goods_toys', 26, 7.2], ['files', 34, 4, { m: 'white', on: 'box' }], ['desk', 30.4, 7.8, { m: 'white', id: 'cases', plant: 1, seed: 2 }], ['chair', 31.4, 6.8, { dir: 'down', m: 'coral' }], ['goods_scale', 33.7, 8.4, { m: 'coral' }],
     // feeds
-    ['rug', 37.8, 6, { w: 4.8, h: 3, m: 'gold', m2: 'cream' }], ['server', 36, 4, { seed: 2 }], ['server', 37.1, 4, { seed: 7 }], ['desk', 38.6, 7, { m: 'white', dual: 1, seed: 0 }], ['chair', 39.6, 6, { dir: 'down', m: 'gold' }], ['goods_beanbag', 41.3, 8.8, { m: 'gold' }], ['plant', 36, 8.7, { m: 'gold', seed: 5 }],
+    ['rug', 37.8, 6, { w: 4.8, h: 3, m: 'gold', m2: 'cream' }], ['server', 36, 4, { seed: 2, id: 'racks' }], ['server', 37.1, 4, { seed: 7 }], ['desk', 38.6, 7, { m: 'white', dual: 1, seed: 0 }], ['chair', 39.6, 6, { dir: 'down', m: 'gold' }], ['goods_beanbag', 41.3, 8.8, { m: 'gold' }], ['plant', 36, 8.7, { m: 'gold', seed: 5 }],
     // the loft: by the court
     ['goods_jungle', 14.2, 7.1, { seed: 1 }], ['goods_jungle', 20.9, 7.1, { seed: 2 }], ['rug', 16.4, 7.9, { w: 5, h: 3, m: 'coral', m2: 'cream' }], ['desk', 17.4, 9, { m: 'white', plant: 1, seed: 3 }], ['chair', 18.4, 8, { dir: 'down', m: 'pink' }], ['armchair', 14, 10.4, { m: 'mint' }], ['armchair', 21.8, 10.4, { m: 'gold' }],
     // shared tables
