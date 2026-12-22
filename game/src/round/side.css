@@ -45,6 +45,6 @@
 @media (max-width: 520px) { .rd .sd-facts { grid-template-columns: 1fr; } .rd .sd-sh > b { font-size: 16px; } .rd .sd-feed ol { max-height: 180px; } }
 
 /* a card from your kit, on a step of an engagement (round/sidekit.js): paper, because it sits in a document */
-.rd .sk-note { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 6px 12px 6px 6px; background: var(--doc-2); color: var(--doc-ink); border: 1px dashed var(--doc-line-2); }
+.rd .sk-note { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 6px 12px 6px 6px; background: var(--doc-2); color: var(--doc-ink); border: 1px solid var(--doc-line); border-left: 3px solid var(--doc-accent); }
 .rd .sk-note .por { width: 40px; height: 40px; flex: none; margin: 0; }
 .rd .sk-note p { margin: 0; font-size: 14px; line-height: 1.4; } .rd .sk-note small { display: block; font-size: 12px; color: var(--doc-dim); }
