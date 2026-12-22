@@ -1,5 +1,7 @@
 /* Blueprint Works: the drafting board, parts, the traffic run and Find the Break. */
 .rd-sheet .pane.wk-pane { width: min(760px, 100%); }
+/* Keep scrolled board slots behind the sheet title and Close button. */
+.rd-sheet .wk-pane > .top { z-index: 2; }
 .wk-c-u { --pc: #3f7cba; --pl: #6db1dc; } .wk-c-s { --pc: #767c94; --pl: #c4c7d3; } .wk-c-t { --pc: #217a78; --pl: #8fdcc3; }
 .wk-c-p { --pc: #8c5aa0; --pl: #d9b8e6; } .wk-c-r { --pc: #b2463f; --pl: #f2aebe; } .wk-c-g { --pc: #3f8443; --pl: #a6cf62; }
 .wk-c-y { --pc: #c06a2b; --pl: #f5c85a; } .wk-c-k { --pc: #d9779a; --pl: #fbe9a6; } .wk-c-w { --pc: #874f3a; --pl: #dba36a; } .wk-c-c { --pc: #6e5c55; --pl: #ddd0b8; }

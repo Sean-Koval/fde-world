@@ -5,6 +5,7 @@ import './career.css';
 import './tower.css';
 import './yard.css';
 import './works.css';
+import { worksLab, bindLoad } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
@@ -116,7 +117,7 @@ function draftHTML(st) {
     : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   return `${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
-    ${meterHTML(B, d)}
+    ${meterHTML(B, d)}${worksLab}
     ${does}
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>Run traffic</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>`;
@@ -145,6 +146,7 @@ function afterChange(C, st, sel) {
 }
 function bindDraft(C, pane) {
   const st = C.works, b = briefById(st.id);
+  bindLoad(pane, briefNow(b, st.curved), st.design);
   const selPart = (id) => { if (isPlaced(st.design, id)) return; st.sel = st.sel === id ? null : id; st.msg = ''; sfx('click'); redraw(C, `[data-part="${id}"]`); };
   const tapSlot = (key) => {
     const lane = key[0] === 'p' ? 'path' : 'side', i = +key.slice(1), arr = lane === 'path' ? st.design.path : st.design.side;
