@@ -3,6 +3,7 @@
 // The answer counts in the plan score, the constraint weak area, the plan gap, the reaction and the grader prompt.
 import { readFileSync } from 'node:fs';
 import { pushScore, pushGap, pushOn, pushLabel } from '../../game/src/core/scope.js';
+import { cleanRound } from '../../game/src/core/sense.js';
 import { score, judgePrompt, saidBy } from '../../game/src/core/scoring.js';
 import { cardReaction } from '../../game/src/core/reactions.js';
 import { newRound } from '../../game/src/core/round-state.js';
@@ -105,6 +106,16 @@ const WARM = [
 ];
 for (const [id, t] of WARM) { const r = pushScore(list.find(s => s.id === id), t); check(r.score >= 3, `${id}: still a hold or a trade (${r.score} ${r.kind}): ${t.slice(0, 70)}`); }
 for (const sc of withPush.filter(s => s.scope_push.trade_ok)) check(pushScore(sc, 'Something else has to come out if that goes in, your call which.').kind === 'traded', `${sc.id}: a plain trade counts as one`);
+// In a full round the sense check runs first: a plain reply that names nothing from the case still reaches the scorer,
+// and text about something else still doesn't.
+const PLAIN = ["Let's keep v1 as planned and pick this up in phase two, after we see real numbers.", "I'd rather hold this one until we have a month of results, then you decide what comes next.",
+  "I'll add it to v1 and tidy it up after go-live.", 'Something else has to come out if that goes in, your call which.', "Not yet, if that's okay. We've got a tight few weeks and I want the core solid before we pile on."];
+const ASIDE = ['Preheat the oven to 350 degrees. Cream the butter and sugar until fluffy, then fold in two eggs and the flour, and let it cool before you slice it.', 'My cat sat on the keyboard all morning and then slept in the sun by the window with her paws in the air.'];
+for (const sc of withPush) {
+  const clean = t => cleanRound(sc, Object.assign(newRound(sc), { push: { ans: t } })).push.ans;
+  for (const t of PLAIN) check(clean(t) === t, `${sc.id}: a plain reply is not off topic: ${t.slice(0, 60)}`);
+  for (const t of ASIDE) check(!clean(t), `${sc.id}: off topic stays off topic: ${t.slice(0, 60)}`);
+}
 // Trade cases on a made-up scenario.
 const fake = (trade_ok, why_re = 'review step|product data') => ({ id: 'x', cast: [{ id: 'kim', name: 'Kim Park', role: 'VP' }], scope_push: { from: 'kim', text: 't', why_not_now: 'needs data first', good_hold: '', why_re, trade_ok, weak_answers: [] } });
 const tradeAns = 'We could swap out the exception drafts to make room for it, since they need the same review step. Your call, Kim.';
