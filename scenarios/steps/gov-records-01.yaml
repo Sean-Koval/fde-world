@@ -148,7 +148,7 @@ cases:
 board:
   nodes:
     - {id: a, k: in, t: Request arrives through the web form}
-    - {id: b, k: step, who: rules, t: "Sort small requests from big email ones, and fill the day 1 letter from a template: narrow it, or take the 10-day extension"}
+    - {id: b, k: step, who: rules, t: "Sort small requests from big email ones, and start the day 1 letter from a template: narrow it, or take the 10-day extension"}
     - {id: q, k: step, who: person, t: "Clerks who only do small requests find, redact and check them by hand"}
     - {id: c, k: step, who: person, t: "Clerk sends the letter, and picks the search words staff really used"}
     - {id: d, k: out, t: Requester gets a letter on day 1}

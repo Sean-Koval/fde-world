@@ -76,7 +76,7 @@ for (const sc of data.scenarios) {
 // 5. Eval plan: the judge result in plain words is not an unchecked judge; noise and set size in other words count.
 console.log('--- eval plan wording');
 const base = playStrong(mer);
-const E = t => { const R = JSON.parse(JSON.stringify(base)); R.design.evals = t; R.probeAns = []; return scoreEvals(mer, R); };
+const E = (t, call = true) => { const R = JSON.parse(JSON.stringify(base)); R.design.evals = t; R.probeAns = []; if (!call) R.judgeCall = ''; return scoreEvals(mer, R); };
 const part = (e, k) => e.parts.find(p => p.k === k);
 const lead = '300 labeled past emails, 50+ per type, plus injected ones; ';
 const tail = ', so adjusters keep reviewing; ship at 95%; weekly live sample.';
@@ -92,10 +92,10 @@ for (const [label, n] of [['standard error', 'report the standard error'], ['5 r
 }
 // Only saying noise matters, with no method and no number, is part credit and keeps the stats weak area at 2.5.
 for (const [label, n] of [['variance', 'watch the variance'], ['noise', 'account for noise'], ['significant', 'make sure results are significant'], ['stable', 'check it is stable across versions'], ['either way', 'it could go either way']]) {
-  const e = E(lead + n + '; judge kappa 0.64, passes 5 of 24 bad replies' + tail), p = part(e, 'noise');
+  const e = E(lead + n + '; judge kappa 0.64, passes 5 of 24 bad replies' + tail, false), p = part(e, 'noise');
   check(!p.ok && p.part && e.noise === 2.5, `vague noise "${label}" is part credit (stats ${e.noise})`);
 }
-{ const e = E(lead + 'judge kappa 0.64, passes 5 of 24 bad replies' + tail); check(!part(e, 'noise').ok && !part(e, 'noise').part && e.noise === 1, `no noise handling scores stats 1 (${e.noise})`); }
+{ const e = E(lead + 'judge kappa 0.64, passes 5 of 24 bad replies' + tail, false); check(!part(e, 'noise').ok && !part(e, 'noise').part && e.noise === 1, `no noise handling scores stats 1 (${e.noise})`); }
 check(part(E('Two adjusters label three hundred emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("three hundred") counts');
 check(part(E('Two adjusters label a thousand emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("a thousand") counts');
 for (const t of ['An LLM judge grades a few examples', '300 historical emails, LLM judge', '300 labeled emails graded by an LLM judge', '300 emails labeled by adjusters; an LLM judge grades replies']) {

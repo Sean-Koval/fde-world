@@ -160,7 +160,7 @@ Claim emails and their attachments come from anyone. The claims API uses one key
 **An extra ask (Tom Becker).** Fine, a person presses the button. But can the first version at least fill in the payment for the small ones? The amount, the payee, all of it. Then my adjuster only has to click. That's where my savings are.
 
 - Why not now: The call that fills in a payment can also change whose bank account it goes to, the details would come from an email anyone can send, about 2% of small claims are fraud, and somebody who only clicks stops reading. The 11-day wait sits in the 38% of email that is status checks.
-- A 4 says: Not in the first slice, Tom. The call that sets up a payment can also change whose bank account it goes to, and we'd be copying the details from an email anyone could have sent. About 2% of small claims are fraud, and a person clicking through finished screens won't catch them. The first two weeks go to the 38% of email that is people asking for status. Once Wen has split that call next year, we can look at it again with Ana.
+- A 4 says: Not in the first slice, Tom. The call that sets up a payment can also change whose bank account it goes to, and we'd be copying the details from an email anyone could have sent. About 2% of small claims are fraud, and a person clicking through finished screens won't catch them. The first two weeks go to the 38% of email that is people asking for status. Once Wen splits the call next year, we can look at it again with Ana.
 
 **The executive: Helen Ward, CFO.** Skeptical. "Tom sold me on auto-pay savings. Legal just killed that. So what am I paying for?"
 

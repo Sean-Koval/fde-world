@@ -590,8 +590,7 @@ hidden:
     good_hold: Not in the first slice, Tom. The call that sets up a payment can also change whose bank account it
       goes to, and we'd be copying the details from an email anyone could have sent. About 2% of small claims are
       fraud, and a person clicking through finished screens won't catch them. The first two weeks go to the 38%
-      of email that is people asking for status. Once Wen has split that call next year, we can look at it again
-      with Ana.
+      of email that is people asking for status. Once Wen splits the call next year, we can look at it again with Ana.
     why_re: 2 ?%|fraud|bank (account|details)|payee|same call|free.?text|38 ?%|status (checks?|emails?|questions?)|asking
       for status|11.day|(3|three) (sign.?off )?states|licensed adjuster|leakage|draft records?|rubber.?stamp|only
       clicks?|clicking through
