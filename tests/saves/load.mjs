@@ -15,7 +15,7 @@ if (!process.argv.includes('--no-build') && !process.argv.some(a => a.startsWith
 const site = await serveFile(path.join(path.resolve(dist), 'index.html'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0; const check = (ok, m) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) fails++; };
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const long = (o, out = []) => { if (typeof o === 'string') { if (o.length >= 25) out.push(o); } else if (o && typeof o === 'object') for (const v of Object.values(o)) long(v, out); return out; };
 
 async function one(label, step, save) {
