@@ -11,6 +11,17 @@ import { nodeOf, outs, touches, reach, routes, pieceText } from './board.js';
 const has = (re, t) => { try { return rx(re).test(t || ''); } catch (e) { return false; } };
 const R = (ok, at, why) => ({ ok, at: at || null, why: why || '' });
 const LOG = /\b(audit|log|logs|history|draft|drafts|staging|scratch|queue|notes?|flag|flags|trace)\b/i; // places a model may write without changing anything that counts
+// More places that hold a note about the work and change nothing: a record of who did what, a suggestion, fields kept beside their page.
+const QUIET = /^(the )?(records?|evidence|method|paper trail|register|case notes)\b|method file|paper trail|\bwho (asked|did|sent|checked|decided|accepted|saw|approved)\b|\bcalendar|\breminders?\b|\b(suggest|propos|recommend)\w*|\b(its|the|with|and|their) (source|page)\b|page it came from/i;
+const quiet = t => LOG.test(t) || QUIET.test(t);
+// Does this text do the thing, or only mention it? Drops what is denied ("never closes it"), waited for ("until approved")
+// or only named ("refund status", "approval request"), and looks again. Returns the words that did it, or ''.
+const MENTION = [/\b(no|not|never|nobody|nothing|without|can(no|'?)t|won'?t|doesn'?t|don'?t|isn'?t|unable to)\b[^.,;:]*/gi, /\b(ask(s|ing)? (for|the|a|if|whether)|wait(s|ing)? (for|on)|needs?|await\w*|until|before|ready (for|to)|pending)\b[^.,;:]{0,40}/gi,
+  /\b[\w-]+ (status|by|dates?|due|deadlines?|questions?|requests?|reasons?|rules?|polic(y|ies)|criteria|forms?|history|checklist|progress)\b/gi, /\b(status|where|when|update|news|question)s? (of|on|about|is|for|to) [^.,;:]{0,40}/gi];
+export function does(re, text) {
+  const t = String(text || ''), find = q => { try { const m = q.match(rx(re)); return m ? m[0].trim() || q.trim() : ''; } catch (e) { return ''; } }; const hit = find(t); if (!hit || /^\^\(\?!/.test(re)) return hit;
+  return find(MENTION.reduce((q, m) => q.replace(m, ' , '), t).replace(/(\s*,)+/g, ',').trim());
+}
 const last = l => l[l.length - 1];
 // What each kind of check looks at. Returns { ok, at: the piece it broke on, why: plain words when the case has none }.
 export const CHECKS = {
@@ -23,12 +34,12 @@ export const CHECKS = {
   },
   // Free text or a picture has to be read by a model or a person before rules can use it.
   reader(b, c) {
-    // Rules may file, stamp and sort by what is on the outside (sender, time, channel) before anything has read the inside.
-    const OUTSIDE = /receiv|store|save|queue|log\b|open|assign|sort|arriv|import|pull|upload|intake|redact|mask|stamp|sender|address|group|route|channel|due (time|date)|urgent|split|dedup|same email|attach|virus|size|format|legib|blur|quality|hash|same file|duplicate|already/i, INSIDE = /\b(match|compar|valid|look ?up|total|calculat|decid|approv|reject|add(s)? up)\w*/i;
-    let bad = null; // one way through that works is enough: another can carry forms
+    // Rules may do anything that doesn't mean understanding it first: file, stamp, count, sort by the outside, hold or pass on.
+    const OUTSIDE = /sender|address|group|route|channel|due (time|date)|urgent|format|legib|blur|quality|hash|same (file|email)|duplicate|dedup|already|on file|word list|keyword|names?\b[^.]{0,20}\b(id|ids|out|off)\b|redact|mask|virus|size/i, INSIDE = /\b(read(s|ing)?\b|extract|pars(e|es|ing)|pull(s|ing)? (out|the|every|each)|understand|interpret|summar|classif|categor|match|compar|valid|look ?up|total|calculat|decid|approv|reject|fill(s|ing)?\b|check(s|ed|ing)? (the|if|that|it|for)|add(s)? up)\w*/i;
+    const READER = /\bocr\b|text recognition|\bvendor (check|read|scan)|scanner/i; let bad = null; // one way through that works is enough: another can carry forms
     for (const p of routes(b)) {
-      const n = p.find(q => q.who === 'model' || q.who === 'person' || /\bocr\b|text recognition/i.test(q.t) || (q.who === 'rules' && (!OUTSIDE.test(q.t) || (INSIDE.test(q.t) && !/sender|address|on file|channel|format/i.test(q.t)))));
-      if (!n || n.who !== 'rules' || /\bocr\b|text recognition/i.test(n.t)) { bad = null; break; }
+      const n = p.find(q => q.who === 'model' || q.who === 'person' || READER.test(q.t) || (q.who === 'rules' && INSIDE.test(q.t) && !OUTSIDE.test(q.t)));
+      if (n && (n.who !== 'rules' || READER.test(n.t))) { bad = null; break; } if (!n) { bad = bad || R(false, last(p).id, 'Nobody and nothing on this way through ever reads it.'); continue; }
       bad = bad || R(false, n.id, c.in === 'image' ? 'Rules can\'t read a picture, and nothing before this piece turned it into words.' : 'Rules can\'t read free text, and nothing before this piece turned it into fields.');
     }
     if (bad) return bad;
@@ -40,9 +51,9 @@ export const CHECKS = {
     for (const m of b.nodes.filter(n => n.who === 'model')) {
       for (const n of reach(b, m.id, { stop: q => q.who === 'person' })) {
         if (n.who === 'person') continue;
-        const w = touches(b, n.id, 'writes').find(e => !LOG.test(nodeOf(b, e.b).t) && (!k.re || has(k.re, [nodeOf(b, e.b).t, e.l, n.t].join('. '))));
-        if (w) return R(false, n.id, 'This changes their system and no person has looked first.');
-        if (at !== 'write' && n.k === 'out' && (!k.re || has(k.re, n.t))) return R(false, n.id, 'This leaves the building and no person has looked first.');
+        const say = e => (k.re ? does(k.re, [nodeOf(b, e.b).t, e.l, n.t].join('. ')) : nodeOf(b, e.b).t), w = touches(b, n.id, 'writes').find(e => !LOG.test(nodeOf(b, e.b).t) && !quiet(nodeOf(b, e.b).t) && !quiet(e.l || '') && say(e));
+        if (w) return { ...R(false, n.id, 'This changes their system and no person has looked first.'), word: say(w) };
+        if (at !== 'write' && n.k === 'out' && (!k.re || does(k.re, n.t))) return { ...R(false, n.id, 'This leaves the building and no person has looked first.'), word: k.re ? does(k.re, n.t) : n.t };
       }
     }
     if (!b.nodes.some(n => n.who === 'person')) return R(false, null, 'No step here belongs to a person, so nobody owns this decision.');
@@ -51,7 +62,7 @@ export const CHECKS = {
   // Text from outside can carry orders. A model that read it must not change or send anything by itself: rules or a person check in between.
   hostile(b) {
     for (const m of b.nodes.filter(n => n.who === 'model')) {
-      const power = id => touches(b, id, 'writes').some(e => !LOG.test([nodeOf(b, e.b).t, e.l].join(' ')));
+      const power = id => touches(b, id, 'writes').some(e => !quiet(nodeOf(b, e.b).t) && !quiet(e.l || ''));
       if (power(m.id)) return R(false, m.id, 'The model read the hidden line and it can change a system by itself, so it did.');
       for (const n of reach(b, m.id, { stop: q => q.who === 'person' || q.who === 'rules' })) if (n.id !== m.id && n.who === 'model' && power(n.id)) return R(false, n.id, 'The hidden line passed from one model to the next, and this one can change a system.');
     }
@@ -85,8 +96,8 @@ export const CHECKS = {
   },
   // Something happens before any model sees it (take the names out, check consent).
   before(b, c, k) {
-    for (const p of routes(b)) { let ok = false; for (const n of p) { if (n.who === 'model' && !ok) return R(false, n.id, 'The model saw all of it. Nothing happened to it first.'); if (n.k !== 'in' && has(k.re, pieceText(b, n))) ok = true; } }
-    return b.nodes.some(n => n.k === 'step' && has(k.re, pieceText(b, n))) ? R(true) : R(false, null, 'Nothing happens to it before it is used.');
+    for (const p of routes(b)) { let ok = false; for (const n of p) { if (n.who === 'model' && !ok) return R(false, n.id, 'The model saw all of it. Nothing happened to it first.'); if (has(k.re, pieceText(b, n))) ok = true; } }
+    return b.nodes.some(n => (n.k === 'step' || n.k === 'in') && has(k.re, pieceText(b, n))) ? R(true) : R(false, null, 'Nothing happens to it before it is used.');
   },
   // What happened is written down somewhere that can be shown later.
   record(b, c, k) {
@@ -111,7 +122,7 @@ export function runCase(b, c, { claims = {}, reads = null } = {}) {
     // A model's reading of the board can say that the player's own words do the job (never the other way round).
     if (!r.ok && ['does', 'says', 'before', 'branch', 'record'].includes(k.k) && reads && reads[c.id] && nodeOf(b, reads[c.id])) r = R(true, reads[c.id]);
     if (!r.ok && ['does', 'says', 'branch'].includes(k.k) && claims[c.id] && claimOk(b, c, claims[c.id])) r = R(true, claims[c.id].at);
-    if (!r.ok) return { id: c.id, ok: false, at: r.at, path: cut(path, r.at), k: k.k, line: k.broke || r.why, why: r.why || WHY[k.k] || '' };
+    if (!r.ok) return { id: c.id, ok: false, at: r.at, path: cut(path, r.at), k: k.k, ...(r.word ? { word: String(r.word).slice(0, 60) } : {}), line: k.broke || r.why, why: r.why || WHY[k.k] || '' };
     hold = r.at || hold;
   }
   return { id: c.id, ok: true, at: hold, path, line: c.held || 'It went through.', why: '' };
