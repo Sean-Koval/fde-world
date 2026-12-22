@@ -181,6 +181,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await waitFor(x => x.sheet === 'Blueprint Works', 3000);
   check(await page.evaluate(() => !document.querySelector('#round [data-brief="juniper"]')?.disabled), 'with levels 1 to 3 done, level 4 is open');
   await press('#round [data-brief="juniper"]');
+  check(await page.evaluate(() => document.querySelector('#round .rd-sheet .pane').scrollTop === 0), 'a brief picked far down the menu opens at its top');
   for (const [part, slot] of [['queue', 'p0'], ['pii', 'p1']]) { await press(`#round [data-part="${part}"]`); await press(`#round [data-slot="${slot}"]`); }
   check(await page.evaluate(() => !document.querySelector('#round .wk-curve') && !window.__round.works.curved), 'no curveball yet with two parts down');
   await press('#round [data-part="guard"]'); await press('#round [data-slot="p2"]');
