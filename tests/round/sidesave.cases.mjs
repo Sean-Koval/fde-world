@@ -18,7 +18,7 @@ export async function run(assert) {
   const blank = snap();
   for (const k of SIDE_KEYS) { ok(SIDE_LABELS[k], `${k} has a name for the page`); ok(SAVE_KEYS.includes(k), `${k} is a cloud save key too`); }
   // every cloud save key is in the file one way or another, bar the drill and score card in progress
-  const own = ['pro', 'drills', 'settings', 'profile', 'round'], left = ['drill', 'roundsc'];
+  const own = ['pro', 'drills', 'settings', 'profile', 'round', 'parked'], left = ['drill', 'roundsc'];
   eq(SAVE_KEYS.filter(k => ![...own, ...left, ...SIDE_KEYS].includes(k)), [], 'a new cloud save key also needs a place in the save file');
 
   const empty = JSON.parse(exportText()); ok(empty.side && typeof empty.side === 'object', 'a new player still gets a side part');

@@ -21,6 +21,10 @@ export function upgradeRound(R, sc) {
   if (!R || !sc) return null;
   const base = newRound(sc, { mode: R.mode });
   const out = Object.assign(base, R, { v: 2 });
+  // a save that lost its shape somewhere: whatever isn't the kind of thing it should be starts fresh, the rest is kept
+  const kind = v => Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v;
+  for (const k of Object.keys(base)) if (kind(base[k]) !== 'null' && kind(out[k]) !== kind(base[k])) out[k] = base[k];
+  out.log = out.log.filter(l => l && typeof l === 'object'); out.probes = out.probes.filter(Boolean);
   if (out.scr === 'self') out.scr = 'selfgrade';
   if (!out.plan || !Array.isArray(out.plan.parts)) out.plan = base.plan;
   return out;

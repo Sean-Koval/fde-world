@@ -6,13 +6,13 @@ import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
-import { store, readDraft, clearDraft, saveDraft } from '../core/storage.js';
+import { store, readDraft, clearDraft, saveDraft, parked, parkDraft, takeUp, takeMended, unpark, openRounds, PARK_MAX } from '../core/storage.js';
 import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/settings.js';
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
-import { winBar, holdFocus, twoTap } from '../ui/ui.js';
+import { winBar, holdFocus, twoTap, glyph } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
@@ -98,6 +98,7 @@ export async function initRound({ root } = {}) {
   bus.emit('settings', { ...SET });
   C.applyLook();
   C.render();
+  { const m = takeMended(), bad = m.filter(x => !x.ok); if (m.length) setTimeout(() => C.toast(bad.length ? 'Part of your save was damaged. What could be read is loaded, and the rest is set aside.' : 'Part of your save was damaged, so the last good copy was loaded.'), 1600); }
   C.offerResume();
   offerGuide(C);
   connectAI(window).catch(() => {});
@@ -108,6 +109,8 @@ export async function initRound({ root } = {}) {
   if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, promotion }; } // for tests and pictures
   return C;
 }
+
+const stepName = scr => (STEPS.find(([, l]) => l.includes(scr)) || ['Under way'])[0];
 
 function makeController(root) {
   const C = {
@@ -124,7 +127,19 @@ function makeController(root) {
       const sc = kept && kept.id === R.sid && (R.srv || (base && base.pack === 'listing')) ? kept : base; if (!sc || sc.pack === 'listing') return null;
       return { R: upgradeRound(R, sc), sc };
     },
-    dropSaved() { clearTimeout(C.saveT); clearDraft(); C.recovery = null; C.saveError = null; },
+    // The round in hand is over (finished or given up). The latest one put aside, if any, comes back into its place.
+    dropSaved() { clearTimeout(C.saveT); const was = openRounds()[0]; clearDraft(); if (was && was.now) unpark(was.id); C.recovery = null; C.saveError = null; const next = parked()[0]; if (next) takeUp(next.id); _notify(); },
+    // Every engagement under way: { id, sid, company, scr, step, at, now }, the one in hand first.
+    engagements() { return openRounds().map(x => { const sc = getScenario(x.round.sid) || x.sc; return sc && { id: x.id, sid: x.round.sid, company: sc.company, scr: x.round.scr, step: stepName(x.round.scr), at: x.round.savedAt || x.round.started, guided: !!x.round.guided, now: !!x.now }; }).filter(Boolean); },
+    // Go back into one of them.
+    pickUp(id) {
+      if (C.R) { if (!C.save(true)) { C.saveProblem(() => C.pickUp(id)); return; } C.sc = null; C.R = null; }
+      const cur = openRounds()[0];
+      if (!(cur && cur.now && cur.id === id) && !takeUp(id)) { C.toast('That round could not be opened. Storage may be full.'); return; }
+      _notify(); C.resume();
+    },
+    // Give one up for good.
+    dropRound(id) { const cur = openRounds()[0]; if (cur && cur.now && cur.id === id) C.dropSaved(); else { unpark(id); _notify(); } },
     save(now, replace = false) {
       const R = C.R; if (!R) return false;
       clearTimeout(C.saveT); const at = spotOf(C); if (at) R.at = at;
@@ -133,12 +148,14 @@ function makeController(root) {
         const result = saveDraft(R, C.sc, replace);
         const error = result === 'ok' ? null : result;
         if (C.saveError !== error) { C.saveError = error; C.updateTop(); }
-        if (!error) C.recovery = null;
+        if (!error) { C.recovery = null; C.savedAt = Date.now(); C.markSaved(); }
         return !error;
       };
       if (now) return write();
-      C.saveT = setTimeout(write, 250);
+      C.markSaved(true); C.saveT = setTimeout(write, 250);
     },
+    // The tick by the clock: faint while something is being written, solid once it is on this device.
+    markSaved(busy) { const e = C.shell && $('#svd', C.shell); if (!e) return; e.classList.toggle('busy', !!busy); if (!busy && C.R && C.savedScr !== C.R.scr) { C.savedScr = C.R.scr; e.classList.remove('say'); void e.offsetWidth; e.classList.add('say'); } },
     saveProblem(then, reason = C.saveError) {
       const conflict = reason === 'conflict';
       C.ask({ title: conflict ? 'Two versions of this round' : 'Not saved yet', ic: 'save',
@@ -179,8 +196,10 @@ function makeController(root) {
       if (C.R && C.R.sid === sid) { C.open(); return; }
       const saved = C.savedRound();
       if (saved && saved.R.sid === sid) { C.resume(); return; }
+      const aside = parked().find(x => x.round.sid === sid && !x.round.guided) || parked().find(x => x.round.sid === sid);
+      if (aside) { C.pickUp(aside.id); return; }
       if (!isUnlocked(sc)) { C.openLocked(sc); return; }
-      if (saved && saved.R.sid !== sid) { C.askSwitch(saved, sc); return; }
+      if (openRounds().length >= PARK_MAX) { C.askSwitch(saved, sc); return; }
       C.startRound(sid);
     },
     startRound(sid, practice, guided) {
@@ -191,13 +210,16 @@ function makeController(root) {
       C.beginRound(sc0, practice, guided, null);
     },
     beginRound(sc, practice, guided, srv) {
+      const had = readDraft(), was = had && getScenario(had.sid);
+      if (!parkDraft()) { C.toast("Storage is full, so a new round can't be saved. Finish or drop one first."); if (!C.R) { C.sc = null; C.render(); } return; }
+      if (was && was.id !== sc.id) setTimeout(() => { if (C.R && C.sc && C.sc.id === sc.id) C.toast(`${was.company} is on hold, just as you left it.`); }, 900);
       C.sc = sc; C.locked = null; C.switching = null;
       C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
       if (guided) C.R.guided = true;
       if (srv) { C.R.srv = srv; if (typeof srv.budget === 'number') C.R.budget = C.R.max = srv.budget; }
       C.newNotes = 0; C.typeNext = null; C.judging = false;
       PRO.seen = true;
-      C.save(true); sfx('door');
+      C.save(true); _notify(); sfx('door');
       C.open();
     },
     // A round that needs the team server: a server round (it keeps the fact sheet), or, on a page built without
@@ -226,8 +248,11 @@ function makeController(root) {
     resume() {
       const s = C.savedRound(); if (!s) return;
       C.sc = s.sc; C.R = s.R; C.locked = null; C.switching = null; C.newNotes = 0; C.judging = false;
-      C.back = new Set(C.R.log.filter(l => l.q).map(l => l.to)); if (!(C.R.draft || '').trim()) C.R.with = null; // you walk back in on your feet, unless you had a question half written
+      // the clock of a timed redraft stops while you're away, like every other clock
+      if (C.R.d2 && C.R.d2.open && C.R.d2.at && C.R.savedAt) C.R.d2.at += Math.max(0, Date.now() - Math.max(C.R.savedAt, C.R.d2.at));
+      C.savedScr = null; C.back = new Set(C.R.log.filter(l => l.q).map(l => l.to)); if (!(C.R.draft || '').trim()) C.R.with = null; // you walk back in on your feet, unless you had a question half written
       C.open();
+      if (!C.R) return; // it couldn't be drawn, and unreadable() has said so
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
       C.toast(`Resumed ${C.sc.company}`);
     },
@@ -242,8 +267,18 @@ function makeController(root) {
         teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' }, at: C.R && C.R.at ? { ...C.R.at } : null,
       });
       C.busy = C.execBusy = C.samBusy = C.execBeat = false;
-      C.lastScr = null; C.lastTick = Date.now();
-      C.render(); C.emitPhase();
+      C.lastScr = null; C.lastTick = Date.now(); C.savedScr = null;
+      try { C.render(); C.emitPhase(); } catch (e) { console.warn('round', e); C.unreadable(); }
+    },
+    // A saved round that can't be drawn: say so, keep it out of the way, never lose it silently.
+    unreadable() {
+      const r = C.R, co = C.sc ? C.sc.company : 'This company', id = r && openRounds()[0]?.id; C.R = null;
+      const ov = `<div class="frame" role="dialog" aria-modal="true" aria-label="This round can't be opened" style="max-width:440px"><h2>This round can't be opened</h2>
+        <p>What was saved for ${esc(co)} is damaged. Your career, drills and other rounds are fine. You can take a copy of the text, then start ${esc(co)} again.</p>
+        <div class="row"><button class="btn" id="urGo">Leave it and carry on</button><button class="btn ghost" id="urCopy">Copy the text</button></div></div>`;
+      try { store.set('broken.round', r); } catch (e) { /* ignore */ }
+      if (id) C.dropRound(id); C.exitOffice(C.sc && C.sc.id);
+      C.overlay(ov, o => { $('#urGo', o).onclick = () => C.closeOverlay(); $('#urCopy', o).onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(r)); C.toast('Copied'); } catch (e) { C.toast('Copying is blocked here.'); } }; $('#urGo', o).focus(); }, true);
     },
     openLocked(sc) {
       C.sc = sc; C.R = null; C.locked = sc; C.switching = null;
@@ -255,15 +290,16 @@ function makeController(root) {
       bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
       C.switching = saved; C.drawSwitch();
     },
+    // Only when as many engagements are open as fit: go back to one, or let one go to make room.
     drawSwitch() {
-      const saved = C.switching, sc = C.sc;
+      const sc = C.sc, l = C.engagements();
       C.ensureShell(); C.updateTop();
-      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception at ${esc(sc.company)}</div><h1>You have a round open at ${esc(saved.sc.company)}</h1>
-        <p>One engagement at a time. Go back to that one, or start here and drop it.</p>
-        <p class="mute">A dropped round doesn't count in your history.</p></div></div>`;
-      let armed = false;
-      C.dock([{ label: `Back to ${saved.sc.company}`, fn: () => C.resume() },
-        { label: `Start ${sc.company}`, ghost: true, fn: b => { if (!armed) { armed = true; b.textContent = 'Tap again to drop the other round'; return; } C.dropSaved(); C.startRound(sc.id); } }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
+      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception</div><h1>${esc(sc.company)}</h1>
+        <p>You have ${l.length} engagements open, and that's as many as you can carry. Finish one, or let one go to start here.</p>
+        <div class="open-list">${l.map(x => `<div class="open-row"><span><b>${esc(x.company)}</b><small>${esc(x.step)}</small></span><button class="btn sm" data-go="${esc(x.id)}">Go back in</button><button class="btn ghost sm" data-drop="${esc(x.id)}">Let it go</button></div>`).join('')}</div></div></div>`;
+      $$('[data-go]', C.main).forEach(b => b.onclick = () => C.pickUp(b.dataset.go));
+      $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Tap again to drop it'; b.classList.add('danger'); return; } C.dropRound(b.dataset.drop); if (openRounds().length >= PARK_MAX) C.drawSwitch(); else C.startRound(sc.id); }; });
+      C.dock([{ label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
       C.closeSheet(); C.closeOverlay(); C.switching = null;
@@ -282,12 +318,12 @@ function makeController(root) {
     },
     leaveAsk() {
       if (!C.R) { C.exitOffice(); return; }
-      C.ask({ title: 'Leave the round?', ic: 'exit', body: `<p>${esc(C.sc.company)} will be here when you get back. Walk in any time to pick up where you left off.</p>`,
-        foot: `<button type="button" class="ui-btn go" id="lvSave">Save and leave</button><button type="button" class="ui-btn" id="lvStay">Stay</button><button type="button" class="ui-btn flat sm" id="lvDrop">Abandon the round</button>` }, ov => {
+      C.ask({ title: 'Step out for now?', ic: 'exit', body: `<p>${esc(C.sc.company)} stays as you leave it and the clocks stop. Visit another company if you like, and walk back in when you're ready.</p>`,
+        foot: `<button type="button" class="ui-btn go" id="lvSave">Step out</button><button type="button" class="ui-btn" id="lvStay">Stay</button><button type="button" class="ui-btn flat sm" id="lvDrop">Drop this engagement</button>` }, ov => {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
-        const leave = () => { C.exitOffice(); C.toast('Round saved'); };
+        const co = C.sc.company, leave = () => { C.exitOffice(); C.toast(`Saved. ${co} will be as you left it.`); };
         $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
-        twoTap($('#lvDrop', ov), 'Tap again: this round is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
+        twoTap($('#lvDrop', ov), 'Tap again: this work is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
         $('#lvSave', ov).focus();
       }, true);
     },
@@ -329,11 +365,14 @@ function makeController(root) {
     },
     offerResume() {
       if (C.R || SET.look === 'calm') return;
-      const s = C.savedRound(); if (!s) return;
+      const l = C.engagements(); if (!l.length) return;
       const pill = document.createElement('div'); pill.className = 'rd rd-float';
-      pill.innerHTML = offerCard({ ic: 'brief', title: `Round in progress at ${esc(s.sc.company)}`, text: 'Pick up where you left off.', yes: 'Resume' });
+      pill.innerHTML = l.length === 1
+        ? offerCard({ ic: 'brief', title: `Round in progress at ${esc(l[0].company)}`, text: 'Pick up where you left off.', yes: 'Resume' })
+        : offerCard({ ic: 'brief', title: `${l.length} rounds in progress`, text: 'Pick one up where you left off.', yes: 'x', cls: 'many' }).replace(/<button[^>]*data-a="go">x<\/button>/, l.slice(0, 3).map((x, i) => `<button type="button" class="btn sm${i ? ' ghost' : ''}" data-id="${esc(x.id)}">${esc(x.company.split(' ')[0])}</button>`).join(''));
       C.root.appendChild(pill);
-      $('[data-a="go"]', pill).onclick = () => { pill.remove(); C.resume(); };
+      $$('[data-id]', pill).forEach(b => b.onclick = () => { pill.remove(); C.pickUp(b.dataset.id); });
+      { const g = $('[data-a="go"]', pill); if (g) g.onclick = () => { pill.remove(); C.resume(); }; }
       $('[data-a="x"]', pill).onclick = () => { pill.remove(); C.render(); };
       setTimeout(() => { if (pill.isConnected) { pill.remove(); if (!C.R && SET.look !== 'calm' && !C.sheet) C.render(); } }, 12000);
     },
@@ -411,7 +450,7 @@ function makeController(root) {
       bar.innerHTML = `<span class="co">${sc ? esc(sc.company) : 'Forward Deployed'}</span>
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
-        ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : ''}
+        ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : C.R ? `<span class="svd" id="svd" role="img" aria-label="Saved on this device" data-tip="Saved on this device after every step">${glyph('check')}<b>Saved</b></span>` : ''}
         ${canRoam(C) && !C.roaming ? '<button class="ib txt" id="tRoam">Walk around</button>' : ''}${C.R && C.R.scr !== 'judging' ? '<button class="ib txt" id="tOut">Step out</button>' : ''}
         <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
         <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
@@ -450,7 +489,7 @@ function makeController(root) {
       C.tickTop();
       if (R.scr === 'plan' && !R.curve && curveOn(C.sc, SET) && (R.act - R.phase0) > 5 * 60000) S.fireCurve(C);
       if (R.scr === 'design' && !R.curve2 && curve2On(C.sc, SET) && (R.act - R.phase0) > 4 * 60000) S.fireCurve2(C);
-      if (((R.act / 1000) | 0) % 5 === 0) C.save();
+      if (visible && ((R.act / 1000) | 0) % 5 === 0) C.save(); // a tab in the background never writes over the one you're using
     },
 
     /* ---------- people ---------- */
