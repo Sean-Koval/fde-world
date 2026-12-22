@@ -1,0 +1,111 @@
+# room: reception with the intake desk; the associates' room (six desks, two screens each, a clause whiteboard);
+# room: Elena's office with the playbook shelf; a print room; a small kitchen; a project room with a table
+looks:
+  - id: arrivals
+    at: intake_chart
+    kind: chart
+    title: How they arrive
+    source: Chart taped up behind the intake desk
+    says: fact
+    about: F3
+    data: { type: bars, labels: ["Word, their paper", "Scanned PDF", "PDF with real text"], values: [80, 15, 5], unit: "%", foot: "Noor's count, last quarter. Photos of a page count as scans." }
+    note: The intake desk counts 80% of NDAs arriving as Word files on the other side's paper, 15% as scans and 5% as PDFs with selectable text.
+  - id: clause_board
+    at: clause_whiteboard
+    kind: board
+    title: What are we arguing about?
+    source: Whiteboard in the associates' room
+    says: fact
+    about: F5
+    data:
+      lines: ["Residuals  31%", "Non-solicit  22%", "Governing law  17%", "All the other clauses together  30%", "People who miss the word 'hereinafter'  0"]
+    remark: Three clauses are doing most of the work.
+    note: The associates' tally puts residuals, non-solicitation and governing law at 70% of the back-and-forth.
+  - id: one_nda
+    at: imani
+    kind: shadow
+    title: Sit in on one NDA
+    source: Beside Imani Brandt in the associates' room
+    says: fact
+    about: F6
+    data:
+      steps:
+        - { t: "6:05", do: "Imani opens an NDA in Word and starts reading from the top, typing changes as she goes.", say: "I say the clause out loud. Quietly. Sorry in advance." }
+        - { t: "6:30", do: "The markup is done. She opens her email and searches for the client's name.", say: "Now I find out what I should have written." }
+        - { t: "6:42", do: "Third search. She finds a partner's message from the fall, copies one sentence into the draft and sends it up.", say: "There might be a newer one. There's no way to know." }
+        - { t: "7:20", do: "It comes back with one line in the margin. There was a newer one.", say: "Yep." }
+        - { t: "7:28", do: "She fixes it and sends it again.", say: "Forty-five minutes. That's a good one." }
+    note: Imani spent about 25 minutes on the markup, 12 searching email for the partner's preference and 8 fixing the draft when it came back.
+  - id: returned
+    at: print_room_tray
+    kind: pile
+    title: Drafts back from partners
+    source: Tray in the print room
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Mutual NDA, draft 1", lines: ["Clause 7 circled twice", "In pencil: Correct per the playbook. Not for this client."], stamp: REDO }
+        - { head: "One-way NDA, draft 1", lines: ["Governing law crossed out", "In pencil: We talked about this. See my email."], stamp: REDO }
+        - { head: "Mutual NDA, draft 3", lines: ["In pencil: Good.", "In a different pencil: Which email?"], stamp: REDO }
+    remark: The last note is from an associate, and nobody has answered it.
+    note: Partners return drafts that follow the playbook, with notes pointing to emails.
+  - id: intake_form
+    at: intake_binder
+    kind: binder
+    title: Matter opening form
+    source: Binder on the intake desk
+    says: clue
+    about: F2
+    data:
+      pages:
+        - { title: "Box 11", text: "May the firm use AI services on this client's documents? Yes or no. Attach the letter if there is one." }
+        - { title: "Sticky note on box 11", text: "Client says yes. Yes to what, she asks? I said I'd find out. N." }
+    note: The intake form has a yes-or-no box about AI services, and a client has asked what the yes would cover.
+  - id: it_ticket
+    at: elena_noticeboard
+    kind: notice
+    title: A closed ticket
+    source: Printout on Elena's noticeboard
+    says: clue
+    about: T1
+    data:
+      head: "Why did the test account email us a blank document?"
+      text: "Raised by a client's in-house lawyer. Reply: the account was only meant to be saving things. Closed, working as designed."
+    remark: She has underlined "as designed".
+    note: A test account that was meant to save files in the document system emailed a blank document to a client.
+  - id: exit_notes
+    at: old_tool_folder
+    kind: pile
+    title: Why I stopped using it
+    source: Folder of feedback on the 2024 product, in Elena's office
+    says: counter
+    about: F1
+    against: { who: elena, id: R2 }
+    data:
+      cards:
+        - { head: "Associate, second year", lines: ["Training was fine. It gave me the standard clause. This partner hates the standard clause."] }
+        - { head: "Associate, fourth year", lines: ["Knew the playbook perfectly. Didn't know who the client was."] }
+        - { head: "Senior associate", lines: ["Used it eleven times. Rewrote it eleven times.", "Sandwiches at the training were good. T.W."] }
+    note: Associates dropped the 2024 product because it only knew the standard positions, and none of them blamed the training.
+  - id: first_nda
+    at: kitchen_frame
+    kind: notice
+    title: A framed napkin
+    source: Wall of the kitchen
+    says: color
+    data: { head: "I won't tell if you won't.", text: "Two signatures and a gravy stain. The plate below it says: the firm's first non-disclosure agreement. Enforceability untested." }
+staff:
+  - { id: imani, name: Imani Brandt, role: Junior associate, look: one_nda, lines: ["You can sit. Don't read the margin notes aloud, they're from a partner.", "Theo sent me his folder on my first day. It's the most useful thing anyone's given me here."] }
+  - { id: noor, name: Noor Haddad, role: Intake coordinator, lines: ["I ask every client the same eleven questions. Eleven is the one they call me back about.", "Some of them send pages of rules about their own documents. Elena reads those. I file them.", "If it arrives as a photo I count it as a scan. I've got standards."] }
+  - { id: gwen, name: Gwen Tarrant, role: Paralegal, lines: ["I check page counts. People laugh until there's one too many.", "Ask Elena about the spring one. She tells it better."] }
+  - { id: rafe, name: Rafe Lindholm, role: Associate, lines: ["I've used the playbook for years. I've also used Theo's folder for years. Guess which one's open.", "I learned this by typing it. I do wonder how the next lot will."] }
+back:
+  elena: Do sit down. I hope you've come to disagree with me about something.
+  theo: Hey, it went out at four-oh-six. Nobody died. What do you need?
+overheard:
+  - "Is 'forever' a term? Can a term be forever?"
+  - "He says it's their standard form. It says 'draft 9' on it."
+  - "Search 'residuals' and his first name. No, his other first name."
+  - "Quick one, she says. It has schedules."
+  - "Whose jurisdiction is Guernsey?"
