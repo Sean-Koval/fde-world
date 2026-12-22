@@ -1,11 +1,9 @@
-# room: the war room (long table, reviewers' desks, a countdown on the wall); Pete's cage beside the server room;
-# room: Daniel's office, full of boxes from the last case; Helen's corner office; a visitors' room for Laura; a small kitchen
 looks:
   - id: long_ones
-    at: pete_screen
+    at: dash
     kind: screen
-    title: Longest threads, by pages
-    source: Second monitor in Pete's cage
+    title: Pete's second monitor
+    source: Second monitor on Pete's desk, beside the servers
     says: fact
     about: F7
     data:
@@ -19,43 +17,43 @@ looks:
     remark: The one about lunch has a lawyer in it from page 290.
     note: About 1,900 threads are very long, up to 600 pages. On the last case the vendor's tool read only the first 50 pages and didn't say so.
   - id: quote
-    at: visitors_table
+    at: invoice
     kind: notice
-    title: The vendor's quote
-    source: Paperwork Laura has laid out in the visitors' room
+    title: A page with green ink on it
+    source: Paperwork on Laura's desk in the client room
     says: fact
     about: F5
     data: { head: "Linear review, one reviewer per unique document: $1.9M", text: "Underlined in green ink: 'every'. Beside it, same ink: Cap is $1.2M. Who reads the lunch menus? L.K." }
     note: The vendor quoted $1.9M for a person to read every unique document. The client's cap is $1.2M.
   - id: order
-    at: helen_wall
+    at: order
     kind: notice
-    title: A court order in a frame
-    source: Wall of Helen's office
+    title: The page under the desk glass
+    source: Under the glass top of Helen's desk
     says: fact
     about: F3
     data: { head: "Clawback order", text: "Producing a privileged document by mistake does not waive privilege. Sticky note on the glass: Corvane's 2019 design reviews, two of us look at every page anyway. The client has other cases." }
     note: A clawback order means a mistake doesn't waive privilege, but the client's 2019 design reviews would still do harm in its other cases.
   - id: eleven
-    at: printer_tray
+    at: scanner
     kind: pile
-    title: Printouts nobody collected
-    source: Tray of the war room printer
+    title: Paper waiting for the scanner
+    source: Beside the scanner in the server room, out of the custodians' desk drawers
     says: clue
     about: F1
     data:
       cards:
-        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 4", "Doc 0118822"] }
-        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 9", "Doc 0240917"] }
-        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 23", "Doc 1377405"] }
-        - { head: "Re: Reminder: fire drill Thursday", lines: ["Custodian 23", "Doc 1377406", "Text of message: ok"] }
-    remark: That's one fire drill, collected four times.
-    note: The same email turns up in the collection once for each person who received it.
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 4, top drawer", "Printed and kept"] }
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 9, second drawer", "Printed and kept"] }
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 23, top drawer", "Printed and kept"] }
+        - { head: "Re: Reminder: fire drill Thursday", lines: ["Custodian 23, top drawer", "Whole message: ok"] }
+    remark: That's one fire drill, and it's going in four times.
+    note: The same email turns up in the collection again for each person who kept a copy.
   - id: challenged
-    at: daniel_boxes
+    at: logs
     kind: pile
     title: Entries that came back
-    source: Open box in Daniel's office
+    source: File trolley near Daniel's desk, at the front of the ballroom
     says: clue
     about: F2
     data:
@@ -66,10 +64,10 @@ looks:
         - { head: "Yellow note", lines: ["All of these again by Sunday, please. I'm so sorry. D."] }
     note: On the last case the other side challenged log entries that all gave the same description.
   - id: one_entry
-    at: tessa
+    at: staff1
     kind: shadow
-    title: Sit in on one log entry
-    source: Beside Tessa Wren in the war room
+    title: Beside Tessa for ten minutes
+    source: Beside Tessa Wren on the review floor
     says: clue
     about: F2
     data:
@@ -80,39 +78,43 @@ looks:
         - { t: "4:21", do: "She writes one sentence, reads it back, deletes half of it and saves.", say: "Next." }
     note: Tessa spent eight minutes copying details from an email into the log by hand, and two on the sentence that gives the reason.
   - id: nightly
-    at: cage_door
+    at: rack
     kind: notice
-    title: Sign on the cage door
-    source: Door of the server room
+    title: Sign on the server rack
+    source: Taped to the middle server rack
     says: clue
     about: T1
     data: { head: "IF IT'S TAGGED, IT'S PACKED", text: "The build runs at night whether or not you meant it. Do not put a real tag on a real document to see if it works. Kyle. Added below in red: AND CHECK WHICH FIELDS ARE TICKED. Pete." }
     note: A sign warns people not to test with real tags, because the nightly build acts on them. Pete has added a reminder to check which fields go out.
   - id: hours
-    at: war_room_chart
+    at: hours
     kind: chart
-    title: Attorney hours on the last case
-    source: Chart pinned up by the war room door
+    title: An exhibit with a coffin on it
+    source: Attorney hours on the last case, on an easel in the war room
     says: counter
     about: M1
     against: { who: helen, id: M1 }
-    data: { type: bars, labels: ["Sorting for relevance", "Deciding privilege", "Writing the log", "Final checks"], values: [23, 18, 51, 8], mark: [2], unit: "%", foot: "Somebody has drawn a small coffin on the third bar." }
+    data: { type: bars, labels: ["Sorting for relevance", "Deciding privilege", "Final checks", "Writing the log"], values: [23, 18, 8, 51], mark: [3], unit: "%", foot: "Somebody has drawn a small coffin on the last bar." }
     remark: The bar for deciding privilege is one of the short ones.
     note: On the last case about half of the attorney hours went on writing the log, and 18% on deciding what was privileged.
   - id: countdown
-    at: war_room_wall
+    at: dates
     kind: board
     title: The countdown
-    source: Whiteboard in the war room
+    source: Notes written round the war room calendar
     says: color
     data:
       lines: ["Weeks to go  10", "Weeks Helen asked for  11", "Meals eaten at a desk  |||| |||| |||| |||", "Plants alive  1", "Plants alive that are plastic  1"]
+    note: The war room calendar counts down to a deadline a week sooner than Helen wanted.
 staff:
-  - { id: tessa, name: Tessa Wren, role: Contract attorney, look: one_entry, lines: ["Sit, but don't talk to me until I've done the Hendersons.", "I did the last one too. I told my sister I'd found a job in the theater."] }
-  - { id: kyle, name: Kyle Brandvold, role: Platform analyst, lines: ["It was one time. And it was a menu.", "Pete can tell you exactly what a tool's allowed to touch. He'll enjoy it."] }
-  - { id: mina, name: Mina Achterberg, role: Associate, lines: ["The lawyers' names are easy. It's the emails where nobody's a lawyer that get you.", "Daniel answers messages at three in the morning. I know because I send them."] }
-  - { id: osric, name: Osric Fenn, role: Contract attorney, lines: ["I've read this fire drill email before. I think I've read it all week.", "Ask me about parking. I know everything about Corvane's parking."] }
-  - { id: joan, name: Joan Vickery, role: Helen's assistant, lines: ["She has six minutes. She always has six minutes.", "If you're giving her a date, put it first."] }
+  - { id: staff1, name: Tessa Wren, role: Contract attorney, look: one_entry, lines: ["Sit, but don't talk to me until I've done the Hendersons.", "I did the last one too. I told my sister I'd found a job in the theater."] }
+  - { id: staff2, name: Fenella Strand, role: Contract attorney, lines: ["They held dances in here. Now we sit in rows and nobody's asked me once.", "If you hear me sigh, that's a long one with attachments."] }
+  - { id: staff3, name: Ignatius Bloom, role: Contract attorney, lines: ["I've got a system. Coffee, twenty emails, look at the curtain. Coffee.", "There's a man at Corvane who signs off 'warmly' when he's furious."] }
+  - { id: staff4, name: Yevgenia Tull, role: Contract attorney, lines: ["Sorry, I'm on a count. Come back when I look up."] }
+  - { id: staff5, name: Osric Fenn, role: Contract attorney, lines: ["I've read this fire drill email before. I think I've read it all week.", "Ask me about parking. I know everything about Corvane's parking."] }
+  - { id: staff6, name: Mina Achterberg, role: Associate, lines: ["The lawyers' names are easy. It's the emails where nobody's a lawyer that get you.", "Daniel answers messages at three in the morning. I know because I send them."] }
+  - { id: staff7, name: Joan Vickery, role: "Front desk, and Helen's assistant", lines: ["She has six minutes. She always has six minutes.", "If you're giving her a date, put it first."] }
+  - { id: staff8, name: Kyle Brandvold, role: Platform analyst, lines: ["It was one time. And it was a menu.", "Pete can tell you exactly what a tool's allowed to touch. He'll enjoy it."] }
 back:
   helen: You're back. What did you find?
   pete: Hey. Nothing's on fire. That's new. What do you want counted?

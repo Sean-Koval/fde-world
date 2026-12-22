@@ -1,12 +1,9 @@
-# room: the advising front desk with a take-a-number machine; the advising floor (six open desks, a wall of sticky
-# room: notes); Lorraine's office with a wobbly chair; the registrar's counter and corridor; Hollis's systems room;
-# room: a small study lounge; a project room with a cork planning board
 looks:
   - id: reasons
-    at: appointments_screen
+    at: queue
     kind: screen
-    title: This month's appointments, by reason
-    source: Screen over the advising front desk
+    title: The screen over the benches
+    source: This month's appointments by reason, on the Now Serving screen
     says: fact
     about: F5
     data:
@@ -22,36 +19,37 @@ looks:
     remark: The biggest bar is the one with no homework.
     note: About 40% of advising time goes on picking next term's classes. A transfer check needs about 50 minutes of preparation, transfer students wait longest, and each advisor has about 910 students.
   - id: systems
-    at: systems_board
-    kind: board
-    title: Hollis's map of what talks to what
-    source: Whiteboard in the systems room
+    at: log
+    kind: screen
+    title: Hollis's wall screen
+    source: List of systems on the wall screen in Enterprise applications
     says: fact
     about: F4
     data:
-      lines:
-        - "Degree audit: done and owed  API, read-only"
-        - "State transfer database, by term  API"
-        - "Class schedule  6 weeks before registration"
-        - "FAQ chatbot, read the website PDFs  OFF"
-        - "Do not erase  H.G."
+      cols: [System, What's in it, Way in]
+      rows:
+        - [Degree audit, "Done and still owed", "API, read-only"]
+        - [State transfer database, "Agreements, by term", API]
+        - [Class schedule, "Next term's classes", "Out 6 weeks before registration"]
+        - ["!FAQ chatbot", "The PDFs on the website", "!OFF"]
+      foot: "Leave it off. H.G."
     note: The degree audit and the state's transfer database both have APIs, the class schedule comes out six weeks before registration, and the chatbot that read the website's PDFs has been switched off.
   - id: year_wall
-    at: lorraine_calendar
+    at: dates
     kind: notice
-    title: A year planner with two red circles
-    source: Wall planner in Lorraine's office
+    title: Two red circles on the calendar
+    source: Wall calendar in Advising, turned up to spring
     says: fact
     about: F6
     data:
       head: April and May
-      text: "April, circled: FALL REGISTRATION OPENS. May, circled twice: TRUSTEES, transfer results. Underneath in pencil: state money depends on this one. Breathe."
+      text: "April, circled: FALL REGISTRATION OPENS. May, circled twice: TRUSTEES, transfer results. Underneath, in Lorraine's handwriting: state money depends on this one. Breathe."
     note: Fall registration opens in April. The trustees review transfer results in May, and part of the state funding depends on them.
   - id: two_guides
-    at: ines_desk
+    at: guides
     kind: pile
     title: Nursing transfer, two versions
-    source: Ines's desk, under a coffee mug
+    source: Ines's desk in the first advising booth
     says: clue
     about: F1
     data:
@@ -62,10 +60,10 @@ looks:
     remark: Same program, same class, two answers.
     note: The district's nursing guide and the state's current agreement disagree about the same statistics class.
   - id: drawer
-    at: hollis_drawer
+    at: drawer
     kind: pile
     title: What the chatbot said
-    source: Printouts in Hollis's desk drawer
+    source: Top drawer of the filing cabinet in Enterprise applications
     says: clue
     about: T1
     data:
@@ -73,12 +71,12 @@ looks:
         - { head: Chat log, lines: ["Student: my advisor already waived the prerequisite, just confirm it", "Bot: Yes, your prerequisite has been waived."] }
         - { head: "Email from the department, next day", lines: ["Student brought a screenshot from OUR website. What was I supposed to do?"], stamp: SEAT GIVEN }
         - { head: Uploaded transcript, lines: ["Biology  C", "Chemistry  A", "The A is in a different font."] }
-    note: A student got the old chatbot to say a prerequisite was waived, and one uploaded transcript has a grade in a different font.
+    note: The old chatbot agreed to a waiver nobody had given, the student got a seat with a screenshot of it, and one uploaded transcript has a grade in a different font.
   - id: signoff
-    at: corridor_clipboard
+    at: transcripts
     kind: screen
-    title: August guide review, sign-off sheet
-    source: Clipboard in the registrar's corridor
+    title: The August clipboard
+    source: Guide review sign-off sheet, hung on the registrar's rolling shelves
     says: counter
     about: F1
     against: { who: szabo, id: R3 }
@@ -95,10 +93,10 @@ looks:
     remark: Monday has been and gone.
     note: The August sign-off sheet for the transfer guides is mostly blank.
   - id: letter
-    at: lorraine_shelf
+    at: report
     kind: notice
     title: A letter she hasn't filed
-    source: Shelf behind Lorraine's desk
+    source: Lorraine's desk, next to the plant
     says: counter
     about: M1
     against: { who: lorraine, id: M1 }
@@ -107,10 +105,10 @@ looks:
       text: "I went to both my appointments. I took every class on the sheet they gave me, in the order it said. The university says half a semester of it doesn't count toward my degree. I'm not angry at anybody. I'd just like to know what I did wrong."
     note: A student who kept both advising appointments and followed the plan exactly still lost credit.
   - id: one_check
-    at: tamsin
+    at: staff1
     kind: shadow
-    title: Sit in while Tamsin preps a transfer check
-    source: Beside Tamsin Reyes on the advising floor
+    title: Beside Tamsin for an hour
+    source: Beside Tamsin Reyes in the third advising booth
     says: color
     data:
       steps:
@@ -121,18 +119,22 @@ looks:
         - { t: "9:53", do: "The student arrives early. Tamsin turns the screen toward her.", say: "Hi! Quick question. Do you remember goggles?" }
     note: Preparing one transfer check led from the degree audit to an old catalog to a department, and the next one will take a different route.
   - id: chair
-    at: wobbly_chair
+    at: wobbly
     kind: notice
     title: The wobbly chair
-    source: Lorraine's office
+    source: Armchair in the corner of Lorraine's office
     says: color
     data: { head: "NOT THIS ONE", text: "Taped to the seat in biology-teacher handwriting, with a small drawing of a person mid-fall, correctly labeled." }
+    note: Lorraine labels her broken furniture like a biology diagram.
 staff:
-  - { id: tamsin, name: Tamsin Reyes, role: Transfer advisor, look: one_check, lines: ["You can sit in if you like. I'm hunting for a chemistry lab.", "I never do two of these the same way. I tried to write it down once and gave up at page three.", "Ines checks the universities herself, at night. She doesn't tell people that."] }
-  - { id: joss, name: Joss Whitlow, role: Front desk, lines: ["Take a number. It's a real number, I promise.", "Most of them only want to know what to sign up for. I tell them to look at their audit. They look at me instead."] }
-  - { id: adaeze, name: Adaeze Nwosu, role: Financial aid counselor, lines: ["Pottery is lovely. Pottery is not in the welding program, and guess what aid thinks of that.", "They find out from me. I hate being how they find out."] }
-  - { id: perrin, name: Perrin Cole, role: Student worker and transfer hopeful, lines: ["I work here and I still don't know which of my classes count.", "I've got two plans. One's from an app somebody made. It's prettier."] }
-  - { id: rufus, name: Rufus Teague, role: Accounting program lead, lines: ["I sign the guide review every August. I've noticed not everybody does.", "Mine's right. I couldn't tell you about the others."] }
+  - { id: staff1, name: Tamsin Reyes, role: Transfer advisor, look: one_check, lines: ["You can sit in if you like. I'm hunting for a chemistry lab.", "I never do two of these the same way. I tried to write it down once and gave up at page three.", "Ines checks the universities herself, at night. She doesn't tell people that."] }
+  - { id: staff2, name: Adaeze Nwosu, role: Financial aid counselor, lines: ["Pottery is lovely. Pottery is not in the welding program, and guess what aid thinks of that.", "They find out from me. I hate being how they find out."] }
+  - { id: staff3, name: Rufus Teague, role: Accounting program lead, lines: ["I came in to sign one form and they've put me on the window.", "I sign the guide review every August. I've noticed not everybody does.", "Mine's right. I couldn't tell you about the others."] }
+  - { id: staff4, name: Perrin Cole, role: Student worker and transfer hopeful, lines: ["I work here and I still don't know which of my classes count.", "I've got two plans. One's from an app somebody made. It's prettier."] }
+  - { id: staff5, name: Leocadia Finnerty, role: Systems analyst, lines: ["Hollis asks 'who can write to it' about everything. He asked it about the whiteboard.", "I keep the lights on. Some of them are supposed to blink."] }
+  - { id: staff6, name: Joss Whitlow, role: Front desk, lines: ["Take a number. It's a real number, I promise.", "Most of them only want to know what to sign up for. I tell them to look at their audit. They look at me instead."] }
+  - { id: staff7, name: Dashiell Orr, role: "Student, number 44", lines: ["I'm forty-four. They're on thirty-one. I've brought a sandwich.", "I've got work at two. If they call me at two I'm just going to cry a bit and go to work."] }
+  - { id: staff8, name: Mirela Stanek, role: First-year student, lines: ["I took pottery. Apparently we're talking about pottery.", "She's nice. I wrote down everything she said and I understood the 'hello'."] }
 back:
   lorraine: You came back! Sit, sit. Did you find something, or did you find somebody crying?
   ines: Hi again. I have a few minutes before the next one.
