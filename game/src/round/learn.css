@@ -3,14 +3,14 @@
 .rd .lc .lc-title { margin: 2px 0 4px; font-size: 18px; }
 .rd .lc-card { background: #2c2d47; border: 2px solid #ffffff22; padding: 10px 12px; margin: 8px 0; }
 .rd .lc-card.lc-guide { border-color: #8fd694; }
-.rd .lc-tag { font-family: var(--pixel); font-size: 10px; letter-spacing: .5px; color: #8fd694; text-transform: uppercase; }
+.rd .lc-tag { font-family: var(--pixel); font-size: 12px; letter-spacing: .5px; color: #8fd694; text-transform: uppercase; }
 .rd .lc-h { display: block; margin: 4px 0; }
 .rd .lc-list { display: grid; gap: 6px; }
 .rd .lc-item { appearance: none; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; text-align: left;
   background: #2c2d47; color: var(--ink, #f4f1e8); border: 2px solid #ffffff22; padding: 8px 10px; cursor: pointer; font: inherit; min-height: 48px; }
 .rd .lc-item:hover, .rd .lc-item:focus-visible { border-color: #8fd694; }
 .rd .lc-n { font-family: var(--pixel); font-size: 12px; color: var(--gold); text-align: center; }
-.rd .lc-st { font-size: 11px; color: var(--ink-dim, #b9b5c8); white-space: nowrap; }
+.rd .lc-st { font-size: 12px; color: var(--ink-dim, #b9b5c8); white-space: nowrap; }
 .rd .lc-st.rd { color: var(--gold); }
 .rd .lc-st.ok { color: #8fd694; }
 .rd .lc-tips { margin: 6px 0; padding-left: 20px; }

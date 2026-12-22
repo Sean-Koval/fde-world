@@ -1,9 +1,10 @@
 // UI screenshot tour (a design aid, not a test): every round stage, the sheets and the game menu, at desktop and phone size.
-//   node tools/ui-shots.mjs [--no-build] [--out=dir] [--sizes=desk,phone,tablet]
+//   node tools/ui-shots.mjs [--no-build] [--audit: also print faint, tiny, cut or unnamed things on each screen] [--out=dir] [--sizes=desk,phone,tablet]
 // Writes PNGs named <size>-<nn>-<stage>.png to tests/out/ui (or --out). Plays Larchmont (or --id=scenario) scripted with the
 // card's sample fills, so the screens hold real text.
 import puppeteer from 'puppeteer';
 import { lockProblem, stampCards, passEvals, sendNote, meet } from '../tests/round/steps-ui.mjs';
+import { look } from '../tests/round/look.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -26,6 +27,7 @@ const SIZES = {
   tablet: { width: 1024, height: 768, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   wide: { width: 1920, height: 1080 },
 };
+const AUDIT = process.argv.includes('--audit');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
 
@@ -45,7 +47,8 @@ async function tour(browser, size) {
   // Testing buttons fill the cards; keep them out of the pictures.
   await page.addStyleTag({ content: '.rd .testing, .rd [data-fill], .rd #fireC, .rd #fireC2 { display: none !important; }' });
   let n = 0;
-  const shot = async name => { await sleep(250); await page.screenshot({ path: path.join(OUT, `${size}-${String(++n).padStart(2, '0')}-${name}.png`) }); };
+  const shot = async name => { await sleep(250); if (AUDIT) { const v = await page.evaluate(look, '#round'); for (const [k, l] of Object.entries(v || {})) if (Array.isArray(l) && k !== 'box' && l.length) console.log(`${size} ${name} ${k}: ${[...new Set(l)].slice(0, 9).join(' | ')}`); }
+    await page.screenshot({ path: path.join(OUT, `${size}-${String(++n).padStart(2, '0')}-${name}.png`) }); };
   const ev = (fn, ...a) => page.evaluate(fn, ...a);
   const dock = (i = 0) => ev(i => { const b = document.querySelectorAll('#round .rd-dock .btn')[i]; if (b && !b.disabled) b.click(); return b && b.textContent; }, i);
   const fill = async (sel, get) => { const v = await ev(get); await ev((sel, v) => { const t = document.querySelector(sel); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v); };

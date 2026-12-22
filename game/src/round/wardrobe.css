@@ -4,7 +4,7 @@
 .rd .wd-left { position: sticky; top: 52px; }
 .rd .wd-sum { font-size: 13px; color: var(--ui-dim); margin-bottom: 6px; }
 .rd .wd-sum b { color: var(--gold); }
-.rd .wd-rar { font-family: var(--pixel-face); font-size: 11px; padding: 2px 5px; border: 1px solid currentColor; vertical-align: 1px; white-space: nowrap; }
+.rd .wd-rar { font-family: var(--pixel-face); font-size: 12px; padding: 2px 5px; border: 1px solid currentColor; vertical-align: 1px; white-space: nowrap; }
 .rd .wd-rar.r-common { color: #d6d3c8; } .rd .wd-rar.r-rare { color: #6fb7e8; } .rd .wd-rar.r-epic { color: #c08ae0; } .rd .wd-rar.r-legendary { color: #f2c14e; }
 .rd .wd-meter { height: 8px; margin: 5px 0 2px; }
 
@@ -29,12 +29,12 @@
 .rd .wd-item:hover, .rd .wd-item:focus-visible { border-color: var(--gold); }
 .rd .wd-item.r-rare { box-shadow: inset 0 -3px 0 #6fb7e8; } .rd .wd-item.r-epic { box-shadow: inset 0 -3px 0 #c08ae0; } .rd .wd-item.r-legendary { box-shadow: inset 0 -3px 0 #f2c14e; }
 .rd .wd-item.on { border-color: var(--ok); } .rd .wd-item.trying { border-color: var(--gold); }
-.rd .wd-item b { font-family: var(--pixel-face); font-size: 14px; line-height: 1.35; } .rd .wd-item small { font-size: 11px; color: var(--ui-dim); }
+.rd .wd-item b { font-family: var(--pixel-face); font-size: 14px; line-height: 1.35; } .rd .wd-item small { font-size: 12px; color: var(--ui-dim); }
 .rd .wd-thumb { width: 96px; height: 160px; margin: -34px 0 0; image-rendering: pixelated; pointer-events: none; }
 .rd .wd-item { overflow: hidden; } .rd .wd-item b { margin-top: 2px; }
 .rd .wd-item.locked .wd-thumb { filter: brightness(.42) saturate(.5); } .rd .wd-item.locked.trying .wd-thumb { filter: none; }
 .rd .wd-item.locked b { color: var(--ui-dim); }
-.rd .wd-worn { position: absolute; top: 5px; right: 5px; font-family: var(--pixel-face); font-size: 11px; color: #1b1726; background: var(--ok); padding: 2px 5px; }
+.rd .wd-worn { position: absolute; top: 5px; right: 5px; font-family: var(--pixel-face); font-size: 12px; color: #1b1726; background: var(--ok); padding: 2px 5px; }
 .rd .wd-lock { position: absolute; top: 6px; right: 6px; color: var(--gold); display: grid; }
 
 /* the medal case: dark wood, plum velvet, a brass plate on each shelf */
@@ -44,9 +44,9 @@
 .rd .wd-shelf:last-child { border-bottom: 0; }
 .rd .wd-plate { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-family: var(--pixel-face); font-size: 12px; color: #3b2318; background: linear-gradient(#fdeaa0, #d8a040); padding: 3px 14px; border: 1px solid #5c3830; }
 .rd .wd-slot { appearance: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 2px solid transparent; background: transparent; color: #f3dfe8; cursor: pointer; }
-.rd .wd-slot small { font-size: 11px; line-height: 1.25; opacity: .6; } .rd .wd-slot.got small { opacity: 1; }
+.rd .wd-slot small { font-size: 12px; line-height: 1.25; opacity: .6; } .rd .wd-slot.got small { opacity: 1; }
 .rd .wd-slot:hover, .rd .wd-slot:focus-visible { border-color: #f2c14e88; background: #0000001f; } .rd .wd-slot.sel { border-color: var(--gold); background: #0000002e; }
-.rd .wd-slot.pinned::after { content: 'On'; position: absolute; top: 4px; right: 4px; font-family: var(--pixel-face); font-size: 11px; color: #1b1726; background: var(--ok); padding: 2px 4px; }
+.rd .wd-slot.pinned::after { content: 'On'; position: absolute; top: 4px; right: 4px; font-family: var(--pixel-face); font-size: 12px; color: #1b1726; background: var(--ok); padding: 2px 4px; }
 .rd .wd-medal { width: 64px; height: 88px; image-rendering: pixelated; }
 .rd .wd-slot.got .wd-medal { filter: drop-shadow(2px 4px 0 #0005); }
 
@@ -54,7 +54,7 @@
 .rd .wd-set { position: relative; }
 .rd .wd-setb { appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 74px; height: 104px; border: 2px dashed var(--ui-hi); background: var(--ui-well); color: inherit; cursor: pointer; padding: 2px; overflow: hidden; }
 .rd .wd-set.full .wd-setb { border-style: solid; } .rd .wd-setb:hover { border-color: var(--gold); }
-.rd .wd-setb canvas { width: 48px; height: 80px; image-rendering: pixelated; } .rd .wd-setb small { font-size: 11px; }
+.rd .wd-setb canvas { width: 48px; height: 80px; image-rendering: pixelated; } .rd .wd-setb small { font-size: 12px; }
 .rd .wd-setx { appearance: none; position: absolute; top: 0; right: 0; width: 24px; height: 24px; border: 0; background: var(--ui-line); color: var(--ui-ink); cursor: pointer; padding: 0; display: grid; place-items: center; }
 .rd .wd-qb { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
 
