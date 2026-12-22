@@ -65,6 +65,7 @@
 .wm-pane .wm-info { background: var(--doc); color: var(--doc-ink); border: 0; border-radius: 3px; box-shadow: 0 2px 0 #cfc8b6; padding: 14px 16px; font-size: 14px; line-height: 1.5; }
 .wm-pane .wm-name { font: 650 18px/1.25 var(--body); color: var(--doc-ink); } .wm-pane .wm-info .mute { color: var(--doc-dim); }
 .wm-pane .wm-dir, .wm-pane .wm-k { font: 600 12px/1.4 var(--body); letter-spacing: 0; text-transform: none; opacity: 1; color: var(--doc-accent); }
+.wm-pane .wm-info > * { scroll-margin: 70px 0 80px; }
 .wm-pane .wm-info .wm-route { font-weight: 600; }
 .wm-pane .wm-sec { padding-top: 8px; border-top: 1px solid var(--doc-line); }
 .wm-pane .wm-list li { line-height: 1.45; }

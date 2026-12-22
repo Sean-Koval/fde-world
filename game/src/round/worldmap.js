@@ -259,7 +259,7 @@ function bindMap(pane, here, C) {
     frame();
     info.parentElement.scrollTop = 0;
     // on a narrow screen the details sit under the map: bring them into view
-    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) info.scrollIntoView({ block: 'nearest', behavior: world.reducedMotion ? 'instant' : 'smooth' });
+    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) (info.firstElementChild || info).scrollIntoView({ block: 'nearest', behavior: world.reducedMotion ? 'instant' : 'smooth' });
   };
   const input = pane.querySelector('.wm-search input'), results = pane.querySelector('.wm-results');
   const directory = world.city ? destinations(world.city, world.city.mapLabels()) : [];
