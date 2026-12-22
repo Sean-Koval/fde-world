@@ -1,6 +1,7 @@
 // Pages outside the round: calm company list, progress ladder, notebook and menu sheets.
 import { flagged } from './steps/brief.js';
 import { placeOf } from '../world/places.js';
+import { seenNotes, staffOf, lookOf } from '../core/floor.js';
 import { esc, firstName } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { AI, aiLabel } from '../core/ai.js';
@@ -55,6 +56,11 @@ export function progressHTML() {
     <h2>Rounds</h2>${h.length ? h.slice().reverse().map(x => `<div class="note2"><div class="q2">${esc(x.date)} · ${esc(x.verdict)} · ${(+x.avg).toFixed(2)}${x.mode === 'claude' ? ' · Claude' : ''}</div>${esc(x.name)}${x.take ? `<div class="mute" style="font-size:13px">Takeaway: ${esc(x.take)}</div>` : ''}</div>`).join('') : '<p class="mute">No rounds yet.</p>'}`;
 }
 
+// What you saw and heard walking round, each with where it came from.
+function seenHTML(C) {
+  const { sc, R } = C, s = seenNotes(sc, R), h = (R.heard || []).map(id => staffOf(sc, id)).filter(Boolean); if (!s.length && !h.length) return '';
+  return `${s.length ? `<h2>Seen (${s.length})</h2>${s.map(x => `<div class="find seen"><b>${esc(x.look.source)}</b>${esc(x.look.note)}</div>`).join('')}` : ''}${h.length ? `<h2>Said in passing</h2>${h.map(p => `<div class="note2"><b>${esc(p.name)}</b>, ${esc(p.role)}<br>${esc(p.lines.join(' '))}</div>`).join('')}` : ''}`;
+}
 export function notebookHTML(C, tab) {
   const R = C.R, sc = C.sc;
   if (!R) return progressHTML();
@@ -65,10 +71,11 @@ export function notebookHTML(C, tab) {
     if (chg.length) h += `<h2>News</h2>` + chg.map(id => { const n = noteOf(sc, id); return n ? `<div class="find"><b>${esc(firstName(person(sc, n.who).name))}, news</b>${esc(n.short)}</div>` : ''; }).join('');
     if (sc.tier <= 2) {
       const fs = R.found.filter(id => !String(id).startsWith('S'));
-      h += `<h2>Findings (${fs.length})</h2>` + (fs.length ? fs.map(id => { const n = noteOf(sc, id); return n ? `<div class="find"><b>${esc(firstName(person(sc, n.who).name))}${n.kind === 'follow-up' ? ', follow-up' : ''}</b>${esc(n.short)}</div>` : ''; }).join('') : '<p class="mute">Nothing yet. Findings appear here when someone tells you something that matters.</p>');
+      h += `<h2>Findings (${fs.length})</h2>` + (fs.length ? fs.map(id => { const n = noteOf(sc, id), by = (R.foundBy || {})[id], l = by && lookOf(sc, by); return n ? `<div class="find"><b>${l ? esc(l.source) : esc(firstName(person(sc, n.who).name))}${n.kind === 'follow-up' ? ', follow-up' : ''}</b>${esc(n.short)}</div>` : ''; }).join('') : '<p class="mute">Nothing yet. Findings appear here when someone tells you something that matters.</p>');
     } else {
       h += `<h2>Pinned (${R.pins.length})</h2>` + (R.pins.length ? R.pins.map(i => { const l = R.log[i]; return l ? `<div class="find"><b>${esc(firstName(person(sc, l.to).name))}</b>${esc(l.a)}</div>` : ''; }).join('') : '<p class="mute">At tier 3 and up nothing is flagged for you. Pin answers that matter.</p>');
     }
+    h += seenHTML(C);
   } else if (tab === 'log') {
     const disc = discoveries(sc, R);
     h += R.log.length ? R.log.map(l => `<div class="note2${disc[l.i] ? ' found' : ''}"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';

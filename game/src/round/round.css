@@ -89,8 +89,8 @@
 .rd .modeline b { font: 600 14px/1.4 var(--body); }
 
 /* ---------- discovery ---------- */
-.rd .budget { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 400 var(--t-sm)/1.2 var(--pixel); }
-.rd .budget .pips { display: flex; gap: 3px; flex-wrap: wrap; }
+.rd .budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; font: 400 var(--t-sm)/1.2 var(--pixel); }
+.rd .budget > span { white-space: nowrap; } .rd .budget .pips { display: flex; gap: 3px; flex-wrap: wrap; }
 .rd .budget .pips i { width: 8px; height: 12px; background: var(--gold); box-shadow: 0 0 0 1px var(--ui-line), inset 0 2px 0 var(--gold-hi), inset 0 -2px 0 var(--gold-lo); }
 .rd .budget .pips i.used { background: var(--ui-2); box-shadow: 0 0 0 1px var(--ui-line); }
 .rd .budget.low .pips i:not(.used) { background: var(--bad, #e0675c); }
@@ -219,7 +219,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd .meter i { display: block; height: 100%; background: var(--green); transition: width .2s; }
 .rd .meter.over i { background: var(--red); }
 .rd .preview { margin-top: 8px; font-size: 14px; background: var(--doc-2); padding: 9px 12px; border-radius: 3px; white-space: pre-wrap; min-height: 2em; }
-.rd mark.jg { background: #ffcf70; color: inherit; border-bottom: 2px solid var(--red); padding: 0 1px; }
+.rd mark.jg { background: #ffcf70; color: #2b2438; border-bottom: 2px solid var(--red); padding: 0 1px; }
 .rd .push { margin-top: 8px; padding: 8px 10px; border-left: 4px solid var(--red); background: #c0504d14; }
 
 /* ---------- self-grade / judging ---------- */

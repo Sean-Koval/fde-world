@@ -1,0 +1,174 @@
+# What you can learn at Larchmont by looking. Rules in docs/FLOORS.md: an object may show an important or bonus fact in
+# full; a critical fact or a trap is only ever a clue, with none of its numbers.
+looks:
+  - id: queue
+    at: queue
+    kind: screen
+    title: Online applications, live
+    source: Queue screen over the applications team
+    says: clue
+    about: F1
+    data:
+      cols: [Application, Status, Last touched]
+      rows:
+        - [LC-20418, "!Waiting on member", 9 days ago]
+        - [LC-20431, In review, today]
+        - [LC-20433, "!Waiting on member", 4 days ago]
+        - [LC-20440, "!Waiting on member", 11 days ago]
+        - [LC-20452, Opened, today]
+        - [LC-20457, In review, today]
+        - [LC-20460, "!Waiting on member", 2 days ago]
+        - [LC-20466, "!Waiting on member", yesterday]
+      foot: Sorted by oldest first
+    remark: Half the board is waiting on somebody outside the building.
+    note: The live queue has a lot of applications marked "Waiting on member", some untouched for more than a week.
+  - id: returns
+    at: returns
+    kind: pile
+    title: Printed uploads, set aside
+    source: Paper tray by the applications team
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Driver's license, front", stamp: Send back, lines: [A bright flash sits right on the expiry date., "Sticky note: asked again Tuesday"] }
+        - { head: Pay stub, stamp: Send back, lines: [Bottom third is cut off., "Sticky note: no reply yet"] }
+        - { head: Passport page, stamp: Send back, lines: [Expired last spring., "Sticky note: does she know?"] }
+        - { head: Utility bill, stamp: Fine, lines: [Clear and current. Filed the same day.] }
+    remark: Nothing here is a forgery. They are ordinary people's bad photos.
+    note: The set-aside uploads are glare, cut-off edges and expired papers, not fakes.
+  - id: shadow
+    at: maya
+    kind: shadow
+    title: Beside Maya for two files
+    source: Shadowing Maya, application reviewer
+    says: fact
+    about: F3
+    data:
+      steps:
+        - { t: "9:02", do: Maya opens a file with everything in it., say: Oh good, an easy one. }
+        - { t: "9:08", do: She checks the name on the pay stub against the license and types a line of notes., say: I write why I accepted it. Everybody words it their own way. }
+        - { t: "9:14", do: Done. That complete file took about 12 minutes., say: If they were all like that I'd be home by three. }
+        - { t: "9:15", do: The next one has no second page. She starts an email to the member., say: Now I have to explain it without sounding like a robot. }
+        - { t: "9:35", do: Twenty minutes gone on the stalled file, nearly all of it on the email. The file goes back in the queue., say: "And I'll do this one again when they answer." }
+    remark: The reading is quick. The writing to people is not.
+    note: Watched two files with Maya. The complete one took about 12 minutes, the stalled one 20, mostly spent emailing the member.
+  - id: hours
+    at: hours
+    kind: chart
+    title: When applications come in
+    source: Whiteboard in the project room
+    says: fact
+    about: F5
+    data:
+      type: bars
+      labels: [6 am, 8, 10, noon, 2, 4, 6 pm, 8, 10, 12 am, 2, 4]
+      values: [3, 6, 8, 9, 8, 8, 12, 15, 14, 9, 5, 3]
+      unit: share of applications, by hour submitted
+      mark: [6, 7, 8, 9, 10, 11, 0]
+      foot: "Shaded: 6 pm to 8 am, 55% of the week. Nobody is on shift."
+    remark: The busiest hours are the ones with the lights off.
+    note: "55% of applications arrive between 6 pm and 8 am, when nobody is on shift."
+  - id: binder
+    at: binder
+    kind: binder
+    title: A blue binder, well thumbed
+    source: Binder on Tom's shelf
+    says: clue
+    about: F2
+    data:
+      pages:
+        - { title: Reasons written on accepted files, a sample, text: "\"ok\" / \"ID looks good\" / \"verified per SOP\" / \"accepted, see scan\" / \"fine\" / \"docs match\"" }
+        - { title: Margin note, in pencil, text: Six reviewers, six ways of saying yes. Bring this up with Renee. }
+        - { title: Signature sheet, text: Every line has a person's initials beside it. There is no line without one. }
+    remark: Somebody cares a lot about who signed, and why.
+    note: Tom's exam binder collects the different reasons reviewers write when they accept a document, each with a person's initials.
+  - id: comments
+    at: comments
+    kind: board
+    title: Why we called members back this week
+    source: Tally on the team's corkboard
+    says: counter
+    about: F1
+    against: { who: renee, id: R1 }
+    data:
+      lines: ["Missing or unreadable paper  |||| |||| |||| |||| |||| |||", "Wrong name on the form  ||||", "Selfie step failed  |||", "Just a question  |||| ||"]
+    remark: The selfie step hardly shows up here.
+    note: The team's call-back tally is mostly missing or unreadable paper. The selfie step has three marks.
+  - id: report
+    at: report
+    kind: notice
+    title: Weekly app report, still warm
+    source: Printer tray
+    says: clue
+    about: T1
+    data:
+      head: From the analytics vendor
+      text: Top screens this week. Slowest pages. Sample of recent requests, attached. The first sample row ends in "license_front.jpg, 2.1 MB".
+    remark: That is a file name you would not expect in a usage report.
+    note: The analytics vendor's weekly report includes sample requests, and one of them names an uploaded license photo.
+  - id: kiosk
+    at: kiosk
+    kind: notice
+    title: Lobby sign-up kiosk
+    source: Lobby kiosk
+    says: color
+    data:
+      head: Open an account from your couch
+      text: Three steps. Fill in the form, take a selfie, upload your documents. We'll be in touch. The screen never says what happens after that.
+    note: The kiosk promises three steps and never says what happens after the upload.
+staff:
+  - id: maya
+    name: Maya Lindqvist
+    role: Application reviewer
+    look: shadow
+    lines:
+      - Hi. You're the one looking at applications? Pull up the spare chair if you want to see how it really goes.
+  - id: joel
+    name: Joel Abara
+    role: Application reviewer
+    lines:
+      - I've got nine files open and I can finish two of them.
+      - The rest are waiting on somebody to send something. I write, they don't see it, I write again.
+      - Renee's the one to ask about where people give up. She hears from them.
+  - id: priya
+    name: Priya Sen
+    role: Application reviewer
+    lines:
+      - Just stretching my legs. The queue will still be there.
+      - Everything that came in overnight lands on us at eight. Mondays are a wall.
+  - id: teller1
+    name: Dot Marsh
+    role: Teller
+    lines:
+      - In here I can look at a license and say "this one's expired, dear" and it's fixed in a minute.
+      - Online, nobody's there to say it.
+  - id: teller2
+    name: Luis Prado
+    role: Teller
+    lines:
+      - Most of the folks in line today started online and came in to ask what was going on.
+  - id: guard
+    name: Walt Henning
+    role: Security
+    lines:
+      - Morning. Vault's behind Tom, kids' corner's over there, coffee's through that door.
+      - Tom's door is always open. He just looks busy.
+  - id: member1
+    name: A member in line
+    role: Waiting for a teller
+    lines:
+      - I sent my papers in last week. Thought I'd come and ask a person.
+  - id: member2
+    name: A member on the bench
+    role: Waiting
+    lines:
+      - My daughter did hers on her phone at midnight. Mine wouldn't take the picture.
+back:
+  renee: You're back. Good, I kept my morning open. Where were we?
+  tom: You again. I haven't moved anything. Go on.
+overheard:
+  - "Did anyone hear back on the Ortega file?"
+  - "It's the glare again."
+  - "Coffee's fresh."
+  - "Who had the stapler?"

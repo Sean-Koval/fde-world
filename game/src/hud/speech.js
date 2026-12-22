@@ -29,6 +29,19 @@ const CSS = `
 @media (max-width: 520px) { .sp-bubble { font-size: 15px; padding: 8px 11px 10px; } }
 @media (prefers-reduced-motion: reduce) { .sp-bubble.pop { animation: none; } }
 body.look-calm #speech { display: none; }
+/* A scripted talk: several lines from one person, numbered, with a way back, a way on and a way out. */
+.sp-bubble.script { cursor: default; padding: 8px 10px 9px 13px; min-width: min(300px, 86vw); }
+.sp-bubble .sp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.sp-bubble .sp-head .sp-name { flex: 1; margin: 0; } .sp-bubble .sp-role { color: #7a7282; font-family: var(--body, system-ui, sans-serif); letter-spacing: 0; font-size: 12px; }
+.sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 11px; color: #5c5566; white-space: nowrap; }
+.sp-bubble .sp-x { appearance: none; background: none; border: 2px solid transparent; color: #231f2c; width: 30px; height: 30px; margin: -3px -3px -3px 0; padding: 0; font: 700 17px/1 var(--body, system-ui, sans-serif); cursor: pointer; border-radius: 4px; }
+.sp-bubble .sp-x:hover { background: #ece2ca; } .sp-bubble button:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 1px; }
+.sp-bubble .sp-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.sp-bubble .sp-dots { display: flex; gap: 5px; flex: 1; } .sp-bubble .sp-dots i { width: 8px; height: 8px; background: #d9cfb8; box-shadow: 0 0 0 2px #0b0c1422; } .sp-bubble .sp-dots i.on { background: #a2552a; } .sp-bubble .sp-dots i.was { background: #d3a27f; }
+.sp-bubble .sp-b { appearance: none; min-height: 34px; padding: 5px 11px; background: #efe5cd; color: #231f2c; border: 2px solid #0b0c14; border-radius: 4px; box-shadow: 0 2px 0 #0b0c1466; font-family: var(--pixel, monospace); font-size: 11px; cursor: pointer; }
+.sp-bubble .sp-b:active { transform: translateY(2px); box-shadow: none; } .sp-bubble .sp-b.go { background: #f2c14e; } .sp-bubble .sp-b[disabled] { opacity: .35; cursor: default; }
+.sp-bubble .sp-b kbd { font: inherit; opacity: .6; margin-left: 5px; } @media (hover: none) { .sp-bubble .sp-b kbd { display: none; } .sp-bubble .sp-b { min-height: 42px; padding: 6px 14px; } .sp-bubble .sp-x { width: 40px; height: 40px; } }
+.sp-bubble.script.last { background: #fdf9ee; }
 `;
 
 const GAP = 10;   // between the speaker's head and the bubble's tail tip
@@ -103,6 +116,41 @@ export class SpeechLayer {
     if (!this.raf) this.raf = requestAnimationFrame(this._tick);
     return el;
   }
+  // script({ key, name, role, lines, anchor, bounds, near, action, onLine, onClose }) -> { next, back, close, at }. A talk
+  // with a fixed set of lines. It says where you are ("2 of 5"), goes on and back, and says plainly when it is over.
+  // It never closes by itself while you are still reading. It closes on Done, the cross, Escape, a tap anywhere else,
+  // or when near() stops being true (you walked off). onClose(finished) gets true when every line was shown.
+  // action: { label, fn } puts one more button on the last line.
+  script(o) {
+    const lines = (o.lines || []).map(l => String(l || '').trim()).filter(Boolean); if (!lines.length) return null;
+    this.endScript(); const n = lines.length, key = o.key || o.name || 'speaker'; this.close(key, true); let i = 0, far = 0;
+    const el = document.createElement('div'); el.className = 'sp-bubble script'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${o.name || 'Someone'} is talking`);
+    if (o.speaker) el.dataset.speaker = o.speaker;
+    el.innerHTML = `<div class="sp-head"><b class="sp-name">${esc(o.name || '')}${o.role ? ` <span class="sp-role">${esc(o.role)}</span>` : ''}</b><span class="sp-n" aria-live="polite"></span><button type="button" class="sp-x" aria-label="Close">\u00d7</button></div>
+      <span class="sp-text" aria-live="polite"></span><div class="sp-foot"><span class="sp-dots" aria-hidden="true">${n > 1 ? lines.map(() => '<i></i>').join('') : ''}</span><button type="button" class="sp-b act" hidden></button><button type="button" class="sp-b prev">Back</button><button type="button" class="sp-b go"></button></div><i class="sp-tail" aria-hidden="true"></i>`;
+    this.root.appendChild(el); const q = (k) => el.querySelector(k), it = { key, el, o: { ...o, maxW: o.maxW || 360 }, born: performance.now(), shown: false };
+    const api = { el, get at() { return i; }, of: n, next: () => { if (i < n - 1) { i++; draw(); } else api.close(true); }, back: () => { if (i > 0) { i--; draw(); } }, close: (done = i === n - 1) => { if (this.live !== api) return; this.live = null; document.removeEventListener('keydown', keys, true); document.removeEventListener('pointerdown', away, true); clearInterval(watch); it.o.onClose = null; this.close(key); try { o.onClose && o.onClose(!!done); } catch (e) { /* ignore */ } } };
+    const draw = () => {
+      const last = i === n - 1; q('.sp-n').textContent = n > 1 ? `${i + 1} of ${n}` : ''; q('.sp-text').textContent = lines[i]; q('.sp-text').scrollTop = 0; it.capped = false; el.style.removeProperty('--sp-maxh');
+      el.querySelectorAll('.sp-dots i').forEach((d, k) => { d.className = k === i ? 'on' : k < i ? 'was' : ''; });
+      const b = q('.prev'), g = q('.go'), a = q('.act'); b.hidden = n < 2; b.disabled = i === 0; g.innerHTML = `${last ? 'Done' : 'Next'}<kbd>E</kbd>`; el.classList.toggle('last', last); a.hidden = !(last && o.action); if (o.action) a.textContent = o.action.label;
+      try { o.onLine && o.onLine(i, last); } catch (e) { /* ignore */ } this.layout();
+    };
+    const keys = (e) => {
+      const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable) || e.metaKey || e.ctrlKey || e.altKey || document.body.classList.contains('rd-sheet-open')) return; const k = e.key.toLowerCase();
+      if (k === 'escape') api.close(); else if (k === 'e' || k === 'enter' || k === ' ') { if (e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); return; } const f = document.activeElement; if (f && el.contains(f) && k !== 'e') return; api.next(); } else if (k === 'backspace' || k === 'q') api.back(); else return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    };
+    const away = (e) => { if (el.contains(e.target) || (e.target.closest && e.target.closest('#hud .joy, #hud .act'))) return; api.close(); };
+    // A few steps to the side is fine; walking off ends the talk.
+    const watch = setInterval(() => { let ok = true; try { ok = o.near ? !!o.near() : true; } catch (e) { ok = false; } far = ok ? 0 : far + 1; if (far > 2) api.close(); }, 120);
+    q('.sp-x').onclick = () => api.close(); q('.go').onclick = () => api.next(); q('.prev').onclick = () => api.back(); q('.act').onclick = () => { const f = o.action.fn; api.close(true); f(); };
+    document.addEventListener('keydown', keys, true); setTimeout(() => { if (this.live === api) document.addEventListener('pointerdown', away, true); }, 0);
+    this.live = api; it.script = true; this.items.set(key, it); draw(); if (!this.raf) this.raf = requestAnimationFrame(this._tick); return api;
+  }
+  // The touch button and E do the same thing: true when a scripted talk took the press.
+  advance() { if (!this.live) return false; this.live.next(); return true; }
+  endScript() { if (this.live) this.live.close(); }
   has(key) { return this.items.has(key); }
   close(key, now = false) {
     const it = this.items.get(key); if (!it) return;
@@ -111,7 +159,7 @@ export class SpeechLayer {
     if (now || it.o.reduced) done(); else { it.el.classList.add('out'); setTimeout(done, 200); }
     try { it.o.onClose && it.o.onClose(); } catch (e) { /* ignore */ }
   }
-  clear() { for (const k of [...this.items.keys()]) this.close(k, true); }
+  clear() { this.endScript(); for (const k of [...this.items.keys()]) this.close(k, true); }
   tick() {
     this.raf = 0;
     if (!this.items.size) return;
