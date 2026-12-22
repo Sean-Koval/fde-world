@@ -45,6 +45,15 @@ export function whoDoes(step) {
 // A step that changes something outside: it sends, pays, writes, books. Drafts and queues don't count.
 const ACTS = /\b(?:auto-?(?:send|approve|pay|post|file|resolve)\w*|sends?|send out|emails? (?:the|a|every|it)|pays?|refunds? (?:the|it|them|every|any|customers?|members?)|issues? (?:a |the )?(?:refund|credit|payment)|books?|cancels?|files? (?:the|a|it)|submits?|updates? (?:the|a|each|every) (?:record|system|account|case|crm|ehr|claim|policy|order)|writes? (?:to|back|it|the (?:decision|record))|deletes?|posts? (?:to|it|the)|approves?|denies)\b/i;
 const NOT_ACT = /\b(?:draft|proposed?|suggest|queue|staging|template(?:d)? (?:notice|message)|for (?:the |an? )?\w+ to (?:send|approve))/i;
+// A draft can still be sent in the same step. Stop at a handoff ("an agent reviews and sends").
+const DRAFT_SEND = /\bdrafts?\b.*\b(?:and|then)\s+(?:automatically\s+)?(?:auto-?)?sends?\b/i;
+const HANDOFF = new RegExp(String.raw`\b(?:for\s+(?:(?:the|an?)\s+)?\w+\s+to|${PEOPLE}\s+(?:to|${DO}))\b`, 'i');
+function actsOutside(t) {
+  if (!ACTS.test(t)) return false;
+  if (!NOT_ACT.test(t)) return true;
+  const [beforeHandoff] = t.split(HANDOFF, 1);
+  return DRAFT_SEND.test(beforeHandoff) && !/\b(?:not|never|cannot|can['’]t|doesn['’]t)\s+draft\b/i.test(beforeHandoff);
+}
 
 // "Small model for triage", "No model for the look-up": a line about which model, not a step. The card asks for both.
 const PICK = /^(?:and\s+)?(?:no|an?|the)?\s*(?:(?:small|mid|large|big(?:ger)?|cheap(?:er)?|medium)(?:[\s-]+(?:\w+\s+)?|\s+or\s+\w+\s+))?(?:model|llm)s?\s+(?:only\s+|with\s+\w+\s+|through\s+the\s+batch\s+api\s+(?:\([^)]*\)\s*)?)?(?:for|to|per|in|over|through)\b/i;
@@ -55,7 +64,7 @@ export function flowMap(text, tags = {}) {
   const all = flowSteps(text), picks = all.filter(isPick), line = all.filter(t => !isPick(t));
   const steps = line.slice(0, MAX_STEPS).map(t => {
     const guess = whoDoes(t), own = tags && WHO[tags[t]] ? tags[t] : null, who = own || guess;
-    return { t, who, guess, own: !!own, acts: who !== 'person' && ACTS.test(t) && !NOT_ACT.test(t) };
+    return { t, who, guess, own: !!own, acts: who !== 'person' && actsOutside(t) };
   });
   const count = { rules: 0, model: 0, person: 0 }; for (const s of steps) count[s.who]++;
   return { steps, count, picks, more: Math.max(0, line.length - MAX_STEPS) };
