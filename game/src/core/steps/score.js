@@ -11,8 +11,9 @@ import { readEvals } from './evalset.js';
 import { readMeeting } from './meeting.js';
 import { person } from '../round-state.js';
 import { firstName } from '../text.js';
+import { grounding } from '../grounding.js';
 
-export const WEIGHT = { problem: 0.35, plan: 0.35, design: 0.45, evals: 0.4, exec: 0.25 };
+export const WEIGHT = { problem: 0.35, plan: 0.4, design: 0.6, evals: 0.4, exec: 0.25 };
 const mean = l => { let a = 0, n = 0; for (const [v, k] of l) if (v !== null && v !== undefined) { a += v * k; n += k; } return n ? a / n : 0; };
 const out = (k, v, parts, gap, facts = {}) => ({ score: Math.round((1 + 3 * Math.max(0, Math.min(1, v))) * 100) / 100, w: WEIGHT[k], parts, gap, facts });
 
@@ -20,14 +21,15 @@ export function boardResults(sc, R) { const w = workOf(R), c = allCases(sc, R); 
 export function stepScores(sc, R) {
   if (!R.work) return {}; const w = workOf(R), D = w.done, r = {};
   if (D.problem) {
-    const e = readEvidence(sc, R, w), g = readGaming(sc, w), v = mean([[e ? e.sort : 0, 3], [e ? e.pins : 0, 3], [g ? g.score : 0, 4]]);
+    const e = readEvidence(sc, R, w), g = readGaming(sc, w), v = mean([[e ? Math.max(0, (e.sort - 0.4) / 0.6) : 0, 3], [e ? e.pins : 0, 3], [g ? g.score : 0, 4]]);
     const out1 = g && (w.metric.caught || []).length < cheatsOf(sc).length ? cheatsOf(sc).find(c => !(w.metric.caught || []).includes(c.id)) : null;
     r.problem = out('problem', v, [['sorting what is known from what is believed', e ? e.sort : 0], ['the evidence pinned to the statement', e ? e.pins : 0], ['guardrails that catch someone gaming the number', g ? g.score : 0]],
       out1 ? `${firstName(person(sc, out1.who).name)} could still hit your number without helping anyone, and nothing on the card would show it.` : e && e.sort < 0.6 ? 'Some of what you treated as solid was only somebody\'s belief, or beside the point.' : e && e.pins < 0.6 ? 'The evidence you pinned doesn\'t carry the statement. Pin what shows how big it is and why it happens.' : '', { evidence: e, gaming: g });
   }
   if (D.plan) {
-    const L = planLoad(R, w), s = readSlice(sc, w), h = readHit(sc, R, w), fit = !L.now.length ? 0 : (L.unsized ? 0.4 : 1) * (L.over ? Math.max(0, 1 - L.over / 10) : 1), seq = L.now.length ? (L.stuck.length ? 0.2 : 1) : 0, cut = L.on.length > L.now.length || L.now.length <= 2 ? 1 : 0.3;
-    r.plan = out('plan', mean([[s, 4], [fit, 2], [seq, 1.5], [cut, 1], [h ? h.score : null, 3]]), [['where the first slice sits in their work', s === null ? 0.5 : s], ['a slice that fits two weeks', fit], ['an order that can start', seq], ...(h ? [['moving what the surprise stopped', h.score]] : [])],
+    const own = l => { const g = l.map(x => Math.min(1, grounding(sc, x.t).score)); return g.length ? 0.2 + 0.8 * g.reduce((a, b) => a + b, 0) / g.length : 0; }; // cards that could sit in any plan earn little for being tidy
+    const L = planLoad(R, w), real = own(L.now), s = readSlice(sc, w), h = readHit(sc, R, w), fit = !L.now.length ? 0 : (L.unsized ? 0.4 : 1) * (L.over ? Math.max(0, 1 - L.over / 10) : 1), seq = L.now.length ? (L.stuck.length ? 0.2 : 1) : 0, cut = L.on.length > L.now.length || L.now.length <= 2 ? 1 : 0.3;
+    r.plan = out('plan', mean([[s === null ? 0 : s * (0.5 + 0.5 * real), 4], [fit * real, 2], [seq * real, 1.5], [cut * real, 1], [h ? h.score : null, 3]]), [['where the first slice sits in their work', s === null ? 0 : s], ['a slice that fits two weeks', fit], ['an order that can start', seq], ...(h ? [['moving what the surprise stopped', h.score]] : [])],
       h && h.still ? 'A card the surprise stopped is still in your first slice.' : L.over ? `Your first slice holds ${L.days} days of work and there is room for 10.` : L.stuck.length ? 'Your first slice waits on a card that isn\'t in it.' : s !== null && s < 0.6 ? 'Your first slice covers the wrong stretch of their work, or too much of it.' : '', { load: { days: L.days, over: L.over, stuck: L.stuck.length }, slice: s, hit: h });
   }
   if (D.design && drawn(w.board)) {

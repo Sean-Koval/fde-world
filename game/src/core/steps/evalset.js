@@ -20,7 +20,7 @@ export function evalText(e) {
   if (+e.reps > 1) out.push(`Run the set ${e.reps} times.`); if (e.after.trim()) out.push(`After launch: ${e.after.trim().replace(/[.]*$/, '.')}`);
   return out.join(' ');
 }
-const isWeak = (sc, t) => { const w = sc.steps && sc.steps.results && sc.steps.results.weak; return !!(w && rx(w.re).test(t || '')); };
+const isWeak = (sc, t) => { const w = sc.steps && sc.steps.results && sc.steps.results.weak; return !!(w && !/^\W*(ordinary|everyday|normal|clean|simple|easy|typical|routine|plain|common|usual|standard|complete|clear)\b/i.test(t || '') && rx(w.re).test(t || '')); }; // the easy pile is never the hard one, whatever else its name says
 // Version one on the player's set: [{ t, n, ok }]. The same set in the same round always comes back the same.
 export function results(sc, R, e) {
   const r = (sc.steps && sc.steps.results) || { overall: 0.92, weak: { rate: 0.6, re: '$^' } };
@@ -35,8 +35,8 @@ export function supports(e, res) {
 export function callOk(e, res) { const s = supports(e, res); if (!s || !e.call) return 0; if (s.call === e.call) return 1; if (s.call === 'hold' && e.call === 'more') return 0.5; if (s.call === 'more') return e.call === 'hold' ? 0.7 : 0; if (s.call === 'ship') return 0.4; return 0; }
 export function readEvals(sc, R, w) {
   const e = w.evals; if (!w.done.evals) return null; const n = total(e), sl = e.slices.filter(s => String(s.t).trim() && +s.n > 0), weak = sl.some(s => s.n >= 20 && isWeak(sc, s.t)), hard = sl.length >= 2, most = Math.max(0, ...sl.map(s => s.n));
-  const set = n >= 100 ? 1 : n >= 40 ? 0.6 : n ? 0.25 : 0, mix = hard ? (weak ? 1 : 0.45) * (most / Math.max(1, n) > 0.9 ? 0.6 : 1) : weak ? 0.5 : 0.1;
-  const grade = !e.grader ? 0 : e.grader === 'model' ? (+e.check >= 50 ? 1 : +e.check >= 20 ? 0.6 : 0.1) : e.grader === 'people' && n > 250 ? 0.7 : 1;
-  const bar = e.bar.pct ? (words(e.bar.t) >= 2 ? 0.6 : 0.3) + (range(n, n)[0] >= e.bar.pct ? 0.4 : 0) : 0, call = callOk(e, e.result) * (words(e.why) >= 5 ? 1 : 0.6);
-  return { parts: [['a set big enough to say something', set], ['slices that find the hard cases', mix], ['who or what grades, and who checks the grader', grade], ['a bar this set can show', bar], ['the call on the results', call], ['looking again after launch', words(e.after) >= 4 ? 1 : 0]], weak };
+  const set = (n >= 100 ? 1 : n >= 40 ? 0.6 : n ? 0.25 : 0) * (hard || weak ? 1 : 0.4), mix = hard ? (weak ? 1 : 0.3) * (most / Math.max(1, n) > 0.9 ? 0.6 : 1) : weak ? 0.5 : 0.1;
+  const grade = !e.grader ? 0 : e.grader === 'model' ? (+e.check >= 50 ? 1 : +e.check >= 20 ? 0.6 : 0.1) : (e.grader === 'people' && n > 250 ? 0.7 : 1) * (e.grader === 'people' && words(e.from) < 2 ? 0.5 : 1);
+  const bar = e.bar.pct ? (words(e.bar.t) >= 2 ? 0.6 : 0.3) + (range(n, n)[0] >= e.bar.pct ? 0.4 : 0) : 0, call = callOk(e, e.result) * (words(e.why) >= 5 ? 1 : 0.6) * (weak ? 1 : 0.5); // a call on a set that never looked at the hard cases is half a call
+  return { parts: [['a set big enough to say something', set], ['slices that find the hard cases', mix], ['who or what grades, and who checks the grader', grade], ['a bar this set can show', bar], ['the call on the results', call], ['looking again after launch', words(e.after) >= 4 && /\d|week|day|month|daily|every|each|sample/i.test(e.after) ? 1 : 0]], weak };
 }

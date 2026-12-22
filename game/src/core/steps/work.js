@@ -24,9 +24,10 @@ export function cleanWork(w) {
   if (!w || typeof w !== 'object') return undefined; const n = newWork(), e = O(w.evidence), m = O(w.metric), p = O(w.plan), v = O(w.evals), num = (x, hi) => { const y = Math.round(+x); return Number.isFinite(y) ? Math.max(0, Math.min(hi, y)) : 0; };
   n.done = Object.fromEntries(Object.entries(O(w.done)).slice(0, 10).map(([k, x]) => [k.slice(0, 12), !!x]));
   n.brief = { flags: L(O(w.brief).flags, 12).map(x => S(x, 12)), hunch: S(O(w.brief).hunch, 300) };
-  n.evidence = { bins: Object.fromEntries(Object.entries(O(e.bins)).slice(0, 40).filter(([, x]) => ['solid', 'unchecked', 'beside'].includes(x)).map(([k, x]) => [k.slice(0, 12), x])), pins: L(e.pins, 3).map(x => S(x, 12)) };
+  const binsOf = o => Object.fromEntries(Object.entries(O(o)).slice(0, 40).filter(([, x]) => ['solid', 'unchecked', 'beside'].includes(x)).map(([k, x]) => [k.slice(0, 12), x]));
+  n.evidence = { bins: binsOf(e.bins), ...(e.first ? { first: binsOf(e.first) } : {}), pins: L(e.pins, 3).map(x => S(x, 12)) };
   n.metric = { cheat: S(m.cheat), caught0: Array.isArray(m.caught0) ? L(m.caught0, 5).map(x => S(x, 12)) : null, caught: Array.isArray(m.caught) ? L(m.caught, 5).map(x => S(x, 12)) : null, tries: num(m.tries, 9), seen: [] };
-  n.plan = { size: L(p.size, 6).map(x => [1, 3, 5].includes(x) ? x : null), wait: L(p.wait, 6).map(x => S(x, 24)), from: p.from ? S(p.from, 12) : null, to: p.to ? S(p.to, 12) : null, hit: L(p.hit, 6).map(x => num(x, 9)), move: { ask: ['later', 'trade', 'in'].includes(O(p.move).ask) ? p.move.ask : null, out: O(p.move).out == null ? null : num(p.move.out, 9) }, stamped: !!p.stamped };
+  n.plan = { size: L(p.size, 6).map(x => [1, 3, 5].includes(x) ? x : null), wait: L(p.wait, 6).map(x => S(x, 24)), from: p.from ? S(p.from, 12) : null, to: p.to ? S(p.to, 12) : null, hit: L(p.hit, 6).map(x => num(x, 9)), move: { ask: ['later', 'trade', 'in'].includes(O(p.move).ask) ? p.move.ask : null, out: O(p.move).out == null ? null : num(p.move.out, 9) }, stamped: !!p.stamped, ...(p.told ? { told: S(p.told, 200), toldOk: !!p.toldOk } : {}) };
   n.board = cleanBoard(w.board);
   n.runs = L(w.runs, RUNS + 1).map(r => ({ cases: L(O(r).cases, 12).map(c => ({ id: S(O(c).id, 12), ok: !!O(c).ok, at: O(c).at ? S(c.at, 12) : null })) }));
   n.claims = Object.fromEntries(Object.entries(O(w.claims)).slice(0, 12).map(([k, x]) => [k.slice(0, 12), { at: S(O(x).at, 12) }]));
