@@ -23,15 +23,15 @@ async function shot([area, night]) {
   const [id, sub] = area.split('-');
   await page.evaluate((id, sub, n) => {
     const w = window.__world; w.forceNight = n ? 0.75 : 0; w.forceWeather = 'clear';
-    const c = w.city; c.state = 'city'; c.enterZone(window.__zones.find(z => z.id === id), 'north');
+    const c = w.city; c.updateDarkness?.(true); c.state = 'city'; c.enterZone(window.__zones.find(z => z.id === id), 'north');
   }, id, sub, night);
   await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 20000, polling: 100 });
   await sleep(900);
   if (sub) { await page.evaluate(sub => { const z = window.__world.zone; if (sub === 'in') z.goRoom('inside', 'outside'); else window.__bus.emit('zone:goto', { id: 'spire', floor: +sub, from: 'lift' }); }, sub); await sleep(1800); }
   await page.evaluate(() => {
     const st = document.createElement('style'); st.textContent = '#hud,#round{visibility:hidden!important}'; document.head.append(st);
-    const z = window.__world.zone, cam = z.cameras.main; cam.stopFollow(); z.updateDarkness?.();
-    z.onResize = () => {}; const W = z.W * 16, H = z.H * 16; cam.removeBounds(); cam.setZoom(Math.min(1280 / W, 896 / H)); cam.centerOn(W / 2, H / 2);
+    const z = window.__world.zone, cam = z.cameras.main; cam.stopFollow(); window.__world.city?.updateDarkness?.(true); z.updateDarkness?.();
+    z.onResize = () => {}; const up = z.L.headroom || 0, W = z.W * 16, H = z.H * 16 + up; cam.removeBounds(); cam.setZoom(Math.min(1280 / W, 896 / H)); cam.centerOn(W / 2, H / 2 - up);
   });
   await sleep(900);
   await page.screenshot({ path: path.join(OUT, `${area}-${night ? 'night' : 'day'}.png`) });

@@ -1,6 +1,6 @@
-// The Integration Yard and Blueprint Works maps (no browser): neither is a flat, square yard any more, and the
+// The Integration Yard, Blueprint Works and Spire maps (no browser): none is a flat, square yard any more, and the
 // terraces still walk.   node tests/world/sidemaps.test.mjs
-// What it proves, on the real maps (world/yardmap.js, world/worksmap.js) and on small made-up grids:
+// What it proves, on the real maps (world/yardmap.js, world/worksmap.js, world/spiremap.js) and on small made-up grids:
 //   1. the walkable ground is not a plain rectangle (it fills well under its bounding box and has many corners),
 //      and it has at least two levels joined by stairs or ramps;
 //   2. every wall or bank face stands on the lower tile south of higher ground, every stair and ramp joins a higher
@@ -18,6 +18,7 @@ import path from 'node:path';
 import { buildTerrain, terrainColliders, dropEdges, reachable, route, turns, shapeOf, T } from '../../game/src/world/terrain.js';
 import * as Y from '../../game/src/world/yardmap.js';
 import * as K from '../../game/src/world/worksmap.js';
+import * as S from '../../game/src/world/spiremap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tiles = JSON.parse(readFileSync(path.join(ROOT, 'game/src/assets/tiles.json'), 'utf8')).tiles;
@@ -33,6 +34,7 @@ function propRects(props) {
   for (const p of props) {
     const m = frames[p.name]?.meta || frames[p.name];
     if (p.name === 'crates' || p.name === 'rolls') { out.push({ x: p.x - 8, y: p.y - 6, w: 16, h: 6, p }); continue; }
+    if (S.SOLID[p.name]) { const [w, h] = S.SOLID[p.name]; out.push({ x: p.x - w / 2, y: p.y - h, w, h, p }); continue; }
     if (p.name === 'signpost') { out.push({ x: p.x - 2, y: p.y - 4, w: 4, h: 4, p }); continue; }
     if (!m) continue;
     const a = m.anchor || [0.5, 1], left = p.x - a[0] * m.w, top = p.y - a[1] * m.h;
@@ -43,7 +45,7 @@ function propRects(props) {
 }
 const base = (b, depth = 28) => ({ x: b.x, y: b.y + b.h - Math.min(depth, b.h), w: b.w, h: Math.min(depth, b.h) });
 
-function checkMap(name, t, props, { spawn, exitX, must, solids }) {
+function checkMap(name, t, props, { spawn, exitX, exitY, exitSpan = '13,14,15', must, solids }) {
   // 1. shape and levels
   const sh = shapeOf(t);
   check(sh.fill < 0.85, `${name}: walkable ground is not a plain rectangle (fills ${(sh.fill * 100).toFixed(0)}% of its box)`);
@@ -81,8 +83,10 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   check(!pockets.length, `${name}: no walkable ground you can never reach${pockets.length ? ': ' + pockets.slice(0, 10).join(' ') : ''}`);
 
   // 4. the edge you leave by
-  const edgeRows = []; for (let y = 0; y < t.H; y++) if (t.walkable(exitX, y)) edgeRows.push(y);
-  check(edgeRows.join() === '13,14,15', `${name}: only the path (rows 13-15) reaches the edge you leave by (${edgeRows.join(',')})`);
+  const edge = [];
+  if (exitY != null) { for (let x = 0; x < t.W; x++) if (t.walkable(x, exitY)) edge.push(x); }
+  else for (let y = 0; y < t.H; y++) if (t.walkable(exitX, y)) edge.push(y);
+  check(edge.join() === exitSpan, `${name}: only the path (${exitSpan}) reaches the edge you leave by (${edge.join(',')})`);
 
   // 5. where props stand
   const near = (x, y) => [[0, -1], [0, 1]].some(([dx, dy]) => t.isStep(x + dx, y + dy));
@@ -168,6 +172,27 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   check([32, 33, 34, 35, 36].every(x => t.walkable(x, 14) && t.step(x + 1, 14, x, 14)), 'Blueprint Works: the first steps west from where you arrive are open');
   const lv = (x, y) => t.level[y][x];
   check(lv(24, 9) > lv(13, 13) && lv(13, 13) > lv(12, 20), 'Blueprint Works: the rig stands highest, the hall in the middle, the tables lowest');
+}
+
+// ---- The Spire
+{
+  const t = S.SPIRE_TERRAIN, props = S.spireProps(), TW = S.TOWER_AT, at = (x, y) => [x / T | 0, y / T | 0];
+  const solids = [...S.spireSolids(), S.personBox(S.KEEPER_AT), S.personBox(S.GARDENER)];
+  const must = {
+    'the Spire door': at(TW.x, TW.y + 13), 'the keeper': at(S.KEEPER_AT.x, S.KEEPER_AT.y + 12), 'behind the Spire': at(TW.x, TW.y - 48),
+    'the reading nook over the stream': [4, 19], 'the nook under the lookout': [32, 21], 'the bench by the upper fall': [10, 15], 'the lookout': [32, 17],
+    'the observatory door': at(S.DOME.cx, S.DOME.bottom + 12), 'the pool': [12, 24],
+  };
+  checkMap('The Spire', t, props, { spawn: [20, 26], exitY: 27, exitSpan: '19,20,21', must, solids });
+  const lv = (x, y) => t.level[y][x];
+  check(lv(20, 11) > lv(15, 15) && lv(15, 15) > lv(15, 19) && lv(15, 19) > lv(20, 25), 'The Spire: you climb three times on the way to its door');
+  const blocked = (x, y) => [...propRects(props), ...solids].some(r => blocksTile(r, x, y));
+  const way = route(t, [20, 26], at(TW.x, TW.y + 13), blocked);
+  check(way && turns(way).length >= 6, `The Spire: the way up winds (${way && turns(way).length} turns, ${way && way.length} tiles)`);
+  check(way && way.length < 60, 'The Spire: but it is not a long walk');
+  // two ways up at least: with either lower flight shut you still get to the door
+  for (const [y, xs] of [[22, [19, 20, 21]], [23, [30, 31]]]) check(!!route(t, [20, 26], at(TW.x, TW.y + 13), (x, yy) => blocked(x, yy) || (yy === y && xs.includes(x))), `The Spire: another way up when the stairs at row ${y} are busy`);
+  check(S.MARKERS.length === 5 && new Set(S.MARKERS.map(m => m.wing)).size === 5, 'The Spire: a marker stone for each of the five wings');
 }
 
 // ---- the rules on small grids
