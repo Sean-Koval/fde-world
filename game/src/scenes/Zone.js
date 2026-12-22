@@ -12,6 +12,7 @@ import { bus } from '../bus.js';
 import { cullOffscreen } from '../world/cull.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
@@ -385,7 +386,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
       if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
     }
     body.setVelocity(vx, vy);
-    this.animate(vx, vy);
+    this.animate(vx, vy, run, dt);
     p.setDepth(p.y);
     this.occ.update(dt, p, world.reducedMotion);
     this.arriveT = Math.max(0, this.arriveT - dt);
@@ -398,22 +399,10 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
-  animate(vx, vy) {
-    const p = this.player, spd = Math.hypot(vx, vy);
-    if (spd > 10) {
-      let dir = this.facing; const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver; else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
-      this.stepDist = (this.stepDist || 0) + spd / 60;
-      if (this.stepDist > 15) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
-    }
+  animate(vx, vy, run, dt) {
+    this.facing = dir4(stepPerson(this.player, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
+    const spd = Math.hypot(vx, vy);
+    if (spd > 10 && (this.stepDist = (this.stepDist || 0) + spd * dt) > (run ? 24 : 18)) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
   }
   checkTargets() {
     const p = this.player; let best = null, bd = 1e9;
