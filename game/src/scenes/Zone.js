@@ -9,6 +9,7 @@
 import Phaser from 'phaser';
 import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
+import { cullOffscreen } from '../world/cull.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
@@ -295,7 +296,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
   }
   buildCamera() {
     const cam = this.cameras.main;
-    crispCamera(cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
