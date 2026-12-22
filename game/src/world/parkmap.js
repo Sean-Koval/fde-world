@@ -44,7 +44,7 @@ export const PARK_BUILDING_META = {
   park_college: { w: 128, h: 136, fp: [0, 26, 128, 108], door: [64, 136, 24, 30] },
   park_school: { w: 112, h: 128, fp: [0, 26, 112, 100], door: [56, 128, 20, 28] },
 };
-Object.assign(BUILDING_META, PARK_BUILDING_META);
+for (const [k, m] of Object.entries(PARK_BUILDING_META)) if (!BUILDING_META[k]) BUILDING_META[k] = m; // (a 3D building of the same name brings its own numbers)
 
 // Park props drawn in code (park-art.js). a = anchor, c = the base box that stands on the ground (as in PROP_META).
 export const PARK_PROP_META = {

@@ -30,6 +30,7 @@
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 import { cityWalk, railEnds, RAILS } from './edges.js';
+import { BLD } from './bld3d-meta.js';
 
 export const W = 72, H = 55, T = 16;
 export const ROAD_ROWS = [13, 32, 49];
@@ -710,6 +711,10 @@ export const BUILDING_META = {
   co_corranvale: { w: 96, h: 160, fp: [0, 14, 96, 142], door: [48, 160, 20, 21] },
   co_ashbykerr: { w: 96, h: 160, fp: [0, 10, 96, 120], door: [49, 160, 18, 26] },
 };
+// The 3D buildings (tools/art/vol) bring their own numbers, measured from the model that drew them: size, the ground they
+// cover (fp, its box; solid, the exact shape), the foot of the steps you go in by (door) and the threshold (sill).
+export const volMeta = (m) => ({ w: m.w, h: m.h, fp: [m.footprint.x, m.footprint.y, m.footprint.w, m.footprint.h], door: [m.door.x, m.h, m.door.w, m.door.h], sill: [m.sill.x, m.sill.y], solid: m.solid });
+for (const [name, m] of Object.entries(BLD)) if (m.door) BUILDING_META[name] = volMeta(m);
 export const FOLIAGE = new Set(['tree_round', 'tree_pine', 'bush']);
 
 // Where a building's door is drawn, in world pixels: { x, y, w, h } with x,y its top-left. `m` is the frame's
@@ -732,10 +737,15 @@ export function propBoxes(name, x, y) {
 // A lot's building: the ground it covers as drawn (no street furniture goes there), the base strip at its
 // front that actually blocks you (you can walk behind the rest), and the space in front of the door that must stay clear.
 export function lotBoxes(lot) {
-  const m = BUILDING_META[lot.kind === 'learn' ? 'hq' : lot.style]; if (!m) return null;
+  const m = BUILDING_META[lot.style] || BUILDING_META.hq; if (!BUILDING_META[lot.style] && lot.kind !== 'learn') return null;
   const left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
   const [dx, dy, dw, dh] = m.door, door = { x: left + dx, y: top + dy };
   const footprint = { x: left + m.fp[0], y: top + m.fp[1], w: m.fp[2], h: m.fp[3] };
+  if (m.solid) {
+    const sill = top + m.sill[1];
+    return { footprint, base: footprint, solid: m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h })), sprite: { x: left, y: top, w: m.w, h: m.h },
+      apron: { x: door.x - dw / 2 - 8, y: Math.min(sill, door.y - 8), w: dw + 16, h: door.y - Math.min(sill, door.y - 8) + 28 } };
+  }
   return {
     footprint,
     base: groundBase(footprint),
