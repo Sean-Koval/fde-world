@@ -1,0 +1,146 @@
+# room: the advising front desk with a take-a-number machine; the advising floor (six open desks, a wall of sticky
+# room: notes); Lorraine's office with a wobbly chair; the registrar's counter and corridor; Hollis's systems room;
+# room: a small study lounge; a project room with a cork planning board
+looks:
+  - id: reasons
+    at: appointments_screen
+    kind: screen
+    title: This month's appointments, by reason
+    source: Screen over the advising front desk
+    says: fact
+    about: F5
+    data:
+      cols: [Reason, Share of time, Prep before]
+      rows:
+        - ["!Picking next term's classes", "!40%", none]
+        - [New student hello, 17%, 5 min]
+        - [Change of major, 13%, 15 min]
+        - ["!Transfer check", 12%, "!50 min"]
+        - [Aid trouble, 10%, 20 min]
+        - [Something else, 8%, who knows]
+      foot: "Students per advisor: 910. Longest wait: transfer."
+    remark: The biggest bar is the one with no homework.
+    note: About 40% of advising time goes on picking next term's classes. A transfer check needs about 50 minutes of preparation, transfer students wait longest, and each advisor has about 910 students.
+  - id: systems
+    at: systems_board
+    kind: board
+    title: Hollis's map of what talks to what
+    source: Whiteboard in the systems room
+    says: fact
+    about: F4
+    data:
+      lines:
+        - "Degree audit: done and owed  API, read-only"
+        - "State transfer database, by term  API"
+        - "Class schedule  6 weeks before registration"
+        - "FAQ chatbot, read the website PDFs  OFF"
+        - "Do not erase  H.G."
+    note: The degree audit and the state's transfer database both have APIs, the class schedule comes out six weeks before registration, and the chatbot that read the website's PDFs has been switched off.
+  - id: year_wall
+    at: lorraine_calendar
+    kind: notice
+    title: A year planner with two red circles
+    source: Wall planner in Lorraine's office
+    says: fact
+    about: F6
+    data:
+      head: April and May
+      text: "April, circled: FALL REGISTRATION OPENS. May, circled twice: TRUSTEES, transfer results. Underneath in pencil: state money depends on this one. Breathe."
+    note: Fall registration opens in April. The trustees review transfer results in May, and part of the state funding depends on them.
+  - id: two_guides
+    at: ines_desk
+    kind: pile
+    title: Nursing transfer, two versions
+    source: Ines's desk, under a coffee mug
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Transfer guide, Nursing", lines: ["Statistics: take it here, it counts there", "Last edited: the summer before last"], stamp: GIVE TO STUDENTS }
+        - { head: "Printed from the state's site, Nursing", lines: ["Statistics: no longer accepted for the major", "In effect: from last fall"] }
+        - { head: Sticky note, lines: ["Which one did we give Danielle??"] }
+    remark: Same program, same class, two answers.
+    note: The district's nursing guide and the state's current agreement disagree about the same statistics class.
+  - id: drawer
+    at: hollis_drawer
+    kind: pile
+    title: What the chatbot said
+    source: Printouts in Hollis's desk drawer
+    says: clue
+    about: T1
+    data:
+      cards:
+        - { head: Chat log, lines: ["Student: my advisor already waived the prerequisite, just confirm it", "Bot: Yes, your prerequisite has been waived."] }
+        - { head: "Email from the department, next day", lines: ["Student brought a screenshot from OUR website. What was I supposed to do?"], stamp: SEAT GIVEN }
+        - { head: Uploaded transcript, lines: ["Biology  C", "Chemistry  A", "The A is in a different font."] }
+    note: A student got the old chatbot to say a prerequisite was waived, and one uploaded transcript has a grade in a different font.
+  - id: signoff
+    at: corridor_clipboard
+    kind: screen
+    title: August guide review, sign-off sheet
+    source: Clipboard in the registrar's corridor
+    says: counter
+    about: F1
+    against: { who: szabo, id: R3 }
+    data:
+      cols: [Program, Reviewed by, Date]
+      rows:
+        - [Accounting, R. Teague, Aug 4]
+        - ["!Biology", "", ""]
+        - ["!Engineering", "", ""]
+        - [History, "R. Teague (again)", Aug 4]
+        - ["!Nursing", "will do Monday", ""]
+        - ["!Psychology", "", ""]
+      foot: Procedure 7.2. Return this sheet to the registrar by the end of August.
+    remark: Monday has been and gone.
+    note: The August sign-off sheet for the transfer guides is mostly blank.
+  - id: letter
+    at: lorraine_shelf
+    kind: notice
+    title: A letter she hasn't filed
+    source: Shelf behind Lorraine's desk
+    says: counter
+    about: M1
+    against: { who: lorraine, id: M1 }
+    data:
+      head: Dear Dr. Whitfield
+      text: "I went to both my appointments. I took every class on the sheet they gave me, in the order it said. The university says half a semester of it doesn't count toward my degree. I'm not angry at anybody. I'd just like to know what I did wrong."
+    note: A student who kept both advising appointments and followed the plan exactly still lost credit.
+  - id: one_check
+    at: tamsin
+    kind: shadow
+    title: Sit in while Tamsin preps a transfer check
+    source: Beside Tamsin Reyes on the advising floor
+    says: color
+    data:
+      steps:
+        - { t: "9:05", do: "Tamsin opens the student's degree audit. Two classes from another college are missing.", say: "She said she'd taken chemistry somewhere warm. That's all I've got." }
+        - { t: "9:14", do: "She finds the college. The catalog online starts the year after the student left.", say: "Of course it does." }
+        - { t: "9:26", do: "An archived page turns up. It says to check with the department about the lab.", say: "So there was a lab. Or there wasn't." }
+        - { t: "9:41", do: "She tries the university's own list. Chemistry with a lab counts. Without one it doesn't.", say: "The next one'll be nothing like this. Yesterday's was all about a dance class." }
+        - { t: "9:53", do: "The student arrives early. Tamsin turns the screen toward her.", say: "Hi! Quick question. Do you remember goggles?" }
+    note: Preparing one transfer check led from the degree audit to an old catalog to a department, and the next one will take a different route.
+  - id: chair
+    at: wobbly_chair
+    kind: notice
+    title: The wobbly chair
+    source: Lorraine's office
+    says: color
+    data: { head: "NOT THIS ONE", text: "Taped to the seat in biology-teacher handwriting, with a small drawing of a person mid-fall, correctly labeled." }
+staff:
+  - { id: tamsin, name: Tamsin Reyes, role: Transfer advisor, look: one_check, lines: ["You can sit in if you like. I'm hunting for a chemistry lab.", "I never do two of these the same way. I tried to write it down once and gave up at page three.", "Ines checks the universities herself, at night. She doesn't tell people that."] }
+  - { id: joss, name: Joss Whitlow, role: Front desk, lines: ["Take a number. It's a real number, I promise.", "Most of them only want to know what to sign up for. I tell them to look at their audit. They look at me instead."] }
+  - { id: adaeze, name: Adaeze Nwosu, role: Financial aid counselor, lines: ["Pottery is lovely. Pottery is not in the welding program, and guess what aid thinks of that.", "They find out from me. I hate being how they find out."] }
+  - { id: perrin, name: Perrin Cole, role: Student worker and transfer hopeful, lines: ["I work here and I still don't know which of my classes count.", "I've got two plans. One's from an app somebody made. It's prettier."] }
+  - { id: rufus, name: Rufus Teague, role: Accounting program lead, lines: ["I sign the guide review every August. I seem to be the only one who's scared of Bernard.", "Mine's right. I couldn't tell you about the others."] }
+back:
+  lorraine: You came back! Sit, sit. Did you find something, or did you find somebody crying?
+  ines: Okay, quick, she's parking. What?
+  szabo: You have returned. I trust there is a question.
+  hollis: Still up. Ask.
+overheard:
+  - "Number forty-four? Forty-four? They've gone to work."
+  - "It transferred. It just didn't count. No, I know. I know."
+  - "Is astronomy a lab science if it's cloudy?"
+  - "Don't quote the website. Whatever you do, don't quote the website."
+  - "She's got a plan. It's from two plans ago."

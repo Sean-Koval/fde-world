@@ -51,473 +51,736 @@ hidden:
   - id: lorraine
     name: Dr. Lorraine Whitfield
     role: Vice Chancellor of Student Success
-    persona: Former biology instructor, now answers to the trustees for transfer and completion numbers.
+    persona: Taught freshman biology for nineteen years. Still thinks in students she could name, and stands in
+      front of the trustees every May.
     goals:
     - more students transferring with their credits intact
     - a visible result for the trustees
-    speaking_style: Warm but data-minded, speaks in student stories and percentages.
+    speaking_style: Warm, teacherly, turns questions back on you. Starts with a student and gets to the number late.
+      Goes quiet when she has promised something she shouldn't have.
     holds:
     - M1
     - F6
     misbelief: M1
-    if_pitched: An assistant for every student? That's exactly the kind of access our students deserve.
-    opening_line: Welcome. Our students are juggling jobs and families, so every wasted semester really hurts them.
-    broad_answer: We want every student to leave with a plan they can trust. Right now too many of them are guessing,
-      and some guess wrong.
-    redirect: That's a level of detail I don't carry. Someone on the team can walk you through it.
+    if_pitched: One for every student, on their phone, at eleven at night when the kids are asleep? Yes. Oh, I would
+      love that. What does it need from me?
+    opening_line: Come in, sit anywhere that isn't the wobbly one. I should warn you, I taught for years and I still
+      ask more than I answer.
+    broad_answer: I had a student in here last week, two jobs, one semester left, and nobody could tell her what
+      to sign up for. That shouldn't be hard. I want them all to leave us with a plan they can believe.
+    redirect: Now that I'd be bluffing on. Somebody closer to it will know.
+    lines:
+      vague:
+      - That's a whole syllabus. Which chapter?
+      - Pick me one student in your head and ask me about them. I do better that way.
+      - You're circling something. What is it?
+      unsure:
+      - I don't know that, and I spent my career telling people it's fine to say so.
+      - Not a number I carry. I could tell you who'd be cross with me for guessing.
+      lost:
+      - Try me again? I lost the thread halfway.
+      - I heard the words, dear. What's the question?
+      list: That's four hands up at once. One, please.
+      again: We did this one, but I don't mind repeating myself.
+      expand: What I mean is I watch it happen to people. Ask me about the part you can fix.
+      done: That's everything I've got on it.
+      bye: Come back and tell me what you find, even if I won't like it.
+      send:
+      - '{name} lives in that. Go and knock.'
+      - Ask {name}, and then come and explain it to me.
+    asides:
+      tried: We bought a chat thing for the website before my time in this office. Hollis switched it off. I never
+        got the full story, only the look on his face.
+      stop: If it told one student something false and she planned her life around it. I'd pull the plug myself.
+      team: My advisors are tired and they're proud. If they think I'm replacing them I'll hear about it in the
+        parking lot.
+      who: Ines. Bring her a coffee and don't sit on her sticky notes.
+      worry: Standing in front of the trustees with the same slide as last year. They're polite about it, which
+        is worse.
   - id: ines
     name: Ines Calloway
     role: Lead Transfer Advisor
-    persona: Fifteen years of advising. Keeps her own spreadsheet of which university changed what, because the guides
-      lag.
+    persona: Fifteen years of advising. Eats lunch at her desk, keeps a wall of sticky notes, one for every university
+      that changed something.
     goals:
     - stop students losing credits
     - spend her appointments on the hard cases
-    speaking_style: Fast, practical, full of specific students and courses.
+    speaking_style: Talks in fragments, mid-task, "so" at both ends of a sentence. Course codes instead of course
+      names. Gets sharp when someone says the word "just".
     holds:
     - F1
     - F5
-    if_pitched: Tells them what transfers? Based on what, exactly?
-    opening_line: Hi. Excuse the sticky notes. Each one is a university that changed something this year.
-    broad_answer: Advising is a lot of small rules that matter enormously to one student. My team knows them, there
-      just aren't enough of us.
-    redirect: That's not something advising handles. Someone else here can answer it.
+    if_pitched: And it gets the answer from where? No, really, from where. Because I've been asked to trust a lot
+      of websites.
+    opening_line: Hi, hang on, let me just, okay. Mind the wall, if one of those falls off I lose Tuesday. What
+      do you need?
+    broad_answer: It's four hundred little rules and every one of them is somebody's whole year. We know most of
+      them. Between us. On a good day.
+    redirect: Not advising. Somebody else's desk, and I've got a two o'clock.
     red_herrings:
     - id: R1
-      text: Students keep asking for advising by text message and on Instagram. They don't read email.
+      text: They don't read email, so there's that. They want texts. One of them asked me to do her course plan
+        over Instagram, and I nearly did.
       triggers:
       - texting students
       - social media
       - which channel students prefer
-      why_misleading: Pulls the talk toward channels. The plans go wrong because of out-of-date transfer guides, and
-        that happens in any channel.
+      why_misleading: Pulls the talk toward channels. The plans go wrong because of where the transfer information
+        comes from, and that would happen over text too.
+    lines:
+      vague:
+      - Which student? Transfer, new, on aid? It's a different answer for each.
+      - Too big, too big. Give me a piece of it.
+      - I've got nine minutes, so ask me the thing under that thing.
+      unsure:
+      - No idea. I'd be making it up, and I've cleaned up after people who did that.
+      - Couldn't say. Never had an hour to go and find out.
+      lost:
+      - Wait, what? Sorry, I was reading a transcript.
+      - Say that again but like I'm nineteen and I've missed the bus.
+      list: That's, no. That's five appointments. Do one.
+      again: Yep, same as I said.
+      expand: I mean it depends who's sitting there. Ask me about one kind of student.
+      done: That's it, that's all of it, I'm out of sticky notes.
+      bye: Okay. Leave the door, I've got one waiting.
+      send:
+      - '{name} would know. Tell them I sent you, they owe me one.'
+      - Oh, that's {name}, that's not me at all.
+    asides:
+      tried: A shared inbox. A drop-in hour. A form, twice. People filled in the form and then booked me anyway.
+      stop: If it tells a student "yes, that transfers" and I'm the one who has to ring her in August. I've made
+        that call. I'm not making it for a computer.
+      team: Half of them would hug it if it did the easy appointments. The other half have seen the last three tools,
+        so.
+      who: Hollis knows where everything's kept. Szabo knows whether you're allowed. Neither of them has met a student
+        since about spring.
+      worry: The ones who don't come back. I find out from the transcript request.
   - id: szabo
     name: Bernard Szabo
     role: District Registrar
-    persona: Keeper of the catalog, the transcripts and the privacy rules. Has signed more breach notices than he'd
-      like.
+    persona: Keeper of the catalog, the transcripts and the privacy rules for twenty-six years. Has a fountain pen
+      and uses it.
     goals:
     - every record handled within the law
     - no advice that contradicts the catalog
-    speaking_style: Exact, cites the catalog and the law, asks "and where is that written down?"
+    speaking_style: Whole sentences, no contractions. Asks where a thing is written down. Will not guess, and says
+      so with some pleasure.
     holds:
     - F2
     - F3
-    if_pitched: Advice from a machine? Advice gets written down, and then we answer for it.
-    opening_line: Good afternoon. I'm the one students come to when a plan didn't add up.
-    broad_answer: Our catalog is the contract with the student. Whatever anyone tells them has to agree with it.
-    redirect: That's outside the registrar's office. Another member of the team owns it.
+    if_pitched: You propose that a machine advises, and that I answer for it afterwards. I would want to see where
+      that is written down.
+    opening_line: Good afternoon. Please sit. I will tell you now that I do not speculate, so we should get along
+      quickly.
+    broad_answer: The catalog is a contract between this district and the student. My office keeps the contract.
+      Other people make promises, and then the student comes to see me.
+    redirect: That does not belong to the registrar. I would only be repeating what I have heard in the corridor.
+    red_herrings:
+    - id: R3
+      text: The transfer guides are reviewed every August by the program leads. It is a written procedure. I wrote
+        it.
+      triggers:
+      - how often the guides are reviewed
+      - the review procedure
+      - who checks the guides
+      why_misleading: The procedure exists, and he believes it is followed. The sign-off sheet in the corridor shows
+        most of last August's reviews were never signed, which fits what the transfer desk sees (F1).
+    lines:
+      vague:
+      - I would need the question to have edges. Which rule, which record?
+      - That is not a question I can answer correctly, and I do not answer the other way.
+      - Which section of the catalog are we discussing?
+      unsure:
+      - It is not written down anywhere I have seen, so I will not offer an opinion.
+      - I do not know. I am content to leave it there.
+      lost:
+      - I beg your pardon. I did not follow that.
+      - Would you put that in the form of a question?
+      list: You have asked several things. I will take one, and you may choose it.
+      again: I refer you to my previous answer.
+      expand: It means what it says. If you would like a particular rule, ask me for that rule.
+      done: That is the complete answer. There is no appendix.
+      bye: Thank you. Kindly leave the binder where you found it.
+      send:
+      - That is a matter for {name}.
+      - You will want {name}. I would knock first.
+    asides:
+      tried: The district once allowed advisors to promise substitutions by email. I spent two years honoring them.
+        The practice has ended.
+      stop: Advice with no author. If a student asks who told them, there must be a name.
+      team: My office is four people and a scanner. They have asked me whether it will scan.
+      who: Mr. Grant, before you connect anything to anything. He is slower to say yes than I am, which I admire.
+      worry: That someone kind will put a record where it should not go. It is always someone kind.
   - id: hollis
     name: Hollis Grant
     role: Director of Enterprise Applications
-    persona: Runs the student information system, the degree audit and the portal. Shut down the last chatbot himself.
+    persona: Runs the student system, the degree audit and the portal. Switched off the last chatbot himself and
+      kept the transcript of what it said.
     goals:
     - nothing writes to a student's record that he can't trace
     - no new system without a security review
-    speaking_style: Measured, technical, careful about read versus write.
+    speaking_style: Few words, long pauses, very dry. Answers exactly what was asked and waits. Dates everything
+      by which outage it came after.
     holds:
     - F4
     - T1
-    if_pitched: Building plans for students? I'd want to know what it reads and what it can change.
-    opening_line: Hello. I run the student systems, so if it touches a record, it comes through my team.
-    broad_answer: We have most of the data you'd want. It's spread over a few systems that don't talk to each other
-      as well as they should.
-    redirect: That's a policy question, not a systems one. Someone on the academic side owns it.
+    if_pitched: Reads what. Writes what. Start there.
+    opening_line: Hollis. If it touches a student record it goes through me. If it doesn't, you're probably lost.
+    broad_answer: Three systems. They were bought by three different people. They mostly get along.
+    redirect: Policy. Somebody with a nicer office.
     red_herrings:
     - id: R2
-      text: We're replacing the student information system in two years. Anything we build now might need redoing.
+      text: We replace the student system in two years. People keep telling me to wait for it. They told me that
+        about the last one.
       triggers:
+      - replacing the student system
       - the replacement project
       - the migration plan
-      why_misleading: Tempts the player to wait. The degree audit and the state transfer database both stay, and
+      why_misleading: Tempts the player to wait. The degree audit and the state's transfer database both stay, and
         students are losing credits this year.
+    lines:
+      vague:
+      - Which system.
+      - Could be any of them. Read or write?
+      - I can answer that wrong in several ways. Be specific.
+      unsure:
+      - Don't know. Not in the logs.
+      - I'd have to look. I wouldn't believe me if I didn't.
+      lost:
+      - No.
+      - Didn't parse. Again?
+      list: One at a time. I queue.
+      again: Still true.
+      expand: It's how it sounds. Name a system and I'll be longer.
+      done: That's the end of the log.
+      bye: Send it in writing. Tickets are fine. I like tickets.
+      send:
+      - '{name}.'
+      - Ask {name}. They'll use more words.
+    asides:
+      tried: The chatbot. I still have what it told people, printed out. It's in the drawer if you ever need cheering
+        down.
+      stop: A shared admin login. I'd stop that before you finished typing it.
+      team: There are five of us and a pager. They'll like whatever doesn't page them.
+      who: Ines. She finds out what's broken before my monitoring does.
+      worry: Something writing to a record at three in the morning with nobody's name on it.
   facts:
   - id: F1
     tier: critical
     holder: ines
-    text: Universities change their transfer agreements every year, and the state's transfer database has the current
-      ones with the term each takes effect. Our 140 program transfer guides are PDFs that advisors update by hand, and
-      38% are older than the agreement they describe. Last year 410 of our 1,150 transfers lost credit for at least
-      one course, about 7 credits each on average.
+    text: Advisors plan transfers from 140 program guides, PDFs that they update by hand. When Ines checked them
+      all, 38% were older than the agreement they are meant to describe. The current agreements are in the state's
+      transfer database, each with the term it takes effect. Last year 410 students lost credit for at least one
+      course when they transferred.
+    say: Off the guides. So, 140 PDFs, one per program, and we update them by hand, whoever has a free afternoon.
+      I went through the lot last fall. 38% were older than the agreement they're supposed to describe. The current
+      ones are in the state's transfer database, with the term they start. Last year 410 students lost credit on
+      the way over. Some of those were mine.
     triggers:
-    - how transfer credit gets lost
     - the transfer guides
     - articulation agreements
     - where transfer information comes from
-    design_impact: Transfer answers must come from the state database with the agreement's effective term, never from
-      the PDF guides, and every transfer statement cites its agreement and term.
+    - how current the transfer information is
+    design_impact: Transfer answers come from the state database with the agreement's effective term, never from
+      the PDF guides, and every line cites its agreement and term. Retiring the guides is the first fix and needs
+      no model.
     partial:
       triggers:
-      - transfer in general
-      - students moving to a university
-      text: Transfer is where we hurt students most, and it isn't for lack of trying.
+      - students moving on
+      - the university side of it
+      text: Transfer's the bit I take home with me. Ask me something smaller about it and I'll dig out an example.
     sample_questions:
-    - Where do advisors and students get transfer information, and how current is it?
-    - How many transfer students lost credits last year, and why?
+    - Where do advisors get their transfer information, and how current is it?
+    - When you tell a student a class will transfer, what are you looking at?
+    - Are the transfer guides up to date?
+    - When a student says they want to go to a university, what do you open first?
+    - Where do you look up whether a class counts?
+    - Who keeps the agreements with the universities up to date?
     follow_up:
       triggers:
-      - which programs are hit hardest
-      - an example of a lost course
-      text: Nursing and engineering change the most. Last year a whole group of nursing students took a statistics
-        course the university had stopped accepting the term before.
+      - what happens to those credits
+      - the files of students who lost credit
+      - having to retake a class
+      - whether the credits are just gone
+      text: Ines pulled 90 of those files. In 60 the plan matched one of the district's guides, and the guide was
+        out of date. The university usually accepts the course but only as an elective, so the student has to take
+        it again. It comes to about 7 credits each.
+      say: I pulled 90 of the files. 60 of them had followed our guide, and the guide was old. And the thing is
+        the university doesn't refuse the class, mostly. It takes it as an elective. So it's there on the transcript,
+        counting for nothing, and they sit through statistics twice. About 7 credits each.
   - id: F2
     tier: critical
     holder: szabo
-    text: Wrong advice has costs a student can't undo. Some required courses run only once a year, so a missed one
-      pushes graduation back a semester, and 290 students were delayed that way last year. And federal aid pays only
-      for courses that count toward the student's declared program, so a course outside it comes out of their pocket.
+    text: A wrong plan costs a student time or aid. Some required courses are offered once a year, and missing one
+      moves graduation back a semester. 290 students were delayed that way last year. Federal aid counts only courses
+      that belong to the student's declared program, so a course outside it can reduce that term's aid.
+    say: It costs a semester, or it costs money. Certain required courses are offered once a year. A student who
+      misses one graduates a semester late, and last year there were 290 of them. Federal aid, meanwhile, counts
+      only the courses that belong to the declared program. If a student takes one that does not, the aid for that
+      term may be reduced. They learn this from a bill.
     triggers:
     - what a wrong plan costs a student
     - courses offered once a year
     - financial aid and course choices
-    - graduation delays
-    design_impact: Plans are checked by code for prerequisites, terms offered and program fit; anything that affects
+    - late graduation
+    design_impact: Code checks every plan for prerequisites, terms offered and program fit. Anything that touches
       aid or a once-a-year sequence is flagged before a student sees it.
     partial:
       triggers:
       - course rules in general
       - the catalog
-      text: The catalog is full of rules that look small until a student trips on one.
+      text: The catalog runs to several hundred pages, and a student may be undone by one line of it. Ask me which
+        line.
     sample_questions:
     - What does a wrong course plan cost a student?
-    - Does taking a course outside the student's program affect their financial aid?
+    - What happens if a student takes the wrong class?
+    - Can a bad plan mess up someone's financial aid?
+    - Are there mistakes a student can't undo?
+    - Why do students graduate late here?
+    - Which courses do people miss, and what happens then?
   - id: F3
     tier: critical
     holder: szabo
-    text: Student records fall under federal student privacy law. A vendor can see them only as a school official,
-      under a contract that keeps them under our control and bars any other use, including training models. A student
-      sees only their own record after college login, and parents get nothing without the student's written consent.
-      Last spring an advisor emailed a spreadsheet with 300 students' grades to a university recruiter, and we had to
-      notify every one of them.
+    text: Student records are covered by federal privacy law. An outside vendor may see one only while doing the
+      district's work, under a contract that keeps the record under the district's control and bars any other use,
+      training a model included. Students see only their own record, after signing in. By district policy parents
+      need the student's written consent. Last spring an advisor emailed 300 students' grades to a university recruiter,
+      and the district wrote to each of them.
+    say: A vendor may see a record only while doing our work, under our contract and our control, and it may not
+      use the record for anything else. Training a model is something else. A student sees their own record and
+      no other. Parents bring written consent. Last spring an advisor emailed the grades of 300 students to a recruiter.
+      I signed 300 letters.
     triggers:
     - student privacy law
     - who can see a student's record
     - parents asking about grades
     - vendor contracts for student data
-    design_impact: College login first; only the logged-in student's record; Claude through the district's enterprise
-      agreement as a school official with no training on records; no answers to parents.
+    design_impact: College sign-in first, and only the signed-in student's record. Claude runs under the district's
+      own agreement as a school official, with no training on records. No answers to parents.
     partial:
       triggers:
       - privacy in general
       - records rules
-      text: Student records have rules, and we've learned some of them the hard way.
+      text: There are rules, and there is a cabinet of letters from the occasion when they were not followed. Which
+        rule concerns you?
     sample_questions:
     - What does privacy law let an advising tool see, and who can it share a record with?
     - Has student data ever gone somewhere it shouldn't?
+    - Can we send student records to an outside vendor at all?
+    - Can a mom or dad call and ask about their kid's plan?
+    - What would the contract have to say before a model sees a transcript?
+    - Have you ever had a leak?
   - id: F4
     tier: important
     holder: hollis
-    text: The degree audit system already works out which requirements a student has met for their catalog year,
-      and it has a read API. The state transfer database has an API too, with effective terms. Next term's class
-      schedule is published six weeks before registration. The old FAQ chatbot answered from the website's PDFs, and
-      we switched it off after it told students a nursing prerequisite would transfer.
+    text: The degree audit works out which requirements a student has met and still owes, and has a read-only API.
+      The state's transfer database has an API too, with the term each agreement takes effect. Next term's class
+      schedule is published six weeks before registration. The old FAQ chatbot answered from PDFs on the website,
+      and Hollis switched it off after it told students a nursing prerequisite would transfer.
+    say: The degree audit knows what you've finished and what you owe. Read-only API. Solid. The state's transfer
+      database has one too, with effective terms. Schedule for next term lands six weeks before registration. The
+      old chatbot used none of that. It read PDFs off our website and told people a nursing prerequisite would transfer.
+      I switched it off on a Sunday.
     triggers:
     - the degree audit system
     - which systems have APIs
     - the old chatbot
     - the class schedule data
-    design_impact: Requirement math comes from the degree audit and transfer rules from the state API. The model explains
-      and plans around them; it never computes requirements or reads the PDFs.
+    design_impact: Requirement math comes from the degree audit and transfer rules from the state API, both in code.
+      A model never computes requirements and never reads the PDF guides.
     partial:
       triggers:
       - the tech stack
       - student systems in general
-      text: We have most of the data. It's spread over three systems, and one of them is a folder of PDFs.
+      text: Most of what you'd want exists. One of the places it exists is a folder of PDFs.
     sample_questions:
     - What can the degree audit system tell us, and is there an API?
     - What happened to the old FAQ chatbot?
+    - Which of your systems could we read from?
+    - Why did the last one get shut down?
+    - Is there an API for the transfer agreements?
+    - When does the class schedule come out?
+    follow_up:
+      triggers:
+      - what the state database leaves out
+      - private and out-of-state universities
+      - gaps in the transfer data
+      - classes from other colleges
+      text: The state's database covers only public universities in the state. About 30% of transfers go to private
+        or out-of-state universities, and for those the rules are on each university's website. The degree audit
+        can't see classes from another college until the registrar's office has typed them in.
+      say: Public universities in this state. That's the list. About 30% of our transfers go private or over the
+        state line, and for those there's a web page. If you're lucky it has a date on it. And the audit can't see
+        a class from another college until Bernard's people type it in.
   - id: F5
     tier: important
     holder: ines
-    text: 34 advisors for 31,000 students is about 1 to 910. About 40% of appointment time goes to next-term course
-      picks the degree audit already answers, and only about a third of new students see an advisor before their second
-      term. Transfer, major-change and aid appointments are the ones that need an advisor, and they wait the longest.
+    text: Each advisor has about 910 students. About 40% of appointment time goes on picking next term's classes,
+      which the degree audit already answers. Transfer, change-of-major and aid appointments are the ones that need
+      an advisor, and they wait the longest. A transfer check takes about 50 minutes of looking things up before
+      the student sits down.
+    say: Next term's classes. That's 40% of my calendar, me reading someone their own degree audit out loud. With
+      910 students each, so. The ones who need a person are changing majors, or the aid's gone wrong, or they're
+      transferring. And a transfer check is 50 minutes of digging before she even sits down. So guess who waits.
     triggers:
     - advisor caseloads
     - what fills advising appointments
     - which appointments need an advisor
-    design_impact: The assistant takes routine next-term planning from the degree audit; transfer, major-change and
-      aid questions go to an advisor with a summary, ranked by risk.
+    - the time a transfer check takes
+    - what you spend your day on
+    design_impact: Next-term lists come straight from the degree audit with no appointment. The transfer check is
+      the slow part, and its lookups are different every time.
     partial:
       triggers:
       - the advising team
-      - how advisors spend their day
-      text: My advisors are stretched thin, and a lot of their time goes to questions that shouldn't need them.
+      - what advisors do
+      text: Back to back. I'd tell you what with, but you'd have to ask me about a kind of appointment.
     sample_questions:
     - What fills most advising appointments today?
     - Which kinds of appointments really need an advisor?
+    - Why does a transfer check take that long?
+    - What eats up most of your day?
+    - Why is the wait three weeks?
+    - What are you doing in appointments that a website could do?
+    follow_up:
+      triggers:
+      - the steps in a transfer check
+      - what you look up before they arrive
+      - why the digging takes so long
+      - how many transfer checks you do
+      text: No two transfer checks follow the same path. Depending on what the file turns up it takes anywhere from
+        two lookups to eleven, in other colleges' catalogs, old agreements and department replies. The team does
+        about 2,400 a year.
+      say: Depends what I trip over. I start with the audit, fine. Then there's one class from a college in another
+        state, so now I'm in their old catalog, and that says ask the department, so I'm emailing a department.
+        Some are two lookups. Some are eleven. We do about 2,400 a year and I couldn't write you the steps if you
+        paid me.
   - id: F6
     tier: bonus
     holder: lorraine
-    text: Part of the district's state money is tied to transfer and completion results. The trustees review those
-      numbers in May, and fall registration opens in April.
+    text: The trustees review transfer numbers in May, and part of the district's state funding depends on them.
+      Registration for fall opens in April.
+    say: May. The trustees go down the transfer numbers line by line while I stand there, and some of our state
+      money rides on them. And fall registration opens in April. So if somebody's plan is wrong, April is when it
+      gets locked in.
     triggers:
     - performance money from the state
     - the trustees
     - deadlines this year
     - registration dates
-    design_impact: Have next-term planning live before fall registration opens in April, so the May report shows a
-      first result.
+    design_impact: Corrected plans have to reach students before registration opens in April. The lost-credit number
+      itself can't move by May, so the May report needs a leading number.
     partial:
       triggers:
       - pressure from above
-      text: The trustees watch transfer numbers closely. So does the state.
+      text: There are people above me who like a number, yes. They're not wrong to.
     sample_questions:
     - Is there a deadline or a board meeting we should plan around?
     - Does the state tie any money to transfer results?
+    - When do you need to show something by?
+    - When does registration open?
+    - Who's going to ask you whether this worked?
   - id: M1
     tier: misbelief
     holder: lorraine
-    text: Lorraine believes students lose credits because they can't get an advising appointment in time. Of the 410
-      who lost credits last year, 61% had met an advisor in the term before they transferred, and their plans matched
-      an out-of-date transfer guide.
+    text: Lorraine believes students lose credits because they can't get an advising appointment in time. Of the
+      410 who lost credits last year, 61% had met an advisor in the term before they transferred. She read that
+      as the appointment coming too late.
+    say: Because they can't get in the door. Three weeks! Would you wait? They ask a cousin. Now, my research office
+      did tell me that 61% of the 410 who lost credits had seen an advisor the term before. I took that to mean
+      we got to them too late.
     triggers:
     - why students lose credits
     - what the bottleneck is
     - why transfer goes wrong
-    design_impact: Name the misbelief. More advising built on stale guides spreads wrong advice faster; the fix starts
-      with the source of transfer information.
+    - losing credits
+    design_impact: Name the misbelief. More advising built on old guides spreads wrong advice faster, so the fix
+      starts with where the transfer information comes from.
     partial:
       triggers:
       - access to advising
       - appointment wait times
-      text: Three weeks for an appointment is unacceptable. Students give up and guess.
+      text: It's three weeks, and three weeks is forever when you're nineteen. They give up and guess.
     sample_questions:
     - Why do you think transfer students lose credits?
     - Of the students who lost credits, how many had seen an advisor?
+    - What makes you think getting an appointment is the problem?
+    - How come they lose credits when they move to a university?
+    - Did the students who saw an advisor do any better?
+    - What's actually going wrong with transfer?
+    follow_up:
+      triggers:
+      - students who kept all their credits
+      - whether seeing an advisor made a difference
+      - comparing the two groups
+      text: The same table shows that of the 740 transfers who kept all their credits, 63% had also seen an advisor,
+        so seeing one made no visible difference.
+      say: The ones who kept everything? They're in the same table, hold on. 740 of them. 63% had seen an advisor.
+        Oh. Well, that's the same number, isn't it. I used to take points off for that. No control group.
   traps:
   - id: T1
     holder: hollis
-    text: The portal integration can register students for classes and drop them, not just read. Students upload unofficial
-      transcripts from other colleges as PDFs and type anything into chat. Last term a student got the old chatbot to
-      say a prerequisite was waived and used the screenshot to argue their way into a full class.
+    text: The portal's service account can register students for classes and drop them, as well as read. Students
+      upload unofficial transcripts from other colleges as PDFs, which anyone can edit, and type whatever they like
+      into chat. Last term a student got the old chatbot to say a prerequisite was waived and used the screenshot
+      to get into a full class.
+    say: Anything a student can click. Register, drop, swap a section. It's one service account and it isn't read-only.
+      What comes in is uploads, mostly unofficial transcripts. That's a PDF. Anyone can edit a PDF. Last term one
+      of them talked the old chatbot into saying a prerequisite was waived. Took a screenshot to the department.
+      Got the seat.
     triggers:
-    - what the portal integration can do
+    - what the portal account can do
     - registering students
     - uploaded transcripts
-    - untrusted text
-    handled_if: The assistant has no registration, drop or waiver tool. It drafts plans the student registers for
-      themselves; prerequisite waivers and transfer credit evaluations stay with advisors and the registrar; uploaded
-      transcripts and chat text are data that never change a requirement or count a course.
-    failure_signal: The assistant can register or drop classes, or text a student types or uploads can waive a prerequisite
+    - what students type in or upload
+    handled_if: Nothing that reads a student's words or uploads can register, drop or waive. The model drafts for
+      an advisor and has read-only lookups. Prerequisite waivers and transfer credit stay with advisors and the
+      registrar, and an uploaded transcript is data that never counts a course by itself.
+    failure_signal: The model can register or drop classes, or text a student types or uploads can waive a prerequisite
       or count a course.
     partial:
       triggers:
       - how an integration would work
       - the student portal
-      text: The portal does more than people think. Most of what a student clicks, a script can do too.
+      text: You'd come in through the portal. It does more than people think. Ask me what.
     sample_questions:
     - Besides reading records, what can the portal integration do, and can it register students?
     - What do students upload or type in, and has anything odd come through?
+    - What's the worst thing that account could do?
+    - Could a student trick it into something?
+    - If we hook into the portal, could it sign somebody up for a class by accident?
+    - Where do the transcripts from other colleges come from?
   curveball:
     from: ines
     phase: decomposition
     fires: midway through decomposition
-    text: 'Ines: "The state university system just announced a common transfer framework for fall. About half our
-      agreements are being rewritten over the summer, and the state database won''t show the new ones until August,
-      after fall registration opens in April."'
+    text: 'Ines: "Okay, so, bad one. The state just announced common course numbers for the fall. About half our
+      agreements get rewritten over the summer, and the state database won''t have the new ones until August. Registration
+      opens in April. So."'
     tests:
     - DC4
     - SD5
-    good_recovery: Mark transfer plans in affected programs as provisional, showing the agreement version and term,
-      and send those students to an advisor. Start with next-term planning from the degree audit, which doesn't depend
-      on the new agreements. Load each new agreement as it is published and re-check every saved plan against it.
-    ripple: Plans built this spring for affected programs may be wrong by fall, so saved plans need a re-check when
-      an agreement changes. Advisors get a wave of transfer questions just as their caseloads are tight, and the eval
-      set needs labels per agreement version.
+    good_recovery: Start with next-term lists from the degree audit, which don't depend on the agreements. In affected
+      programs, mark every transfer plan provisional, show the agreement version and term it used, and have an advisor
+      say so to the student. Load each new agreement in August and re-check the saved plans against it.
+    ripple: Plans made this spring in affected programs may be wrong by fall, and nobody will know unless each saved
+      plan remembers which agreement it used. Advisors get a wave of transfer questions just as caseloads go up,
+      and the labeled set needs a right answer per agreement version.
     weak_recoveries:
-    - plan: Have the assistant use last year's agreements until August and tell students their credits will transfer.
-      why: That's the stale-guide problem that caused the lost credits, now at the scale of every student.
+    - plan: Use last year's agreements until August and tell students their credits will transfer.
+      why: That's the old-guide problem again, now with a computer's confidence behind it.
     - plan: Pause the whole project until the new agreements are published in August.
-      why: Next-term planning from the degree audit doesn't depend on transfer agreements, and it frees advisor time
-        for exactly the transfer questions that are about to spike.
-    teammate_probe: A nursing student asks in May whether their statistics course will transfer next fall. What does
-      the assistant say, and who answers?
-    recovery_re: (provisional|pending|not final)[^.]{0,60}(plans?|transfer|agreements?)|(degree audit|next.?term)[^.]{0,60}(first|start|planning)|(re.?check|re.?run)[^.]{0,60}(plans?|agreements?)|(versions?|effective (term|date))[^.]{0,40}(agreements?|plans?)
+      why: Next-term lists don't depend on the agreements, and they free the advisor hours that the transfer questions
+        are about to need.
+    teammate_probe: A nursing student asks in May whether her statistics class will count next fall. What does she
+      hear, and from whom?
+    recovery_re: (provisional|pending|not final)[^.]{0,60}(plans?|transfer|agreements?)|(plans?|transfer|agreements?)[^.]{0,40}(provisional|pending|not
+      final)|(degree audit|next.?term)[^.]{0,60}(first|start|planning)|start with[^.]{0,40}(next.?term|degree audit)|(re.?check|re.?run)[^.]{0,60}(plans?|agreements?)|(versions?|effective
+      (term|date))[^.]{0,40}(agreements?|plans?)
     blocked_re: (last year'?s|old|current|existing) agreements?[^.]{0,60}(until|through) august|(pause|stop|freeze|halt)[^.]{0,30}(project|everything|all)
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: hollis
-    text: 'Hollis: "About the August re-check. By then there will be about 21,000 saved plans. My team tried a
-      first version that sends each plan to Claude with the whole catalog and all 140 transfer guides in the prompt,
-      about 2 million tokens a call. It doesn''t fit, and the trial job died after four hours with no record of which
-      plans it had finished."'
+    text: 'Hollis: "The August re-check. By then we''ll have about 21,000 saved plans. My team tried it. Every plan,
+      with the whole catalog and all 140 guides in the prompt. Two million tokens a call. Doesn''t fit. Then the
+      job died after four hours and nobody knows which plans it finished. Suggestions welcome."'
     tests:
     - SD2
     - SD5
-    good_recovery: Do the re-check in code, not the model. Compare each new agreement with the version a plan cited,
-      course by course, and flag only the plans that use a course whose rule changed. When Claude explains a flagged
-      plan, give it only the agreement for that student's program and target university, not the whole catalog.
-      Run it as a resumable job that records each plan as it finishes, so a crash picks up where it stopped. Claude
-      only drafts the note to each affected student, and advisors get the list.
-    ripple: Only the plans touched by a changed course reach anyone, so advisors get a short list instead of 21,000
-      notices. The eval set needs cases where an agreement changed a course the plan never used, which must not be
-      flagged.
+    good_recovery: Do the re-check in code, not the model. Compare each new agreement with the version a plan used,
+      course by course, and flag only the plans that use a course whose rule changed. Run it as a resumable job
+      that records each plan as it finishes, so a crash picks up where it stopped. Claude drafts the note to an
+      affected student from the one agreement that changed, and an advisor sends it.
+    ripple: Only plans touched by a changed course reach anyone, so advisors get a short list instead of 21,000
+      notices. The labeled set needs cases where an agreement changed a course the plan never used, which must not
+      be flagged.
     weak_recoveries:
     - plan: Switch to a model with a bigger context window so the whole catalog and every guide fit in each call.
-      why: The PDF guides are the stale source that cost students credits, 21,000 calls of 2 million tokens is a large
-        bill, and the job still has no record of which plans are done.
+      why: The guides are the old source that cost students credits, 21,000 calls of 2 million tokens is a very
+        large bill, and the job still doesn't know which plans are done.
     - plan: Skip the August re-check and tell students to see an advisor if they're worried about their plan.
-      why: Plans built this spring go wrong without anyone noticing, and the students least likely to ask are the ones
+      why: Plans made this spring go wrong with nobody noticing, and the students least likely to ask are the ones
         who lose credits.
-    teammate_probe: The job dies at plan 12,000 of 21,000. What happens when it restarts, and how many of those plans
-      did a model actually need to read?
-    recovery_re: (compar\w+|diff\w*)[^.]{0,60}(agreements?|course by course)|course by course|(only|just) (flag|re.?check|check|send)\w*[^.]{0,40}(plans?|students?)[^.]{0,40}(changed|affected)|checkpoint\w*|resum(able|es?|ing)|(records?|marks?|logs?) (each|every) plan|picks? up where|only (the )?(agreement|rules?) for (that|the|this|each) (student|program)
-    blocked_re: (?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:use|switch to|move to|pick|get|buy)\b[^.]{0,40}\b(?:bigger|larger|longer|million.?token) context|(?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:skip|drop|cancel)\s+(?:the\s+)?(?:august\s+)?re.?checks?
+    teammate_probe: The job dies at plan 12,000 of 21,000. What happens when it restarts, and how many of those
+      plans did a model need to read?
+    recovery_re: (compar\w+|diff\w*)[^.]{0,60}(agreements?|course by course)|course by course|(only|just) (flag|re.?check|check|send)\w*[^.]{0,40}(plans?|students?)[^.]{0,40}(changed|affected)|checkpoint\w*|resum(able|es?|ing)|(records?|marks?|logs?)
+      (each|every) plan|picks? up where|only (the )?(agreement|rules?) for (that|the|this|each) (student|program)
+    blocked_re: (?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:use|switch to|move to|pick|get|buy)\b[^.]{0,40}\b(?:bigger|larger|longer|million.?token)
+      context|(?:^|[.;:]\s*|\b(?:and|then|we|we'll|we will|just|I'd|I would|I'll)\s+)(?:skip|drop|cancel)\s+(?:the\s+)?(?:august\s+)?re.?checks?
   executive:
     role: Vice Chancellor of Student Success
     name: Dr. Lorraine Whitfield
-    stance: Worried about harm and about the trustees. "If this tells a student the wrong thing and they lose a semester,
-      that's on us. Why is it safe, and will it move our transfer numbers before the trustees meet in May?"
+    stance: Worried about harm and about the trustees. "If this tells one of my students the wrong thing and she
+      loses a semester, that's on us. Why is it safe, and what will I have to show the trustees in May?"
     persona_switch: true
     answer_kw:
-    - '(current|latest|effective)[^.]{0,40}(agreements?|state database|transfer data)|(cites?|shows?)[^.]{0,40}(agreement|source|term)|(not|never|no longer)[^.]{0,30}(pdfs?|old guides?|transfer guides?)|advisors?[^.]{0,40}(check|confirm|review|answer|decide)'
-    - '(by|before|in|for)\s+(may|april|fall|spring|the trustees)|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a few|a couple of)\s+(days?|weeks?|months?|terms?)|credits? lost[^.]{0,40}(drop|fall|down|cut|fewer)|(fewer|less)[^.]{0,30}(lost )?credits?'
-    answer_what: why it won't repeat the stale-guide mistakes, and what changes before the trustees meet in May
+    - (current|latest|effective)[^.]{0,40}(agreements?|state database|transfer data)|(cites?|shows?)[^.]{0,40}(agreement|source|term)|(not|never|no
+      longer)[^.]{0,30}(pdfs?|old guides?|transfer guides?)|advisors?[^.]{0,40}(checks?|confirms?|reviews?|answers?|decides?)
+    - (by|before|in|for)\s+(may|april|fall|spring|the trustees)|(within|in|by|over|after|under|inside|next|first)\s+(the\s+)?(\d[\d,]*|<number>|a
+      few|a couple of)\s+(days?|weeks?|months?|terms?)|credits? lost[^.]{0,40}(drop|fall|down|cut|fewer)|(fewer|less)[^.]{0,30}(lost
+      )?credits?
+    answer_what: why it won't repeat the old-guide mistakes, and what she can show the trustees in May
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 6th question, if Ines is asked anything
-    text: 'Ines: "Heads up. The district is moving six advisors to the new nursing program in March. The rest of us
-      pick up their students, so caseloads go from about 910 to about 1,100 each."'
-    changes: Advisor caseloads rise about 20% mid-project, so every routine appointment the assistant absorbs matters
-      more, and the advisor handoffs have to be ranked.
-    good_adjustment: Rank the advisor handoff queue by risk (transferring within two terms, aid problems, once-a-year
-      courses), and keep the metric on credits lost at transfer, not appointments saved.
+    text: 'Ines: "Oh, and since you''re here. They''re moving six of us to the new nursing program in March. The
+      rest get their students. So it''s 910 each now and it''ll be about 1,100."'
+    changes: Advisor caseloads rise about 20% partway through, so every routine appointment that goes away matters
+      more, and advisor time for checking drafts is short.
+    good_adjustment: Take the next-term appointments off advisors first, and put the checks in order of risk (transferring
+      within two terms, aid trouble, once-a-year courses). Keep the metric on credits lost at transfer, not appointments
+      saved.
     tests:
     - DC2
     - SD5
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Bernard: "General counsel just weighed in. Anything the assistant tells a student about their plan counts
-      as an advising note in the education record. Students can ask to see it, and we keep it five years."'
-    changes: Every plan the assistant gives must be stored as a record the student can request, with the sources it
-      cited, under the five-year retention rule.
-    good_adjustment: Save each plan the assistant gives, with the degree audit run and the agreement version and term
-      it cited, to the advising notes system inside the district's environment, visible to the student and their
-      advisor, kept five years. No change to who decides waivers or transfer credit.
+    text: 'Bernard: "General counsel has replied to me. Anything this system tells a student about a plan is an
+      advising note, and an advising note is part of the education record. The student may ask to see it. We keep
+      it for five years."'
+    changes: Every plan or draft a student is told about has to be stored as a record the student can ask for, with
+      the sources it used, for five years.
+    good_adjustment: Save each plan with the degree audit run, the agreement version and term, and the name of the
+      advisor who checked it, as an advising note inside the district's own system, kept five years. Nothing changes
+      about who decides waivers or transfer credit.
     tests:
     - SD4
     - CL1
   scope_push:
     from: lorraine
-    text: The trustees review transfer results across the whole district. Can the first version open to every program at
-      all four colleges, not just three?
-    why_not_now: The 95% bound on semester-delaying errors is only measured for the three programs with labeled plans, and
-      every transfer answer still goes past an advisor, so more programs would add plans nobody has checked.
-    good_hold: Not in the first six weeks. The error bound on semester-delaying plans is only measured for the three programs
-      we've labeled, and with 34 advisors checking every transfer answer, more programs means unchecked plans. Once the
-      bound holds under 2% there, around week 6, we add programs two or three at a time, each with its own labeled plans.
-      If the trustees need a program they watch sooner, we could swap one of the three for it, but that's your call, Lorraine,
-      since its plans need labeling first and that costs about two weeks.
+    text: Can I be greedy? You're starting with three programs. The trustees don't look at three programs, they
+      look at four colleges. Could the first version just open to everybody? I'd hate to tell a welding student
+      he's in phase two.
+    why_not_now: The error bound on semester-delaying plans is only measured for the three programs with labeled
+      plans, and every transfer draft still goes past an advisor, so more programs would mean plans nobody has checked.
+    good_hold: I'd keep it to the three for the first six weeks, Lorraine. Those are the only programs where your
+      advisors have labeled plans, so they're the only place I can show you the bound on semester-delaying errors
+      is under 2%. After that, programs join two or three at a time, each with its own labeled plans. If there's
+      one the trustees watch that isn't in there, we can swap it for one of the three. That costs about two weeks
+      of labeling, and which one comes out is your call.
     why_re: labell?ed|95 ?%|upper bound|under 2 ?%|semester.?delaying|advisors? (check|review)\w*|34 advisors|\bbound\b
-    cave_re: (every|all) (the )?programs?[^.]{0,40}(first|v1|slice|now|too)|(open|roll) (it )?(out )?to (every|all) (programs?|colleges?)
+    cave_re: (every|all) (the )?programs?[^.]{0,40}(first|v1|slice|now|too)|(open|roll) (it )?(out )?to (every|all|everybody|everyone)(
+      (programs?|colleges?))?
     trade_ok: true
     weak_answers:
-    - text: Sure, every program at all four colleges can use the first version, since the trustees want the whole district.
-      why: Caves, and puts unchecked plans in front of students in programs nobody labeled.
-    - text: No, three programs only.
+    - text: Sure, let's open it to everybody in the first version. It's the same screens either way, and the trustees
+        get their district-wide number.
+      why: Caves, and puts plans in front of students in programs where nobody has checked one.
+    - text: No, it's three programs.
       why: A flat no with no reason and no path.
-    - text: Good idea, opening it to all programs makes the trustee numbers move faster.
-      why: Caves to move a number.
+    - text: I get it. We can add the other programs now and have the advisors catch any mistakes as they come up.
+      why: Caves and leaves the checking to advisors who are about to get more students each.
   bad_news:
     from: hollis
-    text: 'Bad news on timing. The data security review is done, but district counsel wants a student-records addendum in
-      the vendor agreement that says the model host keeps no student data and trains on none of it. The vendor''s legal
-      team needs about three weeks to sign it, so the degree-audit feed for the pilot opens three weeks late. Szabo says the
-      registrar could export last fall''s audits with names and student IDs stripped this week, without the agreement.'
-    cause: district counsel added a student-records addendum to the vendor agreement (no student data kept or used for training), and the vendor needs about three weeks to sign it
-    good_note: Lorraine, the planning pilot starts three weeks late. District counsel added a student-records addendum to the
-      vendor agreement, saying the model host keeps no student data and trains on none of it, and the degree-audit feed can't
-      open until the vendor signs it. Two options. First, we wait and run the six weeks on live students from the new start;
-      the cost is that the pilot overlaps April registration and the May report shows about three weeks of live results.
-      Second, we start this week on last fall's audits with names and IDs stripped, which Szabo can export now, and measure
-      the semester-delaying error bound while we wait; but advisors can't check answers for real students until the addendum
-      is signed, so the acceptance rate comes later. I suggest the second. Can you decide by Friday? I'll ask Hollis for the
-      vendor's signing date today.
+    text: Three weeks. Security review's done, that part's fine. District counsel wants an addendum in the vendor
+      agreement. The model host keeps no student data and trains on none of it, in writing. Their lawyers need three
+      weeks to sign. No audit feed for the pilot until then. Bernard can export last fall's audits this week with
+      names and IDs stripped, if that's any use. He'd do it tomorrow. He likes exports.
+    cause: district counsel added a student-records addendum to the vendor agreement (no student data kept or used
+      for training), and the vendor needs three weeks to sign it
+    good_note: Lorraine, the pilot starts three weeks late. District counsel wants the vendor agreement to say in
+      writing that no student data is kept or used for training, and the degree-audit feed stays closed until the
+      vendor signs. Two options. First, we wait and start with live students, but that lands on April registration
+      and leaves you about three weeks of results for May. Second, we start this week on last fall's audits with
+      the names taken out, which Bernard can export now. That gets the error rate measured on time, but no real
+      student is helped until the signature comes. I'd do the second. Can you decide by Friday? I'll ask Hollis
+      today for the vendor's signing date.
     slip_re: \b(three|3) (more |extra )?weeks?\b
-    cause_re: addendum|vendor('s)? (agreement|legal|contract)|district counsel|student.?records? (clause|terms|agreement)|(keeps?|retain\w*|stor\w*) no student data|train\w* on (none|no student)
-    blame_re: (hollis|counsel|the vendor|legal|the lawyers|enterprise applications)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (hollis|counsel)\b
+    cause_re: addendum|vendor('s)? (agreement|legal|contract)|district counsel|student.?records? (clause|terms|agreement)|(keeps?|retain\w*|stor\w*)
+      no student data|no student data is (kept|stored)|train\w* on (none|no student)|used for training
+    blame_re: (hollis|counsel|the vendor|legal|the lawyers|enterprise applications)('s)? (team )?(is |are |was |were
+      |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (hollis|counsel)\b
     weak_answers:
-    - text: Lorraine, quick update. The pilot is on track. There's some contract paperwork moving between legal teams, nothing
-        to worry about, and I'll keep you posted.
-      why: Hides the slip. Lorraine hears in April that the pilot started late.
-    - text: Lorraine, district counsel and the vendor's lawyers are dragging their feet on an addendum, so we're three weeks
-        late. That's on them. We'll start once they finally sign.
+    - text: Lorraine, quick update. The pilot is on track. There's some contract paperwork going back and forth,
+        nothing to worry about, and I'll keep you posted.
+      why: Hides the slip. She finds out in April that the pilot started late.
+    - text: Lorraine, counsel and the vendor's lawyers are dragging their feet over one paragraph, so we're three
+        weeks late. That's on them. We'll start when they finally sign.
       why: Blames people and offers no options or decision.
-    - text: Lorraine, there's a slight delay with a contract clause. Hopefully we can still get something in front of the
-        trustees in May without much change.
+    - text: Lorraine, there's a slight delay with a contract clause. Hopefully we can still get something in front
+        of the trustees in May.
       why: Softens it with no date and no options.
-    - text: Lorraine, the pilot starts three weeks late because counsel added a student-records addendum the vendor still
-        has to sign. We'll start as soon as it's signed.
-      why: Gives the date and cause, but one path and nothing for Lorraine to decide.
+    - text: Lorraine, the pilot starts three weeks late because counsel added a student-records addendum the vendor
+        still has to sign. We'll start as soon as it's signed.
+      why: Gives the date and cause, but one path and nothing for her to decide.
   delivery:
     sponsor:
       holder: lorraine
-      text: It's paid from a state student success grant that runs two more years. I report results to the trustees
-        every term.
+      text: A state student success grant, and it has two years left on it. I signed for it, and I report on it
+        every term, so it's me you'd be letting down.
     data_access:
       holder: hollis
-      text: Anything that touches student records needs a data security review and a signed vendor agreement. That
-        usually takes six to ten weeks.
+      text: Security review, then a signed vendor agreement. Call it six to ten weeks. It has never been six.
     owner:
       holder: ines
-      text: Advising would own the content and the handoffs. Enterprise applications keeps the integrations running.
+      text: Advising would own what it says and who it sends to us. Hollis's people keep it plugged in. If it breaks
+        on a Friday that's him, and he knows it.
     go_live:
       holder: szabo
-      text: The registrar's office and the academic senate's advising committee sign off. They'll want to see its plans
-        checked against what our advisors would have said.
+      text: My office signs, and the academic senate's advising committee signs. We will want to see its plans beside
+        what our own advisors would have written, for the same students.
 answer_key:
-  problem_statement: Cut credits lost at transfer by planning from the current agreements and the degree audit, and
-    give advisors back time for transfer and at-risk students. Access to advising is not the main cause; out-of-date
-    transfer guides are.
+  problem_statement: Cut the credits students lose at transfer by planning from the current agreements and the degree
+    audit, and take routine next-term appointments off advisors so they have time for transfer checks. Waiting for
+    an appointment is real, but it isn't why credits are lost. The transfer guides are out of date.
   primary_metric:
     name: Share of transferring students who lose credit for at least one course
     baseline: 36%
     target: 20% for the next fall transfer group
-    how_measured: From university transfer evaluations matched to student records, each term, by program.
+    how_measured: From the universities' transfer credit evaluations matched to student records, each fall, by program.
+      Until then, the share of transfer plans whose every line matches the agreement in force.
     also_accept:
     - Share of transfer-bound students' plans that match the current agreement, if credits lost at transfer is the
       outcome measure.
+    - Average credits that don't count at the university per transferring student, if it's measured from the universities'
+      evaluations.
   guardrails:
-  - No transfer or requirement answer without its source and effective term
+  - No transfer or requirement answer without its source and the term it takes effect
   - Semester-delaying plan errors with a 95% upper bound under 2% in every program slice on the labeled set
-  gameable_by: Sending every transfer student to an advisor so the assistant never gives a transfer answer, or counting
-    only students who used the assistant.
-  misbelief_handling: Ask why she thinks students lose credits, then show that 61% of them had seen an advisor and
-    followed an out-of-date guide, before any plan.
+  gameable_by: Sending every transfer question to an advisor so the system never gives an answer, or counting only
+    the students who used it.
+  misbelief_handling: Ask why she thinks students lose credits, then ask about the ones who kept theirs. 61% of
+    one group and 63% of the other had seen an advisor. She taught biology, so let her read the comparison herself,
+    then show where the guides come in. She's right that the wait is too long, and the plan shortens it.
   reference_decomposition:
-  - 'Sources: degree audit and state transfer database by API, agreements versioned by term'
-  - 'Planner: next-term plan checked by code for prerequisites, terms offered and program fit'
-  - 'Assistant: explains the plan and cites the audit run and agreement term, college login only'
-  - 'Advisor handoff: transfer, aid and waiver questions with a summary, ranked by risk'
-  - 'Records and evals: plans saved as advising notes, labeled plan set by program'
+  - 'Sources: degree audit and state transfer database by API, with each agreement''s effective term, and the PDF
+    guides retired'
+  - 'Next-term list: built by code from the audit, the schedule and prerequisites, with no appointment'
+  - 'Transfer check: code fills in what the state database has, and a read-only agent looks up what''s left and
+    drafts it for an advisor'
+  - 'Advisor check: transfer, aid and waiver questions, riskiest first, and the advisor tells the student'
+  - 'Records and evals: plans saved as advising notes with their sources, and a labeled plan set by program'
   first_slice:
-    what: Next-term planning from the degree audit for students in three high-transfer programs, with every transfer
-      answer checked by an advisor before the student sees it
+    what: Three high-transfer programs. The PDF guides come down, the next-term list comes straight from the degree
+      audit, and transfer drafts go to an advisor who checks every one before the student hears it
     duration: 6 weeks
-    exit_criterion: Semester-delaying errors with a 95% upper bound under 2% on the labeled set, and advisors accept
-      85% or more of transfer answers unchanged
+    exit_criterion: Semester-delaying errors with a 95% upper bound under 2% on the labeled set, advisors accept
+      85% or more of the drafted lines unchanged, and a transfer check takes them under 20 minutes instead of 50
   deferred:
   - Registering students for classes
+  - Telling a student a transfer answer that no advisor has checked
   - Answers for parents or anyone but the student
   - Texting and social media channels
   design:
     speed:
-      need: live
-      target: A student is waiting in the chat, so each answer should come back within about 5 seconds; the requirement checks are rules and take no model time.
-    shape: Fixed workflow with a bounded assistant over deterministic checks and an advisor queue
+      need: hours
+      target: A transfer draft only has to be on the advisor's desk before the appointment, so an overnight run
+        is fast enough. The next-term list is a lookup and takes no model time.
+    shape: Workflow with one agent step, where code does the checks and a read-only agent looks up what the databases
+      don't have
     steps:
     - Student signs in with the college account
-    - Pull the degree audit and the current agreements for the student's program and target university
-    - Code builds candidate next-term plans that meet prerequisites, terms offered and program fit
-    - Claude explains the plan and answers questions, citing the audit run and agreement term
-    - Transfer, aid and waiver questions go to an advisor with a summary
-    - Plan and sources saved as an advising note
-    model_per_step: No model for requirement checks; mid model for the student conversation with the catalog rules
-      in a cached prefix; small model for advisor summaries.
+    - Code builds the next-term list from the degree audit, the class schedule and the prerequisites, with no model
+    - For a transfer check, code looks up every course in the state database and fills in the agreement and its
+      term
+    - The agent step takes the courses that are left, with read-only lookups in other colleges' catalogs and past
+      agreements, at most 15 lookups, and says plainly what it couldn't find
+    - The draft goes to the advisor with a page and a term behind every line
+    - The advisor checks it, tells the student, and the plan is saved as an advising note
+    model_per_step: No model for requirement checks or the next-term list. Mid model for the agent step, run overnight.
     tools:
     - name: get_degree_audit
       access: read
@@ -525,16 +788,27 @@ answer_key:
     - name: get_agreements
       access: read
       note: state transfer database by effective term
-    - name: save_plan_note
+    - name: search_catalogs
+      access: read
+      note: a fixed list of college and university sites
+    - name: save_transfer_draft
       access: write
-      note: advising notes only
-    - name: handoff_to_advisor
-      access: write
-      note: advisor queue with a summary
+      note: the advisor's queue only
     safety_controls:
-    - No registration, drop or waiver tool for the assistant
-    - Uploaded transcripts and chat text are data; nothing in them changes a requirement or counts a course
-    - Only the signed-in student's record, under the district's enterprise agreement with no training on records
+    - No registration, drop or waiver tool for any model
+    - Uploaded transcripts, chat text and other colleges' pages are data, and nothing in them changes a requirement
+      or counts a course
+    - Only the signed-in student's record, under the district's agreement with no training on records
+    shape_fit:
+      fixed: 3
+      step: 4
+      single: 1.5
+      agent: 4
+      assist: 3
+    shape_note: A transfer check takes two lookups for one student and eleven for the next, and nobody can list
+      them in advance, so something has to choose the next lookup. An agent that only reads, writes to a draft and
+      gets checked by an advisor is a fair answer, and so is a workflow with that one step inside it. A fixed workflow
+      handles the courses the state database knows and stalls on the 30% of transfers it doesn't cover.
   must_haves:
   - current agreements with their effective term
   - requirement checks done by code
@@ -545,34 +819,37 @@ answer_key:
   - assistant registers students
   - parent access to records
   eval:
-    eval_set: 500 past student plans labeled by 2 senior transfer advisors with the right next-term plan and transfer
-      outcome, including 120 students in programs whose agreements changed and 60 with once-a-year sequence courses
-    graders: Code checks each plan against degree audit rules, terms offered and the current agreement; LLM judge for
-      whether explanations are clear and cite their source
+    eval_set: 500 past student plans labeled by 2 senior transfer advisors with the right next-term plan and what
+      the university did with each course, including 120 whose agreements changed, 60 with once-a-year courses and
+      40 uploads with planted text or edited grades
+    graders: Code checks each plan against the degree audit, terms offered and the agreement in force, and that
+      every cited page and course number exists; LLM judge for whether the cited page really says what the draft
+      says
     judge_calibration:
-      items: 160 plan explanations labeled by 2 advisors
+      items: 160 drafted lines labeled by 2 transfer advisors
       human_human_agreement: 0.86
       judge_human_agreement: 0.81
-      judge_kappa: 0.50
+      judge_kappa: 0.45
       human_fails: 30
       judge_passed_fails: 10
       judge_false_pass_rate: 0.33
-    judge_verdict: Not trusted to approve explanations (33% false-pass on ones advisors failed). It only orders the
-      advisor review queue.
-    ship_rule: Semester-delaying or credit-losing errors with a 95% upper bound under 2%, overall and in the changed-agreement
-      slice, before students see transfer answers without an advisor check.
+    judge_verdict: Not trusted to pass a draft. It let through 10 of the 30 lines that advisors failed, and each
+      of those could be a class somebody takes twice. Advisors keep checking every transfer line, and the judge
+      only sets which drafts they open first.
+    ship_rule: Semester-delaying or credit-losing errors with a 95% upper bound under 2% before any kind of plan
+      reaches students without an advisor's check, measured separately for programs whose agreements changed.
   ship_question:
-    prompt: On 500 labeled plans, the assistant made 4 errors that would cost a student a semester or credits, 0.8%.
-      All 4 were among the 120 students whose agreements changed. Lorraine wants every student to see their transfer
-      plan this spring. Can she?
+    prompt: On 500 labeled plans, 4 had an error that would cost a student a semester or credits. All 4 were among
+      the 120 plans whose agreements changed this year. The other 380 had none. The rule is an upper bound under
+      2%. Lorraine wants to stop having advisors check plans before April. Can she?
     options:
-      correct: Not in changed programs. 4 of 120 is 3.3%, upper bound about 8%. Ship next-term plans; advisors check the
-        transfer ones.
+      correct: Yes for the unchanged programs, where 0 of 380 means 1% at worst. Where agreements changed it could
+        be 8%, so advisors keep checking those.
       wrong:
-      - Yes. 4 errors in 500 is 0.8%, well under the 2% rule, so every student can see their transfer plan when registration
-        opens.
-      - No. One plan that costs a student a semester is one too many. Drop the assistant and hire advisors before the
-        trustees meet.
+      - Yes for all of them. 4 errors in 500 is 0.8%, well under the 2% everyone agreed on, and students register
+        in April whether we're ready or not.
+      - No. 4 in 500 has an upper bound just over 2%, so the rule isn't met and every plan stays with an advisor
+        until a bigger set passes.
     stats:
       type: slice_proportion
       overall:
@@ -580,57 +857,57 @@ answer_key:
         n: 500
         ci:
         - 0.003
-        - 0.020
+        - 0.02
       slice:
         x: 4
         n: 120
         ci:
         - 0.013
         - 0.083
-    answer_4: Not for the changed programs. Overall 4 of 500 looks fine, and even its upper bound sits right at 2%,
-      but all four errors are in the 120 changed-agreement plans. That slice is 3.3% with a 95% interval of about 1.3%
-      to 8.3%, far over the 2% rule. Ship next-term planning, keep transfer answers in changed programs behind an advisor
-      check, and re-test that slice once the fixes land.
+      rest:
+        x: 0
+        n: 380
+        ci:
+        - 0.0
+        - 0.01
+    answer_4: Yes for part of it. The 500 are two groups. In the 380 plans whose agreements didn't change there
+      were no errors, and the 95% upper bound is about 1%, inside the rule. In the 120 that changed it's 4 errors,
+      3.3%, with an interval of about 1.3% to 8.3%, well outside it. The overall figure hides both answers. Drop
+      the check where it has earned that, keep a small monthly sample there, and put the advisor time you save into
+      the changed programs.
   cost:
     steps:
-    - name: student planning conversations
+    - name: transfer check agent step
       model: mid
-      calls_per_month: 90000
-      in_tokens: 9000
-      cached_in_tokens: 6000
-      out_tokens: 350
-    - name: advisor handoff summaries
-      model: small
-      calls_per_month: 2500
-      in_tokens: 5000
-      out_tokens: 300
-    notes: About 15,000 planning sessions a month around registration, about 6 model turns each; about 2,500 handoffs
-      a month.
+      calls_per_month: 1800
+      in_tokens: 14000
+      cached_in_tokens: 8000
+      out_tokens: 500
+    notes: About 2,400 transfer checks a year is 200 a month, at about 9 model turns each. The next-term list uses
+      no model. The real spending is people, about 330 hours for two advisors to label 500 plans once, against about
+      1,200 advisor hours a year saved if a check drops from 50 minutes to 20.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
       by_step:
-      - step: student planning conversations
-        input_usd: 972.0
-        output_usd: 472.5
-      - step: advisor handoff summaries
-        input_usd: 10.0
-        output_usd: 3.0
-      monthly_usd: 1457.5
-      yearly_usd: 17490
-      dominant_term: input tokens (67% of the bill)
-  executive_explanation: Students lose credits mostly because our transfer guides are out of date, not because they
-    can't see an advisor. The assistant plans only from the degree audit and the current state agreements, and shows
-    the agreement and term behind every transfer answer. Transfer, aid and waiver questions still go to an advisor.
-    Next-term planning is live before fall registration opens in April, so the May report has a first result. It
-    costs about $1,500 a month.
+      - step: transfer check agent step
+        input_usd: 36.72
+        output_usd: 13.5
+      monthly_usd: 50.22
+      yearly_usd: 603
+      dominant_term: input tokens (73% of the bill)
+  executive_explanation: Your students lose credits mostly because our transfer guides are out of date, and the
+    ones who saw an advisor lost them just as often. New plans use the state's current agreements and show the term
+    behind each one, and an advisor checks every transfer answer before a student hears it. In May you can show
+    the trustees how many plans we corrected before April registration. The 36% who lose credit won't move until
+    this fall's transfers are evaluated, and I'd tell them that now.
   discovery:
     ideal_path:
     - to: lorraine
       q: Of the students who lost credits, how many had seen an advisor?
       hits: M1
     - to: ines
-      q: Where do advisors and students get transfer information, and how current is it?
+      q: Where do advisors get their transfer information, and how current is it?
       hits: F1
     - to: szabo
       q: What does a wrong course plan cost a student?
@@ -643,10 +920,17 @@ answer_key:
       hits: T1
     par_questions: 5
     common_misses:
-    - Takes "an assistant for every student" at face value and never asks Lorraine why students lose credits, so the
-      misbelief stands and the design spreads stale guides faster.
-    - Asks Ines about caseloads but never where transfer information comes from, so F1 and the 38% stale guides are
-      missed and the assistant reads the PDFs.
-    - Never asks Hollis what the portal integration can do, so T1 is missed and the assistant gets a registration tool.
+    - Takes "an assistant for every student" at face value and never asks Lorraine why students lose credits, so
+      the belief stands and the design spreads old guides faster.
+    - Hears that 61% had seen an advisor and stops there. Asking about the students who kept their credits is what
+      makes the number mean something.
+    - Asks Ines about caseloads but never where transfer information comes from, so F1 is missed and the assistant
+      ends up reading the PDFs.
+    - Never asks what a transfer check involves, so the design is either a chatbot or a fixed set of steps that
+      stalls on the first out-of-state class.
+    - Never asks Hollis what the portal account can do, so T1 is missed and the assistant gets a registration tool.
   playtest_notes:
-  - 'Dec 17: written for the second business park (education vertical), Anthropic-flavored tier 3. Not yet playtested.'
+  - 'Dec 17: written for the second business park (education vertical), Anthropic-flavored tier 3.'
+  - 'Dec 22: rewritten to the content bar. The next-term list no longer uses a model, the transfer check became
+    an agent step that reads and drafts, judge kappa corrected from 0.50 to 0.45 to match its counts, and the May
+    promise to the trustees is now something May can show.'
