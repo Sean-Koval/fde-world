@@ -4,6 +4,7 @@
 import './career.css';
 import './tower.css';
 import './yard.css';
+import { yardLab, bindReplay } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
@@ -51,7 +52,7 @@ function menuHTML() {
   const w = YARD.wire, l = YARD.logs;
   const stat = (g, n) => g.tries ? `Best ${g.best} of ${n}${g.clears ? ` · cleared ${g.clears} time${g.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet';
   return `${rankHTML()}<p class="sm">Every customer runs on systems you didn't build. Each one here is fictional, and each has a quirk that bites when you connect it the obvious way. ${esc(yardLine())}</p>
-    <div class="yd-games">
+    ${yardLab}<div class="yd-games">
       <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. You have time to ask the customer about ${WIRE_ASKS} of them. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
         <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span>${w.tries ? `<span class="mute sm">Best ${starRow(w.stars, WIRE_N)}</span>` : ''}</div></div>
       <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong, drawn from eighteen. Find the line where it first broke, not the loudest error, then pick the fix. You can change either until you check. ${LOG_CLEAR} of ${LOG_N} clears it, and each log earns up to three stars.</p>
@@ -61,6 +62,7 @@ function menuHTML() {
     <p class="mute sm">Both games count toward "Integrating with customer systems" on your skill map.</p>`;
 }
 function bindMenu(C, pane) {
+  bindReplay(pane);
   $$('[data-game]', pane).forEach(b => b.onclick = () => {
     const g = b.dataset.game; sfx('door');
     C.yard = g === 'wire' ? newWire() : newLogs();
@@ -190,13 +192,14 @@ function logsHTML(st) {
   const foot = done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>`
     : `<button class="btn" id="ydCheck"${ready ? '' : ' disabled'}>Check</button>`;
   return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.done && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
-    <div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length} · ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
+    ${yardLab}<div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length} · ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
       <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}</p>
       <div class="yd-term"><div class="yd-tbar" aria-hidden="true"><i></i><i></i><i></i><span>run.log · ${esc(it.name)}</span></div>
         <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}${fixes}${reveal}</div>
     <div class="row" style="margin-top:10px">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
 }
 function bindLogs(C, pane) {
+  bindReplay(pane);
   const st = C.yard;
   if (st.out) { bindFoot(C, pane, 'logs'); return; }
   const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null, done: false, hint: false });

@@ -16,7 +16,8 @@ let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+// Desktop is wide enough (5:4 or more) for the staged layout, where discovery is a tray under the office.
+for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
@@ -92,6 +93,12 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await dock(); await waitScr('discovery'); await sleep(200);
   check(!(await p.$('#round #hint')), 'paid hints are hidden in the guided round');
   check(!!(await p.$('#round #coachPeek')), 'a line on top points to Sam\'s tip');
+  // What a player can see and press, not only what exists: Sam's card once sat on top of the whole conversation.
+  const reach = sel => p.evaluate(s => { const e = document.querySelector('#round ' + s); if (!e) return 'missing'; const x = e.getBoundingClientRect(), y = x.top + x.height / 2; if (y < 0 || y > innerHeight) return 'off screen';
+    const t = document.elementFromPoint(x.left + x.width / 2, y); return t && t.closest(s) ? 'ok' : `under ${t ? t.id || t.className || t.tagName : 'nothing'}`; }, sel);
+  await tap('#round #peekUse'); await sleep(400);
+  for (const s of ['#say', '#q', '#ask']) { const r = await reach(s); check(r === 'ok', `${s} can be seen and pressed beside Sam's tip (${r})`); }
+  check((await p.evaluate(() => document.querySelector('#round #q').value.length)) > 10, 'Use this puts the suggestion in the question box');
   await shot('4-discovery');
   let asked = 0;
   for (let k = 0; k < 14; k++) {
