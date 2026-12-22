@@ -39,7 +39,7 @@ LEAF = {
 }
 BARK = {'plane': ramp('#33222b', '#523638', '#7a5445', '#a57a5c', '#cfa67d'), 'hornbeam': ramp('#2f2530', '#4c3c42', '#6f5b58', '#978071', '#bfa890'),
         'maple': ramp('#2d1f29', '#493035', '#6b4640', '#926450', '#bb8b6a'), 'cherry': ramp('#2f1b25', '#522c33', '#7c433e', '#a4614e', '#cf8f6c'),
-        'birch': ramp('#3a3745', '#7f7c8a', '#bdb8bb', '#e4dfd6', '#fbf6ea'), 'pine': ramp('#2b1d26', '#472e30', '#6c4537', '#956448', '#bf8c62')}
+        'birch': ramp('#443a3a', '#7d6f66', '#a99a88', '#c9bca4', '#e2d7bf'), 'pine': ramp('#2b1d26', '#472e30', '#6c4537', '#956448', '#bf8c62')}
 SNOW = ramp('#8fa6c6', '#b7c8de', '#dbe5f0', '#f6f9fd', '#ffffff')
 INK = (27, 23, 38)
 SEASONS = ('summer', 'spring', 'fall', 'winter')
