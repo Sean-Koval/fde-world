@@ -9,7 +9,7 @@ import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas } from '../world/util.js';
+import { artCanvas, addArt } from '../world/density.js';
 import { groundBase } from '../world/occlude.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
 import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
@@ -33,9 +33,9 @@ const WREN_LINES = [
   'An eval set is fifty real questions, answers an expert signed off, and every incident since. Run it before launch and keep watching after.',
 ];
 
-// Art painted at 2x (art/works-art.js), shown at half size.
-const art = (z, key, paint) => { if (!z.textures.exists(key)) z.textures.addCanvas(key, paint().toCanvas(makeCanvas)); return key; };
-const put = (z, x, y, key, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin(ox, oy).setScale(0.5);
+// Art painted at 2x (art/works-art.js); its texture knows its density, so everything here stays in world units.
+const art = (z, key, paint) => { if (!z.textures.exists(key)) addArt(z.textures, key, paint().toCanvas(artCanvas)); return key; };
+const put = (z, x, y, key, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin(ox, oy);
 // Light that only shows after dark. The scene fades winGlow with the night but keeps a third of it by day, which suits a
 // window and not a pool on the paving, so this layer follows it from nothing.
 const glowLayer = z => z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);

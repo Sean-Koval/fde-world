@@ -102,11 +102,11 @@ export const POND = { y0: 18, y1: 24 };                  // rows of the garden p
 
 // Planting, stones and the garden's compass, placed by hand so nothing lines up. x, y: the middle of the foot, in world
 // units; w: a bed's width in art pixels (two to a unit). Drawn by scenes/zone-works.js.
-export const COMPASS = { x: 264, y: 362 };
+export const COMPASS = { x: 246, y: 384 };
 export const PLANTING = {
-  beds: [[118, 146, 52, 1], [553, 150, 66, 2], [500, 306, 84, 3], [208, 397, 98, 4], [318, 396, 74, 5], [404, 312, 44, 6], [300, 203, 40, 7]],
+  beds: [[118, 146, 52, 1], [553, 150, 66, 2], [500, 306, 84, 3], [170, 398, 74, 4], [326, 398, 98, 5], [404, 312, 44, 6], [300, 203, 40, 7]],
   reeds: [[70, 142, 1], [72, 262, 2], [134, 374, 3], [127, 392, 1], [88, 344, 2]],
-  boulders: [[76, 186, 1], [150, 344, 2], [74, 76, 2], [540, 246 + 32, 1], [436, 368, 1]],
+  boulders: [[76, 186, 1], [150, 344, 2], [74, 76, 2], [578, 274, 1], [404, 376, 1]],
 };
 
 export function worksTile(x, y) {

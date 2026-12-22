@@ -1,7 +1,7 @@
 // Blueprint Works' own art, drawn in code at 2x: the Drafting Hall, the Test Rig, the blueprint tables, the napkin board
 // and the bits around them. Light comes from the upper left; buildings are seen from the front and a little from the
 // right, so a front, a side and a roof all show. Each painter returns a Paint (art/paint.js); scenes/zone-works.js
-// places them at half size.
+// places them.
 import { Paint, tone, textW, hash2 } from './paint.js';
 
 const BRICK = ['w2', 'w2', 'w2', 'r1', 'w3', 'w2', 'w1'];

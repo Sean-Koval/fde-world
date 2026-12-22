@@ -1,27 +1,21 @@
-// A small software painter for art drawn in code at 2x (32 art pixels a tile): flat pixels, no smoothing, the game's own
-// palette (art/PALETTE.md, the same names as tools/art/pix.py). Pure: it paints into a buffer, so node can preview it and
-// tests can read it. toCanvas() hands it to the browser.
+// A small software painter for art drawn in code at 2x (docs/ART_CONTRACT.md): flat pixels, no smoothing, the game's own
+// palette (art/palette.js, the same names as tools/art/pix.py). It works in art pixels, two to a world unit. Pure: it paints into a buffer, so node can preview it and
+// tests can read it. toCanvas(artCanvas) hands it to the browser.
 import { hash2 } from '../world/util.js';
+import { PALETTE } from './palette.js';
 import { G } from '../world/pixelfont.js';
 
-export const PAL = {
-  ink: '#1b1726', ink2: '#2e2738', white: '#fbf7ef', s0: '#3b3d52', s1: '#555a72', s2: '#767c94', s3: '#9da2b6', s4: '#c4c7d3', s5: '#e6e7ec',
-  c0: '#6e5c55', c1: '#9a8578', c2: '#c2ae98', c3: '#ddd0b8', c4: '#f3ecdc', g0: '#1f3d33', g1: '#2d5e3e', g2: '#3f8443', g3: '#6aa84f', g4: '#a6cf62',
-  w0: '#3a2329', w1: '#5c3830', w2: '#874f3a', w3: '#b37548', w4: '#dba36a', r0: '#4f1f2e', r1: '#7f2e38', r2: '#b2463f', r3: '#dc6b4e',
-  y0: '#c06a2b', y1: '#e89a3c', y2: '#f5c85a', y3: '#fbe9a6', u0: '#1e2a4f', u1: '#2c4d86', u2: '#3f7cba', u3: '#6db1dc', u4: '#b6e1f0',
-  t0: '#164a4f', t1: '#217a78', t2: '#3fae9c', t3: '#8fdcc3', p0: '#5b3a6e', p1: '#8c5aa0', k0: '#d9779a', k1: '#f2aebe',
-};
-export const RAMP = { s: ['s0', 's1', 's2', 's3', 's4', 's5'], c: ['c0', 'c1', 'c2', 'c3', 'c4'], g: ['g0', 'g1', 'g2', 'g3', 'g4'], w: ['w0', 'w1', 'w2', 'w3', 'w4'],
-  r: ['r0', 'r1', 'r2', 'r3'], y: ['y0', 'y1', 'y2', 'y3'], u: ['u0', 'u1', 'u2', 'u3', 'u4'], t: ['t0', 't1', 't2', 't3'], b: ['w0', 'w1', 'r1', 'r2', 'w3'] };
+const RAMPS = { s: 's0 s1 s2 s3 s4 s5', c: 'c0 c1 c2 c3 c4', g: 'g0 g1 g2 g3 g4', w: 'w0 w1 w2 w3 w4', r: 'r0 r1 r2 r3', y: 'y0 y1 y2 y3', u: 'u0 u1 u2 u3 u4', t: 't0 t1 t2 t3' };
+export const PAL = PALETTE;
+// Every ramp with its half steps in between (g2h lies between g2 and g3): for form, so a round thing turns in clean bands.
+export const RAMP = Object.fromEntries(Object.entries(RAMPS).map(([k, v]) => [k, v.split(' ').flatMap((n, i, a) => (i < a.length - 1 && PALETTE[n + 'h'] ? [n, n + 'h'] : [n]))]));
 const RGBA = {}; for (const [k, h] of Object.entries(PAL)) RGBA[k] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), 255];
-const DARK = {}; for (const r of Object.values(RAMP)) r.forEach((n, i) => { if (!(n in DARK)) DARK[n] = i <= 1 ? 'ink' : r[0]; });
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-
-// A colour from a ramp for a brightness 0 to 1, stepping between two neighbours in a small checker so big faces have
-// texture and never a smooth gradient. rough: how wide the checkered band is (0 is none).
-export function tone(ramp, t, x, y, rough = 0.5) {
-  const r = RAMP[ramp], v = Math.max(0, Math.min(0.9999, t)) * r.length, i = Math.floor(v), f = v - i, b = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-  return r[Math.min(r.length - 1, i + (f > 0.5 + (0.5 - b) * -rough + (1 - rough) * 0.49 ? 1 : 0))];
+const DARK = {}; for (const r of Object.values(RAMP)) r.forEach((n, i) => { if (!(n in DARK)) DARK[n] = i <= 2 ? 'ink' : r[0]; });
+// A colour from a ramp for a brightness 0 to 1, in clean bands. rough: how much small clusters (2 x 2) stray over a band's
+// edge, so a big face has a little grain. No checkerboards and no smooth gradients (docs/ART_CONTRACT.md).
+export function tone(ramp, t, x, y, rough = 0) {
+  const r = RAMP[ramp], grain = rough ? (hash2((x >> 1) + 11, (y >> 1) + 5) % 16 / 16 - 0.5) * rough * 0.5 / r.length : 0;
+  return r[Math.floor(Math.max(0, Math.min(0.9999, t + grain)) * r.length)];
 }
 
 export class Paint {
@@ -87,7 +81,7 @@ export class Paint {
     }
     for (const a of add) this.px(...a); return this;
   }
-  toCanvas(make) { const [c, ctx] = make(this.w, this.h), im = ctx.createImageData(this.w, this.h); im.data.set(this.d); ctx.putImageData(im, 0, 0); return c; }
+  toCanvas(make) { const [c, ctx] = make(this.w / 2, this.h / 2), im = ctx.createImageData(this.w, this.h); im.data.set(this.d); ctx.putImageData(im, 0, 0); return c; }
 }
 export const textW = (s, scale = 2) => (s.length * 4 - 1) * scale;
 export { hash2 };
