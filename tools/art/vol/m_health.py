@@ -1175,8 +1175,10 @@ def ridgeview():
             if e.get(xx, yy)[:3] == white:
                 e.glow(xx, yy, 1, 1, 'sign', 1)
     for a in (9, 83):
-        e.rect(a - 1, 3, 3, 8, 'white')
-        e.rect(a - 4, 5, 9, 3, 'white')
+        for q in (0, 3, 6):  # chevrons, pointing the ambulances in
+            for k in range(3):
+                e.rect(a - 4 + q + k, 4 + k, 1, 1, 'white')
+                e.rect(a - 4 + q + k, 8 - k, 1, 1, 'white')
     et = top_face(47, 24, 's5')
     for q in range(0, et.w, 20):
         et.vline(q, 0, et.h, 's4')
