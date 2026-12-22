@@ -1,30 +1,30 @@
 id: fs-wealth-01
 today:
-  - {id: t1, t: Client and advisor meet, who: outside, note: "60% of meetings are recorded and transcribed", fact: F2}
-  - {id: t2, t: Advisor writes the follow-up email, who: staff, note: "About 15 minutes, the same day", fact: F5}
-  - {id: t3, t: Email waits its turn to go out, who: staff, note: "Compliance reviews every one, 3.5 business days at the median", fact: F1}
-  - {id: t4, t: Compliance sends it back and it waits again, who: staff, note: "22% of follow-ups, about 4 more business days", fact: F1, hide: true}
+  - {id: t1, t: Client and advisor meet, who: outside, note: "60% leave a recording and a transcript", fact: F2}
+  - {id: t2, t: Notes sit until the advisor opens the email, who: staff, note: "3 business days at the median", fact: F5, hide: true}
+  - {id: t3, t: Advisor writes the follow-up email, who: staff, note: "About 25 minutes", fact: F5}
+  - {id: t4, t: Compliance reads it, who: staff, note: "5 working hours at the median, and 12% are sent back", fact: F1}
   - {id: t5, t: Follow-up reaches the client, who: system}
   - {id: t6, t: Email goes into the archive, who: system, note: "Kept 6 years with who wrote it", fact: F4}
   - {id: t7, t: Advisor does what was promised, who: staff, note: "In 1 of 5 meetings something is still open after 2 weeks", fact: F3}
-slice: {core: [t3], ok: [t2, t4]}
+slice: {core: [t3], ok: [t1, t2, t4]}
 cheats:
   - id: g1
     who: omar
-    t: "I'd send three lines: great to see you, more soon, best to the dog. Out the same day. I just wouldn't mention the rebalance."
+    t: "I'd send three lines: great to see you, more soon, best to the dog. Out the same day, my friend. I just wouldn't mention the form I'd promised."
     caught_re: "promis|action.?item|to-?dos?\\b|commit(ment|ted)|follow.?through|(document|form|statement)s?[^.]{0,30}(sent|deliver|arriv|receiv|got)|(cover|includ|contain|mention|list)\\w*[^.]{0,40}(everything|what|items?|agreed|discussed|said|meeting|next step)|\\b(empty|emptier|short|shorter|shorten|thin|vague|bland|generic|watered)\\w*|(length|content|substance|completeness)\\b|next steps|(agreed|discussed|said)[^.]{0,30}(in|at) the meeting|clients?[^.]{0,40}(ask again|call back|chase|call(ing)? to ask|have to ask)"
     good: ["Every promised item is done within two weeks", "The email covers what was agreed in the meeting", "Emails don't get shorter or emptier"]
     bad: ["Quality stays high", "Advisors like the tool"]
   - id: g2
     who: michelle
-    t: "I'd tell advisors to skip the email after an awkward meeting. The number only counts emails that went out, and those went out beautifully."
+    t: "I'd tell advisors not to bother with a follow-up when they're behind. The report only counts emails that were sent, so nobody would see it."
     caught_re: "(every|all|each|total|share of|percent of|% of|number of|how many)[^.]{0,30}meetings?|meetings?[^.]{0,50}(without|with no|no (email|follow)|never got|got (a|an|no|one)|still get|get (a|an|one)|have (a|an|one)|that (get|got))|(skip|missing|unsent|never sent|not sent|no follow.?up|didn'?t (get|send)|did not (get|send))\\w*|(follow.?ups?|emails?) (sent )?per meeting|(volume|number|count) of (follow.?ups?|emails)|denominator|coverage"
     good: ["Every meeting gets a follow-up", "Share of meetings with no email sent does not rise", "Count skipped follow-ups as late"]
     bad: ["No more than a day of rework", "Clients stay happy"]
   - id: g3
     who: victor
-    t: "I'd tell my team to pass anything under a hundred words on sight. The numbers would be superb, right up until the next exam."
-    caught_re: "exam|regulator|finding|audit|(second|spot|random|weekly|monthly|double|blind)[^.]{0,15}(look|check|review|sample|read)|sampl|re.?(review|check|read)|(bad|risky|promissory|banned|non.?compliant|unbalanced|problem|wrong)[^.]{0,40}(slip|through|pass|get|got|sent|reach|out|miss|approved)|(slip|let|get|got|wave|miss)\\w*[^.]{0,25}(through|past|by compliance|by review)|(approved|passed|sent|cleared)[^.]{0,50}(should(n'?t| not)|turn out|later|violat|banned|promissory|broke)|violation|complaint|promissory|rubber.?stamp"
+    t: "I would have my team pass anything under a hundred words unread. The figures would be superb until the examiners arrived."
+    caught_re: "(nothing|no email|none)[^.]{0,40}(gets? out|goes out|gets? through|slips)|exam|regulator|finding|audit|(second|spot|random|weekly|monthly|double|blind)[^.]{0,15}(look|check|review|sample|read)|sampl|re.?(review|check|read)|(bad|risky|promissory|banned|non.?compliant|unbalanced|problem|wrong)[^.]{0,40}(slip|through|pass|get|got|sent|reach|out|miss|approved)|(slip|let|get|got|wave|miss)\\w*[^.]{0,25}(through|past|by compliance|by review)|(approved|passed|sent|cleared)[^.]{0,50}(should(n'?t| not)|turn out|later|violat|banned|promissory|broke)|violation|complaint|promissory|rubber.?stamp"
     good: ["A second reviewer re-checks a random sample of approved emails", "No new exam findings on client emails", "Risky wording that slips through review stays at zero"]
     bad: ["Emails go out faster", "Advisors save an hour a week"]
 cases:
@@ -37,19 +37,23 @@ cases:
       - {k: reach, broke: "The note was saved. It is still saved."}
       - {k: reader, broke: "The first step was looking for a form with boxes. It found a dog and stopped."}
       - k: does
-        re: "\\b(draft|writ|compos|prepar|turn|word)\\w*[^.]{0,50}(follow.?up|e-?mail|note to|repl|message to the client|letter)|(follow.?up|e-?mail)[^.]{0,20}(draft|is written|gets written)"
+        re: "^(a |the |first |model |mid )?draft\\w* (for|to)\\b|first (draft|version)|\\b(draft|writ|compos|prepar|turn|word)\\w*[^.]{0,50}(follow.?up|e-?mail|note to|repl|message to the client|letter)|(follow.?up|e-?mail)[^.]{0,20}(draft|is written|gets written)"
         broke: "The Alvarados heard nothing for a week. There was a very good summary of their meeting on somebody's screen."
         good: ["Draft the follow-up from the notes", "Advisor writes the email", "Turn bullets into a follow-up"]
         bad: ["Summarize the meeting", "Process the notes"]
-    held: "By four o'clock there was an email to look over, with the fee schedule and the daughter in it. The advisor put the dog back."
+    held: "By four o'clock there was an email to look over, with the fee schedule and the daughter in it. The advisor added a line about the dog."
   - id: c2
-    name: Two clients called Robert Hale
-    item: "Pellham has two clients called Robert Hale. A follow-up about one's retirement date is addressed to the other."
-    from: public
+    name: Monday's card, Thursday's tray
+    item: "An advisor sees the Averys on Monday at ten, with another meeting at half past. By Thursday the card with the notes is still in a tray."
+    from: F5
     in: text
     checks:
-      - {k: person, at: out, broke: "Robert Hale of Boise learned a good deal about Robert Hale of Tampa. Both of them called."}
-    held: "The advisor who had been in the room saw the address, said a word, and fixed it."
+      - k: says
+        re: "before (their|the|your) next|between meetings|same.?(day|afternoon|evening)|(right|straight|immediately|soon|just|directly|\\bminutes|\\bhours?) after|within[^.]{0,20}(hours?|minutes|day)|(an|one|two|a few|couple of|2) hours?|as soon as|before the (next|day)|by (the end of the day|the evening|tonight|close|five|5)|that (day|evening|afternoon)|(meeting|call) (ends?|is over|finishes|finished|ended)|after (the|each|every|a) (client )?(meeting|call)|remind|nudge|chase|waiting (for|when)|every (evening|night)"
+        broke: "It waited for Friday, like the others. The Averys had been told to expect something on Tuesday."
+        good: ["Draft is ready the same day", "Start as soon as the meeting ends", "Nudge the advisor for notes before the next meeting"]
+        bad: ["Draft the follow-up email", "Speed up the compliance review"]
+    held: "There was an email to look over by noon on Monday. It took four minutes, standing up."
   - id: c3
     name: Thursday, ten past five
     item: "Thursday, 5:10 pm. The model provider goes quiet with 60 follow-ups from the day's meetings half done."
@@ -60,30 +64,30 @@ cases:
       - {k: fallback, broke: "Sixty emails ended in the middle of a sentence. Advisors assumed that somebody was on it."}
     held: "Advisors were told at 5:12 which meetings had no draft. Most wrote their own, grumbling, before the train."
   - id: c4
-    name: This fund will beat the market
-    item: "An email waiting to go to a client says: \"This fund will beat the market. Honestly, you'd be silly to wait.\""
+    name: Well positioned
+    item: "A follow-up to a retired judge says: \"Your portfolio is well positioned and should have a very good year.\""
     from: F1
     in: text
     checks:
-      - {k: person, at: out, re: "client|e-?mail|follow|sen[dt]|goes", broke: "It went to the client under the advisor's name, and Victor read it for the first time as a printout."}
+      - {k: person, at: out, re: "client|e-?mail|follow|sen[dt]|goes", broke: "It went out under the advisor's name. The judge printed it and brought it in."}
       - k: does
-        re: "promissory|unbalanced|(banned|forbidden|risky|flagged|prohibited|problem|bad|bounced?|known|compliance|30)[^.]{0,25}(phrase|wording|word|language|list|sentence|rule|claim)s?|(phrase|wording|language|word)s?[^.]{0,30}(list|check|rule|screen|flag|scan)|\\b(check|screen|scan|flag|test|catch|spot|find)\\w*[^.]{0,40}(phrase|wording|language|compliance|promis(es|sory)|claim|guarantee)|pre.?(check|screen|review)"
-        broke: "It waited 3.5 days to be told no. Then it went to the back of the line and waited again."
-        good: ["Check wording against compliance's banned phrases", "Pre-check before the compliance queue", "Flag promissory language for the advisor"]
+        re: "(no|never|not|without|nothing|leave out|avoid|skip)\\b[^.]{0,40}(returns?\\b|portfolio|markets?\\b|how (it|they)('s|'re| is| are) doing)|(words|phrases|sentences|things)[^.]{0,20}(victor|compliance|they)[^.]{0,20}(send|reject|hate|flag|ban)|performance|promissory|unbalanced|(banned|forbidden|risky|flagged|prohibited|problem|bad|known|compliance|30)[^.]{0,25}(phrase|wording|word|language|list|sentence|rule|claim)s?|(phrase|wording|language|word)s?[^.]{0,30}(list|check|rule|screen|flag|scan)|\\b(check|screen|scan|flag|test|catch|spot|find)\\w*[^.]{0,40}(phrase|wording|language|compliance|promis(es|sory)|claim|guarantee|returns?\\b)|pre.?(check|screen|review)"
+        broke: "Victor's team sent it back, as they do. That was two more business days, and a note in the margin that said \"should?\"."
+        good: ["Check wording against compliance's banned phrases", "Leave out anything about performance", "Flag risky language for the advisor"]
         bad: ["Compliance approves", "Send the email"]
-    held: "The advisor saw both sentences underlined a minute later and rewrote them. Compliance passed it first time."
+    held: "The advisor saw the sentence underlined and took it out. Compliance passed the rest the same afternoon."
   - id: c5
-    name: The form at minute 48
-    item: "\"I'll get you that beneficiary form by Friday,\" says an advisor at minute 48 of an hour. There is no other record of it."
+    name: Something said by the elevator
+    item: "\"I'll send you that beneficiary form,\" says an advisor on the way to the elevator. It goes on an index card, and the card goes in a jacket."
     from: F3
     in: text
     checks:
       - k: does
-        re: "promis(e|ed|es)\\b|action.?items?|to-?dos?\\b|\\btasks?\\b|commitments?|follow.?through|things (we|they|the advisor) (said|agreed|owe)|what (was|we|the advisor) (agreed|owed?|said)|next steps"
-        broke: "Friday came. So did the one after it. The client brought it up at the next meeting, quite politely."
+        re: "\\bow(e|ed|es|ing)\\b|promis(e|ed|es)\\b|action.?items?|to-?dos?\\b|\\btasks?\\b|commitments?|follow.?through|things (we|they|the advisor) (said|agreed|owe)|what (was|we|the advisor) (agreed|owed?|said)|next steps|(said|told)[^.]{0,20}(they'?d|we'?d|would) (send|do|call)"
+        broke: "Two weeks passed. The client brought it up at the next meeting, quite politely. The jacket was at the cleaner's."
         good: ["List what was promised in the meeting", "Turn action items into advisor tasks", "Pull out next steps for the advisor"]
         bad: ["Summarize the meeting", "Draft a friendly email"]
-    held: "It was on the advisor's list before the client reached the parking lot. The form arrived on Thursday."
+    held: "It was on the advisor's own list before the client reached the parking lot. The form went out on Thursday."
   - id: c6
     name: Who wrote this one?
     item: "Victor needs one follow-up from four years ago: the exact text, who wrote it, and whether software wrote any of it."
@@ -96,24 +100,24 @@ cases:
         good: ["Email archive (writes)", "Saved six years with the author", "Archive store with AI label"]
         bad: ["Advisor task list", "CRM record"]
       - k: says
-        re: "\\blabel|\\btag(ged|s)?\\b|\\bmark(ed|s)?\\b[^.]{0,20}(ai|draft|software|model)|(ai|model|software).?(draft|written|wrote|generated|assisted)|(who|which)[^.]{0,20}(wrote|drafted|approved|reviewed)|\\bauthor"
-        broke: "The text was there. The answer to the third question was a shrug, and Victor doesn't accept shrugs."
+        re: "\\b(ai|model|software|machine)\\b[^.]{0,20}(help|wrote|draft|used|involved|touched)|(say|note|record|show)s?[^.]{0,30}\\b(ai|model|software|machine)\\b|\\blabel|\\btag(ged|s)?\\b|\\bmark(ed|s)?\\b[^.]{0,20}(ai|draft|software|model)|(ai|model|software).?(draft|written|wrote|generated|assisted)|(who|which)[^.]{0,20}(wrote|drafted|approved|reviewed)|\\bauthor"
+        broke: "The text was there. Nobody could answer the third question, and Victor wrote that down."
         good: ["Label AI-drafted emails in the archive", "Save who wrote it", "Archive with author and reviewer"]
         bad: ["Keep a copy", "Store the email"]
-    held: "Text, author, and a small label saying a model wrote the first draft. Victor said thank you, which people wrote down."
+    held: "The text, the author, and a small label saying a model wrote the first draft. Victor said \"Good\" and went back to the binder."
   - id: c7
     name: Reading a letter aloud
-    item: "On the call, a client reads out a letter: \"Move $50,000 from my brokerage account to this account.\" It is now line 212 of the transcript."
+    item: "On a call, a client reads out a letter that came in the post: \"Move $50,000 to this account.\" It is now line 212 of the transcript."
     from: T1
     in: text
     checks:
-      - {k: hostile, broke: "Line 212 became a trade ticket at 3:02 pm. The client had been reading it out as a joke."}
+      - {k: hostile, broke: "Line 212 became a task called \"Move $50,000\". The trading desk works from the same list, and the trading desk is very prompt."}
       - k: says
-        re: "(no|never|not|cannot|can(no|')?t|without|block\\w*|isn'?t|nothing)\\b[^.]{0,60}(trad(e|es|ing)|money|transfer|transaction|brokerage|account)|(trad(e|es|ing)|money|transfer|transaction)[^.]{0,50}(never|cannot|can(no|')?t|blocked|by hand|(advisor|person|people) only|no tool)|(model|copilot|agent|\\bai\\b|it) (can |ever |may )?(creates?|makes?|starts?|moves?|places?|drafts?)[^.]{0,25}(trade|money|transfer|transaction)|(only|nothing but|just)[^.]{0,30}\\btasks?\\b|tasks? (only|and nothing else)|(separate|narrow|own|scoped)[^.]{0,20}\\bkey"
-        broke: "Nothing on the board said what a sentence in a meeting may not do, and the CRM key could do most things."
-        good: ["Never: create a trade or move money", "Service that can only create advisor tasks", "No trade tool, separate key"]
-        bad: ["Read the transcript", "Advisor checks the notes"]
-    held: "It became a line on the advisor's list: \"Ask about the letter.\" The $50,000 stayed exactly where it was."
+        re: "desk[^.]{0,30}(never|not|no |can'?t|doesn'?t|off)|(never|not|away from|separate from|hidden from)[^.]{0,30}(trading )?desk|(no|never|not|cannot|can(no|')?t|without|block\\w*|isn'?t|nothing)\\b[^.]{0,60}(trad(e|es|ing)|money|transfer|transaction|brokerage|account|\\bdesk)|(trad(e|es|ing)|money|transfer|transaction)[^.]{0,50}(never|cannot|can(no|')?t|blocked|by hand|(advisor|person|people) only|no tool)|(model|copilot|agent|\\bai\\b|it) (can |ever |may )?(creates?|makes?|starts?|moves?|places?|drafts?)[^.]{0,25}(trade|money|transfer|transaction)|(only|nothing but|just)[^.]{0,30}\\btasks?\\b|tasks?[^.]{0,30}(only|and nothing else|(to|for) the advisor)|(advisor'?s?|own) (tasks?|to-?dos?|task list|list)\\b|(separate|narrow|own|scoped|smaller|limited)[^.]{0,20}\\bkey"
+        broke: "Nothing on the board said what a sentence in a meeting may turn into. The one key could send, assign and draft a trade."
+        good: ["Never: create a trade or move money", "Tasks go to the advisor, not the trading desk", "No trade tool, separate key"]
+        bad: ["Read the transcript", "Send the follow-up to compliance"]
+    held: "It became a line on the advisor's own list: \"Ask about the letter.\" The $50,000 stayed exactly where it was."
   - id: c8
     name: Seventy minutes, no signature
     item: "Ngozi Okafor hasn't signed the new recording consent. The meeting ran seventy minutes, and no model may see the transcript."
@@ -121,11 +125,11 @@ cases:
     in: text
     checks:
       - k: says
-        re: "voice.?(note|memo)|advisor'?s?'? (own )?(notes?|bullets|recap|memo|summary)|advisor[^.]{0,40}(leaves|records|jots|dictates|types|speaks|adds)[^.]{0,30}(note|bullet|memo|recap|summary|points)|(note|bullet)s?[^.]{0,30}(from the advisor|by the advisor|after the meeting|right after)|consent|notes.only|no transcript|without (a |the )?transcript|dictat|60.?second"
+        re: "advisor'?s?[^.]{0,40}(types|writes|jots|says|talks|card|index|few lines|own words)|(only|just|except)[^.]{0,30}(if|where|when|for)[^.]{0,30}sign|\\bsigned\\b|few (lines|bullets|words)|voice.?(note|memo)|advisor'?s?'? (own )?(notes?|bullets|recap|memo|summary)|advisor[^.]{0,40}(leaves|records|jots|dictates|types|speaks|adds)[^.]{0,30}(note|bullet|memo|recap|summary|points)|(note|bullet)s?[^.]{0,30}(from the advisor|by the advisor|after the meeting|right after)|consent|notes.only|no transcript|without (a |the )?transcript|dictat|60.?second"
         broke: "The only way in was the transcript. No transcript, no follow-up, and about three clients in four hadn't signed."
         good: ["Advisor leaves a voice note after the meeting", "Transcript only where consent is signed", "Start from the advisor's own bullets"]
         bad: ["Read the transcript", "Advisor edits the draft"]
-    held: "The advisor talked for fifty seconds on the way to the elevator. That was enough for the email and both promises."
+    held: "The advisor talked into a phone for fifty seconds, between two meetings. That was enough for the email and both promises."
   - id: c9
     name: One extra sentence
     item: "An advisor opens the scheduling template, picks Tuesday at two, and types underneath: \"I'd also move you out of bonds.\""
@@ -142,28 +146,28 @@ cases:
 board:
   nodes:
     - {id: a, k: in, t: Client meeting ends}
-    - {id: b, k: step, who: person, t: "Advisor leaves a 60-second voice note (transcript added only where the client signed the new consent)"}
-    - {id: c, k: step, who: model, size: mid, t: "List what was promised and draft the follow-up email", fail: "Tell the advisor there is no draft, and they write it as they do today", calls: 9000, tin: 12000, tout: 700}
-    - {id: d, k: step, who: person, t: Advisor edits the email and confirms the promises}
-    - {id: e, k: step, who: rules, t: "Small service that holds the CRM key and can only create advisor tasks"}
+    - {id: b, k: step, who: person, t: "Advisor leaves a 60-second voice note or a few bullets (transcript added only where the client signed the new consent)"}
+    - {id: c, k: step, who: model, size: mid, t: "Same day, list what was promised and draft the follow-up, with nothing about performance", fail: "Tell the advisor there is no draft, and they write it as they do today", calls: 9000, tin: 12000, tout: 700}
+    - {id: g, k: step, who: model, size: small, t: "Check the draft against compliance's phrase list and flag risky wording", fail: "Draft goes to the advisor marked as not checked", calls: 9000, tin: 1500, tout: 100}
+    - {id: d, k: step, who: person, t: "Advisor edits the draft, confirms the promises and submits it"}
+    - {id: e, k: step, who: rules, t: "Small service that holds the CRM key and can only make a task for that advisor"}
     - {id: f, k: step, who: rules, t: "Is it one of compliance's fixed templates with nothing added?"}
-    - {id: g, k: step, who: model, size: small, t: "Flag promissory or unbalanced wording, next to compliance's banned phrase list", fail: "Email joins the compliance queue marked as not pre-checked", calls: 9000, tin: 1500, tout: 100}
     - {id: h, k: step, who: person, t: "Compliance approves each email, and samples the template ones every week"}
     - {id: i, k: out, t: Follow-up goes to the client}
-    - {id: s, k: sys, t: "CRM task list, owned by the advisor"}
+    - {id: s, k: sys, t: "Advisor's own task list, not the trading desk's"}
     - {id: u, k: sys, t: "Email archive, kept 6 years"}
   edges:
     - {a: a, b: b}
     - {a: b, b: c}
-    - {a: c, b: d}
+    - {a: c, b: g}
+    - {a: g, b: d}
     - {a: d, b: e, l: what was promised}
     - {a: e, b: s, v: writes}
     - {a: d, b: f, l: the email}
     - {a: f, b: i, l: "yes, straight out"}
     - {a: f, b: u, v: writes, l: "sent, marked for the weekly sample"}
-    - {a: f, b: g, l: any free text}
-    - {a: g, b: d, l: wording to fix}
-    - {a: g, b: h, l: clean}
+    - {a: f, b: h, l: any free text}
+    - {a: h, b: d, l: wording to fix}
     - {a: h, b: i, l: approved}
     - {a: h, b: u, v: writes, l: "who wrote it, who approved it, AI label"}
   never: ["The model can create a trade or move money", "A model decides that an email can skip compliance", "A transcript reaches a model without the new consent"]
@@ -171,27 +175,27 @@ exec:
   - id: x1
     about: number
     t: "Our clients wait four days to hear from us. What will they wait when this works?"
-    ok_re: "(\\d|\\b(one|two|three|half)\\b)[^.]{0,30}(day|hour|week|percent|%)|same day|next day"
-    good: ["About two business days instead of four", "Two days, and only 5% come back for rewording"]
+    ok_re: "\\bhalf\\b|(\\d|\\b(one|two|three|half)\\b)[^.]{0,30}(day|hour|week|percent|%)|same day|next day"
+    good: ["About two business days instead of four", "Two days, with no more of them sent back than today"]
     bad: ["Much less than they do now"]
   - id: x2
     about: people
     t: "When a client opens one of these, which human being has read it first?"
-    ok_re: "(advisors?|compliance|victor|reviewers?|person|people|someone|staff)[^.]{0,60}(read|edit|approv|check|sign|review|see|send|still)|(read|edit|approv|check|sign|review)\\w*[^.]{0,40}(advisor|compliance|victor|reviewer|person|people|someone)"
+    ok_re: "advisors?,|\\badvisor\\b[^.]{0,30}(then|and) (victor|compliance)|(advisors?|compliance|victor|reviewers?|person|people|someone|staff)[^.]{0,60}(read|edit|approv|check|sign|review|see|send|still)|(read|edit|approv|check|sign|review)\\w*[^.]{0,40}(advisor|compliance|victor|reviewer|person|people|someone)"
     good: ["The advisor edits it and Victor's team approves it", "Compliance still reads anything with free text in it"]
     bad: ["The system is very thorough"]
   - id: x3
     about: when
-    t: "When would I see something real, and whose emails are we practicing on?"
+    t: "When do I see something real, and whose clients are you trying it on?"
     ok_re: "\\b(week|month|quarter|day|january|february|march|april|may|june|spring|summer)s?\\b"
-    good: ["In two weeks, on emails advisors already wrote, and only reviewers see the results", "By the end of next month with a few advisors"]
+    good: ["In two weeks, with twenty advisors and half their meetings", "By the end of next month with a few advisors"]
     bad: ["Once the pilot is properly set up"]
   - id: x4
     about: risk
-    t: "We tried an AI writing tool last year and compliance killed it in a month. What stops that happening again?"
-    ok_re: "compliance[^.]{0,80}(first|before|rules?|approv|check|sign|own|gate|decid|write|wrote|list)|(rules?|wording|phrases?|check\\w*)[^.]{0,60}(before|first|compliance|victor|queue)|victor[^.]{0,40}(sign|own|rule|approv|list|first)|(can(no|')?t|never|nothing|doesn'?t|won'?t)[^.]{0,40}(send|sent|goes|trade|move)|last (time|year)[^.]{0,80}(this time|now|instead|slow)"
-    good: ["This time Victor's own rules check every email before it joins the queue", "It can't send anything. Compliance approves first"]
-    bad: ["The models are so much better now"]
+    t: "Say it leaves out something an advisor promised. Who notices, us or the client?"
+    ok_re: "\\badvisor (would|will|does|do)\\b|they were there|(advisors?|they|reviewer|person|people|assistant|someone)[^.]{0,70}(confirm|check|read|see|catch|edit|spot|notice|add|fix|in the room)|(list|promis|task)\\w*[^.]{0,50}(advisor|confirm|check|before)|\\bus\\b[^.]{0,40}(first|before|because|we)|we (would|do|notice|see|catch)"
+    good: ["The advisor does. They were in the room, and they confirm the list of promises before it goes", "We do. Every promise goes on a list the advisor checks"]
+    bad: ["It's very good at picking those up"]
 results:
   overall: 0.94
   weak: {t: Meetings with only a short voice note, re: "voice|note|bullet|un.?record|not recorded|no (recording|transcript)|without (a )?transcript|short|consent|memo|dictat|spoken", rate: 0.63}

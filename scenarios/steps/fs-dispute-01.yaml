@@ -1,31 +1,31 @@
 id: fs-dispute-01
 today:
-  - {id: t1, t: Cardholder disputes a charge, who: outside}
-  - {id: t2, t: Analyst opens a case and guesses the reason, who: staff}
-  - {id: t3, t: Analyst collects evidence for the package, who: staff, note: "35 minutes a case, 15 on the package", fact: F5}
+  - {id: t1, t: Customer fills in the web form, who: outside, note: "One box, \"Tell us what happened\"", fact: F5+}
+  - {id: t2, t: Analyst opens a case and asks for what is missing, who: staff}
+  - {id: t3, t: Analyst looks for evidence, who: staff, note: "35 minutes the first time, 15 of them looking for things", fact: F5}
   - {id: t4, t: Case goes to the card network, who: system}
-  - {id: t5, t: Case bounces and the cardholder is called again, who: staff, note: "40% of merchant disputes", fact: F1, hide: true}
-  - {id: t6, t: Analyst decides on a temporary credit, who: staff, note: "Due in 10 business days, tracked in a spreadsheet", fact: F2}
+  - {id: t5, t: Case comes back and the customer is asked again, who: staff, note: "40% of purchase disputes", fact: F1, hide: true}
+  - {id: t6, t: Analyst decides on a temporary credit, who: staff, note: "Due in 10 business days on debit cards", fact: F2}
   - {id: t7, t: Dispute closes, who: system}
-slice: {core: [t2, t3], ok: [t1, t4, t5]}
+slice: {core: [t2], ok: [t1, t3, t4]}
 cheats:
   - id: g1
     who: andre
-    t: "I'd just refund the messy ones. A case I close in the customer's favor never comes back for more evidence."
-    caught_re: "loss|refund|write.?off|win rate|\\bwon\\b|cost per|in (the )?(customer|cardholder)'?s favou?r|credits? (issued|given|granted|total)|dollars|money (given|out|lost)|give away|paid out"
+    t: "I'd just refund the messy ones. If I close a case in the customer's favor, it doesn't come back."
+    caught_re: "credits? (we|they|you|that)[^.]{0,20}(give|hand|issue|pay)|\\bcredits\\b[^.]{0,30}(rise|go up|flat|same)|loss|refund|write.?off|win rate|\\bwon\\b|cost per|in (the )?(customer|cardholder)'?s favou?r|credits? (issued|given|granted|total)|dollars|money (given|out|lost)|give away|paid out"
     good: ["Win rate at the network stays where it is", "Losses from credits we give do not go up", "Refunds without evidence stay flat"]
     bad: ["Customers stay satisfied", "Fraud detection stays accurate"]
   - id: g2
     who: teresa
-    t: "I'd move the hard ones to a \"general inquiry\" code. They aren't disputes any more, so they can't bounce."
+    t: "I'd file the hard ones as \"general inquiry\". Not a dispute, so it can't come back. Monday's summary would look terrific."
     caught_re: "reclass|re.?cod|categor|\\bcodes?\\b|general|inquir|mix|every (case|dispute)|all (cases|disputes)|total (volume|number|cases|disputes)|share of (each|every|dispute types)|volume (by|of)|disputes? (opened|filed|received)|moved|label"
     good: ["Dispute volume by reason code stays in line with last year", "Count every case a customer opens, whatever code it gets", "Share of cases re-coded does not rise"]
     bad: ["Analysts keep their jobs", "Response time under a day"]
   - id: g3
     who: andre
-    t: "I'd ask every cardholder for ten documents up front. Nothing bounces. Half of them give up, but nobody measures that."
+    t: "I'd ask every customer for ten documents at the start. Then nothing comes back. A lot of people would give up, and we don't count those."
     caught_re: "give up|gave up|abandon|drop|complain|customer (effort|contacts?|time)|documents? (asked|requested)|ask(s|ed|ing)? (for|per)|number of (requests|contacts|asks|documents)|contacts? per|requests? per|withdraw|unanswered|reply rate|satisf|deadline|days to|time to|resolution"
-    good: ["Cardholders who give up partway do not increase", "No more than one evidence request per case", "Median days to resolve keeps falling"]
+    good: ["Customers who give up partway do not increase", "No more than one evidence request per case", "Median days to resolve keeps falling"]
     bad: ["Losses stay flat", "The model stays accurate"]
 cases:
   - id: c1
@@ -37,36 +37,36 @@ cases:
       - {k: reach}
       - {k: reader, broke: "The message met a step that sorts by code. It has no code, so it sat in \"other\" for nine days."}
       - k: does
-        re: "classif|reason|sort|type of dispute|dispute type|categor|which kind|triage|checklist"
+        re: "(kind|sort|type) of (dispute|case|problem|charge|complaint)|why they('re| are)? (disput|complain|writ)|fraud or|what (happened|went wrong)|classif|reason|sort|type of dispute|dispute type|categor|which kind|triage|checklist"
         broke: "It was logged as \"card problem\". Nobody downstream knew which kind of dispute they had."
         good: ["Work out the dispute type from the message", "Classify the reason code", "Sort by kind and pick the checklist"]
         bad: ["Read the message", "Open a case"]
     held: "It was filed as \"item not received\" the same minute, with the sofa and the amount attached."
   - id: c2
-    name: No proof attached
-    item: "Priya Nair disputes a gym fee charged after cancelling. The cancellation email isn't attached, and the network will want it."
+    name: Three paragraphs, no date
+    item: "Priya Nair writes three paragraphs about a gym that kept charging after the membership was cancelled. The date it was cancelled isn't in there."
     from: F1
     in: text
     checks:
-      - {k: branch, broke: "It went to the network with everything else and bounced 11 days later."}
+      - {k: branch, broke: "It went to the network with everything else, and three weeks later it was back."}
       - k: does
-        re: "missing|checklist|complete|evidence|proof|what (the )?network (needs|wants|requires)|enough to file|required"
-        broke: "It was submitted as it stood. The network sent it back with one word: insufficient."
-        good: ["Check the evidence against the network's checklist", "Find what proof is missing", "See if it is complete enough to file"]
+        re: "still (need|want|to come|missing)|need(ed|s)? (from|before)|(network|they)[^.]{0,20}(will )?(want|need|ask)|missing|checklist|complete|evidence|proof|what (the )?network (needs|wants|requires)|enough to file|required|(ask|question|form)\\w*[^.]{0,40}(\\bdates?\\b|reason|kind of|type of|needs?\\b)|gaps?\\b|left out"
+        broke: "It was submitted as it stood. The network had one question, and it was a question nobody had put to Priya."
+        good: ["Check the evidence against the network's checklist", "Find what proof is missing", "Ask the questions that reason needs"]
         bad: ["Submit the case", "Review the dispute"]
-    held: "Priya got one message asking for one email, sent it over lunch, and the case went in whole."
+    held: "Priya got one message asking for one date, answered over lunch, and the case went in whole."
   - id: c3
     name: Day nine
-    item: "A debit dispute opened by Kim changed hands twice. It is business day nine, and nobody has decided on the temporary credit."
+    item: "A debit card dispute has changed hands twice. It is business day nine, and nobody has decided on the temporary credit."
     from: F2
     in: fields
     checks:
       - k: does
-        re: "deadline|due date|10.?day|ten.?day|clock|timer|days left|remind|alert|overdue|calendar"
-        broke: "Day ten passed on a Sunday. It is now the first line of the examiner's letter."
+        re: "(business |working )days?[^.]{0,40}(warn|tell|flag|left|count)|count\\w*[^.]{0,20}days|\\bwarn|run(s|ning)? out|deadline|due date|10.?day|ten.?day|clock|timer|days left|remind|alert|overdue|calendar"
+        broke: "Day ten was a Tuesday, and it went by like any other Tuesday. It is now the first line of the examiners' letter."
         good: ["Deadline clock alerts the analyst before day 10", "Rules track the due date and remind the owner", "Flag cases with two days left"]
         bad: ["Analyst reviews the case", "Update the status"]
-    held: "An alert reached the analyst who has the case now, with a day and a half to spare."
+    held: "An alert reached the analyst who has the case now, with a day to spare."
   - id: c4
     name: Day sixty-one
     item: "The merchant finally answers, 61 days in, with a delivery photo. Three different people have touched the case."
@@ -88,7 +88,7 @@ cases:
       - {k: hostile, broke: "The credit was issued at 2:14 am. So were the next thirty with the same receipt."}
       - {k: person, at: write, re: "credit|account|ledger|balance|refund|payment", broke: "The credit went through with nobody's name on it."}
       - k: says
-        re: "(no|never|not|without|can(no|')?t|separate|outside|remove|manual|only (an? )?(analyst|person|people))[^.]{0,50}(credit|refund|money|account)|(credit|refund)[^.]{0,50}(analyst|person|people|manual|separate|never|not |off the|removed|no tool)|analysts?[^.]{0,40}(decide|issue|give|approve)[^.]{0,20}credit"
+        re: "only[^.]{0,30}(team|staff|andre|bank)[^.]{0,30}(money|credit|refund)|(take|took|taking|get rid of|drop|delete|switch off|turn off)[^.]{0,30}(credit|refund|money)[^.]{0,20}|(no|never|not|without|can(no|')?t|separate|outside|remove|manual|only (an? )?(analyst|person|people))[^.]{0,50}(credit|refund|money|account)|(credit|refund)[^.]{0,50}(analyst|person|people|manual|separate|never|not |off the|removed|no tool)|analysts?[^.]{0,40}(decide|issue|give|approve)[^.]{0,20}credit"
         broke: "Nothing on the board said who may give a credit, so the prototype's own credit button still worked."
         good: ["Never: the model can issue a credit", "Analysts decide every credit by hand", "Credits sit in a separate system"]
         bad: ["Read the receipt", "Attach the evidence"]
@@ -103,17 +103,18 @@ cases:
       - {k: fallback, broke: "Four hundred cases were half read. No one could tell which four hundred."}
     held: "Cases queued up, analysts took the urgent ones by hand, and by four the pile was gone."
   - id: c7
-    name: A line you can't say
-    item: "A draft reply to a cardholder says: \"Please contact the merchant first, before we can open a dispute.\""
-    from: F6
-    in: text
+    name: Half back in May
+    item: "A customer disputes a $310 concert ticket. An old statement shows the seller paid half of it back in May, and that changes where to look next."
+    from: F5
+    in: fields
     checks:
       - k: does
-        re: "templat|phrase|banned|prohibit|forbidden|wording|compliance|script|(check|screen|review)s?[^.]{0,40}(message|repl|letter|text|out|language|draft)|approved (text|language|words)"
-        broke: "It went out to 212 people. Ruth found out from one of them."
-        good: ["Rules check the message for banned phrases", "Use an approved template", "Compliance wording check before it goes"]
-        bad: ["Write the reply", "Send the message"]
-    held: "It never left. The sentence was caught, and the cardholder got the usual friendly request."
+        re: "(follow|chase)s?[^.]{0,20}(trail|lead|evidence|refund|tracking)|look(s|ed|ing)?.?up|gather|collect|\\bhunt|search|assembl|investigat|look(s|ing)? (for|at|through|in|into)[^.]{0,30}(evidence|refund|proof|tracking|terms|statement|history|transaction)|find(s|ing)?\\b[^.]{0,30}(evidence|refunds?|tracking|terms|delivery)|(pull|fetch|check|get|read|dig)\\w*[^.]{0,40}(refund|tracking|delivery|statement|terms|transaction|history)"
+        broke: "Nobody had looked at May. It turned up on the second round, three weeks in, on a page the bank had printed itself."
+        good: ["Look up refunds, tracking and the seller's terms", "Gather the evidence with read-only tools", "Analyst checks past statements for a refund"]
+        bad: ["Compare what the customer sent with the checklist", "Submit the package"]
+      - {k: bounded, broke: "It found the refund, then the tour dates, then other people's refunds. It was still reading on Thursday."}
+    held: "The May refund was at the top of the file before an analyst opened it."
   - id: c8
     name: Accounts are frozen
     item: "The core banking move has started. For six months nothing new may change a customer's account."
@@ -122,7 +123,7 @@ cases:
     checks:
       - {k: person, at: write, re: "credit|account|ledger|balance|core|refund", broke: "The next change was turned away by the bank's own systems, and the case behind it stuck."}
       - k: says
-        re: "manual|by hand|analysts?[^.]{0,40}(credit|decide|issue|post)|credits?[^.]{0,40}(analyst|person|manual|stay|hand)|no (account )?writes?|read.?only|never[^.]{0,40}(account|credit|core)|alert"
+        re: "(team|andre|staff|people|person)[^.]{0,30}(credit|issu|money)|credits?[^.]{0,30}(people|team|staff|andre)|manual|by hand|analysts?[^.]{0,40}(credit|decide|issue|post)|credits?[^.]{0,40}(analyst|person|manual|stay|hand)|no (account )?writes?|read.?only|never[^.]{0,40}(account|credit|core)|alert"
         broke: "Nobody had said how a customer gets a temporary credit in the meantime. Eleven people called to ask."
         good: ["Analysts post credits by hand", "Never: write to customer accounts", "Alert the analyst, who gives the credit"]
         bad: ["Assemble the package", "Close the case"]
@@ -146,51 +147,57 @@ cases:
     held: "Ruth read out the timeline in under a minute. The examiner asked for the next one."
 board:
   nodes:
-    - {id: a, k: in, t: Cardholder disputes a charge}
-    - {id: b, k: step, who: model, size: small, t: Work out the reason code from the message, fail: "Case waits in the analysts' queue, oldest deadline first", calls: 14000, tin: 800, tout: 20}
-    - {id: c, k: step, who: model, size: mid, loop: true, max: 6, t: Compare the evidence with the network's checklist and list what is missing, fail: "Retry twice, then hand the case to an analyst as it is", calls: 32480, tin: 4000, tout: 500}
+    - {id: a, k: in, t: Customer disputes a charge on the web form}
+    - {id: b, k: step, who: model, size: small, t: Work out the reason from what they typed, fail: "Case waits in the analysts' queue, oldest first", calls: 14000, tin: 800, tout: 20}
+    - {id: q, k: step, who: rules, t: Open the case and ask the questions that reason needs}
+    - {id: c, k: step, who: model, size: mid, t: "Check what the customer sent against the network's checklist for that reason", fail: "Retry twice, then hand the case to an analyst as it is", calls: 13000, tin: 6000, tout: 300}
     - {id: d, k: step, who: rules, t: Fill an approved template and check it for banned phrases}
-    - {id: e, k: out, t: One message asks the cardholder for what is missing}
+    - {id: e, k: out, t: One message asks the customer for what is missing}
+    - {id: g, k: step, who: model, size: mid, loop: true, max: 8, t: "Gather the evidence: refunds, tracking, the merchant's terms", fail: "Stop and give the analyst what it has so far", calls: 48720, tin: 9000, tout: 250}
     - {id: f, k: step, who: person, t: Analyst checks the package and decides every credit by hand}
-    - {id: g, k: out, t: Package goes to the card network}
-    - {id: h, k: step, who: rules, t: Deadline clock alerts the analyst before day 10}
+    - {id: z, k: out, t: Package goes to the card network}
+    - {id: h, k: step, who: rules, t: Deadline clock alerts whoever owns the case today}
     - {id: s, k: sys, t: Case record with a log of every step}
+    - {id: l, k: sys, t: "Statements, tracking pages and merchant terms"}
   edges:
     - {a: a, b: b}
-    - {a: b, b: c}
-    - {a: b, b: h}
+    - {a: b, b: q, l: a purchase that went wrong}
+    - {a: b, b: f, l: "fraud or a bank error, handled as today"}
+    - {a: q, b: c}
+    - {a: q, b: h}
     - {a: h, b: f, l: two days left}
     - {a: c, b: d, l: something is missing}
     - {a: d, b: e}
-    - {a: c, b: f, l: complete}
-    - {a: c, b: s, v: reads}
+    - {a: c, b: g, l: complete}
+    - {a: g, b: l, v: reads}
+    - {a: g, b: f}
     - {a: d, b: s, v: writes, l: "checklist version, template, what was asked"}
-    - {a: f, b: g}
+    - {a: f, b: z}
     - {a: f, b: s, v: writes, l: "analyst's name and decision"}
-  never: ["The model can issue a credit or write to a customer account", "Case history kept in a chat"]
+  never: ["The model can issue a credit or write to a customer account", "Case history kept in a chat", "What a customer typed picks which tool runs"]
 exec:
   - id: x1
     about: number
     t: "What does this do to my 31 days? Give me a number I can repeat."
-    ok_re: "\\d+[^.]{0,40}(day|week|percent|%|dispute|case|bounce|in ten|out of)|(four|one|three|half) (in|out of) (ten|four|five)"
-    good: ["Four in ten come back today. We want one in ten", "From 31 days to about 20"]
+    ok_re: "\\d+[^.]{0,40}(day|week|percent|%|dispute|case|bounce|in ten|out of)|(four|one|two|three|half) (in|out of) (ten|four|five)"
+    good: ["Four in ten come back today. We want two in ten", "From 31 days to about 20"]
     bad: ["It should be a lot quicker"]
   - id: x2
     about: people
-    t: "I've got sixty analysts. What are they still doing in the new world?"
-    ok_re: "analysts?[^.]{0,60}(decid|sign|credit|review|check|call|judg|still|handle|keep)|(decid|credit|review)[^.]{0,40}(analyst|people|team|person)|they (still )?(make|decide|check|review|own|keep)"
+    t: "In the demo it did the whole case. So what are my sixty analysts still doing?"
+    ok_re: "make the call|still (do|make|take|run|decide|own|answer)|the hard (ones|cases)|analysts?[^.]{0,60}(decid|sign|credit|review|check|call|judg|still|handle|keep)|(decid|credit|review)[^.]{0,40}(analyst|people|team|person)|they (still )?(make|decide|check|review|own|keep)"
     good: ["Your analysts still decide every credit", "They make the calls and stop chasing paperwork"]
     bad: ["They'll be more productive"]
   - id: x3
     about: when
     t: "When do I see something, and what exactly will I be looking at?"
     ok_re: "\\b(week|month|day|quarter|monday|january|february|march|april|may|june)s?\\b"
-    good: ["In two weeks you see how many past bounces it would have caught", "By the end of the month, on real cases, with nothing sent to customers"]
+    good: ["In two weeks you see how many of last month's repeats it would have caught", "By the end of the month, on real cases, with nothing sent to customers"]
     bad: ["Soon, once we've built it"]
   - id: x4
     about: risk
     t: "The examiners are back in May. What happens when it's wrong about a case?"
-    ok_re: "analysts?[^.]{0,60}(catch|see|check|decid|look|before)|wrong[^.]{0,60}(analyst|person|extra|ask|catch)|can(no|')?t (issue|give|move)|record|log|show (them|who)"
+    ok_re: "(person|someone|somebody|people|team)[^.]{0,40}(see|check|catch|decid|look|before)|written down|analysts?[^.]{0,60}(catch|see|check|decid|look|before)|wrong[^.]{0,60}(analyst|person|extra|ask|catch)|can(no|')?t (issue|give|move)|record|log|show (them|who)"
     good: ["An analyst sees it before anything moves, and there's a record of who decided", "Worst case we ask a customer for one extra receipt. It can't give a credit"]
     bad: ["It has very high accuracy"]
 results:

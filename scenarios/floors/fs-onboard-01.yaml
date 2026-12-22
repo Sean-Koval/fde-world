@@ -79,7 +79,7 @@ looks:
     data:
       pages:
         - { title: Reasons written on accepted files, a sample, text: "\"ok\" / \"ID looks good\" / \"verified per SOP\" / \"accepted, see scan\" / \"fine\" / \"docs match\"" }
-        - { title: Margin note, in pencil, text: Six reviewers, six ways of saying yes. Bring this up with Renee. }
+        - { title: Margin note, in pencil, text: Five reviewers, five ways of saying yes. Bring this up with Renee. }
         - { title: Signature sheet, text: Every line has a person's initials beside it. There is no line without one. }
     remark: Somebody cares a lot about who signed, and why.
     note: Tom's exam binder collects the different reasons reviewers write when they accept a document, each with a person's initials.

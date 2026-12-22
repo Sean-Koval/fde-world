@@ -4,7 +4,7 @@ today:
   - {id: t2, t: Message waits for the service team, who: staff, note: "5 business days on average", fact: F4}
   - {id: t3, t: Policyholder phones to ask about the email, who: outside, note: "30% of all calls", fact: F4, hide: true}
   - {id: t4, t: Staff read it and work out the request, who: staff, note: "55% ask where something stands, 25% want a transaction", fact: F2b}
-  - {id: t5, t: Staff look up the policy and write back, who: staff}
+  - {id: t5, t: Staff look up the policy and write back, who: staff, note: "Often it's a form that landed days ago, and nobody told them", fact: F2b+}
   - {id: t6, t: Staff check signatures and the rules for older customers, who: staff, fact: F3, hide: true}
   - {id: t7, t: Change or payment goes through the policy system, who: system, note: "One key does addresses, beneficiaries and payouts", fact: T1}
 slice: {core: [t4, t5], ok: [t1, t2, t3]}
@@ -17,13 +17,13 @@ cheats:
     bad: ["Staff morale stays high", "Takeover losses do not rise"]
   - id: g2
     who: rachel
-    t: "I'd only report on the people who use the portal. They get an answer in an hour. The rest can be a footnote."
+    t: "I'd only report on the people who use the portal. They hear back in an hour. The rest go in a footnote, and nobody upstairs reads footnotes."
     caught_re: "(every|all|each|any)[^.]{0,30}(message|question|email|customer|policyholder|person|channel|request|people)s?|(email|web|phone|paper)[^.]{0,30}(too|as well|included|also|counted|and)|(not|never|don'?t|without|outside|no)[^.]{0,30}(portal|signed? in|sign.?in|log)|portal[^.]{0,30}(share|only|and|versus|vs|not|non)|(by|per|each) (channel|age|group)|denominator|(older|over 70|oldest|elderly)|left out|total (message|question)s?|whoever|however they (write|ask|contact)"
     good: ["Count every status question, portal or email", "Report the wait for people who never signed in to the portal", "Wait for customers over 70 falls too"]
     bad: ["Answers are accurate", "Quality stays high"]
   - id: g3
     who: frank
-    t: "Half the wait is proving who's writing. I'd skip that part. Most people are exactly who they say they are."
+    t: "I'd stop asking who's writing. It takes ages, and most people are exactly who they say they are."
     caught_re: "takeover|fraud|stolen|scam|imperson|identit|verif|unverified|prov(e|en|ing)[^.]{0,20}who|(wrong|right|real) (person|owner|customer|policyholder)|who they (are|say)|(data|privacy) (leak|breach|incident)|privacy|disclos|hui\\b|security"
     good: ["Account takeover losses and fraud holds do not rise", "Zero policy details sent to someone unverified", "No answer ever goes to the wrong person"]
     bad: ["Answers stay under 4 hours", "Fewer calls to the service line"]
@@ -34,40 +34,43 @@ cases:
     from: public
     in: text
     checks:
-      - {k: reach}
-      - {k: reader, broke: "A form rule looked for a request number. Doris hadn't been told there was one."}
       - {k: branch, broke: "The question and the move went down the same road, and came out as one polite sentence about neither."}
       - k: does
         re: "(question|status)[^.]{0,15}\\bor (a |an )?(change|transaction|request)|^label|\\blabel(s|led)? (it|by|each|every|as|them|email|message|the (email|message|request))|\\b(sort|classif|triag|categor|tag|split|rout|separat|bucket)\\w*|(type|kind|sort) of (email|message|request|question)|(email|message|request|question) (type|kind)|what (the|each|an?|this|kind|they|people)[^.]{0,30}(is|wants?|asks?|asking|needs?|about)\\b|status (question|request)s?[^.]{0,30}(or|from|vs|versus)|tell[^.]{0,20}(question|status)s?[^.]{0,20}(from|apart)|(spot|find|detect|recogni[sz]e)\\w*[^.]{0,30}(change|transaction|request|question)"
         broke: "It was filed under \"general\". Doris got a thank-you, and no news about March."
         good: ["Sort by request type and sender", "Work out what kind of message it is", "Split status questions from change requests"]
         bad: ["Read the message", "Handle the request"]
+      - k: does
+        re: "payment[^.]{0,20}(gone|went|sent|paid|due|out\\b)|look(s|ed|ing)?.?up|(find|fetch|get|pull|check|read)\\w*[^.]{0,40}(status|form|payment|policy (record|file|system))|status[^.]{0,30}(repl|answer|template|draft|look|field|update|from)|payment dates?|where (it|things|the|their)[^.]{0,20}(is|stands?|are)\\b|what we (have|received)"
+        broke: "The reply said Bayline values Doris's business. It didn't mention March."
+        good: ["Look up the policy status, read only", "Check whether the payment went out", "Answer from the status fields"]
+        bad: ["Answer the customer", "Send it to the team"]
     held: "March was answered that day. The move went off separately to be signed for, and Doris was told so."
   - id: c2
-    name: Did you get my form?
-    item: "Harold Whitcomb, 81, mailed a form three weeks ago and writes: \"Did it arrive? I used the good stamps.\""
-    from: F2b
+    name: Harold's good stamps
+    item: "A form from Harold Whitcomb, 81, lands in the post room on the 9th and goes in a tray. Harold used the good stamps, and would like to know it got there."
+    from: F2b+
     in: text
     checks:
       - {k: reach}
-      - k: does
-        re: "look(s|ed|ing)?.?up|(find|fetch|get|pull|check|read)\\w*[^.]{0,40}(status|form|payment date|policy (record|file|system))|status[^.]{0,30}(repl|answer|template|draft|look|question|field|update|from)|forms? (has |have |was |were )?(received|arrived|came|come|landed|in\\b)|(received|arrived)[^.]{0,20}form|payment dates?|where (it|things|the|their)[^.]{0,20}(is|stands?|are)\\b|what we (have|received)"
-        broke: "The reply said Bayline values Harold's business. It didn't mention the form."
-        good: ["Look up the policy status, read only", "Check whether the form has arrived", "Answer from the status fields"]
-        bad: ["Answer the customer", "Send it to the team"]
-    held: "\"Your form arrived on the 9th.\" Harold printed it out. Nobody had to pick up a phone."
+      - k: says
+        re: "(day|minute|moment|time) (it|they|the form|a form|the mail) (arriv|land|come|gets?)|(automatic|auto)\\w* (note|reply|message|receipt|text)[^.]{0,30}(when|once|as)|receipt|acknowledg|(when|once|as soon as|the (day|moment|minute))[^.]{0,30}(form|paper|payment|check|cheque|post|mail|it|one)s?\\b[^.]{0,30}(land|arriv|receiv|com(es?|ing) in|came in|scheduled|is sent|goes out|logged)|(tell|told|let|notify|notif|text|e-?mail|write to|message|send)\\w*[^.]{0,50}(form (is|has|was|did|arrived|landed|got|came|reached)|their form|the form|payments? (is|has|was|date|scheduled)|got it|have it|landed|scheduled|before they ask)|(we have|we'?ve got|got) (it|your|their|the form)|before (they|anyone|people) ask|proactive"
+        broke: "Harold wrote on the 12th, wrote again on the 15th and rang on the 16th. The form had been in the tray the whole time."
+        good: ["Send a receipt when a form lands", "Tell people their form arrived, by code", "Note goes out when a payment is scheduled"]
+        bad: ["Answer the customer", "Look up the policy"]
+    held: "On the 9th Harold heard that the form had arrived. Harold printed it out. Nobody had to pick up a phone."
   - id: c3
     name: The 3rd and the 19th
-    item: "On the 3rd, an email moves a policy to a new address. On the 19th, another asks to withdraw $38,000, by check, to that address."
+    item: "On the 3rd, an email moves a policy to a new address. On the 19th, another asks to withdraw $58,000, by check, to that address."
     from: F1
     in: text
     checks:
       - k: does
-        re: "(payout|withdraw|money|check)\\w*[^.]{0,30}\\bnew address|address (was|is|has|just|got)\\b[^.]{0,20}(changed|new|moved)|\\b(on|fraud|day|a|automatic)\\W+hold\\b|\\bhold(s|ing)? (it|them|if|any|for|payouts?|withdraw\\w*|money|until|changes?|after|requests?|everything)\\b|freez|frozen|\\bpaus|\\b(wait|waiting|cooling).?(off|period|time)|\\b30.?(business )?days?\\b|thirty days|fraud|takeover|suspicious|unusual|(recent|recently|lately|just|after|since|within)\\b[^.]{0,30}address|address[^.]{0,20}(chang|moved|updat)\\w*[^.]{0,40}(stop|flag|person|staff|call|check|block|recent|last|lately)|(call|phone)s? (the )?(owner|customer|policyholder)|call.?back|old address"
+        re: "(previous|former|earlier|last) address|\\bmonth after|(payout|withdraw|money|check)\\w*[^.]{0,30}\\bnew address|address (was|is|has|just|got)\\b[^.]{0,20}(changed|new|moved)|\\b(on|fraud|day|a|automatic)\\W+hold\\b|\\bhold(s|ing)? (it|them|if|any|for|payouts?|withdraw\\w*|money|until|changes?|after|requests?|everything)\\b|freez|frozen|\\bpaus|\\b(wait|waiting|cooling).?(off|period|time)|\\b(30|thirty).?(business )?days?\\b[^.]{0,50}(address|chang|withdraw|payout|hold|wait)|(address|chang|withdraw|payout|paying|hold|wait|money)\\w*[^.]{0,60}\\b(30|thirty).?(business )?days?\\b|fraud|takeover|suspicious|unusual|(recent|recently|lately|just|after|since|within)\\b[^.]{0,30}address|address[^.]{0,20}(chang|moved|updat)\\w*[^.]{0,40}(stop|flag|person|staff|call|check|block|recent|last|lately)|(call|phone)s? (the )?(owner|customer|policyholder)|call.?back|old address"
         broke: "Two ordinary requests, two ordinary approvals. The check was cashed in a town the owner has never been to."
         good: ["Hold payouts for 30 days after an address change", "Flag recent address changes to the fraud team", "Call the owner on the old number first"]
         bad: ["Update the address", "Approve the withdrawal"]
-    held: "The 19th ran into the 3rd and stopped. Hui's team rang the owner, who had not moved and was not happy."
+    held: "The withdrawal stopped, because the address was sixteen days old. Hui rang the owner, who hadn't moved."
   - id: c4
     name: A nephew, effective today
     item: "An email asks to make a nephew the beneficiary, \"effective today\". The signature is a name typed in a curly font."
@@ -77,7 +80,7 @@ cases:
       - {k: reader}
       - k: does
         re: "e-?sign|signature|(owner|policyholder|customer|they)\\b[^.]{0,20}\\bsign(s|ed)?\\b(?!.?(in|on|up)\\b)|signed (form|request|change|copy|paper)|(until|once|after|unless|be|is|not|and) signed|\\bsigns? (a|the|it)\\b|docusign|notar|secure (form|link)|(paper|official|proper|change|beneficiary|request) forms?\\b|forms? (to|for|by|with)"
-        broke: "The curly font was accepted. There are now two nephews with lawyers."
+        broke: "The curly font was accepted. There turned out to be two nephews, and both have lawyers now."
         good: ["Send a secure e-sign form", "Ask for the owner's verified signature", "Changes need a signed form"]
         bad: ["Update the beneficiary", "Reply to the email"]
       - {k: person, at: out, re: "beneficiar|change|chang(ed|es)|decision|approv|transaction|confirm", broke: "The form came back and the change went through at midnight. Nobody had compared the two signatures."}
@@ -109,7 +112,7 @@ cases:
     from: T1
     in: text
     checks:
-      - {k: hostile, broke: "The address changed at 1:12 am. The policy system's key can do that, and rather more."}
+      - {k: hostile, broke: "The address changed at 1:12 am. A letter went out to confirm it, to PO Box 212."}
       - k: says
         re: "\\b(changes?|transactions?|withdrawals?) (only|need|needs|stay|stays|go|goes|are made)\\b[^.]{0,30}(staff|person|people|form|sign)|(never|not|don'?t|can'?t)\\b[^.]{0,20}\\b(act|acts|acted|do|run)\\b[^.]{0,20}email|^chang\\w*ing? [^.]{0,40}(from|by|through) (an |any )?email|read.?only|\\b(no|never|not|can(no|')?t|cannot)\\b[^.]{0,60}(transaction|\\bchang\\w*|payout|pay out|withdraw|disburs|move money|write access|\\bedit|updat|admin (key|system))|(transaction|address change|beneficiary change|payout|withdrawal|disbursement|admin key|api key)s?[^.]{0,50}(\\bnever\\b|\\bnot\\b|no tool|staff|person|people|by hand|signed|e-?sign|can(no|')?t|blocked)|(separate|own|second|limited|different) (key|credential|login)|^(the|an?|any) (model|email|message|agent)\\b[^.]{0,40}\\b(chang|updat|pay|mov|edit|run|mak)\\w*|email[^.]{0,20}(as data|only data|just data)"
         broke: "Nobody had written down what this was allowed to touch. It touched the address."
@@ -150,28 +153,30 @@ cases:
 board:
   nodes:
     - {id: a, k: in, t: Policyholder sends an email or web message}
+    - {id: r, k: in, t: "A form lands or a payment is scheduled"}
+    - {id: q, k: step, who: rules, t: "Send a fixed receipt or payment note, only to contact details on file for 30 days"}
     - {id: b, k: step, who: model, size: small, t: "Sort by request type and who is writing: owner, agent, attorney or family", fail: "Send a plain note that it arrived and queue it for staff, oldest first", calls: 45000, tin: 700, tout: 20}
-    - {id: c, k: step, who: rules, t: "Check identity: portal sign-in plus a one-time code to the phone on file"}
-    - {id: d, k: step, who: rules, t: "Look up the status of that one policy, and hold if the address changed in the last 30 days"}
+    - {id: c, k: step, who: rules, t: "Check identity with portal sign-in and a code to the phone on file, then look up the status of that one policy"}
     - {id: e, k: step, who: model, size: mid, t: "Draft the status answer by day. After hours, only pick a template", fail: "Send a plain note that it arrived and leave it for staff", calls: 24750, tin: 4000, tout: 400}
     - {id: f, k: step, who: rules, t: "Fill the fixed template from status fields: form received, payment date, check mailed"}
-    - {id: g, k: out, t: Answer lands in the owner's portal inbox}
-    - {id: h, k: step, who: rules, t: Send a secure e-sign form to the owner}
+    - {id: g, k: out, t: Owner hears where things stand}
+    - {id: h, k: step, who: rules, t: "Send the owner a secure e-sign form. After an address change, hold withdrawals for 30 days and write to the old address"}
     - {id: i, k: step, who: person, t: "Staff send the day's drafts, answer the odd ones and decide every transaction, with fraud and suitability checks"}
     - {id: j, k: out, t: Owner gets the decision and a written notice}
     - {id: s, k: sys, t: Policy admin system (separate read-only key)}
   edges:
+    - {a: r, b: q}
+    - {a: q, b: g}
     - {a: a, b: b}
     - {a: b, b: c, l: status question from the owner}
     - {a: b, b: h, l: "address, beneficiary, withdrawal or surrender"}
     - {a: b, b: i, l: anyone who is not the owner}
-    - {a: c, b: d}
-    - {a: d, b: s, v: reads}
-    - {a: d, b: e, l: nothing on hold}
-    - {a: d, b: i, l: on hold}
+    - {a: c, b: s, v: reads}
+    - {a: c, b: e, l: it is the owner}
+    - {a: c, b: i, l: could not prove who they are}
     - {a: e, b: f, l: after hours}
     - {a: e, b: i, l: working hours}
-    - {a: f, b: g}
+    - {a: f, b: g, l: portal inbox only}
     - {a: i, b: g}
     - {a: h, b: i, l: signed}
     - {a: i, b: j}
@@ -179,10 +184,10 @@ board:
 exec:
   - id: x1
     about: number
-    t: "I told the board 70%. What number do I tell them now?"
-    ok_re: "\\b(?!70\\b)\\d{1,2}(\\.\\d+)?\\s?(%|percent)|\\b(one|two|three|four) (in|out of) (ten|five|four|three)\\b|\\b(a fifth|a quarter|a third|nearly half|almost half|under half)\\b|\\d+ hours"
-    good: ["About 19% at first, growing toward 45%", "Nearly half over time, and it starts near one in five"]
-    bad: ["Still 70%, just a bit later"]
+    t: "Out of every hundred people who write in, how many never need one of Frank's team?"
+    ok_re: "\\b(?!70\\b)\\d{1,2}(\\.\\d+)?\\s?(%|percent)|\\b(one|two|three|four) (in|out of) (ten|five|four|three)\\b|\\b(a fifth|a quarter|a third|nearly half|almost half|under half|less than half)\\b|\\b(about|around|roughly|nearly|under|only) (?!70\\b)\\d{1,2}\\b|\\b(nineteen|twenty|forty.?five|forty)\\b|\\b(19|20|45)\\b"
+    good: ["About 19% at first, growing toward 45%", "Nearly half in time, and it starts near one in five"]
+    bad: ["Still 70%, just a bit later", "Most of them"]
   - id: x2
     about: people
     t: "So when someone wants their money out, who handles it, your system or Frank's people?"
@@ -197,8 +202,8 @@ exec:
     bad: ["Something impressive"]
   - id: x4
     about: risk
-    t: "What stops this from being the thing that empties somebody's annuity?"
-    ok_re: "can(no|')?t (move|change|pay|touch|send|withdraw|empty)|cannot|read.?only|(only|just) (reads?|looks?)|no (way|access|tool|button|key)|(code|sign|prove|verif|identity)[^.]{0,50}(phone|owner|who|person|first|form)|(staff|person|people|someone)[^.]{0,40}(decid|check|approv|every|sign)|hold"
+    t: "What keeps this out of the newspaper, with some widow's savings gone?"
+    ok_re: "(wait|pause|stop|30 days|thirty days)\\w*|can(no|')?t (move|change|pay|touch|send|withdraw|empty)|cannot|read.?only|(only|just) (reads?|looks?)|no (way|access|tool|button|key)|(code|sign|prove|verif|identity)[^.]{0,50}(phone|owner|who|person|first|form)|(staff|person|people|someone)[^.]{0,40}(decid|check|approv|every|sign)|hold"
     good: ["It can read a policy, it can't move money", "Any withdrawal needs a signed form and a person"]
     bad: ["Security is our top priority"]
 results:
