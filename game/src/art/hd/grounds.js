@@ -44,7 +44,7 @@ function terrazzo(m0, chips) {
   return (x, y) => {
     if (x % 96 === 0 || y % 96 === 0) return jd; if (x % 96 === 1 || y % 96 === 1) return m.h;
     const cx = Math.floor(x / 7), cy = Math.floor(y / 6), h = hash2(cx, cy);
-    if (h % 3) { const px = cx * 7 + (h >> 4) % 5, py = cy * 6 + (h >> 7) % 4, w = 1 + (h >> 9) % 3, q = 1 + (h >> 11) % 2; if (x >= px && x < px + w && y >= py && y < py + q) return mix(cols[(h >> 13) % cols.length], base, 0.35); }
+    if (h % 3) { const px = cx * 7 + (h >> 4) % 5, py = cy * 6 + (h >> 7) % 4, w = 1 + (h >> 9) % 3, q = 1 + (h >> 11) % 2; if (x >= px && x < px + w && y >= py && y < py + q) return mix(cols[(h >>> 13) % cols.length], base, 0.35); }
     return hash2(x, y) % 37 === 0 ? mix(base, m.b, 0.4) : base;
   };
 }
