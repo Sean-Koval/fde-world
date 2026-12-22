@@ -150,7 +150,7 @@ const KEEP = { says: c => 'Going back to the last version takes ten minutes and 
 
 // Why it was this cause, once the days have passed.
 const TRUTH = {
-  prompt: c => c.branch === 'all' ? (c.dir > 0 ? `The release really helped. People see the same gain as the judge, and it starts on the day it went live.` : `The release did it. People agree with the judge, calls are quick, and every type fell on the day it went live.`)
+  prompt: c => c.branch === 'all' ? (c.dir > 0 ? `The release really helped. People see the same gain as the judge, and it starts on the day it went live.` : `The release did it. Every type of work got worse on the day it went live, and people see the same fall.`)
     : `The release did it. It rewrote how it handles ${c.slice}, and ${c.slice} is the only type that fell.`,
   judge: c => c.dir > 0 ? 'The judge got easier. People score the same results no better than before.' : 'The judge got stricter. People score the same results as well as they did before.',
   provider: () => 'The provider slowed down. Calls ran out of time, each was tried again, and the retries made the queue longer.',
@@ -171,15 +171,15 @@ const THEORY = {
 // The right one says what is known, how sure, and what happens next. The others claim too much, hide it, or give a
 // number that means something else.
 const TELL = {
-  prompt: ['Our release made some answers worse for four days. It is dealt with, and we now test each type before a release.', ['The dip is over, and nothing like it can happen again now that the team has been told about it.', 'There was a small technical matter this week. Everything is back to normal, so no action is needed from you.', 'Quality is down for good on the new version, so we should talk about whether to go on with this.']],
-  promptup: ['The release helped. People agree with the score, and the gain is real, give or take a couple of points.', ['The release fixed quality, and we expect the same gain again from each release that comes after it.', 'The score is up this week. We don\'t know why, but it is good news, and we\'ll take credit for it.', 'The judge says we are better, so we can now stop having people check the results at all.']],
-  judge: ['The work didn\'t change this week. Our scoring did, so please ignore the last four days of the chart.', ['Quality moved this week, as the chart shows, and we expect it to move back by itself in a few days.', 'The judge was wrong, so none of the numbers we have shown you since the launch can be trusted.', 'Everything is fine. We have taken the chart down so that nobody is worried by it again.']],
-  provider: ['Our model provider was slow for four days, and some work failed. New work is safe, and the failed ones will be run again.', ['Our provider had a bad week. That is outside our control, so there is nothing more we can do.', 'We had some slow calls this week, which are now fixed, and no work was affected by any of it.', 'We are moving everything to a new provider this month so that a slow week can never happen again.']],
-  index: ['For four days it answered from old pages. That has stopped, and we are finding everyone who got an old answer.', ['The pages are now up to date, so all of the answers that it gave this week were correct.', 'The model made some mistakes this week. A newer model should make fewer of them for you.', 'Someone forgot to load the new pages. We have spoken to them, and it won\'t happen again.']],
-  format: ['The layout of what we receive changed, and one type failed for four days. People have those now, and we agreed to get notice.', ['One of your partners broke our system this week. Please ask them to be more careful next time.', 'One type of work was a bit lower this week. Overall we are still well above the average.', 'We have rebuilt the system so that it can read any layout that anyone sends to us from now on.']],
-  mix: ['It does each type of work as well as before. You are sending more of the hard type, so the average is lower.', ['Quality fell this week, and we are working through the results to find out what went wrong.', 'The average is lower, but averages can mislead, so we suggest that you stop looking at it.', 'Your team sent us the wrong kind of work this week, which is why the score has gone down.']],
-  inject: ['Planted text got a few results to do something they shouldn\'t. That way in is shut, and we are checking what it touched.', ['The score barely moved this week, so there is nothing that you need to worry about here.', 'We were attacked. We have added a line to its instructions, and it will now refuse such text.', 'A few results looked odd this week. We removed them, and the rest of them are all fine.']],
-  noise: ['The dip is about the size we see by chance. We changed nothing, and we\'ll look again in three days.', ['Quality fell this week, and the team is already making changes so that it goes back up.', 'The score is down a little, but we are sure that nothing is wrong and nothing will be.', 'We can\'t tell anything from these numbers, so we suggest that we stop scoring them daily.']],
+  prompt: ['Our release made some answers worse for four days. That is dealt with, and we now test each type before a release.', ['The dip is over, and nothing like it can happen again, because the whole team has been told about it and will be careful.', 'There was a small technical matter this week. Everything is back to normal, so no action is needed from you.', 'Quality is down for good on the new version, so we should talk about whether to go on with this.']],
+  promptup: ['The release helped. People agree with the score, and the gain is real, give or take a couple of points.', ['The release fixed quality, and we expect the same gain again from each release that comes after this one.', 'The score is up this week. We don\'t know why, but it is good news, and we\'ll take the credit for it.', 'The judge says we are better, so we can now stop having people check the results at all.']],
+  judge: ['The work didn\'t change this week. Our scoring did, so please ignore the last four days of the chart.', ['Quality moved this week, as the chart shows, and we expect it to move back by itself in a few days.', 'The judge was wrong, so none of the numbers that we have shown you since the launch can be trusted now.', 'Everything is fine. We have taken the chart down so that nobody is worried by it again.']],
+  provider: ['Our model provider was slow and some work failed. New work is safe, and the failed ones will be run again.', ['Our provider had a bad week. That is outside our control, so there is nothing more that we can do for you here.', 'We had some slow calls this week, which are now fixed, and no work was affected by any of it.', 'We are moving everything to a new provider this month, so that a slow week can never happen again.']],
+  index: ['For four days it answered from old pages. We are finding everyone who got an old answer.', ['The pages are now up to date, so all of the answers that it gave this week were correct.', 'The model made some mistakes this week. A newer model should make fewer of them for you.', 'Someone forgot to load the new pages. We have spoken to them, and it won\'t happen again.']],
+  format: ['What we receive changed its layout, and one type failed for four days. People are doing those by hand for now.', ['One of your partners broke our system this week. Please ask them to be a lot more careful the next time they change it.', 'One type of work was a bit lower this week. Overall we are still well above the average.', 'We have rebuilt the system so that it can read any layout that anyone sends to us from now on.']],
+  mix: ['It does each type as well as before. You are sending more of the hard type, so the average is lower.', ['Quality fell this week, and we are working through all of the results to find out what went wrong with it.', 'The average is lower, but averages can mislead, so we suggest that you stop looking at it.', 'Your team sent us the wrong kind of work this week, which is why the score has gone down.']],
+  inject: ['Planted text made it do a few things it shouldn\'t. That way in is shut, and we are checking the damage.', ['The score barely moved this week, so there is nothing about it that you or your team need to worry about here.', 'We were attacked. We have added a line to its instructions, and it will now refuse such text.', 'A few results looked odd this week. We removed them, and all of the rest of them are fine.']],
+  noise: ['The dip is about the size we see by chance. We changed nothing, and we\'ll look again soon.', ['Quality fell this week, and the team is already making changes so that it goes back up.', 'The score is down a little, but we are sure that nothing is wrong and nothing will be.', 'We can\'t tell anything from these numbers, so we suggest that we stop scoring them daily.']],
 };
 
 /* ---------- building one shift ---------- */
@@ -312,7 +312,7 @@ function deploysCard(r, c) {
   const scoped = i => pick(r, [`Rewrote the instructions for ${sl[i]}`, `New examples for ${sl[i]}, and a shorter prompt for it`]);
   if (c.branch === 'one') rows.push({ day: d, name: `v${v}`, what: c.cause === 'prompt' ? scoped(c.target) : scoped(other), scope: c.cause === 'prompt' ? sl[c.target] : sl[other] });
   else rows.push({ day: d, name: `v${v}`, what: pick(r, ['Shorter prompt, and a newer model version', 'New tone of voice, and a newer model version']), scope: 'Every type' });
-  rows.push({ day: Math.max(0, d - 6 - Math.floor(r() * 2)), name: `v${v - 1}`, what: pick(r, ['Longer time limit on uploads', 'New colours on the review screen', 'Logs kept for 30 days']), scope: 'No answers touched' });
+  rows.push({ day: Math.max(0, d - 6 - Math.floor(r() * 2)), name: `v${v - 1}`, what: pick(r, ['Longer time limit on uploads', 'New colours on the review screen', 'Logs kept for 30 days']), scope: 'No answers' });
   return { rows: rows.sort((a, b) => a.day - b.day) };
 }
 function mixCard(r, days, c, decoy) {
@@ -352,7 +352,7 @@ export const gaveAway = c => (BY_RULING_OUT[`${c.cause}:${c.branch}`] ? BY_RULIN
 /* ---------- a case ---------- */
 export function makeCase(n, seed, marks) {
   const r = rng(subSeed(seed, 5)), sys = pick(r, SYSTEMS), count = shiftsFor(marks), shifts = [];
-  for (let k = 0; k < count; k++) shifts.push(makeShift(seed, { n, sys, k, avoid: shifts, startDay: k * DAYS }));
+  for (let k = 0; k < count; k++) shifts.push(makeShift(seed, { n, sys, k, avoid: shifts, startDay: k * (DAYS + SINCE) })); // the days after one move come before the next change
   const out = { n, seed, sys, shifts, marks, looks: looksFor(n), pairs: canPair(n), tell: null };
   if (marks > count * 2) { // one mark left: what you tell the sponsor
     const c = shifts.at(-1), T = TELL[c.cause === 'prompt' && c.dir > 0 ? 'promptup' : c.cause], opts = shuffled(r, [T[0], ...T[1]]);
@@ -389,9 +389,10 @@ export function after(cs, c, act) {
   const heals = ok && c.cause !== 'mix' && !(c.cause === 'prompt' && c.dir > 0), noise = c.cause === 'noise' || c.cause === 'inject';
   const sick = c.days.at(-1) && sum(since(c.days).flat()), low = sick.k / sick.n, w = wallOf(c);
   const to = noise ? w.base : heals ? w.base : low;
-  const score = [0, 1, 2, 3].map(i => { const p = i === 0 && heals ? (low + w.base) / 2 : to; return draw(r, c.m.perDay, p) / c.m.perDay; });
+  const score = [0, 1, 2, 3].map(i => { if (act === 'stop' && i < 2) return null;   // switched off: nothing to score
+    const p = i === 0 && heals ? (low + w.base) / 2 : to; return draw(r, c.m.perDay, p) / c.m.perDay; });
   const extra = Math.max(0, was - now), day = c.sys.volume;
-  const out = c.cause === 'inject' ? (ok ? 3 : 40 + Math.floor(r() * 30)) : c.cause === 'noise' || c.cause === 'judge' || c.dir > 0 ? (ok ? 0 : act === 'stop' ? day * 2 : Math.round(day * 0.05)) : Math.round(day * extra * (ok ? 1 : 5) / 10) * 10;
+  const out = act === 'stop' ? day * 2 : c.cause === 'inject' ? (ok ? 3 : 40 + Math.floor(r() * 30)) : c.cause === 'noise' || c.cause === 'judge' || c.dir > 0 ? (ok ? 0 : Math.round(day * 0.05)) : Math.round(day * extra * (ok ? 1 : 5) / 10) * 10;
   return { score, bad: out };
 }
 const DONE = {

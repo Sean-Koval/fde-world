@@ -264,7 +264,9 @@ export function askBank(kind, item, version, r) {
   const t = TURNS[kind][item.id], bad = item.bad.filter((_, i) => i !== t.drop), good = version ? t.good : item.good;
   const wrong = version ? [item.good, ...bad] : t.apart ? item.bad : [t.good, ...bad];
   const options = mix(r, [good, ...wrong]);
-  return { id: version ? `${item.id}-b` : item.id, base: item.id, version, kind: 'mc', prompt: version ? t.prompt : item.prompt, options, answer: options.indexOf(good), explain: version ? t.why : item.explain };
+  const other = options.indexOf(version ? item.good : t.good);   // right in the other version: `twin` says which case it fits
+  return { id: version ? `${item.id}-b` : item.id, base: item.id, version, kind: 'mc', prompt: version ? t.prompt : item.prompt, options, answer: options.indexOf(good), explain: version ? t.why : item.explain,
+    twin: other >= 0 ? { option: other, prompt: version ? item.prompt : t.prompt } : null };
 }
 function mix(r, arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 

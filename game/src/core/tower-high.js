@@ -333,7 +333,7 @@ const GEN = {
         prompt: `A judge and people labeled the same ${n} items. What is Cohen's kappa? Two decimals.`,
         explain: `Agreement = (${a} + ${d}) / ${n} = ${r2(po)}. Chance = (${a + b}/${n} × ${a + c}/${n}) + (${c + d}/${n} × ${b + d}/${n}) = ${r2(pe)}. Kappa = (${r2(po)} − ${r2(pe)}) / (1 − ${r2(pe)}) = ${r2(k)}.` }; },
     r => { const big = r2(between(r, 0.78, 0.88)), small = r2(between(r, 0.2, 0.4)), slice = pick(r, ['refund', 'medical', 'legal', 'billing dispute']), ns = pick(r, [25, 30, 40]);
-      const options = ['Let it gate the rest, keep people on the ' + slice + ' items, and label more of them.', 'Let it gate everything, since these numbers are strong enough to rely on.', 'Let it gate nothing yet: fix the rubric, label again, and measure once more.'], weak = r2(small + 0.06);
+      const options = ['Let it gate the rest, keep people on the ' + slice + ' items, and label more of them.', 'Let it gate everything, since numbers like these are strong enough for the client to rely on.', 'Let it gate nothing yet: fix the rubric, label again, and measure once more.'], weak = r2(small + 0.06);
       if (r() < 0.5) return { id: 'slice', kind: 'mc', prompt: `The judge has kappa ${weak} overall, and ${small} on the ${ns} ${slice} items. What do you tell the client?`, options, answer: 2,
         explain: `Below 0.4 the judge agrees with people little more than chance would. It is weak everywhere, so keeping people on the ${slice} items alone wouldn't help.` };
       return { id: 'slice', kind: 'mc', prompt: `The judge has kappa ${big} overall, but on the ${ns} ${slice} items it is ${small}. What do you tell the client?`, options, answer: 0,

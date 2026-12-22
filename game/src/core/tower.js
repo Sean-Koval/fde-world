@@ -313,7 +313,7 @@ export function currentRun() {
   const floor = floorOf(r.n);
   if (floor.boss) return { ...r, floor, title: `Floor ${r.n}: ${floor.name}`, cs: caseOf(r), total: rulesOf(r.n).count };
   const fq = floorQuestions(r.n, r.seed, r.owed); if (!fq) { TOWER.run = null; save(); return null; }
-  return { ...r, ...fq, floor };
+  return { ...r, ...fq, floor, back: fq.questions.map((q, k) => !!q.base && r.owed[`${fq.kinds[k]}-${q.base}`] === q.version) };
 }
 // A miss is kept (at most MISS_MAX of them) so the next climb asks that question with the fact changed. A right answer
 // clears it.
