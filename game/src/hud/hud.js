@@ -5,7 +5,8 @@ import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
-import { GameMenu, drawLabels } from './gamemenu.js';
+import { GameMenu } from './gamemenu.js';
+import { cityMini, drawExits, drawYou } from '../world/minimap.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon } from '../ui/ui.js';
 import './hud.css';
@@ -222,16 +223,18 @@ export class Hud {
   }
   // Company names for the minimap and the full map: [{id, name, short, x, y, w, state, tier}] in world pixels.
   setMinimapLabels(labels) { this.miniLabels = labels || []; this.miniLayer = null; }
-  // The minimap is drawn at the screen's real pixel size (not the 2px-per-tile base), so names stay sharp.
-  miniLayerFor(cw, ch, k) {
-    if (this.miniLayer && this.miniLayer.width === cw && this.miniLayer.height === ch) return this.miniLayer;
+  // The painting (world/minimap.js) at the screen's real pixel size, so the little buildings and names stay sharp. It is
+  // painted once the city is up and running; until then, and if it ever fails, the plain base map shows.
+  miniLayerFor(cw, ch) {
+    const L = this.miniLayer; if (L && L.width === cw && L.height === ch) return L;
     const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.miniBase, 0, 0, cw, ch);
-    const css = this.miniCanvas.clientWidth || 200;
-    const px = cw / css; // canvas pixels per CSS pixel
-    if (this.miniLabels.length && css >= 120) drawLabels(ctx, this.miniLabels, this.miniScale * k, { size: (css >= 180 ? 9 : 7.5) * px, full: false });
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(this.miniBase, 0, 0, cw, ch);
     this.miniLayer = c;
+    const css = this.miniCanvas.clientWidth || 200, place = world.city?.place === 'park' ? 'park' : 'city';
+    (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
+      if (this.miniLayer !== c) return; // the season or your progress changed meanwhile: a newer one is on its way
+      try { const m = cityMini(place, cw, cw / css, css >= 120); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
+    }, { timeout: 350 });
     return c;
   }
   drawMinimap(scale, player, markers, t) {
@@ -243,21 +246,16 @@ export class Hud {
     const cw = Math.round(css * dpr), ch = Math.round(cssH * dpr);
     const c = this.miniCanvas;
     if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
-    const k = cw / this.miniBase.width; // canvas pixels per base pixel
-    const s = this.miniScale * k;
-    const ctx = c.getContext('2d');
+    const s = this.miniScale * (cw / this.miniBase.width), ctx = c.getContext('2d'), u = dpr; // u: one CSS pixel
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.miniLayerFor(cw, ch, k), 0, 0);
-    const u = dpr; // one CSS pixel
-    for (const m of markers) {
+    ctx.drawImage(this.miniLayerFor(cw, ch), 0, 0);
+    for (const m of markers) { // the buildings show the rest: only this week's door gets a mark, with a ring that blinks
+      if (!m.weekly) continue;
       const x = Math.round(m.x * s), y = Math.round(m.y * s);
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);
-      ctx.fillStyle = m.color; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
-      if (m.weekly && (t % 800) < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = u; ctx.strokeRect(x - 5.5 * u, y - 5.5 * u, 11 * u, 11 * u); }
+      ctx.fillStyle = '#1b1726'; ctx.fillRect(x - 3 * u, y - 4 * u, 6 * u, 6 * u); ctx.fillStyle = '#f2c14e'; ctx.fillRect(x - 2 * u, y - 3 * u, 4 * u, 4 * u);
+      if (world.reducedMotion || t % 800 < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = u; ctx.strokeRect(x - 5.5 * u, y - 6.5 * u, 11 * u, 11 * u); }
     }
-    const px = Math.round(player.x * s), py = Math.round(player.y * s);
-    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);
-    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2 * u, py - 2 * u, 4 * u, 4 * u);
+    drawYou(ctx, Math.round(player.x * s), Math.round(player.y * s), u, world.city?.facing, t, world.reducedMotion);
   }
   // ---------------- a side zone's small map
   // base: the zone drawn at a few pixels a tile (or null when there is none: inside a business, up the Spire);
@@ -272,20 +270,8 @@ export class Hud {
     const c = document.createElement('canvas'); c.width = cw; c.height = ch;
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.zBase, 0, 0, cw, ch);
-    const k = cw / this.zBase.width, s = this.zScale * k, u = cw / (this.zminiCanvas.clientWidth || 240);
-    const font = (() => { try { return getComputedStyle(document.body).getPropertyValue('--pixel').trim() || 'monospace'; } catch (e) { return 'monospace'; } })();
-    ctx.font = `${Math.round(8 * u)}px ${font}`; ctx.textBaseline = 'middle';
-    for (const e of this.zExits) { // an arrow at the edge, and where it leads
-      const x = e.x * s, y = e.y * s, a = 5 * u, dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[e.edge] || [0, -1];
-      const tx = x - dir[0] * a * 1.6, ty = y - dir[1] * a * 1.6;
-      ctx.fillStyle = '#0b0c14'; ctx.beginPath();
-      ctx.moveTo(tx + dir[0] * a * 1.5, ty + dir[1] * a * 1.5); ctx.lineTo(tx - dir[1] * a - dir[0] * a * 0.3, ty + dir[0] * a - dir[1] * a * 0.3); ctx.lineTo(tx + dir[1] * a - dir[0] * a * 0.3, ty - dir[0] * a - dir[1] * a * 0.3); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = e.tram ? '#9fd0ea' : '#f2c14e'; ctx.beginPath();
-      ctx.moveTo(tx + dir[0] * a, ty + dir[1] * a); ctx.lineTo(tx - dir[1] * a * 0.6, ty + dir[0] * a * 0.6); ctx.lineTo(tx + dir[1] * a * 0.6, ty - dir[0] * a * 0.6); ctx.closePath(); ctx.fill();
-      const w = ctx.measureText(e.label).width, lx = Math.max(2 * u, Math.min(cw - w - 2 * u, tx - dir[0] * a * 2.4 - (dir[0] ? (dir[0] > 0 ? w : 0) : w / 2))), ly = Math.max(6 * u, Math.min(ch - 6 * u, ty - dir[1] * a * 2.4));
-      ctx.lineWidth = 3 * u; ctx.strokeStyle = '#0b0c14'; ctx.strokeText(e.label, lx, ly);
-      ctx.fillStyle = e.tram ? '#cfe9f7' : '#fbf7ef'; ctx.fillText(e.label, lx, ly);
-    }
+    const u = cw / (this.zminiCanvas.clientWidth || 240);
+    try { drawExits(ctx, world.zone?.zoneId, this.zExits, this.zScale * cw / this.zBase.width, u); } catch (e) { console.warn('[hud] zone map', e); }
     this.zLayer = c;
     return c;
   }
@@ -305,9 +291,7 @@ export class Hud {
       ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);
       ctx.fillStyle = m.color; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u);
     }
-    const px = Math.round(player.x * s), py = Math.round(player.y * s);
-    ctx.fillStyle = '#0b0c14'; ctx.fillRect(px - 3 * u, py - 3 * u, 6 * u, 6 * u);
-    ctx.fillStyle = (t % 600) < 400 ? '#ffffff' : '#6fb7e8'; ctx.fillRect(px - 2 * u, py - 2 * u, 4 * u, 4 * u);
+    drawYou(ctx, Math.round(player.x * s), Math.round(player.y * s), u, world.zone?.facing, t, world.reducedMotion);
   }
   // ---------------- joystick
   setupJoystick() {
