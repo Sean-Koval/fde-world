@@ -293,7 +293,7 @@ hidden:
     - Do you keep a list of members on medical equipment, and what is the promise to them?
     - Do you have members who are old or sick?
     - Is there anyone who could die if the power stays off?
-    - Who can't wait?
+    - Is there anyone who can't wait it out?
     follow_up:
       triggers:
       - whether the medical list is up to date
