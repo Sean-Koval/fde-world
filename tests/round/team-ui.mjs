@@ -74,7 +74,7 @@ try {
   await click(page, '[data-crgo="profile"]');
   check(!!(await page.$('#tmSprite')) && !!(await page.$('#tmPor')), 'profile maker shows sprite and portrait');
   const por0 = await page.$eval('#tmPor', el => el.src);
-  await click(page, '[data-next="hair"]'); await click(page, '[data-next="top"]'); await click(page, '[data-acc="glasses"]');
+  await click(page, '[data-pick="hair"][data-v="bob"]'); await click(page, '[data-pick="top"][data-v="navy"]'); await click(page, '[data-acc="glasses"]');
   check((await page.$eval('#tmPor', el => el.src)) !== por0, 'changing parts redraws the portrait');
   await click(page, '#tmSave');
   check((await text(page, '#tmMsg')).includes('name'), 'saving without a name asks for one');
@@ -107,9 +107,9 @@ try {
   await sleep(800);
   const k0 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(/^ppl_player_/.test(k0 || ''), 'city player uses the profile look');
-  await p2.evaluate(() => window.__bus.emit('hud:menu')); await sleep(200);
-  await click(p2, '[data-cr="profile"]');
-  await click(p2, '[data-next="outfit"]'); await click(p2, '#tmSave'); await sleep(300);
+  await p2.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
+  await click(p2, '#hud .gm-item[data-a="character"]');
+  await click(p2, '[data-pick="outfit"][data-v="hoodie"]'); await click(p2, '#tmSave'); await sleep(300);
   const k1 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(k1 && k1 !== k0, 'saving a new look swaps the walking sprite');
   await click(p2, '[data-crtab="team"]'); await sleep(200);

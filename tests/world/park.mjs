@@ -116,7 +116,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => document.querySelector('#round #shX')?.click()); await sleep(300);
   await page.evaluate(() => window.__world.hud?.gameMenu?.openMap(false)); await sleep(400);
   const fm = await page.evaluate(() => ({ head: document.querySelector('#hud .gm-maphead span')?.textContent, away: document.querySelector('#hud .gm-away')?.textContent, rows: document.querySelectorAll('#hud .gm-co').length }));
-  check(fm.head === 'HARBOR PARK MAP' && /15 in the city/.test(fm.away || '') && fm.rows >= 25, `the full map is the park's, with the city's 15 companies by tram (${JSON.stringify(fm)})`);
+  check(fm.head === 'Harbor Park map' && /15 in the city/.test(fm.away || '') && fm.rows >= 25, `the full map is the park's, with the city's 15 companies by tram (${JSON.stringify(fm)})`);
   await page.evaluate(() => window.__world.hud?.gameMenu?.close()); await sleep(200);
 
   // 6. ride back to the city

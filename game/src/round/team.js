@@ -8,7 +8,7 @@ import { PROFILE, PARTS, ACCS, PART_LABELS, ACC_LABELS, DEFAULT_LOOK, cleanLook,
 import { TEAM, connectTeam, myBoard, syncSoon } from '../core/team.js';
 import { rankRows, TIER_W, DRILL_MAX } from '../core/points.js';
 import { DRILL_KINDS } from '../core/drills.js';
-import { $, $$, sfx, People, portraitURL } from './dom.js';
+import { $, $$, sfx, icon, glyph, People, portraitURL } from './dom.js';
 const DLABEL = Object.fromEntries(DRILL_KINDS.map(k => [k.id, k.label]));
 
 const COLOURS = { // swatch colours for the pickers (approximate, the sprite uses the real ramps)
@@ -26,13 +26,13 @@ export function lookPortrait(look, mood = 'neutral', name = 'FDE') {
   const b = baseSpec(); return portraitURL(b ? specOf(b, look) : null, mood, name, 'me');
 }
 // Draws the standing sprite, scaled with crisp pixels, into a canvas.
-function drawSprite(cv, look) {
+function drawSprite(cv, look, top = 0) { // top: skip this many rows, for a close-up of the clothes
   const m = People.mod; if (!m || !cv || !cv.getContext) return;
   try {
     const sheet = m.spritesheetFor(specOf(m.PLAYER_SPEC, look)), ctx = cv.getContext('2d');
     const i = m.frameIndex('down', 'idle0'), fw = m.FRAME_W, fh = m.FRAME_H, cols = m.COLS.length;
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sheet, (i % cols) * fw, Math.floor(i / cols) * fh, fw, fh, 0, 0, cv.width, cv.height);
+    ctx.drawImage(sheet, (i % cols) * fw, Math.floor(i / cols) * fh + top, fw, fh - top, 0, 0, cv.width, cv.height);
   } catch (e) { /* preview is a nicety */ }
 }
 
@@ -41,39 +41,37 @@ export function profileHTML(C) {
   const p = PROFILE.p;
   if (!C.draft) C.draft = { name: p ? p.name : '', look: cleanLook(p ? p.look : DEFAULT_LOOK), board: p ? p.board : true };
   const d = C.draft;
+  // Every choice is on the page: a swatch for a colour, a small portrait for a style. One tap, no cycling.
   const row = k => {
-    const opts = PARTS[k], v = d.look[k];
-    const sw = k === 'skin' ? SKIN_SW[v] : COLOURS[v];
-    return `<div class="tm-part"><span class="tm-pl">${esc(PART_LABELS[k])}</span>
-      <button class="btn ghost sm tm-arr" data-prev="${k}" aria-label="Previous ${esc(PART_LABELS[k])}">‹</button>
-      <span class="tm-pv" aria-live="polite">${sw ? `<i class="tm-sw" style="background:${sw}"></i>` : ''}${esc(partName(k, v))}</span>
-      <button class="btn ghost sm tm-arr" data-next="${k}" aria-label="Next ${esc(PART_LABELS[k])}">›</button></div>`;
+    const v = d.look[k], colour = k === 'skin' || PARTS[k].every(o => COLOURS[o]);
+    const opt = o => { const on = o === v; const face = colour ? `<i style="background:${k === 'skin' ? SKIN_SW[o] : COLOURS[o]}"></i>` : k === 'outfit' ? `<canvas width="32" height="40" data-fit="${o}" aria-hidden="true"></canvas>` : `<img alt="" loading="lazy" src="${lookPortrait({ ...d.look, [k]: o, acc: d.look.acc.filter(a => a !== 'headscarf') }, 'neutral', 'FDE')}">`;
+      return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" class="tm-op${colour ? '' : ' pic'}${on ? ' on' : ''}" data-pick="${k}" data-v="${o}" aria-label="${esc(partName(k, o))}" data-tip="${esc(partName(k, o))}">${face}</button>`; };
+    return `<div class="tm-part"><div class="tm-pl">${esc(PART_LABELS[k])}<span>${esc(partName(k, v))}</span></div><div class="tm-ops" role="radiogroup" aria-label="${esc(PART_LABELS[k])}">${PARTS[k].map(opt).join('')}</div></div>`;
   };
-  return `<p class="sm">${p ? 'Your FDE as the team sees them.' : 'Make your FDE: a name and a look. It walks the city, shows in your rounds, and goes on the team board.'}</p>
+  return `<p class="sm">${p ? 'Your FDE as the team sees them.' : 'Your FDE walks the city, sits in your rounds, and goes on the team board.'}</p>
     <div class="tm-maker">
-      <div class="tm-prev"><canvas id="tmSprite" width="64" height="128" aria-hidden="true"></canvas><img id="tmPor" class="tm-por" alt="Your character's portrait" src="${lookPortrait(d.look, 'happy', d.name || 'FDE')}"></div>
+      <div class="tm-prev"><canvas id="tmSprite" width="64" height="128" aria-hidden="true"></canvas><img id="tmPor" class="tm-por" alt="Your character's portrait" src="${lookPortrait(d.look, 'happy', d.name || 'FDE')}"><button type="button" class="btn ghost sm" id="tmRand">${glyph('dice')} Random</button></div>
       <div class="tm-form">
         <label class="tm-pl" for="tmName">Name</label>
         <input id="tmName" class="tm-in" maxlength="24" autocomplete="nickname" placeholder="What should the team call you?" value="${esc(d.name)}">
         ${Object.keys(PARTS).map(row).join('')}
-        <div class="tm-pl" style="margin-top:6px">Extras</div>
-        <div class="row tm-accs">${ACCS.map(a => `<button class="btn ghost sm tm-acc${d.look.acc.includes(a) ? ' on' : ''}" aria-pressed="${d.look.acc.includes(a)}" data-acc="${a}">${esc(ACC_LABELS[a])}</button>`).join('')}</div>
-        <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="tmRand">Random look</button></div>
+        <div class="tm-pl">Extras</div>
+        <div class="row tm-accs">${ACCS.map(a => `<button type="button" class="btn ghost sm tm-acc${d.look.acc.includes(a) ? ' on' : ''}" aria-pressed="${d.look.acc.includes(a)}" data-acc="${a}">${esc(ACC_LABELS[a])}</button>`).join('')}</div>
+        <label class="tm-chk"><input type="checkbox" id="tmBoard"${d.board ? ' checked' : ''}><span>Show me on the team board<small>Your name, character, title and points. Switching this off takes your row down.</small></span></label>
       </div>
     </div>
-    <label class="tm-chk"><input type="checkbox" id="tmBoard"${d.board ? ' checked' : ''}> Show me on the team board</label>
-    <p class="mute sm" style="margin:2px 0 8px">The board shows your name, character, title and points. Switching this off takes your row down.</p>
-    <div id="tmMsg" class="sm" role="status"></div>
-    <div class="row"><button class="btn" id="tmSave">${p ? 'Save changes' : 'Create my FDE'}</button>${p ? '<button class="btn ghost sm" id="tmUndo">Undo changes</button>' : ''}</div>`;
+    <div class="tm-foot"><div id="tmMsg" class="sm" role="status"></div><button type="button" class="btn" id="tmSave">${p ? 'Save changes' : 'Create my FDE'}</button>${p ? '<button type="button" class="btn ghost" id="tmUndo">Undo changes</button>' : ''}</div>`;
 }
 export function bindProfile(C, pane, rerender) {
   const d = C.draft, msg = $('#tmMsg', pane), name = $('#tmName', pane);
   const refresh = () => { const por = $('#tmPor', pane); if (por) por.src = lookPortrait(d.look, 'happy', d.name || 'FDE'); drawSprite($('#tmSprite', pane), d.look); };
   drawSprite($('#tmSprite', pane), d.look);
+  $$('[data-fit]', pane).forEach(cv => drawSprite(cv, { ...d.look, outfit: cv.dataset.fit }, 12));
   name.oninput = () => { d.name = name.value; };
-  const step = (k, dir) => { const o = PARTS[k], i = o.indexOf(d.look[k]); d.look[k] = o[(i + dir + o.length) % o.length]; d.look = cleanLook(d.look); sfx('click'); rerender(); };
-  $$('[data-prev]', pane).forEach(b => b.onclick = () => step(b.dataset.prev, -1));
-  $$('[data-next]', pane).forEach(b => b.onclick = () => step(b.dataset.next, 1));
+  $$('[data-pick]', pane).forEach(b => b.onclick = () => {
+    const k = b.dataset.pick, v = b.dataset.v; d.look = cleanLook({ ...d.look, [k]: k === 'skin' ? +v : v }); sfx('click'); rerender();
+    const again = document.querySelector(`[data-pick="${k}"][data-v="${v}"]`); if (again) again.focus({ preventScroll: true });
+  });
   $$('[data-acc]', pane).forEach(b => b.onclick = () => {
     const a = b.dataset.acc, on = d.look.acc.includes(a);
     d.look.acc = on ? d.look.acc.filter(x => x !== a) : d.look.acc.concat(a);
@@ -102,30 +100,30 @@ export function bindProfile(C, pane, rerender) {
 function stateNote() {
   const s = TEAM.state;
   if (s === 'unavailable') return 'The team board works when the game is opened on claude.ai. Here, your profile and points stay on this device.';
-  if (s === 'connecting' || s === 'off') return TEAM.slow ? 'Still reaching the team board. Check your connection; it will fill in when it can.' : 'Reaching the team board…';
+  if (s === 'connecting' || s === 'off') return TEAM.slow ? 'Still reaching the team board. Check your connection; it will fill in when it can.' : 'Reaching the team board...';
   if (s === 'readonly') return "You can see the board but can't join it yet. Ask the game's owner to add you to the page in Share as an Editor, then reload.";
   if (s === 'error') return TEAM.err === 'revoked' ? 'This page lost access to the team board. Reload to try again.' : "The team board isn't answering right now. Reload to try again.";
   if (TEAM.err === 'quota_exceeded') return 'The team board is full for now, so your latest points could not be saved.';
-  if (!TEAM.loaded) return TEAM.slow ? 'Still loading the team board…' : 'Loading the team board…';
+  if (!TEAM.loaded) return TEAM.slow ? 'Still loading the team board...' : 'Loading the team board...';
   return '';
 }
 export function teamHTML(C) {
   const mode = C.tmMode || 'all', p = PROFILE.p, b = myBoard();
   const rows = rankRows(TEAM.rows.filter(r => r.id !== TEAM.me || (p && p.board)), mode);
   const note = stateNote();
-  const meLine = p ? `<div class="cr-card tm-me"><img class="tm-por sm" alt="" src="${lookPortrait(p.look, 'happy', p.name)}"><div class="tm-mi"><b>${esc(p.name)}</b><span class="mute sm">${esc(titleOf(PRO.tier))} · ${b.total} points · ${b.week} this week</span>
+  const meLine = p ? `<div class="cr-card tm-me"><img class="tm-por sm" alt="" src="${lookPortrait(p.look, 'happy', p.name)}"><div class="tm-mi"><b>${esc(p.name)}</b><span class="mute sm">${esc(titleOf(PRO.tier))}. ${b.total} points, ${b.week} this week.</span>
       <span class="mute sm">${p.board ? (TEAM.state === 'on' ? 'On the team board' : 'Points kept on this device') : 'Hidden from the board'}</span></div><button class="btn ghost sm" data-crgo="profile">Edit</button></div>`
-    : `<div class="cr-card sug"><div class="cr-tag">Join the board</div><p class="sm" style="margin:4px 0 8px">Make your FDE first: pick a name and build a character.</p><button class="btn sm" data-crgo="profile">Make my FDE</button></div>`;
+    : `<div class="cr-card sug cr-row">${icon('team_board', { size: 48 })}<div><b>Join the board</b><p class="sm">Make your FDE first: pick a name and build a character.</p></div><button type="button" class="btn sm" data-crgo="profile">Make my FDE</button></div>`;
   const list = rows.length ? rows.map(r => {
     const mine = r.id === TEAM.me, open = C.tmOpen === r.id;
     const acct = TEAM.names[r.id] && TEAM.names[r.id] !== r.name ? `<small class="tm-acct">${esc(TEAM.names[r.id])}</small>` : '';
     return `<button class="tm-row${mine ? ' me' : ''}" data-tmrow="${esc(r.id)}" aria-expanded="${open}">
-        <span class="tm-rk">${r.rank}</span><img class="tm-por sm" alt="" src="${lookPortrait(r.look, 'neutral', r.name)}">
-        <span class="tm-nm"><b>${esc(r.name)}${mine ? ' (you)' : ''}</b>${acct}<small>${esc(r.title || titleOf(r.tier))} · ${r.n.companies} compan${r.n.companies === 1 ? 'y' : 'ies'} · avg ${r.q ? r.q.toFixed(2) : '—'}</small></span>
+        <span class="tm-rk${r.rank <= 3 ? ' r' + r.rank : ''}">${r.rank}</span><img class="tm-por sm" alt="" src="${lookPortrait(r.look, 'neutral', r.name)}">
+        <span class="tm-nm"><b>${esc(r.name)}${mine ? ' (you)' : ''}</b>${acct}<small>${esc(r.title || titleOf(r.tier))}, ${r.n.companies} compan${r.n.companies === 1 ? 'y' : 'ies'}${r.q ? ', average ' + r.q.toFixed(2) : ''}</small></span>
         <span class="tm-pts"><b>${r.pts}</b><small>pts</small></span></button>
-      ${open ? `<div class="tm-det">${r.best.length ? r.best.map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">T${x.tier}</small></span><span>${x.avg.toFixed(2)} · ${esc(x.verdict)}${x.af ? ' · auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') : '<div class="mute sm">No rounds yet.</div>'}
-        <div class="tm-dl"><span>Drills</span><span class="mute sm">${Object.entries(r.dr).map(([k, v]) => `${esc(DLABEL[k] || k)} ${v}`).join(' · ')}</span><b>${r.drills}</b></div></div>` : ''}`;
-  }).join('') : `<p class="mute sm">${TEAM.state === 'on' && TEAM.loaded ? (mode === 'week' ? 'No one has scored this week yet.' : 'No one is on the board yet. Finish a round to put up the first score.') : ''}</p>`;
+      ${open ? `<div class="tm-det">${r.best.length ? r.best.map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">tier ${x.tier}</small></span><span>${x.avg.toFixed(2)}, ${esc(x.verdict)}${x.af ? ', auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') : '<div class="mute sm">No rounds yet.</div>'}
+        <div class="tm-dl"><span>Drills</span><span class="mute sm">${Object.entries(r.dr).map(([k, v]) => `${esc(DLABEL[k] || k)} ${v}`).join(', ')}</span><b>${r.drills}</b></div></div>` : ''}`;
+  }).join('') : (TEAM.state === 'on' && TEAM.loaded ? `<div class="ui-empty">${icon('team_board', { size: 48 })}<b>${mode === 'week' ? 'No one has scored this week yet' : 'No one is on the board yet'}</b><p>Finish a round to put up the first score.</p></div>` : '');
   return `${meLine}
     ${note ? `<p class="sm tm-note" role="status">${esc(note)}</p>` : ''}
     <div class="tabs tm-mode" role="tablist"><button role="tab" class="${mode === 'all' ? 'on' : ''}" aria-selected="${mode === 'all'}" data-tmmode="all">All time</button><button role="tab" class="${mode === 'week' ? 'on' : ''}" aria-selected="${mode === 'week'}" data-tmmode="week">This week</button></div>

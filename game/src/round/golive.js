@@ -17,7 +17,7 @@ const who = (C, id) => person(C.sc, id === 'exec' ? C.sc.executive.id || 'exec' 
 
 // The one number, week by week: a line from where it started, with the goal and the old level marked.
 function chart(M, weeks) {
-  const W = 420, H = 168, L = 34, Rt = 50, T = 14, B = 26, top = Math.ceil(M.base / 5) * 5;
+  const W = 420, H = 168, L = 44, Rt = 50, T = 14, B = 26, top = Math.ceil(M.base / 5) * 5;
   const x = w => L + (W - L - Rt) * w / WEEKS, y = v => T + (H - T - B) * (1 - v / top);
   const pts = [{ week: 0, drop: M.base }, ...weeks], last = pts[pts.length - 1];
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.week).toFixed(1)} ${y(p.drop).toFixed(1)}`).join('');
