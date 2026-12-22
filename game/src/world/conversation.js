@@ -49,7 +49,7 @@ export function converse(scene, person, lines, key, name) {
   // The same person, close up: their own face and clothes (art/people), blinking and talking like a client's.
   const portrait = document.createElement('img');
   portrait.alt = ''; portrait.dataset.face = ''; portrait.width = portrait.height = 60;
-  portrait.src = A.people.portraitURL(personOf(person.key), 'happy');
+  portrait.src = A.people.portraitURL(personOf(person.key)?.spec, 'happy');
   heading.prepend(portrait);
   const done = document.createElement('button');
   done.dataset.close = '';
