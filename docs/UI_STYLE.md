@@ -84,3 +84,17 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 - Windows rise 10px in 180ms. Buttons drop 3px. Meters fill in steps. Nothing loops except the loader.
 - `prefers-reduced-motion`, the Reduced motion setting and the calm look turn all of it off.
 - Sounds: `click` for a press, `paper` for a document or notebook, `door` for places, `success` and `fail` for results. One sound per act.
+
+## Offers, questions and the start screen
+
+| Need | Use |
+|---|---|
+| An offer at the bottom of the city (resume, a drill, Sam's guided round) | `offerCard({ ic, title, text, yes, no, cls, label })` from `round/dom.js`. `img` puts a portrait in place of the icon. Buttons are `[data-a="go"]` and `[data-a="x"]`. |
+| A question that stops play (leave, two saved versions) | `C.ask({ title, ic, body, foot }, (el, close) => { ... })`. It holds keyboard focus and closes on Escape. Put the safe answer first. |
+| A step that throws work away | `twoTap(button)`: the first press asks, the second does it. |
+| The round button on a touch screen | `hud.setAct('Talk')`. It picks the icon from the verb. Never write to the button yourself. |
+| A door or person label in the city | pass `key: 'E TO TALK'` or `'TAP TO TALK'`; the display draws the key and the verb. |
+
+The start screen is plain HTML in `game/index.html` so it shows before any script runs. It fades once the city has a player in it.
+
+Menu bus events: `hud:gamemenu`, `hud:resumeround`, `hud:togglesound`, `hud:togglemusic`, `hud:togglemap`, `hud:togglefull`. Pass `{ back: true }` when a menu opens a sheet and the window shows Back to Menu.
