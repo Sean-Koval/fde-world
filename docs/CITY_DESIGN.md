@@ -34,7 +34,7 @@ Status: **done** in this pass, **next** for a later pass.
    rack + shelter + map post; cafe tables + planter in front of a cafe. Plain paving between groups.
 9. **One light, one view.** Every sprite is drawn in the same 3/4 view, lit from the upper left, with the palette's
    own darker outline and a small soft shadow (`tools/art/pix.py`). The new street props are in
-   `tools/art/streetprops.py` and land in the props atlas through `npm run art`.
+   `tools/art/furniture.py` and land in the props atlas through `npm run art`.
 
 ## City (`game/src/world/citymap.js`)
 
@@ -200,7 +200,7 @@ Pictures in `docs/city-design/` (made with `node tools/map-shots.mjs`): `plaza.p
 `layout1-financial-district.png`; layout chunk 2: `layout2-before-city.png` / `layout2-after-city.png` (whole map),
 `layout2-*-financial.png`, `layout2-*-south.png`, `layout2-park-point.png`.
 
-## Art added (`tools/art/streetprops.py`)
+## Art added (`tools/art/furniture.py`)
 
 `bench_n`, `bench_w`, `bench_e`; `bike_rack`, `bike_rack_b`, `bike_rack_c` (three hoops, two or three bikes, side
 view); `bike_rack_v`, `bike_rack_v_b` (two hoops, nose-on bikes); `planter` (a granite trough with a clipped shrub,

@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage();
 await page.setViewport({ width: VW, height: VH, deviceScaleFactor: DPR, isMobile: has('phone'), hasTouch: has('phone') });
-const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load/.test(m.text())) errors.push(m.text()); });
+const errors = []; page.on('pageerror', (e) => { errors.push(String(e)); console.error('page error', e.stack || e); }); page.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load/.test(m.text())) errors.push(m.text()); });
 await page.setRequestInterception(true);
 page.on('request', (r) => { const u = r.url(); if (/^(file|data|blob):/.test(u)) return r.continue(); return r.respond({ status: 200, body: '' }); });
 await page.evaluateOnNewDocument((s, w) => { try { localStorage.clear(); localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: s, weather: w })); } catch (e) {} }, SEASON, WX);

@@ -238,8 +238,8 @@ export function buildPark(companies) {
 
   // the tram stop: a shelter and a bench
   at('tram_stop', tramStops[0].shelter.x, tramStops[0].shelter.y, { stop: 'park' });
-  // the green: a fountain in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
-  at('fountain', (mx + 1) * T, (my + 1) * T + 14, { anim: true });
+  // the green: the statue of the legendary field engineer in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
+  at('statue', (mx + 1) * T, (my + 1) * T + 10);
   for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [28, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
