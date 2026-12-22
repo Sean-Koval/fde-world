@@ -55,7 +55,7 @@ await Promise.all(arg('sizes', 'desk,phone,small,side').split(',').map(async siz
   for (const [name, [fn, a]] of Object.entries(VIEWS)) {
     n++; if (ONLY.length && !ONLY.some(o => name.startsWith(o))) continue;
     await shut(); await page.evaluate(fn, a); await sleep(120);
-    await page.evaluate(async () => { const e = document.querySelector('#round .rd-sheet') || document.querySelector('#hud'); await Promise.race([Promise.all(e.getAnimations({ subtree: true }).filter(x => x.effect.getTiming().iterations !== Infinity).map(x => x.finished.catch(() => {}))), new Promise(r => setTimeout(r, 1500))]); });
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => { document.querySelectorAll('#round, #hud').forEach(e => e.getAnimations({ subtree: true }).forEach(x => { try { x.finish(); } catch (err) { /* it loops */ } })); r(); })));
     const v = await page.evaluate(look), at = `${size} ${name}`;
     if (OUT) await page.screenshot({ path: path.join(OUT, `${size}-${String(n).padStart(2, '0')}-${name}.png`) });
     if (!v) { check(false, `${at}: opens`); continue; }
