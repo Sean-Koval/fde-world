@@ -18,6 +18,7 @@ import { paintHarbour } from '../core/docks-scene.js';
 import { plural, defended } from '../core/side.js';
 import { starRow, seal, factsHTML, scoreHTML, feedHTML, runFeed, defendHTML, bindDefend, refocus, still } from './side.js';
 import { $, $$, sfx, fx } from './dom.js';
+import { earning } from './sidekit.js';
 
 const TITLE = 'Decomposition Docks';
 const WHO = { us: 'Your crew', them: 'Their people', wait: 'Waiting' };
@@ -187,7 +188,7 @@ function bindLoad(C, pane) {
   if (st.stage === 'run') { play(C, pane); return; }
   if (st.stage === 'defend') {
     harbour(pane, () => ({ aboard: lanes(Object.keys(st.end.done)), sail: 0, late: st.out.late > 0 }));
-    pane.onkeydown = bindDefend(pane, st.why, sel => redraw(C, sel), () => { st.defended = st.out.stars === 3 && defended(st.why.qs, st.why.picks); if (st.defended) { markDefended(v.id); syncSoon(); } showResult(C); });
+    pane.onkeydown = bindDefend(pane, st.why, sel => redraw(C, sel), () => { st.defended = st.out.stars === 3 && defended(st.why.qs, st.why.picks); if (st.defended) { earning(() => markDefended(v.id)); syncSoon(); } showResult(C); });
     return;
   }
   if (st.stage === 'out') {

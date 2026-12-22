@@ -6,6 +6,7 @@ import { workOf, syncDesign } from '../../core/steps/work.js';
 import { HOURS, PER, GRADERS, total, used, range } from '../../core/steps/evalset.js';
 import { stepCall, seg, bindSeg, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
+import { kitNote } from '../sidekit.js';
 
 const LEFT = e => Math.max(0, Math.floor((HOURS - used(e)) * 60 / PER));
 const rowsOf = e => e.slices.filter(s => String(s.t).trim() && +s.n > 0);
@@ -15,7 +16,7 @@ export function scrEvals(C) {
   const R = C.R, w = workOf(R), e = w.evals, ran = !!e.result; if (!e.slices.length) e.slices = [{ t: '', n: 0 }, { t: '', n: 0 }];
   const ro = ran ? ' readonly' : '', dis = ran ? ' disabled' : '';
   C.main.innerHTML = `<div class="wrap stp-wide">${S.calmReact(C, 'design')}<div class="card stp" id="card"><div class="stp-head"><div class="tag">Evals · about 5 minutes</div><h1>How will you know it works?</h1></div>
-    <div class="ev-two"><section class="ev-set"><div class="ev-h"><h2>Your test set</h2><div id="evTime"></div></div>
+    ${ran ? '' : kitNote('evals', C)}<div class="ev-two"><section class="ev-set"><div class="ev-h"><h2>Your test set</h2><div id="evTime"></div></div>
       <p class="ev-p">${esc(C.sc.company)} can lend ${HOURS} hours of someone's time. Labeling one case takes ${PER} minutes. Decide which cases are worth it.</p>
       <div id="slices"></div>
       <label class="l" for="ev_from">Who labels them?</label><input id="ev_from" maxlength="200" value="${esc(e.from)}"${ro} autocomplete="off"></section>

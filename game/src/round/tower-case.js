@@ -7,6 +7,7 @@ import { CARDS, CARD_IDS, CAUSES, wallOf, reading, actionLabel, theoryLine, defe
 import { openCard, callShift, nextShift, tellSponsor, shiftResult, rulesOf, masterOf, defendLanding, landingDefended } from '../core/tower.js';
 import { $, $$, sfx, glyph } from './dom.js';
 import { factsHTML, faceOf, still, defendHTML, bindDefend, refocus } from './side.js';
+import { earning } from './sidekit.js';
 import { dayChart, rowChart, beforeNow, spark, shareBars, agoStrip, bindTips } from './tower-charts.js';
 
 // What you have ticked but not called yet, and the "why" questions after the last change. Not saved: a reload clears it.
@@ -133,7 +134,7 @@ export function bindCase(pane, run, redraw, done, leave) {
   $$('[data-tell]', pane).forEach(b => { b.onclick = () => { const r = tellSponsor(+b.dataset.tell); if (!r) return; sfx(r.ok ? 'success' : 'fail'); again('#tcNext'); }; });
   const nx = $('#tcNext', pane); if (nx) nx.onclick = () => { const r = nextShift(); if (!r) return; sfx('paper'); if (!r.more) why = { key: run.seed, n: run.n, r, qs: defendCase(run.cs), picks: [], i: 0 }; redraw(); pane.scrollTop = 0; refocus(['[data-why="0"]', '[data-tell="0"]', '[data-card]']); };
   let onWhy = null;
-  if (why) onWhy = bindDefend(pane, why, again, () => { const w = why; why = null; defendLanding(w.n, w.picks.filter((p, i) => p === w.qs[i].answer).length); done(w.r); });
+  if (why) onWhy = bindDefend(pane, why, again, () => { const w = why; why = null; earning(() => defendLanding(w.n, w.picks.filter((p, i) => p === w.qs[i].answer).length)); done(w.r); });
   pane.onkeydown = e => { if (onWhy && onWhy(e)) return; if (arrows('[data-cause]', e) || arrows('[data-act]', e)) return; if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $(`[data-tell="${+e.key - 1}"]`, pane); if (b && !b.disabled) { e.preventDefault(); b.click(); } } };
   const lv = $('#twLeave', pane); if (lv) lv.onclick = () => leave();
 }

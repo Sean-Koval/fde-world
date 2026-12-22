@@ -38,6 +38,7 @@ const steps = [
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
   ['badge rewards: ladder, wardrobe and unlocks', 'node tests/round/cosmetics.test.mjs'],
   ['the Decomposition Docks: jobs, crates, order and changes', 'node tests/round/docks.test.mjs'],
+  ['your kit: what the side areas carry into client work, and never an answer', 'node tests/round/sidekit.test.mjs'],
   ['Blueprint Works: briefs, traffic runs and Find the Break', 'node tests/round/works.test.mjs'],
   ['Blueprint Works design review: questions, grading, stars and live traffic', 'node tests/round/worksreview.test.mjs'],
   ['side zones\' practice cards: which plan works at a wagon, the napkin-math board', 'node tests/round/sidegames.test.mjs'],

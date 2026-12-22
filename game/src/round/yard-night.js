@@ -7,6 +7,7 @@ import { nightJob, runNight, nightDefence, nightWhy, jobDials, dialById, optOf, 
 import { newSeed, defendSet, defended } from '../core/side.js';
 import { factsHTML, feedHTML, runFeed, scoreHTML, defendHTML, bindDefend, refocus, still } from './side.js';
 import { $, $$, sfx } from './dom.js';
+import { earning } from './sidekit.js';
 
 const sys = id => SYSTEMS.find(s => s.id === id), ORDER = ['load', 'speed', 'slow', 'twice', 'bad', 'save', 'tell'];
 let lastSys = null;
@@ -79,7 +80,7 @@ export function bindNight(C, pane, { open, foot, rankLine, progress }) {
   pane.classList.add('yn-pane');
   if (st.phase === 'done') { foot(C, pane, newNight); return; }
   if (st.phase === 'why') {
-    const keys = bindDefend(pane, st.def, redraw, () => { st.phase = 'done'; if (defended(st.def.qs, st.def.picks)) setDefended(st.sys); progress(); open(C); pane.scrollTop = 0; refocus('[data-again]'); });
+    const keys = bindDefend(pane, st.def, redraw, () => { st.phase = 'done'; if (defended(st.def.qs, st.def.picks)) earning(() => setDefended(st.sys)); progress(); open(C); pane.scrollTop = 0; refocus('[data-again]'); });
     pane.onkeydown = e => { keys(e); }; return;
   }
   const end = () => { st.out = finishRound('nights', st.sys, st.seed, Math.min(st.run.stars, st.tries > 1 ? 2 : 3)); st.rankLine = rankLine(st.out); progress(); st.def = { qs: defendSet(st.seed, nightDefence(job)), picks: [], i: 0 }; st.phase = 'why'; open(C); pane.scrollTop = 0; refocus('[data-why="0"]'); };

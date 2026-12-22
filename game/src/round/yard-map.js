@@ -7,6 +7,7 @@ import { mapBoard, runMap, applyOne, TREATS, START_ROWS, PULL, BIG, mapDefence }
 import { newSeed, defendSet, defended, plural } from '../core/side.js';
 import { factsHTML, feedHTML, runFeed, scoreHTML, defendHTML, bindDefend, refocus, still } from './side.js';
 import { $, $$, sfx } from './dom.js';
+import { earning } from './sidekit.js';
 
 const HUES = ['#f2c14e', '#7fa8e8', '#6cc48a', '#e88fb0', '#b99af0', '#f0955a'];
 const sys = id => SYSTEMS.find(s => s.id === id);
@@ -112,7 +113,7 @@ export function bindMap(C, pane, { open, foot, rankLine, progress }) {
   pane.classList.add('ym-pane');
   if (st.phase === 'done') { foot(C, pane, newMap); return; }
   if (st.phase === 'why') {
-    const keys = bindDefend(pane, st.def, redraw, () => { st.phase = 'done'; if (defended(st.def.qs, st.def.picks)) setDefended(st.sys); progress(); open(C); pane.scrollTop = 0; refocus('[data-again]'); });
+    const keys = bindDefend(pane, st.def, redraw, () => { st.phase = 'done'; if (defended(st.def.qs, st.def.picks)) earning(() => setDefended(st.sys)); progress(); open(C); pane.scrollTop = 0; refocus('[data-again]'); });
     pane.onkeydown = e => { keys(e); }; return;
   }
   const paint = extra => drawCables(pane, st, B, extra); paint();

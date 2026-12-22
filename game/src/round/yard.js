@@ -15,6 +15,7 @@ import { logDefence } from '../core/yard-night.js';
 import { newSeed, defendSet, defended } from '../core/side.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { starRow, seal, defendHTML, bindDefend, refocus } from './side.js';
+import { earning, kitHTML } from './sidekit.js';
 import { newMap, mapHTML, bindMap, boardOf } from './yard-map.js';
 import { newNight, nightHTML, bindNight, jobOf } from './yard-night.js';
 
@@ -142,7 +143,7 @@ function logsHTML(st) {
 function bindLogs(C, pane) {
   const st = C.yard;
   if (st.def && !st.said) {
-    const keys = bindDefend(pane, st.def, sel => { openYard(C); refocus(sel); }, () => { st.said = true; if (defended(st.def.qs, st.def.picks)) st.made.forEach(setDefended); KIT.progress(); openYard(C); pane.scrollTop = 0; refocus('[data-again]'); });
+    const keys = bindDefend(pane, st.def, sel => { openYard(C); refocus(sel); }, () => { st.said = true; if (defended(st.def.qs, st.def.picks)) earning(() => st.made.forEach(setDefended)); KIT.progress(); openYard(C); pane.scrollTop = 0; refocus('[data-again]'); });
     pane.onkeydown = e => { keys(e); }; return;
   }
   if (st.out) { bindFoot(C, pane, newLogs); return; }
@@ -198,7 +199,7 @@ export function serviceLogHTML() {
       <div class="mute sm">${esc(s.kind)}</div>
       ${lv ? `<div class="sm"><b>Quirk:</b> ${esc(s.quirk)}</div><div class="sm yd-card"><b>Pattern:</b> ${esc(s.card)}</div><div class="mute sm">${s.right} right in ${s.seen} time${s.seen === 1 ? '' : 's'} met</div>` : '<div class="mute sm">Not met yet. Meet it in the Integration Yard, east of the city.</div>'}</div>`;
   }).join('');
-  return `<p class="mute sm">Every system you work with goes here, with its quirk and the pattern it teaches. Levels: seen, used (1 right), known (3), expert (6). ${met.length} of ${log.length} met.</p>${rows}`;
+  return `<p class="mute sm">Every system you work with goes here, with its quirk and the pattern it teaches. Levels: seen, used (1 right), known (3), expert (6). ${met.length} of ${log.length} met.</p>${rows}${kitHTML()}`;
 }
 
 /* ---------- wagon recall (practice only) ---------- */

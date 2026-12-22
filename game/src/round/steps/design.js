@@ -13,6 +13,7 @@ import { remark, OPEN, after } from '../../core/steps/remarks.js';
 import { mountBoard } from './boardview.js';
 import { stepCall, quickRead, line, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
+import { kitNote } from '../sidekit.js';
 
 let V = null; // the board on screen
 export const boardOn = () => V;
@@ -31,7 +32,7 @@ export function scrDesign(C) {
   if (!w.said) w.said = { who: host.id, t: OPEN[seededOrder(OPEN.length, `${sc.id}:${R.started}:o`)[0]], mood: 'neutral' };
   C.main.innerHTML = `<div class="wrap stp-wide">${S.calmReact(C, 'plan')}${news}${R.curve2 && c2 ? `<div class="memo"><div class="from">New requirement from ${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
     <div class="card stp" id="card"><div class="stp-head"><div class="tag"${R.curve2 && R.redesignSecs === null ? ' style="color:var(--red)"' : ''}>${R.curve2 && R.redesignSecs === null ? `Re-design: ${esc(firstName(c2p.name))} added a requirement` : 'Design · about 10 minutes'}</div><h1>Draw how the first slice works</h1></div>
-      <div class="stp-row"><div id="dSay" class="stp-say" aria-live="polite"></div><div class="stp-meters" id="dMeters"></div></div>
+      ${kitNote('design', C)}<div class="stp-row"><div id="dSay" class="stp-say" aria-live="polite"></div><div class="stp-meters" id="dMeters"></div></div>
       <div id="bd"></div>
       <div class="stp-ledge"><div class="stp-never"><label class="l" for="nv0">Must never happen</label>${[0, 1, 2].map(k => `<input id="nv${k}" data-nv="${k}" class="stp-red" maxlength="200" value="${esc(w.board.never[k] || '')}" placeholder="${k ? '' : 'Write it on a red card'}" autocomplete="off" aria-label="Must never happen, card ${k + 1}">`).join('')}</div>
         <div class="stp-trade"><label class="l" for="f_trade">What you gave up, and for what</label><textarea id="f_trade" rows="3" maxlength="280">${esc(w.board.trade || '')}</textarea></div></div>
