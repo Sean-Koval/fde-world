@@ -128,12 +128,12 @@ hidden:
       - I don't know, and I'm comfortable with that.
       - There's no record of it, so I've nothing to say about it.
       lost:
-      - I didn't follow that.
+      - That question had no verb I could find.
       - Would you put it more simply?
       list: Choose one of those.
       again: As I told you.
       expand: I was brief because the matter is brief. Ask about a particular email, if you like.
-      done: I have nothing to add to that.
+      done: Nothing further on that.
       bye: Good. Put it in writing. Then send it to me before you send it to anyone else.
       send:
       - '{name} has that. You''d be getting it second-hand from me.'
@@ -395,7 +395,7 @@ hidden:
     - What happens to the to-do list from a meeting?
     - Who makes sure the promised stuff goes out?
     - You tell a client you'll post something. What happens next?
-    - ever drop one
+    - do you ever drop one of those promises
     - Out of ten meetings, how many leave a loose end?
     - If I rang your clients in a fortnight, what would they still be waiting for?
     follow_up:

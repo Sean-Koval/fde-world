@@ -81,7 +81,7 @@ hidden:
       list: Whoa, that's an agenda. Item one, please.
       again: Same answer as before, I'm afraid.
       expand: I mean it the ordinary way. Tell me which bit you'd quote.
-      done: That's everything I know about it.
+      done: I don't know any more than that.
       bye: Great. If there's good news, call. If there's bad news, call sooner.
       send:
       - '{name} knows that far better than I do.'
@@ -196,7 +196,7 @@ hidden:
       done: That's all there is on that.
       bye: Thank you. Please send me anything you decide in writing.
       send:
-      - '{name} is the person responsible for that.'
+      - 'That sits with {name}.'
       - That's outside our contract. {name} can answer it.
     asides:
       tried: A faster server, in year two. The county asked for it and we delivered it. The searches took just as

@@ -150,15 +150,15 @@ hidden:
       vague:
       - Which product, and for what age?
       - I can't answer that in general, because the rules differ by product.
-      - Which part of that do you need from me?
+      - What would you like from my side of it?
       unsure:
       - I don't know. I'd want to see a document before I answered.
-      - I don't have a record of that.
+      - We don't keep that anywhere.
       lost:
       - I don't follow. Could you rephrase it?
       - I'd need a more specific question than that.
       list: Separately, please. I'd rather answer each one properly.
-      again: My answer is the same as before.
+      again: It's what I gave you earlier.
       expand: If you name a product, I can tell you exactly what it needs.
       done: That is everything I have on it.
       bye: Thank you. Please send me whatever you decide in writing.

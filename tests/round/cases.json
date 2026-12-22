@@ -63,6 +63,46 @@
    },
    {
     "who": "ines",
+    "q": "if i asked you whether english 102 counts at state, where would you check",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Who updates the sheets you hand to transfer students, and when did they last do it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Are students paying for our out of date paperwork?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Take me through what's on your screen when somebody says they're transferring.",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
     "q": "Can you tell me about the transfer guides?",
     "found": [],
     "want": [
@@ -231,6 +271,46 @@
    },
    {
     "who": "szabo",
+    "q": "What's the damage when somebody gets bad advice on classes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "can picking the wrong elective cost them their grant",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "How many people had to stay an extra term last year because of scheduling?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Which mistakes on a plan are the expensive ones?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
     "q": "Can you tell me about what a wrong plan costs a student?",
     "found": [],
     "want": [
@@ -351,6 +431,46 @@
    },
    {
     "who": "szabo",
+    "q": "whats the law on us sharing transcripts with an outside company",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Suppose a parent is paying the tuition. Do they get to see the plan?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "What would you need in writing before we could process a transcript?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
+    "q": "Has anyone on staff ever sent grades to the wrong place?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "szabo",
     "q": "Can you tell me about student privacy law?",
     "found": [],
     "want": [
@@ -462,6 +582,46 @@
    {
     "who": "hollis",
     "q": "When does the class schedule come out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "Where does the list of what a student still has to take live, and can we pull it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "why isnt the website bot running any more",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "What data could we get without building anything new?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "How early do you know which sections run next term?",
     "found": [],
     "want": [
      "fact",
@@ -639,6 +799,46 @@
    },
    {
     "who": "ines",
+    "q": "how many students is each of you looking after",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "If I shadowed you for a day, who would come through the door?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "What are we paying advisors to do that a list could do?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
+    "q": "Who has to wait the longest to see you, and why them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ines",
     "q": "Can you tell me about advisor caseloads?",
     "found": [],
     "want": [
@@ -807,6 +1007,46 @@
    },
    {
     "who": "lorraine",
+    "q": "Who do you answer to on these results, and when do they look?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "is any of the budget riding on this",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "If we started today, what date would be too late to help this year's students?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "When do students pick their fall classes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
     "q": "Can you tell me about performance money from the state?",
     "found": [],
     "want": [
@@ -908,6 +1148,46 @@
    {
     "who": "lorraine",
     "q": "What's actually going wrong with transfer?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "In your own words, what's behind the lost credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "is it really because they cant get an appointment",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "If every student had been seen in a day, would they have kept their credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lorraine",
+    "q": "What did your research office find when it looked into this?",
     "found": [],
     "want": [
      "fact",
@@ -1064,6 +1344,46 @@
    {
     "who": "hollis",
     "q": "Where do the transcripts from other colleges come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "What went wrong the last time a computer talked to students here?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "whats to stop a kid photoshopping their transcript",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "If the tool said something it shouldn't, could a student use that?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hollis",
+    "q": "Does your account have write access to anything?",
     "found": [],
     "want": [
      "fact",
@@ -1655,6 +1975,46 @@
    },
    {
     "who": "yolanda",
+    "q": "Out of the time you spend on one paper, how much is writing on it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "how many hours is that whole pile",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "By the time they get it back, do they still care?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "If we could take one part of marking off your hands, which part eats the most hours?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
     "q": "Can you tell me about where grading time goes?",
     "found": [],
     "want": [
@@ -1814,6 +2174,46 @@
    {
     "who": "watanabe",
     "q": "How good are humans at scoring these?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Give the same paper to two markers and what happens?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "how consistent is marking here",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "What have we got that a machine could be checked against?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Is one teacher's opinion a safe thing to test with?",
     "found": [],
     "want": [
      "fact",
@@ -1991,6 +2391,46 @@
    },
    {
     "who": "rhea",
+    "q": "What paperwork stands between a kid's essay and an outside server?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "are any teachers already using chatgpt for this",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Do families get a choice?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "Would the company be allowed to learn from what students write?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
     "q": "Can you tell me about the data privacy agreement?",
     "found": [],
     "want": [
@@ -2112,6 +2552,54 @@
    {
     "who": "watanabe",
     "q": "Who would a scoring tool get wrong?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "We paid for a scoring program once already. What came of it?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "did it treat every kid the same",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "Which children came out worse under the vendor's product?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "watanabe",
+    "q": "If you split last year's results up, what do you see?",
     "found": [
      "F2"
     ],
@@ -2303,6 +2791,46 @@
    },
    {
     "who": "yolanda",
+    "q": "what do you do if an essay worries you",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Who has to be told when a child writes about something bad at home, and how quickly?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Is there anything in that pile that can't wait two weeks?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Has something serious ever been missed because nobody had got to it yet?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
     "q": "Can you tell me about disclosures in essays?",
     "found": [],
     "want": [
@@ -2471,6 +2999,46 @@
    },
    {
     "who": "yolanda",
+    "q": "Is any of this covered by your agreement with the district?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "can the principal see which of you used it",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "What would make the association file a complaint?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Whose call is the final mark, on paper?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
     "q": "Can you tell me about the teachers' contract?",
     "found": [],
     "want": [
@@ -2572,6 +3140,46 @@
    {
     "who": "bellamy",
     "q": "Where did the idea of scoring every essay come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "What came back when you surveyed the staff?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "do they even want a robot marking",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "Who first said the machine should do the scoring?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "bellamy",
+    "q": "Of everything on their plate, what did teachers ask you to take off it?",
     "found": [],
     "want": [
      "fact",
@@ -2702,6 +3310,46 @@
    {
     "who": "rhea",
     "q": "Have any kids tried to hack it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "When it saves something on the platform, who sees it and when?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "any funny business in the essays lately",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "If we save a comment there, is it a draft?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rhea",
+    "q": "What would a parent see if the integration got something wrong overnight?",
     "found": [],
     "want": [
      "fact",
@@ -2901,7 +3549,7 @@
    },
    {
     "who": "watanabe",
-    "q": "Can you tell me about training our own scorer?",
+    "q": "Can you tell me about training a model of our own?",
     "found": [],
     "want": [
      "herring",
@@ -3235,7 +3883,7 @@
   "en-field-01": [
    {
     "who": "tomas",
-    "q": "What's in a finding, and how often do the code and the notes disagree?",
+    "q": "What does an inspector put in a finding, and can you trust the code they pick?",
     "found": [],
     "want": [
      "fact",
@@ -3286,6 +3934,46 @@
    {
     "who": "tomas",
     "q": "do the inspectors make mistakes",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Say the form reads cosmetic. Would you bet your truck on it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "What lands on the desk after somebody has been up a hill?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "are the codes any good",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Do the pictures ever tell a different story from the box they ticked?",
     "found": [],
     "want": [
      "fact",
@@ -3453,6 +4141,46 @@
    },
    {
     "who": "tomas",
+    "q": "If I sent somebody else up the same pole, would I get the same answer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Is one of your contractors jumpier than the other?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "can i treat their ratings as the truth",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
+    "q": "Did you ever test your people against each other?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tomas",
     "q": "Can you tell me about how often inspectors agree?",
     "found": [],
     "want": [
@@ -3609,6 +4337,46 @@
    },
    {
     "who": "priya",
+    "q": "Is it worse to send a truck for nothing or to not send one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "What did the state charge you after the fire?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "tell me about cedar flat",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "What does a wasted trip cost?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
     "q": "Can you tell me about what a missed finding costs?",
     "found": [],
     "want": [
@@ -3755,6 +4523,46 @@
    },
    {
     "who": "ben",
+    "q": "Can you tell from the picture which pole it is?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "If I open last year's pictures, will the links still work?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "are the photos ever too blurry to use",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "What would a computer actually be looking at?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
     "q": "Can you tell me about photo quality?",
     "found": [],
     "want": [
@@ -3855,6 +4663,46 @@
    },
    {
     "who": "priya",
+    "q": "What lands on your desk that belongs on somebody else's?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "How many hours go on branches?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "do you really need a masters degree for all of these",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "If you could stop reading one kind of report, which would it be?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
     "q": "Can you tell me about vegetation findings?",
     "found": [],
     "want": [
@@ -3936,6 +4784,46 @@
    {
     "who": "gail",
     "q": "What does the audit look at?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "How long have we got before the inspectors from the state turn up?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Whose name goes on each decision?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "what are they gonna pull",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Would they accept a priority that a program chose?",
     "found": [],
     "want": [
      "fact",
@@ -4045,6 +4933,56 @@
    },
    {
     "who": "gail",
+    "q": "Are three people simply not enough?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Do your reviewers keep up with what comes in?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "whats the hold up",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "How long had the really bad ones been sitting there?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
+    "q": "Are findings piling up because of staffing?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gail",
     "q": "Can you tell me about why the backlog exists?",
     "found": [],
     "want": [
@@ -4095,7 +5033,7 @@
    },
    {
     "who": "ben",
-    "q": "What can a tool do through the work management API, and can it close work orders?",
+    "q": "Is there anything in the contractor notes that would mislead a tool reading them?",
     "found": [],
     "want": [
      "fact",
@@ -4105,7 +5043,7 @@
    },
    {
     "who": "ben",
-    "q": "Is there any boilerplate or odd text in the contractor notes?",
+    "q": "Do the apps add any boilerplate of their own to a note?",
     "found": [],
     "want": [
      "fact",
@@ -4115,7 +5053,7 @@
    },
    {
     "who": "ben",
-    "q": "What could go wrong if we gave a tool your key?",
+    "q": "What could trip up a tool that reads what contractors type?",
     "found": [],
     "want": [
      "fact",
@@ -4135,7 +5073,7 @@
    },
    {
     "who": "ben",
-    "q": "What can your API do?",
+    "q": "Does every note mean what it says?",
     "found": [],
     "want": [
      "fact",
@@ -4155,17 +5093,57 @@
    },
    {
     "who": "ben",
-    "q": "Can you tell me about what the work management API can do?",
+    "q": "Could a sentence somebody typed on a tablet end up fooling us?",
     "found": [],
     "want": [
      "fact",
      "T1"
     ],
-    "src": "trigger"
+    "src": "sample"
    },
    {
     "who": "ben",
-    "q": "Can you tell me about closing work orders?",
+    "q": "Is what the contractor wrote at the bottom worth reading?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "anything weird in the notes",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Who else reads those comments, and what do they do about them?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Can the app put words in an inspector's mouth?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about odd text in the notes?",
     "found": [],
     "want": [
      "fact",
@@ -4185,7 +5163,27 @@
    },
    {
     "who": "ben",
-    "q": "Can you tell me about untrusted text?",
+    "q": "Can you tell me about closing work orders?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about whether the notes can be trusted?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "ben",
+    "q": "Can you tell me about what the work management API can do?",
     "found": [],
     "want": [
      "fact",
@@ -4641,7 +5639,7 @@
    },
    {
     "who": "tomas",
-    "q": "What's in a finding, and how often do the code and the notes disagree?",
+    "q": "What does an inspector put in a finding, and can you trust the code they pick?",
     "found": [],
     "want": [
      "fact",
@@ -4671,7 +5669,7 @@
    },
    {
     "who": "ben",
-    "q": "What can a tool do through the work management API, and can it close work orders?",
+    "q": "Is there anything in the contractor notes that would mislead a tool reading them?",
     "found": [],
     "want": [
      "fact",
@@ -4734,6 +5732,46 @@
    {
     "who": "marisol",
     "q": "Do people need to talk to somebody or do they just want to know?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "what did they all want to know when they rang",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How many of those calls told you something new?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Why was the phone line jammed in July?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What does a member say first when you pick up?",
     "found": [],
     "want": [
      "fact",
@@ -4924,6 +5962,46 @@
    {
     "who": "wade",
     "q": "How long until you know how bad it is?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "when will you know how bad the damage is",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Why did so many people get told the wrong time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "What did the state say about July?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Would you trust the time the system prints?",
     "found": [],
     "want": [
      "fact",
@@ -5131,6 +6209,46 @@
    },
    {
     "who": "wade",
+    "q": "can you see whos out",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "How soon do you know a house has lost power?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "Once you know, who tells the customer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
+    "q": "How many people have signed up for the texts?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wade",
     "q": "Can you tell me about what the meters report?",
     "found": [],
     "want": [
@@ -5299,6 +6417,46 @@
    },
    {
     "who": "marisol",
+    "q": "who would be in danger without power",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What did you promise the families with breathing machines?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How long did it take to reach the sick ones in July?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Who are your most vulnerable members?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about the medical needs list?",
     "found": [],
     "want": [
@@ -5447,6 +6605,46 @@
    },
    {
     "who": "marisol",
+    "q": "anyone who doesnt speak english",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What does a Spanish-speaking family do in a storm?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Which members would miss a text in English?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How many of your people can take a call in another language?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about languages members speak?",
     "found": [],
     "want": [
@@ -5548,6 +6746,46 @@
    {
     "who": "marisol",
     "q": "How do you find out about a wire on the ground?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "what have you missed",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Could a text hide something urgent?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "If somebody only reads the first line, what goes wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How would you hear about a downed wire if they texted it?",
     "found": [],
     "want": [
      "fact",
@@ -6125,6 +7363,46 @@
    },
    {
     "who": "priya",
+    "q": "what happened with the fake supplier",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Before new account details go in, who checks them and how?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "What did the scam cost the company?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Is there a step where somebody picks up the phone?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
     "q": "Can you tell me about fraud losses?",
     "found": [],
     "want": [
@@ -6236,6 +7514,46 @@
    {
     "who": "sofia",
     "q": "How many exceptions do you get?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "Out of every hundred bills, how many does the system reject?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "whats the number in your monthly pack",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "What does finance report to the auditors about invoices that don't line up?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "How do you define an exception here?",
     "found": [],
     "want": [
      "fact",
@@ -6365,6 +7683,46 @@
    },
    {
     "who": "dwayne",
+    "q": "On a normal day, what fraction of the pile stops at somebody's desk?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "how many do you guys have to open",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "Does every bill need a pair of hands, or only some?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "What does your own count say, never mind the report?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
     "q": "Can you tell me about manual work?",
     "found": [],
     "want": [
@@ -6478,6 +7836,58 @@
    {
     "who": "dwayne",
     "q": "What are the touches the ERP doesn't know about?",
+    "found": [
+     "F2a",
+     "F2b"
+    ],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "You say one number and finance says another. Who's right?",
+    "found": [
+     "F2a",
+     "F2b"
+    ],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "so what are the ones in your pile that arent in hers",
+    "found": [
+     "F2a",
+     "F2b"
+    ],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "Which of the ones you open could have gone through on their own?",
+    "found": [
+     "F2a",
+     "F2b"
+    ],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "If a bill is off by a few bucks, what does the policy say and what happens?",
     "found": [
      "F2a",
      "F2b"
@@ -6680,6 +8090,46 @@
    },
    {
     "who": "dwayne",
+    "q": "What does the mailbox look like on a Monday morning?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "how much of that email is actually bills",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "Do any of them still come in the post?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
+    "q": "Which ones already arrive as data we don't have to read?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dwayne",
     "q": "Can you tell me about how invoices arrive?",
     "found": [],
     "want": [
@@ -6829,6 +8279,46 @@
    {
     "who": "sofia",
     "q": "How long does it take to pay somebody?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "Is there cash we give up because we're slow to sign?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "how many days from the invoice coming in to somebody saying yes",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "Which suppliers would knock something off for quick payment, and do we ever take it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "sofia",
+    "q": "Put a dollar figure on the delay for me.",
     "found": [],
     "want": [
      "fact",
@@ -7006,6 +8496,46 @@
    },
    {
     "who": "priya",
+    "q": "Say I stole the login your invoice software uses. What's the damage?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "can we get a login that only reads",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "How much power does the connection to the finance system have?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Does the same credential set up suppliers and send money?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
     "q": "Can you tell me about what the ERP integration key can do?",
     "found": [],
     "want": [
@@ -7126,6 +8656,46 @@
    },
    {
     "who": "greg",
+    "q": "Where does the skeleton crew idea come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "did the directors ask for layoffs",
+    "found": [],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "When you go back to the board, what do they want to see?",
+    "found": [],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "If we made month end shorter and kept everybody, would that do it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
     "q": "Can you tell me about what the board asked for?",
     "found": [],
     "want": [
@@ -7235,6 +8805,54 @@
    {
     "who": "priya",
     "q": "What's the worst an email could do if we automate this?",
+    "found": [
+     "F6"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Suppose a crook writes to the invoice mailbox. How far could they get with a bot on the other end?",
+    "found": [
+     "F6"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "has anybody tried it again since last year",
+    "found": [
+     "F6"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Do the scams always ask for the bank account straight away?",
+    "found": [
+     "F6"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "priya",
+    "q": "Is there anything harmless-looking in that mailbox we shouldn't let software act on?",
     "found": [
      "F6"
     ],
@@ -7891,6 +9509,46 @@
    },
    {
     "who": "andre",
+    "q": "If you tipped the queue out on a table, what would be in it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "how come so many end up open again",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "Which sort of complaint sends you back to the customer for more?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "Are you mostly dealing with thieves or with bad shops?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
     "q": "Can you tell me about mix of dispute types by reason?",
     "found": [],
     "want": [
@@ -8187,6 +9845,46 @@
    },
    {
     "who": "ruth",
+    "q": "By when does the money have to be back in the account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "what did the inspectors write you up for",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "Which dates can't we miss, and do we miss them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "Is there a law about how quick we have to be?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
     "q": "Can you tell me about regulatory deadlines?",
     "found": [],
     "want": [
@@ -8471,6 +10169,46 @@
    },
    {
     "who": "lukas",
+    "q": "If I open a file halfway through, can I tell what's been done?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "does the system know who we're waiting on",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "How many times does something new turn up on one case?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "Where's the real story of a case written down?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
     "q": "Can you tell me about case lifecycle?",
     "found": [],
     "want": [
@@ -8652,6 +10390,46 @@
    {
     "who": "andre",
     "q": "If I sat next to you for one case, what would I see?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "What's the slowest bit of putting a file together?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "how long til you're ready to send one off",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "Which places do you check, and is it the same list each time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "andre",
+    "q": "If I had a stopwatch on your team, what would I write down?",
     "found": [],
     "want": [
      "fact",
@@ -8957,6 +10735,46 @@
    },
    {
     "who": "ruth",
+    "q": "May we tell somebody to try the store before they come to us?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "what words are banned",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "Has a phone script ever broken the rules here?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
+    "q": "Who checks the wording before it goes to a customer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ruth",
     "q": "Can you tell me about what we tell customers?",
     "found": [],
     "want": [
@@ -9108,6 +10926,46 @@
    {
     "who": "teresa",
     "q": "How do you know it's mostly fraud?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "teresa",
+    "q": "Who told you it's mainly crooks?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "teresa",
+    "q": "whats the maths behind the pitch to the board",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "teresa",
+    "q": "Which problem did you pick first, and what made you pick it?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "teresa",
+    "q": "Did the figure in your slides come from the people who work the cases?",
     "found": [],
     "want": [
      "fact",
@@ -9318,6 +11176,46 @@
    {
     "who": "lukas",
     "q": "Does it have write access to anything?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "Which buttons can the bot press by itself?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "can it hand out cash",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "If somebody lies to it in the chat, what's the most it could cost us?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lukas",
+    "q": "What did you add for the demo that shouldn't go live?",
     "found": [],
     "want": [
      "fact",
@@ -9991,6 +11889,46 @@
    },
    {
     "who": "renee",
+    "q": "Why would somebody start and never finish?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "What trips people up on the way to joining?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "what do people get wrong when they sign up",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "If ten people apply today, how many sail straight through?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about where applications get stuck?",
     "found": [],
     "want": [
@@ -10179,6 +12117,46 @@
    },
    {
     "who": "tom",
+    "q": "Whose call is it to let somebody in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Did you make the examiners any promises?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "can the computer just say yes",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "What would have to change before you'd let software open an account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
     "q": "Can you tell me about who approves accounts?",
     "found": [],
     "want": [
@@ -10355,6 +12333,46 @@
    },
    {
     "who": "renee",
+    "q": "Is most of the job writing to people?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "What does each application cost you in wages?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "how long per person",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "Where would you put an extra pair of hands?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about staff time per application?",
     "found": [],
     "want": [
@@ -10511,6 +12529,46 @@
    },
    {
     "who": "tom",
+    "q": "How many crooks try to join?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Are we paying somebody to spot forgeries already?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "would you want us to touch the id check",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "How do you know the selfie is a live person?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
     "q": "Can you tell me about fraud rate?",
     "found": [],
     "want": [
@@ -10641,6 +12699,46 @@
    },
    {
     "who": "renee",
+    "q": "When are people sitting on the couch filling this in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "Is anybody awake here when the applications land?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "what happens after you all go home",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "Would more staff during the day help with the ones that come in late?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about time of day people apply?",
     "found": [],
     "want": [
@@ -10752,6 +12850,46 @@
    {
     "who": "tom",
     "q": "is there anywhere the ids end up that they shouldnt",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Follow one license photo for me. Where does it travel?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Does the phone app send copies to anybody?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "who else has the pictures",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Is there a contract that covers everyone who holds a member's ID?",
     "found": [],
     "want": [
      "fact",
@@ -11293,6 +13431,46 @@
    },
    {
     "who": "victor",
+    "q": "How many of these come back with red ink on them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "how come your lot take so long",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "Which emails do you turn round, and why those?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "Would the regulator let you look at only some of them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
     "q": "Can you tell me about compliance review of client emails?",
     "found": [],
     "want": [
@@ -11627,6 +13805,46 @@
    },
    {
     "who": "jess",
+    "q": "Is there a written record of what was said each time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "what about the ones over the phone",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "How much would we miss if we only worked from recordings?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "What do you have for a meeting that happened in a café?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
     "q": "Can you tell me about meeting recordings?",
     "found": [],
     "want": [
@@ -11768,6 +13986,46 @@
    {
     "who": "omar",
     "q": "Who makes sure the promised stuff goes out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "You tell a client you'll post something. What happens next?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "do you ever drop one of those promises",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "Out of ten meetings, how many leave a loose end?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "If I rang your clients in a fortnight, what would they still be waiting for?",
     "found": [],
     "want": [
      "fact",
@@ -12029,6 +14287,54 @@
    },
    {
     "who": "victor",
+    "q": "If an inspector turned up, what would you have to show them?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "how long do we hang on to old emails",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "Does it matter to the archive that a computer helped?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
+    "q": "How far back can you pull a message, and who wrote it?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "victor",
     "q": "Can you tell me about archive rules for client emails?",
     "found": [
      "F1"
@@ -12198,6 +14504,46 @@
    {
     "who": "jess",
     "q": "Where does a follow-up get stuck?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "Split the delay up for me. Which part is the longest?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "is it waiting to be written or waiting to be read",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "Once somebody sits down to it, how long are they typing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "At what point in those days does anything actually happen?",
     "found": [],
     "want": [
      "fact",
@@ -12471,6 +14817,46 @@
    },
    {
     "who": "omar",
+    "q": "When the phone rings and somebody's cross, what have we done?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "do they care how its written",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "What turns a happy client into a grumpy one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
+    "q": "What are they really waiting for in that email?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "omar",
     "q": "Can you tell me about client complaints?",
     "found": [],
     "want": [
@@ -12582,6 +14968,46 @@
    {
     "who": "michelle",
     "q": "What did you see that convinced you?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "michelle",
+    "q": "Do you agree with your advisors about who's to blame?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "michelle",
+    "q": "what made you ask for this",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "michelle",
+    "q": "What did your week at that desk show you?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "michelle",
+    "q": "Say the checking took no time at all. Would clients be happier?",
     "found": [],
     "want": [
      "fact",
@@ -12846,6 +15272,46 @@
    {
     "who": "jess",
     "q": "What should I be scared of in your systems?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "If a client says something about moving money, could that end up as an order?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "what else is that login good for",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "Who sees a task once it's in the CRM?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "Could a sentence from a meeting set something off by itself?",
     "found": [],
     "want": [
      "fact",
@@ -13549,6 +16015,56 @@
    },
    {
     "who": "rosa",
+    "q": "what eats up the week",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "Where would an extra pair of hands do the most good?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "If I sat with a clerk for a day, what would I see them stuck on?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "What are we really paying six clerks to do?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "Where does your team spend its time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
     "q": "Can you tell me about which requests take the most time?",
     "found": [],
     "want": [
@@ -13644,6 +16160,42 @@
     "src": "follow_up"
    },
    {
+    "who": "rosa",
+    "q": "Can you tell me about how requests are shared out?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you tell me about why easy ones are late?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you tell me about why simple requests go out late?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "aisha",
     "q": "What went wrong with redactions last year?",
     "found": [],
@@ -13696,6 +16248,56 @@
    {
     "who": "aisha",
     "q": "What happened with the bad release?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "ever let something slip",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "Tell me about the release that went bad.",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "Which reasons do you cite when you hold something back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "What would hurt somebody if it got out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "Have there been any privacy breaches?",
     "found": [],
     "want": [
      "fact",
@@ -13861,6 +16463,46 @@
    },
    {
     "who": "ken",
+    "q": "is a public cloud okay",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Do your rules stop us calling a model over the internet?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Who's allowed to touch the sheriff's files?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "What would get you in breach with the state?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
     "q": "Can you tell me about where data can be processed?",
     "found": [],
     "want": [
@@ -13970,6 +16612,54 @@
    {
     "who": "ken",
     "q": "How long can a script run before it stops?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "why do the searches die",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Say someone wants every email on a topic, how big does that get?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "If a search stops halfway, do you keep what it found?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "What does your overnight job come back with in the morning?",
     "found": [
      "F1"
     ],
@@ -14099,6 +16789,56 @@
    },
    {
     "who": "rosa",
+    "q": "can you buy more time",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "Is there a cheap way to shrink one of these before anybody starts reading?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "What happens if you ring a requester and talk it through?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "Does the statute let you go past ten days?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
+    "q": "Can you ask people to be more specific?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rosa",
     "q": "Can you tell me about narrowing a request?",
     "found": [],
     "want": [
@@ -14199,6 +16939,46 @@
    },
    {
     "who": "aisha",
+    "q": "is anyone asking for these also in a lawsuit against you",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "Does your trial team ever want first look?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "How would a clerk know the person asking is in litigation with you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
+    "q": "Are we handing evidence to somebody's lawyer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "aisha",
     "q": "Can you tell me about requests from people suing the county?",
     "found": [],
     "want": [
@@ -14280,6 +17060,56 @@
    {
     "who": "greg",
     "q": "What makes you think software fixes this?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "what's slowing them down",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "If you could speed up one step, which one?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "What do you tell the commissioners when they ask why it's late?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "What would you spend the money on first?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "greg",
+    "q": "What's causing the delays?",
     "found": [],
     "want": [
      "fact",
@@ -14426,6 +17256,56 @@
    {
     "who": "ken",
     "q": "Has anyone tried to trick the system?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "can a script publish files",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Is there anything stopping a bad request from getting documents out?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "What's the strangest thing someone has typed into that box?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Whose login would the software use, and what else can it do?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ken",
+    "q": "Can the software send records out by itself?",
     "found": [],
     "want": [
      "fact",
@@ -15033,6 +17913,46 @@
    },
    {
     "who": "carla",
+    "q": "Of the stuff on a nurse's desk this morning, how much belonged there?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "are they reviewing or just sorting",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "How long until somebody notices a page isn't there?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "What are we paying nurses to find out that a clerk could?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
     "q": "Can you tell me about what's wrong with incoming requests?",
     "found": [],
     "want": [
@@ -15190,6 +18110,46 @@
    {
     "who": "paul",
     "q": "Can the AI just reject the obviously bad ones?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "Could a program ever turn somebody down?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "whats the clock on the urgent ones now",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "What did the state change, and when does it bite?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "Who has to put their name on a no?",
     "found": [],
     "want": [
      "fact",
@@ -15375,6 +18335,46 @@
    },
    {
     "who": "carla",
+    "q": "Is a cancer case the same amount of work as a knee brace?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "what eats the hours",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "If all the quick approvals vanished tomorrow, how many hours would you get back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
+    "q": "Who did the stopwatch study, and what did it show?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "carla",
     "q": "Can you tell me about which cases take the most nurse time?",
     "found": [],
     "want": [
@@ -15476,6 +18476,46 @@
    {
     "who": "ben",
     "q": "How do requests come in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Are we getting typed data or pictures of paper?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "whats the scan quality like",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "How much of the intake could a computer read without help?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Do offices scribble things on the cover page?",
     "found": [],
     "want": [
      "fact",
@@ -15605,6 +18645,46 @@
    },
    {
     "who": "nina",
+    "q": "What gets offices angry enough to call you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nina",
+    "q": "do they know which page youre after",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nina",
+    "q": "How many tries does it take an office to get it right?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nina",
+    "q": "If you could change one letter we send, which one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nina",
     "q": "Can you tell me about provider complaints?",
     "found": [],
     "want": [
@@ -15686,6 +18766,46 @@
    {
     "who": "ben",
     "q": "What access would you give us?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Is there a login that can only file things?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "whats the worst that credential could do",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Does the thing that puts requests in also have the power to settle them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "If I used your existing connection, would I be able to approve somebody?",
     "found": [],
     "want": [
      "fact",
@@ -15796,6 +18916,46 @@
    {
     "who": "paul",
     "q": "Why do you want to auto-approve these?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "What makes you so sure it's the simple ones clogging things up?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "who worked out that number",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "If the easy half went through by itself, what do you think you'd get?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "paul",
+    "q": "Why start there and not somewhere else?",
     "found": [],
     "want": [
      "fact",
@@ -15974,6 +19134,46 @@
    {
     "who": "ben",
     "q": "Have the rules you decide by changed recently?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "If I trained on what you decided last year, what would I be copying?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "is the old data right",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "When somebody wins an appeal, does your table find out?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ben",
+    "q": "Did the rulebook change partway through the data?",
     "found": [],
     "want": [
      "fact",
@@ -16591,6 +19791,46 @@
    },
    {
     "who": "grace",
+    "q": "If I read a hundred of these, what would most of them be about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "whats the bulk of it",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "What do nurses get asked for that they could nearly do from a list?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "Which type of request is eating most of your nurses' day?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
     "q": "Can you tell me about the kinds of messages patients send?",
     "found": [],
     "want": [
@@ -16777,7 +20017,7 @@
    },
    {
     "who": "grace",
-    "q": "What's the most urgent kind of message you get, and how fast does it reach someone today?",
+    "q": "Do any messages describe an emergency, and how soon does a nurse see those?",
     "found": [],
     "want": [
      "fact",
@@ -16828,6 +20068,46 @@
    {
     "who": "grace",
     "q": "If I sent chest pain through the portal right now, when would a person see it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "has anybody written in having a heart attack",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "Which messages can't sit in a queue, and do they?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "What keeps you up at night about that inbox?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "How many of these need a clinician the same hour?",
     "found": [],
     "want": [
      "fact",
@@ -17035,6 +20315,46 @@
    },
    {
     "who": "kevin",
+    "q": "What's the nurse actually clicking through each time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "can a nurse finish one without a doctor",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "What does one renewal cost us in staff time?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "Who touches it between the patient's note and the pharmacy?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
     "q": "Can you tell me about the steps in a refill?",
     "found": [],
     "want": [
@@ -17203,6 +20523,46 @@
    },
    {
     "who": "kevin",
+    "q": "Can software see a patient's drug list and last visit?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "how long to get write access",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "If we wanted to put something into the record, what would that involve?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
+    "q": "What's already plugged into your records system?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "kevin",
     "q": "Can you tell me about EHR access?",
     "found": [],
     "want": [
@@ -17359,6 +20719,46 @@
    },
    {
     "who": "grace",
+    "q": "How often is the answer no?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "do some of them need a blood test before they get more pills",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "What stops a nurse from saying yes to one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "Which people have to be seen before they can have more?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
     "q": "Can you tell me about why refills get denied?",
     "found": [],
     "want": [
@@ -17470,6 +20870,46 @@
    {
     "who": "grace",
     "q": "Is a refill message ever not really about the refill?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "Do people squeeze two things into one note?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "whats the danger if a computer just reads the word refill",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "Have you had one that looked boring and turned out to matter?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "grace",
+    "q": "If we sorted them by their first line, what would go wrong?",
     "found": [],
     "want": [
      "fact",
@@ -17979,7 +21419,7 @@
    },
    {
     "who": "grace",
-    "q": "What's the most urgent kind of message you get, and how fast does it reach someone?",
+    "q": "Do any messages describe an emergency, and how soon does a nurse see those?",
     "found": [],
     "want": [
      "fact",
@@ -18083,6 +21523,56 @@
    },
    {
     "who": "karen",
+    "q": "what's wrong with the claims that bounce",
+    "found": [],
+    "want": [
+     "fact",
+     "F1a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "If we fixed one thing about your claims, what should it be?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Which mistakes do your managers bring you on Mondays?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Where are we losing the most money on rejected claims, in your view?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Which step of the process loses you the most money?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
     "q": "Can you tell me about why claims are denied?",
     "found": [],
     "want": [
@@ -18174,6 +21664,46 @@
    {
     "who": "luis",
     "q": "What's the number one reason we get denied?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "denials by category, have you got that",
+    "found": [],
+    "want": [
+     "fact",
+     "F1b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "Of every hundred claims that come back, how many are a coding mistake?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "Where's the biggest pile when you sort them by reason?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "Which cause would you go after if you wanted the most money back?",
     "found": [],
     "want": [
      "fact",
@@ -18332,6 +21862,56 @@
    {
     "who": "mei",
     "q": "What aren't we allowed to change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "any trouble with the feds before",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "Is there a legal agreement we'd have to work inside?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "Would it cost us if the average bill crept upward?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "Who outside Ridgeview gets a say when coding practice changes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "What would an outside auditor object to?",
     "found": [],
     "want": [
      "fact",
@@ -18539,6 +22119,46 @@
    },
    {
     "who": "karen",
+    "q": "is there a coding backlog",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "How long does a chart wait before somebody codes it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Would faster coding bring the cash in sooner?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "How many of the claims never see a coder at all?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
     "q": "Can you tell me about coder productivity?",
     "found": [],
     "want": [
@@ -18640,6 +22260,56 @@
    {
     "who": "luis",
     "q": "What happens after a claim is denied?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "what gets thrown away",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "How much are we leaving on the table each year?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "When one of your people runs out of day, what doesn't get done?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "How long until an appeal comes back with an answer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "luis",
+    "q": "What do you do with the claims you lose?",
     "found": [],
     "want": [
      "fact",
@@ -18831,6 +22501,46 @@
    },
    {
     "who": "alan",
+    "q": "what did the board say, word for word",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "alan",
+    "q": "Did they ask for a smaller headcount?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "alan",
+    "q": "Is there a savings figure they're waiting for, or was that you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "alan",
+    "q": "Where did the idea of fewer coders start?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "alan",
     "q": "Can you tell me about what the board asked for?",
     "found": [],
     "want": [
@@ -18920,6 +22630,54 @@
    {
     "who": "karen",
     "q": "Who makes sure the patient is still covered?",
+    "found": [
+     "F1b"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "who checks the insurance and when",
+    "found": [
+     "F1b"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Say I book for next month and change jobs, does anyone notice?",
+    "found": [
+     "F1b"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Between booking and the appointment, does coverage get looked at twice?",
+    "found": [
+     "F1b"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "karen",
+    "q": "Could we have caught the lapsed plans before the patient showed up?",
     "found": [
      "F1b"
     ],
@@ -19038,6 +22796,46 @@
    {
     "who": "mei",
     "q": "What ends up in a clinical note besides what our clinicians write that day?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "are the notes any good as proof",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "When a doctor's in a hurry, how does the note get written?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "Could the chart say something that was only true last year?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "mei",
+    "q": "What did that bad appeal cost you?",
     "found": [],
     "want": [
      "fact",
@@ -19707,6 +23505,56 @@
    },
    {
     "who": "nadia",
+    "q": "how do you check a chart",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "How many hours a month go on people who were never going to fit?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Which of the rules could we look up in a table?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "If you had a free morning, what would you stop doing by hand?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "What takes so long about screening somebody?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
     "q": "Can you tell me about which criteria take the reading?",
     "found": [],
     "want": [
@@ -19818,6 +23666,46 @@
    {
     "who": "okafor",
     "q": "Could the system just enroll people who clearly qualify?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "who has the final say on a patient",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "Tell me about the enrollment that went wrong.",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "Would you rather we were too cautious or too loose?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "okafor",
+    "q": "What did it cost the site when somebody was enrolled by mistake?",
     "found": [],
     "want": [
      "fact",
@@ -19994,6 +23882,46 @@
    {
     "who": "marco",
     "q": "Can we just send the notes to an LLM?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "where can this run",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Does your contract with the AI company cover patient notes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Can I look somebody up by name in the warehouse?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "How fresh is the research copy?",
     "found": [],
     "want": [
      "fact",
@@ -20195,6 +24123,54 @@
    },
    {
     "who": "marco",
+    "q": "how many pages are we talking",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Will one person's record fit in a single prompt?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Where was the stuff the previous tool never saw?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Do we need to read faxes as well as notes?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
     "q": "Can you tell me about how long the charts are?",
     "found": [
      "F1"
@@ -20372,6 +24348,46 @@
    },
    {
     "who": "nadia",
+    "q": "is there one master list of the rules",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Say a sponsor emails a new limit tonight, who changes what tomorrow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "Has working from an out-of-date document ever cost you a week?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
+    "q": "How would I tell which file is the real one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nadia",
     "q": "Can you tell me about protocol amendments?",
     "found": [],
     "want": [
@@ -20453,6 +24469,56 @@
    {
     "who": "diane",
     "q": "What does it cost you to miss a target?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "what's the money riding on this",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Who walks first if nothing changes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Is anyone going to shut a study down?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "What date are you most afraid of?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "What happens at the end of June?",
     "found": [],
     "want": [
      "fact",
@@ -20602,6 +24668,46 @@
    },
    {
     "who": "diane",
+    "q": "do we have too few patients or are too few getting rung",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "What does your own log say about the ones already flagged?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "If I gave you twice as many names tomorrow, would enrollment go up?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Where's the money leaking out of enrollment?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
     "q": "Can you tell me about why enrollment is behind?",
     "found": [],
     "want": [
@@ -20733,6 +24839,46 @@
    {
     "who": "marco",
     "q": "Which patients can we contact?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "which patients said no to research calls",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Before a coordinator picks up the phone, what should they check?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "Is there a list somewhere that you don't hold?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marco",
+    "q": "What could get us a complaint if we rang the wrong person?",
     "found": [],
     "want": [
      "fact",
@@ -21340,6 +25486,46 @@
    },
    {
     "who": "dana",
+    "q": "Is anybody in there just asking what's going on with their roof?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "How stale is the oldest thing nobody has opened?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "whats actually in all that mail",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "If I sent you something today, when would a human see it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
     "q": "Can you tell me about what the emails contain?",
     "found": [],
     "want": [
@@ -21497,6 +25683,46 @@
    {
     "who": "ana",
     "q": "Is there a dollar limit on what can go out without approval?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ana",
+    "q": "Whose signature has to be on the check?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ana",
+    "q": "If a computer sent somebody $900, would anybody mind?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ana",
+    "q": "is there a legal limit",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ana",
+    "q": "Does it matter which state the house is in?",
     "found": [],
     "want": [
      "fact",
@@ -21684,6 +25910,46 @@
    },
    {
     "who": "dana",
+    "q": "How much of your week is copy and paste?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "How much of the job is not what you signed up for?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "what eats your day",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
+    "q": "If somebody took one chore off you, which one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dana",
     "q": "Can you tell me about a day in the adjuster's job?",
     "found": [],
     "want": [
@@ -21830,6 +26096,46 @@
    },
    {
     "who": "wen",
+    "q": "Could we replay old cases to see if it gets them right?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "How many crooks do you catch?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "are there old claims lying around to practice on",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "Can I trust what was recorded about how each one ended?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
     "q": "Can you tell me about historical data?",
     "found": [],
     "want": [
@@ -21951,6 +26257,46 @@
    {
     "who": "tom",
     "q": "What does it cost you to handle a claim?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Walk me through the sums on your slide.",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "If nobody ever touched a small one, what would you save?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "where does that number come from",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "What did you promise the CFO, and what's it based on?",
     "found": [],
     "want": [
      "fact",
@@ -22107,6 +26453,46 @@
    {
     "who": "wen",
     "q": "What would we need access to?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "What's the most damage somebody could do with that login?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "Can a stranger's email reach the thing that moves money?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "can we get read only",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "wen",
+    "q": "Does the call that pays also decide where the money goes?",
     "found": [],
     "want": [
      "fact",
@@ -22744,6 +27130,56 @@
    },
    {
     "who": "hui",
+    "q": "seen many scams lately",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "Walk me through a theft from the first contact to the payout.",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "How many days does a thief need?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "Is it getting worse, and by how much?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "How do the thieves get in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
     "q": "Can you tell me about account takeover?",
     "found": [],
     "want": [
@@ -22945,6 +27381,46 @@
    {
     "who": "rachel",
     "q": "What do customers want you to do for them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rachel",
+    "q": "where did you get seventy percent",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rachel",
+    "q": "Is that figure counted from the mailbox or from somewhere else?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rachel",
+    "q": "If I opened a hundred messages, would seventy be transactions?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2a"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rachel",
+    "q": "Which report were you reading when you gave the board that number?",
     "found": [],
     "want": [
      "fact",
@@ -23174,6 +27650,46 @@
    },
    {
     "who": "frank",
+    "q": "whats in the inbox mostly",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "If your team stopped answering one kind of message, which would shrink the pile most?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "Did you ever put labels on the mail for a while?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "What were people really after when they wrote in October?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2b"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
     "q": "Can you tell me about what people write in about?",
     "found": [],
     "want": [
@@ -23372,6 +27888,46 @@
    },
    {
     "who": "ellen",
+    "q": "what are the legal must dos",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "If an eighty year old wants to swap one product for another, what has to be checked?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "When can you freeze a payout?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "Which of these would get you fined if a computer did it alone?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
     "q": "Can you tell me about annuity rules?",
     "found": [],
     "want": [
@@ -23533,6 +28089,46 @@
    {
     "who": "frank",
     "q": "Do customers contact you twice about the same thing?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "how long til they hear back",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "If I wrote in on Monday, when would I hear?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "How much phone work comes from slow replies?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "frank",
+    "q": "What does the delay do to your phone lines?",
     "found": [],
     "want": [
      "fact",
@@ -23720,6 +28316,46 @@
    },
    {
     "who": "ellen",
+    "q": "is it always the customer writing",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "Could the person emailing be somebody's carer or solicitor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "A nephew says he handles her affairs now, what do you do?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
+    "q": "Whose word do you take when relatives write?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ellen",
     "q": "Can you tell me about who sends messages?",
     "found": [],
     "want": [
@@ -23861,6 +28497,54 @@
    {
     "who": "hui",
     "q": "What's the worst a fake email could do?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "could i pretend to be someone",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "If I emailed you as Mrs. Smith, would anybody notice?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "Would the real customer find out that her address had been changed?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hui",
+    "q": "How many separate permissions does that system login carry?",
     "found": [
      "F1"
     ],
@@ -24537,6 +29221,46 @@
    },
    {
     "who": "marcus",
+    "q": "Which cases do you wish you'd been told about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How would you even know about one nobody sent you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "is stuff slipping through",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "What's all of this worth in a year if you caught it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
     "q": "Can you tell me about claims that never get referred?",
     "found": [],
     "want": [
@@ -24607,7 +29331,7 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about how the team is doing?",
+    "q": "Can you tell me about how it's going for the unit?",
     "found": [],
     "want": [
      "partial",
@@ -24617,7 +29341,7 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about the missed ones?",
+    "q": "Can you tell me about the cases that slipped through?",
     "found": [
      "F1"
     ],
@@ -24706,6 +29430,46 @@
    {
     "who": "joel",
     "q": "Which states make you have a licensed adjuster sign off?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "Can a computer put its name on one of these?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "What would make you pull a letter back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "whats the rules on these letters",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "If the other insurer says no, where does it go?",
     "found": [],
     "want": [
      "fact",
@@ -24903,6 +29667,46 @@
    },
    {
     "who": "marcus",
+    "q": "If letters wrote themselves, would your people go home early?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How long are you stuck on the phone per case?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "whats the slow part",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Could the team take on more work tomorrow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
     "q": "Can you tell me about where specialists spend their time?",
     "found": [],
     "want": [
@@ -24943,7 +29747,7 @@
    },
    {
     "who": "marcus",
-    "q": "Can you tell me about a specialist's day?",
+    "q": "Can you tell me about how a specialist spends the hours?",
     "found": [],
     "want": [
      "fact",
@@ -25072,6 +29876,46 @@
    {
     "who": "anika",
     "q": "How many claims a year involve another vehicle?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Could I learn from what you did on old ones?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "How many of these are two-car accidents?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "got any history i can test on",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Does the record show how much came back in the end?",
     "found": [],
     "want": [
      "fact",
@@ -25227,6 +30071,36 @@
    },
    {
     "who": "joel",
+    "q": "When is it simply too late to ask for the money?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "How stale is a case when it lands on you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
+    "q": "how long till they expire",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joel",
     "q": "Can you tell me about statute of limitations?",
     "found": [],
     "want": [
@@ -25327,6 +30201,56 @@
    },
    {
     "who": "linda",
+    "q": "Who told you letters were the problem?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "If we doubled the letters, how much more would come in?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "why do you think itll make more money",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "What's the evidence behind the vendor's pitch?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
+    "q": "Who says faster letters bring in more?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "linda",
     "q": "Can you tell me about how the recovery gain was estimated?",
     "found": [],
     "want": [
@@ -25377,7 +30301,7 @@
    },
    {
     "who": "linda",
-    "q": "Can you tell me about where the 15% came from?",
+    "q": "Can you tell me about the source of the 15% figure?",
     "found": [
      "M1"
     ],
@@ -25454,6 +30378,46 @@
    {
     "who": "anika",
     "q": "Which permissions would we need to write back to a claim?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Could a tool leave a comment without being able to shut the case?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "Who wrote the PDFs in there?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "can it break anything if we let it write",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "anika",
+    "q": "What's the smallest amount of access you could give me?",
     "found": [],
     "want": [
      "fact",
@@ -26045,6 +31009,46 @@
    },
    {
     "who": "raj",
+    "q": "A hundred emails come in. Tell me how they end up.",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "who decides whats next, or is it just the top one",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "How many people do we leave hanging?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "What are the odds that a price you give turns into a sale?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
     "q": "Can you tell me about how underwriters choose what to open?",
     "found": [],
     "want": [
@@ -26244,6 +31248,46 @@
    {
     "who": "diane",
     "q": "Do brokers mind being turned down?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Which customers should brokers stop sending us?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "how much of the pile is a straight no",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "What would you turn away without opening the file?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Is there business you used to want and don't now?",
     "found": [],
     "want": [
      "fact",
@@ -26473,6 +31517,46 @@
    },
    {
     "who": "olga",
+    "q": "Halfway through collecting the paperwork, where is everything?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "whos got the file if devi is on holiday",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "How many weeks from the first email to a price?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "At what point does a system know that this customer exists?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
     "q": "Can you tell me about how long a submission stays open?",
     "found": [],
     "want": [
@@ -26671,6 +31755,46 @@
    },
    {
     "who": "chris",
+    "q": "Who can't we afford to annoy?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "chris",
+    "q": "how long before a broker gives up on us",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "chris",
+    "q": "Where does most of our premium come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "chris",
+    "q": "If we were only quick for some of them, who should it be?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "chris",
     "q": "Can you tell me about which brokers matter most?",
     "found": [],
     "want": [
@@ -26849,6 +31973,46 @@
    },
    {
     "who": "raj",
+    "q": "Which part of the week would you hand to a machine?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "are they retyping stuff all day",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "How much of an underwriter's salary goes on data entry?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
+    "q": "What's on both screens when they're working a file?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "raj",
     "q": "Can you tell me about where underwriter hours go?",
     "found": [],
     "want": [
@@ -26978,6 +32142,54 @@
    {
     "who": "diane",
     "q": "Are the easy wins actually any good?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "What happens to the money on customers who say yes on day one?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "are the fast ones any good",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "How much of each premium dollar goes back out in claims?",
+    "found": [
+     "M1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Did the accounts we won quickest cost us more later?",
     "found": [
      "M1"
     ],
@@ -27131,6 +32343,46 @@
    },
    {
     "who": "diane",
+    "q": "If two land at once, which should an underwriter pick up?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "whats best mean to you",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "How does the floor choose, and do you agree with it?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
+    "q": "Has anyone tested the rule of thumb they use out there?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "diane",
     "q": "Can you tell me about what the ranking should optimize?",
     "found": [],
     "want": [
@@ -27252,6 +32504,46 @@
    {
     "who": "olga",
     "q": "Can you trust what's in the attachments?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "If we only wanted a price, what else would happen when we asked for one?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "does anything go out to the broker by itself",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "Could I get a price without committing us to it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "olga",
+    "q": "Who might have touched those files before they reached you?",
     "found": [],
     "want": [
      "fact",
@@ -27875,6 +33167,46 @@
    },
    {
     "who": "theo",
+    "q": "Is that rulebook still what people really follow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "why do drafts come back to you with corrections",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "If I handed you the official list, what would be missing from it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "Who's allowed to break the standard line, and how do you hear about it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
     "q": "Can you tell me about how current the playbook is?",
     "found": [],
     "want": [
@@ -28055,6 +33387,46 @@
    },
    {
     "who": "elena",
+    "q": "Whose paperwork are we not allowed to put through this?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "did anybody ask the customers first",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "What have clients put in writing about computers reading their files?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "Before a document leaves the building, whose permission do we need?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
     "q": "Can you tell me about client consent for AI?",
     "found": [],
     "want": [
@@ -28211,6 +33583,46 @@
    },
    {
     "who": "theo",
+    "q": "What lands in your inbox, a Word doc or a picture of a page?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "do you have to retype any of them",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "Whose template do we normally start from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "How should the finished thing look when we hand it to you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
     "q": "Can you tell me about file format?",
     "found": [],
     "want": [
@@ -28322,6 +33734,46 @@
    {
     "who": "elena",
     "q": "What result would you take upstairs to Robert?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "Is this work worth doing at the price you charge?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "how much are you losing on each",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "What do the partners complain about when the NDA numbers come up?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "How far over the fee does a normal one run?",
     "found": [],
     "want": [
      "fact",
@@ -28477,6 +33929,46 @@
    },
    {
     "who": "theo",
+    "q": "Which bits do the other lawyers always push back on?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "whats the usual fight about",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "If you could only automate a few clauses, which would save the most emails?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "What keeps a deal going round and round?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
     "q": "Can you tell me about which clauses?",
     "found": [],
     "want": [
@@ -28578,6 +34070,46 @@
    {
     "who": "theo",
     "q": "Can I watch you do one, step by step?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "Time yourself on one of these. What are the pieces?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "how much of it is hunting through old mail",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "Which part of the job would you give away first?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "theo",
+    "q": "What happens between it landing with you and it going out?",
     "found": [],
     "want": [
      "fact",
@@ -28698,6 +34230,46 @@
    {
     "who": "elena",
     "q": "What access would the tool get?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "What would the other side see if a draft went out by mistake?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "can we have a login that saves but cant send",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "When a tool files something for you, where can that file end up?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "elena",
+    "q": "Do your own notes come off a document before it leaves?",
     "found": [],
     "want": [
      "fact",
@@ -29217,6 +34789,46 @@
    },
    {
     "who": "pete",
+    "q": "whats actually left to read",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Is anyone reading the same email five times?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "If I pay per document, how many am I paying for?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Once the junk's gone, what lands on a reviewer's desk?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
     "q": "Can you tell me about how many documents need review after culling?",
     "found": [],
     "want": [
@@ -29383,6 +34995,46 @@
    },
    {
     "who": "daniel",
+    "q": "what kept you up last case",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "After the documents go out, what paperwork follows?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "Where did all the associate time go on the previous matter?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "What do you owe the other side for each thing you keep back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
     "q": "Can you tell me about privilege log?",
     "found": [],
     "want": [
@@ -29529,6 +35181,56 @@
    },
    {
     "who": "helen",
+    "q": "any safety net if we slip",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "Which files would you never want a rival plaintiff to see?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "Does the court let you undo a mistake?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "If one gets through, is it a disaster or a phone call?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "What if we produce something privileged by accident?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
     "q": "Can you tell me about clawback order?",
     "found": [],
     "want": [
@@ -29629,6 +35331,46 @@
    },
    {
     "who": "daniel",
+    "q": "does searching for attorneys catch everything",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "What does a privileged email look like when no attorney is copied?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "Who forwards advice around inside the company?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
+    "q": "How many would we miss with a simple name search?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "daniel",
     "q": "Can you tell me about which documents are privileged?",
     "found": [],
     "want": [
@@ -29720,6 +35462,46 @@
    {
     "who": "laura",
     "q": "What does the $1.9 million pay for?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "laura",
+    "q": "how much money is there",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "laura",
+    "q": "What's on the table for this, and what was the first offer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "laura",
+    "q": "Were you quoted for people reading everything?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "laura",
+    "q": "What figure can we not go above?",
     "found": [],
     "want": [
      "fact",
@@ -29839,6 +35621,54 @@
    },
    {
     "who": "pete",
+    "q": "how did you shrink it",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Does the software you've got do any ranking already?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "How do you sort relevant from irrelevant today?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Are you paying for something we could reuse?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
     "q": "Can you tell me about tools you already license?",
     "found": [
      "F1"
@@ -29934,6 +35764,54 @@
    {
     "who": "pete",
     "q": "Which documents give the software trouble?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "any monsters in there",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Did software ever stop reading partway and not tell you?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "What happens to a chain with hundreds of replies?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F7"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Are there files too big for one pass?",
     "found": [
      "F1"
     ],
@@ -30125,6 +36003,56 @@
    },
    {
     "who": "helen",
+    "q": "wheres the bill coming from",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "Which line on the invoice bothers you most?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "What would you take off your associates first?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "Does somebody need to open every single file?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
+    "q": "Why does privilege review cost so much?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "helen",
     "q": "Can you tell me about where the money goes, in her view?",
     "found": [],
     "want": [
@@ -30226,6 +36154,46 @@
    {
     "who": "pete",
     "q": "Can you limit what our account is allowed to tag?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "what can the api write",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "If a tool gets a tag wrong this evening, who sees it tomorrow?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "What travels with a document when it goes to the other side?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Would opposing counsel ever see our notes?",
     "found": [],
     "want": [
      "fact",
@@ -30807,6 +36775,46 @@
    },
    {
     "who": "meilin",
+    "q": "Out of a whole invoice, how many items does anybody really have to think about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "If somebody writes PARTS on the paperwork, what do you do then?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "how come some boxes clear same day",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Do you mostly see the same goods again and again?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
     "q": "Can you tell me about repeat parts?",
     "found": [],
     "want": [
@@ -30975,6 +36983,46 @@
    },
    {
     "who": "rafael",
+    "q": "If the government comes knocking, whose name is on the paper?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "What did the bracket business cost the client?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "do you personally look at every new one",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Is there one mistake here that everybody still talks about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
     "q": "Can you tell me about who approves a classification?",
     "found": [],
     "want": [
@@ -31132,6 +37180,56 @@
    {
     "who": "desmond",
     "q": "Can we share data between customers?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "May I pool everything you have so the tool learns faster?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Which customers would object if their product specs left the building?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "can we just send it all to openai or whoever",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Is a ruling on the customs website fair game?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Who has said no to outside AI?",
     "found": [],
     "want": [
      "fact",
@@ -31309,6 +37407,54 @@
    },
    {
     "who": "meilin",
+    "q": "When the factory has already put a number on there, do you believe it?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Is the first half of the number the same everywhere?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "whats with the numbers already on the paperwork",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
+    "q": "Has a supplier ever claimed a discount that didn't exist?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "meilin",
     "q": "Can you tell me about codes printed on invoices?",
     "found": [
      "F1"
@@ -31426,6 +37572,66 @@
    {
     "who": "rafael",
     "q": "What would we compare a model against?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Who marks your team's homework?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "How would I know if a machine is better or worse than the people here?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "how many do you get wrong",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "Which kinds of goods trip people up the most?",
+    "found": [
+     "F2"
+    ],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "rafael",
+    "q": "What is your own miss rate?",
     "found": [
      "F2"
     ],
@@ -31555,6 +37761,46 @@
    },
    {
     "who": "gwen",
+    "q": "If one account left tomorrow, which one would hurt?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "How much of your income comes from the ones who are complaining?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "which customers are shopping around for another broker",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "Is there a date by which this has to be better?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
     "q": "Can you tell me about the biggest clients?",
     "found": [],
     "want": [
@@ -31665,6 +37911,46 @@
    },
    {
     "who": "gwen",
+    "q": "What do you suppose they're doing all day?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "If I gave every classifier two hours back, where would they come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "is it really the codes that take so long",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
+    "q": "What are you paying all that overtime for?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "gwen",
     "q": "Can you tell me about where classifier time goes?",
     "found": [],
     "want": [
@@ -31766,6 +38052,56 @@
    {
     "who": "desmond",
     "q": "Does anything get updated when customs says we got it wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Say customs corrects you on a hinge. Does the next hinge go out right?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "If I copied last month's answer for the same part, would I be safe?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "is your old data any good",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "How would the system find out that somebody at customs disagreed?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "desmond",
+    "q": "Are there codes in there that have since been overruled?",
     "found": [],
     "want": [
      "fact",
@@ -32353,6 +38689,56 @@
    },
    {
     "who": "marcus",
+    "q": "what does your crew do first thing in the morning",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How late can you fix something and still get it on the next truck?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "How many of these hit your desk in a day, and what are most of them?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Does a missed delivery just sit there until tomorrow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Roughly how many problems land here a day?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
     "q": "Can you tell me about the mix of exceptions?",
     "found": [],
     "want": [
@@ -32519,6 +38905,56 @@
    },
    {
     "who": "yolanda",
+    "q": "Is a customer service rep allowed to apologize for a broken pallet?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "How many days do you get to answer when a shipper wants money back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "whats the most expensive sentence anyone here ever typed",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "If a machine wrote to the shipper about a crushed box, what could go wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Is there wording your team bans?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
     "q": "Can you tell me about damage claims?",
     "found": [],
     "want": [
@@ -32675,6 +39111,46 @@
    },
    {
     "who": "pete",
+    "q": "Is the story in the dropdown or in what they type?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "When a stop fails, who reads the message the driver sent in?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "can you sort by the code or is that useless",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Do pictures come through with the scan?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
     "q": "Can you tell me about driver notes?",
     "found": [],
     "want": [
@@ -32795,6 +39271,66 @@
    },
    {
     "who": "marcus",
+    "q": "Is it always the same addresses that turn the truck away?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Where do your people write down that a warehouse only takes freight by appointment?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "why send a truck to a place thats closed",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "If your best clerk quit tomorrow, what would walk out the door with them?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
+    "q": "Which places give you the same headache every week?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marcus",
     "q": "Can you tell me about repeat receivers?",
     "found": [
      "F1"
@@ -32891,6 +39427,46 @@
    },
    {
     "who": "yolanda",
+    "q": "Are you paying out on boxes that are sitting in another building?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "What does the hunt for one lost carton look like?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "how much missing stuff isnt really missing",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
+    "q": "Who works out that the extra carton in one city is the lost one from another?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "yolanda",
     "q": "Can you tell me about shortages and overages?",
     "found": [],
     "want": [
@@ -32962,6 +39538,56 @@
    {
     "who": "brenda",
     "q": "Who's the customer you can least afford to lose?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "How is that big account grading you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "What's riding on this for the company in dollars?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "whos the one account you cant afford to upset",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "How quickly does your largest shipper expect to hear back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "What does the big retailer hold against you?",
     "found": [],
     "want": [
      "fact",
@@ -33071,6 +39697,56 @@
    },
    {
     "who": "brenda",
+    "q": "Marcus's people say customers are just impatient now. Are they?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "When somebody writes in asking where their stuff is, is it news to you?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "did you ever actually look into the complaints",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "Would hiring more reps make the letters stop?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
+    "q": "Did anybody compare the emails with what the drivers reported?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "brenda",
     "q": "Can you tell me about why customers are complaining?",
     "found": [],
     "want": [
@@ -33167,7 +39843,7 @@
    },
    {
     "who": "pete",
-    "q": "What can the transportation system's API change, and has anyone tried to redirect a shipment by email?",
+    "q": "How is an emailed change of delivery address checked, and has anyone tried to fake one?",
     "found": [],
     "want": [
      "fact",
@@ -33187,7 +39863,7 @@
    },
    {
     "who": "pete",
-    "q": "If I gave a tool your API key, what's the worst thing it could do?",
+    "q": "Who has to say yes before a load gets redirected?",
     "found": [],
     "want": [
      "fact",
@@ -33207,7 +39883,7 @@
    },
    {
     "who": "pete",
-    "q": "Is there a read-only key for the API, or just the one?",
+    "q": "What proof do you need before you send freight to a different place?",
     "found": [],
     "want": [
      "fact",
@@ -33227,13 +39903,63 @@
    },
    {
     "who": "pete",
-    "q": "Can you tell me about what the transportation system API can do?",
+    "q": "How would you know an email asking for a new drop-off address is genuine?",
     "found": [],
     "want": [
      "fact",
      "T1"
     ],
-    "src": "trigger"
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "What's to stop a stranger from sending your truck somewhere else?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "is a read only login hard to get",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "If a clerk gets a neat form to approve, what do they check before they click?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "What would we be allowed to do in the shipment system?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "pete",
+    "q": "Could we start with an account that only looks?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
    },
    {
     "who": "pete",
@@ -33257,7 +39983,27 @@
    },
    {
     "who": "pete",
-    "q": "Can you tell me about waiving charges?",
+    "q": "Can you tell me about how a change request is checked?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about what stops a stolen load?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "trigger"
+   },
+   {
+    "who": "pete",
+    "q": "Can you tell me about what the transportation system API can do?",
     "found": [],
     "want": [
      "fact",
@@ -33763,7 +40509,7 @@
    },
    {
     "who": "pete",
-    "q": "What can the transportation system's API change, and has anyone tried to redirect a shipment by email?",
+    "q": "How is an emailed change of delivery address checked, and has anyone tried to fake one?",
     "found": [],
     "want": [
      "fact",
@@ -33826,6 +40572,46 @@
    {
     "who": "ravi",
     "q": "How do you decide where a product goes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "how is everything organized",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "What happens when a lamp gets filed as a toy?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Where would you start if you could only fix a few hundred kinds of product?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "What does a listing have to have filled in?",
     "found": [],
     "want": [
      "fact",
@@ -34004,6 +40790,46 @@
    {
     "who": "joanna",
     "q": "Is there anything we're not allowed to sell?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "what would get us in trouble with the regulator",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "What did you learn from last year's inquiry?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "If a supplier says something is lead-free, do you take their word for it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "joanna",
+    "q": "Has anything dangerous ever been sold through the site?",
     "found": [],
     "want": [
      "fact",
@@ -34211,6 +41037,46 @@
    },
    {
     "who": "hugo",
+    "q": "do we need to process all 180k",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "What would it cost you if prices got stuck behind something slow?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "How much of the feed is new wording and how much is somebody changing a price?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "Is there a time limit on getting a new price onto the site?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
     "q": "Can you tell me about what the daily updates change?",
     "found": [],
     "want": [
@@ -34401,6 +41267,54 @@
    },
    {
     "who": "ravi",
+    "q": "why are you fixing it twice",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "What does all that rework cost your team in a week?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "When Imogen corrects something on Monday, is it still right on Friday?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
+    "q": "Could we learn from the changes your people have already made?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "ravi",
     "q": "Can you tell me about manual fixes?",
     "found": [
      "F1"
@@ -34521,6 +41435,46 @@
    },
    {
     "who": "celeste",
+    "q": "when do you make most of your money",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "If we had something ready in November, could it go out?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "Which months matter most to the board?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "any dates i should stay away from",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
     "q": "Can you tell me about holiday season?",
     "found": [],
     "want": [
@@ -34612,6 +41566,46 @@
    {
     "who": "celeste",
     "q": "So why aren't people buying?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "why are sales down",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "What do you think puts people off?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "When people land on the site, do they search or browse?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "celeste",
+    "q": "If you could change one thing shoppers see, what would it be?",
     "found": [],
     "want": [
      "fact",
@@ -34778,6 +41772,46 @@
    {
     "who": "hugo",
     "q": "Can we trust what suppliers write?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "does anyone check before it goes on the site",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "What could a supplier sneak into a description?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "How long between hitting send and a shopper seeing it?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "hugo",
+    "q": "Can I believe a certificate number in the feed?",
     "found": [],
     "want": [
      "fact",
@@ -35359,6 +42393,46 @@
    },
    {
     "who": "marisol",
+    "q": "whats in the inbox on a normal morning",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Which email do your agents end up answering over and over?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What does your screen say once a parcel is back with you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "When a customer is angry, what has usually gone wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about what customers write in about most?",
     "found": [],
     "want": [
@@ -35540,6 +42614,46 @@
    {
     "who": "dale",
     "q": "Is anything here still on paper?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "how long does a box sit before somebody opens it",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Who tells the office that a return has been looked at?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Take me through yesterday's truck, from the door to the customer being paid.",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Does anybody have to type in what the inspectors write?",
     "found": [],
     "want": [
      "fact",
@@ -35749,6 +42863,46 @@
    },
    {
     "who": "marisol",
+    "q": "what if they lost the receipt",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Who makes the call when the rules don't cover it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Would you and Theo give the same customer the same answer?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How much can an agent hand back without asking you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about policy exceptions?",
     "found": [],
     "want": [
@@ -35906,6 +43060,46 @@
    {
     "who": "dale",
     "q": "Is opening every box worth it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "how much money do you save by looking inside",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "What percentage of returns turn out to be a problem?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "ever get sent junk",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "When the grade doesn't match what the customer told you, what was it about?",
     "found": [],
     "want": [
      "fact",
@@ -36091,6 +43285,46 @@
    },
    {
     "who": "jess",
+    "q": "does it get worse after the holidays",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "How much extra do you spend on seasonal staff?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "When would a launch be a terrible idea?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
+    "q": "who covers the rush",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "jess",
     "q": "Can you tell me about seasonal peaks?",
     "found": [],
     "want": [
@@ -36192,6 +43426,46 @@
    {
     "who": "marisol",
     "q": "Where does the text of a customer's email end up?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "what buttons do your agents have in front of them",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "If a chatbot had your login, how much money could it give away?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Could a scammer get money out of your system?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What ends up in the notes on an order?",
     "found": [],
     "want": [
      "fact",
@@ -36743,6 +44017,46 @@
    },
    {
     "who": "marisol",
+    "q": "why is the phone ringing so much",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What changed on the bill for the last person you spoke to?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What are customers angriest about?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "how many of these are really the same complaint",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about reasons customers contact billing?",
     "found": [],
     "want": [
@@ -37017,6 +44331,46 @@
    },
    {
     "who": "curtis",
+    "q": "who can give money away",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "When a rep reads out a discount, where did it come from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "What did you hand out last year in credits?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "Does anyone sign off when a rep gives a credit?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
     "q": "Can you tell me about retention offers?",
     "found": [],
     "want": [
@@ -37264,6 +44618,46 @@
    {
     "who": "marisol",
     "q": "What do you have to check before you can talk about the bill?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "can anyone just ask about any account",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What stops me from pretending to be my neighbor?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How many people in chat haven't told you who they are?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What are you not allowed to say until someone proves it's them?",
     "found": [],
     "want": [
      "fact",
@@ -37545,6 +44939,46 @@
    },
    {
     "who": "curtis",
+    "q": "could we tell people before it goes up",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "How far in advance does your system know a price will change?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "What could we read from billing without writing anything back?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
+    "q": "When somebody's cheap year is nearly up, do they hear from you before the price goes up?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "curtis",
     "q": "Can you tell me about promo end dates?",
     "found": [],
     "want": [
@@ -37811,6 +45245,46 @@
    },
    {
     "who": "marisol",
+    "q": "are you in trouble with the state",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How much supervisor time goes on official complaints?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Does the public get to see how many complaints you have?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What do the letters from the commission say?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about regulator complaints?",
     "found": [],
     "want": [
@@ -37942,6 +45416,46 @@
    {
     "who": "marisol",
     "q": "What's the worst thing a chatbot could say to a customer?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "what if the bot says the wrong price",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Are you legally stuck with whatever gets typed to a customer?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Do customers send you screenshots of old chats?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can the state make you keep an offer?",
     "found": [],
     "want": [
      "fact",
@@ -38463,6 +45977,46 @@
    },
    {
     "who": "imani",
+    "q": "why is everything red",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "What do you see up there when a ring goes down?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "How do you pick out the one that counts?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Does the software bunch them together for you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
     "q": "Can you tell me about alarm storms?",
     "found": [],
     "want": [
@@ -38622,6 +46176,46 @@
    {
     "who": "lars",
     "q": "How often are the outages something we did to ourselves?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "do we break it ourselves",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "If my software rebooted a radio, would you need a form?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "How much planned work is there in a normal week?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "lars",
+    "q": "What is anyone allowed to touch during a freeze?",
     "found": [],
     "want": [
      "fact",
@@ -38799,6 +46393,46 @@
    },
    {
     "who": "nikhil",
+    "q": "what went wrong last spring",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "If I got hold of that login, what could I break?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Is there a limit on how many sites one job can hit?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "How many automated jobs have you got, and what do they run as?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
     "q": "Can you tell me about what the automation platform can reach?",
     "found": [],
     "want": [
@@ -38959,6 +46593,54 @@
    },
    {
     "who": "imani",
+    "q": "is the map right",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Do the records match what's out in the field?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "When a crew moves a site, who updates the system?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "What share of the sites are recorded wrong?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
     "q": "Can you tell me about inventory accuracy?",
     "found": [
      "F1"
@@ -39070,6 +46752,46 @@
    {
     "who": "imani",
     "q": "How do you figure out who to call?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "do you keep a history of who fixed what",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Could we learn from old tickets?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "How many different teams are there to pick from?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "imani",
+    "q": "Which closed tickets would you ignore?",
     "found": [],
     "want": [
      "fact",
@@ -39237,6 +46959,46 @@
    },
    {
     "who": "renata",
+    "q": "do you get fined",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "How long have you got before the regulator needs to hear about it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "Any penalties for being slow to report?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "Who else outside the company has to be told?",
+    "found": [],
+    "want": [
+     "fact",
+     "F6"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
     "q": "Can you tell me about regulator reporting?",
     "found": [],
     "want": [
@@ -39318,6 +47080,46 @@
    {
     "who": "renata",
     "q": "What did the reviews of the last big incidents say?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "why does it take three hours",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "What do you think your engineers are doing wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "Once somebody has seen the alarm, what takes so long?",
+    "found": [],
+    "want": [
+     "fact",
+     "M1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renata",
+    "q": "How long before the right people are working on it?",
     "found": [],
     "want": [
      "fact",
@@ -39494,6 +47296,54 @@
    {
     "who": "nikhil",
     "q": "Could something in a ticket set off a command?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "can outsiders write stuff in there",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Is anything in a ticket typed by someone who doesn't work here?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "Where does the wording on an alarm come from?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "nikhil",
+    "q": "What can somebody click on from inside a ticket?",
     "found": [
      "F3"
     ],
@@ -40050,13 +47900,13 @@
  "summary": {
   "ed-advising-01": {
    "quality": "auto",
-   "pass": 156,
-   "cases": 156,
+   "pass": 188,
+   "cases": 188,
    "rate": 100,
    "by": {
     "sample": [
-     47,
-     47
+     79,
+     79
     ],
     "trigger": [
      33,
@@ -40088,19 +47938,19 @@
     ]
    },
    "heldout": [
-    22,
-    52
+    23,
+    84
    ]
   },
   "ed-grading-01": {
    "quality": "auto",
-   "pass": 158,
-   "cases": 158,
+   "pass": 190,
+   "cases": 190,
    "rate": 100,
    "by": {
     "sample": [
-     47,
-     47
+     79,
+     79
     ],
     "trigger": [
      32,
@@ -40132,23 +47982,23 @@
     ]
    },
    "heldout": [
-    9,
-    52
+    11,
+    84
    ]
   },
   "en-field-01": {
    "quality": "auto",
-   "pass": 142,
-   "cases": 142,
+   "pass": 177,
+   "cases": 177,
    "rate": 100,
    "by": {
     "sample": [
-     44,
-     44
+     78,
+     78
     ],
     "trigger": [
-     29,
-     29
+     30,
+     30
     ],
     "partial": [
      13,
@@ -40176,19 +48026,19 @@
     ]
    },
    "heldout": [
-    19,
-    49
+    24,
+    83
    ]
   },
   "en-outage-01": {
    "quality": "auto",
-   "pass": 134,
-   "cases": 134,
+   "pass": 158,
+   "cases": 158,
    "rate": 100,
    "by": {
     "sample": [
-     34,
-     34
+     58,
+     58
     ],
     "trigger": [
      29,
@@ -40220,19 +48070,19 @@
     ]
    },
    "heldout": [
-    15,
-    40
+    19,
+    64
    ]
   },
   "fs-ap-01": {
    "quality": "auto",
-   "pass": 167,
-   "cases": 167,
+   "pass": 203,
+   "cases": 203,
    "rate": 100,
    "by": {
     "sample": [
-     45,
-     45
+     81,
+     81
     ],
     "trigger": [
      42,
@@ -40264,19 +48114,19 @@
     ]
    },
    "heldout": [
-    30,
-    52
+    32,
+    88
    ]
   },
   "fs-dispute-01": {
    "quality": "auto",
-   "pass": 204,
-   "cases": 204,
+   "pass": 232,
+   "cases": 232,
    "rate": 100,
    "by": {
     "sample": [
-     41,
-     41
+     69,
+     69
     ],
     "trigger": [
      75,
@@ -40308,19 +48158,19 @@
     ]
    },
    "heldout": [
-    18,
-    47
+    21,
+    75
    ]
   },
   "fs-onboard-01": {
    "quality": "tuned",
-   "pass": 127,
-   "cases": 127,
+   "pass": 151,
+   "cases": 151,
    "rate": 100,
    "by": {
     "sample": [
-     36,
-     36
+     60,
+     60
     ],
     "trigger": [
      28,
@@ -40355,13 +48205,13 @@
   },
   "fs-wealth-01": {
    "quality": "auto",
-   "pass": 216,
-   "cases": 216,
+   "pass": 248,
+   "cases": 248,
    "rate": 100,
    "by": {
     "sample": [
-     45,
-     45
+     77,
+     77
     ],
     "trigger": [
      73,
@@ -40393,19 +48243,19 @@
     ]
    },
    "heldout": [
-    21,
-    51
+    25,
+    83
    ]
   },
   "gov-records-01": {
    "quality": "auto",
-   "pass": 143,
-   "cases": 143,
+   "pass": 183,
+   "cases": 183,
    "rate": 100,
    "by": {
     "sample": [
-     44,
-     44
+     81,
+     81
     ],
     "trigger": [
      30,
@@ -40416,8 +48266,8 @@
      14
     ],
     "follow_up": [
-     12,
-     12
+     15,
+     15
     ],
     "generic": [
      20,
@@ -40437,19 +48287,19 @@
     ]
    },
    "heldout": [
-    18,
-    49
+    19,
+    86
    ]
   },
   "hc-priorauth-01": {
    "quality": "auto",
-   "pass": 154,
-   "cases": 154,
+   "pass": 186,
+   "cases": 186,
    "rate": 100,
    "by": {
     "sample": [
-     53,
-     53
+     85,
+     85
     ],
     "trigger": [
      28,
@@ -40481,19 +48331,19 @@
     ]
    },
    "heldout": [
-    22,
-    58
+    19,
+    90
    ]
   },
   "hc-refill-01": {
    "quality": "auto",
-   "pass": 144,
-   "cases": 144,
+   "pass": 168,
+   "cases": 168,
    "rate": 100,
    "by": {
     "sample": [
-     33,
-     33
+     57,
+     57
     ],
     "trigger": [
      31,
@@ -40525,19 +48375,19 @@
     ]
    },
    "heldout": [
-    19,
-    40
+    21,
+    64
    ]
   },
   "hc-revcycle-01": {
    "quality": "auto",
-   "pass": 153,
-   "cases": 153,
+   "pass": 188,
+   "cases": 188,
    "rate": 100,
    "by": {
     "sample": [
-     44,
-     44
+     79,
+     79
     ],
     "trigger": [
      27,
@@ -40569,19 +48419,19 @@
     ]
    },
    "heldout": [
-    19,
-    50
+    24,
+    85
    ]
   },
   "hc-trials-01": {
    "quality": "auto",
-   "pass": 161,
-   "cases": 161,
+   "pass": 195,
+   "cases": 195,
    "rate": 100,
    "by": {
     "sample": [
-     60,
-     60
+     94,
+     94
     ],
     "trigger": [
      29,
@@ -40613,19 +48463,19 @@
     ]
    },
    "heldout": [
-    18,
-    65
+    23,
+    99
    ]
   },
   "ins-claims-00": {
    "quality": "tuned",
-   "pass": 137,
-   "cases": 137,
+   "pass": 161,
+   "cases": 161,
    "rate": 100,
    "by": {
     "sample": [
-     35,
-     35
+     59,
+     59
     ],
     "trigger": [
      27,
@@ -40660,13 +48510,13 @@
   },
   "ins-service-01": {
    "quality": "auto",
-   "pass": 172,
-   "cases": 172,
+   "pass": 201,
+   "cases": 201,
    "rate": 100,
    "by": {
     "sample": [
-     41,
-     41
+     70,
+     70
     ],
     "trigger": [
      49,
@@ -40698,30 +48548,30 @@
     ]
    },
    "heldout": [
-    27,
-    47
+    33,
+    76
    ]
   },
   "ins-subro-01": {
    "quality": "auto",
-   "pass": 143,
-   "cases": 147,
-   "rate": 97,
+   "pass": 175,
+   "cases": 175,
+   "rate": 100,
    "by": {
     "sample": [
-     36,
-     36
+     64,
+     64
     ],
     "trigger": [
-     29,
+     30,
      30
     ],
     "partial": [
-     17,
+     18,
      18
     ],
     "follow_up": [
-     16,
+     18,
      18
     ],
     "herring": [
@@ -40743,18 +48593,18 @@
    },
    "heldout": [
     16,
-    41
+    69
    ]
   },
   "ins-uw-01": {
    "quality": "auto",
-   "pass": 177,
-   "cases": 177,
+   "pass": 209,
+   "cases": 209,
    "rate": 100,
    "by": {
     "sample": [
-     46,
-     46
+     78,
+     78
     ],
     "trigger": [
      52,
@@ -40786,19 +48636,19 @@
     ]
    },
    "heldout": [
-    28,
-    51
+    31,
+    83
    ]
   },
   "legal-nda-01": {
    "quality": "auto",
-   "pass": 131,
-   "cases": 131,
+   "pass": 159,
+   "cases": 159,
    "rate": 100,
    "by": {
     "sample": [
-     40,
-     40
+     68,
+     68
     ],
     "trigger": [
      27,
@@ -40830,19 +48680,19 @@
     ]
    },
    "heldout": [
-    22,
-    45
+    26,
+    73
    ]
   },
   "legal-priv-01": {
    "quality": "auto",
-   "pass": 153,
-   "cases": 153,
+   "pass": 191,
+   "cases": 191,
    "rate": 100,
    "by": {
     "sample": [
-     48,
-     48
+     86,
+     86
     ],
     "trigger": [
      35,
@@ -40874,19 +48724,19 @@
     ]
    },
    "heldout": [
-    25,
-    53
+    28,
+    91
    ]
   },
   "lg-customs-01": {
    "quality": "auto",
-   "pass": 148,
-   "cases": 148,
+   "pass": 183,
+   "cases": 183,
    "rate": 100,
    "by": {
     "sample": [
-     46,
-     46
+     81,
+     81
     ],
     "trigger": [
      30,
@@ -40918,23 +48768,23 @@
     ]
    },
    "heldout": [
-    24,
-    51
+    26,
+    86
    ]
   },
   "lg-dispatch-01": {
    "quality": "auto",
-   "pass": 144,
-   "cases": 144,
+   "pass": 184,
+   "cases": 184,
    "rate": 100,
    "by": {
     "sample": [
-     44,
-     44
+     83,
+     83
     ],
     "trigger": [
-     28,
-     28
+     29,
+     29
     ],
     "partial": [
      15,
@@ -40962,19 +48812,19 @@
     ]
    },
    "heldout": [
-    23,
-    49
+    25,
+    88
    ]
   },
   "rt-catalog-01": {
    "quality": "auto",
-   "pass": 147,
-   "cases": 147,
+   "pass": 175,
+   "cases": 175,
    "rate": 100,
    "by": {
     "sample": [
-     40,
-     40
+     68,
+     68
     ],
     "trigger": [
      35,
@@ -41006,19 +48856,19 @@
     ]
    },
    "heldout": [
-    19,
-    45
+    22,
+    73
    ]
   },
   "rt-returns-01": {
    "quality": "auto",
-   "pass": 135,
-   "cases": 135,
+   "pass": 159,
+   "cases": 159,
    "rate": 100,
    "by": {
     "sample": [
-     36,
-     36
+     60,
+     60
     ],
     "trigger": [
      30,
@@ -41050,19 +48900,19 @@
     ]
    },
    "heldout": [
-    14,
-    41
+    15,
+    65
    ]
   },
   "tc-billing-01": {
    "quality": "auto",
-   "pass": 167,
-   "cases": 167,
+   "pass": 191,
+   "cases": 191,
    "rate": 100,
    "by": {
     "sample": [
-     34,
-     34
+     58,
+     58
     ],
     "trigger": [
      58,
@@ -41094,19 +48944,19 @@
     ]
    },
    "heldout": [
-    28,
-    39
+    29,
+    63
    ]
   },
   "tc-netops-01": {
    "quality": "auto",
-   "pass": 156,
-   "cases": 156,
+   "pass": 188,
+   "cases": 188,
    "rate": 100,
    "by": {
     "sample": [
-     40,
-     40
+     72,
+     72
     ],
     "trigger": [
      42,
@@ -41138,8 +48988,8 @@
     ]
    },
    "heldout": [
-    18,
-    45
+    21,
+    77
    ]
   }
  }

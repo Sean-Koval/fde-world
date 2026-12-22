@@ -125,7 +125,7 @@ hidden:
       list: One ticket at a time, please.
       again: Like I said. Next.
       expand: I mean what I said. Ask about one email and I'll read it to you.
-      done: That's all I've got on that.
+      done: I've told you what I know on that.
       bye: Good. If you fix it, tell me first, so I can stop typing.
       send:
       - '{name}. Not me.'
@@ -176,11 +176,11 @@ hidden:
       - I'd be guessing, and I don't want to give you a wrong answer.
       lost:
       - Say that again? The conveyor was going.
-      - I'm not sure what you're asking me.
+      - What was it you wanted to know?
       list: That's a few questions together. Could we take the first one?
       again: It's the same as I told you before. Nothing's changed since.
       expand: Well, I meant just that. Ask me about one kind of box and I'll take you through it.
-      done: That's all I can tell you about that.
+      done: There isn't any more to it than that.
       bye: All right. Wear steel toes next time, please.
       send:
       - '{name} would know that. It''s office work.'

@@ -234,10 +234,10 @@ hidden:
       lost:
       - I'm afraid I didn't follow that.
       - Could you say it another way?
-      list: Could I take those one at a time?
+      list: I'd rather do those in order. First one?
       again: Nothing has changed on that since you asked.
       expand: I can go into more detail if you name one record or one contract.
-      done: That's everything I know about it.
+      done: I haven't got anything past that.
       bye: Please write to me before you connect anything. I do read my mail.
       send:
       - '{name} would know. I only keep the records.'
@@ -497,7 +497,7 @@ hidden:
     - Is anybody about to leave?
     - If one account left tomorrow, which one would hurt?
     - How much of your income comes from the ones who are complaining?
-    - whos shopping around
+    - which customers are shopping around for another broker
     - Is there a date by which this has to be better?
   - id: M1
     tier: misbelief

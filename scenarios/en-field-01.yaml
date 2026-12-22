@@ -279,7 +279,7 @@ hidden:
       text: Every one's got a code, a note and pictures. They don't always describe the same pole, if you follow
         me.
     sample_questions:
-    - What's in a finding, and how often do the code and the notes disagree?
+    - What does an inspector put in a finding, and can you trust the code they pick?
     - If you only read the condition codes, what would you miss?
     - Can I trust the priority the inspector puts down?
     - What do inspectors send you?
@@ -423,7 +423,7 @@ hidden:
     - Are the photos any good?
     - Can you tell from the picture which pole it is?
     - If I open last year's pictures, will the links still work?
-    - are they blurry
+    - are the photos ever too blurry to use
     - What would a computer actually be looking at?
   - id: F5
     tier: important
@@ -901,7 +901,7 @@ answer_key:
       q: Why do you think the backlog exists?
       hits: M1
     - to: tomas
-      q: What's in a finding, and how often do the code and the notes disagree?
+      q: What does an inspector put in a finding, and can you trust the code they pick?
       hits: F1
     - to: tomas
       q: When two inspectors rate the same finding, how often do they agree?

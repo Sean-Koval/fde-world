@@ -251,13 +251,13 @@ hidden:
       - Sorry, I didn't follow. Could you say it again?
       - I missed the middle of that.
       list: Can we take those one at a time? Which is first?
-      again: It's the same as I said before.
+      again: No change since I told you.
       expand: That was the short version. Ask me about one system and I'll go through it.
       done: I don't have any more on that one.
       bye: Okay. Email me if something doesn't work the way I said.
       send:
       - '{name} would know that. I only see the data.'
-      - That's {name}'s area.
+      - '{name} looks after that.'
     asides:
       tried: Before me, they kept adding codes to the handheld. It's a long list to read in the rain with gloves
         on. I'd like to shorten it.

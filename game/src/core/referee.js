@@ -3,7 +3,7 @@
 import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './text.js';
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
-import { overlapMatch, isFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
+import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
 import { rankFacts } from './nearest.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
@@ -243,6 +243,12 @@ export function scriptedRef(sc, R, q, who) {
   q = firstQ(q); const t = lc(q);
   if (isPitch(q)) return { kind: 'pitch', hits: [] };
   if (isTopicList(sc, q)) return { kind: 'list', hits: [], n: listTopics(sc, q) };
+  // "Why is that?" holds no topic of its own, so it is about their last answer before it is about any keyword.
+  if (bareFollow(t)) {
+    const last = [...(R.log || [])].reverse().find(l => l.to === who && l.q);
+    const r = last && ['partial', 'fact', 'follow'].includes(last.kind) ? leanOnLast(sc, R, t, who, last) : null;
+    if (r) return r;
+  }
   const k = keywordRef(sc, R, t, who);
   if (k && k.kind === 'fact' && R.found.includes(k.id)) {
     // Asking "why" or "how" about a fact already heard digs into its follow-up instead of repeating it.

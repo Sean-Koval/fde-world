@@ -676,7 +676,7 @@ def build_base(Y, idx):
         if f.get('follow_up'):
             fu = f['follow_up']
             o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
-                              'kw': []}
+                              'sample_questions': fu.get('sample_questions') or [], 'kw': []}
         facts.append(o)
     for t in hid.get('traps') or []:
         o = {'id': t['id'], 'kind': 'trap', 'holder': t['holder'], 'text': t['text'], 'say': t.get('say') or t['text'],
@@ -689,7 +689,7 @@ def build_base(Y, idx):
         if t.get('follow_up'):
             fu = t['follow_up']
             o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
-                              'kw': []}
+                              'sample_questions': fu.get('sample_questions') or [], 'kw': []}
         facts.append(o)
     check_shape_fit(ak.get('design') or {}, sid)
     names = {c['name'].split(' ')[0].lower(): c['id'] for c in cast}

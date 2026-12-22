@@ -125,4 +125,4 @@ two `clue` (critical facts or traps, none of their numbers), one or two `counter
 | tc-netops-01 | step, **agent** (reads everything, touches nothing) | hold | not yet | usable with | Sponsor |
 | tc-billing-01 | fixed | hold | yes, with a smaller claim | usable with | Nobody; **a notice before the price changes beats a better chat** |
 | ed-advising-01 | step, **agent** (reads and drafts only) | trade | yes, for part of it | not trusted | Sponsor |
-| ed-grading-01 | fixed, assist | hold | no | labels first | Sponsor |
+| ed-grading-01 | assist (fixed is second) | hold | no | labels first | Sponsor |

@@ -167,7 +167,7 @@ hidden:
         touches the rating engine, and the shared key problem (T1) exists today.
     lines:
       vague:
-      - Which system do you mean?
+      - Please name the system.
       - Can you be more exact? The short answer to that would mislead you.
       - I need the name of a system, or a step.
       unsure:

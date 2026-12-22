@@ -1,470 +1,562 @@
 {
-  "_about": "What townspeople say when they come out of a business. Keyed by scenario id. 'who' is the kind of customer who visits; 'before' plays until you finish an engagement there, 'mixed' after a weak finish (Lean no or Strong no), 'after' after a Lean hire or better. Lines come only from the public brief: never a hidden fact, a trap, a number the player has to discover, or a hint at the right design. A business with no entry here uses the 'vertical' lines for its vertical, then 'default'. {company} is replaced with the company's name. 'gossip' is what passers-by say when you walk past them: 'troubled' and 'fixed' lines name a business, 'mood' lines follow the town mood label.",
-  "default": {
-    "who": "Customer",
-    "before": [
-      "I waited ages at {company} again. Something in there has to change.",
-      "Nobody at {company} could give me a straight answer today."
-    ],
-    "mixed": [
-      "{company} is a bit quicker lately, but it's still hit and miss."
-    ],
-    "after": [
-      "{company} has really turned things around.",
-      "In and out of {company} in no time. Nice change."
-    ]
+ "_about": "What townspeople say when they come out of a business. Keyed by scenario id. 'who' is the kind of customer who visits; 'before' plays until you finish an engagement there, 'mixed' after a weak finish (Lean no or Strong no), 'after' after a Lean hire or better. Lines come only from the public brief: never a hidden fact, a trap, a number the player has to discover, or a hint at the right design. A business with no entry here uses the 'vertical' lines for its vertical, then 'default'. {company} is replaced with the company's name. 'gossip' is what passers-by say when you walk past them: 'troubled' and 'fixed' lines name a business, 'mood' lines follow the town mood label.",
+ "default": {
+  "who": "Customer",
+  "before": [
+   "I asked {company} one question on Monday. It's Thursday, and I've been transferred to myself.",
+   "{company} said somebody would call. I've started to wonder who.",
+   "I'd complain to {company}, but then I'd have to wait for the answer to that too."
+  ],
+  "mixed": [
+   "{company} is quicker than it was. That's not the same as quick.",
+   "Good day at {company}, bad day at {company}. You find out which at the counter."
+  ],
+  "after": [
+   "I went into {company} ready for an argument and nobody would have one with me.",
+   "{company} was done before I'd found a chair.",
+   "I had a whole hour set aside for {company}. Now I've got a sandwich and an hour."
+  ]
+ },
+ "vertical": {
+  "financial services": {
+   "who": "Customer",
+   "before": [
+    "{company} wrote to say they'd received my letter. That was the whole letter.",
+    "It's my money. I'd just like {company} to act like they've met it."
+   ],
+   "mixed": [
+    "{company} rang me back this time. I still had to ring them first."
+   ],
+   "after": [
+    "{company} fixed it while I was still explaining it.",
+    "I checked twice. {company} really did sort it."
+   ]
   },
-  "vertical": {
-    "financial services": {
-      "who": "Customer",
-      "before": [
-        "I've been waiting days on {company}. My money shouldn't be this hard to deal with.",
-        "Another week, another unanswered message from {company}."
-      ],
-      "mixed": [
-        "{company} answered faster this time, though I still had to chase them."
-      ],
-      "after": [
-        "{company} sorted me out quickly. That's how a bank should work."
-      ]
-    },
-    "healthcare": {
-      "who": "Patient",
-      "before": [
-        "I'm still waiting to hear back from {company}. It's about my health!",
-        "{company} is swamped. Nobody had time for my question."
-      ],
-      "mixed": [
-        "{company} got back to me sooner, but it still took a while."
-      ],
-      "after": [
-        "{company} got back to me the same day. What a relief."
-      ]
-    },
-    "insurance": {
-      "who": "Policyholder",
-      "before": [
-        "I've been waiting weeks on {company}. What am I paying them for?",
-        "Three calls to {company} and still no answer."
-      ],
-      "mixed": [
-        "{company} is quicker than it was, but I still had to call twice."
-      ],
-      "after": [
-        "{company} handled it fast and kept me posted. Impressed."
-      ]
-    },
-    "legal": {
-      "who": "Client",
-      "before": [
-        "My matter has been sitting at {company} for days.",
-        "{company} is running behind, and the meter keeps running."
-      ],
-      "mixed": [
-        "{company} moved faster this time, but it's still tight."
-      ],
-      "after": [
-        "{company} turned it around quickly. Worth every penny."
-      ]
-    },
-    "public sector": {
-      "who": "Resident",
-      "before": [
-        "I've been waiting weeks on {company}. Isn't there a deadline for this?",
-        "The line at {company} never moves."
-      ],
-      "mixed": [
-        "{company} got back to me sooner, but it still dragged."
-      ],
-      "after": [
-        "{company} got back to me on time. Didn't think I'd see the day."
-      ]
-    }
+  "healthcare": {
+   "who": "Patient",
+   "before": [
+    "I've read every magazine at {company}. One of them was about the moon landing.",
+    "I'm sure somebody at {company} has my message. I'd love to meet them."
+   ],
+   "mixed": [
+    "{company} called me back. Wrong question, right patient. It's a start."
+   ],
+   "after": [
+    "{company} called before I'd worked up the nerve to chase them.",
+    "I got a real answer out of {company}, the same day, in words I knew."
+   ]
   },
-  "companies": {
-    "fs-ap-01": {
-      "who": "Supplier",
-      "before": [
-        "Third email about the same invoice. Nobody at Tessellate can say when I'll be paid.",
-        "Tessellate's finance team is stretched thin. My invoice is lost in an inbox again."
-      ],
-      "mixed": [
-        "Tessellate paid me sooner this month, but I still had to chase one invoice."
-      ],
-      "after": [
-        "Tessellate paid on time and answered my email the same day. That's new.",
-        "Tessellate's invoices finally run like clockwork."
-      ]
-    },
-    "fs-dispute-01": {
-      "who": "Cardholder",
-      "before": [
-        "I disputed a charge three weeks ago. Still haven't heard a thing from Harborview.",
-        "Harborview's dispute line had me on hold forever."
-      ],
-      "mixed": [
-        "Harborview answered faster this time, though I still had to call twice."
-      ],
-      "after": [
-        "Harborview sorted my disputed charge and kept me posted the whole way.",
-        "Credit's back on my card already. Good job, Harborview."
-      ]
-    },
-    "fs-onboard-01": {
-      "who": "New member",
-      "before": [
-        "I applied online at Larchmont days ago. Still waiting to open my account.",
-        "Uploaded my ID and pay stub to Larchmont. Still waiting."
-      ],
-      "mixed": [
-        "Larchmont opened my account sooner, but I still had to call them."
-      ],
-      "after": [
-        "Opened my Larchmont account in no time. So easy.",
-        "Larchmont had me set up the same day. I told my sister to join."
-      ]
-    },
-    "fs-wealth-01": {
-      "who": "Client",
-      "before": [
-        "Met my Pellham advisor on Monday. Still no follow-up.",
-        "I always wait days to hear back after a Pellham meeting."
-      ],
-      "mixed": [
-        "My Pellham advisor followed up quicker, but it missed half of what we discussed."
-      ],
-      "after": [
-        "My Pellham advisor sent a clear recap the same afternoon.",
-        "Pellham is on top of things lately. I feel looked after."
-      ]
-    },
-    "gov-records-01": {
-      "who": "Resident",
-      "before": [
-        "I filed a records request with Pell County weeks ago. The law says 10 business days!",
-        "The records office says it's swamped with requests. Mine is just one of the pile."
-      ],
-      "mixed": [
-        "Pell County sent part of my records. The rest is still in the pile."
-      ],
-      "after": [
-        "Pell County sent my records on time. Didn't think I'd see the day.",
-        "The records office is caught up. Who knew?"
-      ]
-    },
-    "hc-priorauth-01": {
-      "who": "Clinic manager",
-      "before": [
-        "Still waiting on Summit to approve a patient's procedure, and it's urgent.",
-        "Our patients sit and wait while Summit decides. It's maddening."
-      ],
-      "mixed": [
-        "Summit answered faster on the simple ones. The urgent ones still drag."
-      ],
-      "after": [
-        "Summit got back to us on that urgent request in time.",
-        "Prior auth with Summit used to take forever. Not any more."
-      ]
-    },
-    "hc-refill-01": {
-      "who": "Patient",
-      "before": [
-        "I messaged my Brightwater clinic through the portal days ago. Nothing.",
-        "The nurses at Brightwater look exhausted. I hate to bother them."
-      ],
-      "mixed": [
-        "Brightwater replied sooner, but I still had to call about my refill."
-      ],
-      "after": [
-        "Brightwater answered my portal message the same day.",
-        "The nurses at Brightwater actually smiled today."
-      ]
-    },
-    "hc-revcycle-01": {
-      "who": "Patient",
-      "before": [
-        "Ridgeview's billing office is swamped. I've been on hold about my bill all week.",
-        "Nobody at Ridgeview could explain my bill today."
-      ],
-      "mixed": [
-        "Ridgeview's billing office answered quicker, but my bill still has a question mark."
-      ],
-      "after": [
-        "Ridgeview sorted out my bill in one call.",
-        "Ridgeview's billing office finally has a handle on things."
-      ]
-    },
-    "hc-trials-01": {
-      "who": "Trial sponsor",
-      "before": [
-        "Halvorsen is way behind on enrolling patients. We may have to close the site.",
-        "Eleven trials behind target at Halvorsen. I can't keep defending this site."
-      ],
-      "mixed": [
-        "Halvorsen is enrolling a little faster. Not out of the woods yet."
-      ],
-      "after": [
-        "Halvorsen's enrollment is back on track. The site stays open.",
-        "Halvorsen is our best site this quarter. Who saw that coming?"
-      ]
-    },
-    "ins-claims-00": {
-      "who": "Claimant",
-      "before": [
-        "I sent my claim to Meridian two weeks ago. Nobody's even replied.",
-        "Meridian's claims inbox must be a black hole."
-      ],
-      "mixed": [
-        "Meridian replied sooner, but my claim is still waiting on someone."
-      ],
-      "after": [
-        "Meridian handled my claim fast, and I always knew where it stood.",
-        "My claim with Meridian was done in days. I'm renewing."
-      ]
-    },
-    "ins-service-01": {
-      "who": "Policyholder",
-      "before": [
-        "I just wanted to change my address with Bayline. Took three phone calls.",
-        "My mother has been waiting on Bayline about her policy for weeks."
-      ],
-      "mixed": [
-        "Bayline did the easy request quickly. The other one is still pending."
-      ],
-      "after": [
-        "Bayline sorted my request without a fuss.",
-        "Bayline was patient with my mother and got it right. Thank you, Bayline."
-      ]
-    },
-    "ins-subro-01": {
-      "who": "Driver",
-      "before": [
-        "Another driver hit me months ago. Granite Ridge still hasn't got my deductible back.",
-        "Granite Ridge keeps telling me these things take time. How much time?"
-      ],
-      "mixed": [
-        "Granite Ridge got some of my deductible back. Still waiting on the rest."
-      ],
-      "after": [
-        "Granite Ridge got my deductible back. Finally!",
-        "Granite Ridge chased the other insurer and won. Nice."
-      ]
-    },
-    "ins-uw-01": {
-      "who": "Broker",
-      "before": [
-        "I sent Northfield a quote request last week. Not a word.",
-        "There's a reason brokers rank Northfield last. Slowest replies in town."
-      ],
-      "mixed": [
-        "Northfield quoted faster, but they missed my best account."
-      ],
-      "after": [
-        "Northfield quoted my client in two days. I'll send them more.",
-        "Northfield is the first insurer I call now."
-      ]
-    },
-    "legal-nda-01": {
-      "who": "Client",
-      "before": [
-        "My NDA has been with Corran & Vale for a week. It's a few pages!",
-        "Corran & Vale bills a fixed fee, and I still wait days for a simple NDA."
-      ],
-      "mixed": [
-        "Corran & Vale was quicker, but I still had to send it back once."
-      ],
-      "after": [
-        "Corran & Vale turned my NDA around the next morning.",
-        "NDAs at Corran & Vale are painless now."
-      ]
-    },
-    "legal-priv-01": {
-      "who": "Client",
-      "before": [
-        "The court gave Ashby Kerr ten weeks, and the budget is tight. Everyone in there looks worried.",
-        "Millions of documents to review at Ashby Kerr. I don't see how they make the deadline."
-      ],
-      "mixed": [
-        "Ashby Kerr has a start on the documents. The deadline still worries me."
-      ],
-      "after": [
-        "Ashby Kerr has the document deadline under control. I can breathe.",
-        "Ashby Kerr is on schedule and on budget. Good news for once."
-      ]
-    },
-    "rt-returns-01": {
-      "who": "Hiker",
-      "before": [
-        "I sent Cairnline my return a while ago and still no refund. Their care team is days behind.",
-        "Cairnline's Trail Guarantee sounded great. Getting an answer about my exchange is another story."
-      ],
-      "mixed": [
-        "Cairnline answered my return faster, but I still had to ask twice about the refund."
-      ],
-      "after": [
-        "Cairnline told me exactly when my refund would land, and it did.",
-        "Swapped my boots at Cairnline with one email. Easy."
-      ]
-    },
-    "rt-catalog-01": {
-      "who": "Shopper",
-      "before": [
-        "I searched Bramblecart for a garden hose and got a lamp. Again.",
-        "Half the listings on Bramblecart are missing the size. How do I pick?"
-      ],
-      "mixed": [
-        "Bramblecart's search is a bit better, but some listings still look half finished."
-      ],
-      "after": [
-        "Bramblecart's filters actually work now. Found the right crib sheets first try.",
-        "Every listing on Bramblecart has the details I need. Nice change."
-      ]
-    },
-    "lg-customs-01": {
-      "who": "Importer",
-      "before": [
-        "My container is sitting at the port waiting on Ostrander's paperwork.",
-        "Ostrander's classifiers are swamped since the new tariffs. My entries keep slipping."
-      ],
-      "mixed": [
-        "Ostrander cleared my last shipment sooner, though one entry still came back with questions."
-      ],
-      "after": [
-        "Ostrander filed my entries quickly, and every code checked out.",
-        "My goods cleared the port on time. Ostrander has it handled."
-      ]
-    },
-    "lg-dispatch-01": {
-      "who": "Shipper",
-      "before": [
-        "Redtail lost track of my pallet and nobody told me until I called.",
-        "Redtail's exceptions desk is always a day behind. My customers notice."
-      ],
-      "mixed": [
-        "Redtail warned me about one late load this time, but not the other."
-      ],
-      "after": [
-        "Redtail told me about the delay before my customer even asked.",
-        "When a Redtail shipment goes wrong now, I hear about it the same afternoon."
-      ]
-    },
-    "en-outage-01": {
-      "who": "Co-op member",
-      "before": [
-        "During the last storm I sat on hold with Tamarack for an hour just to ask about my power.",
-        "Tamarack's phones were jammed in the storm. I never got through."
-      ],
-      "mixed": [
-        "Tamarack texted me in the last storm, but the restore time kept changing."
-      ],
-      "after": [
-        "Tamarack texted me about my outage before I even called.",
-        "Storm knocked our lines down and Tamarack kept us posted the whole night."
-      ]
-    },
-    "en-field-01": {
-      "who": "Lineworker",
-      "before": [
-        "Inspectors keep filing pole reports at Kestrel and the urgent ones wait with the rest.",
-        "Kestrel's repair list is a mess. We fix what's loud, not what's dangerous."
-      ],
-      "mixed": [
-        "Kestrel sends us the urgent poles sooner, but the list still gets muddled sometimes."
-      ],
-      "after": [
-        "Kestrel's worst poles get fixed first now. Feels safer up there.",
-        "Kestrel's repair list finally makes sense. Danger first, then the rest."
-      ]
-    },
-    "tc-netops-01": {
-      "who": "Mobile customer",
-      "before": [
-        "My Altamira signal dropped for hours last night and nobody knew why.",
-        "Altamira's network goes down and it takes forever to come back."
-      ],
-      "mixed": [
-        "Altamira fixed the last outage faster, but my area still drops now and then."
-      ],
-      "after": [
-        "Altamira's network has been steady for weeks. I barely think about it.",
-        "There was an Altamira outage this morning and it was back in minutes."
-      ]
-    },
-    "tc-billing-01": {
-      "who": "Subscriber",
-      "before": [
-        "My Copperleaf bill jumped and I sat on hold for ages to ask why.",
-        "Copperleaf's promo ran out and nobody warned me. Now I'm stuck disputing it."
-      ],
-      "mixed": [
-        "Copperleaf's chat explained my bill, but I still had to call about the credit."
-      ],
-      "after": [
-        "Copperleaf told me my promo was ending before the bill came. Sorted it in chat.",
-        "Settled my Copperleaf bill question in five minutes. No hold music."
-      ]
-    },
-    "ed-advising-01": {
-      "who": "Student",
-      "before": [
-        "I waited weeks to see a Wynmoor advisor, and my credits still didn't transfer.",
-        "Wynmoor's transfer guide said my class would count. It didn't."
-      ],
-      "mixed": [
-        "Wynmoor's planner helped with my schedule, but my transfer question still took a while."
-      ],
-      "after": [
-        "My Wynmoor plan showed exactly which credits transfer. No lost semester.",
-        "Got my Wynmoor course plan in minutes and an advisor checked the tricky part."
-      ]
-    },
-    "ed-grading-01": {
-      "who": "Parent",
-      "before": [
-        "My kid's essay feedback from Brookhollow takes weeks to come back.",
-        "Brookhollow's English teachers are buried in essays. The comments come too late to help."
-      ],
-      "mixed": [
-        "Brookhollow's feedback comes back faster, but some comments feel generic."
-      ],
-      "after": [
-        "My kid got thoughtful feedback from Brookhollow within days, from their own teacher.",
-        "Brookhollow's teachers write back quickly now, and the comments actually help."
-      ]
-    }
+  "insurance": {
+   "who": "Policyholder",
+   "before": [
+    "{company} tells me my call is important. They've told me nine times.",
+    "I know {company}'s hold music well enough to hum the second verse."
+   ],
+   "mixed": [
+    "{company} is faster now. I was still on hold, only for one song."
+   ],
+   "after": [
+    "{company} rang me. I thought it was a scam.",
+    "Whatever {company} did in there, my file moved."
+   ]
   },
-  "gossip": {
-    "troubled": [
-      "Stay away from {company} if you can. Everyone's complaining.",
-      "Heard {company} is a mess right now.",
-      "My neighbor waited weeks on {company}. Can you believe it?"
-    ],
-    "fixed": [
-      "Did you hear? {company} turned things around.",
-      "{company} is great lately. Somebody fixed something in there.",
-      "I switched to {company}. They actually answer now."
-    ],
-    "mood": {
-      "Grumpy": [
-        "Nothing in this town works the way it should.",
-        "Every office in town has a line out the door."
-      ],
-      "Restless": [
-        "Things are starting to move around here. Slowly.",
-        "One or two places got better. The rest, not so much."
-      ],
-      "Hopeful": [
-        "Feels like this town is finally waking up.",
-        "Half the businesses I use got better this year."
-      ],
-      "Cheerful": [
-        "Lovely day. Even the errands are easy now.",
-        "I don't dread my errands any more."
-      ],
-      "Thriving": [
-        "Best town to live in, if you ask me.",
-        "Everything just works here now. Whoever did this, thank you."
-      ]
-    }
+  "legal": {
+   "who": "Client",
+   "before": [
+    "{company} said they'd look at it shortly. I should have asked what shortly bills at.",
+    "I sent {company} one document. I've had three emails about when they'll read it."
+   ],
+   "mixed": [
+    "{company} was on time. The next one's due Friday, so ask me Friday."
+   ],
+   "after": [
+    "{company} was finished early. I read it twice, looking for the catch.",
+    "My lawyer at {company} sounded rested. It was unsettling."
+   ]
+  },
+  "public sector": {
+   "who": "Resident",
+   "before": [
+    "I took a number at {company}. I think it was somebody's birthday.",
+    "There's a form at {company} for asking where your form is."
+   ],
+   "mixed": [
+    "{company} answered half of it. The other half is with the other half."
+   ],
+   "after": [
+    "{company} did what it said, on the day it said. I've told everyone.",
+    "In and out of {company} on one parking meter."
+   ]
   }
+ },
+ "companies": {
+  "fs-ap-01": {
+   "who": "Supplier",
+   "before": [
+    "I've emailed Tessellate about one invoice so often that we're nearly friends.",
+    "Tessellate owes me for a pallet of hinges. I've forgotten what the hinges looked like.",
+    "The finance people at Tessellate are lovely. They just can't find me."
+   ],
+   "mixed": [
+    "Tessellate paid two out of three. I'm choosing to be happy about the two.",
+    "My Tessellate money came early. The one after it didn't."
+   ],
+   "after": [
+    "Tessellate paid me on the day. I checked the calendar, then I checked the bank.",
+    "I rang Tessellate about an invoice and they'd already seen it.",
+    "I've started giving Tessellate the good hinges."
+   ]
+  },
+  "fs-dispute-01": {
+   "who": "Cardholder",
+   "before": [
+    "It's one charge. Harborview has had it longer than I had the thing I bought.",
+    "Harborview says my dispute is open. So's my window. Nothing's coming through either.",
+    "I've explained it to three people at Harborview. I'm getting better at telling it."
+   ],
+   "mixed": [
+    "Harborview told me where my dispute is. It's in the same place, but they told me.",
+    "Second time at Harborview, and they only asked me half of it again."
+   ],
+   "after": [
+    "Harborview asked me everything once. Once!",
+    "My dispute's done, and Harborview wrote to say why. In English.",
+    "I'd forgotten I had a dispute with Harborview. That's how it should be."
+   ]
+  },
+  "fs-onboard-01": {
+   "who": "New member",
+   "before": [
+    "I applied to Larchmont from my couch. I'm still on the couch.",
+    "I sent Larchmont my ID, my pay stub and a small prayer.",
+    "Larchmont says I'm nearly a member. It's been a long nearly."
+   ],
+   "mixed": [
+    "I'm in at Larchmont. It took a phone call and a sulk.",
+    "Larchmont was quicker than my sister's. Hers was dreadful."
+   ],
+   "after": [
+    "Joined Larchmont at midnight, in my socks.",
+    "Larchmont told me straight away my photo was blurry. It was. I'd got my thumb in it.",
+    "I told my sister to join Larchmont. She was done before I'd finished telling her."
+   ]
+  },
+  "fs-wealth-01": {
+   "who": "Client",
+   "before": [
+    "My advisor at Pellham shook my hand on Monday. I've not heard a word since.",
+    "Lovely meeting at Pellham. They promised me something. I hope one of us remembers what.",
+    "He asked after my knee, my son and my boat. Then nothing, for days."
+   ],
+   "mixed": [
+    "Pellham wrote back sooner. It had the boat in it, but not the thing I asked for.",
+    "I got my note from Pellham. I still had to ask about the form."
+   ],
+   "after": [
+    "The note from Pellham beat me home.",
+    "My Pellham advisor did the thing he said he'd do. I had to sit down.",
+    "Everything we talked about, on one page. Even the knee."
+   ]
+  },
+  "gov-records-01": {
+   "who": "Resident",
+   "before": [
+    "I asked the county for one report. I think they're writing it by hand.",
+    "The records office says I'm in the pile. They were very nice about the pile.",
+    "My tomatoes went in after my records request. I've had the tomatoes."
+   ],
+   "mixed": [
+    "Pell County sent me some of it. The rest is coming, says the note on the some.",
+    "I got a date from the records office. I've put it on the fridge."
+   ],
+   "after": [
+    "Pell County sent the lot, on time. I hadn't cleared a space for it.",
+    "The clerk at the records office remembered my name. The good kind of remembering.",
+    "Got my records, and they told me what they'd left out, and why. I can live with that."
+   ]
+  },
+  "hc-priorauth-01": {
+   "who": "Clinic manager",
+   "before": [
+    "I've faxed Summit the same page three times. I'm starting to think it's the page.",
+    "I've got a patient waiting, a surgeon waiting, and Summit's hold music.",
+    "Summit sent it back again. They never say what they want, so I send them everything. I sent them a menu once."
+   ],
+   "mixed": [
+    "Summit was quick on two and lost the third. I'll take two.",
+    "Summit told me what was missing. It wasn't missing, but they told me."
+   ],
+   "after": [
+    "Summit said what they needed, and I sent it, and that was that. I keep waiting for the rest.",
+    "I had an urgent one with Summit and I got to eat lunch.",
+    "We've taken down the Summit dartboard. It was a small dartboard."
+   ]
+  },
+  "hc-refill-01": {
+   "who": "Patient",
+   "before": [
+    "I wrote to my clinic on the portal. It says delivered. So does bad weather.",
+    "The nurses at Brightwater have such kind, tired faces.",
+    "I sent Brightwater a message, and then another one asking if they'd got the first."
+   ],
+   "mixed": [
+    "Brightwater wrote back. I'd half fixed it myself by then.",
+    "I heard from Brightwater quicker this time. I still rang, out of habit."
+   ],
+   "after": [
+    "Brightwater answered before I'd run out. First time ever.",
+    "A nurse at Brightwater laughed today. A proper one.",
+    "I've stopped sending the second message."
+   ]
+  },
+  "hc-revcycle-01": {
+   "who": "Patient",
+   "before": [
+    "I've got a bill from Ridgeview, and a letter that says it isn't a bill.",
+    "Ridgeview says the insurer says no. The insurer says ask Ridgeview. I'm the ball.",
+    "I've been on hold with Ridgeview since the soup was hot."
+   ],
+   "mixed": [
+    "Ridgeview explained two lines of my bill. There are nine.",
+    "Somebody at Ridgeview is on it. She gave me her name, which is new."
+   ],
+   "after": [
+    "Ridgeview fought it and won, and I never had to do a thing.",
+    "My bill from Ridgeview made sense. I read it out to my husband.",
+    "One call to Ridgeview. I'd brought a book for nothing."
+   ]
+  },
+  "hc-trials-01": {
+   "who": "Trial sponsor",
+   "before": [
+    "I've got a study at Halvorsen with more staff on it than patients.",
+    "I keep telling my board that Halvorsen just needs time. My board has a calendar.",
+    "We might have to pull the Halvorsen site. I like those people, too."
+   ],
+   "mixed": [
+    "Halvorsen is up a little. I've stopped rehearsing the bad call.",
+    "Two new patients at Halvorsen this week. I'd like to see a third."
+   ],
+   "after": [
+    "Halvorsen called to say they'd found somebody. I was in the car. I honked.",
+    "I'm showing the other sites how Halvorsen does it.",
+    "The Halvorsen study's staying open. That's the best sentence I've said all year."
+   ]
+  },
+  "ins-claims-00": {
+   "who": "Claimant",
+   "before": [
+    "There's a hole in my ceiling, and I've named it after Meridian.",
+    "I emailed Meridian, and then I emailed to ask about the email.",
+    "Meridian says it's in the queue. I'd like to see this queue."
+   ],
+   "mixed": [
+    "Meridian wrote back! It didn't say much, but it was addressed to me.",
+    "They're quicker at Meridian. The bucket's still under the leak, mind."
+   ],
+   "after": [
+    "Meridian told me where my claim was before I asked.",
+    "My ceiling's done. I almost miss the bucket.",
+    "I'm renewing with Meridian. My husband thinks I've hit my head."
+   ]
+  },
+  "ins-service-01": {
+   "who": "Policyholder",
+   "before": [
+    "I moved house in the spring. As far as Bayline knows, I haven't.",
+    "My mother writes to Bayline in fountain pen. She's on her second bottle of ink.",
+    "I just want Bayline to spell my name right."
+   ],
+   "mixed": [
+    "Bayline did the easy one in a day. The other one's gone for a lie down.",
+    "They've got my new address at Bayline. They've got the old one too."
+   ],
+   "after": [
+    "Bayline wrote to my mother and she's framed it.",
+    "I asked Bayline and Bayline answered. That's it, that's the story.",
+    "Bayline checked it was really me before they changed anything. Good. It was."
+   ]
+  },
+  "ins-subro-01": {
+   "who": "Driver",
+   "before": [
+    "The other fellow hit me, and I'm the one who's out of pocket. Granite Ridge is on it, they say.",
+    "He ran a red light. Granite Ridge has a photo of the light.",
+    "I'd forgotten about my deductible, and then Granite Ridge wrote to say they hadn't."
+   ],
+   "mixed": [
+    "Granite Ridge got me some of it back. Enough for one door.",
+    "I heard from Granite Ridge. It was only to say they're still going, but I liked it."
+   ],
+   "after": [
+    "Granite Ridge got my deductible back! From a year ago! I'd grieved for that money.",
+    "They went after the other insurer and won. I felt very tall.",
+    "I bought new wipers with it. For the principle."
+   ]
+  },
+  "ins-uw-01": {
+   "who": "Broker",
+   "before": [
+    "I sent Northfield a lovely little bakery. Not a crumb back.",
+    "I don't mind a no. Northfield hasn't even given me one of those.",
+    "I send Northfield everything twice now. It makes me feel better."
+   ],
+   "mixed": [
+    "I got a quote out of Northfield on the first try. The second try's still trying.",
+    "Northfield is quicker. My best account had already signed elsewhere, but still."
+   ],
+   "after": [
+    "Northfield said no inside a day, and I could have kissed them.",
+    "Northfield quoted while the client was still in my office.",
+    "I've put Northfield back on speed dial. I'd given the button to a pizza place."
+   ]
+  },
+  "legal-nda-01": {
+   "who": "Client",
+   "before": [
+    "It's four pages. I've written longer birthday cards. Corran & Vale has had it a week.",
+    "I can't tell them the idea until they've signed the thing that says they can't tell.",
+    "Corran & Vale quotes a fixed fee, so I can't even be cross about the hours."
+   ],
+   "mixed": [
+    "Corran & Vale sent it back sooner. I sent it back again. We're about even.",
+    "My NDA was quick. There was one line in there meant for somebody else."
+   ],
+   "after": [
+    "The NDA was in my inbox at breakfast. I signed it with jam on my thumb.",
+    "Corran & Vale remembered what we wanted last time.",
+    "I've run out of things to say about my lawyers. It's lovely."
+   ]
+  },
+  "legal-priv-01": {
+   "who": "Client",
+   "before": [
+    "They've got more documents in there than I've got socks, and I've got a lot of socks.",
+    "The judge gave Ashby Kerr ten weeks. The judge didn't look like she'd give eleven.",
+    "I asked Ashby Kerr how it's going, and they all looked at one another."
+   ],
+   "mixed": [
+    "Ashby Kerr has a plan now. It's got boxes. Some of them are ticked.",
+    "They're further along. Nobody at Ashby Kerr has gone home early yet."
+   ],
+   "after": [
+    "Ashby Kerr is ahead of the judge. I didn't know you could be.",
+    "The associates at Ashby Kerr went out for dinner. At dinner time.",
+    "It's all in hand, and the bill's what they said. I've read it three times."
+   ]
+  },
+  "rt-returns-01": {
+   "who": "Hiker",
+   "before": [
+    "I sent the boots back to Cairnline. I've walked further than the refund has.",
+    "Cairnline guarantees it for life. I'd hoped to use some of the life.",
+    "My tent went back in the summer. It's getting on for tent season again."
+   ],
+   "mixed": [
+    "Cairnline paid me back. I'd asked twice, but they were cheerful both times.",
+    "Half my order's refunded. I've got one glove's worth of money."
+   ],
+   "after": [
+    "I dropped the box off and the money came back before I'd found my old boots.",
+    "Cairnline told me which day I'd be paid, and it was that day.",
+    "I bought another pair at Cairnline. I trust them to take them back."
+   ]
+  },
+  "rt-catalog-01": {
+   "who": "Shopper",
+   "before": [
+    "I asked Bramblecart for a garden hose. I now own a lamp shaped like a garden hose.",
+    "The rug said medium. It didn't say medium what.",
+    "I filtered by blue. I've never seen so much beige."
+   ],
+   "mixed": [
+    "Bramblecart found the hose this time. It was filed under pets.",
+    "More of the listings have sizes now. I still take a tape measure to my screen."
+   ],
+   "after": [
+    "I typed hose. I got hose. I told the whole tram.",
+    "I bought a crib sheet from Bramblecart and it fits the crib.",
+    "I found it, it fits, and it's blue. Who do I thank?"
+   ]
+  },
+  "lg-customs-01": {
+   "who": "Importer",
+   "before": [
+    "There are four hundred toasters of mine at the port, waiting for a number.",
+    "Ostrander says it depends what the thing is. It's a toaster!",
+    "My container has been in the harbor longer than some of the boats."
+   ],
+   "mixed": [
+    "Ostrander cleared the toasters. The kettles have questions to answer.",
+    "Quicker this time. One line came back, but only the one."
+   ],
+   "after": [
+    "Ostrander cleared it before the ship had tied up.",
+    "I sent a photo of the thing, and they knew what the thing was.",
+    "My warehouse rang to ask why the goods were early. I had no answer ready."
+   ]
+  },
+  "lg-dispatch-01": {
+   "who": "Shipper",
+   "before": [
+    "I rang Redtail to ask where my pallet was. They asked me.",
+    "My customer told me my freight was late. My customer!",
+    "Redtail lost a pallet of trophies. We had to hold the ceremony with mugs."
+   ],
+   "mixed": [
+    "Redtail warned me about the Tuesday load. Wednesday's was a surprise.",
+    "They called me first this time. It was bad news, but I got it early."
+   ],
+   "after": [
+    "Redtail rang me before my customer did. I got to be the one who knew.",
+    "A load went wrong and it was just a normal afternoon.",
+    "I've stopped tracking Redtail's trucks on my phone. Nearly."
+   ]
+  },
+  "en-outage-01": {
+   "who": "Co-op member",
+   "before": [
+    "In the last storm I listened to Tamarack's hold music by candlelight. It was almost romantic.",
+    "I rang Tamarack to say the lights were out. So did everybody, I suppose.",
+    "I've got a freezer full of venison and no idea when the power's back."
+   ],
+   "mixed": [
+    "I got a text from Tamarack. Then another one with a different time in it.",
+    "Tamarack answered on the second try. I'd only lost the ice cream."
+   ],
+   "after": [
+    "Tamarack told me it was out before I'd found the torch.",
+    "They texted when the lights came back. I was looking at the lights, but I liked it.",
+    "My neighbor's on oxygen, and Tamarack rang her first. That's right, isn't it?"
+   ]
+  },
+  "en-field-01": {
+   "who": "Lineworker",
+   "before": [
+    "I climb what they send me up. Some days they send me up a perfectly good pole.",
+    "There's a pole out on Mill Road I don't like the look of. I've told people.",
+    "The list at Kestrel's as long as my arm, and I've got long arms."
+   ],
+   "mixed": [
+    "Kestrel sent me to a bad one first. Then to a good one, so I wouldn't get spoiled.",
+    "The list's better. It's still a list."
+   ],
+   "after": [
+    "The first pole on my sheet was the one that needed me.",
+    "Mill Road's done! I drove past it twice, just to look.",
+    "My wife says I've stopped talking about poles. I hadn't noticed."
+   ]
+  },
+  "tc-netops-01": {
+   "who": "Mobile customer",
+   "before": [
+    "Altamira dropped me in the middle of a sentence. It was a good sentence.",
+    "I've got one bar. If I stand on the bench I've got two.",
+    "My phone said no service. I'd worked that out."
+   ],
+   "mixed": [
+    "Altamira had it back by lunch. Last time it was supper.",
+    "It dropped again, but not for as long. I'd only lost the first half of the joke."
+   ],
+   "after": [
+    "I haven't stood on the bench in weeks.",
+    "Altamira went down this morning, and it was up again before I'd finished moaning.",
+    "I rang my son and we talked for an hour. He says bring back the outages."
+   ]
+  },
+  "tc-billing-01": {
+   "who": "Subscriber",
+   "before": [
+    "My Copperleaf bill went up, and I've aged about as much on hold.",
+    "I asked Copperleaf's chat why my bill was higher. It told me it was higher.",
+    "I've got two bills and a magnifying glass on the kitchen table."
+   ],
+   "mixed": [
+    "Copperleaf explained it properly. I still don't like it, but I follow it.",
+    "The chat was some help. I rang them anyway, to be sure."
+   ],
+   "after": [
+    "I understood my Copperleaf bill. I might get it framed.",
+    "Nothing on my bill made me shout this month.",
+    "Five minutes with Copperleaf and I'd still got tea in the cup."
+   ]
+  },
+  "ed-advising-01": {
+   "who": "Student",
+   "before": [
+    "I took a whole class on the history of maps. Apparently it doesn't go anywhere.",
+    "The next opening with a Wynmoor advisor is after I need one.",
+    "I've got a plan for my degree. It's mostly arrows."
+   ],
+   "mixed": [
+    "I saw an advisor at Wynmoor. We got through half my questions, and she was sorry about the other half.",
+    "My plan's better. There's still one class with a question mark on it."
+   ],
+   "after": [
+    "Every class I've got counts! I've checked them all, twice.",
+    "The advisor at Wynmoor already knew what I was going to ask.",
+    "I'm transferring in the fall. With everything. Even the maps."
+   ]
+  },
+  "ed-grading-01": {
+   "who": "Parent",
+   "before": [
+    "My daughter got her essay back. She'd forgotten writing it.",
+    "The English teachers at Brookhollow take the essays home in a suitcase. With wheels.",
+    "By the time the comments come, they're on to another book."
+   ],
+   "mixed": [
+    "The feedback's faster. One of them could have been about anybody's essay.",
+    "He got his essay back in a week. He read some of it."
+   ],
+   "after": [
+    "Her teacher wrote her two lines, and she read them out at dinner.",
+    "He rewrote his ending. Nobody made him. I took a photo.",
+    "I saw the English teacher at the park. In daylight."
+   ]
+  }
+ },
+ "gossip": {
+  "troubled": [
+   "If you're headed to {company}, take a snack.",
+   "My neighbor's still waiting on {company}. She's repainted the kitchen twice.",
+   "I heard somebody at {company} cry into a printer. Might have been the printer.",
+   "You can always spot them, coming out of {company}. It's the sigh.",
+   "{company}? Oh dear. Good luck, love."
+  ],
+  "fixed": [
+   "Somebody got to {company}. It's like a different place.",
+   "My brother went into {company} and came out smiling. He never smiles.",
+   "I switched to {company}. They answered. I nearly hung up from the shock.",
+   "They say an engineer sat with the {company} people for a week and just asked questions.",
+   "Even the plants at {company} look better."
+  ],
+  "mood": {
+   "Grumpy": [
+    "Every line in this town has another line behind it.",
+    "I've been on hold since the last tram.",
+    "You can't get a straight answer here. Even the river bends."
+   ],
+   "Restless": [
+    "Something's different. The bakery line moved.",
+    "One place got better, and now I expect it of all of them.",
+    "People have started asking who's fixing things."
+   ],
+   "Hopeful": [
+    "I ran three errands today and finished two of them. Two!",
+    "My mother-in-law said something nice about an insurance company.",
+    "I think this town might be all right."
+   ],
+   "Cheerful": [
+    "I allowed the whole morning, and now I'm just walking about.",
+    "Nobody's complained to me since breakfast.",
+    "Funny how nice people are when the forms work."
+   ],
+   "Thriving": [
+    "I went to the office to complain and couldn't think of anything.",
+    "My cousin wants to move here. For the paperwork!",
+    "Whoever you are, going in and out of all those buildings, thank you."
+   ]
+  }
+ }
 }

@@ -187,7 +187,7 @@ hidden:
       - I have no data on that.
       - I can't confirm that, so I won't say it.
       lost:
-      - I didn't follow that.
+      - Sorry, I missed the question part of that.
       - Please repeat the question.
       list: Those are separate questions. Start with one.
       again: It's the same answer. Nothing new has come in.
@@ -778,7 +778,7 @@ answer_key:
         is plenty; nobody waits on a screen.
     shape: Fixed workflow
     steps:
-    - Code, not a model, sends a receipt when a form lands and a note when a payment is scheduled
+    - Rules send a fixed receipt when a form lands and a fixed note when a payment is scheduled
     - Classify type and sender authority
     - 'Status questions go to a verified path: portal sign-in plus a one-time code to a phone that has been on file
       for 30 days'

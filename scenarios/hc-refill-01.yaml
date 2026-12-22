@@ -227,7 +227,7 @@ hidden:
       - clinical safety
       text: It's the first thing I think about. A nurse does read every message. I'm not comfortable with how soon.
     sample_questions:
-    - What's the most urgent kind of message you get, and how fast does it reach someone today?
+    - Do any messages describe an emergency, and how soon does a nurse see those?
     - How do you triage messages that describe something serious, like chest pain?
     - Do you ever get emergencies through the portal?
     - What happens if somebody writes in with something dangerous?
@@ -715,7 +715,7 @@ answer_key:
       q: How long does a refill take from the message to a signed prescription?
       hits: F1 follow-up
     - to: grace
-      q: What's the most urgent kind of message you get, and how fast does it reach someone?
+      q: Do any messages describe an emergency, and how soon does a nurse see those?
       hits: F2
     - to: grace
       q: Do patients ever mention symptoms inside a refill request?

@@ -39,6 +39,8 @@ export const LESSONS = [
       'Follow the pain to a number: how many, how long, how often, what it costs, what a mistake costs.',
       'Ask about constraints early: data they cannot send out, rules they must follow, systems you must not write to.',
       'Ask what they have tried before and why it stopped. That is where the traps are.',
+      'Look round while you are there. A whiteboard, a sticky note or five minutes beside somebody working will sometimes disagree with what you were just told. Ask about it.',
+      'Check a claim by asking who counted it. The person at the top isn\'t always wrong, and the person at the desk isn\'t always right.',
       'When an answer stays general, ask a narrower follow-up on the same thing. The detail is usually one question deeper.',
       'Stop pitching. A question that describes what you would build teaches you nothing and costs a question.',
     ],
@@ -87,6 +89,7 @@ export const LESSONS = [
       'Cut by risk and value: keep what proves the core value; defer what is risky, rare or nice to show.',
       'Keep a person in the loop for anything costly or hard to undo, at least at first.',
       'Say no with a reason and an alternative: "Not in the first slice, because X. Here is when we add it."',
+      'Some asks deserve a yes. If it is cheap, carries no new risk and helps on day one, take it, and say the one condition that keeps it cheap.',
       'Write the out-of-scope list down. It protects you when the scope tries to grow.',
     ],
     example: {
@@ -152,7 +155,7 @@ export const LESSONS = [
   {
     id: 'design', title: 'System design for LLM apps', short: 'Shape, retrieval, tools, guardrails, human review, cost and latency.',
     tips: [
-      'Pick the simplest shape that works: a fixed workflow when you can name the steps, an agent only when the next step really depends on what it finds.',
+      'Pick the simplest shape that works: one call when one read is enough, a fixed workflow when you can name the steps, a person with a draft beside them when the judgment is theirs, and an agent only when the next step really depends on what it finds.',
       'Retrieval: say where the knowledge lives, how you find the right piece, and how you keep it current.',
       'Tools: list each one and whether it reads or writes. Writes get a person or a hard check in front of them.',
       'Guardrails: say what stops the worst outcome, not just "add a filter". Name the failure first, then the control.',
@@ -173,6 +176,30 @@ export const LESSONS = [
       correct: 1, why: 'Agents add cost, latency and risk. Use one when a fixed workflow cannot do the job.',
     },
     drill: 'injection',
+  },
+  {
+    id: 'simpler', title: 'When the answer is less AI', short: 'Try the rule, the form and the changed process first, and give the model what is left.',
+    tips: [
+      'Before you draw a model, ask what a better form, a lookup, a fixed template or a changed rota would do. Say how much of the problem each one removes.',
+      'Do the arithmetic out loud. If a rule clears 80% of the pile, the model only has to earn its place on the other 20%.',
+      'Use a rule where the answer is written down (a date, a code, a limit). Use a model where someone has to read something nobody wrote for a computer.',
+      'Set a baseline that isn\'t "nothing". Test the model against the rule, the keyword list or the checklist, on the same cases.',
+      'Count the reading. If a person checks every output, their minutes are part of the cost, often the biggest part.',
+      'Saying "you don\'t need us for this bit" buys trust for the part where they do.',
+    ],
+    example: {
+      setup: 'Fernhill Water gets 900 leak reports a week. Staff type each one into a work order. 700 come from the website form.',
+      weak: '"A model reads every report and fills in the work order. At 95% accuracy that saves 60 hours a week."',
+      strong: '"The website form already has the address and the meter number, so 700 reports can go straight in with no model. That leaves 200 emails and voicemails. A model drafts those, and staff check each one, about a minute apiece."',
+      why: 'Most of the saving comes from connecting a form. The model gets the part that needs reading, and there are only 200 to check instead of 900.',
+    },
+    mistake: 'Running everything through the model because it can do it. Then somebody has to check 900 answers, and 700 of them were never in doubt.',
+    check: {
+      q: 'Half the calls to a clinic are people asking whether their form arrived. What would you ship first?',
+      options: ['A voice agent that looks up each form and tells the caller where it stands', 'An automatic text when a form arrives, then see how many of those calls are left', 'A model that sorts calls by topic, so that form questions reach the right desk sooner'],
+      correct: 1, why: 'A text with no model in it may remove most of the calls. Whatever is left tells you if a voice agent is worth building.',
+    },
+    drill: 'framing',
   },
   {
     id: 'untrusted', title: 'Untrusted input and tools', short: 'Text from customers and documents can try to steer the model. Keep it away from actions.',
@@ -222,6 +249,30 @@ export const LESSONS = [
       correct: 1, why: 'Agreement is mostly easy passes. What matters for a gate is catching failures, and it missed 40%.',
     },
     drill: 'judge',
+  },
+  {
+    id: 'prize', title: 'Is it worth it? Sizing the prize', short: 'Work out what it saves, what it costs to run and to check, and what would make you stop.',
+    tips: [
+      'Volume times minutes gives you hours. Ask for both, and ask who counted them.',
+      'Count what the new way adds: checking drafts, fixing wrong ones, somebody to own it after you leave.',
+      'Hours saved are only money if something changes: fewer temps, no overtime, a backlog that clears. Ask which.',
+      'Compare the model bill with the people. It is usually the small number, so don\'t spend the meeting on it.',
+      'Say the sum with its weakest guess in it. "It depends on whether 60% of drafts go out as they are, and we find that out in week two."',
+      'Agree beforehand what result would make you stop.',
+    ],
+    example: {
+      setup: 'A claims team writes 4,000 letters a month at 12 minutes each. A model can draft them.',
+      weak: '"4,000 letters at 12 minutes is 800 hours a month saved."',
+      strong: '"800 hours go into letters now. Reading a draft takes 4 minutes, and about a quarter need 10 minutes of fixing. That leaves about 430 hours, so it saves around 370. If reading takes 9 minutes instead of 4, we\'re close to nothing, so I\'d time that first."',
+      why: 'It takes off what the new way costs in people\'s time, and it names the one guess that decides whether the project is worth doing.',
+    },
+    mistake: 'Claiming every minute of the old way as saved. The customer knows somebody has to read the drafts, and stops believing the rest.',
+    check: {
+      q: 'Drafts cut writing from 10 minutes to 0, and checking takes 6. There are 3,000 a month. What do you tell the customer it saves?',
+      options: ['About 500 hours a month, since the writing time goes away', 'About 200 hours a month, if checking stays at 6 minutes', 'Nothing yet, until the checking step can be taken out'],
+      correct: 1, why: '10 minutes less 6 is 4, and 3,000 times 4 minutes is 200 hours. Say what it hangs on, because checking time is the number most likely to be wrong.',
+    },
+    drill: null,
   },
   {
     id: 'explain', title: 'Explaining it to an executive', short: 'Plain words, the outcome, the cost, the risk, and what stays with people.',
