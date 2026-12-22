@@ -91,7 +91,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 3. every door can be reached from the stop
   const routes = await page.evaluate(() => { const c = window.__world.city; return c.lots.map(l => ({ id: l.id, ok: !!c.routeTo(l.stand.x, l.stand.y) })); });
   check(routes.length === 10 && routes.every(r => r.ok), `a route from the stop to every door (${routes.filter(r => !r.ok).map(r => r.id).join(', ') || 'all ten'})`);
-  check(await page.evaluate(() => { const c = window.__world.city; return c.lots.every(l => l.img && l.img.frame.name.startsWith('park_') && l.sign); }), 'every park company has its own building and a sign with its name');
+  check(await page.evaluate(() => { const c = window.__world.city; return c.lots.every(l => l.img && l.img.frame.name.startsWith('park_') && (l.sign || l.signBox)); }), 'every park company has its own building and a sign with its name');
 
   // 4. one real walk: tap-to-walk to an open company's door, then its round opens like a city door
   const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });

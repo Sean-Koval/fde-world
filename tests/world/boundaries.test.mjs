@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { buildCity, lotBoxes } from '../../game/src/world/citymap.js';
 import { buildPark } from '../../game/src/world/parkmap.js';
-import { SolidIndex, cornerSlip, steer, atEntrance } from '../../game/src/world/solid.js';
+import { SolidIndex, cornerSlip, wallsAhead, atEntrance } from '../../game/src/world/solid.js';
 
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; if (fails < 60) console.error('FAIL', msg); } return ok; };
@@ -37,7 +37,7 @@ function walk(index, x, y, dx, dy, frames, inside) {
   for (let i = 0; i < frames; i++) {
     vx += (dx / l * speed - vx) * k; vy += (dy / l * speed - vy) * k;
     const [bx, by] = box(x, y), slip = cornerSlip(index, { x: bx, y: by, width: FW, height: FH }, dx / l * speed, dy / l * speed);
-    ({ x: vx, y: vy } = steer(index, { x: bx, y: by, width: FW, height: FH }, vx + (slip?.x || 0), vy + (slip?.y || 0), dt * 2));
+    ({ x: vx, y: vy } = wallsAhead(index, { x: bx, y: by, width: FW, height: FH }, vx + (slip?.x || 0), vy + (slip?.y || 0), dt * 2));
     x += vx * dt; y += vy * dt;
     { const [ax, ay, aw, ah] = box(x, y); if (index.hits(ax + .05, ay + .05, aw - .1, ah - .1)) inside(); }
   }

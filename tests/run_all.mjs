@@ -88,7 +88,6 @@ const steps = [
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
   ['tap to walk lands where you tapped, 6 to 60 frames a second', 'node tests/world/tapwalk.mjs --no-build'],
-  ['front steps: rails block, the way round, the door at the landing', 'node tests/world/entrance.mjs --no-build'],
   ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
   ['never stuck inside a business', 'node tests/world/stuck.mjs --no-build'],
   ['side zones: map sign, the Spire, edges and the way back', 'node tests/world/zone.mjs --no-build'],

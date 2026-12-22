@@ -12,7 +12,7 @@ import { Pedestrians } from '../world/life.js';
 import { Grid } from '../world/pathfind.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
-import { groundBase } from '../world/occlude.js';
+import { standInZone } from '../world/bld3d.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
@@ -85,42 +85,8 @@ export function docksProps() {
 /* ---------- drawing ---------- */
 function rectOn(ctx) { return (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }; }
 
-function drawOffice(z) {
-  const { w, h } = OFFICE, key = 'docks_office';
-  const winRects = [{ x: 12, y: 46 }, { x: 28, y: 46 }, { x: 62, y: 46 }, { x: 78, y: 46 }];
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(w, h); const rect = rectOn(ctx);
-    rect('#0b0c14', 3, 24, w - 6, h - 24); rect('#d9cfb4', 4, 25, w - 8, h - 26);              // painted boards
-    for (let y = 28; y < h - 2; y += 4) rect('rgba(11,12,20,0.10)', 4, y, w - 8, 1);
-    rect('#e9e0c8', 4, 25, 5, h - 26); rect('#b9ae94', w - 9, 25, 5, h - 26);
-    // pitched roof, dark teal, with a lookout
-    for (let i = 0; i < 22; i++) { const half = Math.round(w / 2 - 22 + i * 1.05); rect(i === 21 ? '#0b0c14' : '#2f5d62', w / 2 - half, 4 + i, half * 2, 1); rect('#3f7a7f', w / 2 - half, 4 + i, Math.max(1, Math.round(half * 0.5)), 1); }
-    rect('#0b0c14', w / 2 - 9, 0, 18, 8); rect('#f2c14e', w / 2 - 8, 1, 16, 6); rect('#0b0c14', w / 2 - 1, 1, 2, 6);  // lookout lamp
-    // sign plate
-    const label = 'HARBOUR MASTER', tw = textWidth(label);
-    rect('#0b0c14', w / 2 - tw / 2 - 4, 30, tw + 8, 11); rect('#23243a', w / 2 - tw / 2 - 3, 31, tw + 6, 9); rect('#4fb0c6', w / 2 - tw / 2 - 3, 31, tw + 6, 2);
-    drawText(ctx, label, Math.round(w / 2 - tw / 2), 34, '#f4f1e8');
-    for (const r of winRects) { rect('#0b0c14', r.x - 1, r.y - 1, 10, 12); rect('#24273e', r.x, r.y, 8, 10); rect('#3a3f5e', r.x, r.y, 8, 2); rect('#0b0c14', r.x, r.y + 5, 8, 1); }
-    // a life ring by the door, and the door
-    rect('#0b0c14', 14, h - 22, 10, 10); rect('#e06e5a', 15, h - 21, 8, 8); rect('#f4f1e8', 17, h - 21, 4, 8); rect('#f4f1e8', 15, h - 19, 8, 4); rect('#0b0c14', 17, h - 19, 4, 4);
-    rect('#0b0c14', w / 2 - 10, h - 26, 20, 26); rect('#2f5d62', w / 2 - 9, h - 24, 18, 24); rect('#3f7a7f', w / 2 - 9, h - 24, 18, 2);
-    rect('#f2c14e', w / 2 + 4, h - 12, 2, 2); rect('#0b0c14', w / 2 - 12, h - 28, 24, 2);
-    z.textures.addCanvas(key, c);
-  }
-  const left = Math.round(OFFICE.cx - w / 2), top = OFFICE.bottom - h;
-  z.office = { left, top, w, h, door: { x: OFFICE.cx, y: OFFICE.bottom - 1 } };
-  z.add.graphics().setDepth(-5).fillStyle(0x0b0c14, 0.22).fillRect(left + 8, OFFICE.bottom - 4, w, 8);
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(OFFICE.bottom);
-  // only the ground base blocks; you can walk round the back of the office
-  z.office.base = groundBase({ x: left + 4, y: top + 26, w: w - 8, h: h - 26 });
-  z.addStatic(z.office.base.x, z.office.base.y, z.office.base.w, z.office.base.h);
-  z.occ?.add({ id: 'harbour-office', rect: { x: left, y: top, w, h }, front: OFFICE.bottom, parts: [img] });
-  const glow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
-  glow.fillStyle(0xffc870, 0.35);
-  for (const r of winRects) glow.fillRect(left + r.x - 2, top + r.y - 2, 12, 14);
-  glow.fillStyle(0xffd27a, 0.5).fillRect(left + w / 2 - 10, top - 1, 20, 10);
-  z.winGlow = glow;
-}
+// The Harbour Master's office, one of the 3D buildings (tools/art/vol/m_side.py), its door where the path comes up.
+function drawOffice(z) { z.office = standInZone(z, 'harbour', { doorX: OFFICE.cx, bottom: OFFICE.bottom, id: 'harbour-office' }); z.winGlow = null; }
 
 // The cargo ship, moored along the east side of the long pier, bow to the east.
 function shipTexture(z) {

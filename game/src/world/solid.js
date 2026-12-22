@@ -41,7 +41,7 @@ export function cornerSlip(index, body, vx, vy, reach = 12) {
 
 // How fast feet may go without entering a wall in the next `dt` seconds: each axis on its own, so you slide along what
 // stops you. Arcade's push-out alone lets a corner between two of the many small pieces swallow a few pixels.
-export function steer(index, body, vx, vy, dt = 1 / 30) {
+export function wallsAhead(index, body, vx, vy, dt = 1 / 30) {
   const { x, y, width: w, height: h } = body, e = 0.02;
   if (index.hits(x + e, y + e, w - 2 * e, h - 2 * e)) return { x: vx, y: vy }; // already inside something: let the push-out work
   const at = (dx, dy) => index.hits(x + dx + e, y + dy + e, w - 2 * e, h - 2 * e);
@@ -50,4 +50,21 @@ export function steer(index, body, vx, vy, dt = 1 / 30) {
   const ax = free(vx, d => at(d, 0) || at(d / 2, 0)), mx = ax * dt;
   const ay = free(vy, d => at(mx, d) || at(mx / 2, d / 2) || at(mx / 2, d));
   return { x: ax, y: ay };
+}
+
+// Can feet walk straight from one tile's middle to the next? The walk grid only knows whole tiles; two walls half a tile
+// apart (a hedge beside a house) leave a tile open that nobody fits through. Answers are kept: walls don't move.
+export function feetBetween(index, T = 16, FW = 10, FH = 6) {
+  const known = new Map(), clear = (x, y) => !index.hits(x - FW / 2 + 0.5, y - FH - 1 + 0.5, FW - 1, FH - 1);
+  return (ax, ay, bx, by) => {
+    const k = (ay * 1024 + ax) * 16 + (by - ay + 1) * 4 + bx - ax + 1; let ok = known.get(k);
+    if (ok === undefined) {
+      ok = false;
+      const x0 = ax * T + 8, y0 = ay * T + 11, dx = (bx - ax) * T, dy = (by - ay) * T;
+      // the walker slides round a clipped corner, so a few pixels off the line is still a way through
+      for (const s of [0, 3, -3]) { let free = true; for (let i = 0; i <= 8 && free; i++) free = clear(x0 + dx * i / 8 + (dy ? s : 0), y0 + dy * i / 8 + (dy ? 0 : s)); if (free) { ok = true; break; } }
+      known.set(k, ok);
+    }
+    return ok;
+  };
 }

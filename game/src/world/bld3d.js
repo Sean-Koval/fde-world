@@ -10,7 +10,9 @@ import Phaser from 'phaser';
 import { BLD } from './bld3d-meta.js';
 import { A } from './assets.js';
 import { setDensity, DENSITY } from './density.js';
-export { SolidIndex, cornerSlip, steer, atEntrance } from './solid.js';
+import { spillTexture } from './bldlights.js';
+import { currentSeason } from './seasons.js';
+export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
 export const ART = DENSITY;           // art pixels per world unit: the atlases' rectangles are in art pixels
@@ -68,8 +70,33 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
     });
   }
   for (const [k, f] of Object.entries(m.frames)) if (k.startsWith('snow:') && k !== 'snow:main') snow.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[k.slice(5)] + 0.1).setVisible(false));
+  // the light it throws on the ground, under its own lit windows
+  const pool = spillTexture(scene, name, m);
+  if (pool) lit.push(scene.add.image(left + pool.x, top + pool.y, pool.key).setOrigin(0, 0).setDepth(nightDepth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
   const rects = m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h }));
   return { parts, lit, snow, rects, depth: back, meta: m };
+}
+
+// Stand one in a side zone (scenes/Zone.js and its layouts): the building, its walls, shadow, flags and night windows, all
+// kept by the scene, which only has to know the record it gets back. Placed by its left edge, or with its door at doorX.
+export function standInZone(z, name, { left, doorX, bottom, id }) {
+  const m = BLD[name];
+  left = Math.round(left ?? doorX - m.door.x); const top = bottom - m.h;
+  const b = standBuilding(z, name, left, top);
+  for (const r of b.rects) z.addStatic(r.x, r.y, r.w, r.h);
+  const o = { left, top, w: m.w, h: m.h, door: { x: left + m.door.x, y: bottom - 1 }, sill: { x: left + m.sill.x, y: top + m.sill.y }, vol: true,
+    base: { x: left + m.footprint.x, y: top + m.footprint.y, w: m.footprint.w, h: m.footprint.h }, parts: b.parts, img: b.parts[0], lit: b.lit, snow: b.snow, solid: b.rects };
+  const g = z.add.graphics().setDepth(-5), hour = 15; // a fixed afternoon sun: the zones' own shadows don't move either
+  g.fillStyle(0x141226, 1); for (const c of m.cast) g.fillPoints(shadowOutline(c, left, top + m.base, sunAt(hour)), true);
+  // one flat layer: draw the outlines solid into a texture, then fade the whole
+  const x0 = left - 60, y0 = top + m.footprint.y - 70, w = m.w + 170, h = m.h - m.footprint.y + 130, rt = z.add.renderTexture(x0, y0, w, h).setOrigin(0, 0).setDepth(-5).setAlpha(sunAt(hour).k);
+  rt.draw(g, -x0, -y0); g.destroy(); o.shade = rt;
+  const winter = currentSeason() === 'winter'; for (const s of b.snow) s.setVisible(winter);
+  z.solids3d = z.solids3d || []; z.solids3d.push(...b.rects);
+  z.litParts = z.litParts || []; z.litParts.push(...b.lit);
+  z.flourishes = z.flourishes || []; z.flourishes.push(...addFlourishes(z, name, left, top, Math.max(...b.parts.map(p => p.depth)), o));
+  z.occ?.add({ id, rect: { x: left, y: top, w: m.w, h: m.h }, front: o.base.y + 4, parts: () => [...o.parts, ...o.snow] });
+  return o;
 }
 
 // ------------------------------------------------------------------ the sun
@@ -130,7 +157,7 @@ export class GroundShadows {
   // follows the clock; night has no sun (the lamps have their own pools)
   update(hour, dark) {
     if (this.hour == null || Math.abs(hour - this.hour) > 0.2) this.draw(hour);
-    const a = sunAt(hour).k * (1 - Math.min(1, dark / 0.6) * 0.75);
+    const a = sunAt(hour).k * (1 - Math.min(1, dark / 0.6) * 0.88);
     if (a !== this.alpha) { this.alpha = a; for (const c of this.cells) c.setAlpha(a); }
   }
 }

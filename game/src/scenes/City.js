@@ -10,7 +10,7 @@ import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
-import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, steer, atEntrance } from '../world/bld3d.js';
+import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { addArt, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
@@ -71,6 +71,7 @@ export class CityScene extends Phaser.Scene {
     for (const [x, y] of this.city.tram.cut || []) this.addStatic(x * T, y * T, T, T); // no way out along the rails
     this.solids = new SolidIndex(this.blockRects);
     this.buildGrid();
+    this.grid.feet = feetBetween(this.solids);
     this.buildPlayer();
     this.buildCamera();
     this.buildInput();
@@ -802,7 +803,7 @@ export class CityScene extends Phaser.Scene {
       else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
       if (moving && this.solids) { const slip = cornerSlip(this.solids, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
-      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = steer(this.solids, body, vx, vy, Math.max(dt, 1 / 60) + 1 / 60));
+      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
       this.checkDoors();

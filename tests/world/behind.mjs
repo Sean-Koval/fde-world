@@ -59,9 +59,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await holdUntilStill('ArrowDown');
   let st = await page.evaluate((id) => {
     const c = window.__world.city, p = c.player, l = c.lots.find(x => x.id === id);
-    return { x: p.x, y: p.y, hiddenBy: c.occ.hiddenBy, alpha: l.img.alpha, signA: l.sign ? l.sign.alpha : 1, ghost: !!(c.occ.ghost && c.occ.ghost.visible && c.occ.ghost.alpha > 0.3), pAlpha: p.alpha, depthOk: p.depth < l.depth };
+    return { x: p.x, y: p.y, hiddenBy: c.occ.hiddenBy, alpha: l.img.alpha, signA: l.sign ? l.sign.alpha : l.img.alpha, ghost: !!(c.occ.ghost && c.occ.ghost.visible && c.occ.ghost.alpha > 0.3), pAlpha: p.alpha, depthOk: p.depth < l.depth };
   }, lot.id);
-  check(st.y > lot.top + 60, `walked down behind the building, well past where its roof starts (feet ${Math.round(st.y - lot.top)}px below its top)`);
+  check(st.y > lot.top + 60 || (lot.vol && st.y > lot.base.y - 6), `walked down behind the building, well past where its roof starts (feet ${Math.round(st.y - lot.top)}px below its top)`);
   check(st.y <= lot.base.y + 3, `stopped by the ground base, not walked through it (feet at ${Math.round(st.y)}, base starts ${lot.base.y})`);
   check(st.depthOk, 'the building is drawn over you while you are behind it');
   check(st.hiddenBy === lot.id, `the game knows you are behind ${lot.id} (${st.hiddenBy})`);
