@@ -24,6 +24,7 @@ import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
 import { zoneGround } from '../world/ground/layer.js';
+import { signpost } from '../world/signpost.js';
 import { movingWater } from '../world/water.js';
 import { nightLight } from '../world/light.js';
 import { Occluders, groundBase } from '../world/occlude.js';
@@ -288,16 +289,7 @@ export class ZoneScene extends Phaser.Scene {
   // A post by the path that says the way back.
   buildSigns() {
     const label = this.L.signLabel || 'TO THE CITY', key = `zone_sign_${this.zoneId}`;
-    const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 12;
-    if (!this.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(bw, H2);
-      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
-      ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
-      ctx.fillStyle = '#f08a4b'; ctx.fillRect(1, bh - 3, bw - 2, 2);
-      drawText(ctx, label, 5, 3, '#f4f1e8');
-      this.textures.addCanvas(key, c);
-    }
+    signpost(this.textures, key, label, '#f08a4b', { post: 12 });
     const sp = this.props.find(p => p.name === 'signpost'); const x = sp.x, y = sp.y;
     this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
     this.addStatic(x - 2, y - 4, 4, 4);

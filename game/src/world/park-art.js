@@ -5,7 +5,7 @@
 // (assets.js A.frames), so the city scene draws them like any other building or prop. In winter the roofs carry
 // snow: applyParkSeason redraws the canvas in place.
 import Phaser from 'phaser';
-import { A } from './assets.js';
+import { A, frame } from './assets.js';
 import { makeCanvas } from './util.js';
 import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
 import { world } from './state.js';
@@ -920,48 +920,6 @@ const BUILD = {
 
 // ------------------------------------------------------------------ props
 const PROPS = {
-  // a box truck backed into the bay: we see its rear doors, the cab beyond
-  truck_v(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(2, h - 3, w - 3, 3, '#141020'); ctx.globalAlpha = 1;
-    R(4, 1, w - 8, 10, '#c0463a'); R(6, 2, w - 12, 4, GLASS); R(6, 2, 3, 1, GLASS_L);   // the cab, seen over the box
-    R(1, 10, w - 2, h - 14, '#efedf4'); R(1, 10, w - 2, 2, '#ffffff');                  // the box roof
-    R(1, 18, w - 2, 3, '#c0463a');
-    R(2, h - 18, w - 4, 12, '#d9d6de'); for (let x = 4; x < w - 4; x += 3) R(x, h - 17, 1, 10, '#b9b6c6'); // rear roll door
-    R(1, h - 6, w - 2, 3, '#3b3d4c'); R(2, h - 6, 3, 2, '#d8434a'); R(w - 5, h - 6, 3, 2, '#d8434a');
-    R(3, h - 3, 5, 2, INK); R(w - 8, h - 3, 5, 2, INK);
-    outline(ctx, w, h);
-  },
-  // the same truck from the side, cab to the right
-  truck_h(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(3, h - 3, w - 4, 3, '#141020'); ctx.globalAlpha = 1;
-    R(1, 2, 34, 22, '#efedf4'); R(1, 2, 34, 2, '#ffffff'); R(1, 14, 34, 3, '#c0463a');
-    R(4, 7, 26, 5, '#d9d6de'); R(5, 8, 3, 3, '#c0463a'); R(9, 9, 18, 1, '#c0463a');      // the livery
-    R(35, 8, 15, 16, '#c0463a'); R(35, 8, 15, 2, '#e06e5a'); R(42, 10, 7, 6, GLASS); R(43, 10, 2, 2, GLASS_L);
-    R(48, 19, 2, 2, '#fff2c4');
-    R(1, 23, 49, 2, '#3b3d4c');
-    for (const x of [6, 22, 40]) { R(x, 22, 7, 7, INK); R(x + 2, 24, 3, 3, '#8d8ba0'); }
-    outline(ctx, w, h);
-  },
-  // the tower of a wind turbine; the blades turn on their own sprite (turbineBlades)
-  turbine(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    ctx.globalAlpha = 0.25; R(8, h - 4, 26, 4, '#141020'); ctx.globalAlpha = 1;
-    const cx = w / 2;
-    for (let y = 14; y < h - 4; y++) { const half = 2 + Math.round((y - 14) * 0.035); R(cx - half, y, half * 2, 1, '#f4f1e8'); R(cx + half - 1, y, 1, 1, '#c9c6d4'); }
-    R(cx - 7, 8, 16, 8, '#efedf4'); R(cx - 7, 8, 16, 2, '#ffffff'); R(cx + 7, 10, 3, 4, '#c9c6d4'); // nacelle
-    R(cx - 8, h - 6, 16, 4, '#9c99a8'); R(cx - 8, h - 6, 16, 1, '#c9c6d4');
-    R(cx - 2, h - 20, 4, 8, '#8d8ba0');                                                  // the door
-    outline(ctx, w, h);
-  },
-  pallets(ctx, w, h) {
-    const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
-    R(1, 11, w - 2, 4, '#a5814a'); for (let x = 2; x < w - 2; x += 5) R(x, 12, 3, 3, '#6e542c');
-    R(3, 2, 10, 9, '#c9a66b'); R(3, 2, 10, 1, '#e0c48a'); R(7, 2, 2, 9, '#a5814a');
-    R(13, 5, 7, 6, '#b88f52'); R(13, 5, 7, 1, '#d8b070');
-    outline(ctx, w, h);
-  },
   bollard(ctx, w, h) {
     const R = (x, y, ww, hh, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, ww, hh); };
     R(1, 1, 6, 8, '#3b3d4c'); R(2, 2, 4, 2, '#5a5c6b'); R(0, 3, 8, 2, '#2a2a36');
@@ -972,19 +930,6 @@ const PROPS = {
     R(0, 3, w, 1, '#8a5232'); R(1, 2, 2, 7, '#6e4a30'); R(w - 3, 2, 2, 7, '#6e4a30');
   },
 };
-// Turbine blades: three, round a hub, on a square sprite the scene spins.
-function drawBlades(ctx, s) {
-  const c = s / 2;
-  for (let k = 0; k < 3; k++) {
-    const a = -Math.PI / 2 + k * (Math.PI * 2 / 3);
-    for (let r = 2; r < c - 1; r++) {
-      const half = r < 6 ? 1.6 : Math.max(0.6, 1.8 - (r - 6) * 0.06);
-      const x = c + Math.cos(a) * r, y = c + Math.sin(a) * r, nx = -Math.sin(a), ny = Math.cos(a);
-      for (let t = -half; t <= half; t += 0.5) { ctx.fillStyle = t > 0.4 ? '#c9c6d4' : '#fbfaff'; ctx.fillRect(Math.round(x + nx * t), Math.round(y + ny * t), 1, 1); }
-    }
-  }
-  ctx.fillStyle = '#e9e7f0'; ctx.fillRect(c - 2, c - 2, 4, 4); ctx.fillStyle = '#9c99a8'; ctx.fillRect(c - 1, c - 1, 2, 2);
-}
 
 // ------------------------------------------------------------------ the atlas
 const PAD = 2;
@@ -1011,7 +956,6 @@ function drawAtlas(snow) {
     const [c, ctx] = makeCanvas(m.w, m.h); draw(ctx, m.w, m.h);
     items.push({ name, canvas: c, meta: { w: m.w, h: m.h, anchor: m.a, collide: { x: m.c[0], y: m.c[1], w: m.c[2], h: m.c[3] } } });
   }
-  { const s = 64; const [c, ctx] = makeCanvas(s, s); drawBlades(ctx, s); items.push({ name: 'turbine_blades', canvas: c, meta: { w: s, h: s } }); }
   // shelf packing
   const width = 1024; let x = 0, y = 0, row = 0;
   for (const it of items) {
@@ -1052,7 +996,7 @@ export function applyParkSeason(scene, season) {
 // The turbine's blades: a sprite on the nacelle that turns slowly (still with reduced motion).
 export function addTurbineBlades(scene, prop, nightDepth = 9000) {
   const m = PARK_PROP_META.turbine, top = prop.y - m.a[1] * m.h;
-  const b = scene.add.image(prop.x, top + 12, 'park_art', 'turbine_blades').setDepth(prop.y + 1);
+  const f = frame('props', 'turbine_blades'), b = scene.add.image(prop.x + 1, top + 12, f.key, f.frame).setDepth(prop.y + 1);
   if (!world.reducedMotion) scene.tweens.add({ targets: b, angle: 360, duration: 7000, repeat: -1 });
   const light = scene.add.image(prop.x, top + 9, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xff6a5a).setScale(0.2).setDepth(nightDepth + 1).setAlpha(0);
   return { blades: b, light };

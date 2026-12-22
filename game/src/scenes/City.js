@@ -20,6 +20,7 @@ import { Visits } from '../world/visits.js';
 import { Tram } from '../world/tram.js';
 import { cityGround } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
+import { signpost } from '../world/signpost.js';
 import { Critters } from '../world/critters.js';
 import { movingWater } from '../world/water.js';
 import { nightLight, spillFrom, LIGHT } from '../world/light.js';
@@ -31,7 +32,7 @@ import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hashStr, store } from '../world/util.js';
+import { makeCanvas, hash2, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signName } from '../world/pixelfont.js';
 const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 import * as FX from '../world/fx.js';
@@ -277,18 +278,21 @@ export class CityScene extends Phaser.Scene {
       const label = z.short;
       if (!this.textures.exists(key)) {
         const w = Math.max(textWidth(label), 9) + 6, h = 16;
-        const [c, ctx] = makeCanvas(w, h);
+        const [c, ctx] = artCanvas(w, h); ctx.scale(2, 2);
         const ink = z.open ? 'rgba(244,241,232,0.85)' : 'rgba(244,241,232,0.45)';
         // a chunky arrow, then the zone's name, painted on the paving
         const ax = Math.floor(w / 2);
         ctx.fillStyle = ink;
         const tri = (pts) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const q of pts.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fill(); };
-        if (e.dir === 'north') tri([[ax, 0], [ax + 4, 5], [ax - 4, 5]]);
-        if (e.dir === 'south') tri([[ax, 6], [ax + 4, 1], [ax - 4, 1]]);
-        if (e.dir === 'west') tri([[ax - 5, 3], [ax, 0], [ax, 6]]);
-        if (e.dir === 'east') tri([[ax + 5, 3], [ax, 0], [ax, 6]]);
+        if (e.dir === 'north') tri([[ax, 0], [ax + 5, 4.5], [ax + 5, 7], [ax, 2.5], [ax - 5, 7], [ax - 5, 4.5]]);
+        if (e.dir === 'south') tri([[ax, 7], [ax + 5, 2.5], [ax + 5, 0], [ax, 4.5], [ax - 5, 0], [ax - 5, 2.5]]);
+        if (e.dir === 'west') tri([[ax - 4, 3.5], [ax, 0], [ax + 3, 0], [ax - 1, 3.5], [ax + 3, 7], [ax, 7]]);
+        if (e.dir === 'east') tri([[ax + 4, 3.5], [ax, 0], [ax - 3, 0], [ax + 1, 3.5], [ax - 3, 7], [ax, 7]]);
         drawText(ctx, label, Math.floor((w - textWidth(label)) / 2), 9, ink);
-        this.textures.addCanvas(key, c);
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,0.7)';     // feet have worn it
+        for (let k = 0; k < w * 2.2; k++) { const r = hash2(k, w); ctx.fillRect((r % (w * 2)) / 2, ((r >> 9) % (h * 2)) / 2, k % 3 ? 0.5 : 1, 0.5); }
+        ctx.globalCompositeOperation = 'source-over';
+        addArt(this.textures, key, c, 2);
       }
       this.add.image(Math.round(e.x * T), Math.round(e.y * T), key).setOrigin(0.5).setDepth(-9);
     }
@@ -315,19 +319,19 @@ export class CityScene extends Phaser.Scene {
     const hq = this.lots.find(l => l.kind === 'hq'); if (!hq) return;
     const key = 'map_sign';
     if (!this.textures.exists(key)) {
-      const w = 22, h = 28;
-      const [c, ctx] = makeCanvas(w, h);
-      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(4, 17, 2, 11); ctx.fillRect(16, 17, 2, 11); // legs
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, w, 19);
-      ctx.fillStyle = '#e9dcb8'; ctx.fillRect(1, 1, w - 2, 17);
-      ctx.fillStyle = '#c86b3c'; ctx.fillRect(1, 1, w - 2, 6);
-      drawText(ctx, 'MAP', 5, 1, '#f4f1e8');
-      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire, orange east for the Yard
-      ctx.fillStyle = '#8a8798'; ctx.fillRect(3, 12, 16, 1); ctx.fillRect(7, 8, 1, 9); ctx.fillRect(14, 8, 1, 9);
-      ctx.fillStyle = '#f2c14e'; ctx.fillRect(10, 13, 2, 2);
-      ctx.fillStyle = '#7fa8e8'; ctx.fillRect(6, 8, 3, 1);
-      ctx.fillStyle = '#f08a4b'; ctx.fillRect(19, 11, 1, 3);
-      this.textures.addCanvas(key, c);
+      const w = 22, h = 28, [c, ctx] = artCanvas(w, h); ctx.scale(2, 2);
+      const B = (col, x, y, bw, bh) => { ctx.fillStyle = col; ctx.fillRect(x, y, bw, bh); };
+      B('rgba(11,12,20,0.26)', 2, 26.5, 19, 1.5);
+      for (const x of [4, 15.5]) { B('#653c30', x, 17, 2.5, 10.5); B('#c0834f', x, 17, 1, 10.5); B('#3d2326', x + 2, 17, 0.5, 10.5); }   // posts
+      B('#0b0c14', 0, 0, w, 19); B('#935a3c', 0.5, 0.5, w - 1, 18); B('#e2ad74', 0.5, 0.5, w - 1, 0.5); B('#653c30', 0.5, 17.5, w - 1, 1);  // the frame
+      B('#c1653a', 1.5, 1.5, w - 3, 6); B('#e88e5a', 1.5, 1.5, w - 3, 0.5); B('#f3e6c4', 1.5, 7.5, w - 3, 9.5);
+      drawText(ctx, 'MAP', 5, 1, '#fff6e4');
+      B('#8fc06a', 2, 8, 4.5, 3); B('#8fc06a', 15, 13, 5, 3.5); B('#79b6dc', 2, 14, 4, 2.5); B('#a8d6ee', 2, 14, 4, 0.5);                        // lawns, the water
+      B('#fffaf0', 1.5, 11.5, 19, 1); B('#fffaf0', 7, 7.5, 1, 9.5); B('#fffaf0', 14, 7.5, 1, 9.5); B('#b9a37c', 1.5, 12.5, 19, 0.5);                // the streets
+      for (const [x, y, col] of [[8.5, 8.5, '#e8a05a'], [11, 8.5, '#c86b52'], [9, 13.5, '#7f97c8'], [16, 8.5, '#c86b52'], [18, 9, '#7f97c8']]) { B(col, x, y, 2, 2); B('#ffffff', x, y, 2, 0.5); }
+      B('#c43a34', 11, 13, 2, 2); B('#ff9a86', 11, 13, 1, 0.5); B('#7a1f22', 11.5, 15, 1, 1);                                                      // you are here
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let k = 0; k < 6; k++) ctx.fillRect(17 - k, 8 + k, 1.5, 0.5);
+      addArt(this.textures, key, c, 2);
     }
     const g = this.city.ground;
     const clear = (x, y) => {
@@ -528,17 +532,8 @@ export class CityScene extends Phaser.Scene {
   buildDistrictSigns() {
     for (const d of this.city.districts || []) {
       const label = d.name.toUpperCase();
-      const key = 'district_' + hashStr(label);
-      const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 14;
-      if (!this.textures.exists(key)) {
-        const [c, ctx] = makeCanvas(bw, H2);
-        ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
-        ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
-        ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
-        ctx.fillStyle = d.color; ctx.fillRect(1, bh - 3, bw - 2, 2);
-        drawText(ctx, label, 5, 3, '#f4f1e8');
-        this.textures.addCanvas(key, c);
-      }
+      const key = 'district_' + hashStr(label) + (currentSeason() === 'winter' ? '_w' : '');
+      signpost(this.textures, key, label, d.color, { snow: currentSeason() === 'winter' });
       const x = d.x * T + 8, y = d.y * T + 14;
       this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
       this.addStatic(x - 2, y - 4, 4, 4);

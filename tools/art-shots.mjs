@@ -13,6 +13,7 @@ const has = (k) => process.argv.includes(`--${k}`);
 export const SPOTS = {
   plaza: ['city', 38.5, 27.5], civic: ['city', 34, 13.5], finance: ['city', 12, 14], health: ['city', 57, 32], pond: ['city', 55, 22],
   square: ['city', 23, 33], insurance: ['city', 12, 49], legal: ['city', 60, 49], edge: ['city', 3, 33],
+  stop: ['city', 26, 30], northend: ['city', 37, 3], freight: ['park', 10, 35], point: ['park', 56, 39],
   green: ['park', 32, 22], boardwalk: ['park', 34, 41], parkpond: ['park', 14, 24], campus: ['park', 14, 12],
   spire: ['spire', 20.5, 18], yard: ['yard', 14, 14], docks: ['docks', 20.5, 14], works: ['works', 21, 14], stream: ['works', 7, 21],
 };
