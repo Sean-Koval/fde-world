@@ -33,7 +33,7 @@ async function one(label, step, save) {
   check((now.hist || []).length === pro.hist.length && now.tier >= pro.tier, `${label} ${step}: history and tier kept (${(now.hist || []).length} rounds, tier ${now.tier})`);
   if (was) for (const again of [false, true]) {
     if (again) { await page.reload({ waitUntil: 'load' }); await ready(); await sleep(700); }
-    const offered = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /^\s*Resume/i.test(b.textContent) && b.offsetParent); if (b) b.click(); return !!b; });
+    const offered = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /^\s*Resume/i.test(b.textContent) && b.offsetParent); const q = b && b.getBoundingClientRect(), seen = !!q && q.top >= 0 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth; if (b) b.click(); return seen; }); // offered means on screen, not only in the page
     const R = await page.waitForFunction(() => window.__round.R && window.__round.R.scr && window.__round.R, { timeout: 12000 }).then(h => h.jsonValue()).catch(() => null);
     const words = long(Object.fromEntries(Object.entries(was).filter(([k]) => k !== 'sid'))), kept = JSON.stringify(R || {});
     const lost = words.filter(w => !kept.includes(JSON.stringify(w).slice(1, -1)));

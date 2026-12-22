@@ -91,6 +91,7 @@ async function tour(browser, size) {
   await dock(0); await sleep(700);
   if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await click('#badSend'); await sleep(700); await dock(0); }
   await sleep(2500);
+  if (await ev(() => window.__round.R.scr === 'golive')) { await shot('golive'); await dock(0); await sleep(600); await shot('golive-week'); await ev(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip/.test(b.textContent))?.click()); await sleep(900); }
   if (await ev(() => window.__round.R.scr === 'selfgrade')) {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(`#round [data-d="${d}"][data-n="3"]`);
     await shot('selfgrade'); await dock(0);
