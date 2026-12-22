@@ -767,7 +767,7 @@ answer_key:
       step: 3
       single: 4
       agent: 1.5
-      assist: 2.5
+      assist: 2
     shape_note: Every document gets the same question, so one call per document in a batch does the reading, and
       a fixed workflow around it handles culling, review and the log. Either name is fine. An agent choosing its
       own steps gives you a method you can't describe to the court, and a person drafting beside a model can't get
