@@ -65,6 +65,7 @@ const steps = [
   ['cloud saves: merge rule, save API (Postgres too with TEST_DATABASE_URL), two computers through the bridge', 'node tests/server/cloudsave.test.mjs'],
   ['npm run setup: config folder, CLI and server checks, three modes, play / serve / admin with no flags', 'node tests/server/setup.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
+  ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
   ['round play-throughs', 'node tests/round/play.mjs'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
