@@ -1,31 +1,24 @@
-# room: reception with an old glass insulator collection; the inspection yard room (hard hats, a pole top on trestles, maps);
-# room: Tomas's desk by the yard door; the engineers' review room (3 desks, big monitors, blinds down); Priya's office;
-# room: Gail's corner office with a wall of slides; the data room and Ben's desk; the planners' corner; a project room
 looks:
   - id: arrivals
-    at: review_queue
-    kind: screen
-    title: The review queue
-    source: Big monitor in the engineers' review room
+    at: reports
+    kind: pile
+    title: Paper off this week's trucks
+    source: Steel table in the truck bay
     says: clue
     about: F1
     data:
-      cols: ["Arrived", "Code", "Inspector's note"]
-      rows:
-        - ["Mon", "Vegetation", "Branch near line, sunny side"]
-        - ["Mon", "Cosmetic", "Paint"]
-        - ["Mon", "!Cosmetic", "!Crack at bolt, arm moves in wind"]
-        - ["Tue", "Vegetation", "Hedge"]
-        - ["Tue", "Tag missing", "Tag missing"]
-        - ["Tue", "!Cosmetic", "!Guy slack, pole leans when truck passes"]
-      foot: "This week. Sorted by: arrived. Older: 9,400"
-    remark: Two of these aren't cosmetic. They're below a hedge.
-    note: In the review queue, findings coded cosmetic carry notes that describe a cracked bolt and a leaning pole, and the list is in order of arrival.
+      cards:
+        - { head: "Monday, code: Cosmetic", lines: ["Note: Paint", "One photo of paint"], stamp: "" }
+        - { head: "Monday, code: Cosmetic", lines: ["Note: Crack at bolt, arm moves in wind", "Photos not printed"], stamp: "" }
+        - { head: "Tuesday, code: Vegetation", lines: ["Note: Hedge", "Four photos of the hedge"], stamp: "" }
+        - { head: "Tuesday, code: Cosmetic", lines: ["Note: Guy slack, pole leans when truck passes", "Coffee ring"], stamp: "" }
+    remark: Two of these aren't cosmetic. One of them is under a hedge.
+    note: In the week's paper, findings coded cosmetic carry notes that describe a crack at a bolt and a leaning pole.
   - id: pole_top
-    at: trestle_pole
+    at: pole
     kind: notice
-    title: The top of a pole, on trestles
-    source: Middle of the inspection yard room
+    title: Two columns of stickers
+    source: The practice pole in the yard
     says: clue
     about: F2
     data:
@@ -34,29 +27,29 @@ looks:
     remark: Same pole. Same afternoon.
     note: Inspectors from the two contract firms put mostly different ratings on the same training pole.
   - id: bolt
-    at: priya_bolt
+    at: binder
     kind: notice
     title: A burnt bolt in a glass dish
-    source: Priya's desk
+    source: Top of the cabinet in the drawing office
     says: clue
     about: F3
     data: { head: "Exhibit 14 (returned)", text: "A bolt as long as a hand, blackened at one end. No label apart from the exhibit sticker. It has been polished lately." }
-    note: Priya keeps a burnt bolt from the fire hearing on her desk.
+    note: Priya keeps a burnt bolt from the fire hearing on the cabinet in the drawing office.
   - id: shrub_tally
-    at: door_tally
+    at: tally
     kind: board
-    title: Tally on the review room door
-    source: Whiteboard on the engineers' door
+    title: A tally on the drawing office wall
+    source: Whiteboard in the drawing office
     says: fact
     about: F5
     data:
-      lines: ["Findings that are trees  35%", "Trees we fixed  0", "Whose trees  Vegetation program, 2nd floor", "Been up to tell them  |||| ||", "Shrub of the month  the hedge on Quarry Rd"]
-    note: About 35% of findings are vegetation and belong to the vegetation program upstairs, but they still land in the engineers' queue.
+      lines: ["Findings that are trees  35%", "Trees we fixed  0", "Whose trees  Vegetation program, next building", "Been over to tell them  |||| ||", "Shrub of the month  the hedge on Quarry Rd"]
+    note: About 35% of findings are vegetation and belong to the vegetation program in the next building, but they still land in the engineers' queue.
   - id: photo_wall
-    at: bad_photos
+    at: notices
     kind: pile
-    title: "\"Pole of the week\""
-    source: Prints pinned beside Ben's desk
+    title: Prints with a paper crown
+    source: Corkboard in the muster hall, headed "Pole of the week"
     says: fact
     about: F4
     data:
@@ -66,10 +59,10 @@ looks:
         - { head: "A gray square", lines: ["Link expired after 90 days", "Vendor portal says sorry"], stamp: GONE }
     note: About 18% of photos are blurry, dark or of the wrong pole, because the tablet picks the nearest pole by GPS, and the vendor portal's links expire after 90 days.
   - id: audit_form
-    at: audit_binder
+    at: audit
     kind: binder
-    title: The commission's sampling form
-    source: Binder on Gail's side table
+    title: A binder on Gail's armchair
+    source: Armchair in Gail's office
     says: fact
     about: F6
     data:
@@ -79,19 +72,19 @@ looks:
         - { title: Gail's sticky note, text: "Ask Priya whose name goes here today." }
     note: The audit starts in 4 months, samples 500 fire-district findings, and asks for each one whether the priority follows the standard and which qualified person set it.
   - id: planner_note
-    at: planner_note
+    at: log
     kind: notice
-    title: A sticky note on a planner's monitor
-    source: Planners' corner
+    title: A sticky note on the plan table
+    source: Plan table in the muster hall
     says: clue
     about: T1
     data: { head: "READ THE TOP OF THE NOTE", text: "Then the middle. The bottom line is ALWAYS the same. It means nothing. Signed, everyone, since spring." }
-    note: Planners warn each other not to trust the last line of an inspector's note.
+    note: The planners warn each other not to trust the last line of an inspector's note.
   - id: in_and_out
-    at: slide_wall
+    at: hours
     kind: chart
     title: The slide beside the slide
-    source: Printouts taped to Gail's window
+    source: Printouts taped up in the project room
     says: counter
     about: M1
     against: { who: gail, id: M1 }
@@ -99,25 +92,26 @@ looks:
     remark: They match. Every month.
     note: Engineers clear about as many findings each month as arrive.
   - id: beside_wyn
-    at: wyn
+    at: staff2
     kind: shadow
     title: Look over Wyn's shoulder for twenty minutes
-    source: Beside Wyn Okonkwo in the review room
+    source: Beside Wyn Okonkwo in the drawing office
     says: color
     data:
       steps:
-        - { t: "10:02", do: "A finding opens. Four photos of a hedge.", say: "Hedge. I close it, and it goes to a form, and the form goes upstairs." }
+        - { t: "10:02", do: "A finding opens. Four photos of a hedge.", say: "Hedge. I close it, and it goes to a form, and the form goes to the tree people." }
         - { t: "10:05", do: "Another. A missing number plate on a pole.", say: "Fine. Next." }
-        - { t: "10:07", do: "Another. Wyn stops, sits up and zooms in on a bolt.", say: "How long have you been here?" }
+        - { t: "10:07", do: "Another. Wyn stops, bends closer and zooms in on a bolt.", say: "How long have you been here?" }
         - { t: "10:08", do: "Wyn checks the date it came in, says nothing and rings the yard.", say: "Can somebody go today? No. Today." }
         - { t: "10:21", do: "The next one opens. It's a hedge.", say: "You can't skip ahead. Well, you can. You just don't know what you'd be skipping to." }
     note: Wyn found a cracked bolt between two hedges and phoned it in as soon as the photo opened.
 staff:
-  - { id: wyn, name: Wyn Okonkwo, role: Review engineer, look: beside_wyn, lines: ["Sit if you like. Don't talk during the photos.", "Three of us. The baby's not mine, everyone asks.", "I'd like to see the bad ones first. I don't get to pick."] }
-  - { id: lupe, name: Lupe Arandia, role: Contract inspector, lines: ["If it's about to fall I don't write it up. I call it in and stand there.", "You try typing on a tablet with a goose looking at you.", "The app puts that last line in. I can't get it out."] }
-  - { id: colm, name: Colm Feeney, role: Work planner, lines: ["I close jobs. It's meant to be the good part of the day.", "Read the whole note. That's all I'll say."] }
-  - { id: bettina, name: Bettina Rask, role: Vegetation program coordinator, lines: ["We're upstairs. We've got crews. What the engineers find reaches us on a paper form, weeks later.", "I hear the engineers have a hedge of the month. I'd like to see it."] }
-  - { id: otis, name: Otis Penhale, role: Yard supervisor, lines: ["A crew can roll in twenty minutes. Somebody has to tell me where.", "Friday's looking blowy."] }
+  - { id: staff1, name: Rosalind Tackett, role: Front desk, lines: ["Sign in, please. If the wind gets up I need to know who's in the building.", "Hard hats are in the gear room. The gold one's Tomas's. Don't."] }
+  - { id: staff2, name: Wyn Okonkwo, role: Review engineer, look: beside_wyn, lines: ["Stand there if you like. Don't talk during the photos.", "Three of us. The baby's not mine, everyone asks.", "I'd like to see the bad ones first. I don't get to pick."] }
+  - { id: staff3, name: Otis Penhale, role: Yard supervisor, lines: ["A crew can roll in twenty minutes. Somebody has to tell me where.", "Friday's looking blowy."] }
+  - { id: staff4, name: Lupe Arandia, role: Contract inspector, lines: ["If it's about to fall I don't write it up. I call it in and stand there.", "You try typing on a tablet with a goose looking at you.", "The app puts that last line in. I can't get it out."] }
+  - { id: staff5, name: Bettina Rask, role: Vegetation program coordinator, lines: ["I'm from the next building. We've got crews. The engineers' form reaches us weeks later.", "I hear the engineers have a hedge of the month. I'd like to see it."] }
+  - { id: staff6, name: Colm Feeney, role: Work planner, lines: ["I close jobs. It's meant to be the good part of the day.", "Read the whole note. That's all I'll say."] }
 back:
   gail: Come in. Did you find something?
   tomas: Back already? Boots are dry, so you've not been up the hill.
