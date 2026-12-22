@@ -276,7 +276,7 @@ export const WORKS_LAYOUT = {
     drawRolls(z); drawTables(z);
     let spec; try { spec = A.people.lookFor('works-wren', 'Chief draftsperson', { seed: 53 }); } catch (e) { spec = null; }
     const key = ensurePerson(z, 'ppl_works_wren', spec || A.people.lookFor('wren', ''));
-    z.wren = { s: z.add.sprite(WREN.x, WREN.y, key, 0).setOrigin(0.5, 1).setDepth(WREN.y), key, line: 0, door: { x: WREN.x, y: WREN.y - 12 }, stand: { x: WREN.x, y: WREN.y + 12 } };
+    z.wren = { s: z.add.sprite(WREN.x, WREN.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(WREN.y), key, line: 0, door: { x: WREN.x, y: WREN.y - 12 }, stand: { x: WREN.x, y: WREN.y + 12 } };
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },

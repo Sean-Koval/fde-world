@@ -95,7 +95,7 @@ export class OfficeScene extends Phaser.Scene {
   addPerson(id, name, role, spec, x, y, facing = 'down', aliases = []) {
     let sp = spec; if (!sp) { try { sp = A.people.lookFor(id, role || ''); } catch (e) { sp = null; } }
     const key = ensurePerson(this, 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(sp || id)) % 9999), sp || A.people.lookFor(id, role || ''));
-    const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
+    const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(y);
     s.play(`${key}_idle_${facing}`);
     const person = { id, name, role, key, s, home: { x, y, facing }, dir: facing, inRoom: true };
     for (const a of [id, ...aliases]) if (a) this.people.set(slug(a), person);
@@ -121,7 +121,7 @@ export class OfficeScene extends Phaser.Scene {
     }
     // the player stands just inside the door
     const pk = ensurePlayer(this);
-    this.player = this.add.sprite(PLAYER_SPOT.x, PLAYER_SPOT.y, pk, 0).setOrigin(0.5, 1).setDepth(PLAYER_SPOT.y);
+    this.player = this.add.sprite(PLAYER_SPOT.x, PLAYER_SPOT.y, pk, 0).setOrigin(0.5, 1).setScale(.5).setDepth(PLAYER_SPOT.y);
     this.player.play(`${pk}_idle_up`);
     this.pkey = pk;
     this.people.set('player', { id: 'player', key: pk, s: this.player, home: { ...PLAYER_SPOT, facing: 'up' }, dir: 'up', inRoom: true });

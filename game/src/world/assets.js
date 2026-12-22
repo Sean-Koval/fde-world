@@ -6,6 +6,8 @@ import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
 import { worn as wornItems, wornKey } from '../core/cosmetics.js';
 import { dressSheet, wornSpec } from '../art/cosmetics.js';
 import { initSeasons } from './seasons.js';
+import { detailSheet, medalTier } from '../art/tailor.js';
+import { earnedIds } from '../core/career.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
 const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
@@ -39,7 +41,7 @@ export async function loadPeopleModule() {
         lookFor: mod.lookFor, drawSpritesheet: mod.drawSpritesheet,
         drawPortrait: mod.drawPortrait || placeholderPeople.drawPortrait,
         portraitURL: mod.portraitURL || placeholderPeople.portraitURL,
-        PLAYER_SPEC: mod.PLAYER_SPEC || placeholderPeople.PLAYER_SPEC,
+        PLAYER_SPEC: mod.PLAYER_SPEC || placeholderPeople.PLAYER_SPEC, poses: mod.POSES,
       };
       A.peopleIsPlaceholder = false;
     }
@@ -153,7 +155,8 @@ const DIRS = ['down', 'left', 'right', 'up'];
 export function ensurePlayer(scene) {
   if (A.people.placeholder || A.people.PLAYER_SPEC.placeholder) return ensurePerson(scene, 'ppl_player', A.people.PLAYER_SPEC);
   const { key, spec, dress } = playerLook();
-  return ensurePerson(scene, key, spec, dress);
+  const level = medalTier(earnedIds().length);
+  return ensurePerson(scene, level ? key + '_medal' + level : key, spec, dress, level);
 }
 // The player's texture key, body spec and how to dress it with what is worn (badge rewards). Also used by the
 // Wardrobe preview: playerSheet(w) draws the dressed 96x128 sheet without Phaser.
@@ -174,16 +177,17 @@ export function playerSheet(w) {
 // Idle: breathe in and out, blink now and then, glance aside once in a while ([column, ms] pairs, ~5 s loop).
 const IDLE_LOOP = [[0, 650], [1, 550], [0, 650], [1, 550], [2, 130], [0, 520], [1, 550], [0, 650], [1, 550], [3, 900], [0, 450], [1, 550]];
 const WALK_FPS = 16;   // 8 frames, two steps: about half a second a stride pair, as before
-export function ensurePerson(scene, key, spec, dress = null) {
+export function ensurePerson(scene, key, spec, dress = null, level = 0) {
   if (!scene.textures.exists(key)) {
     let canvas;
     try { canvas = A.people.drawSpritesheet(spec); } catch (e) { console.warn('[world] drawSpritesheet failed', e); canvas = placeholderPeople.drawSpritesheet(placeholderPeople.lookFor(key)); }
     if (dress) { try { canvas = dress(canvas); } catch (e) { console.warn('[world] dressing the player failed', e); } }
-    const tex = scene.textures.addCanvas(key, canvas);
+    const sheet = detailSheet(canvas, spec, A.people.poses, level, !!dress && !!wornItems().avatar);
+    const tex = scene.textures.addCanvas(key, sheet);
     // 12 columns (idle0..3, walk0..7) from people.js, 6 (idle0..1, walk0..3) from the placeholder art.
     // A sheet with a ride has taller frames (extra rows on top), so read the frame height from the canvas.
     const cols = Math.max(1, Math.round(canvas.width / 16)), fh = Math.round(canvas.height / 4);
-    for (let d = 0; d < 4; d++) for (let p = 0; p < cols; p++) tex.add(d * cols + p, 0, p * 16, d * fh, 16, fh);
+    for (let d = 0; d < 4; d++) for (let p = 0; p < cols; p++) tex.add(d * cols + p, 0, p * 32, d * fh * 2, 32, fh * 2);
     tex.customData.cols = cols;
   }
   const cols = scene.textures.get(key).customData.cols || 6;
@@ -204,8 +208,10 @@ export function ensurePerson(scene, key, spec, dress = null) {
 // The walking body sits on the feet: 10x6 at the bottom of the frame, whatever the frame's height.
 export function fitFeet(sprite) {
   if (!sprite.body) return sprite;
-  const fh = sprite.frame ? sprite.frame.height : 32;
-  sprite.body.setSize(10, 6).setOffset(3, fh - 7);
+  const fh = sprite.frame ? sprite.frame.height : 64;
+  sprite.setScale(.5);
+  sprite.body.setSize(20, 12).setOffset(6, fh - 14);
+  sprite.body.updateFromGameObject();
   return sprite;
 }
 export { DIRS };

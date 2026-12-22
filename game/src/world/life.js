@@ -20,7 +20,7 @@ export class Pedestrians {
       const key = ensurePerson(scene, 'ppl_ped' + i, spec || A.people.lookFor('ped' + i, ''));
       const t = this.tiles[(rnd() * this.tiles.length) | 0];
       const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
-      const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
+      const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5);
       s.play(`${key}_idle_down`);
       this.list.push({ s, key, path: null, goal: null, wait: rnd() * 2000, speed: 26 + rnd() * 14, dir: 'down', held: 0, blocked: 0, passing: 0, stall: 0, cx: x, cy: y });
     }

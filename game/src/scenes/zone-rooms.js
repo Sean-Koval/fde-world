@@ -107,7 +107,7 @@ function piece(z, key, w, h, draw, x, y, base = 10) {
 function person(z, id, title, seed, x, y, facing = 'down') {
   let spec; try { spec = A.people.lookFor(id, title, { seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${id.replace(/-/g, '_')}`, spec || A.people.lookFor(id, ''));
-  const s = z.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
+  const s = z.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(y);
   s.play(`${key}_idle_${facing}`);
   z.addStatic(x - 5, y - 5, 10, 5);
   return { s, key, line: 0 };

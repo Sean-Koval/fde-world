@@ -288,7 +288,7 @@ export const YARD_LAYOUT = {
     drawCrates(z);
     let spec; try { spec = A.people.lookFor('yard-dex', 'Integration engineer', { seed: 31 }); } catch (e) { spec = null; }
     const key = ensurePerson(z, 'ppl_yard_dex', spec || A.people.lookFor('dex', ''));
-    z.dex = { s: z.add.sprite(DEX.x, DEX.y, key, 0).setOrigin(0.5, 1).setDepth(DEX.y), key, line: 0, door: { x: DEX.x, y: DEX.y - 12 }, stand: { x: DEX.x, y: DEX.y + 12 } };
+    z.dex = { s: z.add.sprite(DEX.x, DEX.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(DEX.y), key, line: 0, door: { x: DEX.x, y: DEX.y - 12 }, stand: { x: DEX.x, y: DEX.y + 12 } };
     z.dex.s.play(`${key}_idle_down`);
     z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5);
   },

@@ -309,7 +309,7 @@ export const DOCKS_LAYOUT = {
     drawSmallProps(z);
     let spec; try { spec = A.people.lookFor('docks-marlo', 'Dock hand', { seed: 47 }); } catch (e) { spec = null; }
     const key = ensurePerson(z, 'ppl_docks_marlo', spec || A.people.lookFor('marlo', ''));
-    z.hand = { s: z.add.sprite(HAND.x, HAND.y, key, 0).setOrigin(0.5, 1).setDepth(HAND.y), key, line: 0, door: { x: HAND.x, y: HAND.y - 12 }, stand: { x: HAND.x, y: HAND.y + 12 } };
+    z.hand = { s: z.add.sprite(HAND.x, HAND.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(HAND.y), key, line: 0, door: { x: HAND.x, y: HAND.y - 12 }, stand: { x: HAND.x, y: HAND.y + 12 } };
     z.hand.s.play(`${key}_idle_right`);
     z.addStatic(HAND.x - 5, HAND.y - 5, 10, 5);
   },

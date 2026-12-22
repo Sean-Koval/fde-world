@@ -304,14 +304,14 @@ export class ZoneScene extends Phaser.Scene {
     let spec; try { spec = A.people.lookFor('spire-keeper', 'Tower keeper', { seed: 12 }); } catch (e) { spec = null; }
     const key = ensurePerson(this, 'ppl_spire_keeper', spec || A.people.lookFor('keeper', ''));
     const x = TOWER_BASE.x + 40, y = TOWER_BASE.y + 10;
-    this.keeper = { s: this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y), key, line: 0, door: { x, y: y - 12 }, stand: { x, y: y + 12 } };
+    this.keeper = { s: this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(y), key, line: 0, door: { x, y: y - 12 }, stand: { x, y: y + 12 } };
     this.keeper.s.play(`${key}_idle_left`);
     this.addStatic(x - 5, y - 5, 10, 5);
   }
   buildPlayer() {
     const key = ensurePlayer(this);
     const { x, y, facing } = typeof this.L.spawn === 'function' ? this.L.spawn(this, this.from) : this.L.spawn;
-    const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
+    const p = this.physics.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setScale(.5);
     fitFeet(p);
     p.setCollideWorldBounds(true);
     p.play(`${key}_idle_${facing}`);

@@ -288,7 +288,7 @@ function buildMaster(z, n) {
   const m = masterOf(n);
   let spec; try { spec = A.people.lookFor(m.id, m.title, { seed: m.seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${m.id}`, spec || A.people.lookFor(m.id, ''));
-  const s = z.add.sprite(MASTER_AT.x, MASTER_AT.y, key, 0).setOrigin(0.5, 1).setDepth(MASTER_AT.y);
+  const s = z.add.sprite(MASTER_AT.x, MASTER_AT.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(MASTER_AT.y);
   s.play(`${key}_idle_down`);
   z.master = { s, key, m, line: 0, door: SPOTS.master };
   z.add.image(CX, MASTER_AT.y + 14, lecternTexture(z, n)).setOrigin(0.5, 1).setDepth(MASTER_AT.y + 14);
@@ -389,7 +389,7 @@ function buildLife(z, n) {
   const r = life.resident;
   let spec; try { spec = A.people.lookFor(r.id, r.title, { seed: r.seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${r.id}`, spec || A.people.lookFor(r.id, ''));
-  const s = z.add.sprite(RESIDENT_AT.x, RESIDENT_AT.y, key, 0).setOrigin(0.5, 1).setDepth(RESIDENT_AT.y);
+  const s = z.add.sprite(RESIDENT_AT.x, RESIDENT_AT.y, key, 0).setOrigin(0.5, 1).setScale(.5).setDepth(RESIDENT_AT.y);
   s.play(`${key}_idle_left`);
   z.addStatic(RESIDENT_AT.x - 6, RESIDENT_AT.y - 6, 12, 6);
   z.resident = { s, key, r, line: 0 };
