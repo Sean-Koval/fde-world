@@ -68,6 +68,8 @@ async function play(page, view, kind) {
     if (s.at === 4 && !resumed) { // leaving and coming back lands on the same beat
       resumed = true; const before = await page.evaluate(() => { const C = window.__round; C.save(true); return JSON.stringify([C.R.live, document.querySelector('#glBeat .gl-say').textContent]); });
       await page.evaluate(() => { const C = window.__round; C.exitOffice(); C.resume(); }); await sleep(200);
+      // the closing and opening circles play once each; nobody can press through them, and they always end
+      await page.waitForFunction(() => window.__world.mode === 'office' && !document.querySelector('.iris.on') && !window.__world.hud.irisClosed, { timeout: 12000, polling: 100 }); await sleep(150);
       check(before === await page.evaluate(() => JSON.stringify([window.__round.R.live, document.querySelector('#glBeat .gl-say').textContent])), `${L}: a resumed round is on the same beat`);
     }
     await page.click('#round .rd-dock .btn'); await sleep(60); s = await state();
