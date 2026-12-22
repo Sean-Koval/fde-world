@@ -23,6 +23,7 @@ import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel, badWhat, isAccess } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
+import { bindBrief, bindLeads, bindFrame, bindPlan, bindDesign, bindReview, bindExec, designSwitch, updateDesign, previewDesign } from './engagement.js';
 import { goLiveOn } from '../core/golive.js';
 import { liveLine } from './golive.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
@@ -202,6 +203,7 @@ export function scrBrief(C) {
       : sc.quality === 'auto' ? 'Scripted answers match keywords. This company\'s keyword lists are generated, so Claude mode plays it better.' : 'Scripted answers match keywords from a tuned list.'}</span></div>
     ${pt ? `<div class="dlg take-back">${por(C, 'teammate', 'talk')}<div><div class="np">Sam Reyes<small>Your teammate</small></div><p class="say">${esc(samLine(pt))}</p></div></div>` : ''}
   </div></div>`;
+  bindBrief(C);
   C.dock([{ label: 'Start discovery', fn: () => { C.go('discovery'); sfx('paper'); } }, { label: 'Leave', ghost: true, fn: () => C.leaveAsk() }]);
 }
 
@@ -227,12 +229,12 @@ export function scrDiscovery(C) {
       <div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
       <p class="say" id="say">${esc(last ? last.a : c.greet)}</p>${kindTag}
-      ${last && sc.tier >= 3 && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
+      ${last && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
       ${news ? `<div class="news-bubble"><div class="tag">Then, news from ${esc(firstName(c.name))}</div><p class="say" id="sayNews">${esc(news.a)}</p>${disc[news.i] ? discTags(disc[news.i]) : ''}</div>` : ''}
     </div></div>
     ${R.budget > 0 ? `<div class="compose"><label class="sr" for="q">Your question to ${esc(firstName(c.name))}</label><textarea id="q" rows="2" placeholder="Ask ${esc(firstName(c.name))} one question" enterkeyhint="send">${esc(R.draft || '')}</textarea><button class="btn" id="ask">Ask</button></div><div id="qerr"></div>`
       : `<p class="err">That's all the time they have today.</p>`}
-    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${sc.tier >= 3 && l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
+    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
     </div>`;
   }
   const hint = hintPanel(sc, R);
@@ -244,6 +246,7 @@ export function scrDiscovery(C) {
   $$('.tq', C.main).forEach(el => el.onclick = () => { const q = $('#q', C.main); if (q) { q.value = el.dataset.q; R.draft = q.value; } });
   const q = $('#q', C.main);
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
+  bindLeads(C);
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
   const h = $('#hint', C.main); if (h) h.onclick = () => {
     if (!R.srv) { if (nextHint(sc, R, SET.hints)) { sfx('paper'); C.save(); C.render(); } return; }
@@ -352,6 +355,7 @@ export function scrFraming(C) {
     ${PF.map(f => fieldHTML(p, ...f)).join('')}<div id="perr"></div>${testingRow(C)}</div></div>`;
   const ok = () => !!((p.problem || '').trim() && (p.metric || '').trim());
   bindFields(C, p, () => C.dockEnable(0, ok()));
+  bindFrame(C);
   bindFill(C, k => Object.assign(p, JSON.parse(JSON.stringify(sc.samples[k === 'weak' ? 'problem_weak' : 'problem_strong']))));
   C.dock([{ label: 'Lock the problem card', off: !ok(), fn: () => lockProblem(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
@@ -374,7 +378,7 @@ async function lockProblem(C) {
 /* ======================= plan + curveball ======================= */
 const ST = ['Now', 'Blocked', 'Later'];
 function boardHTML(pl) {
-  return `<div class="board" aria-hidden="true">${ST.map(s => `<div class="col ${s.toLowerCase()}"><h3>${s}</h3>${pl.parts.map((p, k) => p.trim() && pl.st[k] === s ? `<div class="note">${esc(p.length > 70 ? p.slice(0, 68) + '...' : p)}</div>` : '').join('')}</div>`).join('')}</div>`;
+  return `<div class="board" aria-label="Release plan">${ST.map(s => `<div class="col ${s.toLowerCase()}" data-column="${s}"><h3>${s}</h3>${pl.parts.map((p, k) => p.trim() && pl.st[k] === s ? `<div class="note" draggable="true" data-note="${k}">${esc(p.length > 70 ? p.slice(0, 68) + '...' : p)}</div>` : '').join('')}</div>`).join('')}</div>`;
 }
 export function scrPlan(C) {
   const sc = C.sc, R = C.R, pl = R.plan;
@@ -395,6 +399,7 @@ export function scrPlan(C) {
   $$('[data-p]', C.main).forEach(el => el.oninput = () => { pl.parts[+el.dataset.p] = el.value; C.save(); upBoard(); maybeCurve(C); });
   $$('[data-s]', C.main).forEach(el => el.onclick = () => { const k = +el.dataset.s; pl.st[k] = el.dataset.v; sfx('click'); C.save(); $$(`[data-s="${k}"]`, C.main).forEach(b => { b.classList.toggle('on', b.dataset.v === pl.st[k]); b.setAttribute('aria-checked', b.dataset.v === pl.st[k]); }); upBoard(); });
   bindFields(C, pl);
+  bindPlan(C, upBoard);
   bindFill(C, k => { const s = sc.samples.plan; if (k === 'strong') { pl.parts = [...s.parts, '', '', '', '', ''].slice(0, 5); pl.st = [...s.st, 'Now', 'Now', 'Now', 'Now', 'Now'].slice(0, 5); pl.slice = s.slice; pl.exit = s.exit; } else { pl.parts = ['Build the full solution', 'Launch to everyone', '', '', '']; pl.st = ['Now', 'Now', 'Now', 'Now', 'Now']; pl.slice = 'Everything at once'; pl.exit = 'It works'; } });
   const fc = $('#fireC', C.main); if (fc) fc.onclick = () => fireCurve(C);
   const ec = $('#editCard', C.main); if (ec) ec.onclick = () => editCard(C);
@@ -503,28 +508,37 @@ function drawFlow(C) {
   });
 }
 export function scrDesign(C) {
-  const sc = C.sc, R = C.R, d = R.design;
+  const sc = C.sc, R = C.R, board = R.designRoute === 'board' && R.blueprint;
+  const d = board ? board.notes : R.design;
   const fresh = fireShifts(sc, R, 'design');
   if (fresh.length) { C.newNotes += fresh.length; sfx('alert'); C.toast(`${firstName(person(sc, fresh[0].holder).name)} stopped by with news`); C.speaker(fresh[0].holder, 'new_fact'); C.save(); }
   const news = shiftsFor(sc, R, ['decomposition', 'design']).map(x => memo(C, x)).join('');
   const c2 = sc.curveball2, c2p = R.curve2 ? person(sc, 'curve2') : null;
   C.main.innerHTML = `<div class="wrap">${calmReact(C, 'plan')}${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
     ${R.curve2 ? `<div class="memo"><div class="from">${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
+    ${designSwitch(R)}
     <label class="l" id="shapeL">Shape</label><div class="shapes" role="radiogroup" aria-labelledby="shapeL">${SHAPES.map(([s, sub]) => `<button type="button" role="radio" aria-checked="${d.shape === s}" class="${d.shape === s ? 'on' : ''}" data-shape="${esc(s)}"><b>${esc(s)}</b><span>${esc(sub)}</span></button>`).join('')}</div>
-    ${DF.map(f => fieldHTML(d, ...f) + (f[0] === 'flow' ? '<div id="fmap"></div>' : '')).join('')}
+    ${board ? '<section id="bp" aria-label="Blueprint"></section>' : ''}
+    ${DF.map(f => board && f[0] === 'flow' ? fieldHTML(d, 'flow', 'Explain your route', 'What does each step do for this client?', 3)
+      : fieldHTML(d, ...f) + (f[0] === 'flow' ? '<div id="fmap"></div>' : '')).join('')}
     <div class="price">Price sheet for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per million tokens. Cached input reads 10% of the input price; batch is 50% off.</div>
-    <div id="perr"></div>${testingRow(C)}
+    <div id="perr"></div>${board ? '' : testingRow(C)}
     ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
-  const ok = () => !!(d.shape && (d.flow || '').trim());
-  bindFields(C, d, () => { C.dockEnable(0, ok()); drawFlow(C); maybeCurve2(C); });
-  drawFlow(C);
+  const ok = () => !!(R.design.shape && (R.design.flow || '').trim());
+  const update = () => {
+    if (board) updateDesign(C); else drawFlow(C);
+    C.dockEnable(0, ok()); C.save(); maybeCurve2(C);
+  };
+  bindFields(C, d, update);
+  bindDesign(C, update);
+  if (board) updateDesign(C); else drawFlow(C);
   const f2 = $('#fireC2', C.main); if (f2) f2.onclick = () => fireCurve2(C);
   queueNews(C, shiftsFor(sc, R, ['decomposition', 'design']));
   if (R.curve2 === 1) queueCurve2(C);
   if (designParts(R) >= 2) setTimeout(() => maybeCurve2(C), 0);
-  $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); C.dockEnable(0, ok()); });
+  $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); update(); });
   bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = shapeOf(s.shape); });
-  C.dock([{ label: 'Lock and show Sam', off: !ok(), fn: () => lockDesign(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
+  C.dock([{ label: board ? 'Preview blueprint' : 'Lock and show Sam', off: !ok(), fn: () => board ? previewDesign(C, () => lockDesign(C)) : lockDesign(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
 export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) && designParts(C.R) >= 2) fireCurve2(C); }
 export function fireCurve2(C) {
@@ -587,6 +601,7 @@ export function scrReview(C) {
     <p class="say" id="say0"></p></div></div></div>
     ${R.probes.map((p, k) => `<div class="frame" style="margin-top:10px"><div class="tag">Sam asks</div><p class="say" id="pq${k}" style="min-height:0">${esc(p)}</p><label class="sr" for="pa${k}">Your answer</label><textarea id="pa${k}" data-a="${k}" rows="3" placeholder="Your answer"${ro}>${esc(R.probeAns[k] || '')}</textarea>${said ? reply(said.lines[k], k) : ''}</div>`).join('')}
     ${jc ? `<div class="frame" style="margin-top:10px"><div class="tag">Sam's judge check</div>${judgeTable(jc)}<p class="say" style="min-height:0">${esc(C.sc.answer_key ? judgeQuestion(C.sc, R) : (R.judgeQ || 'Can this judge gate the release?'))}</p><label class="sr" for="jca">Your call on the judge</label><textarea id="jca" rows="3" placeholder="Can it gate the release? What backs it up?"${ro}>${esc(R.judgeCall || '')}</textarea>${said ? reply(said.judge, R.probes.length) : ''}${SET.testing && !said && C.sc.answer_key ? '<div class="testing row"><button class="btn ghost sm" data-jfill="weak">Fill weak</button><button class="btn ghost sm" data-jfill="strong">Fill strong</button></div>' : ''}</div>` : ''}</div>`;
+  if (!said) bindReview(C);
   const intro = jc ? 'Before you walk this into the room, two questions and one judge check. Answer like you would to the customer.' : 'Before you walk this into the room, two questions. Answer like you would to the customer.';
   const s0 = $('#say0', C.main);
   if (said) s0.textContent = said.overall.line;
@@ -647,6 +662,7 @@ export function scrExec(C) {
     $('#pv', C.main).style.display = j.length ? '' : 'none';
     C.dockEnable(0, n > 0 && n <= 120);
   };
+  bindExec(C);
   $('#xa', C.main).oninput = e => { R.exec = e.target.value; C.save(); up(); };
   const s = C.sc.samples && $('#smS', C.main); if (s) s.onclick = () => { R.exec = sc.samples.exec; C.render(); };
   const w = $('#smW', C.main); if (w) w.onclick = () => { R.exec = 'We deploy an agentic LLM pipeline with RAG and evals over your API endpoints to automate everything.'; C.render(); };
