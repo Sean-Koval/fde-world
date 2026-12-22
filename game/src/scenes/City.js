@@ -13,6 +13,7 @@ import { Occluders, groundBase } from '../world/occlude.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { addArt, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
@@ -830,25 +831,15 @@ export class CityScene extends Phaser.Scene {
   }
   animatePlayer(vx, vy, tx, ty, dt, run) {
     const p = this.player, spd = Math.hypot(vx, vy);
+    // Eight directions, turning, walking and running come from world/people.js; facing stays one of the plain four.
+    this.facing = dir4(stepPerson(p, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
     if (spd > 10) {
-      let dir = this.facing;
-      const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver;
-      else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
       this.stepDist += spd * dt;
-      if (this.stepDist > (run ? 20 : 15)) {
+      if (this.stepDist > (run ? 24 : 18)) {
         this.stepDist = 0;
         sfx('step', { vol: run ? 0.11 : 0.08 });
         if (!world.reducedMotion) this.dust.emitParticleAt(p.x + (Math.random() * 4 - 2), p.y - 1, run ? 3 : 1);
       }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
     }
   }
   // ------------------------------------------------------------------ tap to move

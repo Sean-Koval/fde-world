@@ -4,21 +4,26 @@
 import { store } from './storage.js';
 
 export const PARTS = {
-  skin: [0, 1, 2, 3, 4, 5],
-  hair: ['crop', 'sidepart', 'bob', 'long', 'curly', 'bun', 'ponytail', 'buzz', 'afro', 'wavy', 'braids', 'bald'],
-  hairColor: ['black', 'darkbrown', 'brown', 'auburn', 'blonde', 'grey', 'white', 'plum'],
-  outfit: ['blazer', 'suit', 'sweater', 'cardigan', 'buttondown', 'hoodie', 'vest', 'dress', 'coat', 'scrubs'],
+  skin: [0, 1, 2, 3, 4, 5, 6, 7],
+  hair: ['crop', 'sidepart', 'bob', 'long', 'curly', 'bun', 'ponytail', 'buzz', 'afro', 'wavy', 'braids', 'bald',
+    'slick', 'quiff', 'spiky', 'pixie', 'shag', 'curlylong', 'afropuff', 'twists', 'locs', 'braidbun', 'lowbun', 'highpony', 'halfup'],
+  hairColor: ['black', 'darkbrown', 'brown', 'auburn', 'blonde', 'grey', 'white', 'plum', 'sand', 'copper', 'salt', 'navy', 'teal', 'rose'],
+  outfit: ['blazer', 'suit', 'sweater', 'cardigan', 'buttondown', 'hoodie', 'vest', 'dress', 'coat', 'scrubs',
+    'turtleneck', 'tee', 'polo', 'blouse', 'overshirt', 'parka'],
   top: ['teal', 'navy', 'charcoal', 'grey', 'black', 'brown', 'camel', 'burgundy', 'red', 'coral', 'orange', 'mustard', 'forest',
-    'green', 'sage', 'mint', 'sky', 'royal', 'plum', 'pink', 'cream', 'white'],
+    'green', 'sage', 'mint', 'sky', 'royal', 'plum', 'pink', 'cream', 'white', 'khaki', 'lilac', 'rust', 'olive', 'slateblue'],
   bottom: ['denim', 'charcoal', 'navy', 'khaki', 'grey', 'black', 'brown', 'camel', 'forest', 'burgundy', 'plum'],
-  shoes: ['orange', 'dark', 'brown', 'white', 'red'],
+  shoes: ['orange', 'dark', 'brown', 'white', 'red', 'tan', 'teal', 'navy'],
+  build: ['mid', 'slim', 'broad', 'soft', 'heavy'],
+  face: ['oval', 'round', 'square', 'long', 'heart', 'strong'],
+  frames: ['dark', 'tortoise', 'gold', 'red', 'blue', 'silver', 'round', 'half', 'clear'],
 };
-export const ACCS = ['glasses', 'lanyard', 'earrings', 'beard', 'headscarf'];
-export const PART_LABELS = { skin: 'Skin tone', hair: 'Hair', hairColor: 'Hair colour', outfit: 'Outfit', top: 'Top colour', bottom: 'Trousers', shoes: 'Shoes' };
-export const ACC_LABELS = { glasses: 'Glasses', lanyard: 'Lanyard', earrings: 'Earrings', beard: 'Beard', headscarf: 'Headscarf' };
+export const ACCS = ['glasses', 'lanyard', 'earrings', 'beard', 'headscarf', 'turban'];
+export const PART_LABELS = { skin: 'Skin tone', hair: 'Hair', hairColor: 'Hair colour', outfit: 'Outfit', top: 'Top colour', bottom: 'Trousers', shoes: 'Shoes', build: 'Build', face: 'Face', frames: 'Glasses' };
+export const ACC_LABELS = { glasses: 'Glasses', lanyard: 'Lanyard', earrings: 'Earrings', beard: 'Beard', headscarf: 'Headscarf', turban: 'Turban' };
 
 // The player's default look (same as PLAYER_SPEC in people.js).
-export const DEFAULT_LOOK = Object.freeze({ skin: 2, hair: 'sidepart', hairColor: 'darkbrown', outfit: 'blazer', top: 'teal', bottom: 'denim', shoes: 'orange', acc: ['lanyard'] });
+export const DEFAULT_LOOK = Object.freeze({ skin: 2, hair: 'sidepart', hairColor: 'darkbrown', outfit: 'blazer', top: 'teal', bottom: 'denim', shoes: 'orange', build: 'mid', face: 'oval', frames: 'dark', acc: ['lanyard'] });
 
 const clean1 = (k, v, d) => (PARTS[k].includes(v) ? v : d);
 export function cleanLook(l) {
@@ -26,7 +31,7 @@ export function cleanLook(l) {
   const out = {};
   for (const k of Object.keys(PARTS)) out[k] = clean1(k, k === 'skin' ? Number(o[k]) : o[k], DEFAULT_LOOK[k]);
   out.acc = Array.isArray(o.acc) ? [...new Set(o.acc.filter(a => ACCS.includes(a)))] : DEFAULT_LOOK.acc.slice();
-  if (out.acc.includes('beard') && out.acc.includes('headscarf')) out.acc = out.acc.filter(a => a !== 'headscarf');
+  if (out.acc.includes('headscarf') && (out.acc.includes('beard') || out.acc.includes('turban'))) out.acc = out.acc.filter(a => a !== 'headscarf');
   return out;
 }
 // A chosen name: 1-24 visible characters, no control characters, inner spaces collapsed.
@@ -63,7 +68,7 @@ export function clearProfile() { PROFILE.p = null; store.del('profile'); notify(
 // The paper-doll spec for a look, on top of the base PLAYER_SPEC.
 export function specOf(base, look) {
   const l = cleanLook(look);
-  return Object.assign({}, base || {}, l, { id: 'player', player: true, exec: false, tie: l.outfit === 'suit' || l.outfit === 'vest',
+  return Object.assign({}, base || {}, l, { id: 'player', player: true, exec: false, glasses: l.frames, tie: l.outfit === 'suit' || l.outfit === 'vest',
     inner: l.outfit === 'coat' ? 'sky' : (base && base.inner) || 'white', accent: (base && base.accent) || 'orange' });
 }
 export const playerSpec = base => (PROFILE.p ? specOf(base, PROFILE.p.look) : base);
