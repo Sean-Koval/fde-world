@@ -39,17 +39,23 @@ function buildHill(z) {
   const season = currentSeason(), key = `spire_hill_${season}`, bank = `spire_banks_${season}`;
   if (!z.textures.exists(key)) {
     useTextures(z.textures);
-    for (const s of ['spring', 'summer', 'fall', 'winter']) for (const k of [`spire_hill_${s}`, `spire_banks_${s}`]) if (z.textures.exists(k)) z.textures.remove(k);  // one season at a time
+    for (const s of ['spring', 'summer', 'fall', 'winter']) for (const k of [`spire_hill_${s}`, `spire_banks_${s}`, `spire_above_${s}`, `spire_below_${s}`]) if (z.textures.exists(k)) z.textures.remove(k);  // one season at a time
     const a = paintHill(t, season, M);
     addArt(z.textures, key, a.ground, D); addArt(z.textures, bank, a.banks, D); z.textures.get(bank).customData.x = a.bankX;
   }
   img(z, key, 0, 0, 0, 0).setDepth(-9.6);
+  // past the map's edges the stream runs on with the same banks: the painted ground again, turned over, only as wide as the water
+  const X = 3.5 * T, W = 5.5 * T, H = t.H * T, strip = (id, r0, rows) => tex(z, `spire_${id}_${season}`, W * D, rows * T * D, b => {
+    const src = z.textures.get(key), big = src.customData.big || src.getSourceImage(); b.ctx.translate(0, rows * T * D); b.ctx.scale(1, -1); b.ctx.drawImage(big, X * D, r0 * T * D, W * D, rows * T * D, 0, 0, W * D, rows * T * D);
+  });
+  img(z, strip('above', 0, 9), X, -9 * T, 0, 0).setDepth(-9.6);
+  for (let j = 0; j < 4; j++) img(z, strip('below', t.H - 2, 2), X, H + j * 2 * T, 0, 0).setDepth(-9.6).setFlipY(j % 2 === 1);
   img(z, bank, z.textures.get(bank).customData.x, 0, 0, 0).setDepth(-9.35);
   for (const r of terrainColliders(t)) z.addStatic(r.x, r.y, r.w, r.h).terrain = true;
   z.terrain = t;
   const pool = []; for (let y = 22; y < 27; y++) for (let x = 0; x < t.W; x++) if (t.kind[y][x] === 'water') pool.push([x, y]);
   const run = (y0, y1, speed, x0 = M.STREAM.x0, x1 = M.STREAM.x1) => ({ x0, x1, y0, y1, dir: 's', speed });
-  z.waterfx = waterFx(z, { flows: [run(0, 10, 34), run(13, 16, 30), run(18, 20, 30), run(27, 27, 20, 6, 7)], falls: [], ponds: [{ tiles: pool, lilies: 6, fish: true }], rows: t.H, skirt: SKIRT.rows });
+  z.waterfx = waterFx(z, { flows: [run(0, 10, 34), run(13, 16, 30), run(18, 20, 30), run(27, 27, 20, 6, 7)], falls: [], ponds: season === 'winter' ? [] : [{ tiles: pool, lilies: 6, fish: true }], rows: t.H, skirt: SKIRT.rows });
 }
 
 // Water coming down the crags: a braided sheet, foam where it lands, mist that drifts off.

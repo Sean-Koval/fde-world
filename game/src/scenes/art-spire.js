@@ -155,7 +155,12 @@ export function paintHill(t, season, m) {
       }
       if (w) {
         const calm = ty < 21 && !(kd(tx, ty) === 'bridge') ? 1 : 0, v = waterAt(x + calm * Math.sin(y / 41) * 4, y) + (nn - 0.5) * 0.34 + calm * (noise(x / 17 + 8, y / 15) - 0.5) * 0.34;
-        if (v > 0.5) { const q = v + (noise(x / 9, y / 3) - 0.5) * 0.12; put(i, v < 0.55 ? mix(WC.shallow, [40, 70, 100], 0.4) : q < 0.68 ? WC.shallow : q < 0.9 ? WC.mid : WC.deep); if (q > 0.7 && noise(x / 8, y / 1.6) > 0.86) put(i, WC.glint); waterMask[y * W + x] = 1; }
+        if (v > 0.5) { const q = v + (noise(x / 9, y / 3) - 0.5) * 0.12; put(i, v < 0.55 ? mix(WC.shallow, [40, 70, 100], 0.4) : q < 0.68 ? WC.shallow : q < 0.9 ? WC.mid : WC.deep); if (q > 0.7 && noise(x / 8, y / 1.6) > 0.86) put(i, WC.glint); waterMask[y * W + x] = 1;
+          if (winter && y >= 22 * S && y < 26 * S + noise(x / 11, 4) * 30) {                                              // the pool freezes over: clouded ice, cracks, snow blown in from the banks
+            const c1 = noise(x / 30 + 3, y / 18), crack = Math.abs(noise(x / 26 + 9, y / 14 + 5) - 0.5) < 0.012 || Math.abs(noise(x / 17, y / 30 + 8) - 0.52) < 0.009;
+            put(i, v < 0.6 ? [238, 243, 250] : crack ? [246, 250, 255] : c1 > 0.6 ? [198, 220, 238] : c1 > 0.42 ? [176, 206, 230] : [156, 190, 220]);
+            if (!crack && noise(x / 12, y / 2) > 0.86) put(i, [222, 236, 248]);
+          } }
         else if (v > 0.465) put(i, WC.rim);
         else if (v > 0.38) put(i, hash2(x >> 1, y >> 1) % 5 === 0 ? mix(WC.sand, [90, 80, 74], 0.4) : mix(WC.sand, [120, 100, 80], n2 * 0.3));
         else if (v > 0.33 && (x + y) & 1) put(i, WC.sand);

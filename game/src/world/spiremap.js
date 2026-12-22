@@ -108,6 +108,7 @@ export const MARKERS = [{ wing: 1, tx: 17, ty: 23 }, { wing: 2, tx: 11, ty: 18 }
 export const SOLID = {
   sp_marker: [12, 6], sp_lantern: [6, 5], sp_banner: [6, 5], sp_rock: [18, 8], sp_log: [22, 6], sp_library: [12, 6],
   sp_sundial: [12, 7], sp_scope: [6, 5], sp_barrow: [16, 6], sp_armillary: [14, 7], sp_cairn: [10, 6],
+  sp_bench_e: [12, 20], sp_bench_w: [12, 20],
 };
 export function spireSolids() {                           // px boxes of everything built, people included
   const pier = tx => ({ x: tx * T + 1, y: ARCH.y * T + 6, w: 14, h: 9 });
@@ -127,18 +128,18 @@ export function spireProps() {
   const out = [], taken = new Set();
   const add = (name, tx, ty, extra) => { out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15, ...extra }); taken.add(`${tx},${ty}`); };
   // the meadow: the sign, the first lantern, a bench by the pool, a fallen log in the flowers
-  add('signpost', 23, 26); add('sp_lantern', 16, 25); add('bench_w', 12, 25); add('sp_log', 26, 26); add('tree_round', 33, 25);
+  add('signpost', 23, 26); add('sp_lantern', 16, 25); add('sp_bench_w', 12, 25); add('sp_log', 26, 26); add('tree_round', 33, 25);
   add('sp_rock', 35, 24); add('tree_pine', 29, 26); add('sp_lantern', 31, 26);
   // the lower walk: over the footbridge, a nook with a shelf of books; the nook under the lookout
-  add('sp_library', 3, 18); add('bench_e', 3, 20); add('sp_lantern', 8, 18); add('sp_lantern', 18, 21); add('tree_round', 13, 21); add('bush', 16, 21);
+  add('sp_library', 3, 18); add('sp_bench_e', 3, 20); add('sp_lantern', 8, 18); add('sp_lantern', 18, 21); add('tree_round', 13, 21); add('bush', 16, 21);
   add('sp_lantern', 23, 21); add('bush', 18, 18); add('sp_library', 35, 20); add('bench_n', 31, 20); add('sp_lantern', 29, 20);
   // the terrace: a bench by the upper fall, the way east, the lookout's bench and telescope
-  add('bench_w', 9, 14); add('tree_round', 11, 13); add('sp_lantern', 9, 16); add('sp_lantern', 23, 16);
+  add('sp_bench_w', 9, 14); add('tree_round', 11, 13); add('sp_lantern', 9, 16); add('sp_lantern', 23, 16);
   add('bench', 31, 15); add('sp_scope', 33, 17); add('sp_lantern', 37, 14);
   // the observatory garden: a sundial and a ringed globe in the beds, the gardener's barrow
   add('sp_sundial', 30, 9); add('sp_armillary', 35, 13); add('sp_barrow', 37, 12); add('bush', 29, 12); add('tree_round', 37, 10);
   // the summit: banners at the head of the stairs, a bench to look up from, wind-bent pines
-  add('sp_banner', 16, 12); add('sp_banner', 24, 12); add('bench_e', 12, 8); add('tree_pine', 10, 6); add('tree_pine', 14, 4); add('tree_pine', 25, 4); add('tree_round', 10, 10); add('sp_rock', 26, 6); add('sp_cairn', 26, 8);
+  add('sp_banner', 16, 12); add('sp_banner', 24, 12); add('sp_bench_e', 12, 8); add('tree_pine', 10, 6); add('tree_pine', 14, 4); add('tree_pine', 25, 4); add('tree_round', 10, 10); add('sp_rock', 26, 6); add('sp_cairn', 26, 8);
   for (const m of MARKERS) add('sp_marker', m.tx, m.ty, { wing: m.wing });
   // the woods: a tree on every other woods tile, clear of everything else
   const t = SPIRE_TERRAIN;
