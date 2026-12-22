@@ -1,0 +1,5 @@
+{
+ "must": {
+  "resolve the conflict with a sample": "(conflict|disagree|two (numbers|estimates)|both (numbers|estimates)|reconcil|which number)[^.]{0,80}sampl|sampl[^.]{0,80}(conflict|disagree|settle|resolve|check (which|the)|both)|(pull|read|label)[^.]{0,20}(a )?(random )?sample of[^.]{0,20}(emails?|messages?)|(70 ?%|seventy)[^.]{0,80}(logged|work (items?|report|system)|not (of )?(all )?(the )?(messages|emails))|(logged|work) (items?|report)[^.]{0,80}(messages|emails)"
+ }
+}

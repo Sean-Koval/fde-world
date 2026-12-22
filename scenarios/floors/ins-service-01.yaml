@@ -1,0 +1,117 @@
+# room: reception with tall chairs that are easy to get out of; the post room (pigeonholes, a sorting table); the service
+# room: floor (desks, phones, a call board); Frank's desk at the end of the floor; the fraud corner behind a half wall;
+# room: Ellen's small office with a kettle; Rachel's office; a project room with a whiteboard
+looks:
+  - id: call_board
+    at: call_board
+    kind: board
+    title: Today's call board
+    source: Call board on the service floor
+    says: fact
+    about: F4
+    data:
+      lines: ["Calls about an email we haven't answered  30%", "Average wait for an email  5 business days", "Longest hold today  41 min", "Birthdays  Moses, on Thursday", "Kind words  |||| ||"]
+    note: The service floor's own board says 30% of calls chase an unanswered email, and an email waits 5 business days on average.
+  - id: sorting_table
+    at: sorting_table
+    kind: pile
+    title: Letters on the sorting table
+    source: Four messages from this morning's pile, in the post room
+    says: fact
+    about: F5
+    data:
+      cards:
+        - { head: "From the policyholder", lines: ["Blue ink, very neat. She'd like to know if you got her form, and hopes you're keeping well."], stamp: "?" }
+        - { head: "From a daughter", lines: ["Power of attorney attached, all nine pages, one upside down."], stamp: "CHECK" }
+        - { head: "From a law office", lines: ["Writes on behalf of the estate. Wants everything, by Friday."], stamp: "CHECK" }
+        - { head: "From a nephew", lines: ["Says he handles her affairs now. Nothing attached."], stamp: "WHO?" }
+    remark: Four messages, and only one of them is from the customer.
+    note: Messages come from policyholders, family with power of attorney, attorneys and people who only say they may act, so someone has to check who's writing.
+  - id: work_report
+    at: rachel_table
+    kind: notice
+    title: Monthly work report, page 1
+    source: Printed report on Rachel's side table
+    says: clue
+    about: F2a
+    data: { head: "Items opened this month", text: "Address changes, withdrawals and beneficiary changes make up most of the total. (At the foot of the page, small: this report counts items opened in the work system. Messages answered without opening an item are not included.)" }
+    remark: The footnote is smaller than everything else on the page.
+    note: The monthly work report counts items opened in the work system, and says that messages answered without an item aren't in it.
+  - id: string_wall
+    at: fraud_wall
+    kind: board
+    title: Cards pinned in rows
+    source: Wall in the fraud corner
+    says: clue
+    about: F1
+    data:
+      lines: ["Mr. A  new address, then new beneficiary", "Mrs. I  new address, then withdrawal", "Mrs. D  new address, then ... (caught)", "The B. brothers  new address, then withdrawal", "Mr. K  new address. Still watching"]
+    remark: The left column is the same all the way down.
+    note: Every case pinned on the fraud wall begins with a new address.
+  - id: change_log
+    at: admin_screen
+    kind: screen
+    title: Policy system, changes today
+    source: Screen in the fraud corner
+    says: clue
+    about: T1
+    data:
+      cols: [Time, Change, Made by]
+      rows:
+        - ["9:12", Address, svc_main]
+        - ["9:14", Payment sent, svc_main]
+        - ["9:14", Beneficiary, svc_main]
+        - ["9:31", Address, svc_main]
+        - ["9:40", "! Payment sent", "! svc_main"]
+      foot: "Filter by person: not available"
+    remark: Whoever svc_main is, they've had a busy morning.
+    note: The policy system's log shows addresses, beneficiaries and payments all changed by the same service account.
+  - id: northgate_slide
+    at: rachel_desk
+    kind: notice
+    title: A printed conference slide
+    source: Northgate Life slide on Rachel's desk
+    says: counter
+    about: F2a
+    against: { who: rachel, id: R1 }
+    data: { head: "Our assistant handles 7 in 10 contacts!", text: "Footnote: contacts include password resets, office hours and requests for the fax number. Requests that change a policy are passed to an agent." }
+    note: Northgate's figure counts things like office hours and fax numbers, and it passes every request that changes a policy to a person.
+  - id: morning_post
+    at: nadia
+    kind: shadow
+    title: Open the post with Nadia
+    source: Beside Nadia Haddad in the post room
+    says: color
+    data:
+      steps:
+        - { t: "8:40", do: "Nadia opens a message. The customer sent a form last week.", say: "She wants to know if we got it. We did, it's in that tray. She doesn't know about the tray." }
+        - { t: "8:43", do: "She looks up the policy, finds the form, writes two lines back.", say: "Three minutes. It waited four days for me to have three minutes." }
+        - { t: "8:46", do: "The next one is the same question from somebody else.", say: "I could do these in my sleep. I have, I think." }
+        - { t: "8:55", do: "A new mailing address, for a policy that hasn't changed in thirty years.", say: "Huh. Thirty years on Alder Street, and now it's a mailbox in another state." }
+        - { t: "8:56", do: "She puts it in a separate tray and walks it over to Hui by hand.", say: "I just don't like it. That's not a rule, it's only me." }
+    remark: The tray system works as long as Nadia is in.
+    note: Nadia answered two "did you get my form" messages in minutes, and walked one odd address change over to the fraud team because it felt wrong.
+  - id: poems
+    at: frank_board
+    kind: notice
+    title: A poem, pinned up
+    source: Pinboard by Frank's desk
+    says: color
+    data: { head: "To whoever opens these", text: "I wrote to you in early spring / to ask about a simple thing. / The leaves are down, the frost is here. / I'll write again to you next year." }
+staff:
+  - { id: nadia, name: Nadia Haddad, role: "Post room, 31 years", look: morning_post, lines: ["Sit there, and don't touch the left tray.", "They all think the machine opened it. It was me.", "Frank still reads the hard ones. Ask, and you'll hear that somebody else does."] }
+  - { id: moses, name: Moses Tembo, role: Service agent, lines: ["That was my third 'did you get it' this morning. It isn't ten yet.", "I like the ones who want a chat. The board doesn't like how long I take."] }
+  - { id: bridget, name: Bridget Lam, role: Service agent, lines: ["If I answer it without opening an item, it's like it never happened.", "So on paper I had a very quiet Tuesday."] }
+  - { id: dev, name: Dev Malhotra, role: Fraud analyst, lines: ["Hui's on the phone to a family. Give it ten minutes.", "I used to like it when an old lady moved to Florida."] }
+  - { id: carol, name: Carol Finch, role: Reception, lines: ["Rachel's floor is up, Frank's is down. Most visitors only do up.", "We've got chairs with arms. You'd be surprised how much that matters."] }
+back:
+  rachel: Good. Tell me you've found me a number.
+  frank: You came back down. Mind the pile.
+  hui: I have six minutes before a call. What do you need?
+  ellen: The kettle's just boiled. What have you decided not to do?
+overheard:
+  - "No, Mr. Ferraro, I can see it. It's right here. Yes. Yes, both pages."
+  - "She's sent cookies again."
+  - "Is a nephew family or a third party?"
+  - "He says the poem was also a complaint."
+  - "New address. Who's moving at ninety-one?"

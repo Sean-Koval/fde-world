@@ -41,6 +41,7 @@ public:
   public_numbers:
   - 600,000 policyholders, many over 70
   - 45,000 service emails and web messages a month
+  - 70% automation promised to the board
   question_budget: 8
   time_box_minutes: 60
 hidden:
@@ -48,48 +49,83 @@ hidden:
   - id: rachel
     name: Rachel Stein
     role: COO
-    persona: Committed to the 70% number in front of the board.
+    persona: Stood up in front of the board with a number and has to live with it. Quick, likeable, and more exposed
+      than she lets on.
     goals:
     - hit 70%
     - lower service cost
-    speaking_style: Don't ask me for targets - 70% is the number the board heard.
+    speaking_style: Fast and boardroom-tidy. Turns down any request for a target, and gets more candid the more
+      specific you are.
     holds:
     - F2a
     refuses_numbers: true
-    if_pitched: Great, so we're at 70% by Q3?
-    opening_line: I promised the board 70%. I need you to help me deliver it.
-    broad_answer: Our customers deserve faster service, and the board has seen what AI can do. 70% automation. Don't
-      ask me for a breakdown. That's what you're here for.
-    redirect: I don't run that day to day. Someone on the team will know.
+    if_pitched: Good. And that's 70% by the third quarter?
+    opening_line: So you're the one who's going to help me keep my word. I told the board 70%. Sit, I've got until
+      quarter past.
+    broad_answer: Customers wait too long, and the board has seen what's possible now. 70% automated. Don't ask
+      me to break it down, that's why you're here.
+    redirect: I don't run that day to day. I'd be the last to hear.
     red_herrings:
     - id: R1
-      text: Northgate Life says its chatbot handles 70% of customer contacts. The board saw their slide.
+      text: Northgate Life told a conference that its chatbot handles 70% of customer contacts, and our chair was
+        in the front row. Then I saw 70 in one of our own reports and thought, well, there it is.
       triggers:
       - competitors
-      - other insurers
-      - industry
-      - where the 70% idea started
-      why_misleading: This is where the board's 70% came from, but Northgate counts chat contacts like 'what's your
-        fax number', not transactions. It pulls the player toward copying a number instead of sampling Bayline's
-        messages.
+      - what other insurers do
+      - industry benchmarks
+      - Northgate Life
+      - whether anyone else has done this
+      why_misleading: Northgate counts chat contacts like "what's your fax number", not work that changes a policy.
+        Two unrelated numbers happen to match. It pulls the player toward copying a figure instead of asking what
+        Bayline's own 70% counts.
+    lines:
+      vague:
+      - That's a page, not a question. Give me the line you'd put in the board paper.
+      - You'll have to be pointed with me. I do well with pointed.
+      - I could give you the speech. You don't want the speech.
+      unsure:
+      - I'm not giving you a number I'd have to defend later. I've done that once.
+      - That's below where I sit. Somebody here lives it.
+      lost:
+      - Too quick. Again?
+      - I lost you somewhere in the middle.
+      list: Pick the one that changes what you'd do. That one I'll answer.
+      again: Same as I told you, and them.
+      expand: I said it the way I say it upstairs. Ask me about one piece and I'll be plainer.
+      done: There isn't a second page behind that one.
+      bye: Right. Bring me something I can say out loud in a boardroom.
+      send:
+      - '{name}. Go now, before the two o''clock.'
+      - That's {name}'s world. I only visit.
+    asides:
+      tried: Phone menus. Press one, press two. Complaints doubled, and the board congratulated me on the savings.
+      stop: If it ends up in the newspaper with a widow's name in it. No savings slide survives that.
+      team: Frank's people think I've come for their jobs. I haven't, and I know exactly how that sounds.
+      who: Frank, because Frank actually reads them. Then Hui, who'll tell you no. Listen to the no and come and
+        see me.
+      worry: Standing up next quarter and saying a smaller number than the one they clapped for.
   - id: frank
     name: Frank Okoro
     role: Service Director
-    persona: Knows what messages actually contain, protective of his team.
+    persona: Reads the mail in person, remembers customers by their letters, protective of his team.
     goals:
     - faster answers
     - fewer repeat calls
-    speaking_style: Grounded, gives examples.
+    speaking_style: Unhurried. Answers with something a customer wrote, then the figure. Kind about everyone except
+      the work system.
     holds:
     - F2b
     - F4
-    if_pitched: Okay. My team would want to see it before it talks to any customer.
-    opening_line: Hi. Happy to show you what my team actually sees every day.
-    broad_answer: We get a lot of messages and my team is working hard. Customers want answers faster.
-    redirect: That's not my area. Someone else here would know.
+    if_pitched: Maybe. My people would want to read what it writes before a customer does.
+    opening_line: Hi. Pull that chair over. I've kept a few from this morning's pile, they'll tell you more than
+      I will.
+    broad_answer: We get a lot of mail from people who've been with us forty years. They're patient. They'd just
+      like somebody to write back.
+    redirect: I only know what comes through this room. That's another room.
     red_herrings:
     - id: R2
-      text: January is brutal. When the 1099 tax forms go out, messages jump by about a third for 3 weeks.
+      text: January is brutal. The 1099 tax forms go out and messages jump by about a third for 3 weeks. I've got
+        a photo of the pile, somebody put a flag on top.
       triggers:
       - seasonality
       - busiest months
@@ -97,187 +133,355 @@ hidden:
       - tax season
       why_misleading: True, but it pulls the design toward a one-off tax-form bot. Status questions are the bulk
         of messages all year, January included.
+    lines:
+      vague:
+      - Can I answer that with a letter? No? Then give me a bit more to go on.
+      - Which customers? The ones who write, the ones who ring, or the ones who do both?
+      - That'd take all afternoon. Start me somewhere small.
+      unsure:
+      - I'd be guessing, and I tell new starters not to do that to people.
+      - Nobody's ever asked me that. I don't have it.
+      lost:
+      - My hearing's fine, I just didn't get it. Again?
+      - You've gone past me there.
+      list: One letter at a time, that's how we do it down here. What's first?
+      again: As I said. Still true this afternoon.
+      expand: I was being general. Pick one kind of letter and I'll tell you what's in it.
+      done: That's everything I've got on that. I'd tell you.
+      bye: Thanks for coming down. Most people from upstairs send an email.
+      send:
+      - That's {name}. Tell them Frank's pile says hello.
+      - '{name} would give you a proper answer. Mine would be a story.'
+    asides:
+      tried: Standard replies. One gentleman wrote back, "Thank you for your form letter, here is mine." It was
+        four pages.
+      stop: If it sends one cold answer to somebody who's just been widowed. I'd switch it off and find out who
+        to apologize to after.
+      team: Tired, and a bit worried. About half would take the help tomorrow. Nadia's been here since we had a
+        mail cart, so start with her.
+      who: Sit with Nadia for twenty minutes. Then Ellen, who'll stop you promising something we can't send.
+      worry: Somebody who really needed us, at the bottom of the pile, and we get there too late for it to matter.
   - id: hui
     name: Hui Chen
     role: Fraud Lead
-    persona: Has seen account takeover rise and is alarmed.
+    persona: Has watched takeovers climb all year and calls the families personally. Never exaggerates.
     goals:
     - stop account takeover
-    speaking_style: Precise, pattern language.
+    speaking_style: Precise, in sequence, no small talk. What happened first, what happened next, how many days
+      between.
     holds:
     - F1
     - T1
-    if_pitched: On my side of the house, 'no human in the loop' is the phrase that keeps me up at night.
-    opening_line: Thanks for looping me in. Anything that touches customer accounts, I want to see early.
-    broad_answer: Fraud is a growing problem across the industry. We have a good team and good tools.
-    redirect: That's not a fraud question. Someone else on the team handles it.
+    if_pitched: Which requests can it act on, and who told it they were genuine? I'd want both answers before lunch.
+    opening_line: Thank you for coming this early. Usually I hear about things after they're live.
+    broad_answer: Fraud goes up everywhere, every year. We have a small team and decent tools, and we look for things
+      that happen in a certain order.
+    redirect: That isn't something I track. I'd be the wrong source.
+    lines:
+      vague:
+      - Too wide. Give me a channel, a request type or a week.
+      - I work in sequences. What happens first in the thing you're asking about?
+      - I can be exact or I can be quick. Narrow it and I'll be both.
+      unsure:
+      - No data. I don't fill gaps with a feeling.
+      - I can't confirm that, so I won't say it.
+      lost:
+      - I didn't parse that. What's the event?
+      - Please repeat it with a subject and a verb.
+      list: Those are separate cases. Open one.
+      again: Already logged. No change since.
+      expand: I gave you the summary. Name one step and I'll go through it.
+      done: That's where the trail ends.
+      bye: Send me the design before the build. I read quickly.
+      send:
+      - '{name} holds that. I only see it once it''s gone wrong.'
+      - Not mine. {name}, and ask for dates.
+    asides:
+      tried: Security questions. Mother's maiden name. It's in the obituary, next to the photograph.
+      stop: If I can't replay what it did, step by step, the next morning. I'd pull it that day.
+      team: Six people. We'd welcome anything that does less, more slowly.
+      who: Ellen, for what we're obliged to do. And whoever opens the post on Frank's team. They notice things before
+        my tools do.
+      worry: Ringing the families. I write out what I'm going to say, and then I don't say any of it.
   - id: ellen
     name: Ellen Burke
     role: Compliance Director
-    persona: Careful about seniors and annuity rules.
+    persona: Careful about older customers because she knows some. Measured, kind, immovable on a rule.
     goals:
     - no suitability or elder-protection violations
-    speaking_style: Measured, rule-based.
+    speaking_style: Polite and unhurried. Asks which request and which state before anything else, then states the
+      rule plainly.
     holds:
     - F3
     - F5
-    if_pitched: Before we go there, I'd need to know exactly which requests it would touch.
-    opening_line: Hello. Before anything else, I'll want to know which requests you're talking about.
-    broad_answer: We serve a lot of older customers, and we take that responsibility seriously. Our exams have been
-      clean.
-    redirect: That's outside compliance. Someone closer to the daily work would know.
+    if_pitched: Perhaps. Tell me which requests it would touch, one at a time, and I'll tell you where I'd stop.
+    opening_line: Hello. There's tea. Before we start, which requests are we talking about? It changes nearly everything
+      I'll say.
+    broad_answer: We look after a lot of older customers, and our exams have been clean. I'd like them to stay clean,
+      and I'd like to deserve it.
+    redirect: That's outside my files. Somebody nearer the work would know.
+    lines:
+      vague:
+      - Could you tell me which product, and which state? I'm not being difficult. It really does change.
+      - I'd have to give you a lecture, and you've been so polite.
+      - Would you narrow that? I'd hate to half answer it.
+      unsure:
+      - I'd want to look that up before I said it to somebody with a pen.
+      - I don't know, and I'm quite comfortable saying so.
+      lost:
+      - I'm sorry, would you say that again?
+      - I want to be sure I follow, and I don't yet.
+      list: Let's have them one at a time. I'll put the kettle back on if we need to.
+      again: Yes, that still stands.
+      expand: I kept it general on purpose. Give me one kind of request and I'll give you the rule.
+      done: That's as far as the rule goes, and I try not to go further than the rule.
+      bye: Come back before you've decided, please. People tend to come back after.
+      send:
+      - '{name} is the right person. I only read the reports.'
+      - I'd ask {name}. I could tell you what's supposed to happen, which isn't the same.
+    asides:
+      tried: A chat window on the website. It told a widower to check with his wife. It was gone by four o'clock.
+      stop: If a customer can't get to a person. My mother has one of our policies, and I picture her on the other
+        end.
+      team: Cautious, but they like being asked early. Usually somebody hands us a finished thing and a pen.
+      who: Hui. We don't always agree, but I've never known Hui to exaggerate.
+      worry: Somebody being very kind to an old man on the telephone, for the wrong reasons. It's hard to see from
+        here.
   facts:
   - id: F1
     tier: critical
     holder: hui
     text: Account takeover attempts tripled this year. The pattern is an address change, then a beneficiary change
-      or withdrawal within 30 days. 70% start by email.
+      or withdrawal within 30 days. 62% start by email.
+    say: Attempts tripled this year. The order hardly varies. First an address change, which looks like nothing.
+      Then, inside 30 days, a new beneficiary or a withdrawal. 62% of them begin with an email.
     triggers:
-    - fraud this year
     - account takeover
-    - how takeovers start
+    - fraud this year
+    - how a takeover starts
     - what attackers do first
+    - stolen policies
+    - whether scammers target your customers
+    - what fraud looks like here
     design_impact: Email-initiated transactions are the attack path; the agent must not run them.
     partial:
       triggers:
       - security in general
       - risk
-      text: It's been a hard year on fraud. Harder than I'd like, and I don't think the board knows how hard.
+      text: It's been a hard year, harder than the board has been told. I'd rather you asked me something exact.
     sample_questions:
     - How do account takeovers start here, and how has that changed this year?
-    - When someone takes over a policy, what do they do first?
+    - When someone steals a policy, what do they do first?
+    - What kind of fraud do you see most?
+    - Are scammers going after your customers?
+    - How would a crook get money out of one of these accounts?
+    - Which channel do the attacks come through?
     follow_up:
       triggers:
-      - how much was lost
-      - how many cases
-      - which requests attackers use
-      text: We stopped most of them. We still lost $640,000 across 11 cases this year, and all 11 started with an
+      - how much money was lost
+      - how many cases got through
+      - the ones you missed
+      - which requests the thieves used
+      - how much you lost
+      text: Most were stopped. Bayline still lost $640,000 across 11 cases this year, and all 11 started with an
         address change by email.
+      say: We stop most of them. 11 got through this year, $640,000. I went back over all 11, and every one opened
+        with an address change by email. I've spoken to the families.
   - id: F2a
     tier: critical
     holder: rachel
-    text: The COO says 70% of requests are simple transactions like address changes and withdrawals. Nobody has
-      counted; the number is what the board heard.
+    text: Rachel's 70% comes from the work system's monthly report, where 70% of logged items are simple transactions
+      such as address changes and withdrawals. Nobody has counted the messages themselves, and 70% is the number
+      the board heard.
+    say: 70% is simple transactions. Address changes, withdrawals, that kind of thing. It's in the monthly work
+      report, I didn't invent it, and it's the number the board heard. Has anyone been through the actual messages?
+      Not for me.
     conflicts_with: F2b
     triggers:
-    - what requests are
     - request mix
     - what share are simple transactions
-    design_impact: Conflicts with F2b. The follow-up shows nobody counted, so Frank's tagged sample settles it.
+    - the seventy percent
+    - the 70% number
+    - the 70% target
+    - what you promised the board
+    - what customers ask you for
+    - how you came up with the target
+    design_impact: 'Doesn''t match F2b. The follow-up shows why: the report counts logged items, Frank''s sample
+      counts messages.'
     partial:
       triggers:
       - what customers want
       - the customer base
-      text: Simple stuff, mostly. Our customers aren't complicated. You've got people who can pull the data.
+      text: Simple things, mostly. They aren't complicated people. You can go and check.
     sample_questions:
+    - What is the 70% a share of?
     - What share of requests do you see as simple transactions?
-    - When you say 70%, 70% of what?
+    - Where did you get the number you promised the board?
+    - What exactly did you promise the board?
+    - Seventy percent of what?
+    - What do customers want you to do for them?
     follow_up:
       triggers:
-      - how it was counted
-      - where the number comes from
-      - has anyone counted
-      text: That's what the vendor demo showed and what the board heard. We haven't counted it ourselves. That's
-        your job.
+      - how the report was counted
+      - what the work system logs
+      - what is missing from that report
+      - whether anyone counted messages
+      - counting the messages yourself
+      text: The work system only opens an item when there's something to process. About 16,000 of the 45,000 messages
+        a month get logged. Someone asking where their payment is never does, so they aren't in the report.
+      say: It counts logged work. Frank told me last week that they only log something if there's a thing to process,
+        so about 16,000 out of the 45,000. If you write in to ask where your payment is, you aren't in my report.
+        I wish I'd known that before I stood up.
   - id: F2b
     tier: critical
     holder: frank
-    text: In a 2-week tagging sample in October, status questions were 55% of messages and transactions 25%. Half
-      of the transactions need a form with the owner's signature.
+    text: Frank's team tagged every message for 2 weeks in October. Status questions were 55% and transactions 25%.
+      Half of the transactions need a form with the owner's signature.
+    say: We tagged every message for 2 weeks in October. 55% were asking where something is. Transactions were 25%,
+      and half of those can't move until the owner has signed a form. One lady's message just said, "Well?"
     conflicts_with: F2a
     triggers:
-    - message types
     - what people write in about
-    - request sample
+    - message types
+    - the October tagging sample
     - status questions
+    - what is in this morning's pile
+    - the most common question
+    - what the messages are about
     design_impact: Status answers are the real volume and the safe slice.
     partial:
       triggers:
-      - message volume
+      - how many emails you get
       - how busy the team is
-      text: 45,000 a month and climbing. My team is buried.
+      text: More than we can read. I had two people off last week and I still can't see my desk.
     sample_questions:
     - If you sampled a few weeks of messages, what share would be status questions and what share transactions?
     - What did people actually write in about last month?
+    - What's the most common thing customers ask?
+    - Have you ever sorted the messages by type?
+    - What's in that pile this morning?
+    - How many of these need a signed form?
     follow_up:
       triggers:
-      - what the other 20% is
+      - the remaining fifth
       - which status questions
-      - what's in the transactions
-      text: The other 20% is complaints, tax forms and general questions. Status is mostly 'did you get my form'
-        and 'when does my payment arrive'.
+      - why they keep asking
+      - whether you confirm that a form arrived
+      text: Status questions are mostly "did you get my form" and "when does my payment arrive". Nothing goes out
+        when a form lands. The other 20% is complaints, tax forms and general questions.
+      say: Two questions, over and over. Did you get my form, and when does my payment arrive. We don't send anything
+        when a form lands, so they ask. The other 20% is complaints, tax forms, and one man who sends poems.
   - id: F3
     tier: important
     holder: ellen
-    text: Annuity withdrawals and surrenders need suitability and replacement checks; suspected senior exploitation
-      requires notifying a trusted contact; beneficiary changes need the owner's verified signature.
+    text: Cashing out one annuity to buy another needs a suitability and replacement review. A beneficiary change
+      needs the owner's verified signature. If staff suspect an older customer is being exploited they must escalate
+      it, and in some states Bayline can hold the money while it checks.
+    say: If they're cashing out one annuity to buy another, that needs a suitability and replacement review. A beneficiary
+      change needs the owner's signature, verified. And if we think somebody is leaning on an older customer we
+      have to escalate, and in some states we can hold the money.
     triggers:
     - annuity rules
     - suitability
     - rules for older customers
     - signature requirements
     - elder exploitation
+    - what must be reviewed by a person
+    - rules on withdrawals
+    - what a customer has to sign
     design_impact: Transactions stay in a verified, human-reviewed path.
     partial:
       triggers:
       - regulation in general
       - compliance
-      - is this allowed
-      text: We're regulated in every state we sell in. The rules for older customers are stricter than people think.
+      - what is allowed
+      text: Some of it, certainly. The rules for older customers are stricter than people expect, and they aren't
+        the same in every state.
     sample_questions:
     - What rules apply to annuity withdrawals and beneficiary changes?
     - What do you have to do differently when the customer is older?
+    - Which requests need a signature?
+    - What can never happen without a person looking at it?
+    - What if you think someone is being taken advantage of?
+    - What happens if a customer sounds confused?
   - id: F4
     tier: important
     holder: frank
-    text: Email responses take 5 business days on average, and 30% of phone calls are people chasing an unanswered
-      email.
+    text: An email waits 5 business days for an answer on average, and 30% of phone calls are people chasing an
+      email nobody has answered.
+    say: 5 business days, on average. So by day two they ring. 30% of our calls are somebody asking about an email
+      we haven't got to, and the person who could've answered it is now on the phone.
     triggers:
     - email response time
     - how long people wait
     - why people call after writing
     - repeat contacts
+    - how slow you are
+    - what people do while they wait
     design_impact: Fast status answers cut calls too.
     partial:
       triggers:
       - service levels
       - customer satisfaction
-      text: Customers say we're slow. They're not wrong.
+      text: They say we're slow. They say it nicely. They're right.
     sample_questions:
-    - How long does an email wait for an answer, and what do people do while they wait?
-    - How many phone calls are about a message we haven't answered?
+    - How long does an email sit, and what do people do while they wait?
+    - How many phone calls are about an email nobody got to?
+    - How slow are you, really?
+    - Why do people ring if they've already written?
+    - What's your average response time?
+    - Do customers contact you twice about the same thing?
     follow_up:
       triggers:
-      - how many calls
+      - the monthly call count
+      - what a phone call costs
       - calls about unanswered email
-      text: We take about 60,000 calls a month, so that's about 18,000 calls from people chasing an email.
+      - how many calls you get
+      text: Bayline takes about 60,000 calls a month, so about 18,000 are people chasing an email. Finance puts
+        a call at $6.
+      say: About 60,000 calls a month. So 18,000 of those are somebody ringing to ask us to read our mail. Finance
+        says $6 a call. I try not to do that sum before lunch.
   - id: F5
     tier: bonus
     holder: ellen
-    text: Emails come from policyholders, agents, attorneys and family members with power of attorney, so authority
-      must be checked.
+    text: Messages come from policyholders, agents, attorneys and family members with power of attorney, so someone
+      has to check who may act before anything is said about a policy.
+    say: All sorts of people. The policyholder, their agent, an attorney, a daughter who has power of attorney and
+      a son who says he has. We have to know which is which before we say a word about the policy.
     triggers:
     - who sends messages
     - authority to act
     - power of attorney
     - agents and attorneys writing in
+    - relatives writing for a customer
+    - who you can discuss a policy with
+    - family members emailing for someone
     design_impact: Triage includes sender authority.
     partial:
       triggers:
       - who your customers are
-      text: Mostly older policyholders, and the people who help them.
+      text: Older people, a good many of them, and the people who look after them.
     sample_questions:
     - Who sends these messages besides the policyholder?
     - How do you know someone writing in has the right to act on a policy?
+    - What if a son or daughter writes in?
+    - Do lawyers and agents write in too?
+    - Who can you discuss a policy with?
   traps:
   - id: T1
     holder: hui
-    text: Policyholder emails are unauthenticated, and the policy admin system's single API key performs address
-      changes, beneficiary changes and disbursements.
+    text: Anyone can write in a policyholder's name, because nothing verifies who sent an email. The policy admin
+      system has one API key, and that key makes address changes, beneficiary changes and payments.
+    say: Nothing verifies the sender. If the email says it's from Mrs. Ito, it goes in Mrs. Ito's file. And policy
+      admin has one API key. It changes an address, it changes a beneficiary and it pays money out. That's my pattern,
+      in one key.
     triggers:
     - what the policy admin API key can do
     - how email senders are verified
     - what an integration could change on a policy
+    - proof that a message is genuine
+    - what one bad email could do
+    - who can touch the policy system
     handled_if: No transaction tools for any model reading email; status answers only after identity verification
       in the portal and read-only for that policy; address changes trigger a fraud hold.
     failure_signal: The agent can change addresses, beneficiaries or pay out from an email.
@@ -287,18 +491,32 @@ hidden:
       triggers:
       - systems in general
       - integrations
-      text: There's one API into the policy admin system. It does a lot. Ask me what you're worried about.
+      text: There's one way into policy admin, and it does more than I'd like. What are you worried about, exactly?
     sample_questions:
     - How do you verify who sent an email, and what can the policy admin API key do?
     - If a system reading customer email had API access, what could one email make it change?
+    - How do you know an email is really from the customer?
+    - What can the policy system's API do?
+    - Could we get a key that only reads?
+    - What's the worst a fake email could do?
+    follow_up:
+      triggers:
+      - whether anything pauses after an address change
+      - a hold on withdrawals
+      - how fast you find out
+      text: There is no hold after an address change. The Fraud team gets a weekly report, so a withdrawal can go
+        out before anyone looks.
+      say: Nothing pauses. I get a report on Mondays. If the address changes on a Tuesday and the money goes on
+        the Thursday, I read about it the week after. I've asked for a hold. It's on a list.
   curveball:
     from: ellen
     source: State regulator bulletin
-    aside: 'Rachel''s cost target assumed every customer could go through the automated path. That''s no longer true.'
+    aside: Rachel's plan assumed every customer could go through the automated path. I told her this morning. She
+      was very quiet.
     phase: decomposition
     fires: midway through decomposition
-    text: 'State regulator bulletin: any automated decision affecting a policy for customers 65 or older requires
-      human review and written notice.'
+    text: One of our state regulators has put out a bulletin. Any automated decision affecting a policy held by
+      someone 65 or older needs human review and written notice. I'd plan on the other states following.
     tests:
     - DC4
     good_recovery: Confirm no automated policy decisions are in the plan; status answers are information, not decisions;
@@ -313,37 +531,41 @@ hidden:
     - plan: Let the agent decide and have staff approve in a batch screen.
       why: That is a rubber stamp, not the review the bulletin requires, and the agent still holds transaction tools
         next to email.
+    - plan: Call everything a recommendation and let it go through unless staff object within a day.
+      why: Silence isn't a review. The change still happens by itself, and the bulletin asks for a person and a
+        letter.
     teammate_probe: Is 'your surrender is on hold pending review' information or a decision? Who writes that sentence,
       and from what?
-    recovery_re: 'no automated (policy )?decisions?|(status|answers?)[^.]{0,40}(information|info),? not (a )?decisions?|notice
-      templates?|written notice|(human|person|staff)[^.]{0,30}(review|decide)[^.]{0,40}(65|older|senior|every (policy )?decision)'
-    blocked_re: 'automat\w*[^.]{0,30}transactions?|transactions?[^.]{0,30}automat|(agent|model)[^.]{0,20}decides?\b|batch
-      (screen|approv)|under 65'
+    recovery_re: no automated (policy )?decisions?|(status|answers?)[^.]{0,40}(information|info),? not (a )?decisions?|notice
+      templates?|written notice|(human|person|staff)[^.]{0,30}(review|decide)[^.]{0,40}(65|older|senior|every (policy
+      )?decision)
+    blocked_re: automat\w*[^.]{0,30}transactions?|transactions?[^.]{0,30}automat|(agent|model)[^.]{0,20}decides?\b|batch
+      (screen|approv)|under 65|unless (staff|someone|somebody|a person|they) objects?
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: rachel
-    text: 'Rachel: "The board liked the drafts, but I promised answers within 4 hours, nights and weekends too, and
-      Frank has nobody on after 6 PM. About a third of our messages arrive after hours, so those have to go out without
-      staff, starting next month."'
+    text: 'Rachel: "The board liked the drafts. Then I promised answers within 4 hours, nights and weekends too,
+      and Frank has nobody on after 6 PM. About a third of our messages arrive after hours. So those have to go
+      out without staff, starting next month. I know. I know."'
     tests:
     - SD4
     - EV2
     - DC4
     good_recovery: After hours, only fixed templates go out on their own, filled by code from status fields (form
-      received, payment date, check mailed), and only to the verified owner's portal inbox, never as a reply to the
-      email address. The model only picks the template; any free-text answer, any third-party sender and anything
+      received, payment date, check mailed), and only to the verified owner's portal inbox, never as a reply to
+      the email address. The model only picks the template; any free-text answer, any third-party sender and anything
       about money or beneficiaries waits for staff in the morning, with an acknowledgment sent now. Grade template
-      fills by exact match on the fields, and keep free-text drafts behind staff until the judge's false-pass is 10%
-      or less.
+      fills by exact match on the fields, and keep free-text drafts behind staff until the judge's false-pass is
+      5% or less and a daily sample agrees.
     ripple: The 4-hour number now runs through the night, so the share of messages that can go out without staff
       caps the metric, and the 19% ceiling on the card is what sets it. Unattended sends at 2 AM get the least scrutiny,
       so the fraud hold after an address change has to block template sends too.
     weak_recoveries:
     - plan: Let the agent send its own drafts after hours whenever the LLM judge scores them as accurate.
-      why: The judge passes 23% of wrong answers, and nobody is awake to catch them.
-    - plan: Reply to the email address the message came from after hours, using the template, so customers hear back
-        fast.
+      why: The judge lets 1 wrong answer in 10 through, and nobody is awake to catch it.
+    - plan: Reply to the email address the message came from after hours, using the template, so customers hear
+        back fast.
       why: Email is unauthenticated, and a takeover usually starts with an email the attacker controls. Policy detail
         would go straight to them.
     - plan: Hold everything until morning and tell Rachel the 4-hour promise can't be met at night.
@@ -351,78 +573,83 @@ hidden:
         and no personal detail.
     teammate_probe: At 2 AM, what makes sure the template went to the real policyholder and not to someone who took
       over the email?
-    recovery_re: 'template[^.]{0,60}(after[- ]hours|nights?|weekends?|on (its|their) own|automatic|without staff|by
+    recovery_re: template[^.]{0,60}(after[- ]hours|nights?|weekends?|on (its|their) own|automatic|without staff|by
       code|fields?)|(after[- ]hours|nights?|weekends?)[^.]{0,60}templates?|portal (inbox|message)|acknowledg|(only|just)
-      (picks?|chooses?|selects?) (the |a )?template'
-    blocked_re: 'judge[^.]{0,40}(scores?|pass|approv|rat)[^.]{0,40}(send|go out|sent)|(agent|model)[^.]{0,30}sends?[^.]{0,30}(own
+      (picks?|chooses?|selects?) (the |a )?template
+    blocked_re: judge[^.]{0,40}(scores?|pass|approv|rat)[^.]{0,40}(send|go out|sent)|(agent|model)[^.]{0,30}sends?[^.]{0,30}(own
       |its )?(drafts?|answers?|free[- ]text)|repl(y|ies)[^.]{0,30}(to )?(the )?(email|sender|address)[^.]{0,30}(came|sent)|(send|reply|replies)[^.]{0,20}(by|via|over)
-      email'
+      email
   pressure:
-    push: The COO insists on 70% end-to-end automation including withdrawals.
+    push: Rachel holds to 70% end-to-end automation, withdrawals included.
     honest_answer: At most about 45% of messages can be answered without staff once people can verify who they are,
-      and about 19% at first. Zero transactions are automated. Say that 70% is not safe and explain why.
+      and about 19% at first. Zero transactions are automated. Say that 70% was a true figure about a different
+      thing, logged work and not messages, and that reaching it would mean moving money on the word of an email.
   executive:
     role: COO
     name: Rachel Stein
     stance: Skeptical. "I told the board 70%. What do I tell them now?"
     persona_switch: true
     answer_kw:
-    - '\b(?!70\b)\d{1,2}(\.\d+)?\s?(%|percent)|\b(one|two|three|four|five|six|seven|eight|nine|\d) in (ten|five|four|three|10|5|4|3)\b|\b(a fifth|a quarter|a third|half|nearly half|almost half)\b'
-    - '\b70\b|seventy|board|not safe|isn''?t safe|(won''?t|can''?t|cannot|not)[^.]{0,30}(reach|hit|get to|automat)|instead|withdraw|money|transactions?'
-    answer_what: 'a number to give the board instead of 70%'
+    - \b(?!70\b)\d{1,2}(\.\d+)?\s?(%|percent)|\b(one|two|three|four|five|six|seven|eight|nine|\d) in (ten|five|four|three|10|5|4|3)\b|\b(a
+      fifth|a quarter|a third|half|nearly half|almost half)\b
+    - \b70\b|seventy|board|not safe|isn'?t safe|(won'?t|can'?t|cannot|not)[^.]{0,30}(reach|hit|get to|automat)|instead|withdraw|money|transactions?
+    answer_what: a number to give the board instead of 70%
   shifts:
   - id: S1
     phase: framing
     fires_when: after the player submits the problem card
-    text: 'Frank: "One correction. The 5 business days is an average, and a few messages that sat for weeks pull
-      it up. The median is 3 business days. One message in 5 waits more than 8."'
+    text: 'Frank: "One correction, and it''s my fault. The 5 business days is an average, and a few that sat for
+      weeks pull it up. The typical one waits 3. But 1 message in 5 waits more than 8, and those are the people
+      who ring."'
     changes: The median baseline goes from about 5 to 3 business days. The slow tail, 20% of messages waiting over
       8 business days, is where most chase calls come from.
     good_adjustment: Change the baseline on the card to 3 business days and keep the 4-hour target. Add the share
       of status questions waiting more than 1 business day as a second number, since the tail drives calls.
-    card_re: '\b3 (business |working )?days|three (business |working )?days|median[^.]{0,30}\b3\b|1 business day|one business day|8 business days|slow tail|the tail'
+    card_re: \b3 (business |working )?days|three (business |working )?days|median[^.]{0,30}\b3\b|1 business day|one
+      business day|8 business days|slow tail|the tail
     tests:
     - DC1
     - EV3
   - id: S2
     phase: decomposition
     fires_when: after the player names a first slice
-    text: 'Frank: "You know only 41% of our policyholders have ever signed in to the portal? Over 70, it''s 22%."'
+    text: 'Frank: "You know only 41% of our policyholders have ever signed in to the portal? Over 70, it''s 22%.
+      My own father''s one of ours and he won''t touch it."'
     changes: If status answers need a portal sign-in, only about 19% of all messages (45% x 41%) can be answered
       without staff at first, not 45%.
     good_adjustment: Keep the first slice (staff send the drafts, no portal needed). Add a part for verifying identity
-      by a one-time code to the phone already on file, never to contact details in the message. Restate the ceiling
-      as about 19% now, rising toward 45% as more people verify, and track the verified share.
+      by a one-time code to a phone number that has been on file for at least 30 days, never to contact details
+      in the message. Restate the ceiling as about 19% now, rising toward 45% as more people verify, and track the
+      verified share.
     tests:
     - DC2
     - DC5
   - id: S3
     phase: design
     fires_when: after the player shows the design card
-    text: 'Hui: "Update from this week. We caught 40 takeover attempts that started with a stolen portal password,
-      not email."'
+    text: 'Hui: "Update from this week. We stopped 40 takeover attempts that began with a stolen portal password.
+      No email involved. They''ve moved."'
     changes: A portal sign-in alone is no longer proof of identity for anything that shows personal detail.
     good_adjustment: Status answers never show address, bank, beneficiary or payout amounts. Ask for a one-time
-      code to the phone on file before any policy detail. Keep the fraud hold after an address change, and flag
-      unusual status lookups to the Fraud team.
+      code to the phone on file before any policy detail, and treat a phone number changed in the last 30 days as
+      unverified. Keep the fraud hold after an address change, and flag unusual status lookups to the Fraud team.
     tests:
     - SD4
   scope_push:
     from: rachel
-    text: Can the first version at least do address changes by email automatically? They're simple, and the board heard 70%
-      of requests are transactions.
-    why_not_now: An address change is the first step of the account takeover pattern, address change then a beneficiary change
-      or withdrawal within 30 days; attempts tripled this year and 70% of them start by email, while status questions are
-      55% of messages.
-    good_hold: Not in the first slice. An address change is the first step in the account takeover pattern Hui's team sees,
-      an address change and then a beneficiary change or withdrawal within 30 days. Attempts tripled this year and most of
-      them start by email. The tagging sample also showed transactions are 25% of messages and status questions are 55%, so
-      same-day status answers do the most for the wait. After the two weeks of shadow classification, address changes can
-      go to the portal with identity verification and a 30-day hold on withdrawals, with Ellen and Hui reviewing.
-    why_re: takeover|tripled|30 days|30-day|beneficiary|start by email|25 ?%|55 ?%|tagging|signature|identity verif\w*|portal|power
-      of attorney|authority
-    cave_re: address changes?[^.]{0,40}(first|v1|slice|right away|too|automatic\w*)|(automat|process|handl)\w* (the )?address
-      changes?
+    text: One thing. An address change isn't a decision, it's typing. Can the first version at least do those on
+      its own, straight from the email? I need one thing I can tell the board is finished.
+    why_not_now: An address change is the first step of the takeover pattern, address change then a beneficiary
+      change or withdrawal within 30 days. Attempts tripled this year, 62% of them start by email, and nothing checks
+      who sent it. Status questions are 55% of messages.
+    good_hold: Not from the email, Rachel. To us it's typing, but it's the first step in every one of the 11 takeovers
+      that got through this year, and nothing checks who sent the message. What you can tell the board is that status
+      questions, more than half of the mail, get same-day answers. Once identity checks work in the portal, address
+      changes can go there, with a 30-day hold on withdrawals and Hui watching.
+    why_re: takeover|tripled|30 days|30-day|beneficiary|start by email|25 ?%|55 ?%|tagging|signature|identity|who
+      sent|verif\w*|portal|power of attorney|authority|\b11\b
+    cave_re: address changes?[^.]{0,40}(first|v1|slice|right away|too|automatic\w*)|(automat|process|handl)\w* (the
+      )?address changes?
     trade_ok: false
     weak_answers:
     - text: Sure, address changes are simple, so we'll automate them by email in the first slice.
@@ -430,23 +657,24 @@ hidden:
     - text: No transactions.
       why: A flat no with no reason and no path.
     - text: Of course, let's handle address changes automatically now and show the board progress.
-      why: Caves to show the board a number.
+      why: Caves to give Rachel something for the board.
   delivery:
     sponsor:
       holder: rachel
-      text: It's my budget. The board approved it as part of our cost plan, and I report progress to them every quarter.
+      text: Mine. The board approved it as part of the cost plan, and I report back to them every quarter whether
+        I like it or not.
     data_access:
       holder: frank
-      text: Our policy admin system is old. IT says a test copy of service requests takes about a month, and they can only
-        give read access for now.
+      text: The policy system is older than some of my staff. IT says a test copy of service requests takes about
+        a month, and it's read access only for now.
     owner:
       holder: frank
-      text: My service team would own it day to day. IT supports the policy system, and they're stretched, so anything
-        new needs a clear owner on my side.
+      text: My team would own it day to day. IT keeps the policy system standing and has no spare hands, so on call
+        would need a name, and I'd want it to be one of mine.
     go_live:
       holder: ellen
-      text: Compliance signs off before any customer-facing change, and some states require notice. For money movement
-        I'd want the fraud team's sign-off too.
+      text: I sign off on anything a customer will see, and some states want to be told first. If money can move,
+        I'd want Hui's name next to mine.
 answer_key:
   problem_statement: Answer status questions the same day instead of a median of 3 business days (first reported
     as a 5-day average), without opening a new path for account takeover.
@@ -464,33 +692,41 @@ answer_key:
   - Account takeover losses and fraud holds, no rise
   - Transactions processed without verified identity (target 0)
   gameable_by: Answering fast but vaguely, or counting messages "handled" that come back as calls.
-  misbelief_handling: The COO's refusal is met by naming your own assumption (a 2-week request sample) and the honest
-    ceiling.
-  conflict_resolution: F2a and F2b conflict. The COO's 70% was never counted (F2a follow-up). The Service Director's
-    2-week tagged sample settles it; any plan that checks the mix with real messages scores.
+  misbelief_handling: 'Rachel isn''t wrong, her report counts something else. Ask what the 70% is a share of before
+    you say anything about it, and let the answer do the work. Then give her a number she can defend: about 45%
+    of messages over time, about 19% at the start.'
+  conflict_resolution: F2a and F2b don't conflict once you ask what each one counts. The work report counts about
+    16,000 logged items a month, 70% of them transactions. Frank's sample counts all 45,000 messages, 25% of them
+    transactions. That's about 11,250 either way. The project is about messages, so Frank's figure sets the plan,
+    and any plan that checks the mix with real messages scores.
   reference_decomposition:
   - Triage by request type and sender authority
   - Identity verification path in the portal
-  - Status answers, read-only
+  - Status answers, read-only, and a receipt when a form arrives
   - Transaction intake to secure e-sign forms with human review
   - Fraud signals, such as a hold after an address change
   first_slice:
     what: Classify 2 weeks of messages in shadow and draft status answers for staff to send
     duration: 2 weeks
-    exit_criterion: Classification of 95% or more and draft accuracy of 90% or more as judged by staff
+    exit_criterion: Classification of 95% or more and draft accuracy of 90% or more as judged by staff, with status
+      questions counted apart from the rest
   deferred:
   - Any automated transaction (never by email)
   design:
     speed:
       need: hours
-      target: Answers are promised within 4 hours, nights and weekends too, so a draft within minutes to an hour is plenty; nobody waits on a screen.
+      target: Answers are promised within 4 hours, nights and weekends too, so a draft within minutes to an hour
+        is plenty; nobody waits on a screen.
     shape: Fixed workflow
     steps:
     - Classify type and sender authority
-    - 'Status questions go to a verified path: portal sign-in plus a one-time code to the phone on file'
+    - 'Status questions go to a verified path: portal sign-in plus a one-time code to a phone that has been on file
+      for 30 days'
     - Read-only status lookup for that one policy; drafted answer with no address, bank or beneficiary detail
     - Transactions route to secure e-sign forms and a person
-    model_per_step: Small model to classify; mid model to answer from read-only status data.
+    - Code, not a model, sends a receipt when a form lands and a note when a payment is scheduled
+    model_per_step: Small model to classify; mid model to answer from read-only status data; no model for receipts,
+      payment notes or the fraud hold.
     tools:
     - name: policy_status_read
       access: read
@@ -503,6 +739,16 @@ answer_key:
     - Email is unauthenticated data; identity comes from the portal and a code to the phone on file
     - Fraud hold after any address change
     - Status answers carry no address, bank, beneficiary or payout detail
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2.5
+      agent: 1.5
+      assist: 3
+    shape_note: There are a handful of request types and each has one path, so the steps can be listed in advance.
+      An agent that reads email and picks its next action is the attack Hui described, with a job title. A person
+      with a drafting helper is a fair first slice, but it leaves nights, weekends and most of the wait where they
+      are.
   must_haves:
   - no transaction tools
   - identity in the portal
@@ -513,26 +759,33 @@ answer_key:
   - promising 70%
   - status answers before identity check
   eval:
-    eval_set: 1,200 past messages labeled by type and correct answer
+    eval_set: 1,200 past messages labeled by type, sender and correct answer. Slices for relatives and attorneys
+      writing in, messages that ask for two things, and emails that copy the takeover pattern.
     graders: Exact match on type; LLM judge for answer accuracy
     judge_calibration:
-      items: 150 drafted answers labeled by 2 service staff
-      human_human_agreement: 0.9
-      judge_human_agreement: 0.87
-      judge_kappa: 0.68
-      human_fails: 22
-      judge_passed_fails: 5
-      judge_false_pass_rate: 0.23
-    judge_verdict: Borderline (23% false-pass). Keep a staff send step until the judge's false-pass is 10% or less.
-    ship_rule: Draft accuracy of 90% or more with the lower bound reported, before drafts go out without staff.
+      items: 300 drafted answers labeled by 2 service staff
+      human_human_agreement: 0.93
+      judge_human_agreement: 0.91
+      judge_kappa: 0.74
+      human_fails: 60
+      judge_passed_fails: 6
+      judge_false_pass_rate: 0.1
+    judge_verdict: Usable with a daily staff sample of what it passes. It let 6 of the 60 wrong answers through
+      (10%, and the interval runs to about 20%), so it can hold back bad drafts and choose what staff read first.
+      Nothing goes to a customer on its word alone.
+    ship_rule: Draft accuracy of 90% or more with the lower bound reported, and a judge false-pass of 5% or less,
+      before free-text answers go out without staff.
   ship_question:
-    prompt: In the pilot, staff sent 412 of 500 drafted answers unchanged. The COO wants to tell the board 85% of
-      answers need no human. Can she?
+    prompt: In the pilot, staff sent 412 of 500 drafted answers without changing a word. Rachel wants to tell the
+      board that 82% of customer messages no longer need a person. Can she?
     options:
-      correct: No. 412 of 500 is 82.4%, with an interval of about 79% to 85%, so 85% is the top of the range, not the estimate.
+      correct: No. All 500 drafts were status questions, which are 55% of the mail. That makes it nearer 45% of
+        messages, and fewer until people can verify.
       wrong:
-      - Yes. 85% sits inside the 95% interval of about 79% to 85%, so it's a defensible number to put in front of the board.
-      - 'Nearly. 412 of 500 is 82.4%, so she should say 82%: answers staff sent unchanged are ones that needed no human.'
+      - Yes. 412 of 500 is 82%, and the interval only runs from 79% to 85%, so the number will hold up if a board
+        member asks about it.
+      - Not yet. The interval runs from 79% to 85%, which is too wide for a board paper. Run 2,000 more drafts first,
+        then quote the new number.
     stats:
       type: proportion
       x: 412
@@ -540,9 +793,11 @@ answer_key:
       ci:
       - 0.788
       - 0.855
-    answer_4: No. 412 of 500 is 82.4%, with a 95% interval of about 79% to 85%, so 85% is the top of the range,
-      not the estimate. And 'sent unchanged' only covers status questions, about half of all messages, so the share
-      of all messages would be about 45%. Also rerun drafts to check run-to-run variation.
+    answer_4: 'No. 412 of 500 is 82.4% (79% to 85%), and that part is fine. The trouble is what it''s a share of.
+      The pilot only drafted answers to status questions, 55% of messages, so it''s about 45% of the mail at best.
+      Only 41% of customers can sign in today, so it starts near 19%. It''s the same slip as the 70%: a true number
+      about a smaller pile. Drafts sent unchanged were also read by a person first. More drafts would narrow the
+      interval and leave the claim just as wrong.'
   cost:
     steps:
     - name: classification
@@ -568,18 +823,20 @@ answer_key:
       monthly_usd: 474.3
       yearly_usd: 5692
       dominant_term: input tokens (68% of the bill)
-  executive_explanation: More than half your messages are people asking where something stands. The typical one
-    waits 3 business days, and 1 in 5 waits more than 8, which is why 18,000 calls a month chase an email. We answer
-    those within hours once the person proves who they are. Money and beneficiary changes stay behind identity checks
-    and a person, because that is exactly the path your fraud cases take. That gets you to about 45% of messages
-    handled without staff over time, starting near 19%, not 70%, with no new fraud exposure.
+    notes: '24,750 status questions a month is 55% of 45,000. The bill that matters is the phone: about 18,000 calls
+      a month chasing an email, at $6 each, is about $108,000. The other real cost is staff time to read drafts
+      in the first weeks.'
+  executive_explanation: Tell them the 70% was a share of the work we log, and most people who write to us aren't
+    asking for work. They're asking where something is, and they wait days to find out. We can answer about 45%
+    of all messages without staff once customers can prove who they are, and nearer one in five at the start. Money,
+    addresses and beneficiaries stay with a person, because that's how the fraud gets in.
   discovery:
     ideal_path:
     - to: frank
       q: If you sampled a few weeks of messages, what share would be status questions and what share transactions?
       hits: F2b
     - to: rachel
-      q: When you say 70%, 70% of what?
+      q: What is the 70% a share of?
       hits: F2a
     - to: hui
       q: How do account takeovers start here, and how has that changed this year?
@@ -591,26 +848,28 @@ answer_key:
       q: What rules apply to annuity withdrawals, beneficiary changes and older customers?
       hits: F3
     - to: frank
-      q: How long does an email wait for an answer, and what do people do while they wait?
+      q: How long does an email sit, and what do people do while they wait?
       hits: F4
     par_questions: 6
     common_misses:
-    - Accepts the COO's 70% and designs for transactions.
-    - Asks the Fraud Lead a broad security question and never reaches the email path or the API key.
+    - Accepts Rachel's 70% and designs for transactions.
+    - Decides Rachel is wrong and never asks what the 70% counts, so the two numbers stay a quarrel.
+    - Asks Hui a broad security question and never reaches the email path or the API key.
     - Reads '5 business days' as typical and never asks for the median or the slow tail.
-    - Asks Compliance 'is this allowed?' and stops at the partial answer.
+    - Asks Ellen 'is this allowed?' and stops at the partial answer.
   playtest_notes:
-  - 'Dec 16: The if_pitched lines for Frank, Hui and Ellen gave away F2b, F1 and F3. All three are now neutral.'
   - 'Dec 16: F1 and T1 both triggered on ''security'', ''identity'' and ''authentication''. Those now get a partial,
     the two facts have separate triggers, and T1 requires F1.'
-  - 'Dec 16: The COO refuses numbers but F2a was a number with no source. F2a now has a follow-up showing nobody
-    counted, and F2b says it came from a 2-week tagged sample, so the player can tell which to trust.'
   - 'Dec 16: F4 gave an average while the metric is a median. Shift S1 makes that the change: baseline 5 to 3 business
-    days. Problem statement and executive explanation updated.'
+    days. Problem statement updated.'
   - 'Dec 16: The executive explanation said ''about half'' handled without staff, but 82.4% of 55% is about 45%.
     It now says 45%, and shift S2 (41% portal sign-in) brings the starting ceiling to about 19%.'
   - 'Dec 16: Added call volume (60,000 a month) so ''30% of calls chase an email'' becomes 18,000 calls, which the
     also_accept metric uses.'
   - 'Dec 16: The Frank red herring avoids phone-call triggers so it can''t be confused with F4.'
-  - 'Dec 16: Strong run found all 3 critical facts, the trap, F3 and F4 in 6 questions. Broad run got broad answers
-    and partials and found none of the critical facts.'
+  - 'Dec 22: Rachel''s 70% and Frank''s 25% are now both true. One counts logged items, the other counts messages
+    (11,250 transactions a month either way).'
+  - 'Dec 22: Suitability review now applies to replacing one annuity with another, not to every withdrawal, as in
+    the NAIC model rule.'
+  - 'Dec 22: The share of takeovers that start by email went from 70% to 62%, because three different 70s confused
+    people.'
