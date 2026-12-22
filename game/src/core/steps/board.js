@@ -1,17 +1,19 @@
 // The design board: what a player draws on the whiteboard, and what the drawing means. Pure logic, no DOM, so the
 // round, Blueprint Works, the server and node tests share one model. See docs/DESIGN_BOARD.md.
 //
-// Board = { v: 1, nodes: [node], edges: [edge], never: [text], n: next id }
-//   node: { id, k, t, x, y, ... }   x, y are board units (BW x BH); t is the player's own words
+// Board = { v: 1, nodes: [node], edges: [edge], never: [text], trade: 'what was given up, and for what', n: next id }
+//   node: { id, k, t, x, y, tx, ty, ... }   x, y are board units (BW x BH); tx, ty the same piece on a phone held upright
+//     (TW wide, as tall as it needs); t is the player's own words
 //     k 'in'    where work arrives           k 'out'  where a result leaves (a reply, a decision, a hand-off)
 //     k 'sys'   a system or store of theirs  k 'step' something happens here
 //     step only: who 'rules' | 'model' | 'person' | null (null until the player says), fail (what happens when it breaks)
+//     out only: by (how soon it has to get there, in the player's words)
 //     model only: size 'small' | 'mid' | 'large' | null, loop true (it picks its own next look-up) with max (step limit),
 //                 calls (a month), tin, tout (tokens in and out per call), same (of tin, how many are the same every call,
 //                 so cached), batch (nobody waits, half price)
 //   edge: { id, a, b, v, l, f }     a and b are node ids; v 'reads' | 'writes' only when b is a system (null until the
 //     player says); l the arrow's words ("if something is missing"); f true: the way out when a fails
-export const BW = 1080, BH = 620, NW = 164, NH = 66;
+export const BW = 1080, BH = 620, NW = 164, NH = 66, TW = 362;
 export const KINDS = { in: 'Comes in', step: 'Step', sys: 'Their system', out: 'Goes out' };
 export const WHOS = { rules: 'Rules or code', model: 'Model', person: 'Person' };
 export const MAX_NODES = 16, MAX_NEVER = 4;
@@ -25,11 +27,12 @@ export function cleanBoard(b) {
   const out = emptyBoard(), ids = new Set(); if (!b || !Array.isArray(b.nodes)) return out;
   for (const q of b.nodes.slice(0, MAX_NODES)) {
     if (!q || !KINDS[q.k] || !q.id || ids.has(String(q.id))) continue;
-    const n = { id: String(q.id).slice(0, 12), k: q.k, t: str(q.t), x: +q.x || 0, y: +q.y || 0 }; ids.add(n.id);
+    const n = { id: String(q.id).slice(0, 12), k: q.k, t: str(q.t), x: +q.x || 0, y: +q.y || 0 }; if (Number.isFinite(+q.tx) && Number.isFinite(+q.ty)) { n.tx = +q.tx; n.ty = +q.ty; } ids.add(n.id);
     if (q.k === 'step') {
       n.who = WHOS[q.who] ? q.who : null; n.fail = str(q.fail);
       if (n.who === 'model') { n.size = PRICE[q.size] ? q.size : null; n.loop = !!q.loop; n.max = num(q.max); n.calls = num(q.calls); n.tin = num(q.tin); n.tout = num(q.tout); n.same = num(q.same); n.batch = !!q.batch; }
     }
+    if (q.k === 'out') n.by = str(q.by, 80);
     out.nodes.push(n);
   }
   let k = 1; const seen = new Set();
@@ -38,6 +41,7 @@ export function cleanBoard(b) {
     const sys = out.nodes.find(n => n.id === c).k === 'sys';
     out.edges.push({ id: String(e.id || 'e' + k++), a, b: c, v: sys && ['reads', 'writes'].includes(e.v) ? e.v : null, l: str(e.l, 80), f: !!e.f });
   }
+  if (typeof b.trade === 'string') out.trade = str(b.trade, 300); if (b.src) out.src = String(b.src).slice(0, 12);
   out.never = (Array.isArray(b.never) ? b.never : []).slice(0, MAX_NEVER).map(t => str(t));
   out.n = Math.max(+b.n || 1, ...out.nodes.concat(out.edges).map(q => (+String(q.id).replace(/\D/g, '') || 0) + 1));
   return out;
@@ -84,9 +88,9 @@ export function tidy(b, tall = false) {
   for (const n of b.nodes) if (rank[n.id] === undefined && n.k !== 'sys') rank[n.id] = ++max;
   const rows = {}, main = b.nodes.filter(n => n.k !== 'sys').sort((p, r) => rank[p.id] - rank[r.id] || p.y - r.y), sys = b.nodes.filter(n => n.k === 'sys');
   if (tall) {
-    let y = 16; const byRank = {}; main.forEach(n => { (byRank[rank[n.id]] = byRank[rank[n.id]] || []).push(n); });
-    for (const r of Object.keys(byRank).map(Number).sort((p, s) => p - s)) { const l = byRank[r]; for (let i = 0; i < l.length; i += 2) { l.slice(i, i + 2).forEach((n, k) => { n.x = 12 + k * 178; n.y = y; }); y += 100; } }
-    sys.forEach((n, k) => { n.x = 12 + (k % 2) * 178; n.y = y + 12 + Math.floor(k / 2) * 92; });
+    let y = 34; const byRank = {}; main.forEach(n => { (byRank[rank[n.id]] = byRank[rank[n.id]] || []).push(n); });
+    for (const r of Object.keys(byRank).map(Number).sort((p, s) => p - s)) { const l = byRank[r]; for (let i = 0; i < l.length; i += 2) { l.slice(i, i + 2).forEach((n, k) => { n.tx = 10 + k * 178; n.ty = y; }); y += 100; } }
+    sys.forEach((n, k) => { n.tx = 10 + (k % 2) * 178; n.ty = y + 12 + Math.floor(k / 2) * 92; });
     return b;
   }
   const PER = 5; main.forEach((n, k) => { // a snake: five to a row, the next row starts again at the left
@@ -96,6 +100,14 @@ export function tidy(b, tall = false) {
   let bottom = Math.max(40, ...main.map(n => n.y)) + CY + 10; if (bottom > BH - NH) bottom = BH - NH;
   sys.forEach((n, k) => { n.x = 24 + (k % PER) * CX; n.y = bottom; });
   return b;
+}
+
+// A phone's open spot: under the last piece, or in the first gap.
+export function tallSpot(b, after) {
+  const free = (x, y) => !b.nodes.some(n => Math.abs((n.tx ?? -999) - x) < NW + 4 && Math.abs((n.ty ?? -999) - y) < NH + 10), A = after && nodeOf(b, after), t = [];
+  if (A && A.ty !== undefined) t.push([10, A.ty + 100], [188, A.ty + 100], [188, A.ty]);
+  for (let y = 34; y < 2400; y += 100) t.push([10, y], [188, y]);
+  const p = t.find(([x, y]) => free(x, y)) || [10, 34]; return { tx: p[0], ty: p[1] };
 }
 
 /* ---------- reading the drawing ---------- */
@@ -146,13 +158,14 @@ export function boardText(b) {
     if (n.k === 'sys' || !String(n.t).trim()) continue;
     const who = n.k === 'step' && n.who ? { rules: 'Rules', model: `${n.size ? n.size.charAt(0).toUpperCase() + n.size.slice(1) + ' model' : 'Model'}${n.loop ? `, picking its own look-ups${n.max ? `, at most ${n.max} steps` : ''}` : ''}`, person: 'Person' }[n.who] + ': ' : n.k === 'in' ? 'In: ' : n.k === 'out' ? 'Out: ' : '';
     const forks = outs(b, n.id).filter(e => e.l && !e.f).map(e => `${e.l}: ${nodeOf(b, e.b).t || 'next'}`);
-    flow.push(end(who + n.t.trim()) + (forks.length ? ' ' + end(forks.join('; ')) : '') + (n.fail && n.fail.trim() ? ' If it breaks: ' + end(n.fail) : ''));
+    flow.push(end(who + n.t.trim()) + (forks.length ? ' ' + end(forks.join('; ')) : '') + (n.k === 'out' && n.by && n.by.trim() ? ' Has to get there: ' + end(n.by) : '') + (n.fail && n.fail.trim() ? ' If it breaks: ' + end(n.fail) : ''));
   }
   for (const s of b.nodes.filter(n => n.k === 'sys' && n.t.trim())) {
     const use = b.edges.filter(e => e.b === s.id && e.v); if (!use.length) { tools.push(end(s.t)); continue; }
     for (const v of ['reads', 'writes']) { const by = use.filter(e => e.v === v).map(e => nodeOf(b, e.a).t).filter(Boolean); if (by.length) tools.push(`${s.t.trim()} (${v === 'reads' ? 'read' : 'write'}): ${end(by.join(', '))}`); }
   }
   const c = costOf(b), cost = c.total !== null ? `About ${usd(c.total)} a month: ` + end(c.rows.filter(r => r.usd !== null).map(r => { const n = nodeOf(b, r.id); return `${(n.t || 'model step').trim()}, ${n.calls.toLocaleString('en-US')} calls of ${n.tin} tokens in${n.same ? ` (${n.same} the same every time, cached)` : ''} and ${n.tout} out on a ${n.size} model${n.batch ? ', in batches at half price' : ''}, ${usd(r.usd)}`; }).join('; ')) : '';
+  if (b.trade && b.trade.trim()) flow.push('Tradeoff: ' + end(b.trade));
   return { flow: flow.join(' '), tools: tools.join(' '), safety: b.never.filter(t => t.trim()).map(t => end('Never: ' + t.trim())).join(' '), cost, shape: shapeName(b) };
 }
 // Everything written on or beside the pieces, for a case that asks whether anything does a job.

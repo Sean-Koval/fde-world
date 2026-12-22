@@ -15,6 +15,7 @@ import { badScore, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
+import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
@@ -213,6 +214,8 @@ export function score(sc, R0, opts = {}) {
   if (pressureOk === false) sub.exec.push(['saying plainly what the first slice will and won\'t do', 0]);
   if (bad) sub.exec.push([isAccess(sc) ? 'telling them plainly what is blocked' : 'telling them plainly what slipped', f4(bad.score)]);
   gap.exec = bad && bad.score <= 2.5 ? badLine : ans && !ans.all ? `${exName(sc.executive.name)} asked: '${execQuestion(sc)}' Your answer didn't say ${sc.executive.answer_what || 'that'}.` : jg.length > 1 ? `Too much jargon for a ${sc.executive.role}: ${jg.join(', ')}.` : pressureOk === false ? `Under pressure, say plainly what the first slice will and won't do.` : !xNum ? 'Give one number they care about.' : 'Clear and short.';
+  /* the hands-on steps: each card is part text, part what the player did (docs/ENGAGEMENT_STEPS.md) */
+  const hands = blendSteps(sc, R, out, gap, sub);
   /* auto-fails */
   const trapFlag = [...planFlags, ...desFlags].find(f => /log|endpoint|payee|exposed|send scope|credit tool|bank|key/i.test(f.label));
   if (writeBad || trapFlag) af.push(trapFlag ? `Unsafe path: ${trapFlag.label}.` : 'A write tool or data path the facts rule out, with no control on it.');
@@ -249,7 +252,7 @@ export function score(sc, R0, opts = {}) {
     out[k] = 1; sub[k] = (sub[k] || []).map(([l]) => [l, 0]);
     gap[k] = S.wrote[k] ? senseGap(R, k) : k === 'evals' ? gap.evals : 'You left this card blank, so it earned nothing.';
   }
-  return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
+  return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, hands, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
 
 // What the player wrote, per dimension: where the grader's evidence quote has to come from. Discovery is the
@@ -335,7 +338,7 @@ ${qs.join('\n') || '(none)'}
 <plan>${JSON.stringify(R.plan)}${R.planBefore && planHasText(R.planBefore) ? ' (before the curveball: ' + JSON.stringify(R.planBefore) + ')' : ''}</plan>${R.push && sc.scope_push ? `\n<scope_answer>${JSON.stringify(String(R.push.ans || ''))}</scope_answer>` : ''}
 <design>${JSON.stringify(R.design)}</design>
 <answers_to_reviewer>${JSON.stringify(R.probeAns || [])}</answers_to_reviewer>
-<judge_call>${JSON.stringify(R.judgeCall || '')}</judge_call>
+<judge_call>${JSON.stringify(R.judgeCall || '')}</judge_call>${R.work ? `\n<what_they_did>${JSON.stringify(stepNotes(sc, R)).slice(0, 6000)}</what_they_did>` : ''}
 <explanation>${JSON.stringify(R.exec || '')}</explanation>${R.bad && sc.bad_news ? `\n<bad_news_note>${JSON.stringify(String(R.bad.ans || ''))}</bad_news_note>` : ''}
 
 For each dimension return:
@@ -399,7 +402,7 @@ export function blend(s, j, sc) {
   });
   let avg = DIMS.reduce((a, [k]) => a + fin[k], 0) / DIMS.length; if (s.af.length) avg = Math.min(avg, 2.5);
   return {
-    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
+    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, hands: s.hands || {}, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
     avg: Math.round(avg * 100) / 100, verdict: verdictOf(avg), judged: !!(isNew || isOld), how: isNew ? 'claude-first' : isOld ? 'legacy' : 'scripted',
     problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? clip(j.problem_note, 400) : '',
     exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? clip(j.exec_note, 400) : '',

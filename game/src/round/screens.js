@@ -25,7 +25,7 @@ import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS 
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
-const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
+export const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
   ['base', 'Baseline', 'Where it is today', 1], ['target', 'Target', 'Where it should get to', 1], ['how', 'How it is measured', '', 1],
   ['g1', 'Guardrail 1', 'What must not get worse', 1], ['g2', 'Guardrail 2', '', 1], ['assume', 'Assumptions, and how the metric could be gamed', '', 3],
   ['ins', 'In scope', '', 2], ['outs', 'Out of scope', '', 2]];
@@ -34,10 +34,10 @@ const DF = [['flow', 'Flow, and which model each step uses', 'One line per step'
   ['safety', 'Safety controls', 'What stops the worst thing happening', 3], ['evals', 'Evals', 'Eval set, graders, and how you know the judge is right', 3],
   ['cost', 'Cost and speed', 'Monthly estimate, what dominates it, and how fast each case has to finish', 2]];
 
-const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">${esc(label)}</label>` + (rows > 1
+export const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">${esc(label)}</label>` + (rows > 1
   ? `<textarea id="f_${key}" data-k="${key}" rows="${rows}" placeholder="${esc(ph)}">${esc(o[key] || '')}</textarea>`
   : `<input id="f_${key}" data-k="${key}" value="${esc(o[key] || '')}" placeholder="${esc(ph)}" autocomplete="off">`);
-function bindFields(C, o, after) { $$('[data-k]', C.main).forEach(el => el.addEventListener('input', () => { o[el.dataset.k] = el.value; C.save(); after && after(); })); }
+export function bindFields(C, o, after) { $$('[data-k]', C.main).forEach(el => el.addEventListener('input', () => { o[el.dataset.k] = el.value; C.save(); after && after(); })); }
 // A server round's hints come from the server, which holds the fact sheet; it says how many targets are left.
 function srvHintState(R, mode) {
   const n = hintsTaken(R);
@@ -61,13 +61,13 @@ function hintPanel(sc, R) {
     <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
     ${shown.length ? `<div class="hint-row hint-lc"><span class="mute">Stuck on what to ask?</span><button class="btn ghost sm" data-lesson="discovery">Lesson: ${esc(lessonOf('discovery').title)}</button></div>` : ''}</div>`;
 }
-const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing && C.sc.samples ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
-function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
-const por = (C, id, mood = 'neutral', cls = '') => { const p = person(C.sc, id); return `<img class="por ${cls}" src="${C.portrait(id, mood)}" alt="${esc(p.name)}">`; };
+export const testingRow = (C, kinds = ['weak', 'strong']) => SET.testing && C.sc.samples ? `<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span>${kinds.map(k => `<button class="btn ghost sm" data-fill="${k}">Fill ${k}</button>`).join('')}</div>` : '';
+export function bindFill(C, fn) { $$('[data-fill]', C.main).forEach(b => b.onclick = () => { fn(b.dataset.fill); C.save(); C.render(); }); }
+export const por = (C, id, mood = 'neutral', cls = '') => { const p = person(C.sc, id); return `<img class="por ${cls}" src="${C.portrait(id, mood)}" alt="${esc(p.name)}">`; };
 // The stamp reads the room: the reaction to the card decides the word and the sound (SIGNED OFF, NOTED, QUESTIONS).
 // The card locks either way; only the stamp says how it landed. tone: 'good' | 'mixed' | 'weak' (or true/false).
 const STAMP = { good: ['SIGNED OFF', 1.25], mixed: ['NOTED', 1], weak: ['QUESTIONS', 0.8] };
-function stampOn(C, card, tone = true) {
+export function stampOn(C, card, tone = true) {
   return new Promise(res => {
     const t = tone === true ? null : tone === false ? 'weak' : STAMP[tone] ? tone : null, st = t && STAMP[t];
     sfx('stamp', st ? { pitch: st[1] } : undefined); if (t === 'good') setTimeout(() => sfx('blip', { pitch: 2 }), 120);
@@ -79,9 +79,9 @@ function stampOn(C, card, tone = true) {
     card.appendChild(s); setTimeout(res, 700);
   });
 }
-const shake = el => { if (!el || calmMotion()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
+export const shake = el => { if (!el || calmMotion()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
 // A card error sits under the field it is about, scrolled to the middle of the screen, with that field focused.
-function fieldErr(C, sel, msg) {
+export function fieldErr(C, sel, msg) {
   const perr = $('#perr', C.main), f = sel && $(sel, C.main); if (!perr) return;
   perr.innerHTML = `<p class="err" role="alert">${msg}</p>`;
   if (f) { (f.closest('.part') || f).after(perr); try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
@@ -109,7 +109,7 @@ export function letter(C, html, onAck) {
   });
 }
 // News memos on the plan and design cards each get a letter the first time they show.
-function queueNews(C, items) {
+export function queueNews(C, items) {
   const R = C.R; R.newsAck = R.newsAck || [];
   items.forEach(x => { if (!R.newsAck.includes(x.id)) C.interrupt('news:' + x.id, () => { if (C.R === R && !R.newsAck.includes(x.id) && ['plan', 'design'].includes(R.scr)) showNews(C, x); }); });
 }
@@ -125,14 +125,14 @@ function showNews(C, x) {
 const sayer = (C, id) => id === 'teammate' ? 'Sam' : firstName(person(C.sc, id).name);
 const reactInner = (C, r) => `${por(C, r.speakerId, r.mood, 'sm')}<p><b>${esc(sayer(C, r.speakerId))}</b> ${esc(r.line)}</p>`;
 // Plain text, for the calm look and for Sam's replies under each answer.
-const reactHTML = (C, r, cls = '') => r ? `<div class="react ${r.tone}${cls ? ' ' + cls : ''}">${reactInner(C, r)}</div>` : '';
+export const reactHTML = (C, r, cls = '') => r ? `<div class="react ${r.tone}${cls ? ' ' + cls : ''}">${reactInner(C, r)}</div>` : '';
 // The calm look has no bubble: the card's reaction sits as a plain line at the top of the next card.
-const calmReact = (C, key) => SET.look === 'calm' && C.R.reacts && C.R.reacts[key] ? reactHTML(C, C.R.reacts[key]) : '';
-function storeReact(C, key, r) { C.R.reacts = Object.assign({}, C.R.reacts, { [key]: r }); C.save(); return r; }
+export const calmReact = (C, key) => SET.look === 'calm' && C.R.reacts && C.R.reacts[key] ? reactHTML(C, C.R.reacts[key]) : '';
+export function storeReact(C, key, r) { C.R.reacts = Object.assign({}, C.R.reacts, { [key]: r }); C.save(); return r; }
 // A person's reaction to a card. Server rounds ask the server (it holds the answer key); a reaction that doesn't
 // come back is a plain nod, so the round goes on.
 const NOD = { tone: 'ok', mood: 'neutral', line: 'Thanks. Noted.', speakerId: 'teammate' };
-async function reactionFor(C, card) {
+export async function reactionFor(C, card) {
   const R = C.R, sc = C.sc;
   if (!R.srv) return card === 'sam' ? samReactions(sc, R) : card === 'exec' ? execReaction(sc, R) : cardReaction(sc, R, card);
   try { const v = await srvReact(sc, R, card); if (v && v.reaction) return v.reaction; } catch (e) { /* nod below */ }
@@ -421,16 +421,16 @@ export function editCard(C) {
     const f = $('#f_base', ov); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   }, true);
 }
-const memo = (C, x) => { const p = person(C.sc, x.holder); return `<div class="memo">${por(C, x.holder, 'worried')}<div class="from">News from ${esc(p.name)}, ${esc(p.role)}</div>${esc(x.text)}</div>`.replace('<img class="por ', '<img style="float:left;margin:0 8px 4px 0;width:40px;height:40px" class="por '); };
+export const memo = (C, x) => { const p = person(C.sc, x.holder); return `<div class="memo">${por(C, x.holder, 'worried')}<div class="from">News from ${esc(p.name)}, ${esc(p.role)}</div>${esc(x.text)}</div>`.replace('<img class="por ', '<img style="float:left;margin:0 8px 4px 0;width:40px;height:40px" class="por '); };
 export function maybeCurve(C) { if (C.R && !C.R.curve && curveOn(C.sc, SET) && planParts(C.R) >= 2) fireCurve(C); }
 export function fireCurve(C) {
   const R = C.R; if (!R || R.curve || R.scr !== 'plan') return;
   R.curve = 1; R.curveAt = R.act; R.planBefore = JSON.parse(JSON.stringify(R.plan)); C.save();
   queueCurve(C);
 }
-const queueCurve = C => { const R = C.R; C.interrupt('curve', () => { if (C.R === R && R.scr === 'plan' && R.curve === 1) showCurve(C); }); };
+export const queueCurve = C => { const R = C.R; C.interrupt('curve', () => { if (C.R === R && R.scr === 'plan' && R.curve === 1) showCurve(C); }); };
 // The envelope for a curveball: it flies in, the wax seal breaks, the flap opens and the letter slides out (CSS only).
-function mailHTML() {
+export function mailHTML() {
   return '<div class="rd-mail" aria-hidden="true"><div class="back"></div><div class="paper"><i></i><i></i><i></i></div><div class="front"></div><div class="flap"></div><div class="seal"></div></div>';
 }
 export function showCurve(C) {
@@ -461,7 +461,7 @@ export function showPush(C) {
     try { ta.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
   });
 }
-async function lockPlan(C) {
+export async function lockPlan(C) {
   const R = C.R, pl = R.plan, n = planParts(R);
   if (n < 2 || !pl.slice.trim()) {
     const k = pl.parts.findIndex(p => !p.trim());
@@ -530,7 +530,7 @@ export function fireCurve2(C) {
   R.curve2 = 1; R.curve2At = R.act; R.designBefore = JSON.parse(JSON.stringify(R.design)); C.save();
   queueCurve2(C);
 }
-const queueCurve2 = C => { const R = C.R; C.interrupt('curve2', () => { if (C.R === R && R.scr === 'design' && R.curve2 === 1) showCurve2(C); }); };
+export const queueCurve2 = C => { const R = C.R; C.interrupt('curve2', () => { if (C.R === R && R.scr === 'design' && R.curve2 === 1) showCurve2(C); }); };
 export function showCurve2(C) {
   const c2 = C.sc.curveball2, p = person(C.sc, 'curve2'); sfx('alert'); fx('curveball');
   const env = mailHTML();
@@ -694,7 +694,7 @@ async function finishExec(C) {
   setTimeout(() => { C.execBeat = false; if (C.R === R && R.scr === 'exec') C.go(next); }, 2000);
 }
 // The executive's reply, as plain text, where the two-second beat was skipped.
-const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
+export const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
 
 /* ======================= self-grade ======================= */
 export function scrSelf(C) {
@@ -885,13 +885,13 @@ function evalBlock(sc, R, r) {
 }
 // A side-by-side block: open on wide screens; on a phone a closed <details> so the debrief stays short. The first
 // one (the problem card) stays open everywhere.
-const narrow = () => { try { return matchMedia('(max-width: 600px)').matches; } catch (e) { return false; } };
-function side(title, body, open) {
+export const narrow = () => { try { return matchMedia('(max-width: 600px)').matches; } catch (e) { return false; } };
+export function side(title, body, open) {
   return `<details class="side"${open || !narrow() ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`;
 }
 // A list the player already knows (facts found, delivery questions asked): open on wide screens, a closed one-line
 // <details> on a phone.
-function fold(title, body) {
+export function fold(title, body) {
   return `<details class="fold"${narrow() ? '' : ' open'}><summary>${esc(title)}</summary>${body}</details>`;
 }
 // The design card beside the answer key's design: shape, steps, tools and safety.
