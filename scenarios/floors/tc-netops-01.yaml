@@ -1,0 +1,129 @@
+# room: reception; the operations floor (rows of desks facing a wall of screens, always dusk in there); a glass bridge
+# room: room with a long table and a speakerphone; Lars's change office with the calendar on the wall; the automation
+# room: corner with one rack and a dying plant; Renata's office upstairs; a project room with a whiteboard
+looks:
+  - id: login_as
+    at: rack_console
+    kind: screen
+    title: Runbook console, left open
+    source: Console in the automation corner
+    says: clue
+    about: F3
+    data:
+      cols: ["Runbook", "Runs as", "Targets"]
+      rows:
+        - ["restart radio unit", "svc_everything", "paste list here"]
+        - ["clear alarm", "svc_everything", "paste list here"]
+        - ["lock cell", "svc_everything", "paste list here"]
+        - ["core failover", "svc_everything", "paste list here"]
+      foot: "Other accounts available: none"
+    remark: The box says "paste list here". It doesn't say which list.
+    note: Every runbook on the console runs as the same account, and each one takes whatever list is pasted into it.
+  - id: review_covers
+    at: change_shelf
+    kind: pile
+    title: Incident reviews on Lars's shelf
+    source: Three incident reviews in the change office
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "Major incident, February", lines: ["First sign: 02:14, core site 2", "What changed that night: routing update, 02:05"], stamp: CHANGE }
+        - { head: "Major incident, May", lines: ["First sign: 16:40, west ring", "What changed that day: nothing. A digger."], stamp: DIGGER }
+        - { head: "Major incident, August", lines: ["First sign: 01:31, 90 sites", "What changed that night: software load, 01:20"], stamp: CHANGE }
+    remark: Lars had the stamps made.
+    note: Two of the three incident reviews on the shelf were stamped "change", with something altered minutes before the first alarm.
+  - id: field_three
+    at: alarm_spec
+    kind: notice
+    title: Alarm format, one page
+    source: Printout pinned beside the ticket desk
+    says: clue
+    about: T1
+    data:
+      head: "Field 7: additional text"
+      text: "Filled in by: us, the vendor, the tower company. Length: up to 2,000 characters. Checked by: (blank). Somebody has written next to it: found a birthday message in here once."
+    note: One alarm field is free text that vendors and tower companies can fill in, and nobody is listed as checking it.
+  - id: ticket_count
+    at: ticket_board
+    kind: board
+    title: What's in the ticket archive
+    source: Whiteboard behind the ticket desk
+    says: fact
+    about: F5
+    data:
+      lines: ["Tickets, last two years  180,000", "Teams one could end up with  46", "Closed as auto-cleared or no fault  30%", "Says who fixed it  yes, the rest", "Says who we asked first  don't ask"]
+    note: Two years of tickets, about 180,000, record which of 46 teams fixed each one, except the 30% closed as auto-cleared or no fault found.
+  - id: regulator
+    at: regulator_binder
+    kind: binder
+    title: Outage reports to the regulator
+    source: Binder in Renata's office
+    says: fact
+    about: F6
+    data:
+      pages:
+        - { title: When we owe one, text: "Over 900,000 user-minutes, or anything that touches emergency calls. The regulator, within 2 hours. The emergency call center, within 30 minutes. They don't mean 30 minutes after we're sure." }
+        - { title: Last year, text: "Filed late: 2. Fine: $1.4 million. There is a photocopy of the check, for some reason." }
+    note: Outages over 900,000 user-minutes or touching emergency calls go to the regulator within 2 hours and the call center within 30 minutes. Two late filings last year cost $1.4 million.
+  - id: bridge_timeline
+    at: bridge_whiteboard
+    kind: board
+    title: Whiteboard nobody has wiped
+    source: Glass room used for outage calls
+    says: counter
+    about: M1
+    against: { who: renata, id: M1 }
+    data:
+      lines: ["2:09  root alarm, spotted 2:12", "2:20  radio joins. Not us", "2:38  core joins. Not us", "3:05  power joins. Not us", "3:41  somebody calls transport", "3:58  fixed"]
+    remark: Seventeen minutes to fix it, once the right people had been asked.
+    note: In one outage the root alarm was spotted in 3 minutes and fixed 17 minutes after transport was called, with an hour and a half of other teams in between.
+  - id: phone_log
+    at: duty_log
+    kind: notice
+    title: Duty manager's phone log
+    source: Clipboard by the change office door
+    says: counter
+    about: F2
+    against: { who: lars, id: R3 }
+    data: { head: "Emergency approvals this month", text: "Tue 02:51 asked, 03:00 yes. Fri 23:10 asked, 23:22 yes. Sun 04:15 asked, 04:24 yes, said thank you for calling. Nobody waited for a Tuesday." }
+    note: Emergency changes were approved by phone, in the middle of the night, on any day of the week.
+  - id: night_hunt
+    at: teo
+    kind: shadow
+    title: Watch a night engineer find out whose fault it is
+    source: Beside Teo Marchetti on the operations floor
+    says: color
+    data:
+      steps:
+        - { t: "1:46", do: "A site goes dark. Teo opens the site record. The parent link is blank.", say: "Okay. So we're doing it that way tonight." }
+        - { t: "1:49", do: "He pulls up the two nearest sites. Both fine.", say: "Then it isn't the ring. Probably. Write down probably." }
+        - { t: "1:55", do: "He checks tonight's changes. Nothing near it.", say: "I'd have liked it to be that. That one comes with a name." }
+        - { t: "2:01", do: "Last three tickets at this site. Two of them were the tower company's power.", say: "There you are." }
+        - { t: "2:04", do: "He calls the tower company. They're already on their way. They'd sent an email.", say: "They sent an email. Lovely." }
+    note: With no parent link on record, Teo spent 18 minutes on five different lookups before he knew who to call, and each answer decided the next one.
+  - id: flowchart
+    at: who_to_call
+    kind: notice
+    title: "WHO TO CALL (laminated)"
+    source: Flowchart on the operations floor
+    says: color
+    data: { head: "Start here", text: "Eleven boxes and nineteen arrows. Four names crossed out in marker. One arrow has been extended onto the wall. At the bottom: if in doubt, Imani." }
+    note: The who-to-call flowchart has been corrected by hand until it runs onto the wall.
+staff:
+  - { id: teo, name: Teo Marchetti, role: Night engineer, look: night_hunt, lines: ["Grab the chair with the arms. The other one gives up around three.", "I like nights. You find out how the thing really works.", "The wall's for visitors. I use this one screen and a notebook."] }
+  - { id: jolanta, name: Jolanta Wrobel, role: Field dispatcher, lines: ["I've got forty vans and a map from before two of the roads.", "They move a site and they tell me. Do they tell the database? You'd have to ask the database."] }
+  - { id: oksana, name: Oksana Reyl, role: Duty manager, lines: ["People call me at three and apologize first. Just tell me the site.", "I say yes most of the time. I want to have been asked."] }
+  - { id: deshawn, name: Deshawn Albright, role: Junior engineer, lines: ["I nearly did something bad last month. It's fine. It's fine. I read things twice now.", "Nikhil keeps telling me it could happen to anyone. He says it a lot."] }
+  - { id: priit, name: Priit Saar, role: Change coordinator, lines: ["We have two stamps. I am hoping for a third.", "Lars is on the phone. He has been silent for six minutes, so it is going well."] }
+back:
+  renata: Walk with me, I'm late for upstairs. What did they tell you?
+  imani: You came back at a sensible hour. That's new.
+  lars: You again. I have kept your entry open.
+  nikhil: Hey. Is this a good question or a bad question? Either's fine.
+overheard:
+  - "It's red because it's always red. The one next to it, that's new."
+  - "No, we didn't touch it. Did we touch it? Somebody check if we touched it."
+  - "Transport says it's radio. Radio says it's Tuesday."
+  - "Who keeps calling the desk phone? Nobody uses the desk phone."
+  - "Put in the ticket that I was calm."
