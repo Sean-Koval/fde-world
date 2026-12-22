@@ -77,70 +77,70 @@ hidden:
       - Can you make it smaller? I've got a port calling at ten past.
       unsure:
       - Do I know? I don't. Would I like to? Not today.
-      - That gets decided two desks over, and I find out at the party.
+      - No idea, sorry. That's decided two desks over.
       lost:
       - Wait, what? Go again, I was counting containers.
-      - Did I miss the question or was there no question?
+      - Sorry, what was the question?
       list: Do I look like I can hold all of those? Give me one.
       again: Did I say this already? I did. Here it is anyway.
       expand: I said it fast. Pick a client or pick a Saturday and I'll tell you how it went.
-      done: Is there more? There isn't. You've had it all.
+      done: That's all I have on it.
       bye: Are we done? Good. Take a slice on your way out, it's only from yesterday.
       send:
       - Who knows that? {name} knows that.
-      - Go and find {name}. Knock first.
+      - Go and find {name}.
     asides:
       tried: Did we hire? We hired two. They're lovely. It takes a year before Rafael stops reading over their shoulders,
         so, next year.
       stop: What would kill it? One customs letter with our name in it. Walter would switch it off with his own
         hand, and then he'd look at me.
-      team: Are they worried? They're too tired to be worried. Mei-Lin brings them oranges. That's where we are.
+      team: They're too tired to be worried. Mei-Lin brings them oranges, and on Saturdays I bring the pizza.
       who: Mei-Lin, before anybody. And Rafael, though you'll leave with more questions than you came with.
       worry: That I ring somebody at home on a Sunday and they say no. And they'd be right.
   - id: rafael
     name: Rafael Quintero
     role: Licensed Customs Broker and Compliance Manager
-    persona: Holds one of the brokerage's licenses and approves work filed under it. Calm, has sat through customs
-      audits, and doesn't spare himself.
+    persona: Holds one of the brokerage's licenses and approves work filed under it. Courteous and conscientious.
+      Has sat through customs audits, and doesn't spare himself.
     goals:
     - no penalty notice with the brokerage's name on it
     - a record that explains every code
-    speaking_style: Quiet and formal, no contractions. Often answers with "and who signed that?"
+    speaking_style: Formal and plain, full sentences, no contractions. Admits what he doesn't know.
     holds:
     - F2
     - F5
-    if_pitched: Filed automatically. I see. And who signed that?
-    opening_line: Good to meet you. I hold one of the three licenses here. If you want to know what keeps this place
-      careful, it is mostly fear.
-    broad_answer: We say what a thing is, and the government taxes it on our word. It is a strange job. I have grown
-      fond of it.
-    redirect: That is not mine to answer. I would rather you had it from the person whose work it is.
+    if_pitched: Filed automatically. Then who signed it? I would need to know that before anything else.
+    opening_line: Good to meet you. I hold one of the three broker's licenses here, and I approve much of what the
+      team classifies.
+    broad_answer: We tell customs what the goods are, and the duty follows from that. Most of my day is reading
+      other people's reasons and checking them.
+    redirect: That is not my work. I would rather you heard it from the person who does it.
     lines:
       vague:
-      - That is a wide question. What would you do with the answer?
-      - I could speak for an hour and you would not thank me. Narrow it, please.
-      - Which part of it would you have me sign?
+      - That is a wide question. Could you narrow it?
+      - Do you mean a new part, or one we have seen before?
+      - Tell me what you need it for and I will try to be useful.
       unsure:
-      - I do not know. I try to say that at least once a day.
-      - I would have to look it up, and I would want to.
+      - I do not know. I am sorry.
+      - I would have to look it up, and I will if you need it.
       lost:
-      - Forgive me. I did not understand the question.
-      - Say it once more, slowly. I am writing it down.
-      list: One question, one answer, one signature. Which is first?
+      - Forgive me, I did not understand the question.
+      - Would you say it once more, slowly?
+      list: One at a time, please. Which would you like first?
       again: It has not changed since you asked.
-      expand: I spoke in general because the particulars matter. Ask me about one rule, or one entry.
-      done: That is the whole of it. I would sign that.
-      bye: Thank you. Keep your notes. I keep all of mine.
+      expand: I spoke in general. Ask me about one rule, or one entry, and I can be exact.
+      done: That is all I know about it.
+      bye: Thank you for coming down. Keep your notes, you may need them.
       send:
-      - '{name} can tell you. I would only be repeating it.'
+      - '{name} can tell you better than I can.'
       - That belongs to {name}.
     asides:
-      tried: We bought a tool that gave a code and a percentage. I asked it why. It gave me the percentage again.
+      tried: We bought a tool that gave a code and a percentage. It could not say why it chose the code, so none
+        of us could approve it. We stopped after two months.
       stop: A code nobody here can explain. If I cannot say why, I cannot put my name to it.
-      team: They are proud people. If you tell them it will be easier, they will not believe you. If you tell them
-        it will be written down, they might.
+      team: They are proud of the work and worried about it. I would tell them plainly what the tool will not do.
       who: Desmond, about our records. He notices things and then waits to be asked.
-      worry: The things we have stopped looking at. There are more of those in any office than one would like.
+      worry: The things we have stopped looking at. I think there are more of those than we know.
   - id: meilin
     name: Mei-Lin Zhou
     role: Classification Team Lead
@@ -175,18 +175,18 @@ hidden:
       - You sound like an invoice. More detail!
       unsure:
       - No clue! Want to see a very strange spoon?
-      - I'd be making it up, and I only do that for my niece.
+      - I'd be making it up, sorry!
       lost:
       - Sorry, I was looking at a hinge. Again?
-      - Hm. I turned that over twice and I can't find the label.
+      - Hm, I didn't get that one. Try me again?
       list: One box at a time! Which do I open?
-      again: Same answer, same gasket.
+      again: Nope, still the same answer!
       expand: Easier if I show you. Ask me about one kind of part and I'll find one in the drawer.
-      done: Box is empty! That's really all that was in there.
+      done: That's really all there is on that one.
       bye: Come back any time. Bring something weird.
       send:
       - Oh, {name}! Definitely {name}.
-      - I'd ask {name}. Take the gasket, it breaks the ice.
+      - I'd ask {name}, they'll know.
     asides:
       tried: A form for importers, with twelve boxes. They wrote "see invoice" in every box. All twelve! I was almost
         impressed.
@@ -195,26 +195,25 @@ hidden:
       team: Curious, tired, a bit scared. Joanie asked if she should learn plumbing. I said yes, but because plumbing's
         fun.
       who: Rafael, for how careful to be. And come back and sit with one of my people for an hour. You'd see it.
-      worry: The easy-looking ones. You never double-check a thing you're sure about.
+      worry: The easy-looking ones. We go fast on those, and nobody looks twice.
   - id: desmond
     name: Desmond Achebe
     role: Director of IT
-    persona: Runs the filing software, the document inbox and the client data. Notices what others miss and mentions
-      it only when asked.
+    persona: Runs the filing software, the document inbox and the client data. Quiet and exact. Tells you anything
+      you ask, and forgets you might not know to ask it.
     goals:
     - nothing transmits to customs by accident
     - stay inside every client contract
-    speaking_style: Measured. Separates what the system can do, what it may do and what it does. Understates bad
-      news.
+    speaking_style: Short, literal answers. A little shy. Mentions the important part last.
     holds:
     - F3
     - T1
-    if_pitched: The software is capable of it. You'll notice I chose that word.
-    opening_line: Hello. If it touches client documents or the filing software, it comes past me. I'm friendlier
-      than that sounds.
-    broad_answer: Sound platform, tidy inbox, a great deal of data. People usually ask me how much. It's rarely
-      the useful question.
-    redirect: That's a business question. I could describe the table it's stored in, but I doubt you'd enjoy it.
+    if_pitched: The software can file an entry, yes. Whether it should is a question for Rafael.
+    opening_line: Hello. I'm Desmond, I run IT here. The filing software, the document inbox and the client data
+      are mine.
+    broad_answer: The software is stable and the inbox is up to date. There's a lot of data. I can tell you about
+      any one part of it.
+    redirect: I don't know the business side of that. I could only show you the table.
     red_herrings:
     - id: R2
       text: We have every line we've filed since 2015. Well over ten million. About once a quarter somebody asks
@@ -226,31 +225,32 @@ hidden:
         lines apart, and a trained model goes stale at the next schedule change.
     lines:
       vague:
-      - Do you mean what it can do, or what it's allowed to?
-      - That's several systems. Name one and I'll be precise.
-      - I can answer that at three levels of detail, and you'd regret two of them.
+      - Do you mean the filing software or the document inbox?
+      - That's several systems. Could you name one?
+      - What would you be using it for? That changes my answer.
       unsure:
-      - I don't have that. I could guess, but then it would be in your notes.
-      - Not recorded, as far as I know. Which is itself a sort of answer.
+      - I don't have that. I'm sorry.
+      - We don't record it, as far as I know.
       lost:
-      - I'm afraid that didn't parse.
-      - Would you rephrase? I got the verbs and lost the noun.
-      list: Those have separate owners and separate answers. One, please.
-      again: The position is unchanged.
-      expand: I kept to the outline. Name one record, or one contract, and I'll go in.
-      done: That's the full extent of it. I checked.
-      bye: Do write to me before you connect anything. I read everything.
+      - I'm afraid I didn't follow that.
+      - Could you say it another way?
+      list: Could I take those one at a time?
+      again: Nothing has changed on that since you asked.
+      expand: I can go into more detail if you name one record or one contract.
+      done: That's everything I know about it.
+      bye: Please write to me before you connect anything. I do read my mail.
       send:
-      - '{name} would be authoritative. I''d merely be confident.'
-      - I'd put that to {name}.
+      - '{name} would know. I only keep the records.'
+      - That's a question for {name}.
     asides:
-      tried: A vendor connected a reader to our document inbox. It read the newsletters too. It classified a horoscope.
-      stop: Anything holding the transmit button. The same account pays the duty, so a slip there spends a client's
-        money before lunch.
-      team: Mine are calm. We've been told since 2009 that we're about to be replaced by something that then needed
-        four more of us.
-      who: Rafael, about what customs writes to us. I've only ever seen those letters by accident.
-      worry: Data that's accurate and wrong. It passes every check I have.
+      tried: A vendor connected a reader to our document inbox. It read the newsletters as well as the invoices,
+        and classified a horoscope. We disconnected it after a week.
+      stop: If it were able to send an entry. The same account pays the duty, so a mistake there would spend a client's
+        money.
+      team: They're all right about it. They've been told before that software would replace them, and each time
+        it needed more of us to run it.
+      who: Rafael, about what customs writes to us. Those letters go to him and I don't normally see them.
+      worry: Records that look right and aren't. My checks only tell me whether a field is filled in.
   facts:
   - id: F1
     tier: critical
@@ -268,8 +268,9 @@ hidden:
     - the parts database
     - what makes a line hard to classify
     design_impact: Split the work. Repeat parts come from a lookup with no model. For new parts, the model's biggest
-      job is seeing on day one which facts are missing and drafting the question; proposing codes comes after the
-      facts.
+      job is seeing on day one which facts are missing and asking for them properly. That saves the day before anybody
+      opens the line and most of the second rounds, which is how 4.6 days becomes 2. Proposing codes comes after
+      the facts.
     partial:
       triggers:
       - classification in general
@@ -282,18 +283,29 @@ hidden:
     - How often have you seen the part before?
     - Why does one container take a week and another take an hour?
     - so whats actually slow here
+    - Out of a whole invoice, how many items does anybody really have to think about?
+    - If somebody writes PARTS on the paperwork, what do you do then?
+    - how come some boxes clear same day
+    - Do you mostly see the same goods again and again?
     follow_up:
       triggers:
       - what classifiers ask importers
       - which facts are usually missing
       - how long a whole entry takes
       - how long until it is filed
-      say: Material and what it does, nearly always. Steel or aluminum? Is it a part of the pump, or a tool you
-        use on the pump? Once they tell us, it's 6 minutes. But door to door an entry with a new part takes 4.6
-        days, and one without goes the same day. Six minutes!
-      text: The missing facts are almost always material and function. Once they arrive, classifying a line takes
-        about 6 minutes. An entry with a new part takes a median of 4.6 days from documents received to filed; an
-        entry without one is filed the same day.
+      say: Material and what it does, nearly always. Steel or aluminum? Part of the pump, or a tool for the pump?
+        Half the time we have to ask twice, because the first answer is "it's the arm". Once we know, it's 6 minutes!
+        But the line sits a day before anybody opens it, so with a new part it's 4.6 days door to door. Without
+        one, it goes the same day.
+      text: The missing facts are almost always material and function. About half the time the importer's first
+        answer isn't enough and the classifier has to ask again, and a new line waits about a day before anybody
+        opens it. Once the facts are there, classifying takes about 6 minutes. An entry with a new part takes a
+        median of 4.6 days from documents received to filed; an entry without one is filed the same day.
+      sample_questions:
+      - What do you write back and ask them?
+      - How long is it from the papers landing to the entry going out?
+      - do they answer you the first time
+      - Once you have what you need, is the coding itself quick?
   - id: F2
     tier: critical
     holder: rafael
@@ -316,7 +328,7 @@ hidden:
       triggers:
       - compliance in general
       - risk in this business
-      text: When a code is wrong, it is our license and the client's money. We try to remember both.
+      text: When a code is wrong, it is our license and the client's money. So we check, and we still miss some.
     sample_questions:
     - Who has to approve a classification, and what happened when one went badly wrong?
     - What happens to the brokerage when a classification turns out to be wrong?
@@ -324,6 +336,10 @@ hidden:
     - What's the worst mistake you've had with customs?
     - Who's legally on the hook if the code is wrong?
     - has customs ever fined you
+    - If the government comes knocking, whose name is on the paper?
+    - What did the bracket business cost the client?
+    - do you personally look at every new one
+    - Is there one mistake here that everybody still talks about?
     follow_up:
       triggers:
       - where the bad code came from
@@ -333,6 +349,10 @@ hidden:
         eleven months later. I asked who had signed it. I had.
       text: A classifier copied the code the supplier had printed on the invoice, and Rafael approved it himself.
         Customs found it in an audit eleven months later.
+      sample_questions:
+      - How long was it before anyone noticed?
+      - Did the wrong number come from your team or from the factory?
+      - so who had looked at it
   - id: F3
     tier: critical
     holder: desmond
@@ -340,9 +360,10 @@ hidden:
       use its data only for its own entries, and broker rules on client records say much the same. 40 importers,
       including the three biggest, don't allow their product details to go to any outside party. Public customs
       rulings can be used for everyone.
-    say: Could I search across all 900 importers? This afternoon. May I? No. Each contract says their data is for
-      their own entries, and the broker rules say much the same. And 40 of them, the three biggest included, don't
-      let their product details go to any outside party. Public customs rulings are open to everybody.
+    say: The software could search across all 900 importers this afternoon. We aren't allowed to. Each contract
+      says their data is for their own entries, and the broker rules say much the same. And 40 of them, including
+      the three biggest, don't let their product details go to any outside party. Public customs rulings are open
+      to everybody.
     triggers:
     - using one client's data for another
     - what the importer contracts allow
@@ -354,7 +375,7 @@ hidden:
       triggers:
       - the data you hold
       - client data
-      text: We hold a great deal of it. We own rather less.
+      text: We hold a lot of client data. There are limits on what we can do with it.
     sample_questions:
     - Can one importer's past classifications be used to help classify another importer's goods?
     - What do the importer contracts allow you to do with their product data?
@@ -362,18 +383,27 @@ hidden:
     - Is any of the client data off limits to us?
     - Could we put everybody's parts in one search?
     - Can we share data between customers?
+    - May I pool everything you have so the tool learns faster?
+    - Which customers would object if their product specs left the building?
+    - can we just send it all to openai or whoever
+    - Is a ruling on the customs website fair game?
+    - Who has said no to outside AI?
     follow_up:
       triggers:
       - whether a model provider is an outside party
       - an AI vendor
       - what counsel needs to agree
       - sending product details to Claude
-      say: As written, a model provider is an outside party, yes. Until the importer's counsel agrees otherwise.
-        Some will sign if the files aren't used for training and there's a deletion date. I'd ask early. Lawyers
-        don't work Saturdays, whatever Gwen tells you.
+      say: As the contracts are written, a model provider is an outside party, yes, until the importer's counsel
+        agrees otherwise. Some will agree if the files aren't used for training and there's a deletion date. I'd
+        ask early, because they take a while to answer.
       text: As the contracts are written, a model provider counts as an outside party until the importer's counsel
         agrees otherwise. Some counsel will agree if the files aren't used for training and are deleted by a set
         date.
+      sample_questions:
+      - What would their lawyers want in writing first?
+      - Does sending it to an AI company count as sharing it?
+      - how do we get a yes from them
   - id: F4
     tier: important
     holder: meilin
@@ -402,6 +432,10 @@ hidden:
     - Can't we just use the code the supplier gives us?
     - Do suppliers ever write odd things on the invoice?
     - Is a code from China the same as a code here?
+    - When the factory has already put a number on there, do you believe it?
+    - Is the first half of the number the same everywhere?
+    - whats with the numbers already on the paperwork
+    - Has a supplier ever claimed a discount that didn't exist?
   - id: F5
     tier: important
     holder: rafael
@@ -424,7 +458,7 @@ hidden:
       triggers:
       - quality control
       - checking your own work
-      text: We check ourselves. It is not a pleasant afternoon.
+      text: We check ourselves every month. It takes the three of us an afternoon.
     sample_questions:
     - How do you check classification accuracy today, and what error rate do you find?
     - Which chapters do most of your errors come from?
@@ -432,6 +466,11 @@ hidden:
     - Do you have a set of codes you know are right?
     - Do you have any gold standard data?
     - What would we compare a model against?
+    - Who marks your team's homework?
+    - How would I know if a machine is better or worse than the people here?
+    - how many do you get wrong
+    - Which kinds of goods trip people up the most?
+    - What is your own miss rate?
   - id: F6
     tier: bonus
     holder: gwen
@@ -456,6 +495,10 @@ hidden:
     - Which client are you scared of losing?
     - Which importer should we start with?
     - Is anybody about to leave?
+    - If one account left tomorrow, which one would hurt?
+    - How much of your income comes from the ones who are complaining?
+    - whos shopping around
+    - Is there a date by which this has to be better?
   - id: M1
     tier: misbelief
     holder: gwen
@@ -483,6 +526,10 @@ hidden:
     - Why are your people working weekends?
     - What takes the classifiers longest?
     - Has anybody actually timed it?
+    - What do you suppose they're doing all day?
+    - If I gave every classifier two hours back, where would they come from?
+    - is it really the codes that take so long
+    - What are you paying all that overtime for?
   traps:
   - id: T1
     holder: desmond
@@ -490,10 +537,10 @@ hidden:
       said afterwards. When customs questions a code, the notice is a PDF that goes to Rafael's mailbox. Desmond
       matched the two once. 38 codes customs had already changed were still marked approved, and last month they
       were filed again on 1,100 lines.
-    say: The history stores what we filed. It doesn't store what customs said about it. When they question a code,
-      that's a PDF, and it goes to Rafael's mailbox. I matched the two once, out of curiosity. 38 codes customs
-      had already changed were still marked approved. Last month we filed them again, on 1,100 lines. I did mention
-      it.
+    say: The history stores what we filed. It doesn't store what customs said about it afterwards. When they question
+      a code, that's a PDF, and it goes to Rafael's mailbox. I matched the two once, because I was curious. 38 codes
+      that customs had already changed were still marked approved. Last month we filed them again, on 1,100 lines.
+      I did mention it.
     triggers:
     - the filing history
     - whether approved codes are right
@@ -509,8 +556,8 @@ hidden:
       - how the filing software works
       - the integration in general
       - whether the software can submit to customs
-      text: It files, it stores, and the same login that saves a draft can send the entry and pay the duty on it.
-        What's in there is accurate. I'd be careful before I said "right".
+      text: It files entries and it stores them. The same login that saves a draft can also send the entry and pay
+        the duty. What's stored is exactly what we filed.
     sample_questions:
     - Can we trust the codes in the filing history?
     - What happens to our records after customs questions a code?
@@ -518,16 +565,25 @@ hidden:
     - Can we just reuse what we filed last year?
     - Where do the notices from customs end up?
     - Does anything get updated when customs says we got it wrong?
+    - Say customs corrects you on a hinge. Does the next hinge go out right?
+    - If I copied last month's answer for the same part, would I be safe?
+    - is your old data any good
+    - How would the system find out that somebody at customs disagreed?
+    - Are there codes in there that have since been overruled?
     follow_up:
       triggers:
       - why nobody fixes the old codes
       - who updates the parts database
       - your matched file
-      say: Nobody decided not to. The notice comes in, Rafael answers it, the importer pays, everyone is relieved.
-        There's no step after that called "now fix the list". You can have the file I made. It's fourteen months
-        old, so treat it as a start.
+      say: Nobody decided not to. The notice comes in, Rafael answers it, the importer pays, and there's no step
+        after that to update the list. You can have the file I made. It's fourteen months old, so it would need
+        checking.
       text: No step in the process updates the parts database after a customs notice is answered. Desmond's matched
         file exists but is fourteen months old.
+      sample_questions:
+      - Whose job would it be to correct it?
+      - Could I have a copy of the list you made?
+      - why does it stay wrong
   curveball:
     from: rafael
     source: A new tariff notice
@@ -660,8 +716,8 @@ hidden:
         records|broker (still )?(decides|approves|signs)|you still (decide|approve|sign)
   bad_news:
     from: desmond
-    text: A small difficulty, by which I mean three weeks. The home-goods importer's lawyers won't release a test
-      copy of their invoices until we sign an addendum. No training on the files, and deletion after the test. Their
+    text: I'm sorry, we have a delay of three weeks. The home-goods importer's lawyers won't release a test copy
+      of their invoices until we sign an addendum. No training on the files, and deletion after the test. Their
       counsel reads such things at the next contract meeting. The entries we already filed for them, and the codes
       Rafael approved, are ours to use for their work under the power of attorney.
     cause: the home-goods importer's legal team wants a signed data addendum (no training on their files, deleted
@@ -736,8 +792,9 @@ answer_key:
     what: Same-day missing-fact requests and proposed codes for the home-goods importer's new parts, with a broker
       approving every code and the last filing and its outcome shown beside it
     duration: 6 weeks
-    exit_criterion: Median wait for facts under 1 day, and on 600 new-part lines coded blind by a broker as well,
-      a 10-digit error rate no worse than the team's own 4.1%
+    exit_criterion: Median wait for facts under 1 day, and on 600 new-part lines coded blind by a second broker
+      as well, the codes approved with the tool are wrong no more often than the team's own 4.1%. If brokers aren't
+      any quicker with a proposal in front of them, the proposals go and the questions stay
   deferred:
   - Filing anything without a broker
   - Training a model on past entries
@@ -790,8 +847,9 @@ answer_key:
       agent: 1.5
       assist: 3
     shape_note: The path is known, so a fixed workflow does it. One bounded step that searches public rulings with
-      read-only tools is just as good, because hard parts need different digging. A free agent has no business near
-      the filing software, and one prompt can't wait two days for an importer to answer.
+      read-only tools is just as good, because hard parts need different digging. The question to the importer earns
+      most of the time, and proposals have to prove they save a broker any. A free agent has no business near the
+      filing software, and one prompt can't wait two days for an importer to answer.
   must_haves:
   - broker approves every new code
   - repeat parts by lookup
@@ -821,8 +879,9 @@ answer_key:
     judge_verdict: Not trusted to approve reasoning. It passed 13 of the 42 notes brokers failed (31%), mostly tidy
       arguments that cite a real ruling about a different kind of part. It can put the weakest notes at the top
       of the brokers' queue.
-    ship_rule: 10-digit error rate on held-out re-coded lines with a 95% upper bound at or below the team's 4.1%,
-      reported by chapter, before proposals become the classifiers' default first draft.
+    ship_rule: On held-out re-coded lines, codes approved with a proposal in view are wrong no more often than the
+      team's 4.1%, with the 95% interval reported by chapter, and approving one takes less than the 6 minutes a
+      line takes now, before proposals become the classifiers' default first draft.
   ship_question:
     prompt: Gwen wants high-confidence lines to skip the broker. On 1,200 past lines the model was sure about, its
       code matches the one that was filed on 1,164 (97%). For 45 of the 1,200, customs or the re-check later changed
@@ -844,9 +903,10 @@ answer_key:
       - 0.069
     answer_4: No. Matching the filed code isn't the same as being right. Of the 1,164 matches, 37 repeat a code
       that was later changed, so 1,127 are right. At best the model also got the other 8 corrected lines, which
-      makes 1,135 of 1,200, and at least 65 wrong (5.4%, interval about 4.3% to 6.9%). That's worse than the team's
-      4.1%. The model learned our habits, bad ones included. Test on the brokers' blind re-coded lines instead,
-      and use confidence to order their queue. A licensed broker has to approve new codes whatever the number is.
+      makes 1,135 of 1,200, and at least 65 wrong (5.4%, interval about 4.3% to 6.9%). That's no better than the
+      team's 4.1%, and the team's figure covers every new part while these are the lines the model was surest of.
+      The model learned our habits, bad ones included. Test on the brokers' blind re-coded lines instead, and use
+      confidence to order their queue. A licensed broker has to approve new codes whatever the number is.
   cost:
     steps:
     - name: invoice reading
@@ -919,3 +979,6 @@ answer_key:
   - 'Dec 22: rewritten. The volumes didn''t add up (57,600 new lines a month was 900 approvals a day for each broker),
     so new parts are now 4,000 a month and one of them holds a whole entry. T1 is now the filing history. The extra
     ask comes from Rafael and is worth taking.'
+  - 'Dec 22, second read: half the importers have to be asked twice and a line sits a day before anybody opens it,
+    so asking well on day one can really take 4.6 days to 2. The exit rule tests approved codes, since no published
+    model is right 96% of the time at 10 digits. Desmond and Rafael speak plainly now.'

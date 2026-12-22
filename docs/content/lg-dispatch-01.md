@@ -18,7 +18,7 @@ Invented, with no public figure behind them: the exception mix, 26 hours, 41% OT
 
 ## What the customer is right about
 
-Brenda is right about nearly everything that matters. Customers write because nobody told them, the carrier knew first, and hearing the same day is worth money to the biggest account. Where the request overreaches is in the tool's hands: one key that also changes addresses and waives charges, messages that could admit fault, and "filing the claim", which is the shipper's job. The dock is wrong: it blames receivers and impatient customers for stops its own drivers had already reported.
+Brenda is right about nearly everything that matters. Customers write because nobody told them, the carrier knew first, and hearing the same day is worth money to the biggest account. Where the request overreaches is in the tool's hands: changing deliveries on the word of an email, messages that could admit fault, and "filing the claim", which is the shipper's job. The dock is wrong: it blames receivers and impatient customers for stops its own drivers had already reported.
 
 ## The five questions
 
@@ -28,7 +28,17 @@ Brenda is right about nearly everything that matters. Customers write because no
 4. **What breaks first?** A note read as the wrong type puts a job in the wrong place. The desk sees it within the shift, and the list can go back to scan codes in a minute.
 5. **Second good design?** Rules and templates alone, with no note reader, for the first weeks. The key accepts it as the re-plan. One call per note is part of the workflow and isn't enough alone, because the order of the list is the point.
 
+## The strongest objections, and the answers
+
+- **"Sorting the list just moves the wait to somebody else."** The desk already clears as many as arrive, a day late, so the 26 hours is a standing queue and not a shortage of people. 38% of 600 is 228 closed or refused stops a day, at four minutes a call about 15 hours, or two of the fourteen people. A damage claim has 30 and 120 days on its clock and loses nothing by waiting till evening.
+- **"The pilot terminals won because they went to the front of one shared list."** The other 26 rose from 29% to 36% over the same weeks, so nothing was taken from them. The slice now says the five get no more of the desk's hours than they do today, and terminals still come on in groups because this is the way the gain could shrink.
+- **"A rule on the scan code does this without a model."** For the closed and refused stops that carry their own code, yes, and that is week one. 41% are coded OTHER, and the note is the only place their story is.
+- **"A clerk approves every address change, so you're safe."** A clerk was about to. A form that is filled in neatly gets approved faster, so the tool doesn't fill it in, and a person rings the number on file.
+
 ## What changed and why
+
+- Second read, Dec 22: T1 used to be one key that can't be split, the same trap as three other companies. Now read-only access is easy and the hole is a change form that never asks how the request was checked. A player who arrives asking about permissions gets an honest "that part is fine".
+- Yolanda (worried, careful) and Pete (methodical) talk plainly. Brenda and Marcus keep their humor, with less of it.
 
 - M1 keeps its id and holder, and now records what the terminals believe, with Brenda's evidence against it. Marcus says the dock's version out loud as a new red herring (R3).
 - The carrier no longer files claims. Yolanda corrects that when a player pitches it.

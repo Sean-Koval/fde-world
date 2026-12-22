@@ -18,7 +18,7 @@ looks:
         - ["Tue", "Vegetation", "Hedge"]
         - ["Tue", "Tag missing", "Tag missing"]
         - ["Tue", "!Cosmetic", "!Guy slack, pole leans when truck passes"]
-      foot: "Sorted by: arrived"
+      foot: "This week. Sorted by: arrived. Older: 9,400"
     remark: Two of these aren't cosmetic. They're below a hedge.
     note: In the review queue, findings coded cosmetic carry notes that describe a cracked bolt and a leaning pole, and the list is in order of arrival.
   - id: pole_top
@@ -51,7 +51,6 @@ looks:
     about: F5
     data:
       lines: ["Findings that are trees  35%", "Trees we fixed  0", "Whose trees  Vegetation program, 2nd floor", "Been up to tell them  |||| ||", "Shrub of the month  the hedge on Quarry Rd"]
-    remark: The second floor is one floor up.
     note: About 35% of findings are vegetation and belong to the vegetation program upstairs, but they still land in the engineers' queue.
   - id: photo_wall
     at: bad_photos
@@ -77,7 +76,7 @@ looks:
       pages:
         - { title: Scope, text: "500 findings, fire district only. Fieldwork begins in 4 months." }
         - { title: For each finding, text: "1. Does the priority follow the standard? 2. Name of the qualified person who set it. Attach evidence." }
-        - { title: Gail's sticky note, text: "NAME. A person has a NAME." }
+        - { title: Gail's sticky note, text: "Ask Priya whose name goes here today." }
     note: The audit starts in 4 months, samples 500 fire-district findings, and asks for each one whether the priority follows the standard and which qualified person set it.
   - id: planner_note
     at: planner_note
@@ -117,13 +116,13 @@ staff:
   - { id: wyn, name: Wyn Okonkwo, role: Review engineer, look: beside_wyn, lines: ["Sit if you like. Don't talk during the photos.", "Three of us. The baby's not mine, everyone asks.", "I'd like to see the bad ones first. I don't get to pick."] }
   - { id: lupe, name: Lupe Arandia, role: Contract inspector, lines: ["If it's about to fall I don't write it up. I call it in and stand there.", "You try typing on a tablet with a goose looking at you.", "The app puts that last line in. I can't get it out."] }
   - { id: colm, name: Colm Feeney, role: Work planner, lines: ["I close jobs. It's meant to be the good part of the day.", "Read the whole note. That's all I'll say."] }
-  - { id: bettina, name: Bettina Rask, role: Vegetation program coordinator, lines: ["We're upstairs. We've got crews. Nobody sends us anything.", "I hear the engineers have a hedge of the month. I'd like to see it."] }
+  - { id: bettina, name: Bettina Rask, role: Vegetation program coordinator, lines: ["We're upstairs. We've got crews. What the engineers find reaches us on a paper form, weeks later.", "I hear the engineers have a hedge of the month. I'd like to see it."] }
   - { id: otis, name: Otis Penhale, role: Yard supervisor, lines: ["A crew can roll in twenty minutes. Somebody has to tell me where.", "Friday's looking blowy."] }
 back:
-  gail: Close the door. On or off the record?
+  gail: Come in. Did you find something?
   tomas: Back already? Boots are dry, so you've not been up the hill.
-  priya: You have a follow-up. Good. Is it falsifiable?
-  ben: Hey, I looked into that thing you asked. Well. I opened the tab.
+  priya: Hello again. What did you want to check?
+  ben: Hey. I started looking into that thing you asked about.
 overheard:
   - "That's not a pole, that's a tree with ambition."
   - "Who coded a beaver as cosmetic?"

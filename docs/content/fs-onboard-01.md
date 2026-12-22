@@ -24,7 +24,14 @@ It is too slow, and speed is worth members. The aim is off: people are lost befo
 4. **What breaks first?** Wrong flags on good documents. Staff see them in the shadow run, before a member does.
 5. **A second good design?** A bounded agent step works and is more than the job needs. A drafting helper for staff isn't there at midnight.
 
+## The strongest objections, and the answers
+
+- **"Your rules check already catches 84%. Why is there a model at all?"** This one won against the old ship question, which called it "today's" check: if Larchmont had that today, nobody would be waiting six days. It is now the check the player's team builds with in-house OCR during the vendor review. The answer adds that messages can start on it. The model has to earn the other 16%, and the ship question shows it hasn't yet.
+- **"People who give up over a pay stub were never going to join."** Some weren't, which is why the target is half and why there is a holdout. In the public poll above 42% of people who gave up did so at the document request.
+- **"Tell them at the upload screen with required fields."** Yes for expiry and document type. It can't tell that a photo is unreadable or that a name doesn't match.
+
 ## What changed
+
 
 - Automatic approval is now blocked by Larchmont's policy and a written promise to its examiners, not by law. It can be reopened after the next exam.
 - Renee and Tom were rewritten, and what they say now lives in the YAML. The override keeps keywords, checks and samples.

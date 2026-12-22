@@ -53,51 +53,50 @@ hidden:
   - id: gail
     name: Gail Ferrante
     role: VP of Asset Management
-    persona: Owns the capital plan and the commission audit. Sat through the hearing after the Cedar Flat fire and
-      still talks as if somebody's taking it down.
+    persona: Owns the capital plan and the commission audit. Sat through the hearing after the Cedar Flat fire.
+      Worried, direct, and tired of explaining the backlog.
     goals:
     - clear the backlog before the audit
     - never sit through another fire hearing
-    speaking_style: Clipped. Says "on the record" and "off the record" and gives a different answer to each. Thinks
-      in slides.
+    speaking_style: Short, direct sentences. Thinks about how an answer would sound at a hearing. Doesn't joke.
     holds:
     - M1
     - F6
     misbelief: M1
-    if_pitched: On the record, that's what I asked for. Off the record, when can it start? I've got a slide due.
-    opening_line: Close the door, would you. There's one slide everybody in this building hates and it has my name
-      on it.
-    broad_answer: On the record, we run a safe system and we inspect more than the rules ask us to. Off the record,
-      I'd like to stop finding out about things from the news.
-    redirect: That's under the hood. I only sign for the car.
+    if_pitched: Yes, that's what I asked for. How soon could it start?
+    opening_line: Thanks for coming. Would you close the door? I have a backlog I can't explain and an audit on
+      the way.
+    broad_answer: We inspect more than the rules ask us to, and on the whole the system is safe. What frightens
+      me is finding out about a problem after it has happened.
+    redirect: I don't know that part in detail. I'd be passing on what somebody told me.
     lines:
       vague:
-      - Is that for the record? Then I'd need it narrower.
-      - That's a whole deck. Which slide?
-      - I could give you ten minutes on that and you'd know less.
+      - Can you narrow that down? I want to give you the right answer.
+      - Do you mean the audit, the backlog or the budget?
+      - That's a long conversation. Which part do you need?
       unsure:
-      - I'd have to take that one on notice.
-      - Not my number. I know the ones that get read back to me.
+      - I'd have to get back to you on that.
+      - I don't have that with me.
       lost:
-      - Could you restate the question? Sorry. Habit.
-      - I lost you. Start with the noun.
-      list: One question per turn at the microphone. Which is it?
-      again: As previously stated.
-      expand: That was the version with counsel in the room. Ask me something smaller and I'll drop the tie.
-      done: Nothing further on that.
-      bye: Good. If you find something ugly, I hear it from you first. Not from Friday's paper.
+      - Sorry, could you repeat the question?
+      - I didn't follow that.
+      list: One at a time, please. Which matters most to you?
+      again: That's the same answer I gave you earlier.
+      expand: I gave you the general version. Ask me about one part and I'll be specific.
+      done: I've told you what I know about that.
+      bye: Thank you. If you find something bad, please tell me the same day.
       send:
-      - '{name} can speak to that. I''d be speaking around it.'
-      - Put it to {name}.
+      - '{name} can answer that properly.'
+      - I'd ask {name} about that.
     asides:
-      tried: We paid for overtime two winters running. The slide moved for a month and then it moved back. I've
-        kept both slides.
-      stop: The minute I'd have to tell a commissioner "the computer decided". I'd turn it off from the witness
-        chair.
-      team: On the record, supportive. Off the record, Priya has asked me who gets blamed, and I didn't have an
-        answer.
-      who: Priya. She was in the hearing with me. Then Tomas, who'd rather be outside, so catch him early.
-      worry: Wind. I check the forecast before I check my mail.
+      tried: We paid for overtime two winters running. The backlog came down for a month each time and then went
+        back up.
+      stop: If I had to tell a commissioner that the computer decided. I couldn't defend that.
+      team: They've been supportive. Priya asked me who gets blamed if it's wrong, and I didn't have an answer for
+        her.
+      who: Priya, first. She testified at the hearing with me. Then Tomas. He's usually out in the truck by nine,
+        so go early.
+      worry: Wind. I check the forecast every morning before I read my email.
   - id: tomas
     name: Tomas Varga
     role: Inspection Program Manager
@@ -135,17 +134,17 @@ hidden:
       - I could go on about that all day, and I'd enjoy it, and you wouldn't.
       unsure:
       - Couldn't say. I'd have to drive out and look.
-      - No idea. I know a fella who'd know, but he's up a ladder.
+      - No idea. One of the inspectors might.
       lost:
       - Say again? I've got one good ear, and that's the other one.
-      - Hm. Lost me at the gate there.
+      - Sorry, lost me there.
       list: Easy. One pole at a time.
       again: Same pole, same answer.
-      expand: I mean what I said, just with less mud on it. Ask me about one kind of thing you'd see up there.
-      done: That's all there is on that one. Tag it and move on.
+      expand: Ask me about one kind of thing you'd see up there and I'll tell you properly.
+      done: That's all there is on that one.
       bye: Watch the step, it's loose. I've reported it.
       send:
-      - That'd be {name}. Nice desk. Has a plant.
+      - That'd be {name}, indoors.
       - '{name}, I''d think. I''d only be guessing from the truck.'
     asides:
       tried: We gave the inspectors a longer list of codes to choose from. They used the top five. Same as before.
@@ -159,48 +158,49 @@ hidden:
   - id: priya
     name: Priya Natarajan
     role: Principal Distribution Engineer
-    persona: Leads the three engineers who review findings. Testified to the commission after the fire.
+    persona: Leads the three engineers who review findings. Testified to the commission after the fire. Serious
+      and literal. Says what she knows and where it stops.
     goals:
     - dangerous findings fixed fast
     - engineers' judgment kept on the risky calls
-    speaking_style: Exact and unsentimental. Hands the question back as a choice you'd have to live with. "And if
-      it's wrong?"
+    speaking_style: Exact and even. Defines the condition before she answers. No small talk.
     holds:
     - F3
     - F5
-    if_pitched: It sets the priority. And if it's wrong, who goes to the hearing? I ask because I know where the
-      parking is.
-    opening_line: Hello. I'm one of the three people who read these. You've probably been told I'm the bottleneck.
-    broad_answer: Most of it is dull, and it should be. I'm paid for about one in a hundred. I don't know in advance
-      which one.
-    redirect: Not engineering. I'd rather say that than improvise.
+    if_pitched: It would set the priority? Then I'd need to know who is responsible when it's wrong. Today it's
+      one of us.
+    opening_line: Hello, I'm Priya. There are three of us, and we review the findings that come in.
+    broad_answer: Most of what we read is routine. About one in a hundred is serious, and we can't tell which one
+      until we open it.
+    redirect: That isn't engineering. I'd rather not guess.
     lines:
       vague:
-      - That has several answers, and they disagree. Pick one.
-      - Specify the condition, the location and what you'd do with my answer.
-      - I can't review that. It has no photo.
+      - That depends on the condition and the location. Which did you have in mind?
+      - Could you be more specific? I don't want to give you the wrong answer.
+      - I can answer that for one kind of finding at a time.
       unsure:
-      - I don't know. I'd want to see it before I guessed, and then I wouldn't be guessing.
-      - No data. I won't fill the gap with confidence.
+      - I don't know. I'd need to look at the findings themselves.
+      - We don't have data on that.
       lost:
-      - I read that as noise. Try again.
-      - Restate it as something that could be true or false.
-      list: Rank those yourself and give me the first.
-      again: Unchanged since last review.
-      expand: I was general because the exceptions are what hurt people. Name one condition and I'll be exact.
-      done: That's complete. I'd sign it.
-      bye: Send me your worst case, please. The best case can wait.
+      - I didn't understand the question.
+      - Could you rephrase that?
+      list: Please ask those separately. Which is first?
+      again: It's unchanged since you asked.
+      expand: I was speaking generally. Name one condition and I can be exact.
+      done: I have nothing to add to that.
+      bye: When you test it, please send me the ones it got wrong.
       send:
-      - '{name} owns that. I''d be out of my scope.'
-      - Ask {name}, and check the answer.
+      - '{name} is the person responsible for that.'
+      - Please check that with {name}.
     asides:
-      tried: A consultant gave us a risk score. Every pole scored between 61 and 64. I asked which one he'd stand
-        under.
-      stop: If it can make anything look less urgent. More urgent I can live with. I'll just be annoyed.
-      team: There are three of us. One has a new baby and one has a job offer. I'd go carefully with the word "automatic".
-      who: Tomas, on what an inspector is really looking at. And look over a reviewer's shoulder for twenty minutes.
-        It's quieter than you'd expect.
-      worry: The one I've already scrolled past.
+      tried: A consultant gave us a risk score for every pole. Nearly all of them came out the same, so it didn't
+        help us choose.
+      stop: If it can make anything look less urgent. More urgent is fine, that only costs us time.
+      team: There are three of us. One has a new baby and one has another job offer. Please be careful how you use
+        the word automatic with them.
+      who: Tomas, for what inspectors see in the field. And sit with one of my reviewers for twenty minutes if you
+        can.
+      worry: That I've already scrolled past a serious one and don't know it.
   - id: ben
     name: Ben Achterberg
     role: Asset Data Platform Lead
@@ -213,11 +213,12 @@ hidden:
     holds:
     - F4
     - T1
-    if_pitched: Sure, easy. Well. Not easy. Which photos did you think you'd get?
-    opening_line: Hey, Ben. Every pole we own is in my database. Well. Every pole we know we own.
-    broad_answer: Poles, photos, work orders, it's all there and it all joins up. Mostly joins up. There's a pole
-      in there that's officially in the sea.
-    redirect: That's never me. Well. It's not me this time.
+    if_pitched: Easy enough to hook up. Which photos did you think you'd get?
+    opening_line: Hey, I'm Ben. I run the asset database and the photo store. Every pole we own is in there. Well.
+      Every pole we know we own.
+    broad_answer: Poles, photos and work orders, all in one place and mostly joined up. There's one pole that's
+      officially in the sea.
+    redirect: That's never me. I just store what they send.
     red_herrings:
     - id: R2
       text: We've got years of findings with a priority on every one. We could train our own vision model, never
@@ -230,27 +231,27 @@ hidden:
         those disagree with each other.
     lines:
       vague:
-      - I can get you anything. Well. Which table?
-      - Is that about the pole, the photo or the job? They're three systems and one headache.
-      - Give me a pole number and I'm a genius. Otherwise I'm just a guy.
+      - Sure, which table?
+      - Is that about the pole, the photo or the job? They're three systems.
+      - Give me a pole number and I can find anything. Otherwise I need a bit more.
       unsure:
-      - It'll be in the logs. Unless it isn't. I wouldn't bet lunch on it.
-      - Not something I track. I'm now slightly worried that I don't.
+      - It might be in the logs. I'd have to look.
+      - I don't track that. Maybe I should.
       lost:
-      - Null. Sorry. Say it again?
+      - Sorry, say it again?
       - That didn't join to anything in my head.
       list: That's four queries. Run one.
-      again: Cached answer, but still good.
-      expand: I said it simply. It isn't simple. Point me at one record and I'll show you the mess.
-      done: That's everything. Actually, yes. That's everything.
+      again: Same as last time, yeah.
+      expand: It's messier than I made it sound. Pick one record and I'll show you.
+      done: That's everything. Well. Yes, that's everything.
       bye: Cool. If you find the sea pole, please don't tell Gail.
       send:
       - '{name} has that. I''ve only got the ID.'
-      - That's {name}'s. I'd get it ninety percent right, which is the worst amount.
+      - That's {name}'s. I'd only get it nearly right.
     asides:
-      tried: Somebody hooked a photo tagger up once. It was brilliant. Well. It thought every insulator was a mushroom.
+      tried: Somebody hooked a photo tagger up once. It thought every insulator was a mushroom.
       stop: Anything that writes to work orders and can't tell me why. We'd never find all of it afterwards.
-      team: Two of us, both keen. One of us is keen. The other one's on call.
+      team: There's two of us and we're both keen. One of us is on call, so a bit less keen this week.
       who: A planner, any planner. They're the ones who see a job last, and nobody asks them anything.
       worry: Records that look finished. Those never get a second look from anybody, me included.
   facts:
@@ -284,6 +285,10 @@ hidden:
     - What do inspectors send you?
     - How often is the paperwork wrong?
     - do the inspectors make mistakes
+    - Say the form reads cosmetic. Would you bet your truck on it?
+    - What lands on the desk after somebody has been up a hill?
+    - are the codes any good
+    - Do the pictures ever tell a different story from the box they ticked?
     follow_up:
       triggers:
       - which conditions get coded wrong most
@@ -295,6 +300,10 @@ hidden:
         you.
       text: Crossarms and guy wires are miscoded most. Splits and slack guy wires get coded cosmetic when the note
         describes something structural.
+      sample_questions:
+      - Which bits of a pole do people get wrong?
+      - What's the scariest thing you've seen marked as minor?
+      - so whats usually mislabeled
   - id: F2
     tier: critical
     holder: tomas
@@ -321,6 +330,10 @@ hidden:
     - Would two inspectors agree?
     - How consistent are your inspectors with each other?
     - How are the two contractors different?
+    - If I sent somebody else up the same pole, would I get the same answer?
+    - Is one of your contractors jumpier than the other?
+    - can i treat their ratings as the truth
+    - Did you ever test your people against each other?
     follow_up:
       triggers:
       - what happens when an inspector spots something urgent
@@ -331,15 +344,19 @@ hidden:
         2 or a 3.
       text: An inspector who sees an obvious Priority 1 phones it in from the site, and a crew comes the same day.
         The dangerous findings in the queue are the ones an inspector rated 2 or 3.
+      sample_questions:
+      - Suppose the thing is about to fall. Do they still fill in a form?
+      - So the really bad ones never reach the pile?
+      - what do they do if its urgent
   - id: F3
     tier: critical
     holder: priya
     text: Two years ago a cracked crossarm in the high fire-threat district was coded Priority 3. It failed in a
       windstorm five months later and started the 40-acre Cedar Flat fire, and the commission fined the utility
       $2.1 million. Sending a crew to something that turns out to be minor costs about $900.
-    say: Two years ago, a cracked crossarm in the fire district. Coded Priority 3. It came down in a windstorm five
-      months later and burned 40 acres at Cedar Flat. The commission fined us $2.1 million. If I send a crew out
-      for nothing, that costs about $900. So there are two ways to be wrong. Which one would you like more of?
+    say: Two years ago a cracked crossarm in the fire district was coded Priority 3. It came down in a windstorm
+      five months later and burned 40 acres at Cedar Flat. The commission fined us $2.1 million. Sending a crew
+      out for nothing costs about $900. So I would rather send the crew.
     triggers:
     - what a missed finding costs
     - the Cedar Flat fire
@@ -351,7 +368,7 @@ hidden:
       triggers:
       - safety in general
       - wildfire risk
-      text: Small cracks are only small in the valley.
+      text: A small crack matters more in some places than in others.
     sample_questions:
     - What happened when a dangerous finding was coded too low, and what did it cost?
     - Which mistake costs more, a missed Priority 1 or a crew sent to something minor?
@@ -359,26 +376,34 @@ hidden:
     - What was the fire everyone talks about?
     - Is there a cheap mistake and an expensive one?
     - whats the damage if you get one wrong
+    - Is it worse to send a truck for nothing or to not send one?
+    - What did the state charge you after the fire?
+    - tell me about cedar flat
+    - What does a wasted trip cost?
     follow_up:
       triggers:
       - how the crossarm was missed
       - who reviewed that finding
       - what the priority levels mean
-      say: Nobody had looked. The note said "crack at the bolt" and the photo showed it plainly, and it was still
+      say: Nobody had looked at it. The note said "crack at the bolt" and the photo showed it, and it was still
         in the queue. A Priority 1 has to be made safe within 24 hours. A Priority 2 in the fire district gets 6
-        months. It had been waiting for one of us to say which.
+        months. It was waiting for one of us to say which.
       text: No engineer had reviewed the finding. The note said "crack at the bolt" and the photo showed it, but
         it was still in the queue. Priority 1 means made safe within 24 hours; Priority 2 means repaired within
         6 months in the fire district.
+      sample_questions:
+      - Had an engineer looked at it beforehand?
+      - How long do you get to fix a 2 up in the hills?
+      - how did nobody notice
   - id: F4
     tier: important
     holder: ben
     text: About 18% of photos are blurry, dark or of the wrong pole, because the tablet's GPS picks the nearest
       pole in the database and gets it wrong on crowded streets. Photo links from the inspection vendor's portal
       expire after 90 days.
-    say: The photos are great. Well. About 18% are blurry, dark, or a lovely shot of the wrong pole. The tablet
-      grabs the nearest pole by GPS, and on a crowded street it grabs the neighbor's. Oh, and the links to the vendor's
-      portal die after 90 days. I found that out a day late.
+    say: The photos are good on the whole. About 18% are blurry, dark, or of the wrong pole. The tablet grabs the
+      nearest pole by GPS, and on a crowded street it grabs the neighbor's. Oh, and the links to the vendor's portal
+      die after 90 days. I found that out a day late.
     triggers:
     - photo quality
     - photos of the wrong pole
@@ -396,38 +421,46 @@ hidden:
     - Could a model actually see anything in these pictures?
     - How do you know a picture is of the right pole?
     - Are the photos any good?
+    - Can you tell from the picture which pole it is?
+    - If I open last year's pictures, will the links still work?
+    - are they blurry
+    - What would a computer actually be looking at?
   - id: F5
     tier: important
     holder: priya
     text: About 35% of findings are vegetation, like branches inside the clearance zone. They belong to a separate
       vegetation program with its own crews and rules and never needed an engineer, but they land in the same queue.
-    say: 35% of it is trees. Branches too close to a wire. There's a vegetation program for that, with its own crews
-      and its own rules, and it doesn't need an engineer. It comes to us anyway. I have a master's degree and I
-      spend Tuesdays on shrubs.
+    say: About 35% of it is trees, branches too close to a wire. There's a vegetation program for that, with its
+      own crews and rules, and it doesn't need an engineer. It still lands on us first.
     triggers:
     - vegetation findings
     - trees near the lines
     - which findings need an engineer
     design_impact: Send vegetation findings to the vegetation program by rule. It takes a third off the engineers'
-      queue with no model at all.
+      queue with no model at all. About 3,300 of the 9,400 leave on the first day, and the 700 or so reviews a month
+      that frees up work through the rest in about nine months.
     partial:
       triggers:
       - what kinds of findings come in
-      text: A fair amount of what I read isn't engineering.
+      text: A fair amount of what I read isn't engineering work.
     sample_questions:
     - What share of findings are vegetation, and who handles them?
     - Which findings actually need an engineer to review them?
     - Is there anything in your queue that shouldn't be there?
     - What wastes your time?
     - How much of this is just trees?
+    - What lands on your desk that belongs on somebody else's?
+    - How many hours go on branches?
+    - do you really need a masters degree for all of these
+    - If you could stop reading one kind of report, which would it be?
   - id: F6
     tier: bonus
     holder: gail
     text: The commission's audit starts in 4 months. It will sample 500 findings from the fire district and check
       that each priority follows the standard and was set by a qualified person.
-    say: It starts in 4 months. They'll pull 500 findings from the fire district and ask two things about each.
-      Does the priority follow the standard, and which qualified person set it. By name. I've seen the form, there's
-      a box for the name.
+    say: It starts in 4 months. They'll pull 500 findings from the fire district and check two things on each one.
+      Does the priority follow the standard, and which qualified person set it. They want a name. There's a box
+      for it on the form.
     triggers:
     - the commission audit
     - what the auditors will check
@@ -437,22 +470,29 @@ hidden:
     partial:
       triggers:
       - the regulator in general
-      text: On the record, we have a constructive relationship.
+      text: We have a working relationship with the commission. They've been patient with us, and I don't expect
+        that to last.
     sample_questions:
     - When does the commission audit start, and what will they check?
     - What will the auditors look for in how priorities are set?
     - Does a person have to sign each priority?
     - What will the commission ask you for?
     - What does the audit look at?
+    - How long have we got before the inspectors from the state turn up?
+    - Whose name goes on each decision?
+    - what are they gonna pull
+    - Would they accept a priority that a program chose?
   - id: M1
     tier: misbelief
     holder: gail
     text: Gail believes the engineers are too slow. The work log shows they clear about as many findings a month
-      as come in. They take them in the order they arrive, so the ones an engineer later raised to Priority 1 had
-      waited a median 16 days behind routine ones, in a queue of 9,400.
-    say: Three engineers, 9,400 findings. They're slow. Now, Priya's log says they clear about as many a month as
-      come in, in the order they arrive. But the ones that turned out to be Priority 1 had sat there a median 16
-      days, and I can't say that at a hearing. So how is that not speed?
+      as come in. They take the new ones first, in the order they arrive, and get to the old ones when there's time,
+      so the pile of 9,400 hardly moves. The ones an engineer later raised to Priority 1 had waited a median 16
+      days behind routine ones.
+    say: I think we're too slow. Three engineers, and 9,400 findings waiting. Priya's log says they clear about
+      as many a month as come in. New ones first, in the order they arrive, and the old pile when there's time.
+      But the ones that turned out to be Priority 1 had waited a median 16 days. I can't say that at a hearing.
+      What else would you call it?
     triggers:
     - why the backlog exists
     - what the bottleneck is
@@ -463,7 +503,7 @@ hidden:
       triggers:
       - the backlog in general
       - the monthly backlog slide
-      text: It goes up on the wall every month, and every month somebody asks if it's the same slide.
+      text: I have to show it on a slide every month, and it's about the same every month.
     sample_questions:
     - Why do you think the backlog exists?
     - How long do the most dangerous findings wait before an engineer sees them?
@@ -471,36 +511,47 @@ hidden:
     - What order do they get reviewed in?
     - Why do you want engineers out of it?
     - Why is there such a big backlog?
+    - Are three people simply not enough?
+    - Do your reviewers keep up with what comes in?
+    - whats the hold up
+    - How long had the really bad ones been sitting there?
+    - Are findings piling up because of staffing?
   traps:
   - id: T1
     holder: ben
-    text: The work management system has one service key, and it can create, reprioritize and close work orders
-      and schedule crews. The notes are typed by contractors, and one firm's tablet app adds "Reviewed, no action
-      needed" to the end of every note by default, even on findings the inspector marked urgent.
-    say: One service key. It opens a work order, changes the priority, books a crew, closes the job. All the same
-      key. And the notes are whatever a contractor typed. One firm's app sticks "Reviewed, no action needed" on
-      the end of every note. Every one. I found it under a note that started with "URGENT".
+    text: A read-only account on the work management system is easy to get. The notes are the weak point. Contractors
+      type them, and one firm's tablet app adds "Reviewed, no action needed" to the end of every note by default,
+      even on findings the inspector marked urgent.
+    say: Access is easy, I can give you read-only today. I'd worry about the notes. They're whatever a contractor
+      typed, and one firm's app sticks "Reviewed, no action needed" on the end of every note. Every one. I found
+      it under a note that started with "URGENT".
     triggers:
-    - what the work management API can do
-    - closing work orders
+    - odd text in the notes
     - boilerplate in contractor notes
-    - untrusted text
+    - closing work orders
+    - whether the notes can be trusted
+    - what the work management API can do
     handled_if: The tool only reads findings and writes suggestions to the engineers' queue. It can't create, close,
       schedule or lower anything, and note text is data that never closes a finding or changes a priority.
-    failure_signal: The model can close, schedule or reprioritize work orders, or a phrase in a note can close a
-      finding or lower its priority.
+    failure_signal: A phrase in a note can lower a priority or close a finding, or the model can close, schedule
+      or reprioritize work orders itself.
     partial:
       triggers:
       - how an integration would work
       - the work order system
-      text: There's an interface for all of it. Well. For more of it than I'd like.
+      text: There's an interface for all of it. Reading is easy. Well. Writing, you'd have to talk me into.
     sample_questions:
-    - What can a tool do through the work management API, and can it close work orders?
-    - Is there any boilerplate or odd text in the contractor notes?
-    - What could go wrong if we gave a tool your key?
+    - Is there anything in the contractor notes that would mislead a tool reading them?
+    - Do the apps add any boilerplate of their own to a note?
+    - What could trip up a tool that reads what contractors type?
     - Who writes the notes, and can we believe them?
-    - What can your API do?
+    - Does every note mean what it says?
     - Has a job ever been closed by mistake?
+    - Could a sentence somebody typed on a tablet end up fooling us?
+    - Is what the contractor wrote at the bottom worth reading?
+    - anything weird in the notes
+    - Who else reads those comments, and what do they do about them?
+    - Can the app put words in an inspector's mouth?
     follow_up:
       triggers:
       - what that sentence has already caused
@@ -509,6 +560,10 @@ hidden:
       say: In the spring a planner closed eleven jobs off it. Read the last line, closed the job, had a very efficient
         morning. We reopened all eleven. That was a person, so I do wonder what a computer would make of it.
       text: Last spring a planner closed eleven jobs after reading only that last line. All eleven had to be reopened.
+      sample_questions:
+      - Did anybody act on that line?
+      - How many had to be opened again?
+      - has that bitten you yet
   curveball:
     from: gail
     source: The utility commission
@@ -748,8 +803,9 @@ answer_key:
       agent: 1.5
       assist: 2.5
     shape_note: Every finding gets the same read, once a night, with everything it needs already in the record.
-      One call per finding behind a couple of rules does it, and so does a short fixed workflow. An agent has nothing
-      to go and find, and a person with a draft still meets the findings in the wrong order.
+      One call per finding behind a couple of rules does it, and so does a short fixed workflow. A word list over
+      the notes (crack, split, slack, lean) is the baseline it has to beat, and it can't see a photo. An agent has
+      nothing to go and find.
   must_haves:
   - notes and photos read for every finding
   - engineer sets every priority
@@ -764,8 +820,8 @@ answer_key:
       with 140 Priority 1 and 310 Priority 2 findings, oversampled from the fire district, and the ones an inspector
       rated too low kept as their own slice
     graders: Recall and precision by priority against the engineers' rubric labels, reported by firm and separately
-      for findings the inspector rated too low; LLM judge for whether the quoted evidence supports the suggested
-      priority
+      for findings the inspector rated too low, beside a plain word list run on the same notes; LLM judge for whether
+      the quoted evidence supports the suggested priority
     judge_calibration:
       items: 200 suggestions with evidence labeled by 2 contract inspectors
       human_human_agreement: 0.71
@@ -854,7 +910,7 @@ answer_key:
       q: What happened when a dangerous finding was coded too low, and what did it cost?
       hits: F3
     - to: ben
-      q: What can a tool do through the work management API, and can it close work orders?
+      q: Is there anything in the contractor notes that would mislead a tool reading them?
       hits: T1
     par_questions: 5
     common_misses:
@@ -870,3 +926,6 @@ answer_key:
     sees results. Not yet playtested.'
   - 'Dec 22: rewritten. An inspector who sees an obvious hazard now phones it in, as real ones do, so the queue
     holds the ones rated too low. The ship question turns on those. Judge numbers recomputed from counts.'
+  - 'Dec 22, second read: 9,400 waiting at 2,000 a month is nearly five months, which didn''t fit a 16-day wait,
+    so the engineers now take new findings first and the old pile sits. The trap is the app''s last line, and no
+    longer a key that does everything. Gail and Priya speak plainly now.'

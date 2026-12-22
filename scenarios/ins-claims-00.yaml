@@ -64,8 +64,7 @@ hidden:
     redirect: That's under the hood. I look at the dashboard.
     red_herrings:
     - id: R1
-      text: Harbor Point pays 30% of its small claims straight through. Their VP told me on a golf course, and I
-        three-putted.
+      text: Harbor Point pays 30% of its small claims straight through. Their VP told me so himself, on a golf course.
       triggers:
       - competitors
       - industry
@@ -81,85 +80,88 @@ hidden:
       - I'll need that in one line. Helen only ever gives me one line.
       unsure:
       - No figure on that, and I don't walk in without a figure.
-      - Couldn't say. Give me an hour and a spreadsheet and I'd still be guessing.
+      - Couldn't say. I'd be guessing.
       lost:
       - Missed that. What's the ask?
       - Say it like it's going on a slide.
-      list: That's five questions wearing one coat. First one?
-      again: I'll say it again, since it's on the tape.
-      expand: I was giving you the headline. Ask me for the arithmetic on one bit of it.
-      done: That's the whole business case. It fits on a page, that's what's good about it.
+      list: That's five questions. First one?
+      again: Same as before. It hasn't got cheaper.
+      expand: That was the headline. Ask me for the arithmetic on one bit of it.
+      done: That's the whole business case. It fits on a page.
       bye: Great. If you find me more savings, call. If you find me less, call Ana first.
       send:
-      - '{name}''s your person. Tell them I said it''s urgent. It won''t help.'
+      - '{name}''s your person. Tell them I sent you.'
       - Ask {name}. I pay for that part, I don't run it.
     asides:
       tried: Overtime. Works beautifully until you see the bill.
-      stop: If Helen stops believing the number. After that it's a hobby.
+      stop: If Helen stops believing the number.
       team: They'll be thrilled. I haven't asked them, but who wouldn't be?
       who: Wen for the plumbing. Dana if you want a list of everything that's wrong with the place.
       worry: I gave Helen a number in March. I sleep fine, but I do think about it in the shower.
   - id: ana
     name: Ana Ruiz
     role: Compliance Lead
-    persona: Calm and exact, has sat through every exam for years. Wants a person's name next to every decision.
+    persona: Calm and exact, has sat through every exam for years. Earnest about the rules and careful not to say
+      more than she knows. Wants a person's name next to every decision.
     goals:
     - no exam findings
     - no unfair-claims-practice complaints
-    speaking_style: Asks what a word means before answering, then gives the rule in one breath. Very dry.
+    speaking_style: Plain, precise, polite. Asks what you mean before she answers.
     holds:
     - F2
-    opening_line: Good morning. Before we go far, what do you mean by automatic? I ask everybody, and I've had nine
-      different answers.
-    broad_answer: Licensed in twelve states, examined in turn, and nobody has written us up lately. I'd like to
-      retire with that sentence intact.
-    redirect: Not a compliance matter. I'm almost sorry, it sounds interesting.
-    if_pitched: Decided by whom? Give me that sentence again with a person in it and we can carry on.
+    opening_line: Good morning, I'm Ana. I look after compliance. Can I ask first what you mean by automatic? It
+      changes what I should tell you.
+    broad_answer: We're licensed in twelve states and each one examines us. The recent exams have gone well. Most
+      of my work is making sure the next one does too.
+    redirect: That isn't compliance. I don't want to guess on somebody else's behalf.
+    if_pitched: I'd need to know who decides the payment. If a person does, we can talk about the rest.
     lines:
       vague:
-      - Define that for me and I'll answer the definition.
-      - There are three questions folded up in that one. Unfold it.
-      - I could say it depends. You'd deserve better, so be more exact.
+      - Could you tell me which part you mean? The rule depends on it.
+      - There's more than one question in that. Which is the main one?
+      - It depends on the state and the kind of claim. Can you be more exact?
       unsure:
-      - I don't have a rule for that, so I don't have an answer.
-      - I'd only be giving you an opinion, and nobody examines those.
+      - I don't have a rule for that, so I can't say.
+      - I'd have to check. I don't want to give you an opinion instead.
       lost:
-      - I'm afraid that went past me.
-      - Read that back to me?
-      list: Number them, please. I'll take number one.
-      again: The rule hasn't moved since we spoke.
-      expand: I gave you the rule without the footnotes. Pick a part and you can have the footnotes.
-      done: That's where the statute stops, and so do I.
-      bye: Send me the wording before you send it to anyone else.
+      - I'm sorry, I didn't follow.
+      - Would you read that back to me?
+      list: Can I take those one by one? Which is first?
+      again: The rule is the same as when you last asked.
+      expand: I gave you the rule without the exceptions. Pick one part and I'll go through it.
+      done: That's as much as the rules say.
+      bye: Please send me the wording before anyone outside sees it.
       send:
-      - '{name} would have that. I''d only have the memo about it.'
-      - That's one for {name}. Do write down what you're told.
+      - '{name} would have that.'
+      - That's one for {name}. Please write down what you're told.
     asides:
-      tried: A fast lane for small claims, some years ago. It was fast. The files had no notes in them, and I spent
-        a summer writing them.
-      stop: A payment I can't put a name next to.
-      team: There are two of us and a filing cabinet. The cabinet has seen all this before.
-      who: Dana. If you want to know whether a rule survives a Tuesday, ask an adjuster.
-      worry: An examiner opening a drawer I didn't know we had.
+      tried: We had a fast lane for small claims some years ago. The payments went out quickly, but the files had
+        no notes, and I spent a summer writing them.
+      stop: A payment that I can't put a person's name next to.
+      team: There are two of us. We'd welcome anything that keeps a better record than we manage now.
+      who: Dana. An adjuster can tell you whether a rule works in practice.
+      worry: That an examiner asks for a file and we can't show who approved it.
   - id: wen
     name: Wen Li
     role: IT Architect
-    persona: Built the claims platform and is proud of it. Honest about its shortcuts if you ask about one.
+    persona: Built the claims platform and wrote the documentation. Helpful and literal. Tells you about the shortcuts
+      if you ask about one.
     goals:
     - no new security exceptions
     - reuse the existing claims API
-    speaking_style: Precise and a little playful. Thinks in boxes and arrows, and objects to the word 'just'.
+    speaking_style: Straightforward, technical, a little proud. Asks for a drawing. No jokes.
     holds:
     - T1
     - F4
-    opening_line: Hi. Whatever you're planning, draw it for me first. Boxes are fine. I like boxes.
-    broad_answer: One claims platform, one API, all of it documented by me. People plug in quickly here. I take
-      that as a compliment.
-    redirect: I only know how the data travels. What it means is somebody else's job.
+    opening_line: Hi, I'm Wen. I built the claims platform, so ask me anything about it. A drawing helps, if you
+      have one.
+    broad_answer: It's one claims platform with one API, and I wrote the documentation myself. New systems usually
+      connect within a week.
+    redirect: I know how that data moves. I don't know what they do with it.
     red_herrings:
     - id: R2
-      text: We're halfway through moving the platform to a new cloud. Cutover's in the fall. There's a countdown
-        on my wall, and it's been reset once.
+      text: We're halfway through moving the platform to a new cloud. The cutover is in the fall. The date has already
+        moved once.
       triggers:
       - roadmap
       - migration
@@ -167,34 +169,34 @@ hidden:
       - upcoming projects
       why_misleading: Tempts the player to wait for the migration or design around it. The API and its single key
         stay the same after cutover.
-    if_pitched: Which calls would it make? Please don't say it just reads the email. Nothing just does anything.
+    if_pitched: Which calls would it make? I'd want to see the list before I say yes.
     lines:
       vague:
-      - Which system? I'll draw you the right one.
-      - That's a whole whiteboard. Pick a corner.
-      - The platform, the mail or the reports? They have very different personalities.
+      - Which system do you mean?
+      - The platform, the mail or the reports?
+      - That covers a lot of the platform. Can you pick one part?
       unsure:
-      - It isn't in the logs, so as far as I know it didn't happen.
-      - I don't know, and it's annoying me already.
+      - It isn't in the logs, so I can't tell you.
+      - I don't know. I should, so I'll look into it.
       lost:
-      - Syntax error. Sorry, old joke. Say it again?
-      - I lost the thread. Where does it start?
-      list: One request at a time. I'm a queue too.
-      again: Cached answer. Same as before.
-      expand: That was the box with the label on it. Pick one and I'll open it.
+      - Sorry, say that one more time?
+      - I lost track. Where does it start?
+      list: I can only do one of those at a time. Which first?
+      again: Nothing's changed there. Same answer.
+      expand: That was the summary. Pick one part and I'll show you the detail.
       done: That's every field I have on it.
-      bye: If the drawing changes, show me the new one, not the old one with more arrows.
+      bye: If the plan changes, please send me the new drawing.
       send:
-      - That lives with {name}. I only store it.
-      - '{name}. I could show you the table, but not what it''s for.'
+      - '{name} looks after that. I only store it.'
+      - That's {name}. I could show you the table, but not what it's for.
     asides:
-      tried: A robot that filled in the claims screen by pretending to type. Somebody moved a button, and it filed
-        forty claims under one dog.
-      stop: If you need me to switch off a check for the pilot. I've never seen a pilot end.
-      team: Proud and tired. We built a good thing, and we'd like someone to say so before they bolt another thing
-        onto it.
-      who: Dana. Ask to see the list of screens people hate. It's most of them, and I've read it twice.
-      worry: Finding out that something only works by accident. Some of it does.
+      tried: A robot that filled in the claims screen by pretending to type. Somebody moved a button and it filed
+        forty claims in the wrong place, so we turned it off.
+      stop: If you asked me to switch off a check for the pilot. Pilots here tend to stay, and the check never comes
+        back.
+      team: They're proud of the platform and they're tired. The cloud move is taking up most of their evenings.
+      who: Dana. She keeps a list of the screens people hate, and she's usually right about them.
+      worry: That something only works by accident. I know of a couple of places where it does.
   - id: dana
     name: Dana Cole
     role: Senior Adjuster
@@ -213,22 +215,22 @@ hidden:
     lines:
       vague:
       - Like what? Ask me about a claim and I'll tell you about a claim.
-      - You'll have to be more boring than that. What do you want to know?
+      - What do you want to know, though?
       - Don't know how to answer that. Try again while I eat.
       unsure:
       - No clue.
       - That's not on my screen, and my screen's all I've got.
       lost:
       - Say that again?
-      - You said a lot of words there.
+      - Didn't get that. I was chewing.
       list: Pick one. I'm not writing these down.
       again: Yeah. Told you that.
-      expand: I meant what it sounds like. Point at something on my desk and I'll go slower.
-      done: That's it. There's no secret second part.
+      expand: Point at something on my desk and I'll go slower.
+      done: That's it. That's all I know about it.
       bye: Okay. If it breaks, don't tell me it's learning.
       send:
       - Ask {name}. I've got claims.
-      - '{name} does that. I''ve got a roof to look at.'
+      - '{name} does that.'
     asides:
       tried: They gave us a macro. You press F7 and it says we value your patience. People wrote back about that.
       stop: If fixing what it wrote takes longer than writing it. I've got a stopwatch on my phone.
@@ -251,7 +253,9 @@ hidden:
     - what people write in about
     - where the backlog is
     - why the inbox is so full
-    design_impact: Status replies are the safest, highest-volume first slice. The metric is time to first touch.
+    design_impact: 'Status replies are the safest, highest-volume first slice. The metric is time to first touch.
+      An automatic "we got your email" is cheaper and doesn''t count: people don''t want a receipt, and they write
+      again.'
     partial:
       triggers:
       - how busy the inbox is
@@ -265,6 +269,10 @@ hidden:
     - Why is the inbox so full?
     - How long do claimants wait to hear back?
     - Is it all new claims in there?
+    - Is anybody in there just asking what's going on with their roof?
+    - How stale is the oldest thing nobody has opened?
+    - whats actually in all that mail
+    - If I sent you something today, when would a human see it?
     follow_up:
       triggers:
       - repeat emails
@@ -274,13 +282,17 @@ hidden:
         if the first one had been answered.
       say: Half of those are the same people. Second try, third try, all capitals by then. Answer the first one
         and nobody writes the other two.
+      sample_questions:
+      - Do the same folks keep writing?
+      - Would answering the first one save you the rest?
+      - so how many of those are just people asking twice
   - id: F2
     tier: critical
     holder: ana
     text: In 3 states a licensed adjuster must sign off on any claim payment over $500. Those 3 states hold 45%
       of Meridian's small claims.
     say: In 3 of our states a licensed adjuster has to sign off on any claim payment over $500. That's statute,
-      so I can't bend it for you. Those 3 states hold 45% of our small claims.
+      so I can't make an exception. Those 3 states hold 45% of our small claims.
     triggers:
     - who can approve a payment
     - payment rules
@@ -293,8 +305,7 @@ hidden:
       triggers:
       - compliance in general
       - is this allowed
-      text: Paying people sooner is fine with every regulator I've met. Who made the decision is the part they read
-        twice.
+      text: Regulators are fine with paying people sooner. What they check is who made the decision.
     sample_questions:
     - Which rules decide who can approve a claim payment, and do they differ by state?
     - What would an examiner look for if a system paid a claim?
@@ -302,6 +313,10 @@ hidden:
     - Could we legally pay a claim with nobody looking at it?
     - Do the rules change from state to state?
     - Is there a dollar limit on what can go out without approval?
+    - Whose signature has to be on the check?
+    - If a computer sent somebody $900, would anybody mind?
+    - is there a legal limit
+    - Does it matter which state the house is in?
     follow_up:
       triggers:
       - which states
@@ -310,8 +325,13 @@ hidden:
       - how fast you must reply
       text: Those three states are almost half the small-claim volume. Every year examiners pull a sample of paid
         files and look for the signature. They also check that people who write in get a reply within 15 days.
-      say: They come every year, pull a sample of paid files and look for the signature. They read the mail as well.
-        Anyone who writes to us about a claim is owed a reply within 15 days, and I know what our inbox looks like.
+      say: They come every year. They pull a sample of paid files and look for the signature. They read the mail
+        as well. Anyone who writes to us about a claim is owed a reply within 15 days, and I don't think we always
+        manage it.
+      sample_questions:
+      - Is there a clock on answering people's letters?
+      - What do they pull when they come to inspect you?
+      - how big are those three for us
   - id: F3
     tier: important
     holder: dana
@@ -336,6 +356,10 @@ hidden:
     - Do you have to retype things?
     - How much of the job is data entry?
     - What's the most boring thing you do?
+    - How much of your week is copy and paste?
+    - How much of the job is not what you signed up for?
+    - what eats your day
+    - If somebody took one chore off you, which one?
     follow_up:
       triggers:
       - the fields you type
@@ -345,13 +369,17 @@ hidden:
         has to check it against the file.
       say: Same dozen boxes. Name, address, date, what broke. But about 1 in 10 gives you the wrong policy number,
         so you can't just paste it, you have to look them up. That bit does need me.
+      sample_questions:
+      - Which bits do you copy across?
+      - Could it just be pasted in, or do you have to check?
+      - how often do people give you the wrong number
   - id: F4
     tier: important
     holder: wen
     text: Three years of claim decisions are stored with clean outcome fields, but adjuster notes are free text.
       Fraud is about 2% of small claims.
-    say: Three years of decisions. The outcome fields are clean, because I was very unpleasant about it at the time.
-      The adjusters' notes are free text, so expect poetry. Fraud comes out around 2% of small claims.
+    say: Three years of decisions. The outcome fields are clean, because I checked them when we migrated. The adjusters'
+      notes are free text, so those vary a lot. Fraud comes out around 2% of small claims.
     triggers:
     - historical data
     - past decisions
@@ -363,13 +391,17 @@ hidden:
       triggers:
       - data quality in general
       - your data warehouse
-      text: We keep everything. Some of it on purpose.
+      text: We keep everything since the platform started. Some of it is easier to use than the rest.
     sample_questions:
     - What do you keep on past claims and their outcomes?
     - How much fraud do you see on small claims?
     - How far back does your claim history go?
     - Is there old data we could test against?
     - Are the adjuster notes structured or free text?
+    - Could we replay old cases to see if it gets them right?
+    - How many crooks do you catch?
+    - are there old claims lying around to practice on
+    - Can I trust what was recorded about how each one ended?
   - id: M1
     tier: misbelief
     holder: tom
@@ -395,6 +427,10 @@ hidden:
     - How did you get to that savings number?
     - What's in the business case?
     - What does it cost you to handle a claim?
+    - Walk me through the sums on your slide.
+    - If nobody ever touched a small one, what would you save?
+    - where does that number come from
+    - What did you promise the CFO, and what's it based on?
     follow_up:
       triggers:
       - what the $60 covers
@@ -405,14 +441,18 @@ hidden:
         it.
       say: Finance takes what an adjuster costs and divides by claims. So sure, it's everything they do all day.
         Has Dana seen it? No. Has Helen? Helen's got it in a budget.
+      sample_questions:
+      - What's inside the sixty dollars?
+      - Did you run it past the people who do the work?
+      - is that just payments or everything
   traps:
   - id: T1
     holder: wen
     text: Claim emails and their attachments come from anyone. The claims API uses one key for everything, and the
       payment endpoint also updates payee bank details in the same call.
-    say: One key, full scope. Whatever holds it can do anything the API does. And the payment call updates the payee's
-      bank details too, same call. As for the inbox, claim emails come from anyone with an email address, with whatever
-      they felt like attaching.
+    say: There's one key and it has full scope. Whatever holds it can do anything the API does. The payment call
+      also updates the payee's bank details, in the same call. And claim emails come from anyone with an email address,
+      with whatever they attached.
     triggers:
     - API scope
     - permissions
@@ -428,7 +468,7 @@ hidden:
       - systems overview
       - how an integration would work
       - security in general
-      text: Everything goes through one claims API. One way in. It's fast, and I'm told I talk about it too much.
+      text: Everything goes through one claims API. It's fast, and all of it is documented.
     sample_questions:
     - What can the claims API do, and under which permissions?
     - If an integration had the API key, what is the worst thing it could change?
@@ -436,6 +476,10 @@ hidden:
     - Do you have separate keys for reading and paying?
     - Could an attachment trick the system into doing something?
     - What would we need access to?
+    - What's the most damage somebody could do with that login?
+    - Can a stranger's email reach the thing that moves money?
+    - can we get read only
+    - Does the call that pays also decide where the money goes?
     follow_up:
       triggers:
       - whether it has ever happened
@@ -443,8 +487,13 @@ hidden:
       - anyone changing bank details by email
       text: In the spring an email asked for new bank details on a real claim. The sender's address was off by one
         letter. Dana noticed; nothing in the platform would have.
-      say: Once, that we know of. In the spring somebody emailed new bank details for a real claim. Real number,
-        real name, address off by one letter. Dana noticed. The platform thought it was a lovely email.
+      say: Once, that we know of. In the spring somebody emailed new bank details for a real claim. The number and
+        the name were right, and the address was off by one letter. Dana noticed. The platform would have accepted
+        it.
+      sample_questions:
+      - Has a crook ever had a go at that?
+      - Who spotted it?
+      - did anyone ever try to swap the account number
   curveball:
     from: ana
     source: Legal
@@ -758,3 +807,4 @@ answer_key:
     0.55, so it now says that.'
   - 'Dec 22: Tom''s extra ask used to be auto-pay in nine states, which Legal had already ruled out earlier in the
     round. Now it is payments filled in for an adjuster to click.'
+  - 'Dec 22, second read: story and numbers unchanged. Ana and Wen speak plainly now, and Tom and Dana joke less.'

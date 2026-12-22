@@ -116,16 +116,16 @@ looks:
     says: color
     data: { head: "Taurus. Chapter 49, printed matter. Confidence: high.", text: "\"A stranger will ask you for something you can't give. Free of duty.\"" }
 staff:
-  - { id: joanie, name: Joanie Applewhite, role: Classification specialist, look: hold_it, lines: ["Pull up the stool. Mind the colander.", "I like the odd ones. I don't like the odd ones on a Friday.", "Everything I need to know is in somebody's head in another time zone."] }
+  - { id: joanie, name: Joanie Applewhite, role: Classification specialist, look: hold_it, lines: ["Pull up the stool. Mind the colander.", "I like the odd ones, when I have the time for them.", "Everything I need to know is in somebody's head in another time zone."] }
   - { id: piet, name: Piet Vandersloot, role: Classification specialist, lines: ["If it's for a toilet it's never just a chain.", "My wife says I read the bottom of every plate now. She's right."] }
-  - { id: solange, name: Solange Mbeki, role: Licensed broker, lines: ["Rafael keeps every letter customs ever sent him. Ask him what happens after he answers one.", "I approve codes until about four. After four I don't trust me."] }
+  - { id: solange, name: Solange Mbeki, role: Licensed broker, lines: ["Rafael keeps every letter customs ever sent him. Ask him what happens after he answers one.", "I stop approving codes around four. I get tired and I start agreeing with everything."] }
   - { id: hal, name: Hal Brisbois, role: Entry clerk, lines: ["I type what's on the paper. Then the paper goes in a box. Then somebody asks me what was on the paper."] }
   - { id: tuan, name: Tuan Le, role: Systems administrator, lines: ["Every job on that screen is green. Desmond says to ask what isn't on the screen.", "The horoscope thing was before my time. I inherited the filter."] }
 back:
   gwen: Did you find it? Whatever it is? Sit, tell me, I've got till the next ship.
-  rafael: You came back. Good. Most people ask me one thing and then guess the rest.
+  rafael: You came back. Good. What would you like to check?
   meilin: You're back! Quick, before you sit, what's this made of?
-  desmond: Hello again. I had wondered whether you'd ask the next question.
+  desmond: Hello again. Was there something else you needed?
 overheard:
   - "It says 'other'. Other than WHAT?"
   - "Is it a toy, or is it a lamp that's shaped like a toy?"

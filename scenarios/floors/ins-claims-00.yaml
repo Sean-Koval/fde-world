@@ -121,12 +121,12 @@ staff:
   - { id: marisol, name: Marisol Vega, role: Claims adjuster, look: with_marisol, lines: ["Pull that stool over. Don't lean on the keyboard, it's missing one.", "I'd take the help tomorrow. Dana wants to watch it make a mistake first.", "Dana's the one to ask about time. She's got a stopwatch."] }
   - { id: arthur, name: Arthur Pell, role: "Claims adjuster, part time", lines: ["I retired in the spring. Then they rang about the inbox.", "In my day we had a tray. When the tray was full you went home."] }
   - { id: ines, name: Ines Duarte, role: Mail and scanning, lines: ["A lady sent us a piece of the ceiling. I didn't know which tray.", "If it says urgent I put it with the other urgents. They're all over there."] }
-  - { id: bao, name: Bao Pham, role: Platform engineer, lines: ["Wen wrote the manual. It's the only manual here with a plot.", "Everything's got the one login. It keeps the diagram tidy."] }
-  - { id: joan, name: Joan Ellery, role: Compliance assistant, lines: ["Ana's in. Say what you mean and you'll be fine.", "I dust the binders. The cabinet has its own arrangements."] }
+  - { id: bao, name: Bao Pham, role: Platform engineer, lines: ["Wen wrote the manual. If something isn't in it, tell Wen.", "Everything uses the one login. It's been like that since we launched."] }
+  - { id: joan, name: Joan Ellery, role: Compliance assistant, lines: ["Ana's in. Say what you mean and you'll be fine.", "I look after the binders. If you take one, sign for it, please."] }
 back:
   tom: Tell me you've brought me a number.
-  ana: Welcome back. Have you settled on a meaning for automatic?
-  wen: Did the drawing change?
+  ana: Welcome back. What did you need to check?
+  wen: Hi again. Did you bring the drawing?
   dana: You again. I've finished the sandwich.
 overheard:
   - "Is a trampoline a building?"

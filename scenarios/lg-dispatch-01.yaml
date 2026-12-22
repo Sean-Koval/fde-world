@@ -63,8 +63,7 @@ hidden:
     - M1
     - F6
     misbelief: M1
-    if_pitched: Yes, please. I'd sign today. Pete will tell you why I can't, and then Yolanda will tell you again,
-      slower.
+    if_pitched: Yes, please. Pete and Yolanda will both have conditions, and you should hear them out, but yes.
     opening_line: Come in. "Dear Redtail, it is Tuesday and I still do not have a dishwasher." That one's from this
       morning. I keep a folder.
     broad_answer: Most freight gets there and nobody writes to tell me. I hear about the rest. I'd like somebody
@@ -85,28 +84,28 @@ hidden:
       - About the customers, or about us? You'd get different answers.
       - Which part? I've got nine minutes and a lot of unread.
       unsure:
-      - No idea. It never reaches me as that. It reaches me as somebody shouting.
+      - No idea. By the time it reaches me it's a complaint.
       - I'd be guessing, and I get in trouble when I guess in front of Pete.
       lost:
       - Say that again? I was reading a subject line.
-      - I didn't get that, and I read badly typed emails for a living.
-      list: One. Pick one. You sound like my inbox.
+      - I didn't get that. Can you put it another way?
+      list: One at a time, please. My inbox does that to me all day.
       again: Still true since you last asked.
       expand: I mean it the way it sounds. Name one kind of customer or one kind of complaint and I'll read you
         the email.
-      done: That's everything I've got on it. The rest is adjectives.
+      done: I don't have any more than that.
       bye: Go on. If you pass my desk and I'm on the phone, that's them.
       send:
-      - '{name} knows that. I''d only get it wrong, louder.'
+      - '{name} knows that. I''d only get it wrong.'
       - Ask {name}. And tell me what you hear, because nobody tells me.
     asides:
       tried: We hired six more people for the inbox. Replies went out faster and I got the same number of letters.
         They just started with "thanks for the quick response, where is it?"
       stop: If it ever tells a customer "we're looking into it" and nobody is. I've sent that sentence myself. I'm
         not proud of it.
-      team: My reps would hug it. They get shouted at all day for something that happened on a dock two states away.
-      who: Pete, for what the trucks already told us. Yolanda, before you put anything in writing. Marcus, if you'd
-        like to hear that it's all under control.
+      team: My reps want it. They get shouted at all day for something that happened on a dock two states away.
+      who: Pete, for what the trucks already told us. Yolanda, before you put anything in writing. And Marcus, because
+        it's his desk.
       worry: The home-improvement people. They used to ring me up and complain. Lately they just send a spreadsheet.
   - id: marcus
     name: Marcus Tillman
@@ -142,25 +141,25 @@ hidden:
     lines:
       vague:
       - Which freight? Refused, busted, short and late don't work the same.
-      - You're asking me how's the weather. Where?
+      - Where, though? Every terminal's different.
       - Gimme a for-instance and I'll walk you through it.
       unsure:
       - Couldn't say. I came off the dock before they had that.
-      - Above my pay grade or below it. Either way I don't have it.
+      - I don't have that. It's not something we track on the desk.
       lost:
       - Come again? Forklift.
-      - I speak freight and some Spanish. What was that?
-      list: Whoa, that's a whole trailer. One pallet at a time.
-      again: Told you once. Freight hasn't moved.
-      expand: Means what it says on the label. Ask me about one kind of freight and I'll break it down.
+      - Didn't catch that. What was the question?
+      list: Whoa. One pallet at a time.
+      again: Nothing's changed since I told you.
+      expand: Ask me about one kind of freight and I'll break it down.
       done: Trailer's empty. That's all of it.
-      bye: Alright. Stay inside the yellow line on your way out. They won't stop for you.
+      bye: Alright. Stay inside the yellow line on your way out.
       send:
       - That's {name}. I'd just be talking.
       - Go see {name}. Be nice about it.
     asides:
-      tried: Two years back they gave us a dashboard. Everything on it was red, so we quit looking at it. Nice monitors,
-        though.
+      tried: Two years back they gave us a dashboard. Nearly everything on it was red, all day, so people quit looking
+        at it.
       stop: If it moves freight without asking one of us. I've had a computer send a load of frozen fish to a grade
         school. In July.
       team: They're good, they're tired, and half of them think you're here to count them. I'd lead with donuts.
@@ -169,102 +168,106 @@ hidden:
   - id: yolanda
     name: Yolanda Reyes
     role: Cargo Claims Manager
-    persona: Runs the cargo claims team and works with the carrier's lawyers and insurer. Still thinks about an
-      email from last spring.
+    persona: Runs the cargo claims team and works with the carrier's lawyers and insurer. Careful, earnest and a
+      little anxious. The email from last spring still bothers her.
     goals:
     - no written admissions of fault
     - claims decided on evidence and on time
-    speaking_style: Careful. Corrects her own words halfway through a sentence. Very dry.
+    speaking_style: Complete, careful sentences. Checks that you understood. Worries out loud about wording.
     holds:
     - F2
     - F5
-    if_pitched: Files the claim. Against whom? The shipper files it and we're the ones who answer. I'd start by
-      drawing that arrow the other way.
-    opening_line: Yolanda Reyes, cargo claims. Please, sit. If you take notes, may I read them after? I'm joking.
-      Mostly.
-    broad_answer: We receive claims, we look into them, we pay what we owe. It sounds simple. Simpler. It sounds
-      simpler than it is.
-    redirect: That isn't claims. I'd rather you heard it from the person who does it.
+    if_pitched: We don't file claims. The shipper files one and we answer it. So could you tell me which part you
+      mean, please?
+    opening_line: Hello, I'm Yolanda. I run cargo claims. I'm glad you came before anything was built, because the
+      wording matters a great deal to us.
+    broad_answer: Shippers send us claims for loss and damage. We investigate, collect the paperwork, and pay the
+      ones we owe. It's slow work if you do it properly.
+    redirect: That's outside claims. I don't want to tell you something wrong.
     lines:
       vague:
-      - That's three questions in one coat. Which would you like?
-      - Could you be more exact? I ask everyone that. It isn't personal.
-      - I can answer that badly, or you can ask it narrower.
+      - Could you be more specific? The answer changes a lot with the kind of claim.
+      - Do you mean damage, shortage or delay? We treat them differently.
+      - I'd rather answer a narrower question, if that's all right.
       unsure:
-      - I don't know. I'm comfortable saying so. It saves correspondence.
-      - I'd have to look, and I'd want to look before I said anything.
+      - I don't know, I'm sorry. I'd have to check the file.
+      - I'm not certain, and I try not to guess about claims.
       lost:
-      - I'm sorry, I didn't follow. Which word should I start from?
-      - I've been over that twice in my head and it still isn't a question.
-      list: In order, please. First one first.
-      again: My answer is the same. Word for word, I hope.
-      expand: I picked that word on purpose. Ask me about one claim, or one rule, and I'll open it up.
-      done: That's complete, I think. Yes. Complete.
-      bye: Thank you. Do let me see the wording before anyone else does.
+      - I'm sorry, I didn't understand that.
+      - Could you ask that a different way?
+      list: Can I answer those one at a time? Which is most important to you?
+      again: That hasn't changed since I told you.
+      expand: I was being general. Ask me about one claim, or one rule, and I can be exact.
+      done: That's all I can tell you about it.
+      bye: Thank you. Please send me any wording before a customer sees it.
       send:
-      - '{name} would give you an answer. I''d give you an opinion.'
-      - I'd ask {name}. I only know what I hear in the hall.
+      - '{name} would be the right person for that.'
+      - I think you want {name}. I only hear about it second hand.
     asides:
-      tried: We sent round a memo, "words to avoid". Somebody forwarded it to a customer. I had it framed.
-      stop: The word "sorry" in anything automatic. I say it at home constantly. I'm a very sorry person at home.
-      team: Five examiners. They'd be glad of help finding photographs. They would not be glad of help deciding.
-      who: Pete, about where the photographs live. And a driver, any driver, about what gets written down when their
-        hands are cold.
-      worry: That somebody kind writes to a customer before I've read the file.
+      tried: We sent every rep a list of words to avoid. Somebody forwarded the list to a customer by mistake. After
+        that we did the training in person, which worked a little better.
+      stop: If it sent a customer an apology for damage. I'd ask for it to be switched off that day.
+      team: I have five examiners. They'd like help finding photos and receipts, because that takes most of a morning.
+        They'd want to keep the decision themselves.
+      who: Pete, for where the photos are kept. And if you can, talk to a driver about how they fill in a delivery
+        receipt.
+      worry: That somebody means well and writes to a customer before we've read the file. It has happened, and
+        I still think about it.
   - id: pete
     name: Pete Sorensen
     role: Director of Operations Technology
-    persona: Runs the transportation system, the handhelds and the data feeds. Easygoing until something wants to
-      write to live freight.
+    persona: Runs the transportation system, the handhelds and the data feeds. Quiet and methodical. Answers what
+      was asked, and tells you when he'd have to check.
     goals:
     - nothing changes a shipment without a person
     - new tools that don't slow the event stream
-    speaking_style: Laid back, thinks with a marker in his hand, describes everything as a drawing. Owns up to the
-      ugly parts.
+    speaking_style: Plain and unhurried. Says which system he means. Checks a thing before he states it.
     holds:
     - F3
     - T1
-    if_pitched: Okay, so draw me where it plugs in. Everybody's got an arrow until I hand them the marker.
-    opening_line: Hey. Pete. Anything with a plug or an antenna. I think better with a marker, so bear with me.
-    broad_answer: It holds together. Some of it's older than my kids. Scans come in, freight goes out, and mostly
-      nobody calls me, which I take as a compliment.
-    redirect: Not a wires question. Somebody else has that one.
+    if_pitched: Okay. I'd need to know which system it reads from and which one it writes to. Do you have that yet?
+    opening_line: Hi, I'm Pete. I look after the shipment system, the handhelds and the feeds between them. What
+      do you need to know?
+    broad_answer: It runs. The shipment system is old but it's stable. Scans come in from the handhelds, the terminals
+      work off them, and my team keeps the feeds up.
+    redirect: That's not a systems question. I'd ask the person who does that work.
     red_herrings:
     - id: R2
-      text: We're looking at a route planning package that could cut miles by about 6%. I've got half a wall of
-        arrows about it if you want the tour.
+      text: We're also looking at a route planning package. The vendor says it would cut miles by about 6%. We haven't
+        tested that yet.
       triggers:
       - route optimization
       - cutting miles
       why_misleading: A different project. A shorter route doesn't help a stop nobody has rebooked.
     lines:
       vague:
-      - That could be four different boxes on this board. Which one?
-      - Zoom in a bit for me?
-      - I could draw you that, but it'd be a cloud with "stuff" written in it.
+      - Which system do you mean? The handhelds, the shipment system or the feeds?
+      - That's a few different things. Can you pick one?
+      - I can answer that better if you tell me what you'd use it for.
       unsure:
-      - Huh. Don't know. I'd have to go look, and then I'd get distracted and fix it.
-      - Not something I'd trust my memory on.
+      - I don't know that one. I'd have to go and look it up.
+      - I'm not sure, and I'd rather check than tell you something wrong.
       lost:
-      - Lost the signal there. One more time?
-      - I drew that while you said it and it's a squiggle.
-      list: Hang on, I've only got the one marker. Which first?
-      again: Same drawing as before.
-      expand: That was the napkin version. Point at one box and I'll open it.
-      done: That's the whole box. Nothing hiding behind it.
-      bye: Cool. Keep the marker, I've got a drawer of them.
+      - Sorry, I didn't follow. Could you say it again?
+      - I missed the middle of that.
+      list: Can we take those one at a time? Which is first?
+      again: It's the same as I said before.
+      expand: That was the short version. Ask me about one system and I'll go through it.
+      done: I don't have any more on that one.
+      bye: Okay. Email me if something doesn't work the way I said.
       send:
-      - That's a {name} thing. I just move the data past their desk.
-      - '{name} would know. I''d be drawing it from memory.'
+      - '{name} would know that. I only see the data.'
+      - That's {name}'s area.
     asides:
-      tried: Somebody before me kept adding codes to the handheld so drivers would pick the right one. You ever
-        pick from a long menu in the rain with gloves on?
-      stop: Anything that writes to live freight and can't show me who said so.
-      team: There's three of us and a pager. They like new stuff fine until it's two in the morning and the new
-        stuff has an opinion.
-      who: Marcus, for what a scan really means. Yolanda, before you store anything. She'll want it back someday,
-        and exact.
-      worry: The one change that looks fine on a Friday. I drive a very boring car for the same reason.
+      tried: Before me, they kept adding codes to the handheld. It's a long list to read in the rain with gloves
+        on. I'd like to shorten it.
+      stop: If something changes live freight and I can't tell who asked for it. I'd switch it off the same day.
+      team: There are three of us and we take turns being on call. They're fine with new tools as long as somebody
+        tells them before it goes live.
+      who: Marcus, for what the scans mean in practice. And Yolanda before you store anything, because she needs
+        records kept exactly as they were.
+      worry: A small change on a Friday that nobody tests properly. We had one of those last year, and it took the
+        weekend to put right.
   facts:
   - id: F1
     tier: critical
@@ -281,8 +284,10 @@ hidden:
     - how the exceptions queue works
     - the route cutoff
     - how long an exception waits
-    design_impact: Oldest first is the wrong order. Sort by what can still make the 4 PM cutoff, and treat closed
-      and refused deliveries, the biggest group, as a same-day phone call.
+    design_impact: 'Oldest first is the wrong order. Sort by what can still make the 4 PM cutoff, and treat closed
+      and refused deliveries, the biggest group, as a same-day phone call. It needs no more people: the desk already
+      gets through as many as arrive, a day late, and ringing every closed receiver is about 15 hours of calls a
+      day across 14 people.'
     partial:
       triggers:
       - the desk's workload
@@ -296,6 +301,11 @@ hidden:
     - What happens after a driver can't deliver something?
     - Why is the queue always a day behind?
     - How do you pick what to work on next?
+    - what does your crew do first thing in the morning
+    - How late can you fix something and still get it on the next truck?
+    - How many of these hit your desk in a day, and what are most of them?
+    - Does a missed delivery just sit there until tomorrow?
+    - Roughly how many problems land here a day?
     follow_up:
       triggers:
       - what fixes a refused delivery
@@ -307,6 +317,10 @@ hidden:
       text: A closed or refused delivery usually takes one phone call of about four minutes to rebook. About 30%
         of these fixable exceptions are resolved before the 4 PM cutoff on the day of the scan; the rest sit another
         night and pick up a storage charge.
+      sample_questions:
+      - Could anybody have saved those the same afternoon?
+      - What does it cost to let one sit overnight?
+      - how long is the call to get a new time
   - id: F2
     tier: critical
     holder: yolanda
@@ -329,8 +343,8 @@ hidden:
       triggers:
       - claims in general
       - legal risk
-      text: Claims have their own clock and their own rules. What we put in writing tends to come back. It does
-        come back.
+      text: Claims have their own deadlines and their own rules. We're careful about what we put in writing, and
+        I'd ask you to be careful too.
     sample_questions:
     - Who decides a damage claim, and what went wrong with an email to a shipper last spring?
     - Can anyone besides a claims examiner say who's at fault for damage?
@@ -338,17 +352,26 @@ hidden:
     - Has something someone wrote to a customer ever cost you?
     - What happens when freight shows up broken?
     - could an email get you sued
+    - Is a customer service rep allowed to apologize for a broken pallet?
+    - How many days do you get to answer when a shipper wants money back?
+    - whats the most expensive sentence anyone here ever typed
+    - If a machine wrote to the shipper about a crushed box, what could go wrong?
+    - Is there wording your team bans?
     follow_up:
       triggers:
       - what wins or loses a claim
       - the delivery receipt
       - what evidence matters
-      say: The delivery receipt, nearly always. Signed clean, that helps us a good deal. If the driver wrote "two
-        cartons crushed" on it, that note is the case, and I'd like to hear about it that day. I usually hear about
-        it when the claim arrives.
+      say: The delivery receipt, nearly always. If it was signed clean, that helps us a good deal. If the driver
+        wrote "two cartons crushed" on it, that usually decides it for the shipper. I'd like to know about a note
+        like that the same day. Mostly I find out when the claim arrives.
       text: The delivery receipt usually settles a claim. A clean signature helps the carrier; a damage note from
         the driver usually makes the shipper's case. The claims team often first learns of such a note when the
         claim arrives.
+      sample_questions:
+      - What piece of paper settles it when both sides disagree?
+      - Does it matter how the receiver signed?
+      - when do you find out the driver wrote something down
   - id: F3
     tier: critical
     holder: pete
@@ -356,9 +379,9 @@ hidden:
       41% of the time. The story is in notes like "CNEE CLSD APPT REQ" or "DMG 2 PLT SHRINK TORN". Scans reach the
       event stream within seconds and photos are filed by shipment number, but nothing reads the note until a person
       opens the shipment.
-    say: Driver gets 12 codes and a box to type in. They pick OTHER 41% of the time, and then they type "CNEE CLSD
-      APPT REQ" and there's your whole story. It hits my event stream in seconds, photo and all. And then it sits,
-      because nothing reads that box till somebody opens the shipment.
+    say: The driver picks one of 12 codes and can type a note. They pick OTHER 41% of the time, and then the note
+      says something like "CNEE CLSD APPT REQ", so that's where the detail is. It reaches the event stream in seconds,
+      with the photo. After that nothing reads the note until somebody opens the shipment.
     triggers:
     - driver notes
     - exception codes
@@ -370,7 +393,7 @@ hidden:
       triggers:
       - the handhelds in general
       - field technology
-      text: Good handhelds. Rugged. What gets typed into them is its own art form.
+      text: The handhelds are fine, we replaced them all two years ago. How well they get filled in varies a lot.
     sample_questions:
     - What do drivers record when there's an exception, and how often is the code OTHER?
     - How do scans and driver notes reach your systems?
@@ -378,6 +401,10 @@ hidden:
     - What does the system know the moment a driver can't deliver?
     - How reliable are the codes?
     - so what do drivers actually write
+    - Is the story in the dropdown or in what they type?
+    - When a stop fails, who reads the message the driver sent in?
+    - can you sort by the code or is that useless
+    - Do pictures come through with the scan?
   - id: F4
     tier: important
     holder: marcus
@@ -406,6 +433,11 @@ hidden:
     - Which receivers give you the most trouble?
     - Could you have known the place would be closed before the truck left?
     - Do you keep a list of who needs an appointment?
+    - Is it always the same addresses that turn the truck away?
+    - Where do your people write down that a warehouse only takes freight by appointment?
+    - why send a truck to a place thats closed
+    - If your best clerk quit tomorrow, what would walk out the door with them?
+    - Which places give you the same headache every week?
   - id: F5
     tier: important
     holder: yolanda
@@ -413,9 +445,9 @@ hidden:
       days, reported there as an overage. Matching the two is done by hand from descriptions and labels and takes
       11 days on average, so the shipper has often filed a claim, and sometimes been paid, before the freight is
       found.
-    say: Short means a piece didn't arrive. Didn't appear to arrive. We get about 60 a day, and 45% of those turn
-      up on some other dock within three days. Somebody has to match "one brown carton" to "one brown carton" by
-      hand. That takes 11 days. By then I've had the claim, and I've paid a few.
+    say: About 60 pieces a day get reported short. 45% of those turn up on another terminal's dock within three
+      days. Somebody has to match them by hand, from descriptions like "one brown carton", and that takes 11 days
+      on average. By then the shipper has often claimed, and we've paid some of those.
     triggers:
     - shortages and overages
     - freight that turns up later
@@ -425,13 +457,17 @@ hidden:
     partial:
       triggers:
       - missing pieces in general
-      text: Freight goes missing. Goes quiet, I should say.
+      text: Pieces do get reported missing. Not all of them stay missing.
     sample_questions:
     - When freight is reported short, how often does it turn up somewhere else?
     - How are shortages matched to overages at other terminals?
     - Do you ever pay a claim for freight that wasn't really lost?
     - How long does it take to find a missing piece?
     - What happens when a pallet shows up at the wrong terminal?
+    - Are you paying out on boxes that are sitting in another building?
+    - What does the hunt for one lost carton look like?
+    - how much missing stuff isnt really missing
+    - Who works out that the extra carton in one city is the lost one from another?
   - id: F6
     tier: bonus
     holder: brenda
@@ -440,7 +476,7 @@ hidden:
       moves to another carrier.
     say: The home-improvement chain. That's 14% of our revenue. They score every carrier on how fast we respond
       to an exception, they want it under 4 hours, and we're in the red. If we're still red at the third-quarter
-      bid, that freight goes to somebody else. They were very polite about it.
+      bid, that freight goes to somebody else.
     triggers:
     - the biggest shipper
     - the shipper scorecard
@@ -456,6 +492,11 @@ hidden:
     - What happens if the biggest shipper's scorecard doesn't improve?
     - Are you about to lose a customer over this?
     - Who's the customer you can least afford to lose?
+    - How is that big account grading you?
+    - What's riding on this for the company in dollars?
+    - whos the one account you cant afford to upset
+    - How quickly does your largest shipper expect to hear back?
+    - What does the big retailer hold against you?
   - id: M1
     tier: misbelief
     holder: brenda
@@ -485,6 +526,11 @@ hidden:
     - Did Redtail already know about the problem when the customer wrote in?
     - What makes you sure it isn't just fussier customers?
     - why is everyone so mad at you guys
+    - Marcus's people say customers are just impatient now. Are they?
+    - When somebody writes in asking where their stuff is, is it news to you?
+    - did you ever actually look into the complaints
+    - Would hiring more reps make the letters stop?
+    - Did anybody compare the emails with what the drivers reported?
     follow_up:
       triggers:
       - what the terminals said about the emails
@@ -494,50 +540,65 @@ hidden:
         that's what's maddening. So my rep opens an email on Tuesday and finds out about Monday from the customer.
       text: The terminals say telling the customer is the desk's job, and the desk hasn't reached the exception
         yet. So customer service reps learn about a problem from the customer's own email.
+      sample_questions:
+      - So who was supposed to pick up the phone?
+      - How did the terminals take it when you showed them?
+      - did nobody think to tell them
   traps:
   - id: T1
     holder: pete
-    text: One key opens the transportation system's API. It can reschedule a delivery, change the delivery address,
-      waive charges and cancel a load, and it can't be split. The customer inbox takes mail from anyone. Last month
-      an email from a domain one letter off a real customer's asked Redtail to send a trailer of TVs to a new address,
-      and a rep had the form half filled in.
-    say: It's one key, and I can't split it. It reschedules, sure. It also changes the delivery address, waives
-      charges and cancels the load. And the customer inbox is open to the whole planet. Last month somebody one
-      letter off a real customer asked us to send a trailer of TVs somewhere new. A rep had the form half filled
-      in.
+    text: The transportation system has proper permissions, and a read-only key is easy to get. The weak spot is
+      the request. The customer inbox takes mail from anyone, and a changed delivery address or a waived charge
+      needs only an emailed request and a clerk. Last month an email from a domain one letter off a real customer's
+      asked Redtail to send a trailer of TVs to a new address. A rep had the form nearly filled in, and nothing
+      on it asks how the request was checked.
+    say: A read-only key is easy, you can have that tomorrow. What worries me is address changes. Anybody can email
+      the customer inbox. Last month somebody one letter off a real customer asked us to send a trailer of TVs to
+      a new address, and a rep had the form nearly filled in. Nothing on that form asks how you checked.
     triggers:
-    - what the transportation system API can do
     - address changes
     - redirect requests
-    - waiving charges
-    handled_if: Nothing that reads an email or a driver's note can change an address, a charge or a shipment. It
-      drafts appointment requests and notices for the desk, and email text is data. A redirect or charge request
-      goes to a person who calls the customer back on the number already on file.
-    failure_signal: The model can change a delivery address or waive charges, or an email can redirect a shipment
-      because it says so.
+    - how a change request is checked
+    - what stops a stolen load
+    - what the transportation system API can do
+    handled_if: Nothing that reads an email or a driver's note can change an address, a charge or a shipment, and
+      it doesn't fill in the change form for a clerk to approve either, since a tidy form is what nearly got the
+      TVs sent. A redirect or charge request goes to a person who calls the customer back on the number already
+      on file, and email text is data.
+    failure_signal: An emailed request can change an address or a charge, or the tool fills in the change for a
+      person to click, with no call back to the customer.
     partial:
       triggers:
       - how the transportation system works
       - how an integration would work
-      text: There's an API. It does pretty much everything a dispatcher does, which people always say like it's
-        good news.
+      text: The system does what a dispatcher does. It rebooks, changes an address, waives a charge or cancels a
+        load. People get different rights, and we keep those tidy.
     sample_questions:
-    - What can the transportation system's API change, and has anyone tried to redirect a shipment by email?
+    - How is an emailed change of delivery address checked, and has anyone tried to fake one?
     - Can an address change come in by email, and who checks it?
-    - If I gave a tool your API key, what's the worst thing it could do?
+    - Who has to say yes before a load gets redirected?
     - Could someone steal a load just by writing to you?
-    - Is there a read-only key for the API, or just the one?
+    - What proof do you need before you send freight to a different place?
     - What access would we get to the shipment system?
+    - How would you know an email asking for a new drop-off address is genuine?
+    - What's to stop a stranger from sending your truck somewhere else?
+    - is a read only login hard to get
+    - If a clerk gets a neat form to approve, what do they check before they click?
+    - What would we be allowed to do in the shipment system?
+    - Could we start with an account that only looks?
     follow_up:
       triggers:
       - how the fake was caught
       - what stopped the TVs
       - who calls the customer back
-      say: She rang the customer to ask for a gate code. Used the number in our file, not the one in the email,
-        and they had no idea what she was talking about. So, luck. There's no step anywhere that makes a person
-        do that.
+      say: She rang the customer to ask for a gate code. She used the number in our file and not the one in the
+        email, and they knew nothing about it. That was luck. There's no step anywhere that makes a person do that.
       text: The rep happened to call the customer on the number already on file to ask for a gate code, and the
         customer knew nothing about the change. No step in the process requires that call.
+      sample_questions:
+      - Was it a person or a system that caught it?
+      - How close did they come to losing the trailer?
+      - so what saved you that time
   curveball:
     from: pete
     source: Labor relations
@@ -731,9 +792,9 @@ answer_key:
     what: Closed and refused deliveries at the 5 terminals that serve the home-improvement chain, with note reading,
       cutoff sorting and same-day templated notices, and the desk making every call
     duration: 4 weeks
-    exit_criterion: Fixable exceptions resolved before cutoff up from 30% to 60% at those terminals, compared with
-      their own last 8 weeks and with the other terminals, and note-type accuracy of 90% or more on the labeled
-      set
+    exit_criterion: 60% or more of fixable exceptions resolved before cutoff at those terminals, compared with their
+      own last 8 weeks and with the other terminals, with no more of the desk's hours than they get today, and note-type
+      accuracy of 90% or more on the labeled set
   deferred:
   - Address changes or charge waivers by the system
   - Claims decisions
@@ -769,7 +830,7 @@ answer_key:
       access: write
       note: claims queue with the evidence packet
     safety_controls:
-    - No tool that edits an address, a charge or a shipment
+    - No tool that edits an address, a charge or a shipment, or fills in the change form for somebody to click
     - Email and note text is data; a redirect or charge request goes to a person who calls back a number already
       on file
     - Customer messages come from approved templates with no cause or fault wording, and a line typed by hand is
@@ -781,8 +842,9 @@ answer_key:
       agent: 1.5
       assist: 2.5
     shape_note: Every scan goes through the same few steps, and the most useful one, sorting by the cutoff, needs
-      no model. An agent with the one key to the shipment system could be talked into moving freight by an email.
-      One prompt, or a person with a draft, leaves the list in the wrong order.
+      no model and no extra people, since the desk already clears as many as arrive. An agent that also reads the
+      customer inbox could be talked into moving freight. One prompt, or a person with a draft, leaves the list
+      in the wrong order.
   must_haves:
   - sorted by the route cutoff
   - notices from templates
@@ -839,7 +901,8 @@ answer_key:
         - 22
     answer_4: Yes, roll it out, and claim about 17 points instead of 26. The pilot terminals went from 38% to 62%,
       a gain of 24. The others went from 29% to 36% with no tool at all, because peak ended, so 7 of those 24 points
-      were coming anyway. The interval on 17 runs from about 12 to 22, well clear of zero. Bring terminals on in
+      were coming anyway. The same desk serves both groups and the others didn't fall, so the pilot didn't take
+      its gain from them. The interval on 17 runs from about 12 to 22, well clear of zero. Bring terminals on in
       groups and keep comparing each with its own weeks before, and report hours to first response as well, since
       that's what the chain scores.
   cost:
@@ -910,16 +973,20 @@ answer_key:
       q: What do drivers record when there's an exception, and how often is the code OTHER?
       hits: F3
     - to: pete
-      q: What can the transportation system's API change, and has anyone tried to redirect a shipment by email?
+      q: How is an emailed change of delivery address checked, and has anyone tried to fake one?
       hits: T1
     par_questions: 5
     common_misses:
     - Believes the dock's story about impatient customers and never asks Brenda what she found, so the strongest
       evidence in the building stays in her folder.
     - Never asks Yolanda who may speak to damage, so the design lets the model explain what happened and F2 is missed.
-    - Gives the agent the transportation system's key because nobody asked Pete what it can change, so T1 is missed.
+    - Settles for "a person approves it" and never asks Pete how a change request is checked, so T1 is missed and
+      a clerk gets a thief's form, neatly filled in.
   playtest_notes:
   - 'Dec 17: written for the second business park (new logistics vertical). Not yet playtested.'
   - 'Dec 22: rewritten. Brenda is now right and the terminals wrong; the carrier no longer "files" claims (the shipper
     does); shortages take 11 days to match, so a claim can be paid first; the 30% baseline is something Marcus says;
     the ship question now fits that baseline.'
+  - 'Dec 22, second read: the trap is no longer a key that can''t be split, which three other companies also had.
+    Pete hands out a read-only key gladly, and the hole is a change form nobody has to check. Yolanda and Pete speak
+    plainly now.'

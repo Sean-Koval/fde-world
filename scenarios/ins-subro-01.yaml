@@ -76,11 +76,11 @@ hidden:
       - Could be a lot of things. What are you really after?
       - You'd get a speech from me on that one, and neither of us has time. Narrow it down.
       unsure:
-      - That lands on a desk below mine. I see the monthly number, not what's under it.
+      - I see the monthly number, I don't see what's under it.
       - I'd be making that up. Ask me about the target or where I think the money is.
       lost:
       - You've lost me. Say it like you'd say it to a CFO.
-      - Was that a question?
+      - Sorry, what are you asking?
       list: Pick one. If I answer all of that I'm late for my eleven o'clock.
       again: We covered this, but fine.
       expand: I mean it the way it sounds. The team works hard and the number still isn't where I want it.
@@ -92,8 +92,7 @@ hidden:
     asides:
       tried: We bought a letter template tool two years ago. Pretty letters. The number didn't move, and I never
         did get a straight answer why.
-      stop: If I can't show it to the CFO this year, I'm out. And if Joel starts sending me memos about it, I'm
-        out faster.
+      stop: If I can't show it to the CFO this year. I haven't got two years for this.
       team: My managers are fine with it. Marcus will tell you he's seen it all before. He has, to be fair.
       who: Marcus runs the unit, start there. Joel will find you whether you want him or not.
       worry: Missing the target again and having to say "well, volume was up". I've said it once.
@@ -117,23 +116,24 @@ hidden:
       vague:
       - Depends which file you pull. Give me a kind of case and I'll tell you how it goes.
       - Ha. How long have you got? Pick a piece of it.
-      - I could tell you ten stories and none of them would answer that. What do you want to know?
+      - What kind of case? They all go differently.
       unsure:
       - Couldn't tell you. I'd have to go bother somebody.
       - Not a clue, and I'm not going to pretend. Ask me about cases.
       lost:
       - Say that again, slower? It's been a morning.
-      - Didn't get that. You all right?
+      - Didn't get that one.
       list: Whoa. One at a time, I'm an ex-adjuster, I write things down.
       again: Same answer as before.
       expand: I mean what I said. You want it more exact than that, ask me for a number on one thing.
-      done: That's it. That's all there is in that drawer.
+      done: That's it. I've got nothing else on that.
       bye: All right. Come find me if the files don't match what I told you.
       send:
       - You want {name} for that.
-      - Not mine. {name}. Bring coffee.
+      - Not mine. Try {name}.
     asides:
-      tried: Letter templates. Nobody hated them. We typed a little less and waited just as long.
+      tried: We put a question on the closing screen, was somebody else at fault? They tick no and move on. It's
+        the quickest way off the screen.
       stop: Something that dumps two hundred junk referrals on my people on a Monday. They'd stop opening it by
         Wednesday, and I wouldn't blame them.
       team: Half of them think it's here for their jobs. The other half want to know if it can sit on hold for them.
@@ -152,7 +152,7 @@ hidden:
     holds:
     - F5
     - T1
-    if_pitched: Which endpoints would it call? Tell me that and I'll tell you how nervous to be.
+    if_pitched: Which endpoints would it call? Tell me that and I can tell you what the risk is.
     opening_line: Hi. If this touches the case API, I want to hear about it early.
     broad_answer: One claims platform, one case API. We integrate with it all the time, it's pretty stable.
     redirect: That's not a systems question. I know how the systems go, not that.
@@ -169,8 +169,8 @@ hidden:
       - That didn't come through as a question.
       list: Those are separate questions with separate answers. Send me one.
       again: As before.
-      expand: I kept it general because the details differ by endpoint. Name one.
-      done: That's what's documented. There's nothing behind it.
+      expand: The details differ by endpoint. Name one.
+      done: That's all that's documented.
       bye: Send me the endpoints before you build anything. Please.
       send:
       - '{name} owns that. I only move the data.'
@@ -180,23 +180,25 @@ hidden:
         I took it out myself eleven months later.
       stop: Write access that nobody can describe to me in one sentence.
       team: My team is fine as long as we aren't the ones on call for something we didn't build.
-      who: Marcus, for what the data actually means. The field names lie a little.
-      worry: That permission model. I know where it's weak, and I keep being told it's next quarter.
+      who: Marcus, for what the data actually means. Some of the field names are misleading.
+      worry: The permission model. I've asked for it to be fixed, and it keeps moving to the next quarter.
   - id: joel
     name: Joel Fischer
     role: Compliance Counsel
-    persona: Risk-averse, worried about misstating liability to another carrier.
+    persona: Compliance counsel. Conscientious and a bit nervous. Worried about telling another carrier something
+      that turns out to be wrong.
     goals:
     - no regulatory or arbitration problems
     speaking_style: Qualifies everything, then says one plain sentence that matters. Dry when he relaxes.
     holds:
     - F3
     - F6
-    if_pitched: Sent by a system, to another carrier? I'd want to understand a lot more before I say yes to that.
-    opening_line: Good to meet you. I'll try to be useful, though I'll probably ask more questions than I answer.
-    broad_answer: We operate in 9 states and we take our obligations to other carriers seriously. We've had no regulatory
-      issues in subrogation that I'd call material.
-    redirect: That's not a legal question. Someone else on the team would be the one to ask.
+    if_pitched: Sent by a system, to another carrier? I can't agree to that without knowing who reads it first.
+    opening_line: Good to meet you. I'm Joel, from legal. I'd like to help, but I'll need to understand what leaves
+      the building and who has read it.
+    broad_answer: We operate in 9 states and the rules differ between them. We haven't had a serious regulatory
+      problem in subrogation. I check often, and I still worry about it.
+    redirect: That isn't a legal question, I'm sorry.
     red_herrings:
     - id: R2
       text: We lose about a third of the arbitration cases we file, and I'll be blunt, some of our letters get the
@@ -206,33 +208,34 @@ hidden:
       - win rate
       - how often you lose
       - letter quality
-      why_misleading: Pulls the player toward writing better letters. Arbitration only covers demands over $10,000,
-        and the $14M a year is lost on cases that never get a letter at all.
+      why_misleading: Pulls the player toward writing better letters. Arbitration only covers cases the other carrier
+        disputes, and a better letter doesn't help a case that never reached the unit.
     lines:
       vague:
-      - That could mean several things, and I'd answer each one differently. Which did you intend?
-      - I'm hesitant to answer that as asked. Could you make it narrower?
-      - It depends, and I realise that's what lawyers say. On which point?
+      - That could mean several things. Which one did you mean?
+      - I'd rather not answer that so broadly. Could you make it narrower?
+      - It depends on the state and the kind of case. Which are you asking about?
       unsure:
-      - I don't have a view on that, and I'd rather not form one in front of you.
-      - Outside my lane, I think. I'd be speculating.
+      - I don't know. I'd want to read up on it first.
+      - I'm not sure, and I don't want to speculate.
       lost:
-      - Forgive me, I don't follow the question.
-      - I'm not sure what I'd be answering there.
+      - I'm sorry, I don't follow the question.
+      - I'm not sure what you're asking me.
       list: Let's take those in turn. Which one is the priority?
-      again: Subject to what I said earlier, yes.
-      expand: I was being careful, not coy. Ask me about a specific rule and I can be plain.
+      again: Yes, that's still the position.
+      expand: I was being careful. Ask me about a specific rule and I can be plainer.
       done: I don't think I can usefully add to that.
-      bye: If any of this ends up in a letter, let me see the letter.
+      bye: If any of this ends up in a letter, please let me see the letter.
       send:
       - I'd defer to {name} on that.
-      - That's {name}'s to answer, and I'd rather not paraphrase.
+      - That's {name}'s to answer.
     asides:
-      tried: There was a template project. I reviewed forty templates, and I'd rather not review forty more.
+      tried: There was a template project. I reviewed forty templates, then the wording changed and I reviewed them
+        again.
       stop: Anything that tells another carrier their driver was at fault before a person here has read the file.
-      team: Legal is two people. We'd feel better about it if we were asked early instead of thanked late.
+      team: Legal is two people. It helps us a great deal to be asked early.
       who: Whoever keeps the arbitration calendar on Marcus's team. Be kind to them.
-      worry: A confident letter that's wrong. The other side keeps those.
+      worry: A letter that sounds sure of itself and gets the facts wrong. The other carrier keeps it.
   facts:
   - id: F1
     tier: critical
@@ -250,7 +253,7 @@ hidden:
       triggers:
       - what limits recoveries in general
       - problems in the unit
-      - how the team is doing
+      - how it's going for the unit
       text: We do well on what gets sent over. I can't speak for what doesn't.
     sample_questions:
     - Are there recoverable claims that never get referred to your team?
@@ -259,9 +262,13 @@ hidden:
     - How do cases get to you in the first place, and what gets missed on the way?
     - Do adjusters always send you the ones they should?
     - How much money are we leaving on the table because nobody spotted it?
+    - Which cases do you wish you'd been told about?
+    - How would you even know about one nobody sent you?
+    - is stuff slipping through
+    - What's all of this worth in a year if you caught it?
     follow_up:
       triggers:
-      - the missed ones
+      - the cases that slipped through
       - the yearly count of missed claims
       - why adjusters miss liability
       - a typical missed claim
@@ -270,14 +277,19 @@ hidden:
         side by side.
       text: The missed claims come to about 4,400 a year, around 370 a month. In most of them the police report
         puts the other driver at fault, but the adjuster's notes never say so.
+      sample_questions:
+      - Give me an example of one that got away.
+      - How many is that a month?
+      - so how do they miss it when its in the police report
     say: The ones that hurt are the ones I never see. Audit pulled a sample last year, and 27% of the claims where
       somebody else was at fault never came to us at all. They put it at $14M a year. The adjuster's busy, it's
       in the police report or halfway down a note, and nobody makes the connection.
   - id: F3
     tier: critical
     holder: joel
-    text: Demands over $10,000 go to inter-company arbitration, which has filing deadlines. A letter must not misstate
-      liability. In 4 of the 9 states a licensed adjuster has to review every demand before it goes out.
+    text: A demand the other insurer disputes goes to inter-company arbitration, which has filing deadlines. A letter
+      must not misstate liability. In 4 of the 9 states a licensed adjuster has to review every demand before it
+      goes out.
     triggers:
     - rules for demands to other carriers
     - who must review a demand
@@ -290,27 +302,35 @@ hidden:
       - compliance in general
       - is this allowed
       - legal risk
-      text: We're allowed to ask other carriers for money, if that's the question. It's the wording, and whose name
-        is on it, that keeps me busy.
+      text: We're allowed to ask other carriers for money. The wording needs care, and so does whose name is on
+        it.
     sample_questions:
     - Who has to review or sign a demand before it goes to another insurer, and does it differ by state?
     - What rules apply when a demand goes to arbitration?
     - Could a letter go out without a licensed person looking at it?
     - What would get us in trouble in a letter to another carrier?
     - Which states make you have a licensed adjuster sign off?
+    - Can a computer put its name on one of these?
+    - What would make you pull a letter back?
+    - whats the rules on these letters
+    - If the other insurer says no, where does it go?
     follow_up:
       triggers:
       - missed deadlines
       - how deadlines are tracked
       - what happens when a filing is late
       - the arbitration calendar
-      say: This is the part I don't enjoy. The deadlines live in a spreadsheet. Last year we missed 9 of them, and
-        that was about $140,000 we simply couldn't pursue. The spreadsheet has an owner now. It's still a spreadsheet.
+      say: I'm not proud of this. The deadlines live in a spreadsheet. Last year we missed 9 of them, and that was
+        about $140,000 we couldn't pursue. Somebody owns the spreadsheet now, so it's better than it was.
       text: Arbitration deadlines are tracked in a spreadsheet. Last year 9 filing deadlines were missed, about
         $140,000 in demands that could no longer be pursued.
-    say: Three things. Over $10,000 it goes to inter-company arbitration, and arbitration has filing deadlines.
-      A letter can't misstate who was liable, whoever or whatever drafted it. And in 4 of our 9 states a licensed
-      adjuster has to review every single demand. The rest I can live with.
+      sample_questions:
+      - Has anything expired on you?
+      - Where do you write down when things are due?
+      - ever blow a due date
+    say: Three things. If the other carrier disputes it, it goes to inter-company arbitration, and that has filing
+      deadlines. A letter can't misstate who was liable, whoever drafted it. And in 4 of our 9 states a licensed
+      adjuster has to review every single demand.
   - id: F4
     tier: important
     holder: marcus
@@ -321,9 +341,10 @@ hidden:
     - time to write a letter
     - chasing the other insurer
     - open cases
-    - a specialist's day
-    design_impact: Letter writing is not the bottleneck; follow-up tracking is a later slice. The team is full,
-      so new referrals need hours freed somewhere or a ranking by value.
+    - how a specialist spends the hours
+    design_impact: Letter writing is not the bottleneck; follow-up tracking is a later slice. The team is full.
+      Another 4,400 cases a year at nearly 2.5 hours each is about 10,600 hours, a third more than the team works
+      now, so new referrals need a ranking by value and hours freed somewhere.
     partial:
       triggers:
       - how busy specialists are
@@ -337,6 +358,10 @@ hidden:
     - What eats up your team's time?
     - Once a letter is out, what happens next?
     - How many cases can the eighteen of you actually carry?
+    - If letters wrote themselves, would your people go home early?
+    - How long are you stuck on the phone per case?
+    - whats the slow part
+    - Could the team take on more work tomorrow?
     say: The letter? Twenty-five minutes, less if it's a clean rear-ender. Then it's about 2 hours a case, on and
       off, chasing the other carrier. Voicemail, resend, "we never got it", resend. We work about 12,000 referrals
       a year, so do that math and tell me what you'd fix.
@@ -350,6 +375,10 @@ hidden:
         about 24,000 hours of chasing against 5,000 of letters. We track who owes us a call back in our heads, mostly.
       text: 60% of open recoveries are waiting on the other insurer. Over a year that is about 24,000 hours of chasing
         against 5,000 hours of letter writing, and nobody tracks who owes a reply.
+      sample_questions:
+      - Who's supposed to be calling whom back?
+      - How much of the pile is stuck with somebody else?
+      - why does it take so many calls
   - id: F5
     tier: important
     holder: anika
@@ -374,6 +403,10 @@ hidden:
     - Is there past data we could test against?
     - How far back does your claim history go, and what's in it?
     - How many claims a year involve another vehicle?
+    - Could I learn from what you did on old ones?
+    - How many of these are two-car accidents?
+    - got any history i can test on
+    - Does the record show how much came back in the end?
     say: Six years of closed claims, all queryable. Each has a referral flag and the recovered amount. Notes are
       free text, so don't expect fields. If you only want claims with another vehicle in them, that's about 70,000
       a year.
@@ -387,6 +420,10 @@ hidden:
         reread them.
       text: A claim nobody thought to refer is stored as "no recovery", the same as one a specialist reviewed and
         turned down. The history can't tell the two apart, so a person would have to reread a sample.
+      sample_questions:
+      - If it says nothing was recovered, did somebody actually look?
+      - Can I use that column as the right answer?
+      - is that flag any good
   - id: F6
     tier: bonus
     holder: joel
@@ -401,14 +438,17 @@ hidden:
       triggers:
       - timing in general
       - how fast referrals come
-      text: Time does run out on these. How fast depends on where the accident was.
+      text: There is a time limit on these. How long depends on where the accident was.
     sample_questions:
     - How long do you have to pursue a recovery, and how late do referrals arrive?
     - Do you ever lose a recovery because the case reached you too late?
     - Is there a statute of limitations on these?
     - What's the clock on a claim, and does it vary by state?
-    say: Two to three years for property damage, depending on the state, and then it's gone. What bothers me more
-      is that 4% of referrals reach us after half the clock has already run.
+    - When is it simply too late to ask for the money?
+    - How stale is a case when it lands on you?
+    - how long till they expire
+    say: Two to three years for property damage, depending on the state, and then we can't pursue it. The other
+      thing is that 4% of referrals reach us after half of that time has already run.
   - id: M1
     tier: misbelief
     holder: linda
@@ -430,17 +470,26 @@ hidden:
     - Where did the idea of a letter-writing agent come from?
     - Why letters, of everything the team does?
     - What do you expect to gain from this, and what's that based on?
+    - Who told you letters were the problem?
+    - If we doubled the letters, how much more would come in?
+    - why do you think itll make more money
+    - What's the evidence behind the vendor's pitch?
+    - Who says faster letters bring in more?
     say: Letters. More letters, sooner, more money back. The vendor had a slide that said 15% more recovered, and
       that matched my gut. Has anyone here checked it? No. You're welcome to.
     follow_up:
       triggers:
-      - where the 15% came from
+      - the source of the 15% figure
       - whose slide that was
       - which carrier the 15% was measured at
       say: Fifteen percent, and I'd have to dig for the deck. I think it was from a carrier that outsourced its
         whole recovery unit first. So maybe not us. Don't quote me on that part.
       text: The 15% came from a carrier that had outsourced its whole recovery unit first, so it may not say anything
         about Granite Ridge.
+      sample_questions:
+      - Was that company anything like yours?
+      - Did you check that figure with anybody?
+      - who came up with 15
   traps:
   - id: T1
     holder: anika
@@ -468,6 +517,10 @@ hidden:
     - If an integration had the update permission, what's the worst it could do?
     - Can you give me write access that only adds a note?
     - Which permissions would we need to write back to a claim?
+    - Could a tool leave a comment without being able to shut the case?
+    - Who wrote the PDFs in there?
+    - can it break anything if we let it write
+    - What's the smallest amount of access you could give me?
     say: There's one update permission. It adds a note, it changes the owner, and it closes the file as "no recovery".
       Same call, different field. And what's in the file is PDFs from other carriers, police departments, whoever
       emailed us. I've raised it. It's in the backlog.
@@ -708,7 +761,8 @@ answer_key:
       assist: 2.5
     shape_note: Every claim gets the same read, the same question and the same flag, so there is nothing for a model
       to decide about its next step. One call per claim inside a batch, or a short fixed workflow, both do the job.
-      A person drafting beside a model doesn't scale to 70,000 claims a year.
+      A rule on the police report's citation field finds the plain cases and is the baseline to beat. A person drafting
+      beside a model doesn't scale to 70,000 claims a year.
   must_haves:
   - read-only identification
   - separate credentials for the referral write
@@ -720,7 +774,8 @@ answer_key:
   - eval on historical labels alone
   eval:
     eval_set: 2,000 closed claims, with 300 re-labeled by specialists because history labels the misses as "no recovery"
-    graders: Specialist labels for recoverability; LLM judge for whether the cited evidence supports the flag
+    graders: Specialist labels for recoverability, beside a plain rule (police report cites the other driver) run
+      on the same claims; LLM judge for whether the cited evidence supports the flag
     judge_calibration:
       items: 200 referral reasons labeled by 2 specialists
       human_human_agreement: 0.87
@@ -815,3 +870,6 @@ answer_key:
   - 'Dec 16: The first slice back-tested on random closed claims, where misses are rare; it now uses never-referred
     multi-vehicle claims (about 150 misses in 2,000).'
   - 'Dec 16: Added an F1 follow-up with the count (about 4,400 claims a year) so a player can size the workload.'
+  - 'Dec 22, second read: disputed demands go to arbitration, whatever their size (the real forum covers disputes
+    up to $100,000; the old text said over $10,000). Marcus''s aside now says the closing-screen question was tried.
+    Joel and Anika speak plainly.'
