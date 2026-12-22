@@ -17,7 +17,7 @@ import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 import { DOCKS_LINE, docksRails, isDocksRail, docksLinePath, docksCut } from '../world/docksline.js';
-import { drawStreetArt, PassingTram } from '../world/tram.js';
+import { PassingTram } from '../world/tram.js';
 import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 
@@ -253,10 +253,7 @@ function drawSmallProps(z) {
 // The Harbor Park line across the grass above the quay: rails from the north edge (the city) round one corner to
 // the east edge (Harbor Park), drawn like the city's, and a tram that runs through now and then.
 function drawLine(z) {
-  const key = 'docks_line';
-  const cut = docksCut(ZW, ZH);
-  if (!z.textures.exists(key)) z.textures.addCanvas(key, drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut } }));
-  z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
+  const cut = docksCut(ZW, ZH);                                 // the rails themselves are part of the ground (groundSpec)
   for (const [x, y] of cut) z.addStatic(x * T, y * T, T, T); // the fenced cuttings at the edges: tram only
   // the tram runs from the far edge of the skirt to the far edge of the skirt (Zone.js buildSkirt draws the rails on
   // out there), so on any window it rolls in along rails out of the scenery, never out of the dark past the map
@@ -322,6 +319,7 @@ export const DOCKS_LAYOUT = {
   // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
+  groundSpec: () => ({ cut: docksCut(ZW, ZH) }),
   rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)
   props: docksProps,
   landmark(z) { drawWater(z); drawLine(z); drawOffice(z); drawShip(z); drawCrane(z); },

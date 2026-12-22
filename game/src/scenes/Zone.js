@@ -12,9 +12,8 @@ import { bus } from '../bus.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
-import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
+import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
-import { drawStreetArt } from '../world/tram.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -22,6 +21,7 @@ import { makeCanvas, hash2 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
+import { zoneGround } from '../world/ground/layer.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
@@ -157,7 +157,7 @@ export class ZoneScene extends Phaser.Scene {
     for (let y = 0; y < ZH; y++) { this.ground.push([]); for (let x = 0; x < ZW; x++) { const n = this.L.tile(x, y); this.ground[y].push(n); layer.putTileAt(tileGid(n, x, y), x, y); } }
     layer.setCollision(tileGidsFor('water'));
     for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) if (this.ground[y][x] === 'water') { const t = layer.getTileAt(x, y); if (t) t.setCollision(true); }
-    layer.setDepth(-10);
+    layer.setDepth(-10).setVisible(false);      // for collisions; what you see is world/ground (buildSkirt)
     this.layer = layer;
     this.physics.world.setBounds(0, 0, ZW * T, ZH * T);
   }
@@ -165,23 +165,9 @@ export class ZoneScene extends Phaser.Scene {
   // map shows more grass, water and trees, never black bands; rails that leave the map run on through it.
   buildSkirt() {
     const g = this.ground, cw = ZW + 2 * SKIRT.cols, ch = ZH + 2 * SKIRT.rows;
-    const map = this.make.tilemap({ tileWidth: T, tileHeight: T, width: cw, height: ch });
-    const sets = A.tilesets.map(ts => map.addTilesetImage(ts.key, ts.key, T, T, 0, 0, ts.firstgid));
-    const layer = map.createBlankLayer('skirt', sets, -SKIRT.cols * T, -SKIRT.rows * T);
-    for (let gy = 0; gy < ch; gy++) for (let gx = 0; gx < cw; gx++) {
-      // under the map too: if the map's layer and this one ever round apart by a pixel (a fractional camera on a
-      // scaled display), the gap shows the same ground, never the black background
-      const x = gx - SKIRT.cols, y = gy - SKIRT.rows;
-      layer.putTileAt(tileGid(skirtName(g, x, y), x, y), gx, gy);
-    }
-    layer.setDepth(-11);
-    const rails = this.L.rails?.(ZW, ZH);
-    if (rails && rails.length) {
-      const shifted = skirtRails(rails, ZW, ZH).map(([x, y]) => [x + SKIRT.cols, y + SKIRT.rows]);
-      const key = `skirt_rails_${this.zoneId}`;
-      if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt({ W: cw, H: ch, squares: [], tramStops: [], tram: { rails: shifted } }));
-      this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, key).setOrigin(0, 0).setDepth(-10.5);
-    }
+    // the map and the scenery past its edges, baked as one picture at two art pixels per unit (world/ground)
+    this.groundArt = zoneGround(this, this.zoneId, g, { rails: this.L.rails?.(ZW, ZH) || [], spec: this.L.groundSpec?.(this) || {} });
+    const layer = this.groundArt.img;
     // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
     // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
     // sorted by their feet, those above the map sat under the ground, unseen).

@@ -17,8 +17,8 @@ import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
-import { Tram, drawStreetArt } from '../world/tram.js';
-import { drawPaving } from '../world/paving.js';
+import { Tram } from '../world/tram.js';
+import { cityGround } from '../world/ground/layer.js';
 import { propFamily, streetTexture } from '../world/street-detail.js';
 import { treeFrameName } from '../world/trees.js';
 import { world, chooseZoom } from '../world/state.js';
@@ -60,7 +60,7 @@ export class CityScene extends Phaser.Scene {
     this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.harbour = null; this.turbines = []; this.mapSign = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.harbour = null; this.turbines = []; this.mapSign = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -128,7 +128,7 @@ export class CityScene extends Phaser.Scene {
       if (SOLID_TILES.has(g[y][x])) solid.add(gid);
     }
     layer.setCollision([...solid]);
-    layer.setDepth(-10);
+    layer.setDepth(-10).setVisible(false);      // for collisions; what you see is world/ground
     this.map = map; this.layer = layer;
     // Ground under the map and a few tiles past every edge (each edge tile repeated outward), never walked: the camera
     // stays inside the map, but on a scaled display the map's layer can round a pixel off its edge, and that gap
@@ -144,17 +144,12 @@ export class CityScene extends Phaser.Scene {
     this.underLayer = under;
     this.physics.world.setBounds(0, 0, W * T, H * T);
   }
-  // rails, the squares' paving and the platforms' edges, painted over the ground (world/tram.js)
+  // The ground you see: paving by district, kerbs, lawns, water, rails and the artwork in the squares, baked as one
+  // picture at two art pixels per unit (world/ground).
   buildStreetArt() {
-    const key = 'street_art_' + this.place;
-    if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
-    this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
-    // each district's own paving at its doors (world/paving.js), under the rails and the squares
-    if (this.city.ground) {
-      const pk = 'paving_' + this.place;
-      if (!this.textures.exists(pk)) addArt(this.textures, pk, drawPaving(this.city), 2);
-      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
-    }
+    this.groundArt?.img.destroy();
+    this.groundArt = cityGround(this, this.city);
+    this.groundSeason = currentSeason();
   }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
@@ -645,6 +640,7 @@ export class CityScene extends Phaser.Scene {
     const season = currentSeason();
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
+    if (this.groundSeason !== season) this.buildStreetArt();
     for (const item of this.streetProps || []) {
       const {obj, f} = item;
       if (item.season === season) continue;

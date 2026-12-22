@@ -181,7 +181,7 @@ side-map work; nothing here moves an edge exit.
   Lane's lamps are black heritage iron with brass trim (`lamp_iron`), the Insurance Quarter's carry hanging flower
   baskets (`lamp_basket`), the Financial District's banks have brass-banded bollards by their doors (`dbollard`),
   Health Row's clinics planters, Civic Center's hall two flagpoles on its front lawn. **done** (layout chunk 1)
-  Underfoot too (layout chunk 2, `world/paving.js`, colours in `PAVING`): where a promenade crosses to a company's
+  Underfoot too (`world/ground/`: materials per district in `materials.js`, artwork in `artwork.js`): where a promenade crosses to a company's
   door it is paved in that district's setts (grey granite for Financial, pale stone with mint joints for Health Row,
   warm brick for Insurance, dark setts with a bronze edge for Legal Lane, limestone with a blue edge for Civic), and a
   band of the same setts runs along the walking lane in front of each building. A tram platform or a square that
