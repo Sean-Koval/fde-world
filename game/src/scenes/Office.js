@@ -9,6 +9,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
+import { playPerson, actPerson, setExpression, stepPerson, dir8 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
@@ -27,6 +28,10 @@ import * as FX from '../world/fx.js';
 import { spriteAnchor, speech } from '../hud/speech.js';
 
 const WALK = 80, RUN = 136, STAFF = 34, GUIDED = 150;
+// How each turn of a talk looks on the person: the movement, how many rounds of it, and their face meanwhile.
+const SAYS = { talk: ['talk', 3], think: ['think', 1], lean_in: ['nod', 2, 'happy'], new_fact: ['talk', 4, 'content'], vague: ['shrug', 1, 'skeptical'], pitched: ['cross', 1, 'annoyed'], redirect: ['shake', 1] };
+// Staff with nothing to type at pass the time in their own way.
+const HABITS = ['idle', 'read', 'idle', 'phone', 'write', 'idle', 'cross'];
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 const wide = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches; } catch (e) { return true; } };
@@ -124,19 +129,32 @@ export class OfficeScene extends Phaser.Scene {
   spec(id, role) { try { return A.people.lookFor(id, role || ''); } catch (e) { return A.people.lookFor('x', ''); } }
   addPerson(id, name, role, spec, x, y, facing = 'down', aliases = [], extra = {}) {
     const sp = spec || this.spec(id, role), key = ensurePerson(this, 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(sp)) % 99999), sp);
-    const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y); this.sizeUp(s);
+    const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
     const p = { id, name, role, key, s, home: { x, y, facing }, dir: facing, inRoom: true, ...extra };
-    s.play(`${key}_idle_${facing}`); if (p.sit) this.sitDown(p);
+    s.play(`${key}_idle_${facing}`); p.sitting = false; if (p.sit) this.sitDown(p); else if (p.work) this.rest(p);
     p.sh = this.add.image(x, y - 1, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5); if (p.sit) p.sh.setVisible(false);
     for (const a of [id, ...aliases]) if (a) this.people.set(slug(a), p);
     return p;
   }
-  sizeUp(s) { const w = s.frame ? s.frame.width : 16; s.setScale(16 / w); s.artK = w / 16; }
-  // Someone on a chair: their legs go under the desk, and the chair's back (when they face away) covers their own.
+  // Someone on a chair: they really sit (the seat is 5 units up), a little forward of where they would stand.
   sitDown(p, on = true) {
-    const k = p.s.artK || 1, w = p.s.frame.width, h = p.s.frame.height; p.sitting = on;
-    if (on) { p.s.setCrop(0, 0, w, h - 9 * k); p.s.y = p.home.y + (p.home.facing === 'up' ? 1 : 3); p.s.setDepth(p.home.y - 6); } else { p.s.setCrop(); p.s.y = p.home.y; p.s.setDepth(p.home.y); }
-    p.sh?.setVisible(!on);
+    // a bench has no back, so someone facing us sits on top of it with their feet in front
+    const h = p.home, b = on && h.facing === 'down' && !p.work && (this.f.plan.items || []).find(([n, x, y]) => n === 'bench' && h.x > x * U && h.x < (x + PIECES.bench.fw) * U && y * U > h.y - U && y * U < h.y + U * 1.5);
+    const y = b ? (b[2] + PIECES.bench.fd) * U + 1 : h.y + (h.facing === 'up' ? 1 : 3);
+    p.sitting = on; p.s.y = on ? y : h.y; p.s.setDepth(!on ? h.y : b ? y + 1 : h.y - 6); p.baseY = p.s.y;
+    this.rest(p, p.home.facing); p.sh?.setVisible(!on);
+  }
+  // What someone does when nobody needs them: type, write, read or make a call where their work is, else stand or sit.
+  rest(p, dir = p.dir || 'down') {
+    if (!p.s?.active || !p.s.anims) return; p.dir = dir; const at = dir === p.home.facing && !p.close && !p.busy;
+    if (!p.habit) p.habit = p.staffId ? (p.work ? 'write' : HABITS[hashStr(p.key) % HABITS.length]) : 'idle';
+    playPerson(p.s, p.sitting ? (at && p.work ? 'type' : 'sit') : at && !p.walk ? p.habit : 'idle', dir);
+  }
+  // One movement for a moment, then back to what they were doing. Seated people only have the seated ones.
+  act(p, anim, { times = 1, face = null } = {}) {
+    if (!p.s?.active || !p.s.anims) return; const a = p.sitting ? (anim === 'talk' ? 'sittalk' : 'sit') : anim, token = (p.actToken = (p.actToken || 0) + 1);
+    if (face) setExpression(p.s, face); p.talk = { remove: () => { p.actToken++; setExpression(p.s, null); } };
+    actPerson(p.s, a, { dir: p.dir, times }).then(() => { if (p.actToken === token) { p.talk = null; if (face) setExpression(p.s, null); if (p.inRoom && p.s.active) (this.mode === 'talk' && slug(this.modeId || '') === slug(p.id) && !p.sitting ? playPerson(p.s, 'listen', p.dir) : this.rest(p)); } });
   }
   buildCast(d) {
     const cast = Array.isArray(d.cast) ? d.cast : [], exec = d.executive || null, P = this.plan.people || {}, f = this.f;
@@ -154,7 +172,7 @@ export class OfficeScene extends Phaser.Scene {
     }
     // you, just inside the door, or where you left off
     const pk = ensurePlayer(this), at = d.at && f.nav.walkable(...cellOf(d.at.x, d.at.y)) ? d.at : null, s0 = at || f.door.inside;
-    this.player = this.add.sprite(s0.x, s0.y, pk, 0).setOrigin(0.5, 1); this.pkey = pk; this.sizeUp(this.player); this.px = s0.x; this.py = s0.y; this.facing = at?.facing || 'up';
+    this.player = this.add.sprite(s0.x, s0.y, pk, 0).setOrigin(0.5, 1); this.pkey = pk; this.px = s0.x; this.py = s0.y; this.facing = at?.facing || 'up';
     this.player.play(`${pk}_idle_${this.facing}`); this.playerShadow = this.add.image(s0.x, s0.y, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5);
     this.people.set('player', { id: 'player', key: pk, s: this.player, home: { ...s0, facing: 'up' }, dir: 'up', inRoom: true });
     if (!world.reducedMotion && !d.noEntrance && !at) { this.py = f.door.y + 14; this.walkIn = { x: s0.x, y: s0.y }; }
@@ -292,15 +310,15 @@ export class OfficeScene extends Phaser.Scene {
     this.gathered = on; const seats = this.plan.meet || []; let i = 0;
     for (const p of this.castPeople()) {
       const s = on ? seats[i++] : null; if (on && !s) continue; this.stopTalk(p); p.walkToken = (p.walkToken || 0) + 1; this.tweens.killTweensOf(p.s);
-      if (on) { p.away = p.away || p.home; p.home = { x: s[0] * U, y: s[1] * U, facing: s[2] || 'down' }; if (p.sit) { p.s.setCrop(); p.sh.setVisible(true); } }
+      if (on) { p.away = p.away || p.home; p.home = { x: s[0] * U, y: s[1] * U, facing: s[2] || 'down' }; if (p.sit) { p.sitting = false; p.sh.setVisible(true); } }
       else if (p.away) { p.home = p.away; p.away = null; }
       p.s.setPosition(p.home.x, p.home.y).setDepth(p.home.y); p.sh.setPosition(p.home.x, p.home.y - 1); p.baseY = p.home.y; this.face(p, p.home.facing); if (!on && p.sit) this.sitDown(p);
     }
     const dk = this.plan.desk; if (on && dk) { this.px = dk.x * U; this.py = dk.y * U; this.facing = dk.face || 'up'; this.walkIn = null; this.path = null; this.vx = this.vy = 0; this.syncPlayer(); this.aim(1); }
     if (this.payload.at) this.payload.at = null;
   }
-  face(p, dir) { if (!p.s?.active || !p.s.anims) return; p.dir = dir; p.s.play(`${p.key}_idle_${dir}`, true); }
-  faceToward(p, tx, ty) { const dx = tx - p.s.x, dy = ty - p.s.y; this.face(p, Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down')); }
+  face(p, dir) { this.rest(p, dir); }
+  faceToward(p, tx, ty) { this.face(p, dir8(tx - p.s.x, ty - p.s.y)); }
 
   route(x0, y0, x1, y1) { const p = route(this.f.nav, x0, y0, x1, y1); return p ? [...p, [x1, y1]] : [[x1, y1]]; }
   walk(p, pts, speed = 62) {
@@ -308,12 +326,12 @@ export class OfficeScene extends Phaser.Scene {
     return new Promise((res) => {
       const step = (i) => {
         if (p.walkToken !== token) { res(false); return; } if (i >= pts.length) { res(true); return; } if (!this.sys.isActive() || !p.s.active || !p.s.anims) { res(false); return; }
-        const [x, y] = pts[i], dx = x - p.s.x, dy = y - p.s.y, d = Math.hypot(dx, dy), dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-        p.dir = dir; p.s.play(`${p.key}_walk_${dir}`, true);
+        const [x, y] = pts[i], dx = x - p.s.x, dy = y - p.s.y, d = Math.hypot(dx, dy), dir = dir8(dx, dy);
+        p.dir = dir; playPerson(p.s, 'walk', dir, { speed: speed / 74 });
         this.tweens.add({ targets: p.s, x, y, duration: world.reducedMotion ? 1 : Math.max(50, d / speed * 1000), onUpdate: () => { p.s.setDepth(p.s.y); p.sh?.setPosition(p.s.x, p.s.y - 1); }, onComplete: () => step(i + 1) });
       };
       step(0);
-    });
+    }).then((done) => { if (done && p.s.active) this.rest(p); return done; });
   }
   async arrive(p) {
     if (p.inRoom && p.s.visible) return; p.inRoom = true; const d = this.f.door, near = this.plan.exec && this.mode === 'desk';
@@ -327,7 +345,7 @@ export class OfficeScene extends Phaser.Scene {
     if (!p.inRoom) return; p.inRoom = false; const d = this.f.door;
     const done = await this.walk(p, [...this.route(p.s.x, p.s.y, d.inside.x, d.inside.y), [d.x, d.y + 30]], 90); if (done && !p.inRoom) { p.s.setVisible(false); p.sh?.setVisible(false); }
   }
-  stopTalk(p) { if (p.talk) { p.talk.remove(); p.talk = null; p.s.y = p.baseY ?? p.s.y; } }
+  stopTalk(p) { if (p.talk) { p.talk.remove(); p.talk = null; this.rest(p); } }
   anchorFor(personId) { const p = this.people.get(slug(personId)) || this.staff.find(s => s.staffId === personId); if (!p) return null; const a = spriteAnchor(this, p.s); return () => (p.inRoom || p.s.visible ? a() : null); }
   anchorAt(x, y) { return () => { const cam = this.cameras.main, r = this.game.canvas.getBoundingClientRect(), v = cam.worldView, sx = r.width / this.scale.width, sy = r.height / this.scale.height; return { x: r.left + (x - v.x) * cam.zoom * sx, top: r.top + (y - v.y) * cam.zoom * sy, bottom: r.top + (y + 4 - v.y) * cam.zoom * sy }; }; }
   bubbleBounds(topPad = 0) { return () => { const r = this.game.canvas.getBoundingClientRect(), v = this.view(); const k = world.px || 1; return { left: Math.max(0, r.left), right: Math.min(window.innerWidth, r.right), top: r.top + Math.max(topPad, v.top / k), bottom: r.top + v.bottom / k }; }; }
@@ -338,11 +356,8 @@ export class OfficeScene extends Phaser.Scene {
     switch (state) { case 'arrive': this.arrive(p); return; case 'leave': this.stopTalk(p); this.leave(p); return; case 'idle': this.stopTalk(p); return; }
     if (!p.inRoom) this.arrive(p);
     if (p.id !== 'player' && !p.sitting && !this.tweens.isTweening(p.s)) this.faceToward(p, this.px, this.py - 8);
-    this.stopTalk(p); const still = world.reducedMotion || this.tweens.isTweening(p.s);
-    if (!still && state === 'talk') { p.baseY = p.s.y; p.talk = this.tweens.add({ targets: p.s, y: p.baseY - 1, duration: 140, yoyo: true, repeat: 9, onComplete: () => { p.talk = null; p.s.y = p.baseY; } }); }
-    if (!still && state === 'lean_in') this.tweens.add({ targets: p.s, x: p.s.x + Math.sign(this.px - p.s.x) * 3, duration: 160, yoyo: true, hold: 900 });
-    if (!still && state === 'new_fact') this.tweens.add({ targets: p.s, y: p.s.y - 3, duration: 90, yoyo: true });
-    if (!still && state === 'pitched') this.tweens.add({ targets: p.s, x: p.s.x + 1, duration: 60, yoyo: true, repeat: 3 });
+    this.stopTalk(p); if (world.reducedMotion || this.tweens.isTweening(p.s)) { FX.emote(this, p.s, state); return; }
+    const m = SAYS[state] || SAYS.talk; this.act(p, m[0], { times: m[1], face: m[2] || null });
     FX.emote(this, p.s, state);
   }
   onPhase({ phase } = {}) {
@@ -376,9 +391,13 @@ export class OfficeScene extends Phaser.Scene {
   applyMotion() { if (world.reducedMotion && this.people) for (const q of new Set(this.people.values())) this.stopTalk(q); }
 
   // ------------------------------------------------------------------ every frame
-  syncPlayer(moving = 0) {
+  syncPlayer(moving = 0, dt = 0) {
     const s = this.player; s.setPosition(this.px, this.py).setDepth(this.py); this.playerShadow.setPosition(this.px, this.py - 1);
-    const key = `${this.pkey}_${moving > 8 ? 'walk' : 'idle'}_${this.facing}`; if (s.anims.currentAnim?.key !== key) s.play(key, true); s.anims.timeScale = moving > 8 ? Math.max(0.6, moving / WALK) : 1;
+    if (!dt) { playPerson(s, 'idle', this.facing); return; }
+    if (moving <= 8 && this.path) return; // turning a corner on the way
+    if (moving <= 8 && this.mode === 'talk') { playPerson(s, 'listen', this.facing); return; }
+    if (moving <= 8 && s.anims.currentAnim?.key.includes('_listen_')) playPerson(s, 'idle', this.facing);
+    stepPerson(s, moving > 8 ? this.vx : 0, moving > 8 ? this.vy : 0, { run: moving > (WALK + RUN) / 2, dt, face: moving > 8 ? null : this.facing, still: world.reducedMotion });
   }
   update(time, delta) {
     if (!this.player?.active) return; const dt = Math.min(0.05, delta / 1000), walkMode = this.mode === 'walk' && !has('rd-sheet-open') && !document.querySelector('#round .rd-over');
@@ -396,7 +415,7 @@ export class OfficeScene extends Phaser.Scene {
       const ax = Math.abs(this.vx), ay = Math.abs(this.vy); if (ax > ay * 1.2) this.facing = this.vx < 0 ? 'left' : 'right'; else if (ay > ax * 1.2) this.facing = this.vy < 0 ? 'up' : 'down';
       this.stepD = (this.stepD || 0) + Math.hypot(this.vx, this.vy) * dt; if (this.stepD > 15) { this.stepD = 0; sfx('step', { vol: 0.07 }); }
     }
-    this.syncPlayer(Math.hypot(this.vx || 0, this.vy || 0));
+    this.syncPlayer(Math.hypot(this.vx || 0, this.vy || 0), dt);
     // out of the front door
     if (this.py > this.f.door.y + 5 && !this.walkIn && !this.leaving && this.mode === 'walk') { this.leaving = true; bus.emit('floor:use', { kind: 'door', id: 'door' }); }
     if (walkMode && !this.leaving) this.checkNear(); else if (this.shown) { this.shown = null; this.near = null; bus.emit('floor:near', null); }
@@ -415,19 +434,17 @@ export class OfficeScene extends Phaser.Scene {
     for (const p of this.staff) {
       if (p.busy) continue;
       if (!p.walk) {
-        // hands at work: a small bob now and then, and a look up when you come close
-        if (!world.reducedMotion && p.work && !p.sit) { p.bob = (p.bob || 0) + dt; }
+        // hands at work, and a look up when you come close
         const close = Math.hypot(this.px - p.s.x, this.py - p.s.y) < 30; if (!p.sit && close !== p.close) { p.close = close; if (close) this.faceToward(p, this.px, this.py); else this.face(p, p.home.facing); }
-        if (p.sit && p.work && !world.reducedMotion) { p.bob = (p.bob || Math.random() * 5) + dt * 5; p.s.x = p.home.x + (Math.sin(p.bob) > 0.93 ? 0.5 : 0); }
         continue;
       }
       if (world.reducedMotion) continue; const close = Math.hypot(this.px - p.s.x, this.py - p.s.y) < 20;
-      if (close) { if (!p.close) { p.close = true; this.faceToward(p, this.px, this.py); } continue; } if (p.close) { p.close = false; if (p.pts) p.s.play(`${p.key}_walk_${p.dir}`, true); }
+      if (close) { if (!p.close) { p.close = true; this.faceToward(p, this.px, this.py); } continue; } if (p.close) { p.close = false; if (p.pts) playPerson(p.s, 'walk', p.dir); }
       if (p.wait > 0) { p.wait -= delta; if (p.wait <= 0) { p.leg = (p.leg + 1) % p.walk.length; const q = p.walk[p.leg]; p.pts = this.route(p.s.x, p.s.y, q.x, q.y); p.i = 0; } continue; }
       const q = p.pts && p.pts[p.i]; if (!q) { const w = p.walk[p.leg]; p.pts = null; p.wait = w.ms || 2500; this.face(p, w.face || 'down'); continue; }
       const dx = q[0] - p.s.x, dy = q[1] - p.s.y, d = Math.hypot(dx, dy); if (d < 1) { p.i++; continue; }
       const m = Math.min(d, STAFF * dt); p.s.x += dx / d * m; p.s.y += dy / d * m; p.s.setDepth(p.s.y); p.sh.setPosition(p.s.x, p.s.y - 1);
-      const dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), key = `${p.key}_walk_${dir}`; p.dir = dir; if (p.s.anims.currentAnim?.key !== key) p.s.play(key, true); p.s.anims.timeScale = 0.7;
+      p.dir = dir8(dx, dy); playPerson(p.s, 'walk', p.dir, { speed: 0.7 });
     }
   }
   // Tall things in front of you go see-through while you are behind them.
