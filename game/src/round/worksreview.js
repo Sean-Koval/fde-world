@@ -58,7 +58,7 @@ export function reviewHTML(st, ui) {
   const c = reviewCast(st.id, q.who), mood = x ? { defended: 'happy', partly: 'neutral', not: 'worried' }[x.verdict] : 'think';
   const says = x ? x.back : v.push ? v.push.ask : q.ask;
   const ask = `<div class="frame wk-ask" data-ask>${face(st.id, q.who, mood)}<div class="wk-says"><b>${esc(c.name)}</b><span class="wk-role">${esc(c.role)}</span><p${x ? '' : ' id="rvQ"'}>${esc(says)}</p></div></div>`;
-  const head = `<div class="wk-qn"><span>Question ${n} of ${REVIEW_N}</span><span class="mute">${q.part ? `about the ${esc(partById(q.part).name.toLowerCase())}` : 'about the whole design'}</span></div>`;
+  const head = `<div class="wk-qn"><span>Question ${n} of ${REVIEW_N}</span><span class="mute">${q.part ? `about: ${esc(partById(q.part).name)}` : 'about the whole design'}</span></div>`;
   const demo = !verdict && v.demo ? `<div class="wk-demo" role="status"><b>Without it</b><div class="wk-demos">${v.demo.events.map(e => `<span class="${e.held ? 'ok' : 'no'}">${esc(e.name)}</span>`).join('')}</div><p>${esc(v.demo.text)}</p></div>` : '';
   let body;
   if (x) {
