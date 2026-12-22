@@ -20,8 +20,12 @@ export function parsePlan(plan) {
     const below = at(x, b + 1);
     cells.push({ x, y0: y, y1: b, low: below === ' ', style: below });
   }
+  // Where two roofs step, one column belongs to both bands: cut it in two, so each face carries on to the corner.
+  for (const c of [...cells]) { if (c.low || c.y1 - c.y0 < 2) continue; const q = cells.find(k => Math.abs(k.x - c.x) === 1 && k.y0 === c.y0 && k.y1 === c.y0 + 1 && !k.low); if (q && at(c.x + (c.x - q.x), c.y0) === ' ') { cells.push({ ...c, y0: Math.max(c.y1 - 1, c.y0 + 1), step: true }); c.y1 = c.y0 + 1; c.style = '#'; c.under = true; } }
   // A wall column under another wall (a side wall meeting it) takes its look from the nearest room along the band.
   for (const c of cells) if (c.style === '#') { for (let k = 1; k < W; k++) { const l = cells.find(q => q.x === c.x - k && q.y1 === c.y1 && q.style !== '#' && q.style !== ' '), r = cells.find(q => q.x === c.x + k && q.y1 === c.y1 && q.style !== '#' && q.style !== ' '); if (l || r) { c.style = (l || r).style; break; } } }
+  // The front wall stepping forward: the corner over the side wall is the front wall's end, not a back wall.
+  for (const c of cells) if (!c.low && c.y1 === c.y0 && isV(c.x, c.y1 + 1) && cells.some(q => Math.abs(q.x - c.x) === 1 && q.y1 === c.y1 && q.low)) c.low = true;
   const vs = [];                                           // side walls, thin, cut low
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (isV(x, y) && !(y > 0 && isV(x, y - 1))) { let b = y; while (isV(x, b + 1)) b++; vs.push({ x, y0: y, y1: b, top: wall(x, y - 1), bottom: wall(x, b + 1), outer: !open(x - 1, y) || !open(x + 1, y) }); }
   return { W, H, at, wall, open, isV, cells, vs };
@@ -69,7 +73,7 @@ export function bakeFloor(plan, env = {}) {
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
     const k = g.at(x, y); if (k === ' ') continue;
     if (k !== '#') { put(floorFn(room(k).floor), x * TP, y * TP, TP, TP); continue; }
-    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (q !== ' ' && q !== '#') put(floorFn(room(q).floor), x * TP + sx, y * TP, 16, TP); else R(c, INK, x * TP + sx, y * TP, 16, TP);
+    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (q !== ' ' && q !== '#') put(floorFn(room(q).floor), x * TP + sx, y * TP, 16, TP); else if (q === '#') R(c, INK, x * TP + sx, y * TP, 16, TP);
   }
   // thresholds where one floor meets another
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y)) {

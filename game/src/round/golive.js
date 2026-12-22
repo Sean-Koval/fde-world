@@ -7,12 +7,12 @@ import { person } from '../core/round-state.js';
 import { seededOrder } from '../core/shuffle.js';
 import { calmMotion } from '../core/settings.js';
 import { goLiveOn, playLive, moodOf, WEEKS } from '../core/golive.js';
-import { $, $$, sfx } from './dom.js';
+import { $, $$, sfx, icon } from './dom.js';
 import { execSaid } from './screens.js';
 import './golive.css';
 
 const FACE = { good: 'happy', bad: 'worried', ask: 'talk' }, STATE = { good: 'lean_in', bad: 'vague', ask: 'talk' };
-const MARK = { good: ['✓', 'Went right'], bad: ['!', 'Went wrong'], ask: ['?', 'Your call'] };
+const MARK = { good: [icon('good'), 'Went right'], bad: [icon('bad'), 'Went wrong'], ask: [icon('chat'), 'Your call'] };
 const who = (C, id) => person(C.sc, id === 'exec' ? C.sc.executive.id || 'exec' : id);
 
 // The one number, week by week: a line from where it started, with the goal and the old level marked.

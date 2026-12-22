@@ -1,13 +1,19 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><canvas id="c"></canvas><script type="module">
-// Draws a floor plan or the furniture sheet without the game: ?plan=<file name in floors/plans>&night=0&k=1 or ?sheet=1
+// Draws a floor plan or the furniture sheet without the game: ?plan=<file name in floors/plans>&night=0&k=1 or ?sheet=1; &set=money loads a group's own furniture; ?mounts=1 for wall pieces
 const q = new URLSearchParams(location.search), k = +(q.get('k') || 1);
 const { bakeFloor, pieceCanvas, wallTops, doorHeads, doorHeadArt, MARGIN } = await import('/game/src/art/hd/bake.js');
 const { PIECES } = await import('/game/src/art/hd/furniture.js');
+if (q.get('set')) for (const n of q.get('set').split(',')) await import(`/game/src/art/hd/sets/${n}.js`);
+const { MOUNTS } = await import('/game/src/art/hd/mounts.js');
 const cv = document.getElementById('c'), c = cv.getContext('2d');
 if (q.get('sheet')) {
   const list = Object.keys(PIECES).filter(n => !q.get('only') || q.get('only').split(',').includes(n)); let x = 8, y = 8, rh = 0; const W = 1300; cv.width = W * k; cv.height = 2600 * k; c.imageSmoothingEnabled = false; c.fillStyle = '#b9a183'; c.fillRect(0, 0, cv.width, cv.height); c.font = '10px sans-serif';
   for (const n of list) { const p = pieceCanvas(n, {}); if (x + p.w > W) { x = 8; y += rh + 16; rh = 0; } c.drawImage(p.canvas, x * k, y * k, p.w * k, p.h * k); c.fillStyle = '#000'; c.fillText(n, x * k + 6, (y + p.h + 8) * k); x += Math.max(p.w, 50) + 10; rh = Math.max(rh, p.h); }
   cv.height && (window.sheetH = (y + rh + 20) * k);
+} else if (q.get('mounts')) {
+  const list = Object.keys(MOUNTS).filter(n => !q.get('only') || q.get('only').split(',').includes(n)); let x = 16, y = 16, rh = 0; const W = 1300; cv.width = W * k; cv.height = 1400 * k; c.imageSmoothingEnabled = false; c.scale(k, k); c.fillStyle = '#efe4cf'; c.fillRect(0, 0, W, 1400); c.font = '10px sans-serif';
+  for (const n of list) { const m = MOUNTS[n]; if (x + m.w > W) { x = 16; y += rh + 26; rh = 0; } c.save(); c.translate(x, y); m.draw(c, {}, { night: +(q.get('night') || 0) }); c.restore(); c.fillStyle = '#000'; c.fillText(n, x, y + m.h + 14); x += Math.max(m.w, 60) + 20; rh = Math.max(rh, m.h); }
+  window.sheetH = (y + rh + 30) * k;
 } else {
   const plan = (await import(`/game/src/floors/plans/${q.get('plan')}.js`)).default, b = bakeFloor(plan, { night: +(q.get('night') || 0) });
   cv.width = b.canvas.width * k; cv.height = b.canvas.height * k; c.imageSmoothingEnabled = false; c.scale(k, k); c.drawImage(b.canvas, 0, 0); const T = 32, ox = MARGIN.x * T, oy = MARGIN.top * T;

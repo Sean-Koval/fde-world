@@ -33,7 +33,7 @@ export default {
     ['board', 18.6, 0, { id: 'hours', seed: 1 }], ['window', 22.6, 0, { seed: 7 }], ['picture', 25.4, 0, { seed: 4 }],
     ['cert', 29.6, 0], ['cert', 30.4, 0], ['vault', 31.8, 0], ['window', 34.4, 0, { drape: 'green' }], ['cert', 37, 0, { m: 'walnut' }],
     ['picture', 1.6, 9, { seed: 1 }], ['calendar', 3.4, 9],
-    ['sign_big', 9.6, 9, { text: 'LARCHMONT', m: 'green' }], ['chalk', 17, 9, { lines: ['TODAY', 'SAVINGS 4.1', 'AUTO 6.2'] }], ['window', 23.6, 9], ['crest', 25.6, 9, {}], ['window', 27.2, 9, { seed: 3 }], ['sign', 29.2, 9, { text: 'COMPLIANCE', m: 'green' }], ['window', 35.7, 9, { seed: 9 }],
+    ['sign_big', 9.6, 9, { text: 'LARCHMONT', m: 'green' }], ['chalk', 17, 9, { lines: ['TODAY', 'SAVINGS 4.1', 'AUTO 6.2'] }], ['picture', 23.8, 9, { seed: 2 }], ['crest', 25.6, 9, {}], ['picture', 27.3, 9, { seed: 3 }], ['sign', 29.2, 9, { text: 'COMPLIANCE', m: 'green' }], ['glass', 35.7, 9],
   ],
   items: [
     ['desk_up', 2, 3, { dual: 1, m: 'honey', seed: 1 }], ['desk_up', 6, 3, { dual: 1, m: 'honey', seed: 2, art: 'doc' }], ['desk_up', 10, 3, { dual: 1, m: 'honey', seed: 3 }], ['chair', 3, 4, { m: 'blue' }], ['chair', 7, 4, { m: 'blue' }], ['chair', 11, 4, { m: 'blue' }],

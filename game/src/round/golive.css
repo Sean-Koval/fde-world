@@ -25,9 +25,7 @@
 .rd .gl-faces b { display: block; }
 .rd .gl-faces .por { width: 40px; height: 40px; border-width: 2px; }
 .rd .gl-beat:focus, .rd .gl-end:focus { outline: none; }
-.rd .gl-mark { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; color: #fff; background: var(--blue); font: 700 13px var(--body, system-ui); flex: none; }
-.rd .good > .gl-mark, .rd .gl-beat.good .gl-mark { background: #2f7440; }
-.rd .bad > .gl-mark, .rd .gl-beat.bad .gl-mark { background: #a83d3a; }
+.rd .gl-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 6px -4px 0; vertical-align: middle; flex: none; }
 .rd .gl .from { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
 .rd .gl-say { font-size: 17px; line-height: 1.5; margin: 6px 0 12px; max-width: 62ch; }
 .rd .gl-why { background: var(--cream-2); padding: 9px 12px; font-size: 15px; }
