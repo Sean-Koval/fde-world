@@ -3,7 +3,7 @@
 import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './text.js';
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
-import { overlapMatch, isFollow, expand, numberContext, briefWord, stems } from './understand.js';
+import { overlapMatch, isFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
 import { senseOf, offTopic, steerQ } from './sense.js';
 
 // A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
@@ -203,6 +203,10 @@ export function scriptedRef(sc, R, q, who) {
   if (BROAD.test(t.trim())) return { kind: 'broad', hits: [] };
   const s = secondChance(sc, R, t, who);
   if (s) return s;
+  // A good open question that names no topic gets a lead: this person's general line on the thing it points at. It earns
+  // nothing yet; asking them to go further does.
+  const lead = leadFor(sc, R, t, who);
+  if (lead) return { kind: 'partial', id: lead.id, hits: [], lead: true };
   const n = words(t);
   if (n < 4) return { kind: 'broad', hits: [] };
   // A question of six or more words is specific even when it earns nothing, so it is not answered as "too broad".

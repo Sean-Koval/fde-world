@@ -40,6 +40,9 @@
 .rd .coach-ls { margin-top: 6px; }
 .rd .frame.coach.off p, .rd .frame.coach.off .coach-list { display: none; }
 .rd-guide-pill { max-width: 520px; }
-.rd .coach-peek { appearance: none; display: block; width: 100%; text-align: left; background: #22402c; color: #e8f6ea; border: 2px solid #8fd694;
-  padding: 6px 10px; margin-bottom: 8px; font: inherit; font-size: 13px; cursor: pointer; min-height: 36px; }
-.rd .coach-peek span { text-decoration: underline; color: #8fd694; margin-left: 4px; }
+.rd .coach-peek { display: flex; align-items: center; gap: 10px; background: #22402c; color: #e8f6ea; border: 2px solid #8fd694;
+  padding: 5px 8px 5px 10px; margin-bottom: 8px; font-size: 14px; line-height: 1.35; min-height: 36px; }
+.rd .coach-peek .cp-t { flex: 1 1 auto; min-width: 0; }
+.rd .coach-peek b { color: #8fd694; }
+.rd .coach-peek .btn { flex: none; }
+.rd .coach-peek .cp-why { appearance: none; flex: none; background: none; border: 0; padding: 8px 4px; font: inherit; color: #8fd694; text-decoration: underline; cursor: pointer; }

@@ -110,27 +110,29 @@ export function mountCoach(C) {
     ${R.coachOff ? '' : `${c.say.map(s => `<p class="sm">${esc(s)}</p>`).join('')}
     ${c.list.length ? `<ul class="coach-list">${c.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
     ${sg ? `<div class="coach-sg"><div class="tag">Try asking ${esc(sg.name)}, ${esc(sg.role)}</div><p class="say" style="min-height:0">“${esc(sg.q)}”</p><p class="sm mute">Why: ${esc(sg.why)}</p>
-      <div class="row"><button class="btn sm" id="coachUse">Ask ${esc(sg.name)} this</button><span class="sm mute">or write your own in your words</span></div></div>` : ''}
+      <div class="row"><button class="btn sm" id="coachUse">Use this question</button><span class="sm mute">or write your own in your words</span></div></div>` : ''}
     ${c.lessons.length ? `<div class="row coach-ls">${c.lessons.map(id => `<button class="btn ghost sm" data-lesson="${id}">Lesson: ${esc(lessonOf(id).title)}</button>`).join('')}</div>` : ''}`}`;
   if (R.scr === 'discovery') {
     wrap.appendChild(box);
-    // The card sits under the conversation, so a slim line on top says it is there.
+    // The card sits under the conversation; a slim bar above it holds the suggestion, so the question, the answer and
+    // the box you type in are all on screen at once.
     if (!R.coachOff && sg) {
-      const peek = document.createElement('button'); peek.className = 'coach-peek'; peek.id = 'coachPeek';
-      peek.innerHTML = `<b>Sam:</b> try asking ${esc(sg.name)} next. <span>See the tip</span>`;
-      peek.onclick = () => { sfx('click'); try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { box.scrollIntoView(); } };
+      const peek = document.createElement('div'); peek.className = 'coach-peek'; peek.id = 'coachPeek';
+      peek.innerHTML = `<span class="cp-t"><b>Sam: try asking ${esc(sg.name)}</b> “${esc(sg.q)}”</span><button type="button" class="btn sm" id="peekUse">Use this</button><button type="button" class="cp-why" id="peekWhy">Why?</button>`;
       wrap.insertBefore(peek, wrap.firstChild);
+      $('#peekWhy', peek).onclick = () => { sfx('click'); try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { box.scrollIntoView(); } };
     }
   } else wrap.insertBefore(box, wrap.firstChild);
   $('#coachT', box).onclick = () => { R.coachOff = !R.coachOff; sfx('click'); C.save(); C.render(); };
   $$('[data-lesson]', box).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.lesson); });
-  const use = $('#coachUse', box);
-  if (use && sg) use.onclick = () => {
+  // Puts the suggestion in the question box, picking its person first; the player reads it and presses Ask.
+  const use = () => {
     if (R.with !== sg.who) C.pickPerson(sg.who);
     R.draft = sg.q; C.save();
-    const q = $('#q', C.main); if (q) { q.value = sg.q; try { q.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    const q = $('#q', C.main); if (q) { q.value = sg.q; try { q.scrollIntoView({ block: 'nearest' }); q.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     sfx('click');
   };
+  if (sg) ['#coachUse', '#peekUse'].forEach(id => { const b = $(id, wrap); if (b) b.onclick = use; });
 }
 
 /* ---------- first launch ---------- */

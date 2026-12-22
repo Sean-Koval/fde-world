@@ -317,6 +317,7 @@ function makeController(root) {
       document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
       const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
+      document.body.classList.toggle('rd-guided', !!(C.R && C.R.guided && !C.R.coachOff));
       if (C.R) {
         C.ensureShell(); C.updateTop();
         if (C.R.scr !== C.shownScr) { C.shownScr = C.R.scr; C.main.classList.remove('enter'); void C.main.offsetWidth; C.main.classList.add('enter'); C.root.scrollTop = 0; }

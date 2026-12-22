@@ -77,7 +77,7 @@ function index(sc) {
   const b = sc.brief || {};
   const common = stems([b.company, b.situation, b.stated_ask, ...(b.public_numbers || []), ...sc.cast.map(c => c.role)].join(' '));
   GROUP.forEach(s => common.delete(s));
-  const facts = sc.facts.map(f => ({ f, own: stems([...(f.triggers || []), f.short || ''].join(' ')) }));
+  const facts = sc.facts.map(f => ({ f, own: stems([...(f.triggers || []), f.short || ''].join(' ')), asked: stems((f.triggers || []).join(' ')) }));
   const df = new Map(); facts.forEach(x => x.own.forEach(s => df.set(s, (df.get(s) || 0) + 1)));
   const idx = { facts, df, common };
   CACHE.set(sc, idx); return idx;
@@ -96,11 +96,57 @@ export function overlapMatch(sc, q) {
       const d = df.get(s); if (d > cap) continue;
       const bg = common.has(s);
       score += (bg ? 1 / 3 : 1) / d; shared++;
-      if (!bg) { own++; if (d === 1 && s.length >= 5) rare = true; }
+      // One rare word is enough only when it is a topic of the fact. For a trap, a word found only in its hidden answer
+      // ("requests" in what gets logged) isn't one: "when a request comes in" doesn't ask where the data goes.
+      if (!bg) { own++; if (d === 1 && s.length >= 5 && (x.f.kind !== 'trap' || x.asked.has(s))) rare = true; }
     }
     if (((shared >= 2 && own >= 1) || rare) && (!best || score > best.score)) best = { f: x.f, score };
   }
   return best && best.f;
+}
+
+// Good open questions that name no topic ("Walk me through the last case that went wrong"): what they are after, and
+// the facts that speak to it. First match wins, so the narrower intents come first.
+const INTENTS = [
+  // the last attempt
+  [/\b(tried|attempted) (before|already|so far|in the past)|\bhave you (already )?tried\b|\btried to (fix|solve|improve)|\bwhy did it (stop|fail)/,
+    /\b(pilot|tried|attempt|earlier (project|tool|version)|last (project|tool|vendor)|previous)/],
+  // what they use now
+  [/\b(tools?|systems?|software) do (you|they|your team) (use|have|work with)|\bwhat (tools?|systems?|software)\b/,
+    /\b(tools?|vendor|system|template|software|api|platform)\b/],
+  // rules, and what a person has to do
+  [/\b(rules?|regulat\w*|legal(ly)?|complian\w*|policy|policies)\b|\b(never|can.?t|cannot|must not|shouldn.?t) (ever )?be automated|\bnot allowed\b|\boff.limits\b/,
+    /\b(must|rules?|law|legal|regulat|licens|audit|exam|polic|complian|statute|not allowed|by law|contract)/],
+  // who decides
+  [/\bwho (makes|has|gives|owns|signs|approves|decides|reviews)\b|\bfinal (say|call|decision)\b|\bwho.?s (responsible|accountable)\b/,
+    /\b(must|sign|approv|decid|decision|review|judg|licens)/],
+  // where it hurts
+  [/\b(stuck|slow(s|er|est)?|bottlenecks?|hardest|frustrat\w*|painful|drags?|breaks? down|fall(s)? (through|apart)|hold(s|ing)? (things |it |you )?up)\b|\b(goes|went|go|gone|going) wrong\b|\btakes? (you |your team |them )?(the )?(most|longest|long|forever)\b|\btook (you )?(the )?longest\b|\btime go(es)?\b/,
+    /\b(stall|stuck|miss|late|wait|delay|error|wrong|never|backlog|slow|repeat|exception|chas|minutes|hours|incomplete|return|rework|redo|reject|den(y|ied|ial)|duplicate|spend|take)/],
+  // how long
+  [/\bhow long\b|\bhow much time\b/, /\d+ (to \d+ )?(minutes?|hours?|business days?|days?|weeks?)\b|\b(time (per|to|spent)|staff time|how long|cutoff|wait)/],
+  // how many, how often, how it is measured
+  [/\bhow (many|often)\b|\bhow do you (measure|track)\b|\bvolumes?\b|\bwhat (number|metric|share|percentage)/,
+    /\b(volume|how many|how often|the mix|share of|scorecard|measure|metric|count|backlog)|\d[\d,]* \w+( \w+)? (a|per) (day|week|month|year)|\d+% of/],
+  // how the work runs
+  [/\bwalk me through\b|\bstep by step\b|\bwhat happens (when|today|to|after|next|once|from)\b|\bhow (does|do) (it|this|that|things|the (process|work|team|day))\b.*\b(work|run|go|look)\b|\b(typical|normal|average) (day|week|case)\b|\bcomes? in\b.*\bwhat happens\b/,
+    /./],
+  // what would sink it
+  [/\b(risks?|worst|sink|derail|failure|go badly|nervous|afraid|scares?)\b/,
+    /\b(must|never|risk|wrong|fault|legal|miss|error|deadline|lose|losing|harm|safety)/],
+];
+const WEIGHT = { critical: 3, important: 2, misbelief: 2, bonus: 1 };
+// What this person would bring up when asked an open question like that: one fact they hold and the player hasn't found,
+// the weightiest that speaks to it. The caller answers with the fact's own general line (its partial), never the fact:
+// the player still has to follow up. Traps are never brought up; asking about data or access finds those. A lead
+// already given to the player goes last.
+export function leadFor(sc, R, q, who) {
+  const t = lc(q), it = INTENTS.find(([re]) => re.test(t)); if (!it) return null;
+  const heard = id => (R.log || []).some(l => l.kind === 'partial' && l.id === id);
+  const about = f => [...(f.triggers || []), f.short || ''].join(' ').toLowerCase();
+  const c = sc.facts.filter(f => f.holder === who && f.partial && f.kind !== 'trap' && !R.found.includes(f.id) && it[1].test(about(f)));
+  const val = f => (WEIGHT[f.kind] || 0) - (heard(f.id) ? 10 : 0);
+  return c.sort((a, b) => val(b) - val(a))[0] || null;
 }
 
 // Is this keyword only one of the words the whole brief is about ("invoice" at an AP team)?

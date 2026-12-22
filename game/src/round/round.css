@@ -468,6 +468,10 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip { width: 100%; min-height: 0; padding: 3px 8px 3px 3px; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip .por { width: 34px; height: 34px; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .frame { grid-row: 1 / span 4; }
+  /* A guided round: Sam's suggestion bar on top, the conversation, then Sam's full card under it (never over it). */
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .coach-peek { grid-row: 1; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .coach-peek ~ .frame { grid-row: 2 / span 3; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .frame.coach { grid-row: 5; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox { display: grid; grid-template-columns: 1fr minmax(240px, 34%); gap: 4px 16px; align-items: start; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > * { grid-column: 1; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { grid-column: 2; grid-row: 1; margin: 0; flex-direction: column; height: 100%; }
