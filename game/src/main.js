@@ -48,7 +48,13 @@ async function start() {
   if (window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('game'));
   initDirector(game, hud);
   bus.on('settings', applySettings);
-  document.getElementById('boot-msg')?.remove();
+  // The start screen stays until the street is drawn, then fades. It never takes a tap, and never outstays 15 seconds.
+  const boot = document.getElementById('boot-msg'), since = Date.now();
+  const lift = () => {
+    if (!world.city?.player && world.look !== 'calm' && Date.now() - since < 15000) { setTimeout(lift, 60); return; }
+    boot.classList.add('gone'); setTimeout(() => boot.remove(), 320);
+  };
+  if (boot) lift();
 
   const root = document.getElementById('round');
   const loader = ROUND['./round/index.js'];
