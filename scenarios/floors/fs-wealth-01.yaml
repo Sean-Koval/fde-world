@@ -1,0 +1,147 @@
+# room: a panelled reception with a fire that isn't lit; the advisors' room (desks in pairs, coat stand, a tray of
+# room: index cards); two client meeting rooms with names of trees; Bea's desk outside Omar's office; Victor's office
+# room: with binders and a jar; Jess's integration corner behind boxes; Michelle's borrowed desk; a project room
+looks:
+  - id: meeting_kinds
+    at: jess_screen
+    kind: screen
+    title: Meetings last month, by kind
+    source: Jess's second screen
+    says: fact
+    about: F2
+    data:
+      cols: ["Kind", "Share", "What's left afterwards"]
+      rows:
+        - ["Video", "!60%", "recording and transcript"]
+        - ["In person", "31%", "whatever they wrote down"]
+        - ["Phone", "9%", "whatever they wrote down"]
+      foot: "One photo of a napkin. It counted."
+    remark: Somebody typed the note about the napkin by hand.
+    note: 60% of meetings are recorded and transcribed. For the rest, in person or by phone, the only record is what the advisor wrote down.
+  - id: retention_binder
+    at: victor_binder
+    kind: binder
+    title: Records, the short binder
+    source: Binder on Victor's desk
+    says: fact
+    about: F4
+    data:
+      pages:
+        - { title: How long, text: "Client emails: 6 years, with the name of the author. The rule is 3 years on the brokerage side and 5 on the advisory side. One clock. Do not ask me for two." }
+        - { title: Machines, text: "Any email drafted by AI, in whole or in part, is labeled in the archive. The label is for us and for examiners. It does not go to the client." }
+        - { title: Adjectives, text: "This page is deliberately blank." }
+    note: Client emails are kept 6 years with who wrote them, longer than the 3 and 5 the rules ask for, and anything AI drafted has to be labeled in the archive.
+  - id: complaint_tally
+    at: bea_noticeboard
+    kind: board
+    title: What they rang about
+    source: Tally pinned behind Bea's desk
+    says: fact
+    about: F6
+    data:
+      lines: ["\"I never got the document you promised\"  |||| |||| ||||", "Parking  |||| |", "Wanted a chat  ||||", "How an email was written  0", "Greyhound was sick in the lobby  |"]
+    remark: Zero is written in and underlined.
+    note: The top complaint from Omar's clients is a promised document that never arrived. None were about how an email was written.
+  - id: card_tray
+    at: advisors_tray
+    kind: pile
+    title: Tray of meeting notes
+    source: Tray in the advisors' room
+    says: clue
+    about: F5
+    data:
+      cards:
+        - { head: Monday, lines: ["\"The Averys. Boat sold. Send the fee thing.\"", "Clipped to it: no email yet"], stamp: TO WRITE UP }
+        - { head: Tuesday, lines: ["\"Mrs. Oyelaran, gifts to grandchildren?\"", "Clipped to it: no email yet"], stamp: TO WRITE UP }
+        - { head: Wednesday, lines: ["A name, and a drawing of a sailing boat"], stamp: TO WRITE UP }
+    remark: It's Thursday.
+    note: Notes from earlier in the week were waiting in a tray, and nobody had started the emails.
+  - id: tweed_jacket
+    at: coat_stand
+    kind: notice
+    title: A jacket with a card in the pocket
+    source: Coat stand in the advisors' room
+    says: clue
+    about: F3
+    data:
+      head: "Index card, top pocket"
+      text: "Beneficiary form!! Told her Friday. (Which Friday is not recorded. The jacket has been to the dry cleaner since.)"
+    remark: The ink ran, but you can still read the exclamation marks.
+    note: A promise to a client was written on a card and left in the pocket of a jacket that has since been cleaned.
+  - id: old_access
+    at: jess_wall
+    kind: notice
+    title: List headed OLD ACCESS
+    source: Taped beside Jess's desk
+    says: clue
+    about: T1
+    data:
+      head: "Things nobody remembers asking for"
+      text: "Fax gateway (still works). Badge for the old building. CRM key: sends mail, writes notes, and something for the trading desk. Ask who. Asked. Nobody."
+    note: Jess keeps a list of old access that nobody owns, and the CRM key on it can do something for the trading desk.
+  - id: review_queue
+    at: compliance_screen
+    kind: screen
+    title: Compliance review queue
+    source: Screen in Victor's outer office
+    says: counter
+    about: M1
+    against: { who: omar, id: R3 }
+    data:
+      cols: ["Waiting since", "Advisor", "Status"]
+      rows:
+        - ["This morning, 8:50", "R. Castell", "reading"]
+        - ["This morning, 9:15", "O. Haddad", "next"]
+        - ["This morning, 10:05", "P. Lindqvist", ""]
+        - ["This morning, 10:40", "R. Castell", "sent back, see adjective"]
+      foot: "Yesterday: cleared by five"
+    remark: The oldest thing in here is younger than my coffee.
+    note: Everything in the compliance queue had arrived that morning, and the day before had been cleared.
+  - id: vendor_brochure
+    at: jess_box
+    kind: notice
+    title: Brochure with a robot on it
+    source: On top of a box in Jess's corner
+    says: counter
+    about: F2
+    against: { who: jess, id: R2 }
+    data: { head: "Never write a meeting note again!", text: "In grey at the bottom: works with recorded video meetings. Customer is responsible for obtaining each participant's consent to AI processing." }
+    note: The vendor's summaries only work on recorded video meetings, and getting consent is left to the firm.
+  - id: bea_friday
+    at: bea
+    kind: shadow
+    title: Sit with Bea while she sorts the pile
+    source: Beside Bea Thornquist outside Omar's office
+    says: color
+    data:
+      steps:
+        - { t: "2:05", do: "Bea lays out a week of index cards in order.", say: "He numbers them. They don't start at one." }
+        - { t: "2:11", do: "She holds a card to the light.", say: "Is that 'trust' or 'toast'? With this family it could be either." }
+        - { t: "2:20", do: "Omar leans out and dictates an email to a client from memory. It's very good.", say: "See, once he starts, he's quick. It's the starting." }
+        - { t: "2:24", do: "She presses submit, and a review number comes back.", say: "That'll be read before I've got my coat on. They're not the ogres people say." }
+        - { t: "2:31", do: "She finds a card with only a phone number on it, and turns it over twice.", say: "Well. Somebody's expecting something." }
+    note: Bea spent half an hour sorting the week's cards. The email itself took Omar a few minutes once he began.
+  - id: adjective_jar
+    at: victor_jar
+    kind: notice
+    title: A jar of folded paper
+    source: Windowsill in Victor's office
+    says: color
+    data: { head: "Adjectives, confiscated", text: "The top three: robust, exciting, bulletproof. A label on the lid says the proceeds go to the summer party." }
+staff:
+  - { id: bea, name: Bea Thornquist, role: Omar's assistant, look: bea_friday, lines: ["If he's told you he'll send you something, tell me as well.", "I check the pockets before the dry cleaner comes. That's not in my job description.", "Ask Jess when he writes them. He'll tell you he does it on the day."] }
+  - { id: rufus, name: Rufus Castell, role: Advisor, lines: ["Compliance sent one back today over an adjective. I'd call it an adverb.", "I do mine at the end of the week. You get a run at it that way."] }
+  - { id: pernilla, name: Pernilla Lindqvist, role: Advisor, lines: ["I write mine in the car park before I drive home. People think I'm strange.", "Mine go out the next day. I assumed everybody's did."] }
+  - { id: anselm, name: Anselm Okoye, role: Compliance reviewer, lines: ["We're usually clear by five. Nobody believes that, so I've stopped saying it.", "If I never read 'well positioned' again it'll be too soon."] }
+  - { id: gloria, name: Gloria Pruitt, role: Reception, lines: ["Michelle's been sitting in with the advisors. She brings her own chair.", "The fire's not real. Mr. Pellham asked me to stop telling people."] }
+back:
+  michelle: You're back! I saved you the lemon one. Well?
+  victor: Again. I take it something I said turned out to be true.
+  omar: Ah, my favorite question machine. Sit, sit.
+  jess: Hi. I re-ran that figure, in case you came back. It held.
+overheard:
+  - "I'll send you that. I will. I'm writing it on my hand."
+  - "Can a portfolio be 'cheerful'?"
+  - "Does anyone have the Averys' new address? The boat one, not the house one."
+  - "He's in a meeting. He's in the meeting after that too."
+  - "No, the greyhounds are Tuesday."

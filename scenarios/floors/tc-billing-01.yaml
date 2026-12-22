@@ -1,0 +1,126 @@
+# room: a lobby with a modem return bin; the call floor (rows of headsets, a big wallboard, a quiet corner with a
+# room: beanbag nobody uses); Marisol's glass office, door always open; the hallway; Curtis's billing room (cold, a
+# room: whiteboard of batch jobs, a truck calendar); a project room
+looks:
+  - id: commission_page
+    at: marisol_wall
+    kind: chart
+    title: Printout from the commission's website
+    source: Wall of Marisol's office
+    says: fact
+    about: F5
+    data: { type: bars, labels: ["Q4", "Q1", "Q2", "Q3", "Q4"], values: [40, 44, 81, 112, 130], mark: [4], unit: " a quarter", foot: "Complaints about Copperleaf. Handwritten: 3 supervisor hours EACH. Most say \"nobody told me my price would change.\"" }
+    remark: The other companies' bars are on the same page. Ours is the tall one.
+    note: Complaints to the state commission went from 40 to 130 a quarter. Each takes a supervisor about 3 hours, and most say nobody told them the price would change.
+  - id: nightly_jobs
+    at: curtis_whiteboard
+    kind: board
+    title: Whiteboard of nightly jobs
+    source: Whiteboard in the billing room
+    says: fact
+    about: F4
+    data:
+      lines: ["Promos ending, next 60 days  file written nightly, opened by nobody", "Promos ending a month  about 14,000", "Of those, in touch within 30 days  7 in 10", "Warning before the price changes  welcome letter (a year ago)", "Read API  bills, promos", "Adjustments API  posts credits to the ledger. DO NOT LEND OUT"]
+    remark: The word "nobody" has been gone over twice.
+    note: A nightly file lists every promo ending in the next 60 days, about 14,000 a month. 7 in 10 of those customers get in touch within 30 days, and nothing warns them after the welcome letter. One API reads bills and promos, and a separate one posts credits to the ledger.
+  - id: two_bills
+    at: returned_mail
+    kind: pile
+    title: Two bills, stapled together
+    source: Customer mail on the front row
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: Bill for February, lines: ["Internet bundle, promotional rate", "Written on it: FINE"], stamp: PAID }
+        - { head: Bill for March, lines: ["Internet bundle", "The word 'promotional' is gone", "Written on it: WHAT IS THIS"], stamp: CUSTOMER RANG TWICE }
+        - { head: Note from the rep, lines: ["Explained. Gave offer. Customer asked why nobody gave it to him before he rang."], stamp: CLOSED }
+    note: A customer's bill changed from one month to the next with nothing on it to say why, and he only got an offer after he rang.
+  - id: kyle_note
+    at: kyle_desk
+    kind: notice
+    title: A sign on Kyle's monitor
+    source: Third desk on the call floor
+    says: clue
+    about: T1
+    data:
+      head: "I AM KYLE"
+      text: "I have not promised anyone anything for life. If a customer has a screenshot, forward it to Marisol. Do not type back \"okay\"."
+    remark: The "okay" is underlined three times.
+    note: Reps are told not to type "okay" back to a customer who claims an earlier promise.
+  - id: goodwill_jar
+    at: rep_card
+    kind: notice
+    title: Laminated card on every desk
+    source: Card taped beside the phones
+    says: clue
+    about: F2
+    data:
+      head: "Offers: use the list. Goodwill: use your judgment."
+      text: "Somebody has written underneath in pencil: whose?"
+    note: The card on every desk treats offers and goodwill credits differently. One comes from a list and the other is left to the rep.
+  - id: screen_timer
+    at: denise_screen
+    kind: screen
+    title: One call, timed
+    source: Denise's second screen
+    says: counter
+    about: F1
+    against: { who: marisol, id: R1 }
+    data:
+      cols: ["Part of the call", "Took"]
+      rows:
+        - ["Waiting for the CRM to load", "55 sec"]
+        - ["Customer explains the bill went up", "4 min"]
+        - ["Denise explains the bill went up", "!5 min"]
+        - ["Finding an offer", "40 sec"]
+        - ["Apologizing", "2 min"]
+      foot: "Customer had been on hold 23 min"
+    remark: The slow screen is in there. It's a sliver.
+    note: On one timed call the slow screen took under a minute. Most of the call went on explaining a price change the customer hadn't expected.
+  - id: migration_poster
+    at: billing_door
+    kind: notice
+    title: Poster for the new billing platform
+    source: Door of the billing room
+    says: counter
+    about: F4
+    against: { who: curtis, id: R2 }
+    data: { head: "The future of billing is coming!", text: "The date at the bottom has four stickers on it, one over the other. The first one is from before Wendell was hired." }
+    note: The launch date for the new billing platform has been covered over at least three times.
+  - id: denise_hour
+    at: denise
+    kind: shadow
+    title: Wear a headset next to Denise
+    source: Beside Denise Okwu on the call floor
+    says: color
+    data:
+      steps:
+        - { t: "9:40", do: "A man says his bill is wrong. He's been on hold through breakfast.", say: "Good morning, Mr. Ferris! I can hear you've got eggs on." }
+        - { t: "9:42", do: "The screen loads. Denise hums two bars of something.", say: "It isn't wrong, it's just new. He doesn't want to hear that yet, so I'm letting him finish." }
+        - { t: "9:47", do: "She explains it. He says somebody should have told him. She says yes.", say: "I've stopped saying it was in the letter. Nobody has ever found the letter." }
+        - { t: "9:52", do: "She opens a list and reads him the first line. He takes it.", say: "And now he likes us. He'd have liked us last month as well." }
+        - { t: "9:53", do: "The next call lights up before she's put the pen down.", say: "Go on. Guess what she wants." }
+    note: Denise spent thirteen minutes on one call about a higher bill, and it ended with the first offer on her list.
+  - id: modem_bin
+    at: lobby_bin
+    kind: notice
+    title: Bin of returned modems
+    source: Lobby
+    says: color
+    data: { head: "RETURNS. Please take a receipt.", text: "The receipt printer has a sticky note on it: out of paper since the 9th. One modem is wearing a party hat." }
+staff:
+  - { id: denise, name: Denise Okwu, role: Senior care agent, look: denise_hour, lines: ["Pull up a chair. You can be the one who says sorry.", "I know what they want by how they breathe in.", "Ask Curtis what his system knows. I'd love to know it before they ring."] }
+  - { id: kyle, name: Kyle Renner, role: Care agent, lines: ["Yes. I'm that Kyle.", "I've promised one person one thing, and that was to call back, and I did."] }
+  - { id: wendell, name: Wendell Pruett, role: Billing analyst, lines: ["We make a file every night. It's a good file.", "Reading's fine. It's the writing that keeps me up."] }
+  - { id: tasha, name: Tasha Burnham, role: Quality lead, lines: ["I listen to forty calls a week. Thirty of them are the same call.", "If a bot's going to talk to people, I want to grade it like I grade Kyle."] }
+  - { id: ernie, name: Ernie Blackwood, role: Front desk, lines: ["Modems in the bin, complaints on the left, birthdays on the right.", "The commission lady's very nice on the phone. That's how you know it's bad."] }
+back:
+  marisol: You came back! Most people meet us once and take the stairs.
+  curtis: Morning again. Nothing's changed. That's good news, in here.
+overheard:
+  - "No sir, nobody hacked your bill."
+  - "Is that a hold tune or is he singing?"
+  - "She says Kyle promised her. Kyle! Did you promise her?"
+  - "It was in the welcome letter. No, I know. I know. Nobody does."
+  - "Who put a party hat on the modem?"

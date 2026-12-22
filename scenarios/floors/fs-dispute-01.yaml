@@ -1,0 +1,138 @@
+# room: reception with a harbour view; the disputes floor (long desks, trays of coloured folders, a wall of screens);
+# room: a parcel shelf of things customers sent in; Teresa's corner office; Ruth's small office with one drawer that
+# room: locks; Lukas's corner with three monitors; a kitchenette with the kettle; a project room with a whiteboard
+looks:
+  - id: minutes_board
+    at: floor_whiteboard
+    kind: board
+    title: Whiteboard by the kettle
+    source: Whiteboard on the disputes floor
+    says: fact
+    about: F5
+    data:
+      lines: ["Shopping case, first pass  35 min", "Of that, looking for things  15 min", "Places Dolores looked, case 1  4", "Places Dolores looked, case 2  7", "Places Dolores looked, case 3  2 (lucky)"]
+    remark: Nobody has filled in a case where the number was the same twice.
+    note: The team timed itself. A first pass takes about 35 minutes and 15 of them are spent looking for evidence, in a different number of places each time.
+  - id: old_script
+    at: ruth_wall
+    kind: notice
+    title: A call script, framed
+    source: Frame on Ruth's wall
+    says: fact
+    about: F6
+    data:
+      head: "Opening a dispute (old script)"
+      text: "\"Please contact the merchant and come back to us when you have.\" The last seven words are crossed out in red. Underneath, in small handwriting: ask if they have tried, never make them. Open it either way. R.A."
+    remark: It hangs where other people put a diploma.
+    note: The bank may ask whether a customer tried the merchant, but it can't make them do it before it opens the dispute. The old call script did.
+  - id: came_back
+    at: returns_tray
+    kind: pile
+    title: Tray marked BACK AGAIN
+    source: Three folders from the tray by Andre's desk
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: Kayak, lines: ["Customer wrote two pages", "Nowhere does it say when it was meant to arrive"], stamp: BACK TO CUSTOMER }
+        - { head: Gym membership, lines: ["\"I cancelled in spring\"", "Network reply: date and proof of cancellation needed"], stamp: BACK TO CUSTOMER }
+        - { head: Card used in another state, lines: ["Reported, card stopped, closed the same week"], stamp: MISFILED }
+    remark: The one that didn't belong here was the stolen card.
+    note: The folders that came back were both purchases, and each one was missing a detail nobody had asked the customer for.
+  - id: leave_sheet
+    at: tracker_screen
+    kind: screen
+    title: Deadline tracker, shared spreadsheet
+    source: Screen at the end of the second row
+    says: clue
+    about: F2
+    data:
+      cols: ["Case", "Whose", "Credit due", "Done"]
+      rows:
+        - ["Sofa", "Dolores", "Thursday", "yes"]
+        - ["Concert, cancelled", "Hal", "Monday", "yes"]
+        - ["Vitamins", "!Joyce (on leave)", "!last Tuesday", "!no"]
+        - ["Kayak", "Dolores", "Friday", ""]
+      foot: "Sorted by whoever sorted it last"
+    remark: Joyce's cases are still waiting for Joyce.
+    note: Credit dates are tracked in a shared spreadsheet, and one case belonging to someone on leave was past its date.
+  - id: tool_list
+    at: lukas_monitor
+    kind: screen
+    title: Prototype, list of tools
+    source: Middle monitor on Lukas's desk
+    says: clue
+    about: T1
+    data:
+      cols: ["Tool", "Comment in the code"]
+      rows:
+        - ["get_case", "works"]
+        - ["search", "works, slow"]
+        - ["send_message", "works, a bit chatty"]
+        - ["!issue_provisional_credit", "!just for the demo, take out after"]
+      foot: "Last changed: the night before the demo"
+    remark: The demo was in the spring.
+    note: The prototype's tool list still includes one that gives customers money, with a comment saying to take it out after the demo.
+  - id: folder_count
+    at: folder_rack
+    kind: board
+    title: Folder rack, counted at eight this morning
+    source: Tally sheet on the folder rack
+    says: counter
+    about: M1
+    against: { who: teresa, id: M1 }
+    data:
+      lines: ["Blue, something they bought  |||| |||| |||| |||| |||| |||", "Red, not my charge  ||||", "Green, our mistake  ||", "Lost the folder  |"]
+    remark: There's a lot of blue in this room.
+    note: On the morning's count, most folders waiting on the floor were purchases that went wrong. Only a handful were fraud.
+  - id: sticky_notes
+    at: lukas_window
+    kind: notice
+    title: Nine sticky notes
+    source: Window beside Lukas's desk
+    says: counter
+    about: T1
+    against: { who: lukas, id: R2 }
+    data:
+      head: "From Andre, after an hour with the prototype"
+      text: "1. Told me my credit was on its way. I asked what time it was. 2. Very nice manners. 3. Never asked when the thing was meant to arrive. The other six are ticked off."
+    remark: The three that aren't ticked are the first three.
+    note: Andre's notes on the prototype say it promised a credit nobody had asked for and never asked when the item was due.
+  - id: dolores_case
+    at: dolores
+    kind: shadow
+    title: Sit beside Dolores for one case
+    source: Beside Dolores Figueroa on the disputes floor
+    says: color
+    data:
+      steps:
+        - { t: "10:12", do: "She opens a case. A customer says a gym kept charging her.", say: "See, she's angry, so she's told me everything except the date." }
+        - { t: "10:15", do: "Dolores scrolls back through old card statements.", say: "There. They gave her one month back in June. So they know. That changes what I'm after." }
+        - { t: "10:21", do: "Because of the refund she skips the tracking page and pulls up the gym's own cancellation terms.", say: "Thirty days' notice. Which she'll say nobody told her." }
+        - { t: "10:26", do: "She writes a message, deletes a sentence, writes it again.", say: "You can't say 'have you spoken to them' too hard. Ruth can hear it through the wall." }
+        - { t: "10:29", do: "She drops the folder in the tray and stands up.", say: "Now she'll ring on Friday and get Hal, and Hal will read it all again." }
+    note: Dolores went where each thing she found sent her, and the case left her desk with one question still open.
+  - id: parcel_shelf
+    at: evidence_shelf
+    kind: notice
+    title: One roller skate, size nine
+    source: Shelf of things customers sent in as proof
+    says: color
+    data: { head: "Exhibit A", text: "\"I ordered a PAIR.\" Received by post, no return address. Please do not wear the exhibit." }
+staff:
+  - { id: dolores, name: Dolores Figueroa, role: Senior dispute analyst, look: dolores_case, lines: ["Nineteen years. I've had three chairs and one kettle.", "You want to know why it takes so long, pull up a chair and watch one.", "If your machine can find me a tracking number, it can have my parking space."] }
+  - { id: hal, name: Hal Boateng, role: Dispute analyst, lines: ["I get everybody's cases on a Friday. I don't know why it's Friday.", "First thing I do is read what the last person wrote. Second thing is ring them."] }
+  - { id: mina, name: Mina Sorel, role: Dispute analyst, first month, lines: ["I know what the codes mean. I don't know what's missing until Dolores tells me.", "Is it bad that I like the fraud ones? They end."] }
+  - { id: corbin, name: Corbin Yates, role: Front desk, lines: ["People come in person, you know. With the actual sofa cushion.", "Compliance is the door that's always open. Sit up straight in there."] }
+  - { id: petra, name: Petra Lohmann, role: Data governance, lines: ["I'm the reason things take three weeks. Hello.", "Nobody minds the review. They mind finding out about it on a Friday."] }
+back:
+  teresa: You again. Good news or do I need to shut the door?
+  andre: Kettle's just boiled. Go on.
+  ruth: Welcome back. I found the paragraph I was thinking of, if you want it.
+  lukas: Oh good, I fixed the slow thing. Mostly. What's up?
+overheard:
+  - "No, ma'am, I do believe you about the kayak."
+  - "Who has Joyce's cases? Does anyone have Joyce's cases?"
+  - "It says 'see attached'. There's nothing attached."
+  - "He's disputing the parking garage he parked in to come and dispute it."
+  - "Is a puppy a good or a service?"

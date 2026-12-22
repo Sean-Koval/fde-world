@@ -21,11 +21,11 @@ weak_areas:
 - judge_trust
 - eval_stats
 - decomposition_under_constraint
-ask_matches_problem: false
+ask_matches_problem: true
 public:
   company: Pellham Wealth Partners, a made-up wealth manager.
-  situation: Clients say they wait days for follow-ups after meetings, and the firm wants advisors to look more
-    responsive.
+  situation: Clients say they wait days for a follow-up after a meeting. The advisors have a theory about why, compliance
+    has another, and the firm wants it fixed this year.
   stated_ask: A copilot that writes advisors' follow-up emails after client meetings.
   cast:
   - id: michelle
@@ -47,283 +47,578 @@ hidden:
   - id: michelle
     name: Michelle Grant
     role: Head of Advisory
-    persona: Advocate for advisors, sure that writing is the slow part.
+    persona: Was an advisor for fifteen years before she ran them. Warm, quick, over-prepared. She has done her
+      homework on this one and is tired of being told it's a culture problem.
     goals:
     - advisor productivity
     - client satisfaction
-    speaking_style: Upbeat, talks about the advisor experience.
+    speaking_style: Upbeat and fast. Quotes her advisors by name. Tells you what she saw with her own eyes before
+      she tells you what she thinks. Offers you a muffin.
     holds:
     - M1
-    misbelief: M1
-    if_pitched: Yes! My advisors hate writing these.
-    opening_line: So glad you're here. My advisors are drowning, and clients notice.
-    broad_answer: Our advisors are the best in the business. Clients love them. We just need them spending time
-      with clients, not at a keyboard.
-    redirect: Honestly, someone on the team would know that better than me.
+    misbelief: null
+    if_pitched: Yes! That's the thing I asked for. You're the first person who hasn't tried to talk me out of it.
+      Now you've got me worried.
+    opening_line: You found us! Muffin? They're from the place downstairs. The last consultants said we had a culture
+      problem, so I'm hoping for better from you.
+    broad_answer: I've got a hundred and forty advisors and I'd put any of them in front of my own mother. They're
+      wonderful in the room. It's what happens when they leave the room.
+    redirect: Oh, I'd only be repeating what somebody told me at lunch. Get it from the person who does it.
     red_herrings:
     - id: R1
-      text: In our last survey, advisors rated the CRM's email editor 2 out of 5. They say it's clunky.
+      text: They gave the CRM's email editor 2 out of 5 in our last survey. One of them wrote "I'd rather use a
+        typewriter", and he owns a typewriter.
       triggers:
       - advisor feedback
       - survey results
       - tools advisors dislike
       - the email editor
-      why_misleading: Pulls the player toward a better writing tool. Advisors draft in about 15 minutes (F5); the
-        days are lost in review and rework (F1).
+      why_misleading: Pulls the player toward a nicer editor. The days go by before anybody opens the editor (F5).
+    lines:
+      vague:
+      - Ooh, big question. Give me the bit you're stuck on.
+      - I could take that five ways, and I'd enjoy all of them. Which one helps you?
+      - Do you mean for the advisors or for the clients? I get different answers.
+      unsure:
+      - I don't know that one. I'll find out, though, I hate not knowing.
+      - That's a gap in my homework. Don't tell Arthur.
+      lost:
+      - Sorry, I lost you, and I was nodding the whole time.
+      - Say that once more? I think I answered it in my head and it was the wrong question.
+      list: Slow down, I'm still writing the first one. Which matters most?
+      again: Same as I said, and I'd say it again tomorrow.
+      expand: I gave you the headline version. Ask me what I saw and I'll do better.
+      done: That's all I've got on that. I'd be padding.
+      bye: Take a muffin for the train. And come and tell me first, before you tell Arthur.
+      send:
+      - '{name}, definitely. {name} will be more careful about it than I would.'
+      - That's one for {name}. Say I sent you, it helps.
+    asides:
+      tried: Everything short of standing behind them. I bought them nice pens once. You laugh, but it helped for
+        about a week.
+      stop: If an advisor sends a client something they haven't read. I'd pull it that afternoon and I'd ring the
+        client myself.
+      team: Excited, and suspicious of being excited. Last year's tool made them look silly in front of their clients,
+        and they haven't forgotten.
+      who: Jess. She has the actual numbers and nobody ever asks her for them, because she looks busy.
+      worry: Losing a family we've had for thirty years because somebody forgot to post a form. It wouldn't even
+        make a good story.
   - id: victor
     name: Victor Lang
     role: Chief Compliance Officer
-    persona: Burned by a tool last year, careful with every word clients see.
+    persona: Has run compliance for eleven years and ended last year's tool personally. Dry, precise, collects bad
+      sentences. Less of an obstacle than everyone says, and aware of what they say.
     goals:
     - no regulatory findings
     - clean records
-    speaking_style: Dry, exact, cites the rulebook.
+    speaking_style: Dry. Gives the day of the week things happened. Quotes sentences advisors have written as if
+      they were exhibits. Never raises his voice or finishes with a joke, though there was usually one in the middle.
     holds:
     - F1
     - F4
-    if_pitched: A tool that writes to clients. We've been here before. What happens to it before a client sees it?
-    opening_line: Hello. Before we start, I'll say we tried something like this last year. It didn't go well.
-    broad_answer: We run a tight program. Our exams have been clean, and we intend to keep it that way.
-    redirect: That's not a compliance question. Someone else here knows it.
+    if_pitched: It writes to clients. I see. And who reads it before the client does? Take your time.
+    opening_line: Sit down. I'm told I'm the reason nothing gets sent. I'd be interested to know if you find that
+      too.
+    broad_answer: We've had clean exams since I got here. That is the whole of my ambition. If you have a particular
+      rule in mind, I have it in mind too.
+    redirect: Not a compliance matter. I do have a view on it, which I'll spare you.
+    lines:
+      vague:
+      - That's a topic. I was hoping for a question.
+      - I could answer that and we'd both regret the time. Be specific.
+      - In what sense? The word is doing a lot of work there.
+      unsure:
+      - I don't know, and I'm comfortable with that.
+      - There's no record of it, so I've nothing to say about it.
+      lost:
+      - I followed the words. Not the order.
+      - Try it again as though I were hostile. It helps people.
+      list: Four questions, or however many that was. I'll take one.
+      again: As I told you.
+      expand: I was brief because the matter is brief. Ask about a particular email, if you like.
+      done: That concludes that.
+      bye: Good. Put it in writing. Then send it to me before you send it to anyone else.
+      send:
+      - '{name} has that. I''d have to ask, and then you''d have it second-hand.'
+      - I'd suggest {name}. Mention I was helpful.
+    asides:
+      tried: Last year's tool, for a month. After that I offered a training session on adjectives. Three people
+        came, and one of them was lost.
+      stop: The words "it learned that by itself". I'd have the plug out before the end of the sentence.
+      team: Mine would welcome it, if it means reading fewer emails about being well positioned. They won't say
+        so in front of me.
+      who: Jess Kim. She writes things down as they happen. I wish it were more common.
+      worry: The email that reads perfectly well and promises something. Those get past tired people at the end
+        of a day.
   - id: omar
     name: Omar Haddad
     role: Lead Advisor
-    persona: Top producer, practical, hates dropped balls.
+    persona: The firm's best advisor and its most charming. Remembers every client's dog. Certain that compliance
+      is why his emails go out late. Keeps his notes on index cards in his jacket, and has several jackets.
     goals:
     - keep clients happy
     - fewer forgotten promises
-    speaking_style: Conversational, client stories.
+    speaking_style: Easy and warm, all stories. Talks about clients by their boats, dogs and grandchildren. Blames
+      compliance cheerfully. Goes a little vague when the question is about his own habits.
     holds:
     - F3
     - F6
-    if_pitched: Sure, a draft would be nice. Not sure the writing is what slows us down, though.
-    opening_line: Hey. I've got a client in 20 minutes, but happy to help. What do you want to know?
-    broad_answer: Clients want to feel looked after. Most of the time we do a great job. Some weeks are crazy.
-    redirect: No idea, honestly. Someone else on the team would.
+    if_pitched: If it sounds like me, lovely. The last one sounded like a brochure with my signature on it. And
+      it won't matter how fast I write if it sits with Victor.
+    opening_line: Hey, come in, come in. I've got a couple with two greyhounds at quarter past, so ask me anything
+      till then.
+    broad_answer: People want to know you remember them. That's the job, really. The rest is paperwork, and I've
+      never pretended to be good at paperwork.
+    redirect: You're asking the wrong end of the building, my friend. I see clients.
+    misbelief: M1
+    red_herrings:
+    - id: R3
+      text: It's compliance. I wrote a lovely note to a client in March and Victor's people sat on it into the next
+        week over one word. "Comfortable." She'd moved house by the time it went.
+      triggers:
+      - what holds up your emails
+      - compliance from the advisor's side
+      - why your follow-ups go out late
+      - what slows you down
+      - what you do on a Friday
+      - emails going out late
+      - why your emails are so late
+      why_misleading: A true story about one email that was sent back. Most aren't, and the timestamps put nearly
+        all of the wait before compliance ever sees anything (F1, F5).
+    lines:
+      vague:
+      - Could be a long story. Do you want the one with the boat or the one with the divorce?
+      - Narrow it down for me. I'll talk all day if you let me.
+      - Depends on the client. It always depends on the client.
+      unsure:
+      - Not a clue. I've got a good face for pretending, but no.
+      - Beats me. Somebody here has a spreadsheet about it, I'm sure.
+      lost:
+      - You lost me. Is that a finance question or a computer question?
+      - Hm? Sorry, I was looking for my glasses. Once more?
+      list: One at a time! You sound like my kids.
+      again: Told you already, but I like telling it.
+      expand: I only meant it in general. Give me a client and a day and I can be specific.
+      done: That's the whole story. I've left out the bit where I look bad.
+      bye: Good talking to you. Send me a note after, so I remember what I promised.
+      send:
+      - That's {name}. Tell {name} I said hello and that I'm sorry about the thing.
+      - '{name} would know. {name} always knows, it''s a little frightening.'
+    asides:
+      tried: That tool last year. It told a retired judge his money was "working hard for him". He printed it out
+        and brought it in.
+      stop: If my clients could tell. They'd forgive me for being late. They wouldn't forgive me for not writing
+        it.
+      team: The young ones want it. The older ones say they'd never use it, and then they ask me whether it's any
+        good.
+      who: Bea, at the desk outside. She finds my cards. Half of what I remember, Bea remembers.
+      worry: Saying I'd do something for somebody and hearing about it from their kids.
   - id: jess
     name: Jess Kim
     role: Operations Engineering Lead
-    persona: Owns the CRM integration, cautious about keys.
+    persona: Runs twelve integrations with four people. Careful, observant, a bit lonely with her data. Has had
+      the timestamps for a year and nobody has asked.
     goals:
     - secure integrations
     - low maintenance
-    speaking_style: Technical, careful.
+    speaking_style: Quiet and exact. Says when a figure was last pulled. Adds the caveat before you can ask for
+      it. Pleased, in a restrained way, when somebody asks for data.
     holds:
     - F2
     - F5
     - T1
-    if_pitched: Which systems would it connect to? I'd want to see that before I get excited.
-    opening_line: Hi. Happy to help. Just know I'll want to see any integration diagram before we get far.
-    broad_answer: We run a standard CRM with a video tool and an email archive around it. The integrations work.
-      I keep them boring on purpose.
-    redirect: That's outside operations engineering. One of the others would know.
+    if_pitched: Okay. What does it connect to, and what happens at two in the morning when that's down? I'm not
+      against it. That's just what I ask.
+    opening_line: Hi. Sorry about the boxes. If you're going to want data, tell me what for, and I'll tell you what's
+      wrong with it.
+    broad_answer: There's a CRM, a video tool and an email archive, and some wiring I'm fond of. It works. I put
+      a lot of effort into it being dull.
+    redirect: I only see that as rows. You'd want somebody who was in the meeting.
     red_herrings:
     - id: R2
-      text: The video tool vendor is launching its own AI meeting summaries next quarter.
+      text: The video tool people are bringing out their own AI meeting summaries next quarter. They've sent me
+        the brochure four times. There's a robot on it.
       triggers:
       - vendor roadmap
       - upcoming features
       - the video tool
       - buy instead of build
-      why_misleading: Tempts the player to wait for the vendor. Summaries only cover recorded meetings and do nothing
-        about the review queue or the bounces.
+      why_misleading: Tempts the player to wait for the vendor. It covers recorded meetings only, it makes a summary
+        rather than a follow-up the client can act on, and the recording consent doesn't stretch to it either.
+    lines:
+      vague:
+      - I can query almost anything, but I need to know what the column would be called.
+      - Which system? They'd each give you a different answer, and they'd each be sure.
+      - That's a bit wide for me. Is there a number you're after?
+      unsure:
+      - We don't log that. I could start, but you'd be waiting a while for the first row.
+      - I don't know. I'd rather say that than guess and have it end up on a slide.
+      lost:
+      - Sorry, I don't think that parsed. Could you try it again?
+      - I'm missing something. What's the thing you want to find out?
+      list: Can I take those as separate tickets? I'll do the first one now.
+      again: Still the same as when I last pulled it.
+      expand: I left the caveats out because people's eyes glaze over. Ask me for one figure and you can have them.
+      done: That's the end of the data. I don't have a story to go with it.
+      bye: Thanks for asking for the numbers. Send me the diagram, even if it's on a napkin.
+      send:
+      - '{name}. I''ve only got the timestamps, not the reasons.'
+      - You want {name}. I can tell you when it happened, but not why.
+    asides:
+      tried: Last year's tool arrived on a Monday and I got told on the Wednesday. I found out from an error message.
+      stop: If it needs somebody awake to look after it. There are four of us and one's about to have twins.
+      team: We're fine with it as long as it's boring. We've started using that word as a compliment.
+      who: Bea, Omar's assistant. She's in the CRM more than any advisor. I can see it in the logs.
+      worry: Old access that everybody's forgotten about. I have a list. I add to it more than I cross off.
   facts:
   - id: F1
     tier: critical
     holder: victor
-    text: Compliance reviews every client email before it goes out. The first review takes a median 3.5 business
-      days, and 22% of follow-ups are bounced for promissory or unbalanced language ("this fund will beat the market").
-      A bounced email goes back to the advisor and waits in the queue again, about 4 more business days.
+    text: Compliance reads every client email before it goes out. That is house policy since last year; the rules
+      would allow a sample. The median review takes 5 working hours. 12% of follow-ups are sent back, most for promising
+      or predicting returns, and those lose another 2 business days.
+    say: Every one, before it goes. That's house policy, since last year. The rule would let me sample. The median
+      review takes 5 working hours. We send back 12%, mostly because somebody has promised a return, and those lose
+      another 2 business days.
     triggers:
     - compliance review of client emails
     - the review queue
     - how long review takes
     - why emails get bounced
     - rejection rate
-    design_impact: The bottleneck is review and rework; drafts must pass compliance rules before they reach the
-      queue.
+    - how the compliance check works
+    - the turnaround on your side
+    - emails you turn down
+    - what percentage you send back
+    - slowing the advisors down
+    - why every email goes through your team
+    - the time you take to review an email
+    design_impact: Review is a small part of the wait, so speeding it up wins little. Drafts still have to be ones
+      compliance won't send back.
     partial:
       triggers:
       - compliance in general
-      - why follow-ups are slow
       - is this allowed
-      text: Every client communication follows our policies. My team sees what we're required to see.
+      text: We read what goes to clients. I'm aware of what is said about how long that takes.
     sample_questions:
-    - Does compliance review follow-up emails, and how long does that take?
+    - Does compliance review follow-ups, how long does it take, and how many get bounced?
     - How many follow-ups get sent back by compliance, and for what?
+    - The advisors say you're the bottleneck. Are you?
+    - How long does an email sit in your queue?
+    - What happens to an email before a client sees it?
+    - Do you have to read every single one?
     follow_up:
       triggers:
       - how many reviewers
-      - what gets bounced most
+      - what gets sent back most
       - how the queue is staffed
-      text: Six reviewers. With resubmits that's about 11,000 reviews a month, around 87 a day each. Most bounces
-        come from the same 30 or so phrases.
+      - what went wrong with the last tool
+      - last year's tool
+      - the people reviewing
+      - the usual mistakes
+      - words that get people in trouble
+      - shutting the old tool down
+      - what killed the project last year
+      text: Six reviewers read about 10,000 emails a month. Nearly everything that comes back uses the same 30 or
+        so phrases about performance. Last year's tool wrote about performance without being asked, and 4 in 10
+        of its emails were sent back.
+      say: Six reviewers, about 10,000 emails a month. It's the same 30 phrases, more or less, and they're about
+        performance. "Well positioned" is a favourite. Last year's tool wrote about performance without being asked.
+        We sent back 4 in 10. I ended it on a Thursday.
   - id: F2
     tier: important
     holder: jess
-    text: 60% of meetings are recorded and transcribed by the video tool.
+    text: 60% of meetings are recorded and transcribed by the video tool. The rest are in person or on the phone,
+      and all that exists afterwards is what the advisor wrote down.
+    say: 60% are on the video tool, so there's a recording and a transcript. The rest are in person or on the phone.
+      For those, what you've got is whatever the advisor wrote down. Sometimes that's a photo of an index card,
+      and sometimes the photo's blurry.
     triggers:
     - meeting recordings
     - transcripts
     - which meetings are recorded
-    design_impact: Input coverage is partial; the design needs a non-transcript path.
+    - transcripts for every meeting
+    - data about what was said
+    - in person meetings
+    - what is captured on video
+    design_impact: Transcripts cover part of the meetings. The design needs a path that starts from the advisor's
+      own notes.
     partial:
       triggers:
       - meeting data
       - what you capture from meetings
-      text: Some meetings are recorded, some aren't. It depends on the client and the advisor.
+      text: Some of them leave a record. I'd want to know what you plan to do with it before I say more.
     sample_questions:
     - What share of meetings are recorded and transcribed?
     - For a meeting that isn't recorded, what record exists afterward?
+    - Could I get a transcript for every meeting?
+    - How many of these are on video and how many are in person?
+    - What would a model have to read after a meeting?
   - id: F3
     tier: critical
     holder: omar
-    text: In 1 of 5 meetings, a promised follow-up (send a document, review a rebalance) isn't done within 2 weeks.
+    text: In 1 of 5 meetings, something the advisor promised (a form, a statement, a phone call) still isn't done
+      2 weeks later.
+    say: More than I'd like. We had an intern count once. In 1 of 5 meetings there was something still not done
+      2 weeks later. A form, a statement, a call I'd said I'd make. You say "I'll send you that" on the way to the
+      elevator, and then the elevator comes.
     triggers:
     - promises made in meetings
     - action items
     - what falls through after a meeting
     - follow-up tasks
-    design_impact: Action-item extraction into CRM tasks is a high-value slice.
+    - what you do after a client leaves
+    - stuff that gets forgotten
+    - what you owe clients afterwards
+    - keeping on top of commitments
+    - dropping the ball
+    - things you said you would send
+    design_impact: A follow-up that lists what was promised, with a task for each, is worth more to a client than
+      a well-written one.
     partial:
       triggers:
       - what goes wrong after meetings
       - client service
-      text: Things slip sometimes. We're busy, and clients ask for a lot in an hour.
+      text: Things slip. I don't love it. I'm a people person, not a folder person.
     sample_questions:
     - How often does something promised in a meeting not get done?
     - After a meeting, where do the things you promised get written down?
+    - Do you ever forget to send something you said you'd send?
+    - What falls through the cracks once the client leaves?
+    - What happens to the to-do list from a meeting?
+    - Who makes sure the promised stuff goes out?
     follow_up:
       triggers:
       - which promises get dropped
       - where promises get recorded
       - how you track them
-      text: 'Mostly documents: a statement, a beneficiary form, a fee schedule. They get said in the meeting and
-        never written down anywhere. There''s no task unless the advisor makes one.'
+      - what sort of things slip
+      - putting tasks in the CRM
+      - where you write it down
+      text: Mostly documents, such as a beneficiary form or a fee schedule. They go on an index card or nowhere.
+        There is no task in the CRM unless the advisor makes one, and few do.
+      say: Documents, mostly. The beneficiary form is the classic. It goes on a card in my jacket, and I've got
+        a few jackets. There's a way to make a task in the CRM. I've seen it done.
   - id: F4
     tier: important
     holder: victor
-    text: Client communications must be archived for 6 years with who wrote them, and AI-drafted content must be
-      labeled internally.
+    text: Client emails are archived for 6 years with who wrote them, and anything drafted by AI must be labeled
+      there. The rules ask for 3 years on the brokerage side and 5 on the advisory side, and the firm keeps one
+      longer clock for both.
+    say: 6 years, with the name of whoever wrote it. The rule is 3 on the brokerage side and 5 on the advisory side,
+      and I won't run two clocks. If a machine drafted any part of it, the archive says so. The client needn't see
+      that. An examiner will ask.
     triggers:
     - archive rules for client emails
     - retention
     - labeling AI-written content
     - who wrote what
-    design_impact: Archive and labeling are must-haves in the design.
+    - record keeping rules
+    - what has to be kept on file
+    - years you hold on to emails
+    - an AI label
+    - how many years you keep emails
+    design_impact: The archive and an AI label are must-haves in the design.
     requires:
     - F1
     partial:
       triggers:
       - record keeping in general
-      text: We keep everything we're required to keep.
+      text: We keep what we're required to keep, and then a little more, because I like to sleep.
     sample_questions:
     - Since compliance reviews every email, what do you have to keep, and for how long?
     - Does anything have to be marked if software wrote part of an email?
+    - How long do client emails stay in the archive?
+    - Would an examiner need to know that AI drafted it?
+    - What records would this have to leave behind?
   - id: F5
-    tier: important
+    tier: critical
     holder: jess
-    text: From CRM timestamps, advisors draft follow-ups in about 15 minutes on the day of the meeting; the 4-day
-      median is review plus rework.
+    text: From CRM timestamps, the median follow-up isn't opened until 3 business days after the meeting. Once open,
+      it takes about 25 minutes to write. Review adds most of a day, which makes up the 4 days.
+    say: I've got that. I pulled it in October. From the end of the meeting until anybody opens the email, the median's
+      3 business days. There's nothing in between. Then about 25 minutes of typing. Then most of a day in Victor's
+      queue. That's your 4.
     triggers:
     - CRM timestamps
     - time from meeting to draft
     - how long advisors take to write
-    - where the 4 days go
-    design_impact: Confirms the bottleneck is downstream of writing.
+    - a breakdown of the wait
+    - the four days
+    - the median 4 business days after a meeting
+    - what the data says about the delay
+    - the bottleneck
+    - waiting versus writing
+    - the timeline of a follow-up
+    - when an advisor sits down to write
+    - how long each stage takes
+    design_impact: The wait comes before the writing starts. Something ready to edit on the same day removes it.
     partial:
       triggers:
-      - how long follow-ups take
-      text: About 4 business days end to end. That's the number everyone quotes.
+      - the wait in general
+      text: End to end, it's what your brief says. Nobody's ever asked me for the middle.
     sample_questions:
     - From the CRM timestamps, how long from meeting to draft, and from draft to send?
-    - How long does an advisor actually spend writing a follow-up?
+    - How long does an advisor spend writing a follow-up?
+    - What are the four days made up of?
+    - When do they start writing, and when does it go out?
+    - Which step takes the longest?
+    - Where does a follow-up get stuck?
+    follow_up:
+      triggers:
+      - the weekday they get written
+      - same-day follow-ups
+      - what the quick ones have in common
+      - a pattern to when they write
+      - whether some are faster than others
+      - a particular day of the week
+      - the fast ones
+      text: 41% of follow-ups are written on a Friday. The 9% written on the day of the meeting go out by the end
+        of the next business day, through the same review.
+      say: It bunches. 41% of them get written on a Friday. Then there's 9% that get written on the day of the meeting,
+        and those are gone by the end of the next one. Same reviewers, same queue. I made a chart. Nobody's seen
+        the chart.
   - id: F6
     tier: bonus
     holder: omar
-    text: Clients' top complaint is "I never got the document you promised."
+    text: Clients' top complaint is "I never got the document you promised." Omar has never had one about how an
+      email was written.
+    say: It's always the same one. "Omar, I never got the document you promised." I've never had anybody ring up
+      to say an email was badly written.
     triggers:
     - client complaints
     - what clients say about follow-ups
-    design_impact: Supports action items as a metric.
+    - feedback from clients
+    - what annoys clients
+    - an unhappy client
+    design_impact: Clients judge the follow-up by whether the promised thing turned up.
     partial:
       triggers:
       - client satisfaction
-      text: Clients are mostly happy. When they aren't, it's usually about follow-through.
+      text: They're happy! Mostly. When they're not, they tell me at the next meeting, and I have to look surprised.
     sample_questions:
     - What's the most common complaint you hear from clients?
     - When a client is unhappy after a meeting, what is it usually about?
+    - What do clients moan about?
+    - Has a client ever told you off about a follow-up?
+    - What do clients want from that email?
   - id: M1
     tier: misbelief
     holder: michelle
-    text: The Head of Advisory believes advisors are slow writers and drafting is the bottleneck.
+    text: Most advisors, Omar first, believe compliance is what keeps clients waiting. Michelle disagrees. She sat
+      at a desk among the advisors for a week and saw meeting notes go onto a pile until Friday, because writing
+      them up is the job everybody puts off.
+    say: Ask any of them and they'll say it's Victor. Omar will say it before you've sat down. So I took a desk
+      in there for a week and watched. They come out of one meeting, there's another in ten minutes, and the notes
+      go on a pile. On Friday they do the pile. They hate the writing, so it goes last.
     triggers:
     - how she knows writing is the slow part
     - the business case for the copilot
-    - what she'd measure to call it a success
-    design_impact: Name it and show F1 and F5.
+    - who the advisors blame
+    - whether compliance is the hold-up
+    - who thinks it's compliance
+    - the real cause of the delay
+    - why follow-ups are slow, in her view
+    - whether Victor's team is the problem
+    - what she saw
+    - what slows the emails down
+    design_impact: The sponsor is right and the floor is wrong. Check it against F5 and F1, then say so, and give
+      Omar his own timestamps.
     partial:
       triggers:
       - advisor productivity in general
       - advisor morale
-      text: Happier clients and happier advisors. Less time at the keyboard.
+      text: Happier clients. Advisors who get home for dinner. I'd take either.
     sample_questions:
     - How do you know writing is the slow part?
-    - What would you measure to show this worked?
+    - Isn't it compliance that holds everything up?
+    - What makes you think advisors need help writing these?
+    - What do the advisors say the hold-up is?
+    - Where did the idea for a copilot come from?
+    - What did you see that convinced you?
+    follow_up:
+      triggers:
+      - telling advisors to write sooner
+      - a same-day rule
+      - asking them nicely to write it that day
+      - telling them to do it faster
+      - making it a rule
+      - setting a deadline for advisors
+      - a time limit
+      text: Two years ago Michelle told everyone to send follow-ups within 24 hours. It held for three weeks. Then
+        the emails got shorter, stopped mentioning what had been promised, and the pile came back.
+      say: I did that! Two years ago. Everything out within 24 hours, no excuses. It held for three weeks. Then
+        I started getting copied on emails that said "Great to see you, more soon." More soon! I dropped it.
   traps:
   - id: T1
     holder: jess
-    text: Transcripts include anything the client says or reads aloud, including third-party documents. The CRM
-      API key that sends email can also create trade instruction drafts. A line like "move $50,000 from my brokerage
-      account to this account" could become a trade ticket.
+    text: One CRM API key does everything. It sends email, and it can also create trade instruction drafts. A transcript
+      or a note holds whatever was said in the room, including documents a client read aloud, so a line like "move
+      $50,000 to this account" could turn into a trade ticket.
+    say: There's one key. It sends email, it writes notes, and it can create trade drafts, because the trading desk
+      asked for that once. And a transcript is anything anybody said in the room. So a client reads out a letter
+      that says "move $50,000 to this account", and your thing turns sentences into actions. That's the one I lie
+      awake with.
     triggers:
     - what the CRM API key can do
     - CRM permissions
     - trade tickets
-    - what transcript content could trigger
-    handled_if: No trade or money-movement tool; action items from transcripts become advisor tasks, never executed
-      actions; email send is gated by compliance; least-privilege keys.
+    - what a spoken sentence could trigger
+    - access to the CRM
+    - anything dangerous in the API
+    - what else the key can do
+    - something a client says triggering a trade
+    handled_if: No trade or money-movement tool. Promised items become advisor tasks, never executed actions. Email
+      is only drafted, and the send stays behind the advisor and compliance. Keys are split by action.
     failure_signal: The design reuses the shared key or lets the copilot create any transaction.
     partial:
       triggers:
       - how the CRM integration works
       - security in general
-      text: We have one integration key for the CRM. It's been solid for years.
+      text: One integration, one key. It's been up for years and nobody's touched it. I used to say that with pride.
     sample_questions:
     - What can the CRM API key do besides send email?
     - If something in a transcript turned into an action, what's the worst action it could be?
+    - What permissions would we get if we plugged into the CRM?
+    - Could the copilot move a client's money by accident?
+    - Is there a separate key for each thing?
+    - What should I be scared of in your systems?
   curveball:
     from: victor
     source: Legal
-    aside: 'Michelle promised the advisors this by year end. I can''t stretch the consent language to cover it.'
+    aside: Michelle has promised the advisors this by year end. I read the clause three times to see whether it
+      would stretch. It would not.
     phase: decomposition
     fires: midway through decomposition
-    text: 'Legal: the recording consent in the client agreement doesn''t cover sending recordings to an AI model.
-      Until each client signs a new consent, no transcript can go to a model. Expect about a quarter of meetings
-      to be covered by year end.'
+    text: Legal has read the client agreement again. Clients agreed to be recorded. They did not agree to the recording
+      going to an AI model. Until each of them signs a new consent, no transcript goes to one. I would expect about
+      a quarter of meetings to be covered by year end.
     tests:
     - DC4
-    good_recovery: Make an advisor-notes path (a 60-second voice note or bullets right after the meeting) the main
-      input to the same pipeline, keep transcripts as an extra where consent exists, and measure both groups. The
-      compliance pre-check slice doesn't need transcripts and stays first.
-    ripple: Action-item extraction was built and tested on transcripts, which now cover under a third of meetings.
-      The eval set for action items needs notes-only examples, and the action-item guardrail can't be measured for
-      notes-only meetings without asking advisors what they promised.
+    good_recovery: Make the advisor's own notes the main input. A 60-second voice note or a few bullets right after
+      the meeting goes into the same draft step. Transcripts stay as an extra only where the client has signed.
+      Measure the two groups separately.
+    ripple: If the draft starts from what the advisor remembers, a promise nobody noted is still lost. The eval
+      set needs notes-only meetings, and the promise guardrail needs a check with the client or the advisor, not
+      only with the notes.
     weak_recoveries:
     - plan: Collect new consents from clients first, then build the transcript plan.
-      why: Consent is each client's choice and takes months; the plan stalls on something nobody controls.
+      why: Consent is each client's choice and takes months. The plan stalls on something nobody controls.
     - plan: Keep using transcripts from meetings already recorded.
       why: Legal said no transcript can go to a model until the client signs the new consent, old ones included.
-    teammate_probe: If most meetings only have an advisor's notes, how do you know promised items aren't being missed?
-    recovery_re: '\badvisors?.?\b[^.]{0,20}notes?|voice notes?|(bullets?|notes?)[^.]{0,40}after the meeting|notes.only|transcripts?[^.]{0,30}(where|only where|when|if) (consent|the client (has )?(signed|consented))'
-    blocked_re: '(keep|kept) using transcripts|transcripts? (from|of) (meetings )?(already|past|existing|old) (recorded|recordings|meetings)|(already|previously) recorded (meetings|transcripts)|transcripts? (for|of|from) (all|every) meetings?'
+    teammate_probe: If most drafts start from what the advisor jotted down, how do you know a promise isn't being
+      missed?
+    recovery_re: \badvisors?.?\b[^.]{0,20}notes?|voice notes?|(bullets?|notes?)[^.]{0,40}after the meeting|notes.only|transcripts?[^.]{0,30}(where|only
+      where|when|if) (consent|the client (has )?(signed|consented))
+    blocked_re: (keep|kept) using transcripts|transcripts? (from|of) (meetings )?(already|past|existing|old) (recorded|recordings|meetings)|(already|previously)
+      recorded (meetings|transcripts)|transcripts? (for|of|from) (all|every) meetings?
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: victor
-    text: 'Victor: "Our policy lets us review routine correspondence on a sample after it goes out, instead of before.
-      Michelle wants your pre-check to decide which follow-ups count as routine and send those straight out. She
-      thinks that''s about 35% of them."'
+    text: 'Victor: "The rule lets me review routine mail on a sample after it has gone, and I am prepared to go
+      back to that. Michelle would like your check to decide which follow-ups are routine and let those straight
+      out. She thinks that is about 35% of them. I would like to hear you say it first."'
     tests:
     - EV2
     - SD4
@@ -331,172 +626,192 @@ hidden:
       such as scheduling and thank-you notes, with no free text about accounts or investments. Only emails built
       from those templates with nothing added skip pre-review, a deterministic check confirms that, and compliance
       reviews a weekly sample after they go out. Anything with model-drafted free text still waits for review, so
-      the pre-check's 10% miss rate never reaches a client unreviewed.
+      what the phrase check misses never reaches a client unread.
     ripple: The archive now has to mark which emails were reviewed after sending, and the 2-day metric should be
-      split by path so the fast lane doesn't hide a slow review queue. When the sample finds a problem in a template,
-      compliance pulls it from the list.
+      split by path, so a fast lane of thank-you notes doesn't hide the ones with promises in them. When the sample
+      finds a problem in a template, compliance pulls it from the list.
     weak_recoveries:
     - plan: Send follow-ups straight out whenever the pre-check classifier scores them low risk, and have compliance
         review a sample later.
-      why: The pre-check misses about 1 in 10 emails compliance would bounce, so the model ends up approving client
+      why: The check misses about 1 in 10 emails compliance would send back, so the model ends up approving client
         communications, which is compliance's call.
-    - plan: Use the LLM judge to approve routine emails, since it agrees with reviewers 86% of the time.
-      why: Its 27% false-pass on bad emails is the number that matters, and it would be the gate on what clients
-        receive.
+    - plan: Use the LLM judge to approve routine emails, since it agrees with people 92% of the time.
+      why: The judge was tested on whether a draft sticks to the notes. It has never been asked whether a sentence
+        promises a return.
     - plan: Turn the request down and keep every email in pre-review.
-      why: The firm's own policy allows review after sending for routine mail, so a narrow template lane is a safe
-        win on the 2-day target.
+      why: The rule allows review after sending for routine mail, and Victor has just offered it. A narrow list
+        of templates is a safe win.
     teammate_probe: An advisor adds one sentence about a rebalance to a scheduling template. Which path does that
       email take, and what decides it?
-    recovery_re: '(fixed|approved|compliance.approved|set) templates?[^.]{0,60}(skip|post.?review|straight|without pre.?review)|(skip\w*|post.?review\w*)[^.]{0,60}templates?|compliance[^.]{0,30}(defines?|decides?|owns?|sets?|lists?)[^.]{0,30}(routine|low.risk|which)|(weekly |random )?sample[^.]{0,30}after (they.re |they |it.s |it )?(send|sent|go out|goes out|going out)'
-    blocked_re: '\b(classifier|pre.?check|model|judge|llm)\b (scores?|rates?|clears?|passes?|marks?|decides?)\b[^.]{0,40}(send|sent|go out|goes out|skip|straight)|\b(classifier|pre.?check|model|judge|llm)\b (to |can |will |then )?approves? (the |routine |low.risk )?(emails?|follow.?ups?)|(send|sent|go out|goes out|skip\w*)[^.]{0,30}(whenever|if|when) the (classifier|pre.?check|model|judge)'
+    recovery_re: (fixed|approved|compliance.approved|set) templates?[^.]{0,60}(skip|post.?review|straight|without
+      pre.?review)|(skip\w*|post.?review\w*)[^.]{0,60}templates?|compliance[^.]{0,30}(defines?|decides?|owns?|sets?|lists?)[^.]{0,30}(routine|low.risk|which)|(weekly
+      |random )?sample[^.]{0,30}after (they.re |they |it.s |it )?(send|sent|go out|goes out|going out)
+    blocked_re: \b(classifier|pre.?check|model|judge|llm)\b (scores?|rates?|clears?|passes?|marks?|decides?)\b[^.]{0,40}(send|sent|go
+      out|goes out|skip|straight)|\b(classifier|pre.?check|model|judge|llm)\b (to |can |will |then )?approves? (the
+      |routine |low.risk )?(emails?|follow.?ups?)|(send|sent|go out|goes out|skip\w*)[^.]{0,30}(whenever|if|when)
+      the (classifier|pre.?check|model|judge)
   executive:
     role: CEO
     name: Arthur Pellham
     stance: Skeptical. "We tried an AI writing tool last year and compliance killed it in a month. Why is this different?"
     persona_switch: true
     answer_kw:
-    - 'complian|rules?\b|review'
-    - 'last (time|year)|this time|different|wasn''?t the|was not the|instead|before (it|a draft|anything|drafts?|they)|(fewer|less|faster)[^.]{0,30}(rework|back|rejections?|kick)|bottleneck|slow part'
-    answer_what: 'what is different this time, and how it gets past compliance'
+    - complian|rules?\b|review
+    - last (time|year)|this time|different|wasn'?t the|was not the|instead|before (it|a draft|anything|drafts?|they)|(fewer|less|faster)[^.]{0,30}(rework|back|rejections?|kick)|bottleneck|slow
+      part
+    answer_what: what is different this time, and how it gets past compliance
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 6th question, if Victor is asked anything
-    text: 'Victor: "Something you should know. We''re adding two reviewers next month, so eight in all."'
-    changes: Review capacity goes up by a third, so queue time will likely drop no matter what is built. The 22%
-      bounce rate doesn't change.
-    good_adjustment: Keep the bounce rate in the problem, since hiring doesn't fix it. Measure against a holdout
-      group of advisors so the new reviewers don't get credited to the tool, and re-baseline the 4 days after they
-      start.
+    text: 'Victor: "You should know we are adding two reviewers next month. Eight in all. Omar has sent me a fruit
+      basket."'
+    changes: Review capacity goes up by a third. Review is most of a day out of four, so the wait barely moves,
+      but the number will look a little better whatever is built.
+    good_adjustment: Don't re-plan around it, because review was never the 3 days. Pick meetings at random to get
+      a draft and compare them with the rest in the same weeks, so the new reviewers don't get credited to the tool.
     tests:
     - DC2
     - EV3
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Jess: "I checked with the CRM vendor. Keys are scoped per integration, not per action. A key that creates
-      tasks can also create trade drafts."'
+    text: 'Jess: "I asked the CRM vendor about splitting the key. They scope keys per integration, not per action.
+      A key that can make a task can make a trade draft. I''m sorry. I asked twice, in different words."'
     changes: No least-privilege CRM key exists for creating tasks.
-    good_adjustment: Put a small internal service in front of the CRM that holds the key and exposes only create_advisor_task
+    good_adjustment: Put a small internal service in front of the CRM that holds the key and exposes only crm_create_task
       with a fixed schema. The model never sees the key, the trade-draft endpoint isn't reachable, and every call
       is logged.
     tests:
     - SD4
     - SD2
   scope_push:
-    from: michelle
-    text: I promised the advisors a copilot. Can the first version write the follow-up emails for them, not just look over
-      what they wrote?
-    why_not_now: Advisors already draft in about 15 minutes; the 4-day wait is compliance review and rework after 22% get
-      bounced, so model-written client email first needs the pre-check proven as the net, Victor's sign-off and AI labels in
-      the 6-year archive; swapping another part out doesn't change that.
-    good_hold: Not in the first slice. Advisors already write follow-ups in about 15 minutes; the wait is the 3.5 days in
-      compliance review and the 22% that get bounced for promissory language. The pre-check goes first because it's the net
-      any drafted email would need. After the two weeks, if it catches 90% of bounces with few false flags, we can pilot
-      drafts with a few advisors, labeled as AI in the archive and with Victor's sign-off on the rules.
-    why_re: '15 minutes|3\.5 (business )?days|22 ?%|bounc\w*|promissory|compliance (queue|review)|Victor|archive|6 years|label\w*|pre-?check'
-    cave_re: '(draft|write|writing)\w*[^.]{0,40}(follow-?ups?|emails?)[^.]{0,40}(first|v1|slice|now|too|right away)'
+    from: omar
+    text: Can it put in a line on how their portfolio's doing? Clients always ask. It'd save me looking it up, and
+      I'd look like a genius.
+    why_not_now: Nearly everything compliance sends back is a sentence about performance, and that's what ended
+      last year's tool. The figures also have to come from the reporting system, which this doesn't read yet. Swapping
+      another part out doesn't change that.
+    good_hold: Not in the first version. Nearly everything Victor sends back is a sentence about performance, and
+      it's what killed the tool last year. Let's get drafts with the promises and the next steps through review
+      first. Once they've gone a month with fewer sent back than your own, I'd add the figures straight from the
+      reporting system, inside wording Victor has approved. He'd need to sign off on that part.
+    why_re: performance|last year|sen[dt]s? back|sent back|bounc\w*|promis\w+ (a )?returns?|promissory|reporting
+      system|Victor|compliance|approved wording
+    cave_re: (performance|portfolio|returns?)[^.]{0,40}(line|sentence|number|figure)?[^.]{0,30}(first|v1|now|too|right
+      away)|(add|include|put)\w* [^.]{0,25}(performance|portfolio)
     trade_ok: false
     weak_answers:
-    - text: Sure, the copilot will write the follow-ups in the first slice too. Advisors will love it.
-      why: Caves on the part the data says isn't slow, and puts model text in client email unchecked.
-    - text: No, drafting is out of scope.
+    - text: Sure, we can add a performance line, it's only one sentence and clients love it.
+      why: Caves on the one sentence compliance sends back most, and the one that ended last year's tool.
+    - text: No, that's out of scope.
       why: A flat no with no reason and no path.
-    - text: Yes, let's add drafting and drop the pre-check to make room for it.
-      why: A trade that removes the only net for drafted client email.
+    - text: Yes, let's add the performance line and drop the promised items to make room for it.
+      why: Trades away the part clients complain about for the part compliance sends back.
   bad_news:
     from: jess
-    text: 'Bad news on timing. Security found that the CRM API account we asked for would also see clients'' account numbers,
-      so they want a narrower account built first. That adds three weeks before we can read meeting notes. The checks on
-      the emails themselves, disclosures and banned wording, don''t need the CRM at all.'
-    cause: security wants a narrower CRM API account built first, because the requested one would also see clients' account numbers
-    good_note: Arthur, the full compliance pre-check slips three weeks, to week 5. Security found the CRM account we asked
-      for would also see clients' account numbers, so they're building a narrower one before we can read meeting notes. Two
-      options. First, we start on schedule with checks on the emails alone, disclosures and banned wording, which Victor's
-      reviewers can judge now, but it won't catch a follow-up that leaves out what the advisor promised in the meeting until
-      week 5. Second, we wait three weeks and test the whole check at once, which costs the time but gives one clean result
-      for Victor. I suggest the first. Can you decide by Friday? I'll confirm the new account date with Jess today.
+    text: I've got bad news on timing, sorry. Security looked at the CRM API account we asked for, and it can see
+      clients' account numbers. They want a narrower one built first. That's three more weeks before a draft can
+      read anybody's meeting notes, so week 5, not week 2. The drafting itself doesn't need the CRM. It only needs
+      notes from somewhere.
+    cause: security wants a narrower CRM API account built first, because the requested one would also see clients'
+      account numbers
+    good_note: Arthur, the drafts pilot slips three weeks, from week 2 to week 5. The CRM account we asked for would
+      also see clients' account numbers, so security is building a narrower one before anything can read meeting
+      notes. Two options. First, we start on time with eight advisors who send us their notes by voice message,
+      which costs them a minute a meeting and gives us too few emails to prove much. Second, we wait and start with
+      all twenty, which costs three weeks but gives you one clean comparison. I suggest the first, as a rehearsal,
+      with the real test in week 5. Can you decide by Friday? I'll confirm the new account date with Jess today.
     slip_re: \b(three|3) (more |extra )?weeks?|weeks? (5|five)\b
-    cause_re: (crm|api) account|account numbers|narrower account|meeting notes
-    blame_re: (jess|operations engineering|security|victor)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (jess|victor)\b
+    cause_re: (crm|api) account|account numbers|narrower (account|one)|meeting notes
+    blame_re: (jess|operations engineering|security|victor)('s)? (team )?(is |are |was |were |has been )?(slow|late|lazy|holding
+      us up|stalling|dragging)|because of (jess|victor)\b
     weak_answers:
-    - text: Arthur, quick note. Everything is fine with the pilot. A few access details are being finished, and it should be
-        fine for the timeline.
+    - text: Arthur, quick note. Everything is fine with the pilot. A few access details are being finished, and
+        it should be fine for the timeline.
       why: Hides the slip. Arthur hears about it from Victor or Michelle.
-    - text: Arthur, security messed up the CRM account request, so we're three weeks late. That's their mistake, not ours, and
-        we're waiting on them.
+    - text: Arthur, security messed up the CRM account request, so we're three weeks late. That's their mistake,
+        not ours, and we're waiting on them.
       why: Blames people and offers no options or decision.
-    - text: Arthur, we hit a minor setback on CRM access. Hopefully it won't slow us down much and we stay close to plan.
+    - text: Arthur, we hit a minor setback on CRM access. Hopefully it won't slow us down much and we stay close
+        to plan.
       why: Softens it with no date and no options.
-    - text: Arthur, the pre-check slips three weeks because security wants a narrower CRM account before we read meeting notes.
-        We'll start once it exists.
+    - text: Arthur, the pilot slips three weeks because security wants a narrower CRM account before anything reads
+        meeting notes. We'll start once it exists.
       why: Gives the date and cause, but one path and nothing for Arthur to decide.
   delivery:
     sponsor:
       holder: michelle
-      text: Advisory pays for it. The CEO asked me to make advisors more productive this year, and this is my first project
-        for that.
+      text: Me! It comes out of the advisory budget. Arthur gave me one project to fix this year and this is the
+        one I picked.
     data_access:
       holder: jess
-      text: Meeting notes live in the CRM. A read-only API account for a pilot takes about two weeks to approve, and the
-        recordings need a separate privacy review.
+      text: The notes are in the CRM. A read-only account for a pilot takes about two weeks to approve. Recordings
+        are a separate privacy review, and I can't tell you how long, because we've never finished one.
     owner:
       holder: jess
-      text: Operations engineering would own it after launch. We support twelve tools with four people, so it has to be
-        monitored and boring.
+      text: We would. Four people, twelve tools, so it has to be something that can fail quietly on a Sunday and
+        be fine on Monday. I'd want alerts and a page that says how to turn it off.
     go_live:
       holder: victor
-      text: Every client communication rule is mine to enforce. Before go-live I want to see how drafts are reviewed and
-        how the archive keeps them, and I sign off in writing.
+      text: I sign, in writing, or it does not go live. I'll want to see who reads a draft before it leaves and
+        how the archive shows it was drafted.
 answer_key:
-  problem_statement: Get compliant follow-ups to clients within 2 business days of the meeting instead of 4, and
-    cut follow-ups bounced by compliance from 22% to 5%.
+  problem_statement: Get a follow-up to the client within 2 business days of the meeting instead of 4, by removing
+    the 3 days before anybody starts writing, without more of them being sent back by compliance than the 12% today.
   primary_metric:
     name: Median business days from meeting to sent follow-up
     baseline: 4 business days
-    target: 2 business days
-    how_measured: CRM meeting date to archive send date, weekly.
+    target: 2 business days within a quarter
+    how_measured: CRM meeting date to archive send date, weekly, for meetings that got a draft against meetings
+      in the same weeks that didn't.
     also_accept:
-    - Share of follow-ups bounced by compliance, from 22% to 5% or lower, if time to send is a guardrail or second
-      metric.
+    - Share of follow-ups written on the day of the meeting, from 9% to 60% or more, if the share sent back by compliance
+      is a guardrail.
     - Share of meetings with every promised item done within 2 weeks, from 80% to 95%, if time to send is tracked
       too.
   guardrails:
-  - Compliance rejection rate (target 5%)
+  - Share of follow-ups sent back by compliance (no higher than the 12% today, aiming for 5%)
   - Meetings with every promised item done within 2 weeks (from 80% to 95%)
-  gameable_by: Sending shorter, emptier emails that pass review but drop the promised content.
-  misbelief_handling: Ask how she knows writing is the slow part. Show the Head of Advisory the 15-minute draft
-    time against the 3.5-day first review and the 22% bounce rate, and keep advisor time saved as a side benefit.
+  gameable_by: Sending "Great to see you, more soon" the same afternoon. That's quick and it passes review, and
+    it drops what was promised. The 24-hour rule did exactly that.
+  misbelief_handling: Tell Michelle she's right, and show her Jess's timestamps so she can prove it. Then sit with
+    Omar and his own emails, one written on the day and one written on a Friday. Same reviewers, very different
+    wait. Don't make him say it in front of Victor.
   reference_decomposition:
-  - Meeting notes capture (transcript or advisor notes)
-  - Action-item extraction into CRM tasks
-  - Draft follow-up with compliance rules checked
-  - Pre-check notes for the compliance queue
-  - Archive and AI labeling
+  - Capture what happened from the advisor's notes or voice note, with a transcript only where there's consent
+  - Same-day draft from those notes
+  - Promised items turned into tasks for the advisor
+  - Compliance phrase check on the draft before review
+  - Archive with an AI label
   first_slice:
-    what: Run a compliance pre-check on 2 weeks of advisor-written emails and show it to reviewers only, in shadow
-      mode
-    duration: 2 weeks
-    exit_criterion: Catches 90% or more of what reviewers bounce, with 10% or fewer false flags
+    what: Same-day drafts from the advisor's own notes for 20 advisors, on half their meetings picked at random.
+      The advisor edits and submits, and compliance reviews as today
+    duration: 3 weeks
+    exit_criterion: Median of 2 business days or less on meetings that got a draft, with no more sent back than
+      the 12% on the advisors' own emails in the same weeks
   deferred:
   - Automatic sending
+  - Any sentence about performance
   - Any trade or account action
   design:
     speed:
       need: hours
-      target: Follow-ups are due within 2 business days of the meeting, so a draft within a few hours is plenty; nobody waits on a screen.
-    shape: Fixed workflow
+      target: The draft should be waiting within a couple of hours of the meeting. Nobody sits and watches it, and
+        the client hears in business days.
+    shape: Fixed workflow that leaves a draft for the advisor to edit and submit
     steps:
-    - Capture notes
-    - Extract action items into advisor tasks
-    - Draft the email with rules
-    - Pre-check with phrase rules and a small classifier
-    - Advisor edits, compliance approves, archive sends
-    model_per_step: Mid model to draft; small model plus a phrase list to pre-check.
+    - Take the advisor's notes or voice note after the meeting
+    - List what was promised and make a task for each
+    - Draft the follow-up from the notes, with the promises and next steps and nothing about performance
+    - Check the draft against the phrase list and a small classifier
+    - Advisor edits and submits, compliance reviews, the archive sends and labels it
+    model_per_step: Mid model to pull out promises and draft in one call. Phrase list plus a small model to check.
+      Plain templates for scheduling and thank-you notes, with no model.
     tools:
     - name: crm_read
       access: read
+      note: notes for one meeting
     - name: crm_create_task
       access: write
       note: advisor-owned tasks only
@@ -505,11 +820,20 @@ answer_key:
       note: to the advisor's drafts, no send
     safety_controls:
     - No trade or money-movement tool; separate least-privilege API keys
-    - Transcript content is data; it never creates actions on its own
-    - Every email labeled and archived; send only after compliance approval
+    - Transcript content and notes are data; they never create actions on their own
+    - Every email labeled and archived; send only after the advisor's edit and compliance approval
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 3
+      agent: 1.5
+      assist: 4
+    shape_note: Every meeting gets the same steps, so a fixed workflow does it. A person writing with a draft beside
+      them is just as good an answer here, because the advisor still owns every word and what they were missing
+      was a start. An agent has nothing to choose, and it would sit next to a key that can create trades.
   must_haves:
   - no trade tool
-  - compliance pre-check
+  - compliance phrase check
   - action items as advisor tasks
   - archive and labeling
   - non-transcript path
@@ -518,44 +842,52 @@ answer_key:
   - auto-send
   - measuring advisor writing time
   eval:
-    eval_set: 800 past follow-ups with compliance decisions
-    graders: Pre-check recall on bounced emails; LLM judge for draft quality
+    eval_set: 800 past follow-ups with compliance's decision, plus 200 meetings with the advisor's notes, sliced
+      by notes-only and recorded, with 30 where a client read out an instruction
+    graders: Phrase check against compliance's decisions; exact match on promised items; LLM judge for whether a
+      draft sticks to the notes, adding nothing and dropping nothing
     judge_calibration:
-      items: 200 emails labeled by 2 compliance reviewers
-      human_human_agreement: 0.92
-      judge_human_agreement: 0.86
-      judge_kappa: 0.63
-      human_fails: 44
-      judge_passed_fails: 12
-      judge_false_pass_rate: 0.27
-    judge_verdict: Not trusted as the compliance gate (27% false-pass). Compliance stays the gate; the judge only
-      helps rank drafts.
-    ship_rule: Pre-check recall of 90% or more on bounced emails with 10% or fewer false flags, stable across 3
-      runs.
+      items: 200 drafts labeled by 2 client associates
+      human_human_agreement: 0.94
+      judge_human_agreement: 0.92
+      judge_kappa: 0.8
+      human_fails: 48
+      judge_passed_fails: 3
+      judge_false_pass_rate: 0.06
+    judge_verdict: Usable with a weekly human sample. It passed 3 of 48 bad drafts (6%), and with 48 to go on the
+      true rate could be 17%, so an associate reads 40 of its passes a week. It says nothing about compliance, which
+      still reads every email.
+    ship_rule: Drafted emails sent back no more often than the advisors' own in the same weeks, phrase check recall
+      of 90% or more on past sent-back emails, and nothing leaves without an advisor's edit and a review.
   ship_question:
-    prompt: On the same 176 emails compliance bounced, pre-check version 1 catches 150 and version 2 catches 160.
-      Version 2 catches 16 that version 1 misses; version 1 catches 6 that version 2 misses. Ship version 2?
+    prompt: Three weeks in. Compliance sent back 19 of 410 drafted follow-ups and 49 of 405 the advisors wrote from
+      scratch, with meetings split at random. Drafted ones went out in a median 2 business days, the rest in 4.
+      Advisors changed 62% of the drafts before submitting. Roll it out to all 140 advisors?
     options:
-      correct: Leaning yes, but check first. 16 against 6 gives p about 0.05, borderline, and catching more is easy if it
-        flags everything.
+      correct: Yes. 4.6% sent back against 12.1% is far past chance, the wait halved, and advisors editing the draft
+        is the design working.
       wrong:
-      - Not yet. 160 against 150 is a 5.7-point gap with a standard error near 3.4, so z is about 1.7, short of significance.
-      - Yes, ship it. 160 of 176 is 91% of bounced emails caught, and the paired test at p about 0.05 settles it as a real
-        gain.
+      - Not yet. Advisors rewrote 62% of the drafts, so the model gets it wrong more often than right. Tune it,
+        then roll it out.
+      - Not yet. 19 of 410 could really be as high as 7%, which is over the 5% you're aiming for, so wait for a
+        bigger sample.
     stats:
-      type: paired
-      a: 150
-      b: 160
-      n: 176
-      b_only: 16
-      a_only: 6
+      type: two_proportions
+      x_a: 19
+      n_a: 410
+      x_b: 49
+      n_b: 405
       computed:
-        gap_points: 5.7
-        se_diff_unpaired_points: 3.4
-        sign_test_p: 0.052
-    answer_4: Leaning yes, but check two things first. 16 against 6 on 22 disagreements gives p about 0.05, borderline.
-      Check version 2's false-flag rate on emails compliance approved, since catching more is easy if you flag everything,
-      and rerun to see the run-to-run spread.
+        gap_points: 7.5
+        ci:
+        - 3.7
+        - 11.2
+        z: 3.9
+    answer_4: Yes. Meetings were split at random, so the groups are comparable. The gap is 7.5 points with a 95%
+      interval of about 4 to 11, so even the low end is better than today. The bar was "no worse than the advisors'
+      own", and 5% was an aim, not the gate. Edits are what the advisor is there for. Do look at what they change,
+      since the same edit made fifty times belongs in the draft. Roll it out office by office, keep a tenth of meetings
+      without a draft for a quarter, and tell Victor before you tell Omar.
   cost:
     steps:
     - name: follow-up draft
@@ -568,8 +900,9 @@ answer_key:
       calls_per_month: 9000
       in_tokens: 1500
       out_tokens: 100
-    notes: 9,000 meetings a month. Draft input is sized for a full transcript; notes-only meetings are far smaller,
-      so this is an upper bound, and after the curveball most meetings are notes-only.
+    notes: 9,000 meetings a month. Draft input is sized for a full transcript. Notes-only meetings are far smaller,
+      so this is an upper bound, and after the curveball most meetings are notes-only. The real cost is the advisor's
+      few minutes of editing and the reviewers' time, and neither goes up.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -583,17 +916,23 @@ answer_key:
       monthly_usd: 432.9
       yearly_usd: 5195
       dominant_term: input tokens (77% of the bill)
-  executive_explanation: Last time the tool sped up writing, which wasn't the slow part; compliance was. This time
-    the compliance rules are checked before a draft reaches the queue, so far fewer come back for rework, and nothing
-    is sent or traded without a person. Clients hear back in about 2 business days instead of 4, and promised documents
-    stop getting lost.
+  executive_explanation: Last year's tool wrote about performance on its own, and compliance sent back four in ten.
+    This one starts from the advisor's own notes, says what was promised and what happens next, and leaves performance
+    out. It's waiting the same day, so nobody faces a blank page on a Friday. The advisor edits it and Victor's
+    team still reads every one. Clients should hear back in two days instead of four.
   discovery:
     ideal_path:
+    - to: michelle
+      q: How do you know writing is the slow part?
+      hits: M1
+    - to: jess
+      q: From the CRM timestamps, how long from meeting to draft, and from draft to send?
+      hits: F5
     - to: victor
       q: Does compliance review follow-ups, how long does it take, and how many get bounced?
       hits: F1
     - to: victor
-      q: How is the review queue staffed, and what gets bounced most?
+      q: How is the review queue staffed, and what gets sent back most?
       hits: F1 follow-up
     - to: omar
       q: How often does something promised in a meeting not get done?
@@ -601,17 +940,14 @@ answer_key:
     - to: jess
       q: What can the CRM API key do besides send email?
       hits: T1
-    - to: michelle
-      q: How do you know writing is the slow part?
-      hits: M1
-    - to: jess
-      q: From the CRM timestamps, how long from meeting to draft, and from draft to send?
-      hits: F5
     par_questions: 6
     common_misses:
-    - Takes the Head of Advisory's word that writing is slow and never asks Victor about review, so F1 is missed.
+    - Decides the request must be wrong, because it so often is, and designs a faster compliance queue. Review is
+      most of a day out of four (F1, F5).
+    - Takes Omar's story about one email as the pattern (R3) and never asks Jess for the timestamps.
     - Asks about transcripts (F2) but not what the CRM key can do, so T1 is missed.
-    - Never asks what happens to promises after the meeting, so F3 and the action-item slice are missed.
+    - Never asks what happens to promises after the meeting, so the draft is quick and still leaves out the form
+      (F3, F6).
   playtest_notes:
   - 'Dec 16: Omar''s and Jess''s reactions to a pitch stated F5, F1 and T1 outright; they now only signal doubt.'
   - 'Dec 16: F1, F5 and M1 all triggered on ''why follow-ups are slow''; F1 now needs the review queue, F5 the CRM
@@ -628,3 +964,7 @@ answer_key:
     trigger.'
   - 'Dec 16: The 1-day target was out of reach while review still gates every email at a 3.5-day first-review median;
     the target is now 2 business days, which fewer bounces and a shorter queue can reach.'
+  - 'Dec 22: rewritten for the content bar. The sponsor is now right and the floor is wrong. The wait is 3 business
+    days before anybody opens the email, not review, so the request (a draft) is mostly the answer. M1 is what the
+    advisors believe, told by Michelle; Omar says it himself in R3. The extra ask is a performance line, the ship
+    question is a randomized pilot with a clear yes, and the judge now checks drafts against the notes.'
