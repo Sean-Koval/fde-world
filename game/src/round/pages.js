@@ -22,7 +22,7 @@ export function pageList(C) {
   const list = listCompanies();
   const saved = C.savedRound(), open = C.engagements();
   const byTier = [1, 2, 3, 4, 5].map(t => [t, list.filter(c => c.tier === t)]).filter(([, l]) => l.length);
-  const st = c => c.unlocked ? (c.verdict ? `<span class="cr-v ${/hire/i.test(c.verdict) && !/lean/i.test(c.verdict) ? 'g1' : /lean hire/i.test(c.verdict) ? 'm' : 'b'}">${esc(c.verdict)}</span>` : 'Open') : `${icon('lock')} Locked`;
+  const st = c => c.open ? 'In progress' : c.unlocked ? (c.verdict ? `<span class="cr-v ${/hire/i.test(c.verdict) && !/lean/i.test(c.verdict) ? 'g1' : /lean hire/i.test(c.verdict) ? 'm' : 'b'}">${esc(c.verdict)}</span>` : 'Open') : `${icon('lock')} Locked`;
   C.main.innerHTML = `<div class="wrap"><div class="hero"><h1>Forward Deployed</h1><p class="mute">Tier ${PRO.tier}, ${TIERS[PRO.tier - 1]}. Pick a company to start an engagement.</p>
     <div class="row"><button class="btn ghost sm" id="goProg">${icon('brief')} Career</button><button class="btn ghost sm" id="goDrill">${icon('cards')} 5-minute drill</button><button class="btn ghost sm" id="goLearn">${icon('cap')} Learning Center</button><button class="btn ghost sm" id="goTeam">${icon('team_board')} Team board</button><button class="btn ghost sm" id="goMenu">${icon('gear')} Menu</button></div></div>
     ${saved ? '' : calmGuideHTML()}

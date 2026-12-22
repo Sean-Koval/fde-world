@@ -1060,6 +1060,7 @@ export class CityScene extends Phaser.Scene {
     const c = lot.company;
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
     if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.open) return { title: c.company, status: 'You have a round open here, just as you left it', cls: 'ok' };
     if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
     return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }

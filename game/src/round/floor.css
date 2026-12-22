@@ -84,10 +84,12 @@ body.in-round.rd-walk #hud .act.city-only.show { display: grid !important; }
 .rd .open-list { display: grid; gap: var(--s2); margin-top: var(--s2); }
 .rd .open-row { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s2) 0; border-top: 1px solid var(--doc-line); }
 .rd .open-row > span { flex: 1 1 180px; display: grid; } .rd .open-row small { color: var(--doc-dim); }
-.rd .rd-pill.many { width: min(560px, calc(100% - 24px)); }
 /* the saved tick beside the clock */
 .rd-top .svd { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font: 400 var(--t-xs)/1 var(--pixel); transition: opacity var(--ease); }
 .rd-top .svd.busy { opacity: .35; } .rd-top .svd b { font-weight: 400; max-width: 0; overflow: hidden; white-space: nowrap; }
 .rd-top .svd.say b { animation: svd 2.4s steps(24) both; }
 @keyframes svd { 0%, 100% { max-width: 0; } 12%, 85% { max-width: 44px; } }
 .rd.calm-motion .svd.say b { max-width: none; }
+@media (max-width: 560px) { .rd .rd-pill.many .row { flex-wrap: wrap; } }
+body:has(#round .rd-over) .rd-toast { visibility: hidden; } /* a question first, then the notes */
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) { body.in-round:not(.look-calm) .rd-top .svd { order: 4; } }
