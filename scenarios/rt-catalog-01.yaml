@@ -394,7 +394,7 @@ hidden:
     - When is your busiest quarter, and is there a code freeze?
     - What dates should a first release plan around?
     - Is there a time of year we can't touch anything?
-    - What's the deadline?
+    - Is there a deadline we should know about?
   - id: M1
     tier: misbelief
     holder: celeste
