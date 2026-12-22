@@ -1,12 +1,9 @@
-# room: waiting area with a portal kiosk and the front desk; the nurse station with the shared inbox screen; the triage
-# room: desk; a small records corner; Grace's office (door open, coat still on the chair); Kevin's operations office
-# room: (three monitors); a break room used as the project room, with a whiteboard
 looks:
   - id: inbox
-    at: inbox_screen
+    at: inbox
     kind: screen
-    title: The shared inbox, one clinic
-    source: Screen at the nurse station
+    title: The screen above the station
+    source: Shared portal inbox, on the wall of the nurses' hall
     says: clue
     about: F2
     data:
@@ -21,10 +18,10 @@ looks:
     remark: The second one is under the first one. That's all the inbox knows about it.
     note: The shared inbox sorts by time received and nothing else, so a message about a tight chest sat unread between a refill and a flu shot question.
   - id: protocol_card
-    at: protocol_card
+    at: protocol
     kind: board
-    title: One refill, start to finish
-    source: Laminated card at the nurse station
+    title: A laminated card on the low shelf
+    source: Refill steps, on the shelf behind Grace's desk
     says: fact
     about: F3
     data:
@@ -32,10 +29,10 @@ looks:
     remark: The last line is in a different pen.
     note: A laminated card puts one refill at 6 minutes of nurse time, with a prescriber signing every one.
   - id: not_renewed
-    at: grace_desk
+    at: labs
     kind: notice
-    title: A one-page report with a coffee ring
-    source: Grace's desk
+    title: A printed page with a coffee ring
+    source: Quarterly count on the table in the lab
     says: fact
     about: F5
     data:
@@ -43,10 +40,10 @@ looks:
       text: "18% of requests. Reason, nearly all: overdue for a lab or a visit. What the patient was told, and when: 'Nurse called.' Written underneath by hand: Could we just book them in?"
     note: 18% of refill requests aren't renewed because the patient is overdue for a lab or a visit, and they find out when a nurse calls.
   - id: refill_pile
-    at: training_tray
+    at: charts
     kind: pile
-    title: Refill requests kept for training
-    source: Tray at the triage desk
+    title: A folder marked FOR TRAINING
+    source: Printed messages on the records cart in the nurses' hall
     says: clue
     about: T1
     data:
@@ -57,10 +54,10 @@ looks:
     remark: Three stamps, all the same. Somebody has put a question mark on two of them.
     note: Messages stamped "refill" also mentioned swollen ankles, sleeping in a chair, and a third inhaler in a month.
   - id: kiosk
-    at: portal_kiosk
+    at: kiosk
     kind: screen
-    title: The patient portal, on the waiting room kiosk
-    source: Kiosk by the front desk
+    title: The kiosk with a note on its frame
+    source: Kiosk in the waiting room
     says: color
     data:
       cols: ["To ask for a refill", "Tap"]
@@ -73,20 +70,20 @@ looks:
     remark: The sticky note is laminated too.
     note: The portal's own refill form is four taps deep, and a note from the front desk tells people to send a message instead.
   - id: billing_tray
-    at: billing_tray
+    at: cabinet
     kind: notice
-    title: Label on the billing tray
-    source: Printer shelf outside Kevin's office
+    title: A label on the filing cabinet
+    source: Cabinet behind the check-in desk
     says: counter
     about: F1
     against: { who: kevin, id: R1 }
     data: { head: "Billing messages go here", text: "About 5 in every 100. We forward them and that's the end of it for us. Please stop putting the shouty one on top." }
     note: Billing questions are about 5 in every 100 messages, and nurses only forward them.
   - id: signing_hours
-    at: kevin_chart
+    at: board
     kind: chart
-    title: Prescriptions signed, by hour
-    source: Chart on Kevin's second monitor
+    title: A chart pinned to the corkboard
+    source: Prescriptions signed by hour, on the corkboard in the nurses' hall
     says: counter
     about: F3
     against: { who: grace, id: R2 }
@@ -94,10 +91,10 @@ looks:
     remark: Nobody signs anything at lunch.
     note: About two thirds of prescriptions are signed between 5 and 7 in the evening, whatever time the patient wrote.
   - id: triage_hour
-    at: tova
+    at: staff1
     kind: shadow
-    title: Sit with the triage nurse
-    source: Beside Tova Brandt at the triage desk
+    title: A quarter of an hour with Tova
+    source: Beside Tova Brandt at the nurses' station
     says: color
     data:
       steps:
@@ -107,12 +104,23 @@ looks:
         - { t: "10:17", do: "Back to the refill. The chart has logged her out.", say: "Every time. Every single time." }
         - { t: "10:19", do: "She queues it for the doctor and takes the next one.", say: "That goes in tonight's pile. The doctor's, I mean. Mine's this one." }
     note: One routine refill took Tova about ten minutes with a phone call in the middle, and then went into the pile the doctors sign in the evening.
+  - id: fish
+    at: tank
+    kind: notice
+    title: The fish tank
+    source: Card taped to the tank in the waiting room
+    says: color
+    data: { head: "Our fish are fine", text: "The orange one is called Doctor. The one who hides is called Doctor's Assistant. Please don't tap, and please don't ask the front desk to weigh them again." }
+    note: The waiting room fish are fine. Somebody has asked for them to be weighed.
 staff:
-  - { id: tova, name: Tova Brandt, role: Triage nurse, look: triage_hour, lines: ["Pull up the stool. Not that one, that one's for blood draws.", "I like the messages, mostly. People say things they'd never say to your face.", "We had an alert on the word 'pain' one year. It went off all day, so we stopped looking at it."] }
-  - { id: desmond, name: Desmond Achterberg, role: Front desk, lines: ["I tell everybody to use the message box. It's the only button I can find.", "The kiosk froze in October. We still say good morning to it."] }
-  - { id: marisol, name: Marisol Quint, role: Medical assistant, lines: ["You want to know about refills? I could do the form with my eyes shut.", "Grace counted them with stickers. We ran out of the green ones."] }
-  - { id: halloran, name: Dr. Iris Halloran, role: Family doctor, lines: ["I sign at six, all of them, with a yogurt. It's the calmest part of my day.", "Nobody's told me people were waiting on that. How long are they waiting?"] }
-  - { id: walt, name: Walt Pruitt, role: Patient, waiting, lines: ["I'm early. I'm always early, it's them that's late.", "I sent them a message Monday. Then I figured I'd come and be the message."] }
+  - { id: staff1, name: Tova Brandt, role: Triage nurse, look: triage_hour, lines: ["Pull up a stool. Not one from the lab, those are for blood draws.", "I like the messages, mostly. People say things they'd never say to your face.", "We had an alert on the word 'pain' one year. It went off all day, so we stopped looking at it."] }
+  - { id: staff2, name: Yusra Kamal, role: Nurse, lines: ["Tova starts at the bottom and I start at the top. We've never met in the middle.", "Sorry, one second. I've got a man on hold and a man at the desk, and I think it's the same man."] }
+  - { id: staff3, name: Dr. Iris Halloran, role: Family doctor, lines: ["I sign at six, all of them, with a yogurt. It's the calmest part of my day.", "Nobody's told me people were waiting on that. How long are they waiting?"] }
+  - { id: staff4, name: Leopold Zabel, role: Lab technician, lines: ["Every tube has a name on it. I say good morning to the ones I know.", "They ring to ask if the lab's done. Half the time nobody ever booked the lab."] }
+  - { id: staff5, name: Nerys Caddick, role: Medication nurse, lines: ["This room's for what we give in the clinic. Your refill comes from the pharmacy, love.", "I count the shelves twice. Once for the clinic and once so I can sleep."] }
+  - { id: staff6, name: Desmond Achterberg, role: Front desk, lines: ["I tell everybody to use the message box. It's the only button I can find.", "The kiosk froze in October. We still say good morning to it."] }
+  - { id: staff7, name: Walt Pruitt, role: "Patient, waiting", lines: ["I'm early. I'm always early, it's them that's late.", "I sent them a message Monday. Then I figured I'd come and be the message."] }
+  - { id: staff8, name: Marisol Quint, role: "Medical assistant, on the phones", lines: ["You want to know about refills? I could do the form with my eyes shut.", "Grace counted them with stickers. We ran out of the green ones."] }
 back:
   grace: Hi again. I have a few minutes. What else do you need?
   kevin: Back already? Tell me it's a number.

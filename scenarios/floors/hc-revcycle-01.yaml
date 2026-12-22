@@ -1,12 +1,9 @@
-# room: reception with a donor wall; the coding room (rows of quiet desks, two monitors each, a "please whisper" sign);
-# room: the denials corner (nine desks, cartons of paper, Luis's standing desk); Karen's office with awards; Mei's office with
-# room: a locked cabinet and an exam-room chair; patient access counter by the stairs; Alan's office; a project room
 looks:
   - id: coding_queue
-    at: coding_board
+    at: claims
     kind: screen
-    title: Coding queue
-    source: Screen over the coding room
+    title: The screen between the windows
+    source: Claims screen on the billing floor
     says: fact
     about: F4
     data:
@@ -18,13 +15,13 @@ looks:
         - ["Claims in a month, all kinds", "160,000"]
         - ["Oldest chart waiting", "3 days"]
       foot: "Lab, imaging and pharmacy bill from the price list and never appear here"
-    remark: Nobody in here looks behind.
+    remark: Three days. Nobody on this floor looks worried about that number.
     note: 85 coders handle about 45 encounters a day each, 80,000 a month out of 160,000 claims, and the queue is 3 days long.
   - id: booking_card
-    at: access_counter
+    at: kiosk
     kind: binder
-    title: How we book a visit
-    source: Laminated cards at the patient access counter
+    title: Cards hanging on the kiosk
+    source: Booking steps for patient access staff, in the main corridor
     says: fact
     about: F7
     data:
@@ -35,24 +32,24 @@ looks:
     remark: The day before a visit, somebody checks the parking.
     note: Coverage is checked once, when a visit is booked 3 to 6 weeks ahead. The only thing sent the day before is a text about parking.
   - id: cartons
-    at: denials_cartons
+    at: denials
     kind: pile
-    title: Cartons along the wall
-    source: Denials corner
+    title: The bottom row of pigeonholes
+    source: Wall of pigeonholes on the billing floor
     says: clue
     about: F5
     data:
       cards:
-        - { head: "Carton marked SMALL, 1 of several", lines: ["Clinic visit, denied: no authorization on file", "Clinic visit, denied: member not eligible", "Nobody's initials on either"], stamp: "TIME LIMIT PASSED" }
-        - { head: "Carton marked SMALL, near the top", lines: ["Blood test, denied: missing information", "The missing information is stapled to it"], stamp: "TIME LIMIT PASSED" }
-        - { head: "Folder on Luis's desk", lines: ["Heart surgery, second appeal", "Eleven sets of initials"], stamp: "WON" }
-    remark: They're using one of the cartons as a footrest.
-    note: Whole cartons of small denied claims went past their time limit with nobody's initials on them.
+        - { head: "Slot marked SMALL, one of a whole row", lines: ["Clinic visit, denied: no authorization on file", "Clinic visit, denied: member not eligible", "Nobody's initials on either"], stamp: "TIME LIMIT PASSED" }
+        - { head: "Slot marked SMALL, the next one along", lines: ["Blood test, denied: missing information", "The missing information is stapled to it"], stamp: "TIME LIMIT PASSED" }
+        - { head: "Slot at eye level, marked BIG", lines: ["Heart surgery, second appeal", "Eleven sets of initials"], stamp: "WON" }
+    remark: The slips along the bottom have started to go yellow.
+    note: A whole row of small denied claims went past their time limit with nobody's initials on them.
   - id: two_notes
-    at: mei_lightbox
+    at: cabinet
     kind: pile
-    title: Two progress notes, side by side
-    source: Dr. Tan's desk
+    title: Two sheets under a paper clip
+    source: Progress notes on Dr. Tan's filing cabinet, in compliance
     says: clue
     about: T1
     data:
@@ -62,10 +59,10 @@ looks:
         - { head: "Dr. Tan's pencil", lines: ["He went home Tuesday."], stamp: "" }
     note: A Friday progress note repeats Monday's word for word, for a patient who had left on Tuesday.
   - id: monday_stack
-    at: karen_stack
+    at: letters
     kind: pile
-    title: Monday's denials, for Karen
-    source: Tray in Karen's office
+    title: A tidy stack of paper
+    source: Karen's Monday stack, on the table on the billing floor
     says: counter
     about: F1a
     against: { who: karen, id: F1a }
@@ -73,24 +70,24 @@ looks:
       cards:
         - { head: "Routing slip on top", lines: ["From: denials", "To: coding managers", "Filter applied: reason = CODING"], stamp: "" }
         - { head: "The stack", lines: ["Wrong modifier", "Wrong modifier", "Code doesn't match the note"], stamp: "CODING" }
-        - { head: "Second slip, in the bin", lines: ["Other reasons go to: registration, clinics, nobody"], stamp: "" }
+        - { head: "Second slip, face down underneath", lines: ["Other reasons go to: registration, clinics, nobody"], stamp: "" }
     remark: It would be strange if there were anything else in it.
-    note: The stack Karen sees on Mondays has been filtered to coding denials before it reaches her.
+    note: The stack that goes to Karen on Mondays has been filtered to coding denials before it leaves the billing floor.
   - id: brendans_clip
-    at: alan_sideboard
+    at: memo
     kind: notice
-    title: Clipping about St. Brendan's
-    source: Sideboard in Alan's office
+    title: A newspaper clipping
+    source: Coffee table in the executive suite
     says: counter
     about: F6
     against: { who: alan, id: R1 }
     data: { head: "Hospital trims coding team with AI", text: "Further down: the hospital has since advertised for contract coders, a spokesman confirmed, while it 'works through a review of its claims'." }
     note: The hospital that cut its coders is hiring contract coders again while its claims are reviewed.
   - id: one_letter
-    at: tamika
+    at: staff1
     kind: shadow
-    title: Sit in on one appeal
-    source: Beside Tamika Reyes in the denials corner
+    title: Most of an hour with Tamika
+    source: Beside Tamika Reyes on the billing floor
     says: color
     data:
       steps:
@@ -100,17 +97,22 @@ looks:
         - { t: "10:58", do: "She puts the nurse's flowsheet in the letter and leaves the doctor's note out of it.", say: "The nurse wrote down a time. I trust people who write down a time." }
     note: Tamika left a doctor's note out of an appeal because she couldn't tell which day it described, and used a nurse's timed record.
   - id: stress_ball
-    at: luis_desk
+    at: codebooks
     kind: notice
-    title: A stress ball shaped like a cloud
-    source: Luis's desk
+    title: A stress ball holding up the books
+    source: Shelf of code books in the coders' quiet room
     says: color
-    data: { head: "DENIALS? DENIED.", text: "Left behind by a vendor. Somebody has drawn a small frown on it." }
+    data: { head: "DENIALS? DENIED.", text: "Shaped like a cloud. Left behind by a vendor. Somebody has drawn a small frown on it, and written underneath: 'It squeaks. Please don't.'" }
+    note: A vendor's stress ball is the bookend in the coders' quiet room. Nobody is allowed to squeeze it.
 staff:
-  - { id: tamika, name: Tamika Reyes, role: Appeals specialist, look: one_letter, lines: ["Pull up a carton. That one holds.", "I like winning. I'd like it more if I got to pick the fights.", "If you want to know what a note's worth, ask Dr. Tan. She used to write them."] }
-  - { id: gordon, name: Gordon Pell, role: Medical coder, lines: ["We keep our voices down in here. It's easier to read that way.", "I code what's written down. What's written down is a whole other conversation."] }
-  - { id: ines, name: Ines Duarte, role: Patient access clerk, lines: ["Every patient I book is insured. That's a fact on the day I book them.", "Nobody tells us which ones bounced. We'd like to know. We'd be mortified, but we'd like to know."] }
-  - { id: walt, name: Walt Simmons, role: Coding manager, lines: ["I bring Karen the denials on Mondays. The ones I get, anyway.", "Denials sorts them before they send them down, so I only get what's ours."] }
+  - { id: staff1, name: Tamika Reyes, role: Appeals specialist, look: one_letter, lines: ["Pull up a chair. Not that one, that one sinks.", "I like winning. I'd like it more if I got to pick the fights.", "If you want to know what a note's worth, ask Dr. Tan. She used to write them."] }
+  - { id: staff2, name: Sanjeev Tuttle, role: Appeals specialist, lines: ["I'm on hold with a payer. They play the same song as my dentist.", "Luis has a report for everything. He won't bring it up, so ask."] }
+  - { id: staff3, name: Odalys Grier, role: Claims biller, lines: ["Mine go out clean. What comes back is a different department.", "I've got a plant, a heater and forty tabs. Don't touch the heater."] }
+  - { id: staff4, name: Fenella Moss, role: Payment poster, lines: ["I type in what they paid. Then I type in what they didn't. The second one takes longer.", "Zero dollars and zero cents. They send a whole letter to tell you that."] }
+  - { id: staff5, name: Gordon Pell, role: Medical coder, lines: ["We keep our voices down in here. It's easier to read that way.", "I code what's written down. What's written down is a whole other conversation."] }
+  - { id: staff6, name: Benny Salvatierra, role: Cafe barista, lines: ["Surgeons want it fast, billing wants it large. What are you?", "The soup's lentil. It's been lentil since I got here."] }
+  - { id: staff7, name: Walt Simmons, role: Coding manager, lines: ["I bring Karen the denials on Mondays. The ones I get, anyway.", "Denials sorts them before I pick them up, so I only get what's ours."] }
+  - { id: staff8, name: Farida Nolan, role: Patient access clerk, lines: ["Every patient I book is insured. That's a fact on the day I book them.", "Nobody tells us which ones bounced. We'd like to know. We'd be mortified, but we'd like to know."] }
 back:
   alan: You're back. Did you find my money?
   karen: Come in. What have you found out about the coding?
@@ -120,5 +122,5 @@ overheard:
   - "It says he was discharged and resting comfortably. Pick one."
   - "Can you fax them the fax? They say they didn't get the fax."
   - "She was insured when I booked her. I've got the tick."
-  - "How much is it for? Oh. Put it in the box."
+  - "How much is it for? Oh. Bottom row."
   - "Is he whispering at me, or is that his voice?"

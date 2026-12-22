@@ -1,12 +1,9 @@
-# room: reception with a wall of framed knees (donated by Dr. Mendez); the nurse review floor (rows of desks, two screens
-# room: each, a tray for faxes); Carla's glass office with a binder shelf; the IT corner with the fax server in a cage;
-# room: Nina's phone room with a corkboard; a hallway with an appeals drop tray; a project room with a whiteboard
 looks:
   - id: timing_study
-    at: timing_binder
+    at: board
     kind: binder
-    title: Three weeks with a stopwatch
-    source: Binder in Carla's office
+    title: The board beside Carla's desk
+    source: Carla's timing study, clipped to the wall in nurse review
     says: fact
     about: F3
     data:
@@ -16,21 +13,21 @@ looks:
         - { title: Comments from the floor, text: "Please stop calling them simple. They are only simple once you've found the page." }
     note: Carla's timing study puts 64% of review time on 12% of requests, and only 15% on the half that clearly meet criteria.
   - id: phone_wall
-    at: nina_corkboard
+    at: calls
     kind: board
-    title: Corkboard by the phones
-    source: Corkboard in Nina's room
+    title: The chalkboard over the phones
+    source: Chalkboard in provider services
     says: fact
     about: F5
     data:
       lines: ["What do you want from us?  |||| |||| ||||", "You didn't say which page  |||| |||| ||", "Is anyone there  |||| |", "Times an office sends it back, average  2.3", "Snails received  1"]
-    remark: She keeps score in pen.
+    remark: The opening hours are at the top. The score takes up the rest.
     note: Offices send a returned request back 2.3 times on average, mostly because nobody told them which page was missing.
   - id: pend_tray
-    at: fax_tray
+    at: letters
     kind: pile
-    title: Tray marked "back to office"
-    source: Tray on the review floor
+    title: A heap of paper on the table
+    source: Requests going back to offices, in nurse review
     says: clue
     about: F1
     data:
@@ -41,10 +38,10 @@ looks:
     remark: All of these had a nurse's initials on them already.
     note: Requests with missing pages, and one that never needed review, had each been opened and initialed by a nurse.
   - id: appeals_tray
-    at: appeals_tray
+    at: cart
     kind: pile
-    title: Appeals, waiting to be filed
-    source: Drop tray in the hallway
+    title: A trolley of folders
+    source: Appeals waiting to be filed, on the cart in nurse review
     says: clue
     about: T1
     data:
@@ -54,62 +51,65 @@ looks:
         - { head: "Sticky note", lines: ["Do we tell the UM system about these?", "Different handwriting: no, why would we"], stamp: "" }
     note: A denial that was reversed on appeal still shows as denied on a page printed from the UM system today.
   - id: old_binders
-    at: criteria_shelf
+    at: criteria
     kind: notice
-    title: Shelf of criteria binders
-    source: Shelf outside Carla's office
+    title: Two binders, one blue, one red
+    source: Label on the bookshelf in the doctors' review room
     says: clue
     about: T1
     data: { head: "Imaging: USE THE BLUE ONE", text: "The red one is what we used before the summer. It stays on the shelf because people keep asking why an old case was decided the way it was." }
     remark: The red one has more wear on it.
     note: There are two sets of imaging criteria on the shelf, and older cases were decided on the retired one.
   - id: press_release
-    at: paul_side_table
+    at: coffee
     kind: notice
-    title: Printed press release, with a coffee ring
-    source: Side table in Dr. Mendez's office
+    title: A press release under a coffee cup
+    source: Round table in the doctors' review room
     says: counter
     about: M1
     against: { who: paul, id: R2 }
     data: { head: "AI now approves two in five requests", text: "Footnote: among repeat requests for treatments the plan had already approved in the past year." }
     note: The other plan's headline rate counts only repeats of treatments it had already approved.
   - id: queue_board
-    at: huddle_board
+    at: queue
     kind: chart
-    title: Review hours waiting, last Tuesday
-    source: Chart taped up by the nurses' huddle spot
+    title: The big screen, last Tuesday
+    source: Review hours waiting, on the queue screen in nurse review
     says: counter
     about: M1
     against: { who: paul, id: M1 }
-    data: { type: bars, labels: ["8am", "9am", "10am", "11am", "noon", "1pm", "2pm", "3pm", "4pm", "5pm"], values: [610, 578, 551, 533, 519, 514, 510, 506, 503, 501], mark: [4], unit: "hours", foot: "Marked: every easy case on the floor was finished" }
+    data: { type: bars, labels: ["7am", "9am", "11am", "1pm", "3pm", "5pm"], values: [610, 578, 533, 514, 506, 501], mark: [3], unit: "hours", foot: "Marked: every easy case on the floor was finished" }
     remark: They were done with the easy ones by lunch. It barely shows.
-    note: On a day when all the easy cases were finished by noon, most of the waiting hours of work were still there at five.
+    note: On a day when all the easy cases were finished by one o'clock, most of the waiting hours of work were still there at five.
   - id: long_chart
-    at: denise
+    at: staff1
     kind: shadow
-    title: Sit in on one long chart
-    source: Beside Denise Okoro on the review floor
+    title: The empty chair next to Denise
+    source: Beside Denise Okoro in nurse review
     says: color
     data:
       steps:
         - { t: "1:15", do: "Denise opens a cancer case. The attachment is one file, 214 pages, some of them sideways.", say: "The question is whether they tried the first drug and why it stopped. It'll be in here. It's always in here." }
-        - { t: "1:48", do: "She has three notes open. Two say the first drug was stopped for a rash. One says it was finished as planned.", say: "See, now I have to work out which doctor was in the room." }
+        - { t: "1:46", do: "She has three notes open. Two say the first drug was stopped for a rash. One says it was finished as planned.", say: "See, now I have to work out which doctor was in the room." }
         - { t: "2:20", do: "She finds the pharmacy record on page 171 and writes the page number on her hand.", say: "I'll need that for the letter. The system won't let me copy from a scan." }
         - { t: "2:41", do: "She approves it, and types the reason with the page number in it.", say: "She'll get the drug. That's a good one. Most days I'd do four." }
     note: Denise read a 214-page chart for almost an hour and a half to find one page that settled a cancer request, and approved it.
   - id: snail
-    at: snail_fax
+    at: inbox
     kind: notice
-    title: A faxed drawing of a snail
-    source: Wall of Nina's phone room
+    title: A drawing of a snail
+    source: Fax machine in intake and systems
     says: color
     data: { head: "To: Prior Auth. Re: You", text: "Received at 4:58 on a Friday. Pages: one. Quality: excellent, for once." }
+    note: A doctor's office faxed Summit a drawing of a snail. Intake has kept it on the machine.
 staff:
-  - { id: denise, name: Denise Okoro, role: Nurse reviewer, look: long_chart, lines: ["Sit, if you like reading over people's shoulders.", "I was a floor nurse for eleven years. The patients were louder and the paperwork was shorter.", "If it finds me the page, I'll love it. If it tells me what the page means, we'll have words."] }
-  - { id: tomasz, name: Tomasz Wren, role: Intake clerk, lines: ["I straighten the faxes before they go in the scanner. It helps. Nobody asked me to.", "Some of these don't belong here at all. I still have to log them, it's a rule."] }
-  - { id: gloria, name: Gloria Banks, role: Appeals coordinator, lines: ["People think a denial is the end. It's sort of the middle.", "We have our own system. It's older than Ben.", "Ask Ben what his table does when I close one of mine. I'd like to know too."] }
-  - { id: rashid, name: Dr. Rashid Amin, role: Medical director, lines: ["Every no in this building has a doctor's name under it. On Thursdays it's mine.", "I'd read a summary. I'd still open the chart."] }
-  - { id: lena, name: Lena Vos, role: Phone representative, lines: ["Please hold. Not you. Well, also you.", "Nina knows every office manager by first name. I know them by hold time."] }
+  - { id: staff1, name: Denise Okoro, role: Nurse reviewer, look: long_chart, lines: ["Sit, if you like reading over people's shoulders.", "I was a floor nurse for eleven years. The patients were louder and the paperwork was shorter.", "If it finds me the page, I'll love it. If it tells me what the page means, we'll have words."] }
+  - { id: staff2, name: Hortense Adair, role: Nurse reviewer, lines: ["I eat lunch in the roof garden, next to the tomatoes. They don't ask for a status.", "Page ninety. Still his feet. I was promised a knee."] }
+  - { id: staff3, name: Gloria Banks, role: Appeals coordinator, lines: ["People think a denial is the end. It's sort of the middle.", "We have our own system. It's older than Ben.", "Ask Ben what his table does when I close one of mine. I'd like to know too."] }
+  - { id: staff4, name: Kwame Trelawny, role: "Nurse reviewer, second week", lines: ["Carla timed me with a stopwatch on my first day. I think it went well. She didn't say.", "I keep opening ones I can't do anything with yet. Everyone says that's normal."] }
+  - { id: staff5, name: Lena Vos, role: Phone representative, lines: ["Please hold. Not you. Well, also you.", "Nina knows every office manager by first name. I know them by hold time."] }
+  - { id: staff6, name: Tomasz Wren, role: Intake clerk, lines: ["I straighten the faxes before they go in the scanner. It helps. Nobody asked me to.", "Some of these don't belong here at all. I still have to log them, it's a rule."] }
+  - { id: staff7, name: Rashid Amin, role: Medical director, lines: ["Every no in this building has a doctor's name under it. On Thursdays it's mine.", "I'd read a summary. I'd still open the chart."] }
 back:
   paul: You again. Good. Is it better or worse than I told you?
   carla: Come in. I have ten minutes. What do you need?
