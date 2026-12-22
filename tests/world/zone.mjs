@@ -115,7 +115,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   let zs = await waitZ(z => z.floor === 1 && !z.iris);
   check(zs && zs.floor === 1, 'the tower door takes you inside, onto floor 1');
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'going in opens no sheet');
-  await sleep(900);
+  await page.waitForFunction(() => /Marisol/.test(document.querySelector('#speech .sp-bubble')?.textContent || ''), { timeout: 20000 }).catch(() => {});   // the hello comes after a beat of game time, longer on a slow machine
   { const gb = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'); return b ? b.textContent : ''; });
     check(/Marisol/.test(gb), 'the floor master greets you in a bubble'); }
   // furniture never overlaps and stays clear of the lift, stairs, lectern and door
