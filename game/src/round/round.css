@@ -349,7 +349,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 /* ---------- city overlays (pixel look, no round): sheets and the resume note float over the canvas ---------- */
 .rd.rd-float { background: transparent; min-height: 0; display: block; position: static; }
 body.rd-sheet-open #round { z-index: 7; }
-.rd-pill { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 8;
+.rd .rd-pill { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 8;
   width: min(440px, calc(100% - 24px)); display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
 .rd.calm .rd-top { background: var(--bg, #14151f); backdrop-filter: none; }
 .rd-dock[hidden] { display: none; }
