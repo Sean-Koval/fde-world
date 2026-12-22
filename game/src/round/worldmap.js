@@ -184,7 +184,7 @@ function regionInfo(id, here, list) {
     blurb = z ? z.blurb : '';
     what = {
       spire: '<ul class="wm-list"><li><b>The tower</b>: sixty floors, each with a master and their questions; a lift inside goes to any floor you have reached.</li><li><b>The keeper</b>, by the tower door.</li><li>A hill to climb: a stream with a fall, an old arch, an observatory garden and a lookout over the city.</li></ul>',
-      yard: '<ul class="wm-list"><li><b>The Switch House</b>: Wire It Up and Log Detective, with Juno Okafor at the track diagram.</li><li><b>Dex</b>, an integration engineer, out in the yard.</li><li>Nine wagons on two tracks, one per system; a wagon\'s lamp lights once you have met it.</li></ul>',
+      yard: '<ul class="wm-list"><li><b>The Switch House</b>: Map the Fields, Night Run and Log Detective, with Juno Okafor at the track diagram.</li><li><b>Dex</b>, an integration engineer, out in the yard.</li><li>Nine wagons on two tracks, one per system; a wagon\'s lamp lights once you have met it.</li></ul>',
       docks: '<ul class="wm-list"><li><b>The Harbour Master\'s office</b>: Load the Ship and First Crate, with Captain Ines Vale.</li><li><b>Marlo</b>, the dock hand, on the quay.</li><li>The ship at the pier, the crane, and the Harbor Park line crossing on the grass above the quay.</li></ul>',
       works: '<ul class="wm-list"><li><b>The Drafting Hall</b>: Draft and Test and Find the Break, with Teo Halden.</li><li><b>The Test Rig</b> and its wind tunnel.</li><li><b>Wren</b>, the chief draftsperson, and four blueprint tables outside.</li></ul>',
     }[id] + `<p class="sm">${esc(line)}</p>`;

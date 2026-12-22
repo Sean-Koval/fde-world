@@ -7,7 +7,7 @@ import { districtOf, TRAM_NETWORK } from './places.js';
 const landmarks = {
   spire: 'tower keeper lift stairs',
   docks: 'harbor harbour master captain ines vale marlo ship pier first crate',
-  yard: 'switch house dex juno okafor wagons wire it up log detective',
+  yard: 'switch house dex juno okafor wagons map the fields night run log detective',
   works: 'drafting hall test rig wren teo halden wind tunnel find the break',
 };
 export const includesQuery = (item, query) => {

@@ -9,7 +9,7 @@
 //   Drafting Hall: Teo Halden at the lead's desk, the big drafting board (Draft and Test), the incident wall
 //     (Find the Break) and the plan chest (stars per level).
 //   Switch House: Juno Okafor by the track diagram, the switch console (the Yard and your rank), the patch panel
-//     (Wire It Up), the log printer (Log Detective) and the service log cabinet.
+//     (Map the Fields), the night clock (Night Run), the log printer (Log Detective) and the service log cabinet.
 // The walls, floor and colours follow each building's outside: cream boards and teal trim, brick under a saw-tooth
 // skylight, red brick and a signal board. Walk out through the door gap at the bottom to go back outside.
 import Phaser from 'phaser';
@@ -21,7 +21,7 @@ import { makeCanvas, hash2, shade } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { PUZZLES, DOCKS, DRILL_N, loadDocks, docksLine, totalStars as docksStars, maxStars as docksMax, clearedCount } from '../core/docks.js';
 import { LEVELS as WORK_LEVELS, BRIEFS, loadWorks, worksLine, levelOpen as worksOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
-import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, WIRE_N, LOG_N } from '../core/yard.js';
+import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, ROUND_STARS, LOG_N } from '../core/yard.js';
 
 const T = 16;
 export const BIZ_ROOM = { w: 26, h: 16 };            // tiles: 416 x 256 px, about a desktop screen at the city zoom
@@ -180,9 +180,9 @@ function harbourLines() {
   return [
     'Welcome aboard. Every ship out of this harbour carries the first slice of somebody\'s job, and nothing more.',
     'The manifest board has every job waiting. Load the crates that belong in the first sailing and leave the rest on the dock.',
-    'A crate that needs another one goes in after it. Load it first and the whole plan sinks, however urgent it looks.',
-    'The decoys are the clever part: nice-to-haves, gold plating, the thing somebody senior mentioned in passing. Leave them.',
-    'When the hold shrinks at the gangway, the customer has moved the deadline. Re-plan the load. Don\'t cram.',
+    'Three piles: sails now, waits for somebody\'s yes, or not this time. Then the order. A crate loaded before the one it needs just sits there.',
+    'Don\'t sail on what worked last time. The customer\'s news is different every voyage, and it moves crates.',
+    'The ship leaves on a fixed day. Look for the longest chain of waits: that is your voyage, and everything else fits around it.',
     `${sailed}The chart table runs First Crate: two crates from one job, which goes first. Quick practice between sailings.`,
   ];
 }
@@ -413,7 +413,8 @@ function switchLines() {
   const r = rankOf();
   return [
     'Switch House. Every system in the Yard is wired through this room, and every one of them has a quirk.',
-    `The patch panel is Wire It Up: ${WIRE_N} systems, ${WIRE_N} jobs and only two questions for the customer. Spend them where the quirk hides.`,
+    'The patch panel is Map the Fields: two systems that both hold the same records, and names that lie. Look at the values before you join anything.',
+    'The night clock is Night Run. Set how a job behaves when things go wrong, then go home. You find out in the morning.',
     'The printer is Log Detective. Find the line where the job first broke, not the loudest error after it.',
     'Rate limits, pagination, time zones, webhooks that arrive twice. Ask before you wire anything the obvious way.',
     'The cabinet keeps your service log: every system you have met, and how well you know it.',
@@ -498,7 +499,7 @@ const SWITCH = {
       g.fillStyle(cols[(h >> 3) % cols.length], 1).fillRect(b.x + 11 + c * 11, b.y + 17 + r * 8, 4, 3);
     }
   },
-  hint: touch => `The Switch House. ${touch ? 'Tap' : 'Walk up to'} the patch panel for Wire It Up, the printer for Log Detective, or the console for your rank. Walk out the door at the bottom to go back.`,
+  hint: touch => `The Switch House. ${touch ? 'Tap' : 'Walk up to'} the patch panel for Map the Fields, the clock for Night Run, the printer for Log Detective, or the console for your rank. Walk out the door at the bottom to go back.`,
   spots: z => [
     { kind: 'operator', door: { x: SH.juno.x, y: SH.juno.y + 4 }, top: SH.juno.y - 34 },   // talk from in front of her, not on top of her
     { kind: 'console', door: z.bizConsole.door, top: z.bizConsole.top },
@@ -509,15 +510,15 @@ const SWITCH = {
   info(z, spot) {
     const tap = world.touch;
     if (spot.kind === 'operator') return { title: SH_NAME, status: 'Keeps every circuit in the Yard switched right.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name} · ${yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
-    if (spot.kind === 'patch') { const w = YARD.wire; return { title: 'Patch panel', status: w.tries ? `Wire It Up · best ${w.best} of ${WIRE_N}` : 'Wire It Up: connect four systems.', cls: 'ok', key: tap ? 'TAP TO WIRE' : 'E TO WIRE' }; }
-    if (spot.kind === 'printer') { const l = YARD.logs; return { title: 'Log printer', status: l.tries ? `Log Detective · best ${l.best} of ${LOG_N}` : 'Log Detective: where did the job first break?', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
+    if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name}. ${yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
+    if (spot.kind === 'patch') { const w = YARD.maps; return { title: 'Patch panel', status: w.tries ? `Map the Fields, best ${w.stars} of ${ROUND_STARS} stars` : 'Map the Fields: join two systems that disagree.', cls: 'ok', key: tap ? 'TAP TO WIRE' : 'E TO WIRE' }; }
+    if (spot.kind === 'printer') { const l = YARD.logs; return { title: 'Log printer', status: l.tries ? `Log Detective, best ${l.best} of ${LOG_N}` : 'Log Detective: where did the job first break?', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     return { title: 'Service log', status: `${metCount()} of ${SYSTEMS.length} systems met.`, cls: 'done', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' };
   },
   interact(z, spot) {
     if (spot.kind === 'operator') { z.talk(z.bizHost, switchLines(), 'yard-operator', SH_NAME); return; }
     if (spot.kind === 'console') { sfx('click'); stop(z); bus.emit('hud:yard', {}); return; }
-    if (spot.kind === 'patch') { sfx('click'); stop(z); bus.emit('hud:yard', { game: 'wire' }); return; }
+    if (spot.kind === 'patch') { sfx('click'); stop(z); bus.emit('hud:yard', { game: 'map' }); return; }
     if (spot.kind === 'printer') { sfx('paper'); stop(z); bus.emit('hud:yard', { game: 'logs' }); return; }
     sfx('paper'); stop(z); bus.emit('hud:career', { tab: 'systems' });
   },

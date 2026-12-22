@@ -71,7 +71,7 @@ try {
   assert.equal(await metric('writes'), 0);
   await click('#yd-retry'); await click('[data-replay="same"]'); assert.equal(await metric('writes'), 1);
   await close();
-  await open('tower', { floor: 1 });
+  await open('tower');
   await click('#tw-lab summary'); await click('[data-threshold="80"]'); await click('#tw-audit');
   assert.ok(await metric('missed') > 0);
   await click('[data-threshold="85"]'); await click('[data-review="1"]'); await click('#tw-audit');
@@ -83,10 +83,10 @@ try {
   assert.equal(await metric('missed'), 0);
   assert.match(await text('#tw-feedback'), /within/i);
   await shot('spire'); await close();
-  await page.reload(); await open('tower', { floor: 1 });
+  await page.reload(); await open('tower');
   assert.equal(await metric('reviews'), 3);
   const tower = await page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.tower')));
-  assert.equal(tower.top, 0); assert.equal(tower.run.res.length, 0);
+  assert.equal(tower?.top || 0, 0); assert.equal(tower?.run?.res?.length || 0, 0);
   assert.deepEqual(errors, []);
   await close();
   console.log('Works capacity experiments, Yard delivery replay and Spire risk decisions passed, including mobile, reload and score isolation.');

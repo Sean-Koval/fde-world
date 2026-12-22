@@ -1,4 +1,4 @@
-// The Spire's sheet: a floor master's questions (same look as a Career drill) and the result, the lift, and
+// The Spire's sheet: a floor master's questions, a landing's live case (tower-case.js), the result, the lift, and
 // the plain floor list. Opened inside the tower (bus 'hud:tower' with { floor } from a master, { lift } from the lift)
 // and with no arguments for the plain list. Logic lives in core/tower.js.
 import './career.css';
@@ -8,10 +8,13 @@ import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, kindLabel, rulesOf, wingOf, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars, pieceOf, sortDeck, markSorted } from '../core/tower.js';
-import { $, $$, sfx, fx, icon, People, portraitURL } from './dom.js';
-const starIcons = n => [1, 2, 3].map(k => icon(k <= starsOf(n) ? 'star' : 'star_off')).join('');
+  answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starsOf, totalStars, pieceOf, sortDeck, markSorted } from '../core/tower.js';
+import { $, $$, sfx, fx, icon, glyph } from './dom.js';
+import './side.css';
+import { refocus } from './side.js';
+import { caseHTML, bindCase, recapHTML, lampsHTML, sayHTML, sealFor, defending, dropWhy } from './tower-case.js';
 
+const starIcons = n => [1, 2, 3].map(k => icon(k <= starsOf(n) ? 'star' : 'star_off')).join('');
 const TITLE = 'The Spire';
 // How the sheet was opened: { floor: n } by floor n's master, { lift: n } at the lift on floor n, {} for the list.
 let mode = {};
@@ -23,28 +26,24 @@ export function openTower(C, p) {
   if (mode.lift) { C.openSheet('tower', 'Lift', liftHTML(mode.lift), pane => bindLift(C, pane)); return; }
   if (mode.floor) { openFloor(C, mode.floor); return; }
   const run = currentRun();
-  if (run && run.done) { C.openSheet('tower', TITLE, resultHTML(finishRun(), run), pane => bindResult(C, pane)); return; }
-  if (run) { C.openSheet('tower', TITLE, runHTML(run), pane => bindRun(C, pane)); return; }
+  if (run) { showRun(C, run, TITLE); return; }
   C.openSheet('tower', TITLE, listHTML(), pane => bindList(C, pane));
+}
+// The floor being played: a landing's case, a question, or the result.
+function showRun(C, run, title) {
+  if (run.cs && (!run.done || defending())) { C.openSheet('tower', title, caseHTML(run, notesHTML(run.n)), pane => bindCase(pane, currentRun(), () => openTower(C), r => { celebrate(C, r); openTower(C); }, () => leaveFloor(C, $('#twLeave', pane)))); return; }
+  if (run.done) { C.openSheet('tower', title, resultHTML(finishRun(), run), pane => bindResult(C, pane)); return; }
+  C.openSheet('tower', title, runHTML(run), pane => bindRun(C, pane));
 }
 
 // A floor master's challenge: resume this floor's run, show its result, or start a fresh one.
 function openFloor(C, n) {
   let run = currentRun();
-  if (run && run.n !== n) { leaveRun(); run = null; }
+  if (run && run.n !== n) { leaveRun(); dropWhy(); run = null; }
   if (!run) { if (!startFloor(n)) { C.closeSheet(); return; } run = currentRun(); }
-  const title = `Floor ${n} · ${floorOf(n).name}`;
-  if (run.done) { C.openSheet('tower', title, resultHTML(finishRun(), run), pane => bindResult(C, pane)); return; }
-  C.openSheet('tower', title, runHTML(run), pane => bindRun(C, pane));
+  showRun(C, run, `Floor ${n} · ${floorOf(n).name}`);
 }
 
-// The master's face and a line: their intro, a reaction to the last answer, or their verdict.
-function masterHTML(n, line, mood) {
-  const m = masterOf(n); if (!m) return '';
-  let spec = null; try { spec = People.mod ? People.mod.lookFor(m.id, m.title, { seed: m.seed }) : null; } catch (e) { spec = null; }
-  return `<div class="tw-master"><img class="por" src="${portraitURL(spec, mood, m.name, m.id)}" alt="${esc(m.name)}">
-    <div><div class="tw-mn">${esc(m.name)} <span class="mute sm">${esc(m.title)}</span></div><div class="tw-say">${esc(line)}</div></div></div>`;
-}
 function masterLine(run) {
   const m = masterOf(run.n); if (!m) return null;
   const i = run.i, done = run.res[i];
@@ -53,7 +52,7 @@ function masterLine(run) {
   return [list[(run.seed + i) % list.length], done.ok ? 'happy' : 'worried'];
 }
 
-// Notes the player has found on this floor, folded under the master; and on a landing, how far the boss's doubt has fallen.
+// Notes the player has found on this floor, folded under the master.
 function notesHTML(n) {
   const life = lifeOf(n); if (!life) return '';
   const got = notesFound(n);
@@ -62,26 +61,20 @@ function notesHTML(n) {
   const more = left ? `<p class="mute sm">${left === 2 ? 'Two notes are' : 'One note is'} still somewhere on this floor.</p>` : '';
   return `<details class="tw-notes"${got.length ? ' open' : ''}><summary>Your notes (${got.length} of ${life.notes.length})</summary>${body}${more}</details>`;
 }
-function doubtHTML(run) {
-  if (!run.floor.boss) return '';
-  const m = masterOf(run.n); if (!m) return '';
-  const right = run.res.filter(x => x && x.ok).length, left = Math.max(0, Math.round(100 * (1 - right / rulesOf(run.n).clear)));
-  const word = left > 66 ? 'not convinced' : left > 33 ? 'wavering' : left > 0 ? 'nearly there' : 'convinced';
-  return `<div class="tw-doubt"><span class="sm">${esc(m.name)}: ${word}</span><i><b style="width:${left}%"></b></i></div>`;
-}
 
 function liftHTML(here) {
   const rows = [...FLOORS].reverse().map(f => {
     const open = canClimb(f.n), isHere = f.n === here, cleared = f.n <= TOWER.top;
     const btn = isHere ? '<span class="tw-st sm">You are here</span>' : open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-ride="${f.n}">Go</button>` : '<span class="tw-st sm">Not reached</span>';
     return `<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}${isHere ? ' here' : ''}">
-      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starIcons(f.n)}</span></b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
+      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starIcons(f.n)}</span>${sealFor(f.n)}</b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
   }).join('');
   return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}.</p>
-    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting every question right in one try.</p>
-    <div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
+    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting everything right in one try. Landings also give a Defended seal, for saying why.</p>
+    ${towerLab}<div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
 }
 function bindLift(C, pane) {
+  bindThreshold(pane);
   $$('[data-ride]', pane).forEach(b => b.onclick = () => {
     const n = +b.dataset.ride; sfx('door'); C.closeSheet();
     bus.emit('zone:goto', { id: 'spire', floor: n, from: n ? 'lift' : 'inside' });
@@ -142,7 +135,7 @@ function listHTML() {
       <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)}</b><span class="mute sm">${esc(floorLabel(f))}</span></span>
       <span class="tw-st sm">${esc(st)}</span>${open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-floor="${f.n}">${cleared ? 'Again' : 'Climb'}</button>` : ''}</div>`;
   }).join('');
-  return `<p class="sm">${esc(towerLine())} Floors 1 to 12: get ${CLEAR_AT} of 4 right. Floors 13 to 36: 4 of 5. Floors 37 and up: 5 of 6, and the summit asks 7 of 8. Every fourth floor is a landing with a mixed boss.</p>
+  return `<p class="sm">${esc(towerLine())} Floors 1 to 12: get ${CLEAR_AT} of 4 right. Floors 13 to 36: 4 of 5. Floors 37 and up: 5 of 6, and the summit asks 7 of 8. Every fourth floor is a landing: a live system that changes, with the same number of marks to win.</p>
     ${towerLab}${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: the questions change each time.</p>' : ''}
     <div class="tw-list">${rows}</div>`;
 }
@@ -157,22 +150,24 @@ function tableHTML(q) {
 }
 
 function runHTML(run) {
-  const i = run.i, q = run.questions[i], done = run.res[i];
-  const kind = kindLabel(run.kinds[i]);
+  const i = run.i, q = run.questions[i], done = run.res[i], total = run.questions.length;
   let input;
-  if (q.kind === 'mc') input = `<div class="opts2 cr-opts">${q.options.map((o, k) => `<button data-opt="${k}" class="${done ? (k === q.answer ? 'right' : k === done.given ? 'pick' : '') : ''}"${done ? ' disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
-  else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span class="mute">${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
-  const ml = mode.floor ? masterLine(run) : null;
-  return `${ml ? masterHTML(run.n, ml[0], ml[1]) + doubtHTML(run) + notesHTML(run.n) : ''}<div class="cr-prog">${run.questions.map((_, k) => `<i class="${k < i ? (run.res[k] && run.res[k].ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
-    ${towerLab}<div class="cr-card"><div class="cr-tag">${esc(run.title)} · question ${i + 1} of ${run.questions.length}${run.floor.boss || run.floor.mix ? ` · ${esc(kind)}` : ''}</div>
-      ${i === 0 && !done && !ml ? `<p class="mute sm" style="margin:4px 0">${esc(run.intro)}</p>` : ''}
+  if (q.kind === 'mc') input = `<div class="sd-opts tw-opts">${q.options.map((o, k) => { const cls = done ? (k === q.answer ? 'right' : k === done.given ? 'wrong' : 'dim') : ''; return `<button data-opt="${k}" class="${cls}"${done ? ' disabled' : ''}><kbd>${cls === 'right' ? glyph('check') : cls === 'wrong' ? glyph('close') : k + 1}</kbd><span>${esc(o)}</span></button>`; }).join('')}</div>`;
+  else input = `<div class="row cr-num"><label class="sr" for="crAns">Your answer</label><input id="crAns" inputmode="decimal" autocomplete="off" placeholder="Your answer${q.unit ? ' (' + esc(q.unit) + ')' : ''}" value="${esc(done ? (done.given ?? '') : '')}"${done ? ' disabled' : ''}>${q.unit ? `<span>${esc(q.unit)}</span>` : ''}${done ? '' : '<button class="btn sm" id="crCheck">Check</button>'}</div>`;
+  const [line, mood] = masterLine(run) || ['', 'talk'];
+  // The answer they gave is right in the other version of this question: say which case it belongs to.
+  const elsewhere = done && !done.ok && q.twin && q.twin.option === done.given ? `<p class="tw-twin"><b>Your answer fits a different case.</b> ${esc(q.twin.prompt)}</p>` : '';
+  return `<div class="tc-top">${sayHTML(run, line, mood)}${lampsHTML({ n: run.n, res: run.res, total }, 'right opens the stairs')}</div>${notesHTML(run.n)}
+    <div class="tw-paper"><div class="tw-kicker"><span>Question ${i + 1} of ${total}</span><span>${esc(kindLabel(run.kinds[i]))}</span></div>
+      ${run.back && run.back[i] && !done ? '<p class="tw-back">You missed one like this before. A fact in it has changed.</p>' : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
-      ${done ? `<div class="reveal cr-rev ${done.ok ? 'ok' : 'no'}"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}</div>` : ''}</div>
-    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < run.questions.length ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">${mode.floor ? 'Stop for now' : 'Leave this floor'}</button></div>`;
+      ${done ? `<div class="cr-rev sd-because ${done.ok ? 'ok' : 'no'}" role="status"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}${elsewhere}</div>` : ''}</div>
+    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < total ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">${mode.floor ? 'Stop for now' : 'Leave this floor'}</button></div>`;
 }
 function bindRun(C, pane) {
-  bindThreshold(pane);
-  const submit = (raw) => { const g = answerRun(raw); if (!g) return; sfx(g.ok ? 'success' : 'fail'); openTower(C); };
+  pane.classList.add('sd-pane', 'tw-pane');
+  const submit = (raw) => { const g = answerRun(raw); if (!g) return; sfx(g.ok ? 'success' : 'fail'); openTower(C); refocus('#crNext'); };
+  pane.onkeydown = e => { if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const b = $(`[data-opt="${+e.key - 1}"]`, pane); if (b && !b.disabled) { e.preventDefault(); b.click(); } };
   $$('[data-opt]', pane).forEach(b => b.onclick = () => submit(+b.dataset.opt));
   const inp = $('#crAns', pane), chk = $('#crCheck', pane);
   if (inp && !inp.disabled) {
@@ -184,13 +179,16 @@ function bindRun(C, pane) {
   if (nx) nx.onclick = () => {
     const r = nextQuestion(); if (!r) return;
     sfx('paper');
-    if (r.more) { openTower(C); return; }
-    celebrate(C, r);
-    if (mode.floor) { openTower(C); return; }
-    C.openSheet('tower', TITLE, resultHTML(r, currentRun()), p => bindResult(C, p));
+    if (!r.more) celebrate(C, r);
+    openTower(C); pane.scrollTop = 0; refocus(['[data-opt="0"]', '#crAns']);
   };
-  const lv = $('#twLeave', pane);
-  if (lv) { let armed = false; lv.onclick = () => { const r = TOWER.run; if (!armed && r && r.res.length) { armed = true; lv.textContent = 'Tap again: this try won\'t count'; return; } leaveRun(); if (mode.floor) C.closeSheet(); else openTower(C); }; }
+  const lv = $('#twLeave', pane); if (lv) lv.onclick = () => leaveFloor(C, lv);
+}
+// Leaving a floor with something answered loses the try, so it asks once.
+function leaveFloor(C, btn) {
+  const r = TOWER.run, begun = r && (r.res.length || (r.steps || []).some(s => s && s.open.length));
+  if (begun && btn && !btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = 'Tap again: this try won\'t count'; return; }
+  leaveRun(); dropWhy(); if (mode.floor) C.closeSheet(); else openTower(C);
 }
 
 function celebrate(C, r) {
@@ -207,31 +205,31 @@ function starHint(n) {
   const need = [];
   if (n > TOWER.top) need.push(`clear the floor`);
   if (notesFound(n).length < 2) need.push('find both notes on this floor');
-  if ((TOWER.best[n] | 0) < rulesOf(n).count) need.push('get every question right in one try');
+  if ((TOWER.best[n] | 0) < rulesOf(n).count) need.push(floorOf(n).boss ? 'earn every mark in one try' : 'get every question right in one try');
   return need.length ? `For more stars: ${need.join(', ')}.` : 'All three stars on this floor.';
 }
 
 function resultHTML(r, run) {
   if (!r || !run) return listHTML();
+  const boss = !!run.cs, m = masterOf(r.n), what = boss ? 'marks' : 'right';
   const head = r.cleared ? (r.firstClear ? `Floor ${r.n} cleared` : `Floor ${r.n} cleared again`) : `Floor ${r.n}: not this time`;
   const line = r.cleared
-    ? (r.n >= TOP ? 'That was the top floor.' : r.firstClear ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. The questions change each climb.')
-    : `You need ${rulesOf(r.n).clear} of ${rulesOf(r.n).count}. Read the explanations, then try again: the questions change.`;
-  const counts = run.floor.boss ? 'Boss floors mix skills, so they don\'t move your skill map.' : run.drill ? `This counts toward ${esc(kindLabel(run.floor.kind))} on your skill map.` : 'Floors above 12 are harder practice, so they don\'t move your skill map.';
-  const m = mode.floor ? masterOf(r.n) : null;
-  const say = m ? masterHTML(r.n, r.cleared ? m.cleared : m.failed, r.cleared ? 'happy' : 'worried') : '';
-  const buttons = m
+    ? (r.n >= TOP ? 'That was the top floor.' : r.firstClear ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. It changes each climb.')
+    : boss ? `You need ${rulesOf(r.n).clear} of ${r.total}. Next time it is a new system with new trouble.` : `You need ${rulesOf(r.n).clear} of ${r.total}. The ones you missed come back changed.`;
+  const counts = boss ? 'A landing counts toward reading eval statistics on your skill map.' : run.drill ? `This counts toward ${esc(kindLabel(run.floor.kind))} on your skill map.` : 'Question floors above 12 are harder practice, so they don\'t move your skill map.';
+  const buttons = mode.floor
     ? `${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try again</button>` : ''}<button class="btn sm${r.cleared ? '' : ' ghost'}" data-back="1">Back to the floor</button>${r.cleared ? `<button class="btn ghost sm" data-go="${r.n}">Practice again</button>` : ''}`
     : `${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
       ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button>`;
-  const stars = m ? `<div class="tw-starline"><span class="tw-stars">${starIcons(r.n)}</span> <span class="mute sm">${starHint(r.n)}</span></div>` : '';
-  return `${say}${m ? doubtHTML(run) : ''}<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>${stars}
-      <div class="mute sm">${r.ok} of ${r.total} right. ${esc(line)} ${counts}</div></div>
-    ${run.questions.map((q, k) => `<div class="note2"><div class="q2">${run.res[k] && run.res[k].ok ? icon('good', { label: 'Right' }) : icon('bad', { label: 'Wrong' })} Question ${k + 1}</div>${esc(q.explain)}</div>`).join('')}
-    <div class="row" style="margin-top:10px">${buttons}</div>`;
+  return `<div class="tc-top">${sayHTML(run, r.cleared ? m.cleared : m.failed, r.cleared ? 'happy' : 'worried')}${lampsHTML({ ...run, total: r.total }, boss ? 'marks win the landing' : 'right opens the stairs')}</div>
+    <div class="sd-score${r.cleared ? ' ok' : ''}"><div class="sd-sh"><b class="cr-title">${esc(head)}</b><span class="tw-stars" aria-label="${starsOf(r.n)} of 3 stars">${starIcons(r.n)}</span>${sealFor(r.n)}</div>
+      <p class="sm">${r.ok} of ${r.total} ${what}. ${esc(line)} ${counts}</p><p class="mute sm">${starHint(r.n)}</p></div>
+    ${boss ? recapHTML(run) : run.questions.map((q, k) => { const ok = run.res[k] && run.res[k].ok; return `<div class="tc-recap ${ok ? 'ok' : 'no'}"><b>${ok ? glyph('check') : glyph('close')} ${esc(q.kind === 'mc' ? q.options[q.answer] : `${q.answer}${q.unit === '%' ? '%' : q.unit ? ` ${q.unit}` : ''}`)}</b><p>${esc(q.explain)}</p></div>`; }).join('')}
+    <div class="row" style="margin-top:12px">${buttons}</div>`;
 }
 function bindResult(C, pane) {
-  $$('[data-go]', pane).forEach(b => b.onclick = () => { leaveRun(); if (startFloor(+b.dataset.go)) { sfx('door'); openTower(C); } });
+  pane.classList.add('sd-pane', 'tw-pane');
+  $$('[data-go]', pane).forEach(b => b.onclick = () => { leaveRun(); dropWhy(); if (startFloor(+b.dataset.go)) { sfx('door'); openTower(C); } });
   const ls = $('[data-list]', pane); if (ls) ls.onclick = () => { leaveRun(); openTower(C); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { leaveRun(); C.closeSheet(); };
 }

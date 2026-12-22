@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { LESSONS } from '../../game/src/core/lessons.js';
 import { DRILL_KINDS, makeDrill } from '../../game/src/core/drills.js';
+import { TURN_KINDS, bankQuestions } from '../../game/src/core/tower-turns.js';
+import { highQuestions, HIGH_KINDS } from '../../game/src/core/tower-high.js';
+import { makeCase } from '../../game/src/core/tower-cases.js';
 import { seededOrder, freshOrder, isOrder } from '../../game/src/core/shuffle.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -71,6 +74,15 @@ for (const kd of DRILL_KINDS) {
   tot.push(audit(`drill ${kd.id}`, items));
   for (const [qid, s] of Object.entries(slot)) ok(s.size > 1, `drill ${kd.id}/${qid}: the right option is not always in the same slot`);
 }
+
+/* the Spire: both versions of every written question, the harder number questions, and what you tell the sponsor */
+for (const k of [...new Set([...TURN_KINDS, ...Object.keys(HIGH_KINDS)])]) {
+  const items = [], slot = new Set();
+  for (let seed = 1; seed <= SEEDS; seed++) for (const q of TURN_KINDS.includes(k) ? bankQuestions(k, seed * 7919, 5) : highQuestions(k, seed * 7919, 5)) if (q.kind === 'mc') { items.push({ label: `${q.id}@${seed}`, options: q.options, correct: q.answer }); slot.add(q.answer); }
+  if (!items.length) continue;
+  tot.push(audit(`spire ${k}`, items)); ok(slot.size > 1, `spire ${k}: the right option moves around`);
+}
+tot.push(audit('spire report', Array.from({ length: 300 }, (_, i) => makeCase(16, (i + 1) * 7919, 5).tell).map((t, i) => ({ label: `report@${i}`, options: t.options, correct: t.answer }))));
 const all = tot.reduce((a, b) => ({ longest: a.longest + b.longest, total: a.total + b.total }));
 console.log(`  overall: right is uniquely longest in ${Math.round(100 * all.longest / all.total)}% of ${all.total} items`);
 console.log(`mcq-bias: ok (${n} checks)`);

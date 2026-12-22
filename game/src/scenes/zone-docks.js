@@ -12,7 +12,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
-import { PUZZLES, LEVELS, levelPuzzles, nextPuzzle, holdOf, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
+import { PUZZLES, LEVELS, levelPuzzles, nextPuzzle, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 import { docksRails, docksLinePath, docksCut } from '../world/docksline.js';
 import { drawStreetArt, PassingTram } from '../world/tram.js';
@@ -33,11 +33,11 @@ const HAND_NAME = 'Marlo, dock hand';
 const HAND_LINES = [
   'I\'m Marlo. I load ships for a living, and the trick is the same as yours: what goes in, and in what order.',
   'Every job in the Harbour Master\'s office is a pile of crates. Only some of them belong in the first sailing.',
-  'Watch for crates nobody asked for, crates that need the customer to decide something, and speed-ups before you\'ve measured anything.',
-  'Load what a crate needs before the crate. You can\'t label data you can\'t read, and you can\'t measure a thing you haven\'t built.',
+  'Read what the customer told you before you touch a crate. The same job comes back with different news, and the crate you left ashore last week may be the one they need today.',
+  'Your crew, their people and the long waits all run side by side. Start the slow thing early and it costs you nothing. Start it late and the whole harbour watches you wait.',
   'Agree how you\'ll know it worked before you build it. That crate is small, and it goes in first more often than not.',
-  'Plans change at the gangway. When the hold shrinks, cut the nice-to-haves, never the crate the job stands on.',
-  'Ask me one good question on the big jobs. Some dependencies aren\'t written on any crate.',
+  'News comes at sea on the bigger jobs. Move only what the news moves. Tearing up a good plan costs as much as keeping a bad one.',
+  'On the big jobs, ask the customer before you sail. What nobody mentioned is usually what sinks you.',
 ];
 
 
@@ -228,7 +228,7 @@ function drawSmallProps(z) {
 function drawBoards(z) {
   loadDocks();
   const p = z.props.find(q => q.name === 'jobboard'), b = z.props.find(q => q.name === 'berthsign'), next = nextPuzzle() || PUZZLES[PUZZLES.length - 1], lv = LEVELS[next.level - 1], cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trim() + '.' : s);
-  const k1 = art.jobBoardTex(z, `${next.id}_${starsFor(next.id)}`, { title: cut(next.company.toUpperCase(), 17), lines: [`${lv.name.toUpperCase()} JOB`, `HOLD ${holdOf(next, false)} DAYS`], stars: starsFor(next.id) });
+  const k1 = art.jobBoardTex(z, `${next.id}_${starsFor(next.id)}`, { title: cut(next.company.toUpperCase(), 17), lines: [`${lv.name.toUpperCase()} JOB`, `${next.crates.length} CRATES`], stars: starsFor(next.id) });
   const k2 = art.berthSignTex(z, next.id, cut(next.company.split(' ')[0].toUpperCase(), 11), ['#d9a03a', '#4f9a62', '#4a78b8', '#c94f45'][(next.level - 1) % 4]);
   if (!z.board) {
     z.board = { img: put(z, k1, p.x, p.y), door: { x: p.x, y: p.y + 1 }, top: p.y - 43 }; z.berth = { img: put(z, k2, b.x, b.y) };
@@ -365,8 +365,8 @@ export const DOCKS_LAYOUT = {
     const tap = world.touch;
     if (spot.kind === 'resident') return z.peds.info(spot);
     if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
-    if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job and fill the hold.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
-    if (spot.kind === 'board') { const n = z.board.next; return { title: `Next job: ${n.company}`, status: `${n.job}. ${LEVELS[n.level - 1].name} level, a hold of ${holdOf(n, false)} days.`, cls: 'ok', key: tap ? 'TAP FOR THE JOBS' : 'E FOR THE JOBS' }; }
+    if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job, sort its crates, and sail on the day.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
+    if (spot.kind === 'board') { const n = z.board.next; return { title: `Next job: ${n.company}`, status: `${n.job}. ${LEVELS[n.level - 1].name} level. Read what they told you before you load.`, cls: 'ok', key: tap ? 'TAP FOR THE JOBS' : 'E FOR THE JOBS' }; }
     if (spot.kind === 'mast') { const ps = LEVELS.map(l => { const q = levelPuzzles(l.n); return `${l.name} ${q.filter(p => starsFor(p.id) >= 2).length}/${q.length}`; }); return { title: 'Signal mast', status: `A flag for each level, filled as you clear its jobs. ${ps.join(', ')}.`, cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     if (spot.kind === 'hand') return { title: HAND_NAME, status: 'Has loaded more ships than anyone.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path, or ride the tram from any city stop.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };

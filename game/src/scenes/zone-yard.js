@@ -26,7 +26,7 @@ const SHORT = { paperline: 'PAPER', ticketdesk: 'TICKET', relaydesk: 'RELAY', qu
 const COLORS = ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a', '#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c'];
 const DEX_LINES = [
   'I\'m Dex. I wire customers\' systems together for a living, and every one of them has a quirk.',
-  'In the Switch House: Wire It Up, where you connect four systems, and Log Detective, where you find the line that broke.',
+  'In the Switch House: Map the Fields, where two systems disagree about the same records, Night Run, where a job works while you sleep, and Log Detective, where you find the line that broke.',
   'Each wagon on the tracks is a system. Once you\'ve met one, its lamp comes on. The signal mast at the end of the top platform lights a lamp per rank.',
   'First questions on any system: how do I get in, who signs off, and how fresh is the data? Security reviews take weeks, so ask on day one.',
   'Read the error before you guess. 429 means slow down, 403 means ask someone for access, and zero characters out of a PDF means it\'s a scan.',

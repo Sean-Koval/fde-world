@@ -34,6 +34,7 @@ const steps = [
   ['the save file carries side games, lessons and outfit', 'node tests/round/sidesave.test.mjs'],
   ['town mood and townspeople lines', 'node tests/round/town.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
+  ['the Spire: live cases, changed questions and who clears', 'node tests/round/tower-cases.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
   ['badge rewards: ladder, wardrobe and unlocks', 'node tests/round/cosmetics.test.mjs'],
   ['the Decomposition Docks: jobs, crates, order and changes', 'node tests/round/docks.test.mjs'],

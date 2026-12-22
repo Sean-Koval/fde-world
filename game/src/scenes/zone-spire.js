@@ -291,9 +291,9 @@ export const SPIRE_FLOOR_LAYOUT = {
     const n = z.floor, tap = world.touch, m = masterOf(n), f = floorOf(n);
     if (spot.kind === 'master') {
       const run = currentRun(), best = TOWER.best[n];
-      const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
+      const status = run && run.n === n && !run.done ? (f.boss ? 'The case is waiting where you left it.' : 'Your questions are waiting.')
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of ${rulesOf(n).count}` : ''}. Ask again for practice.`
-          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} right to open the stairs.`;
+          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} ${f.boss ? 'marks' : 'right'} to open the stairs.`;
       return { title: `${m.name}, ${m.title}`, status: `${starText(n)}. ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     }
     if (spot.kind === 'piece') {

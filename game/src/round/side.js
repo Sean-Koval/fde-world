@@ -3,7 +3,7 @@
 import './side.css';
 import { esc } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
-import { $, $$, sfx, portraitURL, People } from './dom.js';
+import { $, $$, sfx, portraitURL, People, glyph } from './dom.js';
 
 export const starRow = (n, max = 3) => `<span class="sd-stars" role="img" aria-label="${n} of ${max} stars">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
 export const seal = (on = true) => (on ? '<span class="sd-seal" title="You sailed through it and could say why">Defended</span>' : '');
@@ -39,7 +39,7 @@ export function runFeed(pane, events, { ms = 620, onStep, onDone } = {}) {
 export function defendHTML(st, who = '') {
   const q = st.qs[st.i], pick = st.picks[st.i], done = pick != null;
   return `<div class="sd-defend"><div class="sd-cap">${esc(who || 'They ask you why')} · ${st.i + 1} of ${st.qs.length}</div><p class="sd-q">${esc(q.q)}</p>
-    <div class="sd-opts">${q.options.map((o, k) => `<button data-why="${k}" class="${done ? (k === q.answer ? 'right' : k === pick ? 'wrong' : 'dim') : ''}"${done ? ' disabled' : ''}><kbd>${k + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
+    <div class="sd-opts">${q.options.map((o, k) => `<button data-why="${k}" class="${done ? (k === q.answer ? 'right' : k === pick ? 'wrong' : 'dim') : ''}"${done ? ' disabled' : ''}><kbd>${done && k === q.answer ? glyph('check') : done && k === pick ? glyph('close') : k + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
     ${done ? `<div class="sd-because ${pick === q.answer ? 'ok' : 'no'}" role="status"><b>${pick === q.answer ? 'That holds up.' : 'They aren\'t convinced.'}</b> ${esc(q.why)}</div><div class="row"><button class="btn" data-whynext>${st.i + 1 < st.qs.length ? 'Next question' : 'See the result'}</button></div>` : ''}</div>`;
 }
 // redraw() draws the sheet again; done() runs after the last one.
