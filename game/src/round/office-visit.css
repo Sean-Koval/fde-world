@@ -1,0 +1,59 @@
+/* Keep the round mounted underneath so drafts, scroll position and pending
+   card choices survive a walk. Only the header, tray and dialogs catch taps. */
+.rd-top .ib#officeExplore { color: #ffdb86; border-color: #efb449; order: 4; background: #443428; font-size: 12px; padding: 0 10px; }
+body.in-round.rd-explore { --visit-top: 56px; --visit-bottom: calc(112px + env(safe-area-inset-bottom)); }
+body.in-round.rd-explore:not(.look-calm) #game, .visit-markers {
+  position: fixed; inset: var(--visit-top) 0 var(--visit-bottom); height: auto; border: 0; overflow: hidden;
+}
+body.in-round.rd-explore:not(.look-calm) #round { inset: 0; overflow: hidden; pointer-events: none; z-index: 6; }
+body.in-round.rd-explore:not(.look-calm) #round > .rd { background: none; pointer-events: none; }
+body.in-round.rd-explore .rd-main, body.in-round.rd-explore .rd-dock,
+body.in-round.rd-explore .rd-steps, body.in-round.rd-explore .rd-react { display: none; }
+body.in-round.rd-explore:not(.look-calm) .rd-top { position: fixed; inset: 0 0 auto; height: var(--visit-top); pointer-events: auto; }
+body.in-round.rd-explore .rd-top .co { margin-right: auto; max-width: none; }
+body.in-round.rd-explore .rd-top .mode { display: none; }
+body.in-round.rd-explore .rd-top .bar { max-width: none; }
+body.in-round.rd-explore .rd-sheet, body.in-round.rd-explore .rd-over { pointer-events: auto; }
+#officeVisit { outline: none; }
+.visit-markers span { position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center;
+  height: 24px; min-width: 24px; padding: 0 4px; background: #222137; color: #fff4d5; border: 2px solid #fff4d5;
+  box-shadow: 0 2px #19182a; font: bold 15px monospace; border-radius: 5px; }
+.visit-markers span.near { background: #ffcf65; color: #201929; border-color: #201929; }
+.visit-tray { position: fixed; inset: auto 0 0; height: var(--visit-bottom); padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+  background: #151625; border-top: 2px solid #090b14; pointer-events: auto; }
+.visit-targets, .visit-tools { display: flex; gap: 8px; align-items: center; max-width: 900px; margin: auto; }
+.visit-tools { justify-content: space-between; margin-bottom: 4px; color: #dbd8e7; font-size: 14px; }
+.visit-tray button { font: 600 14px var(--body); color: #fff5d5; background: #30324b; border: 2px solid #515673;
+  border-radius: 5px; padding: 5px 12px; min-height: 44px; cursor: pointer; }
+.visit-targets button { flex: 1; white-space: nowrap; }
+.visit-targets b { color: #ffd064; margin-right: 4px; font: bold 16px monospace; }
+.visit-targets .near { border-color: #ffcf65; }
+.visit-tray button:hover, .visit-tray button:focus-visible { background: #444866; outline: 2px solid white; }
+#visitAction { background: #ffcf65; border-color: #ecac43; color: #201929; }
+#visitAction:disabled { color: #dbd8e7; background: transparent; border-color: transparent; cursor: default; }
+#visitLeave { background: transparent; }
+#officeDialog { width: min(530px, 100%); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
+#officeDialog .visit-body { overflow: auto; min-height: 0; touch-action: pan-y; }
+#officeDialog .row { margin-top: 14px; }
+#officeDialog .tag { margin: 6px 0; }
+#officeDialog .por { width: 70px; height: 70px; }
+.visit-example { background: #fff9e9; padding: 10px; border-left: 4px solid #94754b; font: 14px/1.6 monospace; }
+.visit-note { border-top: 1px solid #49425c55; padding: 8px 0; }
+@media (max-width: 820px) {
+  .rd-top:has(#officeExplore) .mode { display: none; }
+  .visit-tools span { display: none; }
+  .visit-targets { flex-wrap: wrap; gap: 4px; }
+  .visit-tray button { padding: 4px 7px; font-size: 13px; }
+  .visit-targets button { flex: 1 1 21%; }
+  .visit-targets b { font-size: 13px; margin: 0; }
+  body.in-round.rd-explore { --visit-bottom: calc(160px + env(safe-area-inset-bottom)); }
+  #visitAction { flex: 1; }
+  body.in-round.rd-explore #hud .tr { top: var(--visit-top); }
+}
+@media (max-height: 520px) {
+  body.in-round.rd-explore { --visit-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .visit-tray { display: flex; align-items: center; gap: 5px; overflow-x: auto; touch-action: pan-x; }
+  .visit-tray .visit-targets { flex-wrap: nowrap; }
+  .visit-tools { margin: 0; white-space: nowrap; }
+  .visit-tools span, .visit-tools #visitAction { display: none; }
+}

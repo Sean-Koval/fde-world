@@ -1,9 +1,10 @@
 // The client team's room, shown in the top band during an engagement. Reacts to round:speaker, round:phase, fx.
 import Phaser from 'phaser';
+import { held } from '../world/held.js';
 import { bus } from '../bus.js';
 import { A, frame, originOf, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
-import { ensureInteriorTextures, companyTextures, layoutFor, viewDef, EX0, EY0, FACADE_H, STREET_H, RX0, RX1, FULL_W, DOOR_X0, DOOR_X1, SIDE } from '../art/interiors.js';
+import { ensureInteriorTextures, companyTextures, layoutFor, viewDef, EX0, EY0, FACADE_H, STREET_H, RX0, RX1, FULL_W, DOOR_X0, DOOR_X1, SIDE, WALL_TOP, FRONT_Y } from '../art/interiors.js';
 import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { hashStr } from '../world/util.js';
@@ -38,6 +39,7 @@ export class OfficeScene extends Phaser.Scene {
     this.vertical = co?.vertical || 'financial services';
     this.company = co?.company || '';
     this.layoutDef = layoutFor(this.vertical, this.payload.scenarioId);
+    this.visit = this.teammate = this.execPerson = null;
     this.people = new Map();
     this.nav = null; // the scene object is reused between offices, so the walk grid is rebuilt per room
     ensureInteriorTextures(this);
@@ -55,6 +57,8 @@ export class OfficeScene extends Phaser.Scene {
     this.idleT = 2000;
     this.doorIn = DOOR_IN;
     world.office = this;
+    if (d.phase) this.onPhase({ phase: d.phase });
+    bus.emit('office:ready', this);
   }
 
   // the room itself is one baked image per company: floor, walls, windows and everything hung on the back wall
@@ -154,6 +158,11 @@ export class OfficeScene extends Phaser.Scene {
   layout() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
+    if (this.visit) {
+      const z = Math.min(height / 168, width / RW / T, Math.max(2, width / FULL_W));
+      cam.setZoom(z).centerOn(DX, 80);
+      return;
+    }
     // On wide screens the round's top bar lies over the top of the canvas: keep the room below it where it can.
     const inset = topInset();
     // Zoom so the whole room fits where it can still be drawn at 2x or more; on narrow screens fit the core room and
@@ -193,6 +202,133 @@ export class OfficeScene extends Phaser.Scene {
     this.nav = { g, C, ox };
     return this.nav;
   }
+  // Visitors share the staff furniture map. Staff can leave the room or step onto
+  // a workstation. Visitors instead stop on an accessible tile beside it.
+  beginVisit(ui) {
+    const { g: staff, C, ox } = this.navGrid();
+    const g = new Grid(staff.w, staff.h);
+    const actors = [...new Set(this.people.values())].filter(p => p.id !== 'player' && p.inRoom);
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+      const cx = ox + (x + .5) * C, cy = (y + .5) * C;
+      if (!staff.walkable(x, y) || cy < WALL_TOP || cy >= FRONT_Y ||
+        actors.some(p => Math.hypot(p.s.x - cx, p.s.y - cy) < 9)) g.set(x, y, 0);
+    }
+    const tile = (x, y) => [Math.floor((x - ox) / C), Math.floor(y / C)];
+    const point = ([x, y]) => [ox + (x + .5) * C, (y + .5) * C];
+    const door = g.nearestWalkable(...tile(PLAYER_SPOT.x, PLAYER_SPOT.y));
+    // Discard isolated pockets once, so a tap on the far side of a desk
+    // always has a reachable neighbour, including in imported older saves.
+    const reachable = [door], seen = new Set([g.idx(...door)]);
+    for (const [x, y] of reachable) {
+      for (const [i, j] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]) {
+        if (!g.walkable(i, j) || seen.has(g.idx(i, j))) continue;
+        seen.add(g.idx(i, j)); reachable.push([i, j]);
+      }
+    }
+    const nearest = (x, y) => {
+      const dist = t => { const [cx, cy] = point(t); return (cx - x) ** 2 + (cy - y) ** 2; };
+      return reachable.reduce((a, b) => dist(b) < dist(a) ? b : a);
+    };
+    const targets = this.payload.cast.map(({ id }) => {
+      const { s } = this.people.get(slug(id));
+      return { id, x: s.x, y: s.y, marker: s.y - 34, actor: true };
+    });
+    const props = this.layoutDef.props;
+    const [, x, y] = props.find(([n]) => /desk|table|pod|bench|counter|cube|console|writing|grade/.test(n)) || props[0];
+    targets.push({ id: 'desk', x, y, marker: y - 11 },
+      { id: 'board', ...this.whiteboardAt, marker: this.whiteboardAt.y - 10 },
+      { id: 'exit', x: DX, y: FRONT_Y, marker: FRONT_Y + 9 });
+    for (const t of targets) {
+      t.tile = nearest(t.x, t.actor ? t.y + 20 : t.id === 'desk' ? t.y + 9 : t.y);
+      t.stand = point(t.tile);
+    }
+    this.visit = { ui, g, tile, point, nearest, targets, path: [] };
+    this.tweens.killTweensOf(this.player);
+    const { position } = ui;
+    const restore = Number.isFinite(position.x) && Number.isFinite(position.y) && astar(g, ...door, ...tile(position.x, position.y));
+    const [px, py] = restore ? [position.x, position.y] : point(door);
+    this.player.setPosition(px, py).setDepth(py);
+    this.face(this.people.get('player'), ['left', 'right', 'down', 'up'].includes(position.dir) ? position.dir : 'up');
+    this.layout();
+    this.input.on('pointerdown', this.visitTap, this);
+  }
+  endVisit() {
+    this.input.off('pointerdown', this.visitTap, this);
+    this.visit = null;
+    this.face(this.people.get('player'), 'up');
+    this.layout();
+  }
+  visitTap(pointer) {
+    const v = this.visit;
+    if (!v || v.ui.paused()) return;
+    const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const target = v.targets.find(t => Math.abs(t.x - x) <= (t.actor ? 10 : 15) &&
+      y >= (t.actor ? t.y - 32 : t.marker - 10) && y <= t.y + 12);
+    if (target) this.walkToVisit(target.id);
+    else if (x >= RX0 && x < RX1 && y >= WALL_TOP && y < FRONT_Y) this.walkToVisit(null, x, y);
+  }
+  walkToVisit(id, x, y) {
+    const v = this.visit;
+    if (!v || v.ui.paused()) return;
+    const target = v.targets.find(t => t.id === id);
+    if (id && !target) return;
+    const start = v.tile(this.player.x, this.player.y);
+    const path = astar(v.g, ...start, ...(target ? target.tile : v.nearest(x, y)));
+    if (!path) return;
+    // Start at the centre of our current cell so even a mid-stride
+    // retarget can't clip a corner along the first diagonal.
+    v.path = simplify(path).map(v.point);
+    v.destination = target;
+    v.ui.hint(null, id);
+  }
+  updateVisit(delta) {
+    const v = this.visit, player = this.player, p = this.people.get('player');
+    const cam = this.cameras.main;
+    // Keep the core in frame on phones and pan when exploring the side wings.
+    const edge = Math.max(0, cam.width / (2 * cam.zoom) - 28);
+    cam.centerOn(Phaser.Math.Clamp(DX, player.x - edge, player.x + edge), 80);
+    v.ui.markers(v.targets, cam);
+    if (v.ui.paused()) {
+      v.path = []; v.destination = null;
+      this.face(p, p.dir);
+      return;
+    }
+    const { x, y, run } = held.read();
+    const step = Math.min(delta, 50) * (run ? .135 : .085);
+    const ox = player.x, oy = player.y;
+    if (x || y) {
+      v.path = []; v.destination = null;
+      const d = step / Math.hypot(x, y);
+      const ok = (a, b) => v.g.walkable(...v.tile(a, b));
+      const nx = ox + x * d, ny = oy + y * d;
+      if (ok(nx, oy)) player.x = nx;
+      if (ok(ox, ny) && ok(player.x, ny)) player.y = ny;
+    } else if (v.path.length) {
+      const [tx, ty] = v.path[0], dx = tx - ox, dy = ty - oy;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= step) { player.setPosition(tx, ty); v.path.shift(); }
+      else player.setPosition(ox + step * dx / dist, oy + step * dy / dist);
+    }
+    const dx = player.x - ox, dy = player.y - oy;
+    if (dx || dy) {
+      p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+      player.setDepth(player.y).play(`${p.key}_walk_${p.dir}`, true);
+      Object.assign(v.ui.position, { x: player.x, y: player.y, dir: p.dir });
+      v.ui.save();
+    } else this.face(p, p.dir);
+    if (v.path.length) return;
+    const target = v.destination;
+    const dist = t => Math.hypot(t.stand[0] - player.x, t.stand[1] - player.y);
+    const nearby = target || v.targets.filter(t => dist(t) < 18).sort((a, b) => dist(a) - dist(b))[0];
+    v.ui.hint(nearby?.id);
+    if (target) {
+      v.destination = null;
+      this.faceToward(p, target.x, target.y);
+      v.ui.position.dir = p.dir;
+      v.ui.activate(target.id);
+    }
+  }
+
   // Points from (fx,fy) to (tx,ty) that go round furniture; falls back to the straight line.
   route(fx, fy, tx, ty) {
     try {
@@ -346,6 +482,7 @@ export class OfficeScene extends Phaser.Scene {
   }
   applyMotion() { if (world.reducedMotion && this.people) for (const q of new Set(this.people.values())) this.stopTalk(q); }
   update(time, delta) {
+    if (this.visit) this.updateVisit(delta);
     for (const q of new Set(this.people.values())) if (q.s._emote) q.s._emote.setPosition(q.s.x, q.s.y - 34);
     // idle life: someone looks around now and then
     this.idleT -= delta;

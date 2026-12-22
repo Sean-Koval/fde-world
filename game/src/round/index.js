@@ -2,6 +2,7 @@
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
+import { canExplore, toggleVisit } from './office-visit.js';
 import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
@@ -81,6 +82,7 @@ export async function initRound({ root } = {}) {
   root.addEventListener('focusout', () => setTimeout(() => C.onFieldFocus(document.activeElement), 350));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { const f = C.typingField(); if (f) C.keepVisible(f); });
   document.addEventListener('visibilitychange', () => { C.lastTick = Date.now(); });
+  window.addEventListener('pagehide', () => { if (C.visit) C.save(true); });
   setInterval(() => C.tick(), 1000);
   bus.emit('settings', { ...SET });
   C.applyLook();
@@ -192,7 +194,7 @@ function makeController(root) {
       const spec = (id, role, ex) => specFor(sc, id, role, ex);
       const ex = sc.executive;
       bus.emit('round:open', {
-        scenarioId: sc.id,
+        scenarioId: sc.id, phase: C.R.scr,
         cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: spec(c.id, c.role) })),
         executive: { id: ex.id || 'exec', name: ex.name, role: ex.role, spec: spec(ex.id || 'exec', ex.role, true) },
         teammate: { id: 'teammate', name: 'Sam Reyes', role: 'Senior FDE' },
@@ -316,6 +318,7 @@ function makeController(root) {
       C.applyLook();
     },
     render() {
+      if (C.visit && (!canExplore(C) || C.R !== C.visit.round || C.R.scr !== C.visit.phase)) C.visit.stop();
       document.body.classList.toggle('rd-cards', !!(C.R && CARDS.includes(C.R.scr)));
       const mode = C.R ? (MODES[C.R.scr] || 'doc') : C.locked || (C.switching && C.sc) ? 'doc' : '';
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
@@ -361,8 +364,11 @@ function makeController(root) {
       bar.innerHTML = `<span class="co">${sc ? esc(sc.company) : 'Forward Deployed'}</span>
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
+        ${canExplore(C) ? `<button class="ib" id="officeExplore" aria-pressed="${!!C.visit}" ${C.busy ? 'disabled' : ''}>${C.visit ? 'Return' : 'Explore'}</button>` : ''}
         <button class="ib" id="tNotes" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
         <button class="ib" id="tMenu" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
+      const explore = $('#officeExplore', bar);
+      if (explore) explore.onclick = () => toggleVisit(C);
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
       if (C.R) {
@@ -419,7 +425,7 @@ function makeController(root) {
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
       host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; setTimeout(() => C.pumpInts(), 0); } },
+    closeOverlay() { if (C.overlayEl) { C.overlayEl.remove(); C.overlayEl = null; C.visit?.dismiss(); setTimeout(() => C.pumpInts(), 0); } },
     // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
     // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
     interrupt(key, fn) {
@@ -504,6 +510,7 @@ function makeController(root) {
     /* ---------- keyboard ---------- */
     onKey(e) {
       const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if (C.visit && !C.sheet && !C.overlayEl) { C.visit.key(e); return; }
       if (e.key === 'Escape') {
         if (C.sheet) { C.closeSheet(); e.preventDefault(); return; }
         if (C.overlayEl && C.overlayEl.dataset.dismiss) { C.closeOverlay(); e.preventDefault(); return; }
@@ -512,6 +519,7 @@ function makeController(root) {
         return;
       }
       if (typing || e.metaKey || e.ctrlKey || e.altKey || !C.R || C.sheet || C.overlayEl) return;
+      if (e.key === 'Enter' && t?.closest?.('button')) return;
       if (C.R.scr === 'discovery') {
         if (/^[1-9]$/.test(e.key)) { const c = C.sc.cast[+e.key - 1]; if (c) { e.preventDefault(); S.pick(C, c.id); } return; }
         if (e.key === 'Enter') { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
