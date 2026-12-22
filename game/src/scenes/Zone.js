@@ -24,6 +24,8 @@ import { drawText, textWidth } from '../world/pixelfont.js';
 import { TOWER, TOP, loadTower, towerLine } from '../core/tower.js';
 import * as FX from '../world/fx.js';
 import { zoneGround } from '../world/ground/layer.js';
+import { movingWater } from '../world/water.js';
+import { nightLight } from '../world/light.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
@@ -103,7 +105,7 @@ export class ZoneScene extends Phaser.Scene {
   create() {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
-    this.colliders = []; this.lamps = [];
+    this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -116,7 +118,10 @@ export class ZoneScene extends Phaser.Scene {
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
-    this.night = this.add.rectangle(shade.x, shade.y, shade.w, shade.h, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = nightLight(this, NIGHT_DEPTH, shade);
+    const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
+    this.night.paint([...lights, ...(this.L.lights?.(this) || [])], this.L.spills?.(this) || []);
+    this.sea = this.groundArt ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night }) : null;
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
@@ -412,6 +417,7 @@ export class ZoneScene extends Phaser.Scene {
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
+    { const v = this.cameras.main.worldView; this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
@@ -524,10 +530,10 @@ export class ZoneScene extends Phaser.Scene {
     let c;
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    this.night.setAmbient(c, lit).setVisible(dark > 0.01);
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
-    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
   }
   applyMotion() {

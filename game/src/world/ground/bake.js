@@ -102,7 +102,7 @@ export function bakeGround(map) {
       }
       // soft ground: vote again, now over nine tiles (a quadratic spline: corners come out rounder than a kerb's), at a
       // point that wanders with slow noise, so a path meanders, and is nudged by quick noise, so its edge is ragged
-      const nx = px + (at(big, px + 60, py) - 128) * 0.075 + (at(wob, px, py) - 128) * 0.045, ny = py + (at(big, px, py + 120) - 128) * 0.075 + (at(wob, px + 97, py + 53) - 128) * 0.045;
+      const nx = px + (at(big, px + 60, py) - 128) * 0.06 + (at(wob, px, py) - 128) * 0.045, ny = py + (at(big, px, py + 120) - 128) * 0.06 + (at(wob, px + 97, py + 53) - 128) * 0.045;
       const qx = nx / S - X0, qy = ny / S - Y0, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by;
       WX[0] = (1 - p) * (1 - p) / 2; WX[2] = p * p / 2; WX[1] = 1 - WX[0] - WX[2]; WY[0] = (1 - q) * (1 - q) / 2; WY[2] = q * q / 2; WY[1] = 1 - WY[0] - WY[2];
       vote.fill(0); bdw[0] = bdw[1] = 0;

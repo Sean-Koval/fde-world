@@ -450,6 +450,9 @@ def build():
     import furniture  # benches, bikes, lamps, bins, posts, stalls, the big fountain, the statue (2x)
     flora.build(add, foot)
     furniture.build(add, foot)
+    import boats      # boats, buoys, gulls, pigeons, sparrows, butterflies (2x)
+    for n, (cv, m) in boats.build().items():
+        add(n, cv, m['a'])
     bus_stop()
     for f in range(3):
         fountain(f)

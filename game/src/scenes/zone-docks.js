@@ -7,6 +7,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
+import { floatBoat, Gulls } from '../world/harbour.js';
 import { world } from '../world/state.js';
 import { Pedestrians } from '../world/life.js';
 import { Grid } from '../world/pathfind.js';
@@ -262,24 +263,10 @@ function drawLine(z) {
   z.passingTram = new PassingTram(z, pts, { nightDepth: NIGHT_DEPTH });
 }
 
-// A rowboat bobbing in the west of the harbour, and a few glints on the water.
+// A rowboat bobbing in the west of the harbour, a buoy in the channel and gulls (the water itself: world/water.js).
 function drawWater(z) {
-  const key = 'docks_rowboat';
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(30, 12); const r = rectOn(ctx);
-    for (let y = 2; y < 12; y++) { const k = (y - 2) / 10, x0 = Math.round(1 + k * 4), x1 = Math.round(29 - k * 6); r('#0b0c14', x0 - 1, y, x1 - x0 + 2, 1); r(y < 4 ? '#e9dcb8' : '#c86b3c', x0, y, x1 - x0, 1); }
-    r('#6e4a30', 9, 3, 2, 2); r('#6e4a30', 18, 3, 2, 2); r('#0b0c14', 4, 0, 1, 3); r('#0b0c14', 24, 0, 1, 3);
-    z.textures.addCanvas(key, c);
-  }
-  const boat = z.add.image(3 * T + 8, 23 * T, key).setOrigin(0.5, 1).setDepth(23 * T);
-  const glints = z.add.graphics().setDepth(-7);
-  // glints on the harbour, and on the water past the map's edges (the skirt) so the open water moves too
-  const spots = [[4, 19], [13, 20], [16, 23], [3, 26], [11, 25], [27, 26], [37, 21], [24, 19], [33, 26],
-    [-3, 21], [-8, 25], [-14, 19], [-6, 30], [44, 20], [49, 24], [55, 27], [46, 31], [8, 30], [19, 33], [30, 29], [38, 34], [-11, 33], [60, 22]];
-  const draw = (t) => { glints.clear(); glints.fillStyle(0xd8f0ff, 0.55); spots.forEach(([x, y], i) => { const s = Math.sin(t / 700 + i * 1.7); if (s > 0.2) glints.fillRect(x * T + 3 + Math.round(s * 3), y * T + 6, 5, 1); }); };
-  draw(0);
-  z.water = { boat, glints, draw, t: 0 };
-  if (!world.reducedMotion) z.tweens.add({ targets: boat, y: '+=2', angle: { from: -2, to: 2 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const boat = floatBoat(z, 'boat_row', 3 * T + 8, 23 * T, { i: 1 }), buoy = floatBoat(z, 'buoy', 14 * T, 25 * T, { rock: 5, i: 2 });
+  z.water = { floats: [boat, buoy].filter(Boolean), gulls: new Gulls(z, { depth: NIGHT_DEPTH - 1 }), t: 0 };
 }
 
 // Walk on the quay and piers, using the same colliders as the player. The
@@ -338,8 +325,7 @@ export const DOCKS_LAYOUT = {
     z.peds.update(dt, z.player);
     z.passingTram?.update(dt, z.player);
     if (z.water && !world.reducedMotion) {
-      z.water.t += dt * 1000;
-      if ((z.water.tick = (z.water.tick || 0) + dt) > 0.15) { z.water.tick = 0; z.water.draw(z.water.t); }
+      z.water.t += dt; for (const b of z.water.floats) b.update(z.water.t); z.water.gulls.update(dt);
     }
   },
   hint: touch => touch ? 'Decomposition Docks. Tap the Harbour Master\'s door to go in. Walk off the top for the city, or east along the quay for Harbor Park.' : 'Decomposition Docks. Walk to the Harbour Master\'s door and press E to go in. Walk off the top edge for the city, or east along the quay for Harbor Park.',

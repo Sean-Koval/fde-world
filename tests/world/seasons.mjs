@@ -102,10 +102,13 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   check(!w.water['#3f7cba'], 'winter pond is frozen (no open water colour)');
   if (w.lush) check(share(w.lush, ['#e6e7ec', '#fbf7ef', '#c4c7d3']) > 0.6, 'winter covers the lush lawn patches too');
   if (w.edge) check(!w.edge['#3f7cba'], 'winter freezes the pond edge tiles too');
-  check(share(w.pine, ['#fbf7ef', '#e6e7ec']) > 0.1, 'winter pines carry snow');
-  check(!f.tree['#6aa84f'] && !f.tree['#3f8443'] && share(f.tree, ['#e89a3c', '#f5c85a', '#c06a2b', '#dc6b4e', '#b2463f']) > 0.4, 'fall round trees turned orange, gold and red');
-  check(f.pine['#3f8443'] > 0, 'fall pines stay green');
-  check(share(sp.tree, ['#f2aebe', '#d9779a']) > 0.08, 'spring round trees blossom');
+  // the trees are drawn per season (tools/art/flora.py), so ask what kind of colour they are, not which one
+  const part = (counts, ok) => { let n = 0, k = 0; for (const [c, v] of Object.entries(counts)) { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); n += v; if (ok(r, g, b)) k += v; } return k / (n || 1); };
+  const snowy = (r, g, b) => Math.min(r, g, b) > 180, green = (r, g, b) => g > r + 8 && g > b, warm = (r, g, b) => r > g + 15 && g >= b - 10 && r > 110, pink = (r, g, b) => r > 170 && r > g + 12 && b > g;
+  check(part(w.pine, snowy) > 0.1, 'winter pines carry snow');
+  check(part(f.tree, green) < 0.1 && part(f.tree, warm) > 0.4, 'fall round trees turned orange, gold and red');
+  check(part(f.pine, green) > 0.3, 'fall pines stay green');
+  check(part(sp.tree, pink) > 0.08, 'spring round trees blossom');
   // the R key turns rain on and off (over the Settings pick; a test's forced weather would win, so drop it)
   await setSeason(page, 'summer', null);
   await page.evaluate(() => document.querySelector('canvas').focus());

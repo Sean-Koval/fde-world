@@ -115,6 +115,7 @@ const steps = [
   ['walking every company, part 3 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=3/3'],
   ['never stuck walking one way: lost key releases and joystick let-go', 'node tests/world/heldkeys.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
+  ['outdoors: moving water, light at night, birds, the statue', 'node tests/world/outdoors.mjs --no-build'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
   ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
   ['character art: 12-frame sheets, outfits move, rides keep hats, Wardrobe preview animates', 'node tests/world/charart.mjs --no-build'],

@@ -7,7 +7,7 @@
 import Phaser from 'phaser';
 import { A } from './assets.js';
 import { makeCanvas } from './util.js';
-import { PARK_BUILDING_META, PARK_PROP_META, harbourBoats } from './parkmap.js';
+import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
 import { world } from './state.js';
 
 const INK = '#1d1a24';
@@ -1047,82 +1047,6 @@ export function applyParkSeason(scene, season) {
   ctx.clearRect(0, 0, next.canvas.width, next.canvas.height); ctx.drawImage(next.canvas, 0, 0);
   tex.refresh?.();
   atlas.snow = snow;
-}
-
-// ------------------------------------------------------------------ the harbour's life
-// Boats moored at the marina and one sailing slowly across, gulls wheeling over the water, glints on it, and a
-// railing along the boardwalk's edge. Returns an object the scene updates each frame.
-export class Harbour {
-  constructor(scene, park, { nightDepth = 9000 } = {}) {
-    this.scene = scene; this.park = park;
-    const T = 16, W = park.W, H = park.H;
-    const tex = (key, w, h, draw) => { if (!scene.textures.exists(key)) { const [c, ctx] = makeCanvas(w, h); draw(ctx); scene.textures.addCanvas(key, c); } return key; };
-    const R = (ctx) => (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-    const sail = tex('park_sailboat', 30, 34, (ctx) => {
-      const r = R(ctx);
-      for (let i = 0; i < 22; i++) r(15 - Math.round(i * 0.45), 2 + i, Math.round(i * 0.45), 1, '#fbfaff'); // mainsail
-      for (let i = 0; i < 16; i++) r(16, 8 + i, Math.round(i * 0.55), 1, '#f2c14e');                       // jib
-      r(15, 1, 1, 26, '#6e4a30');
-      for (let y = 26; y < 33; y++) { const k = (y - 26) / 7; r(Math.round(2 + k * 4), y, Math.round(26 - k * 8), 1, y < 28 ? '#f4f1e8' : '#2b4a7a'); }
-      outline(ctx, 30, 34);
-    });
-    const motor = tex('park_motorboat', 26, 14, (ctx) => {
-      const r = R(ctx);
-      for (let y = 6; y < 13; y++) { const k = (y - 6) / 6; r(Math.round(1 + k * 3), y, Math.round(24 - k * 7), 1, y < 8 ? '#f4f1e8' : '#c0463a'); }
-      r(9, 2, 9, 5, '#efedf4'); r(10, 3, 4, 2, GLASS); r(15, 3, 2, 2, GLASS_L);
-      outline(ctx, 26, 14);
-    });
-    tex('park_gull', 9, 5, (ctx) => { const r = R(ctx); r(0, 1, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 1, 3, 1, '#fbfaff'); r(1, 0, 1, 1, '#9c99a8'); r(7, 0, 1, 1, '#9c99a8'); r(4, 2, 1, 1, '#f2c14e'); });
-    tex('park_gull2', 9, 5, (ctx) => { const r = R(ctx); r(0, 3, 3, 1, '#fbfaff'); r(3, 2, 3, 1, '#fbfaff'); r(6, 3, 3, 1, '#fbfaff'); r(4, 2, 1, 1, '#f2c14e'); });
-    const m = park.marina, pierY0 = (H - 3) * T;
-    // where each boat floats comes from parkmap.js harbourBoats, which the park test checks is all water
-    this.boats = harbourBoats(park).map(b => scene.add.image(b.x, b.y, b.kind === 'motor' ? motor : sail).setOrigin(0.5, 1).setDepth(b.y).setFlipX(b.kind === 'motor'));
-    this.cruiser = this.boats[2]; this.cruiseT = 0;
-    if (!world.reducedMotion) this.boats.forEach((b, i) => scene.tweens.add({ targets: b, y: '+=2', duration: 1500 + i * 230, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
-    // the railing along the water's edge and posts on the pier (flat art, just above the ground)
-    const g = scene.add.graphics().setDepth(-9.4);
-    for (let x = 0; x < W - 2; x++) {
-      const y = park.ground.findIndex((row, yy) => yy > 30 && row[x].startsWith('water'));
-      if (y < 0 || (x >= m.x0 && x <= m.x1)) continue;
-      g.fillStyle(0x6e4a30, 1).fillRect(x * T, y * T - 3, T, 2);
-      g.fillStyle(0x8a5232, 1).fillRect(x * T, y * T - 3, T, 1);
-      g.fillStyle(0x5a3a26, 1).fillRect(x * T + 2, y * T - 6, 2, 5);
-      if (park.ground[y - 1]?.[x + 1]?.startsWith('water')) g.fillStyle(0x5a3a26, 1).fillRect(x * T + 14, y * T - 6, 2, 5);
-    }
-    for (let y = Math.round(pierY0 / T) - 4; y <= H - 3; y += 2) { g.fillStyle(0x3b3d4c, 1).fillRect(m.x0 * T, y * T + 6, 3, 4).fillRect((m.x1 + 1) * T - 3, y * T + 6, 3, 4); }
-    this.glints = scene.add.graphics().setDepth(-7);
-    this.spots = [];
-    for (let i = 0; i < 22; i++) { const x = 2 + (i * 7) % (W - 4), y = 43 + (i * 5) % 6; if (park.ground[y]?.[x]?.startsWith('water')) this.spots.push([x, y]); }
-    this.gulls = [0, 1, 2].map(() => scene.add.image(-50, -50, 'park_gull').setDepth(nightDepth - 1).setVisible(false));
-    this.gullT = 2000; this.t = 0; this.tick = 0;
-    this.draw();
-  }
-  draw() {
-    const g = this.glints, T = 16; g.clear(); g.fillStyle(0xd8f0ff, 0.55);
-    this.spots.forEach(([x, y], i) => { const s = Math.sin(this.t / 700 + i * 1.7); if (s > 0.2) g.fillRect(x * T + 3 + Math.round(s * 3), y * T + 6, 5, 1); });
-  }
-  update(dt) {
-    if (world.reducedMotion) return;
-    this.t += dt * 1000;
-    if ((this.tick += dt) > 0.15) { this.tick = 0; this.draw(); }
-    // one boat sails slowly east and comes round again from the west
-    const b = this.cruiser, W = this.park.W * 16;
-    b.x += dt * 9; if (b.x > W + 30) b.x = -30;
-    // gulls: a few wheel across over the water now and then
-    this.gullT -= dt * 1000;
-    const cam = this.scene.cameras.main, v = cam.worldView;
-    if (this.gullT <= 0 && !this.gullsOut) {
-      this.gullT = 9000 + Math.random() * 9000; this.gullsOut = true;
-      const fromLeft = Math.random() < 0.5, y0 = v.y + 20 + Math.random() * v.height * 0.5;
-      this.gulls.forEach((gl, i) => {
-        gl.setVisible(true).setPosition(fromLeft ? v.x - 20 - i * 14 : v.right + 20 + i * 14, y0 + i * 9).setFlipX(!fromLeft);
-        this.scene.tweens.add({ targets: gl, x: fromLeft ? v.right + 60 : v.x - 60, y: gl.y + Phaser.Math.Between(-40, 30), duration: 7000 + i * 400, ease: 'Sine.easeInOut',
-          onComplete: () => { gl.setVisible(false); if (i === 2) this.gullsOut = false; } });
-      });
-    }
-    if (this.gullsOut) { const fl = Math.floor(this.t / 220) % 2 ? 'park_gull' : 'park_gull2'; this.gulls.forEach(gl => gl.setTexture(fl)); }
-  }
-  parts() { return [...this.boats, this.glints, ...this.gulls]; }
 }
 
 // The turbine's blades: a sprite on the nacelle that turns slowly (still with reduced motion).

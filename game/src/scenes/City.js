@@ -9,7 +9,7 @@ import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { approachRails, atEntrance, bankTextures, buildingShape, projectBuilding, ROOF_PAD, SIDE_PAD } from '../world/architecture.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
-import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
+import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
@@ -19,6 +19,10 @@ import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram } from '../world/tram.js';
 import { cityGround } from '../world/ground/layer.js';
+import { Harbour } from '../world/harbour.js';
+import { Critters } from '../world/critters.js';
+import { movingWater } from '../world/water.js';
+import { nightLight, spillFrom, LIGHT } from '../world/light.js';
 import { converse } from '../world/conversation.js';
 import { PLAQUE } from '../data/plaque.js';
 import { treeFrameName } from '../world/trees.js';
@@ -45,6 +49,11 @@ const POS_KEY = 'fdeg2.world.pos';
 let W = 64, H = 50;
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 
+// What glows besides the street lamps: a pool of light at each of these after dark.
+const GLOWS = {
+  fountain_lg: { rx: 70, ry: 46, a: 0.7, y: -8, color: LIGHT.cool }, fountain: { rx: 40, ry: 26, a: 0.6, color: LIGHT.cool }, statue: { rx: 52, ry: 56, a: 1, y: -18, color: LIGHT.shop },
+  kiosk: { rx: 46, ry: 30, a: 0.75, y: 4, color: LIGHT.shop }, coffee_cart: { rx: 40, ry: 26, a: 0.7, y: 4, color: LIGHT.lamp }, bus_stop: { rx: 40, ry: 24, a: 0.6, color: LIGHT.cool }, tram_stop: { rx: 44, ry: 26, a: 0.65, color: LIGHT.shop },
+};
 export class CityScene extends Phaser.Scene {
   constructor() { super('City'); }
 
@@ -63,7 +72,7 @@ export class CityScene extends Phaser.Scene {
     this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.groundArt = null; this.harbour = null; this.turbines = []; this.mapSign = null; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.sea = null; this.critters = null; this.night = null; this.harbour = null; this.turbines = []; this.mapSign = null; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -84,6 +93,7 @@ export class CityScene extends Phaser.Scene {
     this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
+    this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
     this.buildMinimap();
     this.refreshProgress();
 
@@ -154,6 +164,25 @@ export class CityScene extends Phaser.Scene {
     this.groundArt = cityGround(this, this.city);
     this.groundSeason = currentSeason();
   }
+  // The water moves (world/water.js); after dark the lamps and lit windows are painted onto the night (world/light.js).
+  buildWater() {
+    this.sea?.destroy();
+    this.sea = movingWater(this, this.groundArt, { season: this.groundSeason, night: this.night });
+  }
+  paintNight() {
+    const lights = [], spills = [];
+    for (const l of this.lamps) { const { x, y } = l.obj; lights.push({ x, y: y - 1, rx: 62, ry: 40, a: 0.86 }, { x, y: y - 30, rx: 30, ry: 26, a: 0.34 }); }
+    for (const p of this.city.props) { const g = GLOWS[p.name]; if (g) lights.push({ ...g, x: p.x + (g.x || 0), y: p.y + (g.y || 0) }); }
+    for (const lot of this.lots) {
+      if (!lot.lit) continue;
+      const f = lot.lit.frame, m = lot.art?.meta, w = f.width, h = f.height, base = m?.footprint ? m.footprint.y + m.footprint.h : h, px = framePixels(f), k = px.h / h;
+      const row = spillFrom({ ...px, h: Math.min(px.h, base * k) }, w, Math.min(h, base)); if (row) spills.push({ x: lot.lit.x, y: lot.lit.y + base - 2, w, h: 52, row });
+      if (lot.door) lights.push({ x: lot.door.x, y: Math.max(lot.door.y, lot.lit.y + base) + 6, rx: 30, ry: 20, a: 0.6, color: LIGHT.shop });
+    }
+    this.night.paint(lights, spills);
+  }
+  // paving with paving all round it: where a flock of birds may land
+  openSquare(i) { const x = i % W, y = (i / W) | 0, g = this.city.ground; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = g[y + b]?.[x + a]; if (!n || n.startsWith('grass') || n.startsWith('water') || n.startsWith('rail')) return false; } return true; }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(z, true);
@@ -461,7 +490,8 @@ export class CityScene extends Phaser.Scene {
     this.fountains = fountainFrames;
     // what grows by itself, and the depth of the woods behind the border trees: nothing here blocks anyone
     startWind(this.game);
-    for (const p of [...forest(this.city), ...greenery(this.city)]) {
+    const wild = greenery(this.city); this.wildflowers = wild.filter(p => p.name.startsWith('wild_flowers'));
+    for (const p of [...forest(this.city), ...wild]) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)); if (!f) continue;
       const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
     }
@@ -627,7 +657,9 @@ export class CityScene extends Phaser.Scene {
     });
   }
   buildAmbience() {
-    this.night = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T });
+    this.paintNight();
+    this.buildWater();
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
     this.rain = this.add.particles(0, 0, 'fx_rain', {
       emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
@@ -657,7 +689,7 @@ export class CityScene extends Phaser.Scene {
     const season = currentSeason();
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
-    if (this.groundSeason !== season) this.buildStreetArt();
+    if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
     for (const lot of this.lots) {
       if (!lot.art || lot.art.placeholder || lot.art.meta.px === 2 || lot.artSeason === season) continue; // a building drawn at 2x keeps its own art
       const { key, frame: name } = lot.art;
@@ -689,7 +721,7 @@ export class CityScene extends Phaser.Scene {
     this.fog?.setVisible(this.fogOn).setAlpha(wx.heavy ? 0.36 : 0.28);
     for (const f of this.fountains || []) { if (season === 'winter') f.anims.pause(); else f.anims.resume(); }
     this.clockT = 0;
-    if (this.night) this.updateDarkness(true);
+    if (this.night) { this.paintNight(); this.updateDarkness(true); }
     if (this.miniSeason && this.miniSeason !== season) this.buildMinimap();
   }
   // The small map and the full City Map share this base; it follows the season (minimap-colors.js) and is rebuilt
@@ -812,6 +844,7 @@ export class CityScene extends Phaser.Scene {
     }
     this.tram.update(dt, p, this.peds);
     this.harbour?.update(dt);
+    this.critters?.update(dt, [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
   }
@@ -1173,18 +1206,18 @@ export class CityScene extends Phaser.Scene {
     if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
     if (this.snowOn && dark < 0.3) c = [c[0] * 0.94, c[1] * 0.96, c[2]]; // snow light is cool and flat
     if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
-    const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    this.night.setAmbient(c, lit).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     for (const lot of this.lots) if (lot.lit) lot.lit.setAlpha(lit * 0.9);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);
+      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1);
       if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128);
+    this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain

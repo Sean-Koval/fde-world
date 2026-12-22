@@ -82,10 +82,13 @@ export const boardwalkTop = (x) => shoreRow(x) - 3;
 export function harbourBoats(park) {
   const m = park.marina, pierY0 = (park.H - 3) * T, mx = m.x1 + 2;
   return [
-    { kind: 'sail', x: (m.x0 - 1) * T + 2, y: pierY0 - 8, w: 30, hull: 8 },
-    { kind: 'motor', x: mx * T + 2, y: (shoreRow(mx) + 2) * T + 10, w: 26, hull: 8 },
+    { kind: 'trawler', art: 'boat_trawler', x: (m.x0 - 2) * T + 2, y: pierY0 - 8, w: 54, hull: 12 },
+    { kind: 'motor', art: 'boat_motor', flip: true, x: mx * T + 10, y: (shoreRow(mx) + 2) * T + 10, w: 36, hull: 8 },
     // sails east the whole width, on the row below the marina pier's end (row 47), so it never sails through the pier
-    { kind: 'cruiser', x: 18 * T, y: 48 * T + 14, w: 30, hull: 8, sails: true },
+    { kind: 'cruiser', art: 'boat_sail', x: 18 * T, y: 48 * T + 14, w: 38, hull: 9, sails: true },
+    { kind: 'row', art: 'boat_row', x: 24 * T, y: (shoreRow(24) + 1) * T + 8, w: 32, hull: 8 },
+    { kind: 'buoy', art: 'buoy', x: 11 * T + 8, y: (shoreRow(11) + 3) * T, w: 8, hull: 5 },
+    { kind: 'buoy', art: 'buoy', x: 40 * T + 8, y: (shoreRow(40) + 3) * T, w: 8, hull: 5 },
   ];
 }
 
@@ -244,7 +247,7 @@ export function buildPark(companies) {
   at('tram_stop', tramStops[0].shelter.x, tramStops[0].shelter.y, { stop: 'park' });
   // the green: the statue of the legendary field engineer in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
   at('statue', (mx + 1) * T, (my + 1) * T + 10);
-  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [28, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
+  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [27.3, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
   for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
