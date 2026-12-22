@@ -5,6 +5,7 @@
 //   web     (PORT, 8080): the game page, the board page and the whole API, for people signed in through IAP
 //   upload  (UPLOAD_PORT, 8081): the round and practice API only, for local play with an upload token
 // On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
+import { createHash } from 'node:crypto';
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
 import { cleanSave, MAX_SAVE } from '../game/src/core/cloudsave.js';
 import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, hintLeft } from './lib/rounds.mjs';
@@ -127,9 +128,38 @@ export function createApp(opts) {
     if (m && req.method === 'POST') {
       const live = await store.getRanked(m[1]);
       if (!live || live.user !== user) return fail(res, 404, 'no_round');
-      if (live.status !== 'open') return fail(res, 409, 'round_closed');
       const sc = scenarios.get(live.scenario_id); if (!sc) return fail(res, 410, 'scenario_gone');
-      const R = typeof live.state === 'string' ? JSON.parse(live.state) : live.state;
+      const op = m[2], key = body.request_id;
+      if (key !== undefined && (typeof key !== 'string' || !/^[a-zA-Z0-9_.-]{1,96}$/.test(key))) return fail(res, 400, 'bad_request_id');
+      const input = key && createHash('sha256').update(JSON.stringify(body)).digest('hex');
+      const stateOf = l => typeof l.state === 'string' ? JSON.parse(l.state) : l.state;
+      // Receipts are private to the authenticated player's round. Never
+      // replay an answer for a different operation, key or request body.
+      const finish = r => {
+        const { resultId: id, practice, fresh } = r.srvMeta;
+        const board = !practice && fresh ? 'ranked' : 'self_reported';
+        return send(res, 200, { id, board, result: r.res, scenario: sc, why: board === 'ranked' ? '' : practice ? 'practice' : 'seen_before' });
+      };
+      const replay = l => {
+        if (!key || !l || l.user !== user) return false;
+        const r = stateOf(l);
+        const receipt = op === 'submit' && l.status === 'done' ? r.srvMeta.submission :
+          op === 'ask' && l.status === 'open' ? r.srvMeta.questions?.find(q => q.key === key) : null;
+        if (!receipt || receipt.key !== key) return false;
+        if (receipt.input !== input) fail(res, 409, 'request_conflict');
+        else if (op === 'submit') finish(r);
+        else send(res, 200, receipt.reply);
+        return true;
+      };
+      if (replay(live)) return;
+      if (live.status !== 'open') return fail(res, 409, 'round_closed');
+      const R = structuredClone(stateOf(live)); // do not mutate MemoryStore before committing
+      R.srvMeta.rev = (R.srvMeta.rev || 0) + 1;
+      const commit = async row => {
+        if (await store.commitRanked(live.id, user, R, row)) return true;
+        if (!replay(await store.getRanked(live.id))) fail(res, 409, 'round_changed');
+        return false;
+      };
       const model = tier => opts.gateway && opts.gateway.tiers().includes(tier) ? opts.gateway.sampleFor(user) : null;
       if (m[2] === 'ask') {
         if (!perUserAsks(user)) return fail(res, 429, 'rate_limited');
@@ -137,26 +167,27 @@ export function createApp(opts) {
         const r = await askLive(sc, R, String(body.to || ''), String(body.question || ''), { referee: model('quick'), voice: body.voice === false ? null : model('default') });
         if (!r) return fail(res, 400, 'bad_question');
         if (r.kind === 'out_of_questions') return fail(res, 409, 'out_of_questions');
-        await store.saveRanked(live.id, R, 'open');
+        if (key) (R.srvMeta.questions ||= []).push({ key, input, reply: r });
+        if (!await commit()) return;
         return send(res, 200, r);
       }
       if (m[2] === 'hint') {
         const r = serverHint(sc, R, body.mode);
-        await store.saveRanked(live.id, R, 'open');
+        if (!await commit()) return;
         return send(res, 200, r);
       }
       if (m[2] === 'react') {
         mergeCards(R, body.round);
         const r = serverReaction(sc, R, String(body.card || ''));
         if (r && body.card && ['problem', 'plan', 'design', 'exec', 'sam'].includes(body.card)) { R.reacts = R.reacts || {}; R.reacts[body.card] = r; }
-        await store.saveRanked(live.id, R, 'open');
+        if (!await commit()) return;
         return send(res, 200, { reaction: r });
       }
       if (m[2] === 'probes') {
         mergeCards(R, body.round);
         const r = await serverProbes(sc, R, model('default'));
         R.probes = r.probes;
-        await store.saveRanked(live.id, R, 'open');
+        if (!await commit()) return;
         return send(res, 200, r);
       }
       // submit: the server's discovery and hints, the client's cards, scored by the server (with its grader when it has one)
@@ -164,13 +195,14 @@ export function createApp(opts) {
       for (const ph of ['framing', 'decomposition', 'design']) for (const x of sc.shifts || []) if (x.phase === ph && !R.found.includes(x.id)) { R.found.push(x.id); R.shiftAt[x.id] = R.act; }
       const result = await scoreRound(sc, R, model('complex'));
       const meta = R.srvMeta || {}, board = !meta.practice && meta.fresh ? 'ranked' : 'self_reported';
-      await store.saveRanked(live.id, Object.assign(R, { res: result }), 'done');
-      await store.markSeen(user, sc.id);
+      R.res = result;
+      if (key) meta.submission = { key, input };
       const client = body.client || {};
-      const row = await store.addRound({ user, board, scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
+      const row = { user, board, scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
         local: null, backend: String(client.backend || 'server').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30),
-        detail: { asked: R.log.filter(l => l.q).length, found: R.found.length, practice: !!meta.practice, repeat: !meta.practice && !meta.fresh } });
-      return send(res, 200, { id: row.id, board, result, scenario: sc, why: board === 'ranked' ? '' : meta.practice ? 'practice' : 'seen_before' });
+        detail: { asked: R.log.filter(l => l.q).length, found: R.found.length, practice: !!meta.practice, repeat: !meta.practice && !meta.fresh } };
+      if (await commit(row)) return finish(R);
+      return;
     }
 
     return fail(res, 404, 'not_found');

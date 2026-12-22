@@ -46,6 +46,16 @@ try {
   await page.keyboard.press('End'); await page.keyboard.type(' next'); await page.reload();
   await page.waitForFunction(() => window.__round && window.__world?.city?.player);
   assert.equal(await page.evaluate(() => window.__round.savedRound().R.draft), 'Other tab next');
+  const kept = await page.evaluate(() => {
+    const C = window.__round, saved = C.savedRound();
+    C.askSwitch(saved, { ...saved.sc, id: 'second-office' });
+    // Simulate a pending start. Switching should keep the old round
+    // resumable until a new scenario actually arrives.
+    C.startRound = () => {};
+    C.dockBtns[0].click(); C.dockBtns[0].click();
+    return C.savedRound()?.R.draft;
+  });
+  assert.equal(kept, 'Other tab next', 'a failed start does not discard the last draft');
   assert.deepEqual(errors, []);
   console.log('PASS blocked storage, live export, retry, competing tab, pagehide draft flush');
 } finally { await browser.close(); await site.close(); }

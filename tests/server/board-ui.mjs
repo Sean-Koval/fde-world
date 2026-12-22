@@ -62,7 +62,15 @@ async function askFirst(page, sid, q) {
   await page.waitForSelector('#round #q');
   await page.evaluate(q => { const el = document.querySelector('#round #q'); el.value = q; el.dispatchEvent(new Event('input', { bubbles: true })); }, q);
   await page.focus('#round #q'); await page.keyboard.press('Enter');
-  await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 });
+  await page.waitForFunction(() => !window.__round.busy && (window.__round.R.log.length > 0 || document.querySelector('#qerr .err')), { timeout: 20000 });
+  if (await page.$('#qerr .err')) {
+    check(await page.evaluate(() => {
+      const R = window.__round.R;
+      return R.budget === R.max && R.draft && JSON.parse(localStorage.getItem('fdeg2.round')).pendingAsk?.id;
+    }), 'a lost answer leaves the question, retry key and local budget intact');
+    await page.click('#ask');
+    await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 });
+  }
   return page.evaluate(() => ({ log: window.__round.R.log[0], srv: window.__round.R.srv, budget: window.__round.R.budget, pack: window.__round.sc.pack, facts: (window.__round.sc.facts || []).length, key: !!window.__round.sc.answer_key }));
 }
 async function finish(page) {
@@ -90,6 +98,18 @@ try {
   const menu = await page.evaluate(() => { window.__round.menu(); return document.body.innerText; });
   check(/Team server/.test(menu) && /Ranked/.test(menu), 'settings show the team server ranked/practice switch');
   await page.evaluate(() => window.__round.closeSheet && window.__round.closeSheet());
+  // Lose the first successful reply after the server has committed it.
+  // The next identical request must recover the earned facts and final grade.
+  await page.evaluate(() => {
+    const real = window.fetch;
+    const lost = new Set(['ask', 'submit']);
+    window.fetch = async (...args) => {
+      const response = await real(...args);
+      const op = String(args[0]).split('/').pop();
+      if (response.ok && lost.delete(op)) throw new Error('lost response');
+      return response;
+    };
+  });
   const a = await askFirst(page, 'ins-claims-00', 'How many claims emails come in on a normal day?');
   check(!!(a.srv && a.srv.id) && a.log.src === 'server', `ranked round: the question went to the server's referee (src ${a.log.src})`);
   check(a.pack === 'round' && !a.key && a.facts <= 2, `the page holds the round pack and only the facts it earned (${a.facts})`);

@@ -2,6 +2,7 @@
 // practice uploads, the leaderboard, both surfaces, and local play uploading through the bridge.
 //   node tests/server/server.test.mjs            (memory store)
 //   TEST_DATABASE_URL=postgres://... node tests/server/server.test.mjs   (also runs the Postgres store)
+import { isDeepStrictEqual } from 'node:util';
 import http from 'node:http';
 import { generateKeyPairSync, sign as cryptoSign } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -89,12 +90,31 @@ async function runApp(store, label) {
   check(st.status === 200 && st.body.round_id && !JSON.stringify(st.body.pack).includes(sc.facts[0].text.slice(0, 40)), L('ranked round starts with the public pack only'));
   const rid = st.body.round_id;
   let earned = 0;
-  for (const l of strong.log.filter(l => l.q)) { const a = await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: l.to, question: l.q }, ana); if (a.status === 200) earned += a.body.hits.length; }
+  const ask = (body, who = ana) => call(W, 'POST', `/api/v1/rounds/${rid}/ask`, body, who);
+  let i = 0;
+  for (const l of strong.log.filter(l => l.q)) {
+    const body = { to: l.to, question: l.q, request_id: 'question.' + ++i };
+    const a = await ask(body);
+    if (a.status === 200) earned += a.body.hits.length;
+    if (i === 1) {
+      check(isDeepStrictEqual(a, await ask(body)), L('lost reply returns the same facts and budget'));
+      check((await ask({ ...body, question: 'Changed question?' })).status === 409, L('a retry key cannot be used to change a question'));
+      check((await ask(body, sean)).status === 404, L('replaying another player’s ask is refused'));
+    }
+  }
+  check((await store.getRanked(rid)).state.log.filter(l => l.q).length === i, L('retries do not spend another question'));
   check(earned >= strong.found.filter(id => !String(id).startsWith('S')).length - 1, L(`server referee earned the facts (${earned})`));
   check((await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: sc.cast[0].id, question: 'Hi?' }, sean)).status === 404, L('another player can not use my ranked round'));
   check((await call(W, 'POST', `/api/v1/rounds/${rid}/ask`, { to: 'nobody', question: 'Hi?' }, ana)).status === 400, L('question to someone not in the cast refused'));
   const cards = JSON.parse(JSON.stringify(strong)); cards.found = []; cards.log = [];
-  const sub = await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana);
+  const submit = (body, who = ana) => call(W, 'POST', `/api/v1/rounds/${rid}/submit`, body, who);
+  const request = { round: cards, request_id: 'finish.1' };
+  const [sub, retry] = await Promise.all([submit(request), submit(request)]);
+  check(isDeepStrictEqual(sub, retry) && isDeepStrictEqual(sub, await submit(request)), L('simultaneous and late retries recover the original submission'));
+  check((await submit({ ...request, round: {} })).status === 409, L('replay rejects a different submission'));
+  check((await submit({ ...request, request_id: 'finish.2' })).status === 409, L('a different submission key cannot recover answers'));
+  check((await submit(request, sean)).status === 404, L('another player cannot recover a submission'));
+  check((await store.myRounds('ana@example.com')).length === 1, L('only one board row for a retried submission'));
   check(sub.status === 200 && sub.body.board === 'ranked' && Math.abs(sub.body.result.avg - local.avg) < 0.3 && sub.body.result.fin && sub.body.result.gap, L(`ranked round scored by the server with the full debrief (${sub.body.result && sub.body.result.avg} vs local ${local.avg})`));
   check((await call(W, 'POST', `/api/v1/rounds/${rid}/submit`, { round: cards }, ana)).status === 409, L('a ranked round is scored once'));
   check(sub.body.scenario && sub.body.scenario.facts.length === sc.facts.length && sub.body.scenario.answer_key, L('the full scenario comes with the debrief'));
