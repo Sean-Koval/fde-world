@@ -1369,13 +1369,19 @@ def judge_nums(sc):
                     out.add(gnum_key(x))
     return out
 
+# Everyday words and contractions the stemmer lets through. They belong to nobody's engagement.
+NOT_OURS = set('''your yours yourse should would could onto into youll youre youve theyve theyre theyd theyll weve wed wouldn couldn shouldn
+didnt doesnt dont isnt wasnt arent hadnt havent hasnt cant wont ever never still also just even only then than them they that this with
+from where when what which while whose really almost plenty quite rather maybe perhap anyone someon everyo anythi someth everyt nothin
+fine sure sound sounds took takes door meet nice lovely good better best thing things little enough again once twice'''.split())
+
 def make_grounding(scs):
     """Per scenario, {terms: {stem: weight}, nums: {number: weight}}. Counted per 15 scenarios: a stem or number used by 1 scenario weighs 1,
     by 2 weighs 0.6, by 3 weighs 0.3; more than that is common vocabulary and isn't listed. Numbers recur more by
     chance (11 people here, 11 days there), so a number shared by 4 or 5 scenarios still weighs 0.2 or 0.1."""
     W = {1: 1.0, 2: 0.6, 3: 0.3}
     WN = {1: 1.0, 2: 0.6, 3: 0.3, 4: 0.2, 5: 0.1}
-    vocab = {sc['id']: gwords(scenario_text(sc)) for sc in scs}
+    vocab = {sc['id']: {w for w in gwords(scenario_text(sc)) if w not in NOT_OURS} for sc in scs}
     nums = {sc['id']: gnums(scenario_text(sc, True)) | judge_nums(sc) for sc in scs}
     dfw, dfn = {}, {}
     for v in vocab.values():

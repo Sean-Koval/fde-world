@@ -9951,6 +9951,46 @@
    },
    {
     "who": "renee",
+    "q": "What goes wrong when people upload their documents?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "How long does a stuck application sit there?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "So why does it take so long, really?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "how many of these things arrive broken",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about where applications get stuck?",
     "found": [],
     "want": [
@@ -10066,6 +10106,18 @@
     "src": "follow_up"
    },
    {
+    "who": "renee",
+    "q": "Can you tell me about Of the ones that stall, how many give up?",
+    "found": [
+     "F1"
+    ],
+    "want": [
+     "follow",
+     "F1"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "tom",
     "q": "Who makes the customer identification decision today, and can that be automated?",
     "found": [],
@@ -10078,6 +10130,46 @@
    {
     "who": "tom",
     "q": "What did your last exam say about online account opening?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Is it the law that a person has to approve each account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "What would the examiners say if a computer opened the account?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Who signs off when an account gets opened?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "did you get in trouble with the regulator",
     "found": [],
     "want": [
      "fact",
@@ -10223,6 +10315,46 @@
    },
    {
     "who": "renee",
+    "q": "How long does one application take your staff?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "Where does your team's time go?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "How much work is a bad file compared with a good one?",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "what are the five of them doing all day",
+    "found": [],
+    "want": [
+     "fact",
+     "F3"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about staff time per application?",
     "found": [],
     "want": [
@@ -10282,6 +10414,42 @@
     "src": "partial"
    },
    {
+    "who": "renee",
+    "q": "Can you tell me about what the emails to members say?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about the usual reasons for sending it back?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
+    "who": "renee",
+    "q": "Can you tell me about most common missing items?",
+    "found": [
+     "F3"
+    ],
+    "want": [
+     "follow",
+     "F3"
+    ],
+    "src": "follow_up"
+   },
+   {
     "who": "tom",
     "q": "What tools already check that an ID is real?",
     "found": [],
@@ -10294,6 +10462,46 @@
    {
     "who": "tom",
     "q": "How much fraud do you see on online applications?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "How do you catch a fake license?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Is anyone checking the person is who they say they are?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Do we need to build something to spot fakes?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "who checks the ids now",
     "found": [],
     "want": [
      "fact",
@@ -10393,6 +10601,46 @@
    },
    {
     "who": "renee",
+    "q": "Do people apply outside office hours?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "If I apply on a Saturday night, when do I hear from you?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "What time do members usually do this?",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
+    "q": "does anyone work evenings",
+    "found": [],
+    "want": [
+     "fact",
+     "F5"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "renee",
     "q": "Can you tell me about time of day people apply?",
     "found": [],
     "want": [
@@ -10464,6 +10712,46 @@
    {
     "who": "tom",
     "q": "Which third parties see application data, including logs?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Who else can see a member's ID once it's uploaded?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "Do any outside companies get the pictures?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "What gets written to the logs?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "tom",
+    "q": "is there anywhere the ids end up that they shouldnt",
     "found": [],
     "want": [
      "fact",
@@ -40026,13 +40314,13 @@
   },
   "fs-onboard-01": {
    "quality": "tuned",
-   "pass": 98,
-   "cases": 99,
-   "rate": 99,
+   "pass": 127,
+   "cases": 127,
+   "rate": 100,
    "by": {
     "sample": [
-     12,
-     12
+     36,
+     36
     ],
     "trigger": [
      28,
@@ -40043,8 +40331,8 @@
      14
     ],
     "follow_up": [
-     9,
-     10
+     14,
+     14
     ],
     "herring": [
      8,
