@@ -6,6 +6,8 @@ import { textWidth } from '../world/pixelfont.js';
 import { tex, win, vboards, bricks, tiles, stone, SNOWC } from './side-art.js';
 import { HOUSE, TOWER, MAST } from '../world/yardmap.js';
 
+// a colour under years of dust
+const dull = (c) => { const n = parseInt(c.slice(1), 16), v = [n >> 16, (n >> 8) & 255, n & 255], g = 0.4 * v[0] + 0.45 * v[1] + 0.15 * v[2]; return '#' + v.map(q => Math.round((g + (q - g) * 0.42) * 0.72 + 38).toString(16).padStart(2, '0')).join(''); };
 const HM = (x, y) => hash2(x + 9, y + 43);
 const plate = (a, label, cx, y, { bg = '#23314a', fg = '#f6f1e2', trim = '#e9e0c8', s = 2, pad = 8 } = {}) => { const w = textWidth(label, s) + pad * 2, h = 5 * s + 8, x = Math.round(cx - w / 2); a.px(shade(bg, -0.55), x - 2, y - 2, w + 4, h + 4).px(trim, x - 1, y - 1, w + 2, h + 2).px(bg, x + 1, y + 1, w - 2, h - 2).px(shade(bg, 0.18), x + 1, y + 1, w - 2, 1); a.text(label, x + pad, y + 4, fg, s); };
 
@@ -42,9 +44,8 @@ export const houseTex = (z) => tex(z, 'yard_house', HOUSE.w * 2, HOUSE.h * 2, (a
   for (const x of [46, 166]) { a.oval(x + 13, 186, 16, 9, '#c9b79c'); win(a, x, 184, 26, 26, { glass: a.meta.glass, bars: [2, 1], frame: '#efe8d5' }); }
   a.oval(200, 168, 0, 0, '#000'); a.oval(41, 168, 0, 0, '#000');
   for (const x of [90, 154]) { a.px('#23252f', x - 1, 188, 3, 8).px('#23252f', x - 5, 194, 10, 2).px('#f2d28a', x - 3, 196, 6, 6).px('#fff3cf', x - 3, 196, 2, 4).px('#23252f', x - 4, 202, 8, 2); a.meta.lamps.push([x, 199]); }
-  // the outside stair up the left end, fire buckets, a barrow of coal
+  // the outside stair up the left end
   for (let i = 0; i < 12; i++) { const x = 24 - i * 1.9, y = 146 + i * 7; a.px('#4a3a2c', x - 4, y, 16, 4).px('#9a7650', x - 4, y, 16, 2); } a.line('#4a3a2c', 14, 146, -4, 232, 3); a.line('#e9e0c8', 10, 120, -6, 204); for (let i = 0; i < 5; i++) a.px('#e9e0c8', 9 - i * 3.6, 126 + i * 19, 1, 24);
-  for (let i = 0; i < 3; i++) { a.px('#c94f45', 184 + i * 9, 206, 7, 7).px('#8a322b', 184 + i * 9, 211, 7, 2).px('#23252f', 184 + i * 9, 203, 7, 1); } a.px('#5d4a38', 182, 202, 28, 2);
   // the signal on the roof
   a.px('#23252f', 168, 2, 4, 36).px('#6d7184', 168, 2, 1, 36).px('#23252f', 160, 0, 20, 14).px('#3b3d4c', 161, 1, 18, 12); a.oval(166, 7, 3, 3, '#e2614f'); a.oval(174, 7, 3, 3, '#6cc48a'); a.meta.sig = [[166, 7], [174, 7]];
   a.outline();
@@ -105,7 +106,7 @@ const KIND = {
 export const WAGON_KINDS = { paperline: 'box', ticketdesk: 'mail', relaydesk: 'flat', quarry: 'hopper', gatekeeper: 'guard', vaultline: 'vault', chartbridge: 'tank', policycore: 'stake', clientmcp: 'power' };
 // A wagon: in its own colour once you've met the system, in grey primer until then; its name on a board, a lamp on top.
 export const wagonTex = (z, id, label, colour, lit) => tex(z, `yard_wagon_${id}_${lit ? 1 : 0}`, WAGON.w, WAGON.h, (a) => {
-  const { w, h } = WAGON, kind = WAGON_KINDS[id] || 'box', c = lit ? colour : '#767a89'; under(a, w, h, { bogies: ['tank', 'flat', 'stake', 'mail'].includes(kind) }); KIND[kind](a, c, w, h);
+  const { w, h } = WAGON, kind = WAGON_KINDS[id] || 'box', c = lit ? colour : dull(colour); under(a, w, h, { bogies: ['tank', 'flat', 'stake', 'mail'].includes(kind) }); KIND[kind](a, c, w, h);
   const tw = textWidth(label, 2), x = Math.max(4, Math.round((w - 8 - tw) / 2)), y = h - 34; a.px('#16171f', x - 4, y - 3, tw + 8, 16).px(lit ? '#f2e6c4' : '#aab0be', x - 3, y - 2, tw + 6, 14); a.text(label, x, y, lit ? '#23252f' : '#3b3d4c', 2);
   a.px('#23252f', w - 14, 5, 2, 9).px('#23252f', w - 17, 0, 8, 7).px(lit ? '#ffd76a' : '#4a4c5a', w - 16, 1, 6, 5).px(lit ? '#fff7d6' : '#5d6070', w - 16, 1, 2, 2); a.meta = { lamp: [w - 13, 3] };
   a.outline();
@@ -152,6 +153,7 @@ const S = {
   sacks: [56, 42, (a) => { const s = (x, y, c) => { a.oval(x, y, 11, 8, c); a.oval(x - 3, y - 3, 6, 3, shade(c, 0.22)); a.px(shade(c, -0.35), x - 1, y - 9, 4, 3); }; s(14, 32, '#cbb48a'); s(34, 33, '#c2a97d'); s(45, 31, '#d3bd95'); s(24, 21, '#d3bd95'); s(38, 19, '#c9b084'); if (a.winter) a.oval(24, 15, 8, 3, SNOWC); }],
   drums: [50, 46, (a) => { for (const [x, y, c] of [[14, 10, '#3f74b8'], [36, 11, '#c94f45'], [25, 18, '#e2a13a']]) { a.drum(x, y, y + 22, 9, 9, (k) => (k > 0.3 && k < 0.36) || (k > 0.66 && k < 0.72) ? shade(c, -0.3) : c, { curve: 0.3 }); a.oval(x, y, 9, 3, shade(c, 0.25)); a.oval(x, y, 7, 2, a.winter ? SNOWC : shade(c, -0.1)); a.px('#23252f', x + 2, y - 1, 3, 2); } }],
   toolbox: [36, 28, (a) => { a.poly([[3, 12], [8, 7], [33, 7], [28, 12]], '#e0695c'); a.rect(3, 12, 25, 14, '#c94f45'); a.poly([[28, 12], [33, 7], [33, 20], [28, 26]], '#8a322b'); a.px('#aab0be', 10, 3, 14, 2).px('#aab0be', 10, 3, 2, 5).px('#aab0be', 22, 3, 2, 5).px('#f2c14e', 13, 16, 6, 4).px('#8c8f9b', 5, 1, 3, 8); }],
+  scarecrow: [44, 72, (a) => { a.px('#8a6238', 20, 22, 4, 48).px('#8a6238', 6, 30, 32, 3); a.poly([[10, 28], [34, 28], [32, 50], [12, 50]], '#3f74b8'); a.px('#f2c14e', 6, 28, 6, 5).px('#f2c14e', 32, 28, 6, 5).px('#c94f45', 18, 36, 8, 7); a.oval(22, 19, 7, 7, '#e8cf9a'); a.px('#23252f', 19, 18, 2, 2).px('#23252f', 24, 18, 2, 2); a.poly([[10, 14], [34, 14], [28, 11], [26, 3], [18, 3], [16, 11]], '#a9774a'); if (a.winter) a.px(SNOWC, 17, 1, 10, 3); }],
   hut: [84, 92, (a) => { const c = ['#7a8a5a', '#728252', '#839463']; a.rect(8, 38, 56, 50, vboards(c, 7)); a.poly([[64, 38], [76, 30], [76, 80], [64, 88]], '#4d5a38'); a.poly([[4, 40], [14, 16], [70, 16], [68, 40]], tiles(['#6d7184', '#646879', '#767b8f'], 9, 6, a.winter ? 0.8 : 0)); a.poly([[70, 16], [80, 30], [68, 40]], '#454857'); a.px('#30333f', 4, 39, 65, 2).px('#5a3a30', 20, 4, 7, 14).px('#7a5244', 20, 4, 7, 2); a.px('#2f2a26', 34, 50, 20, 38).rect(36, 52, 16, 36, vboards(['#5d4a38', '#54422f'], 6)); a.px('#f2c14e', 48, 70, 2, 3); a.meta = { glass: [] }; win(a, 14, 52, 13, 12, { glass: a.meta.glass, bars: [1, 1] }); a.px('#8a6238', 58, 60, 3, 28).px('#8c8f9b', 55, 56, 9, 6); }],
 };
 export const smallTex = (z, name) => tex(z, `yard_${name}`, S[name][0], S[name][1], (a) => { S[name][2](a); a.outline(); });

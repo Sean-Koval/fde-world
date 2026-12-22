@@ -14,7 +14,7 @@ import { YARD_TERRAIN, ROADS, roadY, wagonAt, WAGON_BODY, ZW, TRACKS, HOUSE, DEX
 import { terrainWalk } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { currentSeason } from '../world/seasons.js';
-import { hdGround, steps, TP } from './side-ground.js';
+import { hdGround, patTex, steps, TP } from './side-ground.js';
 import { put, shadow, litWindows, pool, nightTick, nightLights, metaOf, NIGHT_DEPTH } from './side-art.js';
 import * as art from './art-yard.js';
 import { person, stander, Rounds } from './side-life.js';
@@ -74,21 +74,24 @@ function dressGround(g) {
     oval(g, cx, cy, R - 11, R - 11, '#3f3a3c'); oval(g, cx, cy + 5, R - 13, R - 17, k => (k < -0.55 ? '#5d5552' : '#7a706a')); for (let i = 0; i < 260; i++) { const a = hash2(i, 1) / 7, r = Math.sqrt((hash2(i, 2) % 1000) / 1000) * (R - 26); g.px(i % 3 ? '#8a8078' : '#665d58', cx + Math.cos(a) * r, cy + 5 + Math.sin(a) * r * 0.95, 3, 2); }
     for (let i = 0; i < 300; i++) { const a = i / 300 * Math.PI * 2, r = R - 24; g.px('#23252f', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 4, 4); g.px('#b9bec9', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 2, 1); } oval(g, cx, cy + 3, 12, 12, '#4a4e5c'); }
   // the roads
-  layRoad(g, 'siding', ROADS.siding[0][0], 38.6, { rust: true }); layRoad(g, 'top', 11.75, 40); layRoad(g, 'loop', 17.4, 38.6); layRoad(g, 'bottom', 13.8, 40);
+  layRoad(g, 'siding', ROADS.siding[0][0], 38.6, { rust: true }); layRoad(g, 'top', 10.75, 40); layRoad(g, 'loop', 17.4, 38.6); layRoad(g, 'bottom', 13.8, 40);
   // point levers where roads part, and check rails
   for (const [x, y] of [[33.4, 6.05], [18, 20.45], [35.5, 20.6]]) { const X = x * TP, Y = y * TP; g.px('#23252f', X, Y, 10, 6); g.px('#f2c14e', X + 1, Y + 1, 8, 2); g.px('#e9e0c8', X + 4, Y - 9, 2, 10); g.px('#c94f45', X + 3, Y - 12, 4, 4); }
   // steps and ramps
   steps(g, 14, 15, 9, 9, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' }); steps(g, 29, 30, 19, 19, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' });
   for (const [x0, y0, grass] of [[35, 11, false], [11, 17, true]]) { const X = x0 * TP, Y = y0 * TP - 8, w = 2 * TP, h = TP + 16; for (let y = 0; y < h; y++) { const k = y / h; for (let x = 0; x < w; x += 2) { const n = hash2(x, y) % 9; g.px(n === 0 ? '#a5a7b0' : n === 1 ? '#c9cad1' : '#b9bbc4', X + x, Y + y, 2, 1); } g.px(`rgba(20,18,28,${0.18 * (1 - k)})`, X, Y + y, w, 1); if (y % 8 === 3) g.px('rgba(60,62,74,0.35)', X + 6, Y + y, w - 12, 2); } for (const x of [0, w - 5]) for (let y = 0; y < h; y += 8) { g.px((y / 8) % 2 ? '#23252f' : '#f2c14e', X + x, Y + y, 5, 8); } if (g.winter) for (let i = 0; i < 26; i++) g.px('rgba(244,247,251,0.85)', X + 8 + hash2(i, 3) % (w - 22), Y + hash2(i, 5) % h, 8, 3); }
   // the apron: a painted loading bay, a manhole, drains, cracks with weeds, oil
-  { const X = 20.4 * TP, Y = 17.25 * TP; for (let k = 0; k < 9; k++) g.px('rgba(238,190,66,0.8)', X + k * 34, Y + 16, 20, 4); }
+  { const X = 20.4 * TP, Y = 17.25 * TP; for (let k = 0; k < 10; k++) g.px('rgba(238,190,66,0.8)', X + k * 34, Y + 16, 20, 4); }
   for (const [x, y] of [[20.7, 14.3], [31.4, 13.4]]) { oval(g, x * TP, y * TP, 11, 9, '#6f7280'); oval(g, x * TP, y * TP, 9, 7, k => (Math.round(k * 7) % 2 ? '#5d606c' : '#8b8e99')); }
   for (let i = 0; i < 16; i++) { const x = (14 + hash2(i, 41) % 19) * TP, y = (11.4 + (hash2(i, 43) % 70) / 10) * TP; if (YARD_TERRAIN.style[y / TP | 0]?.[x / TP | 0] !== 'apron') continue; if (i % 3 === 0) { oval(g, x, y, 13, 8, 'rgba(30,26,36,0.16)'); oval(g, x + 4, y + 1, 7, 4, 'rgba(30,26,36,0.18)'); } else { let X = x, Yy = y; for (let k = 0; k < 16; k++) { g.px('rgba(60,62,74,0.5)', X, Yy, 2, 1); X += 2; Yy += (hash2(k, i) % 3) - 1; } if (!g.winter) for (let k = 0; k < 3; k++) g.px('#5f8f45', x + k * 9, y - 3, 2, 5); } }
   // weeds and wild flowers through the ballast, oil between the rails
   if (!g.winter) for (let i = 0; i < 260; i++) { const x = (hash2(i, 71) % 400) / 10 * TP, y = (30 + hash2(i, 73) % 210) / 10 * TP, c = YARD_TERRAIN.code[y / TP | 0]?.[x / TP | 0]; if (c !== ':') continue; const f = g.fall; for (let k = 0; k < 4; k++) g.px(f ? ['#8a7a3a', '#a08a42'][k % 2] : ['#4f7a3a', '#6a9a48', '#5a8a40'][k % 3], x + k * 2, y - (hash2(i, k) % 7), 1, 5 + hash2(k, i) % 4); if (i % 4 === 0) g.px(i % 8 ? '#e8c84a' : '#c98ad0', x + 2, y - 8, 3, 3); }
   for (let i = 0; i < 30; i++) { const id = i % 2 ? 'top' : 'bottom', x = (16 + hash2(i, 81) % 22) * TP; oval(g, x, roadY(id, x / TP) * TP, 9 + i % 5, 3, 'rgba(24,18,24,0.28)'); }
-  // the drain along the foot of the south bank
-  { const y = 24 * TP, x0 = 21 * TP, x1 = 27 * TP; g.px('#6f7280', x0 - 4, y + 5, x1 - x0 + 8, 22); g.px('#b7bac4', x0 - 4, y + 5, x1 - x0 + 8, 3); g.px('#3a6a9a', x0, y + 9, x1 - x0, 14); g.px('#2b4f78', x0, y + 9, x1 - x0, 3); g.px('#23252f', x0 - 6, y + 3, 14, 22); g.px('#1a1c26', x0 - 3, y + 8, 9, 13); g.px('#c4c7d0', x0 - 6, y + 3, 14, 3); for (let k = 0; k < 4; k++) g.px('#23252f', x1 - 12 + k * 4, y + 7, 2, 18); }
+  // the drain along the foot of the south bank: a stone channel with a culvert at one end and a grating at the other
+  { const y = 24 * TP, x0 = 21 * TP, x1 = 27 * TP; for (let x = x0 - 6; x < x1 + 6; x++) { const e = Math.min(1, Math.min(x - x0 + 10, x1 + 10 - x) / 14), q = Math.round((1 - e) * 5); g.px('#8f8a80', x, y + 4 + q, 1, 24 - 2 * q); g.px('#c9c3b6', x, y + 4 + q, 1, 2); if (x % 19 === 0) g.px('#5d5952', x, y + 4 + q, 1, 24 - 2 * q); g.px('#2f5a66', x, y + 9 + q, 1, 14 - 2 * q); g.px('#1f404a', x, y + 9 + q, 1, 3); }
+    g.px('#23252f', x0 - 9, y + 2, 16, 24); g.px('#14161e', x0 - 5, y + 8, 10, 14); g.px('#c4c7d0', x0 - 9, y + 2, 16, 3); for (let k = 0; k < 4; k++) g.px('#23252f', x1 - 12 + k * 4, y + 7, 2, 18); if (!g.winter) for (let i = 0; i < 22; i++) { const x = x0 + 14 + hash2(i, 9) % (x1 - x0 - 34); for (let k = 0; k < 3; k++) g.px(['#4f7a3a', '#6a9a48', '#3f6331'][k], x + k * 2, y + 26 - hash2(i, k) % 9, 1, 8); } }
+  // the railwaymen's allotment on the meadow: a fenced bed with rows of vegetables
+  { const X = 4.2 * TP, Y = 21.7 * TP, w = 3.7 * TP, h = 1.9 * TP; g.px('rgba(40,70,30,0.3)', X - 4, Y - 3, w + 8, h + 6); for (let y = 0; y < h; y++) g.px(y % 14 < 9 ? ['#7a5638', '#6f4d31', '#85603f'][hash2(y, 1) % 3] : '#5a3d27', X + (hash2(y, 3) % 3), Y + y, w - (hash2(y, 5) % 4), 1); if (!g.winter) for (let r = 0; r < 4; r++) for (let x = 6; x < w - 8; x += 9 + r) { const c = [['#5fa04a', '#7cc25c'], ['#3f8a4a', '#c94f45'], ['#7aa83c', '#e8a23c'], ['#4a8a5a', '#a8d08a']][r], y = Y + 5 + r * 14; g.px(c[0], X + x - 3, y, 8, 5); g.px(c[0], X + x - 1, y - 3, 4, 9); g.px(c[1], X + x, y, 3, 3); } else for (let i = 0; i < 30; i++) g.px('#f1f5fb', X + hash2(i, 2) % (w - 12), Y + hash2(i, 7) % (h - 4), 10, 3); for (const [x, y, ww, hh] of [[-6, -6, w + 12, 3], [-6, h + 3, w + 12, 3], [-6, -6, 3, h + 12], [w + 3, -6, 3, h + 12]]) { g.px('#5d3d25', X + x, Y + y + 1, ww, hh + 1); g.px('#b98a55', X + x, Y + y, ww, Math.max(1, hh - 1)); } }
 }
 
 /* ---------- buildings ---------- */
@@ -155,8 +158,9 @@ function drawTerrace(z) {
   for (const [x, y] of [[SIDING.x0 * T - 8, roadY('siding', 14.7) * T], [13.3 * T, roadY('bottom', 13.7) * T]]) { px(0x16171f, x - 4, y - 11, 13, 20); px(0xb23f33, x - 3, y - 10, 11, 7); px(0xd8604f, x - 3, y - 10, 11, 2); px(0xf6f1e2, x - 1, y - 8, 3, 4); px(0xf6f1e2, x + 4, y - 8, 3, 4); px(0x5d6272, x - 3, y - 3, 3, 11); px(0x5d6272, x + 5, y - 3, 3, 11); px(0x8c8f9b, x - 3, y - 3, 1, 11); px(0x3b3d4c, x, y - 1, 5, 9); if (winter) px(0xf1f5fb, x - 3, y - 11, 11, 1); }
   { const x = SLEEPERS.x0 * T, b = (SLEEPERS.y + 1) * T; for (let r = 0; r < 4; r++) { const y = b - 5 - r * 4; if (r % 2) for (let k = 0; k < 4; k++) { px(0x2f2018, x + 1 + k * 8, y, 6, 4.5); px(0x6b4a34, x + 1.5 + k * 8, y + 0.5, 5, 3.5); px(0x8f6b4e, x + 1.5 + k * 8, y + 0.5, 5, 1); } else { px(0x2f2018, x, y, 32, 4.5); px(0x5f4330, x + 0.5, y + 0.5, 31, 3.5); px(0x83634c, x + 0.5, y + 0.5, 31, 1); } } if (winter) px(0xf1f5fb, x + 1, b - 18, 30, 1.5); }
   g.setDepth((SLEEPERS.y + 1) * T);
-  // the rails carry on past the east edge, along the scenery
-  for (const id of ['top', 'bottom']) { const e = z.add.graphics().setDepth(-9.5), y = roadY(id, 40) * T, x0 = ZW * T; e.fillStyle(0x6e675f, 1).fillRect(x0, y - 9, SKIRT_X, 18); for (let x = x0 + 2; x < x0 + SKIRT_X; x += 6.5) e.fillStyle(0x5f4330, 1).fillRect(x, y - 7.5, 3, 15); for (const o of [-4.5, 3.5]) { e.fillStyle(0x23252f, 1).fillRect(x0, y + o - 0.5, SKIRT_X, 3); e.fillStyle(0xdfe3ea, 1).fillRect(x0, y + o, SKIRT_X, 0.5); e.fillStyle(0x9aa0ae, 1).fillRect(x0, y + o + 0.5, SKIRT_X, 0.5); } }
+  // the ballast and the rails carry on past the east edge, along the scenery
+  for (const [r, n] of [[6, 1], [20, 4]]) z.add.tileSprite(ZW * T, r * T, SKIRT_X, n * T, patTex(z, 'ballast')).setOrigin(0, 0).setTileScale(0.5, 0.5).setDepth(-9.55);
+  for (const id of ['top', 'bottom']) { const e = z.add.graphics().setDepth(-9.5), y = roadY(id, 40) * T, x0 = ZW * T; for (let x = x0 + 2; x < x0 + SKIRT_X; x += 6.5) e.fillStyle(0x5f4330, 1).fillRect(x, y - 7.5, 3, 15); for (const o of [-4.5, 3.5]) { e.fillStyle(0x23252f, 1).fillRect(x0, y + o - 0.5, SKIRT_X, 3); e.fillStyle(0xdfe3ea, 1).fillRect(x0, y + o, SKIRT_X, 0.5); e.fillStyle(0x9aa0ae, 1).fillRect(x0, y + o + 0.5, SKIRT_X, 0.5); } }
 }
 function drawBridge(z) {
   const rows = BRIDGE.y1 - BRIDGE.y0 + 1, key = art.bridgeTex(z, rows), x = BRIDGE.x0 * T - 3, y = BRIDGE.y0 * T - 8;

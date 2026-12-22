@@ -41,24 +41,24 @@ const LEGEND = {
 };
 const MAT = [
   ',,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 0
-  ',,,,UUUUUUUUUU,,,,,,,,,,,,,,,,,,,,,,,,,,', // 1
-  ',,,,UUUUUUUUUU,.,,...,,,..,..,,,,,.,,,,,', // 2
-  ',,..UUUUUUUUUU::::..::::::::::ZZ::::OO,,', // 3
-  ',,..UUUUUUUUUUb:::QQQ::::QQQ::::::::OO,,', // 4
-  ',,..:::TTTT:::::::::::::::::::::::::::,,', // 5
-  ',,.:::TTTTTT:::::::::::::::::::::::::::x', // 6
-  ',,.:::TTTTTT:::pppppppppppppppppppppppp,', // 7
-  ',,..::TTTTTT:Mppppppppppppppppppppppp.,,', // 8
-  ',,...::TTTT::#SS############pppppppppp,,', // 9
+  ',,,UUUUUUUUUU,,,,,,,,,,,,,,,,,,,,,,,,,,,', // 1
+  ',,,UUUUUUUUUU.,.,,...,,,..,..,,,,,.,,,,,', // 2
+  ',,.UUUUUUUUUU:::::..::::::::::ZZ::::OO,,', // 3
+  ',,.UUUUUUUUUU:b:::QQQ::::QQQ::::::::OO,,', // 4
+  ',,.:::TTTT::::::::::::::::::::::::::::,,', // 5
+  ',,:::TTTTTT::::::::::::::::::::::::::::x', // 6
+  ',,:::TTTTTT::::pppppppppppppppppppppppp,', // 7
+  ',,.::TTTTTT::Mppppppppppppppppppppppp.,,', // 8
+  ',,..::TTTT:::#SS############pppppppppp,,', // 9
   ',,....::::::..:::::::::::::.#####ppppp,,', // 10
-  ',,.."...."..~.::::::cccccccccccc.##RR###', // 11
+  ',,.."...."..~.:::::::ccccccccccc.##RR###', // 11
   ',,...........::::::ccccccccccccccc."...,', // 12
-  '-------------::::::cccccccccccccccc...,,', // 13
-  '--------------:::::cccccccccccccccc..",,', // 14
-  '-------------.:::::cccccccccccccccc...,,', // 15
-  ',,.".........~:::::cccccccccccccc....,,,', // 16
+  '-------------:::::ccccccccccccccccc...,,', // 13
+  '--------------:::cccccccccccccccccc..",,', // 14
+  '-------------.:::cccccccccccccccccc...,,', // 15
+  ',,.".........~::::ccccccccccccccc....,,,', // 16
   ',,...~~~~~~RR...:::ccccccccccccc.."...,,', // 17
-  ',,~~~..........::::ccccccccccccc.......,', // 18
+  ',,~~~..........:::::cccccccccccc......,,', // 18
   ',,.."........#########cccccc#SS####BB###', // 19
   ',,.........##b::::::::######:::::::BBxxx', // 20
   ',,.."......::::::::::::::::::::::::BBxxx', // 21
@@ -102,7 +102,7 @@ const LVL = [
 // The roads (what a railway calls its tracks): the middle of the rails, as points in tiles from west to east, joined by
 // smooth curves. The rails, the wagons and the shunter all follow them.
 export const ROADS = {
-  top: [[11.7, 7.5], [16, 6.4], [23, 6.15], [31, 6.4], [40, 6.5]],
+  top: [[10.7, 7.5], [15.6, 6.4], [23, 6.15], [31, 6.4], [40, 6.5]],
   siding: [[14.7, 4.5], [20, 4.4], [27, 4.55], [31, 4.8], [38.6, 6.5]],
   bottom: [[13.7, 20.6], [18, 21.0], [24, 22.0], [29, 22.35], [34, 21.95], [40, 21.5]],
   loop: [[17.4, 21.0], [21, 21.35], [27, 21.35], [33, 21.1], [38.6, 21.5]],
@@ -131,8 +131,8 @@ export const WAGON_BODY = [42, 8];
 export const MAST = { x: 13, y: 8 };                     // the signal mast at the platform's west end, one lamp per rank
 export const SIDING = { row: 4, x0: 15 };               // the siding on the terrace, a buffer stop at its west end
 export const PARKED = [{ x0: 18, x1: 20, kind: 'box' }, { x0: 25, x1: 27, kind: 'tank' }];
-export const ROUNDHOUSE = { x0: 4, x1: 13, y0: 1, y1: 4 };
-export const TABLE = { x0: 6, x1: 11, y0: 5, y1: 9, cx: 9, cy: 7.5, r: 2.7 };   // the turntable's pit
+export const ROUNDHOUSE = { x0: 3, x1: 12, y0: 1, y1: 4 };
+export const TABLE = { x0: 5, x1: 10, y0: 5, y1: 9, cx: 8, cy: 7.5, r: 2.7 };   // the turntable's pit
 export const TOWER = { x0: 36, x1: 37, y0: 3, y1: 4 };  // the water tower
 export const SLEEPERS = { x0: 30, x1: 31, y: 3 };
 export const BRIDGE = { x0: 35, x1: 36, y0: 19, y1: 23 };
@@ -140,7 +140,7 @@ export const OVERLOOK = { x: 11, y: 12 };               // the bench on the knol
 
 export function yardTile(x, y) {
   if (!YARD_TERRAIN.inside(x, y)) return 'grass_dark';
-  const g = YARD_TERRAIN.ground[y][x]; return g === 'gravel' ? 'path' : g;                       // the tile sheet has no gravel; side-ground.js paints it
+  const g = YARD_TERRAIN.ground[y][x]; return g === 'gravel' ? 'sidewalk' : g;                   // the tile sheet has no gravel; side-ground.js paints it
 }
 
 // Props, one per tile, never two on the same tile or touching, never on the path, a track, a wall, a stair or water
@@ -153,28 +153,28 @@ export function yardProps() {
   add('signpost', 4, 12); add('lamp', 7, 12); add('lamp', 7, 16); add('wayfinder', 2, 11);
   // the overlook: a bench on the knoll's edge looking east at the Switch House, a lamp and a bin beside it
   add('bench_e', OVERLOOK.x, OVERLOOK.y); add('lamp', 9, 12); add('bin', 10, 16);
-  add('tree_round', 3, 9); add('bush', 4, 16); add('tree_pine', 2, 6);
+  add('tree_round', 3, 9); add('bush', 4, 16); 
   // Dex's corner: a bench looking up at the Switch House, a bin at its end; a rack by the door; a hydrant
   add('bench_n', 15, 17); add('bin', 17, 16); add('bike_rack', 20, 18); add('hydrant', 19, 12); add('toolbox', 30, 17); add('hut', 36, 18);
   // the break spot east of the house: coffee cart, a bench looking west at it, a bin, a lamp
   add('coffee_cart', 34, 13); add('bench_w', 36, 15); add('bin', 37, 13); add('lamp', 32, 16);
   // the freight platform: lamps between the wagons, crates, sacks and a trolley
   add('lamp', 19, 8); add('lamp', 27, 8); add('lamp', 34, 9); add('crates', 37, 9); add('trolley', 23, 8); add('sacks', 31, 8);
-  add('semaphore', 16, 3); add('semaphore', 33, 20);
+  add('semaphore', 16, 3); add('semaphore', 19, 20);
   // the cutting: lamps and a bin on its low platform, sand boxes and drums at the bank
-  add('lamp', 20, 23); add('lamp', 29, 23); add('bin', 34, 23); add('drums', 15, 21);
+  add('lamp', 20, 23); add('lamp', 29, 23); add('bin', 21, 25); add('drums', 14, 22);
   // the lookout on the south bank: benches looking north into the cutting, a bin between them, a lamp
   add('bench_n', 29, 25); add('lamp', 32, 24); add('bench_n', 34, 25); add('lamp', 19, 25);
   // the meadow
-  add('tree_round', 4, 21); add('tree_pine', 8, 22); add('bush', 6, 19); add('tree_round', 3, 24); add('bush', 10, 19); add('tree_pine', 13, 25); add('bush', 24, 26); add('flower_bed', 7, 24);
+  add('tree_round', 3, 20); add('tree_pine', 8, 22); add('bush', 6, 19); add('tree_round', 3, 24); add('bush', 10, 19); add('tree_pine', 13, 25); add('bush', 24, 26); add('flower_bed', 10, 23); add('scarecrow', 6, 23);
   // the woods: a tree on every other woods tile, clear of everything else
   for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
     if (YARD_TERRAIN.code[y][x] !== ',' || (x + y) % 2 || hash2(x, y) % 5 === 0) continue;
-    if (x > 2 && x < 15 && y < 5) continue;                                                       // the roundhouse stands there
+    if (x > 1 && x < 14 && y < 5) continue;                                                       // the roundhouse stands there
     let near = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (taken.has(`${x + dx},${y + dy}`)) near = true;
     if (!near) add(hash2(x, y) % 2 ? 'tree_pine' : 'tree_round', x, y);
   }
   return out;
 }
 // What blocks you at the foot of each thing the layout draws itself (w x h px, its bottom edge at the prop's y).
-export const YARD_BODIES = { crates: [22, 8], trolley: [24, 7], sacks: [24, 8], drums: [20, 8], toolbox: [14, 6], hut: [34, 14], semaphore: [6, 5] };
+export const YARD_BODIES = { crates: [22, 8], trolley: [24, 7], sacks: [24, 8], drums: [20, 8], toolbox: [14, 6], hut: [34, 14], scarecrow: [5, 4], semaphore: [6, 5] };

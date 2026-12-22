@@ -44,12 +44,13 @@ function stones(rowsH, lo, hi, cols, mortar, { shift = 0, bevel = 0.09, wear = 0
     return c;
   });
 }
-function cells(n, cols, gap, { flat = 0.5 } = {}) {     // irregular stones: the nearest of n scattered points, wrapped
-  const pts = []; for (let i = 0; i < n; i++) pts.push([hash2(i, 11) % P, hash2(i, 23) % P, i]);
+function cells(n, cols, gap, { flat = 0.5, edge = 1.6 } = {}) {     // irregular stones: the nearest of n scattered points, wrapped
+  const all = []; for (let i = 0; i < n; i++) all.push([hash2(i, 11) % P, hash2(i, 23) % P, i]);
+  const B = n > 300 ? 8 : 1, bins = Array.from({ length: B * B }, () => []); if (B > 1) for (const p of all) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) bins[((Math.floor(p[1] * B / P) + dy + B) % B) * B + (Math.floor(p[0] * B / P) + dx + B) % B].push(p); else bins[0] = all;
   return pat((x, y) => {
-    let a = 1e9, b = 1e9, w = null;
+    let a = 1e9, b = 1e9, w = null; const pts = bins[Math.floor(y * B / P) * B + Math.floor(x * B / P)];
     for (const p of pts) { let dx = Math.abs(x - p[0]), dy = Math.abs(y - p[1]); if (dx > P / 2) dx = P - dx; if (dy > P / 2) dy = P - dy; const d = dx * dx + dy * dy * 1.7; if (d < a) { b = a; a = d; w = p; } else if (d < b) b = d; }
-    const e = Math.sqrt(b) - Math.sqrt(a), h = hash2(w[2], 5); if (e < 1.6) return gap;
+    const e = Math.sqrt(b) - Math.sqrt(a), h = hash2(w[2], 5); if (e < edge) return gap;
     let dx = x - w[0], dy = y - w[1]; if (dx > P / 2) dx -= P; if (dx < -P / 2) dx += P; if (dy > P / 2) dy -= P; if (dy < -P / 2) dy += P;
     return mul(cols[h % cols.length], 1 - (dx + dy) * 0.008 * flat * 2 + ((hash2(x, y) % 7) - 3) * 0.008);
   });
@@ -63,12 +64,14 @@ const MATS = {
   sand: () => pat((x, y) => { const w = Math.sin((x + 9 * Math.sin(y * Math.PI / 32)) * Math.PI / 32 + y * Math.PI / 8), h = hash2(x, y); let c = w > 0.86 ? rgb('#d9c291') : rgb('#e8d5a6'); if (h % 61 === 0) c = rgb('#c9ad78'); if (h % 173 === 0) c = rgb('#fbf3dc'); return c; }),
   rock: () => cells(64, H('#8d8d92', '#7f8087', '#9b9a9c', '#86837f', '#a3a09c'), rgb('#4c4e59')),
   concrete: () => pat((x, y) => { if (x % 64 === 63 || y % 64 === 63) return rgb('#8b8d97'); const h = hash2(x, y); let c = mul(rgb('#b3b4bb'), 1 + (vnoise(x, y, 16, 3) - 0.5) * 0.05); if (x % 64 === 0 || y % 64 === 0) c = mul(c, 1.07); if (h % 71 === 0) c = rgb('#9fa0a9'); if (h % 97 === 0) c = rgb('#c6c7cc'); return c; }),
-  ballast: () => cells(420, H('#8f887f', '#7d776f', '#a09890', '#887c70', '#96918c', '#6f6a66'), rgb('#59544f'), { flat: 1 }),
+  ballast: () => cells(1100, H('#9a938a', '#8e877e', '#a59d94', '#93887c', '#9c9791', '#867f78'), rgb('#6f6862'), { flat: 1.4, edge: 0.75 }),
   gravel: () => speck(H('#bfae95', '#b8a68c', '#c5b59d'), H('#9c8a72', '#ded2bd', '#a99a86', '#8f8070'), 22),
   asphalt: () => speck(H('#5a5c68', '#565863', '#5e606c'), H('#6d6f7b', '#4b4d58'), 12),
 };
 const made = {};
 const matOf = (n) => made[n] || (made[n] = MATS[n]());
+// A material as a texture of its own, for ground that carries on past the map.
+export function patTex(z, name) { const key = `hd_mat_${name}`; if (!z.textures.exists(key)) { const [c, g] = makeCanvas(P, P), id = g.createImageData(P, P), m = matOf(name); for (let i = 0; i < P * P; i++) { id.data[i * 4] = m[i * 3]; id.data[i * 4 + 1] = m[i * 3 + 1]; id.data[i * 4 + 2] = m[i * 3 + 2]; id.data[i * 4 + 3] = 255; } g.putImageData(id, 0, 0); z.textures.addCanvas(key, c); } return key; }
 const at3 = (a, x, y) => { const i = ((((y % P) + P) % P) * P + (((x % P) + P) % P)) * 3; return [a[i], a[i + 1], a[i + 2]]; };
 
 // ------------------------------------------------------------------ walls: colour of a wall `d` px below its top at x
@@ -106,6 +109,8 @@ export function hdGround(z, t, spec) {
   return { key, img, shore: SHORE[key] };
 }
 const SHORE = {};
+const LEAF = H('#c8702e', '#d79a3a', '#a8452a', '#f4c3d2', '#f8dbe4', '#eeb0c4');
+const KERB = rgb('#d8cdb9'), WET = rgb('#b39a6c');
 const RANK = { sea: 0, low: 1, mid: 2, hi: 3 };
 
 function paint(z, t, spec, season) {
@@ -129,23 +134,34 @@ function paint(z, t, spec, season) {
   const far = new Float32Array(t.W * t.H).fill(99); { const q = []; for (let i = 0; i < far.length; i++) if (cls[i]) { far[i] = 0; q.push(i); } while (q.length) { const i = q.shift(), x = i % t.W, y = (i / t.W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * t.W + nx; if (nx < 0 || ny < 0 || nx >= t.W || ny >= t.H || far[j] <= far[i] + 1) continue; far[j] = far[i] + 1; q.push(j); } } }
   // quadratic B-spline weights: an edge between two tiles runs straight along their border, and rounds every corner
   const wt = []; for (let k = 0; k < TP; k++) { const u = (k + 0.5) / TP - 0.5; wt.push([0.5 * (0.5 - u) ** 2, 0.75 - u * u, 0.5 * (0.5 + u) ** 2]); }
-  const CL = new Uint8Array(W * HH), MT = new Int16Array(W * HH), depth = new Float32Array(W * HH), WHO = new Int32Array(W * HH);
+  const CL = new Uint8Array(W * HH), MT = new Int16Array(W * HH), depth = new Float32Array(W * HH), WHO = new Int32Array(W * HH), uni = new Uint8Array(t.W * t.H);
+  const W9 = new Float32Array(TP * TP * 9), nc = [0, 0, 0, 0, 0, 0, 0, 0, 0], nm = nc.slice(), sum = new Float64Array(64); for (let y = 0; y < TP; y++) for (let x = 0; x < TP; x++) for (let k = 0; k < 9; k++) W9[(y * TP + x) * 9 + k] = wt[x][k % 3] * wt[y][(k / 3) | 0];
   const cx = v => v < 0 ? 0 : v >= t.W ? t.W - 1 : v, cy = v => v < 0 ? 0 : v >= t.H ? t.H - 1 : v;
-  for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) {
+  // (small functions called many times: the browser gets those running fast much sooner than one long loop)
+  const settle = (tx, ty) => {
     const n = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n.push(cy(ty + j) * t.W + cx(tx + i));
-    const me = n[4], same = n.every(q => tile[q] === tile[me] && cls[q] === cls[me]);
-    for (let py = 0; py < TP; py++) for (let px = 0; px < TP; px++) {
-      const o = (ty * TP + py) * W + tx * TP + px, wx = wt[px], wy = wt[py];
-      if (cls[me] === 0 || !same) { let d = 0; for (let k = 0; k < 9; k++) d += far[n[k]] * wx[k % 3] * wy[(k / 3) | 0]; depth[o] = d; }
-      if (same) { CL[o] = cls[me]; MT[o] = tile[me]; WHO[o] = me; continue; }
-      const cw = [0, 0, 0, 0]; for (let k = 0; k < 9; k++) cw[cls[n[k]]] += wx[k % 3] * wy[(k / 3) | 0];
-      let c = 0; for (let q = 1; q < 4; q++) if (cw[q] > cw[c]) c = q;
-      const mw = new Map(); let best = -1, bw = -1, who = me, ww = -1;
-      for (let k = 0; k < 9; k++) if (cls[n[k]] === c) { const w = wx[k % 3] * wy[(k / 3) | 0], m = tile[n[k]], s = (mw.get(m) || 0) + w; mw.set(m, s); if (s > bw) { bw = s; best = m; } }
-      for (let k = 0; k < 9; k++) if (cls[n[k]] === c && tile[n[k]] === best) { const w = wx[k % 3] * wy[(k / 3) | 0]; if (w > ww) { ww = w; who = n[k]; } }
+    const me = n[4], same = n.every(q => tile[q] === tile[me] && cls[q] === cls[me]); uni[me] = same ? 1 : 0;
+    if (same) {                                          // nothing changes round here: one class, one material (and the sea's depth, in 4 px steps)
+      for (let py = 0; py < TP; py++) { const o = (ty * TP + py) * W + tx * TP; CL.fill(cls[me], o, o + TP); MT.fill(tile[me], o, o + TP); WHO.fill(me, o, o + TP); }
+      if (cls[me] === 0) for (let py = 0; py < TP; py += 4) for (let px = 0; px < TP; px += 4) { let d = 0; for (let k = 0; k < 9; k++) d += far[n[k]] * wt[px + 2][k % 3] * wt[py + 2][(k / 3) | 0]; for (let j = 0; j < 4; j++) { const o = (ty * TP + py + j) * W + tx * TP + px; depth[o] = depth[o + 1] = depth[o + 2] = depth[o + 3] = d; } }
+      return;
+    }
+    for (let k = 0; k < 9; k++) { nc[k] = cls[n[k]]; nm[k] = tile[n[k]]; }
+    const sea = nc.includes(0); for (let py = 0; py < TP; py++) settleRow(tx, ty, py, n, me, sea);
+  };
+  const settleRow = (tx, ty, py, n, me, sea) => {
+    for (let px = 0; px < TP; px++) {
+      const o = (ty * TP + py) * W + tx * TP + px, wo = (py * TP + px) * 9;
+      if (sea) { let d = 0; for (let k = 0; k < 9; k++) d += far[n[k]] * W9[wo + k]; depth[o] = d; }
+      let c0 = 0, c1 = 0, c2 = 0, c3 = 0; for (let k = 0; k < 9; k++) { const w = W9[wo + k], c = nc[k]; if (c === 0) c0 += w; else if (c === 1) c1 += w; else if (c === 2) c2 += w; else c3 += w; }
+      let c = 0, cm = c0; if (c1 > cm) { c = 1; cm = c1; } if (c2 > cm) { c = 2; cm = c2; } if (c3 > cm) c = 3;
+      let best = -1, bw = -1, who = me, ww = -1; for (let k = 0; k < 9; k++) sum[nm[k]] = 0;
+      for (let k = 0; k < 9; k++) if (nc[k] === c) { const m = nm[k], q = (sum[m] += W9[wo + k]); if (q > bw) { bw = q; best = m; } }
+      for (let k = 0; k < 9; k++) if (nc[k] === c && nm[k] === best && W9[wo + k] > ww) { ww = W9[wo + k]; who = n[k]; }
       CL[o] = c; MT[o] = best; WHO[o] = who;
     }
-  }
+  };
+  for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) settle(tx, ty);
   // the foot of higher ground, column by column: how far below its edge each px is (0 = not on a wall)
   const WL = new Uint8Array(W * HH), WHI = new Uint8Array(W * HH), topY = [new Int16Array(W * HH), null];
   const hOf = (x, c) => Math.round(TP * (spec.fade ? spec.fade(x / TP, c) : 1));
@@ -165,20 +181,43 @@ function paint(z, t, spec, season) {
     return 0;
   };
   const SNOW = [240, 244, 250];
+  // soft drifts of light and dark, worked out once per 4 px (snow: once per 2)
+  const field = (sc, seed, q) => { const w = W / q, a = new Float32Array(w * (HH / q)); for (let y = 0; y < HH / q; y++) for (let x = 0; x < w; x++) a[y * w + x] = vnoise(x * q + q / 2, y * q + q / 2, sc, seed); return a; };
+  const N74 = field(74, 1, 4), N60 = field(60, 7, 4), N17 = field(17, 8, 4), N44 = fall || spring ? field(44, 12, 4) : null, S26 = winter ? field(26, 5, 2) : null, S8 = winter ? field(8, 6, 2) : null, W4 = W / 4, W2 = W / 2;
+  // tiles with nothing but their own ground in them and round them are painted straight off
+  const walled = new Uint8Array(t.W * t.H); for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) { let hit = 0; for (let y = ty * TP; y < (ty + 1) * TP && !hit; y += 3) for (let x = tx * TP; x < (tx + 1) * TP; x += 5) if (WL[y * W + x]) { hit = 1; break; } walled[ty * t.W + tx] = hit; }
+  const plain = new Uint8Array(t.W * t.H);
+  for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) {
+    const me = ty * t.W + tx, m = mats[tile[me]]; if (!uni[me] || winter && m.m !== 'atlas' && cls[me]) continue; let w = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) w |= walled[cy(ty + j) * t.W + cx(tx + i)]; if (w) continue; plain[me] = 1;
+    const grass = m.m === 'atlas' && m.g.startsWith('grass'); let img = null; if (cls[me] && m.m === 'atlas') { img = new Uint8Array(T * T * 3); for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) img.set(atlas(m.g, tx, ty, x, y), (y * T + x) * 3); }
+    for (let py = 0; py < TP; py++) for (let px = 0; px < TP; px++) {
+      const x = tx * TP + px, y = ty * TP + py, o = y * W + x, q = o * 4;
+      if (!cls[me]) { D[q] = 16; D[q + 1] = 44; D[q + 2] = 92; D[q + 3] = Math.min(95, Math.max(0, (depth[o] - 1.4) * 26)); if (depth[o] < 1.6 && spec.sandy) { D[q] = 116; D[q + 1] = 200; D[q + 2] = 196; D[q + 3] = Math.max(0, 1 - depth[o] / 1.6) * 150; } continue; }
+      let r, g, b, k; const f = (y >> 2) * W4 + (x >> 2);
+      if (img) { const i = ((py >> 1) * T + (px >> 1)) * 3; r = img[i]; g = img[i + 1]; b = img[i + 2]; k = 1; if (grass) { const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70); k = 1 + (N74[f] - 0.5) * 0.13 * e; if (!winter && e > 0.3) { const h = hash2(x >> 1, y); if (h % 53 === 0) k *= 0.88; else if (h % 67 === 0) k *= 1.1; } } }
+      else { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >> 8) % 3]; k = 1; } } }
+      D[q] = Math.min(255, r * k); D[q + 1] = Math.min(255, g * k); D[q + 2] = Math.min(255, b * k); D[q + 3] = 255;
+    }
+  }
   const put = (o, c, a = 255) => { D[o * 4] = c[0]; D[o * 4 + 1] = c[1]; D[o * 4 + 2] = c[2]; D[o * 4 + 3] = a; };
+  // px within 15 of a change of ground: only these need their edges looked at
+  const near = new Uint8Array(W * HH); { const R = 15, tmp = new Uint8Array(W * HH);
+    for (let y = 0; y < HH; y++) { let last = -99; for (let x = 0; x < W; x++) { const o = y * W + x; if (WL[o] || (x + 1 < W && (CL[o] !== CL[o + 1] || MT[o] !== MT[o + 1])) || (y + 1 < HH && (CL[o] !== CL[o + W] || MT[o] !== MT[o + W]))) { last = x; for (let k = 1; k <= R && x - k >= 0 && !tmp[o - k]; k++) tmp[o - k] = 1; } if (x - last <= R) tmp[o] = 1; } }
+    for (let x = 0; x < W; x++) { let last = -99; for (let y = 0; y < HH; y++) { const o = y * W + x; if (tmp[o]) { last = y; for (let k = 1; k <= R && y - k >= 0 && !near[o - k * W]; k++) near[o - k * W] = 1; } if (y - last <= R) near[o] = 1; } } }
+  const kindOf = mats.map(q => ({ grass: q.m === 'atlas' && q.g.startsWith('grass'), hard: !['atlas', 'sand', 'rock', 'ballast', 'gravel'].includes(q.m) }));
   const shore = [];
-  for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) {
+  const pixel = (x, y) => {
     const o = y * W + x, c = CL[o], m = mats[MT[o]];
     if (WL[o]) {                                         // a wall's face
       const d = WL[o], k = WHI[o];
-      if (k === 1) { const s = at3(matOf('rock'), x, y); put(o, mul(s, 0.72 - d * 0.02)); continue; }
+      if (k === 1) { const s = at3(matOf('rock'), x, y); put(o, mul(s, 0.72 - d * 0.02)); return; }
       const yt = topY[0][o], hgt = hOf(x, k === 3 ? 'hi' : 'mid'), xl = Math.max(0, x - 6), xr = Math.min(W - 1, x + 6);
       let yl = yt, yr = yt; while (yl > yt - 14 && CL[yl * W + xl] < k) yl--; while (yl < yt + 14 && yl + 1 < HH && CL[(yl + 1) * W + xl] >= k) yl++;
       while (yr > yt - 14 && CL[yr * W + xr] < k) yr--; while (yr < yt + 14 && yr + 1 < HH && CL[(yr + 1) * W + xr] >= k) yr++;
       const tone = Math.max(-1, Math.min(1, (yr - yl) / 14));      // the edge falls to the right: it faces the light
       const style = spec.wallStyle?.(x / TP, yt / TP, k) || (k === 3 ? spec.walls.hi : spec.walls.mid); let col = wallAt(WALLS[style], x, d, hgt, tone, winter);
       if (winter && d < 5) col = SNOW;
-      put(o, col); continue;
+      put(o, col); return;
     }
     if (c === 0) {                                       // water: shallows over sand, deep blue further out
       const dp = depth[o];
@@ -190,37 +229,40 @@ function paint(z, t, spec, season) {
       if (up || (lowNear && y > 0 && CL[o - W] === 1)) { if (x % 3 === 0) shore.push([x, y, up ? (WHI[o - W] === 1 ? 'rock' : 'wall') : 'sand']); }
       else if (x % 2 === 0 && y % 3 === 0 && ((x + 1 < W && CL[o + 1] > 0) || (x > 0 && CL[o - 1] > 0))) shore.push([x, y, 'side']);
       else if (x % 3 === 0 && y + 1 < HH && CL[o + W] === 1) shore.push([x, y, 'top']);
-      put(o, col, a); continue;
+      put(o, col, a); return;
     }
     let col;
     if (m.m === 'atlas') {
       const w = WHO[o], gx = w % t.W, gy = (w / t.W) | 0; col = atlas(m.g, gx, gy, (x % TP) >> 1, (y % TP) >> 1);
       if (m.g.startsWith('grass')) {                     // blades between the tile's own, and slow light and dark drifts
-        const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70), n = vnoise(x, y, 74, 1) - 0.5; col = mul(col, 1 + n * 0.13 * e);
+        const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70), n = N74[(y >> 2) * W4 + (x >> 2)] - 0.5; col = mul(col, 1 + n * 0.13 * e);
         const h = hash2(x >> 1, y); if (e > 0.3 && !winter && h % 53 === 0) col = mul(col, 0.88); else if (e > 0.3 && !winter && h % 67 === 0) col = mul(col, 1.1);
       }
     } else {
-      col = mul(at3(m.a, x, y), 1 + (vnoise(x, y, 60, 7) - 0.5) * 0.12 + (vnoise(x, y, 17, 8) - 0.5) * 0.05);
-      if (m.m === 'sand') { let wet = 99; for (let k = 1; k < 15; k++) if ((y + k < HH && CL[o + W * k] === 0) || (x + k < W && CL[o + k] === 0) || (x - k >= 0 && CL[o - k] === 0)) { wet = k; break; } if (wet < 14) col = mix(col, rgb('#b39a6c'), 0.75 - wet * 0.045); }
+      col = mul(at3(m.a, x, y), 1 + (N60[(y >> 2) * W4 + (x >> 2)] - 0.5) * 0.12 + (N17[(y >> 2) * W4 + (x >> 2)] - 0.5) * 0.05);
+      if (m.m === 'sand' && near[o]) { let wet = 99; for (let k = 1; k < 15; k++) if ((y + k < HH && CL[o + W * k] === 0) || (x + k < W && CL[o + k] === 0) || (x - k >= 0 && CL[o - k] === 0)) { wet = k; break; } if (wet < 14) col = mix(col, WET, 0.75 - wet * 0.045); }
     }
+    if (near[o]) {
     // coping along a drop, and a kerb where paving meets grass
-    const hard = m.m !== 'atlas' && m.m !== 'sand' && m.m !== 'rock' && m.m !== 'ballast' && m.m !== 'gravel';
+    const hard = kindOf[MT[o]].hard;
     if (c >= 2 && hard) { const e = lowEdge(x, y, c, 9); if (e) { const j = ((x >> 1) + (y >> 1)) % 17 === 0; col = e === 9 ? rgb('#8f7f6b') : j ? rgb('#a49680') : mul(rgb(spec.coping || '#ddd2bd'), e < 2 ? 1.05 : 0.98 + ((hash2(x >> 3, y >> 3) % 5) - 2) * 0.012); } }
     const R = x + 1 < W && !WL[o + 1] && CL[o + 1] === c ? MT[o + 1] : MT[o], B = y + 1 < HH && !WL[o + W] && CL[o + W] === c ? MT[o + W] : MT[o];
     const L2 = x > 2 && CL[o - 3] === c ? MT[o - 3] : MT[o], U2 = y > 2 && CL[o - W * 3] === c ? MT[o - W * 3] : MT[o], R2 = x + 3 < W && CL[o + 3] === c ? MT[o + 3] : MT[o], B2 = y + 3 < HH && CL[o + W * 3] === c ? MT[o + W * 3] : MT[o];
-    const isGrass = q => mats[q].m === 'atlas' && mats[q].g.startsWith('grass'), paved = q => !['atlas', 'sand', 'rock', 'ballast', 'gravel'].includes(mats[q].m);
-    if (hard && [R2, B2, L2, U2].some(isGrass)) col = mul(rgb('#d8cdb9'), (isGrass(R) || isGrass(B)) ? 0.72 : ((x + y) >> 1) % 13 === 0 ? 0.86 : 1);
-    else if (isGrass(MT[o]) && [R, B].some(paved)) col = mul(col, 0.8);
-    else if (!hard && (R !== MT[o] || B !== MT[o]) && !(isGrass(MT[o]) && isGrass(R) && isGrass(B))) { if (hash2(x, y) % 3) col = mul(col, 0.86); }
+        if (hard && (kindOf[R2].grass || kindOf[B2].grass || kindOf[L2].grass || kindOf[U2].grass)) col = mul(KERB, (kindOf[R].grass || kindOf[B].grass) ? 0.72 : ((x + y) >> 1) % 13 === 0 ? 0.86 : 1);
+    else if (kindOf[MT[o]].grass && (kindOf[R].hard || kindOf[B].hard)) col = mul(col, 0.8);
+    else if (!hard && (R !== MT[o] || B !== MT[o]) && !(kindOf[MT[o]].grass && kindOf[R].grass && kindOf[B].grass)) { if (hash2(x, y) % 3) col = mul(col, 0.86); }
     // light and shadow: ground at the foot of a wall, and to the right of higher ground, lies in shade
     let sh = 0; for (let k = 1; k <= 10; k++) if (y - k >= 0 && WL[o - W * k]) { sh = 0.34 * (1 - k / 11); break; }
     if (!sh && c < 3) for (let k = 2; k <= 10; k += 2) if (x - k >= 0 && y - (k >> 1) >= 0 && CL[o - k - W * (k >> 1)] > c) { sh = 0.26 * (1 - k / 12); break; }
     if (sh) col = mul(col, 1 - sh);
     if (c >= 2 && y > 0 && CL[o - W] < c && !WL[o - W]) col = mul(col, 0.62);
-    if (winter && m.m !== 'atlas') { const n = vnoise(x, y, 26, 5) * 0.65 + vnoise(x, y, 8, 6) * 0.35, trod = spec.trod ? spec.trod(x / TP, y / TP) : 0; if (n > 0.46 + trod * 0.3) col = mix(col, SNOW, n > 0.5 + trod * 0.3 ? 0.88 : 0.5); }
-    if ((fall || spring) && m.m !== 'atlas' && m.m !== 'sand') { const h = hash2(x >> 1, (y >> 1) + 9), near = vnoise(x, y, 44, 12); if (near > 0.6 && h % 47 === 0) col = rgb(fall ? ['#c8702e', '#d79a3a', '#a8452a'][(h >> 8) % 3] : ['#f4c3d2', '#f8dbe4', '#eeb0c4'][(h >> 8) % 3]); }
+    }
+    if (winter && m.m !== 'atlas') { const n = S26[(y >> 1) * W2 + (x >> 1)] * 0.65 + S8[(y >> 1) * W2 + (x >> 1)] * 0.35, trod = spec.trod ? spec.trod(x / TP, y / TP) : 0; if (n > 0.46 + trod * 0.3) col = mix(col, SNOW, n > 0.5 + trod * 0.3 ? 0.88 : 0.5); }
+    if ((fall || spring) && m.m !== 'atlas' && m.m !== 'sand') { const h = hash2(x >> 1, (y >> 1) + 9), near = N44[(y >> 2) * W4 + (x >> 2)]; if (near > 0.6 && h % 47 === 0) col = LEAF[(fall ? 0 : 3) + (h >> 8) % 3]; }
     put(o, col);
-  }
+  };
+  const row = (ty, tx) => { for (let y = ty * TP; y < (ty + 1) * TP; y++) for (let x = tx * TP; x < (tx + 1) * TP; x++) pixel(x, y); };
+  for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) if (!plain[ty * t.W + tx]) row(ty, tx);
   ctx.putImageData(id, 0, 0);
   spec.over?.(ctx, { season, winter, fall, spring, W, H: HH, mat: (name, x, y) => { const c = at3(matOf(name), Math.round(x), Math.round(y)); return `rgb(${c.map(Math.round).join(',')})`; }, px: (col, x, y, w = 1, h = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); } });
   return { canvas, shore };

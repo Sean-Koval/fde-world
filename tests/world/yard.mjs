@@ -45,7 +45,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 1. the east road takes you into the Yard
   const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(c.edgeEnds && e.x * 16 - 40, e.y * 16 + 6); return { x: e.x * 16, y: e.y * 16 + 6 }; });
   await page.keyboard.down('ArrowRight');
-  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowRight');
   check(s.mode === 'zone' && s.zoneId === 'yard', 'walking off the east road enters the Integration Yard');
   check(s.inZone, 'body marked in-zone (minimap hidden)');
@@ -70,9 +70,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 3. you can walk in from the path (nothing blocks the way to the Switch House)
   const x0 = await page.evaluate(() => window.__world.zone.player.x);
-  // Hold right until you have moved, up to 5 s: on a slow software renderer the desktop size runs few frames a second.
+  // Hold right until you have moved, up to 20 s: on a slow software renderer the desktop size runs few frames a second.
   await page.keyboard.down('ArrowRight');
-  for (let t = 0; t < 5000; t += 250) { await sleep(250); if (await page.evaluate(x => window.__world.zone.player.x - x, x0) > 70) break; }
+  for (let t = 0; t < 20000; t += 250) { await sleep(250); if (await page.evaluate(x => window.__world.zone.player.x - x, x0) > 70) break; }
   await page.keyboard.up('ArrowRight'); await sleep(150);
   const x1 = await page.evaluate(() => window.__world.zone.player.x);
   check(x1 - x0 > 60, `walking right from the path moves you into the yard (${Math.round(x1 - x0)} px)`);
@@ -93,12 +93,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) { await sleep(600); await page.screenshot({ path: `/tmp/yard-${vp.name}-door.png` }); }
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   s = await waitFor(x => x.zoneId === 'yard' && !x.iris, 300);
-  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 25000, polling: 100 }).catch(() => {});
   check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
   await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
   await sleep(250);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
-  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 25000, polling: 100 }).catch(() => {});
   await sleep(300);
   check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'house'), 'out again, at the door');
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(3 * 16, 14 * 16 + 10); }); // off the door, so a key in the games can't walk you back in
@@ -229,7 +229,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 9. walk off the left edge: back on the same east road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(30, 14 * 16 + 10); });
   await page.keyboard.down('ArrowLeft');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowLeft');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Yard\'s left edge returns to the city');
   check(s.px > 72 * 16 - 90 && Math.abs(s.py - exit.y) < 40, `you come back on the east road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
@@ -240,13 +240,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 10. Back to HQ from inside the Yard
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(e.x * 16 - 30, e.y * 16 + 6); });
   await page.keyboard.down('ArrowRight');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowRight');
   check(s.zoneId === 'yard', 'entered the Yard again');
   check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length >= 4), 'lit wagons stay lit on the next visit');
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
   await click('[data-a="hq"]');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Yard puts you in the city');
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);

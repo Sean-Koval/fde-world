@@ -22,6 +22,7 @@ import { WALKS, RAILS, railEnds, cityWalk } from '../../game/src/world/edges.js'
 import { docksRails, docksCut } from '../../game/src/world/docksline.js';
 import { PATH as YARD_PATH } from '../../game/src/world/yardmap.js';
 import { PATH as WORKS_PATH } from '../../game/src/world/worksmap.js';
+import { PATH as DOCKS_PATH, HARBOR_PARK } from '../../game/src/world/docksmap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = (f) => readFileSync(path.join(ROOT, 'game/src/scenes', f), 'utf8');
@@ -37,11 +38,11 @@ const num = (re, f) => { const m = src(f).match(re); return m ? m.slice(1).map(N
 // each side area's path where it meets its edge, from its layout
 const zonePath = {
   spire: num(/PATH_X0 = (\d+), PATH_X1 = (\d+)/, 'Zone.js'),
-  docks: num(/PATH = \{ x0: (\d+), x1: (\d+),/, 'zone-docks.js'),
-  // the Yard and the Works keep their layouts in world/yardmap.js and world/worksmap.js
+  docks: [DOCKS_PATH.x0, DOCKS_PATH.x1],
+  // the Docks, the Yard and the Works keep their layouts in world/docksmap.js, yardmap.js and worksmap.js
   yard: [YARD_PATH.y0, YARD_PATH.y1],
   works: [WORKS_PATH.y0, WORKS_PATH.y1],
-  docksEast: num(/HARBOR_PARK = \{ x0: \d+, y0: (\d+), y1: (\d+) \}/, 'zone-docks.js'),
+  docksEast: [HARBOR_PARK.y0, HARBOR_PARK.y1],
 };
 const exitSide = { spire: /exit: 'south'|SPIRE_LAYOUT/, docks: /exit: 'north'/, yard: /exit: 'west'/, works: /exit: 'east'/ };
 

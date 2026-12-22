@@ -132,10 +132,10 @@ export function docksProps() {
   [[4, 3, 'tree_round'], [7, 4, 'tree_pine'], [11, 3, 'tree_round'], [15, 3, 'tree_pine'], [26, 3, 'tree_round'], [30, 3, 'tree_pine'], [36, 4, 'tree_round'], [9, 2, 'bush'], [33, 3, 'bush']].forEach(([x, y, n]) => add(n, x, y));
   // the quay under the wall: green corners, the job board at the foot of the stairs, lamps
   add('tree_round', 2, 10); add('bush', 2, 12); add('jobboard', 16, 12); add('bench', 13, 12); add('planter', 23, 9);
-  add('tree_round', 37, 10); add('parksign', 36, 14); add('bush', 36, 16);
+  add('tree_round', 37, 9); add('parksign', 36, 15);
   [[3, 14], [12, 14], [23, 12], [30, 13], [25, 16], [33, 14]].forEach(([x, y]) => add('lamp', x, y));
   // work: cargo by the crane, fish boxes by the market, barrels and crab pots by the office, bollards at the edge
-  add('cargo', 28, 15); add('cargo2', 36, 12); add('fishcrates', 26, 13); add('barrels', 10, 11); add('crabpots', 2, 16);
+  add('cargo', 28, 15); add('cargo2', 36, 11); add('fishcrates', 26, 13); add('barrels', 32, 12); add('crabpots', 2, 16);
   add('handcart', 28, 13); add('anchor', 10, 14); add('berthsign', 24, 14);
   [[17, 14], [27, 17], [34, 16], [9, 16]].forEach(([x, y]) => add('bollard', x, y));
   // the woods: a tree on every other woods tile, clear of everything else
