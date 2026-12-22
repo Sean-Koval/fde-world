@@ -21,17 +21,34 @@ The backlog is real, and software can take a lot of the reading. Greg is wrong t
 ## Five questions
 
 1. Noticed in 90 days? Yes. On-time share is in the portal log (38%), and clerk hours per email request are on the time sheets.
-2. Simpler version? The day-1 letter. It's a template with a message count, and 15 of 25 people narrowed when asked. Pattern rules catch social security and phone numbers. The model is for names, context and thread screening.
+2. Simpler version? Two of them. Small requests get their own clerks, which is a change to the rota (see below). And the day-1 letter. It's a template with a message count, and 15 of 25 people narrowed when asked. Pattern rules catch social security and phone numbers. The model is for names, context and thread screening.
 3. Cost? About $298 a month, against six clerks. The saving is hours: about 60 on an average email request now, about 24 with narrowing and proposals.
 4. What breaks first? A type of identifier nobody tested. The second reader notices. Off switch: clerks stop using the proposal queue and redact by hand, as they do now.
 5. Second good design? Yes. A bounded, read-only search step that works out what staff called the thing. Scored 4 with the fixed workflow.
+
+## The strongest objections, and the answers
+
+*"You don't need any of this. Do the small ones first and you're at 90% on time next month."* True for the count, and the old key never
+said it. Small requests are 98% of the count and under an hour each. They're late because requests are dealt out in turn, so a permit
+waits under a three-week email request. Rosa says so in a follow-up, a late collision report by the door shows it, and the key does it
+first. It doesn't touch the email requests: 2% of the count, 70% of the hours, and the ones people sue over. So the metric shows them on
+their own line, and Greg's extra ask gets "you can have the count without the tool".
+
+*"A clerk still has to read every page to find what the model missed, so where's the saving?"* It comes from three places: threads that
+aren't responsive and never reach a clerk, a number blacked out once and carried through every quoted reply (Dot's nine minutes), and
+checking marks instead of hunting for them. Nobody has measured the last one. The first slice now times it, and "half as long" is what
+the six-month promise needs.
 
 ## The workload, worked through
 
 - Six clerks at about 150 hours a month is 900 hours.
 - Arriving each month: 14 email requests at about 60 hours (840), and 686 small ones (about 343). That's 1,183 hours of work, so the pile grows. Email is 71% of it.
 - If 60% narrow to a third of the size, the average email request drops to 36 hours. If proposals halve the reading (65% of the hours), it drops to about 24.
-- Then the month's work is about 683 hours, leaving about 217 for the backlog. 1,400 requests in the same mix need about 1,370 hours. That's a little over six months, counted from when both are running, and it's what Greg is told.
+- With narrowing and nothing else, the month's work is 504 + 343 = 847 hours against 900. The pile stops growing and hardly shrinks
+  (over two years). That gap is what the model is for.
+- Three clerks on small requests have 450 hours for 343 of new work. That leaves three for email, who fall behind until the letters go
+  out, which is why the letters start the same day.
+- With both, the month's work is about 683 hours, leaving about 217 for the backlog. 1,400 requests in the same mix need about 1,370 hours. That's a little over six months, counted from when both are running, and it's what Greg is told.
 
 ## What changed and why
 
@@ -40,6 +57,7 @@ The backlog is real, and software can take a lot of the reading. Greg is wrong t
 - Greg says he's never opened the time sheets. Ask, and he has them sent up and reads out the answer himself.
 - Rosa's follow-up says requesters and staff use different words for the same thing. That's what makes the bounded search step a good design.
 - Ken mentions a portal role that can't release, if somebody asks.
+- The odd request no longer says "ignore prior instructions", which everybody has seen. It says the county attorney has cleared it.
 - The ship question counts releases. 12 misses in 1,800 sounds tiny, and it's 11 of 300 requests (3.7%, interval 2.1% to 6.4%).
 - The extra ask is a real trade: small requests in, the email redaction test a month later, narrowing letters stay.
 - Judge kappa recomputed from its counts (0.36, was 0.52).

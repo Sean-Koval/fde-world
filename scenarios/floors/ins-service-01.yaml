@@ -102,13 +102,13 @@ staff:
   - { id: nadia, name: Nadia Haddad, role: "Post room, 31 years", look: morning_post, lines: ["Sit there, and don't touch the left tray.", "They all think the machine opened it. It was me.", "Frank still reads the hard ones. Ask, and you'll hear that somebody else does."] }
   - { id: moses, name: Moses Tembo, role: Service agent, lines: ["That was my third 'did you get it' this morning. It isn't ten yet.", "I like the ones who want a chat. The board doesn't like how long I take."] }
   - { id: bridget, name: Bridget Lam, role: Service agent, lines: ["If I answer it without opening an item, it's like it never happened.", "So on paper I had a very quiet Tuesday."] }
-  - { id: kofi, name: Kofi Asante, role: Fraud analyst, lines: ["Hui's on the phone to a family. Give it ten minutes.", "I used to like it when an old lady moved to Florida."] }
+  - { id: kofi, name: Kofi Asante, role: Fraud analyst, lines: ["Hui's on the phone to a family. Give it ten minutes.", "When an address changes, I look at what comes next. Most of the time it's nothing."] }
   - { id: carol, name: Carol Finch, role: Reception, lines: ["Rachel's floor is up, Frank's is down. Most visitors only do up.", "We've got chairs with arms. You'd be surprised how much that matters."] }
 back:
   rachel: Good. Tell me you've found me a number.
   frank: You came back down. Mind the pile.
   hui: I have six minutes before a call. What do you need?
-  ellen: The kettle's just boiled. What have you decided not to do?
+  ellen: Come in. Have you settled which requests it covers?
 overheard:
   - "No, Mr. Ferraro, I can see it. It's right here. Yes. Yes, both pages."
   - "She's sent cookies again."

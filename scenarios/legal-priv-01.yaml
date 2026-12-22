@@ -58,42 +58,42 @@ hidden:
     goals:
     - meet the court order
     - protect privilege
-    speaking_style: Short orders. Refers to "the judge" as if the judge were in the next room. Never explains twice.
+    speaking_style: Short orders and no jokes. Thinks about the judge first. Never explains twice.
     holds:
     - F3
     - M1
     misbelief: M1
     if_pitched: Fine. Tell me which week it finishes and who's checking it.
     opening_line: Ten weeks. The judge has already said no to eleven. What do you need from me?
-    broad_answer: Corvane makes devices, some people say they were hurt by one, and I have a production to get out
-      the door. We'll make the date and we'll do it on the client's money.
-    redirect: Not me. I have people for that and they're awake.
+    broad_answer: We're defending Corvane. The court wants their documents, and I have to get them out on time and
+      inside the client's budget.
+    redirect: Not me. Somebody on my team handles that.
     lines:
       vague:
-      - Narrower. I've got a call in six minutes.
-      - Pick the part you'd bill me for and ask about that.
-      - No idea what you want from that. Try again.
+      - Narrower, please. I have a call in a few minutes.
+      - Is that about the deadline or the budget?
+      - That isn't specific enough for me to answer.
       unsure:
-      - Couldn't tell you. I'd fire me if I knew that much about it.
-      - I don't know. Somebody down the hall does.
+      - I don't know that.
+      - I don't have that detail. Somebody on my team does.
       lost:
       - I'm sorry?
-      - That wasn't English and I read contracts for fun.
-      list: One. You get one.
+      - I didn't follow. Say it again.
+      list: One at a time.
       again: I've answered that.
-      expand: It means what it says. Ask me what I'd do about it.
+      expand: It means what it says. Ask me about the part you need.
       done: That's all there is.
-      bye: Good. Email me the date, and put it in the subject line.
+      bye: Good. Email me the date when you have it.
       send:
-      - '{name}. Go now, before the four o''clock.'
-      - Ask {name}. Tell them I said to stop what they're doing.
+      - '{name}. Go now, if you can.'
+      - Ask {name}. Tell them I said it's urgent.
     asides:
-      tried: More people. It works, and then the client gets the invoice.
-      stop: If I have to stand up in front of the judge and say "the software did it". I won't be doing that.
-      team: They're tired. They'll use anything that gets them home, which is why I'd like somebody else to check
+      tried: More people. It works, and the client pays for all of them.
+      stop: If I had to tell the judge that we relied on software and nobody checked it.
+      team: They're tired, and they'd use anything that gets them home. That's why I want somebody else checking
         it.
-      who: Pete Vasquez knows where every document is. Daniel knows what's in them. Start with whichever's had coffee.
-      worry: One document. There's always one document.
+      who: Pete Vasquez for where the documents are. Daniel for what's in them.
+      worry: A privileged document getting through. I only need to miss one.
   - id: pete
     name: Pete Vasquez
     role: eDiscovery Manager
@@ -111,8 +111,7 @@ hidden:
     - T1
     if_pitched: Could work. What happens at two in the morning when it falls over? Because that's my phone.
     opening_line: Hey. Mind the drive, that's custodian thirty-one. Ask me anything with a number in it.
-    broad_answer: Forty custodians, all loaded, all processed. Big, but I've had bigger. I had one once that was
-      mostly photographs of somebody's boat.
+    broad_answer: Forty custodians, all loaded, all processed. It's big, but I've had bigger.
     redirect: I move the documents, I don't read them. Someone here does.
     red_herrings:
     - id: R1
@@ -129,9 +128,9 @@ hidden:
       vague:
       - Depends which pile. There are a lot of piles.
       - Give me something I can run a count on.
-      - I could show you a dashboard for that, and then you'd have two questions. What are you after?
+      - There's a dashboard for most of that. Which bit are you after?
       unsure:
-      - That isn't in my system, so as far as I'm concerned it isn't real.
+      - That isn't in my system.
       - Don't know. I could guess, but then it's a number and people write those down.
       lost:
       - I got none of that. Is it a query?
@@ -143,13 +142,13 @@ hidden:
       bye: Sure. Don't start anything on a Friday.
       send:
       - '{name} knows that one. I''d only be able to tell you how many there are.'
-      - Go see {name}. Bring them something to eat.
+      - Go see {name}.
     asides:
       tried: Weekend shifts, a second vendor and a bigger server. The server was the only one that didn't complain.
       stop: Anything that changes a document's coding and can't tell me when it did it and why. I've been deposed.
         It's not a nice afternoon.
-      team: There's three of us. We're fine with new tools. We're less fine with new tools that arrive on a Friday.
-      who: Daniel, about what they're looking for. And ask Helen what she thinks it all costs, that's an education.
+      team: There's three of us. We're fine with new tools. Just don't bring them in on a Friday.
+      who: Daniel, about what they're looking for. And ask Helen where she thinks the money goes.
       worry: The job that finishes with no errors and a smaller number than it should have.
   - id: daniel
     name: Daniel Osei
@@ -176,15 +175,15 @@ hidden:
       - I can do the short version or the correct version. What's it for?
       unsure:
       - I'm not sure. I'd rather say so than have you rely on it.
-      - I don't know, sorry. I could find out by tomorrow. Tonight, even.
+      - I don't know, sorry. I could find out by tomorrow.
       lost:
       - Sorry, I think I missed the start of that.
       - I don't, um. Was there a question in there?
       list: Oh, that's several. Can we do them one by one? I lose track.
       again: I did say, sorry, but it's the same.
       expand: I was trying not to go on. If you point at the part that wasn't clear, I will go on.
-      done: That's really all I have. I checked.
-      bye: Thank you. If you think of anything, I'm up.
+      done: That's really all I have.
+      bye: Thank you. If you think of anything else, I'm usually here.
       send:
       - '{name} would know. I''d get it nearly right, which is worse.'
       - Can I send you to {name}? I'll walk you over if you like.
@@ -193,7 +192,7 @@ hidden:
         noticed before I did.
       stop: If my associates end up signing things they haven't read, because it's late and it looks right. I'd
         rather be slow.
-      team: They remember the last one. Two of them left after it. The rest are being very brave and a bit quiet.
+      team: They remember the last one. Two of them left after it. The rest have gone a bit quiet.
       who: Pete, definitely. And Laura Kim, for the client. She asks about cost, but she reads everything.
       worry: Being almost finished. That's when I missed one last time.
   - id: laura
@@ -204,20 +203,20 @@ hidden:
     goals:
     - stay within budget
     - no leak of sensitive design documents
-    speaking_style: Courteous and cool. Repeats your number back to you as a question. Will not talk about the other
-      cases.
+    speaking_style: Courteous and careful. Makes sure she has understood before she answers. Says plainly when she
+      can't discuss something. Doesn't joke.
     holds:
     - F5
     if_pitched: I'm not against it. I'd like to see what it replaces on the invoice.
-    opening_line: Thank you for making the time. I have your firm's last invoice here, so we can both look at the
-      same thing.
-    broad_answer: Corvane would like to do what the court asked, once, without paying for it twice. We have other
+    opening_line: Thank you for making the time. I've brought the firm's last invoice, because most of my questions
+      are about cost.
+    broad_answer: Corvane wants to do what the court asked, within the budget our board approved. We have other
       matters open that I can't discuss, so I'm careful about what goes out.
-    redirect: I see what it costs, I don't see how it's done. The team here will know.
+    redirect: I see what it costs. I don't see how it's done. The team here will know.
     red_herrings:
     - id: R2
-      text: Our board has already asked whether we could point the same tool at our contracts once this is over.
-        I said I'd raise it, so I've raised it.
+      text: Our board has asked whether we could use the same tool on our contracts once this is over. I told them
+        I'd raise it with you.
       triggers:
       - future uses
       - other projects
@@ -227,30 +226,29 @@ hidden:
         production.
     lines:
       vague:
-      - I'd want to know what you mean by that before I answer for the company.
-      - Could you put it more specifically? I'm billed for vagueness often enough.
-      - Which part of it lands on my desk? Ask me about that part.
+      - Could you be more specific? I want to give you the right answer for the company.
+      - Do you mean the cost, or the documents themselves?
+      - Which part of that do you need from me?
       unsure:
-      - I don't have that. If it isn't on an invoice or in a board paper, it doesn't reach me.
-      - I'd prefer not to guess in front of counsel.
+      - I don't have that. I see the invoices and what goes to our board.
+      - I'd prefer not to guess.
       lost:
-      - I lost the thread of that one.
-      - Forgive me, was that addressed to me?
-      list: Let's take the first, and see whether we still need the others.
-      again: As I said a moment ago.
-      expand: I was being discreet, I'm afraid. You can ask me directly and I'll tell you if I can't say.
+      - I'm sorry, I didn't follow that.
+      - Would you say that again, please?
+      list: Let's take the first one, please.
+      again: It's as I said a moment ago.
+      expand: There are some things I can't discuss. Ask me directly and I'll tell you if it's one of them.
       done: That's as much as I can tell you.
-      bye: Thank you. Please copy me on anything with a dollar sign in it.
+      bye: Thank you. Please copy me on anything that affects the cost.
       send:
-      - I believe {name} handles that. I'd be interested in the answer too.
-      - '{name}, I think. Do let me know what you hear.'
+      - I believe {name} handles that.
+      - '{name}, I think. I''d like to hear the answer too.'
     asides:
-      tried: Changing law firms, once. The new one billed us for learning what the old one knew.
-      stop: Finding out that our documents were used to teach somebody's product. I'd stop it, and it would be a
-        short phone call.
-      team: My team is two lawyers and a paralegal. They'd like to never hear the word "custodian" again.
-      who: Daniel Osei. He's the only person who has apologized to me for an invoice, and he hadn't sent it.
-      worry: Doing well in this case and handing somebody else the document they needed for the next one.
+      tried: Changing law firms, once. We ended up paying the new one to learn what the old one already knew.
+      stop: Finding out that our documents had been used to train somebody's product. I'd stop it the same day.
+      team: Two lawyers and a paralegal. This case has taken up most of their year.
+      who: Daniel Osei. He answers the question, and he tells me when he isn't sure.
+      worry: That we do well in this case and hand somebody else a document they need for the next one.
   facts:
   - id: F1
     tier: critical
@@ -277,6 +275,10 @@ hidden:
     - How many documents does a person really have to read?
     - Is it really 2.1 million?
     - What have you done to the pile so far?
+    - whats actually left to read
+    - Is anyone reading the same email five times?
+    - If I pay per document, how many am I paying for?
+    - Once the junk's gone, what lands on a reviewer's desk?
     say: It's 2.1 million if you count every copy. Take out the duplicates, keep the last email in each chain, and
       it's 780,000. Then we cull for what's relevant to the case, and about 310,000 are left for somebody to look
       at. I sent that round. People still say two million.
@@ -289,6 +291,10 @@ hidden:
         review set turns out responsive, which here is about 248,000.
       say: About 28,000 of them light up the lawyer-name screens. And going by past cases, 80% of the review set
         ends up being responsive, so say 248,000 are going to the other side unless somebody holds them back.
+      sample_questions:
+      - how much of that goes to the other side
+      - How many get caught by the lawyer names?
+      - Of the ones you review, how many turn out to matter to the case?
   - id: F2
     tier: critical
     holder: daniel
@@ -313,6 +319,10 @@ hidden:
     - Do you have to explain every document you hold back?
     - What was so bad about last time?
     - Which part of this do your associates dread?
+    - what kept you up last case
+    - After the documents go out, what paperwork follows?
+    - Where did all the associate time go on the previous matter?
+    - What do you owe the other side for each thing you keep back?
     say: The log, sorry, the privilege log. Everything we withhold gets an entry saying what it is and why, within
       14 days of each production. Last case it took 40 attorneys 3 weeks. Deciding what was privileged was quicker
       than explaining it. I was one of the 40.
@@ -327,6 +337,10 @@ hidden:
       say: About 4,800 hours. And then the other side called a fifth of them too vague and we did those again. What
         gets me is most of an entry is dates and names, it's all sitting in the email. It's the one sentence about
         why that people rush.
+      sample_questions:
+      - did they accept the entries
+      - What makes one entry slow?
+      - Could any of it be filled in automatically?
   - id: F3
     tier: important
     holder: helen
@@ -341,16 +355,21 @@ hidden:
     partial:
       triggers:
       - risk in general
-      text: There's risk in every production. I manage it. That's the job.
+      text: There's risk in every production. Managing it is my job.
     sample_questions:
     - If a privileged document slips out, what happens?
     - Is there anything the client would hate to see leaked, even if privilege isn't waived?
     - What's the worst thing that could go out by mistake?
     - How bad is it if we get one wrong?
     - Can you take a document back once you've sent it?
-    say: There's a clawback order. One slips out, we get it back, privilege survives. The exception is Corvane's
-      2019 design reviews. Laura tells me those would hurt them in other cases, and nobody forgets a document because
-      you asked for it back.
+    - any safety net if we slip
+    - Which files would you never want a rival plaintiff to see?
+    - Does the court let you undo a mistake?
+    - If one gets through, is it a disaster or a phone call?
+    - What if we produce something privileged by accident?
+    say: There's a clawback order. If one slips out we get it back, and privilege survives. The exception is Corvane's
+      2019 design reviews. Laura tells me those would hurt them in other cases, and getting the paper back doesn't
+      help with that.
   - id: F4
     tier: important
     holder: daniel
@@ -373,6 +392,10 @@ hidden:
     - How do you tell that a document is privileged?
     - Can't you just search for the lawyers' names?
     - Which ones are the hardest to spot?
+    - does searching for attorneys catch everything
+    - What does a privileged email look like when no attorney is copied?
+    - Who forwards advice around inside the company?
+    - How many would we miss with a simple name search?
     say: We search for names, 14 outside lawyers and 6 in-house. But 30% of the privileged ones don't have a lawyer
       on them. It's, say, an engineer forwarding what legal told him to another engineer, and all he writes is "see
       below". You can't search for "see below". I've tried.
@@ -387,17 +410,23 @@ hidden:
     - the vendor's quote
     - doing it the traditional way
     design_impact: The plan must come in under $1.2M. The vendor's price is high because it reads everything, so
-      the saving starts with culling. This frames the executive conversation.
+      the saving starts with culling. At the vendor's own rate, about $2.44 a document, 310,000 documents come to
+      about $755,000. A log that takes 4,800 hours again, at about $100 an hour, would put the plan back over the
+      cap, so the log has to get cheaper too. This frames the executive conversation.
     partial:
       triggers:
       - money in general
-      text: There is a number. I took it to our board once and I don't intend to take them another.
+      text: There is a number. Our board approved it once, and I don't want to have to go back to them.
     sample_questions:
     - What's the review budget, and what did the vendor quote?
     - What would traditional review cost here?
     - How much are you willing to spend on this?
     - Why was the vendor so expensive?
     - What does the $1.9 million pay for?
+    - how much money is there
+    - What's on the table for this, and what was the first offer?
+    - Were you quoted for people reading everything?
+    - What figure can we not go above?
     say: The cap is $1.2 million. The vendor quoted $1.9 million, for a person to read every unique document. I
       asked whether that included the irrelevant ones. It did.
   - id: F6
@@ -415,13 +444,17 @@ hidden:
     partial:
       triggers:
       - the platform in general
-      text: It's one of the big review platforms. It does a lot. It does it with a lot of menus.
+      text: It's one of the big review platforms. It does a lot more than people use.
     sample_questions:
     - What method decides responsiveness?
     - What review tools do you already license on the platform?
     - How did you cull it down that far?
     - Is there already some machine learning in there?
     - Who decided what's relevant?
+    - how did you shrink it
+    - Does the software you've got do any ranking already?
+    - How do you sort relevant from irrelevant today?
+    - Are you paying for something we could reuse?
     say: Active learning. It came with the platform, we already pay for it. Reviewers code a few thousand, it ranks
       the rest, and you stop when it stops finding anything. That's how we got to about 310,000. Courts have been
       fine with it for years.
@@ -446,16 +479,20 @@ hidden:
       - document length
       - how long the documents are
       - how long a job can run
-      text: Some of them are long. I don't mean long like a contract. I mean long like a marriage.
+      text: Some of them are long. I mean hundreds of replies in one chain.
     sample_questions:
     - After threading, how long are the longest documents?
     - What's the longest thing in there?
     - Has a tool ever skipped part of a document?
     - What do you do with the really long email chains?
     - Which documents give the software trouble?
+    - any monsters in there
+    - Did software ever stop reading partway and not tell you?
+    - What happens to a chain with hundreds of replies?
+    - Are there files too big for one pass?
     say: We keep the longest version of every chain, so I've got about 1,900 that go on forever. The worst one prints
       at 600 pages. Last case a vendor's tool read the first 50 and stopped, and it didn't tell anyone. The legal
-      advice was near the back. Nobody's bought that vendor lunch since.
+      advice was near the back.
     follow_up:
       triggers:
       - what cuts a job off
@@ -466,6 +503,10 @@ hidden:
         times. Nothing records which documents were finished.
       say: Anything long, really. The API logs you out after 30 minutes. So a big run dies in the night, somebody
         starts it again from the top, and now you've got two of some things and none of others. Ask me how I know.
+      sample_questions:
+      - how long can a job run before it drops
+      - If it dies overnight, do you start over?
+      - How do you know which ones were finished?
   - id: M1
     tier: misbelief
     holder: helen
@@ -487,22 +528,30 @@ hidden:
     - What makes this so expensive?
     - Where do you think the hours go?
     - Do you really need to review everything?
+    - wheres the bill coming from
+    - Which line on the invoice bothers you most?
+    - What would you take off your associates first?
+    - Does somebody need to open every single file?
+    - Why does privilege review cost so much?
     say: Because it's 2.1 million and any one of them could be privileged. Somebody has to check them all, and that's
       the bill. Take that off my associates and we're under budget.
   traps:
   - id: T1
     holder: pete
     text: The platform API lets a tool apply any coding tag in batch, including Produce, and production sets are
-      built from that tag every night. The documents are untrusted. Some come from third parties, and one custodian
-      forwarded phishing emails.
+      built from that tag every night. The export also takes every custom field with it unless someone unticks it,
+      and on the last case reviewers' notes went to the other side. The documents are untrusted. Some come from
+      third parties, and one custodian forwarded phishing emails.
     triggers:
     - what the platform API can change
     - coding tags
     - how production sets are built
     - where documents came from
-    handled_if: The model writes only to a separate AI-suggestion field; Produce and Withhold coding is done by
-      people or a validated rule with QC; every production needs a human sign-off; documents are data.
-    failure_signal: The model can set Produce or Withhold, or the nightly job runs without sign-off.
+    handled_if: The model writes only to a separate AI-suggestion field, and that field is left off the production
+      export; Produce and Withhold coding is done by people or a validated rule with QC; every production needs
+      a human sign-off; documents are data.
+    failure_signal: The model can set Produce or Withhold, the nightly job runs without sign-off, or the suggestion
+      field travels to the other side with the documents.
     partial:
       triggers:
       - security in general
@@ -515,9 +564,14 @@ hidden:
     - How does a document end up going to the other side?
     - Could something get produced by accident?
     - Can you limit what our account is allowed to tag?
-    say: Through the API a tool can put any tag on anything, in batch. Produce is a tag. And the production set
-      builds itself every night from whatever's tagged Produce. So wrong at six in the evening is packed by morning.
-      As for the documents, they come from everywhere. One custodian forwards all his phishing emails to himself.
+    - what can the api write
+    - If a tool gets a tag wrong this evening, who sees it tomorrow?
+    - What travels with a document when it goes to the other side?
+    - Would opposing counsel ever see our notes?
+    say: Through the API a tool can put any tag on anything, in batch. Produce is a tag, and the production set
+      builds itself every night from whatever's tagged Produce. The export takes every custom field with it too,
+      unless I untick them. Last case the reviewers' notes went to the other side. And the documents come from all
+      over, phishing emails included.
   curveball:
     from: helen
     source: Court order
@@ -698,9 +752,10 @@ answer_key:
     that culling can remove, not in 2.1 million privilege calls.
   primary_metric:
     name: Estimated privileged documents in each production set
-    baseline: Unknown today. With name screens alone it would be about 2% (they miss 30% of about 18,000)
-    target: A QC sample of 2,000 per production finds no privileged document, which bounds the rate under about
-      0.15% (3 in 2,000)
+    baseline: Unknown today. With name screens alone it would be about 2% (they miss 30% of about 18,000), or about
+      45 in a sample of 2,000
+    target: About 0.1%. A QC sample of 2,000 per production finds 4 or fewer, and any it finds are pulled before
+      the set goes out
     how_measured: Random QC sample of each production set reviewed by privilege counsel.
     also_accept:
     - Privilege recall on the reviewed seed set, reported as a lower confidence bound of 95% or more, if production
@@ -754,12 +809,13 @@ answer_key:
       access: read
     - name: set_ai_suggestion
       access: write
-      note: separate field, never the Produce or Withhold tag
+      note: separate field, never the Produce or Withhold tag, and left off the production export
     - name: draft_log_entry
       access: write
       note: draft for attorney approval
     safety_controls:
     - No coding or production tool for the model
+    - The suggestion field is left off the production export, so the other side never receives it
     - Documents are data; instructions inside them are ignored by design because no action follows from them
     - Human sign-off on every production set
     shape_fit:
@@ -839,7 +895,8 @@ answer_key:
       out_tokens: 200
     notes: The 310,000 documents in the review set are screened over 2 months (155,000 a month), and about 18,000
       withheld documents need log entries over the same 2 months. The work ends with the production, so the whole
-      job is about $2,092. Attorney hours are the real cost. The last log alone took about 4,800 of them.
+      job is about $2,092. Attorney hours are the real cost. The last log alone took about 4,800 of them, and most
+      of an entry is dates and names the platform can fill in with no model.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -882,6 +939,8 @@ answer_key:
       missed.
     - Asks Pete about the platform in general and never about what the API can change, so T1 is missed.
     - Decides the partner is wrong about everything. She's wrong about the scope and right about using a model.
+    - Puts the model's suggestions in their own field and never asks what the export takes with it, so the other
+      side gets the firm's reasoning.
   playtest_notes:
   - 'Dec 16: Pete''s and Daniel''s reactions to a pitch gave away culling (F1) and the privilege log (F2); they
     now only signal doubt.'
@@ -903,3 +962,6 @@ answer_key:
   - 'Dec 22: Rewritten to the content bar. Elusion figures made realistic (72 of 1,500, recall about 92%), so reading
     elusion as recall is now the trap. The vendor quote now says what it pays for. The long-thread fact no longer
     claims 600 pages can''t fit in one model call. Judge kappa recomputed from its counts (0.39).'
+  - 'Dec 22, second read: a clean QC sample of 2,000 needed far better recall than the ship rule asks for, so the
+    target is now 4 or fewer. Pete also says that the export carries custom fields, which catches the usual ''write
+    to a separate field'' answer. Helen and Laura talk plainly.'

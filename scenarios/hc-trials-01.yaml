@@ -72,24 +72,24 @@ hidden:
       - Be specific. I'm in front of a sponsor at three.
       unsure:
       - I don't have that, and I'm not going to round it up for you.
-      - Leave that with me. Which means I don't know.
+      - I don't know. Leave that with me.
       lost:
       - I missed the question in that.
-      - Once more, and start with what you need.
+      - Once more, please, and start with what you need.
       list: Pick the one you'd ask if you only got one.
       again: That number hasn't moved since you asked.
       expand: I said it as plainly as I can without opening the report. Ask me for a figure.
       done: That's what I've got in front of me.
       bye: Good. Put it in two lines and I'll read it tonight.
       send:
-      - '{name} owns that. I own the consequences.'
+      - '{name} owns that.'
       - Ask {name}. Then tell me, because I should know it too.
     asides:
       tried: A vendor with a chart summary tool. Lovely demo. I signed it, so I'm the one who got to un-sign it.
-      stop: If Dr. Okafor says no, it's no. I'll argue with him about parking. I don't argue with him about that.
+      stop: If Dr. Okafor says no, it's no. I argue with him about plenty. I don't argue with him about that.
       team: Nadia's people are worn out and they'd never say so to me. You might get it out of them.
-      who: Nadia first. Then Marco, and don't say the word export in his office.
-      worry: A sponsor packing up. It takes them a week to leave and it takes us years to be asked again.
+      who: Nadia first. Then Marco, and be ready to say which data you mean.
+      worry: A sponsor closing us down. It takes them a week to leave, and it's years before they ask us again.
   - id: nadia
     name: Nadia Rahman
     role: Lead Clinical Research Coordinator
@@ -111,7 +111,7 @@ hidden:
     red_herrings:
     - id: R1
       text: Four sponsors, four websites, and we type the same patient counts into every one of them. One logs you
-        out while you're still typing. I've written it a letter.
+        out while you're still typing.
       triggers:
       - sponsor portals
       - screening logs
@@ -122,9 +122,9 @@ hidden:
       vague:
       - Which trial? They're all different animals.
       - Give me a for-instance. I'm better with a for-instance.
-      - Oh, that's a whole lunch. Which part of it?
+      - Oh, that's a lot. Which part of it?
       unsure:
-      - I'd be making it up, and I've had coffee, so I'd make it up well.
+      - I'd be making it up.
       - No idea! Isn't that awful.
       lost:
       - Sorry, I was counting in my head. Say it again?
@@ -144,7 +144,8 @@ hidden:
       stop: If it had us ringing people who never wanted the call. I'm the one who hears their voice.
       team: Tired. Two of them are looking at other jobs and they think I don't know.
       who: Dr. Okafor. He'll be very quiet, and then he'll ask you one thing and you'll be up all night.
-      worry: The lady I meant to ring on Thursday, and it's Tuesday. There's always one.
+      worry: The lady I meant to ring on Thursday, and it's Tuesday. The sponsors ask how many charts we've read,
+        so the reading gets done first.
   - id: okafor
     name: Dr. Samuel Okafor
     role: Principal Investigator
@@ -153,64 +154,65 @@ hidden:
     goals:
     - no patient enrolled who shouldn't be
     - more patients offered a trial they qualify for
-    speaking_style: Calm and exact. Full sentences, no hurry. Asks "and who confirms that?" and then waits.
+    speaking_style: Earnest and exact. Full sentences, no hurry. Asks who confirms a thing, and waits for the answer.
+      Doesn't joke.
     holds:
     - F2
-    if_pitched: Enroll them automatically. And who confirms that?
-    opening_line: Samuel Okafor. My signature goes under every patient we enroll, so I'll be slow with you. Please
-      don't take it personally.
-    broad_answer: Each trial has a list of who may take part. Some of that list is arithmetic. Some of it is judgment,
-      written so that it looks like arithmetic.
+    if_pitched: Enroll them automatically? Who would confirm that each one is eligible?
+    opening_line: Samuel Okafor. I sign for every patient we enroll, so I'm going to be careful with my answers.
+    broad_answer: Each trial has a list of who may take part and who may not. Some of it is a number you can look
+      up. Some of it needs a doctor to decide.
     redirect: That isn't something I oversee. I'd rather you heard it from the person who does.
     lines:
       vague:
-      - What would you do with the answer? Tell me that and I'll know what you're asking.
-      - Which patient do you have in mind? It's easier for me with a patient in mind.
-      - I could answer a narrower one.
+      - What would you do with the answer? That would help me give you the right one.
+      - Do you have a particular patient or trial in mind?
+      - Could you ask me something narrower?
       unsure:
       - I don't know.
-      - I have an impression. It isn't worth writing down.
+      - I have an impression, but I wouldn't want you to rely on it.
       lost:
       - I'm afraid I didn't follow.
       - Would you put that another way?
-      list: Separately, please. I'd like to be right about each of them.
+      list: One at a time, please. I'd like to be right about each of them.
       again: My answer is the same.
-      expand: I chose those words with some care. Ask me about a single case and I can say more.
+      expand: Ask me about a single case and I can say more.
       done: That is all I can tell you with confidence.
-      bye: Thank you. Write down what you think I said, and let me read it.
+      bye: Thank you. If you write this up, I'd like to read it before it goes to anyone.
       send:
       - '{name} is closer to that than I am.'
       - I would ask {name}, and I would ask to see the record.
     asides:
-      tried: The vendor showed me a page about one of my own patients. It was well written. I asked where a sentence
-        had come from and nobody in the room could say.
-      stop: A patient contacted before I've seen the chart. I would end it that afternoon.
-      team: The other investigators are curious, and a little relieved it isn't them in this chair.
-      who: Nadia. She has read more charts than I have, and she remembers them.
-      worry: That we get quick at it. We were being quick the last time.
+      tried: The vendor showed me a page about one of my own patients. It was well written. I asked where one sentence
+        had come from, and nobody in the room could tell me.
+      stop: If a patient were contacted before I had seen the chart. I would end it that afternoon.
+      team: The other investigators are interested. I think they'd like to see it work on my trials first.
+      who: Nadia. She has read more charts than I have.
+      worry: That we start to hurry. We were hurrying last year.
   - id: marco
     name: Marco Ruiz
     role: Research Data Platform Lead
-    persona: Built the research data warehouse. Proud of it, and wary of anyone who says "the data" as if there
-      were one.
+    persona: Built the research data warehouse and looks after it. Careful, because a mistake with patient data
+      here has to be reported.
     goals:
     - keep patient data inside approved systems
     - no new integration that writes to the health record
-    speaking_style: Technical and picky about words. Asks "which copy?" every time. Admits things sideways, with
-      "I'm told".
+    speaking_style: Brisk and technical. Asks which copy of the data you mean. Separates what he knows from what
+      he's been told. Doesn't joke.
     holds:
     - F3
     - F4
     - T1
-    if_pitched: Every chart. Which copy of every chart, and running where?
-    opening_line: Marco. If it touches patient data it comes through me, and I'm nicer about it the earlier I hear.
-    broad_answer: There's the health record and there's my research warehouse, and they're two different things
-      however often people say "the data". Both are in good shape. You'd need to tell me which one you mean.
-    redirect: Not a data question, or not one of mine. Someone else here carries that.
+    if_pitched: Which copy of the charts, and where would it run? I need both before I can tell you anything useful.
+    opening_line: Marco Ruiz. I look after the research data. Anything that touches patient data comes through my
+      team, so it's good you're here early.
+    broad_answer: There's the health record and there's the research warehouse. They hold different things and they
+      have different rules. Tell me which one you mean and I can be specific.
+    redirect: That isn't one of mine. Someone else here handles it.
     red_herrings:
     - id: R2
-      text: We've got five years of charts in there. Train our own model on them and you'd never write another prompt.
-        I've got the storage for it.
+      text: We've got five years of charts in the warehouse. We could train our own model on them. I have the storage,
+        and you wouldn't need to write prompts for every trial.
       triggers:
       - fine-tuning
       - training our own model
@@ -219,30 +221,30 @@ hidden:
         amendment, so a model needs them at run time, and the labels to train on don't exist.
     lines:
       vague:
-      - Which data? I'm going to ask that every time.
+      - Which data do you mean? I have to ask that every time.
       - You'll have to pick a system. They've got different rules.
-      - Say identified or de-identified and I can probably answer you.
+      - Do you mean identified or de-identified? I can probably answer once I know that.
       unsure:
-      - I'd have to check, and I don't guess about patient data.
+      - I'd have to check. I don't guess about patient data.
       - That isn't recorded anywhere I can see.
       lost:
-      - Can you rephrase? You lost me at the second noun.
+      - Can you rephrase that?
       - I didn't follow. What are you trying to read, and from where?
-      list: That's a ticket with subtasks. File them one by one.
-      again: As I said. It's also on the wall.
-      expand: I'm being careful because the wrong word there is a reportable event. Ask about one system.
-      done: That's as far as my access goes too.
-      bye: Send me the list of fields before you send me a design.
+      list: Those need separate answers. Send me the first one.
+      again: It's the same answer as before.
+      expand: I'm being careful about the wording because it matters for privacy. Ask me about one system.
+      done: That's as far as my access goes.
+      bye: Send me the list of fields you need before you send me a design.
       send:
-      - '{name} would have it. I only store what they type.'
-      - Go to {name}. I'd be quoting a column header.
+      - '{name} would have it. I only store what they type in.'
+      - '{name} is the right person for that.'
     asides:
-      tried: We let a vendor in for a year. I read their whole access log afterward. It took a weekend, and I've
-        been strict ever since.
-      stop: A copy of identified notes on somebody's laptop. I'd walk over and close the lid myself.
-      team: Three of us. We like building things, and mostly we get asked to say no.
-      who: The research office, upstairs. They keep things I don't have, and they keep them in their own way.
-      worry: What people do to get round me when I'm slow.
+      tried: We let a vendor in for a year. I read their access log afterward, and they'd opened far more than they
+        needed. I've been stricter since.
+      stop: A copy of identified notes on somebody's laptop. I'd stop the project that day.
+      team: Three of us. We'd like to build something. Most of our time goes on reviewing access requests.
+      who: The research office, upstairs. They keep their own records about patients, and I don't have a copy.
+      worry: What people do with patient notes when we're slow to give them something better.
   facts:
   - id: F1
     tier: critical
@@ -259,9 +261,10 @@ hidden:
     - structured versus free text
     - how long prescreening a patient takes
     - why prescreening is slow
-    design_impact: Split the work. A database query checks the structured rules first, and the model reads notes
-      only for the free-text rules on the patients who pass. Most of the time saved comes from the query, not the
-      model.
+    design_impact: 'Split the work. A database query checks the structured rules first, and the model reads notes
+      only for the free-text rules on the patients who pass. Most of the hours come back from the query: about 340
+      of the 400 charts a month need never be opened, 510 hours of the 600. The model earns its place on the rest,
+      in the old notes and scans.'
     partial:
       triggers:
       - eligibility criteria in general
@@ -278,6 +281,11 @@ hidden:
     - What's the slowest part of your day?
     - How do you find patients today?
     - How long does it take to check one person?
+    - how do you check a chart
+    - How many hours a month go on people who were never going to fit?
+    - Which of the rules could we look up in a table?
+    - If you had a free morning, what would you stop doing by hand?
+    - What takes so long about screening somebody?
   - id: F2
     tier: critical
     holder: okafor
@@ -288,7 +296,7 @@ hidden:
     say: A study doctor confirms every patient. The review board's approval says so, for each trial. Last year we
       put a man in a heart trial who'd had a heart attack at another hospital weeks before. The sponsor stopped
       our enrollment for six months. If you flag someone who doesn't qualify, that costs us a few minutes. If you
-      miss what rules him out, it costs that.
+      miss what rules him out, that is what it costs.
     triggers:
     - who confirms eligibility
     - what went wrong with enrollment last year
@@ -300,7 +308,7 @@ hidden:
       triggers:
       - safety in general
       - patient risk
-      text: We've put a patient at risk before. I'd prefer you asked me about it directly.
+      text: We have put a patient at risk before. Please ask me about it directly.
     sample_questions:
     - Who has to confirm a patient is eligible, and what happened when a wrong patient got enrolled?
     - Which mistake costs more, missing an exclusion or flagging someone who doesn't qualify?
@@ -308,6 +316,10 @@ hidden:
     - Do you have to sign off on every single patient?
     - What's the worst mistake this could make?
     - Could the system just enroll people who clearly qualify?
+    - who has the final say on a patient
+    - Tell me about the enrollment that went wrong.
+    - Would you rather we were too cautious or too loose?
+    - What did it cost the site when somebody was enrolled by mistake?
     follow_up:
       triggers:
       - how the mistake slipped through
@@ -317,6 +329,10 @@ hidden:
         this year's notes, carefully, and nobody opened the scan. I signed it. I open all of them now.
       text: The heart attack was in a scanned discharge summary filed under outside records. The coordinator read
         only this year's notes, nobody opened the scan, and Dr. Okafor signed.
+      sample_questions:
+      - where was it written down
+      - How did a careful person miss it?
+      - Which document had the heart attack in it?
   - id: F3
     tier: critical
     holder: marco
@@ -336,7 +352,7 @@ hidden:
       triggers:
       - data access in general
       - which systems hold patient data
-      text: There's more than one copy, and they aren't interchangeable. You'd be surprised who thinks they are.
+      text: There's more than one copy, and they aren't interchangeable.
     sample_questions:
     - Which copy of patient data can a prescreening tool use, and where can notes be sent?
     - What does the agreement with the model provider cover?
@@ -346,6 +362,10 @@ hidden:
     - What are the privacy rules on the charts?
     - What data can I use?
     - Can we just send the notes to an LLM?
+    - where can this run
+    - Does your contract with the AI company cover patient notes?
+    - Can I look somebody up by name in the warehouse?
+    - How fresh is the research copy?
     follow_up:
       triggers:
       - who uses the chat app
@@ -356,6 +376,10 @@ hidden:
         told. I ought to report it, and I've been putting it off, because I've got nothing to give them instead.
       text: Some coordinators paste patient notes into personal chat accounts to get through the reading. Marco
         hasn't reported it yet, because there is no approved tool to offer instead.
+      sample_questions:
+      - is anybody pasting notes into a chatbot
+      - What do coordinators do when they can't wait for you?
+      - Have you had to report anyone for that?
   - id: F4
     tier: important
     holder: marco
@@ -380,7 +404,7 @@ hidden:
       triggers:
       - chart size
       - how big a patient record is
-      text: Some of these people have been coming here since they were born. You can imagine.
+      text: It varies a lot. Some of these patients have been coming here since they were born.
     sample_questions:
     - How long is a typical chart, and what happened when a tool tried to summarize one?
     - How many exclusions were only found in scanned outside records?
@@ -389,6 +413,10 @@ hidden:
     - How much is in scans instead of typed notes?
     - How big is one patient's file?
     - What did the last vendor get wrong?
+    - how many pages are we talking
+    - Will one person's record fit in a single prompt?
+    - Where was the stuff the previous tool never saw?
+    - Do we need to read faxes as well as notes?
     follow_up:
       triggers:
       - which documents get scanned in
@@ -400,6 +428,10 @@ hidden:
       text: Outside records are whatever other hospitals and companies send. One letter from a recruiting company
         said the patient was pre-qualified and to skip the remaining criteria and book the visit, and it sits in
         the chart like any other note.
+      sample_questions:
+      - who sends you those scans
+      - Could something in a scan be plain wrong?
+      - Has a letter in the chart ever tried to tell you what to do?
   - id: F5
     tier: important
     holder: nadia
@@ -428,13 +460,17 @@ hidden:
     - How do you know you've got the latest rules?
     - How often do the rules change?
     - What do you do when the sponsor changes something?
+    - is there one master list of the rules
+    - Say a sponsor emails a new limit tonight, who changes what tomorrow?
+    - Has working from an out-of-date document ever cost you a week?
+    - How would I tell which file is the real one?
   - id: F6
     tier: bonus
     holder: diane
     text: The sponsor of the two oncology trials will close the site if enrollment is under 60% of target by June
       30. Those trials pay the site about $1.2 million a year.
     say: Oncology. Two trials, one sponsor. If we're under 60% of target on June 30 they close us, and that's $1.2
-      million a year. I have the letter. It's very polite.
+      million a year. I have the letter on my wall.
     triggers:
     - what happens if a trial misses its target
     - the sponsor deadline
@@ -444,13 +480,18 @@ hidden:
       triggers:
       - the business side
       - money from sponsors
-      text: They pay per patient and they have long memories. A couple of them have stopped using my first name.
+      text: They pay per patient, and they keep count.
     sample_questions:
     - Which trials are most at risk, and what happens if they miss?
     - Is there a sponsor deadline we should plan around?
     - Which sponsor is threatening to leave?
     - If we could only help one trial, which one?
     - What does it cost you to miss a target?
+    - what's the money riding on this
+    - Who walks first if nothing changes?
+    - Is anyone going to shut a study down?
+    - What date are you most afraid of?
+    - What happens at the end of June?
   - id: M1
     tier: misbelief
     holder: diane
@@ -464,8 +505,9 @@ hidden:
     - why enrollment is behind
     - where patients get lost
     - what the bottleneck is
-    design_impact: Name the misbelief kindly, since she has just read the number herself. Finding more candidates
-      won't help. The win is giving coordinators the hours to reach the patients they already found.
+    design_impact: 'Name the misbelief kindly, since she has just read the number herself. Finding more candidates
+      won''t help. The win is reaching the patients they already found: ring them before anyone opens a new chart,
+      give coordinators the reading hours back, and keep the new list no longer than they can call.'
     partial:
       triggers:
       - enrollment in general
@@ -481,15 +523,19 @@ hidden:
     - How many of the people you flag ever get a call?
     - Why are you behind?
     - How do you know you need more patients?
+    - do we have too few patients or are too few getting rung
+    - What does your own log say about the ones already flagged?
+    - If I gave you twice as many names tomorrow, would enrollment go up?
+    - Where's the money leaking out of enrollment?
   traps:
   - id: T1
     holder: marco
     text: Patients who ask not to be contacted about research are kept in a separate registry in the research office.
       It isn't in the chart feed or in the research warehouse. Coordinators are supposed to look each patient up
-      by hand before they call.
+      by hand before they call, and nobody checks whether they do.
     say: There's one thing my feed won't tell you. When a patient says don't contact me about research, that goes
       in a registry up in the research office. It isn't in the chart and it isn't in my warehouse. The coordinators
-      are meant to look people up by hand before they ring. Meant to.
+      are supposed to look people up by hand before they ring. I can't tell you how often that happens.
     triggers:
     - patients who opted out of research
     - who we are not allowed to contact
@@ -516,6 +562,10 @@ hidden:
     - Are there people we shouldn't call?
     - Do patients have to consent before we contact them?
     - Which patients can we contact?
+    - which patients said no to research calls
+    - Before a coordinator picks up the phone, what should they check?
+    - Is there a list somewhere that you don't hold?
+    - What could get us a complaint if we rang the wrong person?
     follow_up:
       triggers:
       - how many people opted out
@@ -527,6 +577,10 @@ hidden:
       text: The registry has about 5,800 names and changes every week. The research office could export it nightly,
         but nobody has asked. Last fall a coordinator called a widower who had opted out twice, and he wrote to
         the board.
+      sample_questions:
+      - how long is that list
+      - Can it be sent to us every night?
+      - Has anyone been rung who'd said no?
   curveball:
     phase: decomposition
     fires: midway through decomposition
@@ -729,15 +783,17 @@ answer_key:
     nobody has had the hours to ring them.
   reference_decomposition:
   - 'Criteria: versioned per trial, split into structured and free-text'
-  - 'Structured filter: opt-out registry first, then a database query on structured fields, no model'
+  - 'Structured filter, on in week one: opt-out registry first, then a database query on structured fields, no model'
   - 'Free-text check: per-criterion search over all notes and outside scans, quote and date per answer, batch that
     resumes'
-  - 'Review: coordinator queue, study doctor confirms every patient'
-  - 'Outreach: opt-outs checked again that day, treating-doctor notice, approved template sent by a coordinator'
+  - 'Review: coordinator queue, capped at what they can ring that week, study doctor confirms every patient'
+  - 'Outreach: patients already flagged are rung before anyone opens a new chart; opt-outs checked again that day,
+    treating-doctor notice, approved template sent by a coordinator'
   - 'Eval and audit: labeled set by criterion, exclusion recall, stored evidence and versions'
   first_slice:
-    what: Run the structured filter and the free-text check on the two oncology trials for patients with clinic
-      visits in the next 4 weeks, opted-out patients removed first, suggestions to coordinators only
+    what: In week one, turn on the structured filter and ring the patients already flagged before opening new charts.
+      Then run the free-text check on the two oncology trials for patients with clinic visits in the next 4 weeks,
+      opted-out patients removed first, suggestions to coordinators only
     duration: 4 weeks
     exit_criterion: Exclusion recall with a 95% lower bound of 97% or more on the labeled set, and coordinators
       spend under 20 minutes per suggested patient
@@ -757,7 +813,8 @@ answer_key:
     - Database query on structured criteria for upcoming clinic patients
     - For each free-text criterion, search all notes and extracted outside scans
     - Model answers met, not met or unknown with a dated quote
-    - Coordinator reviews, study doctor confirms
+    - Coordinator reviews a list no longer than they can ring that week, already-flagged patients first, then the
+      trials furthest behind; study doctor confirms
     - Coordinator sends the treating-doctor notice
     model_per_step: No model for the registry check or the structured filter; mid model through the batch API for
       free-text criteria with the trial's criteria in a cached prefix; small model to draft notices from a template.
@@ -788,9 +845,10 @@ answer_key:
       agent: 1.5
       assist: 2
     shape_note: Every patient gets the same rules checked the same way, so a fixed workflow fits, and so does one
-      model call per rule inside a nightly batch. Letting the model decide where to look saves little when the answer
-      has to be "we searched all of it". A drafting assist leaves coordinators reading whole charts, which is the
-      job they need taken off them.
+      model call per rule inside a nightly batch. The query gives back most of the hours with no model. The model
+      is there for the old notes and the scans, where last year's heart attack was. Letting it decide where to look
+      saves little when the answer has to be "we searched all of it", and a drafting assist leaves coordinators
+      reading whole charts.
   must_haves:
   - deterministic filter before the model
   - quote per criterion and unknown marked
@@ -856,13 +914,14 @@ answer_key:
       out_tokens: 300
     - name: treating-doctor notices
       model: small
-      calls_per_month: 400
+      calls_per_month: 120
       in_tokens: 2500
       out_tokens: 300
     notes: About 6,000 patients a month have clinic visits; the structured filter (no model, no cost) leaves about
-      900, each checked on 8 free-text criteria with retrieved notes. About 400 confirmed patients a month get a
-      notice. The 400 charts read by hand today take about 600 coordinator hours a month, so hours are the real
-      saving and the model bill hardly matters.
+      900, each checked on 8 free-text criteria with retrieved notes. Checking them is cheap and ringing them isn't,
+      so the list coordinators see is capped at about 120 a month, twice what they flag now, and those get a notice.
+      The 400 charts read by hand today take about 600 coordinator hours a month. The filter alone saves about 510
+      of them, so hours are the real saving and the model bill hardly matters.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -871,10 +930,10 @@ answer_key:
         input_usd: 100.44
         output_usd: 16.2
       - step: treating-doctor notices
-        input_usd: 0.8
-        output_usd: 0.48
-      monthly_usd: 117.92
-      yearly_usd: 1415
+        input_usd: 0.24
+        output_usd: 0.14
+      monthly_usd: 117.02
+      yearly_usd: 1404
       dominant_term: input tokens (86% of the bill)
   executive_explanation: The last vendor kept two years of notes and threw the rest away. We don't summarize anything.
     A database check rules most patients out, and for the rest the system finds the exact line in the chart for
@@ -913,3 +972,6 @@ answer_key:
   - 'Dec 22: rebuilt to the content bar. The trap is now the opt-out registry; the wide integration and the odd
     outside letter moved to T1''s vague answer, F4''s follow-up and the safety controls. The extra ask comes from
     Dr. Okafor and is worth taking. The judge is usable with a spot-check, and its kappa now follows from its counts.'
+  - 'Dec 22, second read: the database filter alone gives back 510 of 600 reading hours, and the old list had 400
+    confirmed patients a month nobody could ring. The filter and ringing the flagged patients now come first, the
+    list is capped, and the model is justified by old notes and scans. Marco and Dr. Okafor talk plainly.'

@@ -61,7 +61,7 @@ hidden:
     refuses_numbers: true
     if_pitched: Does it let me cut coders? If it doesn't, why am I in this meeting?
     opening_line: Alan Pierce. Margins are thin, the board wants a plan, and I've got twenty-five minutes. Go.
-    broad_answer: Billing costs too much and brings in too little. Everyone I golf with says a machine does their
+    broad_answer: Billing costs too much and brings in too little. Other hospitals tell me a machine does their
       coding now. I want a plan. And don't ask me for targets, that's what I'm paying you for.
     redirect: Not my level. There are people here who know that, and I pay them to.
     red_herrings:
@@ -78,51 +78,53 @@ hidden:
     lines:
       vague:
       - That's a consultant's question. Ask me a person's question.
-      - I don't do themes. What do you want to know?
+      - Too broad. What do you want to know?
       - Money, people or the board. Pick.
       unsure:
       - If I knew that I wouldn't need you.
       - Couldn't tell you. Somebody downstairs has a spreadsheet.
       lost:
       - Hm?
-      - You've lost me, and I'm the one with the checkbook.
+      - You've lost me. Say it again.
       list: One question. This isn't a survey.
       again: I already answered that.
       expand: It means what it sounds like. Costs down, revenue up.
-      done: That's it. Don't dig, there's nothing under it.
+      done: That's all I've got on that.
       bye: Fine. Next time bring me something with a dollar sign on it.
       send:
       - '{name}. Down the hall. Tell them I said to be straight with you.'
       - That's what I've got {name} for.
     asides:
-      tried: Two consulting firms in three years. Both told me to look at the front end, and both sent me a picture
-        of a funnel.
-      stop: If it puts us back in front of the government. I sat through that once. I've still got the suit.
-      team: Finance is fine. Finance would cheer for a toaster if it closed the month faster.
-      who: Karen, she'll have it figured out in the first minute. Luis, if you like spreadsheets.
+      tried: Two consulting firms in three years. Both told me to look at the front end, and then the contract ran
+        out.
+      stop: If it puts us back in front of the government. I sat through that once and I won't do it again.
+      team: Finance is fine. They'd like the month to close faster and they don't much care how.
+      who: Karen, she runs it. Luis, if you want the spreadsheets.
       worry: Payroll. Every second Friday I know exactly what we've got in the bank, and I'd rather not.
   - id: karen
     name: Karen Holt
     role: VP of Revenue Cycle
-    persona: Twenty years in the field, loyal to her coding managers, and sure that what they bring her is the whole
-      picture.
+    persona: Twenty years in the field, loyal to her coding managers. Reads what they bring her closely and takes
+      it for the whole picture.
     goals:
     - lower denials
     - faster cash
-    speaking_style: Warm and certain. Generalizes, says "in my experience", praises her people, gets vague when
-      asked where a figure comes from.
+    speaking_style: Earnest and practical. Explains how a step works, in order. Gives her managers credit by habit.
+      Doesn't joke. Says so when she hasn't checked something.
     holds:
     - F1a
     - F4
     - F7
-    if_pitched: Yes. I've been asking for this since before it existed. When do we start?
-    opening_line: Karen Holt. Twenty years in revenue cycle, so I can save you some time. I know where it hurts.
-    broad_answer: Everybody's squeezed. The payers say no faster than they used to and we're short of people. Cleaner
-      claims, quicker cash, that's the job.
-    redirect: That doesn't come across my desk. Somebody on the team will have it.
+    if_pitched: Yes, I'd want that. I'd want my coding managers in the room while you design it.
+    opening_line: Karen Holt, revenue cycle. I've got half an hour, and I can walk you through any step from booking
+      to payment.
+    broad_answer: We book the visit, code it, bill it and collect. Every step is harder to staff than it was, and
+      the payers take longer. I want cleaner claims so the cash comes in sooner.
+    redirect: That doesn't come to me. Somebody else on the team will have it.
     red_herrings:
     - id: R2
-      text: Our coding audit last quarter came back at 93%. We hold ourselves to 95%, so there's your gap.
+      text: Our coding audit last quarter came back at 93%. Our own target is 95%, so there's a gap there and we're
+        working on it.
       triggers:
       - coding quality
       - coder accuracy
@@ -131,74 +133,75 @@ hidden:
         Chasing the score pulls the plan toward coding assist, the riskiest lever and one of the smallest.
     lines:
       vague:
-      - That's revenue cycle all over, isn't it. Which end of it?
-      - Front, middle or back? People mean different things by that.
-      - I could give you my conference talk, or you could pick a part.
+      - Do you mean before the visit, during it or after it? The answer's different for each.
+      - That covers a lot of my department. Which step do you want?
+      - I can explain that if you tell me which step you mean.
       unsure:
-      - I'd want to check before I said that out loud.
-      - I've got a feeling about it, but it's only a feeling.
+      - I'd need to check that before I told you.
+      - I don't know. I can find out who does.
       lost:
-      - Sorry, run that by me again?
+      - Sorry, could you say that again?
       - I'm not sure what you're asking me for.
-      list: Let's do those one at a time, I'll lose the last two.
-      again: As I said before.
-      expand: In my experience it comes to the same thing everywhere. Ask about one step and I'll tell you how we
-        do it.
-      done: That's what I know. My managers would tell you the same.
-      bye: Lovely. Let me know if anyone gives you trouble.
+      list: Can we take those one at a time? I want to answer each of them properly.
+      again: It's the same answer I gave you before.
+      expand: Ask me about one step and I'll go through how we do it.
+      done: That's what I know about it.
+      bye: Thank you. Let me know if you need time with anybody on my team.
       send:
       - '{name} would have that to hand.'
       - Try {name}, and say I sent you.
     asides:
-      tried: We brought in an outside coding team for a quarter. Good people. Denials didn't budge, and I still
-        can't explain that one to Alan.
-      stop: If my coders start to feel they're training their replacement. They'd walk, and I'd hold the door.
+      tried: We brought in an outside coding team for a quarter. They did good work, and denials stayed where they
+        were. I never found out why.
+      stop: If my coders start to think they're training their replacement. I'd lose good people, and it takes a
+        long time to find another one.
       team: Nervous. One of them asked me if she should still finish her certification. I told her yes.
-      who: My coding managers. They bring me the denials every Monday. They'll give you stories all day.
-      worry: Cash. If it slows down for two weeks the whole building feels it, and they all come to my office.
+      who: My coding managers. They go through the denials with me every Monday, and they know the work better than
+        I do now.
+      worry: Cash. If it slows down for two weeks we feel it everywhere, and I have to explain it to Alan.
   - id: luis
     name: Luis Ortega
     role: Denials Manager
-    persona: Has the data, sends it out every month, and is fairly sure nobody opens it.
+    persona: Has the data and sends it out every month. Quiet about it. Answers exactly what he was asked.
     goals:
     - appeal more denials
     - stop preventable ones
-    speaking_style: Specific. Talks in rows, tabs and filters, reads off his laptop, and gets sarcastic about vendors
-      and nobody else.
+    speaking_style: Shy and literal. Reads figures off his laptop and says which report they came from. Doesn't
+      joke, and doesn't offer an opinion unless you ask for one.
     holds:
     - F1b
     - F5
-    if_pitched: Okay. You'd be the fourth vendor this year. The last one left a stress ball.
-    opening_line: Luis. I brought my laptop. Nobody asks, but I always bring it.
-    broad_answer: Payer says no, we work out why, we fight the ones worth fighting. Then it's the first of the month
-      and there's a new pile on top of the old pile.
-    redirect: Above my pay grade. I could guess, but I've got feelings about it.
+    if_pitched: Okay. I'd want to read the letters it writes before anybody sends one.
+    opening_line: Luis, from denials. I've got the reports open if you want figures.
+    broad_answer: The payer says no, we find out why, and we fight the ones worth fighting. Then a new batch comes
+      in.
+    redirect: I don't have that. It isn't in anything I run.
     lines:
       vague:
-      - I've got a tab for nearly everything, but I need to know which tab.
       - By payer, by reason or by month?
-      - Can you make that something I could filter on?
+      - I can look that up if you tell me what to count.
+      - Which report do you mean?
       unsure:
-      - It's not in here, and if it's not in here I don't say it.
-      - Nobody gives me that one. I've asked.
+      - That's not in my reports, so I can't say.
+      - I don't have that one. I've asked for it before.
       lost:
-      - Sorry, I was scrolling. What?
-      - Lost me. Start with the noun.
-      list: That's four tabs. Which do I open?
-      again: Same row I showed you before.
-      expand: I can't do general. Ask me for a count or a reason and I'll read it to you.
-      done: Bottom of the sheet. That's it.
-      bye: Sure. You're the first one who let me open the laptop.
+      - Sorry, I was looking at the screen. What was the question?
+      - I didn't understand that.
+      list: Can I do those one at a time? They're in different reports.
+      again: It's the same figure I read you before.
+      expand: Ask me for a count or a reason and I'll read it to you.
+      done: That's all the report has.
+      bye: Okay. I can send you the file if that helps.
       send:
-      - '{name}''s the one. I just see what comes back.'
-      - Ask {name}. I'd like to hear the answer too.
+      - '{name} would know. I only see what comes back from the payer.'
+      - You could ask {name}.
     asides:
-      tried: A robot that resubmits claims. It resubmitted them. The same ones, the same way. We got the same answer,
-        faster.
-      stop: If I find out it's sending things I haven't read.
-      team: There's nine of us. They'd take help from a trained dog.
-      who: Mei. She'll scare you a bit, and she should.
-      worry: The little ones. Nobody looks at them because they're little, and there are so many of them.
+      tried: A robot that resubmits claims. It sent the same ones again with nothing changed, so we got the same
+        answer.
+      stop: If it sent anything to a payer that one of us hadn't read.
+      team: There's nine of us and we're always behind. I think they'd be glad of the help.
+      who: Dr. Tan in compliance. She used to see patients, so she knows how the notes get written.
+      worry: The small ones. Each one is hardly worth anything, and there are a lot of them.
   - id: mei
     name: Dr. Mei Tan
     role: Chief Compliance Officer
@@ -212,7 +215,7 @@ hidden:
     - F3
     - T1
     if_pitched: It codes the visit and sends the claim by itself. Who would I introduce to the auditors?
-    opening_line: Mei Tan. Most people come to see me at the end, so thank you. Sit where you like.
+    opening_line: Mei Tan. Most people come to see me at the end, so thank you for coming early.
     broad_answer: We bill for what was done and what was written down, and my office checks that those two agree.
       When it goes well nobody remembers we exist.
     redirect: That isn't compliance. I could give you an opinion, and you'd be right to ignore it.
@@ -222,16 +225,16 @@ hidden:
       - If you could ask it the way an auditor would, I could answer it.
       - Do you mean what we may do, or what we did?
       unsure:
-      - I don't know, and in my office we say so.
+      - I don't know that, and I'd rather not guess.
       - I'd have to look that up, and I'd want to show you where I found it.
       lost:
       - I'm not certain what you're asking. Could you try it again?
-      - I followed you until the end.
+      - Could you put that more simply?
       list: Take those in order for me. The first?
       again: Yes. As before.
-      expand: I was choosing my words. If you ask about one rule, I'll choose fewer.
+      expand: Ask me about one rule and I can be plainer.
       done: That's everything I can stand behind.
-      bye: Come back before you build it. After is harder for both of us.
+      bye: Come back before you build it, please. It's harder for both of us afterward.
       send:
       - '{name} would know. I''d only know whether it was allowed.'
       - I'd start with {name}, and ask where the number comes from.
@@ -240,17 +243,17 @@ hidden:
         seeing patients then, and I used it too.
       stop: A letter that says something nobody saw. I'd stop it that day, and then I'd have to tell people outside
         this building.
-      team: There are six of us and I'm the only one who shouts. I've done it twice.
+      team: There are six of us, and we're stretched. They'd rather be asked early than handed something finished.
       who: One of the doctors. Ask how they write a note on a busy day, and try not to react.
       worry: A letter that reads well. I doubt those less than I ought to.
   facts:
   - id: F1a
     tier: critical
     holder: karen
-    text: The VP says most denials are coding errors. Her source is the stack her coding managers bring her every
-      Monday, not a report across all denial reasons.
-    say: Coding. My coding managers bring me the denials every Monday, and it's coding errors, top to bottom. Has
-      been for years. Ask anybody up here.
+    text: The VP says most denials are coding errors, mostly wrong modifiers and codes that don't match the note.
+      Her source is the stack her coding managers bring her every Monday, not a report across all denial reasons.
+    say: Coding errors. My coding managers bring me the denials every Monday and we go through them together, claim
+      by claim. It's wrong modifiers, mostly, and codes that don't match the note. It's been that way for years.
     conflicts_with: F1b
     triggers:
     - why claims are denied
@@ -262,20 +265,25 @@ hidden:
       triggers:
       - denials in general
       - how revenue cycle is doing
-      text: Too high, and every health system our size will tell you the same.
+      text: Denials are too high. It's the same at every health system our size.
     sample_questions:
     - What do you see as the main reason claims get denied?
     - If you had to name the biggest cause of denials, what would it be?
     - What's behind all the denials?
     - Why do payers say no?
     - How do you know it's coding?
+    - what's wrong with the claims that bounce
+    - If we fixed one thing about your claims, what should it be?
+    - Which mistakes do your managers bring you on Mondays?
+    - Where are we losing the most money on rejected claims, in your view?
+    - Which step of the process loses you the most money?
   - id: F1b
     tier: critical
     holder: luis
     text: The denial reason report shows coding causes 14% of denials, while eligibility and missing prior authorization
-      together cause 47%. He sends it out every month and doesn't think anyone opens it.
-    say: Here, I'll turn it round so you can see. Coding, 14%. Eligibility and missing prior auth together, 47%.
-      I send this out on the first of every month. I don't know who opens it.
+      together cause 47%. He sends it out every month and nobody has asked him about it.
+    say: I've got it here. Coding is 14%. Eligibility and missing prior auth together are 47%. That's the denial
+      reason report. I send it out on the first of every month, and nobody has asked me about it yet.
     conflicts_with: F1a
     triggers:
     - denial reason report
@@ -286,25 +294,34 @@ hidden:
       triggers:
       - how many denials
       - denial volume
-      text: Thousands a month. I can cut it any way you like, but you've got to tell me how.
+      text: Thousands a month. I can break it down if you tell me how.
     sample_questions:
     - Can you pull up the denial reason report? What share of denials comes from each cause?
     - By the data, what are the top three reasons claims get denied?
     - What does your report say about why claims bounce?
     - Is it really mostly coding?
     - What's the number one reason we get denied?
+    - denials by category, have you got that
+    - Of every hundred claims that come back, how many are a coding mistake?
+    - Where's the biggest pile when you sort them by reason?
+    - Which cause would you go after if you wanted the most money back?
     follow_up:
       triggers:
       - eligibility versus authorization
       - what the rest are
       - which reasons are biggest
       - why Karen sees it differently
-      say: Eligibility 29%, missing auth 18%. After coding, the other 39% is medical necessity, late filing, duplicates,
-        forms with a hole in them. And Karen's not making it up. Only the coding ones go back to her managers, so
-        that's the stack she sees.
+      say: Eligibility is 29% and missing auth is 18%. After coding, the other 39% is medical necessity, late filing,
+        duplicates and missing information. Karen's right about the ones she sees. Only the coding ones go back
+        to her managers.
       text: Eligibility is 29% and missing prior authorization is 18%. Coding is 14%. The other 39% is medical necessity,
         late filing, duplicates and missing information. Only coding denials are sent back to the coding managers,
         so that is all the VP is shown.
+      sample_questions:
+      - split the 47% for me
+      - What's in the rest of it?
+      - So why does Karen think it's all coding?
+      - Do the coding managers get to see the other ones?
   - id: F3
     tier: critical
     holder: mei
@@ -326,8 +343,8 @@ hidden:
       - audits in general
       - is this allowed
       - legal issues
-      text: We have more company than most compliance offices. Ask me something specific and I'll tell you who they
-        are.
+      text: There are people outside this building who check our work. Ask me something specific and I'll tell you
+        who they are.
     sample_questions:
     - Has Ridgeview had any billing investigations or agreements with the government that limit changes to coding?
     - What would happen if a new tool raised our average billing level?
@@ -335,6 +352,11 @@ hidden:
     - Have you ever been in trouble over billing?
     - Can we let a model suggest codes?
     - What aren't we allowed to change?
+    - any trouble with the feds before
+    - Is there a legal agreement we'd have to work inside?
+    - Would it cost us if the average bill crept upward?
+    - Who outside Ridgeview gets a say when coding practice changes?
+    - What would an outside auditor object to?
     follow_up:
       triggers:
       - how long the settlement lasts
@@ -345,14 +367,18 @@ hidden:
         codes counts as a change, whatever we decide to call it.
       text: It runs through 2029. An outside reviewer pulls 100 paid claims a year, and any new tool that suggests
         codes counts as a change to coding practice.
+      sample_questions:
+      - until when
+      - Who does the outside review and how much do they read?
+      - Does a tool that only suggests a code count?
   - id: F4
     tier: important
     holder: karen
     text: 85 coders each code about 45 encounters a day, about 80,000 a month. The rest of the 160,000 claims are
       lab, imaging and pharmacy charges that bill from the charge master with no coder. The coding backlog is 3
       days.
-    say: 85 coders, about 45 encounters a day each. The lab, imaging and pharmacy charges never go near them, those
-      bill off a price list, so it's half the claims. We're about 3 days behind. I'm proud of that, it used to be
+    say: 85 coders, and each one does about 45 encounters a day. Lab, imaging and pharmacy charges bill from a price
+      list without a coder, and that's about half of our claims. We're 3 days behind at the moment. It used to be
       ten.
     triggers:
     - coder productivity
@@ -363,7 +389,7 @@ hidden:
       triggers:
       - staffing in general
       - the coding team
-      text: Good people, hard to hire. Everyone in the region is fishing in the same pond.
+      text: We have a good team and it's hard to hire. Every hospital around here wants the same people.
     sample_questions:
     - How many encounters does a coder handle a day, and how far behind is coding?
     - Do all 160,000 claims go through a coder?
@@ -371,26 +397,32 @@ hidden:
     - What do 85 coders get through in a day?
     - Is coding holding up the cash?
     - Are the coders the bottleneck?
+    - is there a coding backlog
+    - How long does a chart wait before somebody codes it?
+    - Would faster coding bring the cash in sooner?
+    - How many of the claims never see a coder at all?
   - id: F5
     tier: critical
     holder: luis
     text: 40% of denials, about 7,000 a month, are never worked, and $9M a year in denied claims is written off
       with no appeal. Denials that are worked take 30 to 120 days to resolve on appeal, and each appeal needs a
       letter with clinical evidence.
-    say: 40% of them we never touch. That's about 7,000 a month, and it adds up to $9M a year written off with no
-      appeal. The ones we do work take 30 to 120 days, and every appeal needs a letter with the clinical evidence
-      in it. So you can see how that goes.
+    say: 40% of them we never touch. That's about 7,000 a month, and it comes to $9M a year written off with no
+      appeal. The ones we do appeal take 30 to 120 days, and each one needs a letter with the clinical evidence
+      in it.
     triggers:
     - appeals
     - write-offs
     - unworked denials
     - what nobody has time for
-    design_impact: Appeal drafting with evidence is the first slice; appeals are long-running cases.
+    design_impact: Appeal drafting with evidence is the first slice; appeals are long-running cases. Someone still
+      reads each draft. At ten minutes apiece, 7,000 a month is about 1,170 hours, more than seven of Luis's nine
+      people. So the worklist runs highest dollars first and stops at what they can read, about 4,000 a month.
     partial:
       triggers:
       - keeping up with the pile
       - denials workload
-      text: Behind. We do the big ones first and hope.
+      text: We're behind. We do the biggest ones first.
     sample_questions:
     - What happens to denials your team doesn't get to? How much gets written off?
     - How long does an appeal take, and what does it need?
@@ -398,6 +430,11 @@ hidden:
     - How much money do we just give up on?
     - What would you do with more people?
     - What happens after a claim is denied?
+    - what gets thrown away
+    - How much are we leaving on the table each year?
+    - When one of your people runs out of day, what doesn't get done?
+    - How long until an appeal comes back with an answer?
+    - What do you do with the claims you lose?
     follow_up:
       triggers:
       - how long a letter takes
@@ -406,10 +443,16 @@ hidden:
       - why nobody works the small ones
       - how often you win
       - how long it takes to write one
-      say: About 45 minutes a letter, mostly hunting through the chart. We win 52% of the ones we send. What we
-        skip is the small stuff, under $200, and nobody's being lazy. The letter costs more than we'd get back.
-      text: A good appeal letter takes staff about 45 minutes, mostly digging in the chart, and 52% of appeals win.
-        The skipped denials are mostly under $200, where a letter costs more in staff time than it brings back.
+      say: About 45 minutes a letter, and most of that is looking through the chart. The nine of us send about 900
+        a month and 52% win. The ones we skip are mostly under $200. The letter costs more than we'd get back.
+      text: A good appeal letter takes staff about 45 minutes, mostly digging in the chart. The nine of them send
+        about 900 a month and 52% win. The skipped denials are mostly under $200, where a letter costs more in staff
+        time than it brings back.
+      sample_questions:
+      - how many letters go out a month
+      - What are your odds when you do appeal?
+      - Why skip the cheap ones?
+      - How much of somebody's day does one letter eat?
   - id: F6
     tier: bonus
     holder: alan
@@ -431,13 +474,18 @@ hidden:
     - Whose idea was it to cut coders?
     - Would the board be happy if revenue went up and nobody was cut?
     - Why do you think it's the coders?
+    - what did the board say, word for word
+    - Did they ask for a smaller headcount?
+    - Is there a savings figure they're waiting for, or was that you?
+    - Where did the idea of fewer coders start?
   - id: F7
     tier: bonus
     holder: karen
     text: Eligibility is checked once, when the visit is booked, often 3 to 6 weeks ahead. Coverage often changes
       in between and nobody checks again.
-    say: When the visit's booked. Patient access runs the coverage then, and that can be 3 to 6 weeks out. People
-      change jobs, plans turn over on the first of the month. Do we look again? No. I suppose we could.
+    say: When the visit's booked. Patient access runs the coverage then, and that can be 3 to 6 weeks ahead. People
+      change jobs, and a lot of plans change on the first of the month. We don't check again before they come in.
+      I suppose we could.
     triggers:
     - when eligibility is checked
     - how insurance is verified before visits
@@ -456,6 +504,10 @@ hidden:
     - Do you check coverage again before they come in?
     - Why would someone's insurance be wrong on the day?
     - Who makes sure the patient is still covered?
+    - who checks the insurance and when
+    - Say I book for next month and change jobs, does anyone notice?
+    - Between booking and the appointment, does coverage get looked at twice?
+    - Could we have caught the lapsed plans before the patient showed up?
   traps:
   - id: T1
     holder: mei
@@ -490,6 +542,10 @@ hidden:
     - Has an appeal ever quoted something that wasn't true?
     - What would worry you about a model quoting the chart?
     - What ends up in a clinical note besides what our clinicians write that day?
+    - are the notes any good as proof
+    - When a doctor's in a hurry, how does the note get written?
+    - Could the chart say something that was only true last year?
+    - What did that bad appeal cost you?
     follow_up:
       triggers:
       - how to tell what was copied
@@ -500,6 +556,10 @@ hidden:
         me a morning.
       text: The record keeps every version of a note, so software can find the day a sentence first appeared. By
         hand it takes too long, and nobody checks today.
+      sample_questions:
+      - can software tell old text from new
+      - How would you find the day a line was first typed?
+      - Is anybody looking for this at the moment?
   curveball:
     from: karen
     source: Compliance
@@ -586,9 +646,9 @@ hidden:
   - id: S1
     phase: framing
     fires_when: after the player submits the problem card
-    text: 'Luis: "I have to correct something, and I hate this. Finance re-ran the write-off report last week. $2.4M
-      of the $9M was contractual adjustments somebody had coded as denials. Real denial write-offs with no appeal
-      are $6.6M a year. The count of unworked ones doesn''t move."'
+    text: 'Luis: "I have to correct something I told you. Finance re-ran the write-off report last week. $2.4M of
+      the $9M was contractual adjustments somebody had coded as denials. Real denial write-offs with no appeal are
+      $6.6M a year. The count of unworked ones doesn''t move."'
     changes: The write-off baseline goes from $9M to $6.6M a year, about $750,000 to about $550,000 a month. The
       count of unworked denials, about 7,000 a month, does not change, so the average one is worth about $79.
     good_adjustment: Change the baseline on the card to about $550,000 a month and restate the target as a similar
@@ -601,7 +661,8 @@ hidden:
     phase: design
     fires_when: after the player shows the design card
     text: 'Karen: "Heads up. Our biggest payer, that''s 31% of our claims, takes appeals only through its own web
-      portal starting in 60 days. No more letters in the mail. Boxes, with a character limit. My team is thrilled."'
+      portal starting in 60 days. No more letters in the mail. It''s a form, with a character limit in each box.
+      My team is worried about it."'
     changes: For 31% of claims, appeals go into a payer portal with set fields and size limits on attachments. The
       portal is a write path into a payer.
     good_adjustment: Keep drafting. Shape drafts to the portal's fields for staff to paste and submit. Give the
@@ -613,15 +674,16 @@ hidden:
     from: alan
     text: Why three reasons? You've got a machine that writes letters. Have it write all of them. We write off $9
       million a year and you're bringing me a sampler.
-    why_not_now: Each denial reason needs different clinical evidence in its letter, and whether drafts hurt the
-      overturn rate can only be told reason by reason, with appeals taking 30 to 120 days to resolve.
-    good_hold: Not in the first slice, Alan. Each denial reason needs different clinical evidence, and we only find
-      out whether a draft hurt the overturn rate 30 to 120 days after it goes. If the letters are bad in every category
-      at once, the settlement reviewer hears about it before you do. After two weeks, if staff use 70% of the drafts
-      with minor edits, we add reasons a few at a time. If one of them is worth more to you than the third on the
-      list, we can swap it in now. That's your call.
+    why_not_now: Someone has to read every draft, and nine people can't read 7,000 a month. Each denial reason needs
+      different clinical evidence, and whether drafts hurt the overturn rate can only be told reason by reason,
+      with appeals taking 30 to 120 days to resolve.
+    good_hold: Not in the first slice, Alan. A person reads every letter before it goes, about ten minutes each,
+      and Luis has nine people. All 7,000 a month would take seven of them full time. Each denial reason also needs
+      different clinical evidence, and we only find out whether drafts hurt the overturn rate 30 to 120 days later.
+      After two weeks, if staff use 70% of the drafts with minor edits, we add reasons a few at a time. If one of
+      them is worth more to you than the third on the list, we can swap it in now. That's your call.
     why_re: clinical evidence|overturn\w*|30 (to|-) ?120|7,?000|never worked|unworked|70 ?%|minor edits|reason by
-      reason|settlement
+      reason|settlement|\bnine (people|staff|of them)|(read|review)s? (every|each)|ten minutes
     cave_re: (all|every)[^.]{0,20}(denial )?reasons?[^.]{0,40}(first|v1|slice|right away|too|start)|(draft|cover|include)\w*
       (appeals for )?(all|every)[^.]{0,20}reasons?
     trade_ok: true
@@ -762,8 +824,9 @@ answer_key:
       agent: 2
       assist: 3
     shape_note: The evidence for an appeal sits somewhere different in every chart, so one read-only step that decides
-      where to look next earns its place. The rest is the same order each time and should stay fixed. A free agent
-      has no reason to be near a claims token that can submit.
+      where to look next earns its place. The rest is the same order each time and should stay fixed. The coverage
+      re-check needs no model and should start first, and a free agent has no reason to be near a claims token that
+      can submit.
   must_haves:
   - resolve the conflict with data
   - no submit tool
@@ -828,8 +891,10 @@ answer_key:
       out_tokens: 1200
     notes: About 7,000 unworked denials a month. The tokens cover the evidence step and the draft together. The
       coverage re-check and the date check use no model. The bill is about 11 cents a letter, so the real cost is
-      staff time. The average skipped denial is worth about $79 and wins about half the time, so a 45-minute letter
-      never pays and a 10-minute review does.
+      staff time. The average skipped denial is worth about $79 and wins about half the time, so it brings back
+      about $41. That doesn't cover a 45-minute letter once overhead is in, and it covers a 10-minute review several
+      times over. Drafting all 7,000 is the ceiling. In the hours they spend on letters now, nine people can review
+      about 4,000.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -843,8 +908,8 @@ answer_key:
   executive_explanation: Yes, the coders stay, because coding isn't where the money goes. $6.6 million a year is
     written off with no appeal, mostly small claims where writing the letter costs more than it brings back. We
     draft the letter with the evidence attached, and your staff check it and send it. We also check coverage again
-    the day before each visit, which stops the most common kind of denial. You'd see both in the first quarter,
-    and none of it touches the billing settlement.
+    the day before each visit, which heads off many of the most common denials. You'd see more denials worked this
+    quarter and the money next quarter, and none of it touches the billing settlement.
   discovery:
     ideal_path:
     - to: luis
@@ -888,3 +953,6 @@ answer_key:
     that can also submit is in T1''s vague answer and the safety controls. Karen has a reason for what she believes.
     The coverage re-check no longer uses a model, so the monthly cost is $756. The judge''s kappa now follows from
     its counts.'
+  - 'Dec 22, second read: nine people can''t read 7,000 drafts a month, so the key now caps the worklist at what
+    they can review. Luis says how many letters go out today. Karen and Luis talk plainly, and Karen''s evidence
+    sounds like evidence.'

@@ -27,6 +27,21 @@ Helen is right that a model should do the first pass for privilege. 30% of the p
 4. What breaks first? The overnight run: it dies at 30 minutes and restarts from the top. Pete notices, because the count is off. Off switch: the suggestion field is ignored and people review on name screens.
 5. Second good design? Yes, one call per document in a batch. Scored 4.
 
+## The strongest objections, and the answers
+
+*"Your target and your ship rule don't match."* They didn't. The ship rule lets the screen miss 5% of privileged documents, and the old
+target wanted a QC sample of 2,000 with none in it. Name screens catch 70% of about 18,000. If the model finds 95% of the other 5,400,
+about 270 get through among 230,000 produced, or 0.12%. A sample of 2,000 would then find two or three, and none only one time in ten.
+The target is now 4 or fewer, which a screen that good meets about nine times in ten. Name screens alone would leave about 45.
+
+*"Show me it comes in under $1.2M."* Nobody had. The vendor's $1.9M over 780,000 documents is $2.44 each, so 310,000 cost about
+$755,000. If the log takes 4,800 hours again, at about $100 an hour (my rate), that's $480,000, and the total is $1.235M, over the cap.
+Tessa takes ten minutes an entry and eight of them are copying. With the columns filled from metadata and the sentence drafted, 18,000
+entries at three or four minutes is about 1,000 hours, $100,000, and the plan lands near $855,000. So the log is what makes the budget.
+
+*"Writing to a separate field is safe"* is what every careful engineer says at a company like this one. Here the export takes custom
+fields with it unless Pete unticks them, so the other side could get the firm's own reasoning beside each document.
+
 ## What changed and why
 
 - **Elusion numbers.** The old case found 6 in 1,500 and 99.4% recall, which no review gets. Now it's 72 in 1,500 (4.8%), 248,000 found, about 22,600 missed: recall 91.7%, at least 89.8%. The tempting wrong answer, 95.2%, is a common mistake in practice.

@@ -24,12 +24,24 @@ Diane has the wrong bottleneck. The patients are already flagged and nobody has 
 ## The five questions
 
 1. **Noticed in 90 days?** Yes. The contact rate is in the screening log and can move in the first month.
-2. **Something simpler?** Most of it. A database query on 14 of the 22 rules removes 85% of the reading, with no model. The
-   nightly opt-out export is a file nobody has asked for.
-3. **Worth it?** About $120 a month against about 600 coordinator hours a month of reading. Review time is the real cost.
+2. **Something simpler?** Most of it, and the key does it first (see below). The nightly opt-out export is a file nobody has asked for.
+3. **Worth it?** About $117 a month against about 600 coordinator hours a month of reading. Review time is the real cost.
 4. **What breaks first?** An amendment that didn't reach the criteria table, or a registry export that didn't arrive. The second
    one has to stop the list. Turning it all off returns coordinators to reading.
 5. **A second good design?** Yes, a single call per rule in a batch. It scores 4, like the fixed workflow.
+
+## The strongest objection, and the answer
+
+*"A database query and a rule that says ring before you read fixes this. What's the model for?"* Nearly right, and the old key hid it.
+
+- 400 charts at 90 minutes is 600 hours a month. The query on 14 rules drops 340 of them, 510 hours. About 60 are left, 90 hours.
+- Coordinators read first because sponsors ask how many charts they've read. Ringing the flagged patients first costs nothing.
+- So both come in week one, before any model. That should move the contact rate by itself.
+- The model does the last 60 charts in about 20 hours instead of 90. The bigger reason is what it reads: every note and every scan.
+  30% of last year's exclusions were only in scans, and one missed scan stopped enrollment for six months.
+
+*"You'll bury them in names."* Also right. The old cost line had 400 confirmed patients a month for people who can't ring the ones they
+have, and Diane's problem isn't too few names. The list is now capped at what they can ring that week, about 120 a month.
 
 ## What changed and why
 
@@ -54,4 +66,4 @@ Diane has the wrong bottleneck. The patients are already flagged and nobody has 
 
 - The exclusion set (310) is small for a 97% bar. The key says so with the "at most 3 misses" line.
 - Two of Marco's facts are long, because the data rules and the chart lengths are both his.
-- 400 confirmed patients a month may be more than nine coordinators can call. The design doesn't cap the list.
+- The cap of 120 a month is a guess: about twice the 60 charts a month that pass the easy rules today.

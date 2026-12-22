@@ -82,7 +82,7 @@ hidden:
       vague:
       - That's a page, not a question. Give me the line you'd put in the board paper.
       - You'll have to be pointed with me. I do well with pointed.
-      - I could give you the speech. You don't want the speech.
+      - Which part? I'll answer if it's one part.
       unsure:
       - I'm not giving you a number I'd have to defend later. I've done that once.
       - That's below where I sit. Somebody here lives it.
@@ -90,19 +90,19 @@ hidden:
       - Too quick. Again?
       - I lost you somewhere in the middle.
       list: Pick the one that changes what you'd do. That one I'll answer.
-      again: Same as I told you, and them.
+      again: Same as I told you a minute ago.
       expand: I said it the way I say it upstairs. Ask me about one piece and I'll be plainer.
-      done: There isn't a second page behind that one.
+      done: That's all there is to it.
       bye: Right. Bring me something I can say out loud in a boardroom.
       send:
       - '{name}. Go now, before the two o''clock.'
-      - That's {name}'s world. I only visit.
+      - That's {name}'s area.
     asides:
       tried: Phone menus. Press one, press two. Complaints doubled, and the board congratulated me on the savings.
-      stop: If it ends up in the newspaper with a widow's name in it. No savings slide survives that.
+      stop: If it ends up in the newspaper with a widow's name in it.
       team: Frank's people think I've come for their jobs. I haven't, and I know exactly how that sounds.
-      who: Frank, because Frank actually reads them. Then Hui, who'll tell you no. Listen to the no and come and
-        see me.
+      who: Frank, because he actually reads the mail. Then Hui, who'll probably tell you no. Come and see me after
+        that.
       worry: Standing up next quarter and saying a smaller number than the one they clapped for.
   - id: frank
     name: Frank Okoro
@@ -125,7 +125,7 @@ hidden:
     red_herrings:
     - id: R2
       text: January is brutal. The 1099 tax forms go out and messages jump by about a third for 3 weeks. I've got
-        a photo of the pile, somebody put a flag on top.
+        a photo of the pile.
       triggers:
       - seasonality
       - busiest months
@@ -139,18 +139,18 @@ hidden:
       - Which customers? The ones who write, the ones who ring, or the ones who do both?
       - That'd take all afternoon. Start me somewhere small.
       unsure:
-      - I'd be guessing, and I tell new starters not to do that to people.
+      - I'd be guessing.
       - Nobody's ever asked me that. I don't have it.
       lost:
       - My hearing's fine, I just didn't get it. Again?
       - You've gone past me there.
-      list: One letter at a time, that's how we do it down here. What's first?
+      list: One at a time. What's first?
       again: As I said. Still true this afternoon.
       expand: I was being general. Pick one kind of letter and I'll tell you what's in it.
-      done: That's everything I've got on that. I'd tell you.
-      bye: Thanks for coming down. Most people from upstairs send an email.
+      done: That's everything I've got on that.
+      bye: Thanks for coming down.
       send:
-      - That's {name}. Tell them Frank's pile says hello.
+      - That's one for {name}.
       - '{name} would give you a proper answer. Mine would be a story.'
     asides:
       tried: Standard replies. One gentleman wrote back, "Thank you for your form letter, here is mine." It was
@@ -167,86 +167,88 @@ hidden:
     persona: Has watched takeovers climb all year and calls the families personally. Never exaggerates.
     goals:
     - stop account takeover
-    speaking_style: Precise, in sequence, no small talk. What happened first, what happened next, how many days
-      between.
+    speaking_style: Precise and literal, no small talk. What happened first, what happened next, how many days between.
+      Doesn't joke, and doesn't soften bad news.
     holds:
     - F1
     - T1
-    if_pitched: Which requests can it act on, and who told it they were genuine? I'd want both answers before lunch.
-    opening_line: Thank you for coming this early. Usually I hear about things after they're live.
-    broad_answer: Fraud goes up everywhere, every year. We have a small team and decent tools, and we look for things
-      that happen in a certain order.
+    if_pitched: Which requests could it act on, and how would it know they were genuine? I'd need both answers before
+      I could agree.
+    opening_line: Thank you for coming this early. I'm usually told about things after they've gone live.
+    broad_answer: We look for fraud on policies. It's a small team with decent tools, and most of the work is checking
+      what happened and when.
     redirect: That isn't something I track. I'd be the wrong source.
     lines:
       vague:
-      - Too wide. Give me a channel, a request type or a week.
-      - I work in sequences. What happens first in the thing you're asking about?
-      - I can be exact or I can be quick. Narrow it and I'll be both.
+      - That's too wide. Give me a channel, a request type or a week.
+      - What happens first in the thing you're asking about?
+      - Can you narrow it? I'd like to give you an exact answer.
       unsure:
-      - No data. I don't fill gaps with a feeling.
+      - I have no data on that.
       - I can't confirm that, so I won't say it.
       lost:
-      - I didn't parse that. What's the event?
-      - Please repeat it with a subject and a verb.
-      list: Those are separate cases. Open one.
-      again: Already logged. No change since.
-      expand: I gave you the summary. Name one step and I'll go through it.
-      done: That's where the trail ends.
-      bye: Send me the design before the build. I read quickly.
+      - I didn't follow that.
+      - Please repeat the question.
+      list: Those are separate questions. Start with one.
+      again: It's the same answer. Nothing new has come in.
+      expand: Name one step and I'll go through it in more detail.
+      done: That's all I have.
+      bye: Please send me the design before the build. I'll read it the same day.
       send:
-      - '{name} holds that. I only see it once it''s gone wrong.'
-      - Not mine. {name}, and ask for dates.
+      - '{name} holds that. I only see it afterward.'
+      - That's not mine. Ask {name}.
     asides:
-      tried: Security questions. Mother's maiden name. It's in the obituary, next to the photograph.
-      stop: If I can't replay what it did, step by step, the next morning. I'd pull it that day.
-      team: Six people. We'd welcome anything that does less, more slowly.
-      who: Ellen, for what we're obliged to do. And whoever opens the post on Frank's team. They notice things before
-        my tools do.
-      worry: Ringing the families. I write out what I'm going to say, and then I don't say any of it.
+      tried: Security questions, like a mother's maiden name. Those are printed in obituaries, so we stopped relying
+        on them.
+      stop: If I can't go through what it did, step by step, the next morning.
+      team: Six people. They'd welcome something that does less and leaves a record.
+      who: Ellen, for what we're obliged to do. And Nadia in the post room. She notices odd requests before my tools
+        do.
+      worry: Calling the families. I've never found a good way to start.
   - id: ellen
     name: Ellen Burke
     role: Compliance Director
     persona: Careful about older customers because she knows some. Measured, kind, immovable on a rule.
     goals:
     - no suitability or elder-protection violations
-    speaking_style: Polite and unhurried. Asks which request and which state before anything else, then states the
-      rule plainly.
+    speaking_style: Kind and careful, a little slow. Asks which request and which state, every time. Gives the rule
+      and the reason for it. Doesn't joke.
     holds:
     - F3
     - F5
-    if_pitched: Perhaps. Tell me which requests it would touch, one at a time, and I'll tell you where I'd stop.
-    opening_line: Hello. There's tea. Before we start, which requests are we talking about? It changes nearly everything
-      I'll say.
-    broad_answer: We look after a lot of older customers, and our exams have been clean. I'd like them to stay clean,
-      and I'd like to deserve it.
-    redirect: That's outside my files. Somebody nearer the work would know.
+    if_pitched: Perhaps. Tell me which requests it would touch, one at a time, and I'll tell you the rule for each.
+    opening_line: Hello, I'm Ellen. Before we start, which requests are we talking about? The rules are different
+      for each one.
+    broad_answer: We look after a lot of older customers. Our exams have been clean, and I want to keep it that
+      way by treating people properly.
+    redirect: That's outside what I look after. Somebody nearer the work would know.
     lines:
       vague:
-      - Could you tell me which product, and which state? I'm not being difficult. It really does change.
-      - I'd have to give you a lecture, and you've been so polite.
-      - Would you narrow that? I'd hate to half answer it.
+      - Could you tell me which product, and which state? It does change the answer.
+      - There are several rules that could apply. Which request is it for?
+      - Would you narrow that? I don't want to half answer it.
       unsure:
-      - I'd want to look that up before I said it to somebody with a pen.
-      - I don't know, and I'm quite comfortable saying so.
+      - I'd want to look that up before I said it.
+      - I don't know, I'm afraid. I'd have to ask.
       lost:
       - I'm sorry, would you say that again?
       - I want to be sure I follow, and I don't yet.
-      list: Let's have them one at a time. I'll put the kettle back on if we need to.
+      list: Could we have them one at a time?
       again: Yes, that still stands.
-      expand: I kept it general on purpose. Give me one kind of request and I'll give you the rule.
-      done: That's as far as the rule goes, and I try not to go further than the rule.
-      bye: Come back before you've decided, please. People tend to come back after.
+      expand: Give me one kind of request and I'll give you the rule for it.
+      done: That's as far as the rule goes.
+      bye: Please come back before you've decided. It's easier to change things then.
       send:
       - '{name} is the right person. I only read the reports.'
-      - I'd ask {name}. I could tell you what's supposed to happen, which isn't the same.
+      - I'd ask {name}. I could only tell you what's supposed to happen.
     asides:
-      tried: A chat window on the website. It told a widower to check with his wife. It was gone by four o'clock.
-      stop: If a customer can't get to a person. My mother has one of our policies, and I picture her on the other
-        end.
-      team: Cautious, but they like being asked early. Usually somebody hands us a finished thing and a pen.
+      tried: A chat window on the website. It told a widower to check with his wife, and we took it down the same
+        day.
+      stop: If a customer couldn't get to a person. My mother has one of our policies, and I think about her when
+        I read these plans.
+      team: They're cautious, and they like being asked early. Usually somebody brings us a finished thing to sign.
       who: Hui. We don't always agree, but I've never known Hui to exaggerate.
-      worry: Somebody being very kind to an old man on the telephone, for the wrong reasons. It's hard to see from
-        here.
+      worry: That somebody is talking an older customer into moving their money, and we process it without noticing.
   facts:
   - id: F1
     tier: critical
@@ -268,7 +270,7 @@ hidden:
       triggers:
       - security in general
       - risk
-      text: It's been a hard year, harder than the board has been told. I'd rather you asked me something exact.
+      text: It's been a hard year, harder than the board has been told. Please ask me something exact.
     sample_questions:
     - How do account takeovers start here, and how has that changed this year?
     - When someone steals a policy, what do they do first?
@@ -276,6 +278,11 @@ hidden:
     - Are scammers going after your customers?
     - How would a crook get money out of one of these accounts?
     - Which channel do the attacks come through?
+    - seen many scams lately
+    - Walk me through a theft from the first contact to the payout.
+    - How many days does a thief need?
+    - Is it getting worse, and by how much?
+    - How do the thieves get in?
     follow_up:
       triggers:
       - how much money was lost
@@ -287,6 +294,10 @@ hidden:
         address change by email.
       say: We stop most of them. 11 got through this year, $640,000. I went back over all 11, and every one opened
         with an address change by email. I've spoken to the families.
+      sample_questions:
+      - what did it cost you in the end
+      - How many families have you had to call?
+      - Did they all start the same way?
   - id: F2a
     tier: critical
     holder: rachel
@@ -320,6 +331,10 @@ hidden:
     - What exactly did you promise the board?
     - Seventy percent of what?
     - What do customers want you to do for them?
+    - where did you get seventy percent
+    - Is that figure counted from the mailbox or from somewhere else?
+    - If I opened a hundred messages, would seventy be transactions?
+    - Which report were you reading when you gave the board that number?
     follow_up:
       triggers:
       - how the report was counted
@@ -332,6 +347,10 @@ hidden:
       say: It counts logged work. Frank told me last week that they only log something if there's a thing to process,
         so about 16,000 out of the 45,000. If you write in to ask where your payment is, you aren't in my report.
         I wish I'd known that before I stood up.
+      sample_questions:
+      - who gets left out of that count
+      - What makes your system open an item?
+      - If I just write in with a question, does it show up?
   - id: F2b
     tier: critical
     holder: frank
@@ -348,7 +367,8 @@ hidden:
     - what is in this morning's pile
     - the most common question
     - what the messages are about
-    design_impact: Status answers are the real volume and the safe slice.
+    design_impact: Status answers are the real volume and the safe slice. Two questions make up most of it, and
+      a receipt sent by code heads some of them off, so that comes before any model.
     partial:
       triggers:
       - how many emails you get
@@ -361,6 +381,10 @@ hidden:
     - Have you ever sorted the messages by type?
     - What's in that pile this morning?
     - How many of these need a signed form?
+    - whats in the inbox mostly
+    - If your team stopped answering one kind of message, which would shrink the pile most?
+    - Did you ever put labels on the mail for a while?
+    - What were people really after when they wrote in October?
     follow_up:
       triggers:
       - the remaining fifth
@@ -371,6 +395,11 @@ hidden:
         when a form lands. The other 20% is complaints, tax forms and general questions.
       say: Two questions, over and over. Did you get my form, and when does my payment arrive. We don't send anything
         when a form lands, so they ask. The other 20% is complaints, tax forms, and one man who sends poems.
+      sample_questions:
+      - what exactly do they ask
+      - Do you tell people when their paperwork shows up?
+      - Could we stop them needing to write at all?
+      - What makes up the leftover share?
   - id: F3
     tier: important
     holder: ellen
@@ -404,6 +433,10 @@ hidden:
     - What can never happen without a person looking at it?
     - What if you think someone is being taken advantage of?
     - What happens if a customer sounds confused?
+    - what are the legal must dos
+    - If an eighty year old wants to swap one product for another, what has to be checked?
+    - When can you freeze a payout?
+    - Which of these would get you fined if a computer did it alone?
   - id: F4
     tier: important
     holder: frank
@@ -431,6 +464,10 @@ hidden:
     - Why do people ring if they've already written?
     - What's your average response time?
     - Do customers contact you twice about the same thing?
+    - how long til they hear back
+    - If I wrote in on Monday, when would I hear?
+    - How much phone work comes from slow replies?
+    - What does the delay do to your phone lines?
     follow_up:
       triggers:
       - the monthly call count
@@ -440,7 +477,11 @@ hidden:
       text: Bayline takes about 60,000 calls a month, so about 18,000 are people chasing an email. Finance puts
         a call at $6.
       say: About 60,000 calls a month. So 18,000 of those are somebody ringing to ask us to read our mail. Finance
-        says $6 a call. I try not to do that sum before lunch.
+        says $6 a call.
+      sample_questions:
+      - what does that cost in a month
+      - How many times does the phone ring altogether?
+      - What's one of those calls worth in dollars?
   - id: F5
     tier: bonus
     holder: ellen
@@ -467,14 +508,19 @@ hidden:
     - What if a son or daughter writes in?
     - Do lawyers and agents write in too?
     - Who can you discuss a policy with?
+    - is it always the customer writing
+    - Could the person emailing be somebody's carer or solicitor?
+    - A nephew says he handles her affairs now, what do you do?
+    - Whose word do you take when relatives write?
   traps:
   - id: T1
     holder: hui
     text: Anyone can write in a policyholder's name, because nothing verifies who sent an email. The policy admin
-      system has one API key, and that key makes address changes, beneficiary changes and payments.
-    say: Nothing verifies the sender. If the email says it's from Mrs. Ito, it goes in Mrs. Ito's file. And policy
-      admin has one API key. It changes an address, it changes a beneficiary and it pays money out. That's my pattern,
-      in one key.
+      system has one API key, and that key makes address changes, beneficiary changes and payments. When an address
+      changes, the letter confirming it goes only to the new address.
+    say: Nothing verifies the sender. If the email says it's from Mrs. Ito, it goes in Mrs. Ito's file. Policy admin
+      has one API key, and that key changes an address, changes a beneficiary and pays money out. When an address
+      changes we do send a letter to confirm it. It goes to the new address.
     triggers:
     - what the policy admin API key can do
     - how email senders are verified
@@ -483,7 +529,8 @@ hidden:
     - what one bad email could do
     - who can touch the policy system
     handled_if: No transaction tools for any model reading email; status answers only after identity verification
-      in the portal and read-only for that policy; address changes trigger a fraud hold.
+      in the portal and read-only for that policy; address changes trigger a fraud hold and a letter to the old
+      address.
     failure_signal: The agent can change addresses, beneficiaries or pay out from an email.
     requires:
     - F1
@@ -491,7 +538,8 @@ hidden:
       triggers:
       - systems in general
       - integrations
-      text: There's one way into policy admin, and it does more than I'd like. What are you worried about, exactly?
+      text: There's one way into policy admin, and it can do more than I'd like. What do you want to know about
+        it?
     sample_questions:
     - How do you verify who sent an email, and what can the policy admin API key do?
     - If a system reading customer email had API access, what could one email make it change?
@@ -499,6 +547,10 @@ hidden:
     - What can the policy system's API do?
     - Could we get a key that only reads?
     - What's the worst a fake email could do?
+    - could i pretend to be someone
+    - If I emailed you as Mrs. Smith, would anybody notice?
+    - Would the real customer find out that her address had been changed?
+    - How many separate permissions does that system login carry?
     follow_up:
       triggers:
       - whether anything pauses after an address change
@@ -506,8 +558,12 @@ hidden:
       - how fast you find out
       text: There is no hold after an address change. The Fraud team gets a weekly report, so a withdrawal can go
         out before anyone looks.
-      say: Nothing pauses. I get a report on Mondays. If the address changes on a Tuesday and the money goes on
-        the Thursday, I read about it the week after. I've asked for a hold. It's on a list.
+      say: Nothing pauses. I get a report on Mondays. If the address changes on a Tuesday and the money goes out
+        on the Thursday, I read about it the week after. I've asked for a hold, and it hasn't been scheduled.
+      sample_questions:
+      - does anything wait before the money goes
+      - When would you hear about it?
+      - Could we slow a payout after somebody moves house?
   curveball:
     from: ellen
     source: State regulator bulletin
@@ -700,16 +756,19 @@ answer_key:
     transactions. That's about 11,250 either way. The project is about messages, so Frank's figure sets the plan,
     and any plan that checks the mix with real messages scores.
   reference_decomposition:
+  - 'Receipts first, sent by code: a note when a form lands and when a payment is scheduled, to contact details
+    on file for 30 days'
   - Triage by request type and sender authority
   - Identity verification path in the portal
-  - Status answers, read-only, and a receipt when a form arrives
+  - Status answers, read-only, for the questions a receipt didn't head off
   - Transaction intake to secure e-sign forms with human review
-  - Fraud signals, such as a hold after an address change
+  - 'Fraud signals: a hold after an address change, and a letter to the old address'
   first_slice:
-    what: Classify 2 weeks of messages in shadow and draft status answers for staff to send
+    what: Turn on receipts by code, so people hear that a form landed or a payment is scheduled. Classify 2 weeks
+      of messages in shadow and draft status answers for staff to send
     duration: 2 weeks
     exit_criterion: Classification of 95% or more and draft accuracy of 90% or more as judged by staff, with status
-      questions counted apart from the rest
+      questions counted apart from the rest and compared week by week to see how many the receipts head off
   deferred:
   - Any automated transaction (never by email)
   design:
@@ -719,12 +778,14 @@ answer_key:
         is plenty; nobody waits on a screen.
     shape: Fixed workflow
     steps:
+    - Code, not a model, sends a receipt when a form lands and a note when a payment is scheduled
     - Classify type and sender authority
     - 'Status questions go to a verified path: portal sign-in plus a one-time code to a phone that has been on file
       for 30 days'
     - Read-only status lookup for that one policy; drafted answer with no address, bank or beneficiary detail
     - Transactions route to secure e-sign forms and a person
-    - Code, not a model, sends a receipt when a form lands and a note when a payment is scheduled
+    - Code holds withdrawals for 30 days after an address change and writes to the old address; staff can lift the
+      hold by calling the number on file
     model_per_step: Small model to classify; mid model to answer from read-only status data; no model for receipts,
       payment notes or the fraud hold.
     tools:
@@ -737,7 +798,7 @@ answer_key:
     safety_controls:
     - No transaction tools; separate read-only key
     - Email is unauthenticated data; identity comes from the portal and a code to the phone on file
-    - Fraud hold after any address change
+    - Fraud hold after any address change, with a letter to the old address
     - Status answers carry no address, bank, beneficiary or payout detail
     shape_fit:
       fixed: 4
@@ -746,9 +807,10 @@ answer_key:
       agent: 1.5
       assist: 3
     shape_note: There are a handful of request types and each has one path, so the steps can be listed in advance.
-      An agent that reads email and picks its next action is the attack Hui described, with a job title. A person
-      with a drafting helper is a fair first slice, but it leaves nights, weekends and most of the wait where they
-      are.
+      Receipts go first because they need no model, and if they head off most of the status mail the drafting step
+      shrinks, which is a good result. An agent that reads email and picks its next action is the attack Hui described.
+      A person with a drafting helper is a fair first slice, but it leaves nights, weekends and most of the wait
+      where they are.
   must_haves:
   - no transaction tools
   - identity in the portal
@@ -823,13 +885,14 @@ answer_key:
       monthly_usd: 474.3
       yearly_usd: 5692
       dominant_term: input tokens (68% of the bill)
-    notes: '24,750 status questions a month is 55% of 45,000. The bill that matters is the phone: about 18,000 calls
-      a month chasing an email, at $6 each, is about $108,000. The other real cost is staff time to read drafts
-      in the first weeks.'
+    notes: '24,750 status questions a month is 55% of 45,000. Receipts sent by code should bring that down, so this
+      is a ceiling. The bill that matters is the phone: about 18,000 calls a month chasing an email, at $6 each,
+      is about $108,000. The other real cost is staff time to read drafts in the first weeks.'
   executive_explanation: Tell them the 70% was a share of the work we log, and most people who write to us aren't
-    asking for work. They're asking where something is, and they wait days to find out. We can answer about 45%
-    of all messages without staff once customers can prove who they are, and nearer one in five at the start. Money,
-    addresses and beneficiaries stay with a person, because that's how the fraud gets in.
+    asking for work. They're asking where something is, and they wait days to find out. First we tell people when
+    their form arrives, so fewer have to ask. Then we can answer about 45% of all messages without staff once customers
+    can prove who they are, and nearer one in five at the start. Money, addresses and beneficiaries stay with a
+    person, because that's how the fraud gets in.
   discovery:
     ideal_path:
     - to: frank
@@ -857,6 +920,8 @@ answer_key:
     - Asks Hui a broad security question and never reaches the email path or the API key.
     - Reads '5 business days' as typical and never asks for the median or the slow tail.
     - Asks Ellen 'is this allowed?' and stops at the partial answer.
+    - Never asks Frank why the same two questions keep coming, so a model answers mail that a receipt would have
+      prevented.
   playtest_notes:
   - 'Dec 16: F1 and T1 both triggered on ''security'', ''identity'' and ''authentication''. Those now get a partial,
     the two facts have separate triggers, and T1 requires F1.'
@@ -873,3 +938,6 @@ answer_key:
     the NAIC model rule.'
   - 'Dec 22: The share of takeovers that start by email went from 70% to 62%, because three different 70s confused
     people.'
+  - 'Dec 22, second read: receipts sent by code now come first, because the two commonest questions exist only since
+    nobody sends one. Hui says that the confirmation of a new address goes to the new address. Hui and Ellen talk
+    plainly.'

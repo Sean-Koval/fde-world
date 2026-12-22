@@ -100,17 +100,17 @@ looks:
     title: Sign on Marco's door
     source: Data room door
     says: color
-    data: { head: "It is not called THE DATA", text: "Say which copy. Visitors who say which copy may have a biscuit." }
+    data: { head: "Data requests", text: "Please say which copy you need, the health record or the warehouse. Requests that don't say will come back to you. M. Ruiz" }
 staff:
   - { id: priti, name: Priti Nair, role: Research coordinator, look: one_call, lines: ["Sit down, mind the cable. I'm in the middle of somebody's life story.", "I took this job to talk to patients. I read them instead.", "Nadia's covering my calls on Friday. Nadia's covering everyone's calls on Friday."] }
-  - { id: joao, name: Joao Lima, role: Research coordinator, lines: ["If the file says FINAL, there's a newer one.", "I dream in inclusion criteria. Last night I wasn't eligible."] }
+  - { id: joao, name: Joao Lima, role: Research coordinator, lines: ["If the file says FINAL, there's a newer one.", "I had two files open yesterday and both said they were current."] }
   - { id: hester, name: Hester Boyle, role: Research office clerk, lines: ["People think a no is a small thing. I type every one of them in myself.", "Has anyone downstairs asked me for my list? No. They ask me for stamps."] }
   - { id: amadou, name: Amadou Sy, role: Study nurse, lines: ["The visit goes well when somebody rang them first. You can tell at the door.", "Dr. Okafor reads the outside records before he takes his coat off."] }
 back:
   diane: You're back. I checked that column, by the way. Go on.
   nadia: Oh good, you again! I've moved the binder.
   okafor: Come in. You've had time to think, which I appreciate.
-  marco: Which copy are we talking about this time?
+  marco: Come in. Have you got the list of fields?
 overheard:
   - "Hi, it's the research team, it's nothing bad. No, it's nothing bad."
   - "Is walking a hundred meters with a dog the same as walking a hundred meters?"

@@ -34,7 +34,7 @@ looks:
     source: Wall of Helen's office
     says: fact
     about: F3
-    data: { head: "Clawback order", text: "Producing a privileged document by mistake does not waive privilege. Sticky note on the glass: Does not apply to how I will feel about it. Corvane's 2019 design reviews, two of us look at every page. The client has other cases." }
+    data: { head: "Clawback order", text: "Producing a privileged document by mistake does not waive privilege. Sticky note on the glass: Corvane's 2019 design reviews, two of us look at every page anyway. The client has other cases." }
     note: A clawback order means a mistake doesn't waive privilege, but the client's 2019 design reviews would still do harm in its other cases.
   - id: eleven
     at: printer_tray
@@ -86,8 +86,8 @@ looks:
     source: Door of the server room
     says: clue
     about: T1
-    data: { head: "IF IT'S TAGGED, IT'S PACKED", text: "The build runs at night whether or not you meant it. Do not put a real tag on a real document to see if it works. Kyle." }
-    note: A sign warns people not to test with real tags, because the nightly build acts on them.
+    data: { head: "IF IT'S TAGGED, IT'S PACKED", text: "The build runs at night whether or not you meant it. Do not put a real tag on a real document to see if it works. Kyle. Added below in red: AND CHECK WHICH FIELDS ARE TICKED. Pete." }
+    note: A sign warns people not to test with real tags, because the nightly build acts on them. Pete has added a reminder to check which fields go out.
   - id: hours
     at: war_room_chart
     kind: chart
@@ -114,10 +114,10 @@ staff:
   - { id: osric, name: Osric Fenn, role: Contract attorney, lines: ["I've read this fire drill email before. I think I've read it all week.", "Ask me about parking. I know everything about Corvane's parking."] }
   - { id: joan, name: Joan Vickery, role: Helen's assistant, lines: ["She has six minutes. She always has six minutes.", "If you're giving her a date, put it first."] }
 back:
-  helen: You again. Good, that means you found something. Go.
+  helen: You're back. What did you find?
   pete: Hey. Nothing's on fire. That's new. What do you want counted?
   daniel: Oh, hi. I hoped it was you and not a box. Sorry. What is it?
-  laura: Do come in. I've been through page four of this invoice and I have thoughts.
+  laura: Do come in. I've marked a few more lines on the invoice.
 overheard:
   - "Is a drawing of a hinge privileged if a lawyer drew it?"
   - "Which Henderson?"

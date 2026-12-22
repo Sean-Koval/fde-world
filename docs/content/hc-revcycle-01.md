@@ -27,12 +27,27 @@ Staff are right to skip small claims, since a 45-minute letter costs more than t
 1. **Noticed in 90 days?** Yes, in write-offs a month and denials worked. Not in overturn rates, which take 30 to 120 days.
 2. **Something simpler?** The biggest single cause needs no model. Run the standard coverage check again the day before the
    visit. The old key paid a small model to read the reply, which is already structured, so that step is gone.
-3. **Worth it?** $756 a month in model cost. The money is in staff minutes: at $79 a claim and about half won, a letter pays if
-   the review takes 10 minutes and doesn't at 45. The first slice measures that.
+3. **Worth it?** $756 a month in model cost at most. The money is in staff minutes. At $79 a claim and about half won, a skipped
+   claim brings back about $41. That's less than the $57 or so an appeal costs all in, and well over the cost of a 10-minute
+   review. The first slice measures the minutes.
 4. **What breaks first?** A letter that quotes old text as new. Code catches it before staff see it. If the date check is down,
    drafting stops and staff write letters as they do today.
 5. **A second good design?** Not quite. A fixed workflow and a drafting assist both score 3. One bounded read-only step is the
    best fit, because the evidence is somewhere different in each chart.
+
+## The strongest objection, and the answer
+
+*"Somebody has to read every letter. 7,000 drafts a month at ten minutes each is 1,170 hours. You've moved the pile."* It was right
+about the old key, which spoke as if every skipped denial got a letter. The key now caps the worklist:
+
+- The nine send about 900 letters a month at 45 minutes, about 675 hours. At 10 minutes the same hours cover about 4,000, so about
+  3,100 of the skipped ones get worked, highest dollars first. At about $100 each (the average is $79) and 52% won, that's about
+  $160,000 a month.
+- Eligibility is 29% of 17,600 denials, about 5,100 a month. If 40% of those are never worked, as with the rest, that's about 2,040
+  at $79, about $160,000. Stopping half with a check the day before the visit saves about $80,000.
+- Together that's about $240,000 off $550,000 a month, which is where the $300,000 target comes from. No new hires.
+
+Alan's "write all of them" gets the same answer: seven people full time, just to read.
 
 ## What changed and why
 
@@ -52,7 +67,7 @@ Staff are right to skip small claims, since a 45-minute letter costs more than t
 
 ## Still weak
 
-- The target (about $550,000 to $300,000 a month) needs the drafts and the coverage check to work together. Drafts alone
-  would top out near $286,000 a month saved, and only if every skipped claim were appealed.
+- The target needs both the drafts and the coverage check, and it rests on my guesses: 900 letters a month today, $100 for the
+  claims at the top of the skipped pile, and half of lapsed coverage caught the day before.
 - With 8 questions and 8 findings, a player who follows up well will miss something. That's what tier 5 is for.
 - Mei holds both the settlement and the trap, so skipping her costs a lot.

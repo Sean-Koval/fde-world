@@ -108,13 +108,13 @@ looks:
     data: { head: "DENIALS? DENIED.", text: "Left behind by a vendor. Somebody has drawn a small frown on it." }
 staff:
   - { id: tamika, name: Tamika Reyes, role: Appeals specialist, look: one_letter, lines: ["Pull up a carton. That one holds.", "I like winning. I'd like it more if I got to pick the fights.", "If you want to know what a note's worth, ask Dr. Tan. She used to write them."] }
-  - { id: gordon, name: Gordon Pell, role: Medical coder, lines: ["We whisper in here. It started as a joke and now I can't stop at home.", "I code what's written down. What's written down is a whole other conversation."] }
+  - { id: gordon, name: Gordon Pell, role: Medical coder, lines: ["We keep our voices down in here. It's easier to read that way.", "I code what's written down. What's written down is a whole other conversation."] }
   - { id: ines, name: Ines Duarte, role: Patient access clerk, lines: ["Every patient I book is insured. That's a fact on the day I book them.", "Nobody tells us which ones bounced. We'd like to know. We'd be mortified, but we'd like to know."] }
-  - { id: walt, name: Walt Simmons, role: Coding manager, lines: ["I bring Karen the denials on Mondays. The ones I get, anyway.", "They route them to me already sorted. It's very efficient."] }
+  - { id: walt, name: Walt Simmons, role: Coding manager, lines: ["I bring Karen the denials on Mondays. The ones I get, anyway.", "Denials sorts them before they send them down, so I only get what's ours."] }
 back:
   alan: You're back. Did you find my money?
-  karen: Come in, come in. Is it coding? It's coding, isn't it.
-  luis: I sorted it by payer while you were gone. You're welcome.
+  karen: Come in. What have you found out about the coding?
+  luis: Hi. I still have the reports open.
   mei: You came back before you built anything. Good.
 overheard:
   - "It says he was discharged and resting comfortably. Pick one."

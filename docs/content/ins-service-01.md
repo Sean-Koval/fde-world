@@ -34,6 +34,20 @@ from one pile to another, and the ship question makes the same slip again so the
    off puts messages back in Frank's queue. The hold after an address change stays on either way.
 5. **A second good design?** Staff with drafted answers scores 3: right for the first slice, not for nights and weekends.
 
+## The strongest objection, and the answer
+
+*"Two questions make up most of the status mail: did you get my form, and when does my payment arrive. Send a receipt and a payment
+note by code and there's little left for a model."* Partly right, and the old key had the receipt as the last line of the design. It now
+comes first in the plan, the slice and the answer to Rachel, and the slice counts how many questions it heads off. A model is still
+needed for forms already in the tray, forms with something missing, payments that are late, and people who ask two things at once. If
+receipts take half of the 24,750, the job gets smaller and that's fine. The model bill was never the point.
+
+The other cheap fix is worth more per hour of work than anything else here: a hold on withdrawals after an address change. All 11 losses
+($640,000, about $58,000 each) began with one. It's a rule, with a call to the number on file for people who really have moved.
+
+The confirmation letter goes to the new address, so the customer never hears. A player who says "we'll confirm every change" without
+asking where the letter goes has fixed nothing. The key writes to the old address as well.
+
 ## What changed
 
 - The two numbers that disagreed are both true now. Before, one was simply uncounted.
