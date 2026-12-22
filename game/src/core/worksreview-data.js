@@ -1,5 +1,5 @@
 // The design review at Blueprint Works: who sits at the table, the numbers they work with, what they ask and what a
-// strong answer says. Four briefs have one so far (one a level). The rules are in worksreview.js.
+// strong answer says. All fourteen briefs have one: four here, ten in worksreview-more.js. The rules are in worksreview.js.
 //
 // parts: every part, for this customer. s: 'need' (the design breaks without it), 'maybe' (a fair choice if you can say
 // why) or 'spare' (it earns nothing here). strong: what a strong answer says; for a spare part, that it can go. why: extra
@@ -9,13 +9,7 @@
 // flow: the customer's traffic, for the live board: requests and the provider's limit a minute, how far a rush goes and
 // what it's called, and for a line open to strangers, what a script sends.
 // num: ranges of the right figure per minute, hour or second, or a plain range (n).
-const SET_RE = '\\bpass mark|\\blive calls|\\bquietly alongside|\\buntouched|\\bsent [^.]{0,12}(as is|unedited|unchanged)|label(l?ed|s)?\\b|\\b(eval|test|golden|gold|sample|held.?out)\\b|\\b(real|past|old|actual|recent)\\b[^.]{0,20}\\b(chats?|calls?|questions?|refunds?|conversations?|cases|tickets)|\\bexamples?\\b|\\bscor(e|ed|ing)\\b|\\bgrad(e|ed|ing)\\b|\\bspot.?check|\\bcheck(ed|ing)? (a|some|\\d+)\\b';
-const BAR_RE = '\\b\\d+ (right )?(in|out of) (\\d+|ten|a hundred)\\b|\\bpass mark|\\d+(\\.\\d+)? ?(%|percent|points?)|\\b(ninety|eighty|ninety-five|two|three|five) (percent|points?)\\b|\\balert|\\balarm|\\bthreshold|\\b(drops?|falls?|slips?|goes|dips?) (below|under|by|past)|\\bpass (rate|mark|bar)|\\bbar\\b|\\b(lower|higher|worse) than\\b|\\bmatch(es)?\\b[^.]{0,20}\\b(big|large)';
-const ACT_RE = '\\b(roll(ed)? ?back|pause|switch|turn (it )?off|stop|fix|send)\\b|\\b(weekly|daily|nightly|every (week|day|night|month)|each (week|day|night|month))\\b|\\b(edit|rewrit|rewrote|chang)\\w*|\\b(lead|expert|supervisor|agent|dispatcher|someone|a person|people|human)s?\\b[^.]{0,30}\\b(look|review|check|read|score|label|sign|own|mark)';
-const watch = (ask, strong, who = 0) => ({ id: 'watch', who, ask, strong, ideas: [
-  { k: 'set', w: 1.25, re: SET_RE, push: 'What would you measure it against?' },
-  { k: 'bar', w: 1, re: BAR_RE, push: 'How bad does it have to get before someone hears about it?' },
-  { k: 'act', w: 0.75, re: ACT_RE, push: 'Who looks at it, and what do they do then?' }] });
+import { SET_RE, BAR_RE, ACT_RE, watch, MORE } from './worksreview-more.js';
 
 export const REVIEWS = {
   brightkettle: {
@@ -198,4 +192,5 @@ export const REVIEWS = {
           { k: 'risk', w: 0.75, re: '\\bcache|\\bsaved answers?|\\bclear|\\bexpire|\\bstale|\\bold (answer|route|notice)|\\bnightly|\\bevery night|\\bif (the|a|it|we|nobody|someone)|\\bdisagree|\\boverrid|\\bdepends?\\b|\\bdispatcher', push: 'What could still make it say the old one?' }] },
     ],
   },
+  ...MORE,
 };

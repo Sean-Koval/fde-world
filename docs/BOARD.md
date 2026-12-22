@@ -20,7 +20,7 @@ A board has a path (parts in order) and a rail (parts that watch the whole line)
 
 - `runFlow(pane, state, k, { out, still })` runs live traffic over the board in `pane`. `state` comes from `newFlow()` in
   `core/flow.js`; keep it between redraws so the traffic carries on. `k()` returns the settings each frame: `{ path, perMin,
-  limit, mult, reuse, personal, bots }`. `path` holds part ids; the ones it knows are `gateway`, `queue`, `batch`, `cache`
+  limit, mult, reuse, personal, bots, rules }`. `rules` says that plain code answers when there is no model. `path` holds part ids; the ones it knows are `gateway`, `queue`, `batch`, `cache`
   and `llm`. If your parts have other names, map them to these. `out` is the element for the one-line readout, and `still`
   (reduced motion) works the readout out at once and draws nothing.
 
@@ -28,5 +28,5 @@ A board has a path (parts in order) and a rail (parts that watch the whole line)
 
 Three people from the customer each ask one question about the drawing. The rules, grading and wording are pure logic in
 core; the questions for each brief are data in `core/worksreview-data.js`.
-To run a review on a design that isn't one of the four briefs it needs the same data for it (an entry in `REVIEWS`) and a
+To run a review on a design that isn't a Works brief it needs the same data for it (an entry in `REVIEWS`, and the said-back lines in `ASK_BACK`) and a
 `simulate`-like answer to "does it hold". Talk to the Blueprint Works thread before building a second one.

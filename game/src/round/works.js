@@ -10,7 +10,7 @@ import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loadWorks, partById, briefById, briefNow, reqChips, emptyDesign,
-  cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak,
+  cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak, breakFixes, dayWith,
   finishBreaks, newSeed, napkinCase, isDefended } from '../core/works.js';
 import { hasReview } from '../core/worksreview.js';
 import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML, dialHTML, bindDial } from './worksreview.js';
@@ -20,7 +20,7 @@ import { SET } from '../core/settings.js';
 
 const TITLE = 'Blueprint Works';
 // Test hook: the page tests read designs and answers from here (they are in the page code anyway).
-if (typeof window !== 'undefined') window.__works = { simulate, refDesign, briefById, breakCase, cleanDesign };
+if (typeof window !== 'undefined') window.__works = { simulate, refDesign, briefById, breakCase, breakFixes, cleanDesign };
 
 const finePointer = () => { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return true; } };
 const calm = () => !!(SET.reducedMotion || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
@@ -37,7 +37,7 @@ export function openWorks(C, p = {}) {
   const wide = (bind, cls) => pane => { pane.classList.add('yd-pane', 'wk-pane'); if (cls) pane.classList.add(cls); bind(pane); };
   if (st && st.game === 'draft') {
     const [html, bind] = st.out ? [resultHTML(st), bindResult] : st.rv ? [reviewHTML(st, REVIEW_UI), (c, pane) => bindReview(c, pane, REVIEW_UI)] : [draftHTML(st), bindDraft];
-    C.openSheet('works', TITLE, html, wide(pane => bind(C, pane), st.rv && !st.out ? 'wk-atable' : '')); return;
+    C.openSheet('works', TITLE, html, wide(pane => bind(C, pane), st.out ? '' : 'wk-atable')); return;
   }
   if (st && st.game === 'breaks') { C.openSheet('works', TITLE, breaksHTML(st), wide(pane => bindBreaks(C, pane))); return; }
   C.openSheet('works', TITLE, menuHTML(), wide(pane => bindMenu(C, pane)));
@@ -55,22 +55,27 @@ function redraw(C, sel, fresh) {
   if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 }
 
-const REVIEW_UI = { calm, boardHTML, redraw: (...a) => redraw(...a), open: c => openWorks(c) };
+// Scroll the pane just far enough to show what came up.
+const bring = sel => { const el = $('#round .rd-sheet ' + sel); if (el) try { el.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ } };
+// 1 to 4 pick from a numbered list.
+const keys = (pane, sel) => { pane.onkeydown = e => { if (e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const el = $$(sel, pane)[+e.key - 1]; if (el) { e.preventDefault(); e.stopPropagation(); el.click(); } }; };
+const REVIEW_UI = { calm, keys, boardHTML, redraw: (...a) => redraw(...a), open: c => openWorks(c) };
 
 /* ---------- menu ---------- */
 function menuHTML() {
   const levels = LEVELS.map(L => {
     const open = levelOpen(L.n), bs = BRIEFS.filter(b => b.level === L.n);
-    const rows = bs.map(b => `<button class="wk-brief" data-brief="${b.id}"${open ? '' : ' disabled'}><span class="wk-bt"><b>${esc(b.company)}</b><span class="sm">${esc(b.title)}</span></span>${hasReview(b.id) ? (isDefended(b.id) ? '<span class="wk-flag def">defended</span>' : '<span class="wk-flag rev">review</span>') : ''}${b.curve ? '<span class="wk-flag">curveball</span>' : ''}${starRow(starsOf(b.id))}</button>`).join('');
+    const rows = bs.map(b => `<button class="wk-brief" data-brief="${b.id}"${open ? '' : ' disabled'}><span class="wk-bt"><b>${esc(b.company)}</b><span class="sm">${esc(b.title)}</span></span>${hasReview(b.id) ? (isDefended(b.id) ? '<span class="wk-flag def">defended</span>' : '') : ''}${b.curve ? '<span class="wk-flag">curveball</span>' : ''}${starRow(starsOf(b.id))}</button>`).join('');
     return `<div class="cr-card wk-level${open ? '' : ' locked'}"><div class="cr-tag">Level ${L.n} · ${esc(L.name)}${open ? '' : ' · locked'}</div>
       <p class="sm mute" style="margin:2px 0 6px">${esc(L.blurb)}${open ? '' : ` Earn two stars on two level ${L.n - 1} briefs to open it.`}</p><div class="wk-briefs">${rows}</div></div>`;
   }).join('');
   const b = WORKS.breaks;
-  return `<p class="sm">A customer tells you what they need. You draw the system on the drafting board, then run a day of traffic through it: a spike, an injected instruction, a slow model, a write that needs a person's OK, a cost audit. Each break shows where it failed and why. Every company is fictional. ${esc(worksLine())}</p>
-    <div class="cr-card"><div class="cr-tag">Draft and Test · about 4 min a brief</div><p class="sm" style="margin:4px 0">Lay parts out on the request path, in order, and on the watch rail. No breaks: three stars. One weakness: two. More: one.</p></div>
-    <div class="cr-card"><div class="cr-tag">Design review · about 8 min a brief</div><p class="sm" style="margin:4px 0">Briefs marked <span class="wk-flag rev">review</span> go to the customer before any traffic runs. Three people ask about your drawing, and you answer in your own words. One star if it holds, one if nothing on it is spare, one if you can defend it.</p></div>
+  return `<p class="sm">A customer tells you what they need. You draw the system, defend it to the people who have to live with it, then run a day of traffic through it. Every company is fictional. ${esc(worksLine())}</p>
+    <div class="cr-card"><div class="cr-tag">Design review · about 8 min a brief</div>
+      <ol class="wk-how sm"><li><b>Draw it.</b> Lay parts on the request path, in order, and on the watch rail. Requests run through it while you work.</li><li><b>Defend it.</b> Three people ask about your drawing, and you answer in your own words. Keep a part only if you can say why.</li><li><b>Run it.</b> A spike, a trick, a slow model, the bill. Each break shows where it failed and why.</li></ol>
+      <p class="sm mute" style="margin:4px 0">One star if it holds, one if nothing on it is spare, one if you defended it. On a second go, answers they accepted still stand.</p></div>
     ${levels}
-    <div class="cr-card"><div class="cr-tag">Find the Break · about 3 min</div><p class="sm" style="margin:4px 0">Four finished designs, each with one flaw, and an incident. Pick the part that fails first. It is often not the part that is missing. ${BREAK_CLEAR} of ${BREAK_N} clears it.</p>
+    <div class="cr-card"><div class="cr-tag">Find the Break · about 3 min</div><p class="sm" style="margin:4px 0">Four finished designs, each with one flaw, and an incident. Pick the part that fails first, then the one change that fixes it. What breaks is often not what is wrong. ${BREAK_CLEAR} of ${BREAK_N} clears it.</p>
       <div class="row"><button class="btn sm" data-game="breaks">Start</button><span class="mute sm">${b.tries ? `Best ${b.best} of ${BREAK_N}${b.clears ? ` · cleared ${b.clears} time${b.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet'}</span></div></div>
     <p class="mute sm">The design reviews count toward System design on your skill map. The rest is practice.</p>`;
 }
@@ -110,14 +115,16 @@ function draftHTML(st) {
   const sp = st.sel && partById(st.sel);
   const does = st.curveNow && b.curve ? `<p class="sm wk-does wk-msg"><b>New requirement from ${esc(b.curve.from)}.</b> ${esc(b.curve.says)} Check your design against it.</p>` : st.msg ? `<p class="sm wk-does wk-msg">${esc(st.msg)}</p>` : sp ? `<p class="sm wk-does"><b>${esc(sp.name)}:</b> ${esc(sp.does)} <span class="mute">Now tap a ${sp.lane === 'path' ? 'path' : 'rail'} slot.</span></p>`
     : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
-  return `${briefHTML(b, st)}
+  // On a wide screen the drawing stays put on the left and the parts are beside it.
+  return `<div class="wk-table wk-draft"><div>${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
-    ${hasReview(b.id) ? dialHTML(st) : ''}
-    ${meterHTML(B, d)}${hasReview(b.id) ? '' : worksLab}
-    ${does}
+    ${dialHTML(st)}
+    ${meterHTML(B, d)}</div>
+    <div>${does}
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
-    <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>${hasReview(b.id) ? 'Take it to review' : 'Run traffic'}</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>
-    ${hasReview(b.id) ? '<p class="mute sm">Three people from the customer ask about it before traffic runs. Leave out what you can\'t explain.</p>' : ''}`;
+    <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>Take it to review</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>
+    <p class="mute sm">Three people from the customer ask about it before traffic runs. Leave out what you can't explain.</p>
+    ${worksLab}</div></div>`;
 }
 function afterChange(C, st, sel) {
   const b = briefById(st.id);
@@ -219,28 +226,34 @@ function finishRun(C, st) {
   if (sum) try { sum.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
 }
 /* ---------- Find the Break ---------- */
-const newBreaks = () => ({ game: 'breaks', seed: newSeed(), i: 0, picks: Array(BREAK_N).fill(null), done: Array(BREAK_N).fill(false), out: null });
+const newBreaks = () => ({ game: 'breaks', seed: newSeed(), i: 0, fixes: [], picks: Array(BREAK_N).fill(null), done: Array(BREAK_N).fill(false), out: null });
 function breaksHTML(st) {
   const cs = breakCase(st.seed);
   if (st.out) {
     const o = st.out;
-    return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Sharp eyes' : 'Not yet'}: ${o.right} of ${o.total} breaks found</div>
+    return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Sharp eyes' : 'Not yet'}: ${o.right} of ${o.total} found and fixed</div>
       <div class="mute sm">${o.cleared ? 'You can read a design the way traffic will.' : `${BREAK_CLEAR} of ${BREAK_N} clears it.`}</div></div>
-      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(briefById(r.brief).company)} · ${r.ok ? 'found' : 'missed'}: ${esc(r.name)}</div><span class="sm">${esc(r.flaw)}</span> <span class="yd-card">${esc(r.lesson)}</span></div>`).join('')}
+      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(briefById(r.brief).company)} · ${r.ok ? 'found and fixed' : r.found ? 'found, not fixed' : r.fixed ? 'fixed, not found' : 'missed'}: ${esc(r.name)}</div><span class="sm">${esc(r.flaw)}</span> <span class="yd-card">${esc(r.lesson)}</span></div>`).join('')}
       <div class="row" style="margin-top:10px"><button class="btn" data-again>New designs</button><button class="btn ghost sm" data-back>Back to the works</button></div>`;
   }
-  const i = st.i, c = cs[i], b = briefById(c.brief), done = st.done[i], pick = st.picks[i];
-  const j = done ? judgeBreak(c, pick) : null;
+  // Two taps a case: the part that fails first, then the one change that makes the day hold.
+  const i = st.i, c = cs[i], b = briefById(c.brief), done = st.done[i], pick = st.picks[i], fix = st.fixes[i], F = done ? breakFixes(c, st.seed + i) : null, all = fix != null;
+  const j = done ? judgeBreak(c, pick) : null, fixed = all && fix === F.answer, day = all ? dayWith(c, F.options[fix].d) : null;
   const reveal = j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><div class="yd-vd"><b>${j.ok ? 'Found it.' : `Not that one. ${esc(partById(c.at).name)} failed first.`}</b></div>
-      <p class="sm"><b>What happened:</b> ${esc(j.text)}</p><p class="sm"><b>The flaw:</b> ${esc(j.flaw)}</p><p class="sm yd-card"><b>Principle:</b> ${esc(j.lesson)}</p></div>` : '';
-  return `<div class="cr-prog">${cs.map((x, k) => `<i class="${k < i ? (judgeBreak(x, st.picks[k]).ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
+      <p class="sm"><b>What happened:</b> ${esc(j.text)}</p>${all ? '' : '</div>'}` : '';
+  const fixer = !j ? '' : !all ? `<p class="wk-fixq" id="wkFixQ"><b>What one change fixes it?</b></p><div class="wk-back" role="group" aria-labelledby="wkFixQ">${F.options.map((o, k) => `<button data-fix="${k}"><i>${k + 1}</i><span>${esc(o.text)}</span></button>`).join('')}</div>`
+    : `<p class="sm"><b>The flaw:</b> ${esc(j.flaw)}</p><p class="sm yd-card"><b>Principle:</b> ${esc(j.lesson)}</p></div>
+      <div class="wk-demo ${fixed ? 'ok' : 'no'}" role="status"><b>${fixed ? 'Fixed. The day after:' : 'Still broken. The day after your change:'}</b><div class="wk-demos">${day.map(e => `<span class="${e.held ? 'ok' : 'no'}">${esc(e.name)}</span>`).join('')}</div>
+      <p>${fixed ? esc(F.options[fix].text) + ', and every event holds.' : `You chose: ${esc(F.options[fix].text.toLowerCase())}. What works: ${esc(F.options[F.answer].text.toLowerCase())}.`}</p></div>`;
+  const ok = k => judgeBreak(cs[k], st.picks[k]).ok && st.fixes[k] === breakFixes(cs[k], st.seed + k).answer;
+  return `<div class="cr-prog">${cs.map((x, k) => `<i class="${k < i ? (ok(k) ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
     <div class="cr-card"><div class="cr-tag">Case ${i + 1} of ${cs.length} · ${esc(b.company)}</div>
       <div class="wk-btitle">${esc(b.title)}</div>
       <div class="wk-reqs">${reqChips(briefNow(b, true)).map(t => `<span class="wk-req">${esc(t)}</span>`).join('')}</div>
       <div class="wk-incident"><b>Incident: ${esc(c.event)}.</b> ${esc(c.what)} Something on this line gave way.</div>
-      ${boardHTML(c.design, { mode: 'pick', pick, judged: j, active: !done })}
-      <p class="sm mute" style="margin:6px 0 0">${done ? '' : pick == null ? 'Tap the part on the request path that fails first.' : `You picked ${esc(partById(c.design.path[pick]).name)}. Tap another part to change it.`}</p>${reveal}</div>
-    <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="wkNext">${i + 1 < cs.length ? 'Next case' : 'See how you did'}</button>` : `<button class="btn" id="wkCheck"${pick == null ? ' disabled' : ''}>Check</button>`}<button class="btn ghost sm" data-back>Leave</button></div>`;
+      ${boardHTML(all && fixed ? F.options[fix].d : c.design, { mode: 'pick', pick: all && fixed ? null : pick, judged: all && fixed ? null : j, active: !done })}
+      <p class="sm mute" style="margin:6px 0 0">${done ? '' : pick == null ? 'Tap the part on the request path that fails first.' : `You picked ${esc(partById(c.design.path[pick]).name)}. Tap another part to change it.`}</p>${reveal}${fixer}</div>
+    <div class="row" style="margin-top:10px">${all ? `<button class="btn" id="wkNext">${i + 1 < cs.length ? 'Next case' : 'See how you did'}</button>` : done ? '' : `<button class="btn" id="wkCheck"${pick == null ? ' disabled' : ''}>Check</button>`}<button class="btn ghost sm" data-back>Leave</button></div>`;
 }
 function bindBreaks(C, pane) {
   const st = C.works;
@@ -249,12 +262,14 @@ function bindBreaks(C, pane) {
   const i = st.i;
   $$('[data-slot]', pane).forEach(el => el.onclick = () => { if (st.done[i] || el.disabled) return; st.picks[i] = +el.dataset.slot.slice(1); sfx('click'); redraw(C, `[data-slot="${el.dataset.slot}"]`); });
   const ck = $('#wkCheck', pane);
-  if (ck) ck.onclick = () => { if (st.picks[i] == null || st.done[i]) return; st.done[i] = true; const c = breakCase(st.seed)[i]; sfx(judgeBreak(c, st.picks[i]).ok ? 'success' : 'fail'); redraw(C, '#wkNext'); };
+  if (ck) ck.onclick = () => { if (st.picks[i] == null || st.done[i]) return; st.done[i] = true; const c = breakCase(st.seed)[i]; sfx(judgeBreak(c, st.picks[i]).ok ? 'success' : 'fail'); redraw(C, '[data-fix]'); bring('.wk-back'); };
+  if (st.done[i] && st.fixes[i] == null) keys(pane, '[data-fix]');
+  $$('[data-fix]', pane).forEach(el => el.onclick = () => { if (st.fixes[i] != null) return; st.fixes[i] = +el.dataset.fix; sfx(st.fixes[i] === breakFixes(breakCase(st.seed)[i], st.seed + i).answer ? 'success' : 'fail'); redraw(C, '#wkNext'); bring('#wkNext'); });
   const nx = $('#wkNext', pane);
   if (nx) nx.onclick = () => {
     sfx('paper');
     if (st.i + 1 < BREAK_N) { st.i++; redraw(C, '[data-slot]:not(:disabled)'); return; }
-    st.out = finishBreaks(st.seed, st.picks); syncSoon(); bus.emit('works:progress', {});
+    st.out = finishBreaks(st.seed, st.picks, st.fixes); syncSoon(); bus.emit('works:progress', {});
     if (st.out.cleared) fx('confetti');
     openWorks(C);
   };

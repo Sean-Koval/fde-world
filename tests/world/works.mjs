@@ -113,6 +113,23 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(menu.n >= 10 && menu.open === 3, `the menu lists every brief, with level 1 open (${menu.open} of ${menu.n})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-menu.png` });
 
+  // At the table: answer with words written for each question, add a line if they push, then tap the version they meant.
+  const type = (t) => page.evaluate((t) => { const a = document.querySelector('#round #rvA'); a.value = t; a.dispatchEvent(new Event('input', { bubbles: true })); }, t);
+  const strong = id => q => (ANSWERS.find(a => a[0] === id && a[1] === q && a[2] === 'strong') || [])[3] || '';
+  const review = async (say) => {
+    const seen = { turns: 0, back: 0 };
+    for (let k = 0; k < 3; k++) {
+      const q = await page.evaluate(() => window.__round.works.rv?.cur?.id); if (!q) break;
+      await type(say(q)); await press('#round #rvGo');
+      if (await page.$('#round #rvA')) { await type('It costs a little time and money, and I would drop it if things got quieter.'); await press('#round #rvGo'); }
+      const right = await page.evaluate(() => (document.querySelectorAll('#round [data-say]').length === 4 ? window.__round.works.rvw.back.right : -1));
+      if (right >= 0) { seen.back++; if (SHOTS && seen.back === 1) await page.screenshot({ path: `/tmp/works-${vp.name}-back.png` }); await press(`#round [data-say="${right}"]`); }
+      if (!await page.$('#round .wk-verdict')) return null;
+      seen.turns++; await press('#round [data-go="keep"]');
+    }
+    return await page.evaluate(() => !!window.__round.works.out?.review) ? seen : null;
+  };
+
   // 5. Draft and Test: lay out a design with taps, a drag and keys, run traffic, three stars
   await press('#round [data-brief="pinecrest"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round [data-slot^="p"]').length === 8 && document.querySelectorAll('#round [data-slot^="s"]').length === 4 && document.querySelector('#round #wkRun')?.disabled), 'the board has eight path slots and four rail slots; Run waits for a part');
@@ -152,9 +169,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => document.querySelectorAll('#round .wk-meter').length === 1 && !document.querySelector('#round .wk-meter.over')), 'the latency meter shows the design inside its target');
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-draft.png` });
   await press('#round #wkRun');
+  const t1 = await review(strong('pinecrest'));
+  check(t1 && t1.turns === 3 && t1.back >= 2, `every brief goes to the table: three answers, and they say the good ones back (${t1?.back})`);
   const ran = await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r1 = await page.evaluate(() => ({ title: document.querySelector('#round .wk-sum .cr-title')?.textContent || '', stars: window.__round.works.out?.stars, evs: document.querySelectorAll('#round .wk-ev.on').length, all: document.querySelectorAll('#round .wk-ev').length }));
-  check(ran && r1.stars === 3 && /It holds/.test(r1.title) && r1.evs === r1.all && r1.all >= 2, `running traffic steps through every event to three stars (${r1.title})`);
+  check(ran && r1.stars === 3 && /Defended/.test(r1.title) && r1.evs === r1.all && r1.all >= 2, `running traffic steps through every event to three stars (${r1.title})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-result.png` });
 
   // 6. a weak design is named, then fixed
@@ -166,18 +185,6 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await waitPage(() => /dropped at the model/.test(document.querySelector('#round #wkRead')?.textContent || ''), 30000), 'with no queue, the rush drops requests at the model');
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-rush.png` });
   // The table: three questions, answered with answers written for them (tests/round/worksreview.answers.json).
-  const type = (t) => page.evaluate((t) => { const a = document.querySelector('#round #rvA'); a.value = t; a.dispatchEvent(new Event('input', { bubbles: true })); }, t);
-  const review = async (say) => {
-    for (let k = 0; k < 3; k++) {
-      const q = await page.evaluate(() => window.__round.works.rv?.cur?.id); if (!q) break;
-      await type(say(q)); await press('#round #rvGo');
-      if (await page.$('#round #rvA')) { await type('It costs a little time and money, and I would drop it if holiday week got quieter.'); await press('#round #rvGo'); }
-      if (!await page.$('#round .wk-verdict')) return false;
-      await press('#round [data-go="keep"]');
-    }
-    return page.evaluate(() => !!window.__round.works.out?.review);
-  };
-  const strong = q => (ANSWERS.find(a => a[0] === 'brightkettle' && a[1] === q && a[2] === 'strong') || [])[3] || '';
   await press('#round #wkRun');
   const rv = await page.evaluate(() => ({ q: document.querySelector('#round #rvQ')?.textContent || '', pin: !!document.querySelector('#round .wk-pin'), part: !!window.__round.works.rv?.cur?.part, off: document.querySelector('#round #rvGo')?.disabled, nums: document.querySelectorAll('#round [data-num]').length }));
   check(rv.q.length > 10 && rv.pin === rv.part && rv.off && rv.nums === 4, `the drawing goes to review first: someone asks, a pin shows the part they mean (${rv.q})`);
@@ -186,7 +193,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.focus('#round #rvA'); await page.keyboard.type(' my map');
   check(await page.evaluate(() => /my map$/.test(document.querySelector('#round #rvA')?.value || '') && window.__round.works.rv), 'typing stays in the answer: M does not open the map');
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-ask.png` });
-  check(await review(strong), 'three answers, three verdicts, then traffic runs');
+  check((await review(strong('brightkettle')))?.turns === 3, 'three answers, three verdicts, then traffic runs');
   if (await page.$('#round [data-skip]')) { await sleep(1700); await press('#round [data-skip]'); }
   await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r2 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, text: document.querySelector('#round .wk-sum')?.textContent || '', no: document.querySelectorAll('#round .wk-ev.no').length }));
@@ -195,7 +202,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await press('#round [data-part="queue"]'); await press('#round [data-slot="p0"]');
   d = await design();
   check(d.path.slice(0, 3).join() === 'queue,retriever,llm', `a part dropped on a full slot slides the rest along (${d.path.slice(0, 3)})`);
-  await press('#round #wkRun'); await review(strong); await sleep(300); await press('#round [data-skip]');
+  await press('#round #wkRun');
+  const back2 = await page.evaluate(() => ({ kept: window.__round.works.rv?.kept, note: document.querySelector('#round .wk-note')?.textContent || '' }));
+  check(back2.kept === 2 && /still stand/.test(back2.note), `a second go keeps the answers they accepted and asks one more (${back2.kept})`);
+  await review(strong('brightkettle')); await sleep(300); await press('#round [data-skip]');
   await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r3 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, named: [...document.querySelectorAll('#round .wk-star.on b')].map(x => x.textContent).join(), turns: document.querySelectorAll('#round .wk-turn').length }));
   check(r3.stars === 3 && r3.named === 'Holds,Lean,Defended' && r3.turns === 3, `with a queue it holds, nothing is spare and it was defended: three stars (${r3.named})`);
@@ -230,12 +240,17 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     check(await page.evaluate(() => document.querySelector('#round #wkCheck')?.disabled === true), `case ${i + 1}: Check waits for a pick`);
     await press(`#round [data-slot="p${pick}"]`); await press('#round #wkCheck');
     const rev = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
-    check(i === 0 ? /Not that one/.test(rev) && /Principle/.test(rev) : /Found it/.test(rev), `case ${i + 1}: the reveal says whether you found it, and why (${rev.slice(0, 40)})`);
+    check(i === 0 ? /Not that one/.test(rev) : /Found it/.test(rev), `case ${i + 1}: the reveal says whether you found it (${rev.slice(0, 40)})`);
+    const fix = await page.evaluate(() => { const st = window.__round.works; return { n: document.querySelectorAll('#round [data-fix]').length, right: window.__works.breakFixes(window.__works.breakCase(st.seed)[st.i], st.seed + st.i).answer }; });
+    if (i === 1 && SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-fix.png` });
+    await press(`#round [data-fix="${fix.right}"]`);
+    const day = await page.evaluate(() => ({ text: document.querySelector('#round .wk-demo')?.textContent || '', no: document.querySelectorAll('#round .wk-demos .no').length, why: /Principle/.test(document.querySelector('#round .cr-rev')?.textContent || '') }));
+    check(fix.n === 3 && /Fixed/.test(day.text) && !day.no && day.why, `case ${i + 1}: three fixes, and the right one makes the whole day hold`);
     if (i === 0 && SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-break.png` });
     await press('#round #wkNext');
   }
   const fb = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
-  check(/3 of 4 breaks found/.test(fb), `four cases end in a result (${fb})`);
+  check(/3 of 4 found and fixed/.test(fb), `four cases end in a result (${fb})`);
   await closeSheet(); await sleep(200);
 
   // 9. M opens the World Map with Works marked

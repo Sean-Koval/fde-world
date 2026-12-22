@@ -2602,5 +2602,13 @@
 "fresh",
 "wrong",
 "The next day. The model gets retrained overnight on the new notices, so callers will hear the right route by tomorrow morning."
-]
+],
+["pinecrest", "p-evals", "strong", "You get an early warning. Your manual changes, the model changes, and nobody phones head office when an answer is slightly off. We mark a sample against questions Nadine's team already answered, and alert when it slips. Costs a bit of model time plus a few hours of your experts each month."],
+["pinecrest", "p-retriever", "strong", "Four hundred pages is too much to send with every question, and the model alone would just make up a policy. Search pulls the two or three passages that matter, so the teller sees the page it came from. The price is keeping the index fresh whenever the manual is revised."],
+["pinecrest", "gap", "strong", "It says \"I can't find this in the manual\", shows the nearest section if there is one, and gives the number for branch operations. No guess. And Nadine gets a weekly list of those questions, because each one is a hole in the manual. You'll have a few extra calls in the beginning."],
+["pinecrest", "watch", "strong", "Before launch, Nadine's best people answer around two hundred real questions and we score against those. After that, a weekly sample of live ones, and the full set again whenever the manual or the model changes. A couple of hours a month for them. Below the agreed score, we stop and fix."],
+["pinecrest", "later", "strong", "First the manual search, the \"not covered\" message and a test set, in three branches for two weeks. If the score holds, open the rest; sixty branches is only five questions a minute, so load isn't the worry. Saving repeat answers can wait. I'd rather miss month-end than skip the test."],
+["pinecrest", "p-llm", "strong", "Tellers don't ask in the manual's words. \"Guy here with his late mum's cheque, what do I do\" has to be matched to a procedure. Rules can't read that. At 3,000 a day it's around 800 dollars a month. If it were fifty fixed questions I'd build a menu instead."],
+["pinecrest", "cite", "strong", "Every answer shows the manual section it used, so the teller can click and read it. If search finds nothing close, it says \"not in the manual, call operations\". That will annoy people at times. I'd rather have that than a confident guess about someone's money."],
+["pinecrest", "bill", "strong", "Roughly 800 dollars a month: 66,000 questions at 1.2 cents each, since you open 22 days. If each one saves a teller a single minute, that is over a thousand hours back, so it pays for itself many times. A busy payday week adds a few dollars."]
 ]
