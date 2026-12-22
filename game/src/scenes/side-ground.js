@@ -107,7 +107,7 @@ export function hdGround(z, t, spec) {
   const img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.6);
   for (const r of terrainColliders(t)) z.addStatic(r.x, r.y, r.w, r.h).terrain = true;
   z.terrain = t;
-  return { key, img, shore: SHORE[key] };
+  const pic = z.textures.get(key); return { key, img, canvas: pic.customData.big || pic.getSourceImage(), shore: SHORE[key] };
 }
 const SHORE = {};
 const LEAF = H('#c8702e', '#d79a3a', '#a8452a', '#f4c3d2', '#f8dbe4', '#eeb0c4');
