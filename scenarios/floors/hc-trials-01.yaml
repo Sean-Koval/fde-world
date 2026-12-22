@@ -1,0 +1,119 @@
+# room: reception with a trial poster wall; the coordinators' room (nine desks, binders by color, two phones that work);
+# room: Dr. Okafor's exam-room office; Marco's data room with a rack behind glass and a sign on the door; Diane's office
+# room: with a sponsor map; a stairwell landing with the research office's mail slot; a project room with a whiteboard
+looks:
+  - id: criteria_folder
+    at: criteria_screen
+    kind: screen
+    title: Shared folder, eligibility criteria
+    source: Screen in the coordinators' room
+    says: fact
+    about: F5
+    data:
+      cols: ["File", "Changed by", "When"]
+      rows:
+        - ["Cardio-2 criteria CURRENT", "Nadia", "this morning"]
+        - ["Cardio-2 criteria CURRENT (2)", "Priti", "yesterday"]
+        - ["Onc-1 criteria FINAL", "Nadia", "March"]
+        - ["!Onc-1 criteria FINAL use this one", "Joao", "March"]
+        - ["Amendments last year: 31 across 18 trials", "Nadia", "January"]
+        - ["Screened off the wrong file last year: twice", "Nadia", "January"]
+      foot: "Please don't rename things. Thank you. N."
+    remark: Two files are both current.
+    note: Trial criteria live in hand-edited Word files. The 18 trials had 31 amendments last year, and twice somebody screened from an old file.
+  - id: sponsor_letter
+    at: diane_corkboard
+    kind: notice
+    title: Letter from the oncology sponsor
+    source: Pinned beside Diane's desk
+    says: fact
+    about: F6
+    data: { head: "Re: enrollment at your site", text: "We value the relationship. Should the two studies be under 60% of target on June 30, we will close the site. Fees for both, about $1.2 million a year, would end with it. Warm regards." }
+    remark: Warm.
+    note: The sponsor will close both oncology trials here if they're under 60% of target on June 30. They pay about $1.2 million a year.
+  - id: reading_pile
+    at: chart_pile
+    kind: pile
+    title: Charts read yesterday
+    source: Tray on a coordinator's desk
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Chart, read to the last page", lines: ["Out: patient is 81. The trial stops at 75."], stamp: "NO" }
+        - { head: "Chart, read to the last page", lines: ["Out: kidney lab too low. The lab was on the first screen."], stamp: "NO" }
+        - { head: "Chart, read to the last page", lines: ["Out: takes a drug the trial doesn't allow. It's on the medication list."], stamp: "NO" }
+        - { head: "Chart, read to the last page", lines: ["A note from years ago mentions a small melanoma. Asked Dr. Okafor."], stamp: "MAYBE" }
+    remark: Three of these four never needed anybody to turn a page.
+    note: Of four charts a coordinator read to the end, three were ruled out by an age, a lab value or a medication list.
+  - id: mail_slot
+    at: research_office_slot
+    kind: notice
+    title: Mail slot on the stairs
+    source: Landing outside the research office
+    says: clue
+    about: T1
+    data: { head: "Research contact forms here", text: "If a patient has told you no, put the form through the slot. We add it to our list on Fridays. This does not go in the chart. We have asked." }
+    remark: The slot is full.
+    note: Forms from patients who have said no to research calls go through a slot to the research office, and don't reach the chart.
+  - id: call_list
+    at: nadia_calls
+    kind: board
+    title: Call list by the phones
+    source: Whiteboard in the coordinators' room
+    says: counter
+    about: M1
+    against: { who: diane, id: M1 }
+    data:
+      lines: ["Flagged, please ring  |||| |||| |||| |||| |||| ||||", "Rung  |||| |||| ||||", "Rang back while we were reading  |||| |", "Visit came and went  |||| |||| |", "Doug's boat is called  Second Opinion"]
+    note: The list of flagged patients to ring is far longer than the list of patients anybody has rung.
+  - id: vendor_page
+    at: okafor_drawer
+    kind: binder
+    title: The last vendor's summaries
+    source: Folder on Dr. Okafor's shelf
+    says: counter
+    about: F4
+    against: { who: marco, id: R2 }
+    data:
+      pages:
+        - { title: "Patient summary, page 1 of 1", text: "Generally well. No significant history." }
+        - { title: "What the vendor said it had learned from", text: "Our model was trained on thousands of your own past charts." }
+        - { title: "Margin note, in fountain pen", text: "She had a mastectomy. It is older than their window. S.O." }
+    note: A summary from a model trained on the site's own charts said "no significant history" about a patient who had had cancer.
+  - id: one_call
+    at: priti
+    kind: shadow
+    title: Sit in on an afternoon of reading
+    source: Beside Priti Nair in the coordinators' room
+    says: color
+    data:
+      steps:
+        - { t: "2:04", do: "Priti opens a chart and starts at the newest note.", say: "I go backwards. The old stuff is where the trouble is, so I like to be awake for it." }
+        - { t: "2:37", do: "The phone rings. She looks at it, finds her place with a finger, and lets it ring.", say: "If I pick up I'll have to start this one over." }
+        - { t: "3:10", do: "She opens a scan from another hospital. It loads sideways.", say: "You tilt your head. You get used to it." }
+        - { t: "3:29", do: "She types one word into the log and plays the voicemail. It was a patient asking if the trial was still open.", say: "Oh, she sounds nice. I'll ring her tomorrow." }
+    note: Priti read one chart for an hour and a half and let the phone ring. The caller was a patient asking about a trial.
+  - id: door_sign
+    at: marco_door
+    kind: notice
+    title: Sign on Marco's door
+    source: Data room door
+    says: color
+    data: { head: "It is not called THE DATA", text: "Say which copy. Visitors who say which copy may have a biscuit." }
+staff:
+  - { id: priti, name: Priti Nair, role: Research coordinator, look: one_call, lines: ["Sit down, mind the cable. I'm in the middle of somebody's life story.", "I took this job to talk to patients. I read them instead.", "Nadia's covering my calls on Friday. Nadia's covering everyone's calls on Friday."] }
+  - { id: joao, name: Joao Lima, role: Research coordinator, lines: ["If the file says FINAL, there's a newer one.", "I dream in inclusion criteria. Last night I wasn't eligible."] }
+  - { id: hester, name: Hester Boyle, role: Research office clerk, lines: ["People think a no is a small thing. I type every one of them in myself.", "Has anyone downstairs asked me for my list? No. They ask me for stamps."] }
+  - { id: amadou, name: Amadou Sy, role: Study nurse, lines: ["The visit goes well when somebody rang them first. You can tell at the door.", "Dr. Okafor reads the outside records before he takes his coat off."] }
+back:
+  diane: You're back. I checked that column, by the way. Go on.
+  nadia: Oh good, you again! I've moved the binder.
+  okafor: Come in. You've had time to think, which I appreciate.
+  marco: Which copy are we talking about this time?
+overheard:
+  - "Hi, it's the research team, it's nothing bad. No, it's nothing bad."
+  - "Is walking a hundred meters with a dog the same as walking a hundred meters?"
+  - "It loaded sideways again."
+  - "He said ring after the match. Which match?"
+  - "She'd have been perfect. Her visit was yesterday."
