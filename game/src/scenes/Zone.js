@@ -33,6 +33,7 @@ import { currentSeason } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
+import { legTo } from '../world/follow.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -363,12 +364,12 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false;
     const blocked = world.paused || world.mode !== 'zone' || this.leaving || document.body.classList.contains('rd-sheet-open');
     const inp = blocked ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
-    let tx = 0, ty = 0, run = inp.run;
+    let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
       if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between
-      const next = this.way[0], dx = next.x - p.x, dy = next.y - p.y, d = Math.hypot(dx, dy);
-      if (d < 3 || (this.way.length > 1 && d < 6)) { this.way.shift(); if (!this.way.length) this.target = null; } else { tx = dx / d; ty = dy / d; }
+      const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
+      if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
@@ -376,6 +377,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     const k = 1 - Math.exp(-((tx || ty) ? 14 : 22) * dt);
     let vx = body.velocity.x + (tx * speed - body.velocity.x) * k, vy = body.velocity.y + (ty * speed - body.velocity.y) * k;
     if (!(tx || ty) && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+    if (steer >= 0) { vx = tx * steer; vy = ty * steer; } // a long frame: straight at the point, and dead on it
     if (this.solids3d.length) { // the 3D buildings' walls: round their small steps, never into them (as in the city)
       this.solids ||= new SolidIndex(this.solids3d);
       const slip = tx || ty ? cornerSlip(this.solids, body, tx * speed, ty * speed) : null; if (slip) { vx += slip.x; vy += slip.y; }

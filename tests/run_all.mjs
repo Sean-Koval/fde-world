@@ -85,7 +85,11 @@ const steps = [
   ['side-area labs: load, timeouts, release threshold', 'node tests/round/side-learning.mjs --no-build'],
   ['town life: residents sit, eat, fish and talk', 'node tests/world/town-life.mjs --no-build'],
   ['search the city and world maps, zoom, and find the way', 'node tests/world/destinations.mjs --no-build'],
-  ['round play-throughs', 'node tests/round/play.mjs'],
+  ['round play-throughs: two companies in full, Claude mode', 'node tests/round/play.mjs --only=a,b'],
+  ['round play-throughs: every other company, 1 of 3', 'node tests/round/play.mjs --only=c --slice=1/3'],
+  ['round play-throughs: every other company, 2 of 3', 'node tests/round/play.mjs --only=c --slice=2/3'],
+  ['round play-throughs: every other company, 3 of 3', 'node tests/round/play.mjs --only=c --slice=3/3'],
+  ['round play-throughs: old saves, resuming and the rest', 'node tests/round/play.mjs --only=d,e,f'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
@@ -104,6 +108,7 @@ const steps = [
   ['Harbor Park: the tram there and back, every door, a round, the maps and the walk through the Docks', 'node tests/world/park.mjs --no-build'],
   ['World Map: one painted map, click or tap a place for its details, every way in, each side zone\'s own small map, desktop, Windows window and phone', 'node tests/world/worldmap.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
+  ['front steps: rails block, the way round, the door at the landing', 'node tests/world/entrance.mjs --no-build'],
   ['feet against every building: pushed along every wall and rail, up every flight to its door', 'node tests/world/boundaries.mjs --no-build'],
   ['doorways open on the drawn door, up the steps', 'node tests/world/doors.mjs --no-build'],
   ['walking every company, part 1 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=1/3'],
@@ -165,7 +170,8 @@ const t0 = Date.now();
 for (const st of chosen) {
   process.stdout.write(`\n=== [${st.n}/${numbered.length}] ${st.name}\n`);
   const t = Date.now();
-  try { execSync(st.cmd, { stdio: 'inherit', timeout }); }
+  // exec: a step that runs out of time is stopped itself, not only its shell, so it can't go on using the machine
+  try { execSync(/[&|;]/.test(st.cmd) ? st.cmd : 'exec ' + st.cmd, { stdio: 'inherit', timeout }); }
   catch (e) { failedSteps.push(st); console.error(`FAILED: [${st.n}] ${st.name}${e.signal ? ` (${e.signal}, step timeout?)` : ''}`); }
   console.log(`--- ${st.n} took ${((Date.now() - t) / 1000).toFixed(0)}s`);
 }

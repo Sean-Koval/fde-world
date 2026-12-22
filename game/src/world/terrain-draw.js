@@ -8,6 +8,7 @@
 import { T, terrainColliders, dropEdges, route, turns } from './terrain.js';
 import { makeCanvas, hash2 } from './util.js';
 import { currentSeason } from './seasons.js';
+import { standing } from './follow.js';
 
 export const EXTRA = 24;            // tiles drawn past the east and west edges
 const FACE = {
@@ -201,7 +202,7 @@ export function terrainWalk(z) {
   }
   // between legs: Zone.js clears the target on arrival (or when you take over with keys, or get stuck)
   if (z.walkRoute && !z.target) {
-    const leg = z.walkLeg, close = leg && Math.hypot(p.x - leg.x, p.y - leg.y) < 6;
+    const leg = z.walkLeg, at = standing(p), close = leg && Math.hypot(at.x - leg.x, at.y - leg.y) < 6;
     if (!close) { z.walkRoute = null; return; }
     const next = z.walkRoute.legs.length ? z.walkRoute.legs.shift() : z.walkRoute.goal;
     if (next === z.walkRoute.goal) z.walkRoute = null;
