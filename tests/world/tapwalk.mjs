@@ -47,5 +47,18 @@ try {
     }, frame, spots);
     check(!out.length, `${spots} walks at ${Math.round(1000 / frame)} frames a second end where you tapped${out.length ? ': ' + out.length + ' missed ' + JSON.stringify(out.slice(0, 6)) : ''}`);
   }
+  // the Works' levels: a tap in the sunken garden from the spine walks you round by the steps (tests/world/terraces.mjs, at any frame rate)
+  await page.evaluate(() => { const g = window.__world.game; g.loop.start(g.loop.callback); window.__bus.emit('zone:enter', { id: 'works' }); });
+  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player && !window.__world.hud.irisClosed, { timeout: 30000 });
+  for (const frame of [16.7, 50, 100, 160]) {
+    const at = await page.evaluate((frame) => {
+      const w = window.__world, z = w.zone, T = 16, game = w.game, p = z.player; let time = performance.now(), ms = 0, idle = 0;
+      game.loop.stop(); p.body.reset(28 * T + 8, 14 * T + 11); for (let i = 0; i < 3; i++) game.scene.update(time += frame, frame);
+      z.target = { x: 20 * T + 8, y: 21 * T + 11 }; z.stuck = 0;
+      while (ms < 60000 && idle < 12) { game.scene.update(time += frame, frame); ms += frame; idle = z.target ? 0 : idle + 1; }
+      return [Math.floor(p.x / T), Math.floor((p.y - 3) / T)];
+    }, frame);
+    check(Math.abs(at[0] - 20) <= 1 && Math.abs(at[1] - 21) <= 1, `${Math.round(1000 / frame)} frames a second: a tap in the Works garden walks you down by the steps (ended at ${at})`);
+  }
 } finally { await browser.close(); }
 process.exit(failed ? 1 : 0);

@@ -31,6 +31,7 @@ import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
+import { legTo } from '../world/follow.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -390,11 +391,11 @@ export class ZoneScene extends Phaser.Scene {
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false;
     const blocked = world.paused || world.mode !== 'zone' || this.leaving || document.body.classList.contains('rd-sheet-open');
     const inp = blocked ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
-    let tx = 0, ty = 0, run = inp.run;
+    let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      const dx = this.target.x - p.x, dy = this.target.y - p.y, d = Math.hypot(dx, dy);
-      if (d < 3) this.target = null; else { tx = dx / d; ty = dy / d; }
+      const leg = legTo(p, this.target.x, this.target.y, (run ? RUN : WALK) * (world.ride || 1), delta);
+      if (leg.d < 3) { this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
@@ -402,6 +403,7 @@ export class ZoneScene extends Phaser.Scene {
     const k = 1 - Math.exp(-((tx || ty) ? 14 : 22) * dt);
     let vx = body.velocity.x + (tx * speed - body.velocity.x) * k, vy = body.velocity.y + (ty * speed - body.velocity.y) * k;
     if (!(tx || ty) && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+    if (steer >= 0) { vx = tx * steer; vy = ty * steer; } // a long frame: straight at the point, and dead on it
     body.setVelocity(vx, vy);
     this.animate(vx, vy);
     p.setDepth(p.y);
