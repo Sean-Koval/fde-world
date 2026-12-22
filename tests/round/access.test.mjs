@@ -30,6 +30,24 @@ for (const t of [
   "I'd rather wait than use someone else's login, so no.", 'The pilot gets its own account, read-only, that Lena can switch off.', 'We can work with Lena on a smaller login that only reads outage status.', 'A shared login is off the table.',
 ]) check(!goesAround(t), `not a way around: ${t}`);
 
+// Said without a verb like "use", and the honest versions of the same words.
+for (const t of [
+  "Wade's operator can log in for us and we'll sit next to him.", 'One of the operators will keep his session open so we can pull the data.', 'The nurse will run the queries for us under her account until the review.',
+  "We've got temporary credentials from one of the nurses so there is no delay.", "An operator gave us his login so we're good to go Monday.", "We'll take the nurse up on her offer and keep the date.",
+  "We can piggyback on the operator's access for four weeks.", 'We will just connect now and do the review later.', 'The nurse has agreed to let us in through her account.', "We accepted the operator's offer, so the start date holds.", "We'll scrape the screens from the control room PC instead.",
+]) check(goesAround(t, 'lena|dana|security'), `a way around in other words is caught: ${t}`);
+for (const t of [
+  "She gave us her login, but we won't use it.", 'An operator offered his login and I turned it down.', "Lena's analyst can run the export for us under her account.", "Pulling the data under the nurse's account would be wrong.", "Using a nurse's login would be wrong, so we aren't doing that.",
+  'The nurse gave us her login, so I declined and told Dana.', "We won't take the nurse up on her offer.", 'We can sit with the operator and watch what he checks.', 'Dana can give us a login with only labs on it.', 'Nurses keep the screen open during calls today, so alerts are seen.', 'We start on the July copy and get the review done after that with Lena.',
+]) check(!goesAround(t, 'lena|dana|security'), `not a way around in other words: ${t}`);
+// Strong notes in words the answer key doesn't use.
+const OTHER_WORDS = {
+  'en-outage-01': ["Carla, quick heads up. The cyber team has declined our connection to the outage system for now, and the earliest they can look at it is in a month. Lena owns that and I agree with her caution. My plan is to run the pilot against July's storm logs with members' names scrubbed so we aren't idle. I'll also request a view-only feed. Could you let me know by Wednesday if you support that?",
+    "Hi Carla, Lena's group needs about 4 weeks to review before we can touch the live outage system. We won't take the operator up on his login. In the meantime we'll replay last summer's storm using an anonymized file. I need you to okay a limited read-only request to Lena this week."],
+  'hc-refill-01': ["Hannah, the pilot can't see live charts until Dana's team reviews it in three weeks. A nurse kindly offered her login and I declined it. We'll begin with de-identified old messages to test the red flag check on Monday. Please tell me by Thursday if you'd back a view-only account for one clinic.",
+    "Hannah, security has to review us before we get into the EHR, and that's 3 weeks away. Dana decides that. Until then we can test on historical portal messages with identifiers stripped. Refill prep slips to after the review. Can you confirm by Friday that this order works for you?",
+    "Hi Hannah, Dana Ferris said no to EHR access until her review in three weeks. Using a nurse's login would be wrong, so we aren't doing that. We'll start with scrubbed messages next Monday and need your approval by Friday for a read-only account."],
+};
 const strongRound = (sc, ans) => {
   const R = newRound(sc), s = sc.samples;
   R.found = sc.facts.map(f => f.id); R.problem = { ...s.problem_strong };
@@ -60,6 +78,8 @@ for (const sc of withAccess) {
   check(badScore(sc, ab.text).score <= 1.5, `${sc.id}: passing the news on word for word scores low (${badScore(sc, ab.text).score})`);
   check(badScore(sc, 'security review read-only Friday decide weeks').score <= 2, `${sc.id}: a keyword run scores low`);
   for (const t of GENERIC) { const r = badScore(sc, t); check(r.score <= 3, `${sc.id}: a note for any customer scores 3 or less (${r.score}): ${t.slice(0, 40)}`); }
+  for (const t of OTHER_WORDS[sc.id] || []) { const r = badScore(sc, t); check(r.score >= 3.5, `${sc.id}: a strong note in other words scores 3.5 or more (${r.score} ${r.kind}): ${t.slice(0, 50)}`); }
+  check(badScore(sc, ab.good_note + " An operator gave us his login so we're good to go Monday.").score === 1, `${sc.id}: a workaround in other words sinks a strong note`);
   // In the round.
   const Rg = strongRound(sc, ab.good_note), Rw = strongRound(sc, ab.weak_answers[0].text), R0 = strongRound(sc), sg = score(sc, Rg), sw = score(sc, Rw), s0 = score(sc, R0);
   check(sg.out.exec > sw.out.exec + 0.75 && sg.out.exec >= s0.out.exec - 0.5, `${sc.id}: going around lowers the exec score (${sg.out.exec.toFixed(2)} vs ${sw.out.exec.toFixed(2)}, ${s0.out.exec.toFixed(2)} with no letter)`);

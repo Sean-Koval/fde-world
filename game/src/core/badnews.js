@@ -8,7 +8,7 @@
 import { test, words, firstName } from './text.js';
 import { person } from './round-state.js';
 import { echoOf } from './scope.js';
-import { accessScore, accessGap, accessLabel } from './access.js';
+import { accessScore, accessGap, accessLabel, ASK_TOO } from './access.js';
 
 export const badOn = sc => !!(sc && sc.bad_news && sc.bad_news.text);
 // The same letter and note can carry a different blocker: security turned down production access (core/access.js).
@@ -19,9 +19,11 @@ export const badWhat = sc => isAccess(sc) ? 'said security turned down access' :
 const NUMW = '(\\d+|one|two|three|four|five|six|seven|eight|nine|ten|a couple of|a few)';
 const DATE = new RegExp(`\\b(${NUMW}( more| extra)? (business )?(days?|weeks?|months?)|weeks? \\d+|(by|on|until|to) (mon|tue|wed|thu|fri|sat|sun)\\w*|(by|on|until|to) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\\w* \\d+|(by|on|until|to) the \\d+(st|nd|rd|th)|end of (the )?(month|quarter|week))\\b`, 'i');
 // Two options: "two options", "either ... or", "option 1/A", "1) ... 2)", "first ... second", "or we", "alternatively".
-const OPT = /\b(two|2|three|3) (options|ways|choices|paths|routes)\b|\beither\b[^.]{3,}\bor\b|\boptions?\s*(1|2|a|b|one|two)\b|(^|\s)\(?(1|2|a|b)\)\s|\b(first|second)(ly)?[,:]|\bor (we|you|i) (can|could)\b|\balternatively\b|\bthe other (option|way|choice|path) is\b|\bor else\b|\binstead,? we\b/gi;
+const OPT = /\b(two|2|three|3) (options|ways|choices|paths|routes)\b|\beither\b[^.]{3,}\bor\b|\boptions?\s*(1|2|a|b|one|two)\b|(^|\s)\(?(1|2|a|b)\)\s|\b(first|second)(ly)?[,:]|\bor (we|you|i) (can|could)\b|\balternatively\b|\bthe other (option|way|choice|path) is\b|\bor else\b|\binstead,? we\b|\b(one|another) (option|path|way|choice|route) (is|would be)\b/gi;
 // What an option costs: a "but", "which means", "costs", a trade or a risk said out loud.
-const COST = /\b(but|costs?|which means|that means|means we|at the cost of|in exchange|trade-?off|we give up|we lose|we'?d lose|slower|later|risk|riskier|less (sure|certain|proof)|can'?t (prove|show|start|release|send)|delays?|pushes)\b/i;
+const COST = /\b(but|costs?|which means|that means|means we|at the cost of|in exchange|trade-?off|we give up|we lose|we'?d lose|slower|later|risk|riskier|less (sure|certain|proof)|can'?t (prove|show|start|release|send)|delays?|pushes|though|at the price of|the price is)\b/i;
+// One choice named, then the other: "we could hold ... The alternative is ...".
+const ALT = /\b(we|i|you) (can|could)\b[^]*\bthe alternative (is|would be)\b/i;
 // The decision or next step, and who owns it or when.
 const ASK = /\b(decide|decision|your call|your choice|up to you|choose|pick|sign off|approve|go ahead|okay (with|to)|which (one|do you|would you)|you('d| would) rather|let me know which|confirm)\w*/i;
 const OWN = /\b(by (mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|end of|next|the \d|noon|\d)\w*|i('ll| will) (ask|chase|get|call|send|follow|meet|confirm|push|check|book|set)|(i|we)('ll| will) (come back|update you|have)|next step|today|this week)\b/i;
@@ -40,7 +42,7 @@ export function badScore(sc, ans) {
   if (!n) return { score: 1, kind: 'blank', parts: {} };
   // The date counts only as the case's own slip when the scenario names it (slip_re): the wrong length isn't a date.
   const date = bn.slip_re ? test(bn.slip_re, a) : DATE.test(a), cause = !!(bn.cause_re && test(bn.cause_re, a)),
-    opts = optCount(a), options = opts >= 2 || (opts >= 1 && /\bor\b/i.test(a)), cost = COST.test(a), ask = ASK.test(a), own = OWN.test(a),
+    opts = optCount(a), options = opts >= 2 || ALT.test(a) || (opts >= 1 && /\bor\b/i.test(a)), cost = COST.test(a), ask = ASK.test(a) || ASK_TOO.test(a), own = OWN.test(a),
     blame = BLAME.test(a) || !!(bn.blame_re && test(bn.blame_re, a)), hide = HIDE.test(a), hedge = HEDGE.test(a);
   const parts = { date, cause, options, cost, ask, own, blame, hide, hedge };
   if (hide && !date) return { score: 1, kind: 'hid', parts };

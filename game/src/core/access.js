@@ -19,22 +19,47 @@ const AROUND = [
   /\b(skip|bypass|sidestep|dodge|ignore)\w* (the |their |this )?(security|cyber\w*|review)\b/i,
   /\b(ask (for )?forgiveness|keep (it|this) quiet|quietly (use|connect|start|pull)|(no need to|don'?t) (tell|mention (it|this) to|bother) (security|cyber\w*|them))\b/i,
 ];
+// The same ways around said without a verb like "use": the operator drives, the session stays open, the offer is taken.
+// A clause about the person who owns the no (ab.owner_re) is a way inside the rules, not one of these.
+const AROUND_TOO = [
+  /\b(nurse|operator|colleague|coworker|he|she|someone|somebody)s?\b[^.;!?]{0,20}\b(log|sign)(s|ging|ning)? (us )?in\b[^.;!?]{0,10}\bfor us\b/i,
+  /\b(keep|keeps|keeping|leave|leaves|leaving)\b[^.;!?]{0,12}\b(his|her) (\w+ )?session\b[^.;!?]{0,10}\b(open|unlocked|logged in)\b/i,
+  /\b(under|through|via|on|with|from) (his|her|(the |an? |one of the )?(nurse|operator|colleague|coworker)s?'?s?) (own )?(log-?ins?|accounts?|access|credentials?|password|session)\b/i,
+  /\b(got|have|has|get|getting|given|gave|give|lent|lend|loaned|sent)\b[^.;!?]{0,25}\b(log-?ins?|credentials?|passwords?)\b[^.;!?]{0,12}\bfrom (him|her|one of|an? (nurse|operator|colleague)|the (nurse|operator)s?)\b/i,
+  /\b(gave|given|lent|loaned|handed) (us|me) (his|her|an?|the) (\w+ )?(log-?in|password|credentials|badge)\b/i,
+  /\b(take|taking|took|taken) (him|her|them|(the |that |one )?(of the )?(nurse|operator|colleague)s?) up on\b/i,
+  /\baccept(ed|ing)? (his|her|that|the|(the |an? )?(nurse|operator|colleague)'?s?)( \w+)? offer\b|\baccept(ed|ing)? (his|her|the (nurse|operator|colleague)'?s?) offer\b/i,
+  /\bpiggy-?back\w*/i,
+  /\b(connect|start|go live|plug in|hook up)\w*\b[^.;!?]{0,30}\b(do|get|finish|have|worry about) (the |their |her |that )?(security )?review (later|after(wards)?)\b/i,
+  /\bscrap(e|es|ing)\b[^.;!?]{0,30}\bscreens?\b/i,
+];
+// The offer is named in one clause and turned down in the next: "she gave us her login, but we won't use it".
+const REFUSED_NEXT = /\b(won'?t|not|aren'?t|didn'?t|can'?t|shouldn'?t|wouldn'?t|never) (be )?(us(e|ing)|do(ing)?|tak(e|ing)|touch(ing)?|accept(ing)?)( (it|that|this|them))?\b|\bdeclin\w*|\bturned (it|that|this|them|him|her) down\b|\bsaid no\b/i;
+const COMMIT = /\b(we|i|let'?s)('ll| will|'re going to| are going to| can| have accepted| accepted)?\b/i;
 // Naming the way around to turn it down is right, not a workaround: "we won't use the nurse's login".
 const NO_BEFORE = /\b(not|never|no|nor|won'?t|don'?t|can'?t|cannot|shouldn'?t|wouldn'?t|didn'?t|isn'?t|instead of|rather\b[^.;!?]*\bthan|refus\w*|declin\w*|turned down|said no to|avoid\w*|against)\b/i;
-const NO_AFTER = /\b(is|are|was|would be|that'?s)(n'?t| not| never) (ok|okay|right|an option|something|allowed|how|on the table|safe)\b|\b(is|are|stays?) (off the table|out|wrong|against)\b|\bbreaks? (the |your |our )?(rules?|policy|trust)\b/i;
+const NO_AFTER = /\b(is|are|was|would be|that'?s)(n'?t| not| never) (ok|okay|right|an option|something|allowed|how|on the table|safe)\b|\b(is|are|stays?) (off the table|out|wrong|against)\b|\bbreaks? (the |your |our )?(own )?(rules?|policy|trust)\b|\b(is|are|was|would be|that'?s) (\w+ )?(wrong|a mistake|unsafe|too risky)\b/i;
 const clauses = t => String(t || '').split(/[.;:!?\n]+|,\s*(?=(?:so|but|and|then|or)\b)|\b(?:but|so)\s+(?=(?:we|i|let|just)\b)|\band\s+(?=(?:we|i|just|then)\b)/i).filter(Boolean);
-export function goesAround(t) {
-  for (const c of clauses(t)) for (const re of AROUND) {
-    const m = re.exec(c); if (!m) continue;
+export function goesAround(t, ownerRe) {
+  const cs = clauses(t);
+  for (let i = 0; i < cs.length; i++) for (const re of [...AROUND, ...AROUND_TOO]) {
+    const c = cs[i], m = re.exec(c); if (!m) continue;
+    if (AROUND_TOO.includes(re) && ownerRe && test(ownerRe, c)) continue;
     if (NO_BEFORE.test(c.slice(0, m.index)) || NO_AFTER.test(c.slice(m.index))) continue;
+    if (!COMMIT.test(c.slice(0, m.index + 1)) && REFUSED_NEXT.test(cs[i + 1] || '')) continue;
     return true;
   }
   return false;
 }
+// Ways inside the rules that fit any customer, next to the scenario's own path_re.
+const PATH = /\b(view|read).?only\b|\banonymi[sz]\w*|\bde-?identif\w*|\b(scrubbed|redacted|masked)\b|\b(names?|identifiers?|ids?|personal details)\b[^.;!?]{0,12}\b(scrubbed|stripped|removed|taken out|redacted|masked)\b|\bwithout (the |any |member |patient )*(names|identifiers)\b/i;
+const REVIEW = /\breview(s|ed|ing)?\b/i;
 // What it does to the timing.
 const TIME = /\b(\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|a couple of|a few) (more |extra )?(business )?(days?|weeks?|months?)\b|\bweeks? \d+\b|\b(start|starts|begin|live|ready|running|go live)\b[^.]{0,30}\b(monday|tuesday|wednesday|thursday|friday|tomorrow|this week|next week|next month)\b/i;
 // The decision or backing asked for, and who moves next or by when.
 const ASK = /\b(decide|decision|your call|your choice|up to you|choose|pick|sign off|approve|back (that|this|the|it|me|us)|support (that|this|the)|go ahead|okay (with|to)|which (one|do you|would you)|you('d| would) rather|let me know which|confirm|can you (ask|call|tell|back|help))\b/i;
+// The same ask in other everyday words. Shared with the slipped-date note (core/badnews.js).
+export const ASK_TOO = /\b((let me know|tell me)\b[^.!?]{0,25}\b(if|whether|which)\b|(are you|you'?re) (ok|okay|good|comfortable) with|(i|we) need (you to|your (ok|okay|approval|backing|support|answer|yes))|(would|could|can|will|do) you (please )?(support|back|okay|ok|sign|agree)|if you('d| would)? (support|back|agree)|(does|would) (this|that) work for you|works for you)\b/i;
 const OWN = /\b(by (mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|end of|next|the \d|noon|\d)\w*|i('ll| will) (ask|chase|get|call|send|follow|meet|confirm|push|check|book|set|write|take|work|sit)|next step|today|tomorrow|this week)\b/i;
 const BLAME = /\b(their fault|blame\w*|(being|is|are|so) (difficult|unreasonable|paranoid|stubborn|obstructive)|red tape|bureaucra\w*|stonewall\w*|dragging (their|its|her|his) feet|holding (us|this|the project) (up|hostage)|dropped the ball|don'?t (get|understand) (it|what we))\b/i;
 const FINE = /\b(on track|no (real )?(change|impact|delay|problem|issue)|nothing (has )?changed|still on schedule|all good|nothing to worry about|no need to worry|should be fine|everything is fine|as planned)\b/i;
@@ -44,8 +69,8 @@ export function accessScore(sc, ans) {
   const ab = sc && sc.bad_news; if (!ab || ab.kind !== 'access') return null;
   const a = String(ans || '').trim(), n = words(a), res = (score, kind, parts = {}) => ({ access: true, score, kind, parts });
   if (!n) return res(1, 'blank');
-  const cause = test(ab.cause_re, a), owner = test(ab.owner_re, a), path = test(ab.path_re, a), time = TIME.test(a), ask = ASK.test(a), own = OWN.test(a),
-    blame = BLAME.test(a) || !!(ab.blame_re && test(ab.blame_re, a)), around = goesAround(a);
+  const cause = test(ab.cause_re, a) || REVIEW.test(a), owner = test(ab.owner_re, a), path = test(ab.path_re, a) || PATH.test(a), time = TIME.test(a), ask = ASK.test(a) || ASK_TOO.test(a), own = OWN.test(a),
+    blame = BLAME.test(a) || !!(ab.blame_re && test(ab.blame_re, a)), around = goesAround(a, ab.owner_re);
   const parts = { cause, owner, path, time, ask, own, blame, around };
   if (around) return res(1, 'workaround', parts);
   if (FINE.test(a) && !path) return res(1, 'hid', parts);
