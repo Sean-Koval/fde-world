@@ -21,7 +21,7 @@ if (typeof window !== 'undefined') window.__works = { simulate, refDesign, brief
 const finePointer = () => { try { return matchMedia('(pointer: fine)').matches; } catch (e) { return true; } };
 const calm = () => !!(SET.reducedMotion || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
 const starRow = (n, max = 3) => `<span class="yd-stars" aria-label="${n} of ${max} stars">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
-const secs = ms => ms >= 60000 ? (ms >= 3600000 ? 'an hour' : 'minutes') : `${(ms / 1000).toFixed(1)} s`;
+const secs = ms => ms > 0 && ms < 50 ? 'under 0.1 s' : ms >= 60000 ? (ms >= 3600000 ? 'an hour' : 'minutes') : `${(ms / 1000).toFixed(1)} s`;
 const chip = (id, extra = '') => { const p = partById(id); return `<span class="wk-part wk-c-${p.color}${extra}"><b>${esc(p.short)}</b><span class="wk-pn">${esc(p.name)}</span></span>`; };
 
 export function openWorks(C, p = {}) {
@@ -37,9 +37,9 @@ export function openWorks(C, p = {}) {
 }
 function stopTimers(st) { if (st && st.timers) { st.timers.forEach(t => clearTimeout(t)); st.timers = []; } }
 const later = (st, ms, f) => { st.timers = st.timers || []; st.timers.push(setTimeout(f, ms)); };
-// Every change redraws the sheet; put keyboard focus back on what was just used.
-function redraw(C, sel) {
-  const old = $('#round .rd-sheet .pane'), top = old ? old.scrollTop : 0;
+// Every change redraws the sheet; put keyboard focus back on what was just used. A new brief starts at its top (fresh).
+function redraw(C, sel, fresh) {
+  const old = $('#round .rd-sheet .pane'), top = old && !fresh ? old.scrollTop : 0;
   openWorks(C);
   const p = $('#round .rd-sheet .pane'); if (p) p.scrollTop = top;
   const el = p && sel ? $(sel, p) : null;
@@ -63,7 +63,7 @@ function menuHTML() {
     <p class="mute sm">Both count toward System design on your skill map.</p>`;
 }
 function bindMenu(C, pane) {
-  $$('[data-brief]', pane).forEach(b => b.onclick = () => { if (!briefOpen(b.dataset.brief)) return; sfx('paper'); C.works = newDraft(b.dataset.brief); redraw(C, '[data-part]'); });
+  $$('[data-brief]', pane).forEach(b => b.onclick = () => { if (!briefOpen(b.dataset.brief)) return; sfx('paper'); C.works = newDraft(b.dataset.brief); redraw(C, '[data-part]', true); });
   const g = $('[data-game="breaks"]', pane); if (g) g.onclick = () => { sfx('door'); C.works = newBreaks(); redraw(C, '[data-pick]'); };
 }
 
@@ -239,7 +239,7 @@ function resultHTML(st) {
 function bindResult(C, pane) {
   const st = C.works, o = st.out;
   const ed = $('[data-edit]', pane); if (ed) ed.onclick = () => { st.out = null; st.curveNow = false; st.showRef = false; sfx('paper'); redraw(C, '#wkRun'); };
-  const nx = $('[data-next]', pane); if (nx) nx.onclick = () => { sfx('paper'); C.works = newDraft(nx.dataset.next); redraw(C, '[data-part]'); };
+  const nx = $('[data-next]', pane); if (nx) nx.onclick = () => { sfx('paper'); C.works = newDraft(nx.dataset.next); redraw(C, '[data-part]', true); };
   const rf = $('[data-ref]', pane); if (rf) rf.onclick = () => { st.showRef = true; sfx('paper'); redraw(C); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; openWorks(C); };
   const sk = $('[data-skip]', pane); if (sk) sk.onclick = () => { st.step = o.events.length; finishRun(C, st); };
