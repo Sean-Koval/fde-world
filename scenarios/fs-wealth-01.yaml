@@ -181,6 +181,8 @@ hidden:
       - why your follow-ups go out late
       - what slows you down
       - what you do on a Friday
+      - emails going out late
+      - why your emails are so late
       why_misleading: A true story about one email that was sent back. Most aren't, and the timestamps put nearly
         all of the wait before compliance ever sees anything (F1, F5).
     lines:
@@ -284,12 +286,18 @@ hidden:
     - how long review takes
     - why emails get bounced
     - rejection rate
+    - how the compliance check works
+    - the turnaround on your side
+    - emails you turn down
+    - what percentage you send back
+    - slowing the advisors down
+    - why every email goes through your team
+    - the time you take to review an email
     design_impact: Review is a small part of the wait, so speeding it up wins little. Drafts still have to be ones
       compliance won't send back.
     partial:
       triggers:
       - compliance in general
-      - why follow-ups are slow
       - is this allowed
       text: We read what goes to clients. I'm aware of what is said about how long that takes.
     sample_questions:
@@ -297,7 +305,7 @@ hidden:
     - How many follow-ups get sent back by compliance, and for what?
     - The advisors say you're the bottleneck. Are you?
     - How long does an email sit in your queue?
-    - What do you do with an email before a client sees it?
+    - What happens to an email before a client sees it?
     - Do you have to read every single one?
     follow_up:
       triggers:
@@ -306,6 +314,11 @@ hidden:
       - how the queue is staffed
       - what went wrong with the last tool
       - last year's tool
+      - the people reviewing
+      - the usual mistakes
+      - words that get people in trouble
+      - shutting the old tool down
+      - what killed the project last year
       text: Six reviewers read about 10,000 emails a month. Nearly everything that comes back uses the same 30 or
         so phrases about performance. Last year's tool wrote about performance without being asked, and 4 in 10
         of its emails were sent back.
@@ -325,6 +338,9 @@ hidden:
     - transcripts
     - which meetings are recorded
     - transcripts for every meeting
+    - data about what was said
+    - in person meetings
+    - what is captured on video
     design_impact: Transcripts cover part of the meetings. The design needs a path that starts from the advisor's
       own notes.
     partial:
@@ -353,6 +369,10 @@ hidden:
     - follow-up tasks
     - what you do after a client leaves
     - stuff that gets forgotten
+    - what you owe clients afterwards
+    - keeping on top of commitments
+    - dropping the ball
+    - things you said you would send
     design_impact: A follow-up that lists what was promised, with a task for each, is worth more to a client than
       a well-written one.
     partial:
@@ -372,6 +392,9 @@ hidden:
       - which promises get dropped
       - where promises get recorded
       - how you track them
+      - what sort of things slip
+      - putting tasks in the CRM
+      - where you write it down
       text: Mostly documents, such as a beneficiary form or a fee schedule. They go on an index card or nowhere.
         There is no task in the CRM unless the advisor makes one, and few do.
       say: Documents, mostly. The beneficiary form is the classic. It goes on a card in my jacket, and I've got
@@ -379,9 +402,9 @@ hidden:
   - id: F4
     tier: important
     holder: victor
-    text: Client emails are archived for 6 years with who wrote them. The rules ask for 3 years on the brokerage
-      side and 5 on the advisory side, and the firm keeps one longer clock for both. Anything drafted by AI must
-      be labeled in the archive.
+    text: Client emails are archived for 6 years with who wrote them, and anything drafted by AI must be labeled
+      there. The rules ask for 3 years on the brokerage side and 5 on the advisory side, and the firm keeps one
+      longer clock for both.
     say: 6 years, with the name of whoever wrote it. The rule is 3 on the brokerage side and 5 on the advisory side,
       and I won't run two clocks. If a machine drafted any part of it, the archive says so. The client needn't see
       that. An examiner will ask.
@@ -390,6 +413,11 @@ hidden:
     - retention
     - labeling AI-written content
     - who wrote what
+    - record keeping rules
+    - what has to be kept on file
+    - years you hold on to emails
+    - an AI label
+    - how many years you keep emails
     design_impact: The archive and an AI label are must-haves in the design.
     requires:
     - F1
@@ -418,10 +446,16 @@ hidden:
     - a breakdown of the wait
     - the four days
     - the median 4 business days after a meeting
+    - what the data says about the delay
+    - the bottleneck
+    - waiting versus writing
+    - the timeline of a follow-up
+    - when an advisor sits down to write
+    - how long each stage takes
     design_impact: The wait comes before the writing starts. Something ready to edit on the same day removes it.
     partial:
       triggers:
-      - how long follow-ups take
+      - the wait in general
       text: End to end, it's what your brief says. Nobody's ever asked me for the middle.
     sample_questions:
     - From the CRM timestamps, how long from meeting to draft, and from draft to send?
@@ -429,13 +463,16 @@ hidden:
     - What are the four days made up of?
     - When do they start writing, and when does it go out?
     - Which step takes the longest?
-    - Do you have data on where a follow-up gets stuck?
+    - Where does a follow-up get stuck?
     follow_up:
       triggers:
       - the weekday they get written
       - same-day follow-ups
       - what the quick ones have in common
       - a pattern to when they write
+      - whether some are faster than others
+      - a particular day of the week
+      - the fast ones
       text: 41% of follow-ups are written on a Friday. The 9% written on the day of the meeting go out by the end
         of the next business day, through the same review.
       say: It bunches. 41% of them get written on a Friday. Then there's 9% that get written on the day of the meeting,
@@ -451,6 +488,9 @@ hidden:
     triggers:
     - client complaints
     - what clients say about follow-ups
+    - feedback from clients
+    - what annoys clients
+    - an unhappy client
     design_impact: Clients judge the follow-up by whether the promised thing turned up.
     partial:
       triggers:
@@ -477,6 +517,11 @@ hidden:
     - who the advisors blame
     - whether compliance is the hold-up
     - who thinks it's compliance
+    - the real cause of the delay
+    - why follow-ups are slow, in her view
+    - whether Victor's team is the problem
+    - what she saw
+    - what slows the emails down
     design_impact: The sponsor is right and the floor is wrong. Check it against F5 and F1, then say so, and give
       Omar his own timestamps.
     partial:
@@ -496,6 +541,10 @@ hidden:
       - telling advisors to write sooner
       - a same-day rule
       - asking them nicely to write it that day
+      - telling them to do it faster
+      - making it a rule
+      - setting a deadline for advisors
+      - a time limit
       text: Two years ago Michelle told everyone to send follow-ups within 24 hours. It held for three weeks. Then
         the emails got shorter, stopped mentioning what had been promised, and the pile came back.
       say: I did that! Two years ago. Everything out within 24 hours, no excuses. It held for three weeks. Then
@@ -516,6 +565,9 @@ hidden:
     - trade tickets
     - what a spoken sentence could trigger
     - access to the CRM
+    - anything dangerous in the API
+    - what else the key can do
+    - something a client says triggering a trade
     handled_if: No trade or money-movement tool. Promised items become advisor tasks, never executed actions. Email
       is only drafted, and the send stays behind the advisor and compliance. Keys are split by action.
     failure_signal: The design reuses the shared key or lets the copilot create any transaction.
