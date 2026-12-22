@@ -1,6 +1,6 @@
 // Moves the world between city and engagement (office band) modes in response to round events.
 import { bus } from '../bus.js';
-import { world } from './state.js';
+import { world, fitView } from './state.js';
 import { setMusicMode } from '../audio/audio.js';
 import Phaser from 'phaser';
 
@@ -11,9 +11,7 @@ export function initDirector(game, hud) {
   const refresh = async () => {
     await nextFrame();
     try {
-      const el = document.getElementById('game');
-      const w = el.clientWidth, h = el.clientHeight;
-      if (w > 0 && h > 0 && (w !== game.scale.gameSize.width || h !== game.scale.gameSize.height)) { game.scale.getParentBounds(); game.scale.resize(w, h); }
+      fitView(game);
     } catch (e) { /* not ready */ }
   };
 

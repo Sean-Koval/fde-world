@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { A, queueArt, buildTextures, frame } from '../world/assets.js';
 import { world } from '../world/state.js';
+import { framePixels } from '../world/density.js';
 import { bus } from '../bus.js';
 
 export class BootScene extends Phaser.Scene {
@@ -16,10 +17,10 @@ export class BootScene extends Phaser.Scene {
     const icons = {};
     for (const n of ['icon_notes', 'icon_menu', 'icon_sound', 'icon_mute', 'icon_star', 'icon_lock', 'icon_check', 'icon_clock']) {
       const f = frame('ui', n); if (!f) continue;
-      const fr = this.textures.getFrame(f.key, f.frame); const src = fr.source.image;
-      const c = document.createElement('canvas'); c.width = fr.cutWidth; c.height = fr.cutHeight;
+      const p = framePixels(this.textures.getFrame(f.key, f.frame));
+      const c = document.createElement('canvas'); c.width = p.w; c.height = p.h;
       const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(src, fr.cutX, fr.cutY, fr.cutWidth, fr.cutHeight, 0, 0, fr.cutWidth, fr.cutHeight);
+      ctx.drawImage(p.img, p.x, p.y, p.w, p.h, 0, 0, p.w, p.h);
       icons[n] = c.toDataURL();
     }
     world.hud?.setIcons(icons);
