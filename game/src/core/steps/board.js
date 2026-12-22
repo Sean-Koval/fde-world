@@ -13,7 +13,7 @@
 //                 so cached), batch (nobody waits, half price)
 //   edge: { id, a, b, v, l, f }     a and b are node ids; v 'reads' | 'writes' only when b is a system (null until the
 //     player says); l the arrow's words ("if something is missing"); f true: the way out when a fails
-export const BW = 1080, BH = 620, NW = 164, NH = 66, TW = 362;
+export const BW = 1240, BH = 640, NW = 164, NH = 66, TW = 362;
 export const KINDS = { in: 'Comes in', step: 'Step', sys: 'Their system', out: 'Goes out' };
 export const WHOS = { rules: 'Rules or code', model: 'Model', person: 'Person' };
 export const MAX_NODES = 16, MAX_NEVER = 4;
@@ -71,7 +71,7 @@ export function removePiece(b, id) {
   b.nodes = b.nodes.filter(n => n.id !== id); b.edges = b.edges.filter(e => e.id !== id && e.a !== id && e.b !== id);
 }
 // The first open spot: right of the last piece, else the next free cell.
-const CX = 204, CY = 112, hit = (b, x, y, id) => b.nodes.some(n => n.id !== id && Math.abs(n.x - x) < NW + 8 && Math.abs(n.y - y) < NH + 8);
+const CX = 257, CY = 116, hit = (b, x, y, id) => b.nodes.some(n => n.id !== id && Math.abs(n.x - x) < NW + 8 && Math.abs(n.y - y) < NH + 8);
 export function freeSpot(b, after) {
   const A = after && nodeOf(b, after), t = [];
   if (A) t.push([A.x + CX, A.y], [A.x + CX, A.y + CY], [A.x + CX, A.y - CY], [A.x, A.y + CY], [A.x, A.y - CY]);
@@ -98,7 +98,8 @@ export function tidy(b, tall = false) {
   const cols = Object.keys(rows).map(Number).sort((p, r) => p - r), wrap = cols.length > PER, deep = Math.max(1, ...Object.values(rows).map(l => l.length));
   cols.forEach((r, c) => rows[r].forEach((n, k) => { const line = Math.floor(c / PER); n.x = 24 + (c % PER) * CX; n.y = 40 + (wrap ? line * Math.min(deep, 2) + k : k) * CY; }));
   let bottom = Math.max(40, ...main.map(n => n.y)) + CY + 10; if (bottom > BH - NH) bottom = BH - NH;
-  sys.forEach((n, k) => { n.x = 24 + (k % PER) * CX; n.y = bottom; });
+  const taken = new Set(); // each system sits under the first piece that uses it, or in the nearest gap beside that
+  sys.forEach(n => { const by = b.edges.find(e => e.b === n.id), c0 = by ? Math.round((nodeOf(b, by.a).x - 24) / CX) : 0, c = [0, 1, -1, 2, -2, 3, -3, 4, -4].map(d => c0 + d).find(c => c >= 0 && c < PER && !taken.has(c)) ?? 0; taken.add(c); n.x = 24 + c * CX; n.y = bottom; });
   return b;
 }
 

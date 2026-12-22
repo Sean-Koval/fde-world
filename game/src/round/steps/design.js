@@ -30,9 +30,8 @@ export function scrDesign(C) {
   w.watch = w.watch || []; const host = sc.cast[seededOrder(sc.cast.length, `${sc.id}:${R.started}:w`)[0]];
   if (!w.said) w.said = { who: host.id, t: OPEN[seededOrder(OPEN.length, `${sc.id}:${R.started}:o`)[0]], mood: 'neutral' };
   C.main.innerHTML = `<div class="wrap stp-wide">${S.calmReact(C, 'plan')}${news}${R.curve2 && c2 ? `<div class="memo"><div class="from">New requirement from ${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
-    <div class="card stp" id="card"><div class="stp-head"><div><div class="tag"${R.curve2 && R.redesignSecs === null ? ' style="color:var(--red)"' : ''}>${R.curve2 && R.redesignSecs === null ? `Re-design: ${esc(firstName(c2p.name))} added a requirement` : 'Design · about 10 minutes'}</div><h1>Draw how the first slice works</h1></div>
-      <div class="stp-meters" id="dMeters"></div></div>
-      <div id="dSay" class="stp-say" aria-live="polite"></div>
+    <div class="card stp" id="card"><div class="stp-head"><div class="tag"${R.curve2 && R.redesignSecs === null ? ' style="color:var(--red)"' : ''}>${R.curve2 && R.redesignSecs === null ? `Re-design: ${esc(firstName(c2p.name))} added a requirement` : 'Design · about 10 minutes'}</div><h1>Draw how the first slice works</h1></div>
+      <div class="stp-row"><div id="dSay" class="stp-say" aria-live="polite"></div><div class="stp-meters" id="dMeters"></div></div>
       <div id="bd"></div>
       <div class="stp-ledge"><div class="stp-never"><label class="l" for="nv0">Must never happen</label>${[0, 1, 2].map(k => `<input id="nv${k}" data-nv="${k}" class="stp-red" maxlength="200" value="${esc(w.board.never[k] || '')}" placeholder="${k ? '' : 'Write it on a red card'}" autocomplete="off" aria-label="Must never happen, card ${k + 1}">`).join('')}</div>
         <div class="stp-trade"><label class="l" for="f_trade">What you gave up, and for what</label><textarea id="f_trade" rows="3" maxlength="280">${esc(w.board.trade || '')}</textarea></div></div>
@@ -40,7 +39,7 @@ export function scrDesign(C) {
       ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
   const ok = () => boardReady(w), save = what => { w.done.design = true; delete w.board.src; syncDesign(R); C.save(); C.dockEnable(0, ok()); meters(C); if (what !== 'move') watch(C, what); S.maybeCurve2(C); };
   V = mountBoard($('#bd', C.main), { board: w.board, onChange: (b, what) => save(what), onFull: () => C.toast('The board is full. Sixteen pieces is plenty.'), onPick: id => claimPick(C, id),
-    maxH: () => { try { return Math.max(380, innerHeight - 300); } catch (e) { return 600; } } });
+    maxH: () => { try { return Math.max(400, innerHeight - 330); } catch (e) { return 600; } } });
   $$('[data-nv]', C.main).forEach(i => { i.oninput = () => { w.board.never[+i.dataset.nv] = i.value; for (let k = 0; k < 3; k++) w.board.never[k] = w.board.never[k] || ''; save('note'); }; });
   const tr = $('#f_trade', C.main); tr.oninput = () => { w.board.trade = tr.value; save('note'); };
   meters(C); speak(C); cases(C);
@@ -58,11 +57,12 @@ export function fillDesign(C, k) {
 /* ---- the numbers over the board ---- */
 function meters(C) {
   const el = $('#dMeters', C.main), w = workOf(C.R); if (!el) return; const c = costOf(w.board), sh = shapeName(w.board), n = runsLeft(C.R);
-  el.innerHTML = `<span class="m"><small>You have drawn</small><b>${sh ? esc(sh) : 'Nothing yet'}</b></span><span class="m"><small>A month</small><b>${c.total !== null ? usd(c.total) + (c.missing ? ' so far' : '') : 'No numbers yet'}</b></span><span class="m"><small>Dry runs left</small><b>${n}</b></span>`;
+  el.innerHTML = `<span class="m"><small>You have drawn</small><b>${sh ? esc(sh) : 'Nothing yet'}</b></span><span class="m"><small>A month</small><b>${c.total !== null ? usd(c.total) + (c.missing ? ' so far' : '') : 'No numbers yet'}</b></span><button type="button" class="btn" id="runTop"${n > 0 && boardReady(w) && !running ? '' : ' disabled'}>${running ? 'Running...' : n > 0 ? 'Run the cases' : 'No runs left'}<small>${n} dry run${n === 1 ? '' : 's'} left</small></button>`;
+  $('#runTop', el).onclick = () => runAll(C); const b = $('#runAll', C.main); if (b && !running) { b.disabled = !(n > 0 && boardReady(w)); b.textContent = n > 0 ? 'Run them through' : 'No dry runs left'; }
 }
 
 /* ---- the customer beside the board ---- */
-let watchT = 0;
+let watchT = 0, running = false;
 function speak(C) { const w = workOf(C.R), el = $('#dSay', C.main); if (!el || !w.said) return; el.innerHTML = line(C, w.said.who, w.said.t, w.said.mood || 'talk'); }
 function watch(C, what) {
   clearTimeout(watchT); if (what === 'undo' || what === 'note') return; const R = C.R;
@@ -74,21 +74,21 @@ function watch(C, what) {
 }
 
 /* ---- cases ---- */
-let running = false, claiming = null;
+let claiming = null;
 const KIND = { text: 'Words', image: 'A picture', fields: 'A form' };
 async function cases(C) {
   const el = $('#cases', C.main), R = C.R, w = workOf(R); if (!el) return; const v = await stepCall(C, 'cases'); if (C.R !== R || !el.isConnected) return; const list = (v && v.cases) || [], last = w.last || {}, n = runsLeft(R);
   el.innerHTML = `<div class="stp-ch"><div><h2>What could turn up</h2><p class="mute">Real things from ${esc(C.sc.company)} that you know about so far. Walk them through before you lock.</p></div>
       <button class="btn" id="runAll"${n > 0 && boardReady(w) && !running ? '' : ' disabled'}>${n > 0 ? 'Run them through' : 'No dry runs left'}</button></div>
     <div class="stp-tray" role="list">${list.map(c => { const r = last[c.id]; return `<div class="stp-case${r ? (r.ok ? ' ok' : ' no') : ''}" role="listitem" data-c="${c.id}" tabindex="0"><div class="k">${KIND[c.in] || ''}${r ? `<span>${r.ok ? 'Held' : 'Broke'}</span>` : ''}</div><b>${esc(c.name)}</b><p>${esc(c.item)}</p>${r ? `<p class="r">${esc(r.line)}</p>${!r.ok && ['does', 'says', 'branch'].includes(r.k) && !w.claims[c.id] ? `<button type="button" class="btn ghost sm" data-claim="${c.id}">My board covers this</button>` : ''}` : ''}</div>`; }).join('')}</div>`;
-  $('#runAll', el).onclick = () => runAll(C, list);
+  $('#runAll', el).onclick = () => runAll(C);
   $$('[data-claim]', el).forEach(b => { b.onclick = () => { claiming = b.dataset.claim; C.toast('Tap the piece that handles it.'); scrollTo($('#bd', C.main)); $('#bd', C.main).classList.add('claiming'); }; });
   $$('.stp-case', el).forEach(x => { const go = () => { const r = last[x.dataset.c]; if (r && V && !running) V.play({ path: [], ...r }, { fast: true }); }; x.onclick = e => { if (!e.target.closest('button')) go(); }; });
 }
-async function runAll(C, list) {
-  const R = C.R, w = workOf(R); if (running || runsLeft(R) <= 0) return; running = true; if (V) V.select(null); const btn = $('#runAll', C.main); if (btn) { btn.disabled = true; btn.textContent = 'Running...'; }
+async function runAll(C) {
+  const R = C.R, w = workOf(R); if (!boardReady(w)) return; if (running || runsLeft(R) <= 0) return; running = true; meters(C); if (V) V.select(null); const btn = $('#runAll', C.main); if (btn) { btn.disabled = true; btn.textContent = 'Running...'; }
   scrollTo($('#dSay', C.main) || $('#bd', C.main), 'start'); sfx('whoosh');
-  const reads = await readBoard(C, w, list), v = await stepCall(C, 'run', { reads }); if (C.R !== R || !v) { running = false; if (C.R === R) { C.toast('That run didn\'t come back. Try it again.'); cases(C); } return; }
+  const got = await stepCall(C, 'cases'), reads = await readBoard(C, w, (got && got.cases) || []), v = await stepCall(C, 'run', { reads }); if (C.R !== R || !v) { running = false; if (C.R === R) { C.toast('That run didn\'t come back. Try it again.'); cases(C); } return; }
   if (reads) w.reads = { ...(w.reads || {}), ...reads };
   w.runs.push({ cases: v.results.map(r => ({ id: r.id, ok: r.ok, at: r.at })) }); w.last = {}; w.done.design = true; C.save(); meters(C);
   let fast = false; const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'btn ghost sm stp-skip'; skip.textContent = 'Skip to the end'; skip.onclick = () => { fast = true; }; const say = $('#dSay', C.main);
@@ -98,7 +98,7 @@ async function runAll(C, list) {
     w.last[r.id] = r; const card = $(`.stp-case[data-c="${r.id}"]`, C.main); if (card) card.classList.add(r.ok ? 'ok' : 'no');
     if (say && say.isConnected && !fast) { say.innerHTML = `<div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${esc(c.name)}.</b> ${esc(r.line)}</div>`; say.appendChild(skip); if (!calmMotion()) for (let t = 0; t < (r.ok ? 11 : 22) && !fast; t++) await new Promise(q => setTimeout(q, 90)); }
   }
-  running = false; const held = v.results.filter(r => r.ok).length, who = C.sc.cast[w.runs.length % C.sc.cast.length].id; w.said = { who, t: after(held, v.results.length), mood: held === v.results.length ? 'happy' : 'worried' }; sfx(held === v.results.length ? 'success' : 'stamp'); C.save();
+  running = false; meters(C); const held = v.results.filter(r => r.ok).length, who = C.sc.cast[w.runs.length % C.sc.cast.length].id; w.said = { who, t: after(held, v.results.length), mood: held === v.results.length ? 'happy' : 'worried' }; sfx(held === v.results.length ? 'success' : 'stamp'); C.save();
   speak(C); await cases(C); const no = v.results.find(r => !r.ok); if (V) { if (no) V.play({ path: [], ...no }, { fast: true }); else V.clear(); } S.maybeCurve2(C);
 }
 // With a model on, let it say which piece does a job the word list missed. It can only point at a piece that is there.

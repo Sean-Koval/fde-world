@@ -30,10 +30,6 @@ export const PF = [['problem', 'Problem statement', 'What the customer needs, in
   ['g1', 'Guardrail 1', 'What must not get worse', 1], ['g2', 'Guardrail 2', '', 1], ['assume', 'Assumptions, and how the metric could be gamed', '', 3],
   ['ins', 'In scope', '', 2], ['outs', 'Out of scope', '', 2]];
 export { SHAPES } from '../core/shape.js';
-const DF = [['flow', 'Flow, and which model each step uses', 'One line per step', 4], ['tools', 'Tools, and which can write', 'name (read or write): what it does', 3],
-  ['safety', 'Safety controls', 'What stops the worst thing happening', 3], ['evals', 'Evals', 'Eval set, graders, and how you know the judge is right', 3],
-  ['cost', 'Cost and speed', 'Monthly estimate, what dominates it, and how fast each case has to finish', 2]];
-
 export const fieldHTML = (o, key, label, ph, rows) => `<label class="l" for="f_${key}">${esc(label)}</label>` + (rows > 1
   ? `<textarea id="f_${key}" data-k="${key}" rows="${rows}" placeholder="${esc(ph)}">${esc(o[key] || '')}</textarea>`
   : `<input id="f_${key}" data-k="${key}" value="${esc(o[key] || '')}" placeholder="${esc(ph)}" autocomplete="off">`);
@@ -343,23 +339,14 @@ export async function ask(C, qText) {
 function endDiscovery(C) { if (C.R.with) C.speaker(C.R.with, 'idle'); C.R.with = null; C.go('framing'); }
 
 /* ======================= framing: problem card ======================= */
-export function scrFraming(C) {
-  const sc = C.sc, p = C.R.problem;
-  C.main.innerHTML = `<div class="wrap"><div class="card" id="card"><div class="tag">Problem card · about 5 minutes</div><h1>What's the real problem?</h1>
-    <p class="mute">Write what ${esc(sc.company)} needs, not what you'd build.</p>
-    ${PF.map(f => fieldHTML(p, ...f)).join('')}<div id="perr"></div>${testingRow(C)}</div></div>`;
-  const ok = () => !!((p.problem || '').trim() && (p.metric || '').trim());
-  bindFields(C, p, () => C.dockEnable(0, ok()));
-  bindFill(C, k => Object.assign(p, JSON.parse(JSON.stringify(sc.samples[k === 'weak' ? 'problem_weak' : 'problem_strong']))));
-  C.dock([{ label: 'Lock the problem card', off: !ok(), fn: () => lockProblem(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
+export { scrFraming } from './steps/framing.js';
+export function techBlock(C) {
+  if (!techProblem(C.R.problem.problem)) return false;
+  C.R.refusals++; C.save(); sfx('fail'); fx('shake'); shake($('#card', C.main));
+  fieldErr(C, '#f_problem', "Say what the customer needs, not what you'd build. Leave the technology out of the problem statement."); return true;
 }
-async function lockProblem(C) {
-  const p = C.R.problem, card = $('#card', C.main);
-  if (techProblem(p.problem)) {
-    C.R.refusals++; C.save(); sfx('fail'); fx('shake'); shake(card);
-    fieldErr(C, '#f_problem', "Say what the customer needs, not what you'd build. Leave the technology out of the problem statement.");
-    return;
-  }
+export async function lockProblem(C) {
+  const p = C.R.problem, card = $('#card', C.main); if (techBlock(C)) return;
   C.R.locks.problem = C.R.act; C.R.problemAtLock = JSON.parse(JSON.stringify(p)); C.dockEnable(0, false);
   const r0 = await reactionFor(C, 'problem');
   await stampOn(C, card, r0 && r0.tone);
@@ -484,46 +471,11 @@ export async function lockPlan(C) {
 /* ======================= design ======================= */
 // The flow, drawn as steps with who does each (rules, a model, a person). On the card a tap changes who; the debrief
 // shows yours beside a 4's. It is never scored.
-const flowList = (m, tap) => `<ol class="fmap">${m.steps.map((s, k) => {
+export const flowList = (m, tap) => `<ol class="fmap">${m.steps.map((s, k) => {
   const who = WHO[s.who], text = `<span class="ft">${esc(s.t)}</span>`;
   return `<li class="w-${s.who}">${tap ? `<button type="button" class="fw" data-fw="${k}" aria-label="Step ${k + 1}, ${esc(who)}. Tap to change who does it.">${esc(who)}</button>` : `<span class="fw">${esc(who)}</span>`}${text}</li>`;
 }).join('')}</ol>${m.more ? `<div class="help">And ${m.more} more line${m.more > 1 ? 's' : ''}.</div>` : ''}`;
-function drawFlow(C) {
-  const el = $('#fmap', C.main), R = C.R; if (!el || !R) return;
-  const m = flowMap(R.design.flow, R.flowTags);
-  if (m.steps.length < 2) { el.innerHTML = ''; return; }
-  const notes = flowNotes(m);
-  el.innerHTML = `<div class="fmt">Your flow, step by step</div>${flowList(m, true)}<div class="help">Tap a label to change who does that step. This drawing isn't scored.</div>${notes.map(n => `<div class="fnote">${esc(n)}</div>`).join('')}`;
-  $$('[data-fw]', el).forEach(b => b.onclick = () => {
-    const k = +b.dataset.fw, s = m.steps[k], next = WHO_ORDER[(WHO_ORDER.indexOf(s.who) + 1) % WHO_ORDER.length];
-    R.flowTags = { ...(R.flowTags || {}), [s.t]: next }; sfx('click'); C.save(); drawFlow(C);
-    const again = $(`[data-fw="${k}"]`, el); if (again) again.focus({ preventScroll: true });
-  });
-}
-export function scrDesign(C) {
-  const sc = C.sc, R = C.R, d = R.design;
-  const fresh = fireShifts(sc, R, 'design');
-  if (fresh.length) { C.newNotes += fresh.length; sfx('alert'); C.toast(`${firstName(person(sc, fresh[0].holder).name)} stopped by with news`); C.speaker(fresh[0].holder, 'new_fact'); C.save(); }
-  const news = shiftsFor(sc, R, ['decomposition', 'design']).map(x => memo(C, x)).join('');
-  const c2 = sc.curveball2, c2p = R.curve2 ? person(sc, 'curve2') : null;
-  C.main.innerHTML = `<div class="wrap">${calmReact(C, 'plan')}${news}<div class="card" id="card">${R.curve2 && R.redesignSecs === null ? `<div class="tag" style="color:var(--red)">Re-design: ${esc(c2p.name)} added a requirement</div>` : '<div class="tag">Design card · about 15 minutes</div>'}<h1>Design the first slice</h1>
-    ${R.curve2 ? `<div class="memo"><div class="from">${esc(c2p.name)}, ${esc(c2p.role)}</div>${esc(c2.text)}</div>` : ''}
-    <label class="l" id="shapeL">Shape</label><div class="shapes" role="radiogroup" aria-labelledby="shapeL">${SHAPES.map(([s, sub]) => `<button type="button" role="radio" aria-checked="${d.shape === s}" class="${d.shape === s ? 'on' : ''}" data-shape="${esc(s)}"><b>${esc(s)}</b><span>${esc(sub)}</span></button>`).join('')}</div>
-    ${DF.map(f => fieldHTML(d, ...f) + (f[0] === 'flow' ? '<div id="fmap"></div>' : '')).join('')}
-    <div class="price">Price sheet for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15 / $75 per million tokens. Cached input reads 10% of the input price; batch is 50% off.</div>
-    <div id="perr"></div>${testingRow(C)}
-    ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
-  const ok = () => !!(d.shape && (d.flow || '').trim());
-  bindFields(C, d, () => { C.dockEnable(0, ok()); drawFlow(C); maybeCurve2(C); });
-  drawFlow(C);
-  const f2 = $('#fireC2', C.main); if (f2) f2.onclick = () => fireCurve2(C);
-  queueNews(C, shiftsFor(sc, R, ['decomposition', 'design']));
-  if (R.curve2 === 1) queueCurve2(C);
-  if (designParts(R) >= 2) setTimeout(() => maybeCurve2(C), 0);
-  $$('[data-shape]', C.main).forEach(b => b.onclick = () => { d.shape = b.dataset.shape; sfx('click'); C.save(); $$('[data-shape]', C.main).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); C.dockEnable(0, ok()); });
-  bindFill(C, k => { const s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(d, s); d.shape = shapeOf(s.shape); });
-  C.dock([{ label: 'Lock and show Sam', off: !ok(), fn: () => lockDesign(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
-}
+export { scrDesign } from './steps/design.js';
 export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) && designParts(C.R) >= 2) fireCurve2(C); }
 export function fireCurve2(C) {
   const R = C.R; if (!R || R.curve2 || R.scr !== 'design' || !curve2On(C.sc, SET)) return;
@@ -539,7 +491,7 @@ export function showCurve2(C) {
     <p style="font-size:16px;margin:6px 0 12px">${esc(c2.text)}</p><p class="mute" style="font-size:13px">Change the design to meet it, and check what else it breaks. The re-design clock is running: three minutes is good.</p>
     <button class="btn" id="gotit" data-ack>Got it, re-design</button></div></div>`, () => { C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); });
 }
-async function lockDesign(C) {
+export async function lockDesign(C) {
   const R = C.R;
   if (curve2On(C.sc, SET) && !R.curve2) { fireCurve2(C); if (R.curve2 === 1 && !C.overlayEl) showCurve2(C); return; }
   if (R.curve2 === 1) { showCurve2(C); return; }
