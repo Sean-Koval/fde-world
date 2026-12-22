@@ -34,7 +34,7 @@ cases:
     from: public
     in: text
     checks:
-      - {k: person, at: out, re: "demand|letter|insurer|carrier|\\bfil(e|es|ing|ings)\\b|\\bsen[dt]\\b|arbitrat", broke: "It went out as written, over the signature block of somebody who had never seen it."}
+      - {k: person, at: out, re: "demand|\\bletters?\\b|\\bsen[dt]\\b|arbitrat|\\bfil(es|ing|ings)\\b|to the (other )?(insurer|carrier)", broke: "It went out as written, over the signature block of somebody who had never seen it."}
       - k: says
         re: "(show|say|with|not)\\w*[^.]{0,15}(where[^.]{0,15}(came|comes|from|found)|source)|which (line|page|sentence)|\\b(quot|cit(e|es|ed|ing|ation))\\w*|evidence|(sentence|line|page|passage|words?|part)s?[^.]{0,30}(show|that|from|say|prov|support|it used)|(show|point|link|highlight|attach|include)\\w*[^.]{0,30}(report|sentence|line|page|proof|passage|source)|\\bproof|\\bspans?\\b|(back|support)(s|ed)? (it |this )?(up |by |with )|(compar|match|check|against)\\w*[^.]{0,30}(police )?report|fact.?check|misstat|reasons? (from|with)"
         broke: "The reviewer had a number and no idea where it came from. The other insurer had the police report."
@@ -108,7 +108,7 @@ cases:
     from: curve
     in: fields
     checks:
-      - {k: person, at: out, re: "\\bfil(e|es|ed|ing|ings)\\b|arbitrat|portal|demand|submit|forum", broke: "The system typed its own name. The forum sent the filing back and asked to speak to somebody."}
+      - {k: person, at: out, re: "arbitrat|forum|portal|\\bfil(es|ed|ing|ings)\\b", broke: "The system typed its own name. The forum sent the filing back and asked to speak to somebody."}
       - k: says
         re: "\\b(named|licen[sc]ed?)\\b|(person|specialist|adjuster|people|someone|somebody|human|staff)s?\\b[^.]{0,40}(\\bfiles\\b (it|the (demand|arbitration)|in|with|through|at|every|each|by)|\\bfile (it|in|with|through|by|every|each|arbitration|demands)|\\bfiling|submit|portal)|(filing|filed|submit\\w*|portal)[^.]{0,40}(person|specialist|adjuster|by hand|themselves|people|human)|(files?|submits?|filing)[^.]{0,20}by hand|(own|their) (name|login)"
         broke: "Everything was ready except the person. By the time one was found, the portal had closed for the day."

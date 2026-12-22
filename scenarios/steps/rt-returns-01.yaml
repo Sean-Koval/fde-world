@@ -68,7 +68,7 @@ cases:
     from: F3
     in: text
     checks:
-      - {k: person, at: out, re: "refund|money|credit|approv|decision|exception", broke: "It was approved in four seconds. By Friday word was out about packs."}
+      - {k: person, at: out, re: 'approv|exception|guarantee|decision|credit|(issue|pay|give|grant|release)\w* (the |a |out )*refund', broke: "It was approved in four seconds. By Friday word was out about packs."}
       - k: does
         re: "\\bcit(e|es|ed|ing)\\b|polic(y|ies)[^.]{0,30}(section|page|line|clause|cited|quoted|attached|reason|rule|says)|(section|page|clause)[^.]{0,20}polic|(quote|against|from|with|per|using|reads?|match|compare|look up|find)[^.]{0,30}(polic|guarantee (rule|term|polic))|(reason|why)[^.]{0,40}(polic|guarantee)|(based on|by|under|cites?|shows?|attach\\w*) (the |our )?(written )?(polic|rule)|(rule|polic)\\w*[^.]{0,20}(shown|next to|beside|in view)"
         broke: "The answer depended on which lead got the ticket. Hana's friend got the other one."

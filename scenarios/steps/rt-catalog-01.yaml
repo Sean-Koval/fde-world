@@ -104,7 +104,7 @@ cases:
     in: fields
     checks:
       - k: says
-        re: '\block(s|ed|ing)?\b|overwr(it|ot)|(human|person|people|specialist|manual|hand|team|ravi)\w*.{0,4}[^.]{0,30}(fix|edit|correct|change)\w*[^.]{0,40}(stay|keep|kept|win|protect|stick|first|safe|surviv|untouched|priority|not )|(keep|protect|skip|respect|preserve|never|don.?t|not)\w*[^.]{0,40}(human|manual|specialist|hand|our|team|person)[^.]{0,15}(fix|edit|correct|change|made)|(fix|edit|correction)(es|s|ed)?[^.]{0,40}(stay|kept|protect|stick|win|surviv|sticks)|(replace|undo|undone|wipe)\w*[^.]{0,30}(fix|edit|correct)|already (corrected|fixed)'
+        re: '\block(s|ed|ing)?\b|overwr(it|ot)|(human|person|people|specialist|manual|hand|team|ravi)\w*.{0,4}[^.]{0,30}(fix|edit|correct|change)\w*[^.]{0,40}(stay|keep|kept|win|protect|stick|first|safe|surviv|untouched|priority|not )|(keep|protect|skip|respect|preserve|never|don.?t|not)\w*[^.]{0,40}(human|manual|specialist|hand|our|team|person)[^.]{0,15}(fix|edit|correct|change|made)|(fix|edit|correction)(es|s|ed)?[^.]{0,40}(stay|kept|protect|stick|win|surviv|sticks)|(replace|undo|undone|wipe)\w*[^.]{0,30}(fix|edit|correct)|already (corrected|fixed)|(put|appl(y|ies)|bring)\w* (our |the )?fix|fixed (it|this|this one|that) (one )?before'
         broke: "The lamp was back outdoors by breakfast. Wednesday was the thirteenth time."
         good: ["Lock human fixes so the feed can't touch them", "Keep the specialist's edits when a feed resends", "Skip fields somebody already corrected"]
         bad: ["Save the fix", "Log the correction"]
@@ -133,7 +133,7 @@ cases:
     in: fields
     checks:
       - k: says
-        re: '(current|old|existing|live|present|last good) (listings?|versions?|ones|items?)[^.]{0,50}(stay|keep|kept|remain|until|live|up\b|untouched|on the site)|(keep|leave)[^.]{0,30}(current|old|existing|live|listings? (up|live))|(stag|hold|held|park|quarantin|batch|separate|queue|wait|spread|trickle|slow)\w*[^.]{0,50}(whole feed|new feed|feeds?\b|bulk|toys?\b|distributor|90,?000|big (file|load|feed)|over (the|a) (week|few))|(new feed|whole feed|bulk|big feeds?|toys?|distributor|90,?000)[^.]{0,50}(stag|hold|held|wait|batch|separate|park|queue|slow|own|first|week)|(by sales|best.?sell\w*|top.?sell\w*|biggest sellers?)|over (the|a|one) week'
+        re: '(current|old|existing|live|present|last good) (listings?|versions?|ones|items?)[^.]{0,50}(stay|keep|kept|remain|until|live|up\b|untouched|on the site)|(keep|leave)[^.]{0,30}(current|old|existing|live|listings? (up|live))|(stag|hold|held|park|quarantin|batch|separate|queue|wait|spread|trickle|slow)\w*[^.]{0,50}(whole feed|new feed|feeds?\b|bulk|toys?\b|distributor|90,?000|big (file|load|feed)|over (the|a) (week|few))|(new feed|whole feed|bulk|big feeds?|toys?|distributor|90,?000)[^.]{0,50}(stag|hold|held|wait|batch|separate|park|queue|slow|own|first|week)|(by sales|best.?sell\w*|top.?sell\w*|biggest sellers?)|over (the|a|one) week|small batches|go in slowly'
         broke: "By Monday noon 90,000 toys had no category, and the best sellers had left the site with the rest."
         good: ["Stage the new feed and keep current listings live", "Big feeds run as a batch, best sellers first", "Hold new toy items until their certificates are in"]
         bad: ["Load the new feed", "Publish the items by Monday"]

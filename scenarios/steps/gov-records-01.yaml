@@ -37,7 +37,7 @@ cases:
       - {k: reach, broke: "Darlene got a confirmation number. It's the last thing she got."}
       - {k: reader, broke: "The first step wanted a record type from a list. Culvert wasn't on the list."}
       - k: does
-        re: "\\b(sort|classif|triag|rout|scop|clarif|narrow|categor|work out|figure out|understand|decide|identify|interpret|turn)\\w*[^.]{0,45}(request|requester|records?|\\bask(ed|ing)?\\b|search|looking for)|(which|what|kind of|type of) (records?|requests?|department|documents?)|(request|record) (type|intake|triage)|(letter|write|reply)[^.]{0,30}(requester|resident|day (1|one)|first day)|day.?(1|one) letter"
+        re: '\b(sort|classif|triag|rout|scop|clarif|narrow|categor|work out|figure out|understand|decide|identify|interpret|turn)\w*[^.]{0,45}(request|requester|records?|\bask(ed|ing)?\b|search|looking for)|(which|what|kind of|type of) (records?|requests?|department|documents?)|(request|record) (type|intake|triage)|(letter|write|reply)[^.]{0,30}(requester|resident|day (1|one)|first day)|day.?(1|one) letter|request[^.]{0,30}\b(kind|names?|words)\b|guess\w* (the|what|which)'
         broke: "It was logged under \"C\". Ten business days later it was still an excellent example of the letter C."
         good: ["Work out which records they want", "Sort the request by type", "Day 1 letter to the requester"]
         bad: ["Process the request", "Read the input"]

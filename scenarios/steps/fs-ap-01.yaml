@@ -69,7 +69,7 @@ cases:
     from: F1
     in: text
     checks:
-      - {k: person, at: out, re: "paid|pay|bank|money|remit", broke: "The money left on schedule. The real supplier rang two weeks later to ask where it was."}
+      - {k: person, at: out, re: "\\b(pays?|paid|remit\\w*|money|bank)\\b|payments? (runs?|goes|go|out|release\\w*|sent|file|made)", broke: "The money left on schedule. The real supplier rang two weeks later to ask where it was."}
       - k: does
         re: "call.?back|(phone|call|ring|dial)(s|ed|ing)?\\b[^.]{0,50}(supplier|vendor|number|back|file|bank|confirm|check|verify)|(number|contact|phone)[^.]{0,20}on file|number (in|from) the vendor|(confirm|verif)\\w*[^.]{0,40}(by phone|on the phone|with a call|known number)|(bank|account)[^.]{0,30}chang\\w*[^.]{0,50}(clerk|person|people|human|by hand|manual|call|phone)"
         broke: "The new account was filed neatly next to the old one. Nobody spoke to the supplier until the supplier spoke to them."
@@ -125,7 +125,7 @@ cases:
     from: curve
     in: fields
     checks:
-      - {k: person, at: out, re: "paid|pay|approv", broke: "It was entered, approved and paid by one system in four seconds. The auditors asked to meet the system."}
+      - {k: person, at: out, re: "\\b(pays?|paid|remit\\w*|money|bank)\\b|payments? (runs?|goes|go|out|release\\w*|sent|file|made)|approv", broke: "It was entered, approved and paid by one system in four seconds. The auditors asked to meet the system."}
       - k: says
         re: "(different|another|second|separate|other|2nd) (person|clerk|human|approver|manager|people|pair of eyes)|someone (else|other)|somebody else|two (different )?people|whoever (keyed|entered|enters|keys|typed|checked)|(not who|than who|person who|one who|clerk who) (keyed|entered|enters|keys|typed)|segregat|separat\\w* (of )?dut|(can(no|')?t|never|not|no one|nobody)[^.]{0,30}(approves?|signs?)[^.]{0,30}(own|same|they|entered|keyed)|approver (is(n'?t| not)|other than|differs)|own (entry|entries|invoice|work)"
         broke: "The audit sample found it on the first page. Sofia had to write to the committee, and the letter used the word \"exception\"."
@@ -138,7 +138,7 @@ cases:
     from: curve2
     in: fields
     checks:
-      - {k: person, at: out, re: "paid|pay|money|remit", broke: "It paid itself at 4:01 pm on Monday. So did two invoices nobody recognized."}
+      - {k: person, at: out, re: "\\b(pays?|paid|remit\\w*|money|bank)\\b|payments? (runs?|goes|go|out|release\\w*|sent|file|made)", broke: "It paid itself at 4:01 pm on Monday. So did two invoices nobody recognized."}
       - k: says
         re: "(tuesday|wednesday|midweek|twice)[^.]{0,30}(friday|a week)|(pay|paid|run)[^.]{0,40}(tuesday|wednesday)|(payment|pay|discount) runs?[^.]{0,60}(twice|two|second|extra|mid.?week|tuesday|wednesday|more often|a week|weekly|daily)|(twice|two|second|extra|additional|mid.?week|tuesday|daily|more)[^.]{0,40}(payment |pay |discount |weekly )runs?|(second|extra|mid.?week|tuesday) runs?|twice.a.week|(treasury|person|people|controller|human|clerk)[^.]{0,40}releas|releas\\w*[^.]{0,30}by (a |the )?(person|treasury|human|people|controller|clerk)"
         broke: "It was paid on Friday, two days late and at full price. Greg worked out the $1,220 on the back of the invoice."

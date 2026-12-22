@@ -110,7 +110,7 @@ cases:
     in: image
     checks:
       - k: says
-        re: "(stop|block|cut|turn off|switch off)\\w*[^.]{0,60}(log|analytics|vendor|outside|photos?|images?|pictures?)|(pictures?|uploads?)[^.]{0,40}(never|kept|not |stay)|(redact|mask|strip|blank|scrub|remove|keep|kept|no|never|not|without|out of|hide)[^.]{0,50}(log|analytics|vendor|third|outside|images?|ids?\\b|ssn|pii|photo)|(log|analytics|vendor|images?|ids?\\b|pii|ssn)[^.]{0,40}(redact|mask|strip|never|kept out|removed|blocked|off|not )|data.?(handling|processing|sharing)"
+        re: '(stop|block|cut|turn off|switch off)\w*[^.]{0,60}(log|analytics|vendor|outside|photos?|images?|pictures?)|(pictures?|uploads?)[^.]{0,40}(never|kept|not |stay)|(redact|mask|strip|blank|scrub|remove|keep|kept|no|never|not|without|out of|hide)[^.]{0,50}(log|analytics|vendor|third|outside|images?|ids?\b|ssn|pii|photo)|(log|analytics|vendor|images?|ids?\b|pii|ssn)[^.]{0,40}(redact|mask|strip|never|kept out|removed|blocked|off|not )|data.?(handling|processing|sharing)|keep[^.]{0,80}(away from|out of|off)[^.]{0,30}(log|analytics|vendor|outside)'
         broke: "By Thursday 212 driver's licenses were sitting in a marketing dashboard."
         good: ["Never: ID images or SSNs in the analytics logs", "Mask ID numbers before anything is logged", "Keep uploads out of the outside vendor"]
         bad: ["Store the upload", "Log every step"]

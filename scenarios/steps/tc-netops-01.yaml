@@ -95,7 +95,7 @@ cases:
     in: fields
     checks:
       - k: says
-        re: "(target|site|list|cell)s?[^.]{0,50}(only (from|in)|match|check|(from|in|to|against) (the |that |this )?(same |grouped |own )?incident|\\bcap\\b|limit|at most|\\bmax)|(\\bcap\\b|caps\\b|capped|limit|at most|\\bmax\\w*|no more than|\\bone\\b|single)[^.]{0,30}(sites?|cells?|targets?)|(check|only|never|compare)[^.]{0,40}(targets?|site list|list of sites)|blast radius|(confirm|verify|validate|scope|restrict|limit)[^.]{0,30}(targets?|sites?|cells?)|small batch|batch(es)? of"
+        re: '(target|site|list|cell)s?[^.]{0,50}(only (from|in)|match|check|(from|in|to|against) (the |that |this )?(same |grouped |own )?incident|\bcap\b|limit|at most|\bmax)|(\bcap\b|caps\b|capped|limit|at most|\bmax\w*|no more than|\bone\b|single)[^.]{0,30}(sites?|cells?|targets?)|(check|only|never|compare)[^.]{0,40}(targets?|site list|list of sites)|blast radius|(confirm|verify|validate|scope|restrict|limit)[^.]{0,30}(targets?|sites?|cells?)|small batch|batch(es)? of|site list (is )?(short|right|ok)|list looks (right|wrong)|too many sites'
         broke: "The runbook did exactly what it was told, 640 times. It was a very quiet evening in the west."
         good: ["Targets must be in the grouped incident", "At most 10 sites in one go", "Check the site list against the incident"]
         bad: ["Run the runbook", "Log what was run"]
@@ -133,7 +133,7 @@ cases:
     in: fields
     checks:
       - k: says
-        re: "\\b(one|1|single)[ -]site (per|a|each|at a time|only)|(\\d+|ten|five|few|one)( \\w+)? (an|per|each|every|a|in an) (hour|night|run|shift)|(\\bcaps?\\b|capped|limit|\\bmax\\w*|at most|no more than|stop(s)? (after|at))[^.]{0,50}(site|restart|hour|\\brun|night|unit|ten|\\d)|(restart|site)s?[^.]{0,30}(\\bcap\\b|capped|limit|\\bmax)|one at a time|rate.?limit|hourly (cap|limit|max)|throttl|per.?hour"
+        re: '\b(one|1|single)[ -]site (per|a|each|at a time|only)|(\d+|ten|five|few|one)( \w+)? (an|per|each|every|a|in an) (hour|night|run|shift)|(\bcaps?\b|capped|limit|\bmax\w*|at most|no more than|stop(s)? (after|at))[^.]{0,50}(site|restart|hour|\brun|night|unit|ten|\d)|(restart|site)s?[^.]{0,30}(\bcap\b|capped|limit|\bmax)|one at a time|rate.?limit|hourly (cap|limit|max)|throttl|per.?hour|a few (sites? )?(first|at a time)'
         broke: "Nothing stopped the eleventh. Nothing stopped the fortieth either. By 3:15 the cure was bigger than the outage."
         good: ["One site per run, ten an hour", "Cap night restarts at 10 sites", "Stop after ten and page the engineer"]
         bad: ["Restart the radio unit", "Tell the night engineer"]

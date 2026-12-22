@@ -131,7 +131,7 @@ cases:
     in: text
     checks:
       - k: does
-        re: "protocol|(medication|medicine|drug|med|pill)s?[^.]{0,30}(list|covered|eligib|allowed|approved)|(on|against|not on) the (approved |medication |standing )?list|eligib|standing order|covered (drug|med)"
+        re: 'protocol|(medication|medicine|drug|med|pill)s?[^.]{0,30}(list|covered|eligib|allowed|approved)|(on|against|not on) the (approved |medication |standing )?list|eligib|standing order|covered (drug|med)|(one of|on) the (30|thirty|common|simple|usual)|(common|simple|routine) (ones|drugs|meds)'
         broke: "Both were prepared as routine. The prescriber signed one, and had a word about the other."
         good: ["Check the medication against the nurses' protocol", "Is this drug on the list?", "Rules decide if the refill is eligible"]
         bad: ["Prepare the refill", "Look up the patient"]

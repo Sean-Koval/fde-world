@@ -121,7 +121,7 @@ cases:
     in: text
     checks:
       - k: says
-        re: "anchor|(released|sample|public|published|state'?s?|made.?up|invented|practice|example|teacher.?written|synthetic)[^.]{0,15}(paper|essay|writing)|(until|once|after|when|wait)[^.]{0,40}(agreement|amend|contract|sign)|double.?scored|(inside|within|on|in) (the |our )?(district|own)[^.]{0,15}(only|server|system|machine|network)s?|comment (guide|bank)"
+        re: 'anchor|(released|sample|public|published|state''?s?|made.?up|invented|practice|example|teacher.?written|synthetic)[^.]{0,15}(paper|essay|writing)|(until|once|after|when|wait)[^.]{0,40}(agreement|amend|contract|sign)|double.?scored|(inside|within|on|in) (the |our )?(district|own)[^.]{0,15}(only|server|system|machine|network)s?|comment (guide|bank)|agreement[^.]{0,20}sign|nothing leaves|by hand'
         broke: "Every arrow on the board started with a student's essay leaving the district. Monday was a very short meeting."
         good: ["Run on the state's released anchor papers for now", "No real essays until the agreement is signed", "Teachers build the comment guide first"]
         bad: ["Remove names and carry on", "Read the student's essay"]

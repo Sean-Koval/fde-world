@@ -94,7 +94,7 @@ cases:
     in: fields
     checks:
       - k: says
-        re: "(consent|yes|permission|allow\\w*|approv\\w*|agree\\w*|named?|names|cover\\w*|clear\\w*|flag|guidelines?|permit\\w*)[^.]{0,50}(this (tool|vendor|service|provider|product|model|ai)|our (tool|vendor|provider)|(which|each|per|by|that|named?|specific|right|exact|the) (tool|vendor|provider|service)|vendor|for claude|to claude)|(vendor|tool|provider)s?[^.]{0,40}(consent|named|allowed|approved|listed|on the list|permission)"
+        re: '(consent|yes|permission|allow\w*|approv\w*|agree\w*|named?|names|cover\w*|clear\w*|flag|guidelines?|permit\w*)[^.]{0,50}(this (tool|vendor|service|provider|product|model|ai)|our (tool|vendor|provider)|(which|each|per|by|that|named?|specific|right|exact|the) (tool|vendor|provider|service)|vendor|for claude|to claude)|(vendor|tool|provider)s?[^.]{0,40}(consent|named|allowed|approved|listed|on the list|permission)|(this|the) exact (ai )?(product|tool|vendor)|for something else'
         broke: "A yes was a yes. Three weeks later the client asked, in writing, which part of \"only\" had been unclear."
         good: ["Consent covers this tool by name", "Check which vendor the client approved", "Client said yes to this vendor"]
         bad: ["Check client consent", "Read the client letter"]

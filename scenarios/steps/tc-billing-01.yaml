@@ -58,7 +58,7 @@ cases:
     in: fields
     checks:
       - k: does
-        re: "(notice|notif|warn|tell|email|text|remind|letter|heads.?up|alert|message)[^.]{0,60}(before|ahead|in advance|days out|early|expir|promo|price (goes|chang|end|ris|jump)|end date|roll)|(before|ahead|days out|days early|in advance|\\d+ days)[^.]{0,60}(notice|notif|warn|tell|email|\\btext|letter|message|offer)|pre.?expiry|(promo|price)s?[^.]{0,25}(about to|ending|expir|end date|end soon)|advance (notice|warning)|(notice|warning|message|email)[^.]{0,30}new price|proactive"
+        re: '(notice|notif|warn|tell|email|text|remind|letter|heads.?up|alert|message)[^.]{0,60}(before|ahead|in advance|days out|early|expir|promo|price (goes|chang|end|ris|jump)|end date|roll)|(before|ahead|days out|days early|in advance|\d+ days)[^.]{0,60}(notice|notif|warn|tell|email|\btext|letter|message|offer)|pre.?expiry|(promo|price)s?[^.]{0,25}(about to|ending|expir|end date|end soon)|advance (notice|warning)|(notice|warning|message|email)[^.]{0,30}new price|proactive|\d+ days (out|ahead|before)'
         broke: "Ruben found out from the bill, then found out about the hold music."
         good: ["Send a notice 30 days before the promo ends", "Warn customers before the price goes up", "Email anyone whose promo is about to expire"]
         bad: ["Send the customer a message", "Answer billing questions"]
