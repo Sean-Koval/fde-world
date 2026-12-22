@@ -6,6 +6,7 @@
 // (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
 // Also here: the street art that lies on the paving (rails, the squares' paving, the platforms' edges).
 import { makeCanvas } from './util.js';
+import { doorPhase } from './street-detail.js';
 import { world } from './state.js';
 import { sfx } from '../audio/audio.js';
 
@@ -68,12 +69,53 @@ function drawV(ctx, front, lit) {
   if (front) { pantograph(ctx, 10, 9); }
   outline(ctx, w, h);
 }
+// Draw the tram insets at half-unit resolution over the silhouette. The three
+// frames share an origin so doors can slide without moving the carriage.
+function carriage(ctx,axis,front,phase) {
+  const r=(...args)=>rect(ctx,...args);
+  if (axis==='h') {
+    for(const x of [4,10,20,25]) {
+      r(x,10.5,3,5,'#123748');r(x+.5,11,2,3.5,'#528898');r(x+.5,11,.5,3,'#b2dad5');
+    }
+    for(const x of [5,9,22,26]) {
+      r(x-1,21,2,2.5,'#111d2c');r(x-.5,21.5,1,1,'#a8a8a0');
+    }
+    r(1,18.5,30,.5,'#f3b847'); r(4,6.5,7,1,'#719097');r(20,6.5,7,1,'#719097');
+    r(13,10,6,11,'#142b3b');
+    for(const side of [-1,1]) {
+      const x=(side===-1?13:16)+side*phase;
+      r(x,10,2.5,10,'#18736e');r(x+.5,11,1.5,4,'#89bfc2');r(x+.5,16,1.5,.5,'#ecc171');
+    }
+    if(phase) {r(14,20,4,1,'#ffd35b');r(14,21,4,.5,'#ffeab6');}
+    if(front) {r(22,8,8,2,'#102732');r(23,8.5,1,1,'#edb544');r(25,8.5,4,.5,'#ffdb81');}
+  } else {
+    for(const x of [2,17]) {
+      r(x,15,1,6,'#1f6565');r(x,18-phase,1,phase*2,'#192834');
+      if(phase) r(x===2?1:18,16,1,4,'#ffd35b');
+    }
+    for(const yy of [7,21]) {
+      r(7,yy,6,5,'#64757d');r(7,yy,6,.5,'#fbf3d9');
+      for(let j=1;j<=4;j++)r(8,yy+j,4,.5,'#a8b7b3');
+    }
+    r(4,29,12,2,'#173441');r(5,29.5,2,1,'#f2b63d');r(8,29.5,6,.5,'#ffe799');
+    r(9.5,31,1,3,'#223448');
+  }
+}
 export function makeTramTextures(scene) {
   const TX = scene.textures;
   for (const [axis, draw, w, h] of [['h', drawH, 32, 26], ['v', drawV, 20, 40]]) for (const front of [true, false]) for (const lit of [false, true]) {
     const key = `tram_${axis}_${front ? 'front' : 'rear'}${lit ? '_lit' : ''}`;
     if (TX.exists(key)) continue;
-    const [c, ctx] = makeCanvas(w, h); draw(ctx, front, lit); TX.addCanvas(key, c);
+    const [base, b] = makeCanvas(w,h);
+    draw(b, front, lit);
+    if (lit) { TX.addCanvas(key,base); continue; }
+    const [c,ctx] = makeCanvas(w*6,h*2);
+    ctx.scale(2,2);
+    for(let i=0;i<3;i++) {
+      ctx.drawImage(base,0,0); carriage(ctx,axis,front,i); ctx.translate(w,0);
+    }
+    const tex=TX.addCanvas(key,c);
+    for(let i=0;i<3;i++) tex.add(i,0,i*w*2,0,w*2,h*2);
   }
 }
 
@@ -242,6 +284,8 @@ export class Tram {
       const at = this.at(CAR / 2 + i * (CAR + GAP)), g = at.seg;
       const key = `tram_${g.axis}_${c.front ? 'front' : 'rear'}`;
       if (c.s.texture.key !== key) { c.s.setTexture(key); c.lit.setTexture(key + '_lit'); }
+      const phase=doorPhase(this.stopped,this.dwell);
+      if(c.s.frame.name!==phase) c.s.setFrame(phase).setScale(.5);
       if (g.axis === 'h') { c.s.setOrigin(0.5, 1).setPosition(Math.round(at.x), Math.round(at.y + 6)).setFlip(g.dx < 0, false); }
       else { c.s.setOrigin(0.5, 0.6).setPosition(Math.round(at.x), Math.round(at.y)).setFlip(false, g.dy < 0); }
       c.lit.setOrigin(c.s.originX, c.s.originY).setPosition(c.s.x, c.s.y).setFlip(c.s.flipX, c.s.flipY).setAlpha(dark > 0.25 ? Math.min(0.9, dark * 1.15) : 0);

@@ -18,6 +18,7 @@ import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram, drawStreetArt } from '../world/tram.js';
 import { drawPaving } from '../world/paving.js';
+import { propFamily, streetTexture } from '../world/street-detail.js';
 import { treeFrameName } from '../world/trees.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
@@ -147,10 +148,10 @@ export class CityScene extends Phaser.Scene {
     if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
     this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
     // each district's own paving at its doors (world/paving.js), under the rails and the squares
-    if (this.city.paving) {
+    if (this.city.ground) {
       const pk = 'paving_' + this.place;
       if (!this.textures.exists(pk)) this.textures.addCanvas(pk, drawPaving(this.city));
-      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
+      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setScale(.5).setDepth(-9.6);
     }
   }
   addStatic(x, y, w, h) {
@@ -432,6 +433,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
+    this.streetProps = [];
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -443,6 +445,7 @@ export class CityScene extends Phaser.Scene {
         fountainFrames.push(obj);
       } else obj = this.add.image(p.x, p.y, f.key, f.frame);
       obj.setOrigin(ox, oy).setDepth(p.y);
+      if (propFamily(f.frame) && !f.placeholder) this.streetProps.push({obj, f});
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
@@ -469,6 +472,7 @@ export class CityScene extends Phaser.Scene {
     if (tf) {
       const [tx, ty] = originOf(tf.meta);
       tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
+      if (!tf.placeholder) this.streetProps.push({obj:tree,f:tf});
       const ttop = cy + 1 - ty * tf.meta.h;
       this.trees.push({ x: p.x, y: ttop + 10, pine: false });
       this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
@@ -638,6 +642,17 @@ export class CityScene extends Phaser.Scene {
     const season = currentSeason();
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
+    for (const item of this.streetProps || []) {
+      const {obj, f} = item;
+      if (item.season === season) continue;
+      const key = 'streets_' + f.frame + '_' + season;
+      if (!this.textures.exists(key)) {
+        const canvas = streetTexture(this.textures.get(f.key).getSourceImage(), f, season);
+        this.textures.addCanvas(key, canvas).add(f.frame, 0, 0, 0, canvas.width, canvas.height);
+      }
+      obj.setTexture(key, f.frame).setScale(.5);
+      item.season = season;
+    }
     for (const lot of this.lots) {
       if (!lot.art || lot.art.placeholder || lot.artSeason === season) continue;
       const { key, frame: name } = lot.art;
