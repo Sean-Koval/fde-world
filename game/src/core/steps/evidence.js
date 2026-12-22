@@ -30,7 +30,7 @@ export function readEvidence(sc, R, w) {
   const cards = evidenceCards(sc, R), e = w.evidence, done = cards.filter(c => e.bins[c.id]); if (!done.length) return null;
   const T = Object.fromEntries(cards.map(c => [c.id, truth(sc, R, c)])), avg = l => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
   // Each pile counts the same, so putting everything in one pile can't score well.
-  const by = {}; for (const c of done) { const t = T[c.id], best = ['solid', 'beside', 'unchecked'].reduce((a, b) => t[b] > t[a] ? b : a); (by[best] = by[best] || []).push(t[e.bins[c.id]]); }
+  const by = {}; for (const c of done) { const t = T[c.id], best = ['solid', 'beside', 'unchecked'].reduce((a, b) => t[b] > t[a] ? b : a), was = (e.first || {})[c.id]; (by[best] = by[best] || []).push(was ? 0.7 * t[was] + 0.3 * t[e.bins[c.id]] : t[e.bins[c.id]]); } // the first go counts most: a card moved after a hint earns a little back
   const best = Object.values(T).map(t => t.pin).sort((a, b) => b - a).slice(0, 3).reduce((a, b) => a + b, 0), got = e.pins.filter(p => T[p]).reduce((a, p) => a + T[p].pin, 0);
   return { sort: avg(Object.values(by).map(avg)) * done.length / cards.length, pins: best ? Math.min(1, got / best) : e.pins.length ? 0.5 : 0, n: cards.length, wrong: done.filter(c => T[c.id][e.bins[c.id]] < 0.5).map(c => c.id) };
 }

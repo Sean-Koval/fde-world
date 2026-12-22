@@ -5,7 +5,7 @@ import { person, shiftsFor, cardEdits, curveOn, planParts } from '../../core/rou
 import { firstName, words } from '../../core/text.js';
 import { workOf } from '../../core/steps/work.js';
 import { SIZES, ROOM, todaySeen, planLoad, span } from '../../core/steps/planread.js';
-import { bindSeg, seg, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
+import { line, stepCall, bindSeg, seg, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
 
 const COLS = [['Now', 'First two weeks'], ['Blocked', 'Waiting on somebody'], ['Later', 'After it works']], WHO = { staff: 'Their team', system: 'A system', outside: 'Someone outside', rules: 'Rules', model: 'A model' };
@@ -72,10 +72,12 @@ function load(C) {
 /* ---- the surprise: what does it stop? ---- */
 function stamps(C) {
   const el = $('#stamps', C.main), R = C.R, w = workOf(R); if (!el) return; if (!R.curve || R.curve === 1 || R.replanSecs !== null) { el.innerHTML = ''; return; } const was = (R.planBefore || R.plan).parts.map((t, k) => [String(t).trim(), k]).filter(x => x[0]);
-  if (w.plan.stamped) { el.innerHTML = ''; return; } w.plan.hit = w.plan.hit || [];
-  el.innerHTML = `<div class="pl-stop"><h2>What does this stop?</h2><p>Stamp every card that can't go ahead as written.</p><div>${was.map(([t, k]) => `<button type="button" class="pl-sc${w.plan.hit.includes(k) ? ' on' : ''}" data-hit="${k}" aria-pressed="${w.plan.hit.includes(k)}">${esc(t)}<i>STOPPED</i></button>`).join('')}</div><button type="button" class="btn" id="hitOk">${w.plan.hit.length ? 'Now fix the plan' : 'It stops none of them'}</button></div>`;
+  if (w.plan.stamped) { const id = person(C.sc, 'curve').id; el.innerHTML = w.plan.told ? line(C, id, w.plan.told, w.plan.toldOk ? 'happy' : 'worried') : ''; return; } w.plan.hit = w.plan.hit || [];
+  el.innerHTML = `<div class="pl-stop"><h2>What does this stop?</h2><p>Stamp every card that can't go ahead as written.</p><div>${was.map(([t, k]) => `<button type="button" class="pl-sc${w.plan.hit.includes(k) ? ' on' : ''}" data-hit="${k}" aria-pressed="${w.plan.hit.includes(k)}">${esc(t)}<i>STOPPED</i></button>`).join('')}</div><button type="button" class="btn" id="hitOk">${w.plan.hit.length ? 'Stop these' : 'It stops none of them'}</button></div>`;
   $$('[data-hit]', el).forEach(b => { b.onclick = () => { const k = +b.dataset.hit; w.plan.hit = w.plan.hit.includes(k) ? w.plan.hit.filter(x => x !== k) : [...w.plan.hit, k]; sfx('stamp', { pitch: 0.8 }); C.save(); stamps(C); const q = $(`[data-hit="${k}"]`, el); if (q) q.focus({ preventScroll: true }); }; });
-  $('#hitOk', el).onclick = () => { w.plan.stamped = true; sfx('paper'); C.save(); stamps(C); kanban(C); scrollTo($('#kan', C.main), 'nearest'); };
+  $('#hitOk', el).onclick = async () => { w.plan.stamped = true; sfx('paper'); const v = await stepCall(C, 'hit'); if (C.R !== R) return;
+    if (v) { w.plan.toldOk = !v.left && !v.extra; w.plan.told = v.left ? (w.plan.hit.length ? 'That\'s not all of it. Something else on this plan can\'t go ahead either.' : 'Read your cards again. Something on this plan can\'t go ahead as written.') : v.extra ? 'You stopped more than you had to. Some of that could still go ahead.' : v.real ? 'Those are the ones. So what do we do instead?' : 'Right, nothing here depends on it.'; sfx(w.plan.toldOk ? 'success' : 'alert'); }
+    C.save(); stamps(C); kanban(C); scrollTo($('#kan', C.main), 'nearest'); };
 }
 
 /* ---- an extra ask, just before the plan locks ---- */

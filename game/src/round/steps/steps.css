@@ -125,3 +125,12 @@ body.in-round.rd-wide:not(.look-calm):not(.rd-talk) .rd-dock .row, body.rd-wide 
 .rd .eng-leads button { min-height: 36px; padding: 6px 11px; font: 600 13px/1.25 var(--body); background: var(--doc); color: var(--doc-ink); border: 1px solid var(--doc-line-2); border-radius: 3px; cursor: pointer; }
 .rd .eng-leads button:hover { background: var(--doc-2); }
 @media (pointer: coarse) { .rd .eng-leads button { min-height: 44px; } }
+
+/* Cases nobody has seen yet, and the plain reason under a verdict. */
+.stp-case.down { min-height: 92px; } .stp-case.down i { display: block; height: 48px; background: repeating-linear-gradient(45deg, var(--doc-2) 0 7px, transparent 7px 14px); border: 1px dashed var(--doc-line-2); }
+.stp-case .y { margin: 6px 0 0; color: var(--doc-dim); font-size: 13px; } .stp-now small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; }
+.rd .br-ex { display: flex; gap: 10px; align-items: center; margin: 10px 0 0; } .rd .br-ex .por { width: 44px; height: 44px; margin: 0; flex: none; }
+#wallSay .stp-line { margin-bottom: 8px; }
+.rd .fr-use { display: inline-block; margin: 6px 6px 0 0; min-height: 30px; padding: 3px 9px; font: 650 13px var(--body); background: var(--doc); color: var(--doc-ink); border: 1px solid var(--doc-line-2); border-radius: 3px; cursor: pointer; } .rd .fr-use:hover { background: #ffe08a; } @media (pointer: coarse) { .rd .fr-use { min-height: 44px; padding: 3px 13px; } }
+.fr-uh { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--doc-dim); } .rd textarea.got { animation: frgot .5s; } @keyframes frgot { from { background: #ffe08a; } }
+@media (prefers-reduced-motion: reduce) { .rd textarea.got { animation: none; } }

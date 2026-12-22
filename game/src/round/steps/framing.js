@@ -5,7 +5,7 @@ import { words } from '../../core/text.js';
 import { workOf } from '../../core/steps/work.js';
 import { evidenceCards, BINS } from '../../core/steps/evidence.js';
 import { guardText } from '../../core/steps/gaming.js';
-import { stepCall, quickRead, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
+import { line, stepCall, quickRead, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
 
 const F = (p, k, label, ph = '', rows = 1, cls = '') => `<div class="fr-f ${cls}">${S.fieldHTML(p, k, label, ph, rows)}</div>`;
@@ -42,24 +42,36 @@ function wall(C, fresh) {
   const el = $('#wall', C.main), R = C.R, e = workOf(R).evidence, all = evidenceCards(C.sc, R), deck = all.filter(c => !e.bins[c.id]), top = deck[0]; if (!el) return;
   el.innerHTML = `<div class="fr-top"><h2>What you heard</h2><span>${deck.length ? `${deck.length} to sort` : 'All sorted'}</span></div>
     ${top ? `<div class="fr-deck" style="--n:${Math.min(3, deck.length - 1)}"><div class="fr-now${fresh && !calmMotion() ? ' deal' : ''}" id="deckTop" data-id="${top.id}" tabindex="0" role="group" aria-label="${esc(by(C, top))} said: ${esc(top.t)}. Press 1, 2 or 3 to sort it.">${cardHTML(C, top, true)}</div></div>`
-      : `<p class="fr-hint">Tap a card to pin it to your statement, up to three. Tap Move to change its pile.</p>`}
+      : `<div id="wallSay" aria-live="polite"></div><p class="fr-hint">Tap a card to pin it to your statement, up to three. Tap Move to change its pile.</p>`}
     <div class="fr-bins">${BINS.map(([k, t, sub], i) => { const l = all.filter(c => e.bins[c.id] === k); return `<div class="fr-bin b-${k}${l.length ? '' : ' none'}" data-bin="${k}"><button type="button" class="fr-put" data-put="${k}"${top ? '' : ' disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small>${top ? `<kbd>${i + 1}</kbd>` : ''}${l.length ? `<em>${l.length}</em>` : ''}</button>
       <div class="fr-l">${l.map(c => { const on = e.pins.includes(c.id); return `<div class="fr-c${on ? ' pinned' : ''}" data-c="${c.id}"><button type="button" class="fr-pin" data-pin="${c.id}" aria-pressed="${on}">${cardHTML(C, c)}</button><button type="button" class="fr-mv" data-mv="${c.id}">Move</button></div>`; }).join('')}</div></div>`; }).join('')}</div>`;
   const put = k => { if (!top) return; e.bins[top.id] = k; sfx('paper', { pitch: 1 + BINS.findIndex(b => b[0] === k) * 0.12 }); C.save(); wall(C, true); const n = $('#deckTop', el); if (n) n.focus({ preventScroll: true }); else sfx('success'); };
   $$('[data-put]', el).forEach(b => { b.onclick = () => put(b.dataset.put); });
   $$('[data-mv]', el).forEach(b => { b.onclick = () => { delete e.bins[b.dataset.mv]; e.pins = e.pins.filter(x => x !== b.dataset.mv); sfx('paper'); C.save(); wall(C, true); pins(C); const n = $('#deckTop', el); if (n) scrollTo(n, 'nearest'); }; });
   $$('[data-pin]', el).forEach(b => { b.onclick = () => { const id = b.dataset.pin; if (e.pins.includes(id)) e.pins = e.pins.filter(x => x !== id); else if (e.pins.length >= 3) { C.toast('Three pins. Take one out first.'); sfx('fail'); return; } else e.pins.push(id); sfx('pop'); C.save(); wall(C); pins(C); const q = $(`[data-pin="${id}"]`, el); if (q) q.focus({ preventScroll: true }); }; });
-  const t = $('#deckTop', el); if (!t) return;
+  const t = $('#deckTop', el); if (!t) { if (all.length) sorted(C); return; }
   t.onkeydown = q => { const k = { 1: 'solid', 2: 'unchecked', 3: 'beside' }[q.key]; if (k) { q.preventDefault(); q.stopPropagation(); put(k); } };
   // Drag or swipe the card onto a pile.
   t.onpointerdown = q => { if (q.button) return; const x0 = q.clientX, y0 = q.clientY; let on = false, over = null; try { t.setPointerCapture(q.pointerId); } catch (z) { /* ignore */ }
     t.onpointermove = m => { const dx = m.clientX - x0, dy = m.clientY - y0; if (!on && Math.hypot(dx, dy) < 6) return; on = true; t.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-6, Math.min(6, dx / 30))}deg)`; t.classList.add('drag'); t.style.pointerEvents = 'none'; const u = document.elementFromPoint(m.clientX, m.clientY), b = u && u.closest('.fr-bin'); $$('.fr-bin', el).forEach(z => z.classList.toggle('aim', z === b)); over = b; };
     t.onpointerup = t.onpointercancel = () => { t.onpointermove = null; t.style.pointerEvents = ''; t.classList.remove('drag'); if (over) put(over.dataset.bin); else { t.style.transform = ''; } }; };
 }
+// Everything is in a pile: Sam says how many they'd file elsewhere, never which.
+async function sorted(C) {
+  const R = C.R, e = workOf(R).evidence; if (!e.first) { e.first = { ...e.bins }; C.save(); }
+  const v = await stepCall(C, 'sorted'), el = $('#wallSay', C.main); if (!v || C.R !== R || !el) return;
+  el.innerHTML = line(C, 'teammate', !v.wrong ? 'That\'s how I\'d file them.' : v.wrong === 1 ? 'I\'d put one of these in another pile. Who counted it, and is it what they called you about?' : `I'd put ${v.wrong} of these in another pile. Ask of each one: who counted it, and is it what they called you about?`, v.wrong ? 'think' : 'happy');
+}
 function pins(C) {
   const el = $('#pins', C.main), e = workOf(C.R).evidence, all = evidenceCards(C.sc, C.R); if (!el) return; const l = e.pins.map(id => all.find(c => c.id === id)).filter(Boolean);
-  el.innerHTML = l.map(c => `<div class="fr-note"><i aria-hidden="true"></i><small>${esc(by(C, c))}</small>${esc(c.t.length > 110 ? c.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : c.t)}</div>`).join('') + Array.from({ length: 3 - l.length }, () => '<div class="fr-note none">Pin evidence here</div>').join('');
+  const shown = c => (c.t.length > 110 ? c.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : c.t);
+  el.innerHTML = l.map(c => `<div class="fr-note"><i aria-hidden="true"></i><small>${esc(by(C, c))}</small>${esc(shown(c))}<div>${numsIn(shown(c)).map(n => `<button type="button" class="fr-use" data-use="${esc(n)}" aria-label="Use ${esc(n)} as where it is today">${esc(n)}</button>`).join('')}</div></div>`).join('') + Array.from({ length: 3 - l.length }, () => '<div class="fr-note none">Pin evidence here</div>').join('');
+  if (l.some(c => numsIn(shown(c)).length)) el.insertAdjacentHTML('beforeend', '<p class="fr-uh">Tap a number to put it under Today.</p>');
+  $$('[data-use]', el).forEach(b => { b.onclick = () => { const f = $('#f_base', C.main); if (!f) return; f.value = b.dataset.use; f.dispatchEvent(new Event('input', { bubbles: true })); sfx('stamp', { pitch: 1.2 }); f.classList.remove('got'); void f.offsetWidth; f.classList.add('got'); }; });
 }
+
+const NUMS = /\$\d[\d,.]*\d ?(?:k|m|million|thousand)?\b|\b\d[\d,.]*(?: to \d[\d,.]*)? ?(?:%|percent\b|(?:business |working )?(?:days?|hours?|minutes?|weeks?|months?|seconds?)\b)/gi;
+const numsIn = t => [...new Set((String(t).match(NUMS) || []).map(x => x.trim()))].slice(0, 3);
 
 /* ---- the number, drawn ---- */
 const first = t => { const m = String(t || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
