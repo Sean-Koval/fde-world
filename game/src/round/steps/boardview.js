@@ -42,14 +42,30 @@ export function mountBoard(el, o) {
     const A = box(nodeOf(b, e.a)), B = box(nodeOf(b, e.b)), back = b.edges.some(q => q.a === e.b && q.b === e.a), twin = b.edges.some(q => q !== e && q.a === e.a && q.b === e.b), [x1, y1] = port(A, B), [x2, y2] = port(B, A), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, d = Math.hypot(x2 - x1, y2 - y1) || 1;
     // A line that would cross another piece bows round it.
     const cross = b.nodes.some(n => n.id !== e.a && n.id !== e.b && near(n, x1, y1, x2, y2)), bow = (cross ? Math.min(96, 40 + d * 0.16) : back ? 22 : 0) + (twin ? (e.f ? 34 : -16) : 0), nx = -(y2 - y1) / d, ny = (x2 - x1) / d, cx = mx + nx * bow, cy = my + ny * bow;
-    return { d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`, lx: mx + nx * bow / 2, ly: my + ny * bow / 2, len: d, flat: Math.abs(x2 - x1) > Math.abs(y2 - y1) * 1.5 };
+    return { d: `M${x1.toFixed(1)},${y1.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`, lx: mx + nx * bow / 2, ly: my + ny * bow / 2, at: t => [(1 - t) * (1 - t) * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * t * (1 - t) * cy + t * t * y2], len: d, flat: Math.abs(x2 - x1) > Math.abs(y2 - y1) * 1.5 };
   }
   const near = (n, x1, y1, x2, y2) => { for (let k = 1; k < 12; k++) { const x = x1 + (x2 - x1) * k / 12, y = y1 + (y2 - y1) * k / 12; if (x > n[X] - 4 && x < n[X] + NW + 4 && y > n[Y] - 4 && y < n[Y] + NH + 4) return true; } return false; };
+  // Slide each arrow's words along it to the first spot clear of the pieces and of other words. On a phone, words with
+  // no clear spot become a number on the arrow, and the key under the board says them.
+  function settle() {
+    const all = $$('.bd-l', surf), size = all.map(l => [l.offsetWidth, l.offsetHeight]), put = [], keys = [], tallOf = {};
+    $$('.bd-n', nodesEl).forEach(x => { tallOf[x.dataset.id] = x.offsetHeight; });
+    const over = (x, y, w, h) => { let s = 0; for (const [X0, Y0, X1, Y1] of [...b.nodes.map(n => [n[X], n[Y], n[X] + NW, n[Y] + (tallOf[n.id] || NH)]), ...put]) s += Math.max(0, Math.min(x + w / 2, X1) - Math.max(x - w / 2, X0)) * Math.max(0, Math.min(y + h / 2, Y1) - Math.max(y - h / 2, Y0)); return s; };
+    const spot = (g, w, h) => { let best = null; for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) { let [x, y] = g.at(t); x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x)); y = Math.max(h / 2 + 2, y); const s = over(x, y, w, h); if (!best || s < best.s - 1) best = { x, y, s }; if (s < 1) break; } return best; };
+    all.forEach((l, i) => {
+      const e = b.edges.find(q => q.id === l.dataset.e); let [w, h] = size[i]; if (!e || !w) return; const g = geom(e); let p = spot(g, w, h);
+      if (tall && !l.classList.contains('dot') && p.s > w * h * 0.12) { keys.push(l); l.setAttribute('aria-label', l.textContent); l.textContent = ''; l.classList.add('num'); w = h = 22; p = spot(g, w, h); }
+      l.style.left = p.x + 'px'; l.style.top = p.y + 'px'; put.push([p.x - w / 2, p.y - h / 2, p.x + w / 2, p.y + h / 2]);
+    });
+    keys.sort((p, q) => parseFloat(p.style.top) - parseFloat(q.style.top)).forEach((l, i) => { l.textContent = i + 1; });
+    if (tall) { let k = $('.bd-key', el); if (!k) { k = document.createElement('ol'); k.className = 'bd-key'; scr.after(k); } k.hidden = !keys.length; k.innerHTML = keys.map(l => `<li>${esc(l.getAttribute('aria-label'))}</li>`).join(''); }
+  }
   function drawLines() {
     lines.innerHTML = b.edges.map(e => { const g = geom(e), sys = nodeOf(b, e.b).k === 'sys', m = e.f ? 'f' : sys ? 'r' : 'a', cls = `bd-e${e.f ? ' fail' : ''}${sys ? ' sys' : ''}${sys && !e.v ? ' ask' : ''}${sel === e.id ? ' sel' : ''}`;
       return `<g class="${cls}" data-e="${e.id}"><path class="hit" d="${g.d}"/><path class="ln" d="${g.d}" ${sys && e.v === 'reads' ? `marker-start="url(#bdm-${m})"` : `marker-end="url(#bdm-${m})"`}/></g>`; }).join('');
     $$('.bd-l', surf).forEach(x => x.remove());
     for (const e of b.edges) { const sys = nodeOf(b, e.b).k === 'sys', t = [sys ? e.v || (ro ? '' : 'reads or changes?') : '', e.l, e.f && !e.l ? 'if it breaks' : ''].filter(Boolean).join(': '); if (!t && ro) continue; const g = geom(e), l = document.createElement(ro ? 'span' : 'button'); if (!ro) l.type = 'button'; l.className = `bd-l${t ? '' : ' dot'}${e.f ? ' fail' : ''}${sys && !e.v ? ' ask' : ''}${sel === e.id ? ' sel' : ''}`; l.dataset.e = e.id; l.textContent = t || ''; if (!t) l.setAttribute('aria-label', 'Arrow. Press to add words'); l.style.left = g.lx + 'px'; l.style.top = g.ly + 'px'; if (g.flat) l.style.maxWidth = Math.max(64, g.len - 14) + 'px'; surf.insertBefore(l, tok); if (!ro) l.onclick = () => pick(e.id); }
+    settle();
     if (!ro) $$('[data-e]', lines).forEach(g => { g.onclick = () => pick(g.dataset.e); });
   }
 
