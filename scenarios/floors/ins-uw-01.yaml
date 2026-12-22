@@ -1,11 +1,8 @@
-# room: reception; the underwriting floor (22 desks, Walt's by the window, a mail screen on the wall); Raj's half-glass
-# room: office; Diane's office with one chart on the wall; broker relations (four desks, a cork board); the IT room with a
-# room: server cage; a project room with a whiteboard
 looks:
   - id: mailbox
-    at: mail_screen
+    at: inbox
     kind: screen
-    title: The shared inbox, live
+    title: The mail, live on the wall
     source: Screen over the underwriting floor
     says: clue
     about: F1
@@ -13,85 +10,88 @@ looks:
       cols: [Arrived, From, Subject, Opened by]
       rows:
         - ["9 days ago", Harrow Lane, "Dental office, two sites", Devi]
-        - ["9 days ago", Harrow Lane, "FW: Dental office, two sites", "! nobody yet"]
-        - ["8 days ago", Pell & Ostrow, "Taqueria, new venture", "! nobody yet"]
-        - ["6 days ago", Harrow Lane, "Any news on this one?", "! nobody yet"]
-        - ["2 days ago", Alder Lane, "Machine shop, good record, moving carriers", "! nobody yet"]
-        - ["Today", Pell & Ostrow, "Roofing, 6 crews", "! nobody yet"]
+        - ["9 days ago", Harrow Lane, "FW: Dental office, two sites", "!nobody yet"]
+        - ["8 days ago", Pell & Ostrow, "Taqueria, new venture", "!nobody yet"]
+        - ["6 days ago", Harrow Lane, "Any news on this one?", "!nobody yet"]
+        - ["2 days ago", Alder Lane, "Machine shop, good record, moving carriers", "!nobody yet"]
+        - ["Today", Pell & Ostrow, "Roofing, 6 crews", "!nobody yet"]
       foot: "Sort: oldest first. The other sort buttons are grayed out."
     remark: The machine shop is fifth in line behind a taqueria.
     note: The shared inbox is worked from the oldest email down, and most of what's on the screen hasn't been opened.
+  - id: trades_board
+    at: board
+    kind: board
+    title: The old price board, WHO WE COVER
+    source: Painted board on the underwriting floor
+    says: clue
+    about: F2
+    data:
+      lines: ["Bakers, florists, bookshops  yes", "Garages  yes", "Roofers  painted over", "Restaurants, first year  painted over", "Food trucks  painted over, twice", "Painted over, and sent in anyway this week  |||| |||| |||| ||||"]
+    remark: Nobody has told the people sending them in.
+    note: The board shows kinds of business Northfield has stopped covering, and a tally of the ones brokers still sent in that week.
   - id: bound_chart
-    at: diane_chart
+    at: chart
     kind: chart
-    title: New accounts, by how fast they said yes
-    source: Chart on Diane's wall
+    title: A chart in a picture frame
+    source: Wall of Diane's office
     says: fact
     about: F6
-    data: { type: bars, labels: ["Under 1 week", "1 to 2 weeks", "2 to 4 weeks", "Over 4 weeks"], values: [71, 60, 55, 52], mark: [0], unit: "%", foot: "Loss ratio, last year's new accounts. Target 58%, in Diane's handwriting." }
+    data: { type: bars, labels: ["Under 1 week", "1 to 2 weeks", "2 to 4 weeks", "Over 4 weeks"], values: [71, 60, 55, 52], mark: [0], unit: "%", foot: "Loss ratio on last year's new accounts, by how fast they said yes. Target 58%, in Diane's handwriting." }
     remark: She hasn't hung it where the floor can see it.
     note: Last year's new accounts that bound within a week ran a 71% loss ratio against a 58% target.
-  - id: broker_board
-    at: cork_board
+  - id: ledger
+    at: notice
     kind: board
-    title: Broker relations cork board
-    source: Cork board by Chris's desk
+    title: Ledger on the merchant's desk
+    source: Old merchant's desk in the brokers' hall
     says: fact
     about: F4
     data:
-      lines: ["Our 40, share of what we bind  60%", "What they're promised elsewhere  48 hours", "Golf day, weather  awful", "Apologies this week  |||| |||| ||||", "Thank-you cards this week  |"]
+      lines: ["Our 40, share of what we bind  60%", "What they expect, yes or no  48 hours", "Golf day, weather  awful", "Apologies this week  |||| |||| ||||", "Thank-you cards this week  |"]
+    remark: Under the ledger there's a brass pan with actual grain in it.
     note: The top 40 brokers bring in 60% of bound premium, and they expect a quote or decline within 48 hours.
   - id: key_letter
-    at: server_cage_door
+    at: log
     kind: notice
-    title: Letter taped to the server cage
-    source: Letter from the rating engine vendor, in the IT room
+    title: Letter taped to the safe
+    source: Safe in the strongroom
     says: clue
     about: T1
     data:
       head: "Re: your request for a second, smaller key"
-      text: "Thank you for your letter. The product issues one key to each customer. We have noted your interest in others. Quote emails to brokers are a standard feature and cannot be turned off. (Underneath, in pen: asked twice. O.P.)"
+      text: "Thank you for your letter. The rating engine is supplied with one key to each customer. We have noted your interest in others. Quote emails to brokers are a standard feature and cannot be turned off. (Underneath, in pen: asked twice. O.P.)"
+    remark: The safe has three keys, on a hook, labeled.
     note: Olga asked the rating engine vendor for a second, more limited key and was told each customer gets one, and that the engine's quote emails to brokers can't be turned off.
-  - id: regrets
-    at: decline_tray
-    kind: pile
-    title: Tray marked "say no to these"
-    source: Paper tray on the underwriting floor
-    says: clue
-    about: F2
-    data:
-      cards:
-        - { head: "Taqueria, new venture", lines: ["Good application, all pages there", "Sticky note: we don't do these now, do we?"], stamp: NOT SENT }
-        - { head: "Roofing contractor, 6 crews", lines: ["Third time this broker has sent him in"], stamp: NOT SENT }
-        - { head: "Bakery with a wine bar at the back", lines: ["Sticky note: bakery yes, bar no. Ask Walt?"], stamp: NOT SENT }
-    remark: Two of these are easy. The third would take me a while.
-    note: A tray of submissions waiting for a decline includes types of business Northfield stopped writing, sent in good faith.
   - id: walts_wins
-    at: walt_window
+    at: report
     kind: board
     title: Walt's quick wins
-    source: Small whiteboard by Walt Brandt's desk
+    source: Sheet taped above the printer, underwriting floor
     says: counter
     about: M1
     against: { who: diane, id: M1 }
     data:
       lines: ["Print shop, bound in 2 days  lovely", "Car wash, bound same day  fire, in March", "Florist, bound in 3 days  gone at renewal", "Warehouse, bound same day  roof, twice", "Tailor, bound in 4 days  lovely"]
     remark: The second column is in somebody else's handwriting.
-    note: Three of the five fast-binding accounts on Walt's own board had losses or left at renewal.
-  - id: portal_printout
-    at: chris_desk
-    kind: notice
-    title: Printout of a competitor's quote page
-    source: Printout on Chris's desk
+    note: Three of the five fast-binding accounts on Walt's own list had losses or left at renewal.
+  - id: rival_binder
+    at: binder
+    kind: binder
+    title: THE OTHERS, in marker pen
+    source: Thin binder in the risk library
     says: counter
     about: F4
     against: { who: chris, id: R1 }
-    data: { head: "Your quote is ready!", text: "Small print, circled by nobody: this is an estimate and not an offer of insurance. An underwriter will review your application and contact you in 3 to 5 business days." }
+    data:
+      pages:
+        - { title: "Page printed off a rival's website", text: "\"Your price is ready!\" Under it, in a much smaller size: this is an estimate and not an offer of insurance." }
+        - { title: "The page after that", text: "An underwriter will review your application and contact you in 3 to 5 business days. Nobody has circled this." }
+        - { title: "Loose sheet", text: "A takeaway menu. Filed under R, for rival or for ramen." }
     note: The competitor's instant quote is an estimate, and an underwriter still takes 3 to 5 business days to confirm it.
   - id: morning_with_devi
-    at: devi
+    at: staff2
     kind: shadow
-    title: Sit with an underwriter for an hour
+    title: The empty chair, second desk along
     source: Beside Devi Rao on the underwriting floor
     says: color
     data:
@@ -102,12 +102,24 @@ looks:
         - { t: "9:44", do: "She stops on a photograph of the roof.", say: "See that patch? That's the only minute of this I'm actually for." }
         - { t: "9:52", do: "The broker replies. They've placed it with someone else.", say: "Told you. Next." }
     note: Devi spent most of an hour typing one application into the rating engine, and the broker had already gone elsewhere.
+  - id: little_shops
+    at: models
+    kind: notice
+    title: A shelf of very small shops
+    source: Model shelf in the brokers' hall
+    says: color
+    data: { head: "Please don't touch the bakery", text: "The awning came off the florist during dusting. A claim was submitted, in very small handwriting. Declined: wear and tear. Appealed: the florist was asleep." }
+    remark: I touched the bakery.
+    note: Northfield keeps a model of the kinds of shops it insures, and somebody on staff files tiny claims for them.
 staff:
-  - { id: walt, name: Walt Brandt, role: Senior underwriter, lines: ["You learn to hear it in the broker's voice. This one's going to say yes.", "Work the ones that want to buy. I've been saying it since the fax machine.", "Losses? Somebody upstairs does losses. Black, no sugar, since you're standing."] }
-  - { id: devi, name: Devi Rao, role: Underwriter, look: morning_with_devi, lines: ["I'm the oldest-email person until lunch. Then it's Tomek.", "Pull up a chair. Bring something to eat, it's a long form."] }
-  - { id: tomek, name: Tomek Sadowski, role: Underwriter, lines: ["I quoted a bakery on Tuesday. So did Devi. Hers was cheaper.", "Ask Olga about it. She kept both."] }
-  - { id: gwen, name: Gwen Achebe, role: Broker support, lines: ["Broker support, please hold. Sorry, not you.", "Today's score is fourteen calls and thirteen of them were 'did you get it'.", "Raj knows. Raj has the same calls, only by email."] }
-  - { id: sunil, name: Sunil Bhatt, role: IT support, lines: ["Olga's in there with the vendor's letter. I'd give it a minute.", "We don't touch the rating engine on Fridays. We don't really touch it Mondays either."] }
+  - { id: staff1, name: Walt Brandt, role: Senior underwriter, lines: ["You learn to hear it in the broker's voice. This one's going to say yes.", "Work the ones that want to buy. I've been saying it since the fax machine.", "Losses? Diane does losses. Black, no sugar, since you're standing."] }
+  - { id: staff2, name: Devi Rao, role: Underwriter, look: morning_with_devi, lines: ["I'm the oldest-email person until lunch. Then it's Tomek.", "Pull up a chair. Bring something to eat, it's a long form."] }
+  - { id: staff3, name: Tomek Sadowski, role: Underwriter, lines: ["I quoted a bakery on Tuesday. So did Devi. Hers was cheaper.", "Ask Olga about it. She kept both."] }
+  - { id: staff4, name: Gwen Achebe, role: Broker support, lines: ["Broker support, one moment. Sorry, not you.", "Today's score is fourteen calls and thirteen of them were 'did you get it'.", "Raj knows. Raj has the same calls, only by email."] }
+  - { id: staff5, name: Sunil Bhatt, role: IT support, lines: ["Olga's in the strongroom with the vendor's letter. I'd give it a minute.", "We don't touch the rating engine on Fridays. We don't really touch it Mondays either."] }
+  - { id: staff6, name: Mungo Farrell, role: Hall porter, lines: ["Mind the step up to the underwriters. It's caught better people than you.", "This was a corn exchange. Men shouted prices in here. It's quieter now, and slower."] }
+  - { id: staff7, name: Zelda Kirsch, role: "Broker, waiting", lines: ["I sent it twice. Then I thought, I'll take the train.", "I've got a dentist, a tailor and a man who rents out goats. Guess which one's easy."] }
+  - { id: staff8, name: Thaddeus Boone, role: "Broker, also waiting", lines: ["Chris says five minutes. Chris is a lovely man.", "I've nearly finished the crossword. Yesterday's."] }
 back:
   diane: Hello again. What did you find?
   raj: Four hundred and thirty now. Go on, distract me.

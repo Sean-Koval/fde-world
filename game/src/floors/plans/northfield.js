@@ -36,7 +36,7 @@ export default {
   rooms: { h: { name: 'Brokers\u2019 hall', floor: 'cover_octagon', wall: 'cover_exchange' }, u: { name: 'Underwriting floor', floor: 'walnut', wall: 'cover_exchange' }, d: { name: 'Chief underwriter', floor: 'herringdark', wall: 'cover_oxblood' }, b: { name: 'Risk library', floor: 'carpet_plum', wall: 'cover_exchange' }, p: { name: 'Project room', floor: 'ash', wall: 'cover_exchange' }, k: { name: 'Tea room', floor: 'tile_diner', wall: 'plaster' }, s: { name: 'Strongroom', floor: 'tile_slate', wall: 'civic' } },
   walls: [
     ['cover_exchange', 2.25, 0], ['cover_arch', 13.3, 0, { seed: 4 }], ['cover_arch', 14.9, 0, { seed: 8 }], ['tv', 16.7, 0, { id: 'inbox', title: 'SUBMISSIONS', art: 'mail', art2: 'table' }], ['cover_arch', 19.2, 0, { seed: 2 }], ['cover_arch', 20.8, 0, { seed: 6 }], ['cover_trades', 22.5, 0, { id: 'board' }], ['cover_arch', 26.6, 0, { seed: 3 }], ['cover_arch', 28.2, 0, { seed: 9 }],
-    ['cover_arch', 31.4, 2, { seed: 5 }], ['picture', 33.1, 2, { seed: 4 }], ['cover_sheaf', 34.6, 2, { m: 'green' }], ['picture', 36.3, 2, { seed: 6 }], ['cover_arch', 37.7, 2, { seed: 7 }], ['cover_arch', 39.4, 2, { seed: 1 }],
+    ['cover_arch', 31.4, 2, { seed: 5 }], ['picture', 33.1, 2, { id: 'chart', seed: 4 }], ['cover_sheaf', 34.6, 2, { m: 'green' }], ['picture', 36.3, 2, { seed: 6 }], ['cover_arch', 37.7, 2, { seed: 7 }], ['cover_arch', 39.4, 2, { seed: 1 }],
     ['cover_sheaf', 36.4, 9],
     ['cover_sheaf', 1.4, 18], ['board', 6.1, 18, { seed: 2 }], ['picture', 18.9, 18, { seed: 5 }], ['vault', 28, 18],
     
