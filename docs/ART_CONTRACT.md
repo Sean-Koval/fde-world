@@ -23,8 +23,8 @@ scene.add.image(x, y, 'my_key').setOrigin(0.5, 1);   // 24 x 40 units on screen,
 - `scene.textures.addCanvas(key, canvas)` still means 1x. Copying a frame out of an atlas onto your own canvas: use
   `drawFrame(ctx, frame, x, y, toDensity)` or `framePixels(frame)`, never `cutX`/`cutWidth` on `source.image`.
 - A canvas you redraw later: `refreshArt(tex)` instead of `tex.refresh()`.
-- People: give the sheet canvas `density = 2` (or export `DENSITY = 2` from `art/people.js`). A 2x sheet is 32 x 64 art
-  pixels a frame and `ensurePerson` cuts it into the same 16 x 32 unit frames.
+- People: drawn at 2x by `art/people/` and `world/people.js`, 48 x 80 art px a frame for a 16 x 32 unit person. See
+  `docs/CHARACTERS.md`; never read a person's frames by hand, use `portraitURL` or `playPerson`.
 
 ## Drawing in Python (the atlases, `npm run art`)
 

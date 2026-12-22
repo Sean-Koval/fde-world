@@ -49,13 +49,15 @@ try {
       scene.cameras.main.centerOn(p.s.x, p.s.y);
       window.townPlan = plan;
       return { count: plan.people.length, dirs: plan.people.map(q => q.dir),
-        art: !!p.activityArt?.active, seated: !!p.s.isCropped };
+        art: !!p.activityArt?.active, doing: plan.people.map(q => q.s.anims.currentAnim.key.slice(q.key.length + 1).split('_')[0]) };
     }, { area, kind });
     assert.equal(result.error, undefined, area + ' ' + kind + ': ' + result.error);
     assert.equal(result.count, kind === 'chat' ? 2 : 1);
     if (kind === 'chat') assert.deepEqual(result.dirs, ['right', 'left']);
     assert.ok(result.art);
-    if (['bench', 'meal'].includes(kind)) assert.ok(result.seated);
+    // each activity is a real movement of the person, not a standing figure with parts painted on
+    const moves = { bench: ['sit'], meal: ['eat'], fish: ['fish'], chat: ['listen', 'talk'] }[kind];
+    assert.deepEqual(result.doing.slice().sort(), moves, area + ' ' + kind + ' movement');
     if (area === 'docks') {
       assert.equal(await page.evaluate(() => {
         const z = window.__world.zone;
@@ -76,7 +78,7 @@ try {
       const opened = person.talking && P.scene.conversation && !!document.querySelector('.town-script');
       P.scene.conversation?.close();
       P.routines.advance(40000);
-      return opened && plan.people.every(p => !p.talking && !p.activity && !p.activityArt && !p.s.isCropped);
+      return opened && plan.people.every(p => !p.talking && !p.activity && !p.activityArt && !/_(sit|eat|fish)_/.test(p.s.anims.currentAnim.key));
     }));
     console.log('ok', area, kind, 'arrived, posed, spoke, released');
   };

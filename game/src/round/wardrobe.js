@@ -1,178 +1,145 @@
-// Wardrobe tab in the career sheet: every badge reward, what it takes to unlock, a live preview of your FDE
-// wearing it, emotes you can play, and the next rewards to aim for. State lives in core/cosmetics.js.
+// Wardrobe tab in the career sheet: a dressing room with a live, turning, walking preview of your FDE; everything you
+// can wear as pictures of you wearing it; what is locked and exactly how to earn it; three saved outfits for quick
+// changes; and the medal case, with what each medal was for. State lives in core/cosmetics.js and core/medals.js.
 import './wardrobe.css';
 import { esc } from '../core/text.js';
 import { bus } from '../bus.js';
+import { store } from '../core/storage.js';
 import { PROFILE, specOf, DEFAULT_LOOK } from '../core/profile.js';
-import { RARITY, SLOTS, SLOT_LABELS, ITEMS, EMOTES, catalog, worn, equip, unequip, nextGoals, SPRITE_SLOTS } from '../core/cosmetics.js';
-import { dressSheet, wornSpec, iconCanvas } from '../art/cosmetics.js';
-import { $$, sfx, icon, glyph, People } from './dom.js';
-const walkLabel = still => still ? `${glyph('walk')} Walk` : `${icon('still')} Stand`;
-import { calmMotion } from '../core/settings.js';
+import { RARITY, SLOTS, SLOT_LABELS, ITEMS, itemById, catalog, worn, equip, unequip, setWorn, nextGoals, SPRITE_SLOTS, rewardsForMedal } from '../core/cosmetics.js';
+import { medals, pinned, togglePin, PIN_MAX } from '../core/medals.js';
+import { wornSpec, iconCanvas } from '../art/cosmetics.js';
+import { drawMedal, MEDAL_W, MEDAL_H } from '../art/people/medal-art.js';
+import { $, $$, sfx, People } from './dom.js';
+import { glyph } from '../ui/ui.js';
+import { mountStage, frameOf } from './stage.js';
 
 const BLURB = {
-  avatar: 'Become something else entirely.', hat: 'On your head.', face: 'Over your eyes.', back: 'On your back.',
-  ride: 'Ride instead of walk. Rides are faster.', aura: 'Light that follows you.', trail: 'What you leave behind as you move.',
+  top: 'Whole outfits, over the clothes in your profile.', hat: 'On your head.', face: 'Over your eyes.', neck: 'Round your neck.', hand: 'What you carry.',
+  back: 'On your back.', ride: 'Ride instead of walk. Rides are faster.', avatar: 'Become something else entirely.', aura: 'Light that follows you.',
+  trail: 'What you leave behind as you move.', emote: 'Play one in the city with keys 1 to 7, or tap it here.', medals: 'Each one marks something you did well in front of a client.',
 };
-const DIRS = ['down', 'left', 'right', 'up'];
+const TABS = ['medals', ...SLOTS, 'emote'];
+const TAB_LABEL = { ...SLOT_LABELS, medals: 'Medals', emote: 'Emotes' };
+const DEED = { wave: 'wave', thumbs: 'nod', heart: 'cheer', idea: 'point', dance: 'dance', confetti: 'cheer', backflip: 'cheer' };
+const when = d => { const [y, m, n] = String(d).split('-').map(Number); return y ? new Date(y, m - 1, n).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
 
-// The dressed sheet for a set of worn items, or null before people.js has loaded.
-function sheetFor(w) {
+// You, wearing w (with your medals), as the art draws you.
+export function youIn(w) {
   const m = People.mod; if (!m) return null;
-  try {
-    const look = PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK;
-    const spec = wornSpec(specOf(m.PLAYER_SPEC, look), w);
-    const base = m.drawSpritesheet ? m.drawSpritesheet(spec) : m.spritesheetFor(spec);
-    return SPRITE_SLOTS.some(s => w[s]) ? dressSheet(base, w) : base;
-  } catch (e) { return null; }
+  try { return wornSpec(specOf(m.PLAYER_SPEC, PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK), { ...w, medals: w.medals || pinned() }); } catch (e) { return null; }
 }
-const fhOf = sheet => Math.round(sheet.height / 4);
-const colsOf = sheet => Math.max(1, Math.round(sheet.width / 16));
-// Draw one frame at a whole-pixel scale, feet on the bottom edge of the canvas (ride frames are taller).
-function drawFrame(cv, sheet, dir, col, under = null) {
-  if (!cv || !sheet || !cv.getContext) return;
-  const fh = fhOf(sheet), k = Math.max(1, Math.floor(cv.width / 16));
-  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height);
-  if (under) under(ctx, k);
-  ctx.drawImage(sheet, col * 16, DIRS.indexOf(dir) * fh, 16, fh, Math.round((cv.width - 16 * k) / 2), cv.height - (fh + (under ? 3 : 0)) * k, 16 * k, fh * k);
+const rar = r => `<span class="wd-rar r-${r}">${RARITY[r].label}</span>`;
+const meter = (have, need) => (need > 1 ? `<div class="cr-meter wd-meter" role="img" aria-label="${have} of ${need}"><i style="width:${Math.round(have / need * 100)}%"></i></div><small class="mute">${have} of ${need}</small>` : '');
+
+/* ---------- three saved outfits ---------- */
+export function sets() { const v = (store.get('wardrobe', {}) || {}).sets; return [0, 1, 2].map(i => (v && typeof v === 'object' && v['s' + i] && typeof v['s' + i] === 'object' ? v['s' + i] : null)); }
+function saveSet(i, w) { const v = store.get('wardrobe', {}) || {}, s = v.sets && typeof v.sets === 'object' ? { ...v.sets } : {}; if (w) s['s' + i] = w; else delete s['s' + i]; store.set('wardrobe', { ...v, sets: s }); }
+const wearable = w => Object.fromEntries(Object.entries(w || {}).filter(([s]) => SLOTS.includes(s)));
+
+function itemDetail(it, w, trying) {
+  const on = w[it.slot] === it.id;
+  return `<div class="wd-det r-${it.rarity}"><div class="wd-dh"><b>${esc(it.label)}</b> ${rar(it.rarity)}</div><p>${esc(it.desc)}</p>
+    ${it.ok ? '' : `<p class="lk"><b>How to earn it.</b> ${esc(it.how)}</p>${meter(it.have, it.need)}`}
+    <div class="row">${it.slot === 'emote' ? (it.ok ? `<button class="btn" data-emote="${it.id}">Play it in the city</button>` : '')
+    : it.ok ? (on ? `<button class="btn ghost" data-off="${it.slot}">Take off</button>` : `<button class="btn" data-wear="${it.id}">Wear it</button>`)
+      : trying ? '<span class="wd-trynote">You are trying it on. It comes off when you leave.</span>' : ''}</div></div>`;
 }
-// The same loops the world plays: breathe, blink and glance standing; eight frames a stride walking.
-const IDLE_LOOP = [[0, 650], [1, 550], [0, 650], [1, 550], [2, 130], [0, 520], [1, 550], [3, 900], [0, 450], [1, 550]];
-function colAt(sheet, walking, ms) {
-  const cols = colsOf(sheet);
-  if (walking) return cols >= 12 ? 4 + Math.floor(ms / 62) % 8 : 2 + Math.floor(ms / 111) % 4;
-  if (cols < 12) return Math.floor(ms / 500) % 2;
-  const total = IDLE_LOOP.reduce((a, [, d]) => a + d, 0);
-  let t = ms % total;
-  for (const [c, d] of IDLE_LOOP) { if (t < d) return c; t -= d; }
-  return 0;
-}
-const calm = () => calmMotion();
-// Under the figure on the big preview: a soft shadow, and the aura and trail you wear, so they show here too.
-const AURA_RGB = { glow: '166,207,98', sparkle: '143,220,195', golden: '245,200,90' };
-function stageUnder(view, dir, walking, ms) {
-  return (ctx, k) => {
-    const W = ctx.canvas.width, H = ctx.canvas.height, cx = W / 2, feet = H - 4 * k;
-    const aura = AURA_RGB[view.aura];
-    if (aura) {
-      const pulse = calm() ? 0.5 : 0.5 + 0.18 * Math.sin(ms / 420);
-      const g = ctx.createRadialGradient(cx, feet - 14 * k, 2 * k, cx, feet - 14 * k, 15 * k);
-      g.addColorStop(0, `rgba(${aura},${pulse})`); g.addColorStop(1, `rgba(${aura},0)`);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    }
-    // a small grassy pedestal, drawn in art pixels, with the shadow on top
-    const px = (x, y, w, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(cx + x * k), Math.round(feet + y * k), w * k, k); };
-    px(-9, 0, 18, '#3c6e47'); px(-10, 1, 20, '#2f5a3a'); px(-9, 2, 18, '#244634'); px(-7, 0, 2, '#4f8a57'); px(4, 0, 3, '#4f8a57');
-    ctx.fillStyle = 'rgba(11,12,20,.4)'; ctx.fillRect(cx - 6 * k, feet, 12 * k, k);
-    if (view.trail && walking && (dir === 'left' || dir === 'right')) {
-      const back = dir === 'left' ? 1 : -1;
-      if (view.trail === 'rainbow') {
-        ['#dc6b4e', '#f5c85a', '#6aa84f', '#6db1dc', '#8c5aa0'].forEach((c, i) => { ctx.fillStyle = c; ctx.globalAlpha = 0.8; ctx.fillRect(back > 0 ? cx + 2 * k : 0, feet - (6 - i) * k, cx - 2 * k, k); });
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.fillStyle = '#8fdcc3';
-        for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 1 - i * 0.28; ctx.fillRect(cx + back * (i * 5 + ((ms / 120) | 0) % 2) * k - k, feet - (i % 2) * k, 2 * k, k); }
-        ctx.globalAlpha = 1;
-      }
-    }
-    if ((view.aura === 'sparkle' || view.aura === 'golden') && !calm()) {
-      const n = Math.floor(ms / 180);
-      ctx.fillStyle = view.aura === 'golden' ? '#fbe9a6' : '#fbf7ef';
-      for (let i = 0; i < 3; i++) {
-        const s = (n + i * 7) % 12, x = cx + ((i * 37 + n * 13) % 24 - 12) * k, y = feet - (6 + s * 2) * k;
-        ctx.fillRect(x, y, k, k);
-        if (s % 4 === 0) { ctx.fillRect(x - k, y, 3 * k, k); ctx.fillRect(x, y - k, k, 3 * k); }
-      }
-    }
-  };
+function medalDetail(m, pins) {
+  if (!m) return `<div class="wd-det"><p>Tap a medal to see what it is for. You can wear up to ${PIN_MAX} at once.</p></div>`;
+  const on = pins.includes(m.id), gifts = rewardsForMedal(m.id).map(i => i.label);
+  const from = m.from ? `${m.from.name ? `Earned at <b>${esc(m.from.name)}</b>` : 'Earned'}${m.from.date ? ` on ${esc(when(m.from.date))}` : ''}${m.from.verdict ? `, with ${/^[aeiou]/i.test(m.from.verdict) ? 'an' : 'a'} ${esc(m.from.verdict)} verdict` : ''}.` : 'Earned.';
+  return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh"><canvas data-medal="${m.id}"${m.got ? '' : ' data-locked="1"'} width="${MEDAL_W}" height="${MEDAL_H}" class="wd-medal big"></canvas><div><b>${esc(m.label)}</b>
+      ${m.got ? `<p>${esc(m.for)}</p><p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>` : `<p class="lk"><b>How to earn it.</b> ${esc(m.how)}</p>${meter(m.have, m.need)}`}
+      ${gifts.length ? `<p class="mute">${m.got ? 'It unlocked' : 'It also unlocks'}: ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
+    <div class="row">${m.got ? `<button class="btn${on ? ' ghost' : ''}" data-pin="${m.id}">${on ? 'Take off' : 'Pin it on'}</button>` : ''}</div></div>`;
 }
 
 export function wardrobeHTML(C) {
-  const cat = catalog(), w = worn(), got = cat.filter(i => i.ok).length;
-  const tryId = C.wdTry && cat.find(i => i.id === C.wdTry && !i.ok) ? C.wdTry : null;
-  const goals = nextGoals(3);
-  const view = { ...w }; if (tryId) view[ITEMS.find(i => i.id === tryId).slot] = tryId;
-  const legendary = Object.values(view).some(id => (ITEMS.find(i => i.id === id) || {}).rarity === 'legendary');
-  const chip = r => `<span class="wd-rar r-${r}">${RARITY[r].label}</span>`;
-  const meter = i => (i.need > 1 ? `<div class="cr-meter wd-meter"><i style="width:${Math.round(i.have / i.need * 100)}%"></i></div><small class="mute">${i.have} of ${i.need}</small>` : '');
-  const emotes = cat.filter(i => i.slot === 'emote').map((i, n) => `<button class="wd-emote${i.ok ? '' : ' locked'}" data-emote="${i.id}" aria-label="${esc(i.label)}${i.ok ? `, key ${n + 1}` : ', locked'}" title="${esc(i.ok ? i.desc : i.how)}">
-      <canvas data-icon="${i.id}" width="27" height="27"></canvas><b>${esc(i.label)}</b>${i.ok ? `<small>Key ${n + 1}</small>` : `<small class="lk">${esc(i.how)}</small>`}</button>`).join('');
-  const slots = SLOTS.map(s => {
-    const items = cat.filter(i => i.slot === s);
-    const cur = w[s] || null;
-    const cards = items.map(i => {
-      const on = cur === i.id, tri = tryId === i.id;
-      const btn = i.ok ? (on ? `<button class="btn sm ghost" data-off="${s}">Take off</button>` : `<button class="btn sm" data-wear="${i.id}">Wear</button>`)
-        : `<button class="btn sm ghost" data-try="${i.id}">${tri ? 'Stop preview' : 'Preview'}</button>`;
-      return `<div class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tri ? ' trying' : ''}" data-item="${i.id}">
-        <canvas class="wd-thumb" data-thumb="${i.id}" width="32" height="84"></canvas>
-        <div class="wd-info"><b>${esc(i.label)}</b> ${chip(i.rarity)}${on ? ' <span class="wd-worn">Wearing</span>' : ''}
-          <small>${esc(i.desc)}</small>${i.ok ? '' : `<small class="lk">${icon('lock')} ${esc(i.how)}</small>${meter(i)}`}
-          <div class="row">${btn}</div></div></div>`;
-    }).join('');
-    return `<h2>${SLOT_LABELS[s]}<small class="mute">${esc(BLURB[s])}</small></h2><div class="wd-grid">${cards}</div>`;
+  const cat = catalog(), w = worn(), meds = medals(), gotM = meds.filter(m => m.got).length, got = cat.filter(i => i.ok).length;
+  const tab = TABS.includes(C.wdTab) ? C.wdTab : (C.wdTab = 'medals'), pins = pinned(), tryIt = C.wdTry && cat.find(i => i.id === C.wdTry && !i.ok);
+  const tabs = TABS.map(t => {
+    const n = t === 'medals' ? `${gotM}/${meds.length}` : `${cat.filter(i => i.slot === t && i.ok).length}/${cat.filter(i => i.slot === t).length}`;
+    return `<button role="tab" class="wd-tab${t === tab ? ' on' : ''}" aria-selected="${t === tab}" data-wdtab="${t}">${esc(TAB_LABEL[t])}<small>${n}</small></button>`;
   }).join('');
-  return `<div class="wd">
-    <div class="cr-card wd-top">
-      <div class="wd-stage${legendary ? ' wd-legend' : ''}"><canvas id="wdPreview" width="96" height="270" aria-label="Your FDE, wearing your picks"></canvas><div class="wd-dirs"><button class="btn sm ghost" data-turn="1" aria-label="Turn">${glyph('turn')} Turn</button><button class="btn sm ghost" data-walk="1">${walkLabel(C.wdStand)}</button></div></div>
-      <div class="wd-side"><div class="cr-tag">Wardrobe, ${got} of ${ITEMS.length} unlocked</div>
-        ${tryId ? `<p class="sm wd-trynote">Previewing a locked reward. ${esc(cat.find(i => i.id === tryId).how)}</p>` : '<p class="sm mute">Badges, Spire floors and Integration Yard systems unlock rewards. The rarer the reward, the harder it is to earn.</p>'}
-        ${goals.length ? `<div class="cr-tag">Next to unlock</div>${goals.map(g => `<div class="wd-goal"><b>${esc(g.label)}</b> ${chip(g.rarity)}<small>${esc(g.how)}</small>${meter(g)}</div>`).join('')}` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
-      </div>
+  let body = '', detail = '';
+  if (tab === 'medals') {
+    const sel = meds.find(m => m.id === C.wdMedal) || null;
+    const case1 = (list, name) => `<div class="wd-shelf"><span class="wd-plate">${name}</span>${list.map(m => `<button class="wd-slot${m.got ? ' got' : ''}${pins.includes(m.id) ? ' pinned' : ''}${C.wdMedal === m.id ? ' sel' : ''}" data-msel="${m.id}" aria-label="${esc(m.label)}${m.got ? (pins.includes(m.id) ? ', wearing it' : ', earned') : ', not earned yet'}" title="${esc(m.label)}">
+      <canvas class="wd-medal" data-medal="${m.id}"${m.got ? '' : ' data-locked="1"'} width="${MEDAL_W}" height="${MEDAL_H}"></canvas><small>${esc(m.label.replace('Pride of ', ''))}</small></button>`).join('')}</div>`;
+    body = `<div class="wd-case">${case1(meds.filter(m => !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
+    detail = medalDetail(sel, pins);
+  } else {
+    const items = cat.filter(i => i.slot === tab), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;
+    body = `<div class="wd-grid">${tab === 'emote' ? '' : `<button class="wd-item none${w[tab] || tryIt ? '' : ' on'}" data-off="${tab}" aria-pressed="${!w[tab]}"><canvas class="wd-thumb" data-thumb="" data-slot="${tab}" width="48" height="80"></canvas><b>${tab === 'top' ? 'Your own clothes' : 'Nothing'}</b></button>`}
+      ${items.map((i) => { const on = w[tab] === i.id, tr = !!tryIt && tryIt.id === i.id; return `<button class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tr ? ' trying' : ''}" data-item="${i.id}" ${i.ok ? (tab === 'emote' ? `data-pose="${i.id}"` : on ? `data-off="${tab}"` : `data-wear="${i.id}"`) : `data-try="${i.id}"`} aria-pressed="${on || tr}" title="${esc(i.ok ? i.desc : i.how)}">
+        <canvas class="wd-thumb" data-thumb="${i.id}" data-slot="${tab}" width="48" height="80"></canvas><b>${esc(i.label)}</b>${on ? '<span class="wd-worn">On</span>' : i.ok ? '' : `<span class="wd-lock" aria-hidden="true">${glyph('lock')}</span>${i.need > 1 ? `<small>${i.have} of ${i.need}</small>` : ''}`}</button>`; }).join('')}</div>`;
+    detail = sel ? itemDetail(sel, w, !!tryIt) : `<div class="wd-det"><p>${esc(BLURB[tab])} Tap one to put it on. Locked ones show how to earn them.</p></div>`;
+  }
+  const goals = nextGoals(3);
+  const quick = sets().map((s, i) => `<span class="wd-set${s ? ' full' : ''}"><button class="wd-setb" data-set="${i}" aria-label="${s ? `Put on outfit ${i + 1}` : `Save what you wear as outfit ${i + 1}`}"><canvas width="48" height="80" data-setcv="${i}"></canvas><small>${s ? `Outfit ${i + 1}` : 'Save here'}</small></button>${s ? `<button class="wd-setx" data-setx="${i}" aria-label="Clear outfit ${i + 1}">${glyph('close')}</button>` : ''}</span>`).join('');
+  return `<div class="wd wd2">
+    <div class="wd-left">
+      <div id="wdStage" class="ch-stage-host"></div>
+      <div class="wd-quick">${quick}<div class="wd-qb"><button class="btn sm ghost" data-shuffle="1">Surprise me</button><button class="btn sm ghost" data-clear="1">All off</button></div></div>
     </div>
-    <h2>Emotes <small class="mute">Press 1 to ${EMOTES.length} in the city, or tap one here</small></h2>
-    <div class="wd-emotes">${emotes}</div>
-    ${slots}
+    <div class="wd-right">
+      <div class="wd-sum"><b>${gotM} of ${meds.length}</b> medals · <b>${got} of ${ITEMS.length}</b> rewards</div>
+      <div class="wd-tabs" role="tablist">${tabs}</div>
+      <div class="wd-detail" aria-live="polite">${detail}</div>
+      ${body}
+      ${goals.length ? `<div class="wd-goals"><div class="cr-tag">Closest to unlocking</div>${goals.map(g => `<button class="wd-goal" data-goal="${g.id}"><b>${esc(g.label)}</b> ${rar(g.rarity)}<small>${esc(g.how)}</small>${meter(g.have, g.need)}</button>`).join('')}</div>` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
+    </div>
   </div>`;
 }
 
+
 export function bindWardrobe(C, pane, redraw) {
-  const w = worn();
-  const view = { ...w };
-  if (C.wdTry) { const it = ITEMS.find(i => i.id === C.wdTry); if (it) view[it.slot] = it.id; }
-  // big preview: plays the same loops as the world (walk, or stand and breathe), turns, and shows your aura and trail
-  const big = pane.querySelector('#wdPreview');
-  pane.classList.toggle('wd-calm', calm());
-  const sheet = sheetFor(view);
-  let dir = C.wdDir || 'down';
-  const t0 = performance.now();
-  const thumbs = new Map();   // hovered thumbnails animate too
-  const paint = () => {
-    const ms = calm() ? 0 : performance.now() - t0, walking = !C.wdStand;
-    drawFrame(big, sheet, dir, colAt(sheet || big, walking && !calm(), ms), stageUnder(view, dir, walking && !calm(), ms));
-    for (const [cv, th] of thumbs) drawFrame(cv, th.sheet, th.dir, colAt(th.sheet, true, ms));
-  };
-  paint();
-  if (C.wdTimer) clearInterval(C.wdTimer);
-  C.wdTimer = setInterval(() => {
-    if (!big || !big.isConnected) { clearInterval(C.wdTimer); C.wdTimer = null; return; }
-    paint();
-  }, 40);
-  $$('[data-walk]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdStand = !C.wdStand; b.innerHTML = walkLabel(C.wdStand); });
-  $$('[data-turn]', pane).forEach(b => b.onclick = () => { sfx('click'); dir = DIRS[(DIRS.indexOf(dir) + 1) % 4]; C.wdDir = dir; });
-  // thumbnails: you, wearing that item with the rest of your outfit; point at one to see it move
-  $$('[data-thumb]', pane).forEach(cv => {
-    const it = ITEMS.find(i => i.id === cv.dataset.thumb); if (!it) return;
-    if (SPRITE_SLOTS.includes(it.slot)) {
-      const th = { sheet: sheetFor({ ...w, [it.slot]: it.id }), dir: it.slot === 'ride' || it.slot === 'back' ? 'left' : 'down' };
-      if (!th.sheet) return;
-      drawFrame(cv, th.sheet, th.dir, 0);
-      const card = cv.closest('.wd-item') || cv;
-      card.addEventListener('pointerenter', () => { if (!calm()) thumbs.set(cv, th); });
-      card.addEventListener('pointerleave', () => { thumbs.delete(cv); drawFrame(cv, th.sheet, th.dir, 0); });
-    } else {
-      const ic = iconCanvas(it.id, 3); if (!ic) return;
-      const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(ic, 2, 28, 27, 27);
-    }
+  const root = $('.wd2', pane) || pane, w = worn(), tryIt = C.wdTry && itemById(C.wdTry);
+  const view = { ...w }; if (tryIt) view[tryIt.slot] = tryIt.id;
+  const m = People.mod;
+  const stage = mountStage($('#wdStage', pane), { spec: youIn(view), worn: view, state: C.stage || (C.stage = {}), label: 'Your FDE, wearing your picks' });
+  const cv = $('#wdStage canvas', pane); if (cv) cv.id = 'wdPreview';
+  if (C.wdAct && stage) { stage.act(...C.wdAct); C.wdAct = null; }
+  const put = (c, spec, dir = 'down', anim = 'idle', f = 0) => { const x = c && c.getContext && c.getContext('2d'); if (!x || !m || !spec) return; x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height); try { x.drawImage(frameOf(m, spec, dir, anim, f), 0, 0); } catch (e) { /* a picture is a nicety */ } };
+  // pictures of you in each thing; point at one to see it walk
+  $$('[data-thumb]', pane).forEach((c) => {
+    const it = itemById(c.dataset.thumb), slot = c.dataset.slot;
+    if (it && it.slot !== 'emote' && !SPRITE_SLOTS.includes(it.slot)) { icon(c, it.id, youIn(w), put); return; }
+    if (it && it.slot === 'emote') { put(c, youIn(w), 'down', DEED[it.id] || 'wave', 1); icon(c, it.id); return; }
+    const on = { ...w }; if (it) on[slot] = it.id; else delete on[slot];
+    if (it && it.slot !== 'avatar') delete on.avatar;
+    const spec = youIn(on), dir = slot === 'back' ? 'upright' : slot === 'ride' ? 'right' : 'downright';
+    put(c, spec, dir);
+    let t = null; const card = c.closest('button');
+    card.addEventListener('pointerenter', (e) => { if (t || e.pointerType === 'touch') return; let f = 0; t = setInterval(() => { if (!c.isConnected) { clearInterval(t); return; } put(c, spec, dir, 'walk', f++ % 8); }, 80); });
+    card.addEventListener('pointerleave', () => { clearInterval(t); t = null; put(c, spec, dir); });
   });
-  $$('[data-icon]', pane).forEach(cv => { const ic = iconCanvas(cv.dataset.icon, 3); if (ic) { const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(ic, 0, 0); } });
-  $$('[data-wear]', pane).forEach(b => b.onclick = () => { const r = equip(b.dataset.wear); sfx(r.ok ? 'pop' : 'fail'); C.wdTry = null; redraw(); });
-  $$('[data-off]', pane).forEach(b => b.onclick = () => { unequip(b.dataset.off); sfx('click'); redraw(); });
-  $$('[data-try]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdTry = C.wdTry === b.dataset.try ? null : b.dataset.try; redraw(); });
-  $$('[data-emote]', pane).forEach(b => b.onclick = () => {
-    const it = ITEMS.find(i => i.id === b.dataset.emote);
-    if (!it || b.classList.contains('locked')) { sfx('fail'); return; }
-    sfx('click'); C.closeSheet(); setTimeout(() => bus.emit('emote', { id: it.id }), 60);
+  $$('[data-medal]', pane).forEach((c) => { const x = c.getContext && c.getContext('2d'); if (x) drawMedal(x, c.dataset.medal, 0, 0, { locked: !!c.dataset.locked }); });
+  const kept = sets();
+  $$('[data-setcv]', pane).forEach((c) => { const s = kept[+c.dataset.setcv]; if (s) put(c, youIn(s)); });
+  const go = (act = null) => { C.wdTry = null; C.wdAct = act; redraw(); };
+  $$('[data-wdtab]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = b.dataset.wdtab; C.wdSel = null; go(); });
+  $$('[data-msel]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdMedal = b.dataset.msel; go(); });
+  $$('[data-pin]', root).forEach(b => b.onclick = () => { const r = togglePin(b.dataset.pin); if (!r.ok) { sfx('fail'); C.toast(r.error); return; } sfx('pop'); go(r.on ? ['nod', 1] : null); });
+  $$('[data-wear]', root).forEach(b => b.onclick = () => { const it = itemById(b.dataset.wear), r = equip(b.dataset.wear); sfx(r.ok ? 'pop' : 'fail'); C.wdSel = b.dataset.wear; go(r.ok && it && !['ride', 'avatar'].includes(it.slot) ? ['cheer', 1] : null); });
+  $$('[data-off]', root).forEach(b => b.onclick = () => { unequip(b.dataset.off); sfx('click'); C.wdSel = null; go(); });
+  $$('[data-try]', root).forEach(b => b.onclick = () => { sfx('click'); const id = b.dataset.try; C.wdSel = id; C.wdTry = C.wdTry === id ? null : id; redraw(); });
+  $$('[data-pose]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdSel = b.dataset.pose; go([DEED[b.dataset.pose] || 'wave', 4]); });
+  $$('[data-goal]', root).forEach(b => b.onclick = () => { sfx('click'); const it = itemById(b.dataset.goal); if (!it) return; C.wdTab = it.slot; C.wdSel = it.id; C.wdTry = it.id; redraw(); });
+  $$('[data-set]', root).forEach(b => b.onclick = () => { const i = +b.dataset.set, s = kept[i]; sfx('pop'); if (s) { setWorn(s); go(['cheer', 1]); } else { saveSet(i, wearable(w)); go(); } });
+  $$('[data-setx]', root).forEach(b => b.onclick = () => { sfx('click'); saveSet(+b.dataset.setx, null); go(); });
+  $$('[data-clear]', root).forEach(b => b.onclick = () => { sfx('click'); setWorn({}); go(); });
+  $$('[data-shuffle]', root).forEach(b => b.onclick = () => {
+    const ok = catalog().filter(i => i.ok && i.slot !== 'emote' && i.slot !== 'avatar'), out = {};
+    for (const s of SLOTS) { const p = ok.filter(i => i.slot === s); if (p.length && Math.random() < (s === 'top' ? 0.8 : 0.5)) out[s] = p[Math.floor(Math.random() * p.length)].id; }
+    sfx('pop'); setWorn(out); go(['cheer', 1]);
   });
+  $$('[data-emote]', root).forEach(b => b.onclick = () => { const it = itemById(b.dataset.emote); if (!it) return; sfx('click'); C.closeSheet(); setTimeout(() => bus.emit('emote', { id: it.id }), 60); });
+}
+// Auras, trails and emotes have no clothes to show: a small you with the effect's icon beside it.
+function icon(c, id, spec = null, put = null) {
+  if (spec && put) put(c, spec, 'downright');
+  const ic = iconCanvas(id, 2), x = c.getContext && c.getContext('2d'); if (!ic || !x) return;
+  x.imageSmoothingEnabled = false; x.fillStyle = '#1b1726'; x.fillRect(28, 0, 20, 20); x.fillStyle = '#f6eedb'; x.fillRect(29, 1, 18, 18); x.drawImage(ic, 29, 1);
 }

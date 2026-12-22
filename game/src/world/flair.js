@@ -5,7 +5,9 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { world } from './state.js';
 import { ensurePlayer, playerSheet, fitFeet } from './assets.js';
-import { worn, onWardrobe, EMOTES, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
+import { actPerson, facingOf, setExpression } from './people.js';
+import { freshMedals, medalToast, noticeLine } from '../core/medals.js';
+import { worn, onWardrobe, EMOTES, ITEMS, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
 import { iconRows, ICON_COLORS } from '../art/cosmetics.js';
 import { makeCanvas } from './util.js';
 import { sfx } from '../audio/audio.js';
@@ -43,6 +45,8 @@ export function startUnlockWatch() {
   const tick = () => {
     try {
       if (!world.hud || world.paused) return;
+      const md = freshMedals(), won = medalToast(md);
+      if (won) { world.hud.toast(won, 4600); bus.emit('medal:earned', { ids: md.items.map(i => i.id) }); return; } // its rewards next tick
       const r = freshUnlocks();
       const msg = unlockToast(r);
       if (msg) { world.hud.toast(msg, 4200); bus.emit('wardrobe:unlocked', { ids: r.items.map(i => i.id) }); }
@@ -178,10 +182,13 @@ export function attachFlair(scene, opts = {}) {
       scene.time.delayedCall(1400, () => em.destroy());
     }
     if ((id === 'dance' || id === 'backflip') && !world.reducedMotion) bodyEmote(p, id);
+    else if (BODY[id]) { const d = facingOf(p); actPerson(p, BODY[id][0], { times: BODY[id][1], dir: d.startsWith('up') ? 'down' : d }); }
     sfx(id === 'backflip' || id === 'confetti' ? 'levelup' : 'pop', { vol: 0.12 });
     world.lastEmote = id;
     return true;
   };
+  // what the body does under the icon
+  const BODY = { wave: ['wave', 6], thumbs: ['nod', 2], heart: ['cheer', 1], idea: ['point', 1], confetti: ['cheer', 3] };
   const bodyEmote = (p, id) => {
     endBody();
     const clone = scene.add.sprite(p.x, p.y, p.texture.key, p.frame.name).setScale(p.scaleX).setOrigin(0.5, 1).setDepth(p.depth + 0.4);
@@ -189,13 +196,12 @@ export function attachFlair(scene, opts = {}) {
     const b = { clone, tweens: [] };
     F.body = b;
     if (id === 'dance') {
-      const dirs = ['left', 'down', 'right', 'down', 'left', 'down', 'right', 'down'];
+      const dirs = ['down', 'down', 'downleft', 'down', 'downright', 'down', 'left', 'up', 'right', 'down', 'down', 'down'];
       let i = 0;
       const ev = scene.time.addEvent({ delay: 170, repeat: dirs.length - 1, callback: () => {
         if (!clone.active) return;
-        const k = `${scene.pkey}_walk_${dirs[i % dirs.length]}`;
-        if (scene.anims.exists(k)) clone.play(k, true);
-        clone.y = p.y - (i % 2 ? 2 : 0);
+        const k = `${scene.pkey}_dance_${dirs[i % dirs.length]}`, at = clone.anims.currentFrame ? clone.anims.currentFrame.index - 1 : 0;
+        if (scene.anims.exists(k)) clone.play({ key: k, startFrame: at });
         i++;
         if (i >= dirs.length) scene.time.delayedCall(170, endBody);
       } });
@@ -251,4 +257,4 @@ export function attachFlair(scene, opts = {}) {
 }
 
 // For tests and the browser console.
-if (typeof window !== 'undefined') window.__cosmetics = { equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };
+if (typeof window !== 'undefined') window.__cosmetics = { items: () => ITEMS.filter(i => i.slot !== 'emote').map(i => ({ id: i.id, slot: i.slot })), noticeLine, freshMedals, emote: id => bus.emit('emote', { id }), express: setExpression, act: actPerson, equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };

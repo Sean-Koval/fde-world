@@ -204,3 +204,4 @@ exec:
 results:
   overall: 0.95
   weak: {t: Old history that sits only in outside scans, re: "scan|outside|old|histor|referral|\\bocr\\b|pdf|other hospital|years ago|cancer|heart attack|exclusion|image", rate: 0.62}
+  miss: "It answered \"not met\" when the page was never searched. The right answer was \"unknown\"."

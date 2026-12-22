@@ -13,7 +13,7 @@
   line-height: 1.45;
   margin-bottom: 8px;
 }
-.town-script canvas {
+.town-script .sp-name img {
   image-rendering: pixelated;
   background: #d5e5d9;
   border: 2px solid #342d38;
@@ -52,5 +52,5 @@
 @media (max-height: 460px) {
   #speech .town-script { padding: 4px 10px; }
   #speech .town-script .sp-name, .town-choices { margin: 0; }
-  .town-script canvas { width: 36px; height: 36px; }
+  .town-script .sp-name img { width: 44px; height: 44px; }
 }

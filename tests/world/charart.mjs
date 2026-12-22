@@ -1,6 +1,7 @@
 // Character art in motion: the player sheet has 12 columns (4 idle, 8 walk) in every direction, walk frames
-// really move, worn hats and capes move with the body, rides use taller frames so nothing on top is cut off,
-// the world plays the new loops, and the Wardrobe preview animates. Saves screenshots to tests/out/charart_*.png
+// really move, worn hats and capes move with the body, rides never cut anything off at the top, the world plays
+// eight directions, running, actions and expressions, frames still measure 16x32, portraits blink, and the
+// Wardrobe preview animates. Saves screenshots to tests/out/charart_*.png
 // on a desktop and a phone screen. Exits 1 on a failed check or a console error.
 //   node tests/world/charart.mjs [--no-build]
 import puppeteer from 'puppeteer';
@@ -45,13 +46,13 @@ const SHEET_STATS = (outfit) => {
   const C = window.__cosmetics;
   C._forceAll(true);
   const sheet = C.playerSheet(Object.assign({ hat: null, back: null, ride: null, avatar: null, glasses: null, aura: null, trail: null }, outfit));
-  const fh = sheet.height / 4, cols = sheet.width / 16;
+  const fh = sheet.height / 4, cols = sheet.width / 48;
   const d = sheet.getContext('2d').getImageData(0, 0, sheet.width, sheet.height).data;
   const frames = [];
   for (let r = 0; r < 4; r++) for (let c = 0; c < cols; c++) {
     let n = 0, h = 0, top = fh;
-    for (let y = 0; y < fh; y++) for (let x = 0; x < 16; x++) {
-      const i = ((r * fh + y) * sheet.width + c * 16 + x) * 4;
+    for (let y = 0; y < fh; y++) for (let x = 0; x < 48; x++) {
+      const i = ((r * fh + y) * sheet.width + c * 48 + x) * 4;
       if (d[i + 3] > 0) { n++; h = (h * 31 + d[i] * 7 + d[i + 1] * 3 + d[i + 2] + x * 131 + y * 17) >>> 0; if (y < top) top = y; }
     }
     frames.push({ r, c, n, h, top });
@@ -64,8 +65,8 @@ try {
   const page = await open(browser, { width: 1280, height: 800 }, 'desktop');
 
   const plain = await page.evaluate(SHEET_STATS, {});
-  check(plain.cols === 12 && plain.fh === 32, `plain sheet is 12 columns of 16x32 (${plain.cols} x ${plain.fh})`);
-  check(plain.frames.every(f => f.n > 60), 'every frame of the plain sheet has a figure in it');
+  check(plain.cols === 12 && plain.fh === 80, `plain sheet is 12 columns of 48x80 (${plain.cols} x ${plain.fh})`);
+  check(plain.frames.every(f => f.n > 600), 'every frame of the plain sheet has a figure in it');
   for (let r = 0; r < 4; r++) {
     const walk = plain.frames.filter(f => f.r === r && f.c >= 4).map(f => f.h);
     const idle = plain.frames.filter(f => f.r === r && f.c < 4).map(f => f.h);
@@ -76,36 +77,46 @@ try {
   for (const [name, outfit] of [['beanie', { hat: 'beanie' }], ['crown + cape', { hat: 'crown', back: 'cape' }], ['backpack', { back: 'backpack' }], ['wizard', { avatar: 'wizard' }], ['robot', { avatar: 'robot' }], ['chicken', { avatar: 'chicken' }]]) {
     const s = await page.evaluate(SHEET_STATS, outfit);
     const walk = s.frames.filter(f => f.r === 1 && f.c >= 4).map(f => f.h);
-    check(s.cols === 12 && s.frames.every(f => f.n > 60), `${name}: 12 columns, every frame drawn`);
+    check(s.cols === 12 && s.frames.every(f => f.n > 350), `${name}: 12 columns, every frame drawn`);
     check(new Set(walk).size >= 4, `${name}: side walk moves (${new Set(walk).size} of 8 unique)`);
   }
   for (const [name, outfit] of [['skateboard', { ride: 'skateboard' }], ['hoverboard + crown', { ride: 'hoverboard', hat: 'crown' }], ['hoverboard + wizard', { ride: 'hoverboard', avatar: 'wizard' }]]) {
     const s = await page.evaluate(SHEET_STATS, outfit);
-    check(s.fh === 42, `${name}: ride frames are 42 tall (${s.fh})`);
+    check(s.fh === 80, `${name}: ride frames are the same size as any other (${s.fh})`);
     check(s.frames.every(f => f.top > 0), `${name}: nothing touches the top edge, so hats are never cut off`);
     const idle = s.frames.filter(f => f.r === 1 && f.c < 4).map(f => f.h);
     check(new Set(idle).size >= 2, `${name}: standing on the ride still moves (${new Set(idle).size} of 4 unique)`);
   }
 
-  // In the world: the player plays the 8-frame walk and the idle loop, and its feet body fits a tall ride frame.
+  // In the world: every movement and direction is there when it is played, and a person still measures 16x32.
   const world = await page.evaluate(async () => {
-    const C = window.__cosmetics, sc = window.__world.city;
-    const p = sc.player;
-    const anims = p.anims.animationManager;
-    const key = sc.pkey;
+    const C = window.__cosmetics, sc = window.__world.city, wait = ms => new Promise(r => setTimeout(r, ms));
+    const p = sc.player, anims = p.anims.animationManager, key = sc.pkey;
     const walk = anims.get(`${key}_walk_down`), idle = anims.get(`${key}_idle_down`);
     const out = { walkFrames: walk ? walk.frames.length : 0, idleFrames: idle ? idle.frames.length : 0, idleDur: idle ? idle.frames.map(f => f.duration) : [] };
-    C._forceAll(true); C.equip('hoverboard'); C.equip('crown');
-    await new Promise(r => setTimeout(r, 400));
-    out.rideH = p.displayHeight; out.bodyOff = p.body.offset.y * p.scaleY; out.bodyH = p.body.height;
-    out.sheetWidth = p.frame.width; out.sheetHeight = p.frame.height; out.bodyWidth = p.body.width;
+    out.dirs = ['down', 'left', 'right', 'up', 'downleft', 'downright', 'upleft', 'upright'].filter(d => anims.exists(`${key}_run_${d}`)).length;
+    out.nobody = anims.exists('nobody_walk_down') || anims.exists(`${key}_fly_down`);
+    out.w = p.width; out.h = p.height; out.bounds = p.getBounds().height;
+    const before = p.anims.currentAnim.key;
+    C.emote('wave'); await wait(120); out.act = p.anims.currentAnim.key;
+    C.express(p, 'worried'); await wait(60); out.face = p.anims.currentAnim.key; C.express(p, null); await wait(60); out.faceOff = p.anims.currentAnim.key;
+    out.before = before;
+    // someone who has left the scene can still be told to stop talking: nothing happens
+    const gone = sc.add.sprite(0, 0, key, 0); gone.destroy(); try { C.express(gone, 'worried'); C.express(gone, null); out.gone = true; } catch (e) { out.gone = String(e); }
+    C._forceAll(true); C.equip('hoverboard'); C.equip('crown'); C.equip('varsity');
+    await wait(700);
+    out.rideH = p.height; out.bodyOff = p.body.offset.y; out.bodyH = p.body.height; out.tex = p.texture.key;
     return out;
   });
   check(world.walkFrames === 8, `world walk anim has 8 frames (${world.walkFrames})`);
-  check(world.sheetWidth === 32 && world.sheetHeight === 84 && world.bodyWidth === 10 && world.bodyH === 6,
-    'double-density ride art preserves the 10 × 6 ground footprint');
   check(world.idleFrames >= 8 && world.idleDur.some(d => d >= 800), `world idle anim is the breathing loop with a long glance (${world.idleFrames} frames)`);
-  check(world.rideH === 42 && world.bodyOff + world.bodyH === 41, `riding: 42-tall frame, feet body at the bottom (offset ${world.bodyOff})`);
+  check(world.dirs === 8 && !world.nobody, `running has eight directions, and unknown people and movements stay unknown (${world.dirs})`);
+  check(world.gone === true, `a person who has left can be told to change face without an error (${world.gone})`);
+  check(world.w === 16 && world.h === 32 && world.bounds === 32, `a person still measures 16x32 in the world (${world.w}x${world.h})`);
+  check(/_wave_/.test(world.act), `an emote moves the body (${world.act})`);
+  check(/!worried_wave_/.test(world.face) && !/!/.test(world.faceOff), `an expression goes on and off without stopping the movement (${world.face})`);
+  check(world.rideH === 32 && world.bodyOff + world.bodyH === 31, `riding: same size, feet body at the bottom (offset ${world.bodyOff})`);
+  check(/varsity/.test(world.tex) && /crown/.test(world.tex), 'what you wear is on the sprite');
   await sleep(300);
   await page.screenshot({ path: path.join(OUT, 'charart_city_desktop.png') });
 
@@ -113,15 +124,26 @@ try {
   const ok = await page.evaluate(() => { if (!window.__round || !window.__round.career) return false; window.__round.career('wardrobe'); return true; });
   if (ok) {
     await page.waitForSelector('#wdPreview', { timeout: 5000 });
+    await page.click('[data-wdtab="hat"]'); await sleep(120);
     const grab = () => page.evaluate(() => document.getElementById('wdPreview').toDataURL());
     const a = await grab(); await sleep(260); const b = await grab(); await sleep(260); const c = await grab();
     check(new Set([a, b, c]).size >= 2, 'Wardrobe preview animates');
     const total = await page.evaluate(() => document.querySelectorAll('.wd-thumb').length);
     const thumbs = await page.evaluate(() => [...document.querySelectorAll('.wd-thumb')].filter(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }).length);
-    check(thumbs >= 15 && thumbs === total, `every Wardrobe thumbnail drawn (${thumbs} of ${total})`);
+    check(thumbs >= 8 && thumbs === total, `every Wardrobe thumbnail drawn (${thumbs} of ${total})`);
     await page.screenshot({ path: path.join(OUT, 'charart_wardrobe_desktop.png') });
-    await page.click('[data-walk]'); await sleep(150);
-    check(await page.evaluate(() => /Walk/.test(document.querySelector('[data-walk]').textContent)), 'Stand button stops the walk');
+    await page.click('[data-m="walk"]'); await sleep(150);
+    check(await page.evaluate(() => document.querySelector('[data-m="walk"]').getAttribute('aria-pressed') === 'true'), 'the preview walks when asked');
+    const dirs = await page.evaluate(async () => { const s = new Set(); for (let i = 0; i < 8; i++) { document.querySelector('.ch-turn.r').click(); s.add(document.getElementById('wdPreview').toDataURL()); } return s.size; });
+    check(dirs === 8, `the preview turns through eight directions (${dirs})`);
+    for (const t of ['medals', 'top', 'emote']) {
+      await page.click(`[data-wdtab="${t}"]`); await sleep(120);
+      const n = await page.evaluate(() => [...document.querySelectorAll('.wd-thumb, .wd-medal')].filter(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }).length);
+      check(n === 0, `${t}: every picture drawn (${n} empty)`);
+    }
+    await page.click('[data-wdtab="medals"]'); await page.click('[data-msel="clean"]'); await sleep(80);
+    check(await page.evaluate(() => /Clean streak/.test(document.querySelector('.wd-detail').textContent)), 'a medal says what it is for');
+    await page.screenshot({ path: path.join(OUT, 'charart_medals_desktop.png') });
   } else check(false, 'could not open the Wardrobe');
   await page.close();
 

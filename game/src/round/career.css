@@ -115,10 +115,9 @@
 .rd .cr-bad { color: var(--no); }
 
 /* your character */
-.rd .tm-maker { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 12px; }
-.rd .tm-prev { position: sticky; top: 72px; display: grid; justify-items: center; gap: 12px; padding: 16px 14px 14px; margin: 2px; border: 0; background: linear-gradient(#a9cfe4 0 62%, #8fae86 62%); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #ffffff80; }
-.rd .tm-prev canvas { width: 96px; height: 192px; image-rendering: pixelated; }
-.rd .tm-por { width: 72px; height: 72px; image-rendering: pixelated; border: 0; background: #cfe3ee; box-shadow: 0 0 0 2px var(--ui-line); } .rd .tm-por.sm { width: 44px; height: 44px; flex: none; }
+.rd .tm-maker { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 12px; }
+.rd .tm-prev { position: sticky; top: 72px; display: grid; justify-items: center; gap: 12px; padding: 14px 12px; margin: 2px; border: 0; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line); }
+.rd .tm-por { width: 96px; height: 96px; image-rendering: pixelated; border: 0; background: #cfe3ee; box-shadow: 0 0 0 2px var(--ui-line); } .rd .tm-por.sm { width: 44px; height: 44px; flex: none; }
 .rd .tm-prev .btn { background: var(--ui-2); }
 .rd .tm-form { min-width: 0; }
 .rd .tm-pl { display: flex; justify-content: space-between; margin: 0 0 6px; font: 400 var(--t-md)/1.3 var(--pixel); letter-spacing: .3px; text-transform: none; color: var(--gold); } .rd .tm-pl span { font: 500 13px/1.4 var(--body); letter-spacing: 0; color: var(--ui-dim); }
@@ -127,7 +126,8 @@
 .rd .tm-ops { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px; }
 .rd .tm-op { appearance: none; position: relative; width: 36px; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; box-shadow: 0 0 0 2px var(--ui-line); } .rd .tm-op i { display: block; width: 100%; height: 100%; box-shadow: inset 0 4px 0 #ffffff40, inset 0 -5px 0 #00000026; }
 .rd .tm-op canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.rd .tm-op.pic { width: 56px; height: 56px; background: #cfe3ee; } .rd .tm-op img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.rd .tm-op.pic { width: 56px; height: 56px; background: linear-gradient(160deg, #7f93b8, #40507a); overflow: hidden; } .rd .tm-op.pic.tall { width: 48px; height: 76px; }
+.rd .tm-op img { display: block; width: 100%; height: 100%; } .rd .tm-op.pic canvas { width: 100%; height: 100%; object-fit: cover; }
 .rd .tm-op:hover { box-shadow: 0 0 0 2px var(--ui-ink); } .rd .tm-op.on { box-shadow: 0 0 0 2px var(--ui-line), 0 0 0 5px var(--gold); } .rd .tm-op:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 .rd .tm-accs { gap: 6px; flex-wrap: wrap; } .rd .tm-acc.on { background: var(--gold); color: var(--gold-ink); }
 .rd .tm-chk { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; font-size: 15px; cursor: pointer; } .rd .tm-chk input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--gold); } .rd .tm-chk small { display: block; font-size: 13px; line-height: 1.45; color: var(--ui-dim); }
@@ -155,7 +155,7 @@
   .rd .cr-row { flex-wrap: wrap; gap: 10px 12px; } .rd .cr-row > .btn { width: 100%; } .rd .cr-row > .ui-ic { --s: 24px !important; align-self: flex-start; }
   .rd .tm-me { flex-wrap: nowrap; } .rd .tm-me .btn { width: auto; }
   .rd .tm-maker { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .rd .tm-prev { top: 60px; z-index: 3; grid-template-columns: auto auto 1fr; justify-items: start; align-items: end; padding: 10px 12px; } .rd .tm-prev canvas { width: 48px; height: 96px; } .rd .tm-prev .btn { justify-self: end; }
+  .rd .tm-prev { top: 60px; z-index: 3; grid-template-columns: auto auto 1fr; justify-items: start; align-items: end; padding: 10px 12px; } .rd .tm-prev .ch-stage-host { width: 126px; min-width: 126px; } .rd .tm-prev .ch-moves { display: none; } .rd .tm-prev .btn { justify-self: end; }
   .rd .tm-op { width: 40px; height: 40px; } .rd .tm-op canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .rd .tm-op.pic { width: 58px; height: 58px; }
   .rd .tm-dl { grid-template-columns: 1fr 44px; } .rd .tm-dl span:nth-child(2) { grid-column: 1; }

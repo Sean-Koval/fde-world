@@ -11,6 +11,7 @@ import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { SKIRT, skirtName, skirtTrees, skirtNear, skirtRails, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
@@ -30,6 +31,7 @@ import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
+import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
@@ -103,7 +105,7 @@ export class ZoneScene extends Phaser.Scene {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
-    this.solids3d = []; this.solids = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
+    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -366,8 +368,9 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      const leg = legTo(p, this.target.x, this.target.y, (run ? RUN : WALK) * (world.ride || 1), delta);
-      if (leg.d < 3) { this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between
+      const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
+      if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
@@ -382,7 +385,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
       if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
     }
     body.setVelocity(vx, vy);
-    this.animate(vx, vy);
+    this.animate(vx, vy, run, dt);
     p.setDepth(p.y);
     this.occ.update(dt, p, world.reducedMotion);
     this.arriveT = Math.max(0, this.arriveT - dt);
@@ -395,22 +398,10 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }
-  animate(vx, vy) {
-    const p = this.player, spd = Math.hypot(vx, vy);
-    if (spd > 10) {
-      let dir = this.facing; const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver; else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
-      this.stepDist = (this.stepDist || 0) + spd / 60;
-      if (this.stepDist > 15) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
-    }
+  animate(vx, vy, run, dt) {
+    this.facing = dir4(stepPerson(this.player, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
+    const spd = Math.hypot(vx, vy);
+    if (spd > 10 && (this.stepDist = (this.stepDist || 0) + spd * dt) > (run ? 24 : 18)) { this.stepDist = 0; sfx('step', { vol: 0.08 }); }
   }
   checkTargets() {
     const p = this.player; let best = null, bd = 1e9;

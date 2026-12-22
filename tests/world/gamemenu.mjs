@@ -46,6 +46,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const mini = await page.evaluate(() => { const c = window.__world.hud.miniCanvas; return { w: c.width, cw: c.clientWidth }; });
   check(mini.w >= mini.cw * 2, `minimap drawn at ${mini.w}px for ${mini.cw}px on screen`);
   await page.screenshot({ path: path.join(OUT, `gm-minimap-${vp.name}.png`) });
+  await page.waitForFunction(() => window.__world.hud.miniNames, { timeout: 8000 }).catch(() => {});
+  const mn = await page.evaluate(() => { const m = window.__world.hud.miniNames; if (!m) return null; const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1], R = m.placed.map(p => [p.x, p.y, p.w, p.h]); return { n: R.length, bad: R.filter((a, i) => R.some((b, j) => j > i && hit(a, b)) || m.blocks.some(b => hit(a, b)) || a[0] < 0 || a[0] + a[2] > m.cv.width || a[1] + a[3] > m.cv.height).length, weekly: m.placed.some(p => p.id === window.__world.city.weeklyCo?.id) || !!window.__world.city.weeklyAway }; });
+  check(mn && mn.n >= 9 && mn.bad === 0 && mn.weekly, `the minimap is painted, with ${mn?.n} names that cover no building and no other name, this week's among them`);
   const box = await page.evaluate(() => { const r = window.__world.hud.mini.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   await page.screenshot({ path: path.join(OUT, `gm-minimap-zoom-${vp.name}.png`), clip: { x: box[0], y: box[1], width: box[2], height: box[3] } });
 
@@ -67,6 +70,16 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const map = await page.evaluate(() => ({ view: window.__world.hud.gameMenu.view, items: document.querySelectorAll('.gm-legend [data-id], .gm-map [data-id]').length, canvas: !!document.querySelector('.gm-map canvas') }));
   check(map.view === 'map' && map.canvas && map.items >= 4, `full map shows with ${map.items} companies listed`);
   await page.screenshot({ path: path.join(OUT, `gm-map-${vp.name}.png`) });
+  const cm = await page.evaluate(() => {
+    const map = document.querySelector('.gm-map .wm-map'), o = map.getBoundingClientRect(), L = o.left + map.clientLeft, T = o.top + map.clientTop, mv = window.__world.hud.gameMenu.map;
+    const box = e => { const r = e.getBoundingClientRect(); return [r.left - L, r.top - T, r.width, r.height, e.textContent]; }, hit = (a, b) => a[0] < b[0] + b[2] - 0.6 && a[0] + a[2] > b[0] + 0.6 && a[1] < b[1] + b[3] - 0.6 && a[1] + a[3] > b[1] + 0.6;
+    const n = [...map.querySelectorAll('.mv-name')].map(box), bad = []; n.forEach((a, i) => { if (n.some((b, j) => j > i && hit(a, b)) || mv.blocks.some(b => hit(a, b)) || a[0] < 0 || a[1] < 0 || a[0] + a[2] > map.clientWidth || a[1] + a[3] > map.clientHeight) bad.push(a[4]); });
+    const wrap = document.querySelector('.gm-map').getBoundingClientRect();
+    return { sites: map.querySelectorAll('.mv-site').length, named: map.querySelectorAll('.mv-site .mv-name').length, bad, fits: wrap.top >= 0 && wrap.bottom <= innerHeight && wrap.left >= 0 && wrap.right <= innerWidth, stars: document.querySelectorAll('.gm-legend .gm-co').length };
+  });
+  check(cm.sites === 17 && cm.named === 17 && cm.bad.length === 0, `every building on it is named, and no name covers another, a building or you (${cm.named} of ${cm.sites}${cm.bad.length ? '; ' + cm.bad.join(', ') : ''})`);
+  check(cm.fits, 'the map and its list fit the window');
+  check(await page.evaluate(() => { document.querySelectorAll('.gm-legend [data-id]')[3].focus(); return document.querySelectorAll('.gm-map .mv-route path').length > 1; }), 'looking at a company in the list draws the way there');
   // Esc goes back to the menu, then the map's list walks you to a company
   if (vp.name === 'desktop') {
     await page.keyboard.press('Escape'); await sleep(150);
