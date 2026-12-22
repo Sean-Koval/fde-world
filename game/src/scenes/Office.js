@@ -9,7 +9,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
-import { playPerson, actPerson, setExpression, stepPerson, dir8 } from '../world/people.js';
+import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
 import { Outside, VIEW, frontStreet, lawnPatch, plantRound, weathered } from '../floors/outside.js';
@@ -211,6 +211,8 @@ export class OfficeScene extends Phaser.Scene {
       p.stand = standFor(this.f, q); this.staff.push(p);
     }
   }
+  // Someone's face for the talk panel, as they look in the room.
+  faceOf(id) { const p = this.staff.find(s => s.staffId === id) || this.people.get(slug(id)); try { return p ? A.people.portraitURL(personOf(p.key)?.spec, 'happy') : null; } catch (e) { return null; } }
   castPeople() { return [...new Set(this.people.values())].filter(p => p.cast); }
 
   // ------------------------------------------------------------------ what you can use
@@ -258,11 +260,11 @@ export class OfficeScene extends Phaser.Scene {
   buildCamera() { crispCamera(this.cameras.main).setBackgroundColor('#14151f'); this.layout(true); this.scale.on('resize', this.layout, this); }
   // The part of the canvas nothing covers, in canvas pixels (world.px of them to a page pixel).
   view() {
-    const { width: w, height: h } = this.scale.gameSize, k = world.px || 1; let top = 0, bottom = h;
-    if (wide()) { top = 54 * k; if (has('rd-talk')) { const r = document.querySelector('#round .rd-main')?.getBoundingClientRect(); if (r && r.height && r.top > 120) bottom = Math.min(bottom, r.top * k); } }
+    const { width: w, height: h } = this.scale.gameSize, k = world.px || 1; let top = 0, bottom = h, left = 0;
+    if (wide()) { top = 54 * k; if (has('rd-walk')) { const q = document.querySelector('#round .fl-hud')?.getBoundingClientRect(); if (q && q.width && q.right < innerWidth * 0.4) left = (q.right + 6) * k; } if (has('rd-talk')) { const r = document.querySelector('#round .rd-main')?.getBoundingClientRect(); if (r && r.height && r.top > 120) bottom = Math.min(bottom, r.top * k); } }
     else if (has('rd-walk') || has('rd-look')) top = Math.min(170 * k, h * 0.2);
     else { const r = document.getElementById('round')?.getBoundingClientRect(); if (r && r.top > 40) bottom = Math.min(bottom, r.top * k); }
-    return { w, h, top, bottom, cy: (top + bottom) / 2, vh: bottom - top };
+    return { w, h, top, bottom, left, cy: (top + bottom) / 2, vh: bottom - top };
   }
   layout(now) {
     const cam = this.cameras.main, { width: w, height: h } = this.scale.gameSize; cam.setSize(w, h);
@@ -271,9 +273,9 @@ export class OfficeScene extends Phaser.Scene {
   aim(k) {
     const cam = this.cameras.main, v = this.view(), z = cam.zoom; let tx = this.px, ty = this.py - 12;
     if (this.mode === 'talk') { const p = this.people.get(slug(this.modeId)); if (p) { tx = (tx + p.s.x) / 2; ty = (ty + p.s.y) / 2 - 8; } }
-    const vw = v.w / z, vh = v.vh / z, m = 26, x0 = -m, x1 = this.f.W + m, y0 = -MARGIN.top * U + 4, y1 = this.f.H + 54;
+    const vw = (v.w - v.left) / z, vh = v.vh / z, m = 26, x0 = -m, x1 = this.f.W + m, y0 = -MARGIN.top * U + 4, y1 = this.f.H + 54;
     tx = x1 - x0 <= vw ? (x0 + x1) / 2 : Math.max(x0 + vw / 2, Math.min(x1 - vw / 2, tx)); ty = y1 - y0 <= vh ? (y0 + y1) / 2 : Math.max(y0 + vh / 2, Math.min(y1 - vh / 2, ty));
-    const oy = (v.h / 2 - v.cy) / z, gx = tx, gy = ty + oy; if (this.cx == null || k >= 1) { this.cx = gx; this.cy = gy; } else { this.cx += (gx - this.cx) * k; this.cy += (gy - this.cy) * k; }
+    const oy = (v.h / 2 - v.cy) / z, gx = tx - v.left / 2 / z, gy = ty + oy; if (this.cx == null || k >= 1) { this.cx = gx; this.cy = gy; } else { this.cx += (gx - this.cx) * k; this.cy += (gy - this.cy) * k; }
     // whole art pixels, so nothing shimmers
     const q = z; cam.centerOn(Math.round(this.cx * q) / q, Math.round(this.cy * q) / q);
   }
@@ -371,7 +373,7 @@ export class OfficeScene extends Phaser.Scene {
   stopTalk(p) { if (p.talk) { p.talk.remove(); p.talk = null; this.rest(p); } }
   anchorFor(personId) { const p = this.people.get(slug(personId)) || this.staff.find(s => s.staffId === personId); if (!p) return null; const a = spriteAnchor(this, p.s); return () => (p.inRoom || p.s.visible ? a() : null); }
   anchorAt(x, y) { return () => { const cam = this.cameras.main, r = this.game.canvas.getBoundingClientRect(), v = cam.worldView, sx = r.width / this.scale.width, sy = r.height / this.scale.height; return { x: r.left + (x - v.x) * cam.zoom * sx, top: r.top + (y - v.y) * cam.zoom * sy, bottom: r.top + (y + 4 - v.y) * cam.zoom * sy }; }; }
-  bubbleBounds(topPad = 0) { return () => { const r = this.game.canvas.getBoundingClientRect(), v = this.view(); const k = world.px || 1; return { left: Math.max(0, r.left), right: Math.min(window.innerWidth, r.right), top: r.top + Math.max(topPad, v.top / k), bottom: r.top + v.bottom / k }; }; }
+  bubbleBounds(topPad = 0) { return () => { const r = this.game.canvas.getBoundingClientRect(), v = this.view(); const k = world.px || 1; return { left: Math.max(0, r.left + v.left / k), right: Math.min(window.innerWidth, r.right), top: r.top + Math.max(topPad, v.top / k), bottom: r.top + v.bottom / k }; }; }
 
   onSpeaker({ personId, state } = {}) {
     const p = this.people.get(slug(personId)); if (!p) return; p.lastSpoke = this.time.now;

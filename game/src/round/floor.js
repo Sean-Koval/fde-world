@@ -84,7 +84,7 @@ const nearTo = (key, d = 46) => () => { const o = world.office; if (!o) return f
 function talk(C, o) {
   const scene = world.office; if (!scene) return null; scene.hold?.(o.id, true);
   const t = speech().script({ ...o, key: 'floor', anchor: scene.anchorFor(o.id), bounds: scene.bubbleBounds(60), near: nearTo(o.id), reduced: calmMotion(),
-    onLine: () => { sfx('blip'); bus.emit('floor:said', { id: o.id }); }, onClose: done => { world.office?.hold?.(o.id, false); o.done && o.done(done); paintPrompt(C); } });
+    portrait: scene.faceOf?.(o.id), onLine: (i) => { sfx('blip'); bus.emit('floor:said', { id: o.id }); setTimeout(() => { const el = document.querySelector('#speech .script .sp-text'); if (el) bus.emit('face:talk', { el, ms: Math.min(5000, String(o.lines[i] || '').length * 42) }); }, 0); }, onClose: done => { world.office?.hold?.(o.id, false); o.done && o.done(done); paintPrompt(C); } });
   paintPrompt(C); return t;
 }
 function staffTalk(C, id) {

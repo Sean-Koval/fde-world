@@ -34,7 +34,7 @@ const VIEWS = [
   ['leave', () => { document.querySelector('.rd-promo [data-ok]')?.click(); window.__round.dropSaved(); window.__round.startRound('fs-onboard-01'); setTimeout(() => window.__round.leaveAsk(), 250); }],
   ['save-trouble', () => { window.__round.closeOverlay(); window.__round.saveProblem(null, 'conflict'); }],
   ['round-menu', () => { window.__round.closeOverlay(); window.__round.menu(); }],
-  ['switch', () => { window.__round.closeSheet(); window.__round.save(true); window.__round.exitOffice(); window.__round.onEnter('rt-returns-01'); }],
+  ['switch', () => { window.__round.closeSheet(); window.__round.save(true); window.__round.exitOffice(); const C = window.__round; C.askSwitch(C.savedRound(), { ...C.sc || C.savedRound().sc, id: 'rt-returns-01', company: 'Cairnline Outfitters' }); }],
   ['plain-list', () => { const C = window.__round; C.exitOffice(); C.setSetting('look', 'calm'); }],
   ['notes', () => window.__bus.emit('hud:notes', {})],
 ];
