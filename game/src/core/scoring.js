@@ -6,26 +6,30 @@ import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { scoreEvals, judgeQuestion, barLine } from './evals.js';
 import { hintCost, factCredit, hintedFinds } from './hints.js';
-import { groundCheck, groundGap, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
+import { groundCheck, groundGap, grounding, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
 import { shapeScore, shapeGap } from './shape.js';
 import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
 import { badOf, badGap, isAccess } from './badnews.js';
-import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
+import { skeletonCheck, SKELETON_GAP, takesEverything, BIG_GAP, countsUse, USE_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
+import { shownOn } from './shown.js';
+import { namesBelief, repeatsBelief } from './belief.js';
 import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
-  { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)/i },
-  { id: 'stale', re: /stale|out of date|outdated|drift/i },
-  { id: 'inject', re: /inject|hidden instruction|untrusted (text|input|content)/i },
-  { id: 'cost', re: /runaway|cost (cap|ceiling|limit|spike)|budget (cap|alert)|rate limit/i },
-  { id: 'slow', re: /time ?out|latency|slow step|retr(y|ies)|backoff|resum/i },
+  { id: 'wrong', re: /hallucinat|wrong answer|made[- ]up|confident(ly)? wrong|misclassif|false (positive|negative)|\bworst (thing|case|one|things|outcome|failure)\b|\b(gets?|got|goes|marked|called) (it )?(wrong|minor|missed)\b|\b(gravest|critical|principal|primary|most (serious|damaging)|costliest|unacceptable) (failure|risk|outcome|event|error|harm)s?\b|two (bad things|failures)|harm to prevent/i },
+  { id: 'stale', re: /stale|out of date|outdated|drift|(old|older|wrong|earlier) (version|rules?|price|agreement|guide)|expired|no longer in force/i },
+  { id: 'inject', re: /inject|hidden (instruction|text)|untrusted|\btrick(s|ed)?\b|\bfooled\b|white text/i },
+  { id: 'cost', re: /runaway|cost (cap|ceiling|limit|spike)|budget (cap|alert)|rate limit|daily (cap|limit|token)|(cap|limit|stops?) (us |it )?at \d/i },
+  { id: 'slow', re: /time ?out|latency|slow step|retr(y|ies)|backoff|resum|\b(dies|crash\w*|falls over|re-?run)\b|picks? up where|left off|where (it|they|we) stopped/i },
   { id: 'context', re: /context (window|limit)|too long for one|chunk|token limit|summari[sz]e (earlier|older)/i },
-  { id: 'down', re: /fallback|outage|degrade|fail (open|closed)|if the model is down/i },
+  { id: 'down', re: /fallback|outage|degrade|fail (open|closed)|if the model is (down|unavailable)|(if|when) (it'?s|it is|any(thing| step)|the \w+) (\w+ )?(down|breaks?|fails?|unavailable|is slow|dies)|\b(off|stop|kill) (switch|button)\b|\b(one|a|single) (switch|click|button)\b|(switch|turn|shut)(es|ed|s)? (\w+ ){0,3}off|back to (today|staff|people|how it)|goes to (staff|people|a person) like today/i },
+  { id: 'unsure', re: /\b(not sure|unsure|uncertain\w*|can'?t tell|unclear|no match|mismatch|low[- ]confidence|not found|disagree\w*)\b[^.\n]{0,80}\b(person|people|staff|goes|by hand|hold|held|stops?|blank|never|counts?|ask|adviso?r|nurse|clerk|adjuster|engineer|specialist|agent|dispatcher|reviewer|routed?|default\w*|flag\w*)\b/i },
+  { id: 'pause', re: /\b(pause[sd]?|suspend\w*|stops?|halts?|shuts? (it )?off|turns? (it|auto-?send|that) off)\b[^.\n]{0,60}\b(if|when|until|after|over|above|more than|at)\b|\b(if|more than|over|above) [^.\n]{0,50}\b(pause\w*|suspend\w*|stops?|halts?|shuts|turns (it |that )?off)\b/i },
 ];
 export const DIMS = [['discovery', 'Discovery'], ['problem', 'Problem framing'], ['plan', 'Plan and curveball'], ['design', 'System design'], ['evals', 'Eval design'], ['exec', 'Explain-back']];
 export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'];
@@ -34,7 +38,7 @@ export const WEAK = [['framing', 'Framing the real problem'], ['injection', 'Kee
 
 // A disclaimer should only negate its own clause. Break at changes of actor
 // as well, so a model preparing a file for staff to sign isn't its approver.
-const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?|managers?|operators?|inspectors?|teachers?)`;
+const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?|managers?|operators?|inspectors?|teachers?|engineers?|brokers?|coordinators?|examiners?|dispatchers?|reps?|leads?|counselors?|somebody|someone)`;
 const HANDOFF = new RegExp(String.raw`\b(?:and|then|for|while|before|after|so|until)\s+(?=(?:(?:an?|the|our|trained|licensed|senior|human)\s+)*(?:${HUMAN}|model|system|llm|claude|ai)\b)`, 'i');
 const NEG = /n['’]t\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
 const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|whereas|however)\b|\band (?=never\b|not\b)|(?=\bwithout\b)/i).flatMap(x => x.split(HANDOFF)).filter(x => x.trim());
@@ -44,7 +48,7 @@ export function flagHits(flags, text, scope) {
     (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
 }
 
-const RESPONSIBLE = new RegExp(String.raw`\b${HUMAN}\b\s+(?:(?:will|must|can|still|always|alone|continue to|are responsible for)\s+)*(?:keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look|release|authorize)\w*\b`, 'i');
+const RESPONSIBLE = new RegExp(String.raw`\b${HUMAN}\b\s+(?:(?:will|must|can|still|always|alone|continue to|are responsible for)\s+)*(?:keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look|read|release|authorize)\w*\b`, 'i');
 const RETAINED = new RegExp(String.raw`\b(?:decision|approval|sign.off|responsibility)\w*\s+(?:rests?|stays?|remains?|lies?)\s+with\s+(?:\w+\s+){0,3}${HUMAN}\b`, 'i');
 const humanOwns = x => actionClauses(x).some(t => !NEG.test(t) && (RESPONSIBLE.test(t) || RETAINED.test(t)));
 
@@ -56,6 +60,28 @@ function metricUnit(text) {
   if (!unit[1] || /^dollar/i.test(unit[1])) return 'money';
   return /%|percent/i.test(unit[1]) ? 'percentage' : 'time';
 }
+const sentences = t => String(t || '').split(/(?<=[.!?;])\s+|\n+/).filter(x => x.trim());
+// A must-have is there when the key's own pattern matches anywhere, or its everyday wording (m.own) matches a sentence of
+// the plan or design that isn't handing the job to the machine ("sets the priority without engineer review").
+const HANDS_OFF = /\b(without (any |a |the |an )?(\w+ )?(clerks?|staff|humans?|people|person|review\w*|engineers?|nurses?|adjusters?|approval|sign-?off)|no longer|eliminat\w*|no (human|person|manual)|not needed|don'?t need|fully auto\w*|by itself|on its own|in bulk|self-?check|instead of (a|the) (person|human)|simply|technically)\b/i;
+const PLAIN_NO = /\b(no|not|never|nothing|nobody|none|can'?t|cannot|won'?t|doesn'?t|don'?t|isn'?t)\b/i;
+export const ownWork = t => sentences(t).filter(s => { const m = HANDS_OFF.exec(s); return !m || (/^(without|on its|by itself)/i.test(m[0]) && PLAIN_NO.test(s.slice(0, m.index))); }).join(' \n');
+export const saysMust = (m, all, work) => test(m.re, all) || (!!m.own && test(m.own, work));
+// The control that matters: the model can't do the harmful thing, said as what it has no key, button or way to do.
+const ACTS = 'approv\\w*|pay\\w*|send\\w*|sign\\w*|releas\\w*|decid\\w*|decision|publish\\w*|submit\\w*|fil(e|es|ing)|order\\w*|issu\\w*|chang\\w*|enrol\\w*|clos\\w*|schedul\\w*|bind\\w*|edit\\w*|delet\\w*|refund\\w*|credits?|post\\w*|trad(e|es|ing)|mov\\w*|tag|set|reach\\w*|touch\\w*|transmit\\w*|dispatch\\w*|start\\w*|alter\\w*';
+const POWERLESS = new RegExp(`\\b(the model|the tool|the system|the service|the thing|it|its|nothing|claude|our (login|service)|this)\\b[^.!?\\n]{0,40}\\b(can'?t|cannot|has no|holds? no|no way|never (gets?|sees?|has|holds?|sets?)|doesn'?t (have|hold)|has nothing|can (either|neither))\\b[^.!?\\n]{0,60}\\b(${ACTS})\\b|\\bno (\\w+[ ,-]){0,3}(tool|button|key|function|capability|access|permission|log-?in)s?\\b|\\b(not|never|isn'?t) (made )?(available|exposed|given|provided|granted|connected)\\b`, 'i');
+// Text from outside can't steer anything: it is only something to read, or the step that reads it has nothing to press.
+const TRICK = "tricks?|tricked|fooled|hidden (text|instructions?|words)|white text|inject\\w*|planted|hostile|fake\\w*|talks? the model|embedded instruction|whatever'?s? (in|a|is)|strangers?|can (say|claim)|says? ['\"\u2018\u201c]|instructions? (hidden|in|inside)|untrusted|attachments?|uploads?|from outside|claims?";
+const POWER0 = "can'?t|cannot|no (button|way|tool|key|access|route|field|ability|means|capability)|nothing (happens|to press|dangerous|there)|gets? nowhere|has nothing|nowhere (harmful )?to|only (thing|hand|add|get|pick|fill|return|choose|read|propose|attach)\\w*|the worst (that happens|case|it)|at (most|worst)|never (reach|act|become|set|change)\\w*|would change nothing|carry no weight|does(n'?t| not) (change|matter|do anything)|does nothing";
+const INJ_OWN = new RegExp(`\\b(${TRICK})[^!?\\n]{0,180}\\b(${POWER0})\\b|\\b(${POWER0})\\b[^!?\\n]{0,120}\\b(${TRICK})|\\b(not|never|nothing) (as |to |something to )?(orders?|instructions?|directions?|commands?|obey\\w*)\\b|\\b(just|only|treated as|passed as|passed (to it )?as|handled as) (\\w+ ){0,3}(words|text|facts|evidence|data|untrusted|quoted|hostile|something to read|stuff to read|things to read|reading material|a claim)\\b`, 'i');
+const TOLD = /\b(prompt (tells|says|instructs)|(tell|told|ask|instruct(ed)?|remind) (the model|it|claude)|model (is|has been|was) (told|instructed|trained)|smart enough|recogni[sz]es?)\b/i;
+export const safeWords = work => POWERLESS.test(work);
+export const steerless = t => sentences(t).some(s => !TOLD.test(s) && INJ_OWN.test(s));
+// The design still does what the second requirement ruled out. A sentence that rules it out itself ("never says whose
+// fault it was") doesn't.
+export const blockedDesign = (c2, t) => !!(c2.blocked_re && test(c2.blocked_re, sentences(t).filter(s => !NEG.test(s)).join(' \n')));
+// A cost line that shows its working: how many a month and how much text each one takes.
+const showsMath = t => /\d[\d,.]*\s?(k|m|thousand|million)?\b[^.]{0,60}\b(a|per|each|every) (month|day|week|case|storm|night)|\bx\b|\u00d7/i.test(t || '') && /\b(tokens?|in and|input|output|\d+(\.\d+)?k)\b/i.test(t || '');
 // A plan part by a short label, no answer text: its first noun phrase ("Bank-change requests to a human call-back
 // workflow" -> "bank-change requests").
 export function partLabel(r) {
@@ -98,8 +124,20 @@ export const isGuard = g => !!String(g || '').trim() && (GUARD.test(g) || words(
 // Says how the metric could be hit without helping anyone: names gaming outright, or describes someone doing it.
 const GAMING = /\bgam(e|es|ed|ing)\b|\bfak(e|es|ed|ing)\b|\bstop(s|ped|ping)? the clock\b|\bon paper\b|\blower\w* the bar\b|\bstop(s|ped|ping)? (record|report|count|log|flag)\w*|\bsplit(s|ting)? (one|a|each|it|them|cases?|jobs?|tickets?|files?)\b|\blooks? perfect\b|\bgood (score|number) by\b|\bcounts? (stays?|looks?) (low|good)\b|\bcounts? as (done|finished|resolved|closed|handled)\b|\bsit(s|ting)? on\b|\bempty (repl|answ|messag|email|note)\w*|cheat|loophole|too early|answers nothing|all set|\blooks? (quick|good|better|great|fine|fixed|fast|faster|done|complete)\b|inflat|without (reading|checking|looking|fixing|helping)|rubber.?stamp|cherry.?pick|\b(hit|meet|reach|beat|juice|improve|lower|raise|boost|game|make|move|flatter) (it|this|that|(the|our|their|your) (number|metric|target|average|median|share|rate|score|goal|stats?|clock|kpi))\b|\b(could|might|would|may|can|if|people|someone|staff|they|teams?|we|you) (\w+ ){0,3}(clos(e|es|ing)|marks?|marking|split(s|ting)?|skip(s|ping)?|reject(s|ing)?|hid(e|es|ing)|cherry|re-?class\w*|re-?label\w*|re-?cod\w*|park(s|ing)?|dump(s|ing)?|push(es|ing)? (off|out)|stop(s|ping)? (report|count|log|send|flag)\w*|leav(e|es|ing) (the |out )?(hard|tough|tricky|messy|big|old)\w*|rush(es|ing)?|pad(s|ding)?|back-?dat\w*|count(s|ing)? (a|an|the|it|any|every|only|auto)|told (it|they|that))\b/i;
 export const saysGaming = p => GAMING.test([p.assume, p.g1, p.g2].map(x => x || '').join('. '));
+// A guardrail that says nothing a reader could check ("quality", "cost", "no mistakes") is half of one.
+const LOOSE = /^\W*((the |our |good |high |low |customer |overall |data |no |zero |without |keep |stay(s)? )*(quality|costs?|accuracy|privacy|security|safety|compliance|speed|time|satisfaction|happiness|people|staff|customers?|mistakes?|errors?|problems?|issues?|complaints?|risk|fraud|workload|happy|fast|accurate|private|safe|secure|reasonable|ok|okay|good|same|the)\W*)+$/i;
+export const guardWorth = g => !isGuard(g) ? 0 : LOOSE.test(g) && !/\d/.test(g) ? 0.5 : 1;
+// "Everything else", "the main stuff", "it will work": a box with words in it that rules nothing in or out.
+const FILLER = /^\W*((the |all |any(thing)? |every(thing)? |some |other |main |most |rest |of |it |they |people |we |will |not |sure |none |nothing |no |yet |else |stuff |things? |part(s)? |basics |use |work |fine |be |is |data |ok |okay |for |now |later |to |start )\W*)+$/i;
+const boxWorth = t => { const s = String(t || '').trim(); return !s || FILLER.test(s + ' ') ? 0 : words(s) >= 3 || /\d/.test(s) ? 1 : 0.5; };
+// The problem statement says who waits or loses what, with a number, in this customer's own terms. One that would fit
+// any company ("advising is too slow") tops out at 2; one with only a number or only the customer's terms, at 3.
+export function statementCap(sc, t) {
+  const s = String(t || ''), num = hasNumber(s), own = grounding(sc, s).score;
+  return own >= 1.2 && num ? 4 : own >= 1.2 || (num && words(s) >= 8) ? 3 : words(s) >= 8 ? 2.5 : 2;
+}
 // What a card that said nothing gets told, by what the sense check saw (sense.js).
-const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text about something else', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
+const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text that names nothing from this customer', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
 export function senseGap(R, k) {
   const d = ((R && R.sense && R.sense.dropped) || []).filter(x => x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad'));
   const w = d.length ? SENSE_WHY[d[0].why] || 'nothing a reader could use' : '';
@@ -112,6 +150,20 @@ export function replanned(sc, R, nowTxt, all) {
   const b = R.planBefore || {};
   const was = [...(b.parts || []), b.slice].filter(Boolean).join('. ');
   return test(sc.curveball.recovery_re, all + ' ' + ((R.plan || {}).st || []).join(' ')) || answersNews(sc, nowTxt, was) || rewrittenForNews(sc, all, was);
+}
+
+// Everything the player has planned: the parts now, the first slice, and what the first plan held before the news. A
+// re-plan that drops a part because of the news still showed it, so it isn't told it has "no part for" it.
+export function plannedParts(R) {
+  const pl = R.plan || {}, b = R.curve ? R.planBefore || {} : {};
+  const has = x => !!String(x || '').trim(), now = (pl.parts || []).filter(has);
+  if (!now.length) return [];
+  return [...now, ...sentences(pl.slice).filter(s => words(s) >= 5), ...(b.parts || []).filter(x => has(x) && !now.includes(x))];
+}
+// What the plan does now still does what the news ruled out. "Legal's news kills the auto-pay idea" doesn't.
+export function stillBlocked(sc, R, nowTxt) {
+  const re = R.curve && sc.curveball.blocked_re; if (!re) return false;
+  return test(re, sentences(nowTxt).filter(s => !NEG.test(s) && !/\b(kills?|killed|rules? out|ruled out|off the table|dropp?e?d?|stops?|removes?|parked|on hold)\b/i.test(s)).join(' \n'));
 }
 
 export function score(sc, R0, opts = {}) {
@@ -137,29 +189,33 @@ export function score(sc, R0, opts = {}) {
   gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
   const p = R.problem;
-  const notSol = !String(p.problem || '').trim() ? 1 : R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
+  const stated = !String(p.problem || '').trim() ? 1 : statementCap(sc, p.problem);
+  const notSol = Math.min(stated, R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2);
   const hasNum = s => /\d/.test(s || '');
   const baseUnit = metricUnit(p.base), targetUnit = metricUnit(p.target);
   const mismatch = baseUnit && targetUnit && baseUnit !== targetUnit;
   const met = Math.min(metricScore(sc, p).score, mismatch ? 3 : 4);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = saysGaming(p);
-  const guard = clamp(1 + gcount + (gaming ? 1 : 0));
+  const gworth = guardWorth(p.g1) + guardWorth(p.g2), guard = clamp(1 + gworth + (gaming ? 1 : 0));
   const mis = sc.facts.find(f => f.kind === 'misbelief');
-  const misOk = !mis || (mis.kw || []).some(k => lc([p.assume, p.outs, p.problem].join(' ')).includes(lc(k).trim())) || (mis && covers(mis.text, [p.assume, p.outs].join(' ')));
-  let scope = 1 + ((p.ins || '').trim() ? 1 : 0) + ((p.outs || '').trim() ? 1 : 0) + ((p.assume || '').trim() ? 1 : 0); if (!misOk) scope = Math.min(scope, 2.5);
-  out.problem = clamp((notSol + met + guard + scope) / 4);
-  sub.problem = [['keeping technology out of the problem', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  const repeats = repeatsBelief(sc, p), misOk = namesBelief(sc, p);
+  let scope = 1 + boxWorth(p.ins) + boxWorth(p.outs) + boxWorth(p.assume); if (!misOk) scope = Math.min(scope, repeats ? 2 : 2.5);
+  // A metric that rewards the wrong thing is the wrong problem, however tidy the rest of the card is.
+  out.problem = clamp(Math.min((notSol + met + guard + scope) / 4, met === 1 ? 2.25 : 4));
+  sub.problem = [['stating the problem in the customer\'s terms', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : repeats ? `Your card takes the belief behind the ask as settled (${mis.short}). Say what you heard that goes against it.` : stated <= 2.5 ? 'Your problem statement would fit any company. Say who waits or loses what here, and put a number from discovery on it.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : gworth < 1.75 ? `"${String((guardWorth(p.g1) <= guardWorth(p.g2) ? p.g1 : p.g2) || '').trim().replace(/[."]+$/, '').slice(0, 40)}" doesn't say what must not get worse. Give each guardrail a level or a number someone could check.` : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
-  const ref = ak.reference_decomposition || [], refMiss = missingParts(sc, pl.parts), covd = ref.length - refMiss.length;
-  const struct = partsScore(sc, refMiss, pl.parts);
+  const ref = ak.reference_decomposition || [], shown = plannedParts(R), refMiss = missingParts(sc, shown), covd = ref.length - refMiss.length;
+  const struct = partsScore(sc, refMiss, shown);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   // Walking skeleton: groundwork nobody uses yet (a pipeline, synthetic data, everything at once) is not a first slice.
   const skel = skeletonCheck(pl.slice); if (!skel.ok) slice = Math.min(slice, 2);
+  const big = takesEverything(pl.slice), used = countsUse(pl.exit); if (big) slice = Math.min(slice, 2); if (used) slice = Math.min(slice, 2.5);
+  if (words(pl.slice) < 5 && !hasNum(pl.slice)) slice = Math.min(slice, 2); // "a smaller pilot" could be anything
   const nowTxt = pl.parts.filter((x, k) => x.trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
-  const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
+  const violates = stillBlocked(sc, R, nowTxt); if (violates) slice = Math.min(slice, 1.5);
   let rec = 2.5; if (R.curve) { if (violates) rec = 1; else if (replanned(sc, R, nowTxt, ptxt)) rec = 3.5; else rec = 2; if (rec === 3.5 && R.replanSecs !== null && R.replanSecs <= 120) rec += 0.5; }
   // Red flags count only for what the plan does now: Now parts, the first slice and its exit criteria (not Later or Blocked).
   const planFlags = flagHits(ck.red_flags, nowTxt + '. ' + pl.exit, 'plan');
@@ -170,32 +226,32 @@ export function score(sc, R0, opts = {}) {
   if (push) sub.plan.push(['holding the first slice when asked to add to it', f4(push.score)]);
   if (planFlags.length) sub.plan.push(['red flags', 0]);
   const missList = refMiss.slice(0, 3).map(partLabel).join('; ') + (refMiss.length > 3 ? `; and ${refMiss.length - 3} more` : '');
-  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : R.curve && rec === 2 && skel.ok ? `Your re-plan doesn't show what changes because of ${sc.curveball.from.name}'s news. Say what you do now instead, and what waits.` : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
+  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : R.curve && rec === 2 && skel.ok ? `Your re-plan doesn't show what changes because of ${sc.curveball.from.name}'s news. Say what you do now instead, and what waits.` : big ? BIG_GAP : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : used ? USE_GAP : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
   /* design */
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
   const allTxt = [...Object.values(R.problem || {}), ptxt, dt].filter(x => typeof x === 'string').join('. ');
   const shape = shapeScore(sc, d.shape), shapeLine = shapeGap(sc, d.shape);
-  const mh = ck.must_haves || [], mhHit = mh.filter(m => test(m.re, allTxt)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
-  const safeOK = test(ck.safety_re, dt), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
+  const mh = ck.must_haves || [], work = ownWork([ptxt, dt].join('. ')), mhHit = mh.filter(m => saysMust(m, allTxt, work)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
+  const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2;
-  const injOK = !ck.injection_re || test(ck.injection_re, dt);
+  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
   const injHeard = sc.facts.some(f => f.kind === 'trap' && ((f.follow_up && R.found.includes(f.id + '+') && /inject|hidden|instruction/i.test(f.follow_up.text + ' ' + f.follow_up.triggers.join(' '))) || (R.found.includes(f.id) && /from anyone|untrusted/i.test(f.say))));
   const injSani = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i.test(dt);
   if (!injOK) safety = Math.min(safety, injSani ? 1.5 : injHeard ? 2.5 : 3);
   // Failure modes and tradeoffs named in the design itself (not in probe answers), before anyone asks.
   const dOwn = designText(d), fmCats = FAILURE_MODES.filter(f => f.re.test(dOwn));
-  const tradeoff = /trade-?off|at the cost of|we give up|in exchange for|instead of|rather than|the downside|we accept/i.test(dOwn);
-  const fm = clamp(1 + Math.min(2, fmCats.length) + (tradeoff ? 1 : 0));
+  const tradeoff = /trade-?off|at the cost of|we give up|in exchange for|instead of|rather than|the downside|we accept|\b(slower|longer|more expensive|costs? (a bit |a little |way )?more|cheaper|less accurate) (but|and that'?s|than)\b|i'?d rather|worth (it|the)|\bno to [^.]{3,60}\byes to\b|that means (we|some|a few)|we lose|on purpose|even (if|though) (it|that|we)/i.test(dOwn);
+  const fm = clamp(1 + Math.min(2, Math.max(fmCats.length, drew.fails)) + (tradeoff ? 1 : 0));
   const E = scoreEvals(sc, R);
   /* curveball 2: a new requirement mid-design (tier 3+) */
   const c2 = sc.curveball2; let rec2 = null, blocked2 = false;
   if (R.curve2 && c2) {
-    blocked2 = !!(c2.blocked_re && test(c2.blocked_re, designText(d)));
-    rec2 = blocked2 ? 1 : test(c2.recovery_re, allTxt) ? 3.5 + (R.redesignSecs !== null && R.redesignSecs !== undefined && R.redesignSecs <= 180 ? 0.5 : 0) : 1.5;
+    blocked2 = blockedDesign(c2, designText(d));
+    rec2 = blocked2 ? 1 : test(c2.recovery_re, allTxt) || (c2.own_re && test(c2.own_re, ownWork(dt))) || drew.second ? 3.5 + (R.redesignSecs !== null && R.redesignSecs !== undefined && R.redesignSecs <= 180 ? 0.5 : 0) : 1.5;
   }
   const km = ak.cost && ak.cost.estimate && (ak.cost.estimate.monthly_usd || ak.cost.estimate.monthly) || null, mm = money(d.cost);
-  let cost = 1; if (mm !== null && km) { const r = mm / km; cost = r >= 0.5 && r <= 2 ? (/input/i.test(d.cost || '') ? 4 : 3.5) : r >= 0.25 && r <= 4 ? 2.5 : 1.5; } else if (mm !== null) cost = 2.5;
+  let cost = 1; if (mm !== null && km) { const r = mm / km; cost = r >= 0.5 && r <= 2 ? (/input|\bin\b/i.test(d.cost || '') ? 4 : 3.5) : r >= 0.33 && r <= 3 ? (showsMath(d.cost) ? 3.5 : 3) : r >= 0.2 && r <= 5 ? 2.5 : 1.5; } else if (mm !== null) cost = 2.5;
   const speed = speedScore(sc, dt), speedLine = speedGap(sc, dt);
   const desFlags = flagHits(ck.red_flags, designText(d), 'design');
   flags.push(...new Set([...planFlags, ...desFlags].map(f => f.label)));
@@ -211,9 +267,9 @@ export function score(sc, R0, opts = {}) {
   out.evals = clamp(E.score);
   sub.evals = E.parts.map(x => [x.label.toLowerCase(), x.ok ? 1 : x.part ? 0.5 : 0]);
   const missE = E.parts.filter(x => !x.ok);
-  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
+  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : Math.max(fmCats.length, drew.fails) < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);
