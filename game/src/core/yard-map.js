@@ -346,7 +346,7 @@ export function runMap(B, wires) {
       const got = applyOne(B, f.target, w, x), want = x.truth[f.target];
       if (got === want) return;
       wrong++; first = Math.min(first, k);
-      if (bad.length < 3) bad.push({ i: x.i, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}.` });
+      if (bad.length < 3) bad.push({ i: x.i, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}`.replace(/([^."]|[^.]")$/, '$1.') });
     });
     return { target: f.target, ok: wrong / recs.length <= 1 - HOLDS, wrong, of: recs.length, first, bad };
   });
@@ -375,6 +375,6 @@ const SAY = {
 export function mapDefence(B) {
   return B.fields.map(f => {
     const all = SAY[f.kind](f.p), good = all[f.v];
-    return { target: f.target, q: f.rows ? `Why "${TREATS[f.treat].label.toLowerCase()}" for each ${f.p.of}?` : `Why ${f.treat === 'asis' ? `copy ${f.src} into ${f.target} as it is` : `"${TREATS[f.treat].label.toLowerCase()}" on ${f.src} for ${f.target}`}?`, good, bad: all.filter(x => x !== good), why: f.why };
+    return { target: f.target, q: f.rows ? `Why "${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" for each ${f.p.of}?` : `Why ${f.treat === 'asis' ? `copy ${f.src} into ${f.target} as it is` : `"${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" on ${f.src} for ${f.target}`}?`, good, bad: all.filter(x => x !== good), why: f.why };
   });
 }

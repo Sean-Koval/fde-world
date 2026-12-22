@@ -28,7 +28,7 @@ const ROOMS = [
     opens: [['drafting', 'Blueprint Works', () => true], ['incidents', 'Blueprint Works', () => window.__round.works?.game === 'breaks' || !!document.querySelector('#round .wk-brk, #round [data-break]')]],
     says: ['plans'] },
   { id: 'yard', door: 'house', person: 'operator', name: /Juno/, sheet: 'Integration Yard',
-    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'wire'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
+    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'map'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
     says: [] },
 ];
 

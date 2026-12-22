@@ -8,20 +8,20 @@
 import { rng, shuffled, pick, subSeed, plural } from './side.js';
 
 export const DIALS = [
-  { id: 'speed', name: 'Speed', ask: 'How fast does it go?', opts: [
+  { id: 'speed', name: 'Speed', tiny: 'Speed', ask: 'How fast does it go?', opts: [
     { id: 'easy', short: '1,000 an hour', say: 'Easy going: 1,000 an hour', rate: 1000 }, { id: 'steady', short: '4,000 an hour', say: 'Steady: 4,000 an hour', rate: 4000 }, { id: 'full', short: '12,000 an hour', say: 'Flat out: 12,000 an hour', rate: 12000 }] },
-  { id: 'slow', name: 'Slow signal', ask: 'The system says slow down, or stops answering', opts: [
+  { id: 'slow', name: 'Slow signal', tiny: 'Slow', ask: 'The system says slow down, or stops answering', opts: [
     { id: 'wait', short: 'Wait, then go on', say: 'Wait as long as it asks, then go on' }, { id: 'hammer', short: 'Try again at once', say: 'Try the same record again straight away' }, { id: 'skip', short: 'Leave it, move on', say: 'Leave that record and take the next one' }] },
-  { id: 'twice', name: 'No reply', ask: 'A write times out, and you can\'t tell if it went through', opts: [
+  { id: 'twice', name: 'No reply', tiny: 'Reply', ask: 'A write times out, and you can\'t tell if it went through', opts: [
     { id: 'key', short: 'Resend, same ID', say: 'Send it again with the same request ID' }, { id: 'look', short: 'Look first', say: 'Look whether it\'s there before writing again (a third slower)' }, { id: 'send', short: 'Send it again', say: 'Send it again as a new write' }] },
-  { id: 'bad', name: 'Odd record', ask: 'A record makes no sense', opts: [
+  { id: 'bad', name: 'Odd record', tiny: 'Odd', ask: 'A record makes no sense', opts: [
     { id: 'park', short: 'Set it aside', say: 'Put it in a list for a person and go on' }, { id: 'halt', short: 'Stop the run', say: 'Stop the whole run until a person has looked' }, { id: 'blank', short: 'Leave it blank', say: 'Leave the odd field empty and go on' }] },
-  { id: 'save', name: 'Break in the run', ask: 'The run breaks off halfway', opts: [
+  { id: 'save', name: 'Break in the run', tiny: 'Break', ask: 'The run breaks off halfway', opts: [
     { id: 'place', short: 'Go on from there', say: 'Go on from the last record that went through' }, { id: 'whole', short: 'Undo, start over', say: 'Undo all of it, then start over: all or nothing' }, { id: 'top', short: 'Start over', say: 'Start again from the first record' }] },
-  { id: 'load', name: 'Late data', ask: 'Tonight\'s data isn\'t in yet', opts: [
+  { id: 'load', name: 'Late data', tiny: 'Late', ask: 'Tonight\'s data isn\'t in yet', opts: [
     { id: 'asof', short: 'Use old, say so', say: 'Use yesterday\'s and put its date on it' }, { id: 'wait', short: 'Wait for it', say: 'Don\'t start until it has arrived' }, { id: 'go', short: 'Run on time', say: 'Run on time with whatever is there' }] },
-  { id: 'tell', name: 'Alarm', ask: 'When does it wake someone?', opts: [
-    { id: 'any', short: 'Any failure', say: 'Wake someone at the first failure' }, { id: 'many', short: 'More than 1 in 20', say: 'Wake someone when more than 1 in 20 fail; the rest waits for the morning report' }, { id: 'quiet', short: 'Never', say: 'Write it to the log and let people sleep' }] },
+  { id: 'tell', name: 'Alarm', tiny: 'Alarm', ask: 'When does it wake someone?', opts: [
+    { id: 'any', short: 'Any failure', say: 'Wake someone at the first failure' }, { id: 'many', short: 'More than 1 in 20', say: 'Wake someone if over 1 in 20 fail, and report the rest in the morning' }, { id: 'quiet', short: 'Never', say: 'Write it to the log and let people sleep' }] },
 ];
 export const dialById = id => DIALS.find(d => d.id === id);
 export const optOf = (dial, id) => dialById(dial).opts.find(o => o.id === id);
@@ -226,8 +226,10 @@ const WHY = {
   load: { asof: 'They need something on time, as long as it says how old it is.', wait: 'Old numbers have burned them, so late is better than yesterday\'s.' },
   speed: { easy: 'It\'s the fastest speed the system will take, and it still makes the deadline.', steady: 'Slower misses the deadline, and faster runs into the system\'s limit.', full: 'There are too many records for anything slower, and the limit allows it.' },
 };
+// Why this setting fits this job, for the result screen.
+export const nightWhy = (job, dial) => WHY[dial][dial === 'twice' && job.rewrite ? 'any' : job.best[dial]];
 export function nightDefence(job) {
-  const b = job.best, items = [], add = (dial, key, extra = []) => { const all = Object.values(WHY[dial]), good = WHY[dial][key], pool = [...all.filter(x => x !== good), ...extra]; items.push({ q: `Why "${optOf(dial, b[dial]).short.toLowerCase()}" for ${dialById(dial).name.toLowerCase()} on this job?`, dial, good, bad: pool, why: `${good} That's true for this job, and it may not be for the next one.` }); };
+  const b = job.best, items = [], add = (dial, key, extra = []) => { const all = Object.values(WHY[dial]), good = WHY[dial][key], pool = [...all.filter(x => x !== good), ...extra]; items.push({ q: `${dialById(dial).ask.replace(/\?$/, '')}${dial === 'tell' ? '?' : '.'} Why "${optOf(dial, b[dial]).short.toLowerCase()}" on this job?`, dial, good, bad: pool, why: `${good} That's true for this job, and it may not be for the next one.` }); };
   add('bad', b.bad); add('twice', job.rewrite ? 'any' : b.twice);
   add('save', b.save, ['Starting over is simpler, and simple is what you want at night.', 'It only matters if the run breaks off, and it hardly ever does.']);
   add('tell', b.tell, ['Alarms at night only make people switch them off, so there should be none.', 'More alarms are always safer, whoever has to get up for them.']);
@@ -241,47 +243,47 @@ export function nightDefence(job) {
 // not what it met; the loudest line comes later.
 const n0 = x => count(Math.max(1, x));
 const LOGS = {
-  'slow.skip': { hit: 'busy', shapes: ['each', 'ledger', 'tags'],
+  'slow.skip': { card: 'A slow-down signal is a pause, not a failure. Wait, then send the same record.', hit: 'busy', shapes: ['each', 'ledger', 'tags'],
     ev: (j, c) => pick(c.r, [`429 Too Many Requests, retry-after=${c.wait}`, `429 slow down: limit now ${n0(j.limit / 2)}/h, retry-after=${c.wait}`]), bad: (j, c) => pick(c.r, [`record ${c.rec} skipped, taking ${c.rec2}`, `${c.rec} not written, moving on to ${c.rec2}`]),
     after: (j, c) => [`written ${n0(c.done)} of ${n0(j.n)}`, 'job status=success'], end: (j, c) => `morning check: ERROR ${n0(j.n - c.done)} ${j.unit} missing`,
     why: 'The system asked for a pause. The job heard a no and left the record behind, and thousands after it.', trapWhy: 'The missing records only show up here. They went missing hours earlier, when the job stopped waiting for its turn.',
     fix: 'When it says slow down, wait as long as it asks, then send that same record.', no: ['Run ten workers side by side, so that the whole job is done long before the morning.', 'Turn down the speed for good, and leave the rest of the job as it is.'] },
-  'slow.hammer': { hit: 'busy', shapes: ['each', 'ledger', 'tags'],
+  'slow.hammer': { card: 'The answer says how long to wait. Read it before you try again.', hit: 'busy', shapes: ['each', 'ledger', 'tags'],
     ev: (j, c) => `429 Too Many Requests, retry-after=${c.wait}`, bad: (j, c) => pick(c.r, [`record ${c.rec}: sent again after 0s (try 2, 3, 4 ... 60)`, `record ${c.rec}: 60 tries in 2s`]),
     after: (j, c) => [`written ${n0(c.done * 0.4)} of ${n0(j.n)}`], end: () => 'ERROR 403 client locked for 2h, too many requests',
     why: 'It was told how long to wait, and asked again at once. That turned a short pause into a two-hour lock.', trapWhy: 'The lock is the answer to what the job did just before: sixty tries in two seconds.',
     fix: 'When it says slow down, wait as long as it asks, then send that same record.', no: ['Sign in under a second account whenever the first one has been locked by the system.', 'Ask them for an earlier warning, so that someone can step in before it locks us out.'] },
-  'twice.send': { hit: 'timeout', shapes: ['each', 'ledger'], plain: true,
+  'twice.send': { card: 'No answer means unknown, not failed. Make a write safe to repeat before you repeat it.', hit: 'timeout', shapes: ['each', 'ledger'], plain: true,
     ev: (j, c) => pick(c.r, [`${j.dupN} writes: no answer after 30s`, `gateway timeout on ${j.dupN} writes, result unknown`]), bad: (j, c) => pick(c.r, [`${j.dupN} writes sent again, new request IDs`, `resent ${j.dupN} as new writes`]),
     after: (j, c) => [`written ${n0(j.n + j.dupN)}, errors 0`], end: (j, c) => `morning check: ERROR ${n0(j.n + j.dupN)} ${j.unit}, expected ${n0(j.n)}`,
     why: 'No answer doesn\'t mean that nothing happened. The writes had gone through, and it wrote them again as new ones.', trapWhy: 'The count is right about what\'s there. The extra ones were written hours earlier.',
     fix: 'Send it again with the same request ID, or look first where they ignore IDs.', no: ['Raise the timeout to two minutes, so that a slow answer no longer counts as a lost one.', 'Run a clean-up each morning that deletes whatever is in there twice.'] },
-  'bad.blank': { hit: 'odd', shapes: ['each', 'ledger'],
+  'bad.blank': { card: 'A made-up value looks like a real one by morning. Stop it, or put it where someone will look.', hit: 'odd', shapes: ['each', 'ledger'],
     ev: (j, c) => pick(c.r, [`record ${c.rec}: value "${c.junk}" can't be read`, `record ${c.rec}: expected a number, got "${c.junk}"`]), bad: (j, c) => pick(c.r, [`record ${c.rec} written with value=0`, `value left empty, ${c.rec} written`]),
     after: (j, c) => [`written ${n0(j.n)} of ${n0(j.n)}, errors 0`], end: (j, c) => pick(c.r, [`${j.who}: "why is ${c.rec} zero?"`, `morning check: ERROR ${j.oddN} ${j.unit} with no value`]),
     why: 'It met a value it couldn\'t read and wrote the record anyway. From then on it looks like real data.', trapWhy: 'Someone noticing the zero is good luck. The zero was written in the night, and the log called it a success.',
     fix: j => j.shape === 'ledger' ? 'Stop at a record like this, and have a person look before the batch goes on.' : 'Put a record like this on a list for a person, and carry on with the rest.', no: ['Fill in the average of the other records, so that nobody runs into a zero.', 'Count the records again after the run, to be sure that none is missing.'] },
-  'bad.park': { hit: 'odd', shapes: ['ledger'],
+  'bad.park': { card: 'Whether you can go on without a record depends on whether the total has to add up.', hit: 'odd', shapes: ['ledger'],
     ev: (j, c) => `record ${c.rec}: value "${c.junk}" can't be read`, bad: (j, c) => pick(c.r, [`${c.rec} set aside for review, batch goes on`, `${c.rec} moved to review list, next ${c.rec2}`]),
     after: (j, c) => [`batch closed: ${n0(j.n - j.oddN)} of ${n0(j.n)}`], end: () => 'ERROR batch rejected: total doesn\'t match',
     why: 'Setting a record aside is right for most jobs. This one has to add up, so going on without it sank the batch.', trapWhy: 'The rejection is their side doing its job. The batch was lost when it went on with a record missing.',
     fix: 'Stop at a record like this, and have a person look before the batch goes on.', no: ['Send the same batch again an hour later, and keep trying until their side takes it.', 'Lower the total on the cover sheet, so that it matches what was sent.'] },
-  'save.top': { hit: 'token', shapes: ['each'], plain: true,
+  'save.top': { card: 'A long run will break off one night. Know where it was, or make starting over harmless.', hit: 'token', shapes: ['each'], plain: true,
     ev: (j, c) => pick(c.r, ['401 login expired', '401 token no longer valid']), bad: (j, c) => pick(c.r, ['signed in again, starting at record 1', 'new login ok, run restarted from the top']),
     after: (j, c) => [`written ${n0(j.n)}, errors 0`], end: (j, c) => `morning check: ERROR ${n0(c.at)} ${j.unit} in there twice`,
     why: 'The login ran out, which happens. Then the job forgot how far it had come, and wrote everything again.', trapWhy: 'The doubles were made hours earlier, when the job started over from the first record.',
     fix: 'Keep track of the last record that went through, and go on from there.', no: ['Ask them for a login that never runs out, so that the run can\'t break off.', 'Start the job an hour earlier, so that there\'s time to do it all twice.'] },
-  'save.place': { hit: 'token', shapes: ['ledger'],
+  'save.place': { card: 'All or nothing jobs need one step that can be undone as a whole.', hit: 'token', shapes: ['ledger'],
     ev: () => '401 login expired', bad: (j, c) => pick(c.r, [`first ${n0(c.at)} already booked, going on from there`, `part 1 booked (${n0(c.at)}), rest goes in as part 2`]),
     after: (j, c) => [`part 2 booked: ${n0(j.n - c.at)}`], end: () => 'ERROR both parts rejected: neither one adds up',
     why: 'Going on from the last record is right for most jobs. Here half a batch can\'t stand on its own.', trapWhy: 'They refuse any part that doesn\'t add up. The mistake was booking half a batch in the first place.',
     fix: 'Undo the whole batch when it breaks off, and book it in one piece.', no: ['Mark the second part as "part 2 of 2", so that they can see where it belongs.', 'Split the batch into smaller parts, so that each one is done sooner.'] },
-  'load.go': { hit: 'late', shapes: ['each', 'ledger'], load: true,
+  'load.go': { card: 'A source can be up, full and a day old. Check when it was loaded, not only that it\'s there.', hit: 'late', shapes: ['each', 'ledger'], load: true,
     ev: () => 'source check: last load 25h ago', bad: (j, c) => pick(c.r, ['source ok, starting', 'table found, reading rows']),
     after: (j, c) => [`written ${n0(j.n)} of ${n0(j.n)}, errors 0`], end: (j, c) => `${j.who}: "these are yesterday's numbers"`,
     why: 'The check showed that the data was a day old, and the job called it ok and started.', trapWhy: 'The complaint is right, and hours late. The job could have known before it wrote a single record.',
     fix: j => j.load === 'wait' ? 'Compare the load time with today\'s date, and don\'t start on old data.' : 'Compare the load time with today\'s date, and print it at the top.', no: ['Run the job a second time at noon, in case the first run was working on old data.', 'Check that the table has as many rows as it had the day before.'] },
-  'tell.quiet': { hit: 'schema', shapes: ['each', 'tags'],
+  'tell.quiet': { card: 'A log nobody reads is not an alarm. Decide beforehand what\'s worth waking someone for.', hit: 'schema', shapes: ['each', 'tags'],
     ev: (j, c) => pick(c.r, [`field "${c.field}" not found in answer`, `answer has "${c.field}_v2", expected "${c.field}"`]), bad: (j, c) => pick(c.r, ['failing: 100% of records. logged, no page sent', 'error rate 100%, noted for the weekly report']),
     after: (j, c) => [`run over: ${n0(c.at)} ok, ${n0(j.n - c.at)} failed`], end: (j, c) => `${j.who}: "is anyone looking at this?"`,
     why: 'Fields get renamed. What went wrong is that every record failed and the job kept it to itself.', trapWhy: 'By now it\'s morning. Someone could have fixed it in ten minutes, had they known when it started.',
@@ -320,7 +322,28 @@ export function nightLog(sysId, seed, lv = 0, avoid = []) {
     const fmt = x => { const h = Math.floor(x.m / 60) % 24, mm = Math.floor(x.m % 60), ss = Math.floor((x.m % 1) * 60 + 1e-6); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')} ${x.text}`; };
     const facts = factsOf(job), note = dial === 'tell' ? facts[1] : dial === 'load' ? facts[3] : dial === 'twice' ? facts[2] : facts[0];
     const right = typeof K.fix === 'function' ? K.fix(job) : K.fix;
-    return { kind, job: job.what, note, lines: L.map(fmt), culprit: L.findIndex(x => x.tag === 'bad'), event: L.findIndex(x => x.tag === 'event'), trap: L.findIndex(x => x.tag === 'trap'), fixes: [right, ...K.no], why: K.why, trapWhy: K.trapWhy };
+    return { kind, job: job.what, note, lines: L.map(fmt), culprit: L.findIndex(x => x.tag === 'bad'), event: L.findIndex(x => x.tag === 'event'), trap: L.findIndex(x => x.tag === 'trap'), fixes: [right, ...K.no], why: K.why, trapWhy: K.trapWhy, card: K.card };
   }
   return null;
+}
+// The same behaviour is right on another job. Two of tonight's logs come back with that question.
+const FLIP = {
+  live: 'One where the next reading replaces this one within a few minutes.', each: 'One where every record stands alone and someone reads the odd ones.', ledger: 'One where the whole batch has to add up, or all of it is refused.',
+  tags: 'One where an empty field does no harm and nobody reads a list.', same: 'One where writing the same thing twice changes nothing for them.',
+};
+const FLIPS = {
+  'slow.skip': ['leaving a record behind when they say slow down', 'live', []], 'bad.blank': ['writing the odd record anyway, with the field empty', 'tags', ['live']], 'bad.park': ['setting the odd record aside and going on', 'each', ['tags']],
+};
+const FLIPPED = {
+  'twice.send': ['When is it fine to send a write again without an ID or a look?', 'When writing the same thing twice changes nothing on their side.', ['When only a handful of writes timed out in the whole night.', 'When the timeout is so long that they must have failed.']],
+  'save.top': ['When is it fine to start over from the first record?', 'When writing the same thing twice changes nothing on their side.', ['When the run broke off early, with only a few hundred done.', 'When there\'s enough of the night left to do all of it twice.']],
+  'save.place': ['When is it fine to leave the first half in and go on from there?', 'When every record is useful by itself, with or without the rest.', ['When the second half is certain to follow within the hour.', 'When both of the halves carry the same batch number on them.']],
+  'slow.hammer': ['When is it fine to try again straight away?', 'When a connection dropped once and nobody asked us to slow down.', ['When the job is running late and every single minute counts.', 'When we know that the limit goes back up again in an hour.']],
+  'load.go': ['When is it fine to run on yesterday\'s data?', 'When they need it on time and can see how old it is.', ['When the table has as many rows in it as it did yesterday.', 'When the run before this one finished without any errors.']],
+  'tell.quiet': ['When is it fine to let everybody sleep?', 'When a handful out of thousands failed and someone reads the report.', ['When all of the errors are the same, so it\'s really one problem.', 'When the job tries every failed record again the next night.']],
+};
+export function logDefence(kind) {
+  const g = FLIPS[kind], x = FLIPPED[kind];
+  if (x) return { q: x[0], good: x[1], bad: x[2], why: 'The rule isn\'t wrong everywhere. It was wrong for this job.' };
+  return { q: `On what kind of job would ${g[0]} have been fine?`, good: FLIP[g[1]], bad: Object.keys(FLIP).filter(k => k !== g[1] && !g[2].includes(k)).map(k => FLIP[k]), why: 'The setting isn\'t wrong everywhere. It was wrong for this job.' };
 }

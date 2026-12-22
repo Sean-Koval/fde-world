@@ -1,18 +1,23 @@
-// The Integration Yard: a rail yard east of the city where you wire a customer's systems together. Every system here
-// is fictional, and each one has a quirk that bites when you integrate it the obvious way. Two games:
-//   Wire It Up    - four systems, each with a job; pick how to connect each one. Three of four right clears it.
-//                   You have time to ask the customer about two of the four before you wire them.
-//   Log Detective - three run logs (each system has two, picked by seed); click the line where it went wrong, then pick the fix. Two of three clears it.
-//                   Each log earns up to three stars: the right line, the right fix, and no hint from Dex.
+// The Integration Yard: a rail yard east of the city where you connect a customer's systems. Every system here is
+// fictional, and each one has a quirk that bites when you integrate it the obvious way. Three games:
+//   Map the Fields - two systems' records side by side. Join each field on their screen to a field in the export, say
+//                    how to treat it, and run the full export through (core/yard-map.js).
+//   Night Run      - set how a job behaves when things go wrong, then watch the night (core/yard-night.js).
+//   Log Detective  - three run logs, one of eighteen written by hand and two from a night with one setting wrong. Find
+//                    the line where it first broke, then pick the fix. Up to three stars each: line, fix, no hint.
+// The first two end in three stars and two questions about your own choices ("Defended" when both hold up).
 // What you learn about each system goes in the service log (Career > Systems): seen -> used -> known -> expert.
 // Your Yard rank comes from that log: each system's level is worth that many points (36 in all), from Yard hand to
-// Yard master. Wire It Up earns a star for every line that holds.
+// Yard master. The games get harder with it.
 // Pure logic and saved state only (no DOM), so node tests can drive it.
 import { store } from './storage.js';
 import { rng } from './drills.js';
 import { recordDrill } from './career.js';
+import { cleanDefended, subSeed } from './side.js';
+import { nightLog } from './yard-night.js';
 
-export const WIRE_N = 4, WIRE_CLEAR = 3, WIRE_ASKS = 2, LOG_N = 3, LOG_CLEAR = 2;
+export const WIRE_N = 4; // the old quiz: the patch panel still reads its best
+export const LOG_N = 3, LOG_CLEAR = 2, LOG_MADE = 2, ROUND_STARS = 3;
 export const LEVEL_NAMES = ['Not met', 'Seen', 'Used', 'Known', 'Expert'];
 const USED = 1, KNOWN = 3, EXPERT = 6;
 
@@ -474,16 +479,18 @@ function shuffleIdx(r, n) { const a = [...Array(n).keys()]; for (let i = n - 1; 
 function pickN(r, n) { return shuffleIdx(r, SYSTEMS.length).slice(0, n).map(i => SYSTEMS[i]); }
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ sys: {}, wire: { tries: 0, best: 0, clears: 0, stars: 0 }, logs: { tries: 0, best: 0, clears: 0, stars: 0 } });
+// `wire` is the old quiz's record: nothing writes it any more, and an old save keeps it.
+const tally = () => ({ tries: 0, best: 0, clears: 0, stars: 0 });
+const GAMES = { maps: ROUND_STARS, nights: ROUND_STARS, logs: LOG_N * 3, wire: 4 };
+const fresh = () => ({ sys: {}, wire: tally(), maps: tally(), nights: tally(), logs: tally(), dv: {} });
 export const YARD = fresh();
 export function loadYard() {
   const s = store.get('yard', null);
   Object.assign(YARD, fresh());
   if (s && typeof s === 'object') {
     if (s.sys && typeof s.sys === 'object') for (const [id, v] of Object.entries(s.sys)) if (systemById(id) && v && typeof v === 'object') YARD.sys[id] = { seen: Math.max(0, v.seen | 0), right: Math.max(0, v.right | 0) };
-    for (const g of ['wire', 'logs']) if (s[g] && typeof s[g] === 'object') YARD[g] = { tries: Math.max(0, s[g].tries | 0), best: Math.max(0, s[g].best | 0), clears: Math.max(0, s[g].clears | 0) };
-    if (s.logs && typeof s.logs === 'object') YARD.logs.stars = Math.max(0, Math.min(LOG_N * 3, s.logs.stars | 0));
-    if (s.wire && typeof s.wire === 'object') YARD.wire.stars = Math.max(0, Math.min(WIRE_N, s.wire.stars | 0));
+    for (const [g, max] of Object.entries(GAMES)) if (s[g] && typeof s[g] === 'object') YARD[g] = { tries: Math.max(0, s[g].tries | 0), best: Math.max(0, s[g].best | 0), clears: Math.max(0, s[g].clears | 0), stars: Math.max(0, Math.min(max, s[g].stars | 0)) };
+    YARD.dv = cleanDefended(s.dv, id => !!systemById(id));
   }
   return YARD;
 }
@@ -519,33 +526,35 @@ function rankMove(before) {
 
 export function yardLine() { const m = metCount(); return m ? `${m} of ${SYSTEMS.length} systems in your service log.` : 'Nine fictional systems, each with a quirk.'; }
 
-/* ---------- Wire It Up ---------- */
-// A board of four systems. Each socket shows its plans in a seeded order; `answer` is the index of the right plan.
-export function wireBoard(seed) {
-  const r = rng(seed);
-  return pickN(r, WIRE_N).map(s => { const order = shuffleIdx(r, s.plans.length); return { id: s.id, name: s.name, kind: s.kind, job: s.job, ask: s.ask, plans: order.map(i => s.plans[i]), answer: order.indexOf(0) }; });
-}
-// picks: one chosen plan index per socket (null for none). Returns per-socket results and whether the board cleared.
-export function runWire(seed, picks) {
-  const board = wireBoard(seed);
-  const res = board.map((b, i) => { const s = systemById(b.id); const ok = picks[i] === b.answer; return { id: b.id, name: b.name, ok, picked: picks[i], answer: b.answer, pickedText: b.plans[picks[i]] ?? '', answerText: b.plans[b.answer], quirk: s.quirk, why: s.why, card: s.card }; });
-  const right = res.filter(x => x.ok).length;
-  return { res, right, total: board.length, cleared: right >= WIRE_CLEAR };
-}
-export function finishWire(seed, picks) {
-  const out = runWire(seed, picks), before = rankOf();
-  out.res.forEach(x => note(x.id, x.ok));
-  out.best = out.right > YARD.wire.stars;
-  YARD.wire.tries++; YARD.wire.best = Math.max(YARD.wire.best, out.right); YARD.wire.stars = Math.max(YARD.wire.stars, out.right); if (out.cleared) YARD.wire.clears++;
+/* ---------- Map the Fields and Night Run ---------- */
+// Which system tonight: any of the nine, but not the one you just had.
+export function roundSystem(seed, last = null) { const r = rng(subSeed(seed, 41)), pool = SYSTEMS.filter(s => s.id !== last); return pool[Math.floor(r() * pool.length)].id; }
+// One round on one system. Two stars show you can use it; three count double. `slot` is 'maps' or 'nights'.
+export function finishRound(slot, sysId, seed, stars) {
+  const before = rankOf(), t = YARD[slot], ok = stars >= 2;
+  note(sysId, ok); if (stars >= 3) note(sysId, true);
+  const best = stars > t.stars;
+  t.tries++; t.best = Math.max(t.best, stars); t.stars = Math.max(t.stars, stars); if (ok) t.clears++;
   save();
-  recordDrill({ kind: 'integration', seed }, out.right, out.total, { misses: out.res.filter(x => !x.ok).map(x => x.id) });
-  return Object.assign(out, { stars: out.right, maxStars: out.total }, rankMove(before));
+  recordDrill({ kind: 'integration', seed }, stars, ROUND_STARS, { misses: ok ? [] : [sysId] });
+  return { stars, maxStars: ROUND_STARS, cleared: ok, best, ...rankMove(before) };
 }
+// You could say why: kept per system, for the seal in the service log.
+export function setDefended(sysId) { if (!systemById(sysId)) return; YARD.dv[sysId] = 1; save(); }
 
 /* ---------- Log Detective ---------- */
-export function logCase(seed) {
-  const r = rng((seed ^ 0x51ed) >>> 0);
-  return pickN(r, LOG_N).map(s => {
+// Two of the three logs come from the Night Run simulator with one setting wrong, the third is one of the eighteen
+// written by hand. Higher ranks get longer pages with more harmless noise.
+export function logCase(seed, lv = 0) {
+  const r = rng((seed ^ 0x51ed) >>> 0), hand = Math.floor(r() * LOG_N), kinds = [];
+  return pickN(r, LOG_N).map((s, at) => {
+    const g = at !== hand && nightLog(s.id, subSeed(seed, 90 + at), lv, kinds);
+    if (g) {
+      kinds.push(g.kind);
+      const order = shuffleIdx(r, g.fixes.length), rest = [...g.lines.keys()].filter(k => k !== g.culprit && k !== g.trap);
+      const third = r() < 0.6 ? g.event : rest[Math.floor(r() * rest.length)];
+      return { id: s.id, made: g.kind, name: s.name, job: g.job, note: g.note, lines: g.lines, culprit: g.culprit, trap: g.trap, trapWhy: g.trapWhy, why: g.why, card: g.card, shortlist: [g.culprit, g.trap, third].sort((a, b) => a - b), fixes: order.map(i => g.fixes[i]), fix: order.indexOf(0) };
+    }
     // Each system has two logs; the seed picks one.
     const v = Math.floor(r() * s.logs.length), L = s.logs[v];
     const order = shuffleIdx(r, L.fixes.length);
@@ -559,13 +568,13 @@ export function logCase(seed) {
 export const logStars = (j, hint) => (j.lineOk ? 1 : 0) + (j.fixOk ? 1 : 0) + (j.ok && !hint ? 1 : 0);
 // One log: right only if both the culprit line and the fix are right.
 export function judgeLog(item, line, fix) {
-  const s = systemById(item.id), L = s.logs[item.v | 0] || s.log;
+  const s = systemById(item.id), L = item.made ? item : s.logs[item.v | 0] || s.log;
   const lineOk = line === item.culprit, fixOk = fix === item.fix;
-  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, trap: L.trap, trapWhy: L.trapWhy, why: L.why, quirk: s.quirk, card: s.card };
+  return { lineOk, fixOk, ok: lineOk && fixOk, culprit: item.culprit, fix: item.fix, trap: L.trap, trapWhy: L.trapWhy, why: L.why, quirk: s.quirk, card: item.card || s.card };
 }
 // answers: [{line, fix, hint}] per log. secs: time taken; under a minute a log earns a speed bonus (shown, not scored).
-export function finishLogs(seed, answers, secs = 0) {
-  const items = logCase(seed);
+export function finishLogs(seed, answers, secs = 0, lv = 0) {
+  const items = logCase(seed, lv);
   const res = items.map((it, i) => { const j = judgeLog(it, answers[i]?.line, answers[i]?.fix); return { id: it.id, name: it.name, ...j, hint: !!answers[i]?.hint, stars: logStars(j, answers[i]?.hint) }; });
   const right = res.filter(x => x.ok).length, cleared = right >= LOG_CLEAR, stars = res.reduce((n, x) => n + x.stars, 0);
   const before = rankOf();
