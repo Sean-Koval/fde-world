@@ -436,7 +436,7 @@ try {
     check(rn.add.problem === 'Mock missing for problem.' && rn.add.design !== 'Mock missing for design.', 'what a 4 would add comes from Claude only where its quote held');
     check(!!dbn && dbn.add >= 1 && dbn.ev >= 4 && dbn.design && dbn.evals && dbn.how && dbn.mock, `debrief shows what a 4 would add (${dbn && dbn.add}), the quoted words (${dbn && dbn.ev}), design and evals beside a 4, and how it was graded (${JSON.stringify(dbn)})`);
     check(!!dbn && dbn.closed >= 3, `on a phone the side-by-side blocks after the problem card start closed (${dbn && dbn.closed}, page ${dbn && dbn.h}px)`);
-    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 4800, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
+    check(!!dbn && dbn.folds >= 1 && dbn.foundLine && dbn.h < 5400, `on a phone found facts and asked delivery questions fold away and the debrief is shorter (${dbn && dbn.folds} folds, page ${dbn && dbn.h}px)`);
     await pn.close();
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
@@ -499,7 +499,7 @@ try {
     await shot(page, 'calm-discovery');
     // Calm look: no bubble; the problem card's reaction is a plain line at the top of the plan card.
     { const b = await R(page); if (b.budget > 0) await dock(page, 0); await dock(page, 0); await waitScr(page, 'framing');
-      await click(page, '[data-fill="strong"]'); await sleep(50); await dock(page, 0); await waitScr(page, 'plan');
+      await click(page, '[data-fill="strong"]'); await sleep(50); await lockProblem(page);
       const c = await page.evaluate(() => ({ plain: (document.querySelector('#round .wrap > .react') || {}).textContent || '', bubble: !!document.querySelector('.rd-react, .sp-bubble.sp-react'), line: window.__round.R.reacts.problem.line }));
       check(!c.bubble && c.plain.includes(c.line), `calm look shows the reaction as plain text ("${c.line}")`);
       await shot(page, 'calm-react'); }

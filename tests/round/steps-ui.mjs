@@ -10,7 +10,7 @@ export const until = (p, s, t = 20000) => p.waitForFunction(s => window.__round.
 // Problem: the first press lets three people try to cheat the number; the second locks it.
 export async function lockProblem(p) {
   await dockOn(p); if (await scr(p) !== 'framing') return; await p.waitForFunction(() => window.__round.R.scr !== 'framing' || (window.__round.R.work.metric.tries > 0 && !document.querySelector('#round #tryIt[disabled]') || document.querySelector('#round .fr-all')), { timeout: 20000 });
-  if (await scr(p) === 'framing') await dockOn(p); await until(p, 'plan');
+  for (let i = 0; i < 2 && await scr(p) === 'framing'; i++) { await dockOn(p); await sleep(80); } await until(p, 'plan'); // once more when cards are left unsorted
 }
 // The surprise: stamp the cards it stops (or none of them).
 export async function stampCards(p, hits = []) { if (!(await has(p, '#hitOk'))) return; for (const k of hits) await press(p, `[data-hit="${k}"]`); await press(p, '#hitOk'); await sleep(40); }

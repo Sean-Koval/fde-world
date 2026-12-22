@@ -26,14 +26,14 @@ export function momentsHTML(sc, R) {
 // What the evidence wall and the cheats showed, once the answers are open.
 export function evidenceHTML(sc, R) {
   const w = workOf(R); if (!w.done.problem) return ''; const e = readEvidence(sc, R, w), cards = evidenceCards(sc, R), bad = e ? e.wrong.map(id => cards.find(c => c.id === id)).filter(Boolean) : [], BN = { solid: 'Solid', unchecked: 'Unchecked', beside: 'Beside the point' }, away = cheatsOf(sc).filter(c => !(w.metric.caught || []).includes(c.id));
-  if (!bad.length && !away.length) return ''; return `${bad.length ? `<h3>Cards worth another look</h3>${bad.slice(0, 5).map(c => `<div class="miss"><div class="k">You filed it as ${BN[w.evidence.bins[c.id]]}</div>${esc(c.t)}</div>`).join('')}` : ''}${away.length ? `<h3>Who still got past your number</h3>${away.map(c => `<div class="miss"><div class="k">${esc(firstName(person(sc, c.who).name))}</div>${esc(c.t)}${(c.good || []).length ? `<div class="mute">What would have caught it: ${esc(c.good[0])}</div>` : ''}</div>`).join('')}` : ''}`;
+  if (!bad.length && !away.length) return ''; return side('Evidence and guardrails, looked at again', `${bad.length ? `<h3>Cards worth another look</h3>${bad.slice(0, 5).map(c => `<div class="miss"><div class="k">You filed it as ${BN[w.evidence.bins[c.id]]}</div>${esc(c.t)}</div>`).join('')}` : ''}${away.length ? `<h3>Who still got past your number</h3>${away.map(c => `<div class="miss"><div class="k">${esc(firstName(person(sc, c.who).name))}</div>${esc(c.t)}${(c.good || []).length ? `<div class="mute">What would have caught it: ${esc(c.good[0])}</div>` : ''}</div>`).join('')}` : ''}`);
 }
 // Both boards, and every case there is at this company, heard of or not.
 export function boardsHTML(sc, R) {
   const w = workOf(R); if (!drawn(w.board)) return ''; const L = launchWeek(sc, R), held = L.filter(x => x.ok).length, new_ = L.filter(x => !x.heard);
-  return `<h2>What your board held</h2><p class="mute">${held} of ${L.length} real cases.${new_.length ? ` ${new_.length} of them you never heard about.` : ''} Tap one to walk it through.</p>
+  return side('What your board held', `<p class="mute">${held} of ${L.length} real cases.${new_.length ? ` ${new_.length} of them you never heard about.` : ''} Tap one to walk it through.</p>
     <div class="db-c">${L.map(x => `<button type="button" class="${x.ok ? 'ok' : 'no'}" data-lw="${esc(x.id)}"><small>${x.ok ? 'Held' : 'Broke'}${x.heard ? '' : ' · new to you'}</small><b>${esc(x.name)}</b></button>`).join('')}</div>
-    <div class="db-say" id="lwSay" aria-live="polite"></div><div class="db-tabs" role="tablist"><button type="button" role="tab" data-bt="you" aria-selected="true" class="on">Your board</button><button type="button" role="tab" data-bt="four" aria-selected="false">A 4's board</button></div><div id="dbB"></div>`;
+    <div class="db-say" id="lwSay" aria-live="polite"></div><div class="db-tabs" role="tablist"><button type="button" role="tab" data-bt="you" aria-selected="true" class="on">Your board</button><button type="button" role="tab" data-bt="four" aria-selected="false">A 4's board</button></div><div id="dbB"></div>`);
 }
 export function bindBoards(C) {
   const el = $('#dbB', C.main); if (!el) return; const sc = C.sc, R = C.R, w = workOf(R), L = launchWeek(sc, R), four = tidy(cleanBoard((sc.steps && sc.steps.board) || boardFromText({ flow: ((sc.answer_key.design || {}).steps || []).join('\n') }))); let V = null;

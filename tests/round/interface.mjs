@@ -101,9 +101,11 @@ try {
     check(await page.evaluate(() => (window.__round.R.newsAck || []).length >= 1), '7: design news needed an acknowledgement');
     // A person lifts their finger before typing: give the tap a moment to settle, or Chrome can drop the first keys.
     const tap = async sel => { const el = await page.$('#round ' + sel); await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await el.tap(); await sleep(200); };
-    // Two pieces on the board, then a field: the requirement comes once there is something to change.
-    await tap('.bd-add.k-model'); await tap('#bdT'); await page.keyboard.type('Read the submission', { delay: 10 });
-    await page.evaluate(() => document.querySelector('#round .bd-x2').click()); await sleep(120); await tap('.bd-add.k-rules'); await tap('#bdT'); await page.keyboard.type('appetite rules', { delay: 10 });
+    // Four pieces on the board, typing in the last: the requirement comes once there is something to change.
+    for (const [k, t] of [['in', 'Submission email'], ['model', 'Read the submission'], ['rules', 'Appetite rules'], ['person', 'Underwriter checks']]) {
+      if (await page.$('#round .bd-x2')) { await page.evaluate(() => document.querySelector('#round .bd-x2').click()); await sleep(120); }
+      await tap(`.bd-add.k-${k}`); await tap('#bdT'); await page.keyboard.type(t, { delay: 10 });
+    }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type on a phone (${JSON.stringify(s)})`);
     check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');

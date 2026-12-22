@@ -42,7 +42,8 @@ async function say(C) {
     C.save(); C.typeExec = true; C.render(); if (a) sfx('alert', { pitch: 1.1 });
   } finally { busy = false; }
 }
-function done(C) { const w = workOf(C.R); w.done.exec = true; C.R.exec = said(w.exec.turns) || C.R.exec; C.save(); S.finishExec(C); }
+function done(C) { const w = workOf(C.R), el = $('#say', C.main); if (el) el.replaceWith(el.cloneNode(true)); // a line still being typed must not write over the reply
+  w.done.exec = true; C.R.exec = said(w.exec.turns) || C.R.exec; C.save(); S.finishExec(C); }
 
 /* ---- a slip, the note about it, and the answer that comes back ---- */
 export function showBad(C) {

@@ -37,7 +37,7 @@ export function scrDesign(C) {
         <div class="stp-trade"><label class="l" for="f_trade">What you gave up, and for what</label><textarea id="f_trade" rows="3" maxlength="280">${esc(w.board.trade || '')}</textarea></div></div>
       <div class="stp-cases" id="cases"></div><div id="perr"></div>${S.testingRow(C)}
       ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
-  const ok = () => boardReady(w), save = what => { w.done.design = true; delete w.board.src; syncDesign(R); C.save(); C.dockEnable(0, ok()); meters(C); if (what !== 'move') watch(C, what); S.maybeCurve2(C); };
+  const ok = () => boardReady(w) || w.board.src === 'sample', save = what => { w.done.design = true; delete w.board.src; syncDesign(R); C.save(); C.dockEnable(0, ok()); meters(C); if (what !== 'move') watch(C, what); S.maybeCurve2(C); };
   V = mountBoard($('#bd', C.main), { board: w.board, onChange: (b, what) => save(what), onFull: () => C.toast('The board is full. Sixteen pieces is plenty.'), onPick: id => claimPick(C, id),
     maxH: () => { try { return Math.max(400, innerHeight - 330); } catch (e) { return 600; } } });
   $$('[data-nv]', C.main).forEach(i => { i.oninput = () => { w.board.never[+i.dataset.nv] = i.value; for (let k = 0; k < 3; k++) w.board.never[k] = w.board.never[k] || ''; save('note'); }; });
