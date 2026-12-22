@@ -66,6 +66,6 @@ for (const [id, s] of Object.entries(S)) {
   // the executive
   ok(id, s.exec.length === 4 && ['number', 'people', 'when', 'risk'].every(a => s.exec.some(x => x.about === a)), 'exec: number, people, when, risk');
   for (const x of s.exec) { const r = re(id, x.ok_re, x.id); ok(id, wc(x.t) <= 22 && /\?/.test(x.t), `${x.id}: a question under 22 words`); x.good.forEach(g => ok(id, r.test(g), `${x.id} misses: ${g}`)); x.bad.forEach(g => ok(id, !r.test(g), `${x.id} takes: ${g}`)); }
-  ok(id, s.results.overall > 0.85 && s.results.overall < 1 && s.results.weak.rate < 0.8 && s.results.weak.rate > 0.3, 'results'); re(id, s.results.weak.re, 'results');
+  ok(id, s.results.overall > 0.85 && s.results.overall < 1 && s.results.weak.rate < 0.8 && s.results.weak.rate > 0.3, 'results'); ok(id, wc(s.results.miss || '') >= 8 && wc(s.results.miss) <= 28, `how the misses went: ${wc(s.results.miss || '')} words`); re(id, s.results.weak.re, 'results');
 }
 console.log(`${bad ? 'FAIL' : 'ok  '} steps: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);

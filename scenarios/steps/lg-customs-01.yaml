@@ -201,3 +201,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: Machinery and electrical parts, re: 'machin|electr|plastic|chapter|heading|part of|motor|component|category|kind of (goods|product)|type of (goods|product)|10.?digit', rate: 0.61}
+  miss: "The first six digits were usually right and the last four weren't. That still changes the duty."

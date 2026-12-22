@@ -9,24 +9,33 @@ import { line, stepCall, quickRead, face, nameOf, scrollTo, grow, $, $$, sfx, es
 import * as S from '../screens.js';
 
 const F = (p, k, label, ph = '', rows = 1, cls = '') => `<div class="fr-f ${cls}">${S.fieldHTML(p, k, label, ph, rows)}</div>`;
+// The card opens a part at a time: the statement, the number, the cheats, the scope. A shut part opens when the one before
+// it has something in it, or when it's pressed. Nothing shuts again.
+const part = (k, t, html) => `<div class="fr-part shut" data-part="${k}"><button type="button" class="fr-open" data-open="${k}" aria-expanded="false">${esc(t)}</button><div class="fr-in">${html}</div></div>`;
+function parts(C, quiet) {
+  const R = C.R, p = R.problem, m = workOf(R).metric, any = l => l.some(k => String(p[k] || '').trim()), scope = any(['ins', 'outs']), game = any(['g1', 'g2', 'assume']) || !!m.tries || scope, num = any(['metric', 'base', 'target', 'how']) || words(p.problem || '') >= 5 || game;
+  for (const [k, on] of [['num', num], ['game', game || (String(p.metric || '').trim() && String(p.target || '').trim())], ['scope', scope || !!m.tries]]) if (on) openPart(C, k, quiet);
+}
+function openPart(C, k, quiet) { const el = $(`[data-part="${k}"]`, C.main); if (!el || !el.classList.contains('shut')) return; el.classList.remove('shut'); $('.fr-open', el).setAttribute('aria-expanded', 'true'); if (!quiet) { if (!calmMotion()) el.classList.add('in'); sfx('paper'); } $$('textarea', el).forEach(grow); }
 export function scrFraming(C) {
   const sc = C.sc, R = C.R, p = R.problem, w = workOf(R);
   C.main.innerHTML = `<div class="wrap stp-wide"><div class="card stp" id="card"><div class="stp-head"><div class="tag">Problem · about 6 minutes</div><h1>What's the real problem?</h1></div>
     <div class="fr-two"><section class="fr-wall" aria-label="Evidence wall"><div id="wall"></div></section>
     <section class="fr-card"><div id="pins" class="fr-pins"></div>
       ${F(p, 'problem', 'Problem statement', `What ${sc.company} needs, in their words, with a number.`, 3)}
-      <div class="fr-num"><div class="fr-gauge" id="gauge" aria-hidden="true"></div>
-        <div class="fr-line">${F(p, 'metric', 'The number that says it worked', '', 2)}${F(p, 'base', 'Today', '', 2)}${F(p, 'target', 'Where it should get to', '', 2)}${F(p, 'how', 'How it is counted', '', 2)}</div><div id="numNote" class="fr-nn" role="status"></div></div>
-      <div class="fr-game"><h2>Can someone cheat it?</h2>
+      ${part('num', 'The number that says it worked', `<div class="fr-num"><div class="fr-gauge" id="gauge" aria-hidden="true"></div>
+        <div class="fr-line">${F(p, 'metric', 'The number that says it worked', '', 2)}${F(p, 'base', 'Today', '', 2)}${F(p, 'target', 'Where it should get to', '', 2)}${F(p, 'how', 'How it is counted', '', 2)}</div><div id="numNote" class="fr-nn" role="status"></div></div>`)}
+      ${part('game', 'Can someone cheat it?', `<div class="fr-game"><h2>Can someone cheat it?</h2>
         <div class="fr-line two">${F(p, 'g1', 'What must not get worse', '', 2)}${F(p, 'g2', 'And what else', '', 2)}</div>
         ${F(p, 'assume', 'How could somebody hit this number and help nobody?', '', 2)}
-        <div id="cheats"></div></div>
-      <div class="fr-line two">${F(p, 'ins', 'In', '', 2, 'in')}${F(p, 'outs', 'Not this time', '', 2, 'out')}</div>
+        <div id="cheats"></div></div>`)}
+      ${part('scope', 'What goes in, and what waits', `<div class="fr-line two">${F(p, 'ins', 'In', '', 2, 'in')}${F(p, 'outs', 'Not this time', '', 2, 'out')}</div>`)}
       <div id="perr"></div>${S.testingRow(C)}</section></div></div></div>`;
   const ok = () => !!((p.problem || '').trim() && (p.metric || '').trim());
-  S.bindFields(C, p, () => { C.dockEnable(0, ok()); gauge(C); numNote(C); w.metric.cheat = String(p.assume || '').trim(); cheats(C); });
+  S.bindFields(C, p, () => { C.dockEnable(0, ok()); gauge(C); numNote(C); w.metric.cheat = String(p.assume || '').trim(); parts(C); cheats(C); });
   $$('.fr-card textarea', C.main).forEach(grow);
   S.bindFill(C, k => fillFraming(C, k));
+  parts(C, true); $$('[data-open]', C.main).forEach(b => { b.onclick = () => { openPart(C, b.dataset.open); const t = $(`[data-part="${b.dataset.open}"] textarea`, C.main); if (t) t.focus({ preventScroll: true }); }; });
   wall(C); pins(C); gauge(C); numNote(C); cheats(C);
   C.dock([{ label: 'Lock the problem card', off: !ok(), fn: () => lock(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
 }
@@ -97,15 +106,15 @@ function cheats(C) {
   const el = $('#cheats', C.main), m = workOf(C.R).metric; if (!el || trying) return; const ready = (C.R.problem.metric || '').trim(), left = 2 - (m.tries || 0), rows = m.seen || [];
   const list = $('.fr-ch', el); if (list && el.dataset.k === `${m.tries}`) { const b = $('#tryIt', el); if (b) b.disabled = !ready || !left; return; } el.dataset.k = `${m.tries}`;
   el.innerHTML = `<div class="fr-ch">${rows.map(c => row(C, c, (m.caught || []).includes(c.id))).join('')}</div>
-    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${m.tries && (m.caught || []).length === rows.length ? ' hidden' : ''}${!ready || !left ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Fix it and let them try again' : 'They have had their two goes'}</button>`;
-  $('#tryIt', el).onclick = () => attempt(C);
+    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}${m.tries && rows.length && (m.caught || []).length === rows.length ? '' : `<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${!ready || !left ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Fix it and let them try again' : 'They have had their two goes'}</button>`}`;
+  const t = $('#tryIt', el); if (t) t.onclick = () => attempt(C);
 }
 const row = (C, c, caught, state) => `<div class="fr-cheat ${state || (caught ? 'caught' : 'away')}">${face(C, c.who, caught ? 'worried' : 'happy', 'sm')}<p><b>${esc(nameOf(C, c.who))}</b>${esc(c.t)}</p><span class="st">${state === 'talk' ? '' : caught ? 'Caught' : 'Got away'}</span></div>`;
 export async function attempt(C) {
   const R = C.R, p = R.problem, w = workOf(R), m = w.metric; if (trying || m.tries >= 2) return; trying = true; const btn = $('#tryIt', C.main); if (btn) btn.disabled = true;
   try {
     const list = await stepCall(C, 'cheats'); if (!list || C.R !== R) return; const caughtBy = R.srv ? null : await readCheats(p, list.cheats), v = caughtBy ? await stepCall(C, 'cheats', { reads: caughtBy }) : list; if (C.R !== R || !v) return;
-    m.tries = (m.tries || 0) + 1; m.caught = v.caught; if (m.tries === 1) m.caught0 = v.caught; m.seen = v.cheats; m.cheat = String(p.assume || '').trim(); C.save(); const el = $('#cheats .fr-ch', C.main);
+    m.tries = (m.tries || 0) + 1; m.caught = v.caught; if (m.tries === 1) m.caught0 = v.caught; m.seen = v.cheats; m.cheat = String(p.assume || '').trim(); C.save(); parts(C, true); const el = $('#cheats .fr-ch', C.main);
     if (el) { el.innerHTML = ''; for (const c of v.cheats) { const ok = v.caught.includes(c.id), d = document.createElement('div'); d.innerHTML = row(C, c, ok, 'talk'); const q = d.firstChild; el.appendChild(q); scrollTo(q, 'nearest'); C.speaker(c.who, 'talk'); sfx('blip', { pitch: 0.9 }); if (!calmMotion()) await new Promise(r => setTimeout(r, SET.look === 'calm' ? 0 : 1150)); if (!q.isConnected) return; q.outerHTML = row(C, c, ok); sfx(ok ? 'stamp' : 'fail', ok ? { pitch: 1.2 } : undefined); C.speaker(c.who, 'idle'); if (!calmMotion()) await new Promise(r => setTimeout(r, 420)); } }
     if (v.caught.length === v.cheats.length) sfx('success');
   } finally { trying = false; const el = $('#cheats', C.main); if (el) { el.dataset.k = ''; cheats(C); } }
@@ -123,7 +132,7 @@ Reply with JSON only: {"caught":["<id>"]}`);
 let nudged = null;
 async function lock(C) {
   const R = C.R, p = R.problem, w = workOf(R); if (trying) return; if (S.techBlock(C)) return;
-  if (!w.metric.tries) { sfx('alert'); scrollTo($('.fr-game', C.main)); C.toast('Before you lock it, three people want a go at your number.'); await attempt(C); return; }
+  if (!w.metric.tries) { openPart(C, 'game'); sfx('alert'); scrollTo($('.fr-game', C.main)); C.toast('Before you lock it, three people want a go at your number.'); await attempt(C); return; }
   const left = evidenceCards(C.sc, R).filter(c => !w.evidence.bins[c.id]).length; if (left && nudged !== R.started) { nudged = R.started; C.toast(`${left} card${left > 1 ? 's' : ''} still on the deck. Sort them, or press again to lock without.`); scrollTo($('#wall', C.main), 'nearest'); return; }
   w.done.problem = true; w.metric.cheat = String(p.assume || '').trim(); C.save(); S.lockProblem(C);
 }

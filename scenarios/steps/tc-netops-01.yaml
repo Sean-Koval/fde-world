@@ -204,3 +204,4 @@ exec:
 results:
   overall: 0.92
   weak: {t: Sites the grouping rules can't place, re: "(can(no|')?t|could ?n.?t|not) (be )?(place|group)|rules (can|fail|miss)|blank|unknown|inventory|parent|leased|microwave|unplaced|unconfirmed|moved|topolog|missing link|swapp|vendor", rate: 0.57}
+  miss: "It named a root anyway, usually the nearest site that was down. It should have said the link is unknown."

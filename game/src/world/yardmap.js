@@ -102,7 +102,7 @@ export const YARD_TERRAIN = buildTerrain(YARD_GRID);
 
 export const PATH = { x1: 12, y0: 13, y1: 15 };         // the path in from the west edge (rows 13-15)
 export const TRACKS = [6, 21];                           // track rows
-export const HOUSE = { cx: 25 * T, bottom: 17 * T, w: 112, h: 96 };
+export const HOUSE = { left: 25 * T - 50, cx: 25 * T, bottom: 17 * T, w: 127, h: 110 }; // cx is its door
 export const DEX = { x: 18 * T + 8, y: 17 * T + 6 };
 // Wagons in SYSTEMS order: five on the top track, four on the bottom one. Tile x of each wagon's left edge.
 export const WAGON_X = [[10, 15, 20, 25, 30], [12, 18, 24, 30]];

@@ -20,6 +20,7 @@ import { loadScenarios } from '../../server/lib/rounds.mjs';
 import { makeGateway } from '../../server/lib/gateway.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { BOILER } from '../round/grading.cases.mjs';
+import { lockProblem } from '../round/steps-ui.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST_DIR = path.join(os.tmpdir(), 'fde-board-dist');
@@ -101,10 +102,23 @@ try {
   // The problem card's reaction comes from the server too.
   await page.evaluate(B => { const C = window.__round; C.R.problem = { ...B.problem }; C.go('framing'); }, BOILER);
   await page.waitForSelector('#round .rd-dock .btn');
-  await dock(page, 0);
+  await lockProblem(page).catch(e => check(false, `the problem card locks in a server round (${e.message.slice(0, 160)})`));
   await page.waitForFunction(() => window.__round.R.scr === 'plan' && window.__round.R.reacts && window.__round.R.reacts.problem, { timeout: 15000 }).catch(() => null);
   const pr = await page.evaluate(() => window.__round.R.reacts && window.__round.R.reacts.problem);
   check(!!(pr && pr.line), `the problem card's reaction came back from the server (${pr && pr.tone})`);
+  // The hands-on steps ask the server too: the page holds no cheats, cases or results to work them out from.
+  const tried = await page.evaluate(() => window.__round.R.work.metric);
+  check(tried.tries >= 1 && tried.seen.length === 3, `three people tried to cheat the number, from the server (${tried.seen && tried.seen.length})`);
+  await page.evaluate(() => { const C = window.__round; Object.assign(C.R.work.board, { n: 3, nodes: [{ id: 'n1', k: 'in', t: 'Claims email arrives' }, { id: 'n2', k: 'step', who: 'person', t: 'An adjuster reads every email and answers it' }, { id: 'n3', k: 'out', t: 'Reply to the customer' }], edges: [{ id: 'e1', a: 'n1', b: 'n2' }, { id: 'e2', a: 'n2', b: 'n3' }] }); C.go('design'); });
+  await page.waitForSelector('#round #runTop:not([disabled])', { timeout: 10000 }).catch(() => null); await page.evaluate(() => { const b = document.querySelector('#round #runTop'); b && b.click(); });
+  await page.waitForFunction(() => window.__round.R.work.runs.length === 1, { timeout: 15000 }).catch(() => null);
+  const ran = await page.evaluate(() => window.__round.R.work.runs[0]);
+  check(!!(ran && ran.cases.length >= 1 && ran.cases.every(c => typeof c.ok === 'boolean')), `the board ran the server's cases (${ran && ran.cases.length})`);
+  await page.evaluate(() => { const C = window.__round; Object.assign(C.R.work.evals, { slices: [{ t: 'Everyday emails', n: 100 }, { t: 'Angry emails', n: 60 }], from: 'two adjusters', grader: 'people', bar: { t: 'right answers', pct: 90 }, read: 'low' }); C.go('evals'); });
+  await page.waitForSelector('#round #evGo:not([disabled])', { timeout: 10000 }).catch(() => null); await page.evaluate(() => { const b = document.querySelector('#round #evGo'); b && b.click(); });
+  await page.waitForFunction(() => window.__round.R.work.evals.result, { timeout: 15000 }).catch(() => null);
+  const ev = await page.evaluate(() => window.__round.R.work.evals.result);
+  check(!!(ev && ev.rows.length === 2 && ev.rows.every(r => r.ok <= r.n)), `version one ran on the player's set, on the server (${ev && ev.rows.map(r => r.ok).join(', ')})`);
   const live = await store.getRanked(a.srv.id);
   check(live && live.state.log.filter(l => l.q).length === 1 && (live.state.hints || []).length === 1, 'the server keeps the question log and the hints taken');
   const f = await finish(page);

@@ -203,3 +203,4 @@ exec:
 results:
   overall: 0.93
   weak: {t: Cancelled subscriptions, re: "subscri|cancel|recurring|membership|reason|type|gym|merchant", rate: 0.58}
+  miss: "It said the evidence was complete when the cancellation date was missing. Those are the ones that lose."

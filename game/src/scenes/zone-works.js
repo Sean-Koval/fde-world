@@ -11,6 +11,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { artCanvas, addArt } from '../world/density.js';
 import { groundBase } from '../world/occlude.js';
+import { standInZone } from '../world/bld3d.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
 import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
 import { drawTerrain, terrainWalk, puddlesOf } from '../world/terrain-draw.js';
@@ -18,7 +19,7 @@ import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
 
-import { paintHall, HALL_ART, paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
+import { paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
 const T = 16;
 const NIGHT_DEPTH = 9000;
 const WREN_LINES = [
@@ -52,7 +53,7 @@ function drawRolls(z) {
 
 // What to ask before you draw, set into the paving from the way in to the hall door, with a light running along it.
 function drawInlay(z) {
-  z.inlay = { x0: HALL.cx + 4, y: PATH.y0 * T + 24 };
+  z.inlay = { x0: 13 * T + 4, y: PATH.y0 * T + 24 };
   put(z, z.inlay.x0, z.inlay.y - INLAY.y / 2, art(z, 'works_inlay', paintInlay), 0, 0).setDepth(-9.3);
   z.inlay.g = z.add.graphics().setDepth(-9.2); z.inlay.glow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
 }
@@ -79,30 +80,9 @@ function drawGarden(z) {
   put(z, x, y, art(z, 'works_compass', paintCompass)).setDepth(y); z.addStatic(x - 17, y - 5, 6, 5); z.addStatic(x + 12, y - 6, 6, 5);
 }
 
-// The Drafting Hall: a brick studio under a saw-tooth roof. Its windows light the paving at night.
-function drawHall(z) {
-  const { w, h } = HALL, left = Math.round(HALL.cx - w / 2), top = HALL.bottom - h;
-  z.hall = { left, top, w, h, door: { x: HALL.cx, y: HALL.bottom - 1 } };
-  const sh = z.add.graphics().setDepth(-5);
-  sh.fillStyle(0x0b0c14, 0.2).fillPoints([{ x: left + 6, y: HALL.bottom - 3 }, { x: left + w - 10, y: HALL.bottom - 3 }, { x: left + w + 14, y: HALL.bottom - 22 }, { x: left + w + 22, y: HALL.bottom + 1 }, { x: left + w - 2, y: HALL.bottom + 6 }, { x: left + 12, y: HALL.bottom + 6 }], true);
-  const img = put(z, left, top, art(z, 'works_hall', paintHall), 0, 0).setDepth(HALL.bottom);
-  z.hall.base = groundBase({ x: left + 4, y: top + 36, w: w - 8, h: h - 36 });
-  z.addStatic(z.hall.base.x, z.hall.base.y, z.hall.base.w, z.hall.base.h);
-  z.occ?.add({ id: 'drafting-hall', rect: { x: left, y: top, w, h }, front: HALL.bottom, parts: [img] });
-  const g = nightGlow(z);
-  for (const [x, y, ww, hh] of HALL_ART.windows) {
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) g.fillStyle(0xffc870, 0.42 - r * 0.05).fillRect(left + x + 1 + c * 6, top + y + 1 + r * 8, 5, r === 3 ? 4 : 7);
-    g.fillStyle(0xffb050, 0.1).fillRect(left + x - 4, top + y - 4, ww + 8, hh + 8); pool(g, left + x, HALL.bottom + 1, ww, 30, 0xffb860, 0.085);
-  }
-  const [fx, fy, fw, fh] = HALL_ART.fan; g.fillStyle(0xffc870, 0.35).fillRect(left + fx, top + fy, fw, fh); pool(g, left + 60, HALL.bottom + 4, 24, 26, 0xffc870, 0.08);
-  for (const x of [55, 90]) { g.fillStyle(0xffd890, 0.55).fillRect(left + x - 1, top + 90, 3, 5); for (const r of [4, 7, 10]) g.fillStyle(0xffb050, 0.09).fillCircle(left + x, top + 93, r); }
-  for (const [x, y, ww, hh] of HALL_ART.gable) for (let r = 0; r < 4; r++) g.fillStyle(0xffd890, 0.2).fillPoints([{ x: left + x, y: top + y + 20 + r * 4.5 }, { x: left + x + ww, y: top + y + r * 4.5 }, { x: left + x + ww, y: top + y + 4 + r * 4.5 }, { x: left + x, y: top + y + 24 + r * 4.5 }], true);
-  z.smoke = { g: z.add.graphics().setDepth(HALL.bottom + 0.4), x: left + HALL_ART.chimney[0], y: top + HALL_ART.chimney[1], t: 0 };
-}
-function updateSmoke(z, dt) {
-  const s = z.smoke; if (!s) return; s.g.clear(); if (world.reducedMotion) return; s.t += dt;
-  for (let k = 0; k < 6; k++) { const f = (s.t * 0.16 + k / 6) % 1, r = 1.5 + f * 4; s.g.fillStyle(0xd8dbe8, 0.34 * (1 - f)).fillRect(Math.round(s.x + Math.sin(f * 5 + k) * 2 + f * 12 - r), Math.round(s.y - f * 30 - r), Math.round(r * 2), Math.round(r * 1.6)); }
-}
+// The Drafting Hall, one of the 3D buildings (tools/art/vol/m_side.py): a tower with the way in, then the studio under its
+// saw-tooth roof. It keeps the middle of its old plot, so its door is near the west end.
+function drawHall(z) { z.hall = standInZone(z, 'drafting', { left: HALL.left, bottom: HALL.bottom, id: 'drafting-hall' }); }
 
 // Where the stream steps down a level: a stone sill across it (off the hill at the north, and over the weir into the
 // garden pond). The water pouring over, the foam and the spray are drawn by world/water-fx.js.
@@ -213,7 +193,7 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.smoke = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null;
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null;
     z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
@@ -229,7 +209,7 @@ export const WORKS_LAYOUT = {
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },
-  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateSmoke(z, dt); updateGlow(z); terrainWalk(z); },
+  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); terrainWalk(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door },

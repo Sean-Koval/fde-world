@@ -188,3 +188,4 @@ exec:
 results:
   overall: 0.95
   weak: {t: Photos of older or foreign documents, re: "blur|glare|photo|image|scan|quality|foreign|passport|old|hand|unread|dark|phone", rate: 0.64}
+  miss: "About half read a wrong date off a readable document. The rest turned away a document staff would accept."

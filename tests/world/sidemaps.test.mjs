@@ -12,6 +12,7 @@
 //   6. every drop between walkable tiles has a collider across it, and no collider covers the middle of a tile you
 //      can walk on;
 //   7. every ground tile is a real tile; the terrain rules (steps, merged colliders, routes) hold on small grids.
+import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -114,11 +115,15 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
   console.log(`${name}: ${sh.tiles} walkable tiles in a ${sh.box}-tile box (${(sh.fill * 100).toFixed(0)}%), ${sh.corners} corners, levels ${sh.levels.map(([l, n]) => `${l}:${n}`).join(' ')}, ${stairs} stair/ramp tiles, ${cols.length} colliders, ${props.length} props`);
 }
 
+// a 3D building's own walls, where the scene stands it (world/bld3d.js standInZone); its record on the map matches its art
+function walls(name, at) {
+  const m = BLD[name]; check(m.w === at.w && m.h === at.h && Math.abs(at.left + m.door.x - at.cx) <= 1, `${name}: the map's size and door match the art`);
+  return m.solid.map(([x, y, w, h]) => ({ x: at.left + x, y: at.bottom - m.h + y, w, h }));
+}
 // ---- the Integration Yard
 {
   const t = Y.YARD_TERRAIN, props = Y.yardProps(), HOUSE = Y.HOUSE;
-  const left = HOUSE.cx - HOUSE.w / 2, top = HOUSE.bottom - HOUSE.h;
-  const solids = [base({ x: left + 4, y: top + 30, w: HOUSE.w - 8, h: HOUSE.h - 30 }), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
+  const solids = [...walls('switchhouse', HOUSE), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
   const must = { 'the Switch House door': [HOUSE.cx / T | 0, (HOUSE.bottom + 11) / T | 0], 'Dex': [Y.DEX.x / T | 0, (Y.DEX.y + 12) / T | 0] };
   Y.WAGON_X.forEach((row, r) => row.forEach((tx, i) => {
     const cx = tx * T + T, bottom = (Y.TRACKS[r] + 1) * T - 2;
@@ -155,8 +160,8 @@ function checkMap(name, t, props, { spawn, exitX, must, solids }) {
 // ---- Blueprint Works
 {
   const t = K.WORKS_TERRAIN, props = K.worksProps(), { HALL, RIG, WREN } = K;
-  const hl = HALL.cx - HALL.w / 2, ht = HALL.bottom - HALL.h, rl = RIG.cx - RIG.w / 2, rt = RIG.bottom - RIG.h;
-  const solids = [base({ x: hl + 4, y: ht + 36, w: HALL.w - 8, h: HALL.h - 36 }), base({ x: rl + 2, y: rt + 8, w: RIG.w - 4, h: RIG.h - 8 }, 22), { x: WREN.x - 5, y: WREN.y - 5, w: 10, h: 5 }];
+  const rl = RIG.cx - RIG.w / 2, rt = RIG.bottom - RIG.h;
+  const solids = [...walls('drafting', HALL), base({ x: rl + 2, y: rt + 8, w: RIG.w - 4, h: RIG.h - 8 }, 22), { x: WREN.x - 5, y: WREN.y - 5, w: 10, h: 5 }];
   const must = { 'the Drafting Hall door': [HALL.cx / T | 0, (HALL.bottom + 11) / T | 0], 'the Test Rig console': [(rl + 80) / T | 0, (RIG.bottom + 11) / T | 0], 'Wren': [WREN.x / T | 0, (WREN.y + 12) / T | 0] };
   K.TABLE_X.forEach((tx, i) => {
     const x = tx * T + 8, bottom = (K.TABLE_ROW + 1) * T - 1;

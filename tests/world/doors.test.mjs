@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity, doorOpening, BUILDING_META, W, H, T } from '../../game/src/world/citymap.js';
+import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { placeOf } from '../../game/src/world/places.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,6 +37,16 @@ for (const style of ['bank', 'lawfirm']) {
   check(o && f.h - (o.y + o.h) >= 8, `${style}: the door is drawn at the top of the steps (${o && f.h - (o.y + o.h)}px above the ground)`);
 }
 
+// the 3D buildings: the drawn doorway sits on its sill, the sill is reached from the ground point over the walkable
+// steps, and nothing solid stands in that approach (boundaries.test.mjs walks it at a person's width)
+for (const [name, f] of Object.entries(BLD)) {
+  if (!f.door) continue;
+  const o = f.opening;
+  check(o.x >= 0 && o.y >= 0 && o.x + o.w <= f.w && o.y + o.h <= f.h, `${name}: the door is inside the picture`);
+  check(Math.abs(o.x + o.w / 2 - f.sill.x) <= 1 && Math.abs(o.y + o.h - f.sill.y) <= 1.5, `${name}: the doorway stands on its sill`);
+  check(o.y + o.h <= f.door.y, `${name}: the doorway is at or above the ground point`);
+}
+
 // 2. the fallback for art with no opening: the old door box above the ground point
 { const o = doorOpening({ door: { x: 10, y: 50, w: 12, h: 20 } }, 100, 200, { x: 110, y: 250 });
   check(o.x === 104 && o.y === 230 && o.w === 12 && o.h === 20, `fallback opening (${JSON.stringify(o)})`); }
@@ -47,8 +58,10 @@ const cityCos = cos.filter(c => placeOf(c) === 'city');
 check(city.lots.filter(l => l.kind === 'company').length === cityCos.length, `every city company has a lot (${city.lots.length} lots, ${cityCos.length} city companies)`);
 for (const lot of city.lots) {
   const style = lot.kind === 'learn' ? 'hq' : lot.style;
-  const f = BF[`${style}_${lot.variant}`] || BF[style]; check(!!f, `${lot.id || lot.kind}: art for ${style}`); if (!f) continue;
-  check(f.w === BUILDING_META[style].w && f.h === BUILDING_META[style].h, `${style}: map size table matches the art`);
+  const b3 = BLD[lot.kind === 'learn' ? 'learn' : lot.style];
+  const f = b3 ? { ...b3, door: { ...b3.door, y: b3.h } } : BF[`${style}_${lot.variant}`] || BF[style]; check(!!f, `${lot.id || lot.kind}: art for ${style}`); if (!f) continue;
+  const bm = BUILDING_META[b3 && lot.kind === 'learn' ? 'learn' : style];
+  check(f.w === bm.w && f.h === bm.h, `${style}: map size table matches the art`);
   const left = Math.round(lot.cx - f.w / 2), top = lot.bottom - f.h;
   const door = { x: left + f.door.x, y: top + f.door.y };
   const o = doorOpening(f, left, top, door);

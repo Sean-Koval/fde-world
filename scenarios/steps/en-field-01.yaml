@@ -198,3 +198,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: "Dangerous findings the inspector rated too low", re: "too low|under.?rat|rated (low|down)|(coded|marked|filed|called) (as )?(a )?(low|cosmetic|3|priority 3|minor)|cosmetic|contradict|disagree|mismatch|(notes?|photos?)[^.]{0,30}\\bcode|\\bcode[^.]{0,30}(notes?|photos?|wrong)|crossarm|guy wire|priority 3|blur|dark|photo|picture|image|quality|unread|night|distan|far|wrong pole", rate: 0.78}
+  miss: "It kept the inspector's low rating, though the note or the photo described something worse. A few asked for a new photo."

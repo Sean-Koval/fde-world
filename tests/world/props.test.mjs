@@ -2,6 +2,7 @@
 // bike rack, tram shelter, tree and the rest against each other, the water, the buildings and their doors,
 // and that the paving still joins up. (Clear walking lanes are walkways.test.mjs's job.) Sizes come straight from the art files, so a wrong size table fails too.
 //   node tests/world/props.test.mjs
+import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -29,7 +30,7 @@ for (const [a, b] of [['tree_round', 'tree_round_b'], ['tree_pine', 'tree_pine_b
   if (fb.collide) check(JSON.stringify(fa.collide) === JSON.stringify(fb.collide), `${b} stands on a different base from ${a}`);
 }
 for (const [name, m] of Object.entries(BUILDING_META)) {
-  const f = BF[`${name}_a`] || BF[name]; check(!!f, `no art for building ${name}`); if (!f) continue;
+  const b3 = BLD[name], f = b3 ? { ...b3, door: { x: b3.door.x, y: b3.h } } : BF[`${name}_a`] || BF[name]; check(!!f, `no art for building ${name}`); if (!f) continue;
   check(f.w === m.w && f.h === m.h, `${name} building size differs from art`);
   if (f.footprint) check(f.footprint.x === m.fp[0] && f.footprint.y === m.fp[1] && f.footprint.w === m.fp[2] && f.footprint.h === m.fp[3], `${name} footprint differs from art`);
   if (f.door) check(f.door.x === m.door[0] && f.door.y === m.door[1], `${name} door differs from art`);

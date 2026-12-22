@@ -195,3 +195,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: Messages that ask about two things at once, re: "two (things|asks|questions)|more than one|mixed|both|buried|also|hidden|inside|long|hazard|wire|downed|multiple|several", rate: 0.68}
+  miss: "It answered the first thing asked and dropped the second. In several, the second thing was the urgent one."

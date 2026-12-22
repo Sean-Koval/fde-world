@@ -201,3 +201,4 @@ exec:
 results:
   overall: 0.92
   weak: {t: Damage notes in heavy shorthand, re: 'damag|dmg|shorthand|abbrev|\bother\b|slang|typo|short notes?|free.?text|driver note|note type|exception type|hard to read', rate: 0.63}
+  miss: "It read the shorthand as a delay and not as damage, so nobody was told to hold the freight."

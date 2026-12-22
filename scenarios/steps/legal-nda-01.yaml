@@ -208,3 +208,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: Clients with their own positions, re: "overrid|own (position|version|rule|playbook|terms)|exception|partner|special|(big|busy|busiest|key|large|major) client|clients? (with|who have|that have)|by client|per client|client.?specific|preference", rate: 0.71}
+  miss: "It used the firm's standard wording where the client has its own. The redline looked finished, so it nearly went out that way."

@@ -1,7 +1,7 @@
 // Progress: tier ladder, round history, the company list for the city. Contract API (docs/ARCHITECTURE.md):
-// listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, sample}], onProgress(fn).
+// listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, open, sample}], onProgress(fn).
 import index from '../data/index.json';
-import { store, migrateV1, clearDraft } from './storage.js';
+import { store, migrateV1, clearDraft, openRounds } from './storage.js';
 import { SET, reloadSettings } from './settings.js';
 import { today } from './text.js';
 
@@ -12,9 +12,9 @@ reloadSettings();
 export const FLOOR = Math.min(...index.scenarios.filter(s => !s.sample).map(s => s.tier));
 export const TIERS = ['Guided', 'Practice', 'Interview', 'Senior', 'Staff'];
 export let PRO = loadPro();
-export function loadPro() { const p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, store.get('pro', {})); if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
+export function loadPro() { const s = store.get('pro', {}), p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, s && typeof s === 'object' ? s : {}); p.hist = (Array.isArray(p.hist) ? p.hist : []).filter(h => h && typeof h === 'object' && h.sid); if (!Array.isArray(p.up)) p.up = []; if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
 export function savePro() { store.set('pro', PRO); _notify(); }
-export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); clearDraft(); _notify(); }
+export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); clearDraft(); store.del('parked'); _notify(); }
 export function _reload() { PRO = loadPro(); _notify(); }
 
 const listeners = new Set();
@@ -65,11 +65,11 @@ export function weeklyId(now = new Date()) {
   return cands[0];
 }
 export function listCompanies(now) {
-  const w = weeklyId(now);
+  const w = weeklyId(now), under = new Map(openRounds().filter(x => !x.round.guided).map(x => [x.round.sid, x.round.scr]));
   return index.scenarios.map(s => {
     const h = bestPlay(s.id), l = lastPlay(s.id);
     return { id: s.id, company: s.company, title: s.title, vertical: s.vertical, tier: s.tier, unlocked: isUnlocked(s),
-      verdict: h ? h.verdict : null, last: l ? l.verdict : null, plays: PRO.hist.filter(x => x && x.sid === s.id).length, weekly: s.id === w, sample: !!s.sample };
+      verdict: h ? h.verdict : null, last: l ? l.verdict : null, plays: PRO.hist.filter(x => x && x.sid === s.id).length, weekly: s.id === w, open: under.get(s.id) || null, sample: !!s.sample };
   });
 }
 export function onProgress(fn) { listeners.add(fn); return () => listeners.delete(fn); }
