@@ -10,6 +10,7 @@ import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
+import { addArt, crispCamera } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
@@ -552,7 +553,7 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    cam.setRoundPixels(true);
+    crispCamera(cam);
     this.onResize();
     cam.startFollow(this.player, true, 0.12, 0.12, 0, 8);
     cam.centerOn(this.player.x, this.player.y);
@@ -592,7 +593,7 @@ export class CityScene extends Phaser.Scene {
     this.input.on('pointerup', (p) => {
       if (!this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
-      if (moved < 12 && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
+      if (moved < 12 * world.px && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
       this.down = null;
     });
   }
