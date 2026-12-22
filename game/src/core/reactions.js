@@ -14,6 +14,7 @@ import { badOf, isAccess } from './badnews.js';
 import { missingParts, partsScore } from './parts.js';
 import { replanned, plannedParts, stillBlocked, saysMust, ownWork, safeWords, steerless, blockedDesign, guardWorth, statementCap } from './scoring.js';
 import { cleanRound } from './sense.js';
+import { shownOn } from './shown.js';
 import { isGuard, saysGaming } from './scoring.js';
 import { metricScore } from './metric.js';
 
@@ -192,15 +193,15 @@ function designCheck(sc, R) {
   const shape = shapeScore(sc, d.shape);
   const mh = ck.must_haves || [], work = ownWork(dt), mhHit = mh.filter(m => saysMust(m, dt, work)).length, mustFrac = mhHit / Math.max(1, mh.length);
   const must = 1 + 3 * mustFrac;
-  const safeOK = test(ck.safety_re, dt) || safeWords(work), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
-  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt);
+  const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
+  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2; if (!injOK) safety = Math.min(safety, 2.5);
-  const fm = 1 + Math.min(3, FAILS.filter(re => re.test(dt)).length);
+  const fm = 1 + Math.min(3, Math.max(FAILS.filter(re => re.test(dt)).length, drew.fails));
   const cost = money(d.cost) !== null ? 3.5 : 1.5;
   const flags = (ck.red_flags || []).filter(f => f.re && test(f.re, dt));
   const c2 = sc.curveball2;
   const c2blocked = !!(R.curve2 && c2 && blockedDesign(c2, dt));
-  const c2miss = !!(R.curve2 && c2 && !c2blocked && !test(c2.recovery_re, dt) && !(c2.own_re && test(c2.own_re, work)));
+  const c2miss = !!(R.curve2 && c2 && !c2blocked && !test(c2.recovery_re, dt) && !(c2.own_re && test(c2.own_re, work)) && !drew.second);
   const comps = [shape, must, safety, fm, cost]; if (R.curve2 && c2) comps.push(c2blocked ? 1 : c2miss ? 1.5 : 3.5);
   const avg = comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * flags.length;
   const tone = writeBad || c2blocked || flags.length || saniOnly ? 'weak' : toneOf(avg, 3.1);

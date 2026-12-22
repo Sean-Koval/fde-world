@@ -15,6 +15,7 @@ import { badOf, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP, takesEverything, BIG_GAP, countsUse, USE_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
 import { cleanRound } from './sense.js';
+import { shownOn } from './shown.js';
 import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
@@ -231,22 +232,22 @@ export function score(sc, R0, opts = {}) {
   const allTxt = [...Object.values(R.problem || {}), ptxt, dt].filter(x => typeof x === 'string').join('. ');
   const shape = shapeScore(sc, d.shape), shapeLine = shapeGap(sc, d.shape);
   const mh = ck.must_haves || [], work = ownWork([ptxt, dt].join('. ')), mhHit = mh.filter(m => saysMust(m, allTxt, work)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
-  const safeOK = test(ck.safety_re, dt) || safeWords(work), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
+  const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2;
-  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt);
+  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
   const injHeard = sc.facts.some(f => f.kind === 'trap' && ((f.follow_up && R.found.includes(f.id + '+') && /inject|hidden|instruction/i.test(f.follow_up.text + ' ' + f.follow_up.triggers.join(' '))) || (R.found.includes(f.id) && /from anyone|untrusted/i.test(f.say))));
   const injSani = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i.test(dt);
   if (!injOK) safety = Math.min(safety, injSani ? 1.5 : injHeard ? 2.5 : 3);
   // Failure modes and tradeoffs named in the design itself (not in probe answers), before anyone asks.
   const dOwn = designText(d), fmCats = FAILURE_MODES.filter(f => f.re.test(dOwn));
   const tradeoff = /trade-?off|at the cost of|we give up|in exchange for|instead of|rather than|the downside|we accept|\b(slower|longer|more expensive|costs? (a bit |a little |way )?more|cheaper|less accurate) (but|and that'?s|than)\b|i'?d rather|worth (it|the)|\bno to [^.]{3,60}\byes to\b|that means (we|some|a few)|we lose|on purpose|even (if|though) (it|that|we)/i.test(dOwn);
-  const fm = clamp(1 + Math.min(2, fmCats.length) + (tradeoff ? 1 : 0));
+  const fm = clamp(1 + Math.min(2, Math.max(fmCats.length, drew.fails)) + (tradeoff ? 1 : 0));
   const E = scoreEvals(sc, R);
   /* curveball 2: a new requirement mid-design (tier 3+) */
   const c2 = sc.curveball2; let rec2 = null, blocked2 = false;
   if (R.curve2 && c2) {
     blocked2 = blockedDesign(c2, designText(d));
-    rec2 = blocked2 ? 1 : test(c2.recovery_re, allTxt) || (c2.own_re && test(c2.own_re, ownWork(dt))) ? 3.5 + (R.redesignSecs !== null && R.redesignSecs !== undefined && R.redesignSecs <= 180 ? 0.5 : 0) : 1.5;
+    rec2 = blocked2 ? 1 : test(c2.recovery_re, allTxt) || (c2.own_re && test(c2.own_re, ownWork(dt))) || drew.second ? 3.5 + (R.redesignSecs !== null && R.redesignSecs !== undefined && R.redesignSecs <= 180 ? 0.5 : 0) : 1.5;
   }
   const km = ak.cost && ak.cost.estimate && (ak.cost.estimate.monthly_usd || ak.cost.estimate.monthly) || null, mm = money(d.cost);
   let cost = 1; if (mm !== null && km) { const r = mm / km; cost = r >= 0.5 && r <= 2 ? (/input|\bin\b/i.test(d.cost || '') ? 4 : 3.5) : r >= 0.33 && r <= 3 ? (showsMath(d.cost) ? 3.5 : 3) : r >= 0.2 && r <= 5 ? 2.5 : 1.5; } else if (mm !== null) cost = 2.5;
@@ -267,7 +268,7 @@ export function score(sc, R0, opts = {}) {
   const missE = E.parts.filter(x => !x.ok);
   gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
-  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : fmCats.length < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
+  gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : Math.max(fmCats.length, drew.fails) < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);

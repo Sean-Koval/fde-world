@@ -174,6 +174,8 @@ const UPPER = /(?:under|below|less than|at most|no more than|up to|upper bound|f
 export function barCheck(t) {
   const txt = String(t || '');
   const ns = [...txt.matchAll(COUNT)].map(m => +m[1].replace(/,/g, '')).filter(n => n >= 50 && n < 1e6);
+  // A small number could count anything, so under 50 only the set's own size is read ("30 past cases", "40 labeled emails").
+  if (!ns.length) { const m = /\b([1-4]\d) (?:past|old|real|labell?ed|historical|closed) (?:\w+ )?(?:cases|examples|items|emails|messages|calls|files|records|tickets|claims|documents|requests)\b/i.exec(txt); if (m) ns.push(+m[1]); }
   if (!ns.length) return null;
   let bar = 0;
   for (const sen of txt.split(/(?<!\d)[.;!?](?!\d)|\n/)) {
