@@ -1,0 +1,115 @@
+# room: lobby with the member bulletin board; member services (eleven desks, phones, Marisol's desk, a cat on a printer);
+# room: Darrell's texting corner; the control room behind glass (wall map, breaker board, dispatch desk, radio);
+# room: line crew locker hall; a project room with a whiteboard
+looks:
+  - id: wall_map
+    at: outage_wall
+    kind: board
+    title: How the system finds an outage
+    source: Card taped under the big map in the control room
+    says: fact
+    about: F3
+    data:
+      lines: ["Meter dies, sends one last message  lots get lost", "Same line, a handful  that's your line", "Members we know are out in 5 minutes  85%", "Who tells the member  Darrell, by hand", "Signed up for texts  21,000", "Squirrels this year  61"]
+    remark: Only one of those numbers has a tally beside it, and it's the squirrels.
+    note: Meters let the outage system know about 85% of affected members within 5 minutes. Texts to the 21,000 who signed up go out by hand.
+  - id: south_board
+    at: lobby_board
+    kind: notice
+    title: A note on the bulletin board
+    source: Member bulletin board in the lobby
+    says: fact
+    about: F5
+    data: { head: "Para nuestros vecinos del sur", text: "Call and ask for Lupe. The phone menu and the texts only speak English. She is one person, so be patient with her. About 18% of the two southern counties would rather do this in Spanish, and so would Lupe." }
+    remark: Lupe has signed it, twice.
+    note: About 18% of members in the two southern counties prefer Spanish. The phone menu and texts are in English only, with one bilingual rep.
+  - id: july_printouts
+    at: marisol_corkboard
+    kind: pile
+    title: Three texts, printed out and pinned
+    source: Corkboard over Marisol's desk
+    says: clue
+    about: T1
+    data:
+      cards:
+        - { head: "July, 9:12 PM", lines: ["any idea when we get power back? thanks for all you do", "ps the pole by the mailbox is leaning on the wire now"], stamp: ANSWERED }
+        - { head: "July, 9:40 PM", lines: ["Out since 6. ETA?", "Also kids say something is buzzing in the ditch"], stamp: ANSWERED }
+        - { head: "July, 11:05 PM", lines: ["you guys are the best"], stamp: KEEP }
+    remark: The stamp says answered. The answer was about the first line.
+    note: Two July texts asked about power first and mentioned a wire second. Both were stamped as answered.
+  - id: auto_times
+    at: control_desk
+    kind: screen
+    title: One line on the July replay
+    source: Replay screen at the dispatch desk
+    says: clue
+    about: F2
+    data:
+      cols: ["Clock", "Crew", "Time the system gave"]
+      rows: [["7:15 PM", "none yet", "9 PM"], ["9:05 PM", "none yet", "!11 PM"], ["11:10 PM", "none yet", "!1 AM"], ["Next morning", "patrol sees four broken poles", "!noon"], ["Next evening", "poles going in", "cleared by Wade"]]
+      foot: "Setting: automatic times ON (vendor default)"
+    remark: It gave a new time before anyone had driven out to look.
+    note: In July the outage system kept printing new restoration times for a line no crew had seen yet.
+  - id: med_binder
+    at: medical_binder
+    kind: binder
+    title: The medical list
+    source: Red binder by the reps' phones
+    says: clue
+    about: F4
+    data:
+      pages:
+        - { title: What we said we'd do, text: "When a member on this list goes out, one of us calls. Not a recording. One of us." }
+        - { title: July, text: "A page of names with times written beside them. The first time is early evening. The last one is the next morning." }
+        - { title: Inside the back cover, text: "Reviewed by: initials, and a date from two winters ago." }
+    remark: Somebody pressed hard enough on that last time to tear the paper.
+    note: The medical list says a person will call each member. In July the calls ran through the night.
+  - id: queue_report
+    at: phone_cabinet
+    kind: screen
+    title: Before and after the new phone lines
+    source: Phone company report by the equipment closet
+    says: counter
+    about: R1
+    against: { who: marisol, id: R1 }
+    data:
+      cols: ["Storm", "Lines", "Hold", "Answered an hour"]
+      rows: [["March ice", "12", "27 min", "231"], ["July wind", "24", "!52 min", "228"]]
+      foot: "Lines doubled in May. Same eleven chairs."
+    remark: Twice the lines, twice the wait, the same number of people answering.
+    note: When the co-op doubled its phone lines, hold time nearly doubled and the reps answered no more calls.
+  - id: storm_desk
+    at: darrell
+    kind: shadow
+    title: Sit with Darrell while he sends a text
+    source: Beside Darrell Voss in the texting corner
+    says: color
+    data:
+      steps:
+        - { t: "2:10", do: "A squirrel takes out a transformer. Darrell hears it on the radio through the wall.", say: "That's Miller Creek. Hang on, hang on." }
+        - { t: "2:14", do: "He opens the spreadsheet and filters it by road name.", say: "Half of these say Miller Creek and half say Miller Crk. You learn." }
+        - { t: "2:21", do: "He types the message, reads it out loud, takes out the word 'shortly'.", say: "I'm not allowed 'shortly' any more. Wade's rule. It's a good rule." }
+        - { t: "2:26", do: "He presses send. Two minutes later the radio says the power's back on.", say: "Well. They'll have two texts, then." }
+    note: Darrell took 16 minutes to text one road about an outage, and the power was back two minutes later.
+  - id: thank_you
+    at: lobby_shelf
+    kind: notice
+    title: A pie tin with a card in it
+    source: Shelf in the lobby
+    says: color
+    data: { head: "To the boys who came out on Christmas", text: "The pie was for the bucket truck crew. If the office ate it, we will hear about it. The Hutchinses, Deer Lick Road." }
+staff:
+  - { id: darrell, name: Darrell Voss, role: Member service rep, look: storm_desk, lines: ["I do the texts. I didn't apply for it. I knew how to sort a column.", "I read the top line and I answer the top line. There's four hundred behind it.", "Wade gives me the times. If he hasn't got one I don't make one up. Not any more."] }
+  - { id: lupe, name: Lupe Arriaga, role: Member service rep, lines: ["They wait for me. They'll say, is Lupe there, I'll hold.", "My aunt got the English text and thought it was a bill."] }
+  - { id: gwen, name: Gwen Tolliver, role: Dispatcher, lines: ["If you're going to stand there, stand behind the yellow tape.", "Wire down comes to me on a sticky note. A sticky note!", "I like Marisol's people. I like them better when they knock."] }
+  - { id: ross, name: Ross Amundsen, role: Lineman, lines: ["Folks come out in their slippers to ask me when. I tell them it's when I climb down.", "Squirrel. It's always a squirrel."] }
+  - { id: lena, name: Lena Ortiz, role: Cybersecurity lead, lines: ["That network opens and closes real switches. So yes, I'm slow on purpose.", "Ask me early and I'm a delight."] }
+back:
+  marisol: There you are. I saved you a tomato.
+  wade: Back. Go ahead.
+overheard:
+  - "No ma'am, I don't have a time. I have a next update. It's six."
+  - "Who let the cat in the control room?"
+  - "Which Miller Creek, dear? There's two."
+  - "Put the coffee on, the wind's gone round to the west."
+  - "He's not on the list. He's a roofer."

@@ -665,8 +665,8 @@ answer_key:
       dominant_term: input tokens (68% of the bill)
   executive_explanation: For most returns we can, and it doesn't take a bot. When a plain return is scanned in, a rule pays it
     that night, because opening the box almost never changes the answer. Tents, watches and climbing gear still get opened
-    first, since that's where people send back the wrong thing. Marisol's leads decide the odd ones. Once nobody waits nine
-    days, about 3,000 emails a month stop coming, and most of the chargebacks with them.
+    first, since that's where people send back the wrong thing. Marisol's leads decide the odd ones. About 3,000 emails a
+    month should stop within eight weeks, because nobody is sitting there waiting, and most of the chargebacks go with them.
   discovery:
     ideal_path:
     - to: marisol
