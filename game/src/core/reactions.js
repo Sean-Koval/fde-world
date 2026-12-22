@@ -11,6 +11,8 @@ import { shapeScore } from './shape.js';
 import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
 import { badScore, isAccess } from './badnews.js';
+import { missingParts, partsScore } from './parts.js';
+import { replanned } from './scoring.js';
 import { cleanRound } from './sense.js';
 import { isGuard, saysGaming } from './scoring.js';
 import { metricScore } from './metric.js';
@@ -169,13 +171,12 @@ function problemCheck(sc, R) {
 function planCheck(sc, R) {
   const pl = R.plan, parts = pl.parts.filter(x => (x || '').trim()), ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = sc.answer_key.reference_decomposition || [];
-  const covd = ref.filter(r => parts.some(x => covers(r, x))).length;
-  const struct = 1 + 3 * covd / Math.max(1, ref.length);
+  const miss = missingParts(sc, parts), covd = ref.length - miss.length, struct = partsScore(sc, miss, parts);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   const nowTxt = pl.parts.filter((x, k) => (x || '').trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
   const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
   let rec = 2.5, slow = false;
-  if (R.curve) { rec = violates ? 1 : test(sc.curveball.recovery_re, ptxt + ' ' + pl.st.join(' ')) ? 3.5 : 2.5; slow = R.replanSecs != null && R.replanSecs > 120; }
+  if (R.curve) { rec = violates ? 1 : replanned(sc, R, nowTxt, ptxt) ? 3.5 : 2; slow = R.replanSecs != null && R.replanSecs > 120; }
   const flags = (sc.checks.red_flags || []).filter(f => f.re && f.scope !== 'design' && test(f.re, ptxt));
   const avg = (struct + slice + rec) / 3 - 0.5 * flags.length;
   const push = R.push ? pushScore(sc, R.push.ans) : null, pushWeak = !!push && push.score <= 2;

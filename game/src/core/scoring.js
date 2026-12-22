@@ -13,6 +13,7 @@ import { speedScore, speedGap } from './speed.js';
 import { pushScore, pushGap } from './scope.js';
 import { badScore, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP } from './skeleton.js';
+import { missingParts, partsScore, answersNews } from './parts.js';
 import { cleanRound } from './sense.js';
 import { metricScore } from './metric.js';
 
@@ -86,6 +87,13 @@ export function senseGap(R, k) {
   return `Nothing on this card read as an answer${w ? ` (it looked like ${w})` : ''}, so it earned nothing. Write a sentence or two about this customer.`;
 }
 
+// The re-plan answers the news: the key's pattern, or enough of its recovery in the player's own words. The bonus for a
+// quick re-plan is only for a plan that did.
+export function replanned(sc, R, nowTxt, all) {
+  const b = R.planBefore || {};
+  return test(sc.curveball.recovery_re, all + ' ' + ((R.plan || {}).st || []).join(' ')) || answersNews(sc, nowTxt, [...(b.parts || []), b.slice].filter(Boolean).join('. '));
+}
+
 export function score(sc, R0, opts = {}) {
   // The sense check runs first: a field that says nothing (random keys, filler, words in no order, the scenario's text
   // pasted back, off-topic text, a run of keywords) counts as blank. opts.sense === false scores the raw text.
@@ -123,14 +131,14 @@ export function score(sc, R0, opts = {}) {
   gap.problem = met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
-  const ref = ak.reference_decomposition || [], refMiss = ref.filter(r => !pl.parts.some(x => x.trim() && covers(r, x))), covd = ref.length - refMiss.length;
-  const struct = clamp(1 + 3 * covd / Math.max(1, ref.length));
+  const ref = ak.reference_decomposition || [], refMiss = missingParts(sc, pl.parts), covd = ref.length - refMiss.length;
+  const struct = partsScore(sc, refMiss, pl.parts);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   // Walking skeleton: groundwork nobody uses yet (a pipeline, synthetic data, everything at once) is not a first slice.
   const skel = skeletonCheck(pl.slice); if (!skel.ok) slice = Math.min(slice, 2);
   const nowTxt = pl.parts.filter((x, k) => x.trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
   const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
-  let rec = 2.5; if (R.curve) { if (violates) rec = 1; else if (test(sc.curveball.recovery_re, ptxt + ' ' + pl.st.join(' '))) rec = 3.5; else rec = 2.5; if (!violates && R.replanSecs !== null && R.replanSecs <= 120) rec += 0.5; }
+  let rec = 2.5; if (R.curve) { if (violates) rec = 1; else if (replanned(sc, R, nowTxt, ptxt)) rec = 3.5; else rec = 2; if (rec === 3.5 && R.replanSecs !== null && R.replanSecs <= 120) rec += 0.5; }
   // Red flags count only for what the plan does now: Now parts, the first slice and its exit criteria (not Later or Blocked).
   const planFlags = flagHits(ck.red_flags, nowTxt + '. ' + pl.exit, 'plan');
   // Scope push: a stakeholder asked to add something to v1 as the plan locked (null when the round never saw one).
@@ -140,7 +148,7 @@ export function score(sc, R0, opts = {}) {
   if (push) sub.plan.push(['holding the first slice when asked to add to it', f4(push.score)]);
   if (planFlags.length) sub.plan.push(['red flags', 0]);
   const missList = refMiss.slice(0, 3).map(partLabel).join('; ') + (refMiss.length > 3 ? `; and ${refMiss.length - 3} more` : '');
-  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
+  gap.plan = violates ? `Your first slice still does what ${sc.curveball.from.name} just ruled out.` : push && push.score <= 2.5 ? pushLine : R.curve && rec === 2 && skel.ok ? `Your re-plan doesn't show what changes because of ${sc.curveball.from.name}'s news. Say what you do now instead, and what waits.` : covd < ref.length - 1 ? `Your plan has no part for: ${missList}.` : !skel.ok ? SKELETON_GAP : !hasNum(pl.exit) ? 'Give the first slice exit criteria with numbers.' : R.replanSecs !== null && R.replanSecs > 120 ? 'You recovered, but took more than two minutes to re-plan.' : 'Good decomposition under pressure.';
   /* design */
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
