@@ -148,6 +148,16 @@ export function offTopic(sc, text, min = 12) {
   return own <= 1 && work <= 1;
 }
 
+// A plain reply to an extra ask often names nothing from the case ("let's keep v1 as planned and pick this up in phase
+// two"). It is on topic when it uses two different kinds of words about what goes in and when; scope.js then grades it.
+const SCOPE_TALK = [
+  /\b(v ?[12]|(first|next|this|second|later|initial|current|original) (version|release|slice|phase|round|cut|pass|build|launch|step|one)|phase (one|two|1|2)|pilot|scope|go-?live|launch(es|ed)?|roll-?out|roadmap|backlog|the plan|as planned|(what|one|thing) we('ve| have|'re)? ?(agreed|planned|have|building)|we agreed|second-round|(small|first|smaller|narrow\w*) (version|one|thing)|the core|the schedule|this project|(later|the) list|slack|half-finished|day one)\b/i,
+  /\b(next (week|month|quarter|year)|later on|not (yet|now|right now|today|this time)|for now|hold(ing)? (off|this|that|it)|park (it|this|that)|(come|circle|get) back to|revisit|pick (it|this|that) up|(once|after|until|when) (we|it|that|this|the)|a (week|month|few weeks|couple of weeks) of|then (talk|look|widen|we'll|see)|keep us|narrow|pile on|(get|got) lost|write it down|reopen\w*|before we (start|add|do))\b/i,
+  /\b(add(ing)? (it|this|that|to|more|another|anything)|(put|get|squeeze|fit|include|build|slot|work|bring|take|leave|keep) (it|this|that|them)|(goes|go|going|put|come|comes|coming|stays?|left) (in|out|off)|take on|say (yes|no)|happy to|we (can|could|will|won'?t)|we'll|let'?s|(throw|fit) (it|that) in|(it|that|consider it) included|fine by me|works for me|convinced me|makes (total |a lot of )?sense|can'?t do it|won'?t be doing|promise you)\b/i,
+  /\b(swap|trade|instead|in exchange|give up|make room|something else|your call|you (decide|choose|pick|tell me)|up to you|which (one|matters)|what (would|can) you|make space|out to make|(i can see|i hear|see) (why )?you|you want it|you need it|look at yours|(your|the) (folks|people|team|group|engineers))\b/i,
+];
+const scopeTalk = t => SCOPE_TALK.filter(re => re.test(t)).length >= 2;
+
 // Which fields of a round are text the player wrote, and what kind each is.
 const PROBLEM_KIND = { problem: 'long', metric: 'short', base: 'short', target: 'short', how: 'short', g1: 'short', g2: 'short', assume: 'long', ins: 'short', outs: 'short' };
 const DESIGN_KIND = { flow: 'long', tools: 'short', safety: 'long', evals: 'long', cost: 'short' };
@@ -196,7 +206,7 @@ export function cleanRound(sc, R) {
   if (offTopic(sc, [d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
   if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
-  if (push && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
+  if (push && !scopeTalk(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
   if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
   if (offTopic(sc, String(judgeCall || ''))) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
   pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
