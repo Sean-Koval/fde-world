@@ -1,4 +1,5 @@
 // World owner. Boots Phaser (pixelArt, whole-number zoom, canvas sized by fitView in world/state.js), the DOM HUD, audio, and the round UI.
+import { installUI } from './ui/ui.js'; // first, so every screen's own CSS comes after the shared style
 import Phaser from 'phaser';
 import { bus } from './bus.js';
 import { world, applySettings, fitView, watchSpeed } from './world/state.js';
@@ -12,6 +13,7 @@ import { ZoneScene } from './scenes/Zone.js';
 import { initDirector } from './world/director.js';
 import { installHeldKeys } from './world/held.js';
 
+installUI();
 installHeldKeys(); // before anything else listens, so no handler can hide a key release from the movement code
 
 const ROUND = import.meta.glob('./round/index.js');
