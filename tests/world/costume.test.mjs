@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { tailor, medalTier } from '../../game/src/art/tailor.js';
+const src=new Uint32Array([0,1,0, 1,2,2, 0,2,0]);
+const hi=tailor(src,3,3,3,3);
+assert.equal(hi.length,36);
+assert.equal(hi[2*6+2],1,'a rounded collar uses the neighbouring fabric');
+assert.equal(hi[3*6+3],2);
+const stripe=tailor(new Uint32Array([1,2,1,2]),2,2,1,1);
+assert.deepEqual([...stripe],[1,1,2,2,1,1,2,2,1,1,2,2,1,1,2,2]);
+assert.deepEqual([0,1,3,6,10,30].map(medalTier),[0,1,1,2,3,3]);
+console.log('costume: 2x edge pixels, no neighbouring frames bleed, achievement medal levels');

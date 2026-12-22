@@ -1,0 +1,36 @@
+// End-to-end rail checks, including held sprint keys and the click-to-walk path.
+import assert from 'node:assert/strict';
+import puppeteer from 'puppeteer';
+const browser = await puppeteer.launch({headless:true,args:['--no-sandbox']});
+try {
+  const page=await browser.newPage(), errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.setRequestInterception(true);
+  page.on('request',r=>/^(file|blob|data):/.test(r.url())?r.continue():r.respond({status:200,body:''}));
+  await page.setViewport({width:1280,height:800});
+  await page.goto(new URL('../../game/dist/index.html',import.meta.url).href);
+  await page.waitForFunction(()=>window.__world?.city?.player && window.__world.mode==='city');
+  const {x,y,rail,zoom}=await page.evaluate(()=>{
+    const c=window.__world.city, l=c.lots.find(t=>t.style==='co_larchmont');
+    c.cancelPath();c.player.body.reset(l.door.x-27,l.door.y-5);
+    return {...l.door,rail:l.rails[0].x,zoom:c.cameras.main.zoom};
+  });
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const pos=()=>page.evaluate(()=>{const c=window.__world.city;return {x:c.player.x,y:c.player.y,id:c.active?.id,zoom:c.cameras.main.zoom};});
+  await page.keyboard.down('Shift');await page.keyboard.down('d');await wait(520);
+  await page.keyboard.up('d');await page.keyboard.up('Shift');
+  const blocked=await pos();
+  assert.ok(blocked.x>x-27 && blocked.x<=rail-4.5,JSON.stringify(blocked));
+  assert.notEqual(blocked.id,'fs-onboard-01');
+  await page.evaluate(()=>window.__world.city.walkToLot('fs-onboard-01'));
+  await page.waitForFunction(()=>window.__world.city.active?.id==='fs-onboard-01',{timeout:8000});
+  await page.waitForFunction(()=>!window.__world.city.path);
+  await page.keyboard.down('w');await wait(650);await page.keyboard.up('w');
+  const at=await pos();
+  assert.ok(Math.abs(at.x-x)<7 && at.y<y-3 && at.y>=y-16,JSON.stringify(at));
+  assert.equal(at.id,'fs-onboard-01','the interaction stays available at the top of the steps');
+  await page.keyboard.press('-');assert.equal((await pos()).zoom,zoom-1);
+  await page.keyboard.press('0');assert.equal((await pos()).zoom,zoom);
+  assert.deepEqual(errors,[]);
+  console.log('Entrance: sprint blocked, pointer route around rail, door active at landing, zoom and reset pass');
+} finally { await browser.close(); }

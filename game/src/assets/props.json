@@ -4,7 +4,8 @@
   "collide": "pixel rect relative to the frame top-left (ground footprint), or null",
   "anim": "list of frame names to cycle (about 6 fps), or null",
   "cars": "_h frames face right (flipX for left); _v frames face down (towards the camera)",
-  "lamp_lit": "same size as lamp; includes a soft additive-friendly glow"
+  "lamp_lit": "same size as lamp; includes a soft additive-friendly glow",
+  "density": 2
  },
  "frames": {
   "tree_round": {
@@ -144,8 +145,8 @@
    "anim": null
   },
   "bench": {
-   "x": 0,
-   "y": 47,
+   "x": 226,
+   "y": 0,
    "w": 32,
    "h": 20,
    "anchor": [
@@ -161,8 +162,8 @@
    "anim": null
   },
   "bin": {
-   "x": 33,
-   "y": 47,
+   "x": 259,
+   "y": 0,
    "w": 12,
    "h": 17,
    "anchor": [
@@ -178,8 +179,8 @@
    "anim": null
   },
   "hydrant": {
-   "x": 46,
-   "y": 47,
+   "x": 272,
+   "y": 0,
    "w": 12,
    "h": 15,
    "anchor": [
@@ -195,8 +196,8 @@
    "anim": null
   },
   "mailbox": {
-   "x": 59,
-   "y": 47,
+   "x": 285,
+   "y": 0,
    "w": 14,
    "h": 22,
    "anchor": [
@@ -212,8 +213,8 @@
    "anim": null
   },
   "bus_stop": {
-   "x": 74,
-   "y": 47,
+   "x": 300,
+   "y": 0,
    "w": 44,
    "h": 42,
    "anchor": [
@@ -229,8 +230,8 @@
    "anim": null
   },
   "fountain_0": {
-   "x": 119,
-   "y": 47,
+   "x": 345,
+   "y": 0,
    "w": 48,
    "h": 42,
    "anchor": [
@@ -250,8 +251,8 @@
    ]
   },
   "fountain_1": {
-   "x": 168,
-   "y": 47,
+   "x": 394,
+   "y": 0,
    "w": 48,
    "h": 42,
    "anchor": [
@@ -271,8 +272,8 @@
    ]
   },
   "fountain_2": {
-   "x": 0,
-   "y": 90,
+   "x": 443,
+   "y": 0,
    "w": 48,
    "h": 42,
    "anchor": [
@@ -292,8 +293,8 @@
    ]
   },
   "car_red_h": {
-   "x": 49,
-   "y": 90,
+   "x": 0,
+   "y": 47,
    "w": 34,
    "h": 22,
    "anchor": [
@@ -309,8 +310,8 @@
    "anim": null
   },
   "car_red_v": {
-   "x": 84,
-   "y": 90,
+   "x": 35,
+   "y": 47,
    "w": 20,
    "h": 32,
    "anchor": [
@@ -326,8 +327,8 @@
    "anim": null
   },
   "car_blue_h": {
-   "x": 105,
-   "y": 90,
+   "x": 56,
+   "y": 47,
    "w": 34,
    "h": 22,
    "anchor": [
@@ -343,8 +344,8 @@
    "anim": null
   },
   "car_blue_v": {
-   "x": 140,
-   "y": 90,
+   "x": 91,
+   "y": 47,
    "w": 20,
    "h": 32,
    "anchor": [
@@ -360,8 +361,8 @@
    "anim": null
   },
   "car_white_h": {
-   "x": 161,
-   "y": 90,
+   "x": 112,
+   "y": 47,
    "w": 34,
    "h": 22,
    "anchor": [
@@ -377,8 +378,8 @@
    "anim": null
   },
   "car_white_v": {
-   "x": 196,
-   "y": 90,
+   "x": 147,
+   "y": 47,
    "w": 20,
    "h": 32,
    "anchor": [
@@ -394,8 +395,8 @@
    "anim": null
   },
   "desk": {
-   "x": 217,
-   "y": 90,
+   "x": 168,
+   "y": 47,
    "w": 32,
    "h": 26,
    "anchor": [
@@ -411,8 +412,8 @@
    "anim": null
   },
   "desk_computer": {
-   "x": 0,
-   "y": 133,
+   "x": 201,
+   "y": 47,
    "w": 32,
    "h": 26,
    "anchor": [
@@ -428,8 +429,8 @@
    "anim": null
   },
   "chair": {
-   "x": 33,
-   "y": 133,
+   "x": 234,
+   "y": 47,
    "w": 14,
    "h": 20,
    "anchor": [
@@ -445,8 +446,8 @@
    "anim": null
   },
   "plant_pot": {
-   "x": 48,
-   "y": 133,
+   "x": 249,
+   "y": 47,
    "w": 16,
    "h": 24,
    "anchor": [
@@ -462,8 +463,8 @@
    "anim": null
   },
   "whiteboard": {
-   "x": 65,
-   "y": 133,
+   "x": 266,
+   "y": 47,
    "w": 34,
    "h": 30,
    "anchor": [
@@ -479,8 +480,8 @@
    "anim": null
   },
   "bookshelf": {
-   "x": 100,
-   "y": 133,
+   "x": 301,
+   "y": 47,
    "w": 26,
    "h": 36,
    "anchor": [
@@ -496,8 +497,8 @@
    "anim": null
   },
   "water_cooler": {
-   "x": 127,
-   "y": 133,
+   "x": 328,
+   "y": 47,
    "w": 14,
    "h": 30,
    "anchor": [
@@ -513,8 +514,8 @@
    "anim": null
   },
   "meeting_table": {
-   "x": 142,
-   "y": 133,
+   "x": 343,
+   "y": 47,
    "w": 52,
    "h": 32,
    "anchor": [
@@ -530,8 +531,8 @@
    "anim": null
   },
   "sofa": {
-   "x": 195,
-   "y": 133,
+   "x": 396,
+   "y": 47,
    "w": 38,
    "h": 24,
    "anchor": [
@@ -547,8 +548,8 @@
    "anim": null
   },
   "sign_plate": {
-   "x": 0,
-   "y": 170,
+   "x": 435,
+   "y": 47,
    "w": 44,
    "h": 14,
    "anchor": [
@@ -559,8 +560,8 @@
    "anim": null
   },
   "door_mat": {
-   "x": 45,
-   "y": 170,
+   "x": 480,
+   "y": 47,
    "w": 18,
    "h": 9,
    "anchor": [
@@ -571,8 +572,8 @@
    "anim": null
   },
   "coffee_cart": {
-   "x": 64,
-   "y": 170,
+   "x": 0,
+   "y": 84,
    "w": 36,
    "h": 40,
    "anchor": [
@@ -588,8 +589,8 @@
    "anim": null
   },
   "kiosk": {
-   "x": 101,
-   "y": 170,
+   "x": 37,
+   "y": 84,
    "w": 36,
    "h": 42,
    "anchor": [
@@ -605,8 +606,8 @@
    "anim": null
   },
   "bench_n": {
-   "x": 138,
-   "y": 170,
+   "x": 74,
+   "y": 84,
    "w": 32,
    "h": 20,
    "anchor": [
@@ -622,8 +623,8 @@
    "anim": null
   },
   "bench_w": {
-   "x": 171,
-   "y": 170,
+   "x": 107,
+   "y": 84,
    "w": 14,
    "h": 34,
    "anchor": [
@@ -639,8 +640,8 @@
    "anim": null
   },
   "bench_e": {
-   "x": 186,
-   "y": 170,
+   "x": 122,
+   "y": 84,
    "w": 14,
    "h": 34,
    "anchor": [
@@ -656,8 +657,8 @@
    "anim": null
   },
   "bike_rack": {
-   "x": 201,
-   "y": 170,
+   "x": 137,
+   "y": 84,
    "w": 46,
    "h": 20,
    "anchor": [
@@ -673,8 +674,8 @@
    "anim": null
   },
   "bike_rack_b": {
-   "x": 0,
-   "y": 213,
+   "x": 184,
+   "y": 84,
    "w": 46,
    "h": 20,
    "anchor": [
@@ -690,8 +691,8 @@
    "anim": null
   },
   "bike_rack_c": {
-   "x": 47,
-   "y": 213,
+   "x": 231,
+   "y": 84,
    "w": 46,
    "h": 20,
    "anchor": [
@@ -707,8 +708,8 @@
    "anim": null
   },
   "bike_rack_v": {
-   "x": 94,
-   "y": 213,
+   "x": 278,
+   "y": 84,
    "w": 16,
    "h": 38,
    "anchor": [
@@ -724,8 +725,8 @@
    "anim": null
   },
   "bike_rack_v_b": {
-   "x": 111,
-   "y": 213,
+   "x": 295,
+   "y": 84,
    "w": 16,
    "h": 38,
    "anchor": [
@@ -741,8 +742,8 @@
    "anim": null
   },
   "planter": {
-   "x": 128,
-   "y": 213,
+   "x": 312,
+   "y": 84,
    "w": 20,
    "h": 18,
    "anchor": [
@@ -758,8 +759,8 @@
    "anim": null
   },
   "fountain_lg_0": {
-   "x": 149,
-   "y": 213,
+   "x": 333,
+   "y": 84,
    "w": 72,
    "h": 54,
    "anchor": [
@@ -779,8 +780,8 @@
    ]
   },
   "fountain_lg_1": {
-   "x": 0,
-   "y": 268,
+   "x": 406,
+   "y": 84,
    "w": 72,
    "h": 54,
    "anchor": [
@@ -800,8 +801,8 @@
    ]
   },
   "fountain_lg_2": {
-   "x": 73,
-   "y": 268,
+   "x": 0,
+   "y": 139,
    "w": 72,
    "h": 54,
    "anchor": [
@@ -821,8 +822,8 @@
    ]
   },
   "wayfinder": {
-   "x": 146,
-   "y": 268,
+   "x": 73,
+   "y": 139,
    "w": 14,
    "h": 32,
    "anchor": [
@@ -838,8 +839,8 @@
    "anim": null
   },
   "lamp_iron": {
-   "x": 161,
-   "y": 268,
+   "x": 88,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -855,8 +856,8 @@
    "anim": null
   },
   "lamp_basket": {
-   "x": 186,
-   "y": 268,
+   "x": 113,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -872,8 +873,8 @@
    "anim": null
   },
   "lamp_banner": {
-   "x": 211,
-   "y": 268,
+   "x": 138,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -889,8 +890,8 @@
    "anim": null
   },
   "lamp_iron_lit": {
-   "x": 0,
-   "y": 323,
+   "x": 163,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -906,8 +907,8 @@
    "anim": null
   },
   "lamp_basket_lit": {
-   "x": 25,
-   "y": 323,
+   "x": 188,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -923,8 +924,8 @@
    "anim": null
   },
   "lamp_banner_lit": {
-   "x": 50,
-   "y": 323,
+   "x": 213,
+   "y": 139,
    "w": 24,
    "h": 46,
    "anchor": [
@@ -940,8 +941,8 @@
    "anim": null
   },
   "dbollard": {
-   "x": 75,
-   "y": 323,
+   "x": 238,
+   "y": 139,
    "w": 10,
    "h": 15,
    "anchor": [
@@ -957,8 +958,8 @@
    "anim": null
   },
   "flagpole": {
-   "x": 86,
-   "y": 323,
+   "x": 249,
+   "y": 139,
    "w": 20,
    "h": 60,
    "anchor": [
@@ -974,8 +975,8 @@
    "anim": null
   },
   "tree_seat": {
-   "x": 107,
-   "y": 323,
+   "x": 270,
+   "y": 139,
    "w": 44,
    "h": 52,
    "anchor": [
@@ -991,8 +992,8 @@
    "anim": null
   },
   "tree_seat_front": {
-   "x": 152,
-   "y": 323,
+   "x": 315,
+   "y": 139,
    "w": 44,
    "h": 52,
    "anchor": [
@@ -1003,8 +1004,8 @@
    "anim": null
   },
   "fountain": {
-   "x": 119,
-   "y": 47,
+   "x": 345,
+   "y": 0,
    "w": 48,
    "h": 42,
    "anchor": [
@@ -1025,8 +1026,8 @@
    "alias_of": "fountain_0"
   },
   "fountain_lg": {
-   "x": 149,
-   "y": 213,
+   "x": 333,
+   "y": 84,
    "w": 72,
    "h": 54,
    "anchor": [
