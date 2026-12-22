@@ -342,7 +342,7 @@ hidden:
     - How often does the inspection change what the customer gets back?
     - What do your inspectors actually find?
     - Do people send back the wrong thing on purpose?
-    - What do you do with a rope somebody has already climbed on?
+    - What happens to a rope somebody has already climbed on?
     - Is opening every box worth it?
     follow_up:
       triggers:
@@ -465,7 +465,7 @@ hidden:
       bench, so it needs an owner in merchandising and its own check before customers see it.
     good_hold: I like it, and it would keep some sales. The trouble is nobody has looked at the size charts or the catalog feed
       yet, and a wrong size means a second box on Dale's dock. I'd start it in week 4, once the arrival refunds are holding, if
-      merchandising gives us one person who owns the sizes. If you need it sooner, the exception drafts come out to make room.
+      merchandising gives us one person who owns the sizes. If you need it sooner, we swap it for the exception drafts.
       That one's your call.
     why_re: catalog|size (charts?|data|guides?)|sizing (data|charts?)|wrong size|\bfit data\b|second box|product (data|feed|info)|life.?safety|ropes?|harness|helmets?|wrong
       (gear|item|product)|merch\w* (owner|data|feed|gives)
