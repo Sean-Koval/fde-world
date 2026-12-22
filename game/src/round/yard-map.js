@@ -42,7 +42,7 @@ function boardHTML(st, B) {
 // The bench: whatever you've picked up.
 function benchHTML(st, B) {
   const p = st.pick, left = looksLeft(st, B), looks = `<span class="ym-looks" title="A look: 3 more records, or a question about one field">${left ? `${plural(left, 'look')} left` : 'No looks left'}</span>`;
-  const run = `<button class="btn${ready(st, B) ? '' : ' ghost'}" id="ymRun"${ready(st, B) ? '' : ' disabled'}>Run the whole export</button>`;
+  const run = `<button class="btn${ready(st, B) ? '' : ' ghost'}" id="ymRun"${ready(st, B) ? '' : ' disabled'}>Run the export</button>`;
   if (p?.src) {
     const c = B.columns.find(x => x.name === p.src), seen = B.sample.slice(0, st.rows).map(r => r.cells[p.src]), asked = st.asked.includes(p.src);
     return `<div class="ym-bench"><div class="ym-bh"><b class="mono">${esc(p.src)}</b>${looks}</div>

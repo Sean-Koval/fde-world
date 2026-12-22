@@ -45,7 +45,7 @@ function chartHTML(st, job, upto = END) {
   return `<svg class="yn-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(job.unit)} through, hour by hour">
     ${hours.map(m => `<line class="g" x1="${X(m)}" x2="${X(m)}" y1="${T}" y2="${H - B0}"/>${(m - START) % (W < 500 ? 180 : 120) ? '' : `<text x="${X(m)}" y="${H - 10}" text-anchor="${m === START ? 'start' : 'middle'}">${clock(m).replace(':00', '')}</text>`}`).join('')}
     <line class="full" x1="${L}" x2="${W - 14}" y1="${T}" y2="${T}"/><text x="${L - 8}" y="${T + 5}" text-anchor="end">${count(job.n)}</text><text x="${L - 8}" y="${H - B0 + 4}" text-anchor="end">0</text>
-    <g class="due"><line x1="${X(job.due)}" x2="${X(job.due)}" y1="${T}" y2="${H - B0}"/><text x="${X(job.due) + 6}" y="${H - B0 - 8}">needed</text></g>
+    <g class="due"><line x1="${X(job.due)}" x2="${X(job.due)}" y1="${T}" y2="${H - B0}"/><text x="${X(job.due) + (X(job.due) > W - 70 ? -6 : 6)}" y="${H - B0 - 8}"${X(job.due) > W - 70 ? ' text-anchor="end"' : ''}>needed</text></g>
     <path class="area" d="${line ? `${line}L${X(pts.at(-1)[0])} ${H - B0}L${L} ${H - B0}Z` : ''}"/><path class="ln" d="${line}"/>
     <g class="marks">${R.feed.filter(f => f.tone && f.m <= upto).map(f => mark(st, job, f)).join('')}</g></svg>`;
 }

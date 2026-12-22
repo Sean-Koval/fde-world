@@ -29,7 +29,8 @@ export function openYard(C, p = {}) {
   // inside the Switch House the patch panel and the printer start their game (unless one is already under way).
   // The patch panel still calls its game 'wire'.
   const want = p && (p.game === 'wire' ? 'map' : p.game);
-  if (GAMES[want] && !(C.yard && C.yard.game === want && !C.yard.out)) C.yard = GAMES[want].fresh();
+  const over = y => !y || (y.game === 'logs' ? y.out && (!y.def || y.said) : y.phase === 'done');
+  if (GAMES[want] && (over(C.yard) || C.yard.game !== want)) C.yard = GAMES[want].fresh();
   const st = C.yard, G = st && GAMES[st.game];
   if (G) { C.openSheet('yard', TITLE, G.html(st), pane => { pane.classList.add('sd-pane', 'yd-pane'); G.bind(C, pane, KIT); }); return; }
   C.openSheet('yard', TITLE, menuHTML(), pane => { pane.classList.add('sd-pane', 'yd-pane'); bindMenu(C, pane); });
@@ -59,7 +60,7 @@ function menuHTML() {
   const n = Object.keys(YARD.dv).length;
   return `${rankHTML()}
     <div class="yd-games">
-      ${card('map', 'Map the Fields', 5, 'Two systems, the same records, no shared names. Join the fields, then run the whole export through.', YARD.maps, ROUND_STARS)}
+      ${card('map', 'Map the Fields', 5, 'Two systems, the same records, and field names that mislead. Join the fields, then run the whole export through.', YARD.maps, ROUND_STARS)}
       ${card('night', 'Night Run', 4, 'Set how a job behaves when things go wrong. Then go home and see what the night does to it.', YARD.nights, ROUND_STARS)}
       ${card('logs', 'Log Detective', 4, `${LOG_N} jobs that went wrong. Find the line where each one first broke, not the loudest one.`, YARD.logs, LOG_N * 3)}
     </div>

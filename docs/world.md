@@ -123,7 +123,7 @@ doorway, or use the door spot, to come back out at the door (`from: 'inside'` sp
 - Drafting Hall: Teo Halden, design lead, the big drafting board (Draft and Test), the incident wall (Find the Break,
   `hud:works {game:'breaks'}`) and the plan chest (stars per level).
 - Switch House: Juno Okafor, switch operator (talks about your Yard rank), the signal board, the console (the Yard's
-  menu), the patch panel (Wire It Up, `hud:yard {game:'wire'}`), the log printer (Log Detective, `game:'logs'`) and the
+  menu), the patch panel (Map the Fields, `hud:yard {game:'wire'}` or `'map'`; `'night'` is Night Run), the log printer (Log Detective, `game:'logs'`) and the
   service log cabinet (Career > Systems).
 
 Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
