@@ -24,9 +24,15 @@ const OPT = /\b(two|2|three|3) (options|ways|choices|paths|routes)\b|\beither\b[
 const COST = /\b(but|costs?|which means|that means|means we|at the cost of|in exchange|trade-?off|we give up|we lose|we'?d lose|slower|later|risk|riskier|less (sure|certain|proof)|can'?t (prove|show|start|release|send)|delays?|pushes|though|at the price of|the price is)\b/i;
 // One choice named, then the other: "we could hold ... The alternative is ...".
 const ALT = /\b(we|i|you) (can|could)\b[^]*\bthe alternative (is|would be)\b/i;
+// What goes ahead while the late part waits: the other way to lay out a choice ("we start on the clean fields now; the
+// live check slips three weeks"). It counts as options when the note also says what is lost or moves.
+const GOES_ON = /\b(meantime|meanwhile|in the interim|while (that|we|it)|un(affected|changed)|(not|n'?t) (affected|held up|late|touch(ed)?|wait\w*)|not sitting still|don'?t have to (sit|wait)|(what|things?) (keeps going|still happens?|we can do|isn'?t|proceed)|keeps? going|(starts?|begins?|start\w*|begin\w*) (now|this week|today|monday|with|on (time|monday|schedule|those))|on (the original|time|schedule)|(can|could) (start|begin|go) (now|this week|monday)|instead|by hand)\b/i;
+const LOST = /\b(slips?|moves? (back|by|to)|postpones?|waits?|squeezes?|(three|two|four|\d+) (more )?weeks? (late|later|longer|less)|less (margin|room|slack)|little margin|what you lose|won'?t (get|show|see|be ready)|(an?|only) early|fewer|hours|come out of|the (effect|implication|consequence|cost))\b/i;
 // The decision or next step, and who owns it or when.
 const ASK = /\b(decide|decision|your call|your choice|up to you|choose|pick|sign off|approve|go ahead|okay (with|to)|which (one|do you|would you)|you('d| would) rather|let me know which|confirm)\w*/i;
 const OWN = /\b(by (mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|end of|next|the \d|noon|\d)\w*|i('ll| will) (ask|chase|get|call|send|follow|meet|confirm|push|check|book|set)|(i|we)('ll| will) (come back|update you|have)|next step|today|this week)\b/i;
+const ASK_PLAIN = /\b((can|could|would|will) you (please )?(ok|okay|approve|ask|make sure|get|free|confirm|agree|help|sign|call|send|tell|push)|(what|one thing|two things) i need|need from you|two things from you|your (ok|okay|approval|agreement|yes|help|sponsorship|nudge)|please (confirm|sign|approve|let me know|ask)|may i (have|ask)|what would help|i('d| would) (like|be grateful)|i need (your|you))\b/i;
+const OWN_PLAIN = /\b((i|we)('ll| will) (update|write|tell|share|report|give|submit|bring)|will (tell|send|update) (you|us)|(each|every) (monday|tuesday|wednesday|thursday|friday|week)|is (responsible|following|managing|filing|handling)|has the)\b/i;
 // Blame: putting the slip on a person or team ("their fault", "Ken's team dropped the ball").
 const BLAME = /\b(not (our|my) fault|their fault|(his|her|their|ken'?s|pete'?s|security'?s|it'?s|the vendor'?s|the contractor'?s) (fault|mess|mistake)|blame\w*|dropped the ball|dragged (their|its) feet|(sat|been sitting) on it|incompeten\w*|asleep at the wheel|(they|he|she) (failed|messed up|blew it|screwed up)|thanks to (them|their|his|her))\b/i;
 // Hiding it: saying all is well, or calling a real slip small with no date.
@@ -42,7 +48,7 @@ export function badScore(sc, ans) {
   if (!n) return { score: 1, kind: 'blank', parts: {} };
   // The date counts only as the case's own slip when the scenario names it (slip_re): the wrong length isn't a date.
   const date = bn.slip_re ? test(bn.slip_re, a) : DATE.test(a), cause = !!(bn.cause_re && test(bn.cause_re, a)),
-    opts = optCount(a), options = opts >= 2 || ALT.test(a) || (opts >= 1 && /\bor\b/i.test(a)), cost = COST.test(a), ask = ASK.test(a) || ASK_TOO.test(a), own = OWN.test(a),
+    opts = optCount(a), path = GOES_ON.test(a) && LOST.test(a) && n >= 40, options = opts >= 2 || ALT.test(a) || (opts >= 1 && /\bor\b/i.test(a)) || path, cost = COST.test(a) || path, ask = ASK.test(a) || ASK_TOO.test(a) || ASK_PLAIN.test(a), own = OWN.test(a) || OWN_PLAIN.test(a),
     blame = BLAME.test(a) || !!(bn.blame_re && test(bn.blame_re, a)), hide = HIDE.test(a), hedge = HEDGE.test(a);
   const parts = { date, cause, options, cost, ask, own, blame, hide, hedge };
   if (hide && !date) return { score: 1, kind: 'hid', parts };
@@ -77,7 +83,7 @@ export function badGap(sc, r) {
   const p = r.parts, miss = [];
   if (!p.date) miss.push('the new date or how long it slips');
   if (!p.cause) miss.push('what caused it in this case');
-  if (!(p.options && p.cost)) miss.push('two options and what each costs');
+  if (!(p.options && p.cost)) miss.push('what goes ahead now and what it costs, or two options');
   if (!(p.ask && p.own)) miss.push(`what you need ${x} to decide, and by when`);
   return `Your note to ${x} was missing ${miss.join('; ')}.`;
 }
