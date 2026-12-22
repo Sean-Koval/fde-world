@@ -864,8 +864,7 @@ answer_key:
       scratch, with meetings split at random. Drafted ones went out in a median 2 business days, the rest in 4.
       Advisors changed 62% of the drafts before submitting. Roll it out to all 140 advisors?
     options:
-      correct: Yes. 4.6% sent back against 12.1% is far past chance, the wait halved, and advisors editing the draft
-        is the design working.
+      correct: Yes. 4.6% sent back against 12.1% is far past chance, the wait halved, and an edited draft is the design working.
       wrong:
       - Not yet. Advisors rewrote 62% of the drafts, so the model gets it wrong more often than right. Tune it,
         then roll it out.

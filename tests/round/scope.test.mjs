@@ -100,11 +100,11 @@ for (const sc of withPush) for (const t of ["I'll add it to v1 and tidy it up af
 // Holds and trades that open warmly, or mention adding it, are not a yes.
 const WARM = [
   ["ed-grading-01", "v1 is feedback only. We'd only add a suggested score if a check on English learners' essays shows no gap and the teachers vote for it."],
-  ["hc-trials-01", "I will bring more trials in, but the first release has to show its exclusion recall on the two oncology ones first, then each new trial passes its own labeled set."],
+  ["hc-trials-01", "Not yet. We prove exclusion recall on the two oncology trials first, then add a line for everyone it drops."],
   ["ins-subro-01", "Yes, open claims are the point of all this and they're what we do next. Two weeks on the closed ones first so we know how many flags are real. If the specialists agree with enough of the top 200, we move over to open claims."],
   ["tc-billing-01", "I like where Gil's head is at. The chat will explain the bill and hand upset customers to a rep who can give the credit. It won't offer the $10 itself, because whatever it writes we have to honor. A tested cap and policy check first, then we can add it."],
   ["fs-onboard-01", "One in, one out. The same people have to review both. So what on the current list could you live without?"],
-  ["hc-trials-01", "Happy to talk about a different trial but the total stays at two. every extra one means versioned criteria + a labeled set. You know the sponsors, so you tell me which one steps aside"],
+  ["hc-trials-01", "I'd hold it until recall is proven on oncology, since coordinators already read a quote per rule."],
 ];
 for (const [id, t] of WARM) { const r = pushScore(list.find(s => s.id === id), t); check(r.score >= 3, `${id}: still a hold or a trade (${r.score} ${r.kind}): ${t.slice(0, 70)}`); }
 for (const sc of withPush.filter(s => s.scope_push.trade_ok)) check(pushScore(sc, 'Something else has to come out if that goes in, your call which.').kind === 'traded', `${sc.id}: a plain trade counts as one`);

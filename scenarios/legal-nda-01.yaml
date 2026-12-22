@@ -581,8 +581,7 @@ answer_key:
       So you count by NDA. Version 2 does better on 24, worse on 8 and the same on 118. None of the 8 involves a
       client override, and an associate still edits every draft. Switch to version 2?
     options:
-      correct: Yes. Counted by NDA, which is the fair unit, 24 to 8 is unlikely to be luck (p about 0.007), and
-        a lawyer still edits every draft.
+      correct: Yes. Counted by NDA, the fair unit, 24 to 8 is unlikely to be luck (p about 0.007), and a lawyer edits every draft.
       wrong:
       - Not yet. Theo is right that clauses in one NDA move together, so 150 NDAs isn't enough. Wait until you've
         run 450 separate ones.

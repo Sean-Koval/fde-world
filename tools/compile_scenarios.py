@@ -91,22 +91,34 @@ def first_q(q):
     q = str(q).strip()
     return q[:q.index('?') + 1] if '?' in q else q
 
-PROPOSE = r"\b(we could|we can|we should|i'?d|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b"
+PROPOSE = r"\b(we could|we can|we should|i'd|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b"
 TECHW = r"\b(agent|agents|chatbot|llm|gpt|claude|rag|model|ai|automation|automate)\b"
 QSTART = r"^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|would|will|have|has|tell|walk|describe|show)\b"
-BROAD = r"^(tell me (about|more)|what do you do|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$"
+BROAD = r"^(tell me (about|more)|what do you do(?! (when|if|with|about|after|before|once|to|for|on)\b)|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$"
 
 PURPOSE = r"\b(so( that)?|to see if)\s+$"
 
+USABLE = r"^(do|does|is|are|which|what|where|who|have|has)\b[^,;:.]*\w\s+$"
+
+LEADIN = r"^((so|and|ok|okay|but|well|right|hmm|then),? )+"
+ASKS = r"^(did|do|does|is|are|was|have|has)n'?t\b|^(if|when|say|suppose|in case)\b.*\b(is there|are there|what|whats|what's|how|would|could|is that|does that|will|can) (\w+)|(,|;|\band\b)\s*(what|whats|what's|whos|who's|how|hows|would|could|does|do|is|are|has|have|did) (the|that|this|it|you|your|they|we|i|there|any|many|much|often|anything|anyone|supposed)\b"
+
 def is_pitch(q):
+    """Same rules as core/text.js isPitch."""
     t = str(q).lower().strip()
     asking = re.search(QSTART, t)
     for m in re.finditer(PROPOSE, t):
-        if not (asking and re.search(PURPOSE, t[:m.start()])):
-            return True
-    if not re.search(TECHW, t) or re.search(QSTART, t):
+        before, who = t[:m.start()], m.group(1)
+        if asking and (re.search(PURPOSE, before) or (re.match(r'(we|you) (can|could)$', who) and re.search(USABLE, before))):
+            continue
+        if who == 'you could' and re.match(r'(and |so |ok,? )?if $', before):
+            continue
+        return True
+    if not re.search(TECHW, t) or re.search(QSTART, re.sub(LEADIN, '', t)):
         return False
-    return not (re.search(r'\?\s*$', t) and any(re.search(QSTART, x.strip()) for x in re.split(r'[,;:]\s*', t)))
+    if re.search(r'\?\s*$', t) and any(re.search(QSTART, x.strip()) for x in re.split(r'[,;:]\s*', t)):
+        return False
+    return not re.search(ASKS, t)
 
 def reqs_met(f, found):
     return all(r in found for r in (f.get('requires') or []))
@@ -704,7 +716,7 @@ def build_base(Y, idx):
     ixe = next((x for x in idx['scenarios'] if x['id'] == sid), {})
     sc = {
         'id': sid, 'title': Y.get('title', sid), 'company': ixe.get('company') or pub['company'].split(',')[0],
-        'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
+        'ask_matches_problem': bool(Y.get('ask_matches_problem')), 'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
         'sample': bool(ixe.get('sample')), 'quality': 'auto', 'weak_areas': Y.get('weak_areas') or [],
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
@@ -905,7 +917,7 @@ def make_samples(sc):
         'problem': ak['problem_statement'], 'metric': pm['name'], 'base': str(pm.get('baseline', '')),
         'target': str(pm.get('target', '')), 'how': pm.get('how_measured', ''),
         'g1': (ak.get('guardrails') or ['', ''])[0], 'g2': (ak.get('guardrails') or ['', ''])[1] if len(ak.get('guardrails') or []) > 1 else '',
-        'assume': ' '.join(x for x in [('The belief behind the ask is wrong: ' + mis[0]['text']) if mis else '',
+        'assume': ' '.join(x for x in [(("One belief there doesn't hold: " if sc.get('ask_matches_problem') else 'The belief behind the ask is wrong: ') + mis[0]['text']) if mis else '',
                                        'The metric could be gamed by ' + ak.get('gameable_by', '').rstrip('.')[0:1].lower() + ak.get('gameable_by', '').rstrip('.')[1:] + '.' if ak.get('gameable_by') else ''] if x),
         'ins': ak['first_slice']['what'], 'outs': '; '.join(ak.get('deferred') or []),
     }
@@ -930,7 +942,7 @@ def make_samples(sc):
     judge = ''
     if jc:
         judge = (f"The judge is checked against {jc.get('items', '')} items labeled by people: kappa {jc.get('judge_kappa', '')}, "
-                 f"false-pass {round(100 * float(jc.get('judge_false_pass_rate', 0)))}%, so people grade until it agrees.")
+                 f"false-pass {round(100 * float(jc.get('judge_false_pass_rate', 0)))}%, " + ('so it can gate, with a human sample behind it.' if re.match(r'\s*(yes|trusted|can gate)\b', str(ev.get('judge_verdict') or ''), re.I) else 'so people keep checking what it passes.'))
     est = (ak.get('cost') or {}).get('estimate') or {}
     ins = sum(float(b.get('input_usd', 0) or 0) for b in est.get('by_step') or [])
     outs = sum(float(b.get('output_usd', 0) or 0) for b in est.get('by_step') or [])
@@ -1326,7 +1338,7 @@ def scenario_text(sc, for_numbers=False):
     parts = [b.get('company'), b.get('situation'), b.get('stated_ask'), *(b.get('public_numbers') or [])]
     parts += [c.get('name', '') + ' ' + c.get('role', '') for c in sc['cast']]
     for f in sc['facts']:
-        parts += [f.get('say'), f.get('text'), f.get('short')]
+        parts += [f.get('text') or f.get('say'), f.get('short')]  # the record, not how the person put it
         if f.get('follow_up'):
             parts.append(f['follow_up'].get('text'))
     parts += [x.get('text') for x in sc.get('shifts') or []]
@@ -1337,6 +1349,7 @@ def scenario_text(sc, for_numbers=False):
     parts += [ex.get('name'), ex.get('role'), ex.get('opener')]
     for k in ('ship_question', 'playtest_notes'):
         ak.pop(k, None)
+    ak['design'] = {k: v for k, v in (ak.get('design') or {}).items() if k not in ('shape_fit', 'shape_note')}  # marks for the shapes, not facts
     if for_numbers:
         c = ak.pop('cost', None) or {}
         e = c.get('estimate') or {}
@@ -1376,7 +1389,14 @@ def make_grounding(scs):
     scale = 15 / max(15, len(scs))
     eff = lambda df: max(1, round(df * scale))
     for sc in scs:
-        sc['ground'] = {'terms': {w: W[eff(dfw[w])] for w in sorted(vocab[sc['id']]) if eff(dfw[w]) in W},
+        # A word this customer's work turns on (ten or more times in its text) still says a little about it when a third
+        # of the others use it too: "status" at the claims inbox, "refund" at the outdoor shop.
+        seen = {}
+        for w in re.findall(r"[a-z]+", re.sub(r"['\u2019]", '', scenario_text(sc).lower())):
+            for g in gwords(w):
+                seen[g] = seen.get(g, 0) + 1
+        own = {w: 0.3 for w, k in seen.items() if k >= 10 and w in vocab[sc['id']] and eff(dfw[w]) not in W and dfw[w] <= len(scs) * 0.4}
+        sc['ground'] = {'terms': {**own, **{w: W[eff(dfw[w])] for w in sorted(vocab[sc['id']]) if eff(dfw[w]) in W}},
                         'nums': {n: WN[eff(dfn[n])] for n in sorted(nums[sc['id']], key=float) if eff(dfn[n]) in WN}}
 
 # ------------------------------------------------------------------ main

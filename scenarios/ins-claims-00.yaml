@@ -85,8 +85,8 @@ hidden:
       lost:
       - Missed that. What's the ask?
       - Say it like it's going on a slide.
-      list: That's an agenda. Give me item one.
-      again: Same number as last time.
+      list: That's five questions wearing one coat. First one?
+      again: I'll say it again, since it's on the tape.
       expand: I was giving you the headline. Ask me for the arithmetic on one bit of it.
       done: That's the whole business case. It fits on a page, that's what's good about it.
       bye: Great. If you find me more savings, call. If you find me less, call Ana first.
@@ -219,7 +219,7 @@ hidden:
       - No clue.
       - That's not on my screen, and my screen's all I've got.
       lost:
-      - What?
+      - Say that again?
       - You said a lot of words there.
       list: Pick one. I'm not writing these down.
       again: Yeah. Told you that.

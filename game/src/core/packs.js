@@ -42,6 +42,6 @@ export function factView(f, followUp = false) {
 export const deliveryView = d => pick(d, ['id', 'topic', 'label', 'holder', 'text']);
 
 // Words a public page must never contain (the test suite checks the public build for these).
-export const SECRET_KEYS = ['answer_key', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
+export const SECRET_KEYS = ['answer_key', 'ask_matches_problem', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
   'good_hold', 'take_it', 'good_yes', 'shape_fit', 'shape_note', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
   'good_adjustment', 'check_re', 'card_re', 'honest_answer', 'answer_4', 'correct', 'triggers', 'hint_q', 'sample_questions'];

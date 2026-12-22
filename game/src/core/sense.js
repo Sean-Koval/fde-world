@@ -101,6 +101,10 @@ export function pastedShare(text, shown) {
   return cov.filter(Boolean).length / ws.length;
 }
 
+// Something is asked: a question word opening a clause (typed without its apostrophe too), or a verb turned around for
+// a question ("do they", "had anyone", "is it").
+export const ASKING = /(^|[.,;:]\s*|\b(and|but|so|or)\s+)(who|what|when|where|why|how|which|whos|whats|hows|wheres|who's|what's|how's|where's|tell|walk|describe|show|explain|can|could|would|do|does|did|is|are|was|has|have|had|will)\b|\b(do|does|did|is|are|was|were|has|have|had|can|could|would|will) (it|they|you|we|i|that|this|there|he|she|anyone|anybody|someone|people|the|your)\b/i;
+
 // One field. kind: 'short' for fields that are naturally a few words (a baseline, a guardrail, a plan part), 'long'
 // for fields meant to hold sentences, 'question' for a discovery question. ctx: { sc } for the scenario checks.
 // Returns { ok, why } where why names the first thing that failed.
@@ -130,7 +134,7 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (((alpha.length >= 12 && joins / alpha.length < 0.15) || (alpha.length >= 8 && joins === 0)) && !/[,;:.!?()\n]/.test(raw.replace(/\d[.,]\d/g, ''))) return { ok: false, why: 'keywords' };
   if (kind === 'question' && alpha.length >= 5 && joins / alpha.length < 0.2 && !/\?/.test(raw) && !/^(who|what|when|where|why|how|which|tell|walk|describe|show|explain|list|give)\b/i.test(raw)) return { ok: false, why: 'keywords' };
   // A long message with no question in it anywhere: no question mark, no question word, nothing asked.
-  if (kind === 'question' && alpha.length >= 20 && !/\?/.test(raw) && !/(^|[.,;:]\s*|\b(and|but|so)\s+)(who|what|when|where|why|how|which|tell|walk|describe|show|explain|can|could|would|do|does|is|are)\b/i.test(raw)) return { ok: false, why: 'shuffled' };
+  if (kind === 'question' && alpha.length >= 20 && !/\?/.test(raw) && !ASKING.test(raw)) return { ok: false, why: 'shuffled' };
   const sc = ctx.sc;
   if (sc && n >= 8) {
     const shown = ctx.shown !== undefined ? ctx.shown : shownText(sc);

@@ -120,7 +120,7 @@ hidden:
       - No idea. It doesn't come through my queue.
       - Couldn't say. If a customer hasn't complained about it, I haven't heard of it.
       lost:
-      - What?
+      - Come again?
       - I read four hundred of these a week and I still didn't get that one. Try again.
       list: One ticket at a time, please.
       again: Like I said. Next.
@@ -608,8 +608,7 @@ answer_key:
       would have changed 13 of those refunds, about $70 each. The line you agreed on was under 2%. Jess wants the rule on for
       every plain return before January. Do you say yes?
     options:
-      correct: Yes, for plain returns. Even the high end of 13 in 1,200 is about 1.8%, under the line, and the mistakes cost
-        about $900 in all.
+      correct: Yes, for plain returns. Even the high end of 13 in 1,200 is about 1.8%, under the line, and it cost about $900 in all.
       wrong:
       - Not yet. 1.1% on only three weeks of returns could easily turn out to be 3% or more, so run it through January and look
         again.

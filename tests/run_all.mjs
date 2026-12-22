@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
+  ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],

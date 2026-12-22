@@ -255,7 +255,7 @@ hidden:
       done: That's the end of the log.
       bye: Send it in writing. Tickets are fine. I like tickets.
       send:
-      - '{name}.'
+      - 'Ask {name}. Bring coffee.'
       - Ask {name}. They'll use more words.
     asides:
       tried: The chatbot. I still have what it told people, printed out. It's in the drawer if you ever need cheering

@@ -70,12 +70,13 @@ if (!only) {
 }
 // Questions people really ask, written by someone who never saw the keyword lists (tests/round/natural.json).
 const nat = new URL('./natural.json', import.meta.url);
-if (existsSync(nat)) {
+if (existsSync(nat)) { // a floor, so later wording edits can't quietly make people deaf again
   const N = JSON.parse(readFileSync(nat)); let hit = 0, tot = 0; const miss = [];
   for (const sc of list) for (const q of N[sc.id] || []) {
-    const R = newRound(sc); R.found = (sc.facts.find(f => f.id === q.want.replace('+', '')) || { requires: [] }).requires.slice(); if (q.want.endsWith('+')) R.found.push(q.want.slice(0, -1));
+    const R = newRound(sc); R.found = (sc.facts.find(f => f.id === q.want.replace('+', '')) || { requires: [] }).requires.slice(); if (q.want.endsWith('+')) { const f = sc.facts.find(x => x.id === q.want.slice(0, -1)); R.found.push(f.id); R.log.push({ i: 0, to: q.who, q: f.hint_q, a: f.say, kind: 'fact', id: f.id, hits: [f.id] }); }
     const r = scriptedRef(sc, R, q.q, q.who); void refText; tot++; if ((r.hits || []).includes(q.want)) hit++; else miss.push(`${sc.id} ${q.who} wants ${q.want}, got ${r.kind} ${r.id || r.redirect || ''}: ${q.q}`);
   }
+  if (tot && !only) check(hit / tot >= 0.78, `plain questions reach the right fact at least 78% of the time (${Math.round(100 * hit / tot)}%)`);
   if (tot) { console.log(`natural questions answered: ${hit} of ${tot} (${Math.round(100 * hit / tot)}%)`); if (only) miss.forEach(m => console.log('  miss', m)); }
 }
 console.log(bad ? `content: ${bad} of ${n} failed` : `content: ok (${n} checks)`);

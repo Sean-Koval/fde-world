@@ -84,7 +84,7 @@ hidden:
       - If I knew that I wouldn't need you.
       - Couldn't tell you. Somebody downstairs has a spreadsheet.
       lost:
-      - What?
+      - Hm?
       - You've lost me, and I'm the one with the checkbook.
       list: One question. This isn't a survey.
       again: I already answered that.
@@ -430,7 +430,7 @@ hidden:
     - Is the board asking for fewer coders, or for better margins?
     - Whose idea was it to cut coders?
     - Would the board be happy if revenue went up and nobody was cut?
-    - Why coders?
+    - Why do you think it's the coders?
   - id: F7
     tier: bonus
     holder: karen

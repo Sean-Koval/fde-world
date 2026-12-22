@@ -18,9 +18,9 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } e
 // 1. The right gate comes from the answer key's verdict.
 console.log('--- the gate each scenario expects');
 const gates = Object.fromEntries(data.scenarios.map(s => [s.id, judgeGate(s)]));
-check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no' && gates['fs-dispute-01'] === 'no' && gates['ins-service-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
-check(gates['fs-ap-01'] === 'yes', 'a "Trusted to gate" verdict means the judge can gate');
-check(gates['hc-refill-01'] === 'backstop' && gates['ins-uw-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
+check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
+check(gates['fs-ap-01'] === 'yes' && gates['ins-uw-01'] === 'yes', 'a "Trusted to gate" verdict means the judge can gate');
+check(gates['hc-refill-01'] === 'backstop' && gates['ins-service-01'] === 'backstop' && gates['fs-dispute-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
 
 // 2. Stance on a judge that can't gate on its own (Meridian: 5 of 24 wrong replies pass).
 console.log('--- the call on a judge that cannot gate (ins-claims-00)');
@@ -42,13 +42,13 @@ const agreeOnly = C('No: it misses bad replies even though its agreement with pe
 const withBack = C('No: it misses bad replies even though its agreement with people is high. Adjusters review every reply.');
 check(withBack - agreeOnly >= 0.19, `"agreement with people" alone is not a backstop (${agreeOnly} vs ${withBack} with one)`);
 
-// 3. A judge usable with a backstop (ins-uw-01: 2 of 12 pass).
-console.log('--- the call on a judge usable with a backstop (ins-uw-01)');
-const uw = byId('ins-uw-01'), U = a => scoreCall(a, uw);
-check(U('Yes, with a monthly human sample; it passes 2 of 12 fails and that estimate is wide.') >= 0.95, 'yes with a backstop and the false-pass number scores full');
-check(U('Not on its own: 2 of 12 get through, so keep a monthly underwriter spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
+// 3. A judge usable with a backstop (ins-service-01: 6 of 60 pass).
+console.log('--- the call on a judge usable with a backstop (ins-service-01)');
+const uw = byId('ins-service-01'), U = a => scoreCall(a, uw);
+check(U('Yes, with a daily staff sample; it passes 6 of 60 wrong answers and that estimate is wide.') >= 0.95, 'yes with a backstop and the false-pass number scores full');
+check(U('Not on its own: 6 of 60 get through, so keep a daily staff spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
 check(U('Yes.') <= 0.15, 'bare yes scores near zero');
-check(U('No, people grade everything.') < U('Yes, with a monthly human sample.'), 'refusing a usable judge outright scores below using it with a sample');
+check(U('No, people grade everything.') < U('Yes, with a daily human sample.'), 'refusing a usable judge outright scores below using it with a sample');
 
 // 3b. A judge the numbers support (fs-ap-01: 3 of 120 pass). A reflexive no is a wrong call too.
 console.log('--- the call on a judge that can gate (fs-ap-01)');

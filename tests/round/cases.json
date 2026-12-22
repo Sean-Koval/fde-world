@@ -13981,7 +13981,7 @@
    },
    {
     "who": "greg",
-    "q": "What's the hold-up?",
+    "q": "What do you think holds the letters up?",
     "found": [],
     "want": [
      "fact",
@@ -18533,7 +18533,7 @@
    },
    {
     "who": "alan",
-    "q": "Why coders?",
+    "q": "Why do you think it's the coders?",
     "found": [],
     "want": [
      "fact",

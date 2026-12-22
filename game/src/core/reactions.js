@@ -149,7 +149,7 @@ export function deliveryOf(sc) {
 }
 
 const hasNum = s => /\d/.test(s || '');
-const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|team)/i;
+const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|teachers?|counselors?|brokers?|dispatchers?|pharmacists?|technicians?|engineers?|team)/i;
 
 /* ---------- cards ---------- */
 function problemCheck(sc, R) {

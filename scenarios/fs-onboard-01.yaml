@@ -883,7 +883,7 @@ answer_key:
       items: 120 member messages labeled by 2 staff
       human_human_agreement: 0.91
       judge_human_agreement: 0.86
-      judge_kappa: 0.66
+      judge_kappa: 0.52
       human_fails: 20
       judge_passed_fails: 7
       judge_false_pass_rate: 0.35

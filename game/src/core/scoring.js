@@ -147,7 +147,7 @@ export function score(sc, R0, opts = {}) {
   let scope = 1 + ((p.ins || '').trim() ? 1 : 0) + ((p.outs || '').trim() ? 1 : 0) + ((p.assume || '').trim() ? 1 : 0); if (!misOk) scope = Math.min(scope, 2.5);
   out.problem = clamp((notSol + met + guard + scope) / 4);
   sub.problem = [['keeping technology out of the problem', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name ${sc.ask_matches_problem ? "the belief that doesn't hold" : 'the belief behind the ask'} (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = ak.reference_decomposition || [], refMiss = missingParts(sc, pl.parts), covd = ref.length - refMiss.length;

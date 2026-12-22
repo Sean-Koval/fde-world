@@ -70,7 +70,7 @@ hidden:
       - That's in a spreadsheet somewhere and I've never opened it.
       lost:
       - Wait, what? Go back.
-      - I heard words. What's the question?
+      - You've lost me. What are you after?
       list: That's five questions in a trench coat. Which one?
       again: Yes, this, still. Look.
       expand: I mean what I said, I just say it quickly. Ask me about one page and I'll slow down.
@@ -155,7 +155,7 @@ hidden:
       - I don't follow. Please rephrase it.
       - That isn't a question I can act on.
       list: Separately, please. I sign things one at a time.
-      again: My answer is the same.
+      again: It hasn't changed since you last asked.
       expand: I'm being brief, I'm not hiding anything. Name a product and I'll tell you what it needs.
       done: There is nothing further on file.
       bye: Thank you. Put it in writing.

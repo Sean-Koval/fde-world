@@ -725,7 +725,7 @@ answer_key:
       items: 200 referral reasons labeled by 2 specialists
       human_human_agreement: 0.87
       judge_human_agreement: 0.83
-      judge_kappa: 0.64
+      judge_kappa: 0.53
       human_fails: 40
       judge_passed_fails: 10
       judge_false_pass_rate: 0.25

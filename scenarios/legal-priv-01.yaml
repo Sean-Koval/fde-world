@@ -77,7 +77,7 @@ hidden:
       - Couldn't tell you. I'd fire me if I knew that much about it.
       - I don't know. Somebody down the hall does.
       lost:
-      - What?
+      - I'm sorry?
       - That wasn't English and I read contracts for fun.
       list: One. You get one.
       again: I've answered that.
@@ -234,7 +234,7 @@ hidden:
       - I don't have that. If it isn't on an invoice or in a board paper, it doesn't reach me.
       - I'd prefer not to guess in front of counsel.
       lost:
-      - I'm afraid I didn't follow.
+      - I lost the thread of that one.
       - Forgive me, was that addressed to me?
       list: Let's take the first, and see whether we still need the others.
       again: As I said a moment ago.

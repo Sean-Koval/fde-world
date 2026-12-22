@@ -851,8 +851,7 @@ answer_key:
       a power or transport fault upstream. The other 4 were inside an open change window, with a crew at work on
       the site. Renata says 69% is plenty and wants it on tonight. Go live?
     options:
-      correct: Not yet. A restart that doesn't help costs little, but restarting a site with a crew on it breaks
-        the change rule. Block those 4 in code, then run the shadow again.
+      correct: Not yet. A wasted restart costs little, but restarting a site with a crew on it breaks the change rule. Block those 4 in code, then shadow again.
       wrong:
       - No. 69% is far below the 85% we ask for when it names a team, so keep tuning the rule until nearly every
         restart it picks brings the site back.
