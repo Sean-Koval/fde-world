@@ -56,7 +56,7 @@ let NEAR = null, raf = 0;
 export function onNear(C, n) { NEAR = n; paintPrompt(C); }
 function paintPrompt(C) {
   const el = C.main && $('#flPrompt', C.main), act = document.querySelector('#hud .act'), on = !!(NEAR && el && walking(C) && !speech().live);
-  if (act) { act.classList.toggle('show', !!(on && world.touch)); act.textContent = on ? (NEAR.kind === 'look' ? 'LOOK' : NEAR.kind === 'desk' ? 'WRITE' : 'TALK') : 'ENTER'; }
+  if (act) { act.classList.toggle('show', !!(on && world.touch)); world.hud?.setAct?.(on ? (NEAR.kind === 'look' ? 'Look' : NEAR.kind === 'desk' ? 'Write' : 'Talk') : 'Enter'); }
   if (!el) return; el.hidden = !on; if (!on) return;
   const seen = NEAR.kind === 'look' && hasSeen(C.R, NEAR.id);
   el.innerHTML = `${world.touch ? '' : '<kbd>E</kbd>'}<span>${VERB[NEAR.kind] ? VERB[NEAR.kind] + ' ' : ''}<b>${esc(NEAR.kind === 'staff' || NEAR.kind === 'person' ? firstName(NEAR.label) : NEAR.label)}</b>${NEAR.sub ? `<small>${esc(NEAR.sub)}</small>` : seen ? '<small>seen</small>' : ''}</span>`;

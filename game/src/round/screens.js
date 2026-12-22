@@ -12,7 +12,7 @@ import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries, cardEdits } from '../core/round-state.js';
-import { $, $$, sfx, fx, typeOut, UI, icon, discTags } from './dom.js';
+import { $, $$, sfx, fx, typeOut, UI, icon, glyph, discTags } from './dom.js';
 import { speech, readMs } from '../hud/speech.js';
 import { world } from '../world/state.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost, hintedFinds } from '../core/hints.js';
@@ -482,7 +482,7 @@ function draftBlock(sc, R, r) {
   if (d.done) {
     const up = d.after > d.before, cls = up ? 'good' : d.after === d.before ? 'mid' : 'bad';
     return `<div class="frame sec d2 d2-done" id="d2"><div class="tag">Second draft · ${esc(lab)}</div>
-      <div class="d2-score ${cls}"><span>${d.before.toFixed(2)}</span><b aria-hidden="true">→</b><span class="d2-after">${d.after.toFixed(2)}</span></div>
+      <div class="d2-score ${cls}"><span>${d.before.toFixed(2)}</span><b aria-hidden="true">${glyph('next')}</b><span class="d2-after">${d.after.toFixed(2)}</span></div>
       <p style="text-align:center">${esc(draftLine(d))}</p>${d.after < 4 && d.gap ? `<div class="g"><small class="lab">What would move it further</small> ${esc(d.gap)}</div>` : ''}
       <p class="mute sm">Practice only: the committee's verdict and your record stay as they were.</p></div>`;
   }

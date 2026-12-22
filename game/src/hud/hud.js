@@ -10,11 +10,14 @@ import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon } from '../ui/ui.js';
 import './hud.css';
 
+// 'E / ENTER TO RIDE' and 'TAP TO RIDE' are both Ride
+const verbOf = (key) => { const v = String(key || '').replace(/^(E \/ ENTER|E|TAP)\b/, '').replace(/^ TO /, '').trim() || 'ENTER'; return v.charAt(0) + v.slice(1).toLowerCase(); };
+const ACT_ICON = { talk: 'chat', read: 'eye', look: 'eye', ride: 'tram', leave: 'exit', wire: 'plug', sort: 'cards', load: 'cards', pick: 'cards', draw: 'pad', write: 'pad', play: 'play', try: 'play', practice: 'play' };
 // 'E TO TALK' -> the E key and Talk; 'TAP TO TALK' -> Tap to talk
 function keyHTML(key) {
   const say = (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
-  const m = /^E (?:TO |\/ )(.+)$/i.exec(key);
-  return m ? `<kbd class="ui-key">E</kbd>${esc(say(m[1]))}` : esc(say(key));
+  const tap = /^TAP/.test(key), verb = verbOf(key);
+  return tap ? esc(say(key)) : `<kbd class="ui-key">E</kbd>${esc(verb)}`;
 }
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -101,6 +104,12 @@ export class Hud {
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
     return b;
   }
+  // the round button on a touch screen says what it will do
+  setAct(verb) {
+    if (this._act === verb) return; this._act = verb;
+    const ic = ACT_ICON[verb.toLowerCase().split(' ')[0]] || 'door';
+    this.act.innerHTML = `${icon(ic)}<span>${esc(verb.split(' ').slice(0, 2).join(' '))}</span>`;
+  }
   setIcons() {} // the buttons carry the shared icon set (src/ui); kept for Boot.js
   syncButtons() {
     const m = isMuted(), mus = isMusicOn();
@@ -163,8 +172,7 @@ export class Hud {
     this.prompt.classList.remove('hidden');
     this.hintEl.classList.remove('show'); // the bubble says what to do; don't stack the two
     this.act.classList.toggle('show', world.touch && !info.locked);
-    const go = /TO TALK/.test(key) ? ['chat', 'Talk'] : /TO (READ|LOOK)/.test(key) ? ['eye', 'Look'] : /LEAVE/.test(key) ? ['exit', 'Leave'] : /TO (GO|ENTER)|ENTER$/.test(key) ? ['door', 'Enter'] : ['play', 'Start'];
-    if (this._act !== go[1]) { this._act = go[1]; this.act.innerHTML = `${icon(go[0])}<span>${go[1]}</span>`; }
+    this.setAct(verbOf(key));
   }
   hidePrompt() { this.prompt.classList.add('hidden'); this.act.classList.remove('show'); }
   setArrow(x, y, angle) {

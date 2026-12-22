@@ -9,7 +9,8 @@ import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, kindLabel, rulesOf, wingOf, startFloor, currentRun,
   answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starText, starsOf, totalStars, pieceOf, sortDeck, markSorted } from '../core/tower.js';
-import { $, $$, sfx, fx, People, portraitURL } from './dom.js';
+import { $, $$, sfx, fx, icon, People, portraitURL } from './dom.js';
+const starIcons = n => [1, 2, 3].map(k => icon(k <= starsOf(n) ? 'star' : 'star_off')).join('');
 
 const TITLE = 'The Spire';
 // How the sheet was opened: { floor: n } by floor n's master, { lift: n } at the lift on floor n, {} for the list.
@@ -74,7 +75,7 @@ function liftHTML(here) {
     const open = canClimb(f.n), isHere = f.n === here, cleared = f.n <= TOWER.top;
     const btn = isHere ? '<span class="tw-st sm">You are here</span>' : open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-ride="${f.n}">Go</button>` : '<span class="tw-st sm">Not reached</span>';
     return `<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}${isHere ? ' here' : ''}">
-      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starText(f.n)}</span></b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
+      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starIcons(f.n)}</span></b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
   }).join('');
   return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}.</p>
     <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting every question right in one try.</p>
@@ -105,7 +106,7 @@ function sortHTML() {
     const line = right === s.cards.length ? 'All four in the right pile.' : right >= 3 ? 'Nearly all of them.' : 'Worth another go: the cards change each time.';
     return `${prog}<div class="cr-card tw-sort"><div class="cr-tag">Sorted</div><div class="cr-title">${right} of ${s.cards.length} in the right pile</div>
       <p class="mute sm">${line}</p></div>
-      ${s.cards.map((c, k) => `<div class="note2"><div class="q2">${s.picks[k].ok ? "✓" : "✗"} ${esc(c.text)}</div><b>${esc(s.piles[c.pile])}.</b> ${esc(c.why)}</div>`).join('')}
+      ${s.cards.map((c, k) => `<div class="note2"><div class="q2">${icon(s.picks[k].ok ? 'good' : 'bad', { label: s.picks[k].ok ? 'Right' : 'Wrong' })} ${esc(c.text)}</div><b>${esc(s.piles[c.pile])}.</b> ${esc(c.why)}</div>`).join('')}
       <div class="row" style="margin-top:10px"><button class="btn sm" id="tsBack">Back to the floor</button><button class="btn ghost sm" id="tsAgain">Sort again</button></div>`;
   }
   const i = s.picks.length, c = s.cards[i], last = s.picks[i - 1], lastCard = s.cards[i - 1];
@@ -223,10 +224,10 @@ function resultHTML(r, run) {
     ? `${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try again</button>` : ''}<button class="btn sm${r.cleared ? '' : ' ghost'}" data-back="1">Back to the floor</button>${r.cleared ? `<button class="btn ghost sm" data-go="${r.n}">Practice again</button>` : ''}`
     : `${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
       ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button>`;
-  const stars = m ? `<div class="tw-starline"><span class="tw-stars">${starText(r.n)}</span> <span class="mute sm">${starHint(r.n)}</span></div>` : '';
+  const stars = m ? `<div class="tw-starline"><span class="tw-stars">${starIcons(r.n)}</span> <span class="mute sm">${starHint(r.n)}</span></div>` : '';
   return `${say}${m ? doubtHTML(run) : ''}<div class="cr-card"><div class="cr-tag">${esc(run.title)}</div><div class="cr-title">${esc(head)}</div>${stars}
       <div class="mute sm">${r.ok} of ${r.total} right. ${esc(line)} ${counts}</div></div>
-    ${run.questions.map((q, k) => `<div class="note2"><div class="q2">${run.res[k] && run.res[k].ok ? '✓' : '✗'} Question ${k + 1}</div>${esc(q.explain)}</div>`).join('')}
+    ${run.questions.map((q, k) => `<div class="note2"><div class="q2">${run.res[k] && run.res[k].ok ? icon('good', { label: 'Right' }) : icon('bad', { label: 'Wrong' })} Question ${k + 1}</div>${esc(q.explain)}</div>`).join('')}
     <div class="row" style="margin-top:10px">${buttons}</div>`;
 }
 function bindResult(C, pane) {

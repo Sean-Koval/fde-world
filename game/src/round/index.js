@@ -13,10 +13,10 @@ import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { winBar, holdFocus, twoTap } from '../ui/ui.js';
-import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon } from './dom.js';
+import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
-import { openCareer, afterRound } from './career.js';
+import { offerDrill, openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
 import { openTower } from './tower.js';
 import { openWorldMap } from './worldmap.js';
@@ -27,7 +27,8 @@ import { stage, spotOf, useFloor, onNear, stepAway, stepOut, roam, canRoam, walk
 import { endDiscovery } from './discovery.js';
 import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
-import { onProfile, PROFILE } from '../core/profile.js';
+import { onProfile, PROFILE, DEFAULT_LOOK } from '../core/profile.js';
+import { lookPortrait } from './team.js';
 import { connectTeam } from '../core/team.js';
 import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
 import { takeSyncNote } from '../core/sync.js';
@@ -104,7 +105,7 @@ export async function initRound({ root } = {}) {
   // Team board: connect now if this player has made their FDE (else when they open the Team tab or save a profile).
   if (PROFILE.p) connectTeam(window).catch(() => {});
   onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });
-  if (typeof window !== 'undefined') window.__round = C;
+  if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, promotion }; } // for tests and pictures
   return C;
 }
 
@@ -140,12 +141,11 @@ function makeController(root) {
     },
     saveProblem(then, reason = C.saveError) {
       const conflict = reason === 'conflict';
-      C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Unsaved changes" style="max-width:460px">
-        <h2>${conflict ? 'Two versions of this round' : 'Changes are still in memory'}</h2>
-        <p>${conflict ? 'Another tab changed or removed the saved round. Choose which version to keep. Export this one first if you need both.' : 'Browser storage is unavailable or full. Keep this page open until you can save or export your draft.'}</p>
-        <div class="row"><button class="btn" id="draftRetry">${conflict ? 'Keep this version' : 'Retry save'}</button>
-        ${conflict && readDraft() ? '<button class="btn ghost" id="draftLoad">Load saved version</button>' : ''}
-        <button class="btn ghost" id="draftExport">Export</button><button class="btn ghost" id="draftStay">Stay</button></div></div>`, ov => {
+      C.ask({ title: conflict ? 'Two versions of this round' : 'Not saved yet', ic: 'save',
+        body: `<p>${conflict ? 'Another tab changed or removed the saved round. Choose which version to keep. Export this one first if you need both.' : 'Browser storage is unavailable or full. Keep this page open until you can save or export your draft.'}</p>`,
+        foot: `<button type="button" class="ui-btn go" id="draftRetry">${conflict ? 'Keep this version' : 'Try saving again'}</button>
+        ${conflict && readDraft() ? '<button type="button" class="ui-btn" id="draftLoad">Load saved version</button>' : ''}
+        <button type="button" class="ui-btn" id="draftExport">Export</button><button type="button" class="ui-btn flat" id="draftStay">Stay</button>` }, ov => {
         $('#draftStay', ov).onclick = () => C.closeOverlay();
         $('#draftExport', ov).onclick = () => C.career('save');
         const load = $('#draftLoad', ov);
@@ -258,12 +258,12 @@ function makeController(root) {
     drawSwitch() {
       const saved = C.switching, sc = C.sc;
       C.ensureShell(); C.updateTop();
-      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception</div><h1>${esc(sc.company)}</h1>
-        <p>You still have a round in progress at <b>${esc(saved.sc.company)}</b> (${esc(saved.R.scr)}). One engagement at a time.</p>
-        <p class="mute">Starting here drops that round. It won't count in your history.</p></div></div>`;
+      C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Reception at ${esc(sc.company)}</div><h1>You have a round open at ${esc(saved.sc.company)}</h1>
+        <p>One engagement at a time. Go back to that one, or start here and drop it.</p>
+        <p class="mute">A dropped round doesn't count in your history.</p></div></div>`;
       let armed = false;
-      C.dock([{ label: `Start ${sc.company}`, fn: b => { if (!armed) { armed = true; b.textContent = 'Tap again to drop the other round'; return; } C.dropSaved(); C.startRound(sc.id); } },
-        { label: `Resume ${saved.sc.company}`, ghost: true, fn: () => C.resume() }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
+      C.dock([{ label: `Back to ${saved.sc.company}`, fn: () => C.resume() },
+        { label: `Start ${sc.company}`, ghost: true, fn: b => { if (!armed) { armed = true; b.textContent = 'Tap again to drop the other round'; return; } C.dropSaved(); C.startRound(sc.id); } }, { label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
       C.closeSheet(); C.closeOverlay(); C.switching = null;
@@ -282,16 +282,12 @@ function makeController(root) {
     },
     leaveAsk() {
       if (!C.R) { C.exitOffice(); return; }
-      C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Leave the round" style="max-width:420px">
-        <div class="tag">Leave ${esc(C.sc.company)}?</div><h1>Step out of the round</h1>
-        <p>Save this round and walk back in to pick up where you left off.</p>
-        <div class="row" style="margin-top:12px"><button class="btn" id="lvSave">Save and leave</button><button class="btn ghost" id="lvStay">Stay</button></div>
-        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="lvDrop">Abandon the round</button></div></div>`, ov => {
+      C.ask({ title: 'Leave the round?', ic: 'exit', body: `<p>${esc(C.sc.company)} will be here when you get back. Walk in any time to pick up where you left off.</p>`,
+        foot: `<button type="button" class="ui-btn go" id="lvSave">Save and leave</button><button type="button" class="ui-btn" id="lvStay">Stay</button><button type="button" class="ui-btn flat sm" id="lvDrop">Abandon the round</button>` }, ov => {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
         const leave = () => { C.exitOffice(); C.toast('Round saved'); };
         $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
-        let armed = false; const d = $('#lvDrop', ov);
-        d.onclick = () => { if (!armed) { armed = true; d.textContent = 'Tap again: this round is lost'; d.classList.add('danger'); return; } C.dropSaved(); C.R = null; C.exitOffice(); };
+        twoTap($('#lvDrop', ov), 'Tap again: this round is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
         $('#lvSave', ov).focus();
       }, true);
     },
@@ -335,7 +331,7 @@ function makeController(root) {
       if (C.R || SET.look === 'calm') return;
       const s = C.savedRound(); if (!s) return;
       const pill = document.createElement('div'); pill.className = 'rd rd-float';
-      pill.innerHTML = `<div class="rd-pill frame" role="status"><span>Round in progress at <b>${esc(s.sc.company)}</b>.</span><span class="row"><button class="btn sm" data-a="go">Resume</button><button class="btn ghost sm" data-a="x">Later</button></span></div>`;
+      pill.innerHTML = offerCard({ ic: 'brief', title: `Round in progress at ${esc(s.sc.company)}`, text: 'Pick up where you left off.', yes: 'Resume' });
       C.root.appendChild(pill);
       $('[data-a="go"]', pill).onclick = () => { pill.remove(); C.resume(); };
       $('[data-a="x"]', pill).onclick = () => { pill.remove(); C.render(); };
@@ -471,14 +467,21 @@ function makeController(root) {
 
     /* ---------- overlays, sheets, toasts ---------- */
     toast(msg) { toast(C.shell || C.root, msg); },
+    // A question about the game itself, not the work: the shared window with a title, a sentence and its answers.
+    ask({ title, ic, body, foot }, bind) {
+      C.overlay(`<div class="ui-win rd-ask" role="dialog" aria-modal="true" aria-label="${esc(title)}">${winBar(title, { ic })}<div class="ui-body">${body}</div><div class="ui-foot">${foot}</div></div>`, ov => {
+        $('[data-ui-close]', ov).onclick = () => { sfx('click'); C.closeOverlay(); };
+        bind && bind(ov);
+      }, true);
+    },
     overlay(html, bind, dismissable) {
       C.closeOverlay();
       const host = C.shell || C.root;
       const ov = document.createElement('div'); ov.className = 'rd-over'; ov.innerHTML = html;
       if (dismissable) { ov.dataset.dismiss = '1'; ov.addEventListener('click', e => { if (e.target === ov) C.closeOverlay(); }); }
-      host.appendChild(ov); C.overlayEl = ov; bind && bind(ov);
+      host.appendChild(ov); C.overlayEl = ov; C.overFree = holdFocus(ov, { while: () => C.overlayEl === ov && !C.sheet }); bind && bind(ov);
     },
-    closeOverlay() { if (C.overlayEl) { const gone = C.overlayEl.onGone; C.overlayEl.remove(); C.overlayEl = null; if (gone) gone(); setTimeout(() => C.pumpInts(), 0); } },
+    closeOverlay() { if (C.overlayEl) { const gone = C.overlayEl.onGone; C.overlayEl.remove(); C.overlayEl = null; if (C.overFree) { const f = C.overFree; C.overFree = null; f(); } if (gone) gone(); setTimeout(() => C.pumpInts(), 0); } },
     // Letters that interrupt (a curveball, a new requirement, news) never land mid-typing: they wait until no field
     // has focus, or the player has paused 1.5 s, and never over a sheet or another overlay. One at a time, in order.
     interrupt(key, fn) {
@@ -607,9 +610,10 @@ function promotion(C, title, tier, open) {
   const wrap = document.createElement('div'); wrap.className = 'rd rd-float';
   const prev = document.activeElement, ov = document.createElement('div');
   ov.className = 'rd-promo' + (calmMotion() || SET.reducedMotion ? ' still' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
-  ov.innerHTML = `<div class="promo-card frame"><div class="tag">Promoted · tier ${tier}</div><h1 id="promoT">${esc(title)}</h1>
-    <p>${open.length ? `Now open: ${open.map(esc).join(', ')}.` : 'New companies are open.'}</p><p class="mute">Your padlocks are off in the city. Walk over when you're ready.</p>
-    <button class="btn" data-ok>Back to the city</button></div>`;
+  ov.innerHTML = `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">Promoted to tier ${tier}</p><img alt="" src="${lookPortrait(PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK, 'happy', PROFILE.p ? PROFILE.p.name : 'FDE')}">
+      <h1 id="promoT">${esc(title)}</h1>${PROFILE.p ? `<p class="mute">${esc(PROFILE.p.name)}</p>` : ''}</div>
+    <div class="promo-open ui-win"><b>${open.length ? `${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open` : 'New companies are open'}</b>${open.length ? `<p>${open.map(c => `<span class="ui-badge">${esc(c)}</span>`).join(' ')}</p>` : ''}
+      <button type="button" class="ui-btn go" data-ok>Back to the city</button></div></div>`;
   wrap.appendChild(ov); host.appendChild(wrap);
   const close = () => { wrap.remove(); document.removeEventListener('keydown', key, true); try { prev && prev.focus && prev.focus(); } catch (e) { /* ignore */ } };
   const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };

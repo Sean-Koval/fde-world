@@ -184,7 +184,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const enterId = (id) => page.evaluate((id) => { const c = window.__world.city; const lot = c.lots.find(l => l.id === id); c.cancelPath(); c.player.body.reset(lot.stand.x, lot.stand.y); c.active = lot; window.__bus.emit('hud:interact', {}); }, id);
   await enterId(two[0]); await waitOffice(); await page.evaluate(() => window.__round.go('discovery')); await leave(); await waitCity();
   await enterId(two[1]); s = await waitOffice();
-  check(s.dock.some(d => /^Resume /.test(d)), `9 second company asks which round (${JSON.stringify(s.dock)})`);
+  check(s.dock.some(d => /^Back to /.test(d)), `9 second company asks which round (${JSON.stringify(s.dock)})`);
   await page.evaluate(() => { window.__round.render(); });
   await sleep(300); s = await snap();
   check(s.mode === 'office' && s.dock.includes('Leave'), `9 a redraw keeps the reception screen (${JSON.stringify(s.dock)})`);

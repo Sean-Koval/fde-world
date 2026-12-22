@@ -331,7 +331,7 @@ export function findNote(n, id) {
 }
 export const starsOf = n => (n <= TOWER.top ? 1 : 0) + (notesFound(n).length >= 2 ? 1 : 0) + ((TOWER.best[n] | 0) >= rulesOf(n).count ? 1 : 0);
 export const totalStars = () => FLOORS.reduce((t, f) => t + starsOf(f.n), 0);
-export const starText = n => '★'.repeat(starsOf(n)) + '☆'.repeat(3 - starsOf(n));
+export const starText = n => `${starsOf(n)} of 3 stars`;
 export function markSorted(n) { if (!pieceOf(n) || TOWER.sorted[n]) return false; TOWER.sorted[n] = true; save(); return true; }
 export function leaveRun() { TOWER.run = null; save(); }
 export function towerLine() {
