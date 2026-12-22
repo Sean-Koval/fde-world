@@ -584,7 +584,8 @@ hidden:
     phase: design
     fires_when: after the player shows the design card
     text: 'Ruth: "The card network has changed a rule. From April, an order that never arrived needs the promised
-      delivery date and a note on whether the customer tried the merchant, or it gets rejected. We''re allowed to ask them that. We still can''t insist on it."'
+      delivery date and a note on whether the customer tried the merchant, or it gets rejected. We''re allowed to
+      ask them that. We still can''t insist on it."'
     changes: The evidence checklist for one reason changes mid-build. Past labels for that reason no longer match,
       and the network now wants an answer the bank isn't allowed to demand before it opens the case.
     good_adjustment: Keep the checklist as versioned data for each reason, not in the prompt. Ask whether the customer
@@ -712,8 +713,7 @@ answer_key:
     - Ask the questions that reason needs (a form and a rule, no model)
     - Check what the customer sent against the network's checklist
     - Request what's missing with a template
-    - Agent step gathers evidence with read-only tools, at most 8 per case, then stops and hands over what it
-      has
+    - Agent step gathers evidence with read-only tools, at most 8 per case, then stops and hands over what it has
     - Analyst reviews the package, submits it and decides any credit
     - Deadline alerts go to whoever owns the case today
     model_per_step: Rules and a form for intake; small model for free-text reasons; mid model for completeness and
@@ -723,6 +723,9 @@ answer_key:
     - name: get_case
       access: read
       note: one case
+    - name: list_case_events
+      access: read
+      note: what has happened on it so far
     - name: search_transactions
       access: read
       note: earlier refunds and charges on the same card
@@ -748,8 +751,8 @@ answer_key:
       assist: 2.5
     shape_note: Intake, checking and deadlines are the same for every case, so they stay fixed. The hunt for evidence
       isn't. What the tracking page says decides where to look next, and that one step suits a bounded agent with
-      read-only tools. A plain workflow gets most of the way and leaves the hunting to analysts. A free agent
-      would also be choosing when to write to customers.
+      read-only tools. A plain workflow gets most of the way and leaves the hunting to analysts. A free agent would
+      also be choosing when to write to customers.
   must_haves:
   - credit tool removed
   - durable case state
