@@ -1,0 +1,124 @@
+# room: reception with a donor wall; the coding room (rows of quiet desks, two monitors each, a "please whisper" sign);
+# room: the denials corner (nine desks, cartons of paper, Luis's standing desk); Karen's office with awards; Mei's office with
+# room: a locked cabinet and an exam-room chair; patient access counter by the stairs; Alan's office; a project room
+looks:
+  - id: coding_queue
+    at: coding_board
+    kind: screen
+    title: Coding queue
+    source: Screen over the coding room
+    says: fact
+    about: F4
+    data:
+      cols: ["Today", "Count"]
+      rows:
+        - ["Coders", "85"]
+        - ["Encounters each, usual day", "45"]
+        - ["Coded in a month", "80,000"]
+        - ["Claims in a month, all kinds", "160,000"]
+        - ["Oldest chart waiting", "3 days"]
+      foot: "Lab, imaging and pharmacy bill from the price list and never appear here"
+    remark: Nobody in here looks behind.
+    note: 85 coders handle about 45 encounters a day each, 80,000 a month out of 160,000 claims, and the queue is 3 days long.
+  - id: booking_card
+    at: access_counter
+    kind: binder
+    title: How we book a visit
+    source: Laminated cards at the patient access counter
+    says: fact
+    about: F7
+    data:
+      pages:
+        - { title: "Step 4, coverage", text: "Run the insurance while the patient is on the phone. Green tick, carry on. Most visits are 3 to 6 weeks out." }
+        - { title: "Step 5, reminders", text: "The day before, the patient gets a text about parking." }
+        - { title: "Taped on, in biro", text: "Mrs. Aldous changed jobs AND plans AND names since we booked her. We found out from the denial." }
+    remark: The day before a visit, somebody checks the parking.
+    note: Coverage is checked once, when a visit is booked 3 to 6 weeks ahead. The only thing sent the day before is a text about parking.
+  - id: cartons
+    at: denials_cartons
+    kind: pile
+    title: Cartons along the wall
+    source: Denials corner
+    says: clue
+    about: F5
+    data:
+      cards:
+        - { head: "Carton marked SMALL, 1 of several", lines: ["Clinic visit, denied: no authorization on file", "Clinic visit, denied: member not eligible", "Nobody's initials on either"], stamp: "TIME LIMIT PASSED" }
+        - { head: "Carton marked SMALL, near the top", lines: ["Blood test, denied: missing information", "The missing information is stapled to it"], stamp: "TIME LIMIT PASSED" }
+        - { head: "Folder on Luis's desk", lines: ["Heart surgery, second appeal", "Eleven sets of initials"], stamp: "WON" }
+    remark: They're using one of the cartons as a footrest.
+    note: Whole cartons of small denied claims went past their time limit with nobody's initials on them.
+  - id: two_notes
+    at: mei_lightbox
+    kind: pile
+    title: Two progress notes, side by side
+    source: Dr. Tan's desk
+    says: clue
+    about: T1
+    data:
+      cards:
+        - { head: "Progress note, Monday", lines: ["Patient resting comfortably. Wound clean, no drainage. Wife at bedside.", "Plan: home tomorrow."], stamp: "" }
+        - { head: "Progress note, Friday", lines: ["Patient resting comfortably. Wound clean, no drainage. Wife at bedside.", "Plan: home tomorrow."], stamp: "" }
+        - { head: "Dr. Tan's pencil", lines: ["He went home Tuesday."], stamp: "" }
+    note: A Friday progress note repeats Monday's word for word, for a patient who had left on Tuesday.
+  - id: monday_stack
+    at: karen_stack
+    kind: pile
+    title: Monday's denials, for Karen
+    source: Tray in Karen's office
+    says: counter
+    about: F1a
+    against: { who: karen, id: F1a }
+    data:
+      cards:
+        - { head: "Routing slip on top", lines: ["From: denials", "To: coding managers", "Filter applied: reason = CODING"], stamp: "" }
+        - { head: "The stack", lines: ["Wrong modifier", "Wrong modifier", "Code doesn't match the note"], stamp: "CODING" }
+        - { head: "Second slip, in the bin", lines: ["Other reasons go to: registration, clinics, nobody"], stamp: "" }
+    remark: It would be strange if there were anything else in it.
+    note: The stack Karen sees on Mondays has been filtered to coding denials before it reaches her.
+  - id: brendans_clip
+    at: alan_sideboard
+    kind: notice
+    title: Clipping about St. Brendan's
+    source: Sideboard in Alan's office
+    says: counter
+    about: F6
+    against: { who: alan, id: R1 }
+    data: { head: "Hospital trims coding team with AI", text: "Further down: the hospital has since advertised for contract coders, a spokesman confirmed, while it 'works through a review of its claims'." }
+    note: The hospital that cut its coders is hiring contract coders again while its claims are reviewed.
+  - id: one_letter
+    at: tamika
+    kind: shadow
+    title: Sit in on one appeal
+    source: Beside Tamika Reyes in the denials corner
+    says: color
+    data:
+      steps:
+        - { t: "10:12", do: "Tamika opens a denied hospital stay. The payer says it wasn't necessary.", say: "They always say that. So I go and find the day it got bad." }
+        - { t: "10:26", do: "She searches the chart for the word oxygen and gets a very long list.", say: "He's on oxygen in all of these. He can't have been on oxygen in all of these." }
+        - { t: "10:41", do: "She phones the ward to ask which day the mask went on. They say they'll ring back.", say: "They won't ring back. I'd rather ask than guess." }
+        - { t: "10:58", do: "She puts the nurse's flowsheet in the letter and leaves the doctor's note out of it.", say: "The nurse wrote down a time. I trust people who write down a time." }
+    note: Tamika left a doctor's note out of an appeal because she couldn't tell which day it described, and used a nurse's timed record.
+  - id: stress_ball
+    at: luis_desk
+    kind: notice
+    title: A stress ball shaped like a cloud
+    source: Luis's desk
+    says: color
+    data: { head: "DENIALS? DENIED.", text: "Left behind by a vendor. Somebody has drawn a small frown on it." }
+staff:
+  - { id: tamika, name: Tamika Reyes, role: Appeals specialist, look: one_letter, lines: ["Pull up a carton. That one holds.", "I like winning. I'd like it more if I got to pick the fights.", "If you want to know what a note's worth, ask Dr. Tan. She used to write them."] }
+  - { id: gordon, name: Gordon Pell, role: Medical coder, lines: ["We whisper in here. It started as a joke and now I can't stop at home.", "I code what's written down. What's written down is a whole other conversation."] }
+  - { id: ines, name: Ines Duarte, role: Patient access clerk, lines: ["Every patient I book is insured. That's a fact on the day I book them.", "Nobody tells us which ones bounced. We'd like to know. We'd be mortified, but we'd like to know."] }
+  - { id: walt, name: Walt Simmons, role: Coding manager, lines: ["I bring Karen the denials on Mondays. The ones I get, anyway.", "They route them to me already sorted. It's very efficient."] }
+back:
+  alan: You're back. Did you find my money?
+  karen: Come in, come in. Is it coding? It's coding, isn't it.
+  luis: I sorted it by payer while you were gone. You're welcome.
+  mei: You came back before you built anything. Good.
+overheard:
+  - "It says he was discharged and resting comfortably. Pick one."
+  - "Can you fax them the fax? They say they didn't get the fax."
+  - "She was insured when I booked her. I've got the tick."
+  - "How much is it for? Oh. Put it in the box."
+  - "Is he whispering at me, or is that his voice?"
