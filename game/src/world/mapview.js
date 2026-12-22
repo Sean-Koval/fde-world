@@ -148,8 +148,8 @@ export class MapView {
       items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' }) });
     }
     const laid = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small }), { dropped } = laid, of = Object.fromEntries(items.map(i => [i.id, i]));
-    // a district's name only where it sits over, under or on its own block: further off it would name the wrong streets
-    const placed = laid.placed.filter(p => { const d = of[p.id].district && of[p.id].box; const x = p.x + p.w / 2, y = p.y + p.h / 2; return !d || (x > d[0] - 6 && x < d[0] + d[2] + 6 && y > d[1] - 34 && y < d[1] + d[3] + 34); });
+    // a district's name on a small map only where it sits over, under or on its own block: further off it would name the wrong streets
+    const placed = laid.placed.filter(p => { const d = of[p.id].district && of[p.id].box; const x = p.x + p.w / 2, y = p.y + p.h / 2; return !small || !d || (x > d[0] - 6 && x < d[0] + d[2] + 6 && y > d[1] - 34 && y < d[1] + d[3] + 34); });
     this.labels = placed; this.dropped = dropped; this.blocks = blocks;
     const at = Object.fromEntries(placed.map(p => [p.id, p]));
     const plate = (p, ox, oy, cls, col) => `<span class="mv-name ${cls}" style="left:${p.x - ox}px;top:${p.y - oy}px;width:${p.w}px;height:${p.h}px${col ? `;--c:${col}` : ''}">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>`;

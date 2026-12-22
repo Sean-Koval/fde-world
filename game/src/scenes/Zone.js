@@ -30,6 +30,7 @@ import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
+import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 
@@ -102,7 +103,7 @@ export class ZoneScene extends Phaser.Scene {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
     this.colliders = []; this.lamps = [];
-    this.solids3d = []; this.solids = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
+    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -365,8 +366,9 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let tx = 0, ty = 0, run = inp.run;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      const dx = this.target.x - p.x, dy = this.target.y - p.y, d = Math.hypot(dx, dy);
-      if (d < 3) this.target = null; else { tx = dx / d; ty = dy / d; }
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between
+      const next = this.way[0], dx = next.x - p.x, dy = next.y - p.y, d = Math.hypot(dx, dy);
+      if (d < 3 || (this.way.length > 1 && d < 6)) { this.way.shift(); if (!this.way.length) this.target = null; } else { tx = dx / d; ty = dy / d; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
