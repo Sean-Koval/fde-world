@@ -57,7 +57,7 @@ try {
   assert.equal(await page.evaluate(() => window.__round.works.tries), 0);
   await close();
   await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
-  await open('yard', { game: 'logs' });
+  await open('yard');
   await page.tap('#yd-lab summary');
   await click('[data-inspect="ledger"]');
   assert.match(await text('#yd-trace'), /posted/i);
