@@ -3,7 +3,7 @@
 .wk-c-p { --pc: #8c5aa0; --pl: #d9b8e6; } .wk-c-r { --pc: #b2463f; --pl: #f2aebe; } .wk-c-g { --pc: #3f8443; --pl: #a6cf62; }
 .wk-c-y { --pc: #c06a2b; --pl: #f5c85a; } .wk-c-k { --pc: #d9779a; --pl: #fbe9a6; } .wk-c-w { --pc: #874f3a; --pl: #dba36a; } .wk-c-c { --pc: #6e5c55; --pl: #ddd0b8; }
 /* the board: a blueprint */
-.wk-board { margin-top: 8px; padding: 8px; border-radius: 6px; border: 2px solid #3f7cba; background-color: #1e2a4f;
+.wk-board { position: relative; isolation: isolate; scroll-margin-top: 48px; margin-top: 8px; padding: 8px; border-radius: 6px; border: 2px solid #3f7cba; background-color: #1e2a4f;
   background-image: linear-gradient(#6db1dc1a 1px, transparent 1px), linear-gradient(90deg, #6db1dc1a 1px, transparent 1px); background-size: 12px 12px; }
 .wk-cap { display: flex; justify-content: space-between; gap: 8px; font: 10px/1.4 var(--pixel, monospace); color: #b6e1f0; text-transform: uppercase; margin: 2px 0 4px; }
 .wk-cap .mute { text-transform: none; font: 11px/1.4 inherit; color: #8fb5d0; }
@@ -48,6 +48,16 @@
 .wk-pk { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 1px; background: #8fdcc3; box-shadow: 0 0 6px #8fdcc3; }
 .wk-pk.ok { background: #a6cf62; box-shadow: 0 0 8px #a6cf62; }
 .wk-pk.no { background: #dc6b4e; box-shadow: 0 0 8px #dc6b4e; animation: wk-drop .5s ease-in forwards; }
+/* live traffic, and the dial that turns it up */
+.wk-traffic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.wk-dial { position: relative; z-index: 4; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; padding: 6px 8px; border: 1px solid #3f7cba; border-radius: 5px; background: #1a2342; }
+.wk-dial label { font: 10px/1.4 var(--pixel, monospace); color: #b6e1f0; text-transform: uppercase; }
+.rd .wk-dial input[type=range] { flex: 1 1 120px; min-width: 100px; height: 28px; accent-color: #f5c85a; background: none; border: 0; padding: 0; cursor: grab; }
+.wk-dial output { font-size: 13px; min-width: 9em; }
+.wk-dial .wk-bot { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font: 12px/1.3 inherit; font-family: inherit; text-transform: none; color: #f2aebe; cursor: pointer; }
+.wk-bot input { width: 16px; height: 16px; accent-color: #e06e5a; }
+.wk-read { flex: 1 1 100%; margin: 0; font-size: 13px; color: #cfe6c0; min-height: 1.4em; } .wk-read.warn { color: #f2aebe; }
+.rd .wk-slot.lifted { opacity: .35; border-style: dashed; }
 /* a pin on a part, and the red string to whoever asked */
 .wk-string { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
 .wk-string path { fill: none; stroke: #e06e5a; stroke-width: 2; }

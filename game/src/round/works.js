@@ -12,7 +12,7 @@ import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loa
   cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak,
   finishBreaks, newSeed, napkinCase, isDefended } from '../core/works.js';
 import { hasReview } from '../core/worksreview.js';
-import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML } from './worksreview.js';
+import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML, dialHTML, bindDial } from './worksreview.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { boardHTML as drawBoard, placePart, bindDrag, flyPackets } from './board.js';
 import { SET } from '../core/settings.js';
@@ -33,10 +33,10 @@ export function openWorks(C, p = {}) {
   if (p && p.game === 'breaks' && !(C.works && C.works.game === 'breaks' && !C.works.out)) C.works = newBreaks();
   const st = C.works;
   stopTimers(st);
-  const wide = bind => pane => { pane.classList.add('yd-pane', 'wk-pane'); bind(pane); };
+  const wide = (bind, cls) => pane => { pane.classList.add('yd-pane', 'wk-pane'); if (cls) pane.classList.add(cls); bind(pane); };
   if (st && st.game === 'draft') {
     const [html, bind] = st.out ? [resultHTML(st), bindResult] : st.rv ? [reviewHTML(st, REVIEW_UI), (c, pane) => bindReview(c, pane, REVIEW_UI)] : [draftHTML(st), bindDraft];
-    C.openSheet('works', TITLE, html, wide(pane => bind(C, pane))); return;
+    C.openSheet('works', TITLE, html, wide(pane => bind(C, pane), st.rv && !st.out ? 'wk-atable' : '')); return;
   }
   if (st && st.game === 'breaks') { C.openSheet('works', TITLE, breaksHTML(st), wide(pane => bindBreaks(C, pane))); return; }
   C.openSheet('works', TITLE, menuHTML(), wide(pane => bindMenu(C, pane)));
@@ -54,7 +54,7 @@ function redraw(C, sel, fresh) {
   if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
 }
 
-const REVIEW_UI = { boardHTML, redraw: (...a) => redraw(...a), open: c => openWorks(c) };
+const REVIEW_UI = { calm, boardHTML, redraw: (...a) => redraw(...a), open: c => openWorks(c) };
 
 /* ---------- menu ---------- */
 function menuHTML() {
@@ -111,6 +111,7 @@ function draftHTML(st) {
     : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   return `${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
+    ${hasReview(b.id) ? dialHTML(st) : ''}
     ${meterHTML(B, d)}
     ${does}
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
@@ -145,6 +146,7 @@ function bindDraft(C, pane) {
       if (src.dataset.slot) { const k = src.dataset.slot, arr = k[0] === 'p' ? st.design.path : st.design.side; arr[+k.slice(1)] = null; sfx('paper'); redraw(C); }
     },
   });
+  if (hasReview(st.id)) bindDial(st, pane, calm());
   const cl = $('[data-clear]', pane); if (cl) cl.onclick = () => { st.design = emptyDesign(); st.sel = null; st.msg = ''; sfx('paper'); redraw(C, '[data-part]'); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; openWorks(C); };
   const run = $('#wkRun', pane);

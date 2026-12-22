@@ -156,6 +156,15 @@ export function takeOff(rv, design) {
   rv.off.push(q.part); rv.swap = rv.seed % 3 ? 'need' : 'whole'; rv.cur = pick(rv, d);
   return d;
 }
+// Show the table a day without the part they asked about: which events break that held before.
+export function tryWithout(rv, design, curved) {
+  const b = briefById(rv.id), part = rv.cur.part, now = simulate(b, design, curved), wo = simulate(b, without(design, part), curved);
+  const was = new Map(now.events.map(e => [e.ev, e.held])), broke = wo.events.filter(e => !e.held && was.get(e.ev) !== false);
+  const L = broke.map(e => e.name.toLowerCase()), list = L.length > 1 ? `${L.slice(0, -1).join(', ')} and ${L.at(-1)}` : L[0];
+  const better = wo.events.some(e => e.held && was.get(e.ev) === false);
+  return { part, events: wo.events.map(e => ({ name: e.name, held: e.held })), broke: broke.map(e => e.ev),
+    text: broke.length ? `Without it, ${L.length} thing${L.length > 1 ? 's' : ''} that held now break${L.length > 1 ? '' : 's'}: ${list}. Tell them why.` : better ? 'The day goes better without it. Tell them what you make of that.' : 'The day goes the same without it. If it stays, it needs another reason.' };
+}
 export function nextQuestion(rv, design) { rv.cur = reviewDone(rv) ? null : pick(rv, design); return rv.cur; }
 
 /* ---------- reading an answer ---------- */

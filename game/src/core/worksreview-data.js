@@ -6,6 +6,8 @@
 // words that count as saying what the part does for this customer, next to the part's own in worksreview.js.
 // asks: questions about the whole design. absent: only asked while that part is off the drawing. ideas: what the answer
 // has to hold (w: points on top of 1, adding up to 3; re or num: how it's heard; push: what they ask when it's missing).
+// flow: the customer's traffic, for the live board: requests and the provider's limit a minute, how far a rush goes and
+// what it's called, and for a line open to strangers, what a script sends.
 // num: ranges of the right figure per minute, hour or second, or a plain range (n).
 const SET_RE = '\\bpass mark|\\blive calls|\\bquietly alongside|\\buntouched|\\bsent [^.]{0,12}(as is|unedited|unchanged)|label(l?ed|s)?\\b|\\b(eval|test|golden|gold|sample|held.?out)\\b|\\b(real|past|old|actual|recent)\\b[^.]{0,20}\\b(chats?|calls?|questions?|refunds?|conversations?|cases|tickets)|\\bexamples?\\b|\\bscor(e|ed|ing)\\b|\\bgrad(e|ed|ing)\\b|\\bspot.?check|\\bcheck(ed|ing)? (a|some|\\d+)\\b';
 const BAR_RE = '\\b\\d+ (right )?(in|out of) (\\d+|ten|a hundred)\\b|\\bpass mark|\\d+(\\.\\d+)? ?(%|percent|points?)|\\b(ninety|eighty|ninety-five|two|three|five) (percent|points?)\\b|\\balert|\\balarm|\\bthreshold|\\b(drops?|falls?|slips?|goes|dips?) (below|under|by|past)|\\bpass (rate|mark|bar)|\\bbar\\b|\\b(lower|higher|worse) than\\b|\\bmatch(es)?\\b[^.]{0,20}\\b(big|large)';
@@ -17,6 +19,7 @@ const watch = (ask, strong, who = 0) => ({ id: 'watch', who, ask, strong, ideas:
 
 export const REVIEWS = {
   brightkettle: {
+    flow: { perMin: 35, limit: 300, peak: 8, rush: 'Holiday week' },
     cast: [['bk-ops', 'Imani Cole', 'Head of support'], ['bk-fin', 'Peter Novak', 'Finance lead'], ['bk-sec', 'Grace Lindqvist', 'Security lead']],
     numbers: ['Chats run 12 hours a day', 'The provider allows 300 model calls a minute', 'One question in four repeats', 'A model call costs 1.4 cents and takes 1.6 s'],
     fact: 'holiday|\\bagents?\\b|help cent(er|re)|chats?\\b|appliance|kettle|christmas|busy (week|season)|\\bcopilot\\b|\\bdrafts?\\b',
@@ -59,6 +62,7 @@ export const REVIEWS = {
   },
 
   tidewater: {
+    flow: { perMin: 62.5, limit: 350, peak: 5, rush: 'Bills go out' },
     cast: [['tw-ops', 'Rosalind Achebe', 'Head of customer care'], ['tw-fin', 'Victor Lange', 'Finance lead'], ['tw-sec', 'Mina Sorensen', 'Privacy lead']],
     numbers: ['Chats run 16 hours a day', 'The provider allows 350 model calls a minute', 'Four chats in ten use the same words', 'A model call costs 1.8 cents and takes 1.5 s'],
     fact: '\\bone (call )?in five|\\bbills?\\b|\\bplans?\\b|\\baccounts?\\b|help cent(er|re)|\\bchats?\\b|\\bapp\\b|telecom|phone',
@@ -106,6 +110,7 @@ export const REVIEWS = {
   },
 
   saltmarsh: {
+    flow: { perMin: 31, limit: 200, peak: 3, rush: 'A big sale', bots: 240, bot: 'A script floods the chat' },
     cast: [['sm-ops', 'Joaquin Marsh', 'Head of customer service'], ['sm-fin', 'Beatrix Olsen', 'Finance lead'], ['sm-sec', 'Tomas Adeyemi', 'Security lead']],
     numbers: ['Chats run 16 hours a day', 'The provider allows 200 model calls a minute', 'About 900 refunds a day, one in ten over $100', 'A model call costs 1.6 cents and takes 1.6 s'],
     fact: '\\brefunds?\\b|\\borders?\\b|\\bshoppers?\\b|\\$ ?1?00\\b|\\b100 dollars|\\btents?\\b|\\bstore\\b|\\breturns?\\b',
@@ -148,6 +153,7 @@ export const REVIEWS = {
   },
 
   wrenfield: {
+    flow: { perMin: 33, limit: 250, peak: 6, rush: 'Snow day', bots: 200, bot: 'A robocaller dials in' },
     cast: [['wf-ops', 'Lorna Bright', 'Head of rider services'], ['wf-fin', 'Samir Haddad', 'Finance lead'], ['wf-prod', 'Ines Falk', 'Product lead']],
     numbers: ['Calls run 20 hours a day', 'The provider allows 250 model calls a minute', 'Three questions in ten repeat', 'A model call costs 1.1 cents and takes 1.5 s'],
     fact: '\\bbus(es)?\\b|\\breal calls|\\bservice\\b|\\broads?\\b|\\briders?\\b|\\bcallers?\\b|\\bsnow|\\btimetables?\\b|\\bservice notices?\\b|\\bnotices?\\b|\\btrip line|\\bstops?\\b|\\brush\\b|\\bphone line',

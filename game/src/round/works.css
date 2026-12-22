@@ -48,10 +48,16 @@
 .wk-flag.rev { background: #6db1dc; } .wk-flag.def { background: #6cc48a; }
 .wk-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
 .wk-nums span { font-size: 12px; padding: 2px 7px; border-radius: 3px; background: #ffffff10; border: 1px solid #ffffff22; }
+.wk-nums .wk-ncap i { font: 11px/1.4 inherit; font-family: var(--sans, inherit); font-style: normal; text-transform: none; color: #b9b5c8; margin-left: 6px; }
+.rd .wk-nums button { font-size: 12.5px; min-height: 30px; padding: 3px 8px; border-radius: 3px; background: #e4ecf4; border: 1px solid #3f7cba; color: #1e2a4f; cursor: pointer; text-align: left; } .rd .wk-nums button:hover { background: #cfe0f0; }
+.wk-answer .wk-nums .wk-ncap { color: var(--orange-d, #c0702a); } .wk-answer .wk-nums .wk-ncap i { color: var(--ink2-dim, #5d5468); }
+.wk-demo { margin-top: 10px; padding: 8px 10px; border: 2px solid #3f7cba; border-radius: 4px; background: #16203d; }
+.wk-demo b { font: 10px/1.4 var(--pixel, monospace); text-transform: uppercase; color: #b6e1f0; } .wk-demo p { margin: 6px 0 0; font-size: 14px; }
+.wk-demos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .wk-demos span { font-size: 12px; padding: 2px 7px; border-radius: 3px; background: #17301f; border: 1px solid #6cc48a; } .wk-demos .no { background: #3a2024; border-color: #e06e5a; }
 .wk-nums .wk-ncap { font: 9px/1.4 var(--pixel, monospace); color: var(--gold, #f2c14e); text-transform: uppercase; background: none; border: 0; padding: 0 4px 0 0; }
 .wk-more summary { cursor: pointer; color: #b9b5c8; font-size: 13px; padding: 6px 0 2px; }
 .wk-more p { margin: 4px 0; }
-.wk-table { position: relative; scroll-margin-top: 44px; }
+.wk-table { position: relative; isolation: isolate; }
 .wk-qn { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 6px; font: 10px/1.4 var(--pixel, monospace); color: var(--gold, #f2c14e); text-transform: uppercase; }
 .wk-qn .mute { font: 12px/1.4 inherit; font-family: inherit; text-transform: none; }
 .wk-note { margin: 10px 0 0; }
@@ -75,6 +81,12 @@
 .wk-turn { padding: 8px 0; border-bottom: 1px solid #ffffff1a; } .wk-turn p { margin: 4px 0; overflow-wrap: anywhere; } .wk-tq { font-size: 14px; }
 .wk-tag { flex: 0 0 auto; font: 9px/1 var(--pixel, monospace); padding: 4px 5px; border-radius: 3px; background: #6cc48a; color: #0b0c14; }
 .wk-tag.mid { background: #f5c85a; } .wk-tag.no { background: #e06e5a; }
+/* on a wide screen the drawing stays in view beside the question */
+@media (min-width: 1000px) {
+  .rd-sheet .pane.wk-atable { width: min(1120px, 100%); min-height: min(660px, 90vh); }
+  .wk-atable .wk-table { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 0 18px; align-items: start; }
+  .wk-atable .wk-sn { display: none; }
+}
 @media (max-width: 560px) { .wk-three { grid-template-columns: 1fr; } .rd .wk-slot.pinned { overflow: visible; } }
 
 /* napkin-math board */

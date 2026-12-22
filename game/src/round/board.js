@@ -4,6 +4,7 @@
 import './board.css';
 import { esc } from '../core/text.js';
 import { $, $$ } from './dom.js';
+import { stepFlow, readFlow, settleFlow } from '../core/flow.js';
 
 export function boardHTML(d, { byId, mode = 'edit', sel = null, pick = null, judged = null, active = true, pin = null, words = {} } = {}) {
   const W = { path: 'Request path', pathNote: 'users on the left, done on the right', side: 'Watch rail', sideNote: 'watches the whole line', from: 'USERS', to: 'DONE', ...words };
@@ -95,3 +96,53 @@ export function flyPackets(pane, e) {
   }
 }
 
+
+// Live traffic (core/flow.js) drawn over the board in pane: small squares ride along the bottom of the parts, wait in
+// line at a queue, or fall off at the model. st is the flow's own state, kept by the caller so a redraw carries on.
+// k() returns the current settings; out is where the readout goes. still: work it out at once and draw nothing.
+const HUE = { go: '#d8f3ff', bot: '#f2aebe', wait: '#f5c85a', done: '#a6cf62', reuse: '#a6cf62', swap: '#e06e5a', drop: '#e06e5a', block: '#f2aebe' };
+export function runFlow(pane, st, k, { out, still = false } = {}) {
+  const board = $('[data-board]', pane); if (!board) return;
+  const read = r => { if (out && out.isConnected && out.textContent !== r.text) { out.textContent = r.text; out.classList.toggle('warn', r.warn); } };
+  if (still) { read(settleFlow(k())); return; }
+  const cv = document.createElement('canvas'); cv.className = 'wk-traffic'; cv.setAttribute('aria-hidden', 'true'); board.appendChild(cv);
+  const g = cv.getContext('2d'); let pts = [], W = 0, H = 0, last = 0, said = 0;
+  const measure = () => {
+    const B = board.getBoundingClientRect(), at = el => { const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2 - B.left, y: q.bottom - B.top - 5, w: q.width, top: q.top - B.top }; };
+    const slots = $$('[data-slot^="p"]', board).map(at), a = at($('[data-end="in"]', board)), z = at($('[data-end="out"]', board));
+    W = B.width; H = B.height; const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pts = [{ ...a, y: slots[0].y }, ...slots, { ...z, y: slots[slots.length - 1].y }];
+  };
+  const spot = x => { // x runs from -1 (USERS) through the slots to n (DONE)
+    const i = Math.max(0, Math.min(pts.length - 2, Math.floor(x + 1))), f = Math.max(0, Math.min(1, x + 1 - i)), a = pts[i], b = pts[i + 1];
+    if (Math.abs(a.y - b.y) < 4) return { x: a.x + (b.x - a.x) * f, y: a.y, a: 1 };
+    return f < 0.5 ? { x: a.x + a.w * f, y: a.y, a: 1 - f * 2 } : { x: b.x - b.w * (1 - f), y: b.y, a: f * 2 - 1 }; // off one row, onto the next
+  };
+  const dot = (x, y, c, a) => { g.globalAlpha = a; g.fillStyle = '#0b0c14'; g.fillRect(Math.round(x) - 3, Math.round(y) - 3, 7, 7); g.fillStyle = c; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5); };
+  const frame = now => {
+    if (!cv.isConnected) return;
+    requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
+    if (Math.abs(board.clientWidth + 4 - W) > 6 || !pts.length) measure();
+    const K = k(); let dt = last ? Math.min(0.25, (now - last) / 1000) : 0; last = now;
+    while (dt > 0.0001) { const h = Math.min(1 / 30, dt); stepFlow(st, h, K); dt -= h; }
+    g.clearRect(0, 0, W, H);
+    const line = {};
+    for (const d of st.dots) {
+      if (d.st === 'wait') { (line[d.at] = line[d.at] || []).push(d); continue; }
+      const p = spot(d.x), gone = d.age ? Math.max(0, 1 - d.age / 0.9) : 1, c = d.st === 'go' && d.bot ? HUE.bot : HUE[d.st];
+      if (d.st === 'drop' || d.st === 'swap') dot(p.x + Math.sin(d.x * 9 + d.age * 6) * 6, p.y + d.age * d.age * 46, c, gone);
+      else if (d.st === 'block') dot(p.x - d.age * 26, p.y - d.age * 14, c, gone);
+      else if (d.st === 'reuse') dot(p.x, p.y - d.age * 30, c, gone);
+      else dot(p.x, p.y, c, p.a * gone);
+    }
+    for (const at in line) { // the line in front of the model, stacked in the part that holds it
+      const p = pts[+at + 1], per = Math.max(3, Math.floor((p.w - 8) / 8)), q = line[at];
+      q.slice(0, per * 2).forEach((d, i) => dot(p.x + p.w / 2 - 8 - (i % per) * 8, p.top + 6 + Math.floor(i / per) * 8, d.bot ? HUE.bot : HUE.wait, 1));
+    }
+    g.globalAlpha = 1;
+    if (now - said > 500) { said = now; read(readFlow(st, K)); }
+  };
+  requestAnimationFrame(frame);
+}
