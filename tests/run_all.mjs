@@ -79,6 +79,8 @@ const steps = [
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],
   ['go-live: eight weeks after a strong and a weak design, desktop and phone', 'node tests/round/golive-ui.mjs'],
+  ['engagements under way: several at once, damage, two computers, a copy loaded elsewhere', 'node tests/round/visits.test.mjs'],
+  ['leaving from every step, visiting another company and coming back; two tabs; a full house; a damaged save', 'node tests/round/visits.mjs'],
   ['a round survives other tabs, stale replies and reloads', 'node tests/round/round-recovery.mjs --no-build'],
   ['side-area labs: load, timeouts, release threshold', 'node tests/round/side-learning.mjs --no-build'],
   ['town life: residents sit, eat, fish and talk', 'node tests/world/town-life.mjs --no-build'],

@@ -267,10 +267,10 @@ function bindDrills(C, pane) {
 /* ---------- save file ---------- */
 function saveHTML(C) {
   return `<p class="sm">Your progress lives in this browser and survives reloads. Browsers can still clear it, so keep a copy somewhere safe.</p>
-    <div class="cr-card"><div class="cr-row">${icon('save', { size: 48 })}<div><b>Take a copy</b><p class="sm">Rounds, drills, settings, side games and your outfit, in one file.</p></div></div>
+    <div class="cr-card"><div class="cr-row">${icon('save', { size: 48 })}<div><b>Take a copy</b><p class="sm">Rounds, drills, settings, side games, your outfit and every round you have open, in one file.</p></div></div>
       <div class="row"><button type="button" class="btn sm" id="svDl">${glyph('download')} Download save file</button><button type="button" class="btn ghost sm" id="svCopy">${glyph('copy')} Copy as text</button></div>
       <details class="cr-more"><summary>See the text</summary><label class="sr" for="svOut">Save file</label><textarea id="svOut" class="cr-ta" rows="5" readonly>${esc(exportText(C.R || undefined))}</textarea></details></div>
-    <div class="cr-card"><div class="cr-row">${icon('folder', { size: 48 })}<div><b>Load a copy</b><p class="sm">This replaces your rounds, drills and settings on this device, plus the side games, lessons and outfit in the file. A round in progress is kept.</p></div></div>
+    <div class="cr-card"><div class="cr-row">${icon('folder', { size: 48 })}<div><b>Load a copy</b><p class="sm">This replaces your rounds, drills and settings on this device, plus the side games, lessons and outfit in the file. Rounds you have open here stay, and any in the file join them.</p></div></div>
       <div class="row"><label class="btn ghost sm cr-file">${glyph('upload')} Choose file<input type="file" id="svFile" accept=".json,application/json,text/plain"></label></div>
       <label class="sr" for="svIn">Paste save file</label><textarea id="svIn" class="cr-ta" rows="3" placeholder="Or paste a save file here"></textarea>
       <div id="svMsg" class="sm" role="status"></div><div class="row"><button type="button" class="btn sm" id="svLoad" disabled>Check save file</button></div></div>`;
@@ -308,7 +308,7 @@ function bindSave(C, pane) {
     parsed = parseSave(t);
     if (!parsed.ok) { msg.innerHTML = `<span class="cr-bad">${esc(parsed.error)}</span>`; load.disabled = true; return; }
     const s = parsed.summary;
-    msg.innerHTML = `Found: tier ${s.tier}, ${s.rounds} round${s.rounds === 1 ? '' : 's'}, ${s.drills} drill${s.drills === 1 ? '' : 's'}${s.exported ? `, saved ${esc(s.exported.slice(0, 10))}` : ''}.${s.side.length ? ` Also ${s.side.map(k => SIDE_LABELS[k]).join(', ')}.` : ''}`;
+    msg.innerHTML = `Found: tier ${s.tier}, ${s.rounds} round${s.rounds === 1 ? '' : 's'}, ${s.drills} drill${s.drills === 1 ? '' : 's'}${s.exported ? `, saved ${esc(s.exported.slice(0, 10))}` : ''}.${s.side.length ? ` Also ${s.side.map(k => SIDE_LABELS[k]).join(', ')}.` : ''}${s.open.length ? ` Open rounds: ${esc(s.open.join(', '))}.` : ''}`;
     load.disabled = false; load.textContent = 'Load this save';
   };
   inp.oninput = check;
