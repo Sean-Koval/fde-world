@@ -21,7 +21,7 @@ looks:
     about: F4
     data:
       lines: ["Promos ending, next 60 days  file written nightly, opened by nobody", "Promos ending a month  about 14,000", "Of those, in touch within 30 days  7 in 10", "Warning before the price changes  welcome letter (a year ago)", "Read API  bills, promos", "Adjustments API  posts credits to the ledger. DO NOT LEND OUT"]
-    remark: The word "nobody" has been gone over twice.
+    remark: The file has been written every night. The folder shows no one opening it.
     note: A nightly file lists every promo ending in the next 60 days, about 14,000 a month. 7 in 10 of those customers get in touch within 30 days, and nothing warns them after the welcome letter. One API reads bills and promos, and a separate one posts credits to the ledger.
   - id: two_bills
     at: returned_mail
@@ -111,13 +111,13 @@ looks:
     data: { head: "RETURNS. Please take a receipt.", text: "The receipt printer has a sticky note on it: out of paper since the 9th. One modem is wearing a party hat." }
 staff:
   - { id: denise, name: Denise Okwu, role: Senior care agent, look: denise_hour, lines: ["Pull up a chair. You can be the one who says sorry.", "I know what they want by how they breathe in.", "Ask Curtis what his system knows. I'd love to know it before they ring."] }
-  - { id: kyle, name: Kyle Renner, role: Care agent, lines: ["Yes. I'm that Kyle.", "I've promised one person one thing, and that was to call back, and I did."] }
+  - { id: kyle, name: Kyle Renner, role: Care agent, lines: ["Yes. I'm that Kyle.", "I get asked about that screenshot most weeks. I never wrote it."] }
   - { id: wendell, name: Wendell Pruett, role: Billing analyst, lines: ["We make a file every night. It's a good file.", "Reading's fine. It's the writing that keeps me up."] }
   - { id: tasha, name: Tasha Burnham, role: Quality lead, lines: ["I listen to forty calls a week. Thirty of them are the same call.", "If a bot's going to talk to people, I want to grade it like I grade Kyle."] }
-  - { id: ernie, name: Ernie Blackwood, role: Front desk, lines: ["Modems in the bin, complaints on the left, birthdays on the right.", "The commission lady's very nice on the phone. That's how you know it's bad."] }
+  - { id: ernie, name: Ernie Blackwood, role: Front desk, lines: ["Modems go in the bin. If it's about a bill, I send them up to the call floor.", "The commission lady's very nice on the phone. That's how you know it's bad."] }
 back:
   marisol: You came back! Most people meet us once and take the stairs.
-  curtis: Morning again. Nothing's changed. That's good news, in here.
+  curtis: Good morning again. Last night's run finished on time.
 overheard:
   - "No sir, nobody hacked your bill."
   - "Is that a hold tune or is he singing?"

@@ -10,8 +10,8 @@ looks:
     says: fact
     about: F4
     data:
-      lines: ["Under $150  1 in 80", "Over $300, tents and watches  1 in 9", "Ropes, harnesses, helmets, beacons  3% of boxes, Ingrid only", "Used rope  Ingrid cuts it up", "Best find  one padlock, gift wrapped"]
-    remark: The padlock has its own shelf.
+      lines: ["Under $150  1 in 80", "Over $300, tents and watches  1 in 9", "Ropes, harnesses, helmets, beacons  3% of boxes, Ingrid only", "Used rope  Ingrid cuts it up", "Oddest find  one padlock, in a watch box"]
+    remark: The padlock is on a shelf under the board.
     note: Last quarter the bench changed the refund on 1 in 80 ordinary returns under $150 and 1 in 9 items over $300. Safety gear is 3% of returns, goes to one certified tech, and is destroyed if used.
   - id: rota
     at: care_rota
@@ -35,7 +35,7 @@ looks:
         - { head: "Slip, day pack, green", lines: ["Graded: restock", "Bench 9, Monday morning"], stamp: TO KEY }
         - { head: "Slip, tent, 2 person", lines: ["Graded: damaged, see photo", "No photo"], stamp: TO KEY }
         - { head: "Sticky note on the bottom slip", lines: ["Con, start from this end please, these are LAST Monday's"], stamp: THANKS }
-    remark: The bottom of the pile is older than the top. That's how piles work.
+    remark: The bottom of the pile is older than the top.
     note: Graded slips from last Monday are still in Connie's tray, waiting to be typed in.
   - id: order_view
     at: agent_screen
@@ -92,11 +92,11 @@ looks:
     says: color
     data:
       steps:
-        - { t: "10:12", do: "Wendell slits a box, shakes out a rain shell and runs his thumb down the zip.", say: "Fine. They're mostly fine." }
+        - { t: "10:12", do: "Wendell takes the next box in line. The sticker says it landed last Thursday. He shakes out a rain shell and runs his thumb down the zip.", say: "Fine. They're mostly fine." }
         - { t: "10:13", do: "He ticks restock on a pink slip and drops it in the tray.", say: "Forty seconds. You can time me, Dale does." }
         - { t: "10:21", do: "The next box is a tent. He unrolls all of it and smells it.", say: "Woodsmoke. She'll have written that it was never used." }
         - { t: "10:29", do: "A coil of rope. He puts it down without opening the bag and walks it to the locked cage.", say: "Not mine. Not if it was my own brother's." }
-    note: Wendell spent under a minute on a jacket, eight on a tent, and walked a rope to the cage unopened.
+    note: Wendell opens boxes in the order they landed. He spent under a minute on a jacket that had waited since last Thursday, eight on a tent, and walked a rope to the cage unopened.
   - id: guarantee_wall
     at: guarantee_wall
     kind: notice
@@ -105,15 +105,15 @@ looks:
     says: color
     data: { head: "Replaced under the Trail Guarantee, no questions", text: "Eleven hundred miles, two resoles and one goat. The goat's owner has written to apologize." }
 staff:
-  - { id: wendell, name: Wendell Oakes, role: Inspector, look: bench_hour, lines: ["You can stand there. Not there, that's where the tent goes.", "I like it when they leave a note in the box. Sorry about the mud, that sort of thing.", "I grade it and I put it in the tray. After that I couldn't tell you."] }
+  - { id: wendell, name: Wendell Oakes, role: Inspector, look: bench_hour, lines: ["You can stand there. Not there, that's where the tent goes.", "I take them in order. The front of the line is last week's.", "I grade it and I put it in the tray. After that I couldn't tell you."] }
   - { id: connie, name: Connie Albright, role: Receiving clerk, lines: ["You're the first visitor I've had since the fire inspection.", "I key the pink ones when the phone's quiet. The phone isn't quiet.", "I do them in order. Mostly. If somebody cries on the phone I go and find theirs."] }
   - { id: theo, name: Theo Lam, role: Customer care lead, lines: ["I'm the other lead. Yes, there are two of us.", "I read the whole letter before I decide. Marisol reads the first line and she's faster.", "People tell you about the trip. You can't just say no to a trip."] }
   - { id: bea, name: Bea Santos, role: "Temp, since October", lines: ["There's a button for everything. I've been told which ones to be afraid of.", "I got an email last month that sounded exactly like a supervisor. I still think about it."] }
-  - { id: ingrid, name: Ingrid Moen, role: Certified gear tech, lines: ["If I can't tell you where a rope has been, nobody climbs on it.", "I have a very good pair of scissors."] }
+  - { id: ingrid, name: Ingrid Moen, role: Certified gear tech, lines: ["If I can't tell you where a rope has been, nobody climbs on it.", "Used rope gets cut up the same day. I sign for every piece."] }
 back:
   jess: You came back! Did Dale show you the padlock?
   marisol: Still here. Still reading. What.
-  dale: Well. You found your way back without the tape line. Good.
+  dale: Hello again. What did you want to look at?
 overheard:
   - "It says received. It said received yesterday too."
   - "Who sends back one sock?"

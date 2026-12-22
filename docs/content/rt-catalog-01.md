@@ -35,7 +35,8 @@ people can't read 54,000 changes a day. Celeste is wrong only about which part b
    day, near 1% of content changes.
 4. **What breaks first?** Look-alike categories, where a child's item in an adult category changes the law. They are scored
    apart and go to a person. Staging means the last good listing stays up if anything stops.
-5. **Second good design?** One structured call per listing in a batch, with the same rules around it. Scored 4.
+5. **Second good design?** One structured call per listing in a batch, with the same rules around it. Scored 4. Code has to
+   narrow 5,600 categories to a few first and put their fields in the prompt, or the answer can't be held to allowed values.
 
 ## What changed and why
 
@@ -47,6 +48,23 @@ people can't read 54,000 changes a day. Celeste is wrong only about which part b
 - New: Hugo's bounce-back is written and switched off; the review queue has a ceiling; suppliers' errors are concentrated.
 - The corrections log is 120,000 since March (40 weeks at 3,000).
 - The extra ask still waits. The interns' lost summer gives the reason in Celeste's own story.
+
+## Second read: the hostile engineer
+
+- **"Your review queue doesn't fit."** Look-alikes are 600 of the 2,000 labeled listings. If that were the real mix, sending
+  them to a specialist would be about 16,000 listings a day for people who can read 600. That objection won. The set is now
+  described as picked for hard ones, and the ship question says about 350 new look-alikes arrive a day. Once a category is
+  settled and locked, later edits to that listing don't come back.
+- **One call or two?** A single call is as good as the fixed workflow, and both stay at 4. The fixed workflow isn't marked down
+  to 3, for three reasons. The fields and allowed values depend on the category, so category first is the natural order, and it's
+  what the first source above does at 30 million predictions a day. The category is what gets scored, held and sent to a
+  specialist. And one call with a diff, rules, staging and a queue around it is a set of named steps, so a 3 would mark down
+  the name a player picked and not the design.
+- The cost line covers both prompts for a listing, so the bill is about the same either way.
+- The trap was one a regular player would guess. It now also has a certificate number the supplier types, the same one on 400
+  products, so "copy it from the supplier" isn't enough.
+- Both split answers in the ship question say yes to ordinary categories. The wrong one thinks more labels will lift 90%.
+- Ravi and Joanna are plain now, he's patient and she's brisk. Celeste and Hugo lost some jokes.
 
 ## Still weak
 

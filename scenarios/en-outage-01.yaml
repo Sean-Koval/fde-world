@@ -46,8 +46,8 @@ hidden:
     redirect: Oh, that's the other side of the building. They've got the radios, I've got the phones.
     red_herrings:
     - id: R1
-      text: The phone system only holds 24 callers. Number twenty-five gets a busy signal, and my cousin was number
-        twenty-five, and I've heard about it every Sunday since. If they'd buy us a bigger one I'd kiss somebody.
+      text: The phone system only holds 24 callers. Number twenty-five gets a busy signal, and my cousin was number twenty-five,
+        and I've heard about it every Sunday since. I'd love a bigger one.
       triggers:
       - the phone queue size
       - busy signals
@@ -70,21 +70,21 @@ hidden:
       - Hm. Say it the way you'd ask your neighbor.
       unsure:
       - I'd be guessing, and somebody would repeat it at the feed store.
-      - Now that I don't know. Isn't that funny, twenty-two years.
+      - Now that I don't know. I'd have to ask around for you.
       lost:
       - I lost you, sorry. The cat got on the keyboard.
       - Try me again? I was listening to the wrong half.
       list: Goodness. Sit down, and give me the first one.
       again: Like I said a minute ago.
-      expand: Well, I meant it kindly and I left things out. Ask me about one call and I'll tell you what they said.
-      done: That's all of that story. There isn't a better ending.
+      expand: Well, I left some things out. Ask me about one call and I'll tell you what they said.
+      done: That's all I know of that one.
       bye: Take some zucchini. Please. It's a problem.
       send:
       - '{name} can tell you that. Knock loud, there''s a radio going.'
-      - That's {name}'s. I'd only give you the gossip version.
+      - That's {name}'s. I'd only be passing on what I heard.
     asides:
-      tried: We put a recording on the line telling folks to be patient. You'd have thought I'd insulted their mothers. We took
-        it off by suppertime.
+      tried: We put a recording on the line telling folks to be patient. They were offended, and I don't blame them. We
+        took it off by suppertime.
       stop: If it ever sounds like a person and isn't one. These folks have known me since they were in 4-H. I won't have them
         fooled.
       team: The girls and Darrell are tired of being hollered at for something they can't see. They'd take help. They'd want it
@@ -100,18 +100,18 @@ hidden:
     goals:
     - crews home safe
     - estimates he can stand behind
-    speaking_style: Short. Leaves the subject off sentences. Watches the board while he talks and won't use the word "promise".
-      Swears off numbers he hasn't checked.
+    speaking_style: Short, plain sentences. Watches the board while he talks. Serious, a little worried, and doesn't joke.
+      Won't use the word "promise" and won't give a number he hasn't checked.
     holds: [F2, F3]
-    if_pitched: It'd tell them when the power's back. Based on what?
-    opening_line: Hey. Radio goes, I go. Nothing personal.
-    broad_answer: Six thousand miles of line, forty crew on a good day. Trees grow, wind blows. Most weeks it's a squirrel. Then
-      it isn't.
-    redirect: Not down here. That's a front-of-house thing.
+    if_pitched: You want it to tell them when the power's back. I'd need to know where it gets the time from.
+    opening_line: Hi. If the radio goes I'll have to take it. Go ahead.
+    broad_answer: We've got 6,000 miles of line and about forty people in the field on a good day. Most weeks it's small
+      repairs. A big storm takes every crew we have, for days.
+    redirect: That isn't something the control room handles. Try the member side.
     red_herrings:
     - id: R2
-      text: Board member wants the trucks on a public map, so folks can watch them come. Looks good on a phone. We tried it with
-        two trucks. People drove out to flag them down.
+      text: A board member wants the trucks on a public map. We tried it with two trucks, and people drove out to stop the
+        crews and ask questions.
       triggers:
       - putting trucks on a map
       - showing truck locations
@@ -120,30 +120,30 @@ hidden:
         does nothing for the member asking whether their outage is known.
     lines:
       vague:
-      - Which storm?
-      - Too wide. Lines, crews or the board?
-      - Narrow it. I've got one eye on a breaker.
+      - Which storm do you mean?
+      - Do you mean the lines, or this room?
+      - Could you narrow that down? I'm watching a breaker.
       unsure:
-      - Don't know. Won't guess.
-      - Not on my board, so I can't see it.
+      - I don't know, and I don't want to guess.
+      - That doesn't show on my board, so I can't tell you.
       lost:
-      - Say again.
-      - You broke up. Say it plain.
-      list: One. Then the next one.
-      again: Same as I said.
-      expand: Said it as straight as I can. Ask about one thing.
-      done: That's the end of that.
-      bye: Drive careful. Deer.
+      - Say that again, please.
+      - I missed part of that. What was the question?
+      list: Give me the first one and we'll go from there.
+      again: It's the same as I told you a minute ago.
+      expand: Ask me about one part of it and I'll explain.
+      done: That's all I know about that one.
+      bye: Drive carefully. The deer are out at this hour.
       send:
-      - '{name}.'
-      - Ask {name}. I just keep the lights on.
+      - '{name} can answer that.'
+      - Ask {name}. I only run the lines.
     asides:
-      tried: Vendor turned on automatic times two years back. Came out of the box that way. I should've turned it off the first
-        week.
-      stop: Anything that says a line's dead. Nobody says a line's dead but the man standing next to it with a tester.
-      team: Dispatchers don't care what you build, long as it doesn't ring in their ear during switching.
-      who: Marisol. I hear about members from her, and she's usually right. Lena, too, before you ask to plug anything in.
-      worry: Kid with a flashlight walking up to a wire. Every storm.
+      tried: The vendor turned on automatic times two years ago. I should have switched that off the first week, and I didn't.
+      stop: Anything that tells a member a line is dead. Only the lineman standing there with a tester can say that.
+      team: My dispatchers will go along with it if it stays quiet during switching. That's when a distraction gets somebody
+        hurt.
+      who: Marisol. She hears from members all day and she's usually right. And Lena, before you ask to connect anything.
+      worry: Somebody walking up to a wire in the dark. I think about it every storm.
   facts:
   - id: F1
     tier: critical
@@ -174,6 +174,10 @@ hidden:
     - When the phone rings in a storm, what do they say?
     - What was July like for the phones?
     - Do people need to talk to somebody or do they just want to know?
+    - what did they all want to know when they rang
+    - How many of those calls told you something new?
+    - Why was the phone line jammed in July?
+    - What does a member say first when you pick up?
     follow_up:
       triggers:
       - how long members waited on hold
@@ -185,6 +189,10 @@ hidden:
         wire on his truck was in the same line as the lady with the freezer. He waited 52 minutes too. I took that call.
       text: Reps answered about one call in ten. The median wait for callers who got through was 52 minutes. Hazard calls wait in
         the same line as everything else.
+      sample_questions:
+      - how long did people hold
+      - Did somebody with a real emergency have to wait with everyone else?
+      - How many did you never get to?
   - id: F2
     tier: critical
     holder: wade
@@ -192,9 +200,10 @@ hidden:
       in. In July the outage system's automatic estimates were off by more than 6 hours for over half of members, and texts
       saying "restored by 10 PM" went to 9,000 members who then waited two days. The state commission opened an inquiry, and its
       order says any restoration time given to members must be the co-op's official estimate, updated whenever it changes.
-    say: First night, nobody knows. Have to drive the lines, that's 12 to 18 hours. System prints a time anyway. In July it was off
-      by 6 hours or worse for better than half of them. We texted 9,000 people "restored by 10 PM". They sat two days. Now the
-      commission's got an order on us. Any time we give out is the official one, kept current.
+    say: The first night we don't know. Crews have to drive the lines, and that takes 12 to 18 hours. The system prints
+      a time anyway. In July it was off by more than 6 hours for over half. We texted 9,000 people "restored by 10
+      PM" and they waited two days. The commission has an order on us now. Any time we give has to be the official
+      one.
     triggers:
     - restoration estimates
     - when power will be back
@@ -210,7 +219,7 @@ hidden:
       triggers:
       - promises to members
       - storm communications in general
-      text: We said some things last summer we couldn't back up. Cost us.
+      text: We gave out some information last summer that turned out wrong. It caused real trouble for people.
     sample_questions:
     - How accurate were the restoration estimates in the last big storm, and what happened?
     - Who decides the restoration time a member is told, and what rules apply?
@@ -218,16 +227,25 @@ hidden:
     - Who comes up with the restoration times?
     - What happened with those texts in July?
     - How long until you know how bad it is?
+    - when will you know how bad the damage is
+    - Why did so many people get told the wrong time?
+    - What did the state say about July?
+    - Would you trust the time the system prints?
     follow_up:
       triggers:
       - who sets the official estimate
       - how often the estimates change
       - what you tell people before you have a time
       - the next update
-      say: By area, once the damage reports are in. Changes three, four times as we find more. Before that I haven't got one. I'll
-        tell you when I'll look again, though. "Crews are still looking, next word at six." Never been hollered at for that one.
+      say: I set it, by area, once the damage reports are in. It changes three or four times as we find more. Before that
+        I don't have one. I can say when I'll look again, though. "Crews are still assessing, next update at six."
+        People have been fine with that.
       text: Wade sets the official estimate by area once the damage assessment is in, and it changes three or four times in a big
         storm. Before then he has no time to give, but he is willing to say when the next update will come.
+      sample_questions:
+      - what can we say if theres no time yet
+      - Who has the final say on the time?
+      - Once you've given a time, does it move?
   - id: F3
     tier: important
     holder: wade
@@ -235,9 +253,9 @@ hidden:
       enough, so the outage system knows about 85% of affected members within 5 minutes. It has a read-only feed. Nothing tells
       the member. The phone menu only says there are outages in the area, and one person sends the texts by hand from a
       spreadsheet to the 21,000 members who signed up.
-    say: Meter sends one last message when it dies. Lot of them get lost. Doesn't matter, a handful off the same line tells us
-      which line. So we know about 85% of who's out inside 5 minutes. Then nobody tells the member. Phone says "outages in your
-      area". Texts, that's Darrell and a spreadsheet, 21,000 signed up.
+    say: Each meter sends one last message when it loses power. A lot of them get lost, but a few off the same line are
+      enough. So we know about 85% of who's out within 5 minutes. Nobody passes that on to the member. The phone menu
+      says "outages in your area", and Darrell sends texts by hand, from a spreadsheet, to the 21,000 who signed up.
     triggers:
     - what the meters report
     - smart meters
@@ -250,7 +268,7 @@ hidden:
       triggers:
       - the outage system in general
       - the systems you run
-      text: It's a good system. Knows more than folks think it does.
+      text: The outage system is good. It picks up more than people here realize.
     sample_questions:
     - How does the outage system find out about an outage, and how fast?
     - How do members find out their outage is known today?
@@ -258,32 +276,43 @@ hidden:
     - Is there a feed we could read from the outage system?
     - Who sends the texts?
     - Can your meters tell you which houses are dark?
+    - can you see whos out
+    - How soon do you know a house has lost power?
+    - Once you know, who tells the customer?
+    - How many people have signed up for the texts?
     follow_up:
       triggers:
       - which members can be texted
       - members who never signed up
       - phone numbers on file
       - texting everybody
-      say: Another 17,000 gave us a cell number for the bill and never signed up. Lawyer looked at it. Says we can text them about
-        their own power unless they tell us to quit. That was April. It's on somebody's list.
+      say: Another 17,000 gave us a cell number for the bill and never signed up for texts. Our lawyer says we can text
+        them about their own outage unless they tell us to stop. That was in April. Nobody's done anything about it
+        yet.
       text: Another 17,000 members have a mobile number on their account and never signed up. The co-op's lawyer said in April that
         outage notices to them are allowed unless they opt out, and nobody has acted on it.
+      sample_questions:
+      - can we text everyone
+      - What about members who never asked for texts?
+      - Is it legal to message people who didn't sign up?
   - id: F4
     tier: important
     holder: marisol
-    text: 640 members are on the medical-needs list, people on home oxygen or dialysis. Co-op policy says a person calls each of
-      them within 1 hour of their outage in a storm. In July it took 9 hours to reach the ones who were out, because the reps
-      making those calls were also answering the phones.
-    say: We've got 640 on the medical list. Oxygen, home dialysis, a little boy with a feeding pump. The policy says one of us
-      calls within 1 hour if they're out. In July it took us 9. Nine hours. It was the same girls doing that and answering the
-      phones, and the phone rings louder than a list does.
+    text: 640 members are on the medical-needs list, people on home oxygen or dialysis. Co-op policy says a person calls
+      each of them within 1 hour of their outage in a storm. In July about 300 of them were out and it took 9 hours
+      to reach them all, because the reps making those calls were also answering the phones.
+    say: We've got 640 on the medical list. Oxygen, home dialysis, a little boy with a feeding pump. The policy says one
+      of us calls within 1 hour if they're out. In July about 300 of them were out, and it took us 9. Nine hours. It
+      was the same people doing that and answering the phones.
     triggers:
     - the medical needs list
     - members on oxygen
     - members who depend on power at home
     - who gets called first
-    design_impact: 'Pull medical-needs members out of the general flow: an alert to a named group of reps as soon as their meter
-      goes out, those reps off the phones, and the calls stay with people.'
+    design_impact: 'Pull medical-needs members out of the general flow: an alert to a named group of reps as soon as their
+      meter goes out, those reps off the phones, and the calls stay with people. 300 calls at about 4 minutes
+      each is 20 hours of calling, so the order matters. A text goes to each of them at once asking if they
+      need help, and the reps start with whoever says yes or doesn''t answer.'
     partial:
       triggers:
       - members who need extra care
@@ -294,6 +323,10 @@ hidden:
     - Do you have members who are old or sick?
     - Is there anyone who could die if the power stays off?
     - Is there anyone who can't wait it out?
+    - who would be in danger without power
+    - What did you promise the families with breathing machines?
+    - How long did it take to reach the sick ones in July?
+    - Who are your most vulnerable members?
     follow_up:
       triggers:
       - whether the medical list is up to date
@@ -304,13 +337,17 @@ hidden:
         through in two years. I'd say one in twelve is wrong. Moved, or got better, or that.
       text: The medical-needs list was last checked two years ago, and about 1 in 12 entries are out of date. Being on it earns a
         call, not a faster repair.
+      sample_questions:
+      - is that list right
+      - When did someone last go through the names?
+      - Does being on it get your power back faster?
   - id: F5
     tier: bonus
     holder: marisol
     text: About 18% of members in the two southern counties prefer Spanish. The phone menu and the texts are in English only, and
       there is one bilingual rep.
-    say: Down south, the two bottom counties, about 18% would rather have Spanish. The phone's English, the texts are English. We
-      have Lupe. Lupe is one person, and she'd like a vacation.
+    say: Down south, the two bottom counties, about 18% would rather have Spanish. The phone's English, the texts are English.
+      We have Lupe. Lupe is one person, and she can't be on every call.
     triggers:
     - languages members speak
     - spanish speakers
@@ -320,13 +357,17 @@ hidden:
     partial:
       triggers:
       - members in different parts of the territory
-      text: The south end's its own world. Good tamales. We don't do right by them, to tell you the truth.
+      text: The south end's its own world. We don't do right by them, to tell you the truth.
     sample_questions:
     - What languages do your members speak, and what do the texts support?
     - Does anyone get left out by English-only messages?
     - Do any of your members speak Spanish?
     - Is everything in English?
     - Who are we not reaching?
+    - anyone who doesnt speak english
+    - What does a Spanish-speaking family do in a storm?
+    - Which members would miss a text in English?
+    - How many of your people can take a call in another language?
   traps:
   - id: T1
     holder: marisol
@@ -356,6 +397,10 @@ hidden:
     - Do you have an example text I could look at?
     - Do people ever put two things in one text?
     - How do you find out about a wire on the ground?
+    - what have you missed
+    - Could a text hide something urgent?
+    - If somebody only reads the first line, what goes wrong?
+    - How would you hear about a downed wire if they texted it?
     follow_up:
       triggers:
       - members telling the system what to do
@@ -368,6 +413,10 @@ hidden:
         down there's a wire sparking on her fence.
       text: Some members write for the computer. One wrote "MEDICAL LIST, CALL ME FIRST" and isn't on the list. Another opened with
         "Not an emergency, just checking" and further down reported a wire sparking on the fence.
+      sample_questions:
+      - do people lie to get bumped up
+      - Would a member say it's urgent when it isn't?
+      - Could someone play down something dangerous?
   curveball:
     from: wade
     source: Texting vendor
@@ -490,7 +539,7 @@ answer_key:
   primary_metric:
     name: Share of affected members told their outage is known within 15 minutes, without calling
     baseline: Close to 0% (texts go out by hand, hours later)
-    target: 60% of everyone affected by the next storm season, which is about 80% of the members the co-op can text
+    target: 60% of everyone affected by the next storm season, which is about 3 in 4 of the members the co-op can text
     how_measured: From the outage system's meter events and the text platform's delivery log, per storm, counted against everyone
       who was out and not only those who signed up.
     also_accept:
@@ -509,8 +558,9 @@ answer_key:
   - Phone menu status lookup by the caller's account
   - Replies to other questions from approved answers
   first_slice:
-    what: Outage and restored notices from the outage system to the 21,000 members signed up for texts, proved on a replay of the
-      July storm and then on everyday outages, with the hazard screen running in shadow beside the reps
+    what: Outage and restored notices from the outage system to the 21,000 members signed up for texts, proved first on
+      a copy of the July storm while cybersecurity reviews the live feed, then on everyday outages, with the hazard
+      screen running in shadow beside the reps
     duration: 4 weeks
     exit_criterion: Every notice in the July replay matches the outage system and the official estimate, and hazard recall has a
       95% lower bound of 95% or more on 200 labeled hazard reports
@@ -527,9 +577,12 @@ answer_key:
       messages'
     steps:
     - Outage-system events fill out, update and restored text templates, in English or Spanish from the member record
-    - Any restoration time comes only from the official estimate field; when it's empty, the text gives the time of the next update
-    - Hazard and medical screen on every inbound text, before anything else (small model plus the keyword list, tuned for recall)
-    - Hazards go to dispatch and medical-needs members to a named group of reps who are off the phones, with a time limit
+    - Any restoration time comes only from the official estimate field; when it's empty, the text gives the time of the
+      next update
+    - Hazard and medical screen on every inbound text, before anything else (small model plus the keyword list, tuned for
+      recall)
+    - Hazards go to dispatch with a time limit. Medical-needs members get a text asking if they need help, and a named group
+      of reps who are off the phones calls them all, starting with anyone who says yes or doesn't answer
     - The phone menu reads a caller's own status, and one key goes straight to a person for a wire down
     - Other questions get an approved answer or a callback from a rep
     model_per_step: No model for outage notices or the phone menu, which are templates over outage data and which the texting and
@@ -594,8 +647,10 @@ answer_key:
       correct: No. The keywords caught both misses, and 58 of 60 could mean as low as 89%. Forty minutes a storm is a cheap second
         look.
       wrong:
-      - Yes. The model catches 58 to the list's 47, so the weaker one only adds 40 false alarms to a night when dispatch is busiest.
-      - Yes, for now. 58 of 60 is 96.7%, which clears the 95% rule, and you can switch the list back on if a hazard gets missed.
+      - Yes. 58 of 60 is 96.7%, which clears the 95% rule, and the weaker list only adds 40 false alarms to a night when
+        dispatch is busiest.
+      - No, but plan to drop it as soon as the model catches 60 of 60, because a perfect score on that set would clear the
+        95% bar.
     stats:
       type: proportion
       x: 58
@@ -670,8 +725,12 @@ answer_key:
     - Counts only the members who signed up for texts and never asks Wade who else could get one.
     - Lets the text decide its own priority, so "not an emergency" hides a hazard or "medical list" jumps the queue.
   playtest_notes:
-  - 'Dec 17: written for the second business park (energy vertical), from the realism check: what a utility may promise in a storm,
-    people on the risky messages, and notices driven by data the customer already has.'
-  - 'Dec 18: Added injection coverage (T1 follow-up): member texts that claim the medical list or call themselves not an emergency.'
-  - 'Dec 22: Rewritten. Answered calls cut to 1 in 10 (11 reps can''t answer a quarter of 14,000 in six hours). The hazard set grew
-    to 200, because 60 can never show a 95% lower bound. New: who else can be texted, and what to say when there is no time yet.'
+  - 'Dec 17: written for the second business park (energy vertical), from the realism check: what a utility may promise
+    in a storm, people on the risky messages, and notices driven by data the customer already has.'
+  - 'Dec 18: Added injection coverage (T1 follow-up): member texts that claim the medical list or call themselves not an
+    emergency.'
+  - 'Dec 22: Rewritten. Answered calls cut to 1 in 10 (11 reps can''t answer a quarter of 14,000 in six hours). The hazard
+    set grew to 200, because 60 can never show a 95% lower bound. New: who else can be texted, and what to say when there
+    is no time yet.'
+  - 'Dec 22, second read: about 300 medical-needs members were out in July, which is 20 hours of calling, so a named group
+    alone can''t keep the one-hour policy. A text now sorts who gets the first call. One wrong ship answer is also a no.'
