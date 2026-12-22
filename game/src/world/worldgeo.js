@@ -41,7 +41,7 @@ export const REGIONS = [
 // the Harbour Master's office, the ship and the crane, the Switch House and its wagons, the Drafting Hall and the
 // Test Rig (positions from scenes/zone-*.js).
 export const LANDMARKS = {
-  spire: [[17.5, 5, 6, 7, '#5d5478', '#f2c14e']],
+  spire: [[17.3, 9, 6.4, 2.2, '#b7b1c8', '#5f5a78'], [18.3, 3.2, 4.4, 6.4, '#8e88a4', '#f2c14e'], [32.6, 8, 3.8, 2.6, '#e8dfc8', '#3fae9c'], [18, 24.2, 1, 0.8, '#b7b1c8', null], [22, 24.2, 1, 0.8, '#b7b1c8', null]],
   docks: [[5.5, 10.3, 6, 3.7, '#efe6cf', '#2f6f5a'], [22.4, 20.5, 13, 4, '#7a4a3a', '#efe6cf'], [30, 14.5, 2.5, 2, '#e0a33a', '#3b3d4c']],
   yard: [[21.5, 12.8, 7, 4.2, '#a0503c', '#3b3d4c'],
     ...[10, 15, 20, 25, 30].map((x, i) => [x, 5.5, 3.5, 1.4, ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a'][i], null]),

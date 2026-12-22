@@ -73,7 +73,7 @@ function buildFalls(z) {
   draw();
   const mist = world.reducedMotion ? [] : M.FALLS.map((f, i) => { const m = z.add.image(x0 + w / 2, (f.y + f.rows) * T + 2, 'fx_glow_cool').setDepth(-9.2).setScale(0.5 + f.rows * 0.12, 0.22).setAlpha(0.35).setTint(0xeaf6ff); z.tweens.add({ targets: m, alpha: 0.6, scaleX: 0.75, duration: 1500 + i * 300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return m; });
   let acc = 0;
-  return { mist, update(dt) { if (world.reducedMotion) return; const v = z.cameras.main.worldView; if (v.x > x0 + w + 20) return; clock += dt; acc += dt; if (acc < 0.045) return; acc = 0; draw(); } };
+  return { mist, update(dt) { if (world.reducedMotion) return; const v = z.cameras.main.worldView; const off = v.x > x0 + w + 20; if (g.visible === off) g.setVisible(!off); if (off) return; clock += dt; acc += dt; if (acc < 0.045) return; acc = 0; draw(); } };
 }
 
 // ------------------------------------------------------------------ the tower
@@ -271,7 +271,7 @@ export const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
   update(z, dt) {
-    terrainWalk(z); z.waterfx?.update(dt); z.falls?.update(dt); z.life?.update(dt);
+    terrainWalk(z); if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
     const lit = litNow(); if (lit !== z.litWas) { z.litWas = lit; for (const [o, a] of z.nightLit) o.setAlpha(lit * a); }
     if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); } }
   },

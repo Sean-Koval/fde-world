@@ -21,6 +21,7 @@ import { buildPark, gateToDocksY } from '../../game/src/world/parkmap.js';
 import { WALKS, RAILS, railEnds, cityWalk } from '../../game/src/world/edges.js';
 import { docksRails, docksCut } from '../../game/src/world/docksline.js';
 import { PATH as YARD_PATH } from '../../game/src/world/yardmap.js';
+import { PATH as SPIRE_PATH } from '../../game/src/world/spiremap.js';
 import { PATH as WORKS_PATH } from '../../game/src/world/worksmap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,14 +37,14 @@ const size = { city: [CW, CH], park: [park.W, park.H], docks: [ZW, ZH], spire: [
 const num = (re, f) => { const m = src(f).match(re); return m ? m.slice(1).map(Number) : null; };
 // each side area's path where it meets its edge, from its layout
 const zonePath = {
-  spire: num(/PATH_X0 = (\d+), PATH_X1 = (\d+)/, 'Zone.js'),
   docks: num(/PATH = \{ x0: (\d+), x1: (\d+),/, 'zone-docks.js'),
-  // the Yard and the Works keep their layouts in world/yardmap.js and world/worksmap.js
+  // the Yard, the Works and the Spire keep their layouts in world/*map.js
+  spire: [SPIRE_PATH.x0, SPIRE_PATH.x1],
   yard: [YARD_PATH.y0, YARD_PATH.y1],
   works: [WORKS_PATH.y0, WORKS_PATH.y1],
   docksEast: num(/HARBOR_PARK = \{ x0: \d+, y0: (\d+), y1: (\d+) \}/, 'zone-docks.js'),
 };
-const exitSide = { spire: /exit: 'south'|SPIRE_LAYOUT/, docks: /exit: 'north'/, yard: /exit: 'west'/, works: /exit: 'east'/ };
+const exitSide = { spire: /exit: 'south'/, docks: /exit: 'north'/, yard: /exit: 'west'/, works: /exit: 'east'/ };
 
 // 1. pairs
 const ends = WALKS.flatMap(w => [w.a, w.b].map(e => ({ ...e, w: w.id, other: e === w.a ? w.b.map : w.a.map })));
@@ -72,7 +73,7 @@ check(shutPaved === 0, `city: no paving runs out through the border except the o
 for (const w of WALKS.filter(w => w.a.map === 'city')) {
   const p = zonePath[w.b.map];
   check(!!p && p[0] === w.b.span[0] && p[1] === w.b.span[1], `${w.b.map}: its path meets its ${w.b.side} edge on ${w.b.span.join('-')} (${p})`);
-  check(exitSide[w.b.map].test(src(w.b.map === 'spire' ? 'Zone.js' : `zone-${w.b.map}.js`)), `${w.b.map}: its way out is its ${w.b.side} edge`);
+  check(exitSide[w.b.map].test(src(w.b.map === 'spire' ? 'zone-spire-out.js' : `zone-${w.b.map}.js`)), `${w.b.map}: its way out is its ${w.b.side} edge`);
 }
 const dp = WALKS.find(w => w.id === 'docks-park');
 check(zonePath.docksEast?.[0] === dp.a.span[0] && zonePath.docksEast?.[1] === dp.a.span[1], `docks: the path to Harbor Park meets the east edge on ${dp.a.span.join('-')} (${zonePath.docksEast})`);

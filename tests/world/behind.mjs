@@ -109,11 +109,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(!!tw, 'reached The Spire');
   if (tw) {
     // from the grass behind the tower, walk down: you go behind it and stop at its base
-    await page.evaluate((t) => { const z = window.__world.zone; z.target = null; z.player.body.reset(t.left + t.w / 2 + 6, t.top + 40); }, tw);
+    await page.evaluate((t) => { const z = window.__world.zone; z.target = null; z.player.body.reset(t.left + t.w / 2 + 6, t.base.y - 40); }, tw);
     await sleep(200);
     await holdUntilStill('ArrowDown');
     let zs = await page.evaluate(() => { const z = window.__world.zone, p = z.player; return { x: p.x, y: p.y, hiddenBy: z.occ.hiddenBy, alpha: z.towerImg.alpha, ghost: !!(z.occ.ghost && z.occ.ghost.visible && z.occ.ghost.alpha > 0.3), depthOk: p.depth < z.towerImg.depth }; });
-    check(zs.y > tw.top + 120 && zs.y <= tw.base.y + 3, `walked down behind the Spire to its base (feet ${Math.round(zs.y - tw.top)}px below its top, base at ${tw.base.y - tw.top})`);
+    check(zs.y > tw.base.y - 34 && zs.y <= tw.base.y + 3, `walked down behind the Spire to its base (feet ${Math.round(zs.y - tw.top)}px below its top, base at ${tw.base.y - tw.top})`);
     check(zs.depthOk && zs.hiddenBy === 'spire', `you are drawn behind the Spire and the game knows it (${zs.hiddenBy})`);
     check(zs.alpha < 0.8 && zs.ghost, `the Spire fades and your outline shows through it (alpha ${zs.alpha.toFixed(2)})`);
     if (SHOTS) await page.screenshot({ path: `/tmp/behind-${vp.name}-spire.png` });

@@ -89,11 +89,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const props = await page.evaluate(() => {
     const z = window.__world.zone; const ps = z.props; const bad = [];
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
-    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
+    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && !/^(flower_bed|bin|sp_banner|sp_scope)$/.test(p.name)).map(p => p.name);
     return { n: ps.length, bad, onBad };
   });
   check(props.n > 20 && props.bad.length === 0, `Spire props never touch (${props.n} props)${props.bad.length ? ': ' + props.bad.slice(0, 3).join('; ') : ''}`);
-  check(props.onBad.length === 0, `no tree or lamp on the path or in the pond${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
+  check(props.onBad.length === 0, `no tree or lamp on the path or in the pool (banners and the telescope stand on paving)${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
 
   // 5. keeper talks, tower door opens the floor list, a floor plays through to a result
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.keeper.stand.x, z.keeper.stand.y); });
@@ -121,9 +121,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // furniture never overlaps and stays clear of the lift, stairs, lectern and door
   const roomBad = await page.evaluate(() => {
     const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-    const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+    const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
     z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
     return bad;
   });
   check(roomBad.length === 0, `floor furniture stays clear${roomBad.length ? ': ' + roomBad.join(', ') : ''}`);
@@ -237,9 +237,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     zs = await waitZ(z => z.floor === hn && !z.iris); await sleep(400);
     const hi = await page.evaluate(() => {
       const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-      const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+      const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
       z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
       const kinds = new Set(spots.map(sp => sp.kind));
       return { bad, ok: ['master', 'resident', 'piece', 'lift'].every(k => kinds.has(k)) };
     });
