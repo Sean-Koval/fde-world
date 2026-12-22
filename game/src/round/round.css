@@ -38,8 +38,8 @@
   box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc); }
 .rd .btn.ghost:hover:not(:disabled) { background: var(--ui-3); }
 .rd .btn.ghost:focus-visible { outline-color: var(--gold); }
-.rd .frame .btn.ghost, .rd .card .btn.ghost { --lc: var(--doc-line-2); background: transparent; color: var(--doc-ink); }
-.rd .frame .btn.ghost:hover:not(:disabled), .rd .card .btn.ghost:hover:not(:disabled) { background: var(--doc-2); --lc: var(--doc-ink); }
+.rd .frame .btn.ghost, .rd .card .btn.ghost, .rd .ui-doc .btn.ghost { --lc: var(--doc-line-2); background: transparent; color: var(--doc-ink); }
+.rd .frame .btn.ghost:hover:not(:disabled), .rd .card .btn.ghost:hover:not(:disabled), .rd .ui-doc .btn.ghost:hover:not(:disabled) { background: var(--doc-2); --lc: var(--doc-ink); }
 .rd .frame .btn:focus-visible, .rd .card .btn:focus-visible { outline-color: var(--info-d); }
 .rd .btn.sm { min-height: 36px; font-size: var(--t-sm); padding: 5px 12px 8px; }
 .rd .btn.ghost.sm { padding-block: 6px; }
@@ -527,7 +527,8 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(90vh, 940px); animation: ui-in .2s ease-out both;
     box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 13px 0 #0006; }
   .rd-sheet[data-name="worldmap"] .pane { width: min(980px, 100%); }
-  .rd-sheet[data-name="career"] .pane, .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
+  .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
+  .rd-sheet[data-name="career"] .pane { width: min(1000px, 100%); height: min(90vh, 860px); }
 }
 /* Phones and small windows: menus and maps open full screen and rise from the bottom; the notebook slides in from the side. */
 @media not ((min-width: 640px) and (min-height: 520px)) {

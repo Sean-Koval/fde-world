@@ -20,14 +20,18 @@ const VIEWS = [
   ['map', () => window.__world.hud.gameMenu.openMap(true)],
   ['settings', () => window.__bus.emit('hud:menu', { back: true })],
   ['settings-end', () => { const p = document.querySelector('#round .pane'); p.scrollTop = p.scrollHeight; }],
-  ...['overview', 'profile', 'wardrobe', 'team', 'skills', 'drills', 'badges', 'ladder', 'save'].map(t => [`career-${t}`, t => window.__bus.emit('hud:career', { tab: t, back: true }), t]),
+  ...['overview', 'profile', 'wardrobe', 'team', 'skills', 'systems', 'history', 'drills', 'save'].map(t => [`career-${t}`, t => window.__bus.emit('hud:career', { tab: t, back: true }), t]),
+  ['career-debrief', () => { window.__bus.emit('hud:career', { tab: 'history', back: true }); document.querySelector('[data-h="2"]').click(); }],
+  ['career-question', () => { window.__bus.emit('hud:career', { tab: 'drills', back: true }); document.querySelector('[data-drill="judge"]').click(); }],
+  ['career-companies', () => { window.__round.drill = null; window.__bus.emit('hud:career', { tab: 'overview', back: true }); document.querySelector('.cr-lot:not(.locked)').click(); setTimeout(() => document.querySelector('.cr-map').scrollIntoView(), 60); }],
+  ['career-badges', () => { window.__bus.emit('hud:career', { tab: 'overview', back: true }); const p = document.querySelector('#round .pane'); p.scrollTop = p.scrollHeight; }],
   ['learn', () => window.__bus.emit('hud:learn', { back: true })],
   ['world', () => window.__bus.emit('hud:worldmap', { back: true })],
   ['notes', () => window.__bus.emit('hud:notes', {})],
 ];
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 await Promise.all(arg('sizes', 'desk,phone').split(',').map(async size => {
-  const page = await browser.newPage(); await page.setViewport(SIZES[size]);
+  const page = await (await browser.createBrowserContext()).newPage(); await page.setViewport(SIZES[size]);
   page.on('pageerror', e => errors.push(`[${size}] ${e.message}`));
   await page.evaluateOnNewDocument(h => {
     if (sessionStorage.getItem('__init')) return; sessionStorage.setItem('__init', '1'); localStorage.clear();
