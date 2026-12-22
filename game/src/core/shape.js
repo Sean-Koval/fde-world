@@ -39,8 +39,10 @@ const FIT_KEY = { [NAMES[0]]: 'fixed', [NAMES[1]]: 'step', [NAMES[2]]: 'single',
 const fitOf = sc => { const d = ((sc || {}).answer_key || {}).design || {}; return d.shape_fit ? { fit: d.shape_fit, note: d.shape_note || '' } : null; };
 export const bestShapes = sc => { const f = fitOf(sc); return f ? NAMES.filter(n => +f.fit[FIT_KEY[n]] >= 4) : [wants(sc) === 'step' ? STEP : NAMES[0]]; };
 
-// 1 to 4. No shape picked counts like a free agent (the card can't lock without one anyway).
-export function shapeScore(sc, shape) {
+// 1 to 4. No shape picked counts like a free agent (the card can't lock without one anyway). A drawing can fairly carry
+// more than one name (R.design.also, from core/steps/board.js alsoShapes): the one that fits this company best counts.
+export function shapeScore(sc, shape, also = []) {
+  if (Array.isArray(also) && also.length) return Math.max(...[shape, ...also.slice(0, 3)].map(s => shapeScore(sc, s)));
   const f = fitOf(sc); if (f) return shape ? +f.fit[FIT_KEY[shapeOf(shape)]] : 1.5;
   const k = kind(shape), w = wants(sc);
   if (w === 'step') return { step: 4, fixed: 3, single: 2.5, agent: 2, none: 1.5 }[k];
@@ -48,7 +50,8 @@ export function shapeScore(sc, shape) {
 }
 
 // One debrief line when the shape costs points, or ''. Plain words, no answer-key facts.
-export function shapeGap(sc, shape) {
+export function shapeGap(sc, shape, also = []) {
+  if (shapeScore(sc, shape, also) >= 4) return '';
   const f = fitOf(sc); if (f) return shapeScore(sc, shape) >= 4 ? '' : f.note;
   const k = kind(shape), w = wants(sc);
   if (w === 'step' && k === 'fixed') return 'A fixed workflow can\'t gather evidence that differs case to case. One bounded agent step, with read-only tools and a step limit, fits better here.';

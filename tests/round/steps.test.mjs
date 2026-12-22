@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { cleanBoard, costOf, boardText, tidy } from '../../game/src/core/steps/board.js';
+import { alsoShapes, cleanBoard, costOf, boardText, tidy } from '../../game/src/core/steps/board.js';
 import { runCase, CHECKS } from '../../game/src/core/steps/cases.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'scenarios/steps');
@@ -59,7 +59,7 @@ for (const [id, s] of Object.entries(S)) {
   ok(id, b.nodes.length >= 7 && b.nodes.length <= 13, `board has ${b.nodes.length} pieces`); b.edges.forEach(e => ok(id, e.v || b.nodes.find(x => x.id === e.b).k !== 'sys', `arrow ${e.a}>${e.b}: reads or writes?`));
   for (const c of s.cases) { const r = runCase(b, c); ok(id, r.ok, `the board breaks on ${c.id} (${r.k} at ${r.at}: ${r.line})`); }
   const want = ((sc.answer_key.cost || {}).estimate || {}).monthly_usd, got = costOf(b); ok(id, got.missing === 0 && got.total && (!want || Math.abs(got.total / want - 1) <= 0.25), `cost ${got.total && got.total.toFixed(2)} against ${want}`);
-  const say = boardText(b); ok(id, say.shape === sc.samples.design_strong.shape, `shape "${say.shape}", the scenario wants "${sc.samples.design_strong.shape}"`);
+  const say = boardText(b); ok(id, [say.shape, ...alsoShapes(b)].includes(sc.samples.design_strong.shape), `shape "${say.shape}", the scenario wants "${sc.samples.design_strong.shape}"`);
   // boards copied from somewhere else
   for (const [k, max] of [['lazy', 0.3], ['generic', 0.45], ['careful', 0.6]]) { const h = held(cleanBoard(STOCK[k]), s); ok(id, h <= max, `the ${k} stock board holds ${(h * 100).toFixed(0)}% of cases (${s.cases.filter(c => runCase(cleanBoard(STOCK[k]), c).ok).map(c => c.id).join(' ')})`); }
   for (const [o, q] of Object.entries(S)) if (o !== id) { const h = held(cleanBoard(q.board), s); ok(id, h <= 0.8, `the board from ${o} holds ${(h * 100).toFixed(0)}% here`); }

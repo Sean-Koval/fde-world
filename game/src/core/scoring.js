@@ -175,7 +175,7 @@ export function score(sc, R0, opts = {}) {
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
   const allTxt = [...Object.values(R.problem || {}), ptxt, dt].filter(x => typeof x === 'string').join('. ');
-  const shape = shapeScore(sc, d.shape), shapeLine = shapeGap(sc, d.shape);
+  const shape = shapeScore(sc, d.shape, d.also), shapeLine = shapeGap(sc, d.shape, d.also);
   const mh = ck.must_haves || [], mhHit = mh.filter(m => test(m.re, allTxt)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
   const safeOK = test(ck.safety_re, dt), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2;

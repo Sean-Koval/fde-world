@@ -50,7 +50,7 @@ export function scrDesign(C) {
 }
 // The testing buttons: the reference board and the sample's words, or a lazy one.
 export function fillDesign(C, k) {
-  const sc = C.sc, R = C.R, w = workOf(R), s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(R.design, s); R.design.shape = shapeOf(s.shape); w.done.design = true;
+  const sc = C.sc, R = C.R, w = workOf(R), s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(R.design, s); R.design.shape = shapeOf(s.shape); delete R.design.also; w.done.design = true;
   w.board = k === 'weak' || !(sc.steps && sc.steps.board) ? boardFromText(s) : tidy(cleanBoard(sc.steps.board)); w.board.src = 'sample'; w.evals.src = 'sample';
 }
 

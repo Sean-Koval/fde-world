@@ -1888,7 +1888,7 @@
 "id":"queue",
 "at":"queue",
 "kind":"screen",
-"title":"Online applications, live",
+"title":"The queue this morning",
 "source":"Queue screen over the applications team",
 "says":"clue",
 "about":"F1",
@@ -2037,7 +2037,7 @@
 "id":"hours",
 "at":"hours",
 "kind":"chart",
-"title":"When applications come in",
+"title":"Yesterday, hour by hour",
 "source":"Whiteboard in the project room",
 "says":"fact",
 "about":"F5",
@@ -2104,8 +2104,8 @@
 {
 "title":"Margin note",
 "in pencil":null,
-"text":"Six reviewers",
-"six ways of saying yes. Bring this up with Renee.":null
+"text":"Five reviewers",
+"five ways of saying yes. Bring this up with Renee.":null
 },
 {
 "title":"Signature sheet",
@@ -2120,7 +2120,7 @@
 "id":"comments",
 "at":"comments",
 "kind":"board",
-"title":"Why we called members back this week",
+"title":"Tally by the coffee machine",
 "source":"Tally on the team's corkboard",
 "says":"counter",
 "about":"F1",

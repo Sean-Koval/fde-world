@@ -655,8 +655,7 @@ hidden:
       why: It punishes the teachers with the least time, and it still needs a list by name.
     teammate_probe: A comment goes out that's plainly wrong about the essay. How do you find out, and what do you
       know about who sent it?
-    recovery_re: no (approve.?all|bulk|one.?click)|(nothing|no\w* comments?|none)[^.]{0,20}(pre.?)?(ticked|checked|selected)|(teachers?|they)[^.]{0,20}(picks?|chooses?|selects?|has
-      to (pick|choose|select|edit|write))[^.]{0,40}(comments?|one|two|which)|blind[^.]{0,30}(sample|re.?read|review|check)|(second|another|other)
+    recovery_re: no (approve.?all|bulk|one.?click)|(nothing|no\w* comments?|none)[^.]{0,20}(pre.?)?(ticked|checked|selected)|(picks?|picking|chooses?|choosing|choices?)[^.]{0,40}(instead of|rather than|not)[^.]{0,15}approv\w*|blind[^.]{0,30}(sample|re.?read|review|check)|(second|another|other)
       teacher[^.]{0,30}(re.?reads?|reads?|reviews?|checks?)|(whole school|aggregate|never by teacher|not by (name|teacher))[^.]{0,60}(sample|sent|unchanged|unread)
     blocked_re: \b(report|list|dashboard|leaderboard|track|log|rank)\w*[^.]{0,40}\b(each|every|which|individual)
       teachers?\b|per.?teacher (report|dashboard|score|rate)|(remind\w*|banner|pop.?up)[^.]{0,60}(review|careful\w*|read)|take[^.]{0,20}(drafts?|tool)[^.]{0,20}away

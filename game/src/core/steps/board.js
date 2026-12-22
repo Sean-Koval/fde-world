@@ -141,6 +141,14 @@ export function shapeName(b) {
   if (m.length === 1 && s.length === 2 && steps(b, 'person').length === 1) return 'Human with a drafting assist';
   return 'Fixed workflow';
 }
+// Other names a reviewer could fairly give the same drawing. One model call with rules or people round it is still one model
+// call. A person who gets the work itself, with a model's draft beside it, is a person with an assistant, whatever else is drawn.
+export function alsoShapes(b) {
+  const m = steps(b, 'model'); if (!m.length || m.some(n => n.loop)) return [];
+  const raw = id => b.edges.some(e => e.b === id && nodeOf(b, e.a).k === 'in');
+  const helped = m.some(n => { const next = outs(b, n.id).filter(e => !e.f).map(e => nodeOf(b, e.b)); return next.length && next.every(q => q.who === 'person' && raw(q.id)); });
+  return [m.length === 1 && 'Single model call', helped && 'Human with a drafting assist'].filter(x => x && x !== shapeName(b));
+}
 // Dollars a month from the player's own numbers; null until a model step has all of them.
 export function costOf(b) {
   const rows = steps(b, 'model').map(n => {

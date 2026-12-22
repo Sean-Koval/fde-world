@@ -10,7 +10,7 @@ import { nodeOf, outs, touches, reach, routes, pieceText } from './board.js';
 
 const has = (re, t) => { try { return rx(re).test(t || ''); } catch (e) { return false; } };
 const R = (ok, at, why) => ({ ok, at: at || null, why: why || '' });
-const LOG = /\b(audit|log|logs|history|draft|drafts|staging|scratch|queue|notes?|flag|flags|trace)\b/i; // places a model may write without changing anything that counts
+const LOG = /\b(audit|log|logs|history|draft|drafts|staging|scratch|queue|notes?|flag|flags|trace|worklist|tracker|proposed|proposals?|suggested|suggestions?)\b/i; // places a model may write without changing anything that counts
 const last = l => l[l.length - 1];
 // What each kind of check looks at. Returns { ok, at: the piece it broke on, why: plain words when the case has none }.
 export const CHECKS = {
