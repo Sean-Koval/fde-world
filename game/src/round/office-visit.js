@@ -108,7 +108,7 @@ export function toggleVisit(C) {
     <span>Tap the floor or use arrow keys to walk.</span>
     <button id="visitAction" disabled></button>
     <button id="visitLeave">Save &amp; leave</button></div>
-    <div class="visit-targets" aria-label="Walk to">${choices.map(t => `<button data-visit="${esc(t.id)}" aria-label="${esc(t.verb)}" title="${esc(t.verb)}"><b>${t.mark}</b> ${esc(t.label)}</button>`).join('')}</div></div>`;
+    <div class="visit-targets" aria-label="Walk to">${choices.filter(t => t.id !== 'exit').map(t => `<button data-visit="${esc(t.id)}" aria-label="${esc(t.verb)}" title="${esc(t.verb)}"><b>${t.mark}</b> ${esc(t.label)}</button>`).join('')}</div></div>`;
   held.releaseAll('office visit');
   speech().close('round-react', true);
   $('.rd-react', C.shell)?.remove();
@@ -181,6 +181,7 @@ export function toggleVisit(C) {
   };
   const off = bus.on('office:ready', attach);
   attach(world.office);
+  for (const m of markers) m.onclick = () => { focus(); scene?.walkToVisit(m.dataset.marker); };
   action.onclick = () => { if (near) visit.activate(near); };
   $('#visitLeave', room).onclick = () => C.leaveAsk();
   for (const b of $$('[data-visit]', room)) b.onclick = () => { focus(); scene?.walkToVisit(b.dataset.visit); };

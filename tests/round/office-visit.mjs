@@ -1,5 +1,6 @@
 // Built page, real keyboard and taps. Run from the repository root after npm run build.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import puppeteer from 'puppeteer';
 import { serveFile } from '../serve.mjs';
 import { seedFirstLoad } from '../seed.mjs';
@@ -73,7 +74,10 @@ try {
   await page.click('#officeExplore');
   assert.deepEqual(await pos(), savedPos);
   await page.setViewport({ width: 390, height: 844, hasTouch: true });
-  await tap('renee'); await page.tap('#visitNext');
+  await page.waitForFunction(() => window.__world.office.scale.width === innerWidth);
+  await page.tap('[data-marker="renee"]');
+  await page.waitForSelector('#visitNext', { visible:true, timeout:6000 });
+  await page.tap('#visitNext');
   await page.reload(); await ready(); await page.tap('.rd-pill [data-a="go"]'); await waitForRoom();
   assert.equal(await page.$(dialog), null, 'no orphaned dialogue');
   await page.tap('#officeExplore'); await tap('renee');
@@ -81,6 +85,40 @@ try {
   await page.tap('#visitClose'); await page.tap('[data-visit="board"]');
   await page.waitForSelector('#q', {visible:true,timeout:6000});
   assert.deepEqual(await progress(), saved);
+  // All floor plans must have an approach to each workstation without walking
+  // through another person, a wall, or a piece of furniture.
+  if (process.argv.includes('--all')) {
+    const scenarios = JSON.parse(readFileSync('game/src/data/scenarios.json', 'utf8')).scenarios;
+    await page.evaluate(() => window.__round.setSetting('reducedMotion', true));
+    for (const sc of scenarios) {
+      await page.evaluate(id => { window.__round.visit?.stop(); window.__round.startRound(id, true); }, sc.id);
+      await waitForRoom();
+      await page.tap('#officeExplore');
+      await page.waitForFunction(() => window.__world.office.visit?.targets?.length);
+      const distances = await page.evaluate(() => {
+        const scene = window.__world.office, result = {};
+        const { g, tile, targets } = scene.visit;
+        for (const t of targets) {
+          scene.walkToVisit(t.id);
+          const pts = [[scene.player.x, scene.player.y], ...scene.visit.path];
+          if (pts.length < 2) throw Error('No route to ' + t.id);
+          for (let i = 1; i < pts.length; ++i) {
+            const [x,y] = pts[i-1], dx = pts[i][0] - x, dy = pts[i][1] - y;
+            const steps = Math.max(1, Math.ceil(Math.hypot(dx,dy)));
+            for (let j = 0; j <= steps; j++) {
+              if (!g.walkable(...tile(x + dx*j/steps, y + dy*j/steps))) throw Error('Blocked route to ' + t.id);
+            }
+          }
+          result[t.id] = Math.round(Math.hypot(pts.at(-1)[0] - t.x, pts.at(-1)[1] - t.y));
+        }
+        scene.walkToVisit(null, scene.player.x, scene.player.y);
+        return result;
+      });
+      assert.equal(Object.keys(distances).length, sc.cast.length + 3, sc.id);
+      for (const [name, dist] of Object.entries(distances)) assert.ok(dist <= (name === 'board' ? 52 : 36), sc.id + ' ' + name + ' is ' + dist + 'px away');
+      console.log('PASS', sc.id, distances);
+    }
+  }
   assert.deepEqual(errors, []);
   console.log('PASS Larchmont office, free exploration, evidence, questions, exit and resume');
 } catch (e) {

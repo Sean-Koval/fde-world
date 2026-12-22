@@ -239,10 +239,14 @@ export class OfficeScene extends Phaser.Scene {
       { id: 'board', ...this.whiteboardAt, marker: this.whiteboardAt.y - 10 },
       { id: 'exit', x: DX, y: FRONT_Y, marker: FRONT_Y + 9 });
     for (const t of targets) {
-      t.tile = nearest(t.x, t.actor ? t.y + 20 : t.id === 'desk' ? t.y + 9 : t.y);
+      t.tile = nearest(t.x, t.actor ? t.y + 14 : t.id === 'desk' ? t.y + 9 : t.y);
+      // In a tight pod the aisle directly in front may be two desks away.
+      // Prefer the side of the actor over speaking across that whole pod.
+      const [ax, ay] = point(t.tile);
+      if (Math.hypot(ax - t.x, ay - t.y) > 28) t.tile = nearest(t.x, t.y);
       t.stand = point(t.tile);
     }
-    this.visit = { ui, g, tile, point, nearest, targets, path: [] };
+    this.visit = { ui, g, tile, nearest, point, targets, path: [] };
     this.tweens.killTweensOf(this.player);
     const { position } = ui;
     const restore = Number.isFinite(position.x) && Number.isFinite(position.y) && astar(g, ...door, ...tile(position.x, position.y));
@@ -263,7 +267,7 @@ export class OfficeScene extends Phaser.Scene {
     if (!v || v.ui.paused()) return;
     const { x, y } = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     const target = v.targets.find(t => Math.abs(t.x - x) <= (t.actor ? 10 : 15) &&
-      y >= (t.actor ? t.y - 32 : t.marker - 10) && y <= t.y + 12);
+      y >= (t.actor ? t.y - 36 : t.marker - 10) && y <= t.y + 12);
     if (target) this.walkToVisit(target.id);
     else if (x >= RX0 && x < RX1 && y >= WALL_TOP && y < FRONT_Y) this.walkToVisit(null, x, y);
   }
