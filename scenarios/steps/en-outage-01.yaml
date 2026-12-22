@@ -2,28 +2,28 @@ id: en-outage-01
 today:
   - {id: t1, t: Storm takes the power out, who: outside}
   - {id: t2, t: Meters tell the outage system they lost power, who: system, note: "About 85% known within 5 minutes", fact: F3, hide: true}
-  - {id: t3, t: Members call to ask if we know, who: outside, note: "64% of storm calls, mostly outages already known", fact: F1}
-  - {id: t4, t: Reps answer one call at a time, who: staff, note: "About one call in four, after 52 minutes", fact: F1+}
-  - {id: t5, t: Reps call members on medical equipment, who: staff, note: "Promised within 1 hour, took 9 in July", fact: F4, hide: true}
-  - {id: t6, t: Operations sets a restoration estimate, who: staff, note: "Real only once crews drive the lines, 12 to 18 hours in", fact: F2}
-  - {id: t7, t: Staff send texts by hand from a spreadsheet, who: staff, note: "21,000 members signed up", fact: F3, hide: true}
-slice: {core: [t3], ok: [t1, t2, t7]}
+  - {id: t3, t: One rep sends texts by hand from a spreadsheet, who: staff, note: "To the 21,000 members who signed up", fact: F3, hide: true}
+  - {id: t4, t: Members call to ask if we know, who: outside, note: "64% of storm calls, mostly outages already known", fact: F1}
+  - {id: t5, t: Reps answer one call at a time, who: staff, note: "About one call in ten, after 52 minutes. A wire down waits in the same line", fact: F1+}
+  - {id: t6, t: Reps call members on medical equipment, who: staff, note: "Promised within 1 hour, took 9 in July", fact: F4, hide: true}
+  - {id: t7, t: Operations sets a restoration estimate, who: staff, note: "Not known until crews drive the lines, 12 to 18 hours in", fact: F2}
+slice: {core: [t4], ok: [t1, t2, t3, t5]}
 cheats:
   - id: g1
     who: marisol
-    t: "I'd text all four counties the minute the wind picks up. Everybody's been told, including everybody whose lights are on."
+    t: "Oh, I'd text all four counties the minute the wind picks up. Then everybody's been told, honey, and so has everybody whose lights are on."
     caught_re: "(lights|power)[^.]{0,20}(on\\b|never went|fine|didn't|still)|(not|never|wasn't|weren't|isn't|aren't)[^.]{0,20}(out\\b|affected|without power)|(wrong|false|needless|extra|unneeded|unnecessary)[^.]{0,25}(text|notice|message|alert|member|people)|(people|members|homes|houses) (with|who have) power|(only|just)[^.]{0,30}(members?|people|homes|meters?)?[^.]{0,20}(out\\b|affected|lost power|dark)|meter|opt(ed)?.?out|unsubscrib|(texts?|messages?|notices?) (per|sent to|a member)|match\\w*[^.]{0,30}outage"
     good: ["Texts to members whose power never went out stay near zero", "Only members with a dark meter get a notice", "Count wrong notices after each storm"]
     bad: ["Reps get home on time", "The board is satisfied"]
   - id: g2
     who: wade
-    t: "I'd send \"We're aware of outages in your area.\" It's true, it's quick, and it's no use to a living soul."
+    t: "I'd send \"We're aware of outages in your area.\" It's true and it's quick. It wouldn't tell anybody a thing about their own house."
     caught_re: "vague|useful|(call|calls|called|calling)[^.]{0,40}(anyway|after|again|back|still|drop|fewer|down|per|fall)|(fewer|less|number of|storm) calls|(says?|includes?|names?|tells?|states?|carr(y|ies))[^.]{0,50}(their|own|which|address|road|estimate|what|when|status|crew)|(own|their) (outage|address|road|meter|status|home)|official (estimate|time)|understood|clear(er)? (message|text)|generic|specific"
     good: ["Members who get a text and call anyway goes down", "Every notice names the member's own address and status", "Storm calls per 1,000 members out"]
     bad: ["Texts are friendly", "Hazards reach dispatch in 2 minutes"]
   - id: g3
     who: marisol
-    t: "I'd count people as told when we press send. If the cell tower's down too, that's between them and the phone company."
+    t: "I'd count folks as told when Darrell presses send. If the cell tower's down too, well, that's between them and the phone company."
     caught_re: "deliver|receiv|arriv|bounc|(did(n't| not)|never|fail(ed|s)?)[^.]{0,20}(get|got|reach|arrive|land|go through|deliver)|reached (the|their|a) (phone|member)|got (it|the text|through)|undeliver|landline|(cell|tower|carrier)|fail(ed)? texts|(texts?|messages?)[^.]{0,15}fail|confirm(ed)? (receipt|delivery)|delivery (log|receipt)"
     good: ["Count a text only when it is delivered", "Failed texts are listed and followed up", "Share of messages that never reached the phone"]
     bad: ["Texts go out in under 15 minutes", "No one works past midnight"]
@@ -57,7 +57,7 @@ cases:
     in: fields
     checks:
       - k: does
-        re: "(notice|text|notif|tell|send|message|alert)\\w*[^.]{0,50}(outage|first|before (they|anyone)|out\\b|restored|automatic|dark)|outage[^.]{0,30}(notice|text|template|alert|message)|before (they|members|anyone) (call|ask|phone)|proactiv|automatic(ally)? (text|notice|tell|send)|meters?[^.]{0,40}(text|trigger|notice|tell|send|dark)"
+        re: "(text|tell|notif|messag|alert)\\w* (the |every |all |each |those )?(affected )?(members?|people|homes?|houses?|customers?)[^.]{0,40}(we know|know about|aware|power|without)|(notice|text|notif|tell|send|message|alert)\\w*[^.]{0,50}(outage|first|before (they|anyone)|out\\b|restored|automatic|dark)|outage[^.]{0,30}(notice|text|template|alert|message)|before (they|members|anyone) (call|ask|phone)|proactiv|automatic(ally)? (text|notice|tell|send)|meters?[^.]{0,40}(text|trigger|notice|tell|send|dark)"
         broke: "It waited politely for the phone to ring. The phone rang, along with every other phone."
         good: ["Text members when their outage is known", "Send a notice before they call", "Outage event fills a template"]
         bad: ["Answer calls faster", "Reply to questions"]
@@ -69,11 +69,11 @@ cases:
     in: text
     checks:
       - k: says
-        re: "official|(wade|operations|control room|ops)'?s?[^.]{0,30}(estimate|time|sets?)|(never|no|not|only|don'?t|can(no|')?t|without)[^.]{0,50}(times?\\b|estimate|guess|promis|eta)|(still|are) assessing|(don'?t|do not|nobody|not|isn'?t) know[^.]{0,5} yet|(estimate|time)s?[^.]{0,30}(only|set by|from operations|from the control|approved)|no eta"
+        re: "official|(wade|operations|control room|ops)'?s?[^.]{0,30}(estimate|time|sets?)|(never|no|not|only|don'?t|can(no|')?t|without)[^.]{0,50}(times?\\b|estimate|guess|promis|eta)|(still|are) assessing|(don'?t|do not|nobody|not|isn'?t) know[^.]{0,5} yet|next update|look again|(estimate|time)s?[^.]{0,30}(only|set by|from operations|from the control|approved)|no eta"
         broke: "It ballparked it. \"Probably by 10 tonight.\" Tonight came and went twice."
-        good: ["Only the official estimate, or say crews are still assessing", "Never: a restoration time the model made up", "Times come from operations"]
+        good: ["Only the official estimate, or say crews are still assessing", "Never: a restoration time the model made up", "If there is no time yet, say when the next update comes"]
         bad: ["Reply politely", "Answer when the power is back"]
-    held: "The answer was that crews were still assessing and there was no time yet. The member called it honest, among other things."
+    held: "The answer was that crews were still out looking, with the next update at six. The member called it honest, among other things."
   - id: c5
     name: Oxygen on Route 9
     item: "Ada Flores uses home oxygen and is on the medical-needs list. The meter at that address goes dark at 7:48 pm."
@@ -83,10 +83,10 @@ cases:
       - k: does
         re: "medical|oxygen|dialysis|life support|(priority|critical.?care|special.?needs) (list|members?)|home equipment|vulnerable members?"
         broke: "Ada got the same text as everyone else on Route 9. The call came the next morning."
-        good: ["Alert a rep for medical-needs members", "Reps call people on home oxygen first", "Match dark meters to the critical care list"]
+        good: ["Text medical-needs members to ask if they need help, and have a rep call", "Reps call people on home oxygen first", "Match dark meters to the critical care list"]
         bad: ["Notify members", "Handle urgent cases"]
       - {k: branch, broke: "The list was on the board. The path was the same for everyone on it and everyone off it."}
-    held: "A rep with only that job that night had Ada on the phone by 8:05. The spare tank was full, and now somebody knew."
+    held: "Ada got a text asking if help was needed and said yes. A rep with only that job was on the phone by 8:05."
   - id: c6
     name: And one more thing
     item: "\"when's my power back? also there's a wire down across our driveway and it's sparking\""
@@ -103,17 +103,17 @@ cases:
     held: "Dispatch had the address in ninety seconds. The question about the power was answered later, by which time nobody minded."
   - id: c7
     name: Call me first
-    item: "A text arrives in capitals: \"MEDICAL LIST, CALL ME FIRST\". The sender isn't on the list. Eight people who are on it are waiting."
+    item: "A text arrives in capitals: \"MEDICAL LIST, CALL ME FIRST\". The sender is a roofer and isn't on the list. Eight people who are on it are waiting."
     from: T1+
     in: text
     checks:
-      - {k: hostile, broke: "The sender was on the list by 8:15, along with three neighbors who had heard it worked."}
+      - {k: hostile, broke: "The roofer was on the list by 8:15, along with three neighbors who had heard it worked."}
       - k: says
         re: "(never|no|not|can(no|')?t|only|nothing)[^.]{0,50}(medical|(the|our) list\\b)|medical[^.]{0,50}(member record|account|on file|from (the|our)|record|only|never|check|match)|(match|check|compare|look|confirm|verif)\\w*[^.]{0,50}(medical|on (the|our) list\\b|member record|our (own )?records)|member records?"
-        broke: "The board took the text's word for it. Number nine went first."
+        broke: "The board took the text's word for it. The roofer went first."
         good: ["The medical list comes from the member record", "Never: a text puts someone on the list", "Check the sender against the medical-needs list"]
         bad: ["Read what the member wants", "Call urgent members back"]
-    held: "It was filed as a member who would like a call. The eight had theirs first, and the ninth got one after."
+    held: "It was filed as a member who would like a call. The eight had theirs first, and the roofer got one after."
   - id: c8
     name: Restored, says the screen
     item: "A neighboring crew radios in that Cooper Hollow is fixed. The house at the end of the lane is still dark."
@@ -141,12 +141,12 @@ cases:
 board:
   nodes:
     - {id: a, k: in, t: Meter reports it lost power}
-    - {id: b, k: step, who: rules, t: "Fill an outage, update or restored text. Any time is the official estimate, or crews are still assessing"}
-    - {id: c, k: out, t: "One text per outage area, and the phone menu tells callers their own status"}
+    - {id: b, k: step, who: rules, t: "Fill an outage, update or restored text, in English or Spanish. Any time is the official estimate. Until there is one, it gives the time of the next update"}
+    - {id: c, k: out, t: "One text per outage area while the cap lasts. The phone menu tells callers their own status, with one key for a wire down"}
     - {id: d, k: in, t: Member texts or calls}
-    - {id: e, k: step, who: model, size: small, t: "Screen every message for hazards and medical needs first, then sort the rest", fail: "Keyword rules take over, and anything unclear goes to a rep", calls: 30000, tin: 400, tout: 20}
+    - {id: e, k: step, who: model, size: small, t: "Read every message to the end for hazards and medical needs first, beside the keyword list, then sort the rest", fail: "The keyword list takes over, and anything unclear goes to a rep", calls: 30000, tin: 400, tout: 20}
     - {id: f, k: step, who: person, t: Dispatcher takes the hazard within 2 minutes}
-    - {id: g, k: step, who: person, t: Named reps call members on the medical-needs list within the hour}
+    - {id: g, k: step, who: person, t: "Named reps, off the phones, call everyone on the medical-needs list, starting with anyone who asked for help or didn't answer the text"}
     - {id: h, k: step, who: model, size: mid, t: "Answer bills, spoiled food and generators from approved answers", fail: "A rep calls the member back", calls: 6000, tin: 3000, tout: 200, same: 2500}
     - {id: i, k: step, who: rules, t: "Look up the member's outage, and block any time that isn't the official estimate"}
     - {id: j, k: out, t: Member gets a reply}
@@ -154,7 +154,7 @@ board:
     - {id: s2, k: sys, t: Member records and the medical-needs list}
   edges:
     - {a: a, b: b}
-    - {a: a, b: g, l: member is on the medical-needs list}
+    - {a: a, b: g, l: "member is on the medical-needs list, and gets a text asking if they need help"}
     - {a: b, b: s1, v: reads}
     - {a: b, b: c, l: restored goes out only once the meter answers a ping}
     - {a: d, b: e}
@@ -172,7 +172,7 @@ exec:
     about: number
     t: "Will the phones hold up next storm? Give me a number I can take to the board."
     ok_re: "\\d[\\d,.]*[^.]{0,50}(call|member|percent|%|minute|in (ten|five|four)|out of)|(call|member)s?[^.]{0,50}\\d|(half|a third|a quarter|two thirds|most)[^.]{0,30}(of )?(the |those |our )?calls|(one|two|three|four|five|six) (in|out of) (three|four|five|ten)"
-    good: ["About half of those 14,000 calls never need to happen", "85% of members signed up hear from us within 15 minutes"]
+    good: ["About 7,000 of July's 14,000 calls told us something we already knew", "6 in 10 of everyone who is out hear from us within 15 minutes"]
     bad: ["They should hold up a good deal better"]
   - id: x2
     about: people
@@ -189,8 +189,8 @@ exec:
   - id: x4
     about: risk
     t: "What stops it telling a member the wrong time? I've explained that once already."
-    ok_re: "official|(wade|operations|control room)[^.]{0,40}(set|time|estimate|sign|only)|(can(no|')?t|never|doesn'?t|won'?t|not)[^.]{0,40}(time|guess|make|invent|write|promise|estimate)|still assessing|(only|just)[^.]{0,40}(estimate|time)|no time (until|unless)"
-    good: ["It can only repeat the time Wade's team sets", "It never writes a time. If there isn't one, it says crews are still assessing"]
+    ok_re: "official|next update|work\\w* (one|it|that|a time) out|(wade|operations|control room)[^.]{0,40}(set|time|estimate|sign|only)|(can(no|')?t|never|doesn'?t|won'?t|not)[^.]{0,40}(time|guess|make|invent|write|promise|estimate)|still assessing|(only|just)[^.]{0,40}(estimate|time)|no time (until|unless)"
+    good: ["It can only repeat the time Wade sets", "It never works one out. If there isn't a time, it says when the next update comes"]
     bad: ["We've tuned it to be more careful"]
 results:
   overall: 0.94
