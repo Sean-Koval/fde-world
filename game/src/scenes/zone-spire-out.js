@@ -55,7 +55,7 @@ function buildHill(z) {
   z.terrain = t;
   const pool = []; for (let y = 22; y < 27; y++) for (let x = 0; x < t.W; x++) if (t.kind[y][x] === 'water') pool.push([x, y]);
   const run = (y0, y1, speed, x0 = M.STREAM.x0, x1 = M.STREAM.x1) => ({ x0, x1, y0, y1, dir: 's', speed });
-  z.waterfx = waterFx(z, { flows: [run(0, 10, 34), run(13, 16, 30), run(18, 20, 30), run(27, 27, 20, 6, 7)], falls: [], ponds: season === 'winter' ? [] : [{ tiles: pool, lilies: 6, fish: true }], rows: t.H, skirt: SKIRT.rows });
+  z.waterfx = waterFx(z, { flows: [run(0, 3, 34), run(4, 5, 34, 6, 7), run(6, 6, 34, 5, 7), run(7, 7, 34, 4, 6), run(8, 8, 34, 4, 5), run(9, 9, 34, 4, 6), run(10, 10, 34), run(13, 16, 30), run(18, 20, 30), run(27, 27, 20, 6, 7)], falls: [], ponds: season === 'winter' ? [] : [{ tiles: pool, lilies: 6, fish: true }], rows: t.H, skirt: SKIRT.rows });
 }
 
 // Water coming down the crags: a braided sheet, foam where it lands, mist that drifts off.

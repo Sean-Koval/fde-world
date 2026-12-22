@@ -255,7 +255,8 @@ export function paintHill(t, season, m) {
   // stones in the stream and along it
   for (let y = 20; y < 21 * S; y += 34) for (const sd of [-1, 1]) {
     const h = hash2(y, sd + 5); if (h % 5 > 2 || Math.abs(y - 19.5 * S) < 40 || m.FALLS.some(f => y > f.y * S - 14 && y < (f.y + f.rows) * S + 12)) continue;
-    const x = (m.STREAM.x0 + 1) * S + sd * (24 + h % 8), rx = 6 + (h >> 4) % 5, ry = 5 + (h >> 7) % 3;
+    const wet = t.kind[Math.floor(y / S)].map((k, c) => (k === 'water' && c < 10 ? c : -1)).filter(c => c >= 0); if (!wet.length) continue;   // the stream bends
+    const x = (wet[0] + wet[wet.length - 1] + 1) / 2 * S + sd * ((wet[wet.length - 1] - wet[0] + 1) / 2 * S - 8 + h % 8), rx = 6 + (h >> 4) % 5, ry = 5 + (h >> 7) % 3;
     boulder(b, x, y, rx, ry, season, h);
     for (let yy = -ry - 1; yy <= ry + 1; yy++) for (let xx = -rx - 1; xx <= rx + 1; xx++) if ((xx / (rx + 1)) ** 2 + (yy / (ry + 1)) ** 2 <= 1) waterMask[(y + yy) * W + Math.round(x) + xx] = 0;
   }
