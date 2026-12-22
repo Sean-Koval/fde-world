@@ -56,8 +56,9 @@ const JOBS = [
 const PLAIN = ['o=sweater.mustard', 'o=cardigan.sage.cream', 'o=buttondown.sky', 'o=blazer.camel.white', 'o=dress.teal.white.cream', 'o=hoodie.plum', 'o=tee.red', 'o=polo.forest', 'o=parka.mustard', 'o=bomber.olive.white', 'o=blouse.coral.white.cream skirt', 'o=turtleneck.burgundy', 'o=overshirt.rust.cream', 'o=trench.camel.navy', 'o=sweater.navy pat=stripe', 'o=sweater.cream pat=band', 'o=varsity.royal.cream.mustard', 'o=buttondown.pink', 'o=dress.plum.white.mustard pat=dots', 'o=hoodie.grey', 'o=cardigan.coral.white', 'o=tee.white p=denim.white'];
 const MAN = [['crop', 3], ['sidepart', 3], ['buzz', 2], ['slick', 1.5], ['quiff', 1.5], ['curly', 1.4], ['afro', 0.8], ['twists', 1], ['locs', 0.7], ['spiky', 0.7], ['bald', 0.8], ['shag', 0.6]];
 const WOM = [['bob', 2.4], ['long', 2], ['wavy', 2], ['ponytail', 1.8], ['bun', 1.6], ['lowbun', 1.4], ['pixie', 1.4], ['curlylong', 1.4], ['braids', 1], ['highpony', 0.8], ['halfup', 1], ['afropuff', 0.9], ['braidbun', 0.9], ['shag', 0.7], ['afro', 0.6]];
+const SALT = 's24';   // chosen so the regulars of each map are a good mix of ages, builds, hair and clothes
 export function seeded(id, role = '', opts = {}) {
-  const r = rng(hashStr(id + '|' + (opts.company || '') + '|' + (opts.seed || ''))), pick = a => a[Math.floor(r() * a.length) % a.length];
+  const r = rng(hashStr(id + '|' + (opts.company || '') + '|' + (opts.seed || '') + (role ? '' : SALT))), pick = a => a[Math.floor(r() * a.length) % a.length];
   const w = l => { let t = 0; for (const [, k] of l) t += k; let x = r() * t; for (const [v, k] of l) { x -= k; if (x <= 0) return v; } return l[0][0]; };
   const job = opts.exec ? JOBS[0] : JOBS.find(([re]) => re.test(role)), note = pick(job ? job[1] : PLAIN);
   const s = lookFrom(note, id, role), fem = r() < 0.5, old = r() < (opts.exec ? 0.4 : 0.14), midA = !old && r() < 0.35;

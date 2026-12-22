@@ -52,11 +52,15 @@ the first time it is needed (about 1 ms a frame) and walking and standing are wa
 | `worry` `tired` `cross` | how someone waits when it isn't going well | yes |
 | `phone` `read` `write` | busy with a phone, a page, a clipboard | yes |
 | `sit` `sittalk` `type` `eat` | on a chair or bench. The seat is 5 units up, so put them on the seat's front edge and give the chair the lower depth (the higher one when they face up) | yes |
-| `fish` | on a pier. The rod's tip is 9 units out and 12 up from the feet, sideways | yes |
+| `fish` | on a pier. The rod's tip is 12 units out and 18.5 up from the feet, sideways (3 higher on frame 3, the tug) | yes |
 | `ride` `rideidle` | chosen by themselves when a ride is worn | yes |
 
 **Expressions:** `neutral content happy delight think worried skeptical annoyed surprised confused proud tired impressed
 relieved`. The old moods (`talk think happy worried neutral`) still work.
+
+**On the street** (`world/activity-art.js`): benches use `sit`, cafe tables `eat`, the pier `fish`, and two people who
+meet take turns with `talk` and `listen`. The file only seats them and draws the plate, the line and the bubble. A new
+activity is a spot in `routines.js` plus one `act('...')` line there.
 
 ## Portraits
 
