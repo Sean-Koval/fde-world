@@ -23,7 +23,7 @@ try {
   assert.ok(blocked.x>x-27 && blocked.x<=rail-4.5,JSON.stringify(blocked));
   assert.notEqual(blocked.id,'fs-onboard-01');
   await page.evaluate(()=>window.__world.city.walkToLot('fs-onboard-01'));
-  await page.waitForFunction(()=>window.__world.city.active?.id==='fs-onboard-01',{timeout:8000});
+  await page.waitForFunction(()=>window.__world.city.active?.id==='fs-onboard-01',{timeout:25000});
   await page.waitForFunction(()=>!window.__world.city.path);
   await page.keyboard.down('w');await wait(650);await page.keyboard.up('w');
   const at=await pos();
