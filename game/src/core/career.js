@@ -143,11 +143,11 @@ export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 
 /* ---------- save file ---------- */
 export const SAVE_APP = 'fde-world';
-export function exportSave() {
+export function exportSave(round = store.get('round', null)) {
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
+    settings: Object.assign({}, SET), round, profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
 }
-export const exportText = () => JSON.stringify(exportSave(), null, 1);
+export const exportText = round => JSON.stringify(exportSave(round), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -160,6 +160,7 @@ function cleanHist(h) {
   if (h.self && typeof h.self === 'object') e.self = cleanScores(h.self, DIMK);
   if (Number.isFinite(+h.at)) e.at = +h.at;
   if (h.rep) e.rep = true;
+  if (typeof h.awardId === 'string') e.awardId = str(h.awardId, 128);
   e.imp = true; // loaded from a save file: kept for your history, but it doesn't score on the team board
   if (h.dbf && typeof h.dbf === 'object') {
     const g = {}; if (h.dbf.gap && typeof h.dbf.gap === 'object') DIMK.forEach(k => { if (typeof h.dbf.gap[k] === 'string') g[k] = str(h.dbf.gap[k], 400); });

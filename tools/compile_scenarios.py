@@ -488,6 +488,68 @@ def build_news(hid, cast, ex):
         raise SystemExit('a scenario has bad_news or access_block, not both')
     return build_bad_news(hid.get('bad_news'), cast, ex) or build_access_block(hid.get('access_block'), cast, ex)
 
+# Go-live: the player's design runs for eight weeks after the executive says yes. Played by game/src/core/golive.js.
+def build_go_live(gl, sc):
+    """Checks every reference, so a typo in a lever or a check name stops the build instead of quietly never firing."""
+    if not gl:
+        return None
+    def bad(msg):
+        raise SystemExit(f"{sc['id']} go_live: {msg}")
+    for k in ('signoff', 'nothing', 'measure', 'levers', 'weeks', 'endings'):
+        if not gl.get(k):
+            bad(f'needs {k}')
+    ck, levers, folk = sc['checks'], [l['id'] for l in gl['levers']], [c['id'] for c in sc['cast']] + ['exec']
+    facts = [f['id'] for f in sc['facts']] + [f['id'] + '+' for f in sc['facts'] if f.get('follow_up')]
+    flags = [x['label'] for x in ck['red_flags']]
+    names = {'flag': flags, 'worse': flags, 'must': [x['label'] for x in ck['must_haves']],
+             'shift': [x['id'] for x in sc['shifts']], 'fact': facts}
+    if len(set(levers)) != len(levers):
+        bad('two levers share an id')
+    for l in gl['levers']:
+        how = [k for k in ('curve_blocked', 'flag', 'evals', 'check', 'good_re', 'must', 'shift', 'metric', 'start') if l.get(k)]
+        if len(how) != 1:
+            bad(f"lever {l['id']} needs exactly one way to read it, has {how}")
+        if 'missing' not in l or not l.get('label') or not l.get('card'):
+            bad(f"lever {l['id']} needs label, card and missing")
+        if l.get('good_re'):
+            jsre(l['good_re'])
+        for k, known in names.items():
+            if l.get(k) and l[k] not in known:
+                bad(f"lever {l['id']}: no {k} called {l[k]!r}")
+        if l.get('check') and not ck.get(l['check']):
+            bad(f"lever {l['id']}: no check called {l['check']!r}")
+    sets = {'moved'} | {b['set'] for w in gl['weeks'] for beat in w['beats'] for b in [beat] + (beat.get('choices') or []) if b.get('set')}
+    def refs(xs, where, also=()):
+        for x in xs or []:
+            if x.lstrip('!') not in levers and x.lstrip('!') not in also:
+                bad(f'{where}: unknown lever {x!r}')
+    def effect(e, where):
+        refs((e.get('fix') or []) + (e.get('break') or []), where)
+        for who in e.get('mood') or {}:
+            if who not in folk:
+                bad(f'{where}: mood for unknown person {who!r}')
+    for w in gl['weeks']:
+        at = f"week {w['week']}"
+        for b in w['beats']:
+            refs(b.get('when'), at, sets)
+            refs([b['lever']] if b.get('lever') else [], at)
+            effect(b, at)
+            if b.get('from') not in folk or b.get('tone') not in ('good', 'bad', 'ask') or not b.get('text'):
+                bad(f'{at}: a beat needs from (someone in the cast), tone and text')
+            for c in b.get('choices') or []:
+                if not c.get('text') or not c.get('result'):
+                    bad(f'{at}: a choice needs text and result')
+                effect(c, at)
+    for e in gl['endings']:
+        refs(e.get('when'), 'endings', sets)
+    if gl['endings'][-1].get('when') or gl['endings'][-1].get('drop_over'):
+        bad('the last ending must have no conditions')
+    m = gl['measure']
+    if len(m['ramp']) != max(w['week'] for w in gl['weeks']):
+        bad('measure.ramp needs one number a week')
+    refs([m[k]['if_not'] for k in ('surge', 'hype') if m.get(k)] + ([m['undone']['if']] if m.get('undone') else []), 'measure', sets)
+    return gl
+
 # How fast each case has to finish (answer_key.design.speed): need live | minutes | hours | batch, and a one-line
 # target the debrief quotes after the round. Scored by game/src/core/speed.js; the strong sample's cost line says it.
 SPEED_NEEDS = ('live', 'minutes', 'hours', 'batch')
@@ -1272,7 +1334,7 @@ def main():
     all_items = [it for sc in scs for it in items_of(sc)]
     df = df_table(all_items)
     all_cases, summary = {}, {}
-    for sc in scs:
+    for sc, Y in zip(scs, ys):
         ovp = os.path.join(OVR, sc['id'] + '.json')
         if sc['id'] in TUNED and os.path.exists(ovp):
             apply_overrides(sc, json.load(open(ovp)))
@@ -1283,6 +1345,9 @@ def main():
             make_curve_res(sc)
             make_shift_res(sc)
             sc['ship'] = make_ship(sc)
+        gl = build_go_live(Y['hidden'].get('go_live'), sc)
+        if gl:
+            sc['go_live'] = gl
         add_eval_rigor(sc['samples']['design_strong'])
         if sc.get('speed') and 'Speed:' not in (sc['samples']['design_strong'].get('cost') or ''):
             ds = sc['samples']['design_strong']

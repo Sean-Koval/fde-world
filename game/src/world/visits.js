@@ -8,6 +8,9 @@ import { mulberry32 } from './util.js';
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
 const MAX_AT_ONCE = 2;
 const KEY = 'town-visit';
+// At a raised entrance the door trigger is at the foot of the stairs. Stay
+// between the rails until the drawn opening, in both directions.
+const threshold = lot => lot.rails?.length ? lot.opening.y + lot.opening.h + 2 : lot.door.y + 3;
 
 export class Visits {
   constructor(scene, peds, lots, opts = {}) {
@@ -33,7 +36,7 @@ export class Visits {
       if (v.phase === 'going' && now - v.t0 > 45000) this.peds.dropVisit(p);       // took too long: forget it
       else if (v.phase === 'inside' && now >= v.outAt) this.comeOut(p, player);
     }
-    if (world.mode !== 'city') return;
+    if (world.mode !== 'city' || this.scene.conversation) return;
     this.gossip(ms, player);
     this.next -= ms;
     if (this.next > 0) return;
@@ -46,10 +49,10 @@ export class Visits {
       Math.hypot(l.stand.x - player.x, l.stand.y - player.y) > 36);
     const lot = lotPick || near[(this.rnd() * near.length) | 0];
     if (!lot) return false;
-    const free = this.peds.list.filter(p => !p.visit && !p.away && Math.hypot(p.s.x - player.x, p.s.y - player.y) > 40)
+    const free = this.peds.list.filter(p => !p.visit && !p.activity && !p.talking && !p.away && Math.hypot(p.s.x - player.x, p.s.y - player.y) > 40)
       .sort((a, b) => Math.hypot(a.s.x - lot.door.x, a.s.y - lot.door.y) - Math.hypot(b.s.x - lot.door.x, b.s.y - lot.door.y));
     for (const p of free.slice(0, 4)) {
-      const ok = this.peds.sendTo(p, lot.stand.x, lot.stand.y, [[lot.stand.x, lot.stand.y], [lot.door.x, lot.door.y + 3]], (q) => this.goIn(q));
+      const ok = this.peds.sendTo(p, lot.stand.x, lot.stand.y, [[lot.stand.x, lot.stand.y], [lot.door.x, threshold(lot)]], (q) => this.goIn(q));
       if (!ok) continue;
       p.visit = { lot, phase: 'going', t0: this.clock, cancel: (q) => { this.active.delete(q); q.away = false; q.s.setVisible(true).setAlpha(1); } };
       this.active.add(p);
@@ -70,8 +73,9 @@ export class Visits {
     const v = p.visit, lot = v.lot, s = p.s;
     this.peds.dropVisit(p); this.active.delete(p);
     p.away = false;
-    s.setPosition(lot.door.x, lot.door.y + 3).setVisible(true).setAlpha(1).setDepth(s.y);
-    p.path = [[lot.stand.x + (this.rnd() < 0.5 ? -6 : 6), lot.stand.y + 2]]; p.goal = null; p.stall = 0; p.held = 0; p.cx = s.x; p.cy = s.y;
+    s.setPosition(lot.door.x, threshold(lot)).setVisible(true).setAlpha(1).setDepth(s.y);
+    p.path = [[lot.stand.x, lot.stand.y], [lot.stand.x + (this.rnd() < 0.5 ? -14 : 14), lot.stand.y + 2]];
+    p.goal = null; p.stall = 0; p.held = 0; p.cx = s.x; p.cy = s.y;
     p.wait = 900;
     this.done++;
     const line = visitLine(lot.company || { id: lot.id }, this.rnd);
@@ -81,7 +85,7 @@ export class Visits {
     const view = this.scene.cameras?.main?.worldView;
     const seen = !view || (s.x > view.x && s.x < view.x + view.width && s.y > view.y && s.y < view.y + view.height);
     const now = this.clock;
-    if (seen && world.mode === 'city' && now - this.lastSaid > 3500 && world.hud?.say) {
+    if (seen && !this.scene.conversation && world.mode === 'city' && now - this.lastSaid > 3500 && world.hud?.say) {
       this.lastSaid = now; this.said++;
       world.hud.say(this.scene, s, { key: KEY, name: `${line.who}, ${(lot.company && lot.company.company) || ''}`.replace(/, $/, ''), text: line.text, tone: line.tone });
     }
@@ -95,7 +99,7 @@ export class Visits {
     if (now - this.lastSaid < 6000 || now - (this.lastGossip || 0) < (this.gossipEvery || 22000)) return;
     if (this.rnd() > 0.45) return;
     const view = this.scene.cameras?.main?.worldView;
-    const near = this.peds.list.filter(p => !p.visit && !p.away && p.s.visible &&
+    const near = this.peds.list.filter(p => !p.visit && !p.activity && !p.talking && !p.away && p.s.visible &&
       Math.hypot(p.s.x - player.x, p.s.y - player.y) < 64 && Math.hypot(p.s.x - player.x, p.s.y - player.y) > 10 &&
       (!view || (p.s.x > view.x && p.s.x < view.x + view.width && p.s.y > view.y + 40 && p.s.y < view.y + view.height)));
     const p = near[(this.rnd() * near.length) | 0];
