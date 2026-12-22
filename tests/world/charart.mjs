@@ -97,10 +97,13 @@ try {
     const out = { walkFrames: walk ? walk.frames.length : 0, idleFrames: idle ? idle.frames.length : 0, idleDur: idle ? idle.frames.map(f => f.duration) : [] };
     C._forceAll(true); C.equip('hoverboard'); C.equip('crown');
     await new Promise(r => setTimeout(r, 400));
-    out.rideH = p.frame.height; out.bodyOff = p.body.offset.y; out.bodyH = p.body.height;
+    out.rideH = p.displayHeight; out.bodyOff = p.body.offset.y * p.scaleY; out.bodyH = p.body.height;
+    out.sheetWidth = p.frame.width; out.sheetHeight = p.frame.height; out.bodyWidth = p.body.width;
     return out;
   });
   check(world.walkFrames === 8, `world walk anim has 8 frames (${world.walkFrames})`);
+  check(world.sheetWidth === 32 && world.sheetHeight === 84 && world.bodyWidth === 10 && world.bodyH === 6,
+    'double-density ride art preserves the 10 × 6 ground footprint');
   check(world.idleFrames >= 8 && world.idleDur.some(d => d >= 800), `world idle anim is the breathing loop with a long glance (${world.idleFrames} frames)`);
   check(world.rideH === 42 && world.bodyOff + world.bodyH === 41, `riding: 42-tall frame, feet body at the bottom (offset ${world.bodyOff})`);
   await sleep(300);

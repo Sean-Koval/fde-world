@@ -21,7 +21,7 @@ export function cleanSave(d) {
   return out;
 }
 
-const histKey = h => h && typeof h === 'object' ? [h.sid, h.date, h.at || '', h.avg].join('|') : '';
+const histKey = h => h && typeof h === 'object' ? h.awardId || [h.sid, h.date, h.at || '', h.avg].join('|') : '';
 const drillKey = d => d && typeof d === 'object' ? [d.kind, d.date, d.at || '', d.seed].join('|') : '';
 function union(a, b, key) {
   const seen = new Set(), out = [];

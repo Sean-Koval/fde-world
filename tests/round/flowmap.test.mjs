@@ -51,6 +51,26 @@ check(quiet >= data.scenarios.length - 1, `a 4's design is quiet on ${quiet}/${d
 // 3. notes and labels
 const risky = 'Model reads the claim\nModel approves the payment\nLog it to the audit trail';
 check(/acts on its own/.test(flowNotes(flowMap(risky))[0]), 'a model step that approves alone is called out');
+// Drafting a message and sending it can be two verbs in the same step.
+for (const [step, acts, warns] of [
+  ['Model drafts and sends the email', true, true],
+  ['Model drafts the email and sends it', true, true],
+  ['Model drafts a reply, then sends it', true, true],
+  ['LLM will draft and automatically send a reply', true, true],
+  ['Model drafts the email', false, false],
+  ['Model drafts a reply for an agent to send', false, false],
+  ['Model drafts a reply for an agent to edit and send', false, false],
+  ['Model drafts and the agent sends the email', false, false],
+  ['Model drafts a reply and an agent reviews and sends it', false, false],
+  ['Model drafts an email for a support agent to review and send', false, false],
+  ['Model drafts and sends after reviewer approval', true, false],
+  ['Model drafts but does not send', false, false],
+  ['Model does not draft and send the email', false, false],
+  ['Model drafts without sending the email', false, false],
+]) {
+  const m = flowMap(`Rules look up the order\n${step}\nAgent handles exceptions`);
+  eq([m.steps[1].who, m.steps[1].acts, flowNotes(m).some(x => /acts on its own/.test(x))], ['model', acts, warns], step);
+}
 check(!flowNotes(flowMap('Model drafts the decision\nAdjuster reviews it\nModel sends the email')).some(x => /acts on its own/.test(x)), 'a person before it settles it');
 check(flowNotes(flowMap('Inspector scans the label\nModel refunds the customer when the policy allows it\nAgent replies')).some(x => /acts on its own/.test(x)), 'a person earlier who checks nothing does not settle it');
 check(flowNotes(flowMap('Classify the ticket\nDraft a reply\nSummarize the case')).some(x => /plain rules/.test(x)), 'all model: asks for a rule or look-up');
