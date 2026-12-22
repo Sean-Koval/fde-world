@@ -101,7 +101,7 @@ function trunkPaint(R, spec, J) {
         if (ax > v - 0.55) p.b -= 1;                         // the jacket's shadow on the shirt
         return;
       }
-      if (y > low - 0.3 && ax < v + lap) { p.b += 0.5; if (ax > v + lap - 0.75) p.b -= 1.5; if (y > h * 0.66 && y < h * 0.71) p.b -= 1; return; }
+      if (y > low - 0.3 && ax < v + lap) { p.b += 1; if (ax > v + lap - 0.8) p.b -= 2.6; if (y > h * 0.64 && y < h * 0.71) p.b -= 2; return; }
       if (ax < 0.55 && y <= low) { p.b -= 1; }
       if (opts.buttons && x < -0.6 && x > -1.7) for (const by of opts.buttons) if (Math.abs(y - by) < 0.55) p.m = gold;
       if (opts.pocket && ax > 2.6 && ax < 5.2 && y > 2.6 && y < 3.4) p.b -= 1;

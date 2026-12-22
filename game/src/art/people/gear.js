@@ -111,7 +111,7 @@ export function drawHeld(R, spec, J, pose) {
     if (hold === 'rolls') { const c = add(L, mv(Mc, [-0.6, 1.4, 0.4])); for (const [x, y] of [[0, 0], [1.4, 0.8], [-1, 1.2]]) R.cone(add(c, mv(Mc, [x, y - 2.6, x * 0.4])), add(c, mv(Mc, [x + 1.4, y + 5.4, x * 0.4 - 0.6])), 0.95, 0.95, R.mat('roll' + x, x ? CLOTH.sky : CLOTH.white, 'cloth', 4), PROP); }
     if (hold === 'umbrella') { R.cone(Rr, [Rr[0], 1.2, Rr[2] + 1], 0.9, 0.4, R.mat('umb', CLOTH.navy, 'cloth', 4), PROP); }
     if (hold === 'keys') { R.ell(add(Rr, [0, -1.6, 0.4]), [0.5, 1.4, 1.3], J.Mp, R.m('gold'), PROP); }
-    if (hold === 'lantern') { const c = add(Rr, [0, -3.6, 0.4]); R.box(add(c, [0, 2.6, 0]), [0.3, 1, 0.3], J.Mp, R.m('ink'), PROP); R.cup(add(c, [0, -1.8, 0]), add(c, [0, 1.8, 0]), 1.8, 1.5, R.mat('lampl', CLOTH.hivis, 'glow', 4), PROP, { paint: (x, y, z, p, H) => { if (y < 0.6 || y > 3 || H.cap) { p.m = R.m('ink'); p.b = 0; } } }); }
+    if (hold === 'lantern') { const c = add(Rr, [0, -3.6, 0.4]); R.box(add(c, [0, 2.6, 0]), [0.3, 1, 0.3], J.Mp, R.m('ink'), PROP); R.cup(add(c, [0, -2.4, 0]), add(c, [0, 2, 0]), 2.5, 2, R.mat('lampl', CLOTH.hivis, 'glow', 4), PROP, { paint: (x, y, z, p, H) => { if (y < 0.6 || y > 3 || H.cap) { p.m = R.m('ink'); p.b = 0; } } }); }
   }
   if (worn.avatar === 'wizard') {
     const w1 = R.m('leather'), top = add(Rr, [0, 15, 1.6]), foot = [Rr[0] - 0.4, 0.2, Rr[2] + 0.8];
