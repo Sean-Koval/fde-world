@@ -1,11 +1,15 @@
 // The Spire: a 60-floor question tower north of the city. Floors 1-12 are four drill questions; three right clears it
-// and opens the next floor. Every fourth floor is a landing with a mixed boss. Floors 13-60 (tower-high.js) ask more
-// questions, of harder kinds, with a higher bar: see rulesOf.
+// and opens the next floor. Floors 13-60 (tower-high.js) ask more questions, of harder kinds, with a higher bar: see
+// rulesOf. Written questions come in two versions (tower-turns.js). Every fourth floor is a landing: a live case
+// (tower-cases.js) with as many marks as the floor has questions, so clears, bests and stars mean the same everywhere.
 // Pure logic and saved state only (no DOM), so node tests can drive it.
 import { store } from './storage.js';
 import { makeDrill, gradeAnswer, kindOf } from './drills.js';
 import { recordDrill } from './career.js';
-import { rulesOf, wingOf, WINGS, HIGH_FLOORS, HIGH_KINDS, HIGH_MASTERS, HIGH_LIFE, HIGH_PIECES, HIGH_SORTS, highQuestions } from './tower-high.js';
+import { TURN_KINDS, bankQuestions } from './tower-turns.js';
+import { makeCase, marksOf, outcome, after, CARD_IDS, CAUSES } from './tower-cases.js';
+import { cleanDefended, DEFEND_N } from './side.js';
+import { rulesOf, wingOf, WINGS, CASE_INTRO, HIGH_FLOORS, HIGH_KINDS, HIGH_MASTERS, HIGH_LIFE, HIGH_PIECES, HIGH_SORTS, highQuestions } from './tower-high.js';
 export { rulesOf, wingOf, WINGS };
 
 export const CLEAR_AT = 3; // floors 1-12; higher floors: rulesOf(n).clear
@@ -48,11 +52,11 @@ export const MASTERS = {
     wrong: ["Check the sample size before you trust the jump.", "Not quite. Run the standard error again.", "That reads noise as signal."],
     cleared: "The records agree with you. The stairs are open.", failed: "Pull the files and try again. The runs change each visit." },
   4: { id: "tw-skeptic", name: "Ms. Vance", title: "Skeptical sponsor", seed: 64, boss: true,
-    greet: "So you're the one who wants my budget. Convince me. Four questions, one from each floor below.",
-    intro: "The sponsor asks one question from each floor below. Three good answers win the landing.",
+    greet: "So you're the one who wants my budget. The system you sold me has moved. Convince me you know why.",
+    intro: CASE_INTRO,
     right: ["Hm. That's a fair answer.", "All right, I'll grant you that one.", "Fine. You know your numbers."],
     wrong: ["That's exactly what I was worried about.", "You'd lose my board with that answer.", "No. Try that in my meeting and we're done."],
-    cleared: "You've earned the next four floors. Don't make me regret it.", failed: "Not today. Come back when you can answer all four." },
+    cleared: "You've earned the next four floors. Don't make me regret it.", failed: "Not today. Come back when you can show me how you know." },
   5: { id: "tw-teller", name: "Quill", title: "Head teller", seed: 72,
     greet: "In the counting house we only pay out on real differences. Bring your sums.",
     intro: "Pass rates, wins and losses. Count carefully: one slip and the wrong model ships.",
@@ -73,7 +77,7 @@ export const MASTERS = {
     cleared: "Your eyes are sharp. Climb on.", failed: "The sky will be here tomorrow. Try another night." },
   8: { id: "tw-auditor", name: "The Auditor", title: "Evals auditor", seed: 103, boss: true,
     greet: "I audit every eval claim made in this tower. Most don't survive. Let's see if yours do.",
-    intro: "The auditor checks your evals from every angle. Three good answers pass the audit.",
+    intro: CASE_INTRO,
     right: ["Noted. That holds up to audit.", "Acceptable.", "The evidence supports you."],
     wrong: ["That claim fails audit.", "Where's your sample size?", "I've seen that mistake ship to production."],
     cleared: "Audit passed. The next four floors are open to you.", failed: "Audit failed. Fix the findings and come back." },
@@ -96,8 +100,8 @@ export const MASTERS = {
     wrong: ["It slipped past you.", "That watches the wrong wall.", "Filters miss the next disguise."],
     cleared: "Sharp watch. One floor left.", failed: "Keep watching. They'll try again, and so can you." },
   12: { id: "tw-redteam", name: "Nyx", title: "Red teamer", seed: 151, boss: true,
-    greet: "You made it to the old top. I break systems for a living. One question from every floor below, then the new wings open.",
-    intro: "The red teamer attacks from every side. Three good answers and the stairs to the Scoping wing open.",
+    greet: "You made it to the old top. I break systems for a living. Tell me what broke this one, and the new wings open.",
+    intro: CASE_INTRO,
     right: ["Hm. That blocks me.", "Annoyingly correct.", "I'll need a better attack."],
     wrong: ["Got you.", "That's the hole I was looking for.", "Easy. Next."],
     cleared: "You held. The new wings are open to you.", failed: "I win this round. Come back up when you're ready." },
@@ -131,9 +135,9 @@ export const LIFE = {
   3: { resident: R('tw-records', 'Ines', 'Records clerk', 239, "Every number in this room has a margin. Nobody ever writes it down."),
     notes: [N('a', 'Ledger margin', "Standard error of a pass rate is the root of p(1-p)/n. For the gap between two rates, add both squares and take the root."),
       N('b', 'Index card', "A gap bigger than about twice its standard error clears the usual 95% line. Smaller than that, it could be chance.")] },
-  4: { resident: R('tw-aide', 'Ward', 'Ms. Vance\'s aide', 251, "She has turned down three teams this quarter. Answer the question she actually asks."),
-    notes: [N('a', 'Budget memo', "Lead with what changes for her: the cost, the risk and the decision she has to make."),
-      N('b', 'Old minutes', "Landing questions come from the floors below: one framing, one untrusted input, one stats and one judge question.")] },
+  4: { resident: R('tw-aide', 'Ward', 'Ms. Vance\'s aide', 251, "Three teams told Ms. Vance it was the release. For one of them, it was."),
+    notes: [N('a', 'Budget memo', "When every type of work moves together, look at what they share: the release, the judge and the provider."),
+      N('b', 'Old minutes', "Going back a version is only safe when nothing important came with it. Read what the sponsor said first.")] },
   5: { resident: R('tw-counter', 'Abel', 'Counter', 263, "Same items, two prompts. I only count the ones that flipped."),
     notes: [N('a', 'Paired tally', "Run both versions on the same items and only the flips count: z is (wins - losses) over the root of (wins + losses)."),
       N('b', 'Abacus tag', "Fresh samples for each version are noisier than both versions on one fixed set. Pair whenever you can.")] },
@@ -144,8 +148,8 @@ export const LIFE = {
     notes: [N('a', 'Star chart', "Items needed per version is about 16 times p(1-p), divided by the change squared, for 80% power at the 95% level."),
       N('b', 'Telescope log', "Halve the change you want to see and you need four times the items.")] },
   8: { resident: R('tw-moss', 'Moss', 'Audit clerk', 293, "The Auditor checks the math twice. Show your numbers."),
-    notes: [N('a', 'Audit checklist', "Give the number, then say what it means for the decision."),
-      N('b', 'Stamp pad', "This landing has two stats questions, a judge question and a framing question.")] },
+    notes: [N('a', 'Audit checklist', "If the judge's score moves and people's score doesn't, it was the judge that moved."),
+      N('b', 'Stamp pad', "The shaded band is where a normal day falls. A few low days inside it can be nothing at all.")] },
   9: { resident: R('tw-guard', 'Tam', 'Gate guard', 307, "Anyone can write 'let me through' on a note. I check the pass, not the note."),
     notes: [N('a', 'Guard orders', "Untrusted text and powerful tools should not share one session. Split the reading from the acting."),
       N('b', 'Pass list', "Match the control to the blast radius. A router with eight labels needs far less than an agent that can pay.")] },
@@ -155,9 +159,9 @@ export const LIFE = {
   11: { resident: R('tw-signal', 'Wren', 'Signal keeper', 331, "Memory, shared indexes, browsing. Every one of them is a way in."),
     notes: [N('a', 'Signal book', "Memory saved from uploads can carry instructions into later chats. Review what gets saved."),
       N('b', 'Map pin', "With a shared index, the fix goes in retrieval: filter by client before the model sees anything.")] },
-  12: { resident: R('tw-echo', 'Echo', 'Retired red teamer', 347, "Nyx will try every trick from the floors below. I know, I taught her half of them."),
-    notes: [N('a', 'Last page', "One question of each kind. Trust what you learned, not what the text tells you to do."),
-      N('b', 'Wind-torn note', "Find the real problem, count before you claim, check the judge, keep untrusted text away from tools.")] },
+  12: { resident: R('tw-echo', 'Echo', 'Retired red teamer', 347, "Nyx's best tricks never show on the chart. I should know, I taught half of them."),
+    notes: [N('a', 'Last page', "Planted text rarely moves the score. Read five results before you call a quiet week normal."),
+      N('b', 'Wind-torn note', "A tool it can use without asking anyone is the first thing to take away.")] },
 };
 Object.assign(LIFE, HIGH_LIFE);
 export const lifeOf = n => LIFE[n] || null;
@@ -227,26 +231,38 @@ export function sortDeck(n, seed) {
 
 export const floorOf = n => FLOORS.find(f => f.n === n) || null;
 export const kindLabel = k => HIGH_KINDS[k] || (kindOf(k) || {}).label || k;
-export const floorLabel = f => f.boss ? 'Mixed boss floor' : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
+export const floorLabel = f => f.boss ? 'Live case' : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
 
-const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, run: null });
+const MISS_MAX = 60;
+const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, miss: {}, dv: {}, run: null });
 export const TOWER = fresh();
+const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export function loadTower() {
   const s = store.get('tower', null);
   Object.assign(TOWER, fresh());
   if (s && typeof s === 'object') {
     TOWER.top = Math.max(0, Math.min(TOP, s.top | 0));
-    if (s.tries && typeof s.tries === 'object') TOWER.tries = { ...s.tries };
-    if (s.best && typeof s.best === 'object') TOWER.best = { ...s.best };
-    if (s.sorted && typeof s.sorted === 'object') for (const k of Object.keys(s.sorted)) if (floorOf(+k) && s.sorted[k]) TOWER.sorted[k] = true;
-    if (s.found && typeof s.found === 'object') for (const k of Object.keys(s.found)) if (floorOf(+k) && Array.isArray(s.found[k])) TOWER.found[k] = s.found[k].filter(x => x === 'a' || x === 'b');
-    if (s.run && floorOf(s.run.n) && Number.isFinite(s.run.seed)) TOWER.run = { n: s.run.n, seed: s.run.seed >>> 0, i: s.run.i | 0, res: Array.isArray(s.run.res) ? s.run.res : [], done: !!s.run.done };
+    if (obj(s.tries)) TOWER.tries = { ...s.tries };
+    if (obj(s.best)) TOWER.best = { ...s.best };
+    if (obj(s.sorted)) for (const k of Object.keys(s.sorted)) if (floorOf(+k) && s.sorted[k]) TOWER.sorted[k] = true;
+    if (obj(s.found)) for (const k of Object.keys(s.found)) if (floorOf(+k) && Array.isArray(s.found[k])) TOWER.found[k] = s.found[k].filter(x => x === 'a' || x === 'b');
+    if (obj(s.miss)) for (const k of Object.keys(s.miss).slice(-MISS_MAX)) if (s.miss[k] === 0 || s.miss[k] === 1) TOWER.miss[k] = s.miss[k];
+    TOWER.dv = cleanDefended(s.dv, k => !!(floorOf(+k) || {}).boss);
+    TOWER.run = cleanRun(s.run);
   }
   return TOWER;
 }
+function cleanRun(r) {
+  const f = r && floorOf(r.n); if (!f || !Number.isFinite(r.seed)) return null;
+  const out = { n: r.n, seed: r.seed >>> 0, i: r.i | 0, res: Array.isArray(r.res) ? r.res : [], done: !!r.done };
+  if (!f.boss) return { ...out, owed: obj(r.owed) ? r.owed : {} };
+  if (!Array.isArray(r.steps)) return null;   // a landing left half done before landings were cases: start it again
+  out.steps = r.steps.map(x => ({ open: Array.isArray(x && x.open) ? x.open.filter(c => CARD_IDS.includes(c)) : [], causes: Array.isArray(x && x.causes) ? x.causes.filter(c => CAUSES[c]) : [], act: x && typeof x.act === 'string' ? x.act : null }));
+  out.tell = Number.isInteger(r.tell) ? r.tell : null;
+  return out;
+}
 const save = () => store.set('tower', TOWER);
 export function resetTower() { Object.assign(TOWER, fresh()); store.del('tower'); }
-loadTower();
 
 // Floors you may climb: every cleared floor (to practise again) and the next one up.
 export const canClimb = n => !!floorOf(n) && n <= Math.min(TOP, TOWER.top + 1);
@@ -255,67 +271,130 @@ export const allClear = () => TOWER.top >= TOP;
 
 function hashSeed(n, t) { let h = (n * 2654435761 ^ (t + 1) * 40503 ^ 0x9e3779b9) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return h || 1; }
 
-// The questions for a floor. Floors 1-12: a normal floor is one drill; a boss floor takes question k from a drill of
-// kinds[k]. Floors 13-60: rulesOf(n).count questions, question k of kind kinds[k mod the number of kinds].
-export function floorQuestions(n, seed) {
-  const f = floorOf(n); if (!f) return null;
-  if (n > 12) return highFloorQuestions(f, seed >>> 0);
-  if (!f.boss) { const d = makeDrill(f.kind, seed); return d ? { title: `Floor ${n}: ${f.name}`, intro: d.intro, kinds: d.questions.map(() => f.kind), questions: d.questions, drill: d } : null; }
-  const qs = [], kinds = [];
-  f.kinds.forEach((k, i) => { const d = makeDrill(k, (seed + i * 7919) >>> 0); const q = d && d.questions[i % d.questions.length]; if (q) { qs.push({ ...q, prompt: String(q.prompt).replace(/^Same table\.\s*/, 'From the table: ') }); kinds.push(k); } });
-  return { title: `Floor ${n}: ${f.name}`, intro: 'One question from each kind of drill. Three right and you reach the landing.', kinds, questions: qs, drill: null };
+// Questions of one kind. Written ones (tower-turns.js) come in two versions, with the ones you missed first; the rest
+// are built from numbers.
+const kindQuestions = (kind, seed, count, owed) => TURN_KINDS.includes(kind)
+  ? bankQuestions(kind, seed, count, Object.fromEntries(Object.entries(owed).filter(([k]) => k.startsWith(`${kind}-`)).map(([k, v]) => [k.slice(kind.length + 1), v])))
+  : highQuestions(kind, seed, count);
+
+// The questions for a normal floor. Floors 1-12: one drill of four. Floors 13-60: rulesOf(n).count questions, question
+// k of kind kinds[k mod the number of kinds]. owed: { 'kind-id': version } questions to ask changed, after a miss.
+export function floorQuestions(n, seed, owed = {}) {
+  const f = floorOf(n); if (!f || f.boss) return null;
+  if (n > 12) return highFloorQuestions(f, seed >>> 0, owed);
+  const d = makeDrill(f.kind, seed); if (!d) return null;
+  const questions = TURN_KINDS.includes(f.kind) ? kindQuestions(f.kind, seed, 4, owed) : d.questions;
+  return { title: `Floor ${n}: ${f.name}`, intro: d.intro, kinds: questions.map(() => f.kind), questions, drill: { ...d, questions } };
 }
 
-function highFloorQuestions(f, seed) {
+function highFloorQuestions(f, seed, owed) {
   const { count, clear } = rulesOf(f.n), ks = f.kinds || [f.kind];
   const want = {}; const kinds = [];
   for (let i = 0; i < count; i++) { const k = ks[i % ks.length]; kinds.push(k); want[k] = (want[k] | 0) + 1; }
-  const pools = {}; Object.keys(want).forEach((k, j) => { pools[k] = highQuestions(k, (seed + (j + 1) * 7919) >>> 0, want[k]); });
+  const pools = {}; Object.keys(want).forEach((k, j) => { pools[k] = kindQuestions(k, (seed + (j + 1) * 7919) >>> 0, want[k], owed); });
   const used = {}; const questions = kinds.map(k => { const q = pools[k][used[k] = (used[k] | 0)]; used[k]++; return { ...q, id: `${k}-${q.id}` }; });
-  const what = f.boss ? 'A landing: questions from every kind below.' : f.mix ? `Mixed: ${[...new Set(ks)].map(kindLabel).join(', ')}.` : `${kindLabel(f.kind)}.`;
-  return { title: `Floor ${f.n}: ${f.name}`, intro: `${what} ${count} questions; get ${clear} right ${f.boss ? 'to win the landing' : 'to open the stairs'}.`, kinds, questions, drill: null };
+  const what = f.mix ? `Mixed: ${[...new Set(ks)].map(kindLabel).join(', ')}.` : `${kindLabel(f.kind)}.`;
+  return { title: `Floor ${f.n}: ${f.name}`, intro: `${what} ${count} questions; get ${clear} right to open the stairs.`, kinds, questions, drill: null };
 }
 
 export function startFloor(n) {
   if (!canClimb(n)) return null;
-  const t = (TOWER.tries[n] = (TOWER.tries[n] | 0) + 1);
+  const f = floorOf(n), t = (TOWER.tries[n] = (TOWER.tries[n] | 0) + 1), ks = f.kinds || [f.kind];
   TOWER.run = { n, seed: hashSeed(n, t), i: 0, res: [], done: false };
+  if (f.boss) Object.assign(TOWER.run, { steps: [], tell: null });
+  else TOWER.run.owed = Object.fromEntries(Object.entries(TOWER.miss).filter(([k]) => ks.includes(k.split('-')[0])));
   save();
   return TOWER.run;
 }
+let held = null; // the case being played, so it is built once
+const caseOf = r => (held && held.n === r.n && held.seed === r.seed ? held : (held = makeCase(r.n, r.seed, rulesOf(r.n).count)));
 export function currentRun() {
   const r = TOWER.run; if (!r) return null;
-  const fq = floorQuestions(r.n, r.seed); if (!fq) { TOWER.run = null; save(); return null; }
-  return { ...r, ...fq, floor: floorOf(r.n) };
+  const floor = floorOf(r.n);
+  if (floor.boss) return { ...r, floor, title: `Floor ${r.n}: ${floor.name}`, cs: caseOf(r), total: rulesOf(r.n).count };
+  const fq = floorQuestions(r.n, r.seed, r.owed); if (!fq) { TOWER.run = null; save(); return null; }
+  return { ...r, ...fq, floor };
+}
+// A miss is kept (at most MISS_MAX of them) so the next climb asks that question with the fact changed. A right answer
+// clears it.
+function noteMiss(kind, q, ok) {
+  if (!q.base) return;
+  const k = `${kind}-${q.base}`; delete TOWER.miss[k];
+  if (!ok) { TOWER.miss[k] = q.version ? 0 : 1; const all = Object.keys(TOWER.miss); if (all.length > MISS_MAX) delete TOWER.miss[all[0]]; }
 }
 export function answerRun(raw) {
-  const r = TOWER.run; if (!r || r.done) return null;
-  const fq = floorQuestions(r.n, r.seed); const q = fq.questions[r.i]; if (!q || r.res[r.i]) return null;
+  const r = TOWER.run; if (!r || r.done || r.steps) return null;
+  const fq = floorQuestions(r.n, r.seed, r.owed); const q = fq.questions[r.i]; if (!q || r.res[r.i]) return null;
   const g = gradeAnswer(q, raw);
   r.res[r.i] = { ok: g.ok, given: g.given };
+  noteMiss(fq.kinds[r.i], q, g.ok);
   save();
   return g;
 }
 export function nextQuestion() {
-  const r = TOWER.run; if (!r || r.done || !r.res[r.i]) return null;
+  const r = TOWER.run; if (!r || r.done || r.steps || !r.res[r.i]) return null;
   r.i++;
-  const fq = floorQuestions(r.n, r.seed);
-  if (r.i >= fq.questions.length) return finishRun();
+  if (r.i >= floorQuestions(r.n, r.seed, r.owed).questions.length) return finishRun();
   save();
   return { more: true };
 }
-// Score the floor. Normal floors also count as a drill on the skill map; boss floors don't (they mix skills).
+
+/* ---------- a landing's case, step by step ---------- */
+const stepNow = r => r.steps[r.i] || (r.steps[r.i] = { open: [], causes: [], act: null });
+// Open one more evidence card for the change on the wall. false when it's open already or the looks are spent.
+export function openCard(id) {
+  const r = TOWER.run; if (!r || !r.steps || r.done) return false;
+  const cs = caseOf(r), c = cs.shifts[r.i]; if (!c || !c.cards[id]) return false;
+  const st = stepNow(r); if (st.act || st.open.includes(id) || st.open.length >= cs.looks) return false;
+  st.open.push(id); save();
+  return true;
+}
+// Name the cause (two at most, where two can happen) and the move. Both lock together.
+export function callShift(causes, act) {
+  const r = TOWER.run; if (!r || !r.steps || r.done) return null;
+  const cs = caseOf(r), c = cs.shifts[r.i]; if (!c) return null;
+  const st = stepNow(r), picks = [...new Set(causes)].filter(x => c.causeOpts.includes(x));
+  if (st.act || !picks.length || picks.length > (cs.pairs ? 2 : 1) || !c.actOpts.includes(act)) return null;
+  st.causes = picks; st.act = act;
+  const m = marksOf(c, st);
+  r.res.push({ ok: !!m.cause }, { ok: !!m.act }); save();
+  return m;
+}
+export const shiftResult = (cs, k, st) => { const c = cs.shifts[k]; return { ...outcome(c, st.causes, st.act), marks: marksOf(c, st), after: after(cs, c, st.act) }; };
+// On to the next change, then the words for the sponsor where the landing has them, then the result.
+export function nextShift() {
+  const r = TOWER.run; if (!r || !r.steps || r.done) return null;
+  const cs = caseOf(r);
+  if (r.i >= cs.shifts.length) return r.tell != null ? finishRun() : null;
+  if (!(r.steps[r.i] && r.steps[r.i].act)) return null;
+  r.i++;
+  if (r.i >= cs.shifts.length && !cs.tell) return finishRun();
+  save();
+  return { more: true };
+}
+export function tellSponsor(k) {
+  const r = TOWER.run; if (!r || !r.steps || r.done || r.tell != null) return null;
+  const cs = caseOf(r); if (r.i < cs.shifts.length || !cs.tell || !cs.tell.options[k]) return null;
+  r.tell = k; const ok = k === cs.tell.answer; r.res.push({ ok }); save();
+  return { ok };
+}
+// How many of the two "why" questions held up on this landing; the best is kept.
+export function defendLanding(n, right) { if (!(floorOf(n) || {}).boss || n > TOWER.top) return; TOWER.dv[n] = Math.max(TOWER.dv[n] | 0, right); save(); }
+export const landingDefended = n => (TOWER.dv[n] | 0) >= DEFEND_N;
+
+// Score the floor. Floors 1-12 count on the skill map as a drill of their kind, and every landing as reading eval
+// statistics: telling a real change from noise, and finding which part of the system moved.
 export function finishRun() {
   const r = TOWER.run; if (!r) return null;
-  const fq = floorQuestions(r.n, r.seed);
-  const ok = r.res.filter(x => x && x.ok).length, total = fq.questions.length;
+  const run = currentRun(), ok = r.res.filter(x => x && x.ok).length, total = r.steps ? run.total : run.questions.length;
   const cleared = ok >= rulesOf(r.n).clear;
   const firstClear = cleared && r.n > TOWER.top;
   if (!r.done) {
-    r.done = true; r.i = total;
+    r.done = true; r.i = r.steps ? run.cs.shifts.length : total;
     TOWER.best[r.n] = Math.max(TOWER.best[r.n] | 0, ok);
     if (cleared && r.n > TOWER.top) TOWER.top = r.n;
-    if (fq.drill) recordDrill(fq.drill, ok, total, { misses: fq.questions.filter((q, k) => !(r.res[k] && r.res[k].ok)).map(q => q.id) });
+    if (r.steps) recordDrill({ kind: 'stats', seed: r.seed }, ok, total);
+    else if (run.drill) recordDrill(run.drill, ok, total, { misses: run.questions.filter((q, k) => !(r.res[k] && r.res[k].ok)).map(q => q.base || q.id) });
     save();
   }
   return { n: r.n, ok, total, cleared, firstClear, top: TOWER.top };
@@ -338,3 +417,4 @@ export function towerLine() {
   if (allClear()) return `All ${TOP} floors cleared.`;
   return TOWER.top ? `Floor ${TOWER.top} of ${TOP} cleared. Next: floor ${nextFloor()}.` : `${TOP} floors. Start on floor 1.`;
 }
+loadTower();

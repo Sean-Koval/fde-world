@@ -4,7 +4,7 @@
 //   Wing 3, Design (25-36)      5 questions, clear at 4. System design, cost and latency sums, harder eval stats and judge trust.
 //   Wing 4, Cloud (37-48)       6 questions, clear at 5. Every floor mixes two kinds: agent security, many comparisons.
 //   Wing 5, Summit (49-60)      6 questions, clear at 5. Three kinds a floor. Floor 60 is the final: 8 questions, clear at 7.
-// Every fourth floor is a landing with a boss who mixes the kinds below. Content and question generators only: no DOM,
+// Every fourth floor is a landing, which is a live case (tower-cases.js). Content and question generators only: no DOM,
 // no saved state. tower.js merges these floors in. A question has the same shape as a drill question (drills.js).
 import { rng, shuffleOptions } from './drills.js';
 
@@ -79,11 +79,11 @@ export const BANKS = {
       'One document type end to end, with a person checking every output, on 100 real cases.',
       ['All twelve features at a basic level, so that every team sees something working by week six.', 'The shared platform and data pipeline first, with features built on top later.', 'The flashiest feature first, so the sponsor stays excited through the project.'],
       'A thin slice that runs end to end on real cases proves the hard parts early and gives you numbers to plan the rest.'),
-    B('exit', 'Which is a good exit criterion for the pilot?',
+    B('exit', 'The pilot reads invoices into the client\'s books. Which is a good exit criterion?',
       'At least 95% of fields right on 200 held-out invoices, and no wrong amount paid.',
       ['The sponsor is happy with the demo and signs off on the next phase of work.', 'The model is fully tuned and the team has nothing left on the list that it wants to change.', 'Users say in a survey at the end that they like the new tool a great deal.'],
       'An exit criterion is a number on held-out cases plus a hard line on the costly failure. Anyone can check it.'),
-    B('cut', 'Week 4 of 6 and you are behind. What do you cut first?',
+    B('cut', 'Week 4 of 6 and you are behind. The plan has two document types, and the client could wait for the second. What do you cut first?',
       'The second document type, keeping the evals and the review step for the first.',
       ['The eval set, since the demo already shows that the model works well enough for the pilot.', 'The human review step, so that throughput looks better in the final demo.', 'Error handling, and add it back after the pilot once there is more time.'],
       'Cut breadth, not safety. One type done properly, with evals and review, beats two done halfway.'),
@@ -91,7 +91,7 @@ export const BANKS = {
       'Write it down, show what it would push back, and let the sponsor choose the trade.',
       ['Say yes and fit it in, since keeping the sponsor happy matters most at this stage of a pilot.', 'Say no flatly, since the scope was signed and it cannot change at this point.', 'Build it quietly in the evenings so that the schedule does not move at all.'],
       'New asks are normal. Make the cost visible and let the person who owns the budget decide.'),
-    B('accept', 'Which acceptance criterion for a ticket router can actually be tested?',
+    B('accept', 'A ticket that reaches legal by mistake causes real trouble. Which acceptance criterion for the ticket router fits?',
       'On 500 labeled tickets, 92% reach the right queue and none reach legal by mistake.',
       ['The router should be accurate and fast, and the support team should trust it.', 'The router must use the newest model and be reviewed by two senior engineers.', 'The router should handle every ticket type that the support team has ever seen, old or new.'],
       'Testable means a labeled set, a rate, and a hard limit on the one mistake that really hurts.'),
@@ -99,19 +99,19 @@ export const BANKS = {
       'Use an existing OCR service, and spend the weeks on the review flow around it.',
       ['Train a custom vision model, since their forms are a little unusual in layout.', 'Have a large model read every form, since it can handle almost anything.', 'Write rules by hand for each layout, since that gives the team full control.'],
       'Don\'t build what you can buy. Save the project time for the part that is specific to this client.'),
-    B('pilotusers', 'Who should be in the first pilot?',
+    B('pilotusers', 'The tool drafts case notes, and a reviewer corrects each one before it is saved. Who should be in the first pilot?',
       'Five willing reviewers on one team, working real cases, with a daily check-in.',
       ['All 200 reviewers at once, so that the results reflect the whole company fairly and fully.', 'Only the managers, since they can judge quality better than reviewers can.', 'Nobody yet: run it on old cases until the model is perfect, then launch.'],
       'Small, willing and real: you learn fast, problems stay contained, and the users become your advocates.'),
-    B('nfr', 'Which requirement do teams most often forget to ask about?',
+    B('nfr', 'The tool answers customers live, and most of them write at lunchtime. Which question about how it runs do teams most often forget?',
       'How fast an answer must come back, and how many requests arrive at the peak.',
       ['Which color scheme the internal tool should use on its main screens.', 'Whether the support team prefers Python or TypeScript for the backend.', 'Whether the tool needs a dark mode for staff who work evening shifts.'],
       'Latency and peak load decide the model, the architecture and the cost. Ask early, with numbers.'),
-    B('done', 'The sponsor asks, "When is it done?" What do you answer?',
+    B('done', 'You are building a tool the client\'s team will run themselves. The sponsor asks, "When is it done?" What do you answer?',
       'When it meets the agreed bar on held-out cases and their team can run it alone.',
       ['When the model scores 100% on the test set we built during the pilot.', 'When every feature from the first workshop has shipped to all of the users who asked for it.', 'When the contract runs out, whatever state the work is in by then.'],
       'Done is a measured bar plus a handover. If their team can\'t run it, it isn\'t done.'),
-    B('risky', 'What do you build in week one?',
+    B('risky', 'Nobody has tried a model on the client\'s documents yet. What do you build in week one?',
       'The riskiest part: try the model on 50 real documents to see if it can do the job.',
       ['The login, settings and admin screens, so the app feels complete to the sponsor early on.', 'A polished demo on three hand-picked examples to win early support for it.', 'The deployment pipeline, so every later change ships out automatically.'],
       'Retire the biggest unknown first. If the model can\'t do the core task, everything else is wasted.'),
@@ -121,15 +121,15 @@ export const BANKS = {
       'Checking the policy: look it up by number and compare the dates in code.',
       ['Reading the form, since forms vary and a model can\'t be trusted with them.', 'Writing the letter, since a model can\'t write clearly enough for members.', 'None of them: one model call should handle the whole claim end to end.'],
       'Anything with an exact answer in a system of record belongs in code. Save the model for the fuzzy steps.'),
-    B('order', 'What order makes sense for an invoice pipeline?',
+    B('order', 'Invoices arrive as scans, in every layout there is. What order makes sense for the pipeline?',
       'Extract the fields, check them in code against the PO, send exceptions to a person.',
       ['Send each invoice to an agent that picks its own steps and pays when sure.', 'Check in code first, then extract the fields, then let the model approve each payment itself.', 'Have a person type every field, then let the model double-check their typing.'],
       'Model where reading is fuzzy, code where rules are exact, a person where money moves on an exception.'),
-    B('agent', 'When is an agent (the model picks its steps) better than a fixed workflow?',
-      'When the steps really differ case by case and a wrong step is cheap to undo.',
-      ['Whenever the task has more than three steps, since agents scale up better than workflows.', 'Whenever the client asks for an agent, since that is what they bought.', 'Whenever speed matters, since agents finish faster than workflows do.'],
-      'Fixed workflows are easier to test and cheaper to run. Reach for an agent only when the path truly varies.'),
-    B('longdoc', 'A 900-page contract won\'t fit in one context window. How do you split the work?',
+    B('agent', 'A support task takes different steps almost every time, and a wrong step is easy to undo. What do you build?',
+      'An agent that picks its own steps, with a limit on how many and a log you can read.',
+      ['A fixed workflow with a branch for every kind of case that anyone has seen so far.', 'One long prompt that does the whole task in a single call, as that is easiest to run.', 'An agent with every tool the company owns, so that it can never get stuck on a case.'],
+      'The path truly varies and mistakes are cheap, which is when an agent earns its keep. A limit and a log keep it testable.'),
+    B('longdoc', 'You need every obligation in a 900-page contract, and it won\'t fit in one context window. How do you split the work?',
       'Split it by section, extract from each, then merge in code and flag conflicts.',
       ['Cut it to the first part that fits, since key terms usually come early.', 'Ask the model for a summary of the whole contract first, then do the extraction from that.', 'Wait for a model with a bigger context window before starting the work.'],
       'Map, then reduce: small calls you can check, and a merge step in code that catches contradictions between sections.'),
@@ -141,7 +141,7 @@ export const BANKS = {
       'After extraction: they confirm the flagged fields before anything is approved.',
       ['Before extraction: they retype each document so that the model always reads clean text.', 'Nowhere: the model\'s confidence score decides what gets approved alone.', 'At the end only: they read a weekly report of all the approved loans.'],
       'Put people where the decision is made, on the cases the system flags, before money or rights change.'),
-    B('parallel', 'Ten independent lookups per request take 10 seconds run one after another. What helps most?',
+    B('parallel', 'Ten lookups per request, in ten different systems, take 10 seconds run one after another. None needs another\'s answer. What helps most?',
       'Run all ten lookups at once, so the wait is about as long as the slowest one.',
       ['Use a bigger model so that each lookup is answered with a bit more care.', 'Ask the model to do all ten lookups inside one longer reasoning step.', 'Cache the final answers, since most requests are probably repeats.'],
       'Independent steps can run side by side. Latency becomes the slowest step, not the sum.'),
@@ -149,7 +149,7 @@ export const BANKS = {
       'Each send carries an id, so a retry can never send the same email twice.',
       ['Retries happen at most ten times, after which the email is dropped quietly.', 'The model decides whether to retry by reading the error text it got back.', 'Retries wait a full hour, so the mail server always has time to recover.'],
       'Retries are safe only when the action is idempotent. An id per send turns a double send into a no-op.'),
-    B('evalfirst', 'Which piece do you build before the model step?',
+    B('evalfirst', 'The client has three years of past cases. Which piece do you build before the model step?',
       'A labeled set of 100 real cases and a script that scores any version on it.',
       ['A full admin panel where staff can edit every prompt in production.', 'A chat window so users can try the model while it is being built.', 'A fine-tuning pipeline, in case the base model falls short on the task.'],
       'The eval harness is how you know any later change helped. Build it first and every step after is measurable.'),
@@ -159,7 +159,7 @@ export const BANKS = {
       'Route first, then specialise. Each flow stays simple, testable and cheap.'),
   ],
   design: [
-    B('rag', 'Answers must quote the current policy manual, which changes every week. What design?',
+    B('rag', 'Answers must quote the current policy manual, which is 2,000 pages long and changes every week. What design?',
       'Retrieve from an index rebuilt on each change, and cite the passages used.',
       ['Fine-tune a model on the manual each month so that it learns the latest policies by heart.', 'Ask staff to correct the model whenever it quotes an old policy.', 'Train a classifier on old answers to guess which policy applies.'],
       'Knowledge that changes belongs in retrieval, not in weights. Citations let people check the answer.'),
@@ -183,11 +183,11 @@ export const BANKS = {
       'Queue the work, retry with backoff, and send urgent cases to a person meanwhile.',
       ['Nothing, since 20 minutes a month is too little downtime to be worth planning for in advance.', 'Send every request to two providers and keep whichever answer is faster.', 'Serve yesterday\'s cached answers to every user during the outage.'],
       'Plan for dependencies failing: work waits safely in a queue, and the urgent path has a human fallback.'),
-    B('pii', 'Support transcripts hold card numbers, which must never reach your logs. What do you do?',
+    B('pii', 'Support transcripts hold card numbers, and no part of one may ever reach your logs. What do you do?',
       'Redact card numbers in code before logging, and keep raw text out of traces.',
       ['Tell the model never to repeat card numbers when it writes its replies.', 'Delete the log files every Friday so nothing sits there for very long.', 'Ask support agents not to say card numbers out loud on their calls.'],
       'Sensitive data controls go in code at the boundary. Logs and traces are where leaks usually happen.'),
-    B('monitor', 'After launch, how do you catch quality slipping?',
+    B('monitor', 'After launch, answers go straight to customers and nobody corrects them. How do you catch quality slipping?',
       'Label a sample of live outputs each week and compare it to the launch bar.',
       ['Watch the error logs, since a bad answer always throws an error.', 'Wait for users to report problems, and treat silence as success.', 'Re-run the launch eval set each week, since it covers every case.'],
       'Live traffic drifts away from your test set. A small weekly labeled sample is the cheapest early warning.'),
@@ -242,6 +242,7 @@ export const BANK_KINDS = Object.keys(BANKS);
 // shuffled order, so a five-question floor sees several kinds of sum.
 const PRICE_IN = 3, PRICE_OUT = 15; // fictional prices, dollars per million tokens, stated in every question
 const priceLine = `Prices: $${PRICE_IN} per million input tokens, $${PRICE_OUT} per million output tokens.`;
+const GARDEN = ['Not proven yet: test that one again on a fresh set before you ship it.', 'Drop it: a p-value that close to 0.05 can never mean there is a real effect.', 'It likely helps: give them the gain with its range, and ship it in stages.'];
 const GEN = {
   cost: [
     r => { const R = pick(r, [2000, 5000, 8000, 12000, 20000]), I = pick(r, [1500, 2500, 4000, 6000]), O = pick(r, [200, 300, 500, 800]);
@@ -305,9 +306,11 @@ const GEN = {
       const hw = 1.96 * s / Math.sqrt(n);
       return { id: 'pairedci', kind: 'num', unit: 'pts', tol: 0.3, answer: r1(hw * 100), prompt: `Both prompts run on the same ${n} items. The new one scores ${Math.round(d * 100)} points higher on average, and the per-item differences have a standard deviation of ${s}. What is the half-width of the 95% interval for the gain, in points?`,
         explain: `Half-width = 1.96 × sd / √n = 1.96 × ${s} / √${n} = ${r1(hw * 100)} points. The gain is ${Math.round(d * 100)} ± ${r1(hw * 100)}: ${d > hw ? 'it stays above zero.' : 'it crosses zero, so it could be chance.'}` }; },
-    r => { const k = pick(r, [12, 20, 30]), p = pick(r, [0.02, 0.03, 0.04]);
+    r => { const k = pick(r, [12, 20, 30]), p = pick(r, [0.02, 0.03, 0.04]), n = pick(r, [300, 400, 600]);
+      if (r() < 0.5) return { id: 'garden', kind: 'mc', prompt: `Your team picked one prompt change before seeing any results, and tested it once on ${n} fresh items. It beat the baseline with p = ${p}. What do you tell the client?`,
+        options: GARDEN, answer: 2, explain: `One test, planned in advance, is what p = ${p} is built for: chance alone would do this ${Math.round(p * 100)} times in 100. Had it been the best of ${k} tries, you would need to test it again.` };
       return { id: 'garden', kind: 'mc', prompt: `Your team tried ${k} prompt variants and one beat the baseline with p = ${p}. What do you tell the client?`,
-        options: ['Not proven yet: re-test that one variant on a fresh set before shipping it.', 'Ship it: p is under 0.05, so the gain is real at the usual 95% level.', 'Drop it: a p-value that close to 0.05 can never mean a real effect.'], answer: 0,
+        options: GARDEN, answer: 0,
         explain: `With ${k} tries at 5% each you expect about ${r2(k * 0.05)} false wins. Bonferroni would need p < ${r2(0.05 / k)}. A fresh test on new items settles it.` }; },
   ],
   judge2: [
@@ -330,8 +333,10 @@ const GEN = {
         prompt: `A judge and people labeled the same ${n} items. What is Cohen's kappa? Two decimals.`,
         explain: `Agreement = (${a} + ${d}) / ${n} = ${r2(po)}. Chance = (${a + b}/${n} × ${a + c}/${n}) + (${c + d}/${n} × ${b + d}/${n}) = ${r2(pe)}. Kappa = (${r2(po)} − ${r2(pe)}) / (1 − ${r2(pe)}) = ${r2(k)}.` }; },
     r => { const big = r2(between(r, 0.78, 0.88)), small = r2(between(r, 0.2, 0.4)), slice = pick(r, ['refund', 'medical', 'legal', 'billing dispute']), ns = pick(r, [25, 30, 40]);
-      return { id: 'slice', kind: 'mc', prompt: `The judge has kappa ${big} overall, but on the ${ns} ${slice} items it is ${small}. What do you tell the client?`,
-        options: ['Let it gate the rest, keep people on the ' + slice + ' items, and label more of them.', 'Let it gate everything, since the overall kappa is strong enough to rely on.', 'Drop the judge for everything, since one weak slice means it can\'t be trusted.'], answer: 0,
+      const options = ['Let it gate the rest, keep people on the ' + slice + ' items, and label more of them.', 'Let it gate everything, since these numbers are strong enough to rely on.', 'Let it gate nothing yet: fix the rubric, label again, and measure once more.'], weak = r2(small + 0.06);
+      if (r() < 0.5) return { id: 'slice', kind: 'mc', prompt: `The judge has kappa ${weak} overall, and ${small} on the ${ns} ${slice} items. What do you tell the client?`, options, answer: 2,
+        explain: `Below 0.4 the judge agrees with people little more than chance would. It is weak everywhere, so keeping people on the ${slice} items alone wouldn't help.` };
+      return { id: 'slice', kind: 'mc', prompt: `The judge has kappa ${big} overall, but on the ${ns} ${slice} items it is ${small}. What do you tell the client?`, options, answer: 0,
         explain: `An overall number can hide a weak slice, often the riskiest one. Gate where it is strong, keep people where it isn't, and grow the ${slice} sample (${ns} items is too few to trust either way).` }; },
   ],
 };
@@ -445,19 +450,19 @@ const MASTER_ROWS = [
   [13, 'Imani', 'Intake lead', 'Every request that reaches this desk names a fix. Very few name the problem.'],
   [14, 'Calder', 'Scoping lead', 'Scope is a promise. Make it small enough to keep.'],
   [15, 'Odette', 'Interviewer', 'People tell you what they think you want to hear. Ask better questions.'],
-  [16, 'Mr. Okoro', 'Program sponsor', 'I fund what I can measure. Show me you can scope.'],
+  [16, 'Mr. Okoro', 'Program sponsor', 'I fund what I can measure. My measure just moved. Tell me what it means.'],
   [17, 'Juno', 'Facilitator', 'Every sticky note on this wall is a feature somebody wants. Most of them can wait.'],
   [18, 'Tobias', 'Workshop foreman', 'Big jobs break into small ones. The trick is knowing where to cut.'],
   [19, 'Sable', 'Editor', 'Cutting is the hardest part of planning. I cut for a living.'],
-  [20, 'Dana Reyes', 'Delivery director', 'I have seen a hundred plans. Tell me which part ships first.'],
+  [20, 'Dana Reyes', 'Delivery director', 'I have seen a hundred launches. The week after is where you find out.'],
   [21, 'Ferris', 'Line chief', 'A pipeline is only as strong as its weakest step. Which step is that?'],
   [22, 'Quinn', 'Planner', 'Order matters. Code first, model where it must, people where it counts.'],
   [23, 'Mrs. Albright', 'Difficult client', 'I have already been burned twice. Ask me something useful.'],
-  [24, 'The Strategist', 'Engagement lead', 'The whole wing in one sitting. Find the need, cut the scope, split the work.'],
+  [24, 'The Strategist', 'Engagement lead', 'The system is live and it won\'t sit still. Tell me what moved, then keep it standing.'],
   [25, 'Ines Park', 'Architect', 'Every box on a diagram is a promise to keep running. Draw fewer boxes.'],
   [26, 'Halvard', 'Vault keeper', 'These blueprints held up in production. The ones that didn\'t are in the bin.'],
   [27, 'Meera', 'Cost analyst', 'Tokens are money. Count them before the client does.'],
-  [28, 'Mr. Vasquez', 'CFO', 'Your design looks lovely. What does it cost a month, and how fast is it?'],
+  [28, 'Mr. Vasquez', 'CFO', 'Your design looked lovely in March. It is November, and my number is down. Why?'],
   [29, 'Rook', 'Server hall chief', 'Listen to the fans. Each one is a request someone is waiting on.'],
   [30, 'Lyra', 'Switchboard operator', 'Every call goes somewhere. Route it well and nobody waits.'],
   [31, 'Abacus', 'Head accountant', 'Sums, please. Show the line that dominates the bill.'],
@@ -465,11 +470,11 @@ const MASTER_ROWS = [
   [33, 'Dr. Osei', 'Evaluation lead', 'Anyone can report a number. Tell me how wrong it might be.'],
   [34, 'Justice Moreau', 'Review chair', 'This chamber reviews the judges. Bring evidence, not vibes.'],
   [35, 'Pell', 'Metrologist', 'Measure twice. Then work out the margin on the measurement.'],
-  [36, 'The Architect', 'Chief architect', 'Design, cost and evidence, all at once. This is the real job.'],
+  [36, 'The Architect', 'Chief architect', 'The design was the easy part. Something in it has moved. This is the real job.'],
   [37, 'Seren', 'Gatekeeper', 'Up here the attacks come through tools, not through users. Watch the tools.'],
   [38, 'Bolt', 'Toolsmith', 'Every tool an agent holds is a door. I decide which ones lock.'],
   [39, 'Vesper', 'Keeper of secrets', 'Secrets belong in code, never in a prompt. Let\'s see if you agree.'],
-  [40, 'Commander Hask', 'Security chief', 'I have stopped worse than you. Six questions, no excuses.'],
+  [40, 'Commander Hask', 'Security chief', 'I have stopped worse than you. Three changes, no excuses.'],
   [41, 'Mirela', 'Mirror keeper', 'Try twenty things and one will look like a win. That is the mirror\'s trick.'],
   [42, 'Justice Ward', 'Appeals judge', 'The first ruling was wrong once. Appeals need stronger evidence.'],
   [43, 'Gale', 'Forecaster', 'Most forecasts look good in hindsight. Count your misses too.'],
@@ -485,22 +490,39 @@ const MASTER_ROWS = [
   [53, 'Orion', 'Star cartographer', 'Charts, designs and doubts. Map them all.'],
   [54, 'Nightjar', 'Night watch', 'The worst attacks come when everyone is tired. Stay sharp.'],
   [55, 'Kepler', 'Observer', 'From up here every mistake looks small. They aren\'t.'],
-  [56, 'The Examiner', 'Final examiner', 'Six skills, six questions. Nearly everything right, or back down you go.'],
+  [56, 'The Examiner', 'Final examiner', 'Three changes to one live system. Nearly everything right, or back down you go.'],
   [57, 'Halo', 'Edge walker', 'One more ledge. The view is worth it.'],
   [58, 'Atlas', 'Stair keeper', 'I carry the weight of every question below. Show me you can too.'],
   [59, 'Sentinel', 'Summit guard', 'Only those who can do the whole job pass this gate.'],
-  [60, 'The Summit', 'Keeper of the Spire', 'Eight questions, one from every skill in this tower. Seven right and the Spire is yours.'],
+  [60, 'The Summit', 'Keeper of the Spire', 'One live system, and four changes to it. Seven marks of eight and the Spire is yours.'],
 ];
 export const HIGH_MASTERS = {};
+// Landings are live cases (tower-cases.js), so every landing master opens the same way.
+export const CASE_INTRO = 'The score on the wall has moved. Open what you need, then tell me what caused it and what you want done.';
 for (const [n, name, title, greet] of MASTER_ROWS) {
   const w = wingOf(n).id, L = WING_LINES[w], { count, clear } = rulesOf(n), boss = n % 4 === 0;
   HIGH_MASTERS[n] = { id: `tw-m${n}`, name, title, seed: 400 + n * 13, boss: boss || undefined, greet,
-    intro: `${WING_INTROS[w]} ${count} questions; ${clear} right ${boss ? 'wins the landing' : 'opens the stairs'}.`,
+    intro: boss ? CASE_INTRO : `${WING_INTROS[w]} ${count} questions; ${clear} right opens the stairs.`,
     right: L.right, wrong: L.wrong,
     cleared: n === 60 ? 'You reached the summit. Every floor of the Spire is yours.' : L.cleared, failed: L.failed };
 }
 
 /* ---------- residents and notes ---------- */
+// A landing's two notes are about reading a live system.
+const CASE_NOTES = {
+  16: [['Visitor count', 'An average can fall when nothing got worse. Check what kind of work came in.'], ['Sponsor\'s margin note', 'The type that was always hard pulls the average down when there is more of it.']],
+  20: [['Release calendar', 'A release on the same day is a suspect. Check which types of work it touched.'], ['Duty roster', 'Ask how long the proper fix takes. If it is days, people have to cover the gap.']],
+  24: [['Strategy sheet', 'One type fell and no release touched it: look at the pages it reads, then at what arrives.'], ['Crossed-out line', 'The same symptom twice is seldom the same cause twice.']],
+  28: [['Late invoice', 'Trying again on a slow service makes it slower. Count the tries per request before you add more.'], ['Supplier list', 'A second provider that nobody has tested on your work is a second problem.']],
+  32: [['Shift log', 'When the pages are current and the release was elsewhere, what arrives is all that is left.'], ['Phone list', 'Someone upstream can often undo in an hour what would take you a week.']],
+  36: [['Site drawing', 'Switching it all off has a cost too. Count who does the work while it is off.'], ['Pencil note', 'Before you open a card, say what it would have to show to change your mind.']],
+  40: [['Patrol report', 'When someone is trying to hide, five results read closely beat five hundred counted.'], ['Key register', 'Blocking a source shuts one door. Taking the tool away shuts them all.']],
+  44: [['Retraction letter', 'A gain can be the judge getting easier. Have people check the good news as well.'], ['Lab margin', 'The fewer results you score a day, the wider the band a normal day falls in.']],
+  48: [['Council minutes', 'From here two causes can land in the same week. If one explains half the fall, look for the other.'], ['Broken seal', 'If people see a small fall and the judge sees a big one, both have moved.']],
+  52: [['Board paper', 'Tell a sponsor what you know, how sure you are and what happens next. Then stop.'], ['Seating plan', 'A check that would look the same either way isn\'t a check.']],
+  56: [['Exam slip', 'An alert catches what somebody thought of. You are here for the rest.'], ['Clock card', 'Leaving it alone is a decision too. Say when you will look again.']],
+  60: [['Summit book', 'The wall tells you where to look. The cards tell you what it is.'], ['Last page', 'Nobody remembers the fastest call. They remember the one that held.']],
+};
 // [n, name, title, line]
 const RESIDENT_ROWS = [
   [13, 'Bea', 'Intake clerk', 'Today someone asked for "an AI." Just that. I wrote it down.'],
@@ -510,11 +532,11 @@ const RESIDENT_ROWS = [
   [17, 'Nell', 'Designer', 'I keep a "later" pile. It is always bigger than the "now" pile.'],
   [18, 'Hugo', 'Apprentice', 'I tried to build the whole thing at once. Tobias made me start over.'],
   [19, 'Lark', 'Copy editor', 'If a feature can\'t say what it\'s for in one line, it gets cut.'],
-  [20, 'Wynn', 'Delivery manager', 'Dana asks one question: what ships first? Have an answer.'],
+  [20, 'Wynn', 'Delivery manager', 'Dana hears "it was the release" every week. Half the time it was.'],
   [21, 'Ada', 'Line worker', 'When a step fails I want to restart that step, not the whole line.'],
   [22, 'Theo', 'Scheduler', 'Ten things that don\'t depend on each other should never wait in a queue.'],
   [23, 'Gil', 'Account manager', 'Mrs. Albright warms up when you ask about what went wrong before.'],
-  [24, 'Ivy', 'Strategist\'s analyst', 'The Strategist checks all three: the need, the cut and the split.'],
+  [24, 'Ivy', 'Strategist\'s analyst', 'The Strategist lets you name the cause. Then comes the harder part: how do you know?'],
   [25, 'Rafe', 'Draftsman', 'Every arrow on this sheet is a place something can fail.'],
   [26, 'Ottoline', 'Archivist', 'The designs that survived all had one thing: a way to retry.'],
   [27, 'Penny', 'Billing clerk', 'A long prompt sent a million times is a very large invoice.'],
@@ -526,11 +548,11 @@ const RESIDENT_ROWS = [
   [33, 'Suri', 'Lab tech', 'A 99% rule needs the low end of the interval above 99%, not just the average.'],
   [34, 'Clerk Bain', 'Court clerk', 'The judges that lost their jobs here all looked fine on average.'],
   [35, 'Tess', 'Measurer', 'Want half the margin? Label four times as much. Every time.'],
-  [36, 'Vale', 'Architect\'s deputy', 'The Architect wants the design, the bill and the proof. In that order.'],
+  [36, 'Vale', 'Architect\'s deputy', 'The Architect watches which card you open first.'],
   [37, 'Wick', 'Gate guard', 'Tool descriptions are just text. I read them all.'],
   [38, 'Nib', 'Tool keeper', 'The delete tool lives in a separate drawer. Locked.'],
   [39, 'Cass', 'Locksmith', 'If a key is in the prompt, it is not a secret anymore.'],
-  [40, 'Major Lun', 'Hask\'s second', 'The commander will try an attack from every floor below.'],
+  [40, 'Major Lun', 'Hask\'s second', 'The commander reads the results, not the chart. Planted text hides under a good average.'],
   [41, 'Glint', 'Mirror cleaner', 'Twenty reflections, and only one of them is real.'],
   [42, 'Bailiff Roe', 'Bailiff', 'The judge looked strong overall. The refunds told a different story.'],
   [43, 'Drizzle', 'Weather tech', 'Run enough forecasts and one will be right by luck.'],
@@ -538,7 +560,7 @@ const RESIDENT_ROWS = [
   [45, 'Jo', 'Runner', 'In a crisis everyone wants a fix. The General wants the facts first.'],
   [46, 'Tick', 'Timekeeper', 'When the date is fixed, the scope moves. That is the only lever.'],
   [47, 'Squall', 'Deckhand', 'Hold the rail. The gusts come from two sides up here.'],
-  [48, 'Cipher', 'Council scribe', 'The Council saves its hardest attack for the last question.'],
+  [48, 'Cipher', 'Council scribe', 'From this landing up, two things can go wrong in the same week.'],
   [49, 'Pema', 'Porter', 'Three kinds of question every floor from here. Rest when you need to.'],
   [50, 'Rime', 'Ice cutter', 'Count the cost, check the judge, then cross the bridge.'],
   [51, 'Wisp', 'Lookout', 'Up here the tricks are quieter. Read everything twice.'],
@@ -582,7 +604,7 @@ const SORT_BY_KIND = { framing2: 'framing', scope: 'scope', decomp: 'decomp', de
 for (const [n, name, title, line] of RESIDENT_ROWS) {
   const f = HIGH_FLOORS.find(x => x.n === n), ks = [...new Set(f.kinds)];
   const take = k => { const i = (kindUses[k] = (kindUses[k] | 0) + 1) - 1; return KIND_NOTES[k][i % 4]; };
-  const n1 = take(ks[0]), n2 = take(ks[1] || ks[0]);
+  const [n1, n2] = f.boss ? CASE_NOTES[n] : [take(ks[0]), take(ks[1] || ks[0])];
   HIGH_LIFE[n] = { resident: { id: `tw-r${n}`, name, title, seed: 600 + n * 7, line },
     notes: [{ id: 'a', thing: n1[0], text: n1[1] }, { id: 'b', thing: n2[0], text: n2[1] }] };
   if (f.boss) HIGH_PIECES[n] = { id: 'plinth', thing: 'Star plinth' };
