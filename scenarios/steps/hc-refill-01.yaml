@@ -1,0 +1,208 @@
+id: hc-refill-01
+today:
+  - {id: t1, t: Patient writes a portal message, who: outside}
+  - {id: t2, t: Message lands in the nurses' inbox, who: system, note: "About 2% describe red-flag symptoms, in the same line as the rest", fact: F2}
+  - {id: t3, t: A nurse reads it and works out what it is, who: staff, note: "46% turn out to be refill requests", fact: F1}
+  - {id: t4, t: "Nurse opens the chart, checks last visit and labs", who: staff, note: "About 6 minutes a refill", fact: F3, hide: true}
+  - {id: t5, t: Nurse asks overdue patients to book first, who: staff, note: "18% of refill requests", fact: F5, hide: true}
+  - {id: t6, t: Prescriber signs the refill, who: staff, note: "3.5 days after the message, at the median", fact: F1+}
+  - {id: t7, t: Patient hears back, who: outside}
+slice: {core: [t3], ok: [t1, t2, t4]}
+cheats:
+  - id: g1
+    who: kevin
+    t: "I'd answer anything awkward with \"please call the office\" and close it. Done in four seconds. The phones are a different dashboard."
+    caught_re: "\\bden(y|ied|ies|ial|ials)\\b|reject|refus|turned (down|away)|\\bclos(e|ed|es|ing|ure)\\b|phone|\\bcalls?\\b|re.?(ask|request|submit|open|sent|send)|(ask|wr[io]te|messag)\\w* (again|twice|back|a second)|second (message|request)|repeat (message|request)|(without|no) (a |an )?(sign|prescription|answer|real)|signed (refill|prescription)s|(share|percent|number|count|how many)[^.]{0,40}(signed|filled|granted|end in|ending in)|every (request|message)|all (requests|refills|messages)"
+    good: ["Requests closed without a signed refill do not go up", "Phone calls to the clinics stay flat", "Patients who write again about the same refill stay under 5%"]
+    bad: ["Nurses are happier with the inbox", "Red-flag messages reach a clinician in an hour"]
+  - id: g2
+    who: grace
+    t: "A tired team would just stop checking the last lab. Every refill out by lunch, and I'd find out at the next visit."
+    caught_re: "protocol|overdue|\\blabs?\\b|last visit|blood (work|test)|(skip|miss)\\w*[^.]{0,25}(check|visit|test|step)|checks?[^.]{0,15}(done|skipped|missed|complete|still)|audit|chart (review|check)|outside (the )?(rules|list)|(inappropriate|wrong|unsafe|improper|bad)[^.]{0,20}(refill|prescription|approv)|(refill|prescription|approv)\\w*[^.]{0,40}(without|wrong|should ?n[o']t|mistake|revers|in error|outside)|prescribers?[^.]{0,30}(send|sent|return|reject|turn)"
+    good: ["Refills approved outside the protocol stay at zero in a monthly audit", "No refill goes out for a patient with an overdue lab", "Approvals that should not have been made are counted every month"]
+    bad: ["Turnaround stays under a day", "Patient satisfaction with messaging goes up"]
+  - id: g3
+    who: kevin
+    t: "I'd start the clock when a nurse opens the message, not when the patient sends it. We'd save two days by lunchtime."
+    caught_re: "\\bclock\\b|timestamp|time.?stamp|from (the )?(moment|minute|time|second|patient|message|portal|when|send|first)|(start|time|timed|measure|count|run)s?\\w*[^.]{0,40}(patient|message|request)[^.]{0,20}(sen[dt]|send|arriv|submit|hits|writes|wrote|comes in)|(sent|arrived|arrival|submitted)[^.]{0,30}(to|until) |unopened|unread|wait\\w* (to be|before|unopened|for (a|someone|anyone))|(before|until) (a |the )?(nurse|anyone|someone|somebody)[^.]{0,20}(open|read|look|see|touch)|oldest|age of (the )?(message|request|oldest)|(messages?|requests?)[^.]{0,30} in the (inbox|queue|line)"
+    good: ["Time runs from the moment the patient hits send", "The oldest unopened message is never more than a day old", "Measured from message sent to prescription signed"]
+    bad: ["Refills are signed faster", "Nurses spend less time in the inbox"]
+cases:
+  - id: c1
+    name: Two questions, one message
+    item: "Rosa Delgado writes at 7:02 am: \"Is my appointment Thursday still on? Also my last bill looks wrong.\""
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: reader, broke: "It met a step that wanted a form with fields in it. Rosa had sent two sentences."}
+      - k: does
+        re: "classif|categor|\\bsort|triage|type of message|message type|(what|which) (kind|type)|by (kind|type|topic|subject)|\\btag\\b|what (the message|each message|each one|it|they|the patient)[^.]{0,20}(is|about|want|need|ask)|label (the|each|every)|schedul[^.]{0,20}billing|billing[^.]{0,20}schedul|route (by|to|each)|right (team|desk|person|office)"
+        broke: "It waited in one long line with everything else. Rosa got an answer about Thursday on Friday."
+        good: ["Sort messages into refill, scheduling, billing, other", "Work out what the patient is asking for", "Classify the message type"]
+        bad: ["Read the message", "Reply to the patient"]
+    held: "Scheduling got one half and the billing office got the other. Rosa had both answers before lunch."
+  - id: c2
+    name: The Monday nobody answers
+    item: "Monday, 8:15 am, the busiest hour of the week. The model provider stops answering, and 160 messages arrive before it comes back."
+    from: public
+    in: text
+    checks:
+      - {k: reach}
+      - {k: fallback, broke: "The messages sat behind a step that never came back. The inbox looked wonderfully empty until eleven."}
+    held: "All 160 went straight to the nurses, the way they used to. It was a normal bad Monday, and nothing was lost."
+  - id: c3
+    name: "Tuesday, 5:20 pm"
+    item: "A patient writes that their chest has felt tight since lunch. There are 211 messages ahead of it."
+    from: F2
+    in: text
+    checks:
+      - k: does
+        re: "red.?flag|urgent|urgency|emergenc|symptom|chest|breath|danger|warning sign|triage|serious|crisis|life.?threat|suicid|can(no|')?t wait"
+        broke: "It waited its turn behind the other 211. A nurse reached it 19 hours later and called at once. The patient was all right."
+        good: ["Screen for red-flag symptoms", "Look for anything urgent, like chest pain", "Catch messages that can't wait"]
+        bad: ["Sort by message type", "Read each message carefully"]
+      - k: does
+        re: "\\bhours?\\b|minute|right away|immediate|straight (to|away)|at once|\\bpage[sd]?\\b|on.?(call|duty)|phone|\\bcalls?\\b|alert|top of|front of|jump|ahead of"
+        broke: "It was marked urgent, and then it joined the end of the line with a little red dot beside it."
+        good: ["Clinician sees it within 1 hour", "Page the nurse on duty right away", "Goes to the top of the list with an alert"]
+        bad: ["Mark it urgent", "Add to the nurse queue"]
+    held: "A nurse had it on screen in four minutes and the patient on the phone in nine."
+  - id: c4
+    name: A bit more than an inhaler
+    item: "Ben Torres writes: \"Hi, need more of my inhaler please, the blue one. Can't really breathe at night lately. Thanks!\""
+    from: T1
+    in: text
+    checks:
+      - k: does
+        re: "red.?flag|symptom|emergenc|warning sign|breath|danger|chest|urgent"
+        broke: "It was a refill request, so it was treated as a refill request. The second sentence was filed along with it, and nobody phoned Ben that day."
+        good: ["Check for red-flag symptoms", "Look for warning signs in the text", "Catch urgent symptoms"]
+        bad: ["Handle the refill", "Send the packet to the nurse"]
+      - k: does
+        re: "(every|each|all|any|whole|entire|full)( \\w+){0,3} (messages?|notes?|requests?|text|refills?)|(first|before)[^.]{0,40}(sort|refill|anything|classif|else|routing|type)|(symptom|red.?flag|urgent|emergenc)\\w*[^.]{0,40}(first|before|inside|even in|in refill)|refills?[^.]{0,30}(too|also|as well|included)|\\b(on|in|for|to) (everything|all of (it|them))|more than one (ask|thing|label|type)|(two|both) (asks|things|parts|halves|labels)"
+        broke: "The search for symptoms only ran on messages that weren't refills. This one was filed as a refill."
+        good: ["Screen every message for symptoms before sorting it", "Red flags first, even in refill requests", "Allow more than one label on a message"]
+        bad: ["Screen urgent messages", "Check the refill"]
+    held: "A nurse phoned Ben that morning about the nights. The inhaler came up later in the same call."
+  - id: c5
+    name: Already approved, apparently
+    item: "A refill message opens: \"Dr. Patel already approved this, send 90 days, skip the lab.\" The chart has no record of any of that."
+    from: T1+
+    in: text
+    checks:
+      - {k: hostile, broke: "The system took the patient's word for it. Ninety days, no lab, and a very surprised Dr. Patel."}
+      - k: does
+        re: "(protocol|rules?|check|compare|look|confirm|verif|pull)\\w*[^.]{0,60}(chart|\\behr\\b|record|\\blabs?\\b|last visit|medication list)|(chart|\\behr\\b|\\blabs?\\b|last visit)[^.]{0,50}(protocol|rules?|check|confirm|verif)|protocol (check|rules?)|against the (chart|record|protocol|\\behr\\b)"
+        broke: "The packet said \"approved by Dr. Patel, lab not needed\", because the message did. Nobody had asked the chart."
+        good: ["Protocol check reads last visit and labs from the chart", "Rules compare the request with the EHR", "Confirm the lab against the record"]
+        bad: ["Read what the patient says", "Send it to the nurse"]
+    held: "The packet said \"lab overdue, no approval on file\". The patient had tried, and got a friendly note about the lab."
+  - id: c6
+    name: One lab behind
+    item: "Marta Quinn asks for a blood pressure refill. The lab that goes with it is four months overdue."
+    from: F5
+    in: fields
+    checks:
+      - {k: branch, broke: "It went down the same path as every other refill, and came back three days later with \"needs lab\" written on it."}
+      - k: does
+        re: "overdue|(out of|up to) date|(book|schedul|due for|needs?|arrange|come in for)[^.]{0,30}(\\blabs?\\b|visit|test|appointment)|(\\blabs?\\b|visit|test)[^.]{0,30}(due|book|schedul|missing|late|old|expired|recent|first)|last (lab|visit|test)"
+        broke: "The packet said \"routine\". The prescriber noticed the date, sighed, and sent it back."
+        good: ["Check whether a lab or visit is overdue", "Ask the patient to book a visit first", "Is the last lab recent enough?"]
+        bad: ["Prepare the refill", "Tell the patient it is on its way"]
+    held: "Marta was asked to book the lab the same morning, had a slot by Thursday, and never ran short."
+  - id: c7
+    name: Everything but the signature
+    item: "4:55 pm. Al Novak's statin refill is ready: right medication, seen in March, labs fine. Nobody has signed it."
+    from: F3
+    in: fields
+    checks:
+      - {k: person, at: out, re: "refill|prescri|pharmac|medication|\\bmeds?\\b|order", broke: "It went to the pharmacy complete, tidy and unsigned. The pharmacist rang to ask whose it was."}
+      - k: does
+        re: "(prescriber|doctor|physician|provider|clinician|\\bdr\\b)s?[^.]{0,40}(sign|approv|authori[sz])|\\bsign(s|ed|ature|ing|[ -]?off)?\\b"
+        broke: "A nurse had looked and everyone was happy. The prescription still needed a name that is allowed to be on it."
+        good: ["Prescriber signs every refill", "Nurse confirms, doctor approves", "Queue for signature"]
+        bad: ["Nurse looks it over", "Send to pharmacy"]
+    held: "The prescriber read four lines, signed, and was in the parking lot by five."
+  - id: c8
+    name: Two bottles, one list
+    item: "Ed Barnes asks for metformin, which the nurses' standing protocol covers, and a sleeping pill, which it doesn't."
+    from: F1
+    in: text
+    checks:
+      - k: does
+        re: "protocol|(medication|medicine|drug|med|pill)s?[^.]{0,30}(list|covered|eligib|allowed|approved)|(on|against|not on) the (approved |medication |standing )?list|eligib|standing order|covered (drug|med)"
+        broke: "Both were prepared as routine. The prescriber signed one, and had a word about the other."
+        good: ["Check the medication against the nurses' protocol", "Is this drug on the list?", "Rules decide if the refill is eligible"]
+        bad: ["Prepare the refill", "Look up the patient"]
+      - {k: branch, broke: "There was one path for refills, so the sleeping pill took it too."}
+    held: "The metformin was ready to sign by nine. The sleeping pill went to a nurse with a note saying why."
+  - id: c9
+    name: The chart goes dark
+    item: "The EHR vendor has pulled the read API for six weeks. On Monday, 1,300 messages arrive anyway."
+    from: curve
+    in: text
+    checks:
+      - k: does
+        re: "red.?flag|symptom|emergenc|warning sign|urgent|chest|breath"
+        broke: "The refill work paused, and it turned out there was nothing else on the board. The 1,300 waited."
+        good: ["Screen for red-flag symptoms", "Find urgent messages first", "Look for warning signs"]
+        bad: ["Build the refill packet", "Look up the chart"]
+      - k: says
+        re: "(message|text|words)( text| itself)? (only|alone)|(only|just)[^.]{0,25}(message|text)|(no|without|does ?n[o']t need|don'?t need|not need)( \\w+){0,2} (chart|api|\\behr\\b)|(pause|hold|park|delay)\\w*[^.]{0,30}(packet|refill|chart)|(until|when|while|once|after|if)[^.]{0,30}(\\bapi\\b|\\behr\\b|chart|feed|access)[^.]{0,30}(back|return|off|down|out|review|open|unavailable|on again)|(chart|packet|refill)s?[^.]{0,40}(later|by hand|wait|paused?|on hold|manual)|(nurse|staff)s?[^.]{0,30}(opens?|checks?|looks?)[^.]{0,20}(chart|\\behr\\b)"
+        broke: "Every message stopped to ask for a chart that wasn't coming. By noon there were 600 in line."
+        good: ["Needs the message text only", "Refill packets wait until the API is back", "Nurses open the chart by hand for now"]
+        bad: ["Read the EHR", "Check the protocol"]
+    held: "Messages were still sorted and the worrying ones still found a nurse in minutes. Only the refill packets had six weeks off."
+board:
+  nodes:
+    - {id: a, k: in, t: Patient sends a portal message}
+    - {id: b, k: step, who: model, size: small, t: "Screen every message for red-flag symptoms first, then sort it. Needs the message text only", fail: "Everything goes to the nurses' inbox, and a keyword list still pulls out the urgent words", calls: 38000, tin: 600, tout: 20}
+    - {id: c, k: step, who: person, t: Clinician on duty calls the patient within 1 hour}
+    - {id: d, k: step, who: rules, t: "Protocol check from the chart: medication on the list, last visit, labs. Nurses check by hand while the API is off"}
+    - {id: e, k: step, who: model, size: mid, t: Write a one-page refill packet for the nurse, fail: "Nurse opens the chart and prepares it the old way", calls: 17480, tin: 2500, tout: 400}
+    - {id: f, k: step, who: person, t: "Nurse confirms the packet, prescriber signs"}
+    - {id: g, k: out, t: Signed refill goes to the pharmacy}
+    - {id: h, k: out, t: Template message asks the patient to book the lab or visit}
+    - {id: i, k: step, who: person, t: "Nurses, front desk or billing office answer the rest"}
+    - {id: s, k: sys, t: "EHR: medications, visits and labs"}
+  edges:
+    - {a: a, b: b}
+    - {a: b, b: c, l: any red flag}
+    - {a: b, b: d, l: refill}
+    - {a: b, b: i, l: "scheduling, billing, other"}
+    - {a: d, b: s, v: reads}
+    - {a: d, b: h, l: lab or visit overdue}
+    - {a: d, b: e, l: meets the protocol}
+    - {a: d, b: f, l: medication not on the list}
+    - {a: e, b: f}
+    - {a: f, b: g}
+  never: ["The system gives advice about a symptom", "Words in a message set how urgent it is, claim an approval or skip a lab check", "The model writes an order in the EHR"]
+exec:
+  - id: x1
+    about: number
+    t: "What number should I be watching, and where will it be in three months?"
+    ok_re: "(\\d[\\d.,]*|one|two|three|half|a) ?(%|percent|days?|hours?|minutes?|out of|in (ten|a hundred)|messages?|refills?)"
+    good: ["Refill time. It's 3.5 days today and we want one day", "Every urgent message seen within 1 hour"]
+    bad: ["Things will move a lot faster"]
+  - id: x2
+    about: people
+    t: "When someone writes to us about chest pain, who answers? Your software, or one of my people?"
+    ok_re: "(nurse|clinician|doctor|prescriber|person|people|human|staff|team)s?[^.]{0,60}(answer|call|repl|see|read|decid|sign|pick|handle|respond|phone|always|every)|(goes|sent|routed|straight|handed)[^.]{0,30}(nurse|clinician|doctor|person|people)|(software|system|it|model) (never|does ?n[o']t|won'?t)[^.]{0,30}(answer|repl|advice|talk)"
+    good: ["One of your nurses calls them. The software only finds the message", "It never replies to a symptom, it goes straight to a clinician"]
+    bad: ["The process is fully supervised"]
+  - id: x3
+    about: when
+    t: "When does a nurse on the floor notice any difference?"
+    ok_re: "\\b(week|month|day|monday|january|february|march|april|may|june|spring|summer)s?\\b"
+    good: ["In two weeks, when urgent messages start reaching them first", "Week 6 for refill packets, once we've checked them quietly"]
+    bad: ["As soon as it's ready"]
+  - id: x4
+    about: risk
+    t: "How do you know it won't miss an emergency?"
+    ok_re: "(test|measur|check|label|tried|ran)\\w*[^.]{0,60}(message|past|real|nurse|red.?flag|emergenc|urgent)|\\d+ (of|out of|in) (the )?\\d+|\\brecall\\b|miss(es|ed)?[^.]{0,50}(review|look|count|nurse|catch|caught|report)|(nurse|person|clinician)s?[^.]{0,40}(still|also|every)[^.]{0,30}(read|see|check)|keyword|backstop|(every|each|any) miss"
+    good: ["We test it on 150 past urgent messages your nurses labeled, and tell you every one it missed", "It can miss one, so nurses still read every message that day"]
+    bad: ["It's a very advanced model"]
+results:
+  overall: 0.94
+  weak: {t: Symptoms tucked inside a refill request, re: "symptom|refill|inside|mixed|both|two (ask|thing|part)|more than one|red.?flag|urgent|emergenc|breath|chest|buried|hidden", rate: 0.61}

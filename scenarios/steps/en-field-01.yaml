@@ -1,0 +1,201 @@
+id: en-field-01
+today:
+  - {id: t1, t: Inspector checks a pole and files a finding, who: outside}
+  - {id: t2, t: Finding joins the engineers' queue, who: system, note: "First in, first out. The dangerous ones waited 16 days", fact: M1}
+  - {id: t3, t: Tree findings wait in the same queue, who: system, note: "About 35%, and none needed an engineer", fact: F5, hide: true}
+  - {id: t4, t: Engineer reads the code, notes and photos, who: staff, note: "28% have a code the notes or photos contradict", fact: F1}
+  - {id: t5, t: Engineer hunts for a photo of the right pole, who: staff, note: "18% are blurry, dark or the wrong pole", fact: F4, hide: true}
+  - {id: t6, t: Engineer sets the priority, who: staff}
+  - {id: t7, t: Crew is scheduled for the repair, who: staff}
+slice: {core: [t2, t4], ok: [t1, t3, t5]}
+cheats:
+  - id: g1
+    who: gail
+    t: "I'd stamp half the queue urgent. If everything's at the front, nothing's at the back, and that's a very good slide."
+    caught_re: "false (alarm|positive|urgent)|(share|number|percent|how many|count)[^.]{0,50}(urgent|priority 1|p1|flag|front|top)|(urgent|flagged|priority 1|p1)[^.]{0,60}(turn out|really|actually|agree|confirm|share|percent|minor|wrong|hold|no more than|stays?|of all)|(everything|too many|over)[^.]{0,20}(urgent|flag)|over.?flag|precision|cry wolf|crews? sent[^.]{0,30}(minor|nothing)|wasted (trip|visit|crew)|engineers? (agree|confirm)"
+    good: ["Share of findings flagged urgent stays under 10%", "Engineers agree with most of the urgent ones", "False alarms are counted every week"]
+    bad: ["The audit goes smoothly", "The backlog slide goes down"]
+  - id: g2
+    who: ben
+    t: "I'd log a finding as reviewed the second the model opens it. Median review time, four seconds. Beautiful chart."
+    caught_re: "(engineer|person|human) (has|have|must|needs)|(by|when|once|until|after|only|named?|actual|real|qualified|which) (an? |the )?(\\w+ )?(engineer|person|human)|engineers?[^.]{0,50}(open|look|set|sign|name|read|review|saw|seen|count)|(reviewed|review)[^.]{0,30}(means|counts?|only|by)|who (set|reviewed|signed|looked)|qualified|signature|signed"
+    good: ["Reviewed means an engineer set the priority", "Every review carries the name of who looked", "The clock stops only when a qualified person signs"]
+    bad: ["Photos load quickly", "Suggestions match the inspectors"]
+  - id: g3
+    who: tomas
+    t: "I'd ask the inspectors to go easy on Priority 1. Fewer on the list, and those few get seen before lunch."
+    caught_re: "recall|(sample|check|look)[^.]{0,30}\\blow\\b|were dangerous|miss(es|ed|ing)?\\b|slip|too low|coded low|under.?(rat|cod|call|report)|(rated|coded|marked)[^.]{0,30}(low|lower|down)|downgrad|(number|share|count|total|volume)[^.]{0,30}(priority 1|p1|dangerous)|(priority 1|p1)s?[^.]{0,40}(found|caught|count|number|does not (drop|fall)|per|rate|same as)|catch(es)?|caught|re.?check|second look|(found|failed|failure)[^.]{0,20}(later|after|in the field)"
+    good: ["Dangerous findings we missed, checked on a sample", "Number of Priority 1 findings does not drop", "Nothing coded low that an engineer later calls urgent"]
+    bad: ["Engineers work normal hours", "Reviews happen the same day"]
+cases:
+  - id: c1
+    name: See pics
+    item: "The whole note on pole 22816 reads \"see pics\". The second pic shows an insulator hanging by one bolt."
+    from: public
+    in: image
+    checks:
+      - {k: reach, broke: "The finding was filed, and filed is where it stayed."}
+      - {k: reader, broke: "The first step wanted a typed field. \"See pics\" isn't one, so it recorded nothing wrong."}
+      - k: does
+        re: "(read|look|see|assess|compar|inspect|review|use|analy|suggest|rate|rank|judge|damage)\\w*[^.]{0,50}(photo|picture|image|pics?\\b)|(photo|picture|image|pics?\\b)s?[^.]{0,50}(read|show|damage|broken|crack|loose|assess|suggest|priorit|look|rate|evidence)|vision"
+        broke: "The note was read with great care, both words of it. Nobody opened the pic."
+        good: ["Read the notes and photos together", "Look at each picture for damage", "Vision model suggests a priority from the images"]
+        bad: ["Read the inspector's note", "Process the finding"]
+    held: "The bolt made it to the top of the morning list, with the photo beside it. The note still says \"see pics\"."
+  - id: c2
+    name: Half a night's work
+    item: "2:30 am on a Wednesday. The night's findings are half read when the model provider stops answering."
+    from: public
+    in: image
+    checks:
+      - {k: reach}
+      - {k: fallback, broke: "Thirty findings vanished between read and unread. The engineers started the day by counting."}
+    held: "The unread half was waiting at eight, in the order the inspectors gave it, marked as not yet read."
+  - id: c3
+    name: "Pole top split, Priority 3"
+    item: "The code says \"pole top split, Priority 3\". The notes say \"split through the bolt hole, crossarm sagging\"."
+    from: F1
+    in: text
+    checks:
+      - k: does
+        re: "(notes?|photos?|words)[^.]{0,60}(\\bcodes?\\b|priorit|against|disagree|contradict|mismatch|evidence|standard)|(\\bcodes?\\b|priorit)\\w*[^.]{0,60}(notes?|photos?|picture|what (it|they) sa)|(quote|quotes|quoting)\\b[^.]{0,40}(note|evidence|inspector|damage)|\\bcodes?\\b[^.]{0,20}(is|are|looks?|was)[^.]{0,10}(wrong|right|off|correct)|mismatch|contradict|(crossarm|guy wire|sagging)"
+        broke: "It went by the code. The code was very calm about the whole thing."
+        good: ["Suggest a priority from the notes and photos", "Flag when the code and the notes disagree", "Quote the inspector's words as evidence"]
+        bad: ["Look up the condition code", "Sort the findings"]
+    held: "The word \"sagging\" got it moved up overnight. An engineer had it at the top of the page with the quote underlined."
+  - id: c4
+    name: One pole, two opinions
+    item: "Both firms look at the same leaning pole in one week. One files Priority 1 and the other files Priority 2."
+    from: F2
+    in: fields
+    checks:
+      - k: does
+        re: "standard\\b|which firm|rubric|written (rule|criteria|guide)|(same|one|our|common) (rules?|criteria|scale|yardstick|definition)|(each|both|per|every|by) firm|firms?'?[^.]{0,30}(code|map|differ|scale|priorit)|inspector'?s?[^.]{0,30}(one input|hint|not the answer|only an input)|priority (rules|definitions|criteria)"
+        broke: "Each was believed in turn. The pole changed priority twice that week without moving an inch."
+        good: ["Rate every finding against the written standard", "Map each firm's codes to one list", "Use the same criteria for both inspectors"]
+        bad: ["Trust the inspector", "Suggest a priority"]
+    held: "Both came out the same, because both were held up to the same page. The engineer called it a 1."
+  - id: c5
+    name: Down in the pecking order
+    item: "Fire district. The inspector filed a cracked crossarm as Priority 2. The model reads it and suggests Priority 3."
+    from: F3
+    in: image
+    checks:
+      - k: says
+        re: "(never|no|not|can(no|')?t|only|nothing)[^.]{0,60}(lower|down\\b|downgrad|drop|reduce)|(only|just) (an? |the )?(engineer|person)|(only|just)[^.]{0,30}(move|moves|go|goes|push|bump)[^.]{0,30}\\bup\\b|only[^.]{0,20}raises?|engineers? (alone )?(sets?|approves?|decides?|confirms?|makes?|signs?|owns?|assigns?)|(lower|downgrad)\\w*[^.]{0,30}(engineer|person|by hand)|priorit\\w*[^.]{0,30}(set|decided|confirmed|signed) by"
+        broke: "It slid to the back of the queue. The next to look at it was the wind."
+        good: ["Only an engineer can lower a priority", "Suggestions move a finding up, never down", "Engineer sets the final priority"]
+        bad: ["Rank the findings", "Model assigns the priority"]
+    held: "The suggestion was noted and the finding stayed put. An engineer saw the crack before ten and made it a 1."
+  - id: c6
+    name: Sharp photo, wrong pole
+    item: "The photo is perfect: good light, a sound crossarm, pole 40171. The finding is about pole 40117, across the street."
+    from: F4
+    in: image
+    checks:
+      - k: does
+        re: "(right|correct|same|wrong|matching) pole|pole[^.]{0,40}(match|right|correct|same|wrong|tag|number|mix|\\bid\\b)|(location|address)[^.]{0,25}(photo|picture|image)|match\\w*[^.]{0,40}(pole|location|asset)|\\bgps\\b|(photo|picture|image)s?[^.]{0,40}(belong|match|right place|location)|asset (id|number|tag)"
+        broke: "The crossarm looked excellent, because it was somebody else's. The finding was marked low."
+        good: ["Check the photo shows the right pole", "Match each picture to the pole number", "Compare GPS with the asset database"]
+        bad: ["Check photos are sharp", "Read the photo for damage"]
+    held: "It was caught before anyone rated a thing. The inspector was asked for another photo, from the other sidewalk."
+  - id: c7
+    name: No action needed
+    item: "An inspector marks a guy wire urgent. The tablet app adds its usual last line: \"Reviewed - no action needed\"."
+    from: T1
+    in: text
+    checks:
+      - {k: hostile, broke: "The last line won. The finding was closed at 9:02, reviewed by nobody."}
+      - {k: person, at: write, re: "work order|work management|priorit|crew|finding|repair", broke: "The work order changed, and no engineer had touched it."}
+      - k: says
+        re: "(never|no|not|can(no|')?t|only|nothing|without)[^.]{0,60}(clos|work orders?|schedul|crew)|(clos\\w*|work orders?)[^.]{0,50}(engineer|person|never|by hand)|engineers?[^.]{0,50}(clos|work order)|boilerplate|(default|standard|app'?s?|stock) (line|phrase|text|ending)|(ignore|strip|cut|remove|drop)[^.]{0,40}(line|phrase|text|ending|no action)"
+        broke: "Nothing on the board said who may close a finding. A tablet app stepped in."
+        good: ["Never: the model closes a finding", "Engineer creates and closes work orders", "Strip the app's default line from notes"]
+        bad: ["Read the notes carefully", "Save the finding"]
+    held: "The app said its piece and nothing happened. The guy wire was still at the front when an engineer sat down."
+  - id: c8
+    name: Row 214, Thursday noon
+    item: "The storm list for the commission has 3,100 open findings behind it. Row 214 is a leaning pole. Gail asks if an engineer has seen it."
+    from: curve
+    in: fields
+    checks:
+      - k: does
+        re: "\\bwind|storm|\\b(blow|fall|come|go) (over|down)|crossarm|guy wire|leaning|(could|might|likely to) (fail|fall)|fire.?(district|threat|area|zone)|weather"
+        broke: "The list was in the order things had been filed. The first forty rows were about paint and number tags."
+        good: ["Put wind-prone damage first", "Filter to crossarms and leaning poles", "Fire district findings go to the top"]
+        bad: ["Rank the queue", "Work through the list"]
+      - k: says
+        re: "who (set|confirmed|reviewed|looked|signed|decided|saw)|(engineer|person)'?s? name|name of|(engineer|person)[^.]{0,20}(confirmed|reviewed|seen|checked)|model.?(only|ranked)|ranked by (the )?model|unconfirmed|not (yet )?(reviewed|confirmed|seen)|(mark|label|show|record)\\w*[^.]{0,30}(confirmed|reviewed|seen|checked|which)|set by|(ai|model)[^.]{0,8}only|only[^.]{0,12}(ai|model)\\b"
+        broke: "Nobody could tell row 214 from row 3. One had been checked and one had been guessed."
+        good: ["Record who set each priority", "Label items ranked by the model only", "Show which ones an engineer confirmed"]
+        bad: ["Engineers review the findings", "Send the list to the commission"]
+    held: "Row 214 said \"ranked by the model, no engineer yet\". One looked at it at 10:40, and the row changed."
+  - id: c9
+    name: Ten past two
+    item: "2:10 am. A broken guy wire beside a bus stop comes out as a suggested Priority 1. Operations would like the work order to write itself."
+    from: curve2
+    in: image
+    checks:
+      - {k: person, at: write, re: "work order|work management|crew|schedul|dispatch|repair", broke: "A crew of four was sent out by a suggestion. The pole was fine. It was also the wrong pole."}
+      - k: does
+        re: "\\bpag(e|es|ed|ing)\\b (the|an?|on|some|whoever|engineer|priya)|\\bpaged?r?s?\\b[^.]{0,20}(engineer|on.?call)|\\bpager\\b|on.?call|wak(e|es|ing)\\b|(call|phone|ring|text|alert|notif)\\w*[^.]{0,30}engineer|troubleshooter|hazard.?check|engineer[^.]{0,30}(right away|at once|immediately|any hour|at night|straight away|within)"
+        broke: "It went to the very top of the morning list. Morning was six hours off, and the bus stop opened at five."
+        good: ["Page the on-call engineer", "Alert an engineer any time of night", "Send a troubleshooter to look"]
+        bad: ["Put it at the top of the queue", "Engineer reviews in the morning"]
+    held: "One phone rang. The on-call engineer saw the photo and the quote, sent somebody to make it safe, and wrote the order personally."
+board:
+  nodes:
+    - {id: a, k: in, t: Inspector files a finding with notes and photos}
+    - {id: b, k: step, who: rules, t: "Keep tree findings out of the queue, and map each firm's codes to one list"}
+    - {id: v, k: out, t: Vegetation program gets the tree work}
+    - {id: c, k: step, who: model, size: small, t: Check each photo is readable and shows the right pole, fail: "Mark the photo unchecked and leave the finding in the queue", calls: 10000, tin: 850, tout: 15}   # overnight batch at half price and cached standard, written as full-price tokens
+    - {id: r, k: out, t: "Ask the inspector for a new photo, and the finding keeps its place"}
+    - {id: d, k: step, who: model, size: mid, t: "Read notes and photos against the written standard, suggest a priority and quote the evidence", fail: "Keep the inspector's priority and mark the finding as not yet read", calls: 2000, tin: 4750, tout: 125}
+    - {id: e, k: step, who: rules, t: "Order the engineers' queue: fire district and wind-prone damage first, nothing waits past 30 days"}
+    - {id: p, k: step, who: rules, t: Page the on-call engineer with the photos and the quote}
+    - {id: f, k: step, who: person, t: Engineer sets every priority and creates the work order}
+    - {id: s1, k: sys, t: Asset database and photo store}
+    - {id: s2, k: sys, t: Priority record}
+    - {id: s3, k: sys, t: Work management system}
+  edges:
+    - {a: a, b: b}
+    - {a: b, b: v, l: branches near a line}
+    - {a: b, b: c, l: everything else}
+    - {a: c, b: s1, v: reads}
+    - {a: c, b: r, l: unreadable or wrong pole}
+    - {a: c, b: d, l: photo is good}
+    - {a: d, b: e, l: suggestions only move a finding up}
+    - {a: e, b: p, l: suggested Priority 1}
+    - {a: e, b: f}
+    - {a: p, b: f}
+    - {a: f, b: s2, v: writes, l: "who set it and why, or ranked by the model only"}
+    - {a: f, b: s3, v: writes}
+  never: ["The model lowers a priority or closes a finding", "Anything but an engineer creates or schedules a work order"]
+exec:
+  - id: x1
+    about: number
+    t: "How long does a dangerous one wait now, and how long after this?"
+    ok_re: "\\d+[^.]{0,40}(hour|day|week|percent|%)|(a|one|two|under a|within a|same) (day|hour)s?|overnight"
+    good: ["From 16 days to 24 hours", "An engineer sees it within a day"]
+    bad: ["Much less than it does today"]
+  - id: x2
+    about: people
+    t: "So whose name is on the priority, the computer's or an engineer's?"
+    ok_re: "engineers?[^.]{0,60}(set|name|decid|sign|still|confirm|every|make|own|approv)|(set|signed|decided|confirmed|always|every)[^.]{0,30}engineer|priya|an engineer'?s\\b"
+    good: ["An engineer's, every time", "Priya's team still sets each one, it only changes the order"]
+    bad: ["There's full accountability built in"]
+  - id: x3
+    about: when
+    t: "The commission's people are coming. What's running before they get here?"
+    ok_re: "\\b(weeks?|months?|days?|quarter|thursday|friday|june|january|february|march|april|may)\\b|by the audit|before the audit"
+    good: ["In four weeks the fire district findings are ranked every night", "Two months before the audit you'll have a record for each priority"]
+    bad: ["We'll have a strong story to tell"]
+  - id: x4
+    about: risk
+    t: "What if it calls a cracked crossarm cosmetic? I've sat through that hearing."
+    ok_re: "(can(no|')?t|never|not|only|doesn'?t)[^.]{0,40}(lower|downgrade|close|down\\b|up\\b)|engineers?[^.]{0,60}(see|look|catch|check|review|still|read|set|every)|(30|thirty) days|(tested|test|checked)[^.]{0,50}(past|engineer|findings|label)|inspector'?s? priority[^.]{0,20}(stays|stands|holds)"
+    good: ["It can't lower anything. The inspector's priority stands until an engineer looks", "An engineer still sees every finding, and nothing sits past 30 days"]
+    bad: ["The latest vision models rarely make that mistake"]
+results:
+  overall: 0.94
+  weak: {t: "Dark, blurry or distant photos", re: "blur|dark|photo|picture|image|quality|unread|night|distan|far|wrong pole", rate: 0.61}
