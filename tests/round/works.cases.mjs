@@ -2,7 +2,7 @@
 import './ls-mock.mjs';
 import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WEAK, WORKS, loadWorks, resetWorks, partById, briefById, briefNow,
   reqChips, emptyDesign, cleanDesign, refDesign, latencyOf, costOf, eventsFor, simulate, starsFor, starsOf, totalStars, levelOpen, briefOpen,
-  finishDraft, breakPool, breakCase, judgeBreak, finishBreaks, worksLine } from '../../game/src/core/works.js';
+  finishDraft, breakPool, breakCase, judgeBreak, finishBreaks, breakFixes, dayWith, napkinCase, worksLine } from '../../game/src/core/works.js';
 import { DRILLS, loadDrills, skillMap, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
 import { ZONES } from '../../game/src/world/zones.js';
@@ -115,6 +115,7 @@ export async function run(assert) {
     for (const c of breakPool().filter(x => x.brief === b.id)) shown.add(c.w);
   }
   [simulate(briefById('pinecrest'), emptyDesign()), simulate(briefById('tidewater'), slow), simulate(briefById('pinecrest'), add(ref('pinecrest'), 'review', 2))].forEach(s => s.weak.forEach(w => shown.add(w)));
+  { const m = refDesign(briefById('marrow')), p = m.path.filter(x => x && x !== 'pii'); p.splice(1, 0, 'pii'); simulate(briefById('marrow'), { path: p, side: m.side }, true).weak.forEach(w => shown.add(w)); }
   ok(Object.keys(WEAK).every(w => shown.has(w)), `every weakness can come up (missing: ${Object.keys(WEAK).filter(w => !shown.has(w)).join(', ')})`);
   ok(Object.values(WEAK).every(w => w.name && w.lesson.length > 60), 'every weakness teaches a principle');
   // each break says what happened, where
@@ -166,6 +167,17 @@ export async function run(assert) {
   const picks = c1.map((c, i) => (i === 0 ? (c.answer + 1) % PATH_N : c.answer));
   const fb = finishBreaks(9, picks);
   ok(fb.right === BREAK_CLEAR && fb.cleared && WORKS.breaks.tries === 1 && WORKS.breaks.best === 3, 'three of four clears a round, and it is counted');
+  // the fix: every option is run for a whole day, and only one of them holds
+  { let kinds = new Set(), at = new Set(), tell = 0, moves = 0; pool.forEach((c, i) => { const F = breakFixes(c, i * 17 + 3), b = briefById(c.brief), holds = F.options.map(o => dayWith(c, o.d).every(e => e.held));
+      ok(F.options.length === 3 && new Set(F.options.map(o => o.text)).size === 3 && holds.filter(Boolean).length === 1 && holds[F.answer], `${c.brief} ${c.flaw} ${c.part}: three fixes, and only the right one makes the day hold`);
+      at.add(F.answer); kinds.add(c.flaw); if (/^(Move|Take)/.test(F.options[F.answer].text)) { moves++; if (F.options.filter(o => /^(Move|Take)/.test(o.text)).length === 1) tell++; } void b; });
+    ok(at.size === 3 && kinds.size >= 3 && tell / moves < 0.2, `the right fix moves about, and its wording is no clue (${tell} of ${moves} stand alone)`); }
+  { const fx = c1.map((c, i) => breakFixes(c, 9 + i).answer), all = c1.map(c => c.answer); ok(finishBreaks(9, all, fx).right === 4, 'found and fixed: four of four'); ok(finishBreaks(9, all, fx.map(x => (x + 1) % 3)).right === 0, 'found but not fixed does not count'); }
+  // redaction has to come before anything that keeps the text
+  { const m = briefById('marrow'), R = refDesign(m), p = R.path.filter(Boolean).filter(x => x !== 'pii'); p.splice(1, 0, 'pii'); const o = simulate(m, { path: p, side: R.side }, true); ok(o.weak.includes('raw-cache') && o.stars < 3, 'a cache in front of the redaction step keeps raw names'); }
+  // the napkin board: the right answer's place among the figures gives nothing away
+  { const at = {}; for (let sd = 1; sd < 3000; sd++) { const n = napkinCase(sd), v = n.options.map(o => +String(o).replace(/[^\d.]/g, '')), k = v.filter(x => x < v[n.answer]).length; const t = at[n.mode] = at[n.mode] || [0, 0, 0, 0]; t[k]++; if (n.options.length !== 4 || new Set(n.options).size !== 4) ok(false, `napkin ${sd}: four different figures`); }
+    for (const [mode, t] of Object.entries(at)) ok(t.every(x => x / t.reduce((a, b) => a + b) > 0.15), `napkin ${mode}: the right one is smallest to largest in turn (${t})`); }
   ok(fb.res.every(r => r.flaw && r.lesson), 'each case says what the flaw was and why it matters');
 
   // corrupt state loads clean
