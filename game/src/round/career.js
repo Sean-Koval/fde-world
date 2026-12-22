@@ -24,6 +24,7 @@ import { loadWorks } from '../core/works.js';
 import { loadDocks } from '../core/docks.js';
 import { reloadLearn } from '../core/lessons.js';
 import { PARK_DISTRICTS } from '../world/parkmap.js';
+import { pathHTML, bindPath } from './path.js';
 import { placeOf } from '../world/places.js';
 
 export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['wardrobe', 'Wardrobe'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
@@ -97,12 +98,13 @@ function bindTab(C, tab, pane) {
 /* ---------- overview: title, unlock, week, map, badges ---------- */
 function overviewHTML(C) {
   const nu = nextUnlock(), wk = thisWeek(), pd = practiceDays(), bd = badges(), got = bd.filter(b => b.got).length;
-  const sug = suggestDrill(), p = PROFILE.p, n = PRO.hist.length, d = DRILLS.hist.length;
+  const p = PROFILE.p, n = PRO.hist.length, d = DRILLS.hist.length;
   const steps = [1, 2, 3, 4, 5].map(t => `<li class="${t === PRO.tier ? 'cur' : t < PRO.tier ? 'past' : ''}"${t === PRO.tier ? ' aria-current="step"' : ''}><i>${t < PRO.tier ? glyph('check') : t}</i><b>${esc(titleOf(t))}</b><span>${esc(TIERS[t - 1])}</span></li>`).join('');
   return `<div class="cr-hero ui-doc"><img alt="" src="${lookPortrait(p ? p.look : DEFAULT_LOOK, 'happy', p ? p.name : 'FDE')}">
       <div><div class="cr-title">${esc(titleOf(PRO.tier))}</div><p>${p ? `${esc(p.name)}. ` : ''}Tier ${PRO.tier} of 5. ${n} round${n === 1 ? '' : 's'} and ${d} drill${d === 1 ? '' : 's'} so far.</p></div>
       <button type="button" class="btn ghost sm" data-crgo="profile">${p ? 'Edit' : 'Add your name'}</button></div>
     <ol class="cr-steps">${steps}</ol>
+    ${pathHTML()}
     ${nu ? `<div class="cr-next cr-card"><div class="cr-skt"><b>Next: ${esc(nu.title)}</b><span class="cr-of">${nu.have} of ${nu.need}</span></div>
       <div class="cr-meter seg" role="progressbar" aria-label="Rounds toward tier ${nu.tier}" aria-valuemin="0" aria-valuemax="${nu.need}" aria-valuenow="${nu.have}">${Array.from({ length: nu.need }, (_, i) => `<i class="${i < nu.have ? 'on' : ''}"></i>`).join('')}</div>
       <p class="sm">Close ${nu.need} rounds at Hire or better, on different days, at tier ${PRO.tier} or above. A round counts at 3.25 or more with no auto-fail, on your first visit to the company.</p>
@@ -114,7 +116,6 @@ function overviewHTML(C) {
       <div>${icon('cards')}<b>${wk.drills}</b><span>Drills this week</span></div>
       <div>${icon('run')}<b>${pd.recent}</b><span>Practice days of the last 14</span></div>
     </div>
-    <div class="cr-card sug cr-row">${icon(DRILL_ICON[sug.id] || 'cards', { size: 48 })}<div><b>Five minutes now? ${esc(sug.label)}</b><p class="sm">${esc(sug.blurb)}</p></div><button type="button" class="btn sm" data-drill="${sug.id}">Start drill</button></div>
     <h2>Companies</h2>${cityMapHTML(C)}
     <h2>Badges, ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}">${icon(BADGE_ICON[b.id] || 'medal', { size: 48, cls: b.got ? '' : 'off' })}<div><b>${esc(b.label)}</b><small>${b.got ? 'Earned. ' : ''}${esc(b.how)}</small>${rewardLine(b.id)}</div></div>`).join('')}</div>`;
 }
@@ -142,6 +143,7 @@ function lotDetail(C, sel) {
       ${sel.unlocked ? `<button type="button" class="btn sm" data-enter="${sel.id}">${C.R && C.R.sid === sel.id ? 'Back to the round' : 'Go in'}</button>` : `<p class="mute sm">Opens at tier ${sel.tier}. ${PRO.tier < sel.tier ? `You're at tier ${PRO.tier}.` : ''}</p><button type="button" class="btn ghost sm" data-practice="${sel.id}">Practice it anyway</button>`}</div>`;
 }
 function bindOverview(C, pane) {
+  bindPath(C, pane, { drill: id => startDrill(C, id) });
   $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); openCareer(C, b.dataset.crgo); });
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
   $$('[data-co]', pane).forEach(b => b.onclick = () => { sfx('blip'); C.mapSel = C.mapSel === b.dataset.co ? null : b.dataset.co; openCareer(C, 'overview'); setTimeout(() => { const s = $('.cr-sel', pane.ownerDocument); if (s) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) { /* jsdom */ } }, 20); });
