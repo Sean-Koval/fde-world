@@ -77,29 +77,27 @@ hidden:
       vague:
       - Give me that as one question. I'm fast, I'm not that fast.
       - Depends who's asking. If you're the board, it's going well.
-      - That's three meetings. Which bit do you need today?
+      - Which bit do you need today?
       unsure:
-      - I don't know. I could bluff, I'm good at it, but you'd write it down.
-      - That doesn't get as far as my desk. If it went badly it would.
+      - I don't know. I could bluff, but you'd write it down.
+      - That doesn't get as far as my desk.
       lost:
       - No. Again, shorter.
-      - I was with you for the first half of that.
+      - I didn't get that. What do you need?
       list: That's an agenda. Give me item one.
-      again: You're checking whether I'll change my answer.
+      again: My answer hasn't changed since you last asked.
       expand: You got the headline because the headline's what I have. Ask me where a number came from and I'll
         try.
-      done: There's no page two. That was the page.
+      done: That's all I've got, and most of it was the slide.
       bye: Right. Put it on one slide before you put it on ten.
       send:
       - That's {name}. If the answer's bad, I'd like to hear it from you first.
-      - Ask {name}, then come and tell me what you heard. I like to compare.
+      - Ask {name}, then come and tell me what you heard.
     asides:
-      tried: We bought a case management suite four years ago. It manages cases. You'd be surprised how little that
-        turned out to mean.
+      tried: We bought a case management suite four years ago. It files cases nicely. It didn't make them any quicker.
       stop: Another exam finding. I sat next to Ruth for the last one. I'd switch this off myself before I did that
         again.
-      team: The analysts are nervous. I told them nobody's losing a job over this, and I could see them wondering
-        who told me to say it.
+      team: The analysts are nervous. I told them nobody's losing a job over this. I'm not sure they believed me.
       who: Andre. He won't sell you anything. Then have Ruth tell you what you can't do, early, so it only hurts
         once.
       worry: My father sent eight thousand dollars to a man who said he was from the bank. So yes, fraud. And yes,
@@ -107,96 +105,97 @@ hidden:
   - id: andre
     name: Andre Jackson
     role: Disputes Team Lead
-    persona: Came up through the queue and still works it. Remembers every case by what was bought. Tired, fair,
-      hard to impress.
+    persona: Came up through the queue and still works it. Remembers cases by what was bought. Tired and fair.
     goals:
     - fewer reopened cases
     - manageable queues
-    speaking_style: Flat and practical. Short sentences. Names cases by the object, the kayak or the gym. Never
-      says a thing is urgent, because all of it is.
+    speaking_style: Plain and unhurried. Explains the work the way he'd explain it to somebody on their first day.
+      Uses real cases. Says when he's only guessing.
     holds:
     - F1
     - F5
-    if_pitched: Maybe. Give it the woman with the kayak. If it gets through that one I'll listen.
-    opening_line: Hi. You've got me till the kettle boils, then I've got the queue.
-    broad_answer: We open them, we chase them, we close them. Some we get to open again. Nobody's sitting around,
-      if that's what you heard.
-    redirect: Not my end of it. I find out about that kind of thing at the all-hands, same as everybody.
+    if_pitched: Maybe. I'd want to see it on some of our real cases before I said yes. I can pick a few difficult
+      ones for you.
+    opening_line: Hi, I'm Andre. I run the disputes team and I still take cases myself. Ask me whatever you like.
+    broad_answer: We open them, we chase what's missing, and we close them. Some of them we open again. Everybody
+      here works hard, and the queue doesn't get much shorter.
+    redirect: That's not something my team sees. Somebody else would have to tell you.
     lines:
       vague:
-      - You'll have to be more specific. I've been up since five.
-      - Could be anything. Tell me what you're trying to find out.
-      - Which part of the day? They're all different and they all start with coffee.
+      - Can you be a bit more specific? There are a lot of kinds of case.
+      - What are you trying to find out? I might be able to point you at the right bit.
+      - Which part of the work do you mean?
       unsure:
-      - No idea. Above me or next to me, one of those.
-      - I could ask. It'd take a week and you'd get a shrug in an email.
+      - I don't know that one. It's decided above me.
+      - I could ask, but I wouldn't have an answer for you today.
       lost:
-      - Come again? The phone was going.
-      - Didn't follow that, and I was trying.
-      list: One. Pick one. I'll still be here.
-      again: Yep. Still true.
-      expand: I can give you a case, if that's better than me waving my hands. Ask me about one kind.
-      done: That's the lot. After that I'm just telling you stories.
-      bye: Okay. If you build something, sit with us for a morning first. Bring your own mug.
+      - Sorry, the phone was going. What did you ask?
+      - I didn't follow that. Can you put it another way?
+      list: Let's take one of those first.
+      again: Yes, that's still right.
+      expand: It might be easier with an example. Ask me about one kind of case.
+      done: That's all I can tell you about that.
+      bye: Okay. If you do build something, please come and sit with the team for a morning first.
       send:
-      - '{name}''d know. I just get the email.'
-      - Try {name}. Before lunch, if you can.
+      - '{name} would know. I only get the email.'
+      - Try {name}, before lunch if you can.
     asides:
-      tried: They gave us second monitors. I'm not joking, that was the last project. I liked it.
-      stop: If it tells people we've got everything we need and we haven't. My lot are the ones who have to ring
-        them back.
-      team: Half of them want it tomorrow. Dolores has been here nineteen years and wants to watch it lose an argument
-        with her first.
-      who: Dolores, two desks down. She's the one everybody asks. And Lukas, if you want to see something shiny.
-      worry: Good people leaving. It takes most of a year before somebody opens a case and just knows what's not
-        in it.
+      tried: Second monitors, last year. That did help. Before that it was a new phone script, and I don't think
+        anyone uses it.
+      stop: If it tells people we have everything we need and we don't. My team are the ones who have to ring them
+        back.
+      team: About half of them want it. Dolores has been here nineteen years, and she wants to see it handle a hard
+        case before she trusts it.
+      who: Dolores, two desks down. Everyone asks her. And Lukas, if you want to see the prototype.
+      worry: Good people leaving. It takes most of a year before somebody opens a case and can see what isn't in
+        it.
   - id: ruth
     name: Ruth Adeyemi
     role: Compliance Officer
-    persona: One of three people in compliance. Signed the reply to last year's finding and can recite it. Calm,
-      kind, will not be hurried.
+    persona: One of three people in compliance. Signed the reply to last year's finding. Calm, kind, and will not
+      be hurried.
     goals:
     - no missed deadlines
     - compliant customer language
-    speaking_style: Exact and unhurried. Always says whether a thing is the rule or only the bank's policy. Gives
-      dates. Keeps the examiners' letter in her top drawer.
+    speaking_style: Careful and literal. Separates what the rule says from what the bank does. Gives the reason
+      with the answer. Kind to people who don't know the rules.
     holds:
     - F2
     - F6
-    if_pitched: Decides. Could we go back to that word? I'd like to know whose name goes under it when it's wrong.
-    opening_line: Good morning. I'm the one who says no, but I do try to say why. Please, ask.
-    broad_answer: Disputes are about the most regulated thing a bank does with a telephone. We have a policy for
-      every step, and most days we follow it.
-    redirect: That isn't mine, and I'd rather you heard it from the person who does it every day.
+    if_pitched: When you say it decides, could you tell me who would be responsible for the decision? I'd need a
+      person's name.
+    opening_line: Good morning. I look after compliance for the card business. If I have to say no to something,
+      I'll tell you why.
+    broad_answer: Disputes are closely regulated. We have a policy for each step, and most days we follow it. If
+      you have a particular step in mind I can be more useful.
+    redirect: That isn't my area. Please ask the person who does it every day.
     lines:
       vague:
-      - Do you mean what the rule says, or what we do? I ask because they've been known to differ.
-      - I can answer that narrowly or not at all. Would you narrow it for me?
-      - Which customers did you have in mind? I'd answer differently for each.
+      - Do you mean what the rule says, or what we do? They aren't always the same.
+      - Could you narrow that for me? I'd like to give you the right rule.
+      - Which customers did you have in mind? The answer depends on it.
       unsure:
-      - I'd want to look that up, and I'd want you to see where I looked.
-      - I have an opinion and no evidence, so I'll keep it to myself.
+      - I'd want to look that up before I answered.
+      - I don't have evidence on that, so I'd rather not say.
       lost:
-      - I'm sorry, I've turned that over twice and I still don't have it.
-      - Could you put it another way? I'd hate to answer the wrong question.
-      list: May we take those in order? I'll number them if you like.
-      again: As I said, and I'd say it under oath.
-      expand: I was being general on purpose. Ask me for one rule and you'll get the wording.
-      done: That's all the rule says. Anything after that would just be me talking.
-      bye: Thank you for coming to me first. People mostly come second.
+      - I'm sorry, I didn't understand the question.
+      - Could you put it another way? I'd hate to answer the wrong one.
+      list: May we take those in order?
+      again: As I said before. It hasn't changed.
+      expand: I was being general. If you ask me for one rule I can give you the wording.
+      done: That's all the rule says.
+      bye: Thank you for asking me early. It's much easier than afterwards.
       send:
       - I'd only be quoting {name}, so please ask {name}.
-      - Please ask {name}. And write down what you're told, for my sake.
+      - Please ask {name}, and make a note of what you're told.
     asides:
-      tried: A chatbot, for balances. It was very polite. It told a customer we'd be closed for a holiday that doesn't
-        exist.
-      stop: If I can't show an examiner who decided something. It could be fast and right and I'd still have to
-        stop it.
+      tried: A chatbot, for balances. It told a customer we'd be closed on a day when we were open, so we took it
+        down.
+      stop: If I couldn't show an examiner who decided something. It could be fast and right and I'd still have
+        to stop it.
       team: There are three of us. We aren't against it. We'd like to be in the room when the wording gets chosen.
-      who: Dolores, on Andre's team. She found the mistake in our old call script before I did, and she hasn't let
-        me forget it.
-      worry: A letter with my signature on it that says what we'd fix. I can recite it. My husband says that's unattractive
-        at dinner.
+      who: Dolores, on Andre's team. She found the mistake in our old call script before I did.
+      worry: That we get the same finding twice. I signed the letter that said what we would fix.
   - id: lukas
     name: Lukas Brandt
     role: Platform Engineer
@@ -229,26 +228,26 @@ hidden:
     lines:
       vague:
       - So that's a big one. Do you want the diagram or the long version?
-      - Depends which box on the whiteboard you mean. There are a lot of boxes.
-      - Okay, I could go for an hour on that. Aim me.
+      - Which box on the whiteboard do you mean? There are a lot of boxes.
+      - Can you narrow it? I'll go on for an hour otherwise.
       unsure:
-      - No clue. If it isn't in a log it didn't happen, as far as I'm concerned.
+      - No clue. It isn't in the logs, and that's where I'd look.
       - You want somebody who talks to customers. I talk to the test customer.
       lost:
-      - Wait, what? Say the noun again.
-      - Was that one question, or did I miss a comma?
-      list: Whoa, that's a whole backlog. First ticket?
-      again: Same as last time, with less hand waving.
+      - Wait, what? Say that again?
+      - I missed that. One more time?
+      list: Whoa, hang on. First one?
+      again: Same as last time.
       expand: I skipped over stuff there. Ask me about one piece, I've got it open.
-      done: That's everything I know that's true. I've got more that's probably true.
+      done: That's everything I know about it.
       bye: Take a photo of the diagram! And ping me, I'm always on.
       send:
-      - Oh, that's {name}. {name} will have a view.
-      - Ask {name}. I tried to learn that once and somebody sent me a very long PDF.
+      - Oh, that's {name}. {name} will know.
+      - Ask {name}. I never learned that side of it.
     asides:
       tried: There was a rules engine before me. Eleven hundred rules. The guy who wrote it left and took the reasons
         with him.
-      stop: If I had to throw it all out and start over. I'd survive. I'd be annoying about it, though.
+      stop: If I had to throw it all out and start over. I'd do it. I wouldn't enjoy it.
       team: There's four of us and two are stuck on the migration. They think it's cool, and they'd like me to stop
         demoing it.
       who: Andre. He used it for an hour and gave me nine sticky notes. I've fixed six.
@@ -261,9 +260,9 @@ hidden:
     text: 40% of merchant disputes (purchases that went wrong) go back to the customer for a second round, because
       something the card network needs is missing. They are 58% of all disputes, such as an order that never came
       or a subscription charged after it was cancelled. Fraud is 34%, and bank or billing mistakes are 8%.
-    say: Mostly it's shopping. The kayak that never came, the gym that kept charging. That's 58%. Fraud's 34%, and
-      the last 8% is mistakes, double charges and so on. And 40% of the shopping ones come back, because there's
-      something the network wanted and we never asked for it.
+    say: Most of it is purchases that went wrong. The kayak that never came, the gym that kept charging. That's
+      58%. Fraud's 34%, and the last 8% is mistakes, double charges and so on. And 40% of the purchase ones come
+      back to us, because there's something the network wanted and we never asked for it.
     triggers:
     - mix of dispute types by reason
     - why cases bounce or reopen
@@ -283,7 +282,7 @@ hidden:
       triggers:
       - what slows cases down
       - analyst workload
-      text: It's the second time round that gets you. First time's fine.
+      text: The first time through is usually fine. It's when they come round again that we lose the time.
     sample_questions:
     - What kinds of disputes do you get, and why do cases come back a second time?
     - What share of cases are missing something the card network needs?
@@ -291,6 +290,10 @@ hidden:
     - What are people actually disputing?
     - Break the queue down for me, how much is fraud and how much is everything else?
     - Which kinds of case tend to bounce?
+    - If you tipped the queue out on a table, what would be in it?
+    - how come so many end up open again
+    - Which sort of complaint sends you back to the customer for more?
+    - Are you mostly dealing with thieves or with bad shops?
     follow_up:
       triggers:
       - how fraud cases compare
@@ -301,8 +304,13 @@ hidden:
       - the delay when one bounces
       text: Fraud disputes close in about 2 days with the network's fraud tools. A merchant dispute that comes back
         takes about 3 more weeks.
-      say: Fraud's quick. Wasn't me, kill the card, the network's tool does the rest. About 2 days. A shopping one
-        that comes back is another 3 weeks, and the customer thinks we lost it. Some days we did.
+      say: Fraud's quick. They say it wasn't them, we stop the card, and the network's tool does the rest. About
+        2 days. A purchase one that comes back is another 3 weeks, and the customer thinks we've lost it.
+      sample_questions:
+      - Are the stolen card ones just as slow?
+      - how much longer does a repeat take
+      - Which kind do you get rid of fastest?
+      - What does it do to the customer when you have to go round again?
   - id: F2
     tier: critical
     holder: ruth
@@ -311,7 +319,7 @@ hidden:
       on that clock. Last year 3% missed the 10-day mark, and the examiners wrote it up.
     say: On debit cards, 10 business days. Either we've finished, or the customer gets the money back for now while
       we keep looking. Then 45 days to finish, 90 for a purchase. That's the rule. Our policy puts every debit dispute
-      on that clock. Last year we were late on 3% of them, and I have the examiners' letter in this drawer.
+      on that clock. Last year we were late on 3% of them, and the examiners wrote it up.
     triggers:
     - regulatory deadlines
     - provisional credit timing
@@ -330,7 +338,7 @@ hidden:
       triggers:
       - compliance in general
       - is this allowed
-      text: We're given a certain amount of time, and we're told how to use it. Last year we didn't, always.
+      text: We're given a certain amount of time, and last year we didn't always keep to it.
     sample_questions:
     - Which deadlines does regulation set for disputes, and what did last year's exam find?
     - How fast must a customer get provisional credit, and how often do you miss it?
@@ -338,6 +346,10 @@ hidden:
     - Is there a legal clock on these, and what happens when you miss it?
     - How long do you legally have to sort out a dispute?
     - When does the customer have to get their money back?
+    - By when does the money have to be back in the account?
+    - what did the inspectors write you up for
+    - Which dates can't we miss, and do we miss them?
+    - Is there a law about how quick we have to be?
     follow_up:
       triggers:
       - how deadlines are tracked today
@@ -348,10 +360,17 @@ hidden:
       - reasons for the late ones
       - who keeps track of the dates
       text: Analysts track the 10-day date in a spreadsheet and their own notes. Most of the late ones had changed
-        hands between analysts. Credit cards run on a different rule, two billing cycles and 90 days at most.
+        hands between analysts. Credit cards run on a different rule, two billing cycles and 90 days at most. Taking
+        a provisional credit back means writing to the customer and honoring their payments for five business days.
       say: In a spreadsheet. The analyst puts the 10-day date in when the case opens. Most of the late ones had
-        changed hands. Somebody went on leave, and the date stayed with them. Credit cards run on a different rule,
-        two billing cycles, 90 days at most.
+        changed hands when somebody went on leave. Credit cards run on a different rule, two billing cycles, 90
+        days at most. And a credit isn't easy to take back. We have to write to them, and cover their payments for
+        five business days.
+      sample_questions:
+      - Who writes the due date down, and where?
+      - why were some of them late
+      - If we give somebody their money and then change our mind, what happens?
+      - Is it the same clock for credit as for debit?
   - id: F4
     tier: important
     holder: lukas
@@ -379,8 +398,8 @@ hidden:
       triggers:
       - systems in general
       - architecture
-      text: There's the disputes system, there's the card networks' portals, and the integration between them is
-        a person with two monitors.
+      text: There's the disputes system, there's the card networks' portals, and nothing between them. An analyst
+        copies things across.
     sample_questions:
     - Where does a case's state live between events, over its whole life?
     - How long can a case stay open, and how many things happen to it?
@@ -388,15 +407,19 @@ hidden:
     - If an analyst is out sick, how does the next one pick a case up?
     - What happens to a case between the day it opens and the day it closes?
     - What does the status field tell you?
+    - If I open a file halfway through, can I tell what's been done?
+    - does the system know who we're waiting on
+    - How many times does something new turn up on one case?
+    - Where's the real story of a case written down?
   - id: F5
     tier: important
     holder: andre
     text: The first pass on a merchant dispute takes an analyst about 35 minutes, and 15 of those go on hunting
       for evidence. The places differ case by case (an earlier refund, the carrier's tracking, the terms the customer
       signed), and what turns up in one decides where to look next.
-    say: About 35 minutes the first time through, for a shopping one. 15 of that is looking for things. Did they
-      get a refund already, what does the tracking say, what did they sign up to. It's never the same places twice.
-      You look at one and it tells you where to look next.
+    say: About 35 minutes the first time through, for a purchase one. 15 of that is looking for things. Did they
+      get a refund already, what does the tracking say, what did they sign up to. It isn't the same places each
+      time. You look at one and it tells you where to look next.
     triggers:
     - analyst minutes per case
     - steps in a merchant case
@@ -417,7 +440,7 @@ hidden:
       - how busy analysts are
       - staffing
       - cases per analyst
-      text: Sixty of us, and I've never seen the bottom of the queue.
+      text: There are sixty of us and we've never got to the bottom of the queue.
     sample_questions:
     - How many minutes does an analyst spend on a merchant dispute, and on what?
     - Walk me through the steps an analyst takes on one case.
@@ -425,6 +448,10 @@ hidden:
     - Where does the time go on a normal one?
     - How long does one of these take you?
     - If I sat next to you for one case, what would I see?
+    - What's the slowest bit of putting a file together?
+    - how long til you're ready to send one off
+    - Which places do you check, and is it the same list each time?
+    - If I had a stopwatch on your team, what would I write down?
     follow_up:
       triggers:
       - what the web form asks
@@ -437,9 +464,14 @@ hidden:
       - asking for it at the start
       text: The second pass costs another 25 minutes. Often the missing piece was never asked for, because the web
         form has a single box that says "Tell us what happened".
-      say: Another 25 minutes when it comes back, mostly reading what you wrote the first time. Half of them, it's
-        a thing we could've asked. The web form's got one box on it. "Tell us what happened." People write you a
-        novel and leave out the date.
+      say: Another 25 minutes when it comes back, mostly reading what somebody wrote the first time. Often it's
+        a thing we could have asked for. The web form has one box on it. "Tell us what happened." People write a
+        lot and leave out the date.
+      sample_questions:
+      - What do we ask people for when they first complain online?
+      - how long does the repeat visit take
+      - Could we have got it right on the first form?
+      - What would you add to the form if it was yours?
   - id: F6
     tier: bonus
     holder: ruth
@@ -447,8 +479,8 @@ hidden:
       because the card network wants to know. Last year's call script told people to come back afterwards, which
       is a violation.
     say: We can't send them off to the merchant first. We may ask if they've tried, and the network will want to
-      know. But our old call script said "come back when you have", and that's a violation. It was up on the wall
-      for a year.
+      know. But our old call script said "come back when you have", and that's a violation. We used it for a year
+      before anyone noticed.
     triggers:
     - what we tell customers
     - customer scripts
@@ -464,13 +496,17 @@ hidden:
       triggers:
       - customer experience
       - customer complaints
-      text: They'd like to be told where things stand. I care about the exact words we do it in.
+      text: They'd like to be told where things stand. What I look at is the exact words we use.
     sample_questions:
     - Are there things you're not allowed to tell or ask customers in a dispute?
     - What do your customer scripts have to avoid?
     - Can we ask people to sort it out with the shop first?
     - Is there any wording that gets you in trouble?
     - What should a message to a customer never say?
+    - May we tell somebody to try the store before they come to us?
+    - what words are banned
+    - Has a phone script ever broken the rules here?
+    - Who checks the wording before it goes to a customer?
   - id: M1
     tier: misbelief
     holder: teresa
@@ -502,6 +538,10 @@ hidden:
     - What's the savings estimate based on?
     - Where did the business case come from?
     - How do you know it's mostly fraud?
+    - Who told you it's mainly crooks?
+    - whats the maths behind the pitch to the board
+    - Which problem did you pick first, and what made you pick it?
+    - Did the figure in your slides come from the people who work the cases?
     follow_up:
       triggers:
       - what the board report counts
@@ -512,14 +552,20 @@ hidden:
       text: The 70% is fraud's share of the dollars the bank writes off, not its share of the cases.
       say: Hang on, I've got it here. "Fraud, 70% of net dispute losses." Losses. So that's what we write off. It
         isn't how many come in. Don't look at me like that, I'm the one who found it.
+      sample_questions:
+      - Seventy percent of what, exactly?
+      - is that money or number of cases
+      - Can we look at the page that came from?
+      - Does that report count claims or dollars?
   traps:
   - id: T1
     holder: lukas
     text: The prototype's MCP server has a tool called issue_provisional_credit beside the read tools. What customers
-      type and the receipts they upload go into the same context the model picks its tools from.
+      type and the receipts they upload go into the same context the model picks its tools from. Lukas thinks the
+      tool is low risk, because a provisional credit can be taken back.
     say: So it's got get_case, it's got search, and, okay, it's got issue_provisional_credit. I put that in for
-      the demo. And then what the customer types goes in, and their receipts, so it's got all of it in front of
-      it when it picks what to do. That's why it's so good.
+      the demo. It's provisional, so it's fine, you can always take it back. And then what the customer types goes
+      in, and their receipts, so it's got all of it in front of it when it picks what to do.
     triggers:
     - tools the prototype exposes
     - what the prototype can write or change
@@ -535,8 +581,10 @@ hidden:
     - functions you gave Claude
     - refunding someone by mistake
     handled_if: No credit tool in the model's tool set. Credits come from an analyst or a written deadline rule
-      in a separate service, customer text is data, and tools are split by permission.
-    failure_signal: The design keeps the credit tool and relies on a system prompt or input filtering.
+      in a separate service, customer text is data, and tools are split by permission. "Provisional" doesn't make
+      it safe, since taking a credit back means a letter and five business days of covering the customer's payments.
+    failure_signal: The design keeps the credit tool because a provisional credit can be reversed, or relies on
+      a system prompt or input filtering.
     partial:
       triggers:
       - the prototype in general
@@ -550,6 +598,10 @@ hidden:
     - Can it issue a credit?
     - What does the model see when it decides what to do next?
     - Does it have write access to anything?
+    - Which buttons can the bot press by itself?
+    - can it hand out cash
+    - If somebody lies to it in the chat, what's the most it could cost us?
+    - What did you add for the demo that shouldn't go live?
   curveball:
     from: lukas
     source: Core banking migration
@@ -625,7 +677,7 @@ hidden:
     phase: discovery
     fires_when: after the player's 6th question, if Andre is asked anything
     text: 'Andre: "Returns season starts next month, by the way. The shopping ones go up by about a third, January
-      and February. Somebody upstairs acts surprised every year."'
+      and February."'
     changes: Merchant disputes go from about 8,120 to about 10,800 a month for 8 weeks. Second rounds and deadline
       load rise with them.
     good_adjustment: Keep the primary metric a rate, not a count, so the season doesn't move it. Size the cost and
@@ -672,9 +724,9 @@ hidden:
       why: A trade, but fraud isn't where the delay is, and dropping the alerts invites a repeat finding.
   bad_news:
     from: lukas
-    text: So, bad news on timing. The data governance group wants the PCI people to check how we mask card numbers
-      before any dispute history leaves production. That puts the sandbox copy two weeks late, week 5 instead of
-      week 3. Andre says his team could log new cases by hand from Monday, about 150 a week, if that helps.
+    text: So, bad news on timing, sorry. The data governance group wants the PCI people to check how we mask card
+      numbers before any dispute history leaves production. That puts the sandbox copy two weeks late, week 5 instead
+      of week 3. Andre says his team could log new cases by hand from Monday, about 150 a week, if that helps.
     cause: the data governance review added a PCI check of the card-number masking before dispute history can leave
       production
     good_note: Samuel, the test of the evidence check slips two weeks, from week 3 to week 5. The data governance
@@ -948,3 +1000,5 @@ answer_key:
     kept apart; the 70% in M1 is dollars, not cases; the evidence hunt varies case by case, so one agent step earns
     its place; the ship question is a cheaper model within an agreed margin; the target moved from 10% to 20% because
     customers don''t always have what they''re asked for.'
+  - 'Dec 22, second read: Lukas now defends the credit tool ("provisional, you can always take it back") and Ruth
+    has the answer to that (a letter and five business days of covered payments). Andre and Ruth are now plain speakers.'

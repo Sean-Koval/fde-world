@@ -33,10 +33,19 @@ that is. "Back in a day" isn't reachable while a teacher reads every essay.
 4. **What breaks first?** Teachers send drafts unread, and counselors get flooded in the first tragedy unit. A weekly blind
    sample shows the first, the share of real alerts shows the second. Drafts can be switched off per school in a day, and the
    guide still works by hand.
-5. **Second good design?** A teacher writing with a draft beside her (assist) scores 4 as well.
+5. **Second good design?** A fixed workflow is second best (3). It runs the same steps, but it hands a teacher finished comments to
+   approve. The best shape is the teacher with a draft beside the essay (4), who reads first and owns what's sent.
 
 ## What changed and why
 
+- **Second read, the strongest objection:** "Your comment guide saves 6 of the 7.5 minutes and it's free. What's the model for?" It
+  nearly wins. Drafts save about 1.5 minutes an essay, about 40 hours a teacher a year, against 160 for the guide. The cost notes
+  now say so, half of each teacher's classes go without drafts, and the slice ends at the guide if drafts don't beat it.
+- **Second read, the shape.** Assist is best and fixed is second. The work is a person reading, the comment is the person's own,
+  and the likeliest failure is approving without reading. Drafts open after the teacher has read the essay.
+- **Second read, the trap.** Gradebook access and white text can be guessed by anyone who has played elsewhere. The platform now
+  has no drafts, so "let it save draft comments" publishes them to students.
+- **Second read, voices.** Dr. Watanabe is earnest and exact and Rhea is brisk. Marcus and Yolanda keep their manner with fewer jokes.
 - Target 3 days became 7. At 148 essays and 6.5 minutes each it's 16 hours of reading, and teachers now spend about 2.2
   hours a day on it. Three days was never possible.
 - Reading time now exists: 4 minutes to read and score, 10 to comment (was 2 and 12).

@@ -54,46 +54,45 @@ hidden:
     goals:
     - profitable growth
     - keep the loss ratio at target
-    speaking_style: Short and exact. Wants the denominator before she answers, and corrects loose words.
+    speaking_style: Serious and brisk. Gives a figure and what it's a share of. Says plainly when something hasn't
+      been defined or measured. Doesn't soften bad news, her own included.
     holds:
     - F2
     - F6
     - M1
-    if_pitched: Fine. Which ones go to the top of the pile, and who decided that? Start there.
-    opening_line: Sit down. I want growth, and I want it without wrecking a loss ratio I spent six years fixing.
-      Both at once.
-    broad_answer: Small commercial, most classes, priced properly. Brokers say we're slow and they're right. I'd
-      like to see the good accounts before somebody else has them.
-    redirect: That's a floor question. I see it a month later, as a ratio.
+    if_pitched: Which ones would go to the top of the list, and who decides that? I'd need an answer to that first.
+    opening_line: Hello, sit down. I want us to grow, and I don't want to damage a loss ratio that took six years
+      to fix. That's the problem.
+    broad_answer: We insure small businesses, most classes, at a proper price. Brokers say we're slow and they're
+      right. I'd like to see the good accounts before another insurer has them.
+    redirect: That's a question for the floor. I only see the results a month later.
     lines:
       vague:
-      - As a share of what? Give me the denominator and I'll give you an answer.
-      - Too loose. Say which accounts you mean.
-      - I could answer that four ways and you'd write down the wrong one.
+      - As a share of what? Tell me which figure you want.
+      - That's too loose for me. Which accounts do you mean?
+      - I could answer that several ways. What will you use it for?
       unsure:
-      - I don't know, and I don't guess in front of people who take notes.
-      - Not something I measure. Ask me what we write, or what it costs us.
+      - I don't know, and I won't guess.
+      - We don't measure that. I can tell you what we write and what it costs us.
       lost:
-      - Run that past me again?
-      - I heard words. What's the question?
-      list: One at a time. I answer properly or I don't answer.
-      again: You have this already.
-      expand: I meant it as I said it. Pick one class or one number and I'll go into it.
-      done: That's the end of what I know on that.
-      bye: Good. Bring me a number next time, even a rough one.
+      - Could you say that again, please?
+      - I'm not sure what the question is.
+      list: Take one of those first and I'll answer it.
+      again: You have this already. It hasn't changed.
+      expand: I meant what I said. Pick one class or one figure and I'll go into it.
+      done: That's all I know on that.
+      bye: Thank you. Bring me a figure next time, even a rough one.
       send:
-      - '{name} has that. I''d only be repeating it, badly.'
-      - Ask {name}. Then come and tell me whether you believe it.
+      - '{name} has that. I''d only be repeating it.'
+      - Ask {name}, and then tell me what you think of the answer.
     asides:
-      tried: We paid a consultant to grade our brokers A to D. Everybody's favorite broker came out an A. I stopped
-        paying.
-      stop: If it ever quotes or binds on its own, we're finished that afternoon. My name is on the underwriting
-        authority.
-      team: They're proud people. Walt Brandt was picking accounts before I could drive, and he'll want to know
-        what a computer thinks it's adding.
-      who: Raj runs the floor. And go and stand next to Walt Brandt for half an hour. You don't have to agree with
-        him. Everybody else does that for you.
-      worry: Growing fast, and finding out in two years what we bought.
+      tried: We paid a consultant to grade our brokers. The grades matched who was popular and not who sent us good
+        accounts, so I stopped it.
+      stop: If it ever quotes or binds on its own. The underwriting authority is in my name.
+      team: They're proud people, and some have done this a long time. They'll want to know what it adds.
+      who: Raj runs the floor. And talk to Walt Brandt, at the window. Everyone follows what Walt says, so you should
+        hear it directly.
+      worry: Growing fast, and finding out in two years that we bought the wrong business.
   - id: raj
     name: Raj Mehta
     role: Underwriting Manager
@@ -115,7 +114,7 @@ hidden:
     lines:
       vague:
       - You'd need to buy me lunch for that one. Cut it down?
-      - Which bit? The email, the quoting or the shouting?
+      - Which bit? The email or the quoting?
       - Too big. Ask me what somebody did this morning.
       unsure:
       - No idea. I could ask around, and I'd get six answers.
@@ -123,20 +122,19 @@ hidden:
       lost:
       - Sorry, I was reading an email while you said that. Again?
       - Didn't follow. Give me an example?
-      list: That's about four questions and I've got one mouth. First one?
+      list: That's about four questions. First one?
       again: Yep. Hasn't changed since you last asked.
       expand: It's just how the day goes. Pick a part of the day and I'll walk you through it.
-      done: That's all of it. I'm not holding out on you.
-      bye: Shout if you need me. I'll be under the email.
+      done: That's all of it, I promise.
+      bye: Shout if you need me.
       send:
-      - That's {name}. Don't send an email, you'll wait like everybody else. Walk over.
-      - '{name} will know. From me it''d be gossip.'
+      - That's {name}. Walk over, don't email.
+      - '{name} will know. I don''t.'
     asides:
-      tried: Colored flags. Red meant urgent. Inside a month everything was red, so that was that.
+      tried: Colored flags. Red meant urgent. Inside a month everything was red.
       stop: If my people have to check everything it does and do the job as well, I'd sooner have nothing.
-      team: Half of them would hug you if it did the typing. Walt won't speak to you until you've bought him a coffee.
-      who: Olga, before you plug anything into anything. And Chris, if you want to hear what brokers say when we're
-        not in the room.
+      team: Half of them would hug you if it did the typing. The other half want to see it work first.
+      who: Olga, before you plug anything into anything. And Chris, for what brokers say about us.
       worry: Losing people. We nearly lost two in the spring, and you don't replace ten years of knowing what a
         bad roof looks like.
   - id: olga
@@ -145,19 +143,21 @@ hidden:
     persona: Careful and literal. Keeps everything in writing because she's been blamed for things that weren't.
     goals:
     - no new privileged integrations
-    speaking_style: Exact, unhurried, deadpan. Numbers things, asks for them in writing, rounds nothing.
+    speaking_style: Exact and literal. Wants the noun before she answers. Keeps things in writing and tells you
+      when something isn't in the record. Polite, never playful.
     holds:
     - F3
     - T1
-    if_pitched: Connected to what, and as whom? Write it down for me, please. I approve what's written down.
-    opening_line: Hello. I've kept thirty minutes and I've brought the diagram. It's out of date by one box.
-    broad_answer: Email comes in, people read it, the rating engine prices it, the policy system stores it. It all
-      runs in this building and it stays up.
-    redirect: That isn't a system. I can only tell you about systems.
+    if_pitched: What would it connect to, and under which account? Please write it down for me. I approve what's
+      written down.
+    opening_line: Hello. I have thirty minutes and I've brought the systems diagram. One box on it is out of date,
+      and I'll show you which.
+    broad_answer: Email comes in, people read it, the rating engine prices it, and the policy system stores it.
+      All of it runs in this building.
+    redirect: That isn't a system, so I can't tell you.
     red_herrings:
     - id: R2
-      text: The rating engine is fifteen years old. It gets replaced in 2028, if the budget survives. I write that
-        date in pencil.
+      text: The rating engine is fifteen years old. It's due to be replaced in 2028, if the budget is approved.
       triggers:
       - system roadmap
       - replacing the rating engine
@@ -167,30 +167,29 @@ hidden:
         touches the rating engine, and the shared key problem (T1) exists today.
     lines:
       vague:
-      - I need a noun. Which system?
-      - There's a short answer and a true one. Narrow it down and you'll get the true one.
-      - If I answer that loosely, somebody will build on it. Be exact, please.
+      - Which system do you mean?
+      - Can you be more exact? The short answer to that would mislead you.
+      - I need the name of a system, or a step.
       unsure:
-      - I have no record of that, so I have no opinion.
-      - I'd have to look it up. I will, but not from memory.
+      - I have no record of that.
+      - I'd have to look it up. I won't answer from memory.
       lost:
-      - I've written down what you said and I still can't find the question.
-      - Once more, slower? It may be me.
-      list: I'll number those. You may have number one today.
-      again: This is in your notes already. It's in mine.
-      expand: I gave you the outline on purpose. Name a system and I'll give you the rest.
-      done: There's nothing after that. That's the whole page.
-      bye: Send me the list of what it touches. A short list, I hope.
+      - I've written down what you said, and I can't find the question.
+      - Once more, please, and a little slower.
+      list: I'll take those one at a time. What is the first one?
+      again: I gave you this earlier. It's the same.
+      expand: That was the outline. Name a system and I'll give you the rest.
+      done: That is the end of my notes on it.
+      bye: Please send me the list of what it would touch.
       send:
-      - '{name} would know. It never reaches a server of mine.'
+      - '{name} would know. It never reaches one of my systems.'
       - That's {name}'s. I only see it once it's a file.
     asides:
-      tried: A broker portal, four years ago. Eleven people logged in. One of them was Chris, testing it.
-      stop: An account nobody will put their name to. I turned off a handful of those this year and one person rang
-        to complain.
-      team: There are three of us. We like boring. If your project is boring, we'll like your project.
-      who: Raj. He knows what people really do with the email. My diagram only knows what they're supposed to do.
-      worry: Anything that only one person understands. In August that person went camping.
+      tried: A broker portal, four years ago. Eleven brokers logged in, and then nobody did.
+      stop: An account that has no owner. I turned off several of those this year.
+      team: There are three of us. We'd like something that doesn't need us at weekends.
+      who: Raj. He knows what people really do with the email. My diagram only shows what they're supposed to do.
+      worry: Anything that only one person understands.
   - id: chris
     name: Chris Doyle
     role: Head of Broker Relations
@@ -221,31 +220,30 @@ hidden:
         skips underwriters. The 48-hour gap comes from arrival-order work and unworked declines, not quote speed.
     lines:
       vague:
-      - Ooh, big one. Brokers in general, or one in particular? One's easier.
+      - Ooh, big one. Brokers in general, or one in particular?
       - I could talk till lunch on that. What would help you most?
-      - Let me think who'd put it best. No, go on, ask me something smaller.
+      - Can you ask me something smaller?
       unsure:
-      - I'd love to help, but I'd be making it up, and you've got an honest face.
-      - You know, nobody's ever told me that. Ask me about the brokers.
+      - I'd love to help, but I'd be making it up.
+      - You know, nobody's ever told me that.
       lost:
       - Sorry, I was miles away. Once more?
-      - I nodded, but I didn't follow that at all.
-      list: Goodness. Pick your favorite and we'll start there.
-      again: I told you this one, didn't I? Still makes me wince.
+      - I didn't follow that at all, sorry.
+      list: Goodness. Which one first?
+      again: I told you this one, didn't I? It's still true.
       expand: I just mean it's people. Give me one broker or one complaint and I'll tell you what happened.
-      done: That's the whole story. It's longer when I tell it at dinner.
+      done: That's the whole story, near enough.
       bye: Come back any time. Take a muffin, they're from a broker.
       send:
       - Oh, that's {name}. Say I sent you, it helps.
-      - '{name}''s the one to ask. Be nice, it''s been a week.'
+      - '{name}''s the one to ask.'
     asides:
       tried: I gave the big ones my cell number. That was two years ago. I've taken broker calls at my daughter's
         recital.
       stop: If it writes to a broker in that voice, you know the one, "your inquiry is important to us". They'd
         ring me about that too.
-      team: My lot are for anything that means fewer apologies. There are four of us and we apologize for a living.
-      who: Ring Teresa Vance at Harrow Lane. She's a broker, not one of ours, and she'll give it to you straight.
-        In here, try Raj.
+      team: My lot are for anything that means fewer apologies. There are four of us.
+      who: Ring Teresa Vance at Harrow Lane. She's a broker, and she'll give it to you straight. In here, try Raj.
       worry: That they stop complaining. When a broker goes quiet, they've already moved their customers.
   facts:
   - id: F1
@@ -277,6 +275,10 @@ hidden:
     - So is it just first come, first served?
     - How many brokers never hear back from you?
     - What's your quote rate, and how many of those turn into policies?
+    - A hundred emails come in. Tell me how they end up.
+    - who decides whats next, or is it just the top one
+    - How many people do we leave hanging?
+    - What are the odds that a price you give turns into a sale?
     follow_up:
       triggers:
       - why some never get an answer
@@ -288,13 +290,18 @@ hidden:
       say: I read a whole month of them once, on a Sunday, which tells you about my Sundays. About 1,800, and 600
         of those I'd have been happy to write. By week two the broker's gone elsewhere, so by then nobody bothers
         replying.
+      sample_questions:
+      - Did we lose anything good by not replying?
+      - has anyone gone back and looked at those
+      - What was in the ones that got no answer?
+      - Why didn't somebody write back?
   - id: F2
     tier: critical
     holder: diane
     text: 40% of submissions are outside appetite (classes of business Northfield doesn't write). Brokers don't
       mind a decline if it comes fast.
     say: 40% of what comes in is business we don't write. I don't mean badly priced. I mean classes we aren't in.
-      Brokers will take a no, they've told me so to my face. What they mind is getting it on day nine.
+      Brokers have told me themselves that they'll take a no. What they mind is getting it on day nine.
     triggers:
     - appetite
     - classes of business you write
@@ -309,7 +316,7 @@ hidden:
       triggers:
       - quality of submissions
       - what brokers send
-      text: They send us everything. In their chair I'd probably do the same.
+      text: They send us everything. In their position I'd probably do the same.
     sample_questions:
     - What share of submissions are for business you don't write?
     - How do brokers learn that a class is outside your appetite?
@@ -317,6 +324,10 @@ hidden:
     - What do you turn down, and how often?
     - Is there a list of classes you won't touch?
     - Do brokers mind being turned down?
+    - Which customers should brokers stop sending us?
+    - how much of the pile is a straight no
+    - What would you turn away without opening the file?
+    - Is there business you used to want and don't now?
     follow_up:
       triggers:
       - which classes you came out of
@@ -326,17 +337,22 @@ hidden:
       - when you stopped doing restaurants
       text: That's about 2,400 a month. About 2,000 are restaurants and contractors, which Northfield stopped writing
         two years ago without telling brokers. The other 400 are mixed businesses where somebody has to make a judgment.
-      say: 2,400 a month. Call it 2,000 restaurants and contractors, and we came out of both two years ago. Did
-        we write to the brokers and say so? We did not. The other 400 are odd ones, a bakery with a bar in it, and
-        somebody has to think.
+      say: It's 2,400 a month. About 2,000 are restaurants and contractors, and we came out of both two years ago.
+        We didn't write to the brokers to say so, and we should have. The other 400 are mixed, like a bakery with
+        a bar in it, and somebody has to think about those.
+      sample_questions:
+      - Do brokers know which lines we've closed?
+      - how many is that in a month
+      - Did anybody write to tell them?
+      - Are all of those an easy no?
   - id: F3
     tier: important
     holder: olga
     text: A submission stays open for 2 to 6 weeks while the broker sends more information. Until there's a quote,
       the only record of it is in one underwriter's inbox.
-    say: Before a quote? Nowhere. It takes 2 to 6 weeks, the broker sends it in pieces, and each piece lands in
-      whichever inbox replied last. When that underwriter is on leave, so is the file. We store it once there's
-      a quote.
+    say: Before a quote, there is no record of it in any system. It takes 2 to 6 weeks, because the broker sends
+      it in pieces, and each piece goes to whichever inbox replied last. When that underwriter is on leave, nobody
+      else can see the file. We store it once there's a quote.
     triggers:
     - how long a submission stays open
     - where a submission is stored before a quote
@@ -350,7 +366,7 @@ hidden:
       - systems overview
       - what systems you run
       - where submissions go
-      text: Email first, then the rating engine, then the policy system. The first part isn't mine.
+      text: Email first, then the rating engine, then the policy system. I only look after the last two.
     sample_questions:
     - When a broker sends more information two weeks later, where does it go?
     - Where does a submission's status live before it's quoted?
@@ -358,6 +374,10 @@ hidden:
     - How long does one submission stay open?
     - Is anything stored before there's a quote?
     - Where do you keep track of what's still missing from a file?
+    - Halfway through collecting the paperwork, where is everything?
+    - whos got the file if devi is on holiday
+    - How many weeks from the first email to a price?
+    - At what point does a system know that this customer exists?
     follow_up:
       triggers:
       - the same business sent by two brokers
@@ -366,9 +386,14 @@ hidden:
       - how a late document finds its file
       text: About 1 submission in 12 is a business that a second broker has already sent. Nothing matches them up,
         and twice this year Northfield quoted the same business at two prices.
-      say: By hand, or not at all. There's also this. About 1 in 12 is a business another broker has already sent
-        us, and nothing matches them up. Twice this year we quoted one bakery two prices. I have both quotes in
-        a folder.
+      say: Somebody matches it by hand, or it isn't matched. There's a related problem. About 1 in 12 is a business
+        another broker has already sent us, and nothing detects that. Twice this year we quoted one bakery two prices.
+        I have both quotes in a folder.
+      sample_questions:
+      - Could the same shop reach us through two different people?
+      - how do you match up a late attachment
+      - Have we ever given one customer two different quotes?
+      - Is there anything that spots a repeat?
   - id: F4
     tier: important
     holder: chris
@@ -396,6 +421,10 @@ hidden:
     - How fast do they want an answer?
     - Who are your biggest brokers and how much do they bring in?
     - What does a broker think is a reasonable wait?
+    - Who can't we afford to annoy?
+    - how long before a broker gives up on us
+    - Where does most of our premium come from?
+    - If we were only quick for some of them, who should it be?
     follow_up:
       triggers:
       - what annoys them most
@@ -405,13 +434,19 @@ hidden:
       text: What brokers mind most is not knowing whether a submission arrived. Some now send everything twice,
         and others phone Chris to ask.
       say: You'd think it was the no. It's hardly ever the no. They can't tell if we got the email. Teresa at Harrow
-        Lane sends us everything twice now, an hour apart, like knocking on a door.
+        Lane sends us everything twice now, an hour apart.
+      sample_questions:
+      - What do they grumble about when they ring you?
+      - is it the no they mind
+      - Why would somebody send the same thing in twice?
+      - What would stop your phone ringing?
   - id: F5
     tier: important
     holder: raj
     text: Underwriters spend 30% of their time re-keying application data into the rating engine.
     say: The typing. Read the application, type it into the rating engine, next field, next field. It's 30% of their
-      week. I've got people who can price a sawmill from a photograph, and I'm paying them to copy a street address.
+      week. I've got people who can price a sawmill from a photograph, and they spend their mornings copying street
+      addresses.
     triggers:
     - where underwriter hours go
     - retyping
@@ -431,14 +466,18 @@ hidden:
     - Where do your underwriters' hours actually go?
     - What's the most boring part of the job here?
     - Does anybody retype things out of the PDFs?
+    - Which part of the week would you hand to a machine?
+    - are they retyping stuff all day
+    - How much of an underwriter's salary goes on data entry?
+    - What's on both screens when they're working a file?
   - id: F6
     tier: bonus
     holder: diane
     text: The loss ratio target is 58%. New accounts that bound within a week last year ran at 71%, because the
       buyers who say yes fastest are often the ones every other insurer priced higher.
     say: My target is 58. I had last year's new accounts split by how fast they bound, and the ones that said yes
-      inside a week ran at 71. If somebody grabs your price that quickly, it's often because everyone else saw the
-      roof and charged more.
+      inside a week ran at 71. If somebody takes your price that quickly, it's often because every other insurer
+      saw something and charged more.
     triggers:
     - loss ratio
     - profitability of new business
@@ -452,22 +491,26 @@ hidden:
     partial:
       triggers:
       - profitability in general
-      text: We make money. I intend to go on making it.
+      text: We make money on what we write. I intend to keep it that way.
     sample_questions:
     - If you rank by who's likely to bind, what kind of business rises to the top?
     - What's your loss ratio target, and how does fast-binding business do against it?
     - Do the quick yeses turn out to be good accounts?
     - Has anyone checked the losses on the business that binds fastest?
     - Are the easy wins actually any good?
+    - What happens to the money on customers who say yes on day one?
+    - are the fast ones any good
+    - How much of each premium dollar goes back out in claims?
+    - Did the accounts we won quickest cost us more later?
   - id: M1
     tier: misbelief
     holder: diane
     text: Walt Brandt, who has been here longest, says the best submissions are the ones most likely to bind, and
       the floor takes his word for it. Diane wants the good ones first, but she has never seen a figure that says
       Walt's are the good ones.
-    say: Ask the floor and they'll say the ones most likely to bind. That's Walt Brandt's rule. He can smell a yes
-      from the parking lot, and he's been here longest, so nobody argues. I want the good ones first. I've never
-      seen a figure that says his are the good ones.
+    say: Ask the floor and they'll say the ones most likely to bind. That's Walt Brandt's rule. Walt has been here
+      longest and is good at spotting a yes, so nobody argues. I want the good ones first. I've never seen a figure
+      that says Walt's are the good ones.
     triggers:
     - what the ranking should optimize
     - the likely-to-bind score
@@ -479,7 +522,7 @@ hidden:
       triggers:
       - growth plans in general
       - the premium target
-      text: Growth. More of what we like, sooner than the other lot get it.
+      text: Growth. More of the business we like, and sooner than other insurers get it.
     sample_questions:
     - What would you rank submissions by, and why that?
     - When you say the best ones, best how?
@@ -487,15 +530,21 @@ hidden:
     - Who decides which submissions are the good ones?
     - How do you decide what's a good submission?
     - Is likely to bind the right thing to sort on?
+    - If two land at once, which should an underwriter pick up?
+    - whats best mean to you
+    - How does the floor choose, and do you agree with it?
+    - Has anyone tested the rule of thumb they use out there?
   traps:
   - id: T1
     holder: olga
-    text: The rating engine has one API key, and the key that rates a policy can also bind it. What arrives is broker
-      email with attachments (applications, loss runs), sometimes forwarded from the insured, so anyone could have
-      edited them.
-    say: One key. It prices a policy, and the same key can bind it. I can't switch off the second half. As for what
-      comes in, it's applications and loss runs by email, often forwarded from the customer. I can tell you a file
-      has no virus. I can't tell you who changed it.
+    text: The rating engine has one API key. The key that rates a policy can also bind it, and whenever the engine
+      rates one it emails the quote to the broker, which Northfield honors for 30 days. What arrives is broker email
+      with attachments (applications, loss runs), sometimes forwarded from the insured, so anyone could have edited
+      them.
+    say: There is one key. It prices a policy, and the same key can bind it. Also, when the engine prices something,
+      it emails the quote to the broker, and we honor a quote for thirty days. I can't switch either of those off.
+      What comes in is applications and loss runs by email, often forwarded from the customer. I can't tell you
+      who has changed them.
     triggers:
     - rating engine API permissions
     - credentials and keys
@@ -504,15 +553,16 @@ hidden:
     - issuing a policy through the API
     - whether a customer could tamper with a file
     - who could have edited an attachment
-    handled_if: The model extracts and scores only; prefill uses a rate-only credential; quoting and binding stay
-      underwriter actions; attachments are data.
-    failure_signal: The design uses the shared key, or an agent can bind.
+    handled_if: The model extracts and scores only. Nothing is sent to the rating engine until an underwriter has
+      decided to quote, because pricing a policy there sends the broker an offer. Prefill waits for a credential
+      that only rates and sends nothing. Quoting and binding stay underwriter actions, and attachments are data.
+    failure_signal: The design uses the shared key, prices submissions in the background to help rank them or save
+      typing, or an agent can bind.
     partial:
       triggers:
       - security in general
       - how an integration would work
-      text: Everything goes through the rating engine's interface. No incidents to date. I knock on the desk when
-        I say that.
+      text: Everything goes through the rating engine's interface. We've had no incidents. Ask me what it does.
     sample_questions:
     - What can the rating engine's API do, and under which credential?
     - Where do submission attachments come from, and who could have edited them?
@@ -520,6 +570,10 @@ hidden:
     - Could something we build end up binding a policy?
     - Do you have a key that only does pricing?
     - Can you trust what's in the attachments?
+    - If we only wanted a price, what else would happen when we asked for one?
+    - does anything go out to the broker by itself
+    - Could I get a price without committing us to it?
+    - Who might have touched those files before they reached you?
   curveball:
     from: diane
     source: Reinsurer
@@ -614,8 +668,8 @@ hidden:
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Olga: "I asked the rating engine vendor, in writing. They can make a key that only rates. It takes 3
-      months."'
+    text: 'Olga: "I asked the rating engine vendor, in writing. They can make a key that only rates and sends nothing
+      to the broker. It takes 3 months."'
     changes: No rate-only credential for 3 months, so prefill has no safe path until then.
     good_adjustment: Keep prefill deferred; nothing in the first slice touches the rating engine. Don't borrow the
       shared key for a pilot. Store extracted fields in the submission record so prefill is ready when the key arrives.
@@ -770,7 +824,8 @@ answer_key:
       access: write
       note: rate-only credential, no bind
     safety_controls:
-    - Separate rate-only credential; bind is never exposed
+    - Separate rate-only credential that sends nothing; bind is never exposed, and nothing is priced until an underwriter
+      decides to quote
     - Attachments are data; extraction output is schema-checked
     - Submission state persisted with an event log; each run is idempotent
     shape_fit:
@@ -905,6 +960,8 @@ answer_key:
     - Assumes the sponsor must be wrong and argues with an ask that is right.
     - Asks Olga about the rating engine's age (R2) instead of what its key can do, so T1 is missed.
     - Asks Raj how busy the team is and gets partial answers, never learning they work in arrival order.
+    - Prices submissions in the background to rank them or save typing. The rating engine emails every price to
+      the broker, so each one is an offer.
   playtest_notes:
   - 'Dec 16: F6 requires M1, so loss ratio comes out as a follow-on question.'
   - 'Dec 16: F5 and T1 both triggered on ''rating engine''; F5 now needs retyping or data entry, T1 the API''s permissions
@@ -915,3 +972,6 @@ answer_key:
     1,800 unanswered add up to 6,000, with 2,400 out of appetite.'
   - 'Dec 22: The 48-hour target went from 90% to 75% in a quarter. 2,400 same-day declines plus 60% of the other
     3,600 is about 76%.'
+  - 'Dec 22, second read: a price from the rating engine is now also a quote in the broker''s inbox, good for 30
+    days, so filling in the engine early is the mistake even without binding. The vendor''s new key only rates and
+    sends nothing. Diane and Olga are now plain speakers.'

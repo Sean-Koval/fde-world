@@ -82,11 +82,11 @@ looks:
       rows:
         - [Read essays, "On", Rhea]
         - [Read class lists, "On", Rhea]
-        - [Write comments, "On", Rhea]
+        - ["!Write comments, students see them at once", "On", Rhea]
         - ["!Write to the gradebook", "!On", "!Came that way"]
         - ["!Sync gradebook to parents", "!On, nightly", "!Came that way"]
       foot: These can't be saved separately. Ticket open with the vendor.
-    note: The learning platform's connection can write to the gradebook and sync it to parents, because the settings came that way and can't be split.
+    note: The learning platform's connection can write to the gradebook, sync it to parents and show students a comment the moment it's saved, and the settings can't be split.
   - id: survey_cards
     at: bellamy_box
     kind: pile
@@ -139,8 +139,8 @@ staff:
 back:
   bellamy: You're back! Tell me it's good news, or tell me fast.
   yolanda: Sit. I'm down to sixty, so I'm almost pleasant.
-  watanabe: Welcome back. I hope you've brought me something with a sample size.
-  rhea: Back already? Please say nothing moved.
+  watanabe: Welcome back. Do you have results, or more questions? Either is fine.
+  rhea: Hi again. Has anything changed since we spoke?
 overheard:
   - "He used 'plethora' four times. I'm calling it a plethora."
   - "Is it plagiarism if it's his brother's?"

@@ -32,6 +32,18 @@ wrong about how much of the team that frees, and about letting it pay.
 5. **A second good design?** Leave typing where it is and build only the rule, the reminders and the second run. The key
    accepts that: it is what the trade with Greg produces.
 
+## Second read
+
+- **Strongest objection:** "A tolerance setting and an email reminder do the work. Why is there a PDF reader at all?" It nearly
+  wins. The answer is the typing bill, $2,880 a month or about $34,600 a year, nearly as much as the discounts. So the reader is a
+  two-week test beside the typists, and it's the part that comes out when Greg asks for something else.
+- **Second objection:** 198 and 480 hours leave about 1,080 of the team's 1,760 unexplained. Dwayne now says nobody has timed the
+  inbox or month end, and the key puts timing it in week 1.
+- **The trap.** Bank changes are in the ask itself, so anyone could guess them. Priya now adds the spring email that only wanted a
+  new phone number, which would have sent the call-back to the fraudster.
+- **Tolerance.** A supplier could learn to add $49 of freight to everything. There's a guardrail for it, by supplier.
+- **Voices.** Sofia is precise and plain, Priya is direct and worried. Greg and Dwayne keep their manner with fewer jokes.
+
 ## What changed and why
 
 - Four voices. Greg won't give a number, Sofia won't give one without a source, Dwayne talks about particular invoices,
@@ -46,6 +58,7 @@ wrong about how much of the team that frees, and about letting it pay.
 
 ## Still weak
 
-- Nobody says what a clerk hour costs, so the 198 hours never become dollars. A strong player should state a figure.
+- Nobody says what a clerk hour costs. The key assumes $35, so the 198 hours are about $83,000 a year of time. A strong player
+  should state a figure of their own.
 - Eight questions is tight for nine findings. A player who skips Dwayne misses two of the four critical facts and the reason the two numbers differ.
 - The second payment run arrives only with the design news, though it decides whether the target is reachable.

@@ -127,8 +127,8 @@ staff:
   - { id: petra, name: Petra Lohmann, role: Data governance, lines: ["I'm the reason things take three weeks. Hello.", "Nobody minds the review. They mind finding out about it on a Friday."] }
 back:
   teresa: You again. Good news or do I need to shut the door?
-  andre: Kettle's just boiled. Go on.
-  ruth: Welcome back. I found the paragraph I was thinking of, if you want it.
+  andre: Hi. I've got a few minutes. What did you want to ask?
+  ruth: Welcome back. Do you need the wording of a rule?
   lukas: Oh good, I fixed the slow thing. Mostly. What's up?
 overheard:
   - "No, ma'am, I do believe you about the kayak."

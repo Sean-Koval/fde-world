@@ -46,23 +46,23 @@ hidden:
     goals:
     - patient safety
     - nurse workload
-    speaking_style: Plain, a bit clipped, always half listening for a pager. Talks about patients, never "users".
-      Says what a nurse would do next. Counts things by hand and says so.
+    speaking_style: Earnest and tired. Talks about patients, one at a time, in plain words. Worries about the ones
+      she didn't see. Says when she has only counted something by hand.
     holds:
     - F1
     - F2
     - F5
     - T1
-    if_pitched: A chatbot, talking to my patients. Mm. I'd want to sit next to it for about a year first.
-    opening_line: Hi. Sorry about the shoes, I came straight from the floor. I've got till two, then somebody needs
-      me.
-    broad_answer: The portal was meant to make things easier for patients, and it did. They write to us like they'd
-      text a cousin. All of it comes to my nurses, on top of the people sitting in the exam rooms.
-    redirect: I wouldn't know that. Somebody who looks at screens more than patients might.
+    if_pitched: It would talk to patients by itself? I'd be worried about that. I'd want a nurse watching it for
+      a long time first.
+    opening_line: Hi, I'm Grace. I came straight from the floor, so I may get called back. I have until two.
+    broad_answer: The portal was meant to make things easier for patients, and I think it did. But every message
+      comes to my nurses, on top of the people sitting in the exam rooms, and we can't keep up with both.
+    redirect: I wouldn't know that. I'm mostly on the floor. Somebody else here will.
     red_herrings:
     - id: R2
-      text: They write at night. You can see it, ten, eleven, once the kids are down. Then at seven they write again
-        to ask if we got the first one.
+      text: A lot of them write at night, once the kids are in bed. Then in the morning they write again to ask
+        if we got the first one.
       triggers:
       - when patients write
       - after hours
@@ -72,31 +72,31 @@ hidden:
         queue and the evening signature (F3), not because nobody answers overnight.
     lines:
       vague:
-      - That's my whole job you just asked about. Which bit of it?
-      - Depends on the patient. It always depends on the patient. What are you trying to find out?
-      - I could go till my shift ends on that one. Give me something smaller.
+      - That's a lot of my job. Which part do you mean?
+      - It depends on the patient. What are you trying to find out?
+      - Could you ask me something smaller? I want to give you a proper answer.
       unsure:
-      - No idea. I'd have to pull somebody off the floor to ask, and I'm not going to.
-      - I'd be guessing, and I don't guess with a badge on.
+      - I don't know. I'd have to ask one of the nurses.
+      - I'd be guessing, and I don't want to do that.
       lost:
-      - Say again? I've had an alarm in my ear since six.
-      - Didn't get that. Start from the patient and I'll follow you.
-      list: One at a time. I triage for a living and even I can't do that many.
-      again: I said this, but you were writing.
-      expand: I mean it's people writing in, so it's never neat. Pick one kind and I'll tell you what we do with
+      - Sorry, can you say that again?
+      - I didn't follow. Is it about a patient or about the system?
+      list: Can we do one at a time? I'll get to them all.
+      again: It's what I said before. Nothing's changed.
+      expand: I mean people write in about all kinds of things. Pick one kind and I'll tell you what we do with
         it.
       done: That's all of it. If I think of more I'll come and find you.
-      bye: Okay. Wash your hands on the way out. Sorry, habit.
+      bye: Okay. Thank you for asking us first.
       send:
-      - '{name} will have that on a screen somewhere.'
-      - Ask {name}. I know the patients. I don't know the plumbing.
+      - '{name} will have that. I don''t look at the reports much.'
+      - Ask {name}. I know the patients better than the systems.
     asides:
-      tried: We put up a banner asking people to call us if it's urgent. They read the banner, and then they sent
-        a message.
-      stop: If it ever tells a patient something a nurse should have told them. Once would do it.
-      team: Tired. Two of them asked me if this means fewer nurses. I said I'd ask you, so I'm asking.
-      who: Sit with Tova at the triage desk for half an hour. And Kevin, for anything with a cable on it.
-      worry: Fridays. We log off and the inbox doesn't.
+      tried: We put up a banner asking people to call us if it's urgent. It didn't change what they sent.
+      stop: If it told a patient something that a nurse should have told them.
+      team: They're tired. Two of them asked me if this means fewer nurses. I said I'd ask you.
+      who: Tova, at the triage desk. Sit with her for half an hour if she'll let you. And Kevin, for anything about
+        the computers.
+      worry: Fridays. We go home and the messages keep coming, and I think about that.
   - id: kevin
     name: Kevin Murphy
     role: Practice Operations Manager
@@ -118,8 +118,8 @@ hidden:
     redirect: That one's not on any dashboard of mine.
     red_herrings:
     - id: R1
-      text: Billing. Nobody uses capital letters about their blood pressure. I get two or three of those a week
-        sent up to me personally, and one of them copies the mayor.
+      text: Billing. Those are the angry ones. I get two or three of those a week sent up to me personally, and
+        one of them copies the mayor.
       triggers:
       - patient complaints
       - angry patients
@@ -130,30 +130,29 @@ hidden:
         office. Chasing it leads to a billing bot and away from refills and red flags.
     lines:
       vague:
-      - Which number do you want? I've got about forty tabs open and they all look busy.
+      - Which number do you want? I've got about forty tabs open.
       - Narrow it down for me. By clinic, by month, by person?
-      - I can answer that six ways. Give me the one you'd put on a chart.
+      - I can answer that a few ways. What's it for?
       unsure:
       - I don't track that. Which bothers me a little, now you've said it.
       - It's not on a dashboard, so I'd be making it up.
       lost:
       - Sorry, I was reading a chart. What was the question?
-      - That went past me. Try it again with a noun in it.
+      - That went past me. Try it again?
       list: That's a whole meeting. Give me the first one and we'll see how far we get.
       again: Same number as last time.
       expand: I was giving you the brochure. Ask me about one step, or one system, and I'll pull it up.
-      done: That's where the data stops. I went looking for more once and there wasn't any.
-      bye: Good talk. I'll send you the spreadsheet. It has tabs.
+      done: That's where the data stops.
+      bye: Good talk. I'll send you the spreadsheet.
       send:
-      - That's one for {name}. I'd only be reading it off somebody else's email.
-      - '{name}. Try between patients, and bring your own pen.'
+      - That's one for {name}. I'd only be reading it off an email.
+      - '{name}. Try between patients.'
     asides:
-      tried: We hired two float nurses just for the inbox. It got better for five weeks and then the flu came. I
-        still have the chart if you want to be sad.
+      tried: We hired two float nurses just for the inbox. It got better for five weeks and then flu season came.
       stop: If the nurses have to type something twice. They'll be polite about it, and they won't do it.
-      team: The front desks are hopeful. The nurses think I'll take the savings and buy a fish tank.
+      team: The front desks are hopeful. The nurses think it means I'll hire fewer nurses.
       who: Grace, for anything about what's in the messages. And a doctor, if you can catch one before lunch.
-      worry: April. I'm not allowed to say why yet, and my face is bad at it.
+      worry: April. I'm not allowed to say why yet.
   facts:
   - id: F1
     tier: critical
@@ -174,7 +173,7 @@ hidden:
       - how busy the inbox is
       - message volume
       - how nurses keep up
-      text: It's a flood. Every message lands on a nurse, whatever it says.
+      text: It's a great many, and every message lands on a nurse, whatever it says.
     sample_questions:
     - What are patients actually writing about? What are the biggest kinds of messages?
     - If you sorted last week's portal messages into piles, what would the biggest pile be?
@@ -182,6 +181,10 @@ hidden:
     - Which kind of message is the most common?
     - What do people message you for?
     - Is it the same couple of questions over and over?
+    - If I read a hundred of these, what would most of them be about?
+    - whats the bulk of it
+    - What do nurses get asked for that they could nearly do from a list?
+    - Which type of request is eating most of your nurses' day?
     follow_up:
       triggers:
       - how long a refill takes
@@ -192,8 +195,13 @@ hidden:
       - how quickly a refill gets done
       text: The median is 3.5 days from the patient's message to a signed prescription. Some patients run out of
         pills while they wait.
-      say: The median's 3.5 days, from their message to a signed prescription. So people run out. They skip days,
-        or they borrow from a husband, and we find out at the next visit.
+      say: The median is 3.5 days from their message to a signed prescription. So people run out. They skip days,
+        or they take somebody else's, and we find out at the next visit.
+      sample_questions:
+      - From the day they ask, when do they have the prescription?
+      - do people run out while theyre waiting
+      - What does the delay do to a patient?
+      - How slow are we on the ordinary ones?
     say: Refills. We sorted two weeks of it by hand, with stickers, and 46% was people asking for more of what they
       already take. Blood pressure, thyroid, that sort of thing. Most are routine. There's a standing protocol for
       30 of the common ones, so a nurse can approve those.
@@ -211,12 +219,13 @@ hidden:
     - anything scary that comes through
     - how soon a person sees something serious
     design_impact: Getting these to a clinician is a must-have, and it needs only the message text, so it can go
-      first. No automated clinical advice.
+      first. The nurse already on call for phone calls is the person to send them to at night and on weekends. No
+      automated clinical advice.
     partial:
       triggers:
       - patient safety in general
       - clinical safety
-      text: It's the first thing I think about. Every message does get read by a nurse. I'd rather not say how soon.
+      text: It's the first thing I think about. A nurse does read every message. I'm not comfortable with how soon.
     sample_questions:
     - What's the most urgent kind of message you get, and how fast does it reach someone today?
     - How do you triage messages that describe something serious, like chest pain?
@@ -224,6 +233,10 @@ hidden:
     - What happens if somebody writes in with something dangerous?
     - What's the scariest message in there?
     - If I sent chest pain through the portal right now, when would a person see it?
+    - has anybody written in having a heart attack
+    - Which messages can't sit in a queue, and do they?
+    - What keeps you up at night about that inbox?
+    - How many of these need a clinician the same hour?
     follow_up:
       triggers:
       - how long urgent messages wait
@@ -231,11 +244,18 @@ hidden:
       - a time it went wrong
       - how long one like that would sit
       text: That's about 760 a month. Last spring a patient wrote about chest pain on a Friday and nobody read it
-        until Monday. The patient was okay.
-      say: It works out to 760 a month. There was one last spring, chest pain, sent on a Friday, and nobody opened
-        it till Monday. The patient was okay. The nurse who opened it went and stood in the parking lot for a while.
-    say: About 2% are the bad kind. Chest pain. Can't breathe. Somebody saying they don't want to be here any more.
-      They come in with everything else and wait in the same queue, and that can be days.
+        until Monday. The patient was okay. A nurse is on call for nights and weekends, but only for phone calls,
+        and doesn't see the inbox.
+      say: It works out to 760 a month. Last spring a patient wrote about chest pain on a Friday, and nobody opened
+        it until Monday. The patient was okay. There's a nurse on call for nights and weekends, but that's for phone
+        calls. Nobody has asked them to look at the inbox.
+      sample_questions:
+      - Has one of those ever been left over a weekend?
+      - who looks at it on a saturday
+      - How many of them would there be in a month?
+      - Is anyone covering the messages out of hours?
+    say: About 2% are the serious kind. Chest pain. Trouble breathing. Somebody saying they don't want to be here
+      any more. They come in with everything else and wait in the same queue, and that can be days.
   - id: F3
     tier: important
     holder: kevin
@@ -262,6 +282,10 @@ hidden:
     - What are the steps between a patient asking and the doctor signing?
     - Does a doctor look at every single one?
     - Who has to sign a prescription here?
+    - What's the nurse actually clicking through each time?
+    - can a nurse finish one without a doctor
+    - What does one renewal cost us in staff time?
+    - Who touches it between the patient's note and the pharmacy?
     say: Call it 6 minutes of nurse time. Open the chart, check the last visit, check the labs, queue it up. Then
       a prescriber has to sign. Every one, even the boring ones. That's our own rule, by the way. I went and looked.
     follow_up:
@@ -273,8 +297,13 @@ hidden:
       text: A refill waits about two days before a nurse gets to it, then about another day for a signature, because
         most prescribers sign once a day, after their last patient.
       say: Waiting, mostly. It sits about two days before a nurse gets to it. Then another day for a signature,
-        because most of the doctors sign in one go after their last patient. I've asked for a lunchtime round. I've
-        asked twice, nicely.
+        because most of the doctors sign in one go after their last patient. I've asked for a lunchtime round, twice,
+        and it hasn't happened.
+      sample_questions:
+      - If it's only minutes of work, where do the days go?
+      - when do the doctors get round to signing
+      - Would a second signing time in the day help?
+      - How long is it just sitting there?
   - id: F4
     tier: important
     holder: kevin
@@ -291,15 +320,19 @@ hidden:
       triggers:
       - systems in general
       - tech stack
-      text: One EHR across every clinic. The portal's part of it. It's fine. It's a bit beige.
+      text: There's one EHR across every clinic, and the portal's part of it. It does the job.
     sample_questions:
     - What can an outside system read from the EHR, and what would it take to write orders back?
     - Is there an API for medications, visits and labs?
     - Can we get the chart data out of your system?
     - Could something of ours put an order into the EHR?
     - How hard is it to plug into the EHR?
+    - Can software see a patient's drug list and last visit?
+    - how long to get write access
+    - If we wanted to put something into the record, what would that involve?
+    - What's already plugged into your records system?
     say: Reading's easy. There's an API for medications, visits and labs, and we've used it before. Writing an order
-      back in, no. You need a certified integration for that, and the last one we priced was 6 months.
+      back in is another matter. You need a certified integration for that, and the last one we priced was 6 months.
     follow_up:
       triggers:
       - the portal's refill form
@@ -308,7 +341,12 @@ hidden:
       text: The portal already has a refill form with drug, dose and pharmacy as separate fields. About 1 refill
         request in 5 comes through it. It is under Medications, then the drug, then More.
       say: There's a form, actually. Drug, dose, pharmacy, all in their own boxes. About 1 in 5 people use it. It's
-        under Medications, then the name of the drug, then "More". I found it by accident, and I run the place.
+        under Medications, then the name of the drug, then "More". I run the place and I found it by accident.
+      sample_questions:
+      - Is there another way for patients to ask, without typing a message?
+      - does the portal have a button for this
+      - How do people find the form, and do they use it?
+      - Could we get the drug and dose without reading free text?
   - id: F5
     tier: bonus
     holder: grace
@@ -332,9 +370,13 @@ hidden:
     - When can't a nurse just renew it?
     - Which refills get stuck?
     - Do you ever turn people down for a refill, and for what?
-    say: Some we can't just renew. 18% of the requests, the patient's overdue for a lab or we haven't seen them
-      in too long. What they need is an appointment. What they get is a few days of silence and then a nurse saying
-      no.
+    - How often is the answer no?
+    - do some of them need a blood test before they get more pills
+    - What stops a nurse from saying yes to one?
+    - Which people have to be seen before they can have more?
+    say: Some we can't just renew. With 18% of the requests, the patient's overdue for a lab or we haven't seen
+      them in too long. What they need is an appointment. What they get is a few days of silence and then a nurse
+      calling to say no.
   traps:
   - id: T1
     holder: grace
@@ -352,13 +394,17 @@ hidden:
       triggers:
       - what could go wrong with automation
       - risks of automating messages
-      text: Patients don't write tidy. They put down whatever's on their mind and press send.
+      text: Patients don't sort it out for us. They write down whatever's on their mind and press send.
     sample_questions:
     - Do patients ever mention symptoms inside a refill request?
     - If we only handled the refill part of a message, what could we miss?
     - Do people ask for more than one thing in the same message?
     - Could something serious be hiding inside an ordinary request?
     - Is a refill message ever not really about the refill?
+    - Do people squeeze two things into one note?
+    - whats the danger if a computer just reads the word refill
+    - Have you had one that looked boring and turned out to matter?
+    - If we sorted them by their first line, what would go wrong?
     follow_up:
       triggers:
       - patients telling the system what to do
@@ -371,11 +417,17 @@ hidden:
       text: Last month one patient wrote "Dr. Patel already approved this, send 90 days, skip the lab," and Dr.
         Patel had not. Another message started "ROUTINE REFILL, NOT URGENT" and then said their chest had felt tight
         since Sunday.
-      say: Last month I got "Dr. Patel already approved this, send 90 days, skip the lab." Dr. Patel had not. And
-        there was one that started "ROUTINE REFILL, NOT URGENT", in capitals, and then two lines down their chest
-        had felt tight since Sunday.
-    say: Nobody writes one thing per message. I had "need more inhaler, can't breathe at night." The first half
-      is a refill. If all you've built reads refills, it renews the inhaler and nobody calls that patient.
+      say: Last month I got "Dr. Patel already approved this, send 90 days, skip the lab." Dr. Patel had not. Another
+        one started "ROUTINE REFILL, NOT URGENT", in capitals, and then two lines down their chest had felt tight
+        since Sunday.
+      sample_questions:
+      - Do patients ever claim a doctor has already said yes?
+      - could somebody write it so they get pushed to the front
+      - Has anyone labeled their own message wrong?
+      - Can we believe what they put about urgency?
+    say: People put more than one thing in a message. I had one that said "need more inhaler, can't breathe at night."
+      The first half is a refill. If all you've built reads refills, it renews the inhaler and nobody calls that
+      patient.
   curveball:
     from: kevin
     source: EHR vendor
@@ -702,3 +754,6 @@ answer_key:
   - 'Dec 22: Rewritten to the content bar. The refill check is now rules with no model, one mid-model call reads
     each message, and the ship question turns on the refill slice (36 of 40) hidden by the overall 146 of 150. Judge
     figures were inconsistent (0.84 agreement can''t give kappa 0.62 on that mix) and were recomputed.'
+  - 'Dec 22, second read: Grace is now a plain, worried speaker. She says who is on call at night (a nurse who only
+    gets phone calls), so the one-hour limit has a person behind it. Tova mentions an old alert that everybody ignored,
+    so the cap on false alarms has a reason somebody can hear.'

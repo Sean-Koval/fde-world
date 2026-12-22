@@ -71,9 +71,9 @@ looks:
     about: T1
     data:
       head: "Why did the test account email us a blank document?"
-      text: "Raised by a client's in-house lawyer. Reply: the account was only meant to be saving things. Closed, working as designed."
+      text: "Raised by a client's in-house lawyer, who adds: the page was blank but your comments in the margin were not. Reply: the account was only meant to be saving things. Closed, working as designed."
     remark: She has underlined "as designed".
-    note: A test account that was meant to save files in the document system emailed a blank document to a client.
+    note: A test account that was meant to save files in the document system emailed a document to a client, with the firm's own margin comments still in it.
   - id: exit_notes
     at: old_tool_folder
     kind: pile
@@ -102,7 +102,7 @@ staff:
   - { id: rafe, name: Rafe Lindholm, role: Associate, lines: ["I've used the playbook for years. I've also used Theo's folder for years. Guess which one's open.", "I learned this by typing it. I do wonder how the next lot will."] }
 back:
   elena: Do sit down. I hope you've come to disagree with me about something.
-  theo: Hey, it went out at four-oh-six. Nobody died. What do you need?
+  theo: Hi again. The four o'clock one went out. What do you need?
 overheard:
   - "Is 'forever' a term? Can a term be forever?"
   - "He says it's their standard form. It says 'draft 9' on it."

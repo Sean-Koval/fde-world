@@ -48,7 +48,8 @@ about the channel: nobody here needs a chat.
 
 ## Still weak
 
-- The model's false alarms are capped in the plan, but no person raises the subject in discovery.
+- The model's false alarms are capped in the plan. Only Tova, on the floor, says why (an old alert went off all day and people
+  stopped looking).
 - The refill form is only found by asking about it, or by looking at the kiosk.
-- Who covers the one-hour limit on nights and weekends is in the reference plan, but nobody at the clinic says who that
-  would be. Grace only hints at it ("Fridays").
+- Grace now says a nurse is on call for nights and weekends and only gets phone calls. Whether that nurse has time for the inbox is
+  still open.
