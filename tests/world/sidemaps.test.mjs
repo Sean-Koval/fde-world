@@ -1,6 +1,6 @@
-// The Integration Yard, Blueprint Works and Decomposition Docks maps (no browser): none is a flat, square yard, and the
+// The Integration Yard, Blueprint Works, Decomposition Docks and Spire maps (no browser): none is a flat, square yard, and the
 // terraces still walk.   node tests/world/sidemaps.test.mjs
-// What it proves, on the real maps (world/yardmap.js, world/worksmap.js, world/docksmap.js) and on small made-up grids:
+// What it proves, on the real maps (world/yardmap.js, world/worksmap.js, world/docksmap.js, world/spiremap.js) and on small made-up grids:
 //   1. the walkable ground is not a plain rectangle (it fills well under its bounding box and has many corners),
 //      and it has at least two levels joined by stairs or ramps;
 //   2. every wall or bank face stands on the lower tile south of higher ground, every stair and ramp joins a higher
@@ -20,6 +20,7 @@ import { buildTerrain, terrainColliders, dropEdges, reachable, route, turns, sha
 import * as Y from '../../game/src/world/yardmap.js';
 import * as K from '../../game/src/world/worksmap.js';
 import * as D from '../../game/src/world/docksmap.js';
+import * as S from '../../game/src/world/spiremap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tiles = JSON.parse(readFileSync(path.join(ROOT, 'game/src/assets/tiles.json'), 'utf8')).tiles;
@@ -35,7 +36,7 @@ function propRects(props, name) {
   for (const p of props) {
     const m = frames[p.name]?.meta || frames[p.name];
     if (p.name === 'crates' || p.name === 'rolls') { out.push({ x: p.x - 8, y: p.y - 6, w: 16, h: 6, p }); continue; }
-    const body = name === 'Integration Yard' ? Y.YARD_BODIES[p.name] : D.BODIES[p.name];
+    const body = name === 'Integration Yard' ? Y.YARD_BODIES[p.name] : name === 'The Spire' ? S.SOLID[p.name] : D.BODIES[p.name];
     if (body) { const [w, h] = body; out.push({ x: p.x - w / 2, y: p.y - h, w, h, p }); continue; }
     if (p.name === 'signpost') { out.push({ x: p.x - 2, y: p.y - 4, w: 4, h: 4, p }); continue; }
     if (!m) continue;
@@ -202,6 +203,26 @@ function walls(name, at) {
   check(new Set(D.PIERS.map(p => p.y1 - p.y0)).size >= 2 && D.PIERS.length >= 3, 'Decomposition Docks: piers of different lengths');
   // every building's base stands on the quay (or the breakwater), clear of walls, water and steps
   for (const [id, r] of Object.entries(D.docksSolids())) for (const [px, py] of [[r.x + 1, r.y + 1], [r.x + r.w - 1, r.y + 1], [r.x + 1, r.y + r.h - 1], [r.x + r.w - 1, r.y + r.h - 1]]) check(t.kind[py / T | 0][px / T | 0] === 'walk', `Decomposition Docks: the ${id}'s foot stands on open ground (${px / T | 0},${py / T | 0} is ${t.kind[py / T | 0][px / T | 0]})`);
+}
+// ---- The Spire
+{
+  const t = S.SPIRE_TERRAIN, props = S.spireProps(), TW = S.TOWER_AT, at = (x, y) => [x / T | 0, y / T | 0];
+  const solids = [...S.spireSolids(), S.personBox(S.KEEPER_AT), S.personBox(S.GARDENER)];
+  const must = {
+    'the Spire door': at(TW.x, TW.y + 13), 'the keeper': at(S.KEEPER_AT.x, S.KEEPER_AT.y + 12), 'behind the Spire': at(TW.x, TW.y - 48),
+    'the reading nook over the stream': [4, 19], 'the nook under the lookout': [32, 21], 'the bench by the upper fall': [10, 15], 'the lookout': [32, 17],
+    'the observatory door': at(S.DOME.cx, S.DOME.bottom + 12), 'the pool': [13, 25],
+  };
+  checkMap('The Spire', t, props, { spawn: [20, 26], exits: { s: '19,20,21' }, must, solids });
+  const lv = (x, y) => t.level[y][x];
+  check(lv(20, 11) > lv(15, 15) && lv(15, 15) > lv(15, 19) && lv(15, 19) > lv(20, 25), 'The Spire: you climb three times on the way to its door');
+  const blocked = (x, y) => [...propRects(props), ...solids].some(r => blocksTile(r, x, y));
+  const way = route(t, [20, 26], at(TW.x, TW.y + 13), blocked);
+  check(way && turns(way).length >= 6, `The Spire: the way up winds (${way && turns(way).length} turns, ${way && way.length} tiles)`);
+  check(way && way.length < 60, 'The Spire: but it is not a long walk');
+  // two ways up at least: with either lower flight shut you still get to the door
+  for (const [y, xs] of [[22, [19, 20, 21]], [23, [30, 31]]]) check(!!route(t, [20, 26], at(TW.x, TW.y + 13), (x, yy) => blocked(x, yy) || (yy === y && xs.includes(x))), `The Spire: another way up when the stairs at row ${y} are busy`);
+  check(S.MARKERS.length === 5 && new Set(S.MARKERS.map(m => m.wing)).size === 5, 'The Spire: a marker stone for each of the five wings');
 }
 
 // ---- the rules on small grids

@@ -35,7 +35,7 @@ const S = 4; // canvas pixels per tile
 const T = 16;
 const LABEL = { city: ['The city'], spire: ['The Spire'], works: ['Blueprint', 'Works'], yard: ['Integration', 'Yard'], docks: ['Decomposition', 'Docks'], park: ['Harbor Park'] };
 // where each place's name sits, in its own tiles
-const LABEL_AT = { city: [36, 6.5], spire: [20, 22], works: [16, 22], yard: [22, 25.5], docks: [12, 22.5], park: [32, 9] };
+const LABEL_AT = { city: [36, 6.5], spire: [20, 16.5], works: [16, 22], yard: [22, 25.5], docks: [12, 22.5], park: [32, 9] };
 // ------------------------------------------------------------------ painting
 let cache = null;
 function places(companies) {
@@ -183,7 +183,7 @@ function regionInfo(id, here, list) {
       : id === 'yard' ? yardLine() : id === 'docks' ? docksLine() : id === 'works' ? worksLine() : '';
     blurb = z ? z.blurb : '';
     what = {
-      spire: '<ul class="wm-list"><li><b>The tower</b>: sixty floors, each with a master and their questions; a lift inside goes to any floor you have reached.</li><li><b>The keeper</b>, by the tower door.</li><li>A small park with a pond.</li></ul>',
+      spire: '<ul class="wm-list"><li><b>The tower</b>: sixty floors, each with a master and their questions; a lift inside goes to any floor you have reached.</li><li><b>The keeper</b>, by the tower door.</li><li>A hill to climb: a stream with a fall, an old arch, an observatory garden and a lookout over the city.</li></ul>',
       yard: '<ul class="wm-list"><li><b>The Switch House</b>: Wire It Up and Log Detective, with Juno Okafor at the track diagram.</li><li><b>Dex</b>, an integration engineer, out in the yard.</li><li>Nine wagons on two tracks, one per system; a wagon\'s lamp lights once you have met it.</li></ul>',
       docks: '<ul class="wm-list"><li><b>The Harbour Master\'s office</b>: Load the Ship and First Crate, with Captain Ines Vale.</li><li><b>Marlo</b>, the dock hand, on the quay.</li><li>The ship at the pier, the crane, and the Harbor Park line crossing on the grass above the quay.</li></ul>',
       works: '<ul class="wm-list"><li><b>The Drafting Hall</b>: Draft and Test and Find the Break, with Teo Halden.</li><li><b>The Test Rig</b> and its wind tunnel.</li><li><b>Wren</b>, the chief draftsperson, and four blueprint tables outside.</li></ul>',
