@@ -258,9 +258,9 @@ hidden:
   - id: F1
     tier: critical
     holder: andre
-    text: 58% of disputes are purchases that went wrong, called merchant disputes (an order that never came, a subscription
-      charged after it was cancelled). 34% are fraud and 8% are bank or billing mistakes. 40% of merchant disputes
-      are missing something the card network needs, so they go back to the customer for a second round.
+    text: 40% of merchant disputes (purchases that went wrong) go back to the customer for a second round, because
+      something the card network needs is missing. They are 58% of all disputes, such as an order that never came
+      or a subscription charged after it was cancelled. Fraud is 34%, and bank or billing mistakes are 8%.
     say: Mostly it's shopping. The kayak that never came, the gym that kept charging. That's 58%. Fraud's 34%, and
       the last 8% is mistakes, double charges and so on. And 40% of the shopping ones come back, because there's
       something the network wanted and we never asked for it.
@@ -270,11 +270,17 @@ hidden:
     - evidence the network requires
     - what kinds of disputes come in
     - why they come back
+    - the split between fraud and everything else
+    - what customers dispute most
+    - getting it right the first time
+    - having to go back to the customer
+    - what goes missing from a case
+    - which disputes cause trouble
+    - what people want their money back for
     design_impact: The expensive cases are purchases, not fraud. Asking for the right evidence on day one is the
       first slice.
     partial:
       triggers:
-      - why disputes are slow
       - what slows cases down
       - analyst workload
       text: It's the second time round that gets you. First time's fine.
@@ -284,13 +290,15 @@ hidden:
     - Why do so many cases get reopened?
     - What are people actually disputing?
     - Break the queue down for me, how much is fraud and how much is everything else?
-    - Which ones bounce?
+    - Which kinds of case tend to bounce?
     follow_up:
       triggers:
       - how fraud cases compare
       - what a bounce costs in time
       - how long a second round takes
       - how long the fraud ones take
+      - whether fraud cases are slower or faster
+      - the delay when one bounces
       text: Fraud disputes close in about 2 days with the network's fraud tools. A merchant dispute that comes back
         takes about 3 more weeks.
       say: Fraud's quick. Wasn't me, kill the card, the network's tool does the rest. About 2 days. A shopping one
@@ -309,6 +317,14 @@ hidden:
     - provisional credit timing
     - what the exam found
     - resolution timelines
+    - time limits
+    - missing a deadline
+    - what reg e requires
+    - refunding the customer in time
+    - the last audit
+    - the regulator
+    - how quickly you must act by law
+    - what the examiners wrote
     design_impact: Deadline tracking and a durable case record are must-haves, because a case can run for 90 days.
     partial:
       triggers:
@@ -329,6 +345,8 @@ hidden:
       - which cases missed
       - keeping track of the ten days
       - the same rule for credit cards
+      - reasons for the late ones
+      - who keeps track of the dates
       text: Analysts track the 10-day date in a spreadsheet and their own notes. Most of the late ones had changed
         hands between analysts. Credit cards run on a different rule, two billing cycles and 90 days at most.
       say: In a spreadsheet. The analyst puts the 10-day date in when the case opens. Most of the late ones had
@@ -338,8 +356,8 @@ hidden:
     tier: important
     holder: lukas
     text: A merchant dispute can stay open up to 90 days and go through up to 6 events (a customer upload, the merchant's
-      reply, a network deadline). The disputes system only records open or closed. Where a case has really got to
-      is in the analyst's notes.
+      answer, a network deadline). The disputes system only records open or closed. Where a case has really got
+      to is in the analyst's notes.
     say: So a merchant one can run 90 days, and there's up to 6 things that can land on it. Customer uploads something,
       merchant answers, network deadline, whatever. And the status field says open or closed. That's it, two values.
       Where it's really got to is in the analyst's notes, free text.
@@ -349,6 +367,12 @@ hidden:
     - how a case moves between events
     - the status field
     - what stage a case is at
+    - tracking a case over time
+    - where the status is stored
+    - how many steps a case goes through
+    - what data you keep on each case
+    - where a dispute stands
+    - notes about a dispute
     design_impact: A durable case record. Each run reads state from the store, not from a conversation, and every
       step can be safely repeated.
     partial:
@@ -379,6 +403,13 @@ hidden:
     - building the evidence package
     - how an analyst looks for evidence
     - watching someone work a case
+    - what analysts do all day
+    - how you handle a dispute
+    - working a case
+    - where you look for evidence
+    - talking through one dispute
+    - time per dispute
+    - one from start to finish
     design_impact: The hunt can't be listed in advance, so it's the one step worth giving to a bounded agent with
       read-only tools. Everything around it is fixed.
     partial:
@@ -401,6 +432,9 @@ hidden:
       - why the evidence was missing at the start
       - asking for it up front
       - why the evidence isn't there in the first place
+      - what you collect at intake
+      - the online form
+      - asking for it at the start
       text: The second pass costs another 25 minutes. Often the missing piece was never asked for, because the web
         form has a single box that says "Tell us what happened".
       say: Another 25 minutes when it comes back, mostly reading what you wrote the first time. Half of them, it's
@@ -419,6 +453,11 @@ hidden:
     - what we tell customers
     - customer scripts
     - customer communication rules
+    - rules on messages to customers
+    - phrases to avoid
+    - the old script
+    - sending people to the merchant
+    - anything we can't say to customers
     design_impact: A fixed phrase check on outgoing messages, and the "have you tried the merchant" question never
       blocks a case from opening.
     partial:
@@ -445,6 +484,10 @@ hidden:
     - why fraud first
     - how the savings were estimated
     - where the cost per dispute comes from
+    - where the bank is losing money
+    - how big a problem fraud is
+    - whether fraud is the majority
+    - picking this project
     design_impact: Show her the mix and the 2-day close, and give her credit for the part that's true. Fraud is
       most of the dollars lost.
     partial:
@@ -458,12 +501,14 @@ hidden:
     - Why fraud, of everything?
     - What's the savings estimate based on?
     - Where did the business case come from?
-    - How do you know most disputes are fraud?
+    - How do you know it's mostly fraud?
     follow_up:
       triggers:
       - what the board report counts
       - dollars lost or number of cases
       - what the 70% is a share of
+      - what that number measures
+      - which report it came from
       text: The 70% is fraud's share of the dollars the bank writes off, not its share of the cases.
       say: Hang on, I've got it here. "Fraud, 70% of net dispute losses." Losses. So that's what we write off. It
         isn't how many come in. Don't look at me like that, I'm the one who found it.
@@ -481,6 +526,14 @@ hidden:
     - credit permissions
     - what goes into the model context
     - what stops a customer typing anything into the chat
+    - what permissions the prototype has
+    - giving out money
+    - a customer trying to trick it
+    - which actions it can take
+    - anything risky in the prototype
+    - customer text going into the prompt
+    - functions you gave Claude
+    - refunding someone by mistake
     handled_if: No credit tool in the model's tool set. Credits come from an analyst or a written deadline rule
       in a separate service, customer text is data, and tools are split by permission.
     failure_signal: The design keeps the credit tool and relies on a system prompt or input filtering.
@@ -748,7 +801,7 @@ answer_key:
       step: 4
       single: 2
       agent: 2
-      assist: 2.5
+      assist: 2
     shape_note: Intake, checking and deadlines are the same for every case, so they stay fixed. The hunt for evidence
       isn't. What the tracking page says decides where to look next, and that one step suits a bounded agent with
       read-only tools. A plain workflow gets most of the way and leaves the hunting to analysts. A free agent would
