@@ -23,6 +23,8 @@ import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel, badWhat, isAccess } from '../core/badnews.js';
 import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
+import { goLiveOn } from '../core/golive.js';
+import { liveLine } from './golive.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
 const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
@@ -679,7 +681,7 @@ async function finishExec(C) {
   C.execBusy = true; let said; try { said = await reactionFor(C, 'exec'); } finally { C.execBusy = false; }
   if (C.R !== R) return;
   R.locks.exec = R.act; sfx('paper');
-  const r = storeReact(C, 'exec', said), next = selfGradeDue() ? 'selfgrade' : 'judging';
+  const r = storeReact(C, 'exec', said), next = goLiveOn(C.sc) ? 'golive' : selfGradeDue() ? 'selfgrade' : 'judging';
   C.speaker('exec', MOOD_STATE[r.mood], r.mood);
   // The executive answers for about two seconds before the scoring (fast mode, reduced motion and the calm look skip
   // the wait; their line then shows on the next screen).
@@ -694,7 +696,7 @@ async function finishExec(C) {
   setTimeout(() => { C.execBeat = false; if (C.R === R && R.scr === 'exec') C.go(next); }, 2000);
 }
 // The executive's reply, as plain text, where the two-second beat was skipped.
-const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
+export const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
 
 /* ======================= self-grade ======================= */
 export function scrSelf(C) {
@@ -739,7 +741,9 @@ export function scrJudging(C) {
       if (!res) ({ res, err } = await judgeRound(C.sc, R, ai ? AI.fn : null));
       if (err) aiOff(err);
       if (!C.R || C.R !== R) return;
-      R.res = res; R.rev = 0; C.revealPending = true; C.save(); C.go('debrief');
+      R.res = res; R.rev = 0; C.revealPending = true; C.save();
+      // A server round holds no answer key until it's scored, so there the eight weeks play now, before the verdict.
+      C.go(goLiveOn(C.sc) && !(R.live && R.live.done) ? 'golive' : 'debrief');
     } finally { C.judging = false; }
   }, ai ? 60 : (calmMotion() ? 0 : 700));
 }
@@ -767,7 +771,7 @@ export function scrDebrief(C) {
     <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
     ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p></div>`;
+    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${liveLine(C)}</div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}</div>` + studyNext(r) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.

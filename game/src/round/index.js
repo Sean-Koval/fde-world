@@ -2,6 +2,8 @@
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
 import './round.css';
+import { scrGoLive } from './golive.js';
+import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
 import { store } from '../core/storage.js';
@@ -30,19 +32,19 @@ import index from '../data/index.json';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
 const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']],
-  ['Review', ['review']], ['Exec', ['exec']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
+  ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
 const CARDS = ['framing', 'plan', 'design', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
 // the conversation sits in a dialogue tray under it. Writing is a document in the middle of the screen over the dimmed
 // room. Results are a wide, full-screen moment. Letters stay centered pop-ups; the notebook is a side panel (reference).
 const MODES = { discovery: 'talk', brief: 'doc', framing: 'doc', plan: 'doc', design: 'doc', review: 'doc', exec: 'doc',
-  selfgrade: 'full', judging: 'full', debrief: 'full' };
+  golive: 'full', selfgrade: 'full', judging: 'full', debrief: 'full' };
 // On wide screens the notebook docks beside a document instead of covering it, so you can read findings while you write.
 const dockedNotebook = () => C && C.sheet === 'notebook' && typeof document !== 'undefined' && document.body.classList.contains('rd-doc') && (() => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 1180px)').matches; } catch (e) { return false; } })();
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFraming, plan: S.scrPlan, design: S.scrDesign,
-  review: S.scrReview, exec: S.scrExec, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
+  review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 let C = null;
 
@@ -364,8 +366,8 @@ function makeController(root) {
       $('#tNotes', bar).onclick = () => C.notebook();
       $('#tMenu', bar).onclick = () => C.menu();
       if (C.R) {
-        const cur = STEPS.findIndex(x => x[1].includes(C.R.scr));
-        steps.innerHTML = STEPS.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
+        const STEPS_ON = STEPS.filter(x => x[1][0] !== 'golive' || goLiveOn(C.sc)), cur = STEPS_ON.findIndex(x => x[1].includes(C.R.scr));
+        steps.innerHTML = STEPS_ON.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
         steps.hidden = false;
       } else steps.hidden = true;
       C.tickTop();

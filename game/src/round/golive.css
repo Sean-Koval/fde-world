@@ -1,0 +1,55 @@
+/* Go-live: the numbers on the left, this week's story on the right; one column on a phone. */
+.rd .gl { display: grid; gap: 12px; align-items: start; }
+.rd .gl-story { display: grid; gap: 12px; min-width: 0; }
+.rd .gl-weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 10px; }
+.rd .gl-weeks i { font: normal 11px var(--pixel); text-align: center; padding: 4px 0; border: 2px solid var(--line); background: #fffdf6; color: var(--ink2-dim); }
+.rd .gl-weeks i.done { background: #d9cba6; color: var(--ink2); }
+.rd .gl-weeks i.now { background: var(--gold); color: var(--ink2); }
+.rd .gl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.rd .gl-nums small { display: block; font-size: 13px; line-height: 1.3; color: var(--ink2-dim); }
+.rd .gl-nums b { font-family: var(--pixel); font-size: 24px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.rd .gl-chart { display: block; width: 100%; height: auto; margin-top: 8px; }
+.rd .gl-chart text { font: 12px var(--body, system-ui); fill: var(--ink2-dim); }
+.rd .gl-chart .now { font-weight: 700; font-size: 14px; fill: var(--ink2); }
+.rd .gl-chart .ax { stroke: #2b243366; stroke-width: 1; }
+.rd .gl-chart .ref { stroke: #2b243355; stroke-width: 1; stroke-dasharray: 3 4; }
+.rd .gl-chart .ref.goal { stroke: var(--green); stroke-width: 2; stroke-dasharray: 6 4; }
+.rd .gl-chart .ln { fill: none; stroke: var(--blue); stroke-width: 2.5; }
+.rd .gl-chart .pt { fill: var(--blue); stroke: var(--cream); stroke-width: 2; }
+.rd .gl-chart .hit { fill: transparent; }
+.rd .gl-chart .hit.on { fill: #3c6db01f; }
+.rd .gl-read { margin: 2px 0 10px; min-height: 1.5em; }
+.rd .gl .sm { font-size: 13px; }
+.rd .gl-faces { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
+.rd .gl-faces > div { display: flex; gap: 8px; align-items: center; font-size: 13px; line-height: 1.3; }
+.rd .gl-faces b { display: block; }
+.rd .gl-faces .por { width: 40px; height: 40px; border-width: 2px; }
+.rd .gl-beat:focus, .rd .gl-end:focus { outline: none; }
+.rd .gl-mark { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; color: #fff; background: var(--blue); font: 700 13px var(--body, system-ui); flex: none; }
+.rd .good > .gl-mark, .rd .gl-beat.good .gl-mark { background: #2f7440; }
+.rd .bad > .gl-mark, .rd .gl-beat.bad .gl-mark { background: #a83d3a; }
+.rd .gl .from { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.rd .gl-say { font-size: 17px; line-height: 1.5; margin: 6px 0 12px; max-width: 62ch; }
+.rd .gl-why { background: var(--cream-2); padding: 9px 12px; font-size: 15px; }
+.rd .gl-why.good { background: #dcebd3; }
+.rd .gl-why.bad { background: #f6d9d2; }
+.rd .gl-why small { display: block; font-size: 13px; color: var(--ink2-dim); }
+.rd .gl-why q { font-style: italic; }
+.rd .gl-opts button { min-height: 44px; font-size: 15px; }
+.rd .gl-opts button:hover:not(:disabled) { background: #fff3cf; }
+.rd .gl-opts button.chosen { background: #fff3cf; color: var(--ink2); opacity: 1; cursor: default; }
+.rd .gl-result { font-size: 16px; margin: 10px 0 0; max-width: 62ch; }
+.rd .gl-paper { background: #fffdf6; border: 2px solid var(--line); text-align: center; padding: 8px 12px 12px; margin: 8px 0 14px; }
+.rd .gl-paper small { display: block; font: 12px Georgia, serif; border-bottom: 1px solid #2b243355; padding-bottom: 5px; margin-bottom: 8px; }
+.rd .gl-paper b { font: 700 21px/1.25 Georgia, serif; text-wrap: balance; }
+.rd .gl-list { margin: 0; padding-left: 20px; }
+.rd .gl-list small { color: var(--ink2-dim); font-size: 13px; }
+.rd .gl-past { padding: 0 4px; color: var(--ink, #f4f1e8); }
+.rd .gl-past summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; }
+.rd .gl-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rd .gl-past li { display: flex; font-size: 14px; line-height: 1.45; }
+.rd .gl-beat.in, .rd .gl-end.in { animation: rd-rise .35s ease-out both; }
+.rd.calm-motion .gl-beat.in, .rd.calm-motion .gl-end.in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rd .gl-beat.in, .rd .gl-end.in { animation: none; } }
+@media (min-width: 860px) { .rd .gl { grid-template-columns: minmax(340px, 400px) 1fr; } .rd .gl-board { position: sticky; top: 8px; } }
+@media (max-width: 859px) { .rd .gl-board > .mute:last-child { display: none; } }
