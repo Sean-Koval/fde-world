@@ -94,6 +94,7 @@ async function tour(browser, size) {
   await click('#round #smS'); await sleep(200); await shot('exec');
   await dock(0); await sleep(1500); await shot('exec-asks'); await meet(page);
   await sleep(2500);
+  if (await ev(() => window.__round.R.scr === 'golive')) { await shot('golive'); await dock(0); await sleep(600); await shot('golive-week'); await ev(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip/.test(b.textContent))?.click()); await sleep(900); }
   if (await ev(() => window.__round.R.scr === 'selfgrade')) {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(`#round [data-d="${d}"][data-n="3"]`);
     await shot('selfgrade'); await dock(0);

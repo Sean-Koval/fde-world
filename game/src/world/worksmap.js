@@ -100,6 +100,15 @@ export const NAPKIN = { x: 31, y: 6 };                   // the napkin-math boar
 export const STREAM = { x0: 2, x1: 3 };                  // the stream's columns, top to bottom of the map
 export const POND = { y0: 18, y1: 24 };                  // rows of the garden pond (with the stream's own columns there)
 
+// Planting, stones and the garden's compass, placed by hand so nothing lines up. x, y: the middle of the foot, in world
+// units; w: a bed's width in art pixels (two to a unit). Drawn by scenes/zone-works.js.
+export const COMPASS = { x: 246, y: 384 };
+export const PLANTING = {
+  beds: [[118, 146, 52, 1], [553, 150, 66, 2], [500, 306, 84, 3], [170, 398, 74, 4], [326, 398, 98, 5], [404, 312, 44, 6], [300, 203, 40, 7]],
+  reeds: [[70, 142, 1], [72, 262, 2], [134, 374, 3], [127, 392, 1], [88, 344, 2]],
+  boulders: [[76, 186, 1], [150, 344, 2], [74, 76, 2], [578, 274, 1], [404, 376, 1]],
+};
+
 export function worksTile(x, y) {
   if (WORKS_TERRAIN.inside(x, y)) return WORKS_TERRAIN.ground[y][x];
   return 'grass_dark';
@@ -118,11 +127,11 @@ export function worksProps() {
   add('planter', 19, 12); add('planter', 23, 12);
   // the quiet spot on the shelf: a bench looking west over the stream, a lamp, trees
   add('bench_w', 5, 14); add('lamp', 5, 10); add('tree_round', 7, 7); add('tree_pine', 5, 6);
-  // the test pad: rolls of blueprints behind the rig, a coffee cart at its east end, a lamp
-  add('rolls', 21, 4); add('coffee_cart', 32, 9); add('lamp', 33, 5);
+  // the test pad: rolls of blueprints in front of the rig, a coffee cart at its east end, a lamp
+  add('rolls', 27, 10); add('coffee_cart', 32, 9); add('lamp', 33, 5);
   // the sunken garden: benches looking north at the tables, a bin and blueprint rolls between them, lamps,
   // a bench looking west over the pond
-  add('bench_n', 10, 23); add('bin', 12, 23); add('rolls', 15, 23); add('bench_n', 19, 23); add('lamp', 24, 22);
+  add('bench_n', 10, 23); add('bin', 12, 23); add('rolls', 22, 23); add('bench_n', 19, 23); add('lamp', 24, 22);
   add('bench_w', 8, 22); add('lamp', 11, 21);
   // the copse the way in bends round, and the lawn east of the garden
   add('tree_round', 30, 17); add('tree_pine', 31, 19); add('tree_round', 33, 21); add('tree_pine', 28, 21); add('bush', 34, 19);
