@@ -39,7 +39,7 @@ function stones(rowsH, lo, hi, cols, mortar, { shift = 0, bevel = 0.09, wear = 0
     const r = rows.findIndex(q => y < q.y1), q = rows[r], xx = (x + q.off) % P; let k = 0; while (xx >= q.xs[k + 1]) k++;
     const x0 = q.xs[k], x1 = q.xs[k + 1], h = hash2(k * 5 + 1, r * 3 + 2);
     if (y === q.y1 - 1 || xx === x1 - 1) return mortar;
-    let c = mul(cols[h % cols.length], 1 + ((h >> 5) % 9 - 4) * 0.008);
+    let c = mul(cols[h % cols.length], 1 + ((h >>> 5) % 9 - 4) * 0.008);
     if (y === q.y0 || xx === x0) c = mul(c, 1 + bevel); else if (y === q.y1 - 2 || xx === x1 - 2) c = mul(c, 1 - bevel);
     const n = hash2(x, y) % 97; if (n < 5) c = mul(c, 1 - wear * 2); else if (n > 92) c = mul(c, 1 + wear);
     return c;
@@ -57,7 +57,7 @@ function cells(n, cols, gap, { flat = 0.5, edge = 1.6 } = {}) {     // irregular
   });
 }
 const H = (...a) => a.map(rgb);
-const speck = (base, chips, density) => pat((x, y) => { const h = hash2(x * 3 + 1, y * 7 + 5); if (h % 100 < density) return mul(chips[(h >> 8) % chips.length], 1); return mul(base[(hash2(x >> 1, y >> 1) >> 3) % base.length], 1); });
+const speck = (base, chips, density) => pat((x, y) => { const h = hash2(x * 3 + 1, y * 7 + 5); if (h % 100 < density) return mul(chips[(h >>> 8) % chips.length], 1); return mul(base[(hash2(x >> 1, y >> 1) >> 3) % base.length], 1); });
 const MATS = {
   flags: () => stones([13, 12, 13], 17, 30, H('#d3c4ab', '#cbbba1', '#c4b397', '#d9ccb5', '#cfbfa6'), rgb('#a08c75')),
   setts: () => stones([8], 9, 13, H('#a9a5a6', '#9c989b', '#b3afae', '#a39c98'), rgb('#76727a')),
@@ -84,7 +84,7 @@ const WALLS = {
   brick: { h: 1, base: H('#9a5b49', '#8c5040', '#a56553', '#93584a'), mortar: '#6b3f34', cap: '#d3c7b2', course: 5, w: 12 },
 };
 function wallAt(W, x, d, hgt, tone, winter) {
-  if (W.bank) { const h = hash2(x >> 1, d >> 1), t = hash2(x, 3) % 5; if (winter && (d < 9 || h % 3)) return h % 5 ? [236, 241, 248] : [206, 216, 230]; let c = d < 3 + t ? rgb(W.cap) : W.base[h % 3]; if (d > 8 && h % 13 === 0) c = rgb('#8a7049'); if (d > 5 && hash2(x, d >> 3) % 9 === 0) c = rgb('#3f6331'); return mul(c, 1.02 + tone * 0.16 - (d / hgt) * 0.3); }
+  if (W.bank) { const h = hash2(x >> 1, d >> 1), t = hash2(x, 3) % 5; if (winter && (d < 9 || h % 3)) return h % 5 ? [236, 241, 248] : [206, 216, 230]; let c = d < 3 + t ? rgb(W.cap) : W.base[h % 3]; if (d > 8 && h % 13 === 0) c = rgb('#8a7049'); if (d > 5 && hash2(x, d >>> 3) % 9 === 0) c = rgb('#3f6331'); return mul(c, 1.02 + tone * 0.16 - (d / hgt) * 0.3); }
   const cap = 6;
   if (d < cap) return d === cap - 1 ? mul(rgb(W.mortar), 0.75) : mul(rgb(W.cap), d < 2 ? 1.05 : 0.97 + tone * 0.1);
   const y = d - cap, r = Math.floor(y / W.course), off = (r * (W.w >> 1) + (hash2(r, 3) % 5)), k = Math.floor((x + off) / W.w), fx = (x + off) - k * W.w, fy = y - r * W.course;
@@ -196,7 +196,7 @@ function paint(z, t, spec, season) {
       if (!cls[me]) { D[q] = 16; D[q + 1] = 44; D[q + 2] = 92; D[q + 3] = Math.min(95, Math.max(0, (depth[o] - 1.4) * 26)); if (depth[o] < 1.6 && spec.sandy) { D[q] = 116; D[q + 1] = 200; D[q + 2] = 196; D[q + 3] = Math.max(0, 1 - depth[o] / 1.6) * 150; } continue; }
       let r, g, b, k; const f = (y >> 2) * W4 + (x >> 2);
       if (img) { const i = ((py >> 1) * T + (px >> 1)) * 3; r = img[i]; g = img[i + 1]; b = img[i + 2]; k = 1; if (grass) { const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70); k = 1 + (N74[f] - 0.5) * 0.13 * e; if (!winter && e > 0.3) { const h = hash2(x >> 1, y); if (h % 53 === 0) k *= 0.88; else if (h % 67 === 0) k *= 1.1; } } }
-      else { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >> 8) % 3]; k = 1; } } }
+      else { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; k = 1; } } }
       D[q] = Math.min(255, r * k); D[q + 1] = Math.min(255, g * k); D[q + 2] = Math.min(255, b * k); D[q + 3] = 255;
     }
   }
@@ -259,7 +259,7 @@ function paint(z, t, spec, season) {
     if (c >= 2 && y > 0 && CL[o - W] < c && !WL[o - W]) col = mul(col, 0.62);
     }
     if (winter && m.m !== 'atlas') { const n = S26[(y >> 1) * W2 + (x >> 1)] * 0.65 + S8[(y >> 1) * W2 + (x >> 1)] * 0.35, trod = spec.trod ? spec.trod(x / TP, y / TP) : 0; if (n > 0.46 + trod * 0.3) col = mix(col, SNOW, n > 0.5 + trod * 0.3 ? 0.88 : 0.5); }
-    if ((fall || spring) && m.m !== 'atlas' && m.m !== 'sand') { const h = hash2(x >> 1, (y >> 1) + 9), near = N44[(y >> 2) * W4 + (x >> 2)]; if (near > 0.6 && h % 47 === 0) col = LEAF[(fall ? 0 : 3) + (h >> 8) % 3]; }
+    if ((fall || spring) && m.m !== 'atlas' && m.m !== 'sand') { const h = hash2(x >> 1, (y >> 1) + 9), near = N44[(y >> 2) * W4 + (x >> 2)]; if (near > 0.6 && h % 47 === 0) col = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; }
     put(o, col);
   };
   const row = (ty, tx) => { for (let y = ty * TP; y < (ty + 1) * TP; y++) for (let x = tx * TP; x < (tx + 1) * TP; x++) pixel(x, y); };

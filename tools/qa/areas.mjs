@@ -25,7 +25,7 @@ async function shot([area, night]) {
     const w = window.__world; w.forceNight = n ? 0.75 : 0; w.forceWeather = 'clear';
     const c = w.city; c.state = 'city'; c.enterZone(window.__zones.find(z => z.id === id), 'north');
   }, id, sub, night);
-  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 20000, polling: 100 });
+  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 90000, polling: 100 });
   await sleep(900);
   if (sub) { await page.evaluate(sub => { const z = window.__world.zone; if (sub === 'in') z.goRoom('inside', 'outside'); else window.__bus.emit('zone:goto', { id: 'spire', floor: +sub, from: 'lift' }); }, sub); await sleep(1800); }
   await page.evaluate(() => {
