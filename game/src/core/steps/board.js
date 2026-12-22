@@ -81,6 +81,7 @@ export function freeSpot(b, after) {
   const p = t.find(([x, y]) => x >= 0 && y >= 0 && x <= BW - NW && y <= BH - NH && !hit(b, x, y));
   return p ? { x: p[0], y: p[1] } : { x: 24, y: 40 };
 }
+const TROW = 112; // a phone's row: a piece and room for the words on an arrow
 // Lay the pieces out by how far each is from where work comes in. tall: for a phone held upright.
 export function tidy(b, tall = false) {
   const rank = {}, q = b.nodes.filter(n => n.k === 'in').map(n => n.id); q.forEach(id => { rank[id] = 0; });
@@ -91,7 +92,7 @@ export function tidy(b, tall = false) {
   const rows = {}, main = b.nodes.filter(n => n.k !== 'sys').sort((p, r) => rank[p.id] - rank[r.id] || p.y - r.y), sys = b.nodes.filter(n => n.k === 'sys');
   if (tall) {
     let y = 34; const byRank = {}; main.forEach(n => { (byRank[rank[n.id]] = byRank[rank[n.id]] || []).push(n); });
-    for (const r of Object.keys(byRank).map(Number).sort((p, s) => p - s)) { const l = byRank[r]; for (let i = 0; i < l.length; i += 2) { l.slice(i, i + 2).forEach((n, k) => { n.tx = 10 + k * 178; n.ty = y; }); y += 100; } }
+    for (const r of Object.keys(byRank).map(Number).sort((p, s) => p - s)) { const l = byRank[r]; for (let i = 0; i < l.length; i += 2) { l.slice(i, i + 2).forEach((n, k) => { n.tx = 10 + k * 178; n.ty = y; }); y += TROW; } }
     sys.forEach((n, k) => { n.tx = 10 + (k % 2) * 178; n.ty = y + 12 + Math.floor(k / 2) * 92; });
     return b;
   }
@@ -108,8 +109,8 @@ export function tidy(b, tall = false) {
 // A phone's open spot: under the last piece, or in the first gap.
 export function tallSpot(b, after) {
   const free = (x, y) => !b.nodes.some(n => Math.abs((n.tx ?? -999) - x) < NW + 4 && Math.abs((n.ty ?? -999) - y) < NH + 10), A = after && nodeOf(b, after), t = [];
-  if (A && A.ty !== undefined) t.push([10, A.ty + 100], [188, A.ty + 100], [188, A.ty]);
-  for (let y = 34; y < 2400; y += 100) t.push([10, y], [188, y]);
+  if (A && A.ty !== undefined) t.push([10, A.ty + TROW], [188, A.ty + TROW], [188, A.ty]);
+  for (let y = 34; y < 2400; y += TROW) t.push([10, y], [188, y]);
   const p = t.find(([x, y]) => free(x, y)) || [10, 34]; return { tx: p[0], ty: p[1] };
 }
 
