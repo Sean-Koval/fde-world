@@ -113,6 +113,15 @@ export function initDirector(game, hud) {
     await hud.iris('open');
   }));
 
+  // While a document covers the room, the room behind it draws a few times a second, so typing, dragging and the board
+  // stay quick on a slow computer. Everything in the room carries on at its usual pace.
+  bus.on('world:hush', ({ on } = {}) => {
+    const L = game.loop, fps = on ? (L.actualFps < 45 ? 3 : 12) : 0;
+    if (!!on === !!L.hasFpsLimit) return;
+    L.fpsLimit = fps; L.hasFpsLimit = fps > 0; L._limitRate = fps ? 1000 / fps : 0; L.delta = 0;
+    if (L.raf) L.raf.callback = fps ? L.stepLimitFPS.bind(L) : L.step.bind(L);
+  });
+
   bus.on('world:settings', (s) => {
     const calm = s.look === 'calm';
     // Phaser's TimeStep has no `sleeping` flag: `running` is the truth. (Reading `sleeping` meant Plain list

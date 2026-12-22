@@ -11,10 +11,10 @@ try {
   await page.goto(new URL('../../game/dist/index.html',import.meta.url).href);
   await page.waitForFunction(()=>window.__world?.city?.player && window.__world.mode==='city');
   const {x,y,sill,rail,zoom}=await page.evaluate(()=>{
-    const c=window.__world.city, l=c.lots.find(t=>t.style==='co_larchmont');
-    // the rail left of the steps, where the building's own walls have it (world/solid.js)
-    const y=l.door.y-5;let rail=l.door.x-30;while(!c.solids.hits(rail,y-6,1,5))rail++;
-    c.cancelPath();c.player.body.reset(rail-14,y);
+    const c=window.__world.city, l=c.lots.find(t=>t.style==='co_harborview');
+    // the rail left of the steps, where the building's own walls have it (world/solid.js): its outer face
+    const y=l.door.y-5,at=x=>c.solids.hits(x,y-7,1,6);let rail=Math.round(l.door.x);while(!at(rail))rail--;while(at(rail))rail--;
+    c.cancelPath();c.player.body.reset(rail-16,y);
     return {...l.door,sill:l.sill,rail,zoom:c.cameras.main.zoom};
   });
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -22,15 +22,15 @@ try {
   await page.keyboard.down('Shift');await page.keyboard.down('d');await wait(520);
   await page.keyboard.up('d');await page.keyboard.up('Shift');
   const blocked=await pos();
-  assert.ok(blocked.x>rail-14 && blocked.x<=rail-4.5,JSON.stringify(blocked));
-  assert.notEqual(blocked.id,'fs-onboard-01');
-  await page.evaluate(()=>window.__world.city.walkToLot('fs-onboard-01'));
-  await page.waitForFunction(()=>window.__world.city.active?.id==='fs-onboard-01',{timeout:25000});
+  assert.ok(blocked.x>rail-15 && blocked.x<=rail-3,JSON.stringify(blocked));
+  assert.notEqual(blocked.id,'fs-dispute-01');
+  await page.evaluate(()=>window.__world.city.walkToLot('fs-dispute-01'));
+  await page.waitForFunction(()=>window.__world.city.active?.id==='fs-dispute-01',{timeout:25000});
   await page.waitForFunction(()=>!window.__world.city.path);
   await page.keyboard.down('w');await wait(900);await page.keyboard.up('w');
   const at=await pos();
   assert.ok(at.x>=x-7 && at.x<=sill.x+7 && at.y<y-3 && at.y>=sill.y-4,JSON.stringify(at));
-  assert.equal(at.id,'fs-onboard-01','the interaction stays available at the top of the steps');
+  assert.equal(at.id,'fs-dispute-01','the interaction stays available at the top of the steps');
   await page.keyboard.press('-');assert.equal((await pos()).zoom,zoom-1);
   await page.keyboard.press('0');assert.equal((await pos()).zoom,zoom);
   assert.deepEqual(errors,[]);

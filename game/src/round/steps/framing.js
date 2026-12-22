@@ -97,8 +97,8 @@ function cheats(C) {
   const el = $('#cheats', C.main), m = workOf(C.R).metric; if (!el || trying) return; const ready = (C.R.problem.metric || '').trim(), left = 2 - (m.tries || 0), rows = m.seen || [];
   const list = $('.fr-ch', el); if (list && el.dataset.k === `${m.tries}`) { const b = $('#tryIt', el); if (b) b.disabled = !ready || !left; return; } el.dataset.k = `${m.tries}`;
   el.innerHTML = `<div class="fr-ch">${rows.map(c => row(C, c, (m.caught || []).includes(c.id))).join('')}</div>
-    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${m.tries && (m.caught || []).length === rows.length ? ' hidden' : ''}${!ready || !left ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Fix it and let them try again' : 'They have had their two goes'}</button>`;
-  $('#tryIt', el).onclick = () => attempt(C);
+    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}${m.tries && rows.length && (m.caught || []).length === rows.length ? '' : `<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${!ready || !left ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Fix it and let them try again' : 'They have had their two goes'}</button>`}`;
+  const t = $('#tryIt', el); if (t) t.onclick = () => attempt(C);
 }
 const row = (C, c, caught, state) => `<div class="fr-cheat ${state || (caught ? 'caught' : 'away')}">${face(C, c.who, caught ? 'worried' : 'happy', 'sm')}<p><b>${esc(nameOf(C, c.who))}</b>${esc(c.t)}</p><span class="st">${state === 'talk' ? '' : caught ? 'Caught' : 'Got away'}</span></div>`;
 export async function attempt(C) {
