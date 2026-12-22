@@ -53,6 +53,7 @@ const r = await page.evaluate(() => {
   for (let i = 0; i < 10 * 30; i++) { t.update(1 / 30, me, none); const rel = t.relative(me.x, me.y - 3); if (rel !== null) closest = Math.min(closest, rel); }
   out.ahead = { closest, v: t.v, rang: t.bellCool > 0 };
   const sWait = t.s; if (ahead.seg?.axis === 'v') me.x += 48; else me.y += 48; run(4, me); // step off the rails, sideways to them
+  if (t.dwell > 0) { while (t.dwell > 0) run(0.1, me); run(2.5, me); } // a stop just ahead: it calls there first, then goes on
   out.ahead.movedOn = t.wrap(t.s - sWait);
   // 3. the player inside the tram's outline
   const mid = t.pointAt(t.s - 30), inside = { x: mid.x, y: mid.y + 3 }, sIn = t.s;

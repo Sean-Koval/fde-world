@@ -627,5 +627,5 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 @media (max-height: 480px) { .rd-sheet .pane.pane.pane { width: 100%; } }
 /* every step keeps its whole name; the walk buttons are icons until there is room for their words. A window is open: news waits at its foot instead of covering its words */
 @media (min-width: 561px) { .rd-steps .st { flex: 1 1 auto; } }
-@media (min-width: 561px) and (max-width: 1399px) { .rd-top .ib.txt span { display: none; } .rd-top .ib.txt { padding: 0; justify-content: center; } }
+@media (min-width: 561px) and (max-width: 1399px) { .rd-top .ib.txt span { display: none; } .rd-top .ib.txt:has(span) { padding: 0; justify-content: center; } }
 body.rd-sheet-open.rd-sheet-open.rd-sheet-open .rd-toast { top: auto; bottom: calc(20px + env(safe-area-inset-bottom)); }

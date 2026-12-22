@@ -6,11 +6,11 @@ import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
-import { approachRails, atEntrance, bankTextures, buildingShape, projectBuilding, ROOF_PAD, SIDE_PAD } from '../world/architecture.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
+import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { addArt, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { attachFlair } from '../world/flair.js';
@@ -70,7 +70,9 @@ export class CityScene extends Phaser.Scene {
     this.buildDistrictSigns();
     this.buildEdges();
     for (const [x, y] of this.city.tram.cut || []) this.addStatic(x * T, y * T, T, T); // no way out along the rails
+    this.solids = new SolidIndex(this.blockRects);
     this.buildGrid();
+    this.grid.feet = feetBetween(this.solids);
     this.buildPlayer();
     this.buildCamera();
     this.buildInput();
@@ -166,13 +168,15 @@ export class CityScene extends Phaser.Scene {
   buildBuildings() {
     // soft cast shadows: one graphics layer under everything that stands, light from the upper left
     const sh = this.add.graphics().setDepth(-5);
+    this.sunShade = new GroundShadows(this, W * T, H * T, -5); // the 3D buildings' shadows follow the clock
+    this.flourishes = [];
     for (const lot of this.city.lots) {
-      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['hq_b', 'hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
+      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['learn', 'hq_b', 'hq', 'hq_a'] : [lot.style, `${lot.style}_${lot.variant}`, `${lot.style}_a`];
       const f = frame('buildings', ...names);
       if (!f) continue;
-      const m = buildingShape(lot.style, f.meta), w = m.w, h = m.h;
-      lot.facade = m;
-      lot.art = f;
+      if (isVolume(f)) { this.standVolume(lot, f); continue; }
+      // a flat drawing: only a company added without a 3D model of its own gets here
+      const m = f.meta, w = m.w, h = m.h;
       const left = Math.round(lot.cx - w / 2), top = lot.bottom - h;
       Object.assign(lot, { left, top, w, h });
       const fp = m.footprint || { x: 0, y: Math.round(h * 0.35), w, h: Math.round(h * 0.65) - 2 };
@@ -187,8 +191,6 @@ export class CityScene extends Phaser.Scene {
       // only the ground base blocks: you can walk round the back of the building (world/occlude.js)
       lot.base = groundBase({ x: left + fp.x, y: top + fp.y, w: fp.w, h: fp.h });
       this.addStatic(lot.base.x, lot.base.y, lot.base.w, lot.base.h);
-      lot.rails = approachRails(m, left, top);
-      for (const r of lot.rails) this.addStatic(r.x, r.y, r.w, r.h);
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
@@ -202,10 +204,34 @@ export class CityScene extends Phaser.Scene {
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, verticalColor(lot.company.vertical));
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
       if (lot.kind === 'learn') this.makeSign(lot, 'Learning Center', LEARN_COLOR);
-      const pad = lot.style === 'co_larchmont' ? 0 : ROOF_PAD;
-      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top-pad, w: w+(pad ? SIDE_PAD : 0), h: h+pad }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
+      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w, h }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
       this.lots.push(lot);
     }
+  }
+  // A 3D building (world/bld3d.js): its pieces, its own footprint as the thing you bump into, its door up the steps.
+  standVolume(lot, f) {
+    const m = f.meta, left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
+    Object.assign(lot, { left, top, w: m.w, h: m.h, vol: true });
+    const b = standBuilding(this, f.frame.split('|')[0], left, top, { nightDepth: NIGHT_DEPTH });
+    lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; lot.snowParts = b.snow;
+    lot.rise = f.meta.door.y - f.meta.sill.y; lot.sill = { x: left + m.sill.x, y: top + m.sill.y };
+    lot.depth = lot.sill.y - 1;
+    lot.solid = b.rects;
+    for (const r of b.rects) this.addStatic(r.x, r.y, r.w, r.h);
+    const fp = m.footprint; lot.base = { x: left + fp.x, y: top + fp.y, w: fp.w, h: fp.h };
+    lot.door = { x: left + m.door.x, y: lot.bottom };
+    lot.stand = { x: lot.door.x, y: lot.bottom + 10 };
+    lot.opening = { x: left + m.opening.x, y: top + m.opening.y, w: m.opening.w, h: m.opening.h };
+    const op = lot.opening;
+    lot.doorFx = this.add.image(op.x + op.w / 2, op.y + op.h, 'fx_door').setOrigin(0.5, 1).setDepth(lot.depth + 0.3).setVisible(false);
+    lot.ds = [Math.max(4, op.w - 1) / 14, Math.max(6, op.h - 1) / 20];
+    lot.doorFx.setScale(lot.ds[0], lot.ds[1]);
+    if (m.sign) { lot.signBox = { x: left + m.sign.x, y: top + m.sign.y, w: m.sign.w, h: m.sign.h }; lot.signTop = lot.signBox.y - 2; }
+    else lot.signTop = op.y - 8;
+    this.sunShade.add(m.cast, left, top + m.base);
+    this.flourishes.push(...addFlourishes(this, f.frame.split('|')[0], left, top, Math.max(...b.parts.map(p => p.depth)), lot));
+    this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w: m.w, h: m.h }, front: top + fp.y + 4, parts: () => [...lot.parts, ...lot.snowParts, lot.badge] });
+    this.lots.push(lot);
   }
   makeSign(lot, name, accent = '#f2c14e') {
     // The sign is painted onto the blank plate the building art leaves for it: same size, same face colour, one
@@ -435,7 +461,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
-    this.streetProps = [];
+    this.streetProps = []; this.stopLit = []; this.stopSnow = [];
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -458,6 +484,11 @@ export class CityScene extends Phaser.Scene {
       if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
       let parts = [obj];
+      for (const o of m.over || []) { // a tram stop's lit panes and its snow lie over it
+        const im = this.add.image(left + o.x, top + o.y, f.key, o.frame).setOrigin(0, 0);
+        if (o.kind === 'lit') { im.setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0); this.stopLit.push(im); }
+        else { im.setDepth(p.y + 0.1).setVisible(false); this.stopSnow.push(im); parts.push(im); }
+      }
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
@@ -656,27 +687,9 @@ export class CityScene extends Phaser.Scene {
       obj.setTexture(key, f.frame);
       item.season = season;
     }
-    for (const lot of this.lots) {
-      if (!lot.art || lot.art.placeholder || lot.art.meta.px === 2 || lot.artSeason === season) continue; // a building drawn at 2x keeps its own art
-      const { key, frame: name } = lot.art;
-      const k = 'architecture_' + name + '_' + season;
-      const bank = lot.style === 'co_larchmont';
-      try {
-        if (!this.textures.exists(k)) {
-          const {canvas, night} = bank ? bankTextures(lot.facade, season)
-            : { canvas: projectBuilding(framePixels(this.textures.getFrame(key, name)), lot.facade, season) };
-          addArt(this.textures, k, canvas, 2).add(name, 0, 0, 0, canvas.width / 2, canvas.height / 2);
-          if (night) addArt(this.textures, k + '_lit', night, 2);
-        }
-        lot.img.setTexture(k, name).setY(lot.top - (bank ? 0 : ROOF_PAD));
-        if (bank) lot.lit?.setTexture(k + '_lit');
-        lot.artSeason = season;
-      } catch (error) {
-        console.warn('Using original building art for', name, error);
-        lot.img.setTexture(key, name).setY(lot.top);
-      }
-    }
     const wx = currentWeather(season);
+    for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');
+    for (const p of this.stopSnow) p.setVisible(season === 'winter');
     this.season = season; this.weather = wx;
     this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
     world.season = season; world.weatherNow = wx.kind + (wx.heavy ? ' heavy' : '');
@@ -791,6 +804,8 @@ export class CityScene extends Phaser.Scene {
       if (steer) { vx = tx * steer; vy = ty * steer; }
       else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+      if (moving && this.solids) { const slip = cornerSlip(this.solids, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
+      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
       this.checkDoors();
@@ -809,6 +824,7 @@ export class CityScene extends Phaser.Scene {
     }
     this.tram.update(dt, p, this.peds);
     this.harbour?.update(dt);
+    updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
   }
@@ -1044,6 +1060,7 @@ export class CityScene extends Phaser.Scene {
     const c = lot.company;
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
     if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.open) return { title: c.company, status: 'You have a round open here, just as you left it', cls: 'ok' };
     if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
     return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }
@@ -1154,6 +1171,12 @@ export class CityScene extends Phaser.Scene {
     if (h < 17.5) return 0;
     return 0.78 * ((h - 17.5) / 3);
   }
+  // The hour the light is drawn for: the clock, or the middle of the day / evening a forced darkness stands for.
+  hourNow() {
+    if (Number.isFinite(world.forceHour)) return world.forceHour;
+    if (world.forceNight != null) return world.forceNight > 0.2 ? 18.5 : 12.5;
+    const d = new Date(); return d.getHours() + d.getMinutes() / 60;
+  }
   updateDarkness(force) {
     const heavy = this.weather?.heavy;
     const dark = Math.min(0.85, this.darkness() + (this.rainOn ? (heavy ? 0.16 : 0.12) : this.snowOn ? (heavy ? 0.08 : 0.04) : this.fogOn ? 0.06 : 0));
@@ -1168,7 +1191,9 @@ export class CityScene extends Phaser.Scene {
     if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
     this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
-    for (const lot of this.lots) if (lot.lit) lot.lit.setAlpha(lit * 0.9);
+    for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
+    for (const p of this.stopLit) p.setAlpha(lit);
+    this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
       l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);

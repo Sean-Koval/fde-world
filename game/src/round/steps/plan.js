@@ -77,7 +77,7 @@ function stamps(C) {
   $$('[data-hit]', el).forEach(b => { b.onclick = () => { const k = +b.dataset.hit; w.plan.hit = w.plan.hit.includes(k) ? w.plan.hit.filter(x => x !== k) : [...w.plan.hit, k]; sfx('stamp', { pitch: 0.8 }); C.save(); stamps(C); const q = $(`[data-hit="${k}"]`, el); if (q) q.focus({ preventScroll: true }); }; });
   $('#hitOk', el).onclick = async () => { w.plan.stamped = true; sfx('paper'); const v = await stepCall(C, 'hit'); if (C.R !== R) return;
     if (v) { w.plan.toldOk = !v.left && !v.extra; w.plan.told = v.left ? (w.plan.hit.length ? 'That\'s not all of it. Something else on this plan can\'t go ahead either.' : 'Read your cards again. Something on this plan can\'t go ahead as written.') : v.extra ? 'You stopped more than you had to. Some of that could still go ahead.' : v.real ? 'Those are the ones. So what do we do instead?' : 'Right, nothing here depends on it.'; sfx(w.plan.toldOk ? 'success' : 'alert'); }
-    C.save(); stamps(C); kanban(C); scrollTo($('#kan', C.main), 'nearest'); };
+    C.save(); stamps(C); kanban(C); scrollTo($('#stamps', C.main), 'start'); };
 }
 
 /* ---- an extra ask, just before the plan locks ---- */

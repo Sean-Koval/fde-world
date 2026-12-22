@@ -134,3 +134,9 @@ body.in-round.rd-wide:not(.look-calm):not(.rd-talk) .rd-dock .row, body.rd-wide 
 .rd .fr-use { display: inline-block; margin: 6px 6px 0 0; min-height: 30px; padding: 3px 9px; font: 650 13px var(--body); background: var(--doc); color: var(--doc-ink); border: 1px solid var(--doc-line-2); border-radius: 3px; cursor: pointer; } .rd .fr-use:hover { background: #ffe08a; } @media (pointer: coarse) { .rd .fr-use { min-height: 44px; padding: 3px 13px; } }
 .fr-uh { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--doc-dim); } .rd textarea.got { animation: frgot .5s; } @keyframes frgot { from { background: #ffe08a; } }
 @media (prefers-reduced-motion: reduce) { .rd textarea.got { animation: none; } }
+/* A sorted card shows its first lines; the pinned copy shows the number to tap. */
+.fr-l .fr-pin p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } .fr-l .fr-pin:hover p, .fr-l .fr-pin:focus-visible p { -webkit-line-clamp: 12; }
+.ex-room > .ex-log:last-child { padding-bottom: 18px; } #stamps .stp-line { margin: 12px 0; } #stamps { scroll-margin-top: 70px; }
+@media (min-width: 1001px) { .fr-two > .fr-wall { align-self: start; } }
+/* Over a wide document a reaction sits beside the buttons, off the words. */
+@media (min-aspect-ratio: 5/4) and (min-width: 1000px) { body.in-round.rd-wide:not(.look-calm) .rd-react { top: auto; bottom: 10px; left: 16px; transform: none; } body.in-round.rd-wide:not(.look-calm) .rd-react.anim { animation-name: rd-rise; } }

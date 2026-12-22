@@ -7,10 +7,11 @@
 //
 // When two computers both changed the save since they last synced, the rule is:
 //   - round history and drills: merged, nothing lost (each round and drill is kept once)
-//   - everything else (tier, settings, profile, unlocks, the round in progress): the copy saved most recently wins
+//   - engagements under way: both kept (the newer copy of the same one), unless its result is already in the history
+//   - everything else (tier, settings, profile, unlocks): the copy saved most recently wins
 // The player sees one line saying which happened.
 
-export const SAVE_KEYS = ['pro', 'drills', 'settings', 'profile', 'wardrobe', 'learn', 'yard', 'tower', 'works', 'docks', 'drill', 'round', 'roundsc'];
+export const SAVE_KEYS = ['pro', 'drills', 'settings', 'profile', 'wardrobe', 'learn', 'yard', 'tower', 'works', 'docks', 'drill', 'round', 'roundsc', 'parked'];
 export const MAX_SAVE = 600 * 1024; // bytes of JSON
 
 // Keep only the keys that sync, each a JSON value.
@@ -38,6 +39,12 @@ export function mergeSaves(newer, older) {
     out.pro = Object.assign({}, po, pn, { hist: union(po.hist, pn.hist, histKey).slice(-500) });
   }
   if (newer.drills || older.drills) out.drills = union(older.drills, newer.drills, drillKey).slice(-400);
+  // engagements: the newer save's round stays in hand; every other one under way is put aside, the latest copy of each
+  const done = new Set(((out.pro && out.pro.hist) || []).map(h => h && h.awardId).filter(Boolean)), id = r => r.awardId || r.sid + '.' + r.started, at = r => +r.savedAt || +r.started || 0;
+  const all = new Map(); for (const [d, side] of [[older, 0], [newer, 1]]) for (const x of [...(Array.isArray(d.parked) ? d.parked : []), ...(d.round && d.round.sid ? [{ round: d.round, sc: d.roundsc && d.roundsc.id === d.round.sid ? d.roundsc : undefined, hand: side }] : [])]) { if (!x || !x.round || !x.round.sid) continue; const k = id(x.round), was = all.get(k); if (done.has(k)) continue; if (!was || at(x.round) >= at(was.round)) all.set(k, { ...x, hand: !!(x.hand || (was && was.hand)) }); }
+  const l = [...all].map(([k, x]) => ({ id: k, round: x.round, ...(x.sc ? { sc: x.sc } : {}), hand: x.hand })).sort((a, b) => at(b.round) - at(a.round)), h = l.find(x => x.hand) || l[0];
+  delete out.round; delete out.roundsc; delete out.parked; if (h) { out.round = h.round; if (h.sc) out.roundsc = h.sc; }
+  const rest = l.filter(x => x !== h).map(({ hand, ...x }) => x).slice(0, 12); if (rest.length) out.parked = rest;
   return out;
 }
 

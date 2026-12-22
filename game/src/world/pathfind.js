@@ -56,6 +56,7 @@ export function astar(grid, sx, sy, gx, gy, { allow = null, maxNodes = 6000 } = 
       if (!ok(nx, ny) && !(nx === sx && ny === sy)) continue;
       if (dx && dy && (!ok(x + dx, y) || !ok(x, y + dy))) continue;
       const j = ny * W + nx; if (closed[j]) continue;
+      if (grid.feet && !grid.feet(x, y, nx, ny)) continue; // walls thinner than a tile between the two
       const ng = g[i] + d * grid.cost[j];
       if (ng < g[j]) { g[j] = ng; from[j] = i; open.push({ i: j, f: ng + h(nx, ny) }); }
     }
