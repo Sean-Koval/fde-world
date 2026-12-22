@@ -29,13 +29,29 @@ export const BANDS = ['Strong no', 'Lean no', 'Lean hire', 'Hire', 'Strong hire'
 export const verdictOf = avg => avg < 1.75 ? 'Strong no' : avg < 2.75 ? 'Lean no' : avg < 3.25 ? 'Lean hire' : avg < 3.75 ? 'Hire' : 'Strong hire';
 export const WEAK = [['framing', 'Framing the real problem'], ['injection', 'Keeping untrusted input away from tools'], ['judge', 'Trusting an LLM judge'], ['stats', 'Reading eval statistics'], ['constraint', 'Re-planning under a new constraint']];
 
-// Red flags. On the design card a sentence that negates the flagged thing ("the model never pays", "no write access",
-// "payments wait for legal") doesn't raise it. "Absent" flags (nothing anywhere mentions X) look at the whole text.
-const NEG = /n't\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
-const sentences = t => String(t || '').split(/(?<=[.!?;])\s+|\n+/).filter(x => x.trim());
+// A disclaimer should only negate its own clause. Break at changes of actor
+// as well, so a model preparing a file for staff to sign isn't its approver.
+const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?|managers?|operators?|inspectors?|teachers?)`;
+const HANDOFF = new RegExp(String.raw`\b(?:and|then|for|while|before|after|so|until)\s+(?=(?:(?:an?|the|our|trained|licensed|senior|human)\s+)*(?:${HUMAN}|model|system|llm|claude|ai)\b)`, 'i');
+const NEG = /n['’]t\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
+const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|whereas|however)\b|\band (?=never\b|not\b)|(?=\bwithout\b)/i).flatMap(x => x.split(HANDOFF)).filter(x => x.trim());
 export function flagHits(flags, text, scope) {
-  const pos = scope === 'design' ? sentences(text).filter(x => !NEG.test(x)).join(' \n') : text;
-  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') && test(f.re, f.absent ? text : pos));
+  const positive = actionClauses(text).filter(x => !NEG.test(x));
+  return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
+    (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
+}
+
+const RESPONSIBLE = new RegExp(String.raw`\b${HUMAN}\b\s+(?:(?:will|must|can|still|always|alone|continue to|are responsible for)\s+)*(?:keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look|release|authorize)\w*\b`, 'i');
+const RETAINED = new RegExp(String.raw`\b(?:decision|approval|sign.off|responsibility)\w*\s+(?:rests?|stays?|remains?|lies?)\s+with\s+(?:\w+\s+){0,3}${HUMAN}\b`, 'i');
+const humanOwns = x => actionClauses(x).some(t => !NEG.test(t) && (RESPONSIBLE.test(t) || RETAINED.test(t)));
+
+// A bare number may inherit its unit from the metric. Only flag incompatible
+// explicit units, and allow the player to convert between hours and days.
+function metricUnit(text) {
+  const unit = String(text || '').match(/\$\s*\d|\d[\d,.]*\s*(%|percent\b|seconds?\b|minutes?\b|hours?\b|days?\b|weeks?\b|months?\b|dollars?\b)/i);
+  if (!unit) return null;
+  if (!unit[1] || /^dollar/i.test(unit[1])) return 'money';
+  return /%|percent/i.test(unit[1]) ? 'percentage' : 'time';
 }
 // A plan part by a short label, no answer text: its first noun phrase ("Bank-change requests to a human call-back
 // workflow" -> "bank-change requests").
@@ -107,7 +123,9 @@ export function score(sc, R0, opts = {}) {
   const p = R.problem, pt = [p.problem, p.metric].join(' ');
   const notSol = !String(p.problem || '').trim() ? 1 : R.refusals === 0 ? 4 : R.refusals === 1 ? 3 : 2;
   const hasNum = s => /\d/.test(s || '');
-  const met = !pt.trim() ? 1 : test(ck.metric_bad_re, pt) ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (hasNum(p.base) && hasNum(p.target) ? 4 : 3) : 2;
+  const baseUnit = metricUnit(p.base), targetUnit = metricUnit(p.target);
+  const mismatch = baseUnit && targetUnit && baseUnit !== targetUnit;
+  const met = !pt.trim() ? 1 : test(ck.metric_bad_re, pt) ? 1 : test(ck.metric_good_re, (p.metric || '') + ' ' + (p.problem || '')) ? (hasNum(p.base) && hasNum(p.target) && !mismatch ? 4 : 3) : 2;
   const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = /gam(e|ed|ing)|cheat|loophole|too early|answers nothing|all set|look(s)? (quick|good)|inflat|without reading|rubber.?stamp/i.test((p.assume || '') + ' ' + (p.g1 || '') + ' ' + (p.g2 || ''));
   const guard = clamp(1 + gcount + (gaming ? 1 : 0));
@@ -116,7 +134,7 @@ export function score(sc, R0, opts = {}) {
   let scope = 1 + ((p.ins || '').trim() ? 1 : 0) + ((p.outs || '').trim() ? 1 : 0) + ((p.assume || '').trim() ? 1 : 0); if (!misOk) scope = Math.min(scope, 2.5);
   out.problem = clamp((notSol + met + guard + scope) / 4);
   sub.problem = [['keeping technology out of the problem', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = ak.reference_decomposition || [], refMiss = ref.filter(r => !pl.parts.some(x => x.trim() && covers(r, x))), covd = ref.length - refMiss.length;
@@ -184,7 +202,7 @@ export function score(sc, R0, opts = {}) {
   // The executive asked a question: answering it is a real share of the score. Their own words are not jargon.
   const x = R.exec || '', jg = jargonIn(x, execWords(sc)), xw = words(x), ans = execAnswer(sc, x);
   const xNum = hasNumber(x), xMoney = /\$\s?\d/.test(x), xLen = xw >= 30 && xw <= 120, xWhen = /shadow|first|start|week|month|quarter/i.test(x);
-  const xPeople = /(staff|people|person|humans?|team|analysts?|lawyers?|attorneys?|agents?|nurses?|coders?|adjusters?|underwriters?|reviewers?|clerks?|associates?|advisors?|specialists?|clinicians?|doctors?|physicians?|pharmacists?|paralegals?)[^.]{0,40}(still|keep|approv|make|confirm|sign|send|review|decide|stay|own|check|handle|look)/i.test(x);
+  const xPeople = humanOwns(x);
   let xs;
   if (ans) xs = 1 + (ans.all ? 1.25 : 0.5 * 1.25 * ans.got / ans.of) + (xNum ? 0.5 : 0) + (xMoney ? 0.25 : 0) + (xPeople ? 0.5 : 0) + (xLen ? 0.25 : 0) + (xWhen ? 0.25 : 0);
   else xs = 1 + (xNum ? 0.75 : 0) + (xMoney ? 0.5 : 0) + (xPeople ? 0.75 : 0) + (xLen ? 0.5 : 0) + (xWhen ? 0.5 : 0);
