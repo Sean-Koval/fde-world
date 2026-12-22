@@ -44,17 +44,22 @@
   body.in-round #hud .city-only { display: none !important; }
   body.in-zone #hud .minimap { display: none !important; }
 
-  #boot-msg { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; font: 14px ui-monospace, monospace;
-    color: #b9bbd8; z-index: 0; }
-  #boot-msg i { display: block; width: 168px; height: 12px; background: #14162a; box-shadow: 0 0 0 3px #3b4279; overflow: hidden; }
-  #boot-msg i::after { content: ''; display: block; width: 36px; height: 12px; background: #f2c14e; box-shadow: inset 0 3px 0 #ffe59c, inset 0 -2px 0 #b8742a; animation: boot 1.1s steps(11) infinite; }
-  @keyframes boot { from { transform: translateX(-36px); } to { transform: translateX(168px); } }
-  @media (prefers-reduced-motion: reduce) { #boot-msg i::after { animation: none; width: 84px; } }
+  /* The start: the name over a city at night, while the real one is drawn */
+  #boot-msg { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; color: #b9bbd8; font: 400 14px/1.4 'FDE Pixel', ui-monospace, monospace; letter-spacing: .3px; z-index: 45; overflow: hidden; pointer-events: none;
+    background: linear-gradient(#0f1126, #1f2241 62%, #3a3560 100%); }
+  #boot-msg b { font-weight: 400; font-size: clamp(28px, 7vw, 56px); line-height: 1.05; color: #f8f4e9; text-shadow: 0 3px 0 #0b0c14, 0 6px 0 #0b0c1480; position: relative; }
+  #boot-msg i { position: relative; display: block; width: 196px; height: 12px; background: #14162a; box-shadow: 0 -3px 0 #0b0c14, 0 3px 0 #0b0c14, -3px 0 0 #0b0c14, 3px 0 0 #0b0c14, inset 0 2px 0 #0007; overflow: hidden; }
+  #boot-msg i::after { content: ''; display: block; width: 42px; height: 12px; background: #f2c14e; box-shadow: inset 0 3px 0 #ffe59c, inset 0 -2px 0 #b8742a; animation: boot 1.1s steps(14) infinite; }
+  #boot-msg span { position: relative; }
+  #boot-msg svg { position: absolute; left: 50%; bottom: 0; width: max(100%, 1100px); height: 38%; transform: translateX(-50%); shape-rendering: crispEdges; }
+  #boot-msg.gone { opacity: 0; transition: opacity .28s steps(5); }
+  @keyframes boot { from { transform: translateX(-42px); } to { transform: translateX(196px); } }
+  @media (prefers-reduced-motion: reduce) { #boot-msg i::after { animation: none; width: 98px; } }
   noscript { position: fixed; inset: 0; display: grid; place-items: center; }
 </style>
 </head>
 <body>
-  <div id="boot-msg" role="status">Loading the city<i></i></div>
+  <div id="boot-msg" role="status"><svg viewBox="0 0 240 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#262a52" d="M0 60V34h14V60zM14 60V18h15V60zM29 60V36h9V60zM38 60V35h17V60zM55 60V20h14V60zM69 60V22h9V60zM78 60V37h12V60zM90 60V25h10V60zM100 60V36h15V60zM115 60V36h12V60zM127 60V25h17V60zM144 60V20h9V60zM153 60V31h10V60zM163 60V37h18V60zM181 60V20h18V60zM199 60V37h15V60zM214 60V37h12V60zM226 60V34h17V60z"/><path fill="#14162a" d="M-3 60V35h16V60zM14 60V35h20V60zM34 60V33h14V60zM49 60V30h16V60zM65 60V34h14V60zM80 60V48h15V60zM96 60V44h17V60zM114 60V36h20V60zM134 60V40h14V60zM149 60V40h17V60zM166 60V46h22V60zM188 60V36h15V60zM203 60V46h17V60zM220 60V37h19V60zM239 60V48h14V60z"/><path fill="#f2c14e" opacity=".8" d="M-1 38h2v2h-2zM3 38h2v2h-2zM7 38h2v2h-2zM3 43h2v2h-2zM3 48h2v2h-2zM-1 53h2v2h-2zM3 53h2v2h-2zM7 53h2v2h-2zM28 38h2v2h-2zM16 43h2v2h-2zM20 43h2v2h-2zM28 43h2v2h-2zM16 48h2v2h-2zM24 48h2v2h-2zM20 53h2v2h-2zM28 53h2v2h-2zM44 36h2v2h-2zM36 46h2v2h-2zM40 46h2v2h-2zM40 51h2v2h-2zM44 51h2v2h-2zM36 56h2v2h-2zM44 56h2v2h-2zM59 33h2v2h-2zM51 38h2v2h-2zM59 38h2v2h-2zM55 43h2v2h-2zM59 43h2v2h-2zM51 48h2v2h-2zM59 48h2v2h-2zM51 53h2v2h-2zM55 53h2v2h-2zM67 37h2v2h-2zM71 37h2v2h-2zM75 37h2v2h-2zM75 47h2v2h-2zM67 52h2v2h-2zM71 52h2v2h-2zM75 52h2v2h-2zM90 51h2v2h-2zM82 56h2v2h-2zM86 56h2v2h-2zM90 56h2v2h-2zM102 52h2v2h-2zM116 39h2v2h-2zM120 39h2v2h-2zM128 39h2v2h-2zM116 44h2v2h-2zM128 44h2v2h-2zM120 49h2v2h-2zM124 54h2v2h-2zM128 54h2v2h-2zM136 48h2v2h-2zM140 53h2v2h-2zM144 53h2v2h-2zM151 48h2v2h-2zM159 48h2v2h-2zM172 49h2v2h-2zM176 49h2v2h-2zM180 49h2v2h-2zM176 54h2v2h-2zM180 54h2v2h-2zM194 39h2v2h-2zM190 44h2v2h-2zM194 44h2v2h-2zM198 44h2v2h-2zM190 49h2v2h-2zM194 49h2v2h-2zM205 49h2v2h-2zM209 49h2v2h-2zM213 49h2v2h-2zM205 54h2v2h-2zM226 40h2v2h-2zM234 45h2v2h-2zM226 50h2v2h-2zM222 55h2v2h-2zM226 55h2v2h-2zM241 51h2v2h-2zM241 56h2v2h-2z"/></svg><b>Forward Deployed</b><i></i><span>Loading the city</span></div>
   <div id="game"></div>
   <div id="round"></div>
   <div id="hud"></div>

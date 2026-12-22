@@ -6,7 +6,8 @@ import { bus } from '../bus.js';
 import { PROFILE, specOf, DEFAULT_LOOK } from '../core/profile.js';
 import { RARITY, SLOTS, SLOT_LABELS, ITEMS, EMOTES, catalog, worn, equip, unequip, nextGoals, SPRITE_SLOTS } from '../core/cosmetics.js';
 import { dressSheet, wornSpec, iconCanvas } from '../art/cosmetics.js';
-import { $$, sfx, People } from './dom.js';
+import { $$, sfx, icon, glyph, People } from './dom.js';
+const walkLabel = still => still ? `${glyph('walk')} Walk` : `${icon('still')} Stand`;
 import { calmMotion } from '../core/settings.js';
 
 const BLURB = {
@@ -106,20 +107,20 @@ export function wardrobeHTML(C) {
       return `<div class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tri ? ' trying' : ''}" data-item="${i.id}">
         <canvas class="wd-thumb" data-thumb="${i.id}" width="32" height="84"></canvas>
         <div class="wd-info"><b>${esc(i.label)}</b> ${chip(i.rarity)}${on ? ' <span class="wd-worn">Wearing</span>' : ''}
-          <small>${esc(i.desc)}</small>${i.ok ? '' : `<small class="lk">🔒 ${esc(i.how)}</small>${meter(i)}`}
+          <small>${esc(i.desc)}</small>${i.ok ? '' : `<small class="lk">${icon('lock')} ${esc(i.how)}</small>${meter(i)}`}
           <div class="row">${btn}</div></div></div>`;
     }).join('');
-    return `<h2>${SLOT_LABELS[s]}<small class="mute"> · ${esc(BLURB[s])}</small></h2><div class="wd-grid">${cards}</div>`;
+    return `<h2>${SLOT_LABELS[s]}<small class="mute">${esc(BLURB[s])}</small></h2><div class="wd-grid">${cards}</div>`;
   }).join('');
   return `<div class="wd">
     <div class="cr-card wd-top">
-      <div class="wd-stage${legendary ? ' wd-legend' : ''}"><canvas id="wdPreview" width="96" height="270" aria-label="Your FDE, wearing your picks"></canvas><div class="wd-dirs"><button class="btn sm ghost" data-turn="1" aria-label="Turn">↻ Turn</button><button class="btn sm ghost" data-walk="1">${C.wdStand ? '▶ Walk' : '■ Stand'}</button></div></div>
-      <div class="wd-side"><div class="cr-tag">Wardrobe · ${got} of ${ITEMS.length} unlocked</div>
+      <div class="wd-stage${legendary ? ' wd-legend' : ''}"><canvas id="wdPreview" width="96" height="270" aria-label="Your FDE, wearing your picks"></canvas><div class="wd-dirs"><button class="btn sm ghost" data-turn="1" aria-label="Turn">${glyph('turn')} Turn</button><button class="btn sm ghost" data-walk="1">${walkLabel(C.wdStand)}</button></div></div>
+      <div class="wd-side"><div class="cr-tag">Wardrobe, ${got} of ${ITEMS.length} unlocked</div>
         ${tryId ? `<p class="sm wd-trynote">Previewing a locked reward. ${esc(cat.find(i => i.id === tryId).how)}</p>` : '<p class="sm mute">Badges, Spire floors and Integration Yard systems unlock rewards. The rarer the reward, the harder it is to earn.</p>'}
         ${goals.length ? `<div class="cr-tag">Next to unlock</div>${goals.map(g => `<div class="wd-goal"><b>${esc(g.label)}</b> ${chip(g.rarity)}<small>${esc(g.how)}</small>${meter(g)}</div>`).join('')}` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
       </div>
     </div>
-    <h2>Emotes<small class="mute"> · Press 1 to ${EMOTES.length} in the city, or tap one here</small></h2>
+    <h2>Emotes<small class="mute">Press 1 to ${EMOTES.length} in the city, or tap one here</small></h2>
     <div class="wd-emotes">${emotes}</div>
     ${slots}
   </div>`;
@@ -147,7 +148,7 @@ export function bindWardrobe(C, pane, redraw) {
     if (!big || !big.isConnected) { clearInterval(C.wdTimer); C.wdTimer = null; return; }
     paint();
   }, 40);
-  $$('[data-walk]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdStand = !C.wdStand; b.textContent = C.wdStand ? '▶ Walk' : '■ Stand'; });
+  $$('[data-walk]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdStand = !C.wdStand; b.innerHTML = walkLabel(C.wdStand); });
   $$('[data-turn]', pane).forEach(b => b.onclick = () => { sfx('click'); dir = DIRS[(DIRS.indexOf(dir) + 1) % 4]; C.wdDir = dir; });
   // thumbnails: you, wearing that item with the rest of your outfit; point at one to see it move
   $$('[data-thumb]', pane).forEach(cv => {

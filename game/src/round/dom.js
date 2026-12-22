@@ -5,6 +5,12 @@ import { esc } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { icon as uiIcon, glyph, hasIcon } from '../ui/ui.js';
 export { glyph };
+// A card that floats over the street and asks one thing: carry on with a round, meet Sam, try a drill. [data-a=go] / [data-a=x].
+export function offerCard({ ic, img, title, text = '', yes, no = 'Later', cls = '', label = '' }) {
+  return `<div class="rd-pill ui-win${cls ? ' ' + cls : ''}" role="${label ? 'dialog' : 'status'}"${label ? ` aria-label="${label}"` : ''}>${img ? `<img alt="" src="${img}">` : uiIcon(ic, { size: 48 })}
+    <div class="tx"><b>${title}</b>${text ? `<p>${text}</p>` : ''}</div>
+    <span class="row"><button type="button" class="btn sm" data-a="go">${yes}</button><button type="button" class="btn ghost sm" data-a="x">${no}</button></span></div>`;
+}
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];

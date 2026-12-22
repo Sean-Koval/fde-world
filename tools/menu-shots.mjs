@@ -27,6 +27,15 @@ const VIEWS = [
   ['career-badges', () => { window.__bus.emit('hud:career', { tab: 'overview', back: true }); const p = document.querySelector('#round .pane'); p.scrollTop = p.scrollHeight; }],
   ['learn', () => window.__bus.emit('hud:learn', { back: true })],
   ['world', () => window.__bus.emit('hud:worldmap', { back: true })],
+  ['offer-resume', () => { const C = window.__round; C.setSetting('practiceAll', true); C.startRound('fs-onboard-01'); C.save(true); C.exitOffice(); C.offerResume(); }],
+  ['offer-drill', () => { document.querySelectorAll('.rd-pill').forEach(p => p.closest('.rd-float').remove()); window.__shots.offerDrill(window.__round); }],
+  ['toast', () => { document.querySelectorAll('.rd-pill').forEach(p => p.closest('.rd-float').remove()); window.__round.toast('Badge: Calm under curveballs'); }],
+  ['promotion', () => window.__shots.promotion(window.__round, 'Staff FDE', 4, ['Pellham Wealth Partners', 'Northfield Commercial', 'Ashby Kerr LLP', 'Halvorsen Health Research', 'Altamira Mobile'])],
+  ['leave', () => { document.querySelector('.rd-promo [data-ok]')?.click(); window.__round.dropSaved(); window.__round.startRound('fs-onboard-01'); setTimeout(() => window.__round.leaveAsk(), 250); }],
+  ['save-trouble', () => { window.__round.closeOverlay(); window.__round.saveProblem(null, 'conflict'); }],
+  ['round-menu', () => { window.__round.closeOverlay(); window.__round.menu(); }],
+  ['switch', () => { window.__round.closeSheet(); window.__round.save(true); window.__round.exitOffice(); window.__round.onEnter('rt-returns-01'); }],
+  ['plain-list', () => { const C = window.__round; C.exitOffice(); C.setSetting('look', 'calm'); }],
   ['notes', () => window.__bus.emit('hud:notes', {})],
 ];
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -40,12 +49,16 @@ await Promise.all(arg('sizes', 'desk,phone').split(',').map(async size => {
     localStorage.setItem('fdeg2.guide', JSON.stringify('no'));
   }, HIST);
   await page.goto(URL, { waitUntil: 'load' });
+if (!ONLY.length || ONLY.includes('start')) { // the start screen, held still by leaving the scripts off
+    const p0 = await browser.newPage(); await p0.setViewport(SIZES[size]); await p0.setJavaScriptEnabled(false); await p0.goto(URL); await sleep(300);
+    await p0.screenshot({ path: path.join(OUT, `${size}-00-start.png`) }); await p0.close();
+  }
   await page.waitForFunction(() => window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 60000 }); await sleep(2500);
   let n = 0;
   for (const [name, fn, a] of VIEWS) {
     n++; if (ONLY.length && !ONLY.some(o => name.startsWith(o))) continue;
     if (!name.endsWith('-end')) await page.evaluate(() => { window.__round.closeSheet?.(); window.__world.hud.gameMenu.close(); });
-    await page.evaluate(fn, a); await sleep(500);
+    await page.evaluate(fn, a); await sleep(/^(offer|leave|switch|plain)/.test(name) ? 1900 : 500);
     // anything wider than the screen, or cut off inside its own box
     const cut = await page.evaluate(() => [...document.querySelectorAll('#hud button, #round button, #round h1, #round h2, #round b, #hud b')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).slice(0, 5).map(e => (e.textContent || e.className).trim().slice(0, 30)));
     if (cut.length) console.log(`${size} ${name}: off screen: ${cut.join(' | ')}`);
