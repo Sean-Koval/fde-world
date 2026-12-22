@@ -147,3 +147,74 @@ export function bankTextures(m,season) {
   steps(ctx,m);
   return {canvas,night};
 }
+
+// Trace the two camera-facing contours. The facade is the original architectural
+// drawing, including its transparent setbacks. Do not extrude steps or railings.
+export function frontage(pixels,w,h,landing) {
+  const tops = Array(w).fill(-1), rights = Array(h).fill(-1);
+  for (let y=0; y<Math.min(h,landing); y++) {
+    for (let x=0; x<w; x++) if (pixels[(y*w+x)*4+3] >= 180) {
+      if (tops[x] === -1) tops[x] = y;
+      rights[y] = x;
+    }
+  }
+  return {tops,rights};
+}
+
+export const ROOF_PAD = 20, SIDE_PAD = 20;
+export function projectBuilding(source,m,season) {
+  const {w,h}=m;
+  const [face,sample] = makeCanvas(w,h);
+  sample.drawImage(source,m.x,m.y,w,h,0,0,w,h);
+  const pixels = sample.getImageData(0,0,w,h).data;
+  const end = m.footprint ? m.footprint.y+m.footprint.h : h-2;
+  const {tops,rights} = frontage(pixels,w,h,end);
+  const [canvas,ctx] = makeCanvas(2*(w+SIDE_PAD),2*(h+ROOF_PAD));
+  ctx.scale(2,2);
+  ctx.translate(0,ROOF_PAD);
+  const {rect:r,line,box} = painter(ctx);
+  const snow=season==='winter';
+  const depth=24+4*(Math.floor(h/8)%3);
+  const [dx,dy]=project(0,depth,0);
+  // Move the contour toward the camera in half-unit increments. Painting from
+  // the back keeps roof steps, bays and projecting trim in depth order.
+  const wall=rights.map((right,y)=>{
+    if(right<0) return null;
+    const i=4*(y*w+Math.max(0,right-3));
+    return 'rgb('+[0,1,2].map(c=>Math.floor(pixels[i+c]*.59)+[9,13,22][c]).join(',')+')';
+  });
+  for(let j=depth*2;j>=1;j--) {
+    const [u,v]=project(0,j/2,0);
+    for(let x=0;x<w;x++) if(tops[x]>=0) {
+      r(x+u,tops[x]+v,1.5,1,snow?(x%8?'#e0ebee':'#bfd1dc'):(x%8?'#607985':'#829ba4'));
+    }
+    for(let y=0;y<end;y++) if(wall[y]) {
+      const wx=rights[y]+u, wy=y+v;
+      r(wx,wy,1.5,1.5,wall[y]);
+      if(j%16===1) r(wx,wy,.5,1.5,'#18253170');
+      const row=(end-y)%24;
+      if(y>20 && j>5 && j<depth*2-3 && j%16>=4 && j%16<=12 && row>=6 && row<18)
+        r(wx,wy,1,1.5,row===6?'#a7b6ae':row===17||j%16===4?'#152934':row<10?'#34566c':'#213f53');
+    }
+  }
+  // Position roof furniture on actual flat runs, avoiding spires and dormers.
+  let run=0;
+  for(let i=1;i<w;i++) {
+    if(tops[i]===tops[i-1] && tops[i]>=0) run++;
+    else run=0;
+    if(run!==26) continue;
+    const x=i-16+dx*.6,y=tops[i]+dy*.48;
+    box(x,y-6,15,6,9,'#889499','#414f59',snow?'#fbfcf9':'#b8c5c6');
+    for(let l=0;l<3;l++) r(x+2,y-5+l*1.5,11,1,'#3a4c58');
+    line(x,y,x+15,y,'#344757',1);
+  }
+  ctx.drawImage(face,0,0);
+  const op=m.opening;
+  if(op) {
+    r(op.x,op.y,op.w,1.5,'#161a2a66');
+    r(op.x,op.y+1.5,1,op.h-1.5,'#161a2a55');
+    r(op.x+op.w-1,op.y,1,op.h,'#fff2c833');
+  }
+  steps(ctx,m);
+  return canvas;
+}

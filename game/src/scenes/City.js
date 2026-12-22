@@ -6,7 +6,7 @@ import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
-import { approachRails, atEntrance, bankTextures, buildingShape } from '../world/architecture.js';
+import { approachRails, atEntrance, bankTextures, buildingShape, projectBuilding, ROOF_PAD, SIDE_PAD } from '../world/architecture.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
@@ -169,6 +169,7 @@ export class CityScene extends Phaser.Scene {
       if (!f) continue;
       const m = buildingShape(lot.style, f.meta), w = m.w, h = m.h;
       lot.facade = m;
+      lot.art = f;
       const left = Math.round(lot.cx - w / 2), top = lot.bottom - h;
       Object.assign(lot, { left, top, w, h });
       const fp = m.footprint || { x: 0, y: Math.round(h * 0.35), w, h: Math.round(h * 0.65) - 2 };
@@ -198,7 +199,8 @@ export class CityScene extends Phaser.Scene {
       if (lot.kind === 'company') this.makeSign(lot, lot.company.company, verticalColor(lot.company.vertical));
       if (lot.kind === 'hq') this.makeSign(lot, 'Forward Deployed', '#f08a4b');
       if (lot.kind === 'learn') this.makeSign(lot, 'Learning Center', LEARN_COLOR);
-      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w, h }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
+      const pad = lot.style === 'co_larchmont' ? 0 : ROOF_PAD;
+      this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top-pad, w: w+(pad ? SIDE_PAD : 0), h: h+pad }, front: lot.depth, parts: () => [lot.img, lot.sign, lot.badge] });
       this.lots.push(lot);
     }
   }
@@ -566,7 +568,7 @@ export class CityScene extends Phaser.Scene {
   onResize() {
     const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    cam.setZoom(chooseZoom(width, height, 'city'));
+    cam.setZoom(Phaser.Math.Clamp(chooseZoom(width, height, 'city') + (this.zoomSteps || 0), 1, 4));
     cam.setDeadzone(Math.round(28), Math.round(18));
   }
   buildInput() {
@@ -584,6 +586,11 @@ export class CityScene extends Phaser.Scene {
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       // one-shot keys are read from DOM events so a very quick tap is never missed
       const k = e.key.toLowerCase();
+      if (['+', '=', '-', '0'].includes(k)) {
+        this.zoomSteps = k === '0' ? 0 : Phaser.Math.Clamp((this.zoomSteps || 0) + (k === '-' ? -1 : 1), -1, 1);
+        this.onResize();
+        return;
+      }
       if (k === 'e' || k === ' ' || k === 'enter') this.interact();
       else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
       else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
@@ -632,16 +639,24 @@ export class CityScene extends Phaser.Scene {
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
     for (const lot of this.lots) {
-      if (lot.style !== 'co_larchmont' || lot.artSeason === season) continue;
-      const k = 'architecture_' + lot.style + '_' + season;
-      if (!this.textures.exists(k)) {
-        const {canvas, night} = bankTextures(lot.facade, season);
-        this.textures.addCanvas(k, canvas);
-        this.textures.addCanvas(k + '_lit', night);
+      if (!lot.art || lot.art.placeholder || lot.artSeason === season) continue;
+      const { key, frame: name } = lot.art;
+      const k = 'architecture_' + name + '_' + season;
+      const bank = lot.style === 'co_larchmont';
+      try {
+        if (!this.textures.exists(k)) {
+          const {canvas, night} = bank ? bankTextures(lot.facade, season)
+            : { canvas: projectBuilding(this.textures.get(key).getSourceImage(), lot.facade, season) };
+          this.textures.addCanvas(k, canvas).add(name, 0, 0, 0, canvas.width, canvas.height);
+          if (night) this.textures.addCanvas(k + '_lit', night);
+        }
+        lot.img.setTexture(k, name).setScale(0.5).setY(lot.top - (bank ? 0 : ROOF_PAD));
+        if (bank) lot.lit?.setTexture(k + '_lit').setScale(0.5);
+        lot.artSeason = season;
+      } catch (error) {
+        console.warn('Using original building art for', name, error);
+        lot.img.setTexture(key, name).setScale(1).setY(lot.top);
       }
-      lot.artSeason = season;
-      lot.img.setTexture(k).setScale(0.5);
-      lot.lit?.setTexture(k + '_lit').setScale(0.5);
     }
     const wx = currentWeather(season);
     this.season = season; this.weather = wx;
