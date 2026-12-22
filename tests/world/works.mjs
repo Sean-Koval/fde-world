@@ -43,7 +43,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
   const waitPage = async (fn, ms = 12000, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn, arg)) return true; await sleep(120); } return false; };
   const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
-  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(110); return true; };
+  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; try { if (vp.hasTouch) await el.tap(); else await el.click(); } catch (e) { if (/detached/.test(String(e))) return false; throw e; } await sleep(110); return true; }; // the panel may redraw under the press
   const design = () => page.evaluate(() => window.__round.works?.design);
   const standAt = (expr) => page.evaluate((e) => { const z = window.__world.zone; const p = (new Function('z', `return ${e}`))(z); z.player.body.reset(p.x, p.y); }, expr);
   const interact = () => page.evaluate(() => window.__bus.emit('hud:interact', {}));

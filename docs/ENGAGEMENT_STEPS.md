@@ -24,6 +24,20 @@ Played on cc00938 in Larchmont (tier 2), Harborview (tier 3) and Tessellate (tie
 | Executive | Short, plain, their question first | One text box of 120 words | 120 words for the whole meeting. They interrupt |
 | Debrief | See what your own choices did | Pages of text | Launch week: every case hits your board, including the ones you never heard about. Then your round, decision by decision |
 
+## How each step plays now
+
+- **Problem.** The card opens a part at a time: statement, number, cheats, scope. The first full sort counts for 70% of the
+  evidence score, so moving cards after Sam's count helps a little and not fully. Sam says how many are in the wrong pile,
+  never which.
+- **Plan.** After the player stamps cards, the customer says whether they stopped too much or too little, never which card.
+- **Design.** Cases stay face down until the first run, except in a guided round. Three dry runs. A case that breaks says
+  where and why in the customer's words.
+- **Evals.** The pile that finds the weak spot also says how the misses went (`results.miss` in the scenario's steps file),
+  because a miss one way can cost far more than a miss the other way.
+- **Bad news.** One follow-up about what the note left out, worded three ways (`SLIP` in `core/steps/meeting.js`).
+- **While a document covers the room** the world draws a few times a second (`world:hush`), so the board stays smooth.
+- **On a phone** arrow words with no clear spot become a number, with a key under the board.
+
 ## Rules for every step
 
 - Nothing gives the answer away: no color, order, count or default. Choices start empty. Orders are shuffled per round.

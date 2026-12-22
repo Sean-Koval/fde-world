@@ -33,7 +33,7 @@ export default {
     '#gggggggggggg#lllllllllll#ppppppppp#fffffffff#',
     '##################lll#########################',
   ],
-  rooms: { n: { name: 'Nurse review', floor: 'carpet_steel', wall: 'health_leaf' }, d: { name: "Doctors' review room", floor: 'carpet_green', wall: 'office' }, t: { name: 'Roof garden', floor: 'health_deck', wall: 'whitebrick' }, g: { name: 'Roof garden beds', floor: 'health_turf', wall: 'whitebrick' }, l: { name: 'Provider services', floor: 'whitewood', wall: 'health_leaf' }, p: { name: 'Project room', floor: 'carpet_sand', wall: 'library' }, f: { name: 'Intake and systems', floor: 'concrete', wall: 'office' } },
+  rooms: { n: { name: 'Nurse review', floor: 'carpet_steel', wall: 'health_leaf' }, d: { name: "Doctors' review room", floor: 'carpet_green', wall: 'office' }, t: { out: true, name: 'Roof garden', floor: 'health_deck', wall: 'whitebrick' }, g: { out: true, name: 'Roof garden beds', floor: 'health_turf', wall: 'whitebrick' }, l: { name: 'Provider services', floor: 'whitewood', wall: 'health_leaf' }, p: { name: 'Project room', floor: 'carpet_sand', wall: 'library' }, f: { name: 'Intake and systems', floor: 'concrete', wall: 'office' } },
   walls: [
     ['window_wide', 9.5, 0, { seed: 2 }], ['window_wide', 12.3, 0, { seed: 5 }], ['tv', 15.2, 0, { id: 'queue', title: 'REVIEW QUEUE', bar: '#2d5e3e' }], ['window_wide', 18.2, 0, { seed: 8 }], ['window_wide', 21, 0, { seed: 11 }], ['clock', 23.7, 0], ['board', 24.8, 0, { id: 'board', seed: 2 }], ['window_wide', 27.9, 0, { seed: 14 }], ['corkboard', 30.6, 0, { seed: 5 }],
     ['health_lightbox', 33.5, 0], ['window_wide', 39.4, 0, { seed: 17 }], ['cert', 41.9, 0], ['cert', 42.6, 0],

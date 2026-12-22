@@ -212,3 +212,4 @@ exec:
 results:
   overall: 0.95
   weak: {t: Emails that ask for two things at once, re: "two|both|mixed|multiple|more than one|several|combin|also|hidden|buried|status and|new claim (in|inside)|long email", rate: 0.61}
+  miss: "It handled the first request and closed the email. The second one was never seen by anybody."

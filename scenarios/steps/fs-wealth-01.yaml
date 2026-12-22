@@ -195,3 +195,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: Meetings with only a short voice note, re: "voice|note|bullet|un.?record|not recorded|no (recording|transcript)|without (a )?transcript|short|consent|memo|dictat|spoken", rate: 0.63}
+  miss: "It wrote promises nobody made to fill a thin note. They read well, which is why they are hard to spot."

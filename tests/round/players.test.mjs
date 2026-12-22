@@ -36,6 +36,11 @@ if (!only) for (const [kind, board] of [['paste-anywhere', () => genBoard()], ['
   const F = [{ label: 'records shown', re: 'record' }], hit = t => ns.flagHits(F, t, 'design').length > 0;
   check(!hit('Call records only show after the PIN or one-time code.') && !hit('After login, records are only read, one account at a time.'), 'a gate in front of the risky thing is not the risky thing');
   check(hit('Show the call records when the customer asks.') && hit('Records are only shown when the model is confident.') && hit('Show call records, then ask them to log in.'), 'no gate, no pass'); }
+// A good drawing in anybody's plain words has the customer on it; only a paste-anywhere one doesn't.
+{ const PB = JSON.parse(fs.readFileSync(new URL('./plainboards.json', import.meta.url), 'utf8')); let n = 0;
+  for (const [set, boards] of Object.entries(PB)) for (const sc of nd) { const b = boards[sc.id]; if (!b) continue; n++;
+    check(!st.stockBoard(sc, { ...B.emptyBoard(), nodes: b.n.map(([id, k, t, fail]) => ['in', 'out', 'sys'].includes(k) ? { id, k, t, fail: '' } : { id, k: 'step', who: k, t, fail: fail || '' }), edges: b.e.map(([a, z, l, v], i) => ({ id: 'e' + i, a, b: z, l, ...(v ? { v } : {}) })), never: b.never || [] }), `${set} ${sc.id}: a good board in plain words isn't called paste-anywhere`); }
+  check(n >= 25, `${n} plain boards read`); }
 // Small rules of the board that played rounds showed were unfair.
 { const b = B.cleanBoard({ nodes: [{ id: 'a', k: 'in', t: 'x' }, { id: 'm', k: 'step', who: 'model', t: 'read it' }, { id: 'p', k: 'step', who: 'person', t: 'check' }, { id: 'l', k: 'sys', t: 'Audit log' }], edges: [{ a: 'a', b: 'm' }, { a: 'm', b: 'p' }, { a: 'm', b: 'p', f: true }, { a: 'm', b: 'l', v: 'writes' }] });
   check(b.edges.length === 4, 'an ordinary arrow and one for when it breaks can join the same two pieces'); const { CHECKS } = await import(N + 'steps/cases.js'); check(CHECKS.hostile(b, {}).ok, 'a model may write to a log');

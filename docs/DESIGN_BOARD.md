@@ -56,3 +56,17 @@ Eight full rounds by strong and middling players, and a hundred by players who p
 - **A model may write to a log, a queue or a draft.** That is not the power to change something.
 - **The board in words uses short names** where a piece is only mentioned, so one long card can't trip a check five times.
 - **Tidy is not enough.** A plan of cards that would fit any customer earns little for being in order, and a test set without the hard kind of case earns half for the call.
+
+## Reading plain words fairly
+
+`tests/round/plainboards.json` holds 50 boards, two for each company, drawn by writers who saw only what a player hears.
+`node tests/round/plainboards.test.mjs list` prints every case that breaks one of them. Use it when you word a case.
+
+- **Mentions don't count as doing.** `does(re, text)` in `cases.js` drops what a piece denies ("never closes it"), waits for
+  ("until approved") or only names ("refund status") before it decides that the piece approves, pays or sends.
+- **Notes don't count as changes.** A model or a rule may write a record of who did what, a suggestion, or fields kept beside
+  their page.
+- **Rules may go first** as long as they don't claim to read or judge what is inside.
+- **The same boards with every person taken out** must still fail every case that asks who decided.
+- **A wrong miss can be answered.** "My board covers this" points at the piece that does the job. For the checks on who looks
+  first, "That's not what it does" shows the words the customer read; after a reword, that one case is looked at once more.

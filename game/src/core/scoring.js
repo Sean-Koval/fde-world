@@ -479,7 +479,7 @@ export function blend(s, j, sc) {
       if (v > GROUND_CAP) { v = GROUND_CAP; capped.push(k); if (!line) gap[k] = groundGap(k, G[k].list); }
       else if (G[k].list && !line) gap[k] = groundGap(k, true);
     }
-    if (k === 'design' && s.hands && s.hands.design && s.hands.design.facts.stock && v > STOCK_CAP) { v = STOCK_CAP; line = STOCK_GAP; }
+    if (k === 'design' && s.hands && s.hands.design && s.hands.design.facts.stock && v > STOCK_CAP) { v = STOCK_CAP; if (!ungrounded.includes(k)) line = STOCK_GAP; }
     fin[k] = Math.round(within(v, 1, 4) * 4) / 4;
     if (line) gap[k] = line;
     else if (fin[k] < 3 && PRAISE.test(gap[k] || '')) gap[k] = `You scored ${q4(fin[k])}. The weakest part was ${weakest(s.sub && s.sub[k])}.`;

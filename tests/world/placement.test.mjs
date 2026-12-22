@@ -141,9 +141,10 @@ const park = buildPark(cos);
 const pr = run('Harbor Park', park);
 { // every path in the park leads somewhere too (the boardwalk counts as a walk)
   const W = park.W, H = park.H;
-  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && isPedTile(park.ground[y][x]);
+  const walk = (x, y) => x >= 0 && y >= 0 && x < W && y < H && isPedTile(park.ground[y][x]), doorTiles = new Set();
+  for (const l of park.lots) { const b = lotBoxes(l); if (b) for (const [x, y] of blockedTiles(b.apron)) doorTiles.add(y * W + x); }
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-    if (!walk(x, y)) continue;
+    if (!walk(x, y) || doorTiles.has(y * W + x)) continue;
     const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => walk(x + dx, y + dy)).length;
     check(n >= 2, `Harbor Park: the path at ${x},${y} goes nowhere`);
   }

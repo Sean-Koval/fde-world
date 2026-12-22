@@ -8,23 +8,32 @@ import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
-import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
+import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
-import { addArt, crispCamera, framePixels } from '../world/density.js';
+import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
-import { Tram, drawStreetArt } from '../world/tram.js';
-import { drawPaving } from '../world/paving.js';
-import { propFamily, streetTexture } from '../world/street-detail.js';
+import { Tram } from '../world/tram.js';
+import { cityGround, groundAhead } from '../world/ground/layer.js';
+import { Harbour } from '../world/harbour.js';
+import { signpost } from '../world/signpost.js';
+import { Critters } from '../world/critters.js';
+import { movingWater } from '../world/water.js';
+import { nightLight, spillFrom, LIGHT } from '../world/light.js';
+import { converse } from '../world/conversation.js';
+import { PLAQUE } from '../data/plaque.js';
 import { treeFrameName } from '../world/trees.js';
+import { greenery, forest } from '../world/greenery.js';
+import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
 import { held } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hashStr, store } from '../world/util.js';
+import { makeCanvas, hash2, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signName } from '../world/pixelfont.js';
 const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 import * as FX from '../world/fx.js';
@@ -34,7 +43,7 @@ import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minim
 import { legTo } from '../world/follow.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';
@@ -42,6 +51,11 @@ const POS_KEY = 'fdeg2.world.pos';
 let W = 64, H = 50;
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 
+// What glows besides the street lamps: a pool of light at each of these after dark.
+const GLOWS = {
+  fountain_lg: { rx: 70, ry: 46, a: 0.7, y: -8, color: LIGHT.cool }, fountain: { rx: 40, ry: 26, a: 0.6, color: LIGHT.cool }, statue: { rx: 52, ry: 56, a: 1, y: -18, color: LIGHT.shop },
+  kiosk: { rx: 46, ry: 30, a: 0.75, y: 4, color: LIGHT.shop }, coffee_cart: { rx: 40, ry: 26, a: 0.7, y: 4, color: LIGHT.lamp }, bus_stop: { rx: 40, ry: 24, a: 0.6, color: LIGHT.cool }, tram_stop: { rx: 44, ry: 26, a: 0.65, color: LIGHT.shop },
+};
 export class CityScene extends Phaser.Scene {
   constructor() { super('City'); }
 
@@ -60,7 +74,7 @@ export class CityScene extends Phaser.Scene {
     this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.harbour = null; this.turbines = []; this.mapSign = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.sea = null; this.critters = null; this.night = null; this.harbour = null; this.turbines = []; this.mapSign = null; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -83,6 +97,8 @@ export class CityScene extends Phaser.Scene {
     this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
+    this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
+    { const other = this.place === 'park' ? 'city' : 'park'; groundAhead(this, other, () => (other === 'park' ? buildPark(this.companies) : buildCity(this.companies))); }
     this.buildMinimap();
     this.refreshProgress();
 
@@ -130,7 +146,7 @@ export class CityScene extends Phaser.Scene {
       if (SOLID_TILES.has(g[y][x])) solid.add(gid);
     }
     layer.setCollision([...solid]);
-    layer.setDepth(-10);
+    layer.setDepth(-10).setVisible(false);      // for collisions; what you see is world/ground
     this.map = map; this.layer = layer;
     // Ground under the map and a few tiles past every edge (each edge tile repeated outward), never walked: the camera
     // stays inside the map, but on a scaled display the map's layer can round a pixel off its edge, and that gap
@@ -146,18 +162,33 @@ export class CityScene extends Phaser.Scene {
     this.underLayer = under;
     this.physics.world.setBounds(0, 0, W * T, H * T);
   }
-  // rails, the squares' paving and the platforms' edges, painted over the ground (world/tram.js)
+  // The ground you see: paving by district, kerbs, lawns, water, rails and the artwork in the squares, baked as one
+  // picture at two art pixels per unit (world/ground).
   buildStreetArt() {
-    const key = 'street_art_' + this.place;
-    if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
-    this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
-    // each district's own paving at its doors (world/paving.js), under the rails and the squares
-    if (this.city.ground) {
-      const pk = 'paving_' + this.place;
-      if (!this.textures.exists(pk)) addArt(this.textures, pk, drawPaving(this.city), 2);
-      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
-    }
+    this.groundArt?.img.destroy();
+    this.groundArt = cityGround(this, this.city);
+    this.groundSeason = currentSeason();
   }
+  // The water moves (world/water.js); after dark the lamps and lit windows are painted onto the night (world/light.js).
+  buildWater() {
+    this.sea?.destroy();
+    this.sea = movingWater(this, this.groundArt, { season: this.groundSeason, night: this.night });
+  }
+  paintNight() {
+    const lights = [], spills = [];
+    for (const l of this.lamps) { const { x, y } = l.obj; lights.push({ x, y: y - 1, rx: 62, ry: 40, a: 0.86 }, { x, y: y - 30, rx: 30, ry: 26, a: 0.34 }); }
+    for (const p of this.city.props) { const g = GLOWS[p.name]; if (g) lights.push({ ...g, x: p.x + (g.x || 0), y: p.y + (g.y || 0) }); }
+    for (const lot of this.lots) {
+      if (lot.spill) { spills.push(lot.spill); lights.push({ x: lot.door.x, y: lot.door.y + 2, rx: 34, ry: 22, a: 0.42, color: LIGHT.shop }); } // and every way in is lit
+      if (!lot.lit) continue;
+      const f = lot.lit.frame, m = lot.art?.meta, w = f.width, h = f.height, base = m?.footprint ? m.footprint.y + m.footprint.h : h, px = framePixels(f), k = px.h / h;
+      const row = spillFrom({ ...px, h: Math.min(px.h, base * k) }, w, Math.min(h, base)); if (row) spills.push({ x: lot.lit.x, y: lot.lit.y + base - 2, w, h: 52, row });
+      if (lot.door) lights.push({ x: lot.door.x, y: Math.max(lot.door.y, lot.lit.y + base) + 6, rx: 30, ry: 20, a: 0.6, color: LIGHT.shop });
+    }
+    this.night.paint(lights, spills);
+  }
+  // paving with paving all round it: where a flock of birds may land
+  openSquare(i) { const x = i % W, y = (i / W) | 0, g = this.city.ground; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = g[y + b]?.[x + a]; if (!n || n.startsWith('grass') || n.startsWith('water') || n.startsWith('rail')) return false; } return true; }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(z, true);
@@ -213,7 +244,7 @@ export class CityScene extends Phaser.Scene {
     const m = f.meta, left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
     Object.assign(lot, { left, top, w: m.w, h: m.h, vol: true });
     const b = standBuilding(this, f.frame.split('|')[0], left, top, { nightDepth: NIGHT_DEPTH });
-    lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; lot.snowParts = b.snow;
+    lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; lot.snowParts = b.snow; lot.spill = b.spill;
     lot.rise = f.meta.door.y - f.meta.sill.y; lot.sill = { x: left + m.sill.x, y: top + m.sill.y };
     lot.depth = lot.sill.y - 1;
     lot.solid = b.rects;
@@ -276,18 +307,21 @@ export class CityScene extends Phaser.Scene {
       const label = z.short;
       if (!this.textures.exists(key)) {
         const w = Math.max(textWidth(label), 9) + 6, h = 16;
-        const [c, ctx] = makeCanvas(w, h);
+        const [c, ctx] = artCanvas(w, h); ctx.scale(2, 2);
         const ink = z.open ? 'rgba(244,241,232,0.85)' : 'rgba(244,241,232,0.45)';
         // a chunky arrow, then the zone's name, painted on the paving
         const ax = Math.floor(w / 2);
         ctx.fillStyle = ink;
         const tri = (pts) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const q of pts.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fill(); };
-        if (e.dir === 'north') tri([[ax, 0], [ax + 4, 5], [ax - 4, 5]]);
-        if (e.dir === 'south') tri([[ax, 6], [ax + 4, 1], [ax - 4, 1]]);
-        if (e.dir === 'west') tri([[ax - 5, 3], [ax, 0], [ax, 6]]);
-        if (e.dir === 'east') tri([[ax + 5, 3], [ax, 0], [ax, 6]]);
+        if (e.dir === 'north') tri([[ax, 0], [ax + 5, 4.5], [ax + 5, 7], [ax, 2.5], [ax - 5, 7], [ax - 5, 4.5]]);
+        if (e.dir === 'south') tri([[ax, 7], [ax + 5, 2.5], [ax + 5, 0], [ax, 4.5], [ax - 5, 0], [ax - 5, 2.5]]);
+        if (e.dir === 'west') tri([[ax - 4, 3.5], [ax, 0], [ax + 3, 0], [ax - 1, 3.5], [ax + 3, 7], [ax, 7]]);
+        if (e.dir === 'east') tri([[ax + 4, 3.5], [ax, 0], [ax - 3, 0], [ax + 1, 3.5], [ax - 3, 7], [ax, 7]]);
         drawText(ctx, label, Math.floor((w - textWidth(label)) / 2), 9, ink);
-        this.textures.addCanvas(key, c);
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,0.7)';     // feet have worn it
+        for (let k = 0; k < w * 2.2; k++) { const r = hash2(k, w); ctx.fillRect((r % (w * 2)) / 2, ((r >> 9) % (h * 2)) / 2, k % 3 ? 0.5 : 1, 0.5); }
+        ctx.globalCompositeOperation = 'source-over';
+        addArt(this.textures, key, c, 2);
       }
       this.add.image(Math.round(e.x * T), Math.round(e.y * T), key).setOrigin(0.5).setDepth(-9);
     }
@@ -314,19 +348,19 @@ export class CityScene extends Phaser.Scene {
     const hq = this.lots.find(l => l.kind === 'hq'); if (!hq) return;
     const key = 'map_sign';
     if (!this.textures.exists(key)) {
-      const w = 22, h = 28;
-      const [c, ctx] = makeCanvas(w, h);
-      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(4, 17, 2, 11); ctx.fillRect(16, 17, 2, 11); // legs
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, w, 19);
-      ctx.fillStyle = '#e9dcb8'; ctx.fillRect(1, 1, w - 2, 17);
-      ctx.fillStyle = '#c86b3c'; ctx.fillRect(1, 1, w - 2, 6);
-      drawText(ctx, 'MAP', 5, 1, '#f4f1e8');
-      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire, orange east for the Yard
-      ctx.fillStyle = '#8a8798'; ctx.fillRect(3, 12, 16, 1); ctx.fillRect(7, 8, 1, 9); ctx.fillRect(14, 8, 1, 9);
-      ctx.fillStyle = '#f2c14e'; ctx.fillRect(10, 13, 2, 2);
-      ctx.fillStyle = '#7fa8e8'; ctx.fillRect(6, 8, 3, 1);
-      ctx.fillStyle = '#f08a4b'; ctx.fillRect(19, 11, 1, 3);
-      this.textures.addCanvas(key, c);
+      const w = 22, h = 28, [c, ctx] = artCanvas(w, h); ctx.scale(2, 2);
+      const B = (col, x, y, bw, bh) => { ctx.fillStyle = col; ctx.fillRect(x, y, bw, bh); };
+      B('rgba(11,12,20,0.26)', 2, 26.5, 19, 1.5);
+      for (const x of [4, 15.5]) { B('#653c30', x, 17, 2.5, 10.5); B('#c0834f', x, 17, 1, 10.5); B('#3d2326', x + 2, 17, 0.5, 10.5); }   // posts
+      B('#0b0c14', 0, 0, w, 19); B('#935a3c', 0.5, 0.5, w - 1, 18); B('#e2ad74', 0.5, 0.5, w - 1, 0.5); B('#653c30', 0.5, 17.5, w - 1, 1);  // the frame
+      B('#c1653a', 1.5, 1.5, w - 3, 6); B('#e88e5a', 1.5, 1.5, w - 3, 0.5); B('#f3e6c4', 1.5, 7.5, w - 3, 9.5);
+      drawText(ctx, 'MAP', 5, 1, '#fff6e4');
+      B('#8fc06a', 2, 8, 4.5, 3); B('#8fc06a', 15, 13, 5, 3.5); B('#79b6dc', 2, 14, 4, 2.5); B('#a8d6ee', 2, 14, 4, 0.5);                        // lawns, the water
+      B('#fffaf0', 1.5, 11.5, 19, 1); B('#fffaf0', 7, 7.5, 1, 9.5); B('#fffaf0', 14, 7.5, 1, 9.5); B('#b9a37c', 1.5, 12.5, 19, 0.5);                // the streets
+      for (const [x, y, col] of [[8.5, 8.5, '#e8a05a'], [11, 8.5, '#c86b52'], [9, 13.5, '#7f97c8'], [16, 8.5, '#c86b52'], [18, 9, '#7f97c8']]) { B(col, x, y, 2, 2); B('#ffffff', x, y, 2, 0.5); }
+      B('#c43a34', 11, 13, 2, 2); B('#ff9a86', 11, 13, 1, 0.5); B('#7a1f22', 11.5, 15, 1, 1);                                                      // you are here
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let k = 0; k < 6; k++) ctx.fillRect(17 - k, 8 + k, 1.5, 0.5);
+      addArt(this.textures, key, c, 2);
     }
     const g = this.city.ground;
     const clear = (x, y) => {
@@ -461,7 +495,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
-    this.streetProps = []; this.stopLit = []; this.stopSnow = [];
+    this.stopLit = []; this.stopSnow = [];
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -472,9 +506,9 @@ export class CityScene extends Phaser.Scene {
         obj = this.add.sprite(p.x, p.y, f.key, f.frame).play(ak);
         fountainFrames.push(obj);
       } else obj = this.add.image(p.x, p.y, f.key, f.frame);
-      obj.setOrigin(ox, oy).setDepth(p.y);
-      if (propFamily(f.frame) && !f.placeholder && f.meta.px !== 2) this.streetProps.push({obj, f});
+      obj.setOrigin(ox, oy).setDepth(p.y); obj.bend = bendOf(p.name);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
+      if (p.name === 'statue') this.addStatue(p, obj, f, top);
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
@@ -493,19 +527,35 @@ export class CityScene extends Phaser.Scene {
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
     this.fountains = fountainFrames;
+    // what grows by itself, and the depth of the woods behind the border trees: nothing here blocks anyone
+    startWind(this.game);
+    const wild = greenery(this.city); this.wildflowers = wild.filter(p => p.name.startsWith('wild_flowers'));
+    for (const p of [...forest(this.city), ...wild]) {
+      const f = frame('props', treeFrameName(p.name, p.x, p.y)); if (!f) continue;
+      const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
+    }
+  }
+  // The statue on Harbor Park's green: walk up to its plaque and read it, like talking to someone.
+  addStatue(p, obj, f, top) {
+    const key = 'statue_face', m = f.meta;
+    if (!this.textures.exists(key)) { // the bronze head, for the bubble (converse() shows the top half of frame 0)
+      const [c, ctx] = artCanvas(18, 36), fr = framePixels(this.textures.getFrame(f.key, f.frame)), k = fr.w / m.w;
+      ctx.drawImage(fr.img, fr.x + 15 * k, fr.y + 7 * k, 18 * k, 18 * k, 0, 0, 36, 36);
+      addArt(this.textures, key, c).add(0, 0, 0, 0, 18, 36);
+    }
+    this.statue = { kind: 'statue', id: 'statue', person: { s: obj, key }, door: { x: p.x, y: p.y + 2 }, stand: { x: p.x, y: p.y + 13 }, signTop: top - 2 };
   }
   // A tree-ring square's tree: the round seat's back half and its bed lie on the ground, the tree stands in the bed,
   // and the seat's front half is drawn over the trunk. Only the tree turns see-through when you walk behind it; the
   // seat stays put on the ground.
   addSeatTree(p, back, top) {
-    const cy = p.y - 8; // the bed's middle (tools/art/trees.py: the seat's centre is 8 px above its feet)
+    const cy = p.y - 8; // the bed's middle (tools/art/furniture.py: the seat's centre is 8 px above its feet)
     back.setDepth(cy - 7);
     const tf = frame('props', treeFrameName('tree_round', p.x, p.y)) || frame('props', 'tree_round');
     let tree = null;
     if (tf) {
       const [tx, ty] = originOf(tf.meta);
-      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
-      if (!tf.placeholder && tf.meta.px !== 2) this.streetProps.push({obj:tree,f:tf});
+      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1); tree.bend = bendOf('tree_round');
       const ttop = cy + 1 - ty * tf.meta.h;
       this.trees.push({ x: p.x, y: ttop + 10, pine: false });
       this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
@@ -517,17 +567,8 @@ export class CityScene extends Phaser.Scene {
   buildDistrictSigns() {
     for (const d of this.city.districts || []) {
       const label = d.name.toUpperCase();
-      const key = 'district_' + hashStr(label);
-      const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 14;
-      if (!this.textures.exists(key)) {
-        const [c, ctx] = makeCanvas(bw, H2);
-        ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
-        ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
-        ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
-        ctx.fillStyle = d.color; ctx.fillRect(1, bh - 3, bw - 2, 2);
-        drawText(ctx, label, 5, 3, '#f4f1e8');
-        this.textures.addCanvas(key, c);
-      }
+      const key = 'district_' + hashStr(label) + (currentSeason() === 'winter' ? '_w' : '');
+      signpost(this.textures, key, label, d.color, { snow: currentSeason() === 'winter' });
       const x = d.x * T + 8, y = d.y * T + 14;
       this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
       this.addStatic(x - 2, y - 4, 4, 4);
@@ -646,7 +687,9 @@ export class CityScene extends Phaser.Scene {
     });
   }
   buildAmbience() {
-    this.night = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T });
+    this.paintNight();
+    this.buildWater();
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
     this.rain = this.add.particles(0, 0, 'fx_rain', {
       emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
@@ -676,17 +719,7 @@ export class CityScene extends Phaser.Scene {
     const season = currentSeason();
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
-    for (const item of this.streetProps || []) {
-      const {obj, f} = item;
-      if (item.season === season) continue;
-      const key = 'streets_' + f.frame + '_' + season;
-      if (!this.textures.exists(key)) {
-        const canvas = streetTexture(framePixels(this.textures.getFrame(f.key, f.frame)), f, season);
-        addArt(this.textures, key, canvas, 2).add(f.frame, 0, 0, 0, canvas.width / 2, canvas.height / 2);
-      }
-      obj.setTexture(key, f.frame);
-      item.season = season;
-    }
+    if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
     const wx = currentWeather(season);
     for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');
     for (const p of this.stopSnow) p.setVisible(season === 'winter');
@@ -700,7 +733,7 @@ export class CityScene extends Phaser.Scene {
     this.fog?.setVisible(this.fogOn).setAlpha(wx.heavy ? 0.36 : 0.28);
     for (const f of this.fountains || []) { if (season === 'winter') f.anims.pause(); else f.anims.resume(); }
     this.clockT = 0;
-    if (this.night) this.updateDarkness(true);
+    if (this.night) { this.paintNight(); this.updateDarkness(true); }
     if (this.miniSeason && this.miniSeason !== season) this.buildMinimap();
   }
   // The small map and the full City Map share this base; it follows the season (minimap-colors.js) and is rebuilt
@@ -776,6 +809,7 @@ export class CityScene extends Phaser.Scene {
   }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    blow(time);
     const p = this.player, body = p.body;
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
@@ -824,31 +858,22 @@ export class CityScene extends Phaser.Scene {
     }
     this.tram.update(dt, p, this.peds);
     this.harbour?.update(dt);
+    this.critters?.update(dt, [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]);
     updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
   }
   animatePlayer(vx, vy, tx, ty, dt, run) {
     const p = this.player, spd = Math.hypot(vx, vy);
+    // Eight directions, turning, walking and running come from world/people.js; facing stays one of the plain four.
+    this.facing = dir4(stepPerson(p, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
     if (spd > 10) {
-      let dir = this.facing;
-      const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver;
-      else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
       this.stepDist += spd * dt;
-      if (this.stepDist > (run ? 20 : 15)) {
+      if (this.stepDist > (run ? 24 : 18)) {
         this.stepDist = 0;
         sfx('step', { vol: run ? 0.11 : 0.08 });
         if (!world.reducedMotion) this.dust.emitParticleAt(p.x + (Math.random() * 4 - 2), p.y - 1, run ? 3 : 1);
       }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
     }
   }
   // ------------------------------------------------------------------ tap to move
@@ -1002,7 +1027,7 @@ export class CityScene extends Phaser.Scene {
   mapLabels() {
     const out = [];
     for (const lot of this.lots || []) {
-      if (lot.kind === 'decor') continue;
+      if (lot.kind === 'decor' || lot.kind === 'home') continue;
       // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
       const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
       if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
@@ -1040,6 +1065,8 @@ export class CityScene extends Phaser.Scene {
     }
     const m = this.mapSign;
     if (m) { const dx = p.x - m.door.x, dy = p.y - m.door.y; if (Math.abs(dx) < 15 && dy > -4 && dy < 22) { const d = Math.abs(dx) + Math.abs(dy - 8); if (d < bd) { bd = d; best = m; } } }
+    const st = this.statue;
+    if (st && Math.abs(p.x - st.door.x) < 22 && p.y > st.door.y && p.y < st.door.y + 26) best = st;
     // a tram stop: anywhere on its platform (doors nearby win)
     if (!best) {
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
@@ -1050,11 +1077,13 @@ export class CityScene extends Phaser.Scene {
   }
   lotInfo(lot) {
     if (lot.kind === 'resident') return this.peds.info(lot);
+    if (lot.kind === 'statue') return { title: PLAQUE.name, status: PLAQUE.title, cls: 'ok', key: world.touch ? 'TAP TO READ' : 'E / ENTER TO READ' };
     if (lot.kind === 'mapsign') return { title: 'World map', status: 'The city, and the zones past the ends of its roads.', cls: 'ok' };
     if (lot.kind === 'tram') {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
       return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
+    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: 'done' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
@@ -1068,7 +1097,9 @@ export class CityScene extends Phaser.Scene {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
     if (lot.kind === 'resident') return this.peds.talk(lot);
+    if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
+    if (lot.kind === 'statue') { sfx('paper'); converse(this, lot.person, PLAQUE.lines, 'statue', PLAQUE.name); return; }
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
     if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }
     if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weeklyCo ? `Your team is out on client work. This week's engagement is ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park: take the tram from any stop on the loop' : ''}.` : 'Your team is out on client work.'); return; }
@@ -1189,20 +1220,20 @@ export class CityScene extends Phaser.Scene {
     if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
     if (this.snowOn && dark < 0.3) c = [c[0] * 0.94, c[1] * 0.96, c[2]]; // snow light is cool and flat
     if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
+    this.night.setAmbient(c, lit).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
     for (const p of this.stopLit) p.setAlpha(lit);
     this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);
+      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1);
       if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128);
+    this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain
