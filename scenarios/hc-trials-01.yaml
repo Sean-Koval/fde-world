@@ -786,7 +786,7 @@ answer_key:
       step: 3
       single: 4
       agent: 1.5
-      assist: 2.5
+      assist: 2
     shape_note: Every patient gets the same rules checked the same way, so a fixed workflow fits, and so does one
       model call per rule inside a nightly batch. Letting the model decide where to look saves little when the answer
       has to be "we searched all of it". A drafting assist leaves coordinators reading whole charts, which is the
