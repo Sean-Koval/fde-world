@@ -157,7 +157,7 @@ function runHTML(run) {
     <div class="tw-paper"><div class="tw-kicker"><span>Question ${i + 1} of ${total}</span><span>${esc(kindLabel(run.kinds[i]))}</span></div>
       ${run.back && run.back[i] && !done ? '<p class="tw-back">You missed one like this before. A fact in it has changed.</p>' : ''}
       <p class="cr-q">${esc(q.prompt)}</p>${tableHTML(q)}${input}
-      ${done ? `<div class="sd-because ${done.ok ? 'ok' : 'no'}" role="status"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}${elsewhere}</div>` : ''}</div>
+      ${done ? `<div class="cr-rev sd-because ${done.ok ? 'ok' : 'no'}" role="status"><b>${done.ok ? 'Right.' : `Not quite${q.kind === 'num' ? `: the answer is ${q.answer}${q.unit === '%' ? '%' : q.unit ? ' ' + esc(q.unit) : ''}` : ''}.`}</b> ${esc(q.explain)}${elsewhere}</div>` : ''}</div>
     <div class="row" style="margin-top:10px">${done ? `<button class="btn" id="crNext">${i + 1 < total ? 'Next question' : 'See how you did'}</button>` : ''}<button class="btn ghost sm" id="twLeave">${mode.floor ? 'Stop for now' : 'Leave this floor'}</button></div>`;
 }
 function bindRun(C, pane) {

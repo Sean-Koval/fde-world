@@ -33,7 +33,7 @@ function trackHTML(run) {
 }
 export function sayHTML(run, line, mood) {
   const m = masterOf(run.n);
-  return `<div class="tc-boss">${faceOf(m.id, m.title, m.seed, mood, m.name)}<div><b>${esc(m.name)}</b> <span class="mute sm">${esc(m.title)}</span><p class="tw-say">${esc(line)}</p></div></div>`;
+  return `<div class="tc-boss tw-master">${faceOf(m.id, m.title, m.seed, mood, m.name)}<div><b>${esc(m.name)}</b> <span class="mute sm">${esc(m.title)}</span><p class="tw-say">${esc(line)}</p></div></div>`;
 }
 const doubtLine = run => { const m = masterOf(run.n), got = run.res.filter(x => x && x.ok).length, left = Math.max(0, Math.round(100 * (1 - got / rulesOf(run.n).clear)));
   return `<div class="tw-doubt"><span class="sm">${esc(m.name)}: ${left > 66 ? 'not convinced' : left > 33 ? 'wavering' : left > 0 ? 'nearly there' : 'convinced'}</span><i><b style="width:${left}%"></b></i></div>`; };

@@ -219,6 +219,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(x => /^Floor 4/.test(x.sheet || ''), 2000);
   check(await page.evaluate(() => /Vance: not convinced/.test(document.querySelector('#round .tw-doubt')?.textContent || '')), 'the boss shows a doubt bar on the landing');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-boss.png` });
+  // the landing is a live case: a chart, six evidence cards of which two open, and a call that needs a cause and a move
+  const caseNow = () => page.evaluate(() => { const q = s => document.querySelectorAll(`#round ${s}`).length, p = document.querySelector('#round .rd-sheet .pane'); return { charts: q('.tc-wall svg'), shut: q('[data-card]'), open: q('[data-open]'), ready: !document.querySelector('#round #tcCall')?.disabled, lamps: q('.tc-lamps i.ok, .tc-lamps i.no'), wide: p ? p.scrollWidth - p.clientWidth : 0 }; });
+  let cs = await caseNow();
+  check(cs.charts === 2 && cs.shut === 6 && cs.open === 0 && !cs.ready && cs.wide <= 1, `the landing shows two charts and six closed cards, and fits (${JSON.stringify(cs)})`);
+  for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelector('#round [data-card]')?.click()); await sleep(150); }
+  cs = await caseNow(); check(cs.open === 2 && cs.shut === 0 && !cs.ready, 'two cards open and the rest stay shut');
+  await page.evaluate(() => { document.querySelector('#round [data-cause]').click(); }); await page.evaluate(() => { document.querySelector('#round [data-act]').click(); }); await sleep(100);
+  check((await caseNow()).ready, 'a cause and a move make the call ready');
+  await page.evaluate(() => document.querySelector('#round #tcCall').click()); await sleep(200); cs = await caseNow();
+  check(cs.lamps === 2 && await page.evaluate(() => !!document.querySelector('#round .tc-res') && !!document.querySelector('#round #tcNext')), 'the call is marked and the next four days are shown');
+  await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(100);
+  check(await page.evaluate(() => /won't count/.test(document.querySelector('#round #twLeave')?.textContent || '')), 'leaving a landing half done asks once');
   await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(250);
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
   check(await standAt('piece'), 'the landing has a star plinth'); await sleep(300);
