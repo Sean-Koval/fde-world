@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#222"><canvas id="c"></canvas><script type="module">
+// Draws a floor plan or the furniture sheet without the game: ?plan=<file name in floors/plans>&night=0&k=1 or ?sheet=1
+const q = new URLSearchParams(location.search), k = +(q.get('k') || 1);
+const { bakeFloor, pieceCanvas, wallTops, doorHeads, doorHeadArt, MARGIN } = await import('/game/src/art/hd/bake.js');
+const { PIECES } = await import('/game/src/art/hd/furniture.js');
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+if (q.get('sheet')) {
+  const list = Object.keys(PIECES).filter(n => !q.get('only') || q.get('only').split(',').includes(n)); let x = 8, y = 8, rh = 0; const W = 1300; cv.width = W * k; cv.height = 2600 * k; c.imageSmoothingEnabled = false; c.fillStyle = '#b9a183'; c.fillRect(0, 0, cv.width, cv.height); c.font = '10px sans-serif';
+  for (const n of list) { const p = pieceCanvas(n, {}); if (x + p.w > W) { x = 8; y += rh + 16; rh = 0; } c.drawImage(p.canvas, x * k, y * k, p.w * k, p.h * k); c.fillStyle = '#000'; c.fillText(n, x * k + 6, (y + p.h + 8) * k); x += Math.max(p.w, 50) + 10; rh = Math.max(rh, p.h); }
+  cv.height && (window.sheetH = (y + rh + 20) * k);
+} else {
+  const plan = (await import(`/game/src/floors/plans/${q.get('plan')}.js`)).default, b = bakeFloor(plan, { night: +(q.get('night') || 0) });
+  cv.width = b.canvas.width * k; cv.height = b.canvas.height * k; c.imageSmoothingEnabled = false; c.scale(k, k); c.drawImage(b.canvas, 0, 0); const T = 32, ox = MARGIN.x * T, oy = MARGIN.top * T;
+  const L = (plan.items || []).filter(i => !PIECES[i[0]]?.flat).map(([n, x, y, o = {}]) => { const p = pieceCanvas(n, o); if (!p) { console.error('no piece', n); return null; } return { d: y + PIECES[n].fd, f: () => c.drawImage(p.canvas, ox + Math.round(x * T) + p.dx, oy + Math.round(y * T) + p.dy) }; }).filter(Boolean);
+  for (const t of wallTops(b.g)) L.push({ d: t.depth / 16, f: () => c.drawImage(t.canvas, ox + t.x * 2, oy + t.y * 2) });
+  for (const h of doorHeads(b.g)) L.push({ d: h.y1 + 1, f: () => c.drawImage(doorHeadArt(h.w), ox + h.x * T - 6, oy + (h.y1 - 1) * T - 12) });
+  L.sort((a, b) => a.d - b.d).forEach(i => i.f());
+}
+document.title = 'ready';
+</script>
