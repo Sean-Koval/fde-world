@@ -99,7 +99,7 @@ export async function run(assert) {
       const w = wallOf(c), d = (w.rows[0].now - w.rows[0].was) * 100;
       assert.ok(Math.abs(p.judge - p.judgeWas - d) < 7.5, `${at}: the judge on the card moved like the wall did (${p.judge - p.judgeWas} against ${d.toFixed(1)})`);
       assert.equal(X.traces.rows.length, 5); assert.equal(X.traces.rows.some(t => t.plant), c.cause === 'inject');
-      const words = JSON.stringify([c.facts, c.actOpts.map(a => actionLabel(a, c)), c.actOpts.map(a => { const o = outcome(c, c.causes, a); assert.ok(o.did && o.truth && o.key); return [o, after(cs, c, a)]; }), CARD_IDS.map(id => reading(id, c)), theoryLine(c)]);
+      const words = JSON.stringify([c.facts, c.actOpts.map(a => actionLabel(a, c)), c.actOpts.map(a => { const o = outcome(c, c.causes, a); const f = after(cs, c, a); assert.ok(o.did && o.truth && o.key && f.score.length === 4 && f.score.every((v, i) => (a === 'stop' && i < 2 ? v === null : v > 0 && v <= 1)) && f.bad >= 0); return o; }), CARD_IDS.map(id => reading(id, c)), theoryLine(c)]);
       assert.ok(!/NaN|undefined|null|Infinity|\[object/.test(words), `${at}: no broken words: ${(words.match(/.{40}(NaN|undefined|null|Infinity|\[object).{20}/) || [])[0]}`);
     }
     assert.ok(cs.shifts.every((c, k) => !k || (c.cause !== cs.shifts[k - 1].cause && c.branch !== cs.shifts[k - 1].branch)), `${at}: the next change never looks or is the same`);

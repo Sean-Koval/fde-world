@@ -43,7 +43,7 @@ const P = x => `${Math.round(x * 100)}%`;
 function wallHTML(c, after) {
   const w = wallOf(c), W = roomW(), two = wide(), a = two ? Math.round(W * 0.56) - 34 : W - 26, b = two ? W - Math.round(W * 0.56) - 40 : W - 26;  const s = c.sys, now = w.rows[0], tile = (v, l) => `<div><b>${v}</b><small>${esc(l)}</small></div>`;
   return `<div class="tc-wall"><header class="tc-head"><div class="tc-id"><b><i aria-hidden="true"></i>${esc(s.company)}</b><small>The system ${esc(s.does)}. An LLM judge scores a sample.</small></div>
-      ${tile(s.volume.toLocaleString('en-US'), `${s.items} a day`)}${tile(P(now.now), 'passed, last 4 days')}${tile(P(now.was), 'passed, before')}</header>
+      ${tile(s.volume.toLocaleString('en-US'), `${s.items} a day`)}${tile(P(now.now), 'passed now')}${tile(P(now.was), 'passed before')}</header>
     <section class="tc-panel"><h3>The judge's score, day by day</h3><p class="tc-sub">Share it passed, of ${w.perDay} scored a day. The shaded band is where 19 normal days in 20 fall. Diamonds are outside it.</p>
       <div class="tc-plot">${dayChart(w, c, { width: a, after })}</div></section>
     <section class="tc-panel"><h3>The same score, by type of work</h3><p class="tc-sub">The last 4 days against the 10 before. The number is the change in points.</p>
@@ -106,7 +106,7 @@ function tellHTML(run) {
   return `<section class="tc-tell"><h3>${esc(run.cs.sys.sponsor.charAt(0).toUpperCase() + run.cs.sys.sponsor.slice(1))} asks about those last two weeks. What do you say?</h3><div class="sd-opts">${t.options.map((o, k) => `<button data-tell="${k}" class="${done ? (k === t.answer ? 'right' : k === run.tell ? 'wrong' : 'dim') : ''}"${done ? ' disabled' : ''}><kbd>${done && k === t.answer ? '✓' : done && k === run.tell ? '✗' : k + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>
     ${done ? `<div class="sd-because ${run.tell === t.answer ? 'ok' : 'no'}" role="status"><b>${run.tell === t.answer ? 'That is the one.' : 'Not that one.'}</b> ${esc(t.why)}</div><button class="btn" id="tcNext">Defend your calls</button>` : ''}</section>`;
 }
-const opener = (run, c) => (run.i === 0 ? masterOf(run.n).intro : `It has moved again. ${run.steps[run.i - 1] && shiftResult(run.cs, run.i - 1, run.steps[run.i - 1]).actOk ? 'Your last fix held, so this is something new.' : 'They cleaned up after the last one without you. This is something new.'}`);
+const opener = (run, c) => (run.i === 0 ? masterOf(run.n).intro : `It has moved again. ${run.steps[run.i - 1] && shiftResult(run.cs, run.i - 1, run.steps[run.i - 1]).actOk ? 'Your last call held, so this is something new.' : 'They cleaned up after the last one without you. This is something new.'}`);
 
 export function caseHTML(run, notes = '') {
   const cs = run.cs, s = cs.sys;

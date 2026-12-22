@@ -145,3 +145,4 @@
   .rd .tc-pane .sd-facts { grid-template-columns: 1fr; } .rd .tc-head { grid-template-columns: repeat(3, auto); gap: 8px 10px; justify-content: space-between; } .rd .tc-id { grid-column: 1 / -1; } .rd .tc-head > div:not(.tc-id) { text-align: left; } .rd .tc-head > div:not(.tc-id) b { font-size: 18px; }
   .rd .tc-lamps { flex-wrap: wrap; } .rd .tc-lamps .tw-doubt { flex: 1 1 100%; margin: 0; }
 }
+.rd .tw-pane .sd-score p { margin: 8px 0 0; }
