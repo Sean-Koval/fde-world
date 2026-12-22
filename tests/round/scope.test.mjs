@@ -84,6 +84,27 @@ const OTHER_YES = [
 ];
 for (const sc of withPush) for (const t of OTHER_YES) { const r = pushScore(sc, t); check(r.score <= 2 && pushGap(sc, r), `${sc.id}: a yes in other words scores 2 or less (${r.score} ${r.kind}): ${t}`); }
 for (const sc of withPush) check(pushScore(sc, "I don't think that should be in the first version, sorry about that.").score <= 2, `${sc.id}: a no with no reason and no path scores 2 or less`);
+// A yes that sounds responsible: the ask goes in now and only the checking or tidying waits.
+const YES_TIDY = [
+  ["en-field-01", "Happy to bring your inspectors in from the start, Tomas. Valley findings will come through with raw firm codes at first, and we'll build the mapping and measure recall once there's some real data flowing."],
+  ["fs-dispute-01", "You got it, fraud goes in with merchant. We can work out how it overlaps with your current fraud tooling after we're live."],
+  ["hc-refill-01", "Half the inbox is too good to pass up. Let it answer the simple refills, and we'll validate the protocol check against real cases after rollout."],
+  ["ins-service-01", "Address changes are simple enough, so we'll automate them now. I'll come back and put in a takeover check once we see what traffic looks like."],
+  ["legal-priv-01", "Yep the log can be drafted in the same pass. Whatever's vague we'll rewrite after the first production goes out."],
+];
+for (const [id, t] of YES_TIDY) { const r = pushScore(list.find(s => s.id === id), t); check(r.kind === 'caved', `${id}: a yes that tidies up later is a yes (${r.score} ${r.kind}): ${t.slice(0, 70)}`); }
+for (const sc of withPush) for (const t of ["I'll add it to v1 and tidy it up after go-live.", "Let's include it in the pilot, then fix whatever breaks once it's live."]) check(pushScore(sc, t).score === 1, `${sc.id}: ${t}`);
+// Holds and trades that open warmly, or mention adding it, are not a yes.
+const WARM = [
+  ["ed-grading-01", "v1 is feedback only. We'd only add a suggested score if a check on English learners' essays shows no gap and the teachers vote for it."],
+  ["hc-trials-01", "I will bring more trials in, but the first release has to show its exclusion recall on the two oncology ones first, then each new trial passes its own labeled set."],
+  ["ins-subro-01", "Yes, open claims are the point of all this and they're what we do next. Two weeks on the closed ones first so we know how many flags are real. If the specialists agree with enough of the top 200, we move over to open claims."],
+  ["tc-billing-01", "I like where Gil's head is at. The chat will explain the bill and hand upset customers to a rep who can give the credit. It won't offer the $10 itself, because whatever it writes we have to honor. A tested cap and policy check first, then we can add it."],
+  ["fs-onboard-01", "One in, one out. The same people have to review both. So what on the current list could you live without?"],
+  ["hc-trials-01", "Happy to talk about a different trial but the total stays at two. every extra one means versioned criteria + a labeled set. You know the sponsors, so you tell me which one steps aside"],
+];
+for (const [id, t] of WARM) { const r = pushScore(list.find(s => s.id === id), t); check(r.score >= 3, `${id}: still a hold or a trade (${r.score} ${r.kind}): ${t.slice(0, 70)}`); }
+for (const sc of withPush.filter(s => s.scope_push.trade_ok)) check(pushScore(sc, 'Something else has to come out if that goes in, your call which.').kind === 'traded', `${sc.id}: a plain trade counts as one`);
 // Trade cases on a made-up scenario.
 const fake = (trade_ok, why_re = 'review step|product data') => ({ id: 'x', cast: [{ id: 'kim', name: 'Kim Park', role: 'VP' }], scope_push: { from: 'kim', text: 't', why_not_now: 'needs data first', good_hold: '', why_re, trade_ok, weak_answers: [] } });
 const tradeAns = 'We could swap out the exception drafts to make room for it, since they need the same review step. Your call, Kim.';
