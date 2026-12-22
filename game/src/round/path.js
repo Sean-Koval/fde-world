@@ -1,0 +1,25 @@
+// "Where you stand", at the top of the Career screen: good at, work on, and the one thing to do now (core/standing.js).
+import './path.css';
+import { esc } from '../core/text.js';
+import { standing } from '../core/standing.js';
+import { icon, $$ } from './dom.js';
+
+const IC = { round: 'door', company: 'door', drill: 'cards', zone: 'map' };
+const bar = l => `<span class="cr-lv" aria-label="Level ${l} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= l ? 'on' : ''}"></i>`).join('')}</span>`;
+const act = (g, cls) => (g.kind === 'zone' ? `<span class="pa-zone">${icon('map')}<span><b>${esc(g.label)}</b><small>${esc(g.why)}</small></span></span>` : `<button type="button" class="btn ${cls} sm" data-pago="${g.kind}:${esc(g.id)}">${g.kind === 'company' ? 'Visit ' : ''}${esc(g.label)}</button>`);
+export function pathHTML() {
+  const c = standing();
+  return `<section class="pa" aria-label="Where you stand">
+    <div class="cr-card sug cr-row pa-now">${icon(IC[c.now.kind] || 'flag', { size: 48 })}<div><span class="pa-k">Next</span><b>${esc(c.now.label)}</b><p class="sm">${esc(c.now.why)}</p></div>${c.now.kind === 'zone' ? '' : `<button type="button" class="btn" data-pago="${c.now.kind}:${esc(c.now.id)}">${c.now.kind === 'round' ? 'Carry on' : c.now.kind === 'drill' ? 'Start' : 'Go there'}</button>`}</div>
+    <div class="pa-two">
+      <div class="cr-card"><h3>What you're good at</h3>${c.strong.length ? `<ul>${c.strong.map(s => `<li><div class="cr-skt"><b>${esc(s.label)}</b>${bar(s.level)}</div><p class="sm">${esc(s.why)}</p></li>`).join('')}</ul>` : `<p class="sm mute">${c.rounds ? 'Nothing averages 2.8 of 4 yet. The first one that does shows up here, with the round that proved it.' : 'Finish a round and your strongest skills show up here, with the proof.'}</p>`}</div>
+      <div class="cr-card"><h3>What to work on</h3>${c.rounds ? `<ol>${c.todo.map(s => `<li><div class="cr-skt"><b>${esc(s.label)}</b>${bar(s.level)}</div><p class="sm">${esc(s.why)}</p><p class="sm cr-hint">${esc(s.tip)}</p><div class="pa-go">${s.go.filter(g => g.id !== c.now.id).map(g => act(g, 'ghost')).join('')}</div></li>`).join('')}</ol>` : '<p class="sm mute">Your first debrief fills this in: the skills that held you back, why, and where to practice each one.</p>'}</div>
+    </div></section>`;
+}
+export function bindPath(C, pane, { drill }) {
+  $$('[data-pago]', pane).forEach(b => b.onclick = () => {
+    const [kind, id] = b.dataset.pago.split(':');
+    if (kind === 'drill') { drill(id); return; }
+    C.closeSheet(true); if (kind === 'round' && C.R && C.R.sid === id) return; C.enter(id);
+  });
+}

@@ -1,0 +1,11 @@
+/* Where you stand (round/path.js). Cards, bars and levels come from career.css. */
+.rd .pa { display: grid; gap: var(--s3, 12px); margin: 0 0 var(--s4, 16px); }
+.rd .pa .cr-card { margin: 0; }
+.rd .pa-k { display: block; font-family: var(--pixel); font-size: 12px; color: var(--gold-hi); }
+.rd .pa-now b { font-size: 17px; } .rd .pa-now p { margin: 2px 0 0; }
+.rd .pa-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--s3, 12px); align-items: start; }
+.rd .pa h3 { margin: 0 0 8px; font-size: 14px; }
+.rd .pa ul, .rd .pa ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rd .pa li p { margin: 3px 0 0; }
+.rd .pa-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.rd .pa-zone { display: inline-flex; align-items: center; gap: 8px; } .rd .pa-zone b { display: block; font-size: 13px; } .rd .pa-zone small { color: var(--ui-dim); }

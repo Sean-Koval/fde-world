@@ -36,6 +36,7 @@ const steps = [
   ['open questions get a lead, and following up earns the fact', 'node tests/round/leads.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],
   ['career and drills', 'node tests/round/career.test.mjs'],
+  ['where you stand: strengths with proof, what to work on and why', 'node tests/round/standing.test.mjs'],
   ['the save file carries side games, lessons and outfit', 'node tests/round/sidesave.test.mjs'],
   ['town mood and townspeople lines', 'node tests/round/town.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
