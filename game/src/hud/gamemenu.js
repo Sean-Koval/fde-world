@@ -5,20 +5,26 @@
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { store } from '../world/util.js';
-import { sfx } from '../audio/audio.js';
-
+import { sfx, isMuted, isMusicOn } from '../audio/audio.js';
+import { icon, glyph, holdFocus, focusables, twoTap } from '../ui/ui.js';
+import { PLAYER_SPEC, portraitURL } from '../art/people.js';
+import { PROFILE, playerSpec } from '../core/profile.js';
+import { PRO } from '../core/progress.js';
+import { titleOf, nextUnlock } from '../core/career.js';
+import { readDraft } from '../core/storage.js';
+import index from '../data/index.json';
 import { destinations, includesQuery, navigate } from '../world/destinations.js';
 import './gamemenu.css';
 
-const SYMBOL = { active: '▶', weekly: '★', played: '✓', locked: '◆', open: '○', hq: '⌂', learn: '✦', tram: 'T', area: '↗' };
-
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const STATE_COLOR = { active: '#a2f6da', weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#b5c6c4', tram: '#a9dfce', area: '#f4c88a', hq: '#f08a4b', learn: '#8fd694' };
-const hintsLabel = () => world.hints === 'hard'
-  ? 'Hints: Hard<small>One hint a round. Tap for Easy: ask for as many as you need.</small>'
-  : 'Hints: Easy<small>Ask for as many hints as you need. Tap for Hard: one hint a round.</small>';
-const STATE_TEXT = { active: 'Active', weekly: 'This week', played: 'Completed', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
+export const STATE_COLOR = { active: '#7ed08a', weekly: '#f2c14e', played: '#6fb7e8', open: '#f4f1e8', locked: '#8b8fb8', tram: '#a9dfce', area: '#f4c88a', hq: '#f08a4b', learn: '#8fd694' };
+const hintsLabel = () => `${icon('bulb')}Hints: ${world.hints === 'hard' ? 'Hard' : 'Easy'}`;
+const HINT_TIP = 'Hard: one hint a round. Easy: as many as you need.';
+const STATE_TEXT = { active: 'Round open', weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
+// what a place is, at a glance: a drawn icon, or a square in the colour it has on the map
+const STATE_ICON = { active: 'run', weekly: 'flag', locked: 'lock', hq: 'home', learn: 'cap', tram: 'tram', area: 'world' };
+const mark = (state) => icon(STATE_ICON[state]) || `<i class="dot" style="--c:${STATE_COLOR[state]}"></i>`;
 
 // Last explicit or automatic save, for the menu's line.
 export function lastSaved() { return store.get('fdeg2.world.savedAt', 0); }
@@ -27,7 +33,7 @@ const fmtTime = (t) => { try { return new Date(t).toLocaleString([], { weekday: 
 export class GameMenu {
   constructor(hud) {
     this.hud = hud;
-    this.back = el('div', 'gm-back hidden hud-hit');
+    this.back = el('div', 'gm-back ui-back hidden hud-hit');
     this.back.setAttribute('role', 'dialog'); this.back.setAttribute('aria-modal', 'true');
     this.back.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.target === this.back) this.close(); });
     this.back.addEventListener('click', (e) => e.stopPropagation());
@@ -35,18 +41,10 @@ export class GameMenu {
     this.view = null; // 'menu' | 'map' | null
     this.onKey = (e) => {
       if (!this.view) return;
-      if (e.key === 'Tab') {
-        const controls = [...this.back.querySelectorAll('button:enabled,input')].filter(b => b.offsetHeight);
-        if (!controls.length) return;
-        const first = controls[0], last = controls.at(-1);
-        if (document.activeElement === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
-      }
       if (e.key !== 'Escape' && e.target.tagName === 'INPUT') return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (this.view === 'map' && this.fromMenu) this.open(); else this.close(); }
-      else if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault(); e.stopImmediatePropagation();
-        if (this.view === 'map') this.close(); else this.openMap(true);
-      }
+      else if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); if (this.view === 'map') this.close(); else this.openMap(true); }
+      else if (/^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); this.move(e.key.slice(5)); }
     };
     window.addEventListener('keydown', this.onKey, true);
   }
@@ -57,85 +55,135 @@ export class GameMenu {
     if (!this.view) return;
     this.view = null; this.back.classList.add('hidden'); this.back.innerHTML = '';
     cancelAnimationFrame(this.raf); this.raf = 0;
+    this.free?.(); this.free = null;
     world.paused = false;
+  }
+  // Every window: labelled, keeps Tab inside, one way out.
+  show(win, label, first) {
+    this.free?.();
+    this.back.innerHTML = ''; this.back.append(win); this.back.setAttribute('aria-label', label);
+    this.back.classList.remove('hidden');
+    this.free = holdFocus(this.back);
+    win.querySelector('[data-a="close"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); });
+    win.tabIndex = -1;
+    setTimeout(() => (world.touch ? win : win.querySelector(first))?.focus({ preventScroll: true }), 0);
+  }
+  // Arrow keys go to the nearest button that way, so the tiles work like a game menu.
+  move(dir) {
+    const all = focusables(this.back), at = document.activeElement;
+    if (!all.includes(at)) { all[0]?.focus(); return; }
+    const mid = (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const [x, y] = mid(at); let best = null, bd = Infinity;
+    for (const b of all) {
+      if (b === at) continue;
+      const [bx, by] = mid(b), dx = bx - x, dy = by - y;
+      const [f, side] = dir === 'Left' ? [-dx, dy] : dir === 'Right' ? [dx, dy] : dir === 'Up' ? [-dy, dx] : [dy, dx];
+      if (f < 6) continue;
+      const d = f + Math.abs(side) * 2.2; if (d < bd) { bd = d; best = b; }
+    }
+    best?.focus();
   }
   // ---------------------------------------------------------------- pause menu
   open() {
     if (!this.canOpen()) { bus.emit('hud:menu', {}); return; }
     cancelAnimationFrame(this.raf);
     this.hud.hush();
-    this.back.setAttribute('aria-label', 'Game menu');
     this.view = 'menu'; this.fromMenu = false; world.paused = true;
     world.city?.cancelPath?.();
-    const saved = lastSaved();
-    this.back.innerHTML = '';
-    const p = el('div', 'gm-panel');
-    p.innerHTML = `<h2 class="gm-title">Game menu<small>${world.mode === 'zone' ? 'Exploring' : world.city.place === 'park' ? 'Harbor Park' : 'The city'}</small></h2>
-      <p class="gm-sub">${saved ? 'Last saved ' + esc(fmtTime(saved)) + '. ' : ''}Your rounds and drills save as you play.</p>
-      <div class="gm-grid">
-        <button class="gm-item wide primary" data-a="resume">Resume</button>
-        <button class="gm-item" data-a="wardrobe">Wardrobe<small>Outfits and earned gear</small></button>
-        <button class="gm-item" data-a="map">Map<small>Find a destination</small></button>
-        <button class="gm-item" data-a="world">World map<small>Regions and connections</small></button>
-        <button class="gm-item" data-a="board">Leaderboard<small>Your team's points</small></button>
-        <button class="gm-item" data-a="character">Character<small>Change your name and look</small></button>
-        <button class="gm-item" data-a="save">Save game<small>Save now, or download a copy</small></button>
-        <button class="gm-item" data-a="career">Career<small>Skills, past rounds, drills</small></button>
-        <button class="gm-item" data-a="learn">Learning Center<small>Lessons and a guided first round</small></button>
-        <button class="gm-item" data-a="settings">Settings<small>Appearance and sound</small></button>
-        <button class="gm-item gm-hints" data-a="hints">${hintsLabel()}</button>
+    const p = el('div', 'gm-panel ui-win');
+    const name = PROFILE.p?.name || 'You', up = nextUnlock();
+    const draft = readDraft(), open = draft?.sid ? index.scenarios.find(x => x.id === draft.sid) : null;
+    const wk = world.city?.weeklyCo, away = world.city?.weeklyAway, zone = world.mode === 'zone';
+    const now = open ? { t: `Round open at ${open.company}`, d: 'Pick up where you left off.', a: 'round', b: 'Go back in' }
+      : wk ? { t: `This week: ${wk.company}`, d: away ? 'In Harbor Park, by tram.' : `Tier ${wk.tier}. Your client until Sunday.`, a: 'weekly', b: zone ? 'Show me' : 'Walk there' } : null;
+    const tile = (a, ic, t, d) => `<button type="button" class="ui-tile gm-item" data-a="${a}">${icon(ic)}<span>${t}</span><small>${d}</small></button>`;
+    p.innerHTML = `<div class="ui-bar"><b class="ttl">Game menu</b><button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button></div>
+      <div class="ui-body gm-body">
+        <div class="gm-side">
+          <button type="button" class="gm-pass ui-doc" data-a="pass" aria-label="Your badge: ${esc(name)}, ${esc(titleOf(PRO.tier))}. Open your career">
+            <span class="pic"><img src="${portraitURL(playerSpec(PLAYER_SPEC), 'happy')}" alt=""></span>
+            <span class="nm">${esc(name)}</span><span class="ro">${esc(titleOf(PRO.tier))}, tier ${PRO.tier}</span>
+            ${up ? `<span class="up"><span class="steps">${Array.from({ length: up.need }, (_, i) => `<i class="${i < up.have ? 'on' : ''}"></i>`).join('')}</span><span>${Math.max(0, up.need - up.have)} strong ${up.need - up.have === 1 ? 'round' : 'rounds'} to ${esc(up.title)}</span></span>` : ''}
+          </button>
+          ${now ? `<div class="gm-now ui-box"><b>${esc(now.t)}</b><p>${esc(now.d)}</p><button type="button" class="ui-btn sm" data-a="${now.a}">${icon(open ? 'door' : 'walk') || glyph('walk')}${now.b}</button></div>` : ''}
+        </div>
+        <div class="gm-main">
+          <button type="button" class="ui-btn go gm-resume" data-a="resume">Resume</button>
+          <div class="gm-grid">
+            ${tile('map', 'map', 'City map', 'Tap a company to walk there')}
+            ${tile('world', 'world', 'World map', 'Harbor Park and the places to learn')}
+            ${tile('career', 'brief', 'Career', 'Skills, past rounds and drills')}
+            ${tile('board', 'team_board', 'Leaderboard', "Your team's points")}
+            ${tile('learn', 'cap', 'Learning Center', 'Lessons and a guided first round')}
+            ${tile('wardrobe', 'shirt', 'Wardrobe', 'Outfits, emotes and effects')}
+            ${tile('character', 'person', 'Character', 'Your name and look')}
+            ${tile('settings', 'gear', 'Settings', 'Screen, sound, Claude and testing')}
+          </div>
+        </div>
       </div>
-      ${world.mode === 'city' ? `<div class="gm-camera" role="group" aria-label="City zoom"><span>Camera zoom</span>
-        <button data-camera="-1" aria-label="Zoom out">−</button><button data-camera="0">Reset</button><button data-camera="1" aria-label="Zoom in">+</button></div>` : ''}
-      <div class="gm-row">
-        <button class="gm-item wide" data-a="hq">Back to HQ</button>
-        <button class="gm-item wide danger" data-a="reset">Reset game</button>
-      </div>
-      <p class="gm-foot">Esc closes this menu. M opens the map.</p>`;
-    this.back.append(p);
-    this.back.classList.remove('hidden');
-    const camera = p.querySelectorAll('[data-camera]');
-    const syncZoom = () => camera.forEach(b => { b.disabled = +b.dataset.camera !== 0 && world.city.zoomSteps === +b.dataset.camera; });
-    syncZoom();
-    camera.forEach(b => b.onclick = () => {
+      <div class="ui-foot gm-foot">
+        <button type="button" class="ui-btn sm" data-a="save">${icon('save')}<span>Save game</span></button>
+        <p class="gm-sub" role="status">${this.savedLine()}</p>
+        ${world.mode === 'city' ? `<span class="gm-zoom" role="group" aria-label="City zoom"><button type="button" class="ui-btn sm sq" data-camera="-1" aria-label="Zoom out" data-tip="See more of the street">${glyph('minus')}</button><button type="button" class="ui-btn sm" data-camera="0" aria-label="Reset zoom" data-tip="Back to normal">Zoom</button><button type="button" class="ui-btn sm sq" data-camera="1" aria-label="Zoom in" data-tip="Closer">${glyph('plus')}</button></span>` : ''}
+        <button type="button" class="ui-btn sm sq" data-a="sound"></button>
+        <button type="button" class="ui-btn sm sq" data-a="music"></button>
+        <button type="button" class="ui-btn sm gm-item" data-a="hints" data-tip="${HINT_TIP}">${hintsLabel()}</button>
+        <button type="button" class="ui-btn sm" data-a="hq">${icon('home')}Back to HQ</button>
+        <button type="button" class="ui-btn flat sm" data-a="reset">Reset</button>
+      </div>`;
+    const $ = (a) => p.querySelector(`[data-a="${a}"]`);
+    const noise = () => {
+      const s = !isMuted(), m = isMusicOn();
+      $('sound').innerHTML = icon(s ? 'sound' : 'mute'); $('music').innerHTML = icon(m ? 'music' : 'music_off');
+      $('sound').setAttribute('aria-pressed', s); $('music').setAttribute('aria-pressed', m);
+      $('sound').setAttribute('aria-label', 'Sound'); $('music').setAttribute('aria-label', 'Music');
+      $('sound').dataset.tip = `Sound is ${s ? 'on' : 'off'}`; $('music').dataset.tip = `Music is ${m ? 'on' : 'off'}`;
+    };
+    noise();
+    const leave = (ev, x = {}) => { this.close(); bus.emit(ev, { back: true, ...x }); };
+    const act = {
+      resume: () => this.close(),
+      map: () => this.openMap(true),
+      world: () => leave('hud:worldmap'),
+      board: () => leave('hud:career', { tab: 'team' }),
+      wardrobe: () => leave('hud:career', { tab: 'wardrobe' }),
+      character: () => leave('hud:career', { tab: 'profile' }),
+      career: () => leave('hud:career', { tab: 'overview' }),
+      pass: () => leave('hud:career', { tab: 'overview' }),
+      settings: () => leave('hud:menu'),
+      learn: () => leave('hud:learn'),
+      round: () => { this.close(); bus.emit('hud:resumeround', {}); },
+      weekly: () => { const id = wk.id; if (zone) { this.close(); bus.emit('hud:locate', {}); } else this.go(id); },
+      save: () => this.saveNow($('save')),
+      sound: () => { this.hud.toggleSound(); noise(); },
+      music: () => { this.hud.toggleMusic(); noise(); },
+      hints: () => { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); $('hints').innerHTML = hintsLabel(); },
+      hq: () => { this.close(); world.city?.backToHQ?.(); },
+    };
+    p.querySelectorAll('[data-a]').forEach(b => { const f = act[b.dataset.a]; if (f) b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); f(); }); });
+    const cam = [...p.querySelectorAll('[data-camera]')], zoomed = () => cam.forEach(b => { b.disabled = +b.dataset.camera !== 0 && (world.city.zoomSteps || 0) === +b.dataset.camera; });
+    zoomed();
+    cam.forEach(b => b.addEventListener('click', (e) => {
+      e.stopPropagation(); sfx('click');
       const step = +b.dataset.camera, city = world.city;
       city.zoomSteps = step ? Math.max(-1, Math.min(1, (city.zoomSteps || 0) + step)) : 0;
-      city.onResize();
-      syncZoom();
-      if (b.disabled) p.querySelector('[data-camera="0"]').focus();
-    });
-    let armed = false;
-    p.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', (e) => {
-      e.stopPropagation(); sfx('click');
-      const a = b.dataset.a;
-      if (a === 'resume') return this.close();
-      if (a === 'map') return this.openMap(true);
-      if (a === 'world') { this.close(); return bus.emit('hud:worldmap', {}); }
-      if (a === 'board') { this.close(); return bus.emit('hud:career', { tab: 'team' }); }
-      if (a === 'wardrobe') { this.close(); return bus.emit('hud:career', { tab: 'wardrobe' }); }
-      if (a === 'character') { this.close(); return bus.emit('hud:career', { tab: 'profile' }); }
-      if (a === 'career') { this.close(); return bus.emit('hud:career', { tab: 'overview' }); }
-      if (a === 'settings') { this.close(); return bus.emit('hud:menu', {}); }
-      if (a === 'learn') { this.close(); return bus.emit('hud:learn', {}); }
-      if (a === 'save') return this.saveNow(b);
-      if (a === 'hints') { const v = world.hints === 'hard' ? 'easy' : 'hard'; world.hints = v; bus.emit('hud:setting', { k: 'hints', v }); b.innerHTML = hintsLabel(); return; }
-      if (a === 'hq') { this.close(); world.city?.backToHQ?.(); return; }
-      if (a === 'reset') {
-        if (!armed) { armed = true; b.classList.add('armed'); b.textContent = 'Tap again to erase every round, drill and your place in the city'; return; }
-        this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); return;
-      }
+      city.onResize(); zoomed();
+      if (b.disabled) cam[1].focus();
     }));
-    setTimeout(() => p.querySelector('[data-a="resume"]')?.focus(), 0);
+    twoTap($('reset'), 'Tap again to erase every round, drill and your place in the city', () => { this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); });
+    this.show(p, 'Game menu', '[data-a="resume"]');
   }
+  savedLine(t = lastSaved()) { return `${t ? `Last saved ${esc(fmtTime(t))}. ` : ''}Rounds and drills save as you play.`; }
   saveNow(btn) {
     const ok = world.city?.savePosition?.() !== false;
     bus.emit('hud:save', {});
     const t = Date.now(); store.set('fdeg2.world.savedAt', t);
     if (!ok) { this.hud.toast('This browser blocks saving, so progress lasts only until you close the page.', 3800); return; }
     if (btn) {
-      btn.innerHTML = `Saved ${esc(fmtTime(t))}<small>Want a copy? <u data-dl>Download a save file</u></small>`;
-      btn.querySelector('[data-dl]')?.addEventListener('click', (e) => { e.stopPropagation(); this.close(); bus.emit('hud:career', { tab: 'save' }); });
-      const sub = this.back.querySelector('.gm-sub'); if (sub) sub.textContent = `Last saved ${fmtTime(t)}. Your rounds and drills save as you play.`;
+      btn.innerHTML = `${icon('good')}<span>Saved</span>`;
+      const sub = this.back.querySelector('.gm-sub');
+      if (sub) { sub.innerHTML = `Last saved ${esc(fmtTime(t))}. <button type="button" data-dl>Download a copy</button>`; sub.querySelector('[data-dl]').addEventListener('click', (e) => { e.stopPropagation(); this.close(); bus.emit('hud:career', { tab: 'save', back: true }); }); }
+      return; // the button and the line beside it already say so
     }
     this.hud.toast('Game saved.');
   }
@@ -147,37 +195,39 @@ export class GameMenu {
     const labels = this.hud.miniLabels || [];
     const base = this.hud.miniBase;
     if (!base) return;
+    cancelAnimationFrame(this.raf);
     this.hud.hush();
     this.view = 'map'; this.fromMenu = fromMenu; world.paused = true;
     city.cancelPath?.();
-    this.back.innerHTML = '';
-    this.back.setAttribute('aria-label', 'Destination map');
-    const wrap = el('div', 'gm-map');
-    const left = el('div', 'gm-panel gm-mapwrap');
+    const wrap = el('div', 'gm-map ui-win');
     const park = city.place === 'park';
-    left.innerHTML = `<div class="gm-maphead"><span>${park ? 'HARBOR PARK MAP' : 'CITY MAP'}</span><span class="gm-mapbtns"><button class="gm-close" data-a="world" title="Every place on one map">World map</button><button class="gm-close" data-a="close">${fromMenu ? 'Back' : 'Close'}</button></span></div>`;
-    const cv = document.createElement('canvas');
+    const head = el('div', 'ui-bar gm-maphead', `<span class="ttl">${park ? 'Harbor Park map' : 'City map'}</span>
+      ${fromMenu ? `<button type="button" class="ui-btn sm gm-bk" data-a="back">${glyph('back')}<b>Menu</b></button>` : ''}
+      <button type="button" class="ui-btn sm" data-a="world" aria-label="World map" data-tip="Every place on one map">${icon('world')}<span class="w">World map</span></button>
+      <button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button>`);
+    const left = el('div', 'gm-mapwrap');
+    const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map. The list beside it has every place on it.');
     left.append(cv);
-    left.append(el('div', 'gm-key', ['active', 'weekly', 'played', 'open', 'locked'].map(s => `<span><b style="color:${STATE_COLOR[s]}">${SYMBOL[s]}</b>${STATE_TEXT[s]}</span>`).join('') + '<span>T · Tram</span><span>● You</span>'));
-    const legend = el('div', 'gm-panel gm-legend');
+    left.append(el('div', 'gm-key', ['active', 'weekly', 'played', 'open', 'locked'].map(s => `<span>${mark(s)}${STATE_TEXT[s]}</span>`).join('') + `<span>${icon('tram')}Tram</span>`));
+    const legend = el('div', 'gm-legend');
     const items = destinations(city, labels);
     const byId = new Map(items.map(item => [item.id, item]));
+    const far = items.filter(l => l.away && l.tier);
     const groups = [
       [park ? 'Harbor Park' : 'The city', items.filter(l => !l.away && l.tier)],
-      ['Landmarks and routes', items.filter(l => !l.tier)],
-      [`${items.filter(l => l.away && l.tier).length} in ${park ? 'the city' : 'Harbor Park'} · by tram`, items.filter(l => l.away && l.tier)],
+      ['Landmarks and trams', items.filter(l => !l.tier)],
+      [`${far.length} in ${park ? 'the city' : 'Harbor Park'}, by tram`, far],
     ];
-    const row = l => `<button class="gm-co st-${l.state}" data-id="${esc(l.id)}"><i aria-hidden="true" style="color:${STATE_COLOR[l.state]}">${SYMBOL[l.state]}</i><span>${esc(l.name)}</span><em>${esc(l.detail || STATE_TEXT[l.state])}${l.tier ? ' · T' + l.tier : ''}</em></button>`;
-    legend.innerHTML = `<div class="gm-search"><input type="search" aria-label="Find a destination" placeholder="Find a company or place" autocomplete="off"><span class="gm-count" role="status"></span></div>` +
-      groups.map(([title, entries], i) => `<section><h4 class="${i === 2 ? 'gm-away' : ''}">${title}</h4>${
+    const say = l => [l.detail || (l.tier && (l.state === 'open' || l.state === 'locked') ? '' : STATE_TEXT[l.state]), l.tier ? `${l.detail || (l.state !== 'open' && l.state !== 'locked') ? 't' : 'T'}ier ${l.tier}` : ''].filter(Boolean).join(', ');
+    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${mark(l.state)}<span>${esc(l.name)}</span><em>${esc(say(l))}</em></button>`;
+    legend.innerHTML = `<div class="gm-search"><input type="search" class="ui-in" aria-label="Find a destination" placeholder="Find a company or place" autocomplete="off"><span class="gm-count" role="status"></span></div>` +
+      groups.map(([title, entries], i) => `<section><h4 class="ui-h${i === 2 ? ' gm-away' : ''}">${title}</h4>${
         entries.sort((a, b) => (b.state === 'active') - (a.state === 'active') || (b.state === 'weekly') - (a.state === 'weekly') || a.name.localeCompare(b.name)).map(row).join('')
       }</section>`).join('');
     const input = legend.querySelector('input');
     const rows = [...legend.querySelectorAll('[data-id]')];
     let selected = null;
-    const choose = b => {
-      selected = byId.get(b?.dataset.id);
-    };
+    const choose = b => { selected = byId.get(b?.dataset.id); };
     const filter = () => {
       let count = 0;
       for (const b of rows) {
@@ -186,7 +236,7 @@ export class GameMenu {
         if (!b.hidden) count++;
       }
       for (const group of legend.querySelectorAll('section')) group.hidden = !group.querySelector('button:not([hidden])');
-      legend.querySelector('.gm-count').textContent = count ? `${count} destination${count === 1 ? '' : 's'} · Select to walk` : 'No matches. Try a district or station.';
+      legend.querySelector('.gm-count').textContent = !count ? 'No matches. Try a district or a tram stop.' : input.value.trim() ? `${count} place${count === 1 ? '' : 's'}. Pick one to walk there.` : 'Pick a place to walk there.';
       choose(input.value.trim() ? rows.find(b => !b.hidden) : null);
       legend.scrollTop = 0;
     };
@@ -203,13 +253,12 @@ export class GameMenu {
       b.onclick = () => { sfx('click'); this.close(); navigate(city, byId.get(b.dataset.id), this.hud); };
     }
     filter();
-    wrap.append(left, legend);
-    this.back.append(wrap);
-    this.back.classList.remove('hidden');
-    left.querySelector('[data-a="close"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); if (fromMenu) this.open(); else this.close(); });
+    const body = el('div', 'gm-mapbody'); body.append(left, legend);
+    wrap.append(head, body);
+    this.show(wrap, 'Destination map', 'input[type=search]');
+    head.querySelector('[data-a="back"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.open(); });
     // the World Map: the city, the park and the zones round them, on one map (round/worldmap.js)
-    left.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', {}); });
-    left.querySelector('[data-a="close"]').focus({ preventScroll: true });
+    head.querySelector('[data-a="world"]').addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); bus.emit('hud:worldmap', fromMenu ? { back: true } : {}); });
     // draw at a whole-number scale of the 2px-per-tile base, so pixels stay crisp
     const K = 6;
     cv.width = base.width * K; cv.height = base.height * K;

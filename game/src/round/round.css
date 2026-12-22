@@ -4,7 +4,7 @@
   min-height: 100%; display: flex; flex-direction: column; font-family: var(--body); color: var(--ink);
   background: var(--bg, #14151f); font-size: 15px; line-height: 1.5; position: relative; }
 .rd * { box-sizing: border-box; }
-.rd button, .rd input, .rd textarea, .rd select { font: inherit; color: inherit; }
+:where(.rd) button, .rd input, .rd textarea, .rd select { font: inherit; color: inherit; } /* :where, so the shared .ui- buttons keep their own type */
 .rd .pix { font-family: var(--pixel); letter-spacing: .3px; }
 .rd .mute { color: var(--ink-dim); }
 .rd .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 14px; }
@@ -38,8 +38,8 @@
   box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc); }
 .rd .btn.ghost:hover:not(:disabled) { background: var(--ui-3); }
 .rd .btn.ghost:focus-visible { outline-color: var(--gold); }
-.rd .frame .btn.ghost, .rd .card .btn.ghost { --lc: var(--doc-line-2); background: transparent; color: var(--doc-ink); }
-.rd .frame .btn.ghost:hover:not(:disabled), .rd .card .btn.ghost:hover:not(:disabled) { background: var(--doc-2); --lc: var(--doc-ink); }
+.rd .frame .btn.ghost, .rd .card .btn.ghost, .rd .ui-doc .btn.ghost { --lc: var(--doc-line-2); background: transparent; color: var(--doc-ink); }
+.rd .frame .btn.ghost:hover:not(:disabled), .rd .card .btn.ghost:hover:not(:disabled), .rd .ui-doc .btn.ghost:hover:not(:disabled) { background: var(--doc-2); --lc: var(--doc-ink); }
 .rd .frame .btn:focus-visible, .rd .card .btn:focus-visible { outline-color: var(--info-d); }
 .rd .btn.sm { min-height: 36px; font-size: var(--t-sm); padding: 5px 12px 8px; }
 .rd .btn.ghost.sm { padding-block: 6px; }
@@ -294,7 +294,15 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd-sheet .tabs button.on { background: var(--ui-2); color: var(--ui-ink); box-shadow: inset 0 3px 0 var(--gold); }
 .rd .tog { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 2px solid #ffffff12; }
 .rd .tog .lab { flex: 1 1 190px; font-weight: 600; font-size: 15px; }
-@media (max-width: 560px) { .rd .tog { flex-wrap: wrap; gap: 8px 14px; } }
+@media (max-width: 560px) { .rd .tog { flex-wrap: wrap; gap: 8px 12px; } }
+.rd .tog > .ui-ic { align-self: flex-start; margin: 0 -2px 0 0; }
+.rd .tog .lab { min-width: 0; }
+.rd .set-g { margin: 0 0 22px; } .rd .set-g .tog:last-child { border-bottom: 0; }
+.rd .set-now { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin: 2px 2px 12px; } .rd .set-now > div { flex: 1 1 180px; }
+.rd .set-now b { font: 400 var(--t-lg)/1.15 var(--pixel-face); } .rd .set-now p { margin: 2px 0 0; font-size: 13px; color: var(--ui-dim); }
+.rd .set-go { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; margin-bottom: 24px; }
+.rd .set-end { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 560px) { .rd .set-go { grid-template-columns: 1fr 1fr; } .rd .set-go .ui-tile { min-height: 52px; padding: 6px 8px; gap: 0 8px; } .rd .set-go small { display: none; } .rd .set-go .ui-ic { grid-row: auto; } }
 .rd .tog .lab small { display: block; font-weight: 400; color: var(--ink-dim); font-size: 13px; line-height: 1.4; }
 .rd .tog .opt { display: inline-flex; flex: none; gap: 2px; padding: 3px; background: var(--ui-well); box-shadow: inset 0 2px 0 #0007, 0 1px 0 #ffffff1f; }
 .rd .tog .opt button { appearance: none; border: 0; background: transparent; color: var(--ui-dim); padding: 4px 10px; min-height: 34px; min-width: 44px; font: 400 var(--t-sm)/1.1 var(--pixel); letter-spacing: .3px; cursor: pointer; }
@@ -355,7 +363,7 @@ body.rd-sheet-open #round { z-index: 7; }
 .rd-dock[hidden] { display: none; }
 .rd-replan[hidden], .rd-steps[hidden] { display: none; }
 /* Calm look: the world's HUD keeps its sound and music buttons at the top right; leave room for them. */
-body.look-calm .rd-top .bar { padding-right: 104px; }
+@media (max-width: 480px) { .rd-top .ib.snd { display: none; } } /* on a phone, sound is one tap away in the menu */
 /* Phones and narrow screens: show toasts at the foot of the office band, so they never cover the answer or the composer. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
   body.in-round:not(.look-calm) .rd-toast { bottom: auto; top: calc(var(--band-h, 38vh) - 56px); }
@@ -519,7 +527,8 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(90vh, 940px); animation: ui-in .2s ease-out both;
     box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 13px 0 #0006; }
   .rd-sheet[data-name="worldmap"] .pane { width: min(980px, 100%); }
-  .rd-sheet[data-name="career"] .pane, .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
+  .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
+  .rd-sheet[data-name="career"] .pane { width: min(1000px, 100%); height: min(90vh, 860px); }
 }
 /* Phones and small windows: menus and maps open full screen and rise from the bottom; the notebook slides in from the side. */
 @media not ((min-width: 640px) and (min-height: 520px)) {
