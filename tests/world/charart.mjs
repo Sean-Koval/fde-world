@@ -101,6 +101,8 @@ try {
     C.emote('wave'); await wait(120); out.act = p.anims.currentAnim.key;
     C.express(p, 'worried'); await wait(60); out.face = p.anims.currentAnim.key; C.express(p, null); await wait(60); out.faceOff = p.anims.currentAnim.key;
     out.before = before;
+    // someone who has left the scene can still be told to stop talking: nothing happens
+    const gone = sc.add.sprite(0, 0, key, 0); gone.destroy(); try { C.express(gone, 'worried'); C.express(gone, null); out.gone = true; } catch (e) { out.gone = String(e); }
     C._forceAll(true); C.equip('hoverboard'); C.equip('crown'); C.equip('varsity');
     await wait(700);
     out.rideH = p.height; out.bodyOff = p.body.offset.y; out.bodyH = p.body.height; out.tex = p.texture.key;
@@ -109,6 +111,7 @@ try {
   check(world.walkFrames === 8, `world walk anim has 8 frames (${world.walkFrames})`);
   check(world.idleFrames >= 8 && world.idleDur.some(d => d >= 800), `world idle anim is the breathing loop with a long glance (${world.idleFrames} frames)`);
   check(world.dirs === 8 && !world.nobody, `running has eight directions, and unknown people and movements stay unknown (${world.dirs})`);
+  check(world.gone === true, `a person who has left can be told to change face without an error (${world.gone})`);
   check(world.w === 16 && world.h === 32 && world.bounds === 32, `a person still measures 16x32 in the world (${world.w}x${world.h})`);
   check(/_wave_/.test(world.act), `an emote moves the body (${world.act})`);
   check(/!worried_wave_/.test(world.face) && !/!/.test(world.faceOff), `an expression goes on and off without stopping the movement (${world.face})`);

@@ -143,6 +143,7 @@ export const personOf = key => who.get(key) || null;
 
 // Which person a sprite shows, whatever strip it is on. A face put on with setExpression keeps the same person.
 export function keyOf(sprite) {
+  if (!sprite || !sprite.anims || !sprite.scene) return null;   // they have left: every call below does nothing
   const t = sprite.texture && sprite.texture.key; if (!t) return null;
   const k = t.split('~')[0], p = sprite.personKey;
   if (p && baseKey(p) === baseKey(k) && who.has(p)) return p;   // (a new texture means new clothes: go by that)
