@@ -83,15 +83,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const ride1 = await page.evaluate(() => window.__ride?.ms);
   check(s.place === 'park' && s.mode === 'city', `the tram takes you to Harbor Park (${s.place}, ${s.mode})`);
   check(ride1 > 0 && ride1 < 2000, `the ride takes under two seconds (${ride1} ms)`);
-  const here = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops[0]; return { stop: st.id, d: Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y), lots: c.lots.length, place: window.__world.place, labels: window.__world.hud?.miniLabels?.length, base: window.__world.hud?.miniBase?.width }; });
+  const here = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops[0]; return { stop: st.id, d: Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y), lots: c.lots.filter(l => l.kind === 'company').length, homes: c.lots.filter(l => l.kind === 'home').length, place: window.__world.place, labels: window.__world.hud?.miniLabels?.length, base: window.__world.hud?.miniBase?.width }; });
   check(here.stop === 'park' && here.d < 64, `you step off at the park's stop (${Math.round(here.d)} px from the shelter)`);
   check(here.lots === 10 && here.labels === 10 && here.base === 64 * 2, `the park has ten companies, all on the minimap (${here.lots}, ${here.labels} labels, map ${here.base} px)`);
   if (SHOTS) await page.screenshot({ path: `/tmp/park-${vp.name}-arrive.png` });
 
   // 3. every door can be reached from the stop
   const routes = await page.evaluate(() => { const c = window.__world.city; return c.lots.map(l => ({ id: l.id, ok: !!c.routeTo(l.stand.x, l.stand.y) })); });
-  check(routes.length === 10 && routes.every(r => r.ok), `a route from the stop to every door (${routes.filter(r => !r.ok).map(r => r.id).join(', ') || 'all ten'})`);
-  check(await page.evaluate(() => { const c = window.__world.city; return c.lots.every(l => l.img && l.img.frame.name.startsWith('park_') && (l.sign || l.signBox)); }), 'every park company has its own building and a sign with its name');
+  check(routes.length === 10 + here.homes && routes.every(r => r.ok), `a route from the stop to every door (${routes.filter(r => !r.ok).map(r => r.id).join(', ') || 'all ' + routes.length})`);
+  check(await page.evaluate(() => { const c = window.__world.city; return c.lots.filter(l => l.kind === 'company').every(l => l.img && l.img.frame.name.startsWith('park_') && (l.sign || l.signBox)); }), 'every park company has its own building and a sign with its name');
 
   // 4. one real walk: tap-to-walk to an open company's door, then its round opens like a city door
   const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });

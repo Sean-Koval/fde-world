@@ -13,6 +13,7 @@ import { Occluders, groundBase } from '../world/occlude.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { addArt, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
@@ -830,25 +831,15 @@ export class CityScene extends Phaser.Scene {
   }
   animatePlayer(vx, vy, tx, ty, dt, run) {
     const p = this.player, spd = Math.hypot(vx, vy);
+    // Eight directions, turning, walking and running come from world/people.js; facing stays one of the plain four.
+    this.facing = dir4(stepPerson(p, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
     if (spd > 10) {
-      let dir = this.facing;
-      const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver;
-      else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
       this.stepDist += spd * dt;
-      if (this.stepDist > (run ? 20 : 15)) {
+      if (this.stepDist > (run ? 24 : 18)) {
         this.stepDist = 0;
         sfx('step', { vol: run ? 0.11 : 0.08 });
         if (!world.reducedMotion) this.dust.emitParticleAt(p.x + (Math.random() * 4 - 2), p.y - 1, run ? 3 : 1);
       }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
     }
   }
   // ------------------------------------------------------------------ tap to move
@@ -1002,7 +993,7 @@ export class CityScene extends Phaser.Scene {
   mapLabels() {
     const out = [];
     for (const lot of this.lots || []) {
-      if (lot.kind === 'decor') continue;
+      if (lot.kind === 'decor' || lot.kind === 'home') continue;
       // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
       const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
       if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
@@ -1055,6 +1046,7 @@ export class CityScene extends Phaser.Scene {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
       return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
+    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: 'done' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
@@ -1068,6 +1060,7 @@ export class CityScene extends Phaser.Scene {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
     if (lot.kind === 'resident') return this.peds.talk(lot);
+    if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
     if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }

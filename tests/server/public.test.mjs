@@ -54,8 +54,7 @@ for (const sc of S.list) {
 check(n > 500 && !leaks.length, `public build: none of ${n} secret texts from ${S.list.length} scenarios, every company listed${leaks.length ? ' — ' + leaks.slice(0, 4).join(' | ') : ''}`);
 check(!packLeaks.length, `round packs carry no secret text${packLeaks.length ? ' — ' + packLeaks.slice(0, 4).join(' | ') : ''}`);
 check(!keyLeaks.length, `round packs, listings and fact views carry no secret fields${keyLeaks.length ? ' — ' + keyLeaks.slice(0, 4).join(' | ') : ''}`);
-const full = readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8');
-check(pub.length < full.length + 8e6 && pub.length > 1e6, `public build size ${(pub.length / 1e6).toFixed(2)} MB`);
+check(pub.length < 12e6 && pub.length > 1e6, `public build size ${(pub.length / 1e6).toFixed(2)} MB`);
 
 // Facts arrive only as questions earn them, and each arrives as a fact view.
 const sc = S.get('ins-claims-00'), R = newRound(sc, { mode: 'scripted' });

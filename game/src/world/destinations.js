@@ -4,7 +4,8 @@ import { store } from '../core/storage.js';
 import { ZONES } from './zones.js';
 import { districtOf, TRAM_NETWORK } from './places.js';
 
-const landmarks = {
+// who and what is in each place to learn, so a name finds its place
+export const areaWords = {
   spire: 'tower keeper lift stairs',
   docks: 'harbor harbour master captain ines vale marlo ship pier first crate',
   yard: 'switch house dex juno okafor wagons map the fields night run log detective',
@@ -37,7 +38,7 @@ export function destinations(city, labels) {
     const edge = city.edgeEnds.find(e => city.zoneOfEnd(e)?.id === zone.id);
     const point = edge && { x: edge.x * 16, y: edge.y * 16 };
     result.push({ id: zone.id, name: zone.name, detail: edge ? 'Walk ' + edge.dir : 'Via city tram',
-      state: 'area', direction: edge?.dir, region: zone.id, aliases: landmarks[zone.id], point });
+      state: 'area', direction: edge?.dir, region: zone.id, aliases: areaWords[zone.id], point });
   }
   return result;
 }

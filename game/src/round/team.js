@@ -9,31 +9,46 @@ import { TEAM, connectTeam, myBoard, syncSoon } from '../core/team.js';
 import { rankRows, TIER_W, DRILL_MAX } from '../core/points.js';
 import { DRILL_KINDS } from '../core/drills.js';
 import { $, $$, sfx, icon, glyph, People, portraitURL } from './dom.js';
+import { mountStage, frameOf } from './stage.js';
 const DLABEL = Object.fromEntries(DRILL_KINDS.map(k => [k.id, k.label]));
 
 const COLOURS = { // swatch colours for the pickers (approximate, the sprite uses the real ramps)
   black: '#1a1820', darkbrown: '#4a2c24', brown: '#87553a', auburn: '#a3442c', blonde: '#e0b660', grey: '#a9abb8', white: '#ecebf2', plum: '#7d4a86',
   teal: '#2e8a8a', navy: '#2b3a67', charcoal: '#3d3f4c', camel: '#c19a62', burgundy: '#7a2a3a', red: '#c0504d', coral: '#e0786a', orange: '#e8963a',
   mustard: '#d4a52e', forest: '#2f5a3a', green: '#4f9a55', sage: '#8fae86', mint: '#8fd6c0', sky: '#8fb8e8', royal: '#3f63c0', pink: '#e8a4b8',
-  cream: '#efe4c8', denim: '#3f63a0', khaki: '#b8a77a', dark: '#26232c',
+  cream: '#efe4c8', denim: '#3f63a0', khaki: '#b8a77a', dark: '#26232c', sand: '#c9a878', copper: '#cd6a2f', salt: '#7c7a88', rose: '#c8708c', lilac: '#b3a3d3', rust: '#b45f39', olive: '#7d8048', slateblue: '#6573a3', tan: '#b98a58',
+  // glasses
+  tortoise: '#6b3a24', gold: '#c08030', blue: '#2c4d86', silver: '#767c94', clear: '#9da2b6',
 };
-const SKIN_SW = ['#f6d7c3', '#e9b994', '#d39a72', '#b07650', '#8a5638', '#5e3a26'];
+const SKIN_SW = ['#f6d7c3', '#e9b994', '#d39a72', '#b07650', '#8a5638', '#5e3a26', '#e8c49a', '#875237'];
 const cap = s => String(s).replace(/^./, c => c.toUpperCase());
-const partName = (k, v) => k === 'skin' ? `Tone ${v + 1}` : cap(v === 'sidepart' ? 'side part' : v === 'darkbrown' ? 'dark brown' : v === 'buttondown' ? 'button-down' : v);
+const NAMES = { sidepart: 'side part', darkbrown: 'dark brown', buttondown: 'button-down', curlylong: 'long curls', afropuff: 'afro puffs', braidbun: 'braided bun', lowbun: 'low bun', highpony: 'high ponytail', halfup: 'half up', shag: 'shaggy', tee: 'T-shirt', mid: 'average', soft: 'soft', heavy: 'big', half: 'half frame' };
+const partName = (k, v) => k === 'skin' ? `Tone ${v + 1}` : cap(k === 'frames' && v === 'dark' ? 'black' : NAMES[v] || v);
 
 function baseSpec() { return People.mod ? People.mod.PLAYER_SPEC : null; }
 export function lookPortrait(look, mood = 'neutral', name = 'FDE') {
   const b = baseSpec(); return portraitURL(b ? specOf(b, look) : null, mood, name, 'me');
 }
-// Draws the standing sprite, scaled with crisp pixels, into a canvas.
-function drawSprite(cv, look, top = 0) { // top: skip this many rows, for a close-up of the clothes
+// The clothes or the build on you, close up: the standing figure from the shoulders down (or all of it for a build).
+function drawFit(cv, look, whole) {
   const m = People.mod; if (!m || !cv || !cv.getContext) return;
-  try {
-    const sheet = m.spritesheetFor(specOf(m.PLAYER_SPEC, look)), ctx = cv.getContext('2d');
-    const i = m.frameIndex('down', 'idle0'), fw = m.FRAME_W, fh = m.FRAME_H, cols = m.COLS.length;
-    ctx.clearRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sheet, (i % cols) * fw, Math.floor(i / cols) * fh + top, fw, fh - top, 0, 0, cv.width, cv.height);
-  } catch (e) { /* preview is a nicety */ }
+  try { const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height); ctx.imageSmoothingEnabled = false; ctx.drawImage(frameOf(m, specOf(m.PLAYER_SPEC, look), 'down', 'idle', 0), (cv.width - m.FRAME_W) / 2, whole ? cv.height - m.FRAME_H + 2 : -31); } catch (e) { /* a preview is a nicety */ }
+}
+// The pictures on the choices show your own look with that one thing changed. There are about sixty, so they are drawn a few
+// at a time after the page is up, and the last ones stay in view until the new ones are ready.
+const lastPic = {};
+function fillPics(pane, look) {
+  const jobs = $$('[data-pic]', pane).sort((x, y) => (y.closest('.on') ? 1 : 0) - (x.closest('.on') ? 1 : 0));
+  const go = () => {
+    const t = performance.now();
+    while (jobs.length && performance.now() - t < 10) {
+      const el = jobs.shift(), [k, o] = el.dataset.pic.split('|'); if (!el.isConnected) return;
+      const l = { ...look, [k]: o, acc: look.acc.filter(x => x !== 'headscarf' && x !== 'turban').concat(k === 'frames' && !look.acc.includes('glasses') ? ['glasses'] : []) };
+      if (el.tagName === 'CANVAS') drawFit(el, l, k === 'build'); else el.src = lastPic[el.dataset.pic] = lookPortrait(l, 'neutral', 'FDE');
+    }
+    if (jobs.length) setTimeout(go, 12);
+  };
+  go();
 }
 
 /* ---------------- profile ---------------- */
@@ -44,17 +59,17 @@ export function profileHTML(C) {
   // Every choice is on the page: a swatch for a colour, a small portrait for a style. One tap, no cycling.
   const row = k => {
     const v = d.look[k], colour = k === 'skin' || PARTS[k].every(o => COLOURS[o]);
-    const opt = o => { const on = o === v; const face = colour ? `<i style="background:${k === 'skin' ? SKIN_SW[o] : COLOURS[o]}"></i>` : k === 'outfit' ? `<canvas width="32" height="40" data-fit="${o}" aria-hidden="true"></canvas>` : `<img alt="" loading="lazy" src="${lookPortrait({ ...d.look, [k]: o, acc: d.look.acc.filter(a => a !== 'headscarf') }, 'neutral', 'FDE')}">`;
-      return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" class="tm-op${colour ? '' : ' pic'}${on ? ' on' : ''}" data-pick="${k}" data-v="${o}" aria-label="${esc(partName(k, o))}" data-tip="${esc(partName(k, o))}">${face}</button>`; };
+    const opt = o => { const on = o === v; const face = colour ? `<i style="background:${k === 'skin' ? SKIN_SW[o] : COLOURS[o]}"></i>` : k === 'outfit' || k === 'build' ? `<canvas width="44" height="${k === 'build' ? 72 : 44}" data-pic="${k}|${o}" aria-hidden="true"></canvas>` : `<img alt="" data-pic="${k}|${o}"${lastPic[k + '|' + o] ? ` src="${lastPic[k + '|' + o]}"` : ''}>`;
+      return `<button type="button" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" class="tm-op${colour ? '' : k === 'build' ? ' pic tall' : ' pic'}${on ? ' on' : ''}" data-pick="${k}" data-v="${o}" aria-label="${esc(partName(k, o))}" data-tip="${esc(partName(k, o))}">${face}</button>`; };
     return `<div class="tm-part"><div class="tm-pl">${esc(PART_LABELS[k])}<span>${esc(partName(k, v))}</span></div><div class="tm-ops" role="radiogroup" aria-label="${esc(PART_LABELS[k])}">${PARTS[k].map(opt).join('')}</div></div>`;
   };
   return `<p class="sm">${p ? 'Your FDE as the team sees them.' : 'Your FDE walks the city, sits in your rounds, and goes on the team board.'}</p>
     <div class="tm-maker">
-      <div class="tm-prev"><canvas id="tmSprite" width="64" height="128" aria-hidden="true"></canvas><img id="tmPor" class="tm-por" alt="Your character's portrait" src="${lookPortrait(d.look, 'happy', d.name || 'FDE')}"><button type="button" class="btn ghost sm" id="tmRand">${glyph('dice')} Random</button></div>
+      <div class="tm-prev"><div id="tmStage" class="ch-stage-host"></div><img id="tmPor" class="tm-por" alt="Your character's portrait" src="${lookPortrait(d.look, 'happy', d.name || 'FDE')}"><button type="button" class="btn ghost sm" id="tmRand">${glyph('dice')} Random</button></div>
       <div class="tm-form">
         <label class="tm-pl" for="tmName">Name</label>
         <input id="tmName" class="tm-in" maxlength="24" autocomplete="nickname" placeholder="What should the team call you?" value="${esc(d.name)}">
-        ${Object.keys(PARTS).map(row).join('')}
+        ${Object.keys(PARTS).filter(k => k !== 'frames' || d.look.acc.includes('glasses')).map(row).join('')}
         <div class="tm-pl">Extras</div>
         <div class="row tm-accs">${ACCS.map(a => `<button type="button" class="btn ghost sm tm-acc${d.look.acc.includes(a) ? ' on' : ''}" aria-pressed="${d.look.acc.includes(a)}" data-acc="${a}">${esc(ACC_LABELS[a])}</button>`).join('')}</div>
         <label class="tm-chk"><input type="checkbox" id="tmBoard"${d.board ? ' checked' : ''}><span>Show me on the team board<small>Your name, character, title and points. Switching this off takes your row down.</small></span></label>
@@ -64,9 +79,9 @@ export function profileHTML(C) {
 }
 export function bindProfile(C, pane, rerender) {
   const d = C.draft, msg = $('#tmMsg', pane), name = $('#tmName', pane);
-  const refresh = () => { const por = $('#tmPor', pane); if (por) por.src = lookPortrait(d.look, 'happy', d.name || 'FDE'); drawSprite($('#tmSprite', pane), d.look); };
-  drawSprite($('#tmSprite', pane), d.look);
-  $$('[data-fit]', pane).forEach(cv => drawSprite(cv, { ...d.look, outfit: cv.dataset.fit }, 12));
+  const b0 = baseSpec(), state = C.stage || (C.stage = { move: 'walk' });
+  mountStage($('#tmStage', pane), { spec: b0 ? specOf(b0, d.look) : null, state });
+  fillPics(pane, d.look);
   name.oninput = () => { d.name = name.value; };
   $$('[data-pick]', pane).forEach(b => b.onclick = () => {
     const k = b.dataset.pick, v = b.dataset.v; d.look = cleanLook({ ...d.look, [k]: k === 'skin' ? +v : v }); sfx('click'); rerender();
@@ -76,7 +91,8 @@ export function bindProfile(C, pane, rerender) {
     const a = b.dataset.acc, on = d.look.acc.includes(a);
     d.look.acc = on ? d.look.acc.filter(x => x !== a) : d.look.acc.concat(a);
     if (a === 'beard' && !on) d.look.acc = d.look.acc.filter(x => x !== 'headscarf');
-    if (a === 'headscarf' && !on) d.look.acc = d.look.acc.filter(x => x !== 'beard');
+    if (a === 'headscarf' && !on) d.look.acc = d.look.acc.filter(x => x !== 'beard' && x !== 'turban');
+    if (a === 'turban' && !on) d.look.acc = d.look.acc.filter(x => x !== 'headscarf');
     d.look = cleanLook(d.look); sfx('click'); rerender();
   });
   $('#tmRand', pane).onclick = () => { d.look = randomLook(); sfx('click'); rerender(); };
@@ -93,7 +109,6 @@ export function bindProfile(C, pane, rerender) {
     syncSoon();
     if (first && r.profile.board) C.career('team'); else rerender();
   };
-  refresh();
 }
 
 /* ---------------- team board ---------------- */

@@ -231,9 +231,15 @@ export class Pedestrians {
     if (v?.phase === 'going') { p.path = p.goal = null; p.wait = 0; }
     if (v && v.cancel) try { v.cancel(p); } catch (e) { /* ignore */ }
   }
-  idle(p, dir) {
-    p.dir = dir; p.s.anims.timeScale = 1;
-    if (p.s.anims.currentAnim?.key !== `${p.key}_idle_${dir}`) p.s.play(`${p.key}_idle_${dir}`, true);
+  idle(p, dir, doing = 'idle') {
+    p.dir = dir;
+    if (p.s.anims.currentAnim?.key !== `${p.key}_${doing}_${dir}`) { p.s.play(`${p.key}_${doing}_${dir}`, true); p.s.anims.timeScale = 1; }
+  }
+  // They have arrived somewhere and have a moment: check a phone, think, fold their arms, or just stand.
+  settle(p) {
+    const r = this.rnd(), dir = ['down', 'left', 'right', 'downleft', 'downright', 'down'][(this.rnd() * 6) | 0];
+    this.idle(p, dir, r < 0.22 ? 'phone' : r < 0.32 ? 'think' : r < 0.38 ? 'cross' : 'idle');
+    if (r < 0.38) p.wait += 1800;
   }
   update(dt, player) {
     const ms = dt * 1000;
@@ -300,7 +306,7 @@ export class Pedestrians {
         if (!p.path.length) {
           p.path = null; p.goal = null; p.wait = 1200 + this.rnd() * 3800;
           if (p.onArrive) { const f = p.onArrive; p.onArrive = null; f(p); return; }
-          this.idle(p, ['down', 'left', 'right', 'down'][(this.rnd() * 4) | 0]);
+          this.settle(p);
         }
         return;
       }
@@ -308,7 +314,7 @@ export class Pedestrians {
       const step = Math.min(d, speed * dt);
       s.x += (dx / d) * step; s.y += (dy / d) * step;
       const nd = dirName(dx, dy);
-      if (nd !== p.dir || s.anims.currentAnim?.key !== `${p.key}_walk_${nd}`) { p.dir = nd; s.play(`${p.key}_walk_${nd}`, true); s.anims.timeScale = p.speed / 60; }
+      if (nd !== p.dir || s.anims.currentAnim?.key !== `${p.key}_walk_${nd}`) { p.dir = nd; s.play(`${p.key}_walk_${nd}`, true); s.anims.timeScale = Math.max(0.62, p.speed / 50); }
       s.setDepth(s.y);
     });
   }
