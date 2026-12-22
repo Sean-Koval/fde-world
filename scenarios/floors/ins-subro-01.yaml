@@ -1,22 +1,20 @@
-# room: reception; the recovery floor (18 desks, phones, a queue screen); Marcus's glass office with case boxes;
-# room: a records alcove; Joel's small legal office; the IT corner; a project room with a whiteboard
 looks:
   - id: hold_board
-    at: hold_whiteboard
+    at: board
     kind: board
-    title: Whiteboard by the phones
-    source: Whiteboard on the recovery floor
+    title: Corkboard behind the phones
+    source: Corkboard on the recovery floor
     says: fact
     about: F4
     data:
       lines: ["Letter, start to finish  25 min", "Chasing the other side  2 hrs a case", "Referrals a year  12,000", "Longest hold this week  1 hr 52", "Hold music of the week  pan flute"]
     remark: Somebody has been keeping score.
-    note: The unit's own whiteboard puts a letter at 25 minutes and chasing the other carrier at about 2 hours a case, on 12,000 referrals a year.
+    note: The unit's own corkboard puts a letter at 25 minutes and chasing the other carrier at about 2 hours a case, on 12,000 referrals a year.
   - id: calendar
-    at: arbitration_calendar
+    at: binder
     kind: binder
-    title: Limitation dates by state
-    source: Binder on the legal shelf
+    title: A binder with nine tabs
+    source: Limitation dates by state, on Joel's bookshelf
     says: fact
     about: F6
     data:
@@ -25,10 +23,10 @@ looks:
         - { title: Late arrivals, text: "4% of referrals reached the unit with more than half the time already gone. Please stop calling these rush jobs. They were on time when they happened." }
     note: The time to pursue property damage is two to three years by state, and 4% of referrals arrive after half of it has passed.
   - id: closed_file
-    at: records_shelf
+    at: stacks
     kind: pile
-    title: Closed files going to storage
-    source: Three closed claim files in the records alcove
+    title: A trolley on its way to storage
+    source: Three closed claim files on the recovery floor
     says: clue
     about: F1
     data:
@@ -39,39 +37,39 @@ looks:
     remark: Two of these three have somebody to call.
     note: Closed files are stamped "no recovery" even when the police report inside blames the other driver.
   - id: permissions
-    at: it_printout
+    at: log
     kind: notice
-    title: Service account request, pinned up
-    source: Printed ticket in the IT corner
+    title: An old ticket, printed out
+    source: Service account request on the table in the systems workshop
     says: clue
     about: T1
     data:
       head: "Request: account that can add notes only"
-      text: "Status: open. Age: 14 months. Comment: we can't grant part of the update permission. It comes as one piece."
+      text: "Status: open. Age: over a year. Comment: we can't grant part of the update permission. It comes as one piece."
     note: Someone asked for an account that can only add notes to a claim, and IT couldn't split the permission.
   - id: letter_tool
-    at: templates_poster
+    at: report
     kind: chart
-    title: Recovered per quarter
-    source: Chart outside Linda's office
+    title: A bar chart in the printer tray
+    source: Recovered per quarter, printed on the recovery floor
     says: counter
     about: M1
     against: { who: linda, id: M1 }
-    data: { type: bars, labels: ["Q1", "Q2", "Q3", "Q4", "Q1", "Q2", "Q3", "Q4"], values: [10.1, 10.3, 10.0, 10.4, 10.2, 10.3, 10.1, 10.4], mark: [4], unit: "$M", foot: "Marked: letter templates went live" }
+    data: { type: bars, labels: ["Q1", "Q2", "Q3", "Q4", "Q1", "Q2", "Q3", "Q4", "Q1", "Q2", "Q3", "Q4"], values: [10.1, 10.3, 10.0, 10.4, 10.2, 10.3, 10.1, 10.4, 10.1, 10.4, 10.2, 10.3], mark: [4], unit: "$M", foot: "Marked: letter templates went live" }
     remark: You'd need a ruler to find the day it went live.
-    note: Recoveries stayed flat for the four quarters after letter templates went live.
+    note: Recoveries stayed flat for the two years after letter templates went live.
   - id: vendor_flyer
-    at: linda_side_table
+    at: brochure
     kind: notice
-    title: Vendor brochure
-    source: Brochure on Linda's side table
+    title: A brochure under a coffee cup
+    source: Vendor brochure on a table in the lobby
     says: counter
     about: M1
     against: { who: linda, id: R1 }
     data: { head: "500 letters an hour!", text: "In small type at the bottom: results from a client that had first moved its whole recovery department to a third party." }
     note: The vendor's headline result came from a client that had outsourced its recovery department first.
   - id: headset_day
-    at: priyanka
+    at: staff1
     kind: shadow
     title: Sit in on a morning of calls
     source: Beside Priyanka Doshi on the recovery floor
@@ -83,18 +81,31 @@ looks:
         - { t: "9:33", do: "They never got it. She resends it while they're still on the line.", say: "I keep it open so I can hit send before they finish the sentence." }
         - { t: "9:47", do: "She writes the callback date on a sticky note and adds it to the monitor.", say: "That's the system." }
     note: Priyanka spent 43 minutes on one follow-up call and wrote the callback date on a sticky note.
-  - id: mug
-    at: marcus_shelf
+  - id: toy_cars
+    at: model
     kind: notice
-    title: A framed cheque for $4.12
-    source: Shelf in Marcus's office
+    title: The toy crossroads
+    source: Crash table in the project room
     says: color
-    data: { head: "Paid in full", text: "Recovered after eleven letters, two hearings and one fax. Presented to M. Bell by a grateful unit." }
+    data: { head: "House rules", text: "1. The red one is always us. 2. No making the noises when Joel is in the room. 3. Put the ambulance back. It isn't ours, it belongs to Marcus's nephew." }
+    remark: The red one has seen some things.
+    note: The unit works out who hit whom by pushing toy cars round a painted crossroads. There are rules.
+  - id: lift_tag
+    at: car
+    kind: notice
+    title: The tag on the wing mirror
+    source: Car on the lift in the inspection bay
+    says: color
+    data: { head: "DO NOT LOWER", text: "Owner says it was like this when they parked. It was not like this when they parked. Radio still works. Station is not to be changed. M.T." }
+    note: The car on the lift is waiting for an inspection. The owner's account of the damage and the damage don't agree.
 staff:
-  - { id: priyanka, name: Priyanka Doshi, role: Recovery specialist, look: headset_day, lines: ["Pull up a chair if you want to hear a flute solo.", "I like the job. I'd like it more if anyone rang me back.", "Marcus knows where the cases go missing. I only see the ones that made it here."] }
-  - { id: owen, name: Owen Tran, role: Recovery specialist, lines: ["Rear-enders are easy. It's the four-way stops that age you.", "If the new tool finds more cases, great. Who works them?"] }
-  - { id: bev, name: Bev Karlsson, role: Office coordinator, lines: ["I do the arbitration calendar now. It came with a plant.", "Joel checks it every Friday. We both sleep better."] }
-  - { id: luis, name: Luis Arce, role: Claims adjuster visiting from upstairs, lines: ["I've got ninety open claims. I read the police report if there's time.", "Was I supposed to send you that one? Nobody told me it counted."] }
+  - { id: staff1, name: Priyanka Doshi, role: Recovery specialist, look: headset_day, lines: ["Pull up a chair if you want to hear a flute solo.", "I like the job. I'd like it more if anyone rang me back.", "Marcus knows where the cases go missing. I only see the ones that made it here."] }
+  - { id: staff2, name: Owen Tran, role: Recovery specialist, lines: ["Rear-enders are easy. It's the four-way stops that age you.", "If the new tool finds more cases, great. Who works them?"] }
+  - { id: staff3, name: Cyril Nakagawa, role: Recovery specialist, lines: ["I got a cheque for $4.12 once. Eleven letters. I'd do it again.", "Shh. Someone's picked up. No. No, it's the flute again."] }
+  - { id: staff4, name: Bev Karlsson, role: Office coordinator, lines: ["I do the arbitration calendar now. It came with a plant.", "Joel checks it every Friday. We both sleep better."] }
+  - { id: staff5, name: Magda Torvald, role: Damage appraiser, lines: ["A bumper can't lie. It hasn't got the imagination.", "Mind the cones. They're there because of the last visitor.", "I say what hit it. Whose fault that makes it is somebody else's desk."] }
+  - { id: staff6, name: Luis Arce, role: "Claims adjuster, in to see a car", lines: ["I've got ninety open claims. I read the police report if there's time.", "Was I supposed to send you that one? Nobody told me it counted."] }
+  - { id: staff7, name: Philippa Stroud, role: Front desk, lines: ["Sit by the fire if you like. Linda runs five minutes late and walks fast.", "People come in to shout about a letter. By the fireplace they mostly just sit down."] }
 back:
   linda: Good timing, I've got four minutes. What did you find?
   marcus: Back again. The coffee isn't that good, so you must have a real question.
