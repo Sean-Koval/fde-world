@@ -24,7 +24,7 @@ const isWeak = (sc, t) => { const w = sc.steps && sc.steps.results && sc.steps.r
 // Version one on the player's set: [{ t, n, ok }]. The same set in the same round always comes back the same.
 export function results(sc, R, e) {
   const r = (sc.steps && sc.steps.results) || { overall: 0.92, weak: { rate: 0.6, re: '$^' } };
-  return { rows: e.slices.filter(s => String(s.t).trim() && +s.n > 0).map((s, k) => { const g = rng(hashStr(`${sc.id}:${R.started}:${k}:${s.t}:${s.n}`)), p = isWeak(sc, s.t) ? r.weak.rate : r.overall; let ok = 0; for (let i = 0; i < s.n; i++) if (g() < p) ok++; return { t: s.t, n: +s.n, ok }; }) };
+  return { rows: e.slices.filter(s => String(s.t).trim() && +s.n > 0).map((s, k) => { const g = rng(hashStr(`${sc.id}:${R.started}:${k}:${s.t}:${s.n}`)), p = isWeak(sc, s.t) ? r.weak.rate : r.overall; let ok = 0; for (let i = 0; i < s.n; i++) if (g() < p) ok++; const miss = isWeak(sc, s.t) && s.n - ok >= 3 && r.miss; return { t: s.t, n: +s.n, ok, ...(miss ? { miss } : {}) }; }) };
 }
 // What the results support, by the player's own bar: 'ship', 'more' (too few cases to tell) or 'hold'.
 export function supports(e, res) {
