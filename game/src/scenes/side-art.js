@@ -86,21 +86,36 @@ export const metaOf = (key) => META[key] || {};
 // Adds a texture at half scale with its bottom centre (or origin) at x, y.
 export function put(z, key, x, y, { depth = y, ox = 0.5, oy = 1, flip = false } = {}) { return z.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setFlipX(flip); }
 // A cast shadow on the ground: a soft-edged slab falling to the lower right of a w px wide base at (x, y), len px long.
-export function shadow(z, x, y, w, len, a = 0.24) { const g = z.add.graphics().setDepth(-5); g.fillStyle(0x10131f, a).fillPoints([{ x: x - w / 2 + 2, y: y - 3 }, { x: x + w / 2, y: y - len * 0.55 }, { x: x + w / 2 + len, y: y - len * 0.2 }, { x: x + w / 2 + len * 0.8, y: y + 4 }, { x: x - w / 2 + 8, y: y + 4 }], true); return g; }
+export function shadow(z, x, y, w, len, a = 0.24) {
+  const P = [[-w / 2 + 2, -3], [w / 2, -len * 0.55], [w / 2 + len, -len * 0.2], [w / 2 + len * 0.8, 4], [-w / 2 + 8, 5]], key = `hd_sh_${Math.round(w)}_${len}`, up = Math.ceil(len * 0.55) + 2;
+  if (!z.textures.exists(key)) { const [c, g] = makeCanvas(Math.ceil(w + len) * 2 + 4, (up + 7) * 2); g.fillStyle = '#10131f'; g.beginPath(); P.forEach(([px, py], i) => g[i ? 'lineTo' : 'moveTo']((px + w / 2) * 2, (py + up) * 2)); g.fill(); addArt(z.textures, key, c, 2); }
+  return z.add.image(x - w / 2, y - up, key).setOrigin(0, 0).setDepth(-5).setAlpha(a);
+}
+// The soft dark oval under a small thing (one picture for all of them), w x h px round (x, y).
+export function blob(z, x, y, w, h = 6, a = 0.2, depth = -5) {
+  if (!z.textures.exists('hd_shade')) { const [c, g] = makeCanvas(96, 24); g.fillStyle = '#0d1424'; g.beginPath(); g.ellipse(48, 12, 47, 11, 0, 0, Math.PI * 2); g.fill(); z.textures.addCanvas('hd_shade', c); }
+  return z.add.image(x, y, 'hd_shade').setDisplaySize(w, h).setDepth(depth).setAlpha(a);
+}
 
 // ------------------------------------------------------------------ night
 // Lit things: each has a full alpha that comes up with the dark. Windows are painted warm over the night shade; lamps
 // throw a pool on the ground. nightTick (from the layout's update) keeps them in step with world.darkness.
 export function nightLights(z) { return z.nightLights || (z.nightLights = []); }
-export function litWindows(z, key, left, top, rects, { col = 0xffd58a, depth = NIGHT_DEPTH + 1, a = 0.92, skip = 0 } = {}) {
-  const g = z.add.graphics().setDepth(depth);
-  rects.forEach(([x, y, w, h], i) => {
-    if (skip && H3(i * 7, rects.length) % skip === 0) return;            // someone's gone home
-    const X = left + x / 2, Y = top + y / 2, W = w / 2, H = h / 2;
-    g.fillStyle(col, 1).fillRect(X, Y, W, H); g.fillStyle(0xfff0c4, 1).fillRect(X, Y, W, H * 0.45); g.fillStyle(0xb9853e, 0.75).fillRect(X + W / 2 - 0.5, Y, 1, H).fillRect(X, Y + H / 2 - 0.5, W, 1);
-  });
-  const glow = z.add.graphics().setDepth(depth).setBlendMode('ADD'); glow.fillStyle(0xffb85c, 0.09);
-  rects.forEach(([x, y, w, h], i) => { if (skip && H3(i * 7, rects.length) % skip === 0) return; const small = Math.min(w, h) < 12; for (const r of small ? [1, 2, 3, 4.5] : [1.5, 3, 5, 7]) glow.fillRoundedRect(left + x / 2 - r, top + y / 2 - r, w / 2 + 2 * r, h / 2 + 2 * r, Math.min(r + 1, h / 4 + r, w / 4 + r)); });
+export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = NIGHT_DEPTH + 1, a = 0.92, skip = 0 } = {}) {
+  // drawn once onto two pictures (the panes, and the haze round them that is added on top): as live shapes they would be
+  // cut into triangles again every frame
+  const on = rects.filter((r, i) => !(skip && H3(i * 7, rects.length) % skip === 0)), M = 18;            // the others have gone home
+  const x0 = Math.min(...on.map(r => r[0])) - M, y0 = Math.min(...on.map(r => r[1])) - M, w = Math.max(...on.map(r => r[0] + r[2])) + M - x0, h = Math.max(...on.map(r => r[1] + r[3])) + M - y0;
+  const panes = `hd_lit_${name}`, haze = `hd_haze_${name}`, css = (c, al) => `rgba(${c >> 16},${(c >> 8) & 255},${c & 255},${al})`;
+  if (!z.textures.exists(panes)) {
+    const [c, g] = makeCanvas(w, h), [c2, g2] = makeCanvas(w, h);
+    for (const [rx, ry, rw, rh] of on) {
+      const x = rx - x0, y = ry - y0; g.fillStyle = css(col, 1); g.fillRect(x, y, rw, rh); g.fillStyle = css(0xfff0c4, 1); g.fillRect(x, y, rw, Math.round(rh * 0.45)); g.fillStyle = css(0xb9853e, 0.75); g.fillRect(x + (rw >> 1) - 1, y, 2, rh); g.fillRect(x, y + (rh >> 1) - 1, rw, 2);
+      const small = Math.min(rw, rh) < 12; g2.fillStyle = 'rgba(255,184,92,0.09)'; for (const r of small ? [2, 4, 6, 9] : [3, 6, 9, 13, 17]) { g2.beginPath(); g2.roundRect(x - r, y - r, rw + 2 * r, rh + 2 * r, Math.min(r + 2, rh / 2 + r, rw / 2 + r)); g2.fill(); }
+    }
+    addArt(z.textures, panes, c, 2); addArt(z.textures, haze, c2, 2);
+  }
+  const at = (key) => z.add.image(left + x0 / 2, top + y0 / 2, key).setOrigin(0, 0).setDepth(depth), g = at(panes), glow = at(haze).setBlendMode('ADD');
   nightLights(z).push({ o: g, a }, { o: glow, a: 1 }); return [g, glow];
 }
 export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }

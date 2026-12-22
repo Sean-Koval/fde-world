@@ -23,7 +23,7 @@ import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
 import { hdGround, steps, planks, S as HD, TP } from './side-ground.js';
-import { put, shadow, litWindows, pool, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
+import { put, shadow, blob, litWindows, pool, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
 import * as art from './art-docks.js';
 import { seaFx, person, stander, Rounds, Gulls } from './side-life.js';
 export { docksTile, docksProps };
@@ -129,7 +129,7 @@ function drawBeam(l) {
   const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.25) / 0.3)); l.beam.clear(); if (!k) return;
   for (const s of [0, Math.PI]) {                         // each beam fades along its length
     const a = l.a + s, c = Math.cos(a), sn = Math.sin(a), L = 250;
-    for (let i = 0; i < 12; i++) { const r0 = i / 12 * L, r1 = (i + 1) / 12 * L, f = (1 - i / 12) ** 1.6 * 0.2 * k; for (const q of [0.12, 0.06]) { const pt = (r, o) => ({ x: Math.cos(a + o) * r, y: Math.sin(a + o) * r * 0.5 }); l.beam.fillStyle(0xfff0b8, f * 0.6).fillPoints([pt(r0, -q), pt(r1, -q), pt(r1, q), pt(r0, q)], true); } }
+    for (let i = 0; i < 12; i++) { const r0 = i / 12 * L, r1 = (i + 1) / 12 * L, f = (1 - i / 12) ** 1.6 * 0.2 * k; for (const q of [0.12, 0.06]) { const pt = (r, o) => ({ x: Math.cos(a + o) * r, y: Math.sin(a + o) * r * 0.5 }); const A = pt(r0, -q), B = pt(r1, -q), C = pt(r1, q), D = pt(r0, q); l.beam.fillStyle(0xfff0b8, f * 0.6).fillTriangle(A.x, A.y, B.x, B.y, C.x, C.y).fillTriangle(A.x, A.y, C.x, C.y, D.x, D.y); } }
     if (sn * 0.5 > 0.12) l.beam.fillStyle(0xfff0b8, 0.05 * k).fillEllipse(c * L * 0.8, sn * L * 0.4, 60, 16);
   }
 }
@@ -211,11 +211,11 @@ function drawSmallProps(z) {
     if (!art.hasSmall(p.name)) continue;
     const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y, { depth: p.y }); const b = BODIES[p.name]; if (b) z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
     if (['cargo', 'cargo2', 'signalmast'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: [img] });
-    z.add.graphics().setDepth(-5).fillStyle(0x10131f, 0.2).fillEllipse(p.x + 4, p.y - 1, Math.max(12, img.displayWidth * 0.8), 6);
+    blob(z, p.x + 4, p.y - 1, Math.max(12, img.displayWidth * 0.8), 6, 0.2);
     if (p.name === 'parksign') { z.parkSign = { x: p.x, y: p.y, door: { x: p.x, y: p.y + 1 }, top: p.y - 29 }; pool(z, p.x, p.y - 20, 0.6, 0.4, { a: 0.35 }); }
     if (p.name === 'signalmast') z.mast = { x: p.x, y: p.y, top: p.y - 86, door: { x: p.x + 2, y: p.y + 1 } };
   }
-  for (const b of BEACH) { const key = b.name.startsWith('boat') ? art.beachBoatTex(z, b.name === 'boat_blue' ? 0 : 1) : art.smallTex(z, b.name); put(z, key, b.x, b.y, { depth: b.y }); const r = docksSolids()[b.name]; z.addStatic(r.x, r.y, r.w, r.h); z.add.graphics().setDepth(-5).fillStyle(0x10131f, 0.18).fillEllipse(b.x + 4, b.y - 1, b.w * 1.2, 7); }
+  for (const b of BEACH) { const key = b.name.startsWith('boat') ? art.beachBoatTex(z, b.name === 'boat_blue' ? 0 : 1) : art.smallTex(z, b.name); put(z, key, b.x, b.y, { depth: b.y }); const r = docksSolids()[b.name]; z.addStatic(r.x, r.y, r.w, r.h); blob(z, b.x + 4, b.y - 1, b.w * 1.2, 7, 0.18); }
   // the iron rail along the edge of the promenade and the lookout
   const t = DOCKS_TERRAIN; for (let x = 2; x < 38; x++) for (let y = 5; y < 11; y++) {
     if (t.kind[y][x] !== 'face' || t.style[y][x] !== 'seawall') continue; const edge = (xx) => { for (let k = -2; k <= 2; k++) if (t.kind[y + k]?.[xx] === 'face' && t.style[y + k][xx] === 'seawall') return y + k; return y; };
@@ -231,7 +231,7 @@ function drawBoards(z) {
   const k2 = art.berthSignTex(z, next.id, cut(next.company.split(' ')[0].toUpperCase(), 11), ['#d9a03a', '#4f9a62', '#4a78b8', '#c94f45'][(next.level - 1) % 4]);
   if (!z.board) {
     z.board = { img: put(z, k1, p.x, p.y), door: { x: p.x, y: p.y + 1 }, top: p.y - 43 }; z.berth = { img: put(z, k2, b.x, b.y) };
-    for (const [q, n] of [[p, 'jobboard'], [b, 'berthsign']]) { const [w, h] = BODIES[n]; z.addStatic(q.x - w / 2, q.y - h, w, h); z.add.graphics().setDepth(-5).fillStyle(0x10131f, 0.2).fillEllipse(q.x + 4, q.y - 1, w * 1.1, 6); }
+    for (const [q, n] of [[p, 'jobboard'], [b, 'berthsign']]) { const [w, h] = BODIES[n]; z.addStatic(q.x - w / 2, q.y - h, w, h); blob(z, q.x + 4, q.y - 1, w * 1.1, 6, 0.2); }
     pool(z, p.x, p.y - 22, 1.1, 0.8, { a: 0.6 });
   } else { z.board.img.setTexture(k1); z.berth.img.setTexture(k2); }
   z.board.next = next;
@@ -268,7 +268,7 @@ function drawWater(z) {
   const near = docksProps(), lamps = near.filter(p => p.name === 'lamp' && p.ty >= 13).map(p => { let y = p.ty; while (y < ZH - 1 && !['water', 'bridge'].includes(DOCKS_TERRAIN.kind[y][p.tx])) y++; return [p.x, y * T + 6, 0xffc87a, y - p.ty]; }).filter(l => l[3] < 5).map(l => [l[0], l[1], l[2], l[0] > SHIP.left ? 5 : 12]);          // short beside the ship: no light on its side
   z.sea = seaFx(z, { reflect: [...lamps, [33.2 * T, 18.6 * T, 0xffe2a8, 4], [18.4 * T, 27.2 * T, 0xff7a5c]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
   const bob = (o, d, dur, ang = 0) => { if (!world.reducedMotion) z.tweens.add({ targets: o, y: `+=${d}`, ...(ang ? { angle: { from: -ang, to: ang } } : {}), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; };
-  const float = (key, x, y, opt = {}) => { z.add.graphics().setDepth(-6).fillStyle(0x0a1c38, 0.28).fillEllipse(x + 1, y - 1, (opt.w || 30) * 1.02, 6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
+  const float = (key, x, y, opt = {}) => { blob(z, x + 1, y - 1, (opt.w || 30) * 1.02, 6, 0.28, -6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
   const boat = float(art.rowboatTex(z, 0), 11.6 * T, 21.3 * T, { w: 34, ang: 1.5 }); float(art.rowboatTex(z, 1), 18.9 * T, 23.6 * T, { w: 30, dur: 1900, ang: 1.5, flip: true }); float(art.rowboatTex(z, 2), 12 * T - 4, 17.5 * T, { w: 30, dur: 2100, ang: 1.2 });
   float(art.sailboatTex(z), 16.4 * T, 22.4 * T, { w: 44, dur: 2300, ang: 1 }); const taxi = float(art.taxiTex(z), 34.1 * T, 20.2 * T, { w: 54, dur: 1900 }); litWindows(z, 'taxi', taxi.x - taxi.displayWidth / 2, taxi.y - taxi.displayHeight, metaOf(art.taxiTex(z)).glass);
   float(art.buoyTex(z), 18.4 * T, 27 * T, { w: 10, ang: 5, dur: 1300 }); pool(z, 18.4 * T, 27 * T - 19, 0.35, 0.35, { col: 0xff7a5c, a: 1 });
