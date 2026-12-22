@@ -100,7 +100,7 @@ export const PIERS = [{ id: 'long', x0: 20, x1: 21, y0: 16, y1: 25 }, { id: 'ben
 export const STAIRS = [{ x0: 18, x1: 21, y0: 8, y1: 9 }, { x0: 3, x1: 4, y0: 8, y1: 8 }];
 export const SLIP = { x0: 5, x1: 8, y0: 17, y1: 18 };
 // buildings and landmarks: cx and bottom in px, w and h the picture's size in world px
-export const OFFICE = { cx: 8 * T + 8, bottom: 14 * T, w: 112, h: 108 };
+export const OFFICE = { left: 7 * T + 8 - 35, cx: 7 * T + 8, bottom: 14 * T, w: 107, h: 109 }; // one of the 3D buildings (world/bld3d.js); cx is its door
 export const MARKET = { cx: 27 * T, bottom: 11 * T + 6, w: 116, h: 78 };
 export const WAREHOUSE = { cx: 34 * T, bottom: 11 * T + 6, w: 100, h: 92 };
 export const LIGHTHOUSE = { cx: 14 * T + 8, bottom: 25 * T - 2, w: 44, h: 104 };
@@ -152,7 +152,7 @@ export const BODIES = { bollard: [8, 5], cargo: [28, 10], cargo2: [30, 9], jobbo
 export function docksSolids() {
   const base = (b, inset, depth) => ({ x: Math.round(b.cx - b.w / 2 + inset), y: b.bottom - depth, w: b.w - 2 * inset, h: depth });
   return {
-    office: base(OFFICE, 6, 28), market: base(MARKET, 4, 24), warehouse: base(WAREHOUSE, 4, 26), lighthouse: base(LIGHTHOUSE, 8, 18),
+    market: base(MARKET, 4, 24), warehouse: base(WAREHOUSE, 4, 26), lighthouse: base(LIGHTHOUSE, 8, 18),
     craneL: { x: CRANE.x - 30, y: CRANE.bottom - 7, w: 14, h: 7 }, craneR: { x: CRANE.x + 16, y: CRANE.bottom - 7, w: 14, h: 7 },
     hand: { x: HAND.x - 5, y: HAND.y - 5, w: 10, h: 5 },
     ...Object.fromEntries(BEACH.map(b => [b.name, { x: b.x - b.w / 2, y: b.y - 8, w: b.w, h: 8 }])),

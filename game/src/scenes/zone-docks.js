@@ -21,6 +21,7 @@ import { Grid } from '../world/pathfind.js';
 import { terrainWalk } from '../world/terrain-draw.js';
 import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
+import { standInZone } from '../world/bld3d.js';
 import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
 import { hdGround, steps, planks, S as HD, TP } from './side-ground.js';
 import { put, shadow, blob, litWindows, pool, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
@@ -115,9 +116,7 @@ function building(z, id, b, key, { windows, skip = 0, len = 16 } = {}) {
   return { left, top, w: b.w, h: b.h, img, base: r, door: { x: b.cx, y: b.bottom - 1 } };
 }
 function drawBuildings(z) {
-  const ok = art.officeTex(z), om = metaOf(ok); z.office = building(z, 'office', OFFICE, ok, { windows: om.glass, skip: 7 });
-  litWindows(z, 'lookout', z.office.left, z.office.top, om.lookout, { col: 0xffe9a6 }); pool(z, OFFICE.cx + 13, z.office.top + 12, 1.1, 0.8, { col: 0xffdf9a, a: 0.7 });
-  for (const [x, y] of om.lamps) { pool(z, z.office.left + x / 2, z.office.top + y / 2, 0.4, 0.4, { a: 0.9 }); } pool(z, OFFICE.cx, OFFICE.bottom + 8, 2.3, 0.95, { a: 0.55 });
+  z.office = standInZone(z, 'harbour', { left: OFFICE.left, bottom: OFFICE.bottom, id: 'docks-office' });
   const mk = art.marketTex(z), mm = metaOf(mk), m = building(z, 'market', MARKET, mk, { windows: mm.glass, len: 12 }); for (const [x, y] of mm.lamps) { pool(z, m.left + x / 2, m.top + y / 2, 0.75, 0.6, { a: 0.95 }); pool(z, m.left + x / 2, MARKET.bottom + 7, 0.95, 0.6, { a: 0.5 }); }
   const wk = art.warehouseTex(z), wm = metaOf(wk), w = building(z, 'warehouse', WAREHOUSE, wk, { windows: wm.glass, skip: 3 }); for (const [x, y] of wm.lamps) { pool(z, w.left + x / 2, w.top + y / 2, 0.4, 0.4, { a: 0.9 }); pool(z, w.left + x / 2, WAREHOUSE.bottom + 5, 1.2, 0.6, { a: 0.5 }); }
   // the lighthouse: its lamp turns, and at night two beams sweep the water

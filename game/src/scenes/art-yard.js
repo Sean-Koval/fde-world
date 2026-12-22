@@ -4,52 +4,12 @@
 import { hash2, shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
 import { tex, win, vboards, bricks, tiles, stone, SNOWC } from './side-art.js';
-import { HOUSE, TOWER, MAST } from '../world/yardmap.js';
+import { TOWER, MAST } from '../world/yardmap.js';
 
 // a colour under years of dust
 const dull = (c) => { const n = parseInt(c.slice(1), 16), v = [n >> 16, (n >> 8) & 255, n & 255], g = 0.4 * v[0] + 0.45 * v[1] + 0.15 * v[2]; return '#' + v.map(q => Math.round((g + (q - g) * 0.42) * 0.72 + 38).toString(16).padStart(2, '0')).join(''); };
 const HM = (x, y) => hash2(x + 9, y + 43);
 const plate = (a, label, cx, y, { bg = '#23314a', fg = '#f6f1e2', trim = '#e9e0c8', s = 2, pad = 8 } = {}) => { const w = textWidth(label, s) + pad * 2, h = 5 * s + 8, x = Math.round(cx - w / 2); a.px(shade(bg, -0.55), x - 2, y - 2, w + 4, h + 4).px(trim, x - 1, y - 1, w + 2, h + 2).px(bg, x + 1, y + 1, w - 2, h - 2).px(shade(bg, 0.18), x + 1, y + 1, w - 2, 1); a.text(label, x + pad, y + 4, fg, s); };
-
-// ------------------------------------------------------------------ the Switch House: a signal box
-// A brick base with the double doors, a glazed operating floor over it (you can see the lever frame inside), a slate
-// roof, an outside stair, and a signal on the roof.
-export const houseTex = (z) => tex(z, 'yard_house', HOUSE.w * 2, HOUSE.h * 2, (a) => {
-  a.meta = { glass: [], cabin: [], lamps: [] };
-  const x0 = 26, x1 = 212, xs = 232, L = 14, yB = 232, yF = 142, yE = 70, br = bricks(['#a15b47', '#955240', '#ad6751', '#9a5744'], '#6d4236', 10, 5);
-  a.poly([[x1, yF], [xs, yF - L], [xs, yB - L], [x1, yB]], (x, y) => shade(br(x, y + Math.round((x - x1) * 0.7)), -0.3)); a.rect(x0, yF, x1 - x0, yB - yF, br);
-  a.rect(x0, yB - 12, x1 - x0, 12, stone(['#8f929d', '#878a95', '#989ba6'], 16, 6)); a.poly([[x1, yB - 12], [xs, yB - 12 - L], [xs, yB - L], [x1, yB]], '#5c5f6b');
-  for (let y = yF + 4; y < yB - 14; y += 10) { a.px('#c9b79c', x0, y, 8, 5).px('#c9b79c', x1 - 8, y, 8, 5).px('#a8967c', x0, y + 4, 8, 1).px('#a8967c', x1 - 8, y + 4, 8, 1); }   // quoins
-  // roof first, so the glazed floor's eaves sit over it
-  const slate = ['#565a70', '#4e5267', '#5f647b', '#4a4e62'];
-  a.poly([[52, 30], [186, 30], [x1 + 14, yE], [x0 - 14, yE]], tiles(slate, 10, 6, a.winter ? 0.72 : 0)); a.poly([[186, 30], [198, 37], [xs + 12, yE - L], [x1 + 14, yE]], tiles(slate.map(c => shade(c, -0.26)), 10, 6, a.winter ? 0.5 : 0));
-  a.px('#8d93ad', 52, 28, 134, 3).px('#b9bed2', 52, 28, 134, 1); a.line('#30333f', 186, 30, x1 + 13, yE, 2); a.line('#8d93ad', 52, 30, x0 - 13, yE, 2);
-  for (let i = 0; i < 9; i++) a.poly([[58 + i * 15, 28], [62 + i * 15, 22], [66 + i * 15, 28]], '#7d8298');                                        // ridge crest
-  a.px('#f0ead9', x0 - 13, yE, x1 - x0 + 26, 5).px('#b9b098', x0 - 13, yE + 5, x1 - x0 + 26, 2).px('#30333f', x0 - 14, yE - 1, x1 - x0 + 28, 1); a.line('#cfc7b0', x1 + 13, yE + 2, xs + 11, yE - L + 2, 4); if (a.winter) for (let x = x0 - 10; x < x1 + 10; x += 5) a.px('#dbe9f7', x, yE + 7, 2, 3 + HM(x, 1) % 7);
-  a.rect(70, 12, 16, 26, bricks(['#a15b47', '#955240'], '#6d4236', 8, 4)); a.px('#6d4236', 82, 12, 4, 26).px('#cbbfa8', 67, 8, 22, 5).px('#5a3a30', 73, 3, 4, 6).px('#5a3a30', 80, 3, 4, 6);
-  // the operating floor: windows all the way round, the lever frame and the block shelf inside
-  a.poly([[x1 + 2, yE + 7], [xs + 2, yE - L + 7], [xs + 2, yF - L], [x1 + 2, yF]], '#a39a82'); a.rect(x0 - 4, yE + 7, x1 - x0 + 8, yF - yE - 7, '#efe8d5');
-  a.px('#d9d0ba', x0 - 4, yF - 22, x1 - x0 + 8, 1); for (let x = x0; x < x1; x += 9) a.px('#d3cab3', x, yF - 20, 1, 18);
-  for (let i = 0; i < 7; i++) {
-    const wx = x0 + 3 + i * 26.4 | 0, wy = yE + 13, w = 22, h = 34; a.px('#8b8370', wx - 1, wy - 1, w + 2, h + 2); a.rect(wx, wy, w, h, (x, y) => { const d = (x - wx) + (y - wy); return d > 9 && d < 14 ? '#8fb3cb' : d > 17 && d < 20 ? '#7198b3' : y - wy < 4 ? '#22304a' : '#3e5a78'; });
-    if (i !== 3) for (let k = 0; k < 3; k++) { a.px(['#e2614f', '#f2c14e', '#6fa7d8'][(i + k) % 3], wx + 4 + k * 6, wy + 16 + HM(i, k) % 4, 2, 12).px('#dfe3ea', wx + 4 + k * 6, wy + 13 + HM(i, k) % 4, 2, 4); }      // levers
-    a.px('#efe8d5', wx + 10, wy, 2, h).px('#efe8d5', wx, wy + 16, w, 2); a.meta.cabin.push([wx, wy, w, h]);
-  }
-  for (const y of [yE + 4]) for (const [dx, w] of [[5, 6], [13, 4]]) a.poly([[x1 + dx, y + 10 - dx * 0.7], [x1 + dx + w, y + 10 - (dx + w) * 0.7], [x1 + dx + w, y + 42 - (dx + w) * 0.7], [x1 + dx, y + 42 - dx * 0.7]], '#30465f');
-  a.px('#5d4a38', x0 - 8, yF - 3, x1 - x0 + 16, 7).px('#8a6e52', x0 - 8, yF - 3, x1 - x0 + 16, 2).px('rgba(24,18,24,0.35)', x0, yF + 4, x1 - x0, 6); for (let x = x0; x < x1; x += 22) a.poly([[x, yF + 4], [x + 6, yF + 4], [x, yF + 12]], '#5d4a38');   // brackets
-  plate(a, 'SWITCH HOUSE', 119, 154, { bg: '#7a2f27', trim: '#f2d28a' });
-  // doors, arched windows either side, the clock
-  a.px('rgba(24,18,24,0.3)', 98, 176, 52, 40); a.px('#3a2622', 100, 180, 48, 52); a.oval(124, 183, 24, 9, '#3a2622'); a.rect(103, 184, 42, 48, vboards(['#3d6fae', '#3866a2', '#4478b8'], 7)); a.px('#22304a', 123, 184, 2, 48).px('#5f8fce', 103, 184, 42, 2); for (const x of [107, 129]) { a.px('#22304a', x, 190, 12, 13); a.px('#e9f0f6', x + 1, 191, 10, 11).rect(x + 1, 191, 10, 11, '#4b6b88'); a.px('#22304a', x + 5, 191, 2, 11); a.meta.glass.push([x + 1, 191, 10, 11]); } a.px('#f2c14e', 118, 210, 3, 6).px('#f2c14e', 127, 210, 3, 6);
-  a.px('#cdbf9f', 96, 176, 56, 4).px('#a49676', 96, 180, 56, 1); a.px('#8f929d', 94, 228, 60, 5).px('#c4c7d0', 94, 228, 60, 2);
-  for (const x of [46, 166]) { a.oval(x + 13, 186, 16, 9, '#c9b79c'); win(a, x, 184, 26, 26, { glass: a.meta.glass, bars: [2, 1], frame: '#efe8d5' }); }
-  a.oval(200, 168, 0, 0, '#000'); a.oval(41, 168, 0, 0, '#000');
-  for (const x of [90, 154]) { a.px('#23252f', x - 1, 188, 3, 8).px('#23252f', x - 5, 194, 10, 2).px('#f2d28a', x - 3, 196, 6, 6).px('#fff3cf', x - 3, 196, 2, 4).px('#23252f', x - 4, 202, 8, 2); a.meta.lamps.push([x, 199]); }
-  // the outside stair up the left end
-  for (let i = 0; i < 12; i++) { const x = 24 - i * 1.9, y = 146 + i * 7; a.px('#4a3a2c', x - 4, y, 16, 4).px('#9a7650', x - 4, y, 16, 2); } a.line('#4a3a2c', 14, 146, -4, 232, 3); a.line('#e9e0c8', 10, 120, -6, 204); for (let i = 0; i < 5; i++) a.px('#e9e0c8', 9 - i * 3.6, 126 + i * 19, 1, 24);
-  // the signal on the roof
-  a.px('#23252f', 168, 2, 4, 36).px('#6d7184', 168, 2, 1, 36).px('#23252f', 160, 0, 20, 14).px('#3b3d4c', 161, 1, 18, 12); a.oval(166, 7, 3, 3, '#e2614f'); a.oval(174, 7, 3, 3, '#6cc48a'); a.meta.sig = [[166, 7], [174, 7]];
-  a.outline();
-});
 
 // ------------------------------------------------------------------ the roundhouse: five bays on a curve facing the turntable
 export const RH = { w: 352, h: 176 };
@@ -163,4 +123,4 @@ export const semaphoreTex = (z, clear) => tex(z, `yard_semaphore${clear ? 1 : 0}
   a.px('#5d6272', 33, 108, 14, 8).px('#e9e6dc', 38, 8, 5, 102).px('#b3b0a6', 41, 8, 2, 102).px('#23252f', 38, 90, 5, 20).px('#23252f', 36, 4, 9, 5); for (let y = 44; y < 106; y += 7) a.px('#8c8f9b', 43, y, 6, 1); a.px('#8c8f9b', 48, 42, 1, 66);
   const s = clear ? 0.72 : 0; for (let k = 0; k < 34; k++) { const x = 36 - k, y = 14 + k * s; a.px(k > 23 && k < 28 ? '#f6f1e2' : '#d8493d', x, y, 1, 10).px('#f08a7c', x, y, 1, 1); } a.oval(44, 19, 6, 6, '#23252f'); a.oval(44, 19, 4, 4, clear ? '#6cc48a' : '#e2614f'); a.meta = { lamp: [44, 19] }; a.outline();
 });
-export { HOUSE, TOWER, MAST };
+export { TOWER, MAST };

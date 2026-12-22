@@ -4,7 +4,7 @@
 import { hash2, shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
 import { tex, win, boards, vboards, bricks, tiles, stone, dark, SNOWC } from './side-art.js';
-import { OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP } from '../world/docksmap.js';
+import { MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP } from '../world/docksmap.js';
 
 const HM = (x, y) => hash2(x + 5, y + 71);
 const plate = (a, label, cx, y, { bg = '#23314a', fg = '#f6f1e2', trim = '#d9b25a', s = 2, pad = 8 } = {}) => {
@@ -14,51 +14,6 @@ const plate = (a, label, cx, y, { bg = '#23314a', fg = '#f6f1e2', trim = '#d9b25
 };
 // a wall lamp's bracket; its light is added by the scene at meta.lamps
 const bracket = (a, x, y) => { a.px('#23252f', x - 1, y, 3, 8); a.px('#23252f', x - 5, y + 6, 10, 2); a.px('#f2d28a', x - 3, y + 8, 6, 6); a.px('#fff3cf', x - 3, y + 8, 2, 4); a.px('#23252f', x - 4, y + 14, 8, 2); (a.meta.lamps = a.meta.lamps || []).push([x, y + 11]); };
-
-// ------------------------------------------------------------------ the Harbour Master's office
-// Two storeys of cream weatherboard on a stone footing, a hipped teal roof, and a glazed lookout with the harbour lamp.
-export const officeTex = (z) => tex(z, 'docks_office', OFFICE.w * 2, OFFICE.h * 2, (a) => {
-  a.meta = { glass: [], lamps: [], lookout: [] }; const G = a.meta.glass;
-  const x0 = 20, x1 = 194, xs = 214, yE = 104, yB = 212, L = 14;          // front from x0 to x1, side to xs, lifted L
-  const wall = ['#ece3cb', '#e7ddc3', '#f0e8d3', '#e4d9be'], bd = boards(wall, 7), sd = boards(wall.map(c => shade(c, -0.24)), 7);
-  const teal = ['#2f6a70', '#2b6268', '#357479', '#2a5c63'], rf = tiles(teal, 10, 7, a.winter ? 0.72 : 0), rs = tiles(teal.map(c => shade(c, -0.24)), 10, 7, a.winter ? 0.55 : 0);
-  a.poly([[x1, yE - 4], [xs, yE - L - 4], [xs, yB - L], [x1, yB]], (x, y) => sd(x, y + Math.round((x - x1) * 0.7)));
-  a.rect(x0, yE, x1 - x0, yB - yE, bd);
-  a.rect(x0, yB - 12, x1 - x0, 12, stone(['#a49a8a', '#9a907f', '#b0a696'], 16, 6)); a.poly([[x1, yB - 12], [xs, yB - 12 - L], [xs, yB - L], [x1, yB]], '#6f675b');
-  a.px('#fbf6e8', x0, yE, 5, yB - yE - 12).px('#fbf6e8', x1 - 5, yE, 5, yB - yE - 12).px('#c9bd9f', x1 - 2, yE, 2, yB - yE - 12).px('#b7ab8d', xs - 3, yE - L + 2, 3, yB - yE - 14);
-  // roof: the front slope, the right-hand hip, the ridge
-  a.poly([[54, 52], [170, 52], [x1 + 8, yE], [x0 - 10, yE]], rf); a.poly([[170, 52], [184, 60], [xs + 8, yE - L], [x1 + 8, yE]], rs);
-  a.line('#1c4247', x1 + 7, yE, 170, 52, 2); a.line('#4d9096', 54, 52, x0 - 9, yE, 2); a.px('#4d9096', 54, 50, 116, 3); a.px('#8fc0c2', 54, 50, 116, 1);
-  a.px('#173a3f', x0 - 10, yE, x1 - x0 + 18, 2).px('#f6f0df', x0 - 8, yE + 2, x1 - x0 + 14, 3).px('#b9ae92', x0 - 8, yE + 5, x1 - x0 + 14, 1).px('rgba(30,24,30,0.3)', x0, yE + 6, x1 - x0, 5);
-  a.line('#173a3f', x1 + 8, yE, xs + 8, yE - L, 2); if (a.winter) for (let x = x0 - 6; x < x1 + 6; x += 5) a.px('#dbe9f7', x, yE + 5, 2, 3 + HM(x, 1) % 6);
-  // chimney
-  a.rect(66, 34, 16, 26, bricks(['#9a5b49', '#8c5040', '#a86a56'], '#6b3f34', 8, 4)); a.px('#6b3f34', 78, 34, 4, 26).px('#cbbfa8', 63, 30, 22, 5).px('#8f8471', 63, 34, 22, 1).px('#5a3a30', 68, 26, 5, 5).px('#5a3a30', 76, 26, 5, 5); if (a.winter) a.px(SNOWC, 63, 28, 22, 3);
-  // the lookout: a glazed box with a gallery, a hipped cap and the harbour lamp
-  a.rect(116, 38, 46, 22, boards(wall, 6)); a.poly([[162, 38], [172, 31], [172, 58], [162, 60]], '#b4a98c');
-  a.px('#2b3040', 110, 36, 60, 3).px('#e7dfcb', 110, 33, 60, 3); for (let x = 110; x < 170; x += 8) a.px('#e7dfcb', x, 27, 2, 8); a.px('#e7dfcb', 110, 26, 60, 2);
-  a.px('#23303f', 118, 14, 42, 20); for (let i = 0; i < 4; i++) { const gx = 120 + i * 10; a.rect(gx, 16, 8, 16, (x, y) => (x - gx + y - 16) > 6 && (x - gx + y - 16) < 10 ? '#8fb7cf' : '#4b6b88'); a.meta.lookout.push([gx, 16, 8, 16]); } a.poly([[160, 14], [168, 9], [168, 30], [160, 34]], '#1b2632');
-  a.poly([[126, 2], [154, 2], [166, 14], [112, 14]], tiles(teal, 8, 5, a.winter ? 0.8 : 0)); a.poly([[154, 2], [162, 0], [174, 9], [166, 14]], '#1e484d'); a.px('#173a3f', 112, 13, 55, 2); a.px('#23252f', 139, -4, 3, 7);
-  // upper windows with flower boxes, the name board, lower bay window, porch and door
-  for (const [i, x] of [[0, 34], [1, 66], [2, 128], [3, 160]]) win(a, x, 116, 20, 24, { glass: G, bars: [1, 1], box: i === 1 || i === 2 ? '#d8574f' : null });
-  win(a, 98, 114, 18, 18, { glass: G, bars: [1, 1] });
-  plate(a, 'HARBOUR MASTER', 107, 145);
-  // bay window
-  a.px('#8c8069', 28, 168, 58, 38); a.rect(30, 170, 54, 34, boards(wall, 6)); a.poly([[26, 164], [88, 164], [84, 170], [30, 170]], '#2b6268'); a.px('#4d9096', 26, 163, 62, 2); if (a.winter) a.px(SNOWC, 26, 161, 62, 3);
-  for (let i = 0; i < 3; i++) win(a, 33 + i * 17, 174, 13, 20, { glass: G, bars: [0, 1], sill: false }); a.px('#cfc4a8', 30, 198, 54, 3);
-  win(a, 146, 168, 32, 24, { glass: G, bars: [3, 1], box: '#e8b23c' });
-  // porch: a small gable on two posts over the door
-  a.px('rgba(30,24,30,0.28)', 92, 170, 42, 36); a.px('#3a2c22', 98, 170, 28, 42); a.rect(100, 172, 24, 40, vboards(['#2e6b73', '#2a636b', '#33757d'], 6)); a.px('#e8dcc0', 104, 176, 16, 12); a.rect(105, 177, 14, 10, '#4b6b88'); a.px('#e8dcc0', 111, 177, 2, 10); G.push([105, 177, 14, 10]); a.px('#e8c25a', 119, 194, 3, 4).px('#c9a04a', 104, 206, 16, 3);
-  a.poly([[90, 168], [112, 154], [134, 168]], '#f3ebd6'); a.poly([[86, 168], [112, 150], [138, 168], [134, 171], [112, 156], [90, 171]], a.winter ? SNOWC : '#2f6a70'); a.px('#d9b25a', 108, 160, 8, 6).px('#8a6a2a', 111, 161, 2, 4);
-  for (const x of [91, 129]) { a.px('#fbf6e8', x, 170, 4, 42).px('#b9ae92', x + 3, 170, 1, 42); } a.px('#b0a696', 88, 208, 48, 5).px('#d6ccba', 88, 208, 48, 2);
-  // life ring, barometer, tide board, a lantern each side of the door
-  a.oval(140, 178, 0, 0, '#000'); a.oval(141, 184, 0, 0, '#000');
-  a.oval(185, 182, 7, 7, '#e2614f'); a.oval(185, 182, 3, 3, '#cfc4a8'); a.px('#f7f2e4', 183, 175, 4, 4).px('#f7f2e4', 183, 185, 4, 4).px('#f7f2e4', 178, 180, 4, 4).px('#f7f2e4', 188, 180, 4, 4);
-  bracket(a, 86, 176); bracket(a, 139, 176);
-  // side windows
-  for (const y of [118, 170]) { a.poly([[199, y - 2], [210, y - 10], [210, y + 14], [199, y + 22]], '#cfc6ae'); a.poly([[201, y], [208, y - 5], [208, y + 13], [201, y + 18]], '#26304a'); }
-  if (!a.winter) for (let i = 0; i < 70; i++) { const y = 211 - (HM(i, 2) % 46) * (1 - (i % 10) / 14), x = x0 + HM(i, 5) % 12; a.px(['#4f8546', '#3c6a3a', '#6aa356'][i % 3], x, y, 3, 3); }   // a climber on the corner
-  a.outline();
-});
 
 // ------------------------------------------------------------------ the fish market: an open hall of four bays under a clay roof
 export const marketTex = (z) => tex(z, 'docks_market', MARKET.w * 2, MARKET.h * 2, (a) => {

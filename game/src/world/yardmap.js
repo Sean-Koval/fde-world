@@ -121,7 +121,7 @@ export const YARD_TERRAIN = buildTerrain(YARD_GRID);
 
 export const PATH = { x1: 12, y0: 13, y1: 15 };         // the path in from the west edge (rows 13-15)
 export const TRACKS = [6, 21];                           // the rows the two roads leave the map on
-export const HOUSE = { cx: 25 * T, bottom: 17 * T, w: 124, h: 118 };
+export const HOUSE = { left: 24 * T + 8 - 51, cx: 24 * T + 8, bottom: 17 * T, w: 127, h: 110 }; // one of the 3D buildings (world/bld3d.js); cx is its door
 export const DEX = { x: 18 * T + 8, y: 17 * T + 6 };
 // Wagons in SYSTEMS order: five on the top road, four on the bottom one. The middle of each wagon, in tiles.
 export const WAGON_X = [[17, 21, 25, 29, 33], [17.2, 24.2, 28.2, 32.4]];

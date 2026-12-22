@@ -130,8 +130,7 @@ function walls(name, at) {
 // ---- the Integration Yard
 {
   const t = Y.YARD_TERRAIN, props = Y.yardProps(), HOUSE = Y.HOUSE;
-  const left = HOUSE.cx - HOUSE.w / 2, top = HOUSE.bottom - HOUSE.h;
-  const solids = [base({ x: left + 6, y: top + 30, w: HOUSE.w - 12, h: HOUSE.h - 30 }), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
+  const solids = [...walls('switchhouse', HOUSE), { x: Y.DEX.x - 5, y: Y.DEX.y - 5, w: 10, h: 5 }];
   const must = { 'the Switch House door': [HOUSE.cx / T | 0, (HOUSE.bottom + 11) / T | 0], 'Dex': [Y.DEX.x / T | 0, (Y.DEX.y + 12) / T | 0] };
   Y.WAGON_X.forEach((row, r) => row.forEach((c, i) => {
     const w = Y.wagonAt(r, c), [bw, bh] = Y.WAGON_BODY;
@@ -188,7 +187,7 @@ function walls(name, at) {
 
 // ---- Decomposition Docks
 {
-  const t = D.DOCKS_TERRAIN, props = D.docksProps(), solids = Object.values(D.docksSolids()), at = n => props.find(p => p.name === n);
+  const t = D.DOCKS_TERRAIN, props = D.docksProps(), solids = [...walls('harbour', D.OFFICE), ...Object.values(D.docksSolids())], at = n => props.find(p => p.name === n);
   const must = { 'the Harbour Master\'s door': [D.OFFICE.cx / T | 0, (D.OFFICE.bottom + 11) / T | 0], 'Marlo': [D.HAND.x / T | 0, (D.HAND.y + 12) / T | 0],
     'the ship\'s gangway': [21, 21], 'the job board': [at('jobboard').tx, at('jobboard').ty + 1], 'the berth sign': [at('berthsign').tx, at('berthsign').ty + 1],
     'the fish market': [D.MARKET.cx / T | 0, 12], 'the warehouse': [D.WAREHOUSE.cx / T | 0, 12], 'the lookout': [D.LOOKOUT.x + 1, D.LOOKOUT.y],

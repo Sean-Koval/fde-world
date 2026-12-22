@@ -8,7 +8,7 @@ import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { hash2 } from '../world/util.js';
-import { groundBase } from '../world/occlude.js';
+import { standInZone } from '../world/bld3d.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
 import { YARD_TERRAIN, ROADS, roadY, wagonAt, WAGON_BODY, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TABLE, TOWER, SLEEPERS, BRIDGE, YARD_BODIES, yardTile, yardProps } from '../world/yardmap.js';
 import { terrainWalk } from '../world/terrain-draw.js';
@@ -95,20 +95,7 @@ function dressGround(g) {
 }
 
 /* ---------- buildings ---------- */
-function drawHouse(z) {
-  const { w, h, cx, bottom } = HOUSE, key = art.houseTex(z), left = Math.round(cx - w / 2), top = bottom - h, m = metaOf(key);
-  z.house = { left, top, w, h, door: { x: cx, y: bottom - 1 } };
-  shadow(z, cx, bottom, w - 22, 20);
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(bottom);
-  // only the ground base blocks; you can walk round the back of the Switch House
-  z.house.base = groundBase({ x: left + 6, y: top + 30, w: w - 12, h: h - 30 });
-  z.addStatic(z.house.base.x, z.house.base.y, z.house.base.w, z.house.base.h);
-  z.occ?.add({ id: 'switch-house', rect: { x: left, y: top, w, h }, front: bottom, parts: [img] });
-  // at night the operating floor is one long lantern: its light falls on the apron and the platform
-  litWindows(z, 'house', left, top, m.glass, {}); const g = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode('ADD'); for (const [x, y, ww, hh] of m.cabin) { g.fillStyle(0xffc46a, 0.62).fillRect(left + x / 2, top + y / 2, ww / 2, hh / 2); g.fillStyle(0xffe9b0, 0.3).fillRect(left + x / 2, top + y / 2, ww / 2, 5); } nightLights(z).push({ o: g, a: 1 });
-  pool(z, cx, top + 50, 3.4, 1.0, { a: 0.55 }); pool(z, cx, bottom + 12, 3.6, 1.3, { a: 0.6 }); for (const [x, y] of m.lamps) pool(z, left + x / 2, top + y / 2, 0.4, 0.4, { a: 0.9 });
-  const [r, gr] = m.sig; pool(z, left + r[0] / 2, top + r[1] / 2, 0.22, 0.22, { col: 0xff6a5a, a: 1 }); pool(z, left + gr[0] / 2, top + gr[1] / 2, 0.22, 0.22, { col: 0x6cf0a0, a: 1 });
-}
+function drawHouse(z) { z.house = standInZone(z, 'switchhouse', { left: HOUSE.left, bottom: HOUSE.bottom, id: 'switch-house' }); }
 function drawRoundhouse(z) {
   const key = art.roundhouseTex(z), w = art.RH.w / 2, h = art.RH.h / 2, left = TABLE.cx * T - w / 2, top = 2, m = metaOf(key), front = 5 * T + 2;
   const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(front); z.occ?.add({ id: 'roundhouse', rect: { x: left, y: top, w, h }, front, parts: [img] });
