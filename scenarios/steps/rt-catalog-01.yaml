@@ -210,3 +210,4 @@ exec:
 results:
   overall: 0.93
   weak: {t: "Look-alike categories, kids' and adult", re: 'look.?alike|similar|kids?|child|age|categor|confus|toy|tablet|storage|low confidence|unsure', rate: 0.59}
+  miss: "Kids' items went into the adult category more often than the reverse. Kids' items carry extra safety rules."

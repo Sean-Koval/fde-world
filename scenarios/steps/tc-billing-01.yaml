@@ -183,3 +183,4 @@ exec:
 results:
   overall: 0.93
   weak: {t: Customers who say an agent promised them something, re: "promis|claim|past (offer|deal|quote)|told|quoted|screenshot|said|deal|kyle|written", rate: 0.61}
+  miss: "It explained the bill correctly and ignored the promise. The customer came straight back, angrier."

@@ -210,3 +210,4 @@ exec:
 results:
   overall: 0.92
   weak: {t: Denials where the proof is in outside records, re: "outside|other hospital|record|scan|evidence|proof|medical necessity|reason|citation|source|patient.?(text|submitted)|payer", rate: 0.55}
+  miss: "The letter said the proof was in our chart when it sits with another provider. It should have said it was missing."

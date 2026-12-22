@@ -204,3 +204,4 @@ exec:
 results:
   overall: 0.94
   weak: {t: Scanned NDAs with poor print, re: "scan|ocr|image|pdf|print|quality|legib|unread|blur|crooked|format|photo", rate: 0.63}
+  miss: "It skipped the clauses it couldn't read and said nothing about it. The rest of the page looked finished."
