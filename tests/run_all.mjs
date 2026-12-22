@@ -8,6 +8,7 @@ const steps = [
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
   ['scope push: holding the first slice when asked to add to it', 'node tests/round/scope.test.mjs'],
+  ['problem card metric: graded in the player\'s own words, tool counts score 1', 'node tests/round/metric.test.mjs'],
   ['bad news: telling the executive a date slipped', 'node tests/round/badnews.test.mjs'],
   ['access blocked: a way inside the rules', 'node tests/round/access.test.mjs'],
   ['a list of topics in one question earns nothing', 'node tests/round/topic-list.test.mjs'],
