@@ -301,7 +301,7 @@ const round1 = x => Math.round(x * 10) / 10, round2 = x => Math.round(x * 100) /
 function indexCard(r, c, decoy) {
   const old = c.cause === 'index', sl = c.sys.slices, hit = old ? c.target : -1;
   const pages = c.sys.pages, other = c.branch === 'one' ? [0, 1, 2].filter(i => i !== c.target) : [0, 1, 2];
-  if (old) { c.page = pages[hit]; return { every: 1, age: SINCE + Math.floor(r() * 2), changed: [{ page: pages[hit], about: sl[hit], ago: SINCE }, { page: pages[pick(r, other)], about: null, ago: SINCE + 9 }] }; }
+  if (old) { c.page = pages[hit]; return { every: 1, age: SINCE + 1 + Math.floor(r() * 2), changed: [{ page: pages[hit], about: sl[hit], ago: SINCE }, { page: pages[pick(r, other)], about: null, ago: SINCE + 9 }] }; }
   // current pages; higher up the load is a day late, or a page changed on a type that didn't fall
   const i = pick(r, other);
   return { every: 1, age: decoy && r() < 0.5 ? 2 : r() < 0.5 ? 1 : 0, changed: [{ page: pages[i], about: sl[i], ago: 6 + Math.floor(r() * 5) }] };
@@ -378,7 +378,7 @@ export const rightCause = (c, picks) => Array.isArray(picks) && picks.length ===
 // The days after your move: what it did, in the customer's words and on the wall.
 export function outcome(c, picks, act) {
   const causeOk = rightCause(c, picks), actOk = act === c.act, sib = !actOk && (VARIANT[c.cause] || []).some(v => v.act === act) || (!actOk && c.dir > 0 && c.cause === 'prompt' && act === 'rollback');
-  const did = actOk ? DONE[act](c) : sib ? c.pick[c.cause].sib(c) : ACT[act].waste(c);
+  const did = actOk ? DONE[act](c) + (c.pair ? ` What is left of the dip is the second cause, ${CAUSES[c.pair].short}, and that is next on your list.` : '') : sib ? c.pick[c.cause].sib(c) : ACT[act].waste(c);
   const why = [TRUTH[c.cause](c)];
   if (c.pair === 'judge') why.push('The judge got stricter in the same week, so the chart showed a bigger fall than people saw.');
   if (c.pair === 'mix') why.push(`More ${c.hard} came in as well, which pulled the average down further.`);
@@ -389,15 +389,17 @@ export function after(cs, c, act) {
   const r = rng(subSeed(cs.seed, 900 + c.k)), ok = act === c.act, was = mean(c.m.p0, c.m.share0), now = mean(c.m.p1, c.m.share1);
   const heals = ok && c.cause !== 'mix' && !(c.cause === 'prompt' && c.dir > 0), noise = c.cause === 'noise' || c.cause === 'inject';
   const sick = c.days.at(-1) && sum(since(c.days).flat()), low = sick.k / sick.n, w = wallOf(c);
-  const to = noise ? w.base : heals ? w.base : low;
+  // two causes, one move: the other one is still there afterwards
+  const rest = c.pair === 'mix' ? c.m.p0.reduce((s, p, i) => s + judged(p) * c.m.share1[i], 0) : c.pair === 'judge' ? judged(was, c.m.s1, c.m.f1) : w.base;
+  const to = noise ? w.base : heals ? rest : low;
   const score = [0, 1, 2, 3].map(i => { if (act === 'stop' && i < 2) return null;   // switched off: nothing to score
-    const p = i === 0 && heals ? (low + w.base) / 2 : to; return draw(r, c.m.perDay, p) / c.m.perDay; });
+    const p = i === 0 && heals ? (low + rest) / 2 : to; return draw(r, c.m.perDay, p) / c.m.perDay; });
   const extra = Math.max(0, was - now), day = c.sys.volume;
   const out = act === 'stop' ? day * 2 : c.cause === 'inject' ? (ok ? 3 : 40 + Math.floor(r() * 30)) : c.cause === 'noise' || c.cause === 'judge' || c.dir > 0 ? (ok ? 0 : Math.round(day * 0.05)) : Math.round(day * extra * (ok ? 1 : 5) / 10) * 10;
   return { score, bad: out };
 }
 const DONE = {
-  rollback: () => 'You went back a version. The score was back to normal the next morning.',
+  rollback: () => 'You went back a version, and the bad results stopped the next morning.',
   forward: () => 'People caught the bad ones for two days while the prompt was fixed, and the leak stayed shut.',
   keep: () => 'The release stayed. The customer heard about a real gain, with a range they can hold you to.',
   recal: c => `People scored a sample and the judge was re-set. The chart went back to where it was, and nobody touched a system that worked.`,

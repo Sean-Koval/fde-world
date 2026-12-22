@@ -1,5 +1,5 @@
 // Plays landings and question floors of the Spire in the real build and pictures every step, whole sheet at a time.
-//   node tools/qa/spire-case.mjs --dist game/dist/index.html --out /tmp/shots [--floors=4,16,48,60,1,37] [--sizes=1280,390] [--wrong]
+//   node tools/qa/spire-case.mjs --dist game/dist/index.html --out /tmp/shots [--floors=4,16,48,60,1,37] [--sizes=1280,390] [--wrong] [--look=calm]
 import puppeteer from 'puppeteer';
 import { build } from 'esbuild';
 import fs from 'node:fs';
@@ -18,8 +18,8 @@ for (const size of arg('sizes', '1280,390').split(',')) {
   const page = await browser.newPage(); await page.setViewport(VP[size]); const errs = [];
   page.on('pageerror', e => errs.push(String(e))); page.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load|fonts\.g/.test(m.text())) errs.push(m.text()); });
   await page.setRequestInterception(true); page.on('request', r => (/^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' })));
-  await page.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 59, tries: {}, best: {}, found: { 4: ['a', 'b'], 16: ['a'] }, run: null })); });
-  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 }); await sleep(500);
+  await page.evaluateOnNewDocument(look => { localStorage.clear(); if (look) localStorage.setItem('fdeg2.settings', JSON.stringify({ look })); localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 59, tries: {}, best: {}, found: { 4: ['a', 'b'], 16: ['a'] }, run: null })); }, arg('look', ''));
+  await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await page.waitForFunction(look => window.__bus && document.body && (look ? document.querySelector('#round') : window.__world?.city?.player && window.__world.mode === 'city'), { timeout: 90000 }, arg('look', '')); await sleep(500);
   const click = s => page.evaluate(q => { const b = document.querySelector(`#round ${q}`); if (!b) return false; b.click(); return true; }, s);
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.tower')).run);
   // The sheet as you see it, then the whole of it.
@@ -30,7 +30,7 @@ for (const size of arg('sizes', '1280,390').split(',')) {
     if (h > VP[size].height * 0.86) { await page.addStyleTag({ content: '.rd-sheet{align-items:flex-start!important}.rd-sheet .pane{max-height:none!important;height:auto!important;animation:none!important}' }).then(t => t.evaluate(e => { e.id = 'qa-tall'; })); await page.setViewport({ ...VP[size], height: Math.min(6000, h + 90) }); await sleep(250); await page.screenshot({ path: path.join(OUT, `${size}-${name}-whole.png`) }); await page.evaluate(() => document.getElementById('qa-tall').remove()); await page.setViewport(VP[size]); await sleep(150); }
   };
   for (const n of arg('floors', '4,16,48,1,37').split(',').map(Number)) {
-    await page.evaluate(k => window.__bus.emit('hud:tower', { floor: k }), n); await sleep(500); await page.evaluate(() => window.__world.game.loop.sleep());   // only the sheet matters from here: stop drawing the city
+    await page.evaluate(k => window.__bus.emit('hud:tower', { floor: k }), n); await sleep(500); await page.evaluate(() => window.__world?.game?.loop?.sleep());   // only the sheet matters from here: stop drawing the city
     if (n % 4) {
       await shot(`f${n}-ask`);
       for (let i = 0; i < 8; i++) { if (!(await click('#crNext')) && i) break; if (await page.evaluate(() => !document.querySelector('#round [data-opt], #round #crAns'))) break;
