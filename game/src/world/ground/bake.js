@@ -19,7 +19,8 @@ const classOf = (n) => !n || n.startsWith('grass_dark') ? WOODS : n.startsWith('
   : n.startsWith('water') ? WATER_ : n === 'path' ? GRAVEL : HARD;
 
 // map: { W, H, ground, x0, y0 (tiles, for a map with scenery past its edges), season, district(tx, ty), beds: Set of
-//   'x,y', rails, cut, squares, platforms, crossings, rings: { x, y } (px of a fountain the paving circles), clear(tx,ty) }
+//   'x,y', rails, cut, squares, platforms, crossings, rings: { x, y } (px of a fountain the paving circles), clear(tx,ty), skip(x, y): a tile
+//   (counted from the map's own corner) that nobody will see }
 export function bakeGround(map) { const g = bakeSteps(map); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 // The same, a row of tiles at a time, so a place can be painted ahead of a visit without holding up a frame.
 export function* bakeSteps(map) {
@@ -159,7 +160,7 @@ export function* bakeSteps(map) {
       out[o] = col;
     }
   };
-  for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) tile(tx, ty); }
+  for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) if (!map.skip?.(tx, ty)) tile(tx, ty); }
   yield;
   const depth = cls.includes(WATER_) ? paintWater(out, wet, w, h, X0 * S, Y0 * S, water, nz, curb) : null;
   const B = { out, w, h, W, H, X0, Y0, S, season, map, cls: cl, bedAt: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !!bed[y * W + x], mats, nz, dist, HARD, GRAVEL, WATER: WATER_, WOODS, LAWN };

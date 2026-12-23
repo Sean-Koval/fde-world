@@ -44,3 +44,12 @@ export function groundSpec(city, season) {
   };
 }
 export const bakeCity = (city, season) => bakeGround(groundSpec(city, season));
+// The part of a map's spec that covers tiles x0..x0+w-1, y0..y0+h-1, for bakeGround() to paint on its own: every stone
+// comes out where the whole map has it (floors/outside.js: the street in front of a door). Past the map's edge its last
+// tile goes on.
+export function partSpec(spec, x0, y0, w, h) {
+  const cl = (v, n) => Math.max(0, Math.min(n - 1, v)), near = (l, box) => (l || []).filter((q) => { const [a, b, c, d] = box(q); return c >= x0 && a < x0 + w && d >= y0 && b < y0 + h; });
+  return { ...spec, W: w, H: h, x0, y0, ground: Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => spec.ground[cl(y0 + y, spec.H)][cl(x0 + x, spec.W)])),
+    rails: near(spec.rails, ([x, y]) => [x, y, x, y]), cut: near(spec.cut, ([x, y]) => [x, y, x, y]), squares: near(spec.squares, (s) => [s.cx - 3, s.cy - 3, s.cx + 3, s.cy + 3]),
+    platforms: near(spec.platforms, ({ platform: p }) => [p.x0, p.y0, p.x1, p.y1]), crossings: (spec.crossings || []).filter((c) => c.x0 >= x0 && c.x1 < x0 + w && c.y0 >= y0 && c.y0 < y0 + h) };
+}
