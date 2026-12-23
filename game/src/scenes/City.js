@@ -12,7 +12,8 @@ import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '..
 import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
-import { isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { behindPeople, nightGlow } from '../world/nightglow.js';
+import { frontDepth, isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { BLD } from '../world/bld3d-meta.js';
 import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
@@ -75,7 +76,7 @@ export class CityScene extends Phaser.Scene {
     W = this.city.W; H = this.city.H;
     world.place = this.place;
     if (this.place === 'park') ensureParkArt(this, currentSeason());
-    this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
+    this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
     this.groundArt = null; this.sea = null; this.critters = null; this.night = null; this.harbour = null; this.turbines = []; this.mapSign = null; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
@@ -89,6 +90,7 @@ export class CityScene extends Phaser.Scene {
     this.buildEdges();
     for (const [x, y] of this.city.tram.cut || []) this.addStatic(x * T, y * T, T, T); // no way out along the rails
     this.solids = new SolidIndex(this.blockRects);
+    this.walls = { hits: (x, y, w, h) => this.solids.hits(x, y, w, h) || !!this.tram?.hits(x, y, w, h) }; // what stops your feet: everything that stands, and the tram where it is now
     this.buildGrid();
     this.grid.feet = feetBetween(this.solids);
     this.buildPlayer();
@@ -229,7 +231,7 @@ export class CityScene extends Phaser.Scene {
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
-      if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
+      if (lit) lot.lit = behindPeople(this, this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setAlpha(0), lot.depth + 0.15);
       // the door as drawn: the doorway opens there, which is up the steps on the bank and the law firm
       lot.opening = doorOpening(m, left, top, lot.door);
       const op = lot.opening;
@@ -524,7 +526,7 @@ export class CityScene extends Phaser.Scene {
       let parts = [obj];
       for (const o of m.over || []) { // a tram stop's lit panes and its snow lie over it
         const im = this.add.image(left + o.x, top + o.y, f.key, o.frame).setOrigin(0, 0);
-        if (o.kind === 'lit') { im.setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0); this.stopLit.push(im); }
+        if (o.kind === 'lit') { behindPeople(this, im.setAlpha(0), p.y + 0.15); this.stopLit.push(im); }
         else { im.setDepth(p.y + 0.1).setVisible(false); this.stopSnow.push(im); parts.push(im); }
       }
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
@@ -640,7 +642,7 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    crispCamera(cam); cullOffscreen(this, cam);
+    crispCamera(cam); cullOffscreen(this, cam); nightGlow(this, NIGHT_DEPTH, cam);
     this.onResize();
     cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
     cam.centerOn(this.player.x, this.player.y);
@@ -843,7 +845,11 @@ export class CityScene extends Phaser.Scene {
           if (leg.long) steer = leg.speed;
           else if (leg.d < 10 && this.path.length === 1) { tx *= leg.d / 10; ty *= leg.d / 10; }
         }
-        this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
+        const byTram = this.path && this.tram.hits(body.x + tx * 4, body.y + ty * 4, body.width, body.height);
+        if (!byTram) this.tramWait = 0;
+        // the tram is in the way: round it when it stands, or let it go by
+        if (byTram && (this.tramWait = (this.tramWait || 0) + dt) < 8) { this.pathStuck = 0; if (this.tram.v < 1 && time > (this.detourAt || 0)) { this.detourAt = time + 700; this.roundTram(); } }
+        else this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
         if (this.pathStuck > 0.8) this.cancelPath();
         for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
       }
@@ -855,8 +861,8 @@ export class CityScene extends Phaser.Scene {
       if (steer) { vx = tx * steer; vy = ty * steer; }
       else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
-      if (moving && this.solids) { const slip = cornerSlip(this.solids, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
-      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
+      if (moving && this.solids) { const slip = cornerSlip(this.walls, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
+      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.walls, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
       if (moving) this.warmAt = time + 1500; else if (time > (this.warmAt ??= time + 1500)) this.warmAt = warmSpill(this, BLD) ? time + 120 : Infinity; // standing still: get the other place's lights ready
@@ -865,7 +871,7 @@ export class CityScene extends Phaser.Scene {
     } else {
       body.setVelocity(0, 0);
     }
-    p.setDepth(p.y);
+    p.setDepth(frontDepth(this.fronts, p.x, p.y));
     this.occ.update(dt, p, world.reducedMotion);
     this.peds.update(dt, p);
     this.visits.update(dt, p);
@@ -926,6 +932,17 @@ export class CityScene extends Phaser.Scene {
     }
     this.target.setPosition(Math.round(fx), Math.round(fy)).setVisible(true).setScale(1.6);
     if (!world.reducedMotion) { this.tweens.killTweensOf(this.target); this.tweens.add({ targets: this.target, scale: 1, duration: 260, ease: 'Back.easeOut' }); }
+  }
+  // The walk you're on, by another way than through the standing tram. No other way: stay, it moves on by itself.
+  roundTram() {
+    const g = this.grid, p = this.player, end = this.path[this.path.length - 1], was = [];
+    for (const [x, y] of this.city.tram.rails) if (this.tram.hits(x * T, y * T, T, T) && g.walkable(x, y)) { was.push([x, y, g.cost[g.idx(x, y)]]); g.set(x, y, 0); }
+    const s = g.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T)), e = [Math.floor(end[0] / T), Math.floor((end[1] - 3) / T)];
+    const raw = s && g.walkable(...e) ? astar(g, s[0], s[1], e[0], e[1], { maxNodes: 9000 }) : null;
+    for (const [x, y, c] of was) g.set(x, y, c);
+    if (!raw) return false;
+    this.path = [...simplify(raw).map(([x, y]) => [x * T + 8, y * T + 11]).slice(0, -1), end];
+    return true;
   }
   // Walk to a company or HQ by id (the full map's list and buildings use this). One in the other place: walk to
   // the tram stop that goes there and say so (returns 'tram').

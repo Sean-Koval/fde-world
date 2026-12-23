@@ -148,6 +148,7 @@ const steps = [
   ['front steps: rails block, the way round, the door at the landing', 'node tests/world/entrance.mjs --no-build'],
   ['feet against every building: pushed along every wall and rail, up every flight to its door', 'node tests/world/boundaries.mjs --no-build'],
   ['doorways open on the drawn door, up the steps', 'node tests/world/doors.mjs --no-build'],
+  ['you stand in front of lit doors and windows, the tram is solid, indoors the view is centred on you', 'node tests/world/infront.mjs --no-build'],
   ['every company looks out on its own street, part 1 of 2: season, weather, hour', 'node tests/world/outside.mjs --part=1/2'],
   ['every company looks out on its own street, part 2 of 2: season, weather, hour', 'node tests/world/outside.mjs --part=2/2'],
   ['walking every company, part 1 of 3: talk, look, numbered staff talks, every way out of a panel, walls hold, leave and come back', 'node tests/world/officewalk.mjs --no-build --part=1/3'],

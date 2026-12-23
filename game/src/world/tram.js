@@ -1,7 +1,7 @@
 // The tram: a two-car tram that runs round its loop of rails (citymap.js buildCity -> city.tram), stops at each
-// stop for a few seconds and rings a soft bell. It never traps or blocks you: the rails are ordinary paving you
-// can walk on, the tram is not solid, it waits while you stand on the rails in front of it (and never moves while
-// you are inside its outline, where it turns see-through), and it rings now and then if you keep it waiting.
+// stop for a few seconds and rings a soft bell. The rails are ordinary paving you can walk on, but the tram itself is
+// solid (hits): you walk round it. It never runs you down: it waits while you stand on the rails in front of it, or
+// anywhere it would touch you, and rings now and then if you keep it waiting. It turns see-through while it hides you.
 // When you ride to the other place it leaves the loop at the junction and runs out along the Harbor Park line
 // (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
 // The rails, the platforms' edges and the squares' artwork are part of the ground (world/ground/artwork.js).
@@ -11,6 +11,7 @@ import { TRAM, STOP_META } from './tram-meta.js';
 import { doorPhase } from './street-detail.js';
 import { world } from './state.js';
 import { sfx } from '../audio/audio.js';
+import { behindPeople } from './nightglow.js';
 
 const T = 16;
 const CAR = 40, GAP = 2;          // car length along the rails and the gap between the two cars (px)
@@ -48,6 +49,21 @@ function dressCar(c, at, phase, dark) {
   c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + CAR / 2);
 }
 
+// ------------------------------------------------------------------ what it blocks
+const HALF = { h: 6, v: 7 };      // half the car's width on the ground (px): the street is drawn half as deep as it is wide
+// The ground a tram covers, a box per car. at(back): the point that far behind its leading end.
+export function tramRects(at) {
+  return [0, 1].map(i => {
+    const p = at(CAR / 2 + i * (CAR + GAP)), l = (CAR + GAP) / 2;
+    return p.seg.axis === 'h' ? { x: p.x - l, y: p.y - HALF.h, w: l * 2, h: HALF.h * 2 } : { x: p.x - HALF.v, y: p.y - l, w: HALF.v * 2, h: l * 2 };
+  });
+}
+const touches = (rects, x, y, w, h) => rects.some(r => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+// Someone's feet, as people.js fitFeet has them, a hair smaller: standing right against the side is not in the way.
+const feetIn = (rects, p) => touches(rects, p.x - 4.5, p.y - 6.5, 9, 5);
+// Does a car's picture cover a good part of someone standing behind it?
+const hides = (cars, p) => cars.some(({ s }) => s.visible && p.y < s.depth && Math.min(s.x + s.displayWidth, p.x + 6) - Math.max(s.x, p.x - 6) > 4 && Math.min(s.y + s.displayHeight, p.y) - Math.max(s.y, p.y - 26) > 9);
+
 // ------------------------------------------------------------------ the tram itself
 // An open line of corner points (px) as segments, and the point `u` px along it (clamped to its ends).
 function makePoly(pts) {
@@ -83,7 +99,7 @@ export class Tram {
     this.next = 0; this.s = this.wrap(this.stops[0].s + BODY / 2); this.v = 0; this.dwell = 1.5; this.stopped = this.stops[0].id;
     this.cars = [true, false].map(front => {
       const s = scene.add.image(0, 0, 'bld_tram', 'e_front_0|day');
-      const lit = scene.add.image(0, 0, 'bld_tram', 'e_front_0|lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0);
+      const lit = behindPeople(scene, scene.add.image(0, 0, 'bld_tram', 'e_front_0|lit').setAlpha(0), () => s.depth + 0.1);
       return { front, s, lit };
     });
     this.glow = scene.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setScale(0.45).setAlpha(0).setDepth(nightDepth + 1);
@@ -123,6 +139,8 @@ export class Tram {
     if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + g.dx * 3, f.y + g.dy * 8 - (g.axis === 'h' ? 2 : 0)).setAlpha(Math.min(0.8, dark));
     else this.glow.setVisible(false);
   }
+  // Is any of this box (world px) where the tram stands now? The city asks before every step.
+  hits(x, y, w, h) { return !this.run?.done && touches(tramRects(b => this.at(b)), x, y, w, h); }
   bell(player, vol = 1) {
     const d = Math.hypot(player.x - this.pointAt(this.s - BODY / 2).x, player.y - this.pointAt(this.s - BODY / 2).y);
     if (d < 360) sfx('bell', { vol: vol * (1 - d / 420) });
@@ -209,11 +227,11 @@ export class Tram {
     }
     this.bellCool = Math.max(0, this.bellCool - dt);
     const fx = player.x, fy = player.y - 3;
-    // the player: inside the tram's outline it never moves; on the rails ahead it stops short and waits
+    // the player: where the tram would touch you it doesn't move; on the rails ahead it stops short and waits
     const rp = this.relative(fx, fy);
-    const inside = rp !== null && rp > -BODY - 6 && rp < 8;
+    const step = this.v * dt + 1.5, inside = feetIn(tramRects(b => this.at(b - step)), player) || feetIn(tramRects(b => this.at(b)), player);
     const ahead = rp !== null && rp >= 8 ? rp : null;
-    this.cars.forEach(c => c.s.setAlpha(inside ? 0.55 : 1));
+    { const a = hides(this.cars, player) || feetIn(tramRects(b => this.at(b)), player) ? 0.55 : 1; this.cars.forEach(c => c.s.setAlpha(a)); }
     // people on the street: the tram waits for them a moment too, then edges on (they always step off)
     let pedAhead = null;
     if (this.pedIgnore > 0) this.pedIgnore -= dt;
@@ -255,19 +273,18 @@ export class Tram {
 // ------------------------------------------------------------------ a tram passing through a zone
 // The Harbor Park line where it crosses a zone (the Docks: world/docksline.js) is an open line, not a loop. Every
 // so often a tram runs its length, one way and then the other, ringing as it comes in. Like the loop's tram it is
-// not solid: it stops short and waits while the player stands on the rails ahead, and never moves while the player
-// is inside its outline (where it turns see-through).
+// solid, and it stops short and waits while the player stands on the rails ahead or anywhere it would touch them.
 export class PassingTram {
-  constructor(scene, pts, { nightDepth = 9000, every = 22, first = 3 } = {}) {
+  constructor(scene, pts, { every = 22, first = 3 } = {}) {
     makeTramTextures(scene);
     this.scene = scene; this.lines = [makePoly(pts), makePoly([...pts].reverse())];
     this.every = every; this.wait = first; this.run = null; this.next = 0; this.u = 0; this.v = 0; this.passes = 0; this.heldFor = 0;
-    this.cars = [true, false].map(front => ({
-      front,
-      s: scene.add.image(-999, -999, 'bld_tram', 'e_front_0|day').setVisible(false),
-      lit: scene.add.image(-999, -999, 'bld_tram', 'e_front_0|lit').setBlendMode('ADD').setDepth(nightDepth + 1).setAlpha(0).setVisible(false),
-    }));
+    this.cars = [true, false].map(front => {
+      const s = scene.add.image(-999, -999, 'bld_tram', 'e_front_0|day').setVisible(false);
+      return { front, s, lit: behindPeople(scene, scene.add.image(-999, -999, 'bld_tram', 'e_front_0|lit').setAlpha(0).setVisible(false), () => s.depth + 0.1) };
+    });
   }
+  hits(x, y, w, h) { return !!this.run && touches(tramRects(b => this.at(b)), x, y, w, h); }
   at(back) { return polyAt(this.run, this.u - back); }
   // where (x, y) is along the running line, if it is on the rails: px from the line's start, else null
   along(x, y) {
@@ -295,8 +312,8 @@ export class PassingTram {
     if (!this.run) { this.wait -= dt; if (this.wait <= 0) this.start(); return; }
     let target = VMAX * 1.3;
     const r = player ? this.along(player.x, player.y - 3) : null, rel = r === null ? null : r - this.u;
-    const inside = rel !== null && rel > -BODY - 6 && rel < 8;
-    this.cars.forEach(c => c.s.setAlpha(inside ? 0.55 : 1));
+    const step = this.v * dt + 1.5, inside = !!player && (feetIn(tramRects(b => this.at(b - step)), player) || feetIn(tramRects(b => this.at(b)), player));
+    { const a = player && hides(this.cars, player) ? 0.55 : 1; this.cars.forEach(c => c.s.setAlpha(a)); }
     if (inside) target = 0;
     else if (rel !== null && rel >= 8 && rel < 90) { const lim = Math.sqrt(2 * DEC * Math.max(0, rel - 14)); if (lim < target) target = lim < 3 ? 0 : lim; }
     if (target === 0) { this.heldFor += dt; if (this.heldFor > 2.5 && player) { const f = this.at(0); if (Math.hypot(player.x - f.x, player.y - f.y) < 300) sfx('bell', { vol: 0.6 }); this.heldFor = -3.5; } }

@@ -11,6 +11,7 @@ import Phaser from 'phaser';
 import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
 import { cullOffscreen } from '../world/cull.js';
+import { nightGlow } from '../world/nightglow.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -40,7 +41,7 @@ import * as spireOut from './zone-spire-out.js';
 import { zoneMiniBase, zoneMiniLater, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason, isHoliday } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
-import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
+import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead, frontDepth } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 
@@ -76,7 +77,7 @@ export class ZoneScene extends Phaser.Scene {
     const ww = this.W * T, wh = this.H * T;
     world.closeUp = this.L.fit ? (w, h) => Math.max(cssZoom(w, h), Math.min(6, Math.floor(Math.min(w / ww, h / wh) / 2) * 2)) : null;
     fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
-    this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = [];
+    this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = []; this.passingTram = null; this.fronts = [];
     this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
@@ -225,7 +226,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildCamera() {
     const cam = this.cameras.main;
-    crispCamera(cam); cullOffscreen(this, cam);
+    crispCamera(cam); cullOffscreen(this, cam); nightGlow(this, NIGHT_DEPTH, cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
@@ -303,6 +304,7 @@ export class ZoneScene extends Phaser.Scene {
       const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
       if (leg.d < (last ? 3 : this.L.way ? 2 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
+      if (this.passingTram?.hits(body.x + tx * 4, body.y + ty * 4, body.width, body.height)) this.stuck = 0; // let the tram go by
       if (this.stuck > 0.8) this.target = null;
     }
     const speed = (run ? RUN : WALK) * (world.ride || 1);
@@ -312,12 +314,13 @@ export class ZoneScene extends Phaser.Scene {
     if (steer >= 0) { vx = tx * steer; vy = ty * steer; } // a long frame: straight at the point, and dead on it
     if (this.solids3d.length) { // the 3D buildings' walls: round their small steps, never into them (as in the city)
       this.solids ||= new SolidIndex(this.solids3d);
-      const slip = tx || ty ? cornerSlip(this.solids, body, tx * speed, ty * speed) : null; if (slip) { vx += slip.x; vy += slip.y; }
-      if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
+      this.walls ||= { hits: (x, y, w, h) => this.solids.hits(x, y, w, h) || !!this.passingTram?.hits(x, y, w, h) }; // and the tram through the Docks, where it is now
+      const slip = tx || ty ? cornerSlip(this.walls, body, tx * speed, ty * speed) : null; if (slip) { vx += slip.x; vy += slip.y; }
+      if (vx || vy) ({ x: vx, y: vy } = wallsAhead(this.walls, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
     }
     body.setVelocity(vx, vy);
     this.animate(vx, vy, run, dt);
-    p.setDepth(p.y);
+    p.setDepth(frontDepth(this.fronts, p.x, p.y));
     this.occ.update(dt, p, world.reducedMotion);
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }

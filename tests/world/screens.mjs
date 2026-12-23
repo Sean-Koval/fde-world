@@ -90,6 +90,7 @@ await page.evaluate(() => {
     H.shown = new Map();
     for (const o of H.movers) { H.shown.set(o, o.visible); o.setVisible?.(false); }
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))); // lights that blink go steady
+    for (const o of H.movers) o.setVisible?.(false); // (the tram's lights came on again meanwhile)
     // hold every animation on its first frame, then stop the clock
     for (const o of city.children.list) if (o.anims?.currentAnim) o.anims.pause(o.anims.currentAnim.frames[0]);
     city.updateDarkness(true);

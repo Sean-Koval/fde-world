@@ -103,9 +103,10 @@ export function surroundings(T2, st, sky, f) {
 export function plantRound(T2, c, g, taken, sky, seed, plan = {}) {
   const r = mulberry32(seed), yard = (x, y) => (plan.outside?.yards || []).some(([a, b, q, d]) => x + 1 > a - 0.5 && x < q + 0.5 && y + 1 > b && y < d + 1), free = (x, y) => y < g.H && g.at(x, y) === ' ' && !taken(x, y) && !yard(x, y), put = [];
   const one = (name, x, y) => { const f = frame('props', treeFrameName(name, x * 16 | 0, y * 16 | 0)) || frame('props', name), q = f && px(T2, f); if (!q) return; const w = q.w / q.d * 2, h = q.h / q.d * 2, [cv, k] = makeCanvas(w, h); draw(k, q, 0, 0); put.push([y, shaded(cv, sky, null), Math.round(x * 32 - w / 2), Math.round(y * 32 - h)]); };
-  for (let y = 0; y < g.H; y += 1) for (let x = -MARGIN.x; x < g.W + MARGIN.x; x += 1) {
+  for (let y = 3 - MARGIN.top; y < g.H; y += 1) for (let x = -MARGIN.x; x < g.W + MARGIN.x; x += 1) {
+    if (y < 0 && y > -3) continue; // the hedge's own ground
     if (r() > 0.2 || put.some(p => Math.abs(p[0] - y - 0.8) < 2 && Math.abs(p[4] - x - 0.5) < 2.2)) continue;
-    let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -3; b <= 0; b++) { const X = x + a, Y = y + b; if (Y < -2 || !(free(X, Y) || X < -MARGIN.x || X >= g.W + MARGIN.x)) { ok = false; break; } }
+    let ok = true; for (let a = -1; a <= 1 && ok; a++) for (let b = -3; b <= 0; b++) { const X = x + a, Y = y + b; if (Y < -MARGIN.top || !(Y < 0 || free(X, Y) || X < -MARGIN.x || X >= g.W + MARGIN.x)) { ok = false; break; } }
     if (!ok) continue; one(r() < 0.35 ? 'tree_pine' : 'tree_round', x + 0.5, y + 0.8); if (put.length) put[put.length - 1][4] = x + 0.5;
   }
   for (let x = 0.4 - MARGIN.x; x < g.W + MARGIN.x; x += 1.6 + r() * 2.6) if (free(Math.floor(x), -1)) one('bush', x, -0.75 + r() * 0.2); // a hedge line behind the back wall

@@ -21,7 +21,7 @@ const visit = async (id) => {
     const O = window.__world.office, v = O.outside, d = v.canvas.getContext('2d').getImageData(0, 0, v.canvas.width, v.canvas.height).data, seen = new Set(); let sum = 0;
     for (let i = 0; i < d.length; i += 4) { seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); sum += d[i] + d[i + 1] + d[i + 2]; }
     // the glass is really open: the floor's picture is see-through there, or in the middle of it for a shaped window
-    const T = O.textures.get(O.textures.getTextureKeys().find(k => k.startsWith('floor_') && k !== 'floor_view')).getSourceImage().getContext('2d'), mx = (T.canvas.width / 2 - O.f.W) / 2, open = O.panes.filter(p => { const a = T.getImageData((p.x + mx) * 2, (p.y + 32) * 2, p.w, p.h).data; let c = 0; for (let i = 3; i < a.length; i += 4) if (a[i] < 250) c++; return c > p.w * p.h * 0.4; }).length;
+    const T = O.textures.get(O.textures.getTextureKeys().find(k => k.startsWith('floor_') && k !== 'floor_view')).getSourceImage().getContext('2d'), mx = (T.canvas.width / 2 - O.f.W) / 2, my = -O.children.list.find(q => q.texture?.key === O.floorKey).y, open = O.panes.filter(p => { const a = T.getImageData((p.x + mx) * 2, (p.y + my) * 2, p.w, p.h).data; let c = 0; for (let i = 3; i < a.length; i += 4) if (a[i] < 250) c++; return c > p.w * p.h * 0.4; }).length;
     return { street: !!v.st, co: v.st?.lot.id, panes: O.panes.length, open, colours: seen.size, light: sum / d.length, key: v.key };
   });
   await page.evaluate(() => (window.__round.quit ? window.__round.quit() : window.__round.leave?.())); await sleep(350); return r;

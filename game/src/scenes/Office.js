@@ -296,9 +296,11 @@ export class OfficeScene extends Phaser.Scene {
   aim(k) {
     const cam = this.cameras.main, v = this.view(), z = cam.zoom; let tx = this.px, ty = this.py - 12;
     if (this.mode === 'talk') { const p = this.people.get(slug(this.modeId)); if (p) { tx = (tx + p.s.x) / 2; ty = (ty + p.s.y) / 2 - 8; } }
-    const vw = (v.w - v.left) / z, vh = v.vh / z, m = 26, x0 = -m, x1 = this.f.W + m, y0 = -MARGIN.top * U + 4, y1 = this.f.H + 54;
+    // you are the middle of the view, by a wall or in a corner as well: what is past the walls is drawn (bake.js MARGIN).
+    // Only a window too big for that picture is stopped at its edge.
+    const vw = v.w / z, vh = v.vh / z, x0 = -MARGIN.x * U, x1 = this.f.W + MARGIN.x * U, y0 = -MARGIN.top * U, y1 = this.f.H + MARGIN.bottom * U;
     tx = x1 - x0 <= vw ? (x0 + x1) / 2 : Math.max(x0 + vw / 2, Math.min(x1 - vw / 2, tx)); ty = y1 - y0 <= vh ? (y0 + y1) / 2 : Math.max(y0 + vh / 2, Math.min(y1 - vh / 2, ty));
-    const oy = (v.h / 2 - v.cy) / z, gx = tx - v.left / 2 / z, gy = ty + oy; if (this.cx == null || k >= 1) { this.cx = gx; this.cy = gy; } else { this.cx += (gx - this.cx) * k; this.cy += (gy - this.cy) * k; }
+    const oy = (v.h / 2 - v.cy) / z, gx = tx, gy = ty + oy; if (this.cx == null || k >= 1) { this.cx = gx; this.cy = gy; } else { this.cx += (gx - this.cx) * k; this.cy += (gy - this.cy) * k; }
     // whole art pixels, so nothing shimmers
     const q = z; cam.centerOn(Math.round(this.cx * q) / q, Math.round(this.cy * q) / q);
   }

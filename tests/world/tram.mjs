@@ -4,8 +4,8 @@
 //   1. keeps going round: it calls at every stop in turn, waits there, and makes laps;
 //   2. never runs anyone down: with the player standing on the rails ahead it stops short and waits (ringing
 //      its bell), then drives on once they step off;
-//   3. never traps anyone: with the player inside its outline it stands still and turns see-through, and the
-//      player's walk grid still lets them walk off the rails in every direction;
+//   3. never traps anyone: were the player ever inside its outline it would stand still and turn see-through, and the
+//      player's walk grid still lets them walk off the rails in every direction (tests/world/infront.mjs walks into it);
 //   4. moves on its own in the running game too.
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';

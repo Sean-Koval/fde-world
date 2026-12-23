@@ -5,7 +5,8 @@ import { floorFn, wallFn } from './grounds.js';
 import { MOUNTS } from './mounts.js';
 import { PIECES } from './furniture.js';
 
-export const MARGIN = { x: 7, top: 2, bottom: 4 };       // tiles drawn round the plan (wide at the sides: the panel on the left covers some)
+// tiles drawn round the plan: half a big window past the walls, so the view can stay centred on you in any corner
+export const MARGIN = { x: 19, top: 8, bottom: 10 };
 const U = 16;                                              // world units per tile
 
 export function parsePlan(plan) {

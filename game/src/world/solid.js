@@ -68,3 +68,24 @@ export function feetBetween(index, T = 16, FW = 10, FH = 6) {
     return ok;
   };
 }
+
+// The depth someone standing at (x, y) is drawn at. Mostly their feet. But a building is drawn in upright strips, each
+// sorted at whatever of it stands furthest forward there, a planter or a post as well as the wall: between two planters at
+// a door your feet are behind that line though you are in front of the door. So with the building's walls behind you and
+// nothing of it before your feet, you are in front of its strips, though still under a canopy that reaches over you.
+// fronts: what standBuilding (bld3d.js) keeps on the scene.
+export function frontDepth(fronts, x, y) {
+  let d = y;
+  for (const f of fronts || []) {
+    if (x < f.x0 || x > f.x1 || y < f.y0 || y > f.y1 + 2) continue;
+    const strips = f.strips.filter(s => x - 8 < s.x1 && x + 8 > s.x0), line = Math.max(...strips.map(s => s.depth));
+    if (line < y) continue;
+    // only what those strips are sorted by counts as before you: not a rail further down the steps, which run at a slant
+    let wall = false, before = false;
+    for (const r of f.rects) if (x - 3 < r.x + r.w && x + 3 > r.x) { if (r.y + r.h <= y + 1) wall = true; else if (r.y < line + 2) before = true; }
+    if (!wall || before) continue;
+    d = Math.max(d, line + 0.3);
+    for (const l of f.lids) if (l > y) d = Math.min(d, l - 0.05);
+  }
+  return Math.max(d, y);
+}
