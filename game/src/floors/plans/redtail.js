@@ -50,7 +50,7 @@ export default {
     // claims
     ['files3', 31.2, 2], ['desk', 32.4, 4.9, { m: 'walnut', lamp: 1, seed: 3 }], ['chair', 33.4, 3.9, { dir: 'down', m: 'red' }], ['goods_cage', 39.6, 2.9, { fill: 'damage', text: 'DAMAGED', id: 'cage' }], ['goods_damaged', 36.6, 3, { id: 'damaged' }], ['table', 36.4, 6.6, { id: 'file', on: 'print', m: 'oak' }], ['goods_damaged', 42.4, 6.8], ['goods_jack', 39.6, 6.7, { m: 'red' }],
     // project room
-    ['whiteboard', 31.4, 10.2, { seed: 0, id: 'desk' }], ['rug', 34.4, 12, { w: 7, h: 3, m: 'red', m2: 'cream' }], ['table_long', 35, 12.4, { m: 'oak' }], ['shelf_low', 38.9, 10, { on: 'trophy', m: 'oak' }], ['plant_tall', 44, 11.2, { m: 'coral' }], ['coat_rack', 43.8, 14.6], ['plant', 31.2, 15, { seed: 3 }],
+    ['whiteboard', 31.4, 10.2, { seed: 0, id: 'desk' }], ['rug', 34.4, 12, { w: 7, h: 3, m: 'red', m2: 'cream', kind: 'stripe' }], ['table_long', 35, 12.4, { m: 'oak', kind: 'island', on: 'plans', m2: 'red' }], ['shelf_low', 38.9, 10, { on: 'trophy', m: 'oak' }], ['plant_tall', 44, 11.2, { m: 'coral' }], ['coat_rack', 43.8, 14.6], ['plant', 31.2, 15, { seed: 3 }],
     // dispatch hall
     ['goods_console', 11.9, 16.2, { seed: 1 }], ['chair', 13.3, 17.2, { m: 'red' }], ['chair', 16.3, 17.2, { m: 'red' }], ['goods_console', 22.8, 15.6, { seed: 4 }], ['chair', 24.2, 16.6, { m: 'red' }], ['chair', 27.2, 16.6, { m: 'red' }],
     ['desk_up', 11.6, 19.6, { dual: 1, m: 'ash', seed: 1 }], ['desk_up', 15, 19.6, { dual: 1, m: 'ash', seed: 2 }], ['chair', 12.6, 20.6, { m: 'red' }], ['chair', 16, 20.6, { m: 'red' }],

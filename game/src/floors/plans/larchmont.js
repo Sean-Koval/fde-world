@@ -38,7 +38,7 @@ export default {
   items: [
     ['desk_up', 2, 3, { dual: 1, m: 'honey', seed: 1 }], ['desk_up', 6, 3, { dual: 1, m: 'honey', seed: 2, art: 'doc' }], ['desk_up', 10, 3, { dual: 1, m: 'honey', seed: 3 }], ['chair', 3, 4, { m: 'blue' }], ['chair', 7, 4, { m: 'blue' }], ['chair', 11, 4, { m: 'blue' }],
     ['desk', 3, 6, { dual: 1, m: 'honey', plant: 1, seed: 2 }], ['desk', 10, 6, { dual: 1, m: 'honey', seed: 5 }], ['table', 14.4, 2.6, { id: 'returns', on: 'print', m: 'honey' }], ['plant', 1, 7.6, { seed: 4 }], ['printer', 14, 7, { id: 'report' }],
-    ['rug', 19, 3.4, { w: 8, h: 4, m: 'navy' }], ['table_long', 20, 4], ['whiteboard', 24.4, 2.2, { seed: 3, id: 'desk' }], ['plant_tall', 26.8, 7.6], ['shelf_low', 18.2, 2, { on: 'plant' }],
+    ['rug', 19, 3.4, { w: 8, h: 4, m: 'navy' }], ['table_long', 20, 4, { on: 'files' }], ['whiteboard', 24.4, 2.2, { seed: 3, id: 'desk' }], ['plant_tall', 26.8, 7.6], ['shelf_low', 18.2, 2, { on: 'plant' }],
     ['rug', 30.6, 4, { w: 6, h: 3.4, m: 'green' }], ['desk', 32, 4.6, { m: 'walnut', lamp: 1 }], ['chair', 33, 3.6, { dir: 'down', m: 'green' }], ['bookshelf', 29.2, 2, { id: 'binder', m: 'walnut' }], ['files', 37.6, 2], ['safe', 37.6, 7], ['armchair', 29.2, 7, { m: 'green' }],
     ['fridge', 1, 11], ['counter', 2.05, 11], ['table_round', 3, 15, { on: 'coffee' }], ['stool', 2, 16], ['stool', 5, 16], ['bin', 6.6, 18.4],
     ['teller', 9.6, 12], ['rug', 10, 14.4, { w: 9, h: 3, m: 'green' }], ['rope', 10, 15.6], ['rope', 13.4, 15.6], ['rope', 16.8, 15.6], ['mat', 19, 19, {}],

@@ -63,7 +63,7 @@ export default {
     // front office
     ['counter_high', 14, 21.7, { w: 3, m: 'teal', top: 'white' }], ['money_samples', 9.4, 20, { id: 'samples' }], ['bench', 9.2, 24.6, { id: 'bench', m: 'coral' }], ['mat', 12, 24.9], ['plant', 16, 20, { m: 'white', seed: 5 }], ['cooler', 11.1, 19.9], ['plant', 14.6, 24.8, { m: 'white', seed: 3 }],
     // project room
-    ['whiteboard', 22.7, 20, { id: 'desk', seed: 3 }], ['rug', 18.2, 21.8, { w: 7.8, h: 3.9, m: 'coral' }], ['table_long', 19, 22.4, { m: 'honey', seed: 6 }], ['plant', 18, 20, { m: 'white', seed: 6 }],
+    ['whiteboard', 22.7, 20, { id: 'desk', seed: 3 }], ['rug', 18.2, 21.8, { w: 7.8, h: 3.9, m: 'coral', kind: 'check' }], ['table_long', 19, 22.4, { m: 'honey', seed: 6, kind: 'pair', on: 'samples', m2: 'coral' }], ['plant', 18, 20, { m: 'white', seed: 6 }],
     // IT security
     ['server', 33, 20, { seed: 4 }], ['server', 34, 20, { seed: 8 }], ['safe', 31.9, 20], ['desk', 30, 22.9, { m: 'char', dual: 1, seed: 2 }], ['chair', 31, 21.9, { dir: 'down', m: 'gold' }], ['files', 34, 23.8, { m: 'char', on: 'box' }], ['plant', 27.1, 24.6, { m: 'gold', seed: 7 }], ['bin', 29.1, 23], ['table', 31, 24.8, { on: 'print', m: 'steel' }], ['coat_rack', 34, 22.2],
     ['money_pallet', 43.6, 12.2, { m: 'teal', n: 2 }], ['money_pallet', 43.6, 13.8, { m: 'gold', n: 3 }], ['money_pallet', 36.6, 12.2, { m: 'coral', n: 2 }],

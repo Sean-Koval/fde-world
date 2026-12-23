@@ -57,7 +57,7 @@ export default {
     // the head of advisory
     ['bookshelf', 1, 20, { m: 'walnut', seed: 2 }], ['bookshelf', 4.05, 20, { m: 'walnut', seed: 6 }], ['money_tallclock', 11.9, 20], ['rug', 6.4, 21.2, { w: 5.6, h: 3.4, m: 'plum' }], ['desk', 7.6, 22, { m: 'walnut', lamp: 1, seed: 1 }], ['chair', 8.6, 21, { dir: 'down', m: 'plum' }], ['armchair', 2, 22.6, { m: 'red' }], ['lamp_floor', 4.4, 22.8],
     // project room
-    ['whiteboard', 33.4, 16, { id: 'desk', seed: 2 }], ['rug', 28.4, 17.8, { w: 7.8, h: 3.7, m: 'green' }], ['table_long', 29.3, 18.4, { m: 'oak' }], ['shelf_low', 28.1, 16, { m: 'walnut', on: 'plant' }],
+    ['whiteboard', 33.4, 16, { id: 'desk', seed: 2 }], ['rug', 28.4, 17.8, { w: 7.8, h: 3.7, m: 'green', kind: 'round' }], ['table_long', 29.3, 18.4, { m: 'oak', kind: 'oval', on: 'charts' }], ['shelf_low', 28.1, 16, { m: 'walnut', on: 'plant' }],
     // compliance
     ['files3', 42, 16, { id: 'cabinet', m: 'walnut' }], ['files', 38, 16, { m: 'walnut', on: 'plant' }], ['rug', 38.4, 18.2, { w: 6.2, h: 3, m: 'navy' }], ['desk', 39.4, 18.8, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.4, 17.8, { dir: 'down', m: 'navy' }], ['table', 42.9, 19.6, { id: 'queue', on: 'print', m: 'walnut' }],
     // the front garden

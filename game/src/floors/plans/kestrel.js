@@ -51,7 +51,7 @@ export default {
     ['table_round', 39, 14.6, { on: 'coffee' }], ['stool', 38, 15.4], ['stool', 41, 15.4], ['table_round', 32.6, 14.8, { on: 'coffee', seed: 4 }], ['stool', 31.6, 15.6], ['stool', 34.6, 15.6], ['bin', 41.8, 16.8], ['plant_tall', 33, 12], ['plant', 21, 12, { seed: 6 }],
     ['reception', 22.3, 20.4, { m: 'navy', top: 'ash', sign: 'SIGN IN HERE' }], ['mat', 25.5, 24.8, {}], ['bench', 22.2, 24.4, { m: 'gold' }], ['grid_chairs', 24.6, 13.8, { w: 5, m: 'navy' }], ['grid_chairs', 24.6, 15.4, { w: 5, m: 'navy', bills: 1 }], ['planter', 25.6, 17.4], ['coat_rack', 29, 24.6],
     ['bench', 17.9, 20.7, { m: 'gold' }], ['table', 18.8, 22.6, { m: 'steel', on: 'coffee' }], ['grid_shelf', 14.2, 24.6, { seed: 7 }], ['boxes', 18.6, 24.6], ['coat_rack', 14, 20.4],
-    ['whiteboard', 39.6, 20, { id: 'desk', seed: 3 }], ['rug', 31.6, 21.2, { w: 7.6, h: 3.8, m: 'blue' }], ['table_long', 32.4, 21.8, { m: 'ash' }], ['plant_tall', 31, 24.8], ['files', 41.9, 24.6, { on: 'plant' }],
+    ['whiteboard', 39.6, 20, { id: 'desk', seed: 3 }], ['rug', 31.6, 21.2, { w: 7.6, h: 3.8, m: 'blue', kind: 'stripe' }], ['table_long', 32.4, 21.8, { m: 'ash', kind: 'trestle', on: 'plans' }], ['plant_tall', 31, 24.8], ['files', 41.9, 24.6, { on: 'plant' }],
   ],
   people: { tomas: { x: 12.9, y: 6.6, face: 'down', sit: 1 }, priya: { x: 20.9, y: 4.1, face: 'down' }, ben: { x: 32.5, y: 5.7, face: 'down', sit: 1 }, gail: { x: 40, y: 4.9, face: 'down', sit: 1 } },
   exec: { x: 40.8, y: 24.4, face: 'left' }, teammate: { x: 33, y: 25.2, face: 'right' }, desk: { x: 39.9, y: 22.2, face: 'up' },
