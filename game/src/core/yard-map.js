@@ -122,9 +122,9 @@ const KINDS = {
     ], v) };
   },
   blank(p, r, v) {
-    const N = x => String(1 + (x.ent * 31) % p.max), gap = x => x.tell || x.r() < 0.12;
+    const N = x => String((p.min || 1) + (x.ent * 31) % (p.max - (p.min || 0))), gap = x => x.tell || x.r() < 0.12;
     const G = x => x._g[p.col] ??= gap(x), base = { want: `${p.of}. Empty when nobody knows`, treats: ['asis', 'zero', 'minus'] };
-    const other = { name: p.other, gen: x => String((x.ent * 17) % p.max), about: p.otherIs };
+    const other = { name: p.other, gen: x => String((p.min || 0) + (x.ent * 17) % (p.max - (p.min || 0))), about: p.otherIs };
     return { ...base, ...V(r, [
       { src: p.col, treat: 'zero', see: false, cols: [{ name: p.col, gen: x => (G(x) ? '' : N(x)), about: `If it's empty, there were none.` }, other], truth: x => (G(x) ? '0' : N(x)),
         note: `When ${p.col} is empty it means none. The screen just doesn't print the zero.`, why: `Here an empty box means none. Leaving it empty tells people you don't know, when you do.` },
@@ -132,7 +132,8 @@ const KINDS = {
         note: `When ${p.col} is empty, the figure hasn't come in yet.`, why: `Here an empty box means the figure hasn't arrived. A zero would have been made up, and people would have believed it.` },
       { src: p.col, treat: 'minus', see: true, cols: [{ name: p.col, gen: x => (G(x) ? '-1' : N(x)), about: `-1 is what the machine writes when it couldn't get a reading.` }, other], truth: x => (G(x) ? '' : N(x)),
         note: `The machine writes -1 when it couldn't get a reading.`, why: `-1 was the machine's way of saying "no reading". Left in, it drags every average down.` },
-    ], v) };
+    ], p.min ? 1 + Math.floor(r() * 2) : v) };   // a figure with a lowest value, like a pulse, can't mean none when it's empty
+
   },
   second(p, r, v) {
     const A = x => p.says[x.ent % p.says.length], B = x => (x.tell || x.r() < 0.3 ? p.adds[x.ent % p.adds.length] : ''), S = x => x._s[p.second] ??= B(x);
@@ -237,7 +238,7 @@ export const EXPORTS = {
     F('patient_no', 'key', { of: 'patient', prefix: 'P-', own: 'patient_no', ref: 'chart_ref' }),
     F('seen_on', 'zone', { of: 'the patient was seen', when: 'visit', other: 'filed' }),
     F('visit_length', 'span', { of: 'Time with the nurse', col: 'visit_length', other: 'waiting', otherIs: 'Minutes in the waiting room.', max: 75 }),
-    F('pulse', 'blank', { of: 'Heart rate at the visit', col: 'pulse', other: 'pulse_prev', otherIs: 'From the visit before.', max: 110 }),
+    F('pulse', 'blank', { of: 'Heart rate at the visit', col: 'pulse', other: 'pulse_prev', otherIs: 'From the visit before.', max: 110, min: 52 }),
     F('visit_type', 'code', { of: 'visit type', col: 'vt', word: 'visit_type', map: { N: 'New', F: 'Follow-up', T: 'Phone' }, odd: 'W' }) ] },
   policycore: { to: 'Call centre screen', what: 'policies in the nightly file', fields: [
     F('balance', 'money', { of: 'balance', amt: 'balance', alt: 'due', altIs: 'Leaves out late fees.' }),
@@ -346,7 +347,7 @@ export function runMap(B, wires) {
       const got = applyOne(B, f.target, w, x), want = x.truth[f.target];
       if (got === want) return;
       wrong++; first = Math.min(first, k);
-      if (bad.length < 3) bad.push({ i: x.i, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}`.replace(/([^."]|[^.]")$/, '$1.') });
+      if (bad.length < 3) bad.push({ i: x.i, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}.`.replace(/([.?!])"\./g, '$1"').replace(/([.?!])",/g, '$1"') });
     });
     return { target: f.target, ok: wrong / recs.length <= 1 - HOLDS, wrong, of: recs.length, first, bad };
   });
@@ -375,6 +376,21 @@ const SAY = {
 export function mapDefence(B) {
   return B.fields.map(f => {
     const all = SAY[f.kind](f.p), good = all[f.v];
-    return { target: f.target, q: f.rows ? `Why "${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" for each ${f.p.of}?` : `Why ${f.treat === 'asis' ? `copy ${f.src} into ${f.target} as it is` : `"${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" on ${f.src} for ${f.target}`}?`, good, bad: all.filter(x => x !== good), why: f.why };
+    return { target: f.target, q: f.rows ? `Why "${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" for each ${f.p.of}?` : `Why ${f.treat === 'asis' ? `copy ${f.src} into ${f.target} as it is` : `"${TREATS[f.treat].label.replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())}" on ${f.src}${f.src === f.target ? '' : ` for ${f.target}`}`}?`, good, bad: all.filter(x => x !== good), why: f.why };
   });
+}
+
+/* ---------- what to take from this board ---------- */
+// The habit behind each kind of trap, and what it was here. Named after the field that broke first, or the one whose
+// name pointed the wrong way, so the line is about this export and not about systems in general.
+const HABIT = {
+  key: 'Ask which number the rest of the business uses, and match on that one.', money: 'Ask what unit an amount is in before you add anything up.', date: 'Find a date after the 12th before you decide which part is the month.',
+  zone: 'Ask which clock wrote a time before you turn it into a day.', code: 'Ask what a code means, and what to do with one that isn\'t on the list.', blank: 'Ask what an empty box means. "None" and "nobody knows" look the same.',
+  second: 'When two fields hold the same story, ask which one wins.', flag: 'Ask what Y means before you copy a yes.', span: 'Ask what a length of time is counted in.',
+  scan: 'When a file has no words, look at how many pages it has.', rows: 'When something is in there twice, ask why before you merge it.',
+};
+export function mapPattern(B, lines = []) {
+  const broke = lines.filter(l => !l.ok).sort((a, b) => a.first - b.first)[0], tricky = B.fields.filter(f => sameName(f.target, f.cols) !== f.src || f.treat !== f.treats[0]);
+  const f = (broke && B.fields.find(x => x.target === broke.target)) || pick(rng(subSeed(B.seed, 9)), tricky.length ? tricky : B.fields);
+  return { target: f.target, text: `${HABIT[f.kind]} Here: ${f.why}` };
 }

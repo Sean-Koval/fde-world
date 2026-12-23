@@ -55,14 +55,33 @@ export const JOBS = [
 export const jobsOf = sys => JOBS.filter(j => j.sys === sys);
 // How they put it. Each line carries what an odd record and a half-finished run mean for this job.
 const SAYS = {
-  ledger: ['It has to add up. If one is off, or only half are in, the whole batch gets thrown out.', 'We take the complete set or nothing. With one line missing, it comes straight back.', 'One gap or half a batch, and nobody can trust any of it.'],
-  each: ['Every one that\'s there in the morning helps. I go through the odd ones at 8.', 'They have nothing to do with each other. I read the strange ones myself, over coffee.', 'Whatever gets through is already useful. Don\'t guess at the ones you can\'t read. Show me.'],
-  tags: ['An empty one does no harm. A pile to sort by hand does, because nobody will.', 'Some have been blank for years and nobody noticed. Just don\'t give us homework.', 'If it can\'t tell, so be it. Nobody here has time to go through a list.'],
-  live: ['There\'s a new one every ten minutes. An hour-old one is no use to anyone.', 'The next one replaces it anyway. Where it stood an hour ago is history.', 'People look at it all night, and only the latest one counts. A gap closes by itself.'],
+  ledger: ['It has to add up. If one is off, or only half are in, the whole batch gets thrown out.', 'We take the complete set or nothing. With one line missing, it comes straight back.', 'One gap or half a batch, and nobody can trust any of it.',
+    'At 9 I compare the total with theirs. If it\'s a cent out, I send the lot back.', 'There\'s one signature under all of it. I can\'t sign for most of a batch.', 'Last spring one record was left out. It took us two weeks to undo the rest.',
+    'Think of it as one long sum. Skip a number and the answer is wrong.', 'It all goes in, or none of it does. There\'s no such thing as nearly done here.'],
+  each: ['Every one that\'s there in the morning helps. I go through the odd ones at 8.', 'They have nothing to do with each other. I read the strange ones myself, over coffee.', 'Whatever gets through is already useful. Don\'t guess at the ones you can\'t read. Show me.',
+    'Give me what\'s ready at 8 and I can start. Leave me a note about the strange ones.', 'Don\'t hold up the good ones for a strange one. I\'ll sort that one out myself.', 'Each one is for somebody different. If one is a mess, put it on my desk and do the next.',
+    'Please never fill in something you aren\'t sure of. I have half an hour at 8 for exactly those.', 'What\'s done is done, and people start using it right away. The puzzles can come to me.'],
+  tags: ['An empty one does no harm. A pile to sort by hand does, because nobody will.', 'Some have been blank for years and nobody noticed. Just don\'t give us homework.', 'If it can\'t tell, so be it. Nobody here has time to go through a list.',
+    'It\'s a nice extra. Where it\'s missing, people simply scroll on.', 'We had a list of doubtful ones once. It reached four thousand and we threw it away.', 'No label is fine by me. A meeting about labels isn\'t.',
+    'Whatever you manage is more than we have today. The rest can stay empty.', 'People use it to filter now and then. If one has nothing in it, they won\'t miss it.'],
+  live: ['There\'s a new one every ten minutes. An hour-old one is no use to anyone.', 'The next one replaces it anyway. Where it stood an hour ago is history.', 'People look at it all night, and only the latest one counts. A gap closes by itself.',
+    'Nobody asks what it said at midnight. They ask what it says now.', 'If one doesn\'t make it, never mind. Its replacement is already on the way.', 'We once showed everything from an hour before, neatly in order. That was worse than a gap.',
+    'It\'s like a clock on the wall. A minute missing is fine, running behind isn\'t.', 'By the time you\'ve sent an old one again, two newer ones have come in.'],
 };
 const ALARM = {
-  any: ['If even one fails, somebody pays for it before morning. There\'s a duty phone.', 'One failure is one too many here. Someone is on duty all night.', 'I\'d rather be up at 3 than find out at 9, even for a single one.'],
-  many: ['Please don\'t get anyone up for three broken ones. If it all falls apart, do.', 'A handful can wait until we open. A night where nothing works can\'t.', 'We have one engineer. Let them sleep, unless it\'s going wrong across the board.'],
+  any: ['If even one fails, somebody pays for it before morning. There\'s a duty phone.', 'One failure is one too many here. Someone is on duty all night.', 'I\'d rather be up at 3 than find out at 9, even for a single one.',
+    'Call me for the first one. I mean it, I sleep next to the phone.', 'If a single one goes wrong, a person is stuck with it at 6 AM. Ring us.', 'We pay someone to sit up at night for this. Use them, even for one.', 'The first failure is the cheap one to fix. Don\'t save them up for the morning.'],
+  many: ['Please don\'t get anyone up for three broken ones. If it all falls apart, do.', 'A handful can wait until we open. A night where nothing works can\'t.', 'We have one engineer. Let them sleep, unless it\'s going wrong across the board.',
+    'Last month the phone rang nine times for nothing. Now nobody answers it. Only ring when it\'s big.', 'A few always fail. I want a call when it stops being a few.', 'Tell me about the odd one at 8. Tell me at once if they\'re all odd.', 'Two or three can go in the morning report. If the whole run is in trouble, wake me.'],
+};
+const TWICE = {
+  same: ['Writing the same thing twice changes nothing on our side.', 'Send one a second time and it lands on top of the first. You won\'t see a difference.', 'We keep one of each. A repeat just overwrites itself.'],
+  keys: ['We read the request ID. If we\'ve seen it before, we ignore the repeat.', 'Put the same ID on it and you can send it ten times. We only count it once.', 'Every request has an ID, and we remember them for a week. A second one with the same ID is dropped.'],
+  none: ['You can send a request ID, but we don\'t look at it. Every write counts as new.', 'What comes in gets written. If it comes in twice, it\'s in there twice, ID or no ID.', 'We never built anything for repeats. The ID field is there, and nothing reads it.'],
+};
+const LATE = {
+  asof: [t => `Yesterday's numbers by ${t} beat today's at noon, as long as people can see which they've got.`, t => `At ${t} people need something in front of them. Old is fine if it says it's old.`, t => `If today's aren't in, show the last ones with their date. Just don't leave the page empty at ${t}.`],
+  wait: [() => 'If tonight\'s file isn\'t in, yesterday\'s is no good to us. Old numbers have burned us before.', () => 'Hold it until the new file is there. We once paid people from the day before\'s list.', () => 'Late is a nuisance. Yesterday\'s data with today\'s date on the page is a disaster.'],
 };
 
 const WANT = { ledger: { bad: 'halt', save: 'whole', tell: 'any' }, each: { bad: 'park', save: 'place', tell: 'many' }, tags: { bad: 'blank', save: 'place', tell: 'many' }, live: { bad: 'blank', save: 'place', tell: 'many' } };
@@ -70,6 +89,8 @@ export const RISKS = {
   odd: 'A few records came in damaged', busy: 'Another job ran at the same time, and they halved our limit for two hours', timeout: 'Some writes timed out, though they had gone through',
   token: 'Our login ran out in the middle of the run', schema: 'Someone renamed a field while we were running', outage: 'The system was down for an hour', late: 'The nightly load came in hours late',
 };
+// The same, short: for a phone, where the levers need the room.
+export const RISKS_SHORT = { odd: 'damaged records', busy: 'a halved limit', timeout: 'writes that timed out', token: 'an expired login', schema: 'a renamed field', outage: 'an hour offline', late: 'late data' };
 const NIGHTS = [{ risks: 4, hits: 3 }, { risks: 4, hits: 3 }, { risks: 5, hits: 4 }, { risks: 5, hits: 4 }, { risks: 6, hits: 5 }];
 export const START = 23 * 60, END = START + 11 * 60;       // 11 PM to 10 AM
 export const clock = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
@@ -97,8 +118,8 @@ export function nightJob(sysId, seed, lv = 0, jobId = null) {
 }
 function factsOf(job) {
   const r = rng(subSeed(job.seed, 881)), out = [{ who: job.who, says: pick(r, SAYS[job.shape]) }, { who: job.who, says: pick(r, ALARM[job.want.tell]) }];
-  out.push({ who: 'Their engineer', says: job.rewrite ? 'Writing the same thing twice changes nothing on our side.' : job.keys ? 'We read the request ID. If we\'ve seen it before, we ignore the repeat.' : 'You can send a request ID, but we don\'t look at it. Every write counts as new.' });
-  if (job.load) out.push({ who: 'Their data team', says: job.load === 'asof' ? `Yesterday's numbers by ${clock(job.due)} beat today's at noon, as long as people can see which they've got.` : 'If tonight\'s file isn\'t in, yesterday\'s is no good to us. Old numbers have burned us before.' });
+  out.push({ who: 'Their engineer', says: pick(r, TWICE[job.rewrite ? 'same' : job.keys ? 'keys' : 'none']) });
+  if (job.load) out.push({ who: 'Their data team', says: pick(r, LATE[job.load])(clock(job.due)) });
   return out;
 }
 // The settings a careful person would pick, checked against the worst night this customer has had and against tonight.
@@ -228,6 +249,21 @@ const WHY = {
 };
 // Why this setting fits this job, for the result screen.
 export const nightWhy = (job, dial) => WHY[dial][dial === 'twice' && job.rewrite ? 'any' : job.best[dial]];
+// The one thing to take from this night: about the lever that hurt first, or, on a clean night, the one the customer's own
+// words settled. It names the question to ask next time and what the answer was here.
+const ASK = {
+  bad: ['Before you decide what happens to an odd record, ask what one missing record does to all the others.', { halt: 'Here it sinks the whole batch, so the run stops for it.', park: 'Here nothing happens to the others, and somebody reads the odd ones at 8.', blank: 'Here nothing does, and nobody will read a list.' }],
+  save: ['Before you decide what happens when a run breaks off, ask what half the work is worth.', { whole: 'Here it is worth nothing, so it goes in complete or not at all.', place: 'Here every finished record counts, so the run goes on from where it was.' }],
+  tell: ['Before you set an alarm, ask who gets hurt before the morning if one record fails.', { any: 'Here somebody does, so the first failure wakes a person.', many: 'Here nobody does, so only a run that falls apart wakes a person.' }],
+  twice: ['Before you send a write again, ask what their side does with the same one twice.', { any: 'Here nothing changes, so sending again is safe.', key: 'Here they drop a repeat that has the same request ID.', look: 'Here they keep both, so the job has to look before it writes.' }],
+  slow: ['Before you decide what to do when they say slow down, ask what a late record is worth.', { wait: 'Here a late one is as good as any, so the job waits its turn.', skip: 'Here a late one is worth nothing, because the next replaces it.' }],
+  load: ['Before you pick a rule for late data, ask what they would do with yesterday\'s.', { asof: 'Here they can use it, as long as it says how old it is.', wait: 'Here they can\'t, so the run waits for the new file.' }],
+  speed: ['Before you pick a speed, divide what has to move by the hours you have, and check it against their limit.', { easy: 'Here the slowest speed made it, and anything faster ran into the limit.', steady: 'Here only the middle one was fast enough and still under the limit.', full: 'Here there was too much for anything but the top speed, and the limit allowed it.' }],
+};
+export function nightPattern(job, faults = []) {
+  const hurt = faults.find(f => ASK[f.dial] && jobDials(job).some(d => d.id === f.dial)), dial = hurt ? hurt.dial : pick(rng(subSeed(job.seed, 883)), ['bad', 'save', 'twice', 'tell', ...(job.load ? ['load'] : [])]);
+  const [ask, here] = ASK[dial]; return { dial, text: `${ask} ${here[dial === 'twice' && job.rewrite ? 'any' : job.best[dial]]}` };
+}
 export function nightDefence(job) {
   const b = job.best, items = [], add = (dial, key, extra = []) => { const all = Object.values(WHY[dial]), good = WHY[dial][key], pool = [...all.filter(x => x !== good), ...extra]; items.push({ q: `${dialById(dial).ask.replace(/\?$/, '')}${dial === 'tell' ? '?' : '.'} Why "${optOf(dial, b[dial]).short.toLowerCase()}" on this job?`, dial, good, bad: pool, why: `${good} That's true for this job, and it may not be for the next one.` }); };
   add('bad', b.bad); add('twice', job.rewrite ? 'any' : b.twice);

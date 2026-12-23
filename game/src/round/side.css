@@ -38,7 +38,7 @@
 .rd .sd-opts button { appearance: none; display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; text-align: left; padding: 9px 10px; min-height: 44px; background: var(--doc); color: var(--ink2); border: 2px solid var(--line); font: inherit; font-size: 14px; line-height: 1.4; cursor: pointer; }
 .rd .sd-opts button:hover:not(:disabled) { background: #fdf0c4; }
 .rd .sd-opts button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.rd .sd-opts button.right { background: #dcf1de; border-color: var(--green); } .rd .sd-opts button.wrong { background: #fbe0da; border-color: var(--red); } .rd .sd-opts button.dim { opacity: .6; }
+.rd .sd-opts button.right { background: #dcf1de; border-color: var(--green); } .rd .sd-opts button.wrong { background: #fbe0da; border-color: var(--red); } .rd .sd-opts button.dim { opacity: .74; }
 .rd .sd-opts kbd { font-family: var(--pixel); font-size: 11px; color: var(--ink2-dim); padding-top: 2px; }
 .rd .sd-because { margin: 10px 0; padding: 8px 10px; border-left: 4px solid var(--red); background: #fff; font-size: 14px; line-height: 1.45; }
 .rd .sd-because.ok { border-left-color: var(--green); }

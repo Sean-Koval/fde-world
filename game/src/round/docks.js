@@ -88,12 +88,12 @@ const pct = n => `${(n * 100).toFixed(3)}%`;
 function pack(items) { const ends = []; return items.map(it => { let k = ends.findIndex(e => e <= it.start); if (k < 0) k = ends.length; ends[k] = it.end; return { ...it, row: k }; }); }
 // S: a sail() result. gaps: show where a lane stands still. chain: ids to pick out in gold.
 function chartHTML(st, S, { gaps = false, chain = null, edit = false } = {}) {
-  const v = st.v, line = v.deadline, range = Math.max(line + 5, S.end + 2), x = d => pct(d / range), num = id => st.order.indexOf(id) + 1, lock = under(st);
+  const v = st.v, line = v.deadline, room = (window.innerWidth || 1280) <= 520 ? 3 : 5, range = Math.max(line + room, S.end + 2), x = d => pct(d / range), num = id => st.order.indexOf(id) + 1, lock = under(st);
   const box = it => {
     if (it.kind === 'snag' || it.kind === 'stuck') return `<i class="dk-lost ${it.kind}" data-s="${it.start}" data-e="${it.end}" style="left:${x(it.start)};width:${x(it.end - it.start)}" title="A lost day"></i>`;
     const c = crateIn(v, it.id), cls = [it.kind, c.who, it.id === st.sel ? 'sel' : '', it.redo ? 'twice' : '', lock.includes(it.id) && st.stage === 'news' ? 'lock' : '', chain ? (chain.includes(it.id) ? 'gold' : 'dim') : '', it.end > line ? 'over' : ''].filter(Boolean).join(' ');
     const what = it.kind === 'ask' ? `Ask for ${c.label}, 1 day` : `${c.label}, ${plural(it.end - it.start, 'day')}`;
-    return `<button class="dk-box ${cls}" data-box="${it.id}" data-s="${it.start}" data-e="${it.end}" style="left:${x(it.start)};width:${x(it.end - it.start)}${it.row ? `;top:${it.row * 28}px` : ''}" aria-label="Number ${num(it.id)}: ${esc(what)}, from day ${it.start + 1} to day ${it.end}"${edit ? '' : ' tabindex="-1"'}><b>${num(it.id)}</b><span>${it.kind === 'ask' ? 'Ask' : esc(c.short)}</span></button>`;
+    return `<button class="dk-box ${cls}" data-box="${it.id}" data-s="${it.start}" data-e="${it.end}" style="left:${x(it.start)};width:${x(it.end - it.start)}${it.row ? `;top:${it.row * 28}px` : ''}" title="${num(it.id)}. ${esc(what)}" aria-label="Number ${num(it.id)}: ${esc(what)}, from day ${it.start + 1} to day ${it.end}"${edit ? '' : ' tabindex="-1"'}><b>${num(it.id)}</b><span>${it.kind === 'ask' ? 'Ask' : esc(c.short)}</span></button>`;
   };
   const hole = lane => { if (!gaps) return ''; const its = S.items.filter(i => i.lane === lane).sort((a, b) => a.start - b.start); let e = 0, out = ''; for (const it of its) { if (it.start > e) out += `<i class="dk-gap" data-s="${e}" data-e="${it.start}" style="left:${x(e)};width:${x(it.start - e)}"><span>waits</span></i>`; e = Math.max(e, it.end); } return out; };
   const lane = (k, items, h) => `<div class="dk-lane ${k}"><div class="dk-lname">${WHO[k]}</div><div class="dk-track" data-lane="${k}" style="height:${h}px">${k === 'wait' ? '' : hole(k)}${items.map(box).join('')}</div></div>`;
@@ -150,35 +150,38 @@ function toolHTML(st, S) {
       ${fixed ? '' : `<div class="dk-tb"><button class="btn sm" data-move="-1"${i <= first ? ' disabled' : ''} aria-label="Move it one place earlier"><i class="dk-ar l"></i></button><span>Move</span><button class="btn sm" data-move="1"${i >= n - 1 ? ' disabled' : ''} aria-label="Move it one place back"><i class="dk-ar"></i></button></div>`}</div>`;
   }
   const d = S.end, late = d - v.deadline;
-  const msg = !n ? 'Crates you mark "Now" appear on the chart, in the order you add them.' : easy(st) ? `This plan finishes on day ${d}${late > 0 ? `, ${plural(late, 'day')} too late.` : late === 0 ? ', the day she sails.' : `, ${plural(-late, 'day')} before she sails.`}`
+  const msg = !n ? `Load what the first release needs, in an order that finishes by day ${v.deadline}. Press "Now" on a crate and it appears on the chart.` : easy(st) ? `This plan finishes on day ${d}${late > 0 ? `, ${plural(late, 'day')} too late.` : late === 0 ? ', just in time to sail.' : `, ${plural(-late, 'day')} before she sails.`}`
     : `If nothing had to wait, this would finish on day ${d}. Some crates will have to wait for others.`;
-  return `<div class="dk-tool"><div class="dk-tt"><span class="${late > 0 && easy(st) ? 'bad' : ''}">${msg}</span>${n ? '<span class="mute">Drag a crate on the chart to move it, or pick one to use the buttons. Something that should come after another crate waits for it only if its number is higher.</span>' : ''}</div></div>`;
+  return `<div class="dk-tool"><div class="dk-tt"><span class="${late > 0 && easy(st) ? 'bad' : ''}">${msg}</span>${n ? '<span class="mute">Drag a crate to move it, or tap it for buttons. Nobody will check your order for you: if one crate should wait for another, give it the higher number.</span>' : ''}</div></div>`;
 }
 const orderHTML = st => (st.order.length ? `<ol class="dk-order" aria-label="The order">${st.order.map((id, i) => { const c = crateIn(st.v, id); return `<li><button class="${c.who}${id === st.sel ? ' sel' : ''}${under(st).includes(id) ? ' lock' : ''}" data-pickid="${id}"><b>${i + 1}</b>${esc(c.short)}</button></li>`; }).join('')}</ol>` : '');
 function loadHTML(st) {
   const v = st.v, editing = st.stage === 'plan' || st.stage === 'news';
   if (editing) {
     const S = sketch(st), left = v.crates.length - placed(st);
-    const news = st.stage === 'news' ? `<div class="dk-news" role="status" tabindex="-1"><div class="sd-cap">News on day ${st.at.day}</div><p>"${esc(v.news.says)}"</p><span>${esc(v.news.who)}</span><p class="dk-newday">${v.deadline === v.oldDeadline ? `She still sails on day ${v.deadline}.` : `She now sails on day ${v.deadline}, not day ${v.oldDeadline}.`} What is done or under way stays as it is. Sort and order the rest again.</p></div>` : '';
-    return `${headHTML(st)}<div class="dk-two"><div class="dk-main">${news}${notesHTML(st)}${chartHTML(st, S, { gaps: easy(st), edit: true })}${toolHTML(st, S)}${orderHTML(st)}</div>
+    const news = st.stage === 'news' ? `<div class="dk-news" role="status" tabindex="-1"><div class="sd-cap">News on day ${st.at.day}</div><p>"${esc(v.news.says)}" <span>${esc(v.news.who)}</span></p><p class="dk-newday">${v.deadline === v.oldDeadline ? `She still sails on day ${v.deadline}.` : `She now sails on day ${v.deadline}, not day ${v.oldDeadline}.`} What is done or under way stays as it is. Sort and order the rest again.</p></div>` : '';
+    return `${headHTML(st)}<div class="dk-two"><div class="dk-main">${news}${news ? '' : notesHTML(st)}${chartHTML(st, S, { gaps: easy(st), edit: true })}${toolHTML(st, S)}${orderHTML(st)}${news ? notesHTML(st) : ''}</div>
       <div class="dk-side"><div class="sd-cap">The dock<span class="dk-left">${left ? `${left} left to sort` : 'All sorted'}</span></div>
-        <p class="dk-key"><b>Now</b> the first release needs it. <b>Blocked</b> somebody has to say yes first. <b>Later</b> the first release works without it.</p>
+        <p class="dk-key"><b>Now:</b> the first release needs it. <b>Blocked:</b> somebody has to say yes first. <b>Later:</b> the first release works without it.</p>
         <div class="dk-cards">${v.crates.map(c => crateCard(st, c)).join('')}</div></div></div>
-      <div class="dk-foot"><button class="btn" id="dkSail"${left || !st.order.length ? ' disabled' : ''}>${st.stage === 'news' ? 'Carry on' : 'Set sail'}</button><span class="sm" id="dkNote">${left ? `Sort ${plural(left, 'more crate')} first.` : !st.order.length ? 'At least one crate has to sail.' : st.stage === 'news' ? 'The new plan starts today.' : 'Ready when you are.'}</span><button class="btn ghost sm" data-back>Leave</button></div>`;
+      <div class="dk-foot"><button class="btn" id="dkSail"${left || !st.order.length ? ' disabled' : ''}>${st.stage === 'news' ? 'Carry on' : 'Set sail'}</button><span class="sm" id="dkNote">${left ? `<button class="dk-next" data-nextcrate>${plural(left, 'crate')} left to sort</button>` : !st.order.length ? 'At least one crate has to sail.' : st.stage === 'news' ? 'The new plan starts today.' : 'Ready when you are.'}</span><button class="btn ghost sm" data-back>Leave</button></div>`;
   }
   const S = st.end || st.at, side = st.stage === 'run' ? feedHTML('What happens') : st.stage === 'defend' ? defendHTML(st.why, 'The captain asks about your choices') : resultHTML(st);
-  return `${headHTML(st)}<div class="dk-two dk-after${st.stage === 'out' ? ' dk-out' : ''}"><div class="dk-main">${chartHTML(st, S, { gaps: true, chain: st.stage === 'out' ? st.out.chain : null })}${st.stage === 'out' ? chainHTML(st) : legendHTML(st)}</div><div class="dk-side">${side}</div></div>`;
+  return `${headHTML(st)}<div class="dk-two dk-after${st.stage === 'out' ? ' dk-out' : st.stage === 'defend' ? ' dk-why' : ''}"><div class="dk-main">${chartHTML(st, S, { gaps: true, chain: st.stage === 'out' ? st.out.chain : null })}${st.stage === 'out' ? legendHTML(st) + chainHTML(st) + missHTML(st) : legendHTML(st)}</div><div class="dk-side">${side}</div></div>`;
 }
 const chainHTML = st => { const t = chainLine(st.v, st.out, st.order); return t ? `<div class="dk-chain"><div class="sd-cap">What decided the last day</div><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><p>${esc(t.text)}</p></div>` : ''; };
 const legendHTML = st => `<ol class="dk-order still" aria-label="Your order">${st.order.map((id, i) => { const c = crateIn(st.v, id); return `<li><span class="${c.who}"><b>${i + 1}</b>${esc(c.short)}</span></li>`; }).join('')}</ol>`;
+// What went wrong, crate by crate, and a plan that would have worked.
+function missHTML(st) {
+  const v = st.v, o = st.out, wrong = o.wrong.map(w => wrongLine(v, w)), early = [...o.redo, ...o.harm].filter(x => x.on);
+  return `${wrong.length ? `<div class="sd-cap dk-h">In the wrong place</div><div class="dk-misses">${wrong.map(w => `<div class="dk-miss"><b>${esc(w.label)}</b><span>${esc(w.you)} ${esc(w.best)}</span><p>${esc(w.why)}</p></div>`).join('')}</div>` : ''}
+    ${early.length ? `<div class="sd-cap dk-h">Started too early</div><div class="dk-misses">${early.map(x => `<div class="dk-miss"><b>${esc(crateIn(v, x.id).label)}</b><span>It should come after "${esc(crateIn(v, x.on).label)}".</span><p>${esc(x.why)}</p></div>`).join('')}</div>` : ''}
+    ${o.stars < 3 ? `<details class="dk-ref"><summary>A plan that would have worked</summary><ol>${bestPlan(v).order.map(id => `<li>${esc(crateIn(v, id).label)}</li>`).join('')}</ol><p>Next time the customer tells you something else, so this order won't fit.</p></details>` : ''}`;
+}
 function resultHTML(st) {
-  const v = st.v, o = st.out, nx = nextPuzzle(v.id), rec = st.rec;
-  const wrong = o.wrong.map(w => wrongLine(v, w)), early = [...o.redo, ...o.harm].filter(x => x.on);
-  return `${scoreHTML({ title: verdict(o), lines: starLines(v, o), best: rec.best, defended: st.defended })}
+  const o = st.out, nx = nextPuzzle(st.v.id), rec = st.rec;
+  return `${scoreHTML({ title: verdict(o), lines: starLines(st.v, o), best: rec.best, defended: st.defended })}
     ${rec.opened.length ? `<p class="dk-opened">Level ${rec.opened[0]} is open.</p>` : ''}
-    ${wrong.length ? `<div class="sd-cap dk-h">In the wrong place</div>${wrong.map(w => `<div class="dk-miss"><b>${esc(w.label)}</b><span>${esc(w.you)} ${esc(w.best)}</span><p>${esc(w.why)}</p></div>`).join('')}` : ''}
-    ${early.length ? `<div class="sd-cap dk-h">Started too early</div>${early.map(x => `<div class="dk-miss"><b>${esc(crateIn(v, x.id).label)}</b><span>It should come after "${esc(crateIn(v, x.on).label)}".</span><p>${esc(x.why)}</p></div>`).join('')}` : ''}
-    ${o.stars < 3 ? `<details class="dk-ref"><summary>A plan that would have worked</summary><ol>${bestPlan(v).order.map(id => `<li>${esc(crateIn(v, id).label)}</li>`).join('')}</ol><p>Next time the customer tells you something else, so this order won't fit.</p></details>` : ''}
     <div class="dk-foot"><button class="btn${nx && o.stars >= 2 ? '' : ' ghost sm'}" data-next="${nx ? nx.id : ''}"${nx ? '' : ' hidden'}>Next: ${nx ? esc(nx.company) : ''}</button><button class="btn${nx && o.stars >= 2 ? ' ghost sm' : ''}" data-again>Sail this job again</button><button class="btn ghost sm" data-back>All jobs</button></div>`;
 }
 
@@ -214,6 +217,7 @@ function bindLoad(C, pane) {
   $$('.dk-box', pane).forEach(b => dragBox(b, st, fixed, () => pickId(b.dataset.box), () => { sfx('stamp'); redraw(C, `[data-box="${b.dataset.box}"]`); }));
   $('[data-back]', pane).onclick = () => { C.docks = { view: 'jobs' }; redraw(C, null, true); };
   $('#dkSail', pane).onclick = () => setSail(C);
+  const nc = $('[data-nextcrate]', pane); if (nc) nc.onclick = () => { const c = v.crates.find(x => !st.bins[x.id]), el = c && $(`[data-crate="${c.id}"]`, pane); if (!el) return; el.scrollIntoView({ block: 'center' }); refocus(`[data-crate="${c.id}"] [data-bin]`); };
   // Keys: N, B and L sort the crate you are on. Left and right move the picked crate. S sets sail.
   pane.onkeydown = e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

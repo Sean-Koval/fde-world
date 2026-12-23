@@ -3,7 +3,7 @@
 // Rules: core/yard-night.js.
 import { esc } from '../core/text.js';
 import { SYSTEMS, rankOf, finishRound, setDefended, roundSystem } from '../core/yard.js';
-import { nightJob, runNight, nightDefence, nightWhy, jobDials, dialById, optOf, RISKS, START, END, clock, count } from '../core/yard-night.js';
+import { nightJob, runNight, nightDefence, nightWhy, nightPattern, jobDials, dialById, optOf, RISKS, RISKS_SHORT, START, END, clock, count } from '../core/yard-night.js';
 import { newSeed, defendSet, defended } from '../core/side.js';
 import { factsHTML, feedHTML, runFeed, scoreHTML, defendHTML, bindDefend, refocus, still } from './side.js';
 import { $, $$, sfx } from './dom.js';
@@ -24,7 +24,7 @@ function headHTML(st, job) {
   return `<div class="yn-head"><div><span class="cr-tag">${esc(sys(st.sys).name)}</span><b>${esc(job.what)}</b></div>
     <dl><div><dt>To move</dt><dd>${count(job.n)}</dd></div><div><dt>Starts</dt><dd>${clock(START)}</dd></div><div><dt>Needed by</dt><dd>${clock(job.due)}</dd></div><div><dt>They allow</dt><dd>${count(job.limit)} an hour</dd></div></dl></div>`;
 }
-const risksHTML = job => `<div class="yn-risks"><span>Has happened here:</span>${job.risks.map(k => `<i>${esc(RISKS[k])}</i>`).join('')}</div>`;
+const risksHTML = job => `<div class="yn-risks"><span>What has gone wrong here before. Expect some of it tonight:</span>${job.risks.map(k => `<i>${esc(RISKS[k])}</i>`).join('')}<p>${esc(job.risks.map(k => RISKS_SHORT[k]).join(', '))}.</p></div>`;
 function trackHTML(st, job) {
   const S = stations(job), live = st.phase === 'set', at = live ? st.at || S[0].id : null;
   return `<div class="yn-track${live ? '' : ' ran'}" role="group" aria-label="The job, step by step">${S.map(d => { const v = st.plan[d.id], k = v ? d.opts.findIndex(o => o.id === v) : -1;
@@ -59,7 +59,7 @@ export function nightHTML(st) {
   if (st.phase === 'run') return `${headHTML(st, job)}<div class="yn-night">${chartHTML(st, job, START)}</div>${feedHTML('The night')}${trackHTML(st, job)}`;
   if (st.phase === 'broke') return `${headHTML(st, job)}<div class="cr-card ym-broke"><div class="cr-title">${st.run.faults.length === 1 ? 'One thing' : `${st.run.faults.length} things`} went wrong</div>${st.run.faults.map(f => `<div class="ym-fail"><p>${esc(f.text)}</p></div>`).join('')}
       <div class="row"><button class="btn" data-rewire>Change the levers and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">The same night again. A second run can earn two stars at most.</p></div><div class="yn-night">${chartHTML(st, job)}</div>`;
-  return `${headHTML(st, job)}${factsHTML(job.facts, 'What you know about it')}${risksHTML(job)}<div class="yn-deck">${trackHTML(st, job)}${dialHTML(st, job)}</div>`;
+  return `${headHTML(st, job)}<p class="yd-goal">Set the levers, then go home. The job has to be done by ${clock(job.due)} with nobody watching it.</p>${factsHTML(job.facts, 'What you know about it')}${risksHTML(job)}<div class="yn-deck">${trackHTML(st, job)}${dialHTML(st, job)}</div>`;
 }
 const AREA = { speed: 0, slow: 0, load: 1, twice: 1, bad: 1, save: 1, tell: 2 };
 function resultHTML(st, job, S) {
@@ -71,7 +71,7 @@ function resultHTML(st, job, S) {
   const rows = stations(job).map(d => { const mine = st.plan[d.id], best = job.best[d.id], hurt = R.faults.find(f => f.dial === d.id), same = mine === best;
     return `<details class="ym-why${same || !hurt ? '' : ' no'}"${hurt ? ' open' : ''}><summary><b>${esc(d.name)}</b> ${esc(optOf(d.id, mine).short)}${same ? '' : hurt ? '' : ' · got away with it'}</summary>${same ? '' : `<p><b>Fits this job:</b> ${esc(optOf(d.id, best).say)}</p>`}<p>${esc(nightWhy(job, d.id))}</p></details>`; }).join('');
   return `${scoreHTML({ title: o.stars === 3 ? 'A quiet night' : o.stars ? 'They got by' : 'A bad night', lines, best: o.best, defended: defended(st.def.qs, st.def.picks) })}${st.rankLine || ''}
-    <div class="yn-night">${chartHTML(st, job)}</div><div class="ym-whys">${rows}</div><p class="sm yd-card"><b>${esc(S.name)}:</b> ${esc(S.card)}</p>
+    <div class="yn-night">${chartHTML(st, job)}</div><div class="ym-whys">${rows}</div><div class="yd-take"><b>Take this with you</b><p>${esc(nightPattern(job, (st.first || st.run).faults).text)}</p></div>
     <div class="row" style="margin-top:10px"><button class="btn" data-again>Another night</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
 }
 
@@ -96,7 +96,7 @@ export function bindNight(C, pane, { open, foot, rankLine, progress }) {
   const go = k => { st.at = S[(k + S.length) % S.length].id; sfx('click'); redraw(`[data-dial="${st.at}"]`); };
   $$('[data-dial]', pane).forEach(b => { b.onclick = () => go(S.findIndex(d => d.id === b.dataset.dial)); });
   $$('[data-set]', pane).forEach(b => { b.onclick = () => set(b.dataset.set); });
-  $('#ynRun', pane).onclick = () => { if (!ready(st, job)) return; st.run = runNight(job, st.plan); st.tries++; st.phase = 'run'; sfx('door'); open(C); pane.scrollTop = 0; };
+  $('#ynRun', pane).onclick = () => { if (!ready(st, job)) return; st.run = runNight(job, st.plan); st.first ||= st.run; st.tries++; st.phase = 'run'; sfx('door'); open(C); pane.scrollTop = 0; };
   pane.onkeydown = e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = S.findIndex(d => d.id === at());
