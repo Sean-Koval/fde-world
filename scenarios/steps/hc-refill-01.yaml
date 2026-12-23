@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Prescriber signs the refill, who: staff, note: "3.5 days after the message, at the median", fact: F1+}
   - {id: t7, t: Patient hears back, who: outside}
 slice: {core: [t3], ok: [t1, t2, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(check|look|pull|read|verif|match|fetch|compar)\\w*[^.]{0,50}(medications?|\\bmeds\\b|last visit|\\blabs?\\b|\\bchart|\\behr\\b|dose|prescription history)|protocol check|(\\behr\\b|chart)[^.]{0,20}(lookup|api|data|feed)|(medications?|labs?|visits?|chart)[^.]{0,20}from the (ehr|chart|record)"
+  spare_re: "messages?|nurse (looks|checks|reads|opens)|by hand|export|print|wording|template"
+  good: ["Check the medication, dose and last visit by rules", "Pull labs and visits from the EHR into a packet", "Look up the patient's chart before the nurse sees it"]
+  bad: ["Flag chest pain and other danger signs in every message", "Second signing time for prescribers each afternoon", "Tell the patient we received the request"]
 cheats:
   - id: g1
     who: kevin

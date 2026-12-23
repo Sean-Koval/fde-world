@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Refund goes out, who: system, note: "9 days after the box landed", fact: F1}
   - {id: t7, t: Two leads decide the odd requests, who: staff, note: "22% want something the policy doesn't say", fact: F3, hide: true}
 slice: {core: [t6], ok: [t2, t3, t4, t5]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(connect|integrat|read|pull|hook|sync|writ|updat|trigger|plug|link|listen)\\w*[^.]{0,45}(warehouse|\\bwms\\b)|(warehouse|\\bwms\\b)( system)?[^.]{0,25}(connect|integrat|feed|\\bapi\\b|events?|webhooks?|sync|data|records?)"
+  spare_re: "export|by hand|tablet|carrier|spreadsheet|already|existing|new (warehouse )?system|without"
+  good: ["Read scan events from the warehouse system", "Connect the refund tool to the warehouse API", "Update the warehouse record when a refund is paid"]
+  bad: ["Give the bench a tablet for grading", "Refund from the carrier's delivery scan", "Tell the customer when the box arrives"]
 cheats:
   - id: g1
     who: jess

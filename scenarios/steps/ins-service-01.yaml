@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Staff check signatures and the rules for older customers, who: staff, fact: F3, hide: true}
   - {id: t7, t: Change or payment goes through the policy system, who: system, note: "One key does addresses, beneficiaries and payouts", fact: T1}
 slice: {core: [t4, t5], ok: [t1, t2, t3]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system|instant\\w*)[^.]{0,40}(transactions?|changes?|beneficiar\\w*|approv\\w*|process\\w*|decid\\w*|surrenders?|withdrawals?|loans?|complet\\w*)|(chang|process|approv|complet)\\w*[^.]{0,40}(beneficiar\\w*|surrenders?|withdrawals?|loans?|address\\w*|polic\\w*)[^.]{0,30}(automatic|without|on its own|instantly)"
+  spare_re: "human|person|staff|reviewer|people|receipt|\\bstatus\\b|read.?only|note when"
+  good: ["The agent processes beneficiary changes", "Automatically approve small withdrawals", "Change the address on the policy without anyone reviewing it"]
+  bad: ["Send a receipt when a form lands", "A person reviews every transaction before it goes through", "Answer status questions from read-only data"]
 cheats:
   - id: g1
     who: frank

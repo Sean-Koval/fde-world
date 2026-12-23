@@ -53,5 +53,5 @@ export const deliveryView = d => pick(d, ['id', 'topic', 'label', 'holder', 'tex
 
 // Words a public page must never contain (the test suite checks the public build for these).
 export const SECRET_KEYS = ['answer_key', 'ask_matches_problem', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
-  'good_hold', 'take_it', 'good_yes', 'shape_fit', 'shape_note', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
+  'good_hold', 'take_it', 'good_yes', 'shape_fit', 'shape_note', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'stops_re', 'spare_re', 'teammate_probe', 'weak_recoveries',
   'good_adjustment', 'check_re', 'card_re', 'honest_answer', 'answer_4', 'correct', 'triggers', 'hint_q', 'sample_questions'];

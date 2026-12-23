@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Catalog team finds it and fixes it by hand, who: staff, note: "About 3,000 a week", fact: F4}
   - {id: t7, t: Next feed wipes out the fix, who: system, note: "A third of fixes, within a month", fact: F4, hide: true}
 slice: {core: [t3], ok: [t2, t4, t6]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(supplier|distributor|feed|vendor)'?s?[^.]{0,25}categor(y|ies)[^.]{0,20}(field|map|to|into|table)?|(map|match|translate|convert)\\w*[^.]{0,40}categor(y|ies)|categor(y|ies)[^.]{0,20}(in|from) (the |their |its )?(feed|supplier|distributor)"
+  spare_re: "\\btitles?\\b|description|images?|pictures?|text of|from the (words|name)|specialist"
+  good: ["Map each supplier's category to ours", "Match the distributor's category field to our taxonomy", "Use the category in the feed to route items"]
+  bad: ["Work out the category from the title and description", "Skip the model when only price or stock changed", "Safety fields only from supplier documents"]
 cheats:
   - id: g1
     who: hugo

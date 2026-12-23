@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Associate fixes the draft, who: staff, note: "About 8 minutes, usually for an email nobody found", fact: F6}
   - {id: t7, t: Associate sends the markup to the other side, who: staff}
 slice: {core: [t3], ok: [t1, t2, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "\\bredlin(e|es|ing|ed)\\b|(suggest|draft|propos|writ|mark)\\w*[^.]{0,30}(edits?|changes?|clause|replacement|language)"
+  spare_re: "position|playbook|cit(e|es|ed|ing|ation)|support|which rule|reason|associate (reviews?|edits?|signs?)|partner (reviews?|signs?)"
+  good: ["Draft the redline for each NDA", "Suggest edits to risky clauses", "The model marks up changes and sends them to the associate"]
+  bad: ["Keep one list of playbook positions", "Draft redlines that name the playbook position behind each change", "Check client consent for each matter"]
 cheats:
   - id: g1
     who: theo

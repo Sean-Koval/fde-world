@@ -107,17 +107,19 @@ function numNote(C) {
 let trying = false;
 function cheats(C) {
   const el = $('#cheats', C.main), m = workOf(C.R).metric; if (!el || trying) return; const ready = (C.R.problem.metric || '').trim(), left = 2 - (m.tries || 0), rows = m.seen || [];
-  const list = $('.fr-ch', el); if (list && el.dataset.k === `${m.tries}`) { const b = $('#tryIt', el); if (b) b.disabled = !ready || !left; return; } el.dataset.k = `${m.tries}`;
+  const same = left === 1 && m.card && m.card === cardNow(C.R.problem); // the last go waits for a card that has changed
+  const list = $('.fr-ch', el); if (list && el.dataset.k === `${m.tries}`) { const b = $('#tryIt', el), n = $('#tryNote', el); if (b) b.disabled = !ready || !left || same; if (n) n.hidden = !same; return; } el.dataset.k = `${m.tries}`;
   el.innerHTML = `<div class="fr-ch">${rows.map(c => row(C, c, (m.caught || []).includes(c.id))).join('')}</div>
-    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}${m.tries && rows.length && (m.caught || []).length === rows.length ? '' : `<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${!ready || !left ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Fix it and let them try again' : 'They have had their two goes'}</button>`}`;
+    ${m.tries && rows.length && (m.caught || []).length === rows.length ? '<p class="fr-all">All of them caught.</p>' : ''}${m.tries && rows.length && (m.caught || []).length === rows.length ? '' : `<button type="button" class="btn${m.tries ? ' ghost' : ''}" id="tryIt"${!ready || !left || same ? ' disabled' : ''}>${!m.tries ? 'Let them try to cheat it' : left ? 'Let them try again' : 'They have had their two goes'}</button>${m.tries && left ? `<p class="mute" id="tryNote"${same ? '' : ' hidden'}>Change your card first. They get one more go.</p>` : ''}`}`;
   const t = $('#tryIt', el); if (t) t.onclick = () => attempt(C);
 }
 const row = (C, c, caught, state) => `<div class="fr-cheat ${state || (caught ? 'caught' : 'away')}">${face(C, c.who, caught ? 'worried' : 'happy', 'sm')}<p><b>${esc(nameOf(C, c.who))}</b>${esc(c.t)}</p><span class="st">${state === 'talk' ? '' : caught ? 'Caught' : 'Got away'}</span></div>`;
+const cardNow = p => [p.metric, p.target, guardText(p)].join('|').slice(0, 1200);
 export async function attempt(C) {
   const R = C.R, p = R.problem, w = workOf(R), m = w.metric; if (trying || m.tries >= 2) return; trying = true; const btn = $('#tryIt', C.main); if (btn) btn.disabled = true;
   try {
     const list = await stepCall(C, 'cheats'); if (!list || C.R !== R) return; const caughtBy = R.srv ? null : await readCheats(p, list.cheats), v = caughtBy ? await stepCall(C, 'cheats', { reads: caughtBy }) : list; if (C.R !== R || !v) return;
-    m.tries = (m.tries || 0) + 1; m.caught = v.caught; if (m.tries === 1) m.caught0 = v.caught; m.seen = v.cheats; m.cheat = String(p.assume || '').trim(); C.save(); parts(C, true); const el = $('#cheats .fr-ch', C.main);
+    m.tries = (m.tries || 0) + 1; m.card = cardNow(p); m.caught = v.caught; if (m.tries === 1) m.caught0 = v.caught; m.seen = v.cheats; m.cheat = String(p.assume || '').trim(); C.save(); parts(C, true); const el = $('#cheats .fr-ch', C.main);
     if (el) { el.innerHTML = ''; for (const c of v.cheats) { const ok = v.caught.includes(c.id), d = document.createElement('div'); d.innerHTML = row(C, c, ok, 'talk'); const q = d.firstChild; el.appendChild(q); scrollTo(q, 'nearest'); C.speaker(c.who, 'talk'); sfx('blip', { pitch: 0.9 }); if (!calmMotion()) await new Promise(r => setTimeout(r, SET.look === 'calm' ? 0 : 520)); if (!q.isConnected) return; q.outerHTML = row(C, c, ok); sfx(ok ? 'stamp' : 'fail', ok ? { pitch: 1.2 } : undefined); C.speaker(c.who, 'idle'); if (!calmMotion()) await new Promise(r => setTimeout(r, 420)); } }
     if (v.caught.length === v.cheats.length) sfx('success');
   } finally { trying = false; const el = $('#cheats', C.main); if (el) { el.dataset.k = ''; cheats(C); } }

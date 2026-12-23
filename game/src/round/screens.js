@@ -402,10 +402,11 @@ export function scrJudging(C) {
 /* ======================= debrief ======================= */
 // Delivery facts: who pays, how long data access takes, who owns it after launch, who signs off on go-live. They
 // earn no score; the debrief says which ones the player learned and which a delivery lead would still ask.
+const ASK_DELIVERY = { D_sponsor: 'Who pays for this?', D_data_access: 'How long does it take to get access to the data?', D_owner: 'Who owns it after launch?', D_go_live: 'Who signs off before it goes live?' };
 function deliveryBlock(sc, R) {
   const ds = sc.delivery || []; if (!ds.length) return '';
   const got = new Set(R.log.filter(l => l.kind === 'delivery').map(l => l.id));
-  const row = d => { const ok = got.has(d.id), c = person(sc, d.holder); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You asked' : 'Not asked'} · ${esc(d.label)} · ${esc(c.name)}, ${esc(c.role)}</div>${ok ? esc(d.text) : `<div class="mute">A question that finds it: "${esc(d.triggers[0].replace(/^./, x => x.toUpperCase()))}?"</div>`}</div>`; };
+  const row = d => { const ok = got.has(d.id), c = person(sc, d.holder); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You asked' : 'Not asked'} · ${esc(d.label)} · ${esc(c.name)}, ${esc(c.role)}</div>${ok ? esc(d.text) : `<div class="mute">A question that finds it: "${esc(ASK_DELIVERY[d.id] || `${d.triggers[0].replace(/^./, x => x.toUpperCase())}?`)}"</div>`}</div>`; };
   // What was missed stays open; what was asked folds away on a phone (it's what the player already heard).
   const asked = ds.filter(d => got.has(d.id)), missed = ds.filter(d => !got.has(d.id));
   return `<h2>Delivery</h2><p class="mute">These cost no question and earn no score, but a real engagement stalls without them. You asked about ${got.size} of ${ds.length}.</p>${missed.map(row).join('')}${asked.length ? fold(`Delivery facts you asked about (${asked.length})`, asked.map(row).join('')) : ''}`;

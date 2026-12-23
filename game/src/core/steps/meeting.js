@@ -1,10 +1,10 @@
 // The meeting with the executive: 120 words for the whole of it, and they interrupt. No DOM.
-import { rx, jargonIn, words, firstName, NUM } from '../text.js';
+import { rx, jargonIn, words, firstName, digits, NUM } from '../text.js';
 import { seededOrder } from '../shuffle.js';
 
 export const WORDS = 120, TURNS = 3; // the opening answer and up to two interruptions
 export const said = t => t.map(x => x.say).filter(Boolean).join(' ').trim();
-const hit = (re, t) => rx(String(re).replace(/<number>/g, NUM)).test(t);
+const hit = (re, t) => { const r = rx(String(re).replace(/<number>/g, NUM)); return r.test(t) || r.test(digits(t)); };
 export const answered = (sc, t) => { const kw = (sc.executive || {}).answer_kw || []; return !kw.length || kw.every(k => hit(k, t)); };
 const lastQ = o => { const q = String(o || '').match(/[^.?!]+\?/g); return q ? q[q.length - 1].trim() : 'why should I say yes?'; };
 // What they say next, given everything said so far: { about, t } or null when they have heard enough.

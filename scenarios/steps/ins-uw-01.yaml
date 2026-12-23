@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Underwriter retypes the application into the rating engine, who: staff, note: "30% of their time", fact: F5, hide: true}
   - {id: t7, t: Underwriter quotes and the broker decides, who: staff, note: "35% get a quote, and 28% of those bind", fact: F1}
 slice: {core: [t3], ok: [t1, t2, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system|straight.?through|instant\\w*)[^.]{0,30}\\b(quot(e|es|ing)|binds?|binding)\\b|\\b(quot(e|es|ing)|binds?)\\b[^.]{0,40}(automatic|without|on its own|same day|straight away|instantly)"
+  spare_re: "senior|sign.?off|under \\$?5|rate only|person quotes"
+  good: ["Quote every in-appetite account automatically", "The agent quotes and an underwriter sees it later", "Same-day quotes: quote clean submissions without review"]
+  bad: ["Pull submission details into one record", "Ask the broker for missing information", "A senior underwriter signs off anything over $5M"]
 cheats:
   - id: g1
     who: raj

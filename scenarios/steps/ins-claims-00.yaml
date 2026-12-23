@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Adjuster decides the claim, who: staff, note: "Over $500, 3 states want a licensed sign-off", fact: F2}
   - {id: t7, t: Payment goes out, who: system, note: "The same call can change the payee's bank details", fact: T1}
 slice: {core: [t4], ok: [t1, t2, t3]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|straight.?through|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system)[^.]{0,30}\\b(pay|pays|paying|payments?|payouts?|settles?|settlements?)\\b|\\b(pay|pays|paying|settles?|settling)\\b[^.]{0,50}(automatic|without|on its own|straight away|instantly|same day)"
+  spare_re: "\\blater\\b|only if|adjusters? (pays?|approves?|confirms?|signs?)|status|when (will|is) the payment"
+  good: ["Pay small claims automatically", "The agent settles windshield claims under $1,000", "Pay claims under $500 the same day without an adjuster"]
+  bad: ["Sort incoming mail by type", "Draft status replies for adjusters to send", "Fill a draft claim record that an adjuster confirms"]
 cheats:
   - id: g1
     who: dana

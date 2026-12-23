@@ -74,6 +74,10 @@ export function jargonSpans(t, allow) {
 }
 // A number written as digits or spelled out ("four in ten", "half", "a third"). NUM is a regex source string.
 export const NUM = '(?:\\d|\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|half|a third|a quarter|dozen)\\b)';
+// "nine in ten" said as a number: rules that look for digits read both ways of writing it.
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+export const digits = s => String(s || '').replace(new RegExp(`\\b(${TENS.join('|')})(?:[ -](${ONES.slice(1, 10).join('|')}))?\\b`, 'gi'), (m, t, o) => String((TENS.indexOf(t.toLowerCase()) + 2) * 10 + (o ? ONES.indexOf(o.toLowerCase()) : 0)))
+  .replace(new RegExp(`\\b(${ONES.filter(x => x !== 'one').join('|')}|one(?= (?:in|out of) (?:\\d|${ONES.slice(2).join('|')})))\\b`, 'gi'), m => String(ONES.indexOf(m.toLowerCase()))); // "no one" is not a number
 export const hasNumber = s => new RegExp(NUM, 'i').test(String(s || ''));
 
 const STOP = new Set('the and for with that this from into each their what when then them they your have will only about which would there where while been more most than what draft check member members staff'.split(' '));

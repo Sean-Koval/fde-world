@@ -12,7 +12,8 @@ const KEEP = ['fact', 'follow', 'herring', 'partial', 'broad', 'shift'];
 export function evidenceCards(sc, R) {
   const out = [], seen = new Set(), put = (id, who, t, l) => { const k = String(t).slice(0, 60); if (!t || seen.has(k)) return; seen.add(k); out.push({ id, who, t: clip(t), ...(l ? { i: l.i } : {}) }); };
   ((sc.brief && sc.brief.public_numbers) || []).forEach((n, k) => put('n' + k, null, n));
-  let soft = 0; for (const l of R.log || []) { if (!KEEP.includes(l.kind)) continue; if (['partial', 'broad'].includes(l.kind) && ++soft > 4) continue; put('l' + l.i, l.to, l.a, l); }
+  // a finding heard again is the same card
+  let soft = 0; const told = new Set(); for (const l of R.log || []) { if (!KEEP.includes(l.kind)) continue; if (l.id && ['fact', 'follow', 'herring'].includes(l.kind)) { const k = l.kind + ':' + l.id; if (told.has(k)) continue; told.add(k); } if (['partial', 'broad'].includes(l.kind) && ++soft > 4) continue; put('l' + l.i, l.to, l.a, l); }
   return out.slice(0, 18);
 }
 // How much each pile is worth for a card, 0 to 1, and how far a card backs a problem statement.

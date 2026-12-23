@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Specialist waits for the other insurer to answer, who: staff, note: "2 hours of chasing a case, 60% of open cases sit here", fact: F4}
   - {id: t7, t: The other insurer pays or it goes to arbitration, who: outside, note: "Arbitration has filing deadlines", fact: F3}
 slice: {core: [t3], ok: [t1, t2]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system|tool)[^.]{0,30}\\b(files?|filing|submits?|submission|submitting)\\b|\\b(files?|submits?|filing|submitting)\\b[^.]{0,40}(arbitration|forum|portal)|arbitration[^.]{0,20}(filing|submission)s?"
+  spare_re: "licensed|specialists? (files?|submits?|reviews?)|person (files?|submits?)|by hand|for (a |the )?(specialist|person)[^.]{0,20}to file"
+  good: ["File arbitration cases through the portal", "The system submits the demand to the forum", "Automatic filing for claims under $25,000"]
+  bad: ["Find closed files with money still to recover", "A licensed specialist files each case from our packet", "Track the other insurer's deadlines"]
 cheats:
   - id: g1
     who: marcus

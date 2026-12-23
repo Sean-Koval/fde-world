@@ -7,6 +7,10 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { alsoShapes, cleanBoard, costOf, boardText, tidy } from '../../game/src/core/steps/board.js';
 import { runCase, CHECKS } from '../../game/src/core/steps/cases.js';
+import { readHit } from '../../game/src/core/steps/planread.js';
+import { evidenceCards } from '../../game/src/core/steps/evidence.js';
+import { nextAsk } from '../../game/src/core/steps/meeting.js';
+import { digits } from '../../game/src/core/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'scenarios/steps');
 const ONLY = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
@@ -33,6 +37,13 @@ for (const [id, s] of Object.entries(S)) {
   ok(id, s.today.length >= 5 && s.today.length <= 7, `today has ${s.today.length} steps`);
   for (const t of s.today) { ok(id, ['outside', 'staff', 'system'].includes(t.who) && wc(t.t) <= 10, `today ${t.id}: who or length`); ok(id, !(t.note || t.hide) || facts.has(t.fact), `today ${t.id}: a note or a hidden step needs a real fact`); }
   const T = s.today.map(t => t.id); ok(id, s.slice.core.length && [...s.slice.core, ...(s.slice.ok || [])].every(x => T.includes(x)) && s.slice.core.length + (s.slice.ok || []).length < T.length, 'slice names steps in today and leaves some out');
+  // what the news stops: a clear card is caught, one that can go ahead never is
+  if (s.news) {
+    const st = re(id, s.news.stops_re, 'news'), sp = re(id, s.news.spare_re, 'news spare'), stops = t => st.test(t) && !sp.test(t); ok(id, s.news.good.length >= 3 && s.news.bad.length >= 3, 'news: 3 cards it stops and 3 it does not');
+    s.news.good.forEach(g => ok(id, stops(g), `the news should stop: ${g}`)); s.news.bad.forEach(g => ok(id, !stops(g), `the news should not stop: ${g}`));
+    const R = { curve: 2, plan: { parts: [s.news.good[0], s.news.bad[0]], st: ['Now', 'Now'], slice: '' } }, read = hit => readHit(sc, R, { plan: { hit } });
+    ok(id, read([0]).real.join() === '0' && read([0]).right === 1 && read([]).right === 0 && !read([0]).all && read([0, 1]).all, 'news: stamps read right');
+  }
   // cheats
   ok(id, s.cheats.length === 3, 'three cheats');
   for (const c of s.cheats) {
@@ -67,5 +78,15 @@ for (const [id, s] of Object.entries(S)) {
   ok(id, s.exec.length === 4 && ['number', 'people', 'when', 'risk'].every(a => s.exec.some(x => x.about === a)), 'exec: number, people, when, risk');
   for (const x of s.exec) { const r = re(id, x.ok_re, x.id); ok(id, wc(x.t) <= 22 && /\?/.test(x.t), `${x.id}: a question under 22 words`); x.good.forEach(g => ok(id, r.test(g), `${x.id} misses: ${g}`)); x.bad.forEach(g => ok(id, !r.test(g), `${x.id} takes: ${g}`)); }
   ok(id, s.results.overall > 0.85 && s.results.overall < 1 && s.results.weak.rate < 0.8 && s.results.weak.rate > 0.3, 'results'); ok(id, wc(s.results.miss || '') >= 8 && wc(s.results.miss) <= 28, `how the misses went: ${wc(s.results.miss || '')} words`); re(id, s.results.weak.re, 'results');
+}
+// Found by playing a round by hand (Dec 23): no scolding for a stamp the rule doesn't know, one card per finding, and
+// an executive who hears "nine in ten" as a number.
+{
+  const sc = DATA.find(x => x.id === 'gov-records-01'), R = { curve: 2, plan: { parts: ['Sort requests by size', 'Search the mail with a clerk'], st: ['Now', 'Now'], slice: '' } };
+  ok('play', !sc.steps.news && readHit(sc, R, { plan: { hit: [1] } }).right === 1 && !readHit(sc, R, { plan: { hit: [1] } }).all, 'news with no rule never marks a stamp wrong');
+  const f = sc.facts[0], log = [{ i: 1, kind: 'fact', id: f.id, to: f.holder, a: 'First telling of it.' }, { i: 2, kind: 'fact', id: f.id, to: f.holder, a: "It's the same as I told you a minute ago. First telling of it." }];
+  ok('play', evidenceCards(sc, { log }).filter(c => c.who).length === 1, 'a finding heard twice is one card');
+  const out = DATA.find(x => x.id === 'en-outage-01'), t = [{ say: 'In a big storm nine in ten callers get an answer in under a minute, and only storm control sets a time.', about: '' }], q = nextAsk(out, { started: 1 }, t);
+  ok('play', !q || q.about !== 'number', 'nine in ten is a number'); ok('play', digits('no one, one in ten, twenty-five of forty') === 'no one, 1 in 10, 25 of 40', 'digits()');
 }
 console.log(`${bad ? 'FAIL' : 'ok  '} steps: ${n - bad} of ${n} checks`); process.exit(bad ? 1 : 0);

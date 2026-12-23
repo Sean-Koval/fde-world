@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Nobody gets to the rest, who: staff, note: "40% of denials, about 7,000 a month", fact: F5, hide: true}
   - {id: t7, t: Payer pays, or the money is written off, who: outside}
 slice: {core: [t5], ok: [t4, t6]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(suggest|assign|propos|assist|pick|recommend)\\w*[^.]{0,30}\\b(codes?|coding)\\b|\\b(codes?|coding)\\b[^.]{0,20}(suggest|assist|assign|help)\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)[^.]{0,30}\\b(codes|coding)\\b"
+  spare_re: "later|after (the )?(first )?audit|once[^.]{0,20}audit|denial (code|reason)|reason codes?"
+  good: ["Suggest codes for inpatient charts", "Coding assistant beside the coder", "The model proposes a code and the coder accepts it"]
+  bad: ["Sort denials by reason", "Draft appeal letters with evidence from the chart", "Check eligibility the day before the visit"]
 cheats:
   - id: g1
     who: luis

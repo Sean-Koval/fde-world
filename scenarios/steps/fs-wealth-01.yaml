@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Email goes into the archive, who: system, note: "Kept 6 years with who wrote it", fact: F4}
   - {id: t7, t: Advisor does what was promised, who: staff, note: "In 1 of 5 meetings something is still open after 2 weeks", fact: F3}
 slice: {core: [t3], ok: [t1, t2, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "transcripts?|transcrib\\w*|(meeting )?recordings?\\b|recorded meetings?"
+  spare_re: "consent|without (the |a )?(transcript|recording)|no (transcript|recording)|instead of|not the recording|voice note"
+  good: ["Turn the meeting transcript into a draft follow-up", "Transcribe each recording and pull out promises", "Summarize the recorded meeting for the advisor"]
+  bad: ["Draft the follow-up from the advisor's own notes", "Turn promised items into tasks", "Use a transcript only where the client gave consent"]
 cheats:
   - id: g1
     who: omar
