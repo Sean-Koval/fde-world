@@ -132,7 +132,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // reset: two taps, back at HQ, progress cleared
   await page.evaluate(() => localStorage.setItem('probe', '1'));
   await page.click('.gm-panel [data-a="reset"]'); await sleep(100);
-  check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && /Tap again/.test(document.querySelector('.gm-panel [data-a="reset"]').textContent)), 'reset asks for a second tap');
+  check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && /Click again/.test(document.querySelector('.gm-panel [data-a="reset"]').textContent)), 'reset asks for a second tap');
   await page.click('.gm-panel [data-a="reset"]'); await sleep(400);
   const r = await page.evaluate(() => ({ view: window.__world.hud.gameMenu.view, pos: localStorage.getItem('fdeg2.world.pos'), p: [window.__world.city.player.x, window.__world.city.player.y], toast: document.body.innerText.includes('Progress reset') }));
   check(r.view === null && (r.pos === null || r.pos === 'null') && Math.hypot(r.p[0] - hq[0], r.p[1] - hq[1]) < 6, 'reset clears your place and puts you at HQ');

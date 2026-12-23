@@ -36,7 +36,7 @@ function hintPanel(sc, R) {
   const note = st.can ? '' : st.why === 'hard' ? 'Hard mode gives one hint a round.' : st.why === 'done' ? "You've found everything worth finding here. Finish discovery when you're ready." : '';
   return `<div class="hints" id="hints">${earlier.map(line).join('')}
     ${last ? `<div class="hint${last.found ? ' got' : ''}"><b>Hint ${shown.length}</b> ${esc(last.text)}${last.found ? ' <span class="hint-got">Found</span>' : ''}</div>` : ''}
-    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
+    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Click to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
     ${shown.length ? `<div class="hint-row hint-lc"><span class="mute">Stuck on what to ask?</span><button class="btn ghost sm" data-lesson="discovery">Lesson: ${esc(lessonOf('discovery').title)}</button></div>` : ''}</div>`;
 }
 /* ======================= discovery ======================= */
@@ -54,7 +54,7 @@ export function scrDiscovery(C) {
   const newBy = id => R.log.some(l => l.to === id && l.fresh);
   const chips = sc.cast.map((x, k) => `<button class="chip${x.id === w ? ' on' : ''}" data-id="${x.id}" aria-pressed="${x.id === w}">${por(C, x.id, x.id === w ? 'talk' : 'neutral')}<span><span class="nm">${esc(firstName(x.name))}</span><span class="rl">${esc(x.role)}</span></span>${k < 9 ? `<span class="key" aria-hidden="true">${k + 1}</span>` : ''}${newBy(x.id) ? '<span class="dot" title="New"></span>' : ''}</button>`).join('');
   let body = '';
-  if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Tap a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
+  if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Click a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
   else {
     const lines = R.log.filter(l => l.to === w);
     // News that landed right after your question shows under the answer, so your question and its answer stay up.

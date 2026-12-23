@@ -55,7 +55,7 @@ function bindGuide(C, pane) {
   let armed = false;
   g.onclick = () => {
     const saved = C.R && !C.R.guided ? { sc: C.sc } : (!C.R && C.savedRound());
-    if (saved && !(saved.R && saved.R.guided) && !armed) { armed = true; g.textContent = `Tap again to drop your round at ${saved.sc.company}`; g.classList.add('danger'); return; }
+    if (saved && !(saved.R && saved.R.guided) && !armed) { armed = true; g.textContent = `Click again to drop your round at ${saved.sc.company}`; g.classList.add('danger'); return; }
     startGuided(C);
   };
 }

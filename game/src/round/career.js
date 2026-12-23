@@ -261,7 +261,7 @@ function bindDrills(C, pane) {
   }
   if (chk) chk.onclick = () => { if (inp && inp.value.trim()) answer(C, inp.value); else if (inp) inp.focus(); };
   const nx = $('#crNext', pane); if (nx) nx.onclick = () => { st.i++; st.raw = ''; if (st.i >= st.d.questions.length) finishDrill(C); saveDrill(C); sfx('paper'); openCareer(C, 'drills'); };
-  const qt = $('#crQuit', pane); if (qt) { let armed = false; qt.onclick = () => { if (!armed && st && st.res.length) { armed = true; qt.textContent = 'Tap again: this drill won\'t count'; return; } C.drill = null; saveDrill(C); openCareer(C, 'drills'); }; }
+  const qt = $('#crQuit', pane); if (qt) { let armed = false; qt.onclick = () => { if (!armed && st && st.res.length) { armed = true; qt.textContent = 'Click again: this drill won\'t count'; return; } C.drill = null; saveDrill(C); openCareer(C, 'drills'); }; }
   const ag = $('[data-again]', pane); if (ag) ag.onclick = () => startDrill(C, ag.dataset.again);
   const ls = $('[data-list]', pane); if (ls) ls.onclick = () => { C.drill = null; saveDrill(C); openCareer(C, 'drills'); };
 }
@@ -321,7 +321,7 @@ function bindSave(C, pane) {
   };
   load.onclick = () => {
     if (!parsed || !parsed.ok) return;
-    if (!armed) { armed = true; load.textContent = `Tap again: replace your ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'}`; load.classList.add('danger'); return; }
+    if (!armed) { armed = true; load.textContent = `Click again: replace your ${PRO.hist.length} round${PRO.hist.length === 1 ? '' : 's'}`; load.classList.add('danger'); return; }
     const r = importSave(inp.value.trim());
     if (!r.ok) { msg.innerHTML = `<span class="cr-bad">${esc(r.error)}</span>`; return; }
     loadTower(); loadYard(); loadWorks(); loadDocks(); reloadLearn(); reloadWardrobe();

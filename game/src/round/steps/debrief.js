@@ -32,7 +32,7 @@ export function evidenceHTML(sc, R) {
 // Both boards, and every case there is at this company, heard of or not.
 export function boardsHTML(sc, R) {
   const w = workOf(R); if (!drawn(w.board)) return ''; const L = launchWeek(sc, R), held = L.filter(x => x.ok).length, new_ = L.filter(x => !x.heard);
-  return side('What your board held', `<p class="mute">${held} of ${L.length} real cases.${new_.length ? ` ${new_.length} of them you never heard about.` : ''} Tap one to walk it through.</p>
+  return side('What your board held', `<p class="mute">${held} of ${L.length} real cases.${new_.length ? ` ${new_.length} of them you never heard about.` : ''} Click one to walk it through.</p>
     <div class="db-c">${L.map(x => `<button type="button" class="${x.ok ? 'ok' : 'no'}" data-lw="${esc(x.id)}"><small>${x.ok ? 'Held' : 'Broke'}${x.heard ? '' : ' · new to you'}</small><b>${esc(x.name)}</b></button>`).join('')}</div>
     <div class="db-say" id="lwSay" aria-live="polite"></div><div class="db-tabs" role="tablist"><button type="button" role="tab" data-bt="you" aria-selected="true" class="on">Your board</button><button type="button" role="tab" data-bt="four" aria-selected="false">A 4's board</button></div><div id="dbB"></div>`);
 }

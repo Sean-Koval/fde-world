@@ -113,7 +113,7 @@ export class GameMenu {
         <div class="gm-main">
           <button type="button" class="ui-btn go gm-resume" data-a="resume">Resume</button>
           <div class="gm-grid">
-            ${tile('map', 'map', 'City map', 'Tap a company to walk there')}
+            ${tile('map', 'map', 'City map', 'Click a company to walk there')}
             ${tile('world', 'world', 'World map', 'Harbor Park and the places to learn')}
             ${tile('career', 'brief', 'Career', 'Skills, past rounds and drills')}
             ${tile('board', 'team_board', 'Leaderboard', "Your team's points")}
@@ -173,7 +173,7 @@ export class GameMenu {
       city.onResize(); zoomed();
       if (b.disabled) cam[1].focus();
     }));
-    twoTap($('reset'), 'Tap again to erase every round, drill and your place in the city', () => { this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); });
+    twoTap($('reset'), 'Click again to erase every round, drill and your place in the city', () => { this.close(); world.city?.forgetPosition?.(); bus.emit('hud:reset', {}); world.city?.backToHQ?.(); });
     this.show(p, 'Game menu', '[data-a="resume"]');
   }
   savedLine(t = lastSaved()) { return `${t ? `Last saved ${esc(fmtTime(t))}. ` : ''}Rounds and drills save as you play.`; }
