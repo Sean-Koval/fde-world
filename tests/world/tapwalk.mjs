@@ -48,7 +48,7 @@ try {
     check(!out.length, `${spots} walks at ${Math.round(1000 / frame)} frames a second end where you tapped${out.length ? ': ' + out.length + ' missed ' + JSON.stringify(out.slice(0, 6)) : ''}`);
   }
   // the Works' levels: a tap in the sunken garden from the spine walks you round by the steps (tests/world/terraces.mjs, at any frame rate)
-  await page.reload({ waitUntil: 'load' });
+  await page.reload({ waitUntil: 'load', timeout: 120000 }); // (without a graphics card the frames stepped above are still being drawn)
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
   await page.evaluate(() => window.__bus.emit('zone:enter', { id: 'works' }));
   await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player && !window.__world.hud.irisClosed, { timeout: 60000 });
