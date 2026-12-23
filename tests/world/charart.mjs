@@ -145,6 +145,13 @@ try {
     check(await page.evaluate(() => /Clean streak/.test(document.querySelector('.wd-detail').textContent)), 'a medal says what it is for');
     await page.screenshot({ path: path.join(OUT, 'charart_medals_desktop.png') });
   } else check(false, 'could not open the Wardrobe');
+  // a company you can't take yet still shows its own executive, not a stranger with the same name
+  await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'fs-wealth-01' }));
+  await page.waitForFunction(() => window.__world.office?.execPerson?.name === 'Arthur Pellham', { timeout: 15000 }).catch(() => {});
+  const execKey = await page.evaluate(() => window.__world.office?.execPerson?.s.texture.key.split('~')[0] || null);
+  const { lookFor } = await import('../../game/src/art/people.js'), { hashStr } = await import('../../game/src/world/util.js');
+  const own = 'ppl_o_exec_' + hashStr(JSON.stringify(lookFor('exec', 'CEO', { company: 'fs-wealth-01', exec: true }))) % 99999;
+  check(execKey === own, `the executive of a company you can't take yet looks like their portrait (${execKey})`);
   await page.close();
 
   const phone = await open(browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'phone');
