@@ -6,6 +6,7 @@ import { held } from './held.js';
 import { A } from './assets.js';
 import { personOf } from './people.js';
 import { bus } from '../bus.js';
+import { glyph } from '../ui/ui.js';
 import './conversation.css';
 
 export function converse(scene, person, lines, key, name) {
@@ -54,12 +55,12 @@ export function converse(scene, person, lines, key, name) {
   const done = document.createElement('button');
   done.dataset.close = '';
   done.setAttribute('aria-label', 'Close conversation');
-  done.textContent = '×';
+  done.className = 'ui-btn flat sm sq'; done.innerHTML = glyph('close');
   done.onclick = close;
   heading.append(done);
   const footer = document.createElement('div'), count = document.createElement('span'), action = document.createElement('button');
   footer.className = 'town-choices';
-  action.dataset.next = '';
+  action.dataset.next = ''; action.className = 'ui-btn go';
   action.onclick = next;
   footer.append(count, action);
   message.after(footer);

@@ -19,7 +19,7 @@ const open = async (vp, keys, media) => {
   const page = await (await browser.createBrowserContext()).newPage(); await page.setViewport(vp); page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
   if (media) await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await page.evaluateOnNewDocument(k => { if (sessionStorage.getItem('i')) return; sessionStorage.setItem('i', '1'); localStorage.clear(); for (const [a, b] of Object.entries(k)) localStorage.setItem(a, JSON.stringify(b)); }, keys);
-  await page.goto(srv.url, { waitUntil: 'load' }); await page.waitForFunction(() => window.__round && window.__bus && window.__world?.hud, { timeout: 60000 }); return page;
+  await page.goto(srv.url, { waitUntil: 'load', timeout: 90000 }); await page.waitForFunction(() => window.__round && window.__bus && window.__world?.hud, { timeout: 90000 }); return page;
 };
 const shot = async (page, name) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${name}.png`) }); };
 const good = async (page, at, sel) => {
@@ -41,6 +41,8 @@ await Promise.all([
     await page.evaluate(() => window.__round.startRound('rt-returns-01')); await sleep(700); await page.waitForFunction(() => !document.querySelector('.svd.busy'), { timeout: 5000 }).catch(() => {}); await sleep(250); await shot(page, `${size}-plain-brief`); await good(page, `${size} plain brief`, '#round');
     check(!page.errs.length, `${size} plain list: no page errors`, page.errs[0]); await page.close();
   }),
+]);
+await Promise.all([ // two or three pages at a time, so a busy computer keeps up
   // reduced motion: from the game's own switch and from the computer's setting, nothing in a window moves by itself
   ...[['switch', { reducedMotion: true }, false], ['computer setting', {}, true]].map(async ([how, set, media]) => {
     const page = await open(DESK, { 'fdeg2.settings': { mode: 'scripted', ...set }, 'fdeg2.pro': { tier: 3, hist, seen: true }, 'fdeg2.guide': 'no' }, media);
