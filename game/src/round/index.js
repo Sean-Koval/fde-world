@@ -6,7 +6,7 @@ import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
-import { store, readDraft, clearDraft, saveDraft, parked, parkDraft, takeUp, takeMended, unpark, openRounds, PARK_MAX } from '../core/storage.js';
+import { store, readDraft, clearDraft, saveDraft, parked, parkDraft, takeUp, takeMended, unpark, endRound, openRounds, PARK_MAX } from '../core/storage.js';
 import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/settings.js';
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
@@ -134,7 +134,7 @@ function makeController(root) {
       return { R: upgradeRound(R, sc), sc };
     },
     // The round in hand is over (finished or given up). The latest one put aside, if any, comes back into its place.
-    dropSaved() { clearTimeout(C.saveT); const was = openRounds()[0]; clearDraft(); if (was && was.now) unpark(was.id); C.recovery = null; C.saveError = null; const next = parked()[0]; if (next) takeUp(next.id); _notify(); },
+    dropSaved() { clearTimeout(C.saveT); const was = openRounds()[0]; clearDraft(); if (was && was.now) { unpark(was.id); endRound(was.id); } C.recovery = null; C.saveError = null; const next = parked()[0]; if (next) takeUp(next.id); _notify(); },
     // Every engagement under way: { id, sid, company, scr, step, at, now }, the one in hand first.
     engagements() { return openRounds().map(x => { const sc = getScenario(x.round.sid) || x.sc; return sc && { id: x.id, sid: x.round.sid, company: sc.company, scr: x.round.scr, step: stepName(x.round.scr), at: x.round.savedAt || x.round.started, guided: !!x.round.guided, now: !!x.now }; }).filter(Boolean); },
     // Go back into one of them.
@@ -145,7 +145,7 @@ function makeController(root) {
       _notify(); C.resume();
     },
     // Give one up for good.
-    dropRound(id) { const cur = openRounds()[0]; if (cur && cur.now && cur.id === id) C.dropSaved(); else { unpark(id); _notify(); } },
+    dropRound(id) { const cur = openRounds()[0]; if (cur && cur.now && cur.id === id) C.dropSaved(); else { unpark(id); endRound(id); _notify(); } },
     save(now, replace = false) {
       const R = C.R; if (!R) return false;
       clearTimeout(C.saveT); const at = spotOf(C); if (at) R.at = at;
@@ -501,7 +501,7 @@ function makeController(root) {
       C.tickTop();
       if (R.scr === 'plan' && !R.curve && curveOn(C.sc, SET) && (R.act - R.phase0) > 5 * 60000) S.fireCurve(C);
       if (R.scr === 'design' && !R.curve2 && curve2On(C.sc, SET) && (R.act - R.phase0) > 4 * 60000) S.fireCurve2(C);
-      if (visible && ((R.act / 1000) | 0) % 5 === 0) C.save(); // a tab in the background never writes over the one you're using
+      const sec = (R.act / 1000) | 0; if (visible && sec % 5 === 0 && sec !== C.autoSec) { C.autoSec = sec; C.save(); } // once each five seconds of play, nothing while the clock stands; a tab in the background never writes over the one you're using
     },
 
     /* ---------- people ---------- */

@@ -75,8 +75,11 @@ export function saveDraft(round, sc, replace = false) {
   // The slot holds a different engagement (this one was put aside, here or in another tab): put that one aside and take
   // the slot back. Nothing is lost either way, so there is nothing to ask.
   if (round.saveSeq && previous?.awardId !== round.awardId) {
-    const mine = parked().find(x => x.id === roundId(round));
-    if (replace || (mine && mine.round.saveSeq === round.saveSeq)) { if (!parkDraft()) return 'failed'; previous = mine ? mine.round : null; unpark(roundId(round)); if (previous) replace = true; }
+    const id = roundId(round), mine = parked().find(x => x.id === id);
+    // Two tabs that write at the same moment can each miss what the other wrote, and this round is then in neither
+    // place. The copy in this tab is whole, so it goes back, unless the round was finished or dropped somewhere.
+    const lost = mine ? mine.round.saveSeq <= round.saveSeq : !isEnded(id);
+    if (replace || lost) { if (!parkDraft()) return 'failed'; previous = mine ? mine.round : null; unpark(id); replace = true; }
   }
   if (!replace && round.saveSeq && (!previous || previous.awardId !== round.awardId || previous.saveSeq !== round.saveSeq)) return 'conflict';
   const awardId = roundId(round);
@@ -90,6 +93,10 @@ export function saveDraft(round, sc, replace = false) {
   else store.del('roundPrevious');
   return 'ok';
 }
+
+// Rounds that are over (finished or dropped), the last 40, so a second tab still holding one can't bring it back.
+export function endRound(...ids) { const l = store.get('ended', []); store.set('ended', [...new Set([...ids.filter(Boolean), ...(Array.isArray(l) ? l : [])])].slice(0, 40)); }
+const isEnded = id => { const l = store.get('ended', []), h = store.get('pro', {})?.hist; return (Array.isArray(l) && l.includes(id)) || (Array.isArray(h) && h.some(x => x && x.awardId === id)); };
 
 export function clearDraft() {
   store.del('round'); store.del('roundsc'); store.del('roundPrevious');

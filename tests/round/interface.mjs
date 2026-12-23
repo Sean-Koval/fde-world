@@ -109,7 +109,7 @@ try {
     }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type (${JSON.stringify(s)})`);
-    check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
+    if (PHONES) check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
     await page.evaluate(() => document.activeElement.blur()); await sleep(400);
     s = await page.evaluate(() => ({ ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.ov && !s.typing, `1: it lands once the field loses focus, and the dock is back (${JSON.stringify(s)})`);
