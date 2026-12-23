@@ -5,6 +5,7 @@
 //   holdFocus(el)          keeps Tab inside el; returns a function that puts focus back where it was
 //   twoTap(btn, ask, fn)   a button that asks once more before it does something you can't undo
 //   installUI()            tips on [data-tip], arrow keys in tab lists and radio groups (main.js calls it once)
+import { rectOf, uiW, uiH } from './scale.js';
 import './ui.css';
 import M from './icons.json';
 
@@ -64,8 +65,8 @@ function showTip(t) {
   tipFor = t;
   if (!tipEl || !tipEl.isConnected) { tipEl = document.createElement('div'); tipEl.className = 'ui-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
   tipEl.textContent = t.dataset.tip;
-  const r = t.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight, m = 10;
-  const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2)), y = r.top - h - m >= m ? r.top - h - m : Math.min(innerHeight - h - m, r.bottom + m);
+  const r = rectOf(t), w = tipEl.offsetWidth, h = tipEl.offsetHeight, m = 10;
+  const x = Math.max(m, Math.min(uiW() - w - m, r.left + r.width / 2 - w / 2)), y = r.top - h - m >= m ? r.top - h - m : Math.min(uiH() - h - m, r.bottom + m);
   tipEl.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   tipEl.classList.add('on');
 }

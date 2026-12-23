@@ -9,6 +9,8 @@
 <style>
   :root {
     --bg: #14151f; --band-h: 38dvh; --band-w: 45vw;
+    /* --k: how big the interface is drawn (src/ui/scale.js); --vw and --vh: a hundredth of the window in the interface's own pixels */
+    --k: 1; --vw: calc(1vw / var(--k)); --vh: calc(1vh / var(--k));
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: #f8f4e9; font-family: Inter, system-ui, sans-serif;
@@ -16,6 +18,7 @@
   body { touch-action: none; user-select: none; -webkit-user-select: none; }
   #game { position: fixed; inset: 0; background: #0f1018; overflow: hidden; z-index: 1; }
   #game canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #hud, #round, #boot-msg { zoom: var(--k); }
   #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; font-family: var(--pixel); }
   #hud .hud-hit { pointer-events: auto; }
   #round { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
@@ -31,10 +34,10 @@
   /* Wide screens: the round is staged, not split. Talking (discovery): the office fills the screen above a dialogue tray
      (--dlg-h). Documents and results: the office fills the screen, dimmed, under a centered page. See round.css. */
   @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-    body.in-round { --top-h: 54px; --dlg-h: max(296px, min(340px, calc(100vh - 420px))); --band-w: 0px; }
+    body.in-round { --top-h: 54px; --dlg-h: max(296px, min(340px, calc(100 * var(--vh) - 420px))); --band-w: 0px; }
     body.in-round #game { inset: 0; height: auto; border-bottom: 0; }
-    body.in-round.rd-guided { --dlg-h: max(310px, min(400px, calc(100vh - 440px))); } /* room for Sam's suggestion bar */
-    body.in-round.rd-talk:not(.look-calm) #game { inset: 0 0 var(--dlg-h) 0; }
+    body.in-round.rd-guided { --dlg-h: max(310px, min(400px, calc(100 * var(--vh) - 440px))); } /* room for Sam's suggestion bar */
+    body.in-round.rd-talk:not(.look-calm) #game { inset: 0 0 calc(var(--dlg-h) * var(--k)) 0; }
     body.in-round #round { inset: 0; }
   }
   /* Calm look: no canvas at all; the round owner renders the company list in #round. */
@@ -47,7 +50,7 @@
   /* The start: the name over a city at night, while the real one is drawn */
   #boot-msg { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; color: #b9bbd8; font: 400 14px/1.4 'FDE Pixel', ui-monospace, monospace; letter-spacing: .3px; z-index: 45; overflow: hidden; pointer-events: none;
     background: linear-gradient(#0f1126, #1f2241 62%, #3a3560 100%); }
-  #boot-msg b { font-weight: 400; font-size: clamp(28px, 7vw, 56px); line-height: 1.05; color: #f8f4e9; text-shadow: 0 3px 0 #0b0c14, 0 6px 0 #0b0c1480; position: relative; }
+  #boot-msg b { font-weight: 400; font-size: clamp(28px, 7 * var(--vw), 56px); line-height: 1.05; color: #f8f4e9; text-shadow: 0 3px 0 #0b0c14, 0 6px 0 #0b0c1480; position: relative; }
   #boot-msg i { position: relative; display: block; width: 196px; height: 12px; background: #14162a; box-shadow: 0 -3px 0 #0b0c14, 0 3px 0 #0b0c14, -3px 0 0 #0b0c14, 3px 0 0 #0b0c14, inset 0 2px 0 #0007; overflow: hidden; }
   #boot-msg i::after { content: ''; display: block; width: 42px; height: 12px; background: #f2c14e; box-shadow: inset 0 3px 0 #ffe59c, inset 0 -2px 0 #b8742a; animation: boot 1.1s steps(14) infinite; }
   #boot-msg span { position: relative; }

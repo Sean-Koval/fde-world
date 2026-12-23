@@ -6,6 +6,7 @@
 //   st.act('wave', 3)       do something once, then go back to standing or walking
 //   st.turn(1)              an eighth of a turn
 // state is any object the caller keeps, so a redraw of the page carries on where it was.
+import { uiK } from '../ui/scale.js';
 import './characters.css';
 import { People, sfx } from './dom.js';
 import { glyph } from '../ui/ui.js';
@@ -119,7 +120,7 @@ export function mountStage(host, { spec = null, worn = {}, state = {}, moves = t
   for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { drag = null; });
   cv.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); turn(e.key === 'ArrowLeft' ? -1 : 1); } });
   // whole-number scale: every art pixel is the same size on screen
-  const fit = () => { const w = host.clientWidth || W * 2, k = Math.max(1, Math.min(4, Math.floor(w / W))); cv.style.width = `${W * k}px`; cv.style.height = `${H * k}px`; };
+  const fit = () => { const w = host.clientWidth || W * 2, K = uiK(), k = Math.max(1, Math.min(4 * K, Math.floor(w * K / W))) / K; cv.style.width = `${W * k}px`; cv.style.height = `${H * k}px`; };
   fit(); if (typeof ResizeObserver === 'function') { const ro = new ResizeObserver(() => { if (cv.isConnected) fit(); else ro.disconnect(); }); ro.observe(host); }
   paint(); if (typeof requestAnimationFrame === 'function') loop();
   return { set(s, w = null) { cur = { spec: s, worn: w || cur.worn }; paint(); }, act, turn, paint, state: st, get running() { return timer != null; } };

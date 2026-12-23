@@ -1,6 +1,7 @@
 // Map the Fields on screen: the customer's export on the left, the screen it feeds on the right, and a cable for every
 // field you join. Drag from a field to where it goes, or tap one and then the other. The bench at the bottom shows what
 // you've picked up: the values seen so far, and how it should be treated on the way across. Rules: core/yard-map.js.
+import { rectOf, pointOf } from '../ui/scale.js';
 import { esc } from '../core/text.js';
 import { SYSTEMS, rankOf, finishRound, setDefended, roundSystem } from '../core/yard.js';
 import { mapBoard, runMap, applyOne, TREATS, START_ROWS, PULL, BIG, mapDefence, mapPattern } from '../core/yard-map.js';
@@ -94,8 +95,8 @@ function resultHTML(st, B, S) {
 // One curve per join, from port to port. `flow` hangs moving wagons on them.
 function drawCables(pane, st, B, extra = null) {
   const box = $('.ym-board', pane), svg = $('.ym-cables', pane); if (!box || !svg) return;
-  const R = box.getBoundingClientRect(); svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`); svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
-  const port = el => { const r = $('.ym-port', el).getBoundingClientRect(); return [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; };
+  const R = rectOf(box); svg.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`); svg.setAttribute('width', R.width); svg.setAttribute('height', R.height);
+  const port = el => { const r = rectOf($('.ym-port', el)); return [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; };
   const curve = (a, b) => { const d = Math.max(18, (b[0] - a[0]) * 0.55); return `M${a[0]} ${a[1]}C${a[0] + d} ${a[1]} ${b[0] - d} ${b[1]} ${b[0]} ${b[1]}`; };
   const out = [];
   B.fields.forEach((f, k) => {
@@ -141,8 +142,8 @@ export function bindMap(C, pane, { open, foot, rankLine, progress }) {
     b.onpointerdown = e => { if (e.pointerType === 'touch' || e.button) return; from = [e.clientX, e.clientY]; moved = false; b.setPointerCapture(e.pointerId); };
     b.onpointermove = e => {
       if (!from || (!moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6)) return;
-      moved = true; pane.classList.add('ym-drag'); const R = $('.ym-board', pane).getBoundingClientRect(), r = $('.ym-port', b).getBoundingClientRect();
-      paint({ a: [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top], b: [e.clientX - R.left, e.clientY - R.top] });
+      moved = true; pane.classList.add('ym-drag'); const R = rectOf($('.ym-board', pane)), r = rectOf($('.ym-port', b)), [px, py] = pointOf(e);
+      paint({ a: [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top], b: [px - R.left, py - R.top] });
       const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-to]'); $$('.ym-tgt.over', pane).forEach(x => x.classList.remove('over')); if (over) over.classList.add('over');
     };
     b.onpointerup = b.onpointercancel = e => { if (!from) return; from = null; pane.classList.remove('ym-drag'); if (!moved) return; const over = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-to]'); if (over && e.type === 'pointerup') join(b.dataset.src, over.dataset.to); else { $$('.ym-tgt.over', pane).forEach(x => x.classList.remove('over')); paint(); } };

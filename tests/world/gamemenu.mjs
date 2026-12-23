@@ -72,8 +72,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(map.view === 'map' && map.canvas && map.items >= 4, `full map shows with ${map.items} companies listed`);
   await page.screenshot({ path: path.join(OUT, `gm-map-${vp.name}.png`) });
   const cm = await page.evaluate(() => {
-    const map = document.querySelector('.gm-map .wm-map'), o = map.getBoundingClientRect(), L = o.left + map.clientLeft, T = o.top + map.clientTop, mv = window.__world.hud.gameMenu.map;
-    const box = e => { const r = e.getBoundingClientRect(); return [r.left - L, r.top - T, r.width, r.height, e.textContent]; }, hit = (a, b) => a[0] < b[0] + b[2] - 0.6 && a[0] + a[2] > b[0] + 0.6 && a[1] < b[1] + b[3] - 0.6 && a[1] + a[3] > b[1] + 0.6;
+    const map = document.querySelector('.gm-map .wm-map'), o = map.getBoundingClientRect(), Z = map.currentCSSZoom || 1, L = o.left + map.clientLeft * Z, T = o.top + map.clientTop * Z, mv = window.__world.hud.gameMenu.map;
+    const box = e => { const r = e.getBoundingClientRect(); return [(r.left - L) / Z, (r.top - T) / Z, r.width / Z, r.height / Z, e.textContent]; }, hit = (a, b) => a[0] < b[0] + b[2] - 0.6 && a[0] + a[2] > b[0] + 0.6 && a[1] < b[1] + b[3] - 0.6 && a[1] + a[3] > b[1] + 0.6;
     const n = [...map.querySelectorAll('.mv-name')].map(box), bad = []; n.forEach((a, i) => { if (n.some((b, j) => j > i && hit(a, b)) || mv.blocks.some(b => hit(a, b)) || a[0] < 0 || a[1] < 0 || a[0] + a[2] > map.clientWidth || a[1] + a[3] > map.clientHeight) bad.push(a[4]); });
     const wrap = document.querySelector('.gm-map').getBoundingClientRect();
     return { sites: map.querySelectorAll('.mv-site').length, named: map.querySelectorAll('.mv-site .mv-name').length, bad, fits: wrap.top >= 0 && wrap.bottom <= innerHeight && wrap.left >= 0 && wrap.right <= innerWidth, stars: document.querySelectorAll('.gm-legend .gm-co').length };

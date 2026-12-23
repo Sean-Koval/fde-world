@@ -1,5 +1,6 @@
 // The problem step: sort what you heard on the evidence wall, pin what backs your statement, set the number, then let
 // three people at the customer try to game it. Logic: core/steps/evidence.js and gaming.js.
+import { uiK } from '../../ui/scale.js';
 import { SET, calmMotion } from '../../core/settings.js';
 import { words } from '../../core/text.js';
 import { measured } from '../../core/metric.js';
@@ -64,7 +65,7 @@ function wall(C, fresh) {
   t.onkeydown = q => { const k = { 1: 'solid', 2: 'unchecked', 3: 'beside' }[q.key]; if (k) { q.preventDefault(); q.stopPropagation(); put(k); } };
   // Drag or swipe the card onto a pile.
   t.onpointerdown = q => { if (q.button) return; const x0 = q.clientX, y0 = q.clientY; let on = false, over = null; try { t.setPointerCapture(q.pointerId); } catch (z) { /* ignore */ }
-    t.onpointermove = m => { const dx = m.clientX - x0, dy = m.clientY - y0; if (!on && Math.hypot(dx, dy) < 6) return; on = true; t.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-6, Math.min(6, dx / 30))}deg)`; t.classList.add('drag'); t.style.pointerEvents = 'none'; const u = document.elementFromPoint(m.clientX, m.clientY), b = u && u.closest('.fr-bin'); $$('.fr-bin', el).forEach(z => z.classList.toggle('aim', z === b)); over = b; };
+    t.onpointermove = m => { const dx = m.clientX - x0, dy = m.clientY - y0; if (!on && Math.hypot(dx, dy) < 6) return; on = true; t.style.transform = `translate(${dx / uiK()}px, ${dy / uiK()}px) rotate(${Math.max(-6, Math.min(6, dx / 30))}deg)`; t.classList.add('drag'); t.style.pointerEvents = 'none'; const u = document.elementFromPoint(m.clientX, m.clientY), b = u && u.closest('.fr-bin'); $$('.fr-bin', el).forEach(z => z.classList.toggle('aim', z === b)); over = b; };
     t.onpointerup = t.onpointercancel = () => { t.onpointermove = null; t.style.pointerEvents = ''; t.classList.remove('drag'); if (over) put(over.dataset.bin); else { t.style.transform = ''; } }; };
 }
 // Everything is in a pile: Sam says how many they'd file elsewhere, never which.

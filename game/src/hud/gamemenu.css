@@ -39,7 +39,7 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
 /* city map */
 #hud .gm-map { width: min(1320px, 100%); }
 #hud .gm-maphead .ttl { order: 1; } #hud .gm-maphead .ui-btn { order: 2; } #hud .gm-maphead .gm-bk { order: 0; } #hud .gm-maphead b { font-weight: 400; }
-#hud .gm-mapbody { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 312px; min-height: 0; height: min(80vh, 860px); }
+#hud .gm-mapbody { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 312px; min-height: 0; height: min(calc(80 * var(--vh)), 860px); }
 #hud .gm-mapwrap { min-width: 0; min-height: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 #hud .gm-mapwrap .wm-map { flex: 1 1 auto; min-height: 0; margin: 3px; }
 #hud .gm-legend { overflow: auto; height: 0; min-height: 100%; padding: 12px 10px; background: var(--ui-well); box-shadow: -3px 0 0 var(--ui-line); scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
@@ -78,7 +78,7 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
   #hud .gm-maphead .ui-btn span.w { display: none; }
   #hud .gm-mapbody { display: block; overflow: auto; height: auto; }
   #hud .gm-mapwrap { padding: 10px 6px; }
-  #hud .gm-mapwrap .wm-map { flex: none; height: 48vh; }
+  #hud .gm-mapwrap .wm-map { flex: none; height: calc(48 * var(--vh)); }
   #hud .gm-search { top: 0; }
   #hud .gm-legend { height: auto; min-height: 0; overflow: visible; box-shadow: 0 -3px 0 var(--ui-line); }
 }

@@ -6,6 +6,7 @@
 //   floor:use {kind, id}    scene -> round: you pressed E at a person, a thing, the desk or the door
 //   floor:near {...}|null   scene -> round: what E would do now
 //   floor:go {kind, id}     round -> scene: walk there by yourself, then use it
+import { uiK } from '../ui/scale.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
@@ -282,7 +283,7 @@ export class OfficeScene extends Phaser.Scene {
   // The part of the canvas nothing covers, in canvas pixels (world.px of them to a page pixel).
   view() {
     const { width: w, height: h } = this.scale.gameSize, k = world.px || 1; let top = 0, bottom = h, left = 0;
-    if (wide()) { top = 54 * k; if (has('rd-walk')) { const q = document.querySelector('#round .fl-hud')?.getBoundingClientRect(); if (q && q.width && q.right < innerWidth * 0.4) left = (q.right + 6) * k; } if (has('rd-talk')) { const r = document.querySelector('#round .rd-main')?.getBoundingClientRect(); if (r && r.height && r.top > 120) bottom = Math.min(bottom, r.top * k); } }
+    if (wide()) { top = 54 * uiK() * k; if (has('rd-walk')) { const q = document.querySelector('#round .fl-hud')?.getBoundingClientRect(); if (q && q.width && q.right < innerWidth * 0.4) left = (q.right + 6 * uiK()) * k; } if (has('rd-talk')) { const r = document.querySelector('#round .rd-main')?.getBoundingClientRect(); if (r && r.height && r.top > 120) bottom = Math.min(bottom, r.top * k); } }
     else if (has('rd-walk') || has('rd-look')) top = Math.min(170 * k, h * 0.2);
     else { const r = document.getElementById('round')?.getBoundingClientRect(); if (r && r.top > 40) bottom = Math.min(bottom, r.top * k); }
     return { w, h, top, bottom, left, cy: (top + bottom) / 2, vh: bottom - top };
@@ -394,7 +395,7 @@ export class OfficeScene extends Phaser.Scene {
   stopTalk(p) { if (p.talk) { p.talk.remove(); p.talk = null; this.rest(p); } }
   anchorFor(personId) { const p = this.people.get(slug(personId)) || this.staff.find(s => s.staffId === personId); if (!p) return null; const a = spriteAnchor(this, p.s); return () => (p.inRoom || p.s.visible ? a() : null); }
   anchorAt(x, y) { return () => { const cam = this.cameras.main, r = this.game.canvas.getBoundingClientRect(), v = cam.worldView, sx = r.width / this.scale.width, sy = r.height / this.scale.height; return { x: r.left + (x - v.x) * cam.zoom * sx, top: r.top + (y - v.y) * cam.zoom * sy, bottom: r.top + (y + 4 - v.y) * cam.zoom * sy }; }; }
-  bubbleBounds(topPad = 0) { return () => { const r = this.game.canvas.getBoundingClientRect(), v = this.view(); const k = world.px || 1; return { left: Math.max(0, r.left + v.left / k), right: Math.min(window.innerWidth, r.right), top: r.top + Math.max(topPad, v.top / k), bottom: r.top + v.bottom / k }; }; }
+  bubbleBounds(topPad = 0) { return () => { const r = this.game.canvas.getBoundingClientRect(), v = this.view(); const k = world.px || 1; return { left: Math.max(0, r.left + v.left / k), right: Math.min(window.innerWidth, r.right), top: r.top + Math.max(topPad * uiK(), v.top / k), bottom: r.top + v.bottom / k }; }; }
 
   onSpeaker({ personId, state } = {}) {
     const p = this.people.get(slug(personId)); if (!p) return; p.lastSpoke = this.time.now;

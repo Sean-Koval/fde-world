@@ -13,7 +13,7 @@ export function look(sel) {
   // the colour behind an element; null when a picture is in the way and the colour can't be known
   const behind = e => { const stack = []; for (let n = e; n; n = n.parentElement) { const s = getComputedStyle(n); let c = rgb(s.backgroundColor); if (c[3] < .98 && /gradient/.test(s.backgroundImage)) { const g = (s.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgb).filter(x => x[3] > .9); if (g.length) c = [0, 1, 2].map(i => g.reduce((t, x) => t + x[i], 0) / g.length).concat(1); } // wood, sky: the middle of its colours
      if (c[3] > 0) stack.push(c); if (c[3] >= .98) break; if (/url\(/.test(s.backgroundImage)) return null; } return stack.reverse().reduce((a, c) => over(c, a), [20, 21, 40, 1]); };
-  const out = { dim: [], tiny: [], small: [], wide: [], cut: [], noname: [], typed: [] };
+  let least = 99; const out = { dim: [], tiny: [], small: [], wide: [], cut: [], noname: [], typed: [] };
   for (const e of win.querySelectorAll('*')) {
     if (e.closest('svg, .mv') || !shown(e)) continue; // names painted on a map are set for the map; the same places are in the list beside it
     const r = e.getBoundingClientRect(), s = getComputedStyle(e), own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
@@ -21,7 +21,7 @@ export function look(sel) {
     if (!pans && (r.right > Math.min(W, box.right) + 2 || r.left < Math.max(0, box.left) - 2)) out.wide.push(say(e));
     if (own) {
       const size = parseFloat(s.fontSize), bold = +s.fontWeight >= 600;
-      if (size < 11.5) out.tiny.push(`${say(e)} ${size}px`);
+      least = Math.min(least, size * (e.currentCSSZoom || 1)); if (size < 11.5) out.tiny.push(`${say(e)} ${size}px`);
       if (e.scrollWidth > e.clientWidth + 2 && s.overflowX === 'hidden' && s.display !== 'inline') out.cut.push(say(e));
       const back = behind(e), off = e.closest('[disabled], [aria-disabled="true"], .locked, [aria-hidden="true"]');
       if (back && !off) {
@@ -39,6 +39,6 @@ export function look(sel) {
     }
   }
   const x = win.querySelector('#shX, [data-close], .gm-x, [aria-label="Close"]'), xr = x && x.getBoundingClientRect();
-  return { ...out, fits: box.left >= -1 && box.right <= W + 1 && box.top >= -1 && box.bottom <= H + 1, mid: Math.abs((box.left + box.right) / 2 - W / 2) < 3, side: win.scrollWidth > win.clientWidth + 1,
+  return { ...out, least, fits: box.left >= -1 && box.right <= W + 1 && box.top >= -1 && box.bottom <= H + 1, mid: Math.abs((box.left + box.right) / 2 - W / 2) < 3, side: win.scrollWidth > win.clientWidth + 1,
     close: !!xr && xr.width > 0 && xr.top >= 0 && xr.bottom <= H && xr.right <= W + 1 && xr.left > W / 2, focus: win.contains(document.activeElement) || win === document.activeElement, box: [box.left, box.top, box.width, box.height].map(Math.round) };
 }

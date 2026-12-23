@@ -1,5 +1,6 @@
 // The control room's charts (the Spire's landings), drawn as SVG strings. One axis each, thin marks, a table behind the
 // big ones. Position, shape and words carry the reading; color only repeats it. Numbers come from core/tower-cases.js.
+import { rectOf } from '../ui/scale.js';
 import { esc } from '../core/text.js';
 
 const pct = x => `${Math.round(x * 100)}%`;
@@ -91,7 +92,7 @@ export function bindTips(pane) {
     const svg = box.querySelector('svg'); if (!svg) return;
     let tip = box.querySelector('.tc-tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'tc-tip'; tip.hidden = true; box.appendChild(tip); }
     const show = e => { const h = e.target.closest && e.target.closest('[data-tip]'); if (!h) { tip.hidden = true; return; }
-      const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width, x = +h.dataset.x * k, wide = svg.getBoundingClientRect().width;
+      const k = rectOf(svg).width / svg.viewBox.baseVal.width, x = +h.dataset.x * k, wide = rectOf(svg).width;
       tip.textContent = h.dataset.tip; tip.hidden = false; const w = tip.offsetWidth; tip.style.left = `${Math.max(0, Math.min(wide - w, x - w / 2))}px`; tip.style.top = `${Math.max(0, +h.dataset.y * k - tip.offsetHeight - 12)}px`; };
     svg.onpointermove = show; svg.onpointerdown = show; svg.onpointerleave = () => { tip.hidden = true; };
   });
