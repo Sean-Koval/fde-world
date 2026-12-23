@@ -612,7 +612,7 @@ export function buildCity(companies) {
   }
   // two mailboxes, each in a furniture zone at the first free spot near where it is asked for
   const slide = [...Array(12)].map((_, k) => [(k % 2 ? -1 : 1) * Math.ceil(k / 2) * 16, 0]);
-  place('mailbox', 56 * T + 8, (ROAD_ROWS[1] + bendTile('h32', 56)) * T + 13, slide); for (const x of [14, 11, 8, 17]) if (place('mailbox', x * T + 8, (ROAD_ROWS[0] + north(x)) * T + 13, slide.slice(0, 3))) break;
+  place('mailbox', 56 * T + 8, (ROAD_ROWS[1] + bendTile('h32', 56)) * T + 13, slide); for (const [x, k] of [[14, 0], [11, 0], [8, 0], [14, 2], [8, 2], [10, 2], [6, 2]]) if (place('mailbox', x * T + 8, (ROAD_ROWS[0] + k + north(x)) * T + 13, slide.slice(0, 3))) break;
 
   // Financial park (A2): pines along the gravel walk, benches facing it
   place('bench', 7 * T + 8, (19 + north(7)) * T + 12, around); place('bench', 14 * T, (19 + north(14)) * T + 12, around);
