@@ -23,7 +23,7 @@
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
 import { hamletLots } from './hamlet.js';
-import { CITY_VERTICALS, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
+import { CITY_VERTICALS, along, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
 
 export const PW = 64, PH = 50, T = 16;
 // The opening in the west edge where the boardwalk meets the Docks' quay, and the Docks' rows it lines up with.
@@ -58,23 +58,36 @@ export const PARK_PROP_META = {
 };
 Object.assign(PROP_META, PARK_PROP_META);
 
-// Districts: one per vertical, two slots each. A slot is [the building's centre column, its bottom row, its style].
+// Districts: one per vertical, two slots each. A slot is [the building's centre column, its bottom row, its style,
+// how many tiles it is set back from its walk: so a row of them never stands level].
 // Slots fill in tier order (then id), like the city's.
 export const PARK_DISTRICTS = [
   { name: 'Campus Commons', vertical: 'education', color: '#e8a0d8', x: 7, y: 16, slots: [[6.5, 13, 'park_college'], [15.5, 13, 'park_school']] },
-  { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish'], [57.5, 13, 'park_mast']] },
-  { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar']] },
-  { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear'], [38.2, 38, 'park_catalog']] },
-  { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [18, 38, 'park_customs']] },
+  { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish', 0.6], [57.5, 13, 'park_mast']] },
+  { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar', 0.8]] },
+  { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear', 0.5], [38.2, 38, 'park_catalog']] },
+  { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [18, 38, 'park_customs', 0.8]] },
 ];
 export const PARK_VERTICALS = PARK_DISTRICTS.map(d => d.vertical);
 
-// The shore: the first water row in column x. Straight along the quay and the shops, then curving south round the
+// The park's walks curve like the city's streets (citymap.js BENDS): how far each has moved off its row or column, in
+// tiles, south or east positive. The walks round the tram's loop, the loop, the line west and the west gate are straight.
+// [axis, its first row or column, how far it reaches either side, points]
+export const PARK_BENDS = {
+  north: ['h', 14, -2, 3, [[2, 1.9], [6, 1.6], [11, 0.7], [17.5, 0], [44.5, 0], [49.5, 0.9], [56, 2.2], [61, 1.7]]],   // Campus Commons and Telecom Hill
+  power: ['h', 28, -2, 3, [[46.6, 0], [51, -1], [55.5, -2], [61, -1.3]]],                                                 // in front of Power & Grid
+  east: ['v', 44, -1, 2, [[32.6, 0], [35, -1.1], [37.4, 0]]],                                                            // down to the boardwalk by Retail Row
+  shore: ['h', 39, -2, 9, [[3, 0], [9, 1], [13, 1.35], [19, 0.4], [24, 0.1], [31, 1], [36, 1.3], [42, 0.4], [44, 0.3], [49, 1.3], [55, 2.6], [61, 3]]],   // the boardwalk and the water below it
+};
+export const parkBend = (id, t) => along(PARK_BENDS[id][4], t);
+// (along the shore the tiles stay a little inside the painted edge, so nobody ever stands beyond the railing)
+export const parkTile = (id, pos) => { const b = parkBend(id, pos + 0.5); return (id === 'shore' ? Math.floor(b + 0.15) : Math.round(b)) || 0; };
+// which walk each company stands on, by the row its front is on
+const FRONT = { 13: ['north', 14], 27: ['power', 28], 38: ['shore', 39] };
+
+// The shore: the first water row in column x. It swings in and out along the quay and the shops, then south round the
 // point in the east, where the land widens under the wind turbine.
-export function shoreRow(x) {
-  if (x <= 44) return 42;
-  return 42 + Math.round(3 * Math.sin((Math.PI / 2) * Math.min(1, (x - 44) / 17)));
-}
+export const shoreRow = (x) => 42 + parkTile('shore', x);
 export const boardwalkTop = (x) => shoreRow(x) - 3;
 
 // The harbour's boats (park-art.js Harbour draws them): where each one's hull sits, so tests can check that every
@@ -114,11 +127,19 @@ export function buildPark(companies) {
     const list = (byVertical[d.vertical] || []).slice().sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id));
     list.forEach((co, i) => {
       const s = d.slots[i]; if (!s) { console.warn('[park] no slot for', co.id); return; }
-      const [cx, row, style] = s;
-      lots.push({ kind: 'company', company: co, id: co.id, style, variant: 'a', cx: Math.round(cx * T), bottom: (row + 1) * T, district: d.name });
+      const [cx, row, style, back = 0] = s;
+      lots.push({ kind: 'company', company: co, id: co.id, style, variant: 'a', cx: Math.round(cx * T), bottom: (row + 1) * T, district: d.name, street: FRONT[row][0], at: FRONT[row][1], back });
     });
   }
   for (const c of companies) if (!PARK_VERTICALS.includes(c.vertical) && !CITY_VERTICALS.includes(c.vertical)) console.warn('[park] no district for', c.id, c.vertical);
+
+  // each company stands on its walk's edge where the walk is nearest; what is left in front of it is paved (below)
+  const front = (b) => [Math.floor(b.footprint.x / T), Math.floor((b.footprint.x + b.footprint.w - 1) / T)];
+  for (const lot of lots) {
+    const [x0, x1] = front(lotBoxes(lot)); let up = Infinity;
+    for (let x = x0; x <= x1; x++) up = Math.min(up, parkBend(lot.street, x), parkBend(lot.street, x + 1), parkTile(lot.street, x));
+    lot.bottom += Math.floor((up - lot.back) * T);
+  }
 
   lots.push(...hamletLots(T)); // homes and shops on the hill, by the pond and at the point
 
@@ -146,14 +167,19 @@ export function buildPark(companies) {
 
   // ---------------- walks (paved, kept clear: nothing ever stands on them)
   const lanes = new Set();
-  const lane = (x0, y0, x1, y1) => { fill(x0, y0, x1, y1, 'sidewalk'); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lanes.add(y * W + x); };
-  lane(2, 14, W - 3, 15);                       // the north walk, under Campus Commons and Telecom Hill
+  const lane = (x0, y0, x1, y1, id) => { const h = id && PARK_BENDS[id][0] === 'h'; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = id && !h ? x + parkTile(id, y) : x, Y = h ? y + parkTile(id, x) : y; set(X, Y, 'sidewalk'); lanes.add(Y * W + X); } };
+  lane(2, 14, W - 3, 15, 'north');                       // the north walk, under Campus Commons and Telecom Hill
   lane(GREEN.x0 - 2, 14, GREEN.x0 - 1, 31);     // round the green: west
   lane(GREEN.x1 + 1, 14, GREEN.x1 + 2, 31);     // east
   lane(GREEN.x0 - 2, 30, GREEN.x1 + 2, 31);     // south
-  lane(GREEN.x1 + 3, 28, W - 3, 29);            // in front of Power & Grid
+  lane(GREEN.x1 + 3, 28, W - 3, 29, 'power');   // in front of Power & Grid
   lane(22, 32, 23, boardwalkTop(22) - 1);       // down to the boardwalk between the Freight Yard and Retail Row
-  lane(44, 30, 45, boardwalkTop(44) - 1);       // and east of Retail Row
+  lane(44, 30, 45, boardwalkTop(44) - 1, 'east'); // and east of Retail Row
+  // a company's forecourt: from its front down to the walk
+  for (const lot of lots) {
+    if (!lot.street) continue; const b = lotBoxes(lot), [x0, x1] = front(b);
+    for (let x = x0; x <= x1; x++) for (let y = Math.floor(lot.bottom / T); y < lot.at + parkTile(lot.street, x); y++) if (g[y][x].startsWith('grass')) set(x, y, 'sidewalk');
+  }
   // the boardwalk's two landward rows are a walking lane too (the row by the railing takes lamps and benches)
   for (let x = 0; x <= W - 3; x++) for (const y of [boardwalkTop(x), boardwalkTop(x) + 1]) lanes.add(y * W + x);
   for (let y = shoreRow(MARINA.x0); y <= H - 3; y++) for (let x = MARINA.x0; x <= MARINA.x1; x++) lanes.add(y * W + x);
@@ -188,17 +214,17 @@ export function buildPark(companies) {
   // (an oval, not a box: the corners of the pond are bank, the corners of the walk are lawn)
   for (const [x, y] of [[POND.x0, POND.y0], [POND.x1, POND.y0], [POND.x0, POND.y1], [POND.x1, POND.y1]]) set(x, y, 'path');
   for (const [x, y] of [[POND.x0 - 1, POND.y0 - 1], [POND.x1 + 1, POND.y0 - 1], [POND.x0 - 1, POND.y1 + 1], [POND.x1 + 1, POND.y1 + 1]]) set(x, y, 'grass_lush');
-  for (let y = 16; y < POND.y0 - 1; y++) set(POND.x0 + 3, y, 'path');                  // up to the north walk
+  for (let y = 16 + parkTile('north', POND.x0 + 3); y < POND.y0 - 1; y++) set(POND.x0 + 3, y, 'path');                  // up to the north walk
   for (let x = POND.x1 + 2; x < GREEN.x0 - 2; x++) set(x, my, 'path');                  // east to the green's walk
   for (let y = POND.y1 + 2; y < TRUCK_YARD.y0; y++) set(TRUCK_YARD.x0 + 1, y, 'path');  // south to the truck yard
   // the Freight Yard's truck bay between the warehouses, open to the boardwalk
-  fill(TRUCK_YARD.x0, TRUCK_YARD.y0, TRUCK_YARD.x1, TRUCK_YARD.y1, 'plaza');
+  for (let x = TRUCK_YARD.x0; x <= TRUCK_YARD.x1; x++) fill(x, TRUCK_YARD.y0, x, boardwalkTop(x) - 1, 'plaza');
   // the hilltop lawn between the north campuses: a gravel walk up to a lookout
   // the point: a gravel walk from the lane's corner past the bench and down to the boardwalk, so the bench has a way
   // to it and the lawn a short cut to the water (docs/CITY_DESIGN.md, "Every path goes somewhere")
   for (let x = 46; x <= 50; x++) set(x, 38, 'path');
-  for (let y = 39; y <= 40; y++) if (!g[y][50].startsWith('floor')) set(50, y, 'path');
-  for (let y = 6; y < 14; y++) set(31, y, 'path'), set(32, y, 'path');
+  for (let y = 39; y <= 41; y++) if (!g[y][50].startsWith('floor')) set(50, y, 'path');
+  for (let y = 6; y < 14; y++) { const s = Math.round(along([[7, 0], [10.5, 1], [14, 0]], y + 0.5)); set(31 + s, y, 'path'); set(32 + s, y, 'path'); }
   fill(29, 5, 34, 6, 'path');
   for (let x = 25; x <= 37; x++) set(x, 7, 'path');   // past the two front gardens on top
 
@@ -239,7 +265,8 @@ export function buildPark(companies) {
   const tram = { rails, path: [c(GREEN.x0, GREEN.y0), c(GREEN.x1, GREEN.y0), c(GREEN.x1, GREEN.y1), c(GREEN.x0, GREEN.y1)], stops: tramStops, branch, cut: railEnds('park', W, H).flatMap(e => e.tiles) };
 
   // ---------------- props
-  const pl = makeParkPlacer(g, lots, W, H, PARK_DISTRICTS.map(districtSignBox));
+  const DISTRICTS = PARK_DISTRICTS.map((d) => ({ ...d, y: d.y + (d.y === 16 ? parkTile('north', d.x) : 0) }));   // the boards under the north walk move with it
+  const pl = makeParkPlacer(g, lots, W, H, DISTRICTS.map(districtSignBox));
   for (const i of lanes) pl.forbid(i);
   for (const i of railSet) pl.forbid(i);
   // the shelter takes three tiles and a bike rack the far end's three; the rest of the platform stays open
@@ -261,19 +288,19 @@ export function buildPark(companies) {
   for (const [x, y] of [[29, 19], [34, 19], [29, 26], [34, 26]]) P('lamp', x, y, { lamp: true });
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
-  for (const x of [9, 13, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
+  for (const x of [9, 13, 47, 53, 59]) P('lamp', x, 16 + parkTile('north', x), { lamp: true });
   for (const y of [18, 24]) { if (y > 20) P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
   // the hilltop lawn: a lookout with benches, trees round it
   P('bench', 29, 4); P('bench', 34, 4);
   for (const [x, y] of [[21.4, 3.4], [28.6, 2.4], [34.2, 2.4], [42.2, 3.6], [21, 6.6], [42.6, 6.8]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
-  P('flower_bed', 33.4, 8.4);
+  P('flower_bed', 35, 8.6);
   // the pond garden
   for (const [x, y] of [[3, 18], [3, 23], [17.4, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
   P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
-  for (const [x, y] of [[46, 19], [54, 18.8], [61, 19], [50, 21]]) at('tree_pine', x * T + 8, y * T + 12);
-  P('bench_n', 58, 17); // facing the north walk and its passers-by
+  for (const [x, y] of [[47.6, 19.6], [54, 19.4], [61, 19.6], [50.4, 21]]) at('tree_pine', x * T + 8, y * T + 12);
+  P('bench_n', 58, 17 + parkTile('north', 58)); // facing the north walk and its passers-by
   // the point: the wind turbine, a ring of shrubs, a bench looking out to sea
   at('turbine', 56 * T + 8, 37 * T + 12, { turbine: true });
   for (const [x, y] of [[53, 33], [61, 33], [61, 39.4]]) at('tree_round', x * T + 8, y * T + 12);
@@ -289,14 +316,16 @@ export function buildPark(companies) {
   P('bike_rack', STOP.to - 1, STOP.row, {}, [[-4, 0], [-6, 0], [-4, 2]]);
   for (const [x, y] of [[26, 32.4], [41, 32.4]]) at('bush', x * T + 8, y * T + 12);
   // the boardwalk: lamps and benches by the railing, bollards along the edge, a few posts on the marina pier
-  const doorCols = lots.filter(l => l.bottom / T >= boardwalkTop(l.cx / T)).map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });
+  const doorCols = lots.filter(l => l.street === 'shore').map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });
   const nearDoor = (x) => doorCols.some(d => Math.abs(d - x) <= 2);
+  // the edge curves between whole tiles: what stands along it leans with it, where there is room
+  const edgewise = (x) => { const d = Math.round((parkBend('shore', x + 0.5) - parkTile('shore', x)) * T); return [[0, d], [0, d >> 1], [0, 0], [8, 0], [-8, 0], [0, -4], [16, 0], [-16, 0], [24, 0], [-24, 0]]; };
   const pier = (x) => x >= MARINA.x0 - 1 && x <= MARINA.x1 + 1;
   for (let x0 = 4; x0 <= W - 4; x0 += 6) { // a lamp every twelve tiles, moved along a little where a door or the pier wants the railing clear
     const lamp = x0 % 12 === 4, x = lamp ? [0, 1, -1, 2, -2, 3, -3, 4].map((d) => x0 + d).find((c) => !nearDoor(c) && !pier(c)) : x0; if (x == null || (!lamp && (nearDoor(x) || pier(x)))) continue;
-    P(lamp ? 'lamp' : 'bench', x, shoreRow(x) - 1, lamp ? { lamp: true } : {});
+    P(lamp ? 'lamp' : 'bench', x, shoreRow(x) - 1, lamp ? { lamp: true } : {}, edgewise(x));
   }
-  for (let x = 7; x <= W - 4; x += 12) if (!nearDoor(x)) P('bin', x, shoreRow(x) - 1);
+  for (let x = 7; x <= W - 4; x += 12) if (!nearDoor(x)) P('bin', x, shoreRow(x) - 1, {}, edgewise(x));
   // border trees
   for (let x = 1; x < W - 1; x += 2) { const k = hash2(x, 3) % 3; at(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, {}, [[0, 0]]); }
   for (let y = 3; y < H; y += 2) {
@@ -315,7 +344,7 @@ export function buildPark(companies) {
 
   // where the boardwalk runs off the map: west to the Docks
   const ends = [{ dir: 'west', zone: 'docks', x: 1.6, y: (WEST_GATE.y0 + WEST_GATE.y1) / 2 + 0.5, y0: WEST_GATE.y0, y1: WEST_GATE.y1 }];
-  const districts = PARK_DISTRICTS.map(({ name, vertical, color, x, y }) => ({ name, vertical, color, x, y }));
+  const districts = DISTRICTS.map(({ name, vertical, color, x, y }) => ({ name, vertical, color, x, y }));
   return { place: 'park', W, H, T, ground: g, lots, props: pl.props, dropped: pl.dropped, promenades: [], squares: [], walkways: [], tram, tramStops, ends, districts, lanes: [...lanes], green: GREEN, marina: MARINA };
 }
 
