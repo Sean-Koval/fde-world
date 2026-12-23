@@ -114,4 +114,4 @@ body.in-round:has(#round .rd-top) #hud .tr, body.look-calm #hud .tr, body.in-rou
 @media (prefers-reduced-motion: reduce) { #hud .prompt, #hud .act.show, #hud .mood.up { animation: none !important; } }
 body.ui-still #hud .prompt, body.ui-still #hud .act.show, body.ui-still #hud .mood.up { animation: none !important; }
 /* a short phone has no room for a door label and an offer; the action button still says what it does */
-@media (max-width: 600px) and (max-height: 700px) { body:has(.rd-pill) #hud .prompt { visibility: hidden; } }
+@media (max-width: 600px) and (max-height: 700px), (pointer: coarse) and (max-height: 480px) { body:has(.rd-pill) #hud .prompt { visibility: hidden; } }

@@ -66,6 +66,17 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   check(!errs.length, `no page errors${errs.length ? ': ' + errs.slice(0, 2).join(' | ') : ''}`);
   await p.close();
 }
+// a phone on its side: the first offer stays clear of the small map, the stick and the action button, and its buttons take a tap
+for (const [w, h] of [[844, 390], [667, 375]]) {
+  const p = await b.newPage(); await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true, isLandscape: true });
+  await p.setRequestInterception(true); p.on('request', r => SITE.allows(r.url()) || /^(data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+  const unseed = await seedFirstLoad(p, () => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } catch (e) {} });
+  await p.goto(URL); await unseed(); await p.waitForFunction(() => window.__world?.city?.player && document.querySelector('.rd-pill .btn') && !document.querySelector('#boot-msg'), { timeout: 30000 }); await sleep(700);
+  const r = await p.evaluate(() => { const e = document.querySelector('.rd-pill'), a = e.getBoundingClientRect(), on = [...document.querySelectorAll('#hud .minimap, #hud .stick, #hud .act, #hud .hud-panel')].filter(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden').filter(x => { const q = x.getBoundingClientRect(); return Math.min(a.right, q.right) - Math.max(a.left, q.left) > 1 && Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top) > 1; }).map(x => x.className);
+    const taps = [...e.querySelectorAll('button')].map(x => { const q = x.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return x.contains(t) && q.bottom <= innerHeight; }); return { on, taps }; });
+  check(!r.on.length && r.taps.length >= 2 && r.taps.every(Boolean), `${w}x${h}: the offer is clear of the map and the controls, and every button takes a tap (${r.on.join(', ') || 'clear'}, ${r.taps})`);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/pill-${w}.png` }); await p.close();
+}
 await b.close();
 await SITE.close();
 console.log(fails ? `${fails} FAILED` : 'all ok');
