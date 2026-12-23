@@ -1,7 +1,10 @@
-// Which drawing a tree uses. The street tree and the pine each come in two shapes (tools/art/trees.py); a tree's
-// shape is picked from where it stands, so the same tree always looks the same and a row of them isn't all clones.
+// Which drawing a tree uses (tools/art/flora.py). Street trees come in five kinds (plane, hornbeam, maple, cherry,
+// birch) and pines in three. A tree's kind is picked from where it stands, so the same tree always looks the same: most
+// trees in one stretch of street or lawn are the same kind, the way a street is planted, with a stranger here and there.
+const KINDS = { tree_round: ['', '_b', '_c', '_d', '_e'], tree_pine: ['', '_b', '_c'] };
+const hash = (a, b) => { let h = (Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 export function treeFrameName(name, x, y) {
-  if (name !== 'tree_round' && name !== 'tree_pine') return name;
-  const h = (Math.imul(Math.round(x) | 0, 73856093) ^ Math.imul(Math.round(y) | 0, 19349663)) >>> 0;
-  return (h >>> 4) % 2 ? name + '_b' : name;
+  const kinds = KINDS[name]; if (!kinds) return name;
+  const own = hash(Math.round(x), Math.round(y)), here = hash(Math.floor(x / 208) + 7, Math.floor(y / 176) + 3);
+  return name + kinds[(own % 10 < 6 ? here : own >>> 4) % kinds.length];
 }

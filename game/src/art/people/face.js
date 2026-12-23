@@ -9,7 +9,7 @@ const { sin, abs, max, min, sqrt, PI } = Math;
 // mouth: shape, blush: colour in the cheeks, tilt: one brow higher than the other
 export const EXPR = {
   neutral: { brow: [0, 0], lid: 1, low: 0, mouth: 'soft' },
-  content: { brow: [0.7, 0.3], lid: 1, low: 0, mouth: 'smile' },
+  content: { brow: [0.7, 0.3], lid: 1, low: 0, mouth: 'side' },
   happy: { brow: [0.5, 0.3], lid: 0.92, low: 0.35, mouth: 'smile', blush: 0.5 },
   delight: { brow: [1.1, 0.8], lid: 0.25, low: 1, mouth: 'grin', blush: 1 },
   think: { brow: [0.2, 0.2], tilt: 0.9, lid: 0.8, low: 0.1, mouth: 'side' },
@@ -18,7 +18,7 @@ export const EXPR = {
   annoyed: { brow: [-1.3, 0.6], lid: 0.7, low: 0.25, mouth: 'frown' },
   surprised: { brow: [1.4, 1.3], lid: 1.25, low: 0, mouth: 'o' },
   confused: { brow: [0.7, -0.4], tilt: 1.1, lid: 0.95, low: 0, mouth: 'wavy' },
-  proud: { brow: [0.6, 0.6], lid: 0.55, low: 0.4, mouth: 'smile', blush: 0.3 },
+  proud: { brow: [1.2, 1.0], lid: 0.15, low: 0.4, mouth: 'smile', blush: 0.3 },
   tired: { brow: [0.4, -0.6], lid: 0.45, low: 0.1, mouth: 'flat', bags: 1 },
   impressed: { brow: [1.0, 0.8], lid: 1.1, low: 0.1, mouth: 'smile' },
   relieved: { brow: [0.8, -0.3], lid: 0.3, low: 0.5, mouth: 'smile', blush: 0.3 },

@@ -1,0 +1,27 @@
+# Player brief for tc-netops-01. Safe to show the player. Written by tools/make_docs.py.
+id: tc-netops-01
+title: Altamira Mobile, network operations alarms
+vertical: telecom
+tier: 4
+flavor: anthropic
+company: Altamira Mobile, a made-up mobile network operator with 9.2 million subscribers.
+situation: The network operations center is buried in alarms, major outages take hours to fix, and the board wants
+  the center to handle more of the network without more people on nights.
+stated_ask: An AI agent that watches every network alarm, summarizes and correlates them, routes tickets to the
+  right team, and runs the standard fix commands itself.
+cast:
+- id: renata
+  role: SVP of Network Operations
+- id: imani
+  role: NOC Shift Manager
+- id: lars
+  role: Head of Change Management
+- id: nikhil
+  role: OSS Automation Lead
+public_numbers:
+- About 1.8 million alarms a day from about 14,000 cell sites, 3 core sites and the transport network
+- 42 NOC engineers across three shifts
+- About 3,000 tickets a week
+- Major incidents take 3.1 hours to restore on average
+question_budget: 10
+time_box_minutes: 55

@@ -11,7 +11,7 @@ import { hash2 } from '../world/util.js';
 import { standInZone } from '../world/bld3d.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
 import { YARD_TERRAIN, ROADS, roadY, wagonAt, WAGON_BODY, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TABLE, TOWER, SLEEPERS, BRIDGE, YARD_BODIES, yardTile, yardProps } from '../world/yardmap.js';
-import { terrainWalk } from '../world/terrain-draw.js';
+
 import { waterFx } from '../world/water-fx.js';
 import { currentSeason } from '../world/seasons.js';
 import { hdGround, patTex, steps, TP } from './side-ground.js';
@@ -213,6 +213,7 @@ export const YARD_LAYOUT = {
   spawn: (z, from) => from === 'inside' ? { x: HOUSE.cx, y: HOUSE.bottom + 14, facing: 'down' } : { x: 3 * T, y: 14 * T + 10, facing: 'right' },
   setup(z) { loadYard(); z.gantry = null; z.water = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null; Object.assign(z, { nightLights: null, nightK: -1, nightT: 0, semaphores: null, rounds: null, table: null, shunter: null }); },
   tile: yardTile,
+  under: (x, y, n) => (/^(grass|path|water)/.test(n) ? n : 'grass'),   // what the shared ground paints under the yard's own ballast and paving
   props: yardProps,
   landmark(z) { drawGround(z); drawRoundhouse(z); drawTerrace(z); drawBridge(z); z.water = drawDrain(z); drawHouse(z); drawWagons(z); drawMast(z); },
   guide(z) {
@@ -222,7 +223,7 @@ export const YARD_LAYOUT = {
     z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5); nightTick(z, 9);
   },
   refresh(z) { drawWagons(z); drawMast(z); },
-  update(z, dt) { dt = Math.min(dt, 0.1); z.water?.update(dt); terrainWalk(z); nightTick(z, dt); if (world.reducedMotion) return; moveTable(z, dt); moveShunter(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); },
+  update(z, dt) { dt = Math.min(dt, 0.1); z.water?.update(dt); nightTick(z, dt); if (world.reducedMotion) return; moveTable(z, dt); moveShunter(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); },
   hint: touch => touch ? 'The Integration Yard. Take the ramp down to the Switch House and tap its door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Take the ramp down to the Switch House door and press E to go in. Walk off the left edge to go back.',
   spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 34 }, { kind: 'dex', door: z.dex.door }, ...(z.gantry ? [{ kind: 'gantry', door: z.gantry.door, top: z.gantry.top }] : []), ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
   info(z, spot) {

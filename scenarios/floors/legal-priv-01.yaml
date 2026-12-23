@@ -1,0 +1,128 @@
+looks:
+  - id: long_ones
+    at: dash
+    kind: screen
+    title: Pete's second monitor
+    source: Second monitor on Pete's desk, beside the servers
+    says: fact
+    about: F7
+    data:
+      cols: ["Subject line", "Pages", "Read last time"]
+      rows:
+        - ["Re: Re: Fwd: hinge tolerance", "!600", "1 to 50"]
+        - ["Re: lunch (was: hinge tolerance)", "412", "1 to 50"]
+        - ["Fwd: Re: call with counsel", "388", "1 to 50"]
+        - ["Re: parking", "355", "1 to 50"]
+      foot: "1,900 threads on this list. Last column: how far the vendor's tool got on the last case. It didn't report the rest."
+    remark: The one about lunch has a lawyer in it from page 290.
+    note: About 1,900 threads are very long, up to 600 pages. On the last case the vendor's tool read only the first 50 pages and didn't say so.
+  - id: quote
+    at: invoice
+    kind: notice
+    title: A page with green ink on it
+    source: Paperwork on Laura's desk in the client room
+    says: fact
+    about: F5
+    data: { head: "Linear review, one reviewer per unique document: $1.9M", text: "Underlined in green ink: 'every'. Beside it, same ink: Cap is $1.2M. Who reads the lunch menus? L.K." }
+    note: The vendor quoted $1.9M for a person to read every unique document. The client's cap is $1.2M.
+  - id: order
+    at: order
+    kind: notice
+    title: The page under the desk glass
+    source: Under the glass top of Helen's desk
+    says: fact
+    about: F3
+    data: { head: "Clawback order", text: "Producing a privileged document by mistake does not waive privilege. Sticky note on the glass: Corvane's 2019 design reviews, two of us look at every page anyway. The client has other cases." }
+    note: A clawback order means a mistake doesn't waive privilege, but the client's 2019 design reviews would still do harm in its other cases.
+  - id: eleven
+    at: scanner
+    kind: pile
+    title: Paper waiting for the scanner
+    source: Beside the scanner in the server room, out of the custodians' desk drawers
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 4, top drawer", "Printed and kept"] }
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 9, second drawer", "Printed and kept"] }
+        - { head: "Reminder: fire drill Thursday", lines: ["Custodian 23, top drawer", "Printed and kept"] }
+        - { head: "Re: Reminder: fire drill Thursday", lines: ["Custodian 23, top drawer", "Whole message: ok"] }
+    remark: That's one fire drill, and it's going in four times.
+    note: The same email turns up in the collection again for each person who kept a copy.
+  - id: challenged
+    at: logs
+    kind: pile
+    title: Entries that came back
+    source: File trolley near Daniel's desk, at the front of the ballroom
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "Entry 2,207", lines: ["Description: Email regarding legal advice."], stamp: CHALLENGED }
+        - { head: "Entry 2,208", lines: ["Description: Email regarding legal advice."], stamp: CHALLENGED }
+        - { head: "Entry 2,209", lines: ["Description: Email regarding regarding legal advice."], stamp: CHALLENGED }
+        - { head: "Yellow note", lines: ["All of these again by Sunday, please. I'm so sorry. D."] }
+    note: On the last case the other side challenged log entries that all gave the same description.
+  - id: one_entry
+    at: staff1
+    kind: shadow
+    title: Beside Tessa for ten minutes
+    source: Beside Tessa Wren on the review floor
+    says: clue
+    about: F2
+    data:
+      steps:
+        - { t: "4:10", do: "Tessa opens a withheld email on one screen and a spreadsheet on the other. She types the date across.", say: "It's right there on the email. I know. I just have to have it over here as well." }
+        - { t: "4:13", do: "She types the sender, then five recipients, checking the spelling of each.", say: "Two Hendersons. One's a lawyer. They sit next to each other." }
+        - { t: "4:19", do: "She reaches the last column, headed Basis, and stops.", say: "This is the bit that needs a brain, and I've used mine on the Hendersons." }
+        - { t: "4:21", do: "She writes one sentence, reads it back, deletes half of it and saves.", say: "Next." }
+    note: Tessa spent eight minutes copying details from an email into the log by hand, and two on the sentence that gives the reason.
+  - id: nightly
+    at: rack
+    kind: notice
+    title: Sign on the server rack
+    source: Taped to the middle server rack
+    says: clue
+    about: T1
+    data: { head: "IF IT'S TAGGED, IT'S PACKED", text: "The build runs at night whether or not you meant it. Do not put a real tag on a real document to see if it works. Kyle. Added below in red: AND CHECK WHICH FIELDS ARE TICKED. Pete." }
+    note: A sign warns people not to test with real tags, because the nightly build acts on them. Pete has added a reminder to check which fields go out.
+  - id: hours
+    at: hours
+    kind: chart
+    title: An exhibit with a coffin on it
+    source: Attorney hours on the last case, on an easel in the war room
+    says: counter
+    about: M1
+    against: { who: helen, id: M1 }
+    data: { type: bars, labels: ["Sorting for relevance", "Deciding privilege", "Final checks", "Writing the log"], values: [23, 18, 8, 51], mark: [3], unit: "%", foot: "Somebody has drawn a small coffin on the last bar." }
+    remark: The bar for deciding privilege is one of the short ones.
+    note: On the last case about half of the attorney hours went on writing the log, and 18% on deciding what was privileged.
+  - id: countdown
+    at: dates
+    kind: board
+    title: The countdown
+    source: Notes written round the war room calendar
+    says: color
+    data:
+      lines: ["Weeks to go  10", "Weeks Helen asked for  11", "Meals eaten at a desk  |||| |||| |||| |||", "Plants alive  1", "Plants alive that are plastic  1"]
+    note: The war room calendar counts down to a deadline a week sooner than Helen wanted.
+staff:
+  - { id: staff1, name: Tessa Wren, role: Contract attorney, look: one_entry, lines: ["Sit, but don't talk to me until I've done the Hendersons.", "I did the last one too. I told my sister I'd found a job in the theater."] }
+  - { id: staff2, name: Fenella Strand, role: Contract attorney, lines: ["They held dances in here. Now we sit in rows and nobody's asked me once.", "If you hear me sigh, that's a long one with attachments."] }
+  - { id: staff3, name: Ignatius Bloom, role: Contract attorney, lines: ["I've got a system. Coffee, twenty emails, look at the curtain. Coffee.", "There's a man at Corvane who signs off 'warmly' when he's furious."] }
+  - { id: staff4, name: Yevgenia Tull, role: Contract attorney, lines: ["Sorry, I'm on a count. Come back when I look up."] }
+  - { id: staff5, name: Osric Fenn, role: Contract attorney, lines: ["I've read this fire drill email before. I think I've read it all week.", "Ask me about parking. I know everything about Corvane's parking."] }
+  - { id: staff6, name: Mina Achterberg, role: Associate, lines: ["The lawyers' names are easy. It's the emails where nobody's a lawyer that get you.", "Daniel answers messages at three in the morning. I know because I send them."] }
+  - { id: staff7, name: Joan Vickery, role: "Front desk, and Helen's assistant", lines: ["She has six minutes. She always has six minutes.", "If you're giving her a date, put it first."] }
+  - { id: staff8, name: Kyle Brandvold, role: Platform analyst, lines: ["It was one time. And it was a menu.", "Pete can tell you exactly what a tool's allowed to touch. He'll enjoy it."] }
+back:
+  helen: You're back. What did you find?
+  pete: Hey. Nothing's on fire. That's new. What do you want counted?
+  daniel: Oh, hi. I hoped it was you and not a box. Sorry. What is it?
+  laura: Do come in. I've marked a few more lines on the invoice.
+overheard:
+  - "Is a drawing of a hinge privileged if a lawyer drew it?"
+  - "Which Henderson?"
+  - "No, 'see below' is the whole email. That's all of it."
+  - "He forwarded himself the phishing test. Twice."
+  - "It's not Friday, is it? Don't press it if it's Friday."

@@ -118,7 +118,10 @@ export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = 
   const at = (key) => z.add.image(left + x0 / 2, top + y0 / 2, key).setOrigin(0, 0).setDepth(depth), g = at(panes), glow = at(haze).setBlendMode('ADD');
   nightLights(z).push({ o: g, a }, { o: glow, a: 1 }); return [g, glow];
 }
-export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }
+export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) {
+  // wider than it is tall: a pool on the ground, which lights what lies there (world/light.js), with a little haze over it
+  if (sy < sx && z.groundPools) { z.groundPools.push({ x, y, rx: 44 * sx, ry: 44 * sy, a: Math.min(0.95, a * 1.7), color: [col >> 16, (col >> 8) & 255, col & 255] }); a *= 0.3; }
+  const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }
 export function nightTick(z, dt) {
   z.nightT = (z.nightT || 0) - dt; if (z.nightT > 0) return; z.nightT = 0.4;
   const d = world.darkness || 0, k = Math.max(0, Math.min(1, (d - 0.2) / 0.32)); if (z.nightK === k) return; z.nightK = k;

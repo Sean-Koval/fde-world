@@ -32,7 +32,7 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
 #hud .gm-grid .ui-ic { --s: 48px; margin: -4px -4px -4px -6px; }
 
 #hud .gm-foot { justify-content: flex-start; gap: 4px 6px; padding: 10px 14px 12px; }
-#hud .gm-foot .gm-sub { flex: 1 1 200px; margin: 0 8px 0 4px; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
+#hud .gm-foot .gm-sub { flex: 1 1 110px; margin: 0 8px 0 4px; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
 #hud .gm-foot .gm-sub button { appearance: none; border: 0; background: none; padding: 4px 0; margin: 0; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
 #hud .gm-foot .ui-btn[aria-pressed=false] .ui-ic { filter: grayscale(1); }
 
@@ -86,3 +86,5 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
   #hud .gm-pass { padding-top: 24px; padding-bottom: 12px; } #hud .gm-pass .pic { width: 80px; height: 80px; }
   #hud .gm-body { padding: 14px; } #hud .gm-side { gap: 12px; } #hud .gm-grid .ui-tile { min-height: 60px; }
 }
+/* a phone on its side: the foot keeps to one row so the tiles stay in view */
+@media (max-height: 480px) and (min-width: 601px) { #hud .gm-foot { padding: 6px 10px 8px; flex-wrap: nowrap; } #hud .gm-foot .gm-sub, #hud .gm-foot [data-a=hq] .ui-ic { display: none; } #hud .gm-foot [data-a=save] { margin-right: auto; } }

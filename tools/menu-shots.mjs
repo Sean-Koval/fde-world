@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
 const day = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-const HIST = [['fs-onboard-01', 3.4, 'Hire'], ['rt-returns-01', 2.6, 'Lean no'], ['hc-refill-01', 3.8, 'Strong hire']].map(([sid, avg, verdict], i) => ({ sid, avg, verdict, date: day(6 - i * 2), scores: {}, weak: { discovery: 3, constraint: 3.6, judge: 2, injection: 3.6 }, af: 0 }));
+const HIST = [['fs-onboard-01', 3.4, 'Hire'], ['rt-returns-01', 2.6, 'Lean no'], ['hc-refill-01', 3.8, 'Strong hire']].map(([sid, avg, verdict], i) => ({ sid, name: { 'fs-onboard-01': 'Larchmont Community Credit Union', 'rt-returns-01': 'Cairnline Outfitters', 'hc-refill-01': 'Brightwater Family Clinics' }[sid], avg, verdict, date: day(6 - i * 2), scores: {}, weak: { discovery: 3, constraint: 3.6, judge: 2, injection: 3.6 }, af: 0 }));
 const VIEWS = [
   ['hud', () => {}],
   ['menu', () => window.__world.hud.gameMenu.open()],
@@ -34,7 +34,7 @@ const VIEWS = [
   ['leave', () => { document.querySelector('.rd-promo [data-ok]')?.click(); window.__round.dropSaved(); window.__round.startRound('fs-onboard-01'); setTimeout(() => window.__round.leaveAsk(), 250); }],
   ['save-trouble', () => { window.__round.closeOverlay(); window.__round.saveProblem(null, 'conflict'); }],
   ['round-menu', () => { window.__round.closeOverlay(); window.__round.menu(); }],
-  ['switch', () => { window.__round.closeSheet(); window.__round.save(true); window.__round.exitOffice(); window.__round.onEnter('rt-returns-01'); }],
+  ['switch', () => { window.__round.closeSheet(); window.__round.save(true); window.__round.exitOffice(); const C = window.__round; C.askSwitch(C.savedRound(), { ...C.sc || C.savedRound().sc, id: 'rt-returns-01', company: 'Cairnline Outfitters' }); }],
   ['plain-list', () => { const C = window.__round; C.exitOffice(); C.setSetting('look', 'calm'); }],
   ['notes', () => window.__bus.emit('hud:notes', {})],
 ];

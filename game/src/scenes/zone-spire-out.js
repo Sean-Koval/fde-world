@@ -10,7 +10,6 @@ import { world } from '../world/state.js';
 import { hash2 as hash } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
 import { terrainColliders, route, turns, T } from '../world/terrain.js';
-import { terrainWalk } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
@@ -152,7 +151,7 @@ export function buildKeeper(z) {
 // halo at (x, y), a pool on the ground at (gx, gy)
 function lightAt(z, x, y, gx, gy, s = 0.55, p = 1.3) {
   z.nightLit.push([z.add.image(x, y, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(s).setAlpha(0), 0.95]);
-  z.nightLit.push([z.add.image(gx, gy, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(p, p * 0.55).setAlpha(0), 0.45]);
+  z.groundPools.push({ x: gx, y: gy, rx: 44 * p, ry: 26 * p, a: 0.85 });   // what it lights on the ground (world/light.js)
 }
 const litNow = () => Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35));
 const shadowAt = (z, x, y, w = 12, h = 5, a = 0.24) => z.add.ellipse(x + 1.5, y - 0.5, w, h, 0x1b1238, a).setDepth(-4.9);
@@ -278,7 +277,7 @@ export const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
   update(z, dt) {
-    terrainWalk(z); if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
+    if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
     const lit = litNow(); if (lit !== z.litWas) { z.litWas = lit; for (const [o, a] of z.nightLit) o.setAlpha(lit * a); }
     if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); } }
   },

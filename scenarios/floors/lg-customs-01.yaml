@@ -1,0 +1,134 @@
+looks:
+  - id: new_parts_tray
+    at: inbox
+    kind: pile
+    title: The tray marked "What IS it"
+    source: Tray on the side table of the entry floor
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Line 14 of 14", lines: ["Description: PARTS", "Lines 1 to 13: done Monday"], stamp: ASKED TUES }
+        - { head: "Line 9 of 31", lines: ["Description: ACCESSORY (METAL)", "The other thirty: done"], stamp: ASKED WEDS }
+        - { head: "Line 2 of 2", lines: ["Description: SAMPLE NO VALUE", "Line 1: done"], stamp: ASKED AGAIN }
+        - { head: "Line 6 of 44", lines: ["Description: as discussed", "Rest: done"], stamp: "ASKED, NICELY" }
+    remark: Four containers in this tray. Four lines.
+    note: Four entries are finished except for one line each, where the invoice doesn't say what the thing is.
+  - id: mail_tray
+    at: rules
+    kind: pile
+    title: Letters from customs, answered
+    source: Letter box at the end of Rafael's rule book shelves
+    says: clue
+    about: T1
+    data:
+      cards:
+        - { head: "Notice of Action", lines: ["Re: hinge, zinc. Code changed.", "Parts list told?"], stamp: ANSWERED }
+        - { head: "Request for Information", lines: ["Re: lamp base. Please send a sample.", "Parts list told?"], stamp: ANSWERED }
+        - { head: "Notice of Action", lines: ["Re: drawer slide. Code changed.", "Parts list told? (in Desmond's handwriting)"], stamp: ANSWERED }
+    remark: Every one is stamped. The question in pencil isn't answered on any of them.
+    note: Rafael's answered letters from customs each have "Parts list told?" pencilled on them, with nothing written after it.
+  - id: two_drawers
+    at: held
+    kind: notice
+    title: A sign on the cage
+    source: Wire cage in the sample room, where clients' goods and papers are held
+    says: clue
+    about: F3
+    data:
+      head: "ONE CLIENT AT A TIME"
+      text: "Take out one client's box, papers and all. Put it back. Then take out another. If you have two open, close both and go and see Rafael. He won't be angry. That is the worst part."
+    note: Staff may open only one client's goods and papers at a time.
+  - id: supplier_wall
+    at: board
+    kind: board
+    title: The wall of helpful invoices
+    source: Corkboard on the entry floor
+    says: fact
+    about: F4
+    data:
+      lines: ["Invoices with a code already on them  41%", "Right in the first 6 digits  usually!", "Wrong by the time you reach 10  27%", "Footer: 'duty free per agreement, do not change'  what agreement", "Best description, May  'normal goods'"]
+    remark: Somebody has drawn a trophy next to "normal goods".
+    note: About 41% of invoices carry a supplier's code, and 27% of those are wrong at the full 10 digits, mostly because countries share only the first 6. One supplier's footer claims an agreement that doesn't exist.
+  - id: recheck_log
+    at: binder
+    kind: binder
+    title: A book with a coffee ring in it
+    source: The brokers' re-check book, on the side table in the rule book library
+    says: fact
+    about: F5
+    data:
+      pages:
+        - { title: How we do this, text: "320 new-part lines each month, drawn at random. Code them again before looking at the first answer. If you looked, say so, and draw another." }
+        - { title: Last year, text: "Wrong at 10 digits: 4.1%. Mostly machinery, electrical goods, plastics. About 3,800 lines in this book with an answer we would defend." }
+        - { title: Signatures, text: "Three names on every page. One page has a coffee ring, and a note apologizing for the coffee ring." }
+    note: The brokers blindly re-code 320 new-part lines a month. Last year 4.1% of the team's codes were wrong at 10 digits, and about 3,800 lines have an answer they trust.
+  - id: time_study
+    at: menus
+    kind: chart
+    title: A chart face down under the pizza menus
+    source: Low shelf in Gwen's office, beside the trophy
+    says: counter
+    about: M1
+    against: { who: gwen, id: M1 }
+    data: { type: bars, labels: ["Finding out what it is", "Typing it in again", "Choosing the code"], values: [52, 26, 22], mark: [2], unit: "%", foot: "Where classifiers' hours went, last fall. Sticky note: bad week?" }
+    remark: The tallest bar isn't the one people talk about.
+    note: Last fall's time study puts choosing codes at 22% of classifiers' hours, behind chasing product facts and retyping.
+  - id: nightly_feed
+    at: jobs
+    kind: screen
+    title: Overnight jobs
+    source: Last night's job report, pinned to the systems room board
+    says: counter
+    about: T1
+    against: { who: meilin, id: R1 }
+    data:
+      cols: ["Job", "Ran", "Result"]
+      rows:
+        - ["Tariff schedule from customs", "2:00 AM", "loaded"]
+        - ["Extra-tariff lists from customs", "2:05 AM", "loaded"]
+        - ["Customs notices", "never", "!no such job"]
+        - ["Horoscope filter", "2:10 AM", "3 removed"]
+      foot: "All jobs OK"
+    note: The filing software already loads the tariff schedule and the extra-tariff lists from customs every night.
+  - id: hold_it
+    at: staff2
+    kind: shadow
+    title: Take the stool beside Joanie
+    source: Beside Joanie Applewhite on the entry floor
+    says: color
+    data:
+      steps:
+        - { t: "10:12", do: "Joanie opens an invoice of fifteen lines and types fourteen of them without looking down.", say: "Seen it, seen it, seen it. That's a colander." }
+        - { t: "10:20", do: "Line fifteen says ARM.", say: "Arm. Whose?" }
+        - { t: "10:26", do: "She looks at the importer's website, then at a photo, then at a different photo.", say: "Could be a lamp. Could be a chair. If it's a chair I need to know what it's made of." }
+        - { t: "10:41", do: "She writes to the importer. Three polite questions, the same three as yesterday.", say: "They'll answer Thursday. They'll say 'it's the arm'." }
+        - { t: "10:43", do: "The finished fourteen go back in the tray with it.", say: "And that's a whole container, waiting on an arm." }
+    note: Joanie coded fourteen lines in eight minutes and spent twenty more on the fifteenth, which ended in an email to the importer.
+  - id: horoscope
+    at: calendar
+    kind: notice
+    title: A horoscope with a tariff code
+    source: Taped to the galley calendar
+    says: color
+    data: { head: "Taurus. Chapter 49, printed matter. Confidence: high.", text: "\"A stranger will ask you for something you can't give. Free of duty.\"" }
+    note: The galley calendar has a horoscope on it that software once gave a tariff code.
+staff:
+  - { id: staff1, name: Thandeka Rowe, role: Receptionist, lines: ["Welcome to Ostrander. If you've brought a sample, please tell me it isn't food again.", "The globe's older than some of the countries on it. People will correct it out loud."] }
+  - { id: staff2, name: Joanie Applewhite, role: Classification specialist, look: hold_it, lines: ["Pull up the stool. Mind the colander.", "I like the odd ones, when I have the time for them.", "Everything I need to know is in somebody's head in another time zone."] }
+  - { id: staff3, name: Piet Vandersloot, role: Classification specialist, lines: ["If it's for a toilet it's never just a chain.", "My wife says I read the bottom of every plate now. She's right."] }
+  - { id: staff4, name: Hal Brisbois, role: Entry clerk, lines: ["I type what's on the paper. Then the paper goes in a box. Then somebody asks me what was on the paper."] }
+  - { id: staff5, name: Bartholomew Quay, role: Sample handler, lines: ["I open the crates. Nine times in ten it's exactly what they said. I live for the tenth.", "That one's a garden gnome with a bottle opener. Two people have stopped speaking over it."] }
+  - { id: staff6, name: Tuan Le, role: Systems administrator, lines: ["Every job on that report is green. Desmond says to ask what isn't on the report.", "The horoscope thing was before my time. I inherited the filter.", "I'm only walking about because somebody's unplugged a printer again."] }
+  - { id: staff7, name: Solange Mbeki, role: Licensed broker, lines: ["Rafael keeps every letter customs ever sent him. Ask him what happens after he answers one.", "I stop approving codes around four. I get tired and I start agreeing with everything."] }
+back:
+  gwen: Did you find it? Whatever it is? Sit, tell me, I've got till the next ship.
+  rafael: You came back. Good. What would you like to check?
+  meilin: You're back! Quick, before you sit, what's this made of?
+  desmond: Hello again. Was there something else you needed?
+overheard:
+  - "It says 'other'. Other than WHAT?"
+  - "Is it a toy, or is it a lamp that's shaped like a toy?"
+  - "No, sir, 'miscellaneous' isn't a material."
+  - "Who left a gasket in the coffee cups?"
+  - "Tell them Saturday. Don't tell Gwen I said Saturday."

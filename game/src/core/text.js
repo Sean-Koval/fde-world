@@ -24,19 +24,29 @@ export function has(kws, q) {
 // Only the first question counts when a player asks two at once.
 export const firstQ = q => { q = String(q || '').trim(); const i = q.indexOf('?'); return i >= 0 ? q.slice(0, i + 1) : q; };
 
-export const PROPOSE = /\b(we could|we can|we should|i'?d|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b/;
+export const PROPOSE = /\b(we could|we can|we should|i'd|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b/;
 export const TECHW = /\b(agent|agents|chatbot|llm|gpt|claude|rag|model|ai|automation|automate)\b/;
 export const QSTART = /^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|would|will|have|has|tell|walk|describe|show)\b/;
 // "..., so we could build a test set?" and "to see if we could use it" inside a question are a reason for asking,
 // not a pitch.
 const PURPOSE = /\b(so( that)?|to see if)\s+$/;
+// "Do you have past decisions we can use?" asks for data; "we can use an agent" pitches.
+// A question typed without its question mark: "if the agent gets a fake email what could go wrong", "whats the legal
+// situation there". The question has to follow an "if", a comma or "and".
+const LEADIN = /^((so|and|ok|okay|but|well|right|hmm|then),? )+/;
+const ASKS = /^(did|do|does|is|are|was|have|has)n'?t\b|^(if|when|say|suppose|in case)\b.*\b(is there|are there|what|whats|what's|how|would|could|is that|does that|will|can) (\w+)|(,|;|\band\b)\s*(what|whats|what's|whos|who's|how|hows|would|could|does|do|is|are|has|have|did) (the|that|this|it|you|your|they|we|i|there|any|many|much|often|anything|anyone|supposed)\b/;
+const USABLE = /^(do|does|is|are|which|what|where|who|have|has)\b[^,;:.]*\w\s+$/;
 export function isPitch(q) {
   const t = lc(q).trim(), asking = QSTART.test(t);
-  for (const m of t.matchAll(new RegExp(PROPOSE.source, 'g'))) if (!(asking && PURPOSE.test(t.slice(0, m.index)))) return true;
-  if (!TECHW.test(t) || QSTART.test(t)) return false;
-  return !(/\?\s*$/.test(t) && t.split(/[,;:]\s*/).some(x => QSTART.test(x.trim())));
+  // Inside a question, a proposal that only gives a purpose or names something usable is part of the asking.
+  const partOfAsking = m => { const before = t.slice(0, m.index), who = m[1];
+    return (asking && (PURPOSE.test(before) || (/^(we|you) (can|could)$/.test(who) && USABLE.test(before)))) || (who === 'you could' && /^(and |so |ok,? )?if $/.test(before)); };
+  for (const m of t.matchAll(new RegExp(PROPOSE.source, 'g'))) if (!partOfAsking(m)) return true;
+  if (!TECHW.test(t) || QSTART.test(t.replace(LEADIN, ''))) return false;
+  if (/\?\s*$/.test(t) && t.split(/[,;:]\s*/).some(x => QSTART.test(x.trim()))) return false;
+  return !ASKS.test(t);
 }
-export const BROAD = /^(tell me (about|more)|what do you do|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$/;
+export const BROAD = /^(tell me (about|more)|what do you do(?! (when|if|with|about|after|before|once|to|for|on)\b)|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$/;
 
 // Problem card: refuse a "problem" that is really a solution.
 export const TECH = /\b(ai|agents?|chat ?bots?|llms?|gpt\w*|claude|models?|rag|bots?|machine learning|neural|ocr|openai|anthropic|prompts?|embeddings?)\b/i;

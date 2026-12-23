@@ -40,7 +40,7 @@ stops you always agree. `python3 tools/art/vol/export.py` writes the pictures an
   walk grid's check for walls thinner than a tile).
 - `lot.door` is the foot of a building's steps and `lot.sill` the top of them.
 - `world/bldlights.js` paints each building's pool of light on the ground; `lightsOf()` gives the same lights as data.
-- `world/streetview.js` paints what a company's office windows look out on: the real neighbours behind it.
+- `floors/outside.js` paints what a company's office windows look out on: its real street, live (docs/FLOORS.md).
 - `world/zoneway.js` finds the way round things for a tap in a side area. The city has its own walk grid.
 - `world/hamlet.js` holds Harbor Park's homes and shops: what stands where, and what you hear when you knock.
 - The tram and its shelters come from `tools/art/vol/tram.py` (`world/tram-meta.js`).

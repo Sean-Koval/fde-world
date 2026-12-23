@@ -5,17 +5,18 @@
 // lit by which way it faces, with a coping on top and a shadow at its foot.
 //
 //   hdGround(z, terrain, spec) paints one canvas per season, lays it at depth -9.6 (over the tilemap, under every prop),
+//   leaves grass, paths and open water clear, so the baked ground under it (world/ground) and the moving water show,
 //   gives the terrain its colliders and returns { key, shore } (shore: points along the waterline, for the foam).
 //
 // spec: { id, mat: { <code>: { m: material, cls: 'hi'|'mid'|'low'|'sea' } }, walls: { hi: style, mid: style },
 //         fade(x) 0..1 (a wall's height at column x, in tiles), over(ctx, px) draws more on top, under: { <code>: like } }
-// Materials: atlas (the tile sheet's own tile, so it runs on into the scenery past the map), flags, brick, sand, rock,
+// Materials: atlas (the shared ground: grass and paths, drawn by world/ground under this), flags, brick, sand, rock,
 // concrete, ballast, setts, gravel. The water itself is left clear with only its shallows and depth tinted over it.
 import { T, terrainColliders } from '../world/terrain.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { addArt } from '../world/density.js';
 import { currentSeason } from '../world/seasons.js';
-import { A, tileGid } from '../world/assets.js';
+
 
 export const S = 2, TP = T * S;                       // art px per world px, art px per tile
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -102,13 +103,13 @@ export function hdGround(z, t, spec) {
   const season = currentSeason(), key = `hd_${spec.id}_${season}`;
   if (!z.textures.exists(key)) {
     const out = paint(z, t, spec, season);
-    addArt(z.textures, key, out.canvas, S); SHORE[key] = out.shore;
+    addArt(z.textures, key, out.canvas, S); SHORE[key] = out;
   }
   const img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.6);
   for (const r of terrainColliders(t)) z.addStatic(r.x, r.y, r.w, r.h).terrain = true;
   z.layer?.setVisible(false);                              // the painted ground covers every tile (the sea sheets, the water)
   z.terrain = t;
-  const pic = z.textures.get(key); return { key, img, canvas: pic.customData.big || pic.getSourceImage(), shore: SHORE[key] };
+  const pic = z.textures.get(key); return { key, img, canvas: pic.customData.big || pic.getSourceImage(), shore: SHORE[key].shore, sea: SHORE[key].sea };
 }
 const SHORE = {};
 const LEAF = H('#c8702e', '#d79a3a', '#a8452a', '#f4c3d2', '#f8dbe4', '#eeb0c4');
@@ -129,9 +130,6 @@ function paint(z, t, spec, season) {
     tile[i] = idOf(c.m, c.g || t.ground[y][x]);
     cls[i] = RANK[c.cls || (kd === 'water' ? 'sea' : t.level[y][x] >= 2 ? 'hi' : t.level[y][x] >= 1 ? 'mid' : 'low')];
   }
-  // the tile sheet, for grass and paths
-  const sheets = A.tilesets.map(ts => { const src = z.textures.get(ts.key).getSourceImage(); const [c, g] = makeCanvas(src.width, src.height); g.drawImage(src, 0, 0); return { ts, w: src.width, q: src.width / (ts.columns * T), d: g.getImageData(0, 0, src.width, src.height).data }; });
-  const atlas = (name, tx, ty, px, py) => { const gid = tileGid(name, tx, ty), s = sheets.find(q => gid >= q.ts.firstgid && gid < q.ts.firstgid + q.ts.count) || sheets[0], i = gid - s.ts.firstgid; const ax = ((i % s.ts.columns) * T + px) * s.q, ay = (Math.floor(i / s.ts.columns) * T + py) * s.q, o = (ay * s.w + ax) * 4; return [s.d[o], s.d[o + 1], s.d[o + 2]]; };
   // how far each tile of water is from land, smoothed: the sea gets deeper as it leaves the shore
   const far = new Float32Array(t.W * t.H).fill(99); { const q = []; for (let i = 0; i < far.length; i++) if (cls[i]) { far[i] = 0; q.push(i); } while (q.length) { const i = q.shift(), x = i % t.W, y = (i / t.W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * t.W + nx; if (nx < 0 || ny < 0 || nx >= t.W || ny >= t.H || far[j] <= far[i] + 1) continue; far[j] = far[i] + 1; q.push(j); } } }
   // quadratic B-spline weights: an edge between two tiles runs straight along their border, and rounds every corner
@@ -191,13 +189,12 @@ function paint(z, t, spec, season) {
   const plain = new Uint8Array(t.W * t.H);
   for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) {
     const me = ty * t.W + tx, m = mats[tile[me]]; if (!uni[me] || winter && m.m !== 'atlas' && cls[me]) continue; let w = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) w |= walled[cy(ty + j) * t.W + cx(tx + i)]; if (w) continue; plain[me] = 1;
-    const grass = m.m === 'atlas' && m.g.startsWith('grass'); let img = null; if (cls[me] && m.m === 'atlas') { img = new Uint8Array(T * T * 3); for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) img.set(atlas(m.g, tx, ty, x, y), (y * T + x) * 3); }
+    if (cls[me] && m.m === 'atlas') continue;           // clear
     for (let py = 0; py < TP; py++) for (let px = 0; px < TP; px++) {
       const x = tx * TP + px, y = ty * TP + py, o = y * W + x, q = o * 4;
-      if (!cls[me]) { D[q] = 16; D[q + 1] = 44; D[q + 2] = 92; D[q + 3] = Math.min(95, Math.max(0, (depth[o] - 1.4) * 26)); if (depth[o] < 1.6 && spec.sandy) { D[q] = 116; D[q + 1] = 200; D[q + 2] = 196; D[q + 3] = Math.max(0, 1 - depth[o] / 1.6) * 150; } continue; }
+      if (!cls[me]) { if (depth[o] < 1.6 && spec.sandy) { D[q] = 116; D[q + 1] = 200; D[q + 2] = 196; D[q + 3] = Math.max(0, 1 - depth[o] / 1.6) * 150; } continue; }
       let r, g, b, k; const f = (y >> 2) * W4 + (x >> 2);
-      if (img) { const i = ((py >> 1) * T + (px >> 1)) * 3; r = img[i]; g = img[i + 1]; b = img[i + 2]; k = 1; if (grass) { const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70); k = 1 + (N74[f] - 0.5) * 0.13 * e; if (!winter && e > 0.3) { const h = hash2(x >> 1, y); if (h % 53 === 0) k *= 0.88; else if (h % 67 === 0) k *= 1.1; } } }
-      else { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; k = 1; } } }
+      { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; k = 1; } } }
       D[q] = Math.min(255, r * k); D[q + 1] = Math.min(255, g * k); D[q + 2] = Math.min(255, b * k); D[q + 3] = 255;
     }
   }
@@ -223,7 +220,7 @@ function paint(z, t, spec, season) {
     }
     if (c === 0) {                                       // water: shallows over sand, deep blue further out
       const dp = depth[o];
-      let col = [16, 44, 92], a = Math.min(95, Math.max(0, (dp - 1.4) * 26));
+      let col = [16, 44, 92], a = 0;
       const lowNear = CL[Math.max(0, o - W * 14)] === 1 || CL[Math.min(W * HH - 1, o + W * 10)] === 1 || CL[Math.max(0, o - 14)] === 1 || CL[Math.min(W * HH - 1, o + 14)] === 1;
       if (dp < 1.6) { const k = Math.max(0, 1 - dp / 1.6); if (spec.sandy) { col = [116, 200, 196]; a = k * 150; } }
       const up = y > 0 ? WL[o - W] : 0; let sh = 0; for (let k = 1; k <= 12; k += 1) if (y - k >= 0 && WL[o - W * k]) { sh = k; break; }
@@ -233,14 +230,9 @@ function paint(z, t, spec, season) {
       else if (x % 3 === 0 && y + 1 < HH && CL[o + W] === 1) shore.push([x, y, 'top']);
       put(o, col, a); return;
     }
-    let col;
-    if (m.m === 'atlas') {
-      const w = WHO[o], gx = w % t.W, gy = (w / t.W) | 0; col = atlas(m.g, gx, gy, (x % TP) >> 1, (y % TP) >> 1);
-      if (m.g.startsWith('grass')) {                     // blades between the tile's own, and slow light and dark drifts
-        const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70), n = N74[(y >> 2) * W4 + (x >> 2)] - 0.5; col = mul(col, 1 + n * 0.13 * e);
-        const h = hash2(x >> 1, y); if (e > 0.3 && !winter && h % 53 === 0) col = mul(col, 0.88); else if (e > 0.3 && !winter && h % 67 === 0) col = mul(col, 1.1);
-      }
-    } else {
+    let col; const clear = m.m === 'atlas'; let dim = 1;   // clear: only what falls on it is drawn (shade, a kerb's edge)
+    if (clear) col = [0, 0, 0];
+    else {
       col = mul(at3(m.a, x, y), 1 + (N60[(y >> 2) * W4 + (x >> 2)] - 0.5) * 0.12 + (N17[(y >> 2) * W4 + (x >> 2)] - 0.5) * 0.05);
       if (m.m === 'sand' && near[o]) { let wet = 99; for (let k = 1; k < 15; k++) if ((y + k < HH && CL[o + W * k] === 0) || (x + k < W && CL[o + k] === 0) || (x - k >= 0 && CL[o - k] === 0)) { wet = k; break; } if (wet < 14) col = mix(col, WET, 0.75 - wet * 0.045); }
     }
@@ -251,14 +243,15 @@ function paint(z, t, spec, season) {
     const R = x + 1 < W && !WL[o + 1] && CL[o + 1] === c ? MT[o + 1] : MT[o], B = y + 1 < HH && !WL[o + W] && CL[o + W] === c ? MT[o + W] : MT[o];
     const L2 = x > 2 && CL[o - 3] === c ? MT[o - 3] : MT[o], U2 = y > 2 && CL[o - W * 3] === c ? MT[o - W * 3] : MT[o], R2 = x + 3 < W && CL[o + 3] === c ? MT[o + 3] : MT[o], B2 = y + 3 < HH && CL[o + W * 3] === c ? MT[o + W * 3] : MT[o];
         if (hard && (kindOf[R2].grass || kindOf[B2].grass || kindOf[L2].grass || kindOf[U2].grass)) col = mul(KERB, (kindOf[R].grass || kindOf[B].grass) ? 0.72 : ((x + y) >> 1) % 13 === 0 ? 0.86 : 1);
-    else if (kindOf[MT[o]].grass && (kindOf[R].hard || kindOf[B].hard)) col = mul(col, 0.8);
-    else if (!hard && (R !== MT[o] || B !== MT[o]) && !(kindOf[MT[o]].grass && kindOf[R].grass && kindOf[B].grass)) { if (hash2(x, y) % 3) col = mul(col, 0.86); }
+    else if (kindOf[MT[o]].grass && (kindOf[R].hard || kindOf[B].hard)) dim *= 0.8;
+    else if (!hard && (R !== MT[o] || B !== MT[o]) && !(kindOf[MT[o]].grass && kindOf[R].grass && kindOf[B].grass)) { if (hash2(x, y) % 3) { col = mul(col, 0.86); dim *= 0.86; } }
     // light and shadow: ground at the foot of a wall, and to the right of higher ground, lies in shade
     let sh = 0; for (let k = 1; k <= 10; k++) if (y - k >= 0 && WL[o - W * k]) { sh = 0.34 * (1 - k / 11); break; }
     if (!sh && c < 3) for (let k = 2; k <= 10; k += 2) if (x - k >= 0 && y - (k >> 1) >= 0 && CL[o - k - W * (k >> 1)] > c) { sh = 0.26 * (1 - k / 12); break; }
-    if (sh) col = mul(col, 1 - sh);
-    if (c >= 2 && y > 0 && CL[o - W] < c && !WL[o - W]) col = mul(col, 0.62);
+    if (sh) { col = mul(col, 1 - sh); dim *= 1 - sh; }
+    if (c >= 2 && y > 0 && CL[o - W] < c && !WL[o - W]) { col = mul(col, 0.62); dim *= 0.62; }
     }
+    if (clear) { if (dim < 0.995) put(o, [20, 22, 40], (1 - dim) * 255); return; }
     if (winter && m.m !== 'atlas') { const n = S26[(y >> 1) * W2 + (x >> 1)] * 0.65 + S8[(y >> 1) * W2 + (x >> 1)] * 0.35, trod = spec.trod ? spec.trod(x / TP, y / TP) : 0; if (n > 0.46 + trod * 0.3) col = mix(col, SNOW, n > 0.5 + trod * 0.3 ? 0.88 : 0.5); }
     if ((fall || spring) && m.m !== 'atlas' && m.m !== 'sand') { const h = hash2(x >> 1, (y >> 1) + 9), near = N44[(y >> 2) * W4 + (x >> 2)]; if (near > 0.6 && h % 47 === 0) col = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; }
     put(o, col);
@@ -267,7 +260,12 @@ function paint(z, t, spec, season) {
   for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) if (!plain[ty * t.W + tx]) row(ty, tx);
   ctx.putImageData(id, 0, 0);
   spec.over?.(ctx, { season, winter, fall, spring, W, H: HH, mat: (name, x, y) => { const c = at3(matOf(name), Math.round(x), Math.round(y)); return `rgb(${c.map(Math.round).join(',')})`; }, px: (col, x, y, w = 1, h = 1) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); } });
-  return { canvas, shore };
+  let sea = null;
+  if (cls.includes(0)) {                                 // open water: sea in the terrain with nothing solid drawn over it (decks, legs, walls)
+    const w2 = W >> 1, h2 = HH >> 1, a = ctx.getImageData(0, 0, W, HH).data; sea = new Uint8Array(w2 * h2);
+    for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { const o = y * 2 * W + x * 2; sea[y * w2 + x] = CL[o] === 0 && !WL[o] && a[o * 4 + 3] < 215 ? 1 : 0; }
+  }
+  return { canvas, shore, sea };
 }
 
 // ------------------------------------------------------------------ shared pieces for spec.over

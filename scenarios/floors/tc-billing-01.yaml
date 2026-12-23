@@ -1,0 +1,130 @@
+looks:
+  - id: commission_page
+    at: comments
+    kind: chart
+    title: Five bars on the corkboard
+    source: Corkboard on the call floor
+    says: fact
+    about: F5
+    data: { type: bars, labels: ["Q4", "Q1", "Q2", "Q3", "Q4"], values: [40, 44, 81, 112, 130], mark: [4], unit: " a quarter", foot: "Complaints about Copperleaf, from the state commission's website. Handwritten: 3 supervisor hours EACH. Most say \"nobody told me my price would change.\"" }
+    remark: The other companies' bars are on the same page. Ours is the tall one.
+    note: Complaints to the state commission went from 40 to 130 a quarter. Each takes a supervisor about 3 hours, and most say nobody told them the price would change.
+  - id: nightly_jobs
+    at: notice
+    kind: board
+    title: List of nightly jobs
+    source: Notice on the bill print room wall
+    says: fact
+    about: F4
+    data:
+      lines: ["Promos ending, next 60 days  file written nightly, opened by nobody", "Promos ending a month  about 14,000", "Of those, in touch within 30 days  7 in 10", "Warning before the price changes  welcome letter (a year ago)", "Read API  bills, promos", "Adjustments API  posts credits to the ledger. DO NOT LEND OUT"]
+    remark: Every line has a tick for "written". One has never had a tick for "read".
+    note: A nightly file lists every promo ending in the next 60 days, about 14,000 a month. 7 in 10 of those customers get in touch within 30 days, and nothing warns them after the welcome letter. One API reads bills and promos, and a separate one posts credits to the ledger.
+  - id: two_bills
+    at: press
+    kind: pile
+    title: Reprint tray at the end of the press
+    source: Bill press in the print room
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: Bill for February, lines: ["Internet bundle, promotional rate", "Written on it by the customer: FINE"], stamp: PAID }
+        - { head: Bill for March, lines: ["Internet bundle", "The word 'promotional' is gone", "Written on it by the customer: WHAT IS THIS"], stamp: SENT BACK }
+        - { head: Slip from the rep, lines: ["\"Explained. Gave offer. He asked why nobody gave it to him before he rang. Please print him a clean one.\""], stamp: REPRINT }
+    remark: Same paper, same envelope. One missing word.
+    note: A customer's bill changed from one month to the next with nothing on it to say why, and he only got an offer after he rang.
+  - id: kyle_sign
+    at: report
+    kind: notice
+    title: I AM KYLE, six copies
+    source: Printer on the call floor
+    says: clue
+    about: T1
+    data:
+      head: "I AM KYLE"
+      text: "I have not promised anyone anything for life. If a customer has a screenshot, forward it to Marisol. Do not type back \"okay\"."
+    remark: The "okay" is underlined three times.
+    note: Reps are told not to type "okay" back to a customer who claims an earlier promise.
+  - id: training_board
+    at: hours
+    kind: board
+    title: Training board, half wiped
+    source: Board from rep training, project room
+    says: clue
+    about: F2
+    data:
+      lines: ["Offers  use the list", "Goodwill  use your judgment", "(in pencil, under that)  whose?", "Biscuits  gone by 9:30"]
+    remark: Nobody has answered the pencil.
+    note: New reps are taught that offers come from a list, and that goodwill credits are left to their own judgment.
+  - id: call_timed
+    at: queue
+    kind: screen
+    title: The lamp board, stuck on one call
+    source: Lamp board over the call floor
+    says: counter
+    about: F1
+    against: { who: marisol, id: R1 }
+    data:
+      cols: ["Denise's last call", "Took"]
+      rows:
+        - ["Waiting for the CRM to load", "55 sec"]
+        - ["Customer explains the bill went up", "4 min"]
+        - ["Denise explains the bill went up", "!5 min"]
+        - ["Finding an offer", "45 sec"]
+        - ["Apologizing", "2 min"]
+      foot: "On hold before that: 23 min"
+    remark: The slow screen is in there. It's a sliver.
+    note: On one timed call the slow screen took under a minute. Most of the call went on explaining a price change the customer hadn't expected.
+  - id: coming_soon
+    at: kiosk
+    kind: notice
+    title: Kiosk with stickers on it
+    source: Kiosk in the storefront
+    says: counter
+    about: F4
+    against: { who: curtis, id: R2 }
+    data: { head: "Pay here! As soon as our new billing arrives", text: "The date at the bottom has four stickers on it, one over the other. The first one is from before Wendell was hired." }
+    remark: I picked at a corner. There's a fifth.
+    note: The launch date for the new billing platform has been covered over at least four times.
+  - id: denise_hour
+    at: staff1
+    kind: shadow
+    title: A chair by Denise
+    source: Beside Denise Okwu on the call floor
+    says: color
+    data:
+      steps:
+        - { t: "9:41", do: "A man says his bill is wrong. He's been on hold through breakfast.", say: "Good morning, Mr. Ferris! I can hear you've got eggs on." }
+        - { t: "9:42", do: "The screen loads. Denise hums two bars of something.", say: "It isn't wrong, it's just new. He doesn't want to hear that yet, so I'm letting him finish." }
+        - { t: "9:47", do: "She explains it. He says somebody should have told him. She says yes.", say: "I've stopped saying it was in the letter. Nobody has ever found the letter." }
+        - { t: "9:52", do: "She opens a list and reads him the first line. He takes it.", say: "And now he likes us. He'd have liked us last month as well." }
+        - { t: "9:53", do: "The next call lights up before she's put the pen down.", say: "Go on. Guess what she wants." }
+    note: Denise spent twelve minutes on one call about a higher bill, and it ended with the first offer on her list.
+  - id: returns_shelf
+    at: returns
+    kind: notice
+    title: Shelf of returned boxes
+    source: Returns shelf in the storefront
+    says: color
+    data: { head: "RETURNS. Please take a receipt.", text: "The receipt printer has a sticky note on it: out of paper since the 9th. One modem is wearing a party hat." }
+    remark: The hat has been stapled. This was no accident.
+    note: Customers leave their old boxes on a shelf in the storefront, and the machine that should give them a receipt has no paper.
+staff:
+  - { id: staff1, name: Denise Okwu, role: Senior care agent, look: denise_hour, lines: ["Pull up a chair. You can be the one who says sorry.", "I know what they want by how they breathe in.", "Ask Curtis what his system knows. I'd love to know it before they ring."] }
+  - { id: staff2, name: Kyle Renner, role: Care agent, lines: ["Yes. I'm that Kyle.", "I get asked about that screenshot most weeks. I never wrote it."] }
+  - { id: staff3, name: Shanice Dubose, role: "Care agent, chat", lines: ["I've got four chats open. One of them is just a man typing HELLO.", "People tell me things in chat they'd never say out loud. Mostly their mother's maiden name."] }
+  - { id: staff4, name: Emmett Rusk, role: Care agent, lines: ["Shh. She's looking for her bill. She's gone to get her other glasses.", "I'm on until six. I was on until five, but that was yesterday."] }
+  - { id: staff5, name: Tasha Burnham, role: Quality lead, lines: ["I listen to forty calls a week. Thirty of them are the same call.", "If a bot's going to talk to people, I want to grade it like I grade Kyle."] }
+  - { id: staff6, name: Ernie Blackwood, role: Front desk, lines: ["Modems go on the shelf. If it's about a bill, I send them through to the call floor.", "The commission lady's very nice on the phone. That's how you know it's bad."] }
+  - { id: staff7, name: Wendell Pruett, role: Billing analyst, lines: ["We make a file every night. It's a good file.", "Reading's fine. It's the writing that keeps me up.", "Stand back from the press, it eats sleeves."] }
+  - { id: staff8, name: Marguerite Tull, role: "Customer, next in line", lines: ["I've brought the box back. I brought it back in May as well. It's a different box.", "He says I need a receipt. I said, so do I, dear."] }
+back:
+  marisol: You came back! Most people meet us once and take the other door.
+  curtis: Good morning again. Last night's run finished on time.
+overheard:
+  - "No sir, nobody hacked your bill."
+  - "Is that a hold tune or is he singing?"
+  - "She says Kyle promised her. Kyle! Did you promise her?"
+  - "It was in the welcome letter. No, I know. I know. Nobody does."
+  - "Who put a party hat on the modem?"

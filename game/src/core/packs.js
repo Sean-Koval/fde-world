@@ -10,7 +10,7 @@ import { stepsPack } from './steps/calls.js';
 //   The full scenario reaches the page only with the debrief, after the round is scored.
 
 const pick = (o, keys) => { if (!o || typeof o !== 'object') return o; const out = {}; for (const k of keys) if (o[k] !== undefined) out[k] = o[k]; return out; };
-const CAST = ['id', 'name', 'role', 'place', 'persona', 'goals', 'speaking_style', 'greet', 'if_pitched', 'vague', 'broad', 'refuses_numbers'];
+const CAST = ['id', 'name', 'role', 'place', 'persona', 'goals', 'speaking_style', 'greet', 'if_pitched', 'vague', 'lines', 'asides', 'broad', 'refuses_numbers'];
 
 export function listing(sc) {
   return Object.assign(pick(sc, ['id', 'title', 'company', 'vertical', 'tier', 'flavor', 'sample', 'quality']), {
@@ -46,12 +46,12 @@ export function roundPack(sc, extra = {}) {
 
 export function factView(f, followUp = false) {
   const v = pick(f, ['id', 'kind', 'holder', 'text', 'say', 'short', 'requires']);
-  if (followUp && f.follow_up) v.follow_up = pick(f.follow_up, ['short', 'text']);
+  if (followUp && f.follow_up) v.follow_up = pick(f.follow_up, ['short', 'text', 'say']);
   return v;
 }
 export const deliveryView = d => pick(d, ['id', 'topic', 'label', 'holder', 'text']);
 
 // Words a public page must never contain (the test suite checks the public build for these).
-export const SECRET_KEYS = ['answer_key', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
-  'good_hold', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
+export const SECRET_KEYS = ['answer_key', 'ask_matches_problem', 'samples', 'checks', 'ground', 'validation', 'discovery', 'red_herrings', 'misbelief', 'answer_kw', 'answer_what',
+  'good_hold', 'take_it', 'good_yes', 'shape_fit', 'shape_note', 'good_note', 'cause_re', 'owner_re', 'path_re', 'why_not_now', 'why_re', 'cave_re', 'weak_answers', 'good_recovery', 'recovery_re', 'blocked_re', 'teammate_probe', 'weak_recoveries',
   'good_adjustment', 'check_re', 'card_re', 'honest_answer', 'answer_4', 'correct', 'triggers', 'hint_q', 'sample_questions'];

@@ -1,6 +1,6 @@
 // What a player does with their hands in a round (R.work), next to what they write. Plain JSON, saved with the round.
 // See docs/ENGAGEMENT_STEPS.md. No DOM.
-import { cleanBoard, emptyBoard, boardText, drawn, tidy, addNode, setWho, addEdge } from './board.js';
+import { alsoShapes, cleanBoard, emptyBoard, boardText, drawn, tidy, addNode, setWho, addEdge } from './board.js';
 import { evalText } from './evalset.js';
 import { flowMap } from '../flowmap.js';
 
@@ -31,7 +31,7 @@ export function cleanWork(w) {
   n.board = cleanBoard(w.board);
   n.runs = L(w.runs, RUNS + 1).map(r => ({ cases: L(O(r).cases, 12).map(c => ({ id: S(O(c).id, 12), ok: !!O(c).ok, at: O(c).at ? S(c.at, 12) : null })) }));
   n.claims = Object.fromEntries(Object.entries(O(w.claims)).slice(0, 12).map(([k, x]) => [k.slice(0, 12), { at: S(O(x).at, 12) }]));
-  n.evals = { slices: L(v.slices, 5).map(x => ({ t: S(O(x).t, 120), n: num(O(x).n, 400) })), from: S(v.from, 200), grader: ['rules', 'people', 'model'].includes(v.grader) ? v.grader : null, check: num(v.check, 400), checkWho: S(v.checkWho, 200), read: ['score', 'low'].includes(v.read) ? v.read : null, reps: num(v.reps, 5), bar: { t: S(O(v.bar).t, 200), pct: O(v.bar).pct == null ? null : num(v.bar.pct, 100) }, after: S(v.after, 300), result: v.result && typeof v.result === 'object' ? { rows: L(v.result.rows, 6).map(r => ({ t: S(O(r).t, 120), n: num(O(r).n, 400), ok: num(O(r).ok, 400) })) } : null, call: ['ship', 'hold', 'more'].includes(v.call) ? v.call : null, why: S(v.why, 400) };
+  n.evals = { slices: L(v.slices, 5).map(x => ({ t: S(O(x).t, 120), n: num(O(x).n, 400) })), from: S(v.from, 200), grader: ['rules', 'people', 'model'].includes(v.grader) ? v.grader : null, check: num(v.check, 400), checkWho: S(v.checkWho, 200), read: ['score', 'low'].includes(v.read) ? v.read : null, reps: num(v.reps, 5), bar: { t: S(O(v.bar).t, 200), pct: O(v.bar).pct == null ? null : num(v.bar.pct, 100) }, after: S(v.after, 300), result: v.result && typeof v.result === 'object' ? { rows: L(v.result.rows, 6).map(r => ({ t: S(O(r).t, 120), n: num(O(r).n, 400), ok: num(O(r).ok, 400), ...(O(r).miss ? { miss: S(r.miss, 240) } : {}) })) } : null, call: ['ship', 'hold', 'more'].includes(v.call) ? v.call : null, why: S(v.why, 400) };
   n.exec = { turns: L(O(w.exec).turns, 4).map(t => ({ ask: S(O(t).ask, 300), about: S(O(t).about, 12), say: S(O(t).say, 900) })), ask: null };
   n.bad = { ask: S(O(w.bad).ask, 300), say: S(O(w.bad).say, 900) }; n.fix = w.fix ? S(w.fix, 12) : null;
   return n;
@@ -39,7 +39,7 @@ export function cleanWork(w) {
 // The board and the eval plan as the design card's sentences. A sample put there by the testing buttons is left alone.
 export function syncDesign(R) {
   const w = workOf(R), d = R.design;
-  if (drawn(w.board) && w.board.src !== 'sample') { const t = boardText(w.board); d.flow = t.flow; d.tools = t.tools; d.safety = t.safety; d.cost = t.cost; d.shape = t.shape || d.shape; }
+  if (drawn(w.board) && w.board.src !== 'sample') { const t = boardText(w.board); d.flow = t.flow; d.tools = t.tools; d.safety = t.safety; d.cost = t.cost; d.shape = t.shape || d.shape; d.also = alsoShapes(w.board); }
   if (!w.evals.src) { const t = evalText(w.evals); if (t || w.done.evals) d.evals = t; }
   return d;
 }

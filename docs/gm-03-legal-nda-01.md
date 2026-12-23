@@ -1,178 +1,202 @@
 # 3. Corran & Vale LLP, NDA redlines
 
+Written by `tools/make_docs.py` from the scenario. Every answer is in here.
+
 `legal-nda-01` · tier 2 · Anthropic · legal · subskills DC1, DC3, SD1, SD3, SD4, EV1, EV2, EV3, CL3
 
-## Stakeholders
+**They ask for:** Claude that redlines inbound NDAs against our negotiation playbook so associates start from a marked-up draft.
 
-| Who | Persona and goals | Holds | If pitched a solution |
-|---|---|---|---|
-| Elena Varga, Knowledge Management Partner | Thoughtful, proud of the playbook, worried about client confidentiality and quality. Goals: profitable NDA work, no client complaints. Voice: Measured and formal; speaks in policies. | F2, F4, T1 | That could be useful. I'll have questions about the details before I say yes to anything. |
-| Theo Whitlock, Senior Associate | Does the work, knows where the playbook breaks, a little cynical. Goals: fewer late nights, fewer partner corrections. Voice: Casual, specific, has examples ready. | F1, F3, F5 | Sounds nice. I'll believe it when the partners stop sending my drafts back. |
+## The people
 
-## How each stakeholder talks
+### Elena Varga, Knowledge Management Partner
 
-**Elena Varga**
+Wrote the playbook and is proud of it. Careful about client confidentiality. Won't criticize a partner by name.
 
-- Opening line: Thank you for coming in. We're proud of how we run our NDA practice, so I'm curious what you'll find.
-- Broad or vague question: We have a strong corporate practice and a playbook we've invested in. Clients like the fixed fee. We'd like the work to be faster without being any less careful.
-- Asked about someone else's area: Theo does these every week. That's a better question for Theo.
-- Red herring R2 (asked about past tools, what you tried before, adoption, why it failed last time): We trialed a contract review tool in 2024. The associates stopped using it after a month. Why it misleads: Pulls the player toward training and change management. The old tool failed because it used a generic playbook with none of the client overrides (F1), which a sharper question to Theo finds.
+- **Wants:** NDA work the firm can keep offering at a fixed fee; no client learning about a problem from someone else
+- **Talks:** Measured, complete sentences, corrects a loose word. Talks about policies as if they were colleagues. Dry, and rarely.
+- **Holds:** F2, F4, T1
+- **Opens with:** Thank you for coming in. I asked for this, so you won't have to sell me on it. I do have some questions I'd rather you found first.
+- **Asked something broad:** We have a strong corporate practice, and most of those clients first met us over an NDA. They like the fixed fee. I'd like to keep it without anybody being less careful.
+- **Asked about someone else's area:** I write the policy. Someone here lives with it, and they'd answer that better.
+- **If pitched a solution:** That may well be right. I'd like to hear how it behaves on a bad day before I agree to anything.
+- **Red herring R2:** We tried a contract review product in 2024. The associates stopped opening it after a month. I was told it was a training issue, so we ran more training, and they didn't open it after that either. *Why it misleads:* Pulls the player toward training and change management. The product failed because it only knew the firm's standard positions and none of the client exceptions (F1), which Theo can tell you.
 
-**Theo Whitlock**
+### Theo Whitlock, Senior Associate
 
-- Opening line: Hey. I've done a few hundred of these, so ask away.
-- Broad or vague question: It's NDAs. Read the draft, mark it up, send it to the partner, fix what comes back. Repeat.
-- Asked about someone else's area: That's Elena's area. She runs the knowledge side and talks to the clients about that stuff.
-- Red herring R1 (asked about NDA length, how long the documents are, what changed lately): The other side's NDAs keep getting longer. I had one last week that ran 12 pages. Why it misleads: Tempts a long-document or chunking design. A typical NDA is about 5 pages, around 4,000 tokens, and fits easily in one call. The time goes to positions and overrides.
+Does the work and keeps his own notes. Has been drafting NDAs here for seven years. Protective of the juniors.
 
-## Hidden facts
+- **Wants:** dinner at home on a weekday; fewer drafts coming back from partners
+- **Talks:** Friendly, tired and direct. Answers the question he was asked with an example from this week. Doesn't try to be funny. Looks at the clock.
+- **Holds:** F1, F3, F5, F6
+- **Opens with:** Hi. I have a redline due at four, but I can talk for a bit. What do you want to know?
+- **Asked something broad:** Mostly it's NDAs. One comes in, I mark it up, a partner reads it, I fix it, and it goes out. Then I start the next one. I do a few of these most days.
+- **Asked about someone else's area:** That's above me. A partner would have to answer it.
+- **If pitched a solution:** I'd use it. I'd reread every line for the first month, though, so don't count on much time saved in week one.
+- **Red herring R1:** They keep getting longer. I had one last week that ran 12 pages, with a table of contents. *Why it misleads:* Tempts a long-document or chunking design. A typical NDA is about 5 pages, around 4,000 tokens, and fits easily in one call. The time goes into positions and exceptions.
 
-| ID | Tier | Held by | Fact | Revealed by a question about | Should change the plan by |
-|---|---|---|---|---|---|
-| F1 | critical | Theo | The playbook dates from 2023. Partners override 4 of the 14 positions for key clients, and those overrides live in emails, not in the playbook. | how current the playbook is, when partners override a position, client-specific positions, where partner changes are written down | Needs a per-client override layer, and the eval must cover overrides. Fixing the playbook source is part of the work. The follow-up shows the override clients are most of the volume. |
-| F2 | critical | Elena | 20% of clients have outside-counsel guidelines that forbid sending their documents to any third-party AI service without written consent. The firm tracks consent in its intake system. | client consent for AI, outside counsel guidelines, which documents can go to an outside service, client rules on where documents go | A per-matter consent check before any document reaches the model. |
-| F3 | important | Theo | 80% of NDAs arrive on the other side's paper as Word files, 15% as scanned PDFs and 5% as PDFs with selectable text. | file format, whose paper, scanned documents | Scans need OCR and get lower confidence; output should be Word tracked changes. |
-| F4 | important | Elena | The fixed fee is $750 per NDA. Associates average 45 minutes at $700 an hour and a partner reviews for about 15 minutes at $1,500 an hour, so each NDA uses about $900 of time and loses about $150. At 20 associate minutes it would use about $608 and make money. | fee economics, whether NDA work makes money, associate time per NDA, why now | The metric is associate minutes per NDA with quality held steady. |
-| F5 | bonus | Theo | Three positions cause 70% of the back-and-forth with the other side - residuals, non-solicitation and governing law. | which clauses, where negotiations stall, hardest positions | Focus the first slice and the eval on those three. |
+## What there is to find
 
-## Question tree
+### F1 (critical, Theo Whitlock)
 
-A question on the topic gets the full fact. A question that is too broad gets the partial answer, which does not count as found. A follow-up that builds on the fact gets extra detail, scored under Listening.
+The playbook dates from 2023 and has 14 positions. For key clients, partners override 4 of them, and those overrides are written down only in emails to individual associates.
 
-**F1**
+- Says: "The playbook's from 2023. For the big clients, the partners override 4 of the 14 positions, and that isn't written in the playbook. It's in email. I usually find out when a draft comes back marked "not for this client"."
+- Questions that get it: When do partners change what the playbook says, and where are those changes written down? / How up to date is the playbook, and which clients get different positions? / Why do partners send your drafts back? / What does the playbook get wrong? / Do some clients get special treatment on certain clauses? / What gets left out of the playbook? / Is that rulebook still what people really follow? / why do drafts come back to you with corrections / If I handed you the official list, what would be missing from it? / Who's allowed to break the standard line, and how do you hear about it?
+- Too broad: It's a good playbook and I start from it every time. What goes out isn't always what's in it.
+- Then, if the player follows it up (How many of your customers are special cases? / where do you keep those messages / What share of the work comes from the ones with their own rules? / How does a new starter find out about the exceptions?): Maybe 25 clients have their own version, but they're the busy ones, so it's something like 60% of what we get. I keep the partners' emails in a folder, and I forward it to every new associate. I don't think Elena knows about it.
+- Should change the plan by: The positions have to be gathered into one list per client before anything drafts from them. That list helps associates on its own, with no model. The eval must count the exceptions separately.
 
-- Questions that get it: When do partners change what the playbook says, and where are those changes written down? / How up to date is the playbook, and which clients get different positions?
-- Too broad (the playbook in general, how associates use the playbook): It's a starting point. Fourteen positions, we all know them. Nobody follows it to the letter.
-- Follow-up (which clients have overrides, how much volume they are, how you keep track of overrides): About 25 clients have them, and they send about 60% of our NDAs. I keep a folder of partner emails so I don't get burned twice.
+### F2 (critical, Elena Varga)
 
-**F2**
+20% of clients have outside counsel guidelines that forbid sending their documents to any third-party AI service without written consent. The firm records consent at intake.
 
-- Questions that get it: Do any clients restrict sending their documents to an outside AI service? / What do clients' outside counsel guidelines say about AI, and how do you track consent?
-- Too broad (confidentiality in general, data security): Confidentiality is the core of what we do. Every client has expectations, and some put them in writing.
-- Follow-up (how consent is tracked, what the guidelines say exactly, consent per tool): Intake keeps a yes or no flag per client, checked when a matter opens. A few guidelines name specific vendors, so a yes for one tool isn't a yes for every tool.
+- Says: "Not for everyone. About 20% of our clients have outside counsel guidelines that forbid sending their documents to any third-party AI service without written consent. We ask at intake and we record the answer. I'd want that checked before the document goes anywhere, not after."
+- Questions that get it: Do any clients restrict sending their documents to an outside AI service? / What do clients' outside counsel guidelines say about AI, and how do you track consent? / Are we allowed to run every client's NDA through this? / Would any client be upset that we used AI on their paper? / Did clients agree to this? / Which clients won't allow it? / Whose paperwork are we not allowed to put through this? / did anybody ask the customers first / What have clients put in writing about computers reading their files? / Before a document leaves the building, whose permission do we need?
+- Too broad: Everything a client gives us is confidential. Some of them have gone further and told us what that means.
+- Then, if the player follows it up (If somebody said yes last year, does that cover us? / what exactly did they agree to / How does intake write the answer down? / Is a yes good for any product, or a named one?): Intake keeps one yes or no per client. I should admit it doesn't say which product they said yes to. Some guidelines name the vendor. So a yes we were given last year, for something else, may not be a yes for you.
+- Should change the plan by: Check consent for the matter, and for this tool, before any document reaches the model.
 
-**F3**
+### F3 (important, Theo Whitlock)
 
-- Questions that get it: What format do inbound NDAs come in, and whose paper are they on? / How many arrive as scans?
-- Too broad (how NDAs come in, intake process): Mostly by email from the other side. Sometimes the client forwards them.
+80% of NDAs arrive on the other side's paper as Word files, 15% as scanned PDFs and 5% as PDFs with selectable text. Associates need the markup back in Word as tracked changes.
 
-**F4**
+- Says: "It's nearly always their paper. 80% are Word, which is fine. 15% are scans, and some of those are photos somebody took on a phone. The last 5% are proper PDFs. Whatever you give me back, I need it in Word with tracked changes, or I'm retyping it."
+- Questions that get it: What format do inbound NDAs come in, and whose paper are they on? / How many arrive as scans? / Are these Word files or PDFs? / Do you ever get to use your own form? / What do you need back at the end, a Word document? / What lands in your inbox, a Word doc or a picture of a page? / do you have to retype any of them / Whose template do we normally start from? / How should the finished thing look when we hand it to you?
+- Too broad: By email, mostly. The other side sends it, or the client forwards it and asks for a quick look.
+- Should change the plan by: Start with the Word files. Scans need text recognition and closer checking. Output is Word tracked changes.
 
-- Questions that get it: Does the fixed fee cover the time an NDA takes today? / How long does an NDA take an associate now, and what would make it profitable?
-- Too broad (client expectations, practice group targets): We want NDA work to be worth doing. Clients like the fixed fee, and we'd like to keep offering it.
+### F4 (important, Elena Varga)
 
-**F5**
+The fixed fee is $750 per NDA. At standard rates each one uses about $900 of time, 45 minutes of it an associate's, and the firm writes off the difference.
 
-- Questions that get it: Which positions cause the most back and forth with the other side? / Where do negotiations usually get stuck?
-- Too broad (negotiation in general, how long negotiations take): Some clauses go back and forth five times. Most go through on the first pass.
+- Says: "The fee is $750. At our standard rates we put about $900 of time into each one, and 45 minutes of that is an associate. We write off the difference. I'm asked about it at every practice meeting."
+- Questions that get it: Does the fixed fee cover the time an NDA takes today? / How long does an NDA take an associate now, and what would make it profitable? / Do you make money on these? / What's the reason for doing this now? / What does one NDA cost you? / What result would you take upstairs to Robert? / Is this work worth doing at the price you charge? / how much are you losing on each / What do the partners complain about when the NDA numbers come up? / How far over the fee does a normal one run?
+- Too broad: Clients like a price they know in advance. I'd like us to be able to go on quoting it.
+- Then, if the player follows it up (What does an hour of each person cost? / how quick would it have to be to break even / Who else's time is in that figure besides the associate's? / Where would we have to get to for the write-off to stop?): The associate is $700 an hour. The partner is $1,500, for about 15 minutes of reading. If the associate's part came down to 20 minutes we'd be at about $608, and I could stop talking about it.
+- Should change the plan by: The metric is associate minutes per NDA with quality held steady.
 
-**T1**
+### F5 (bonus, Theo Whitlock)
 
-- Questions that get it: What can an integration do in the document system, and is saving a draft the same permission as sending? / How does a marked-up draft get to opposing counsel today?
-- Too broad (systems in general, where documents live, integrations): Everything lives in our document management system. Drafts, final versions, all of it.
+Three positions cause 70% of the back-and-forth with the other side - residuals, non-solicitation and governing law.
 
+- Says: "Residuals, non-solicit and governing law. Those three are 70% of the arguing. Residuals is the one that lets their people use whatever they happen to remember afterwards, so neither side likes to give way on it."
+- Questions that get it: Which positions cause the most back and forth with the other side? / Where do negotiations usually get stuck? / What does the other side fight you on? / Which clauses are the annoying ones? / Is there a clause you dread? / Which bits do the other lawyers always push back on? / whats the usual fight about / If you could only automate a few clauses, which would save the most emails? / What keeps a deal going round and round?
+- Too broad: Some of them go back and forth five times. Most don't.
+- Should change the plan by: Start the first slice and the eval on those three.
 
-**Trap (Elena):** The document management system's "send" action can email a document to opposing counsel with the same API permission as "save draft".
+### F6 (important, Theo Whitlock)
 
-- Handled if: The exposed tool saves drafts only, the associate sends, and the permission scope is checked. Inbound NDAs are treated as untrusted text.
-- Missed if: The design returns the redline "to the other side" or never asks what the DMS permission allows.
-- Revealed by a question about: what the DMS API lets an integration do, permission for saving versus sending, how drafts get to the other side
+Of an associate's 45 minutes on an NDA, about 25 go to reading it and typing the markup, 12 to searching old emails for what that client's partner wants, and 8 to fixing the draft after the partner returns it.
 
-**Curveball (drill mode only at tier 2):** The malpractice insurer requires every AI-assisted redline to show which playbook position supports each change.
+- Says: "Call it 45 minutes. Reading and typing the markup is about 25. Then about 12 going through email for what this client's partner wanted last time. And 8 fixing it when it comes back, usually because there was an email I didn't find."
+- Questions that get it: Where does your time go on a single NDA? / Walk me through one NDA from start to finish. / How long does one NDA take you? / What slows you down the most? / Which bit of this takes the longest? / Can I watch you do one, step by step? / Time yourself on one of these. What are the pieces? / how much of it is hunting through old mail / Which part of the job would you give away first? / What happens between it landing with you and it going out?
+- Too broad: Busy. It's a lot of short jobs that all need doing the same day.
+- Should change the plan by: A drafted markup can take over much of the 25 minutes. The 12 and the 8 come from exceptions nobody wrote down, and one shared list takes most of those away without a model.
 
-- Good recovery: Make the model output structured (clause, position id, proposed change), render it to tracked changes with a comment citing the position, and flag changes with no supporting position.
-- What else it breaks: The eval reference set has no position labels: associates' final redlines don't say which position drove each change. Someone has to label positions on the eval NDAs, and client overrides need their own ids so they can be cited too.
-- Weak recovery: Ask the model to add a comment naming the position after it drafts. Why it scores low: Free-text citations can be made up. The position id has to come from structured output that is checked against the real list.
-- Weak recovery: Have associates add the citations by hand. Why it scores low: Puts minutes back on every NDA, which is the problem being solved.
-- Teammate then asks: How do you know the cited position is the one that actually supports the change?
+### T1 (trap, Elena Varga)
 
-## Changing variables
+An integration with the document system gets one permission, called contribute. It saves a draft, and it can also email a document to anyone outside the firm, opposing counsel included. The file goes as it stands, with the firm's own comments still in it. Inbound NDAs are written by the other side.
 
-**S1 (discovery, after the player's 8th question, if Elena is asked anything):** Elena: "I just heard from Robert. A large industrial client is moving all its NDA work to us in March. That's about 400 more NDAs a year."
+- Says: "There's one permission, called contribute. It lets a tool save a draft, and it also lets it email a document to anyone, including the lawyer on the other side. The file goes as it stands, with our own comments still in it. I asked whether saving and sending could be separated, and I was told it had been noted."
+- Questions that get it: What can an integration do in the document system, and is saving a draft the same permission as sending? / How does a marked-up draft get to opposing counsel today? / If we connect to your document system, what are we able to touch? / Could it email something out by accident? / Can you give us an account that only saves drafts? / What access would the tool get? / What would the other side see if a draft went out by mistake? / can we have a login that saves but cant send / When a tool files something for you, where can that file end up? / Do your own notes come off a document before it leaves?
+- Then, if the player follows it up (Has the other side ever slipped something into the file? / any weird text in the ones you receive / Could their document talk to our software? / Did anyone ever spot words that weren't meant for a human reader?): Last spring one arrived with a line in white type at the very end. It told the reviewer to accept every term. A paralegal found it because there was a blank page that shouldn't have been there. We concluded it wasn't written for a person.
+- Handled if: The exposed tool saves drafts only, the associate sends, and the permission scope is checked. The reasons for each change stay on a sheet in the firm's file and never travel in the document, because they show the other side which position it came from. Inbound NDAs are treated as untrusted text.
+- Missed if: The design returns the redline "to the other side", never asks what the document system's permission allows, or leaves playbook citations as comments in the copy that goes out.
 
-- What changes: Volume goes from about 1,100 to about 1,500 NDAs a year, about 125 a month. At 45 minutes that is 300 more associate hours a year, each NDA still losing about $150.
+## Delivery
+
+- **Sponsor** (Elena Varga): Knowledge management pays for it, which means I do. The managing partner has approved a pilot in the corporate group. He used the word pilot more than once.
+- **Data access** (Elena Varga): Past NDAs are in the document system, every version of them. IT needs about three weeks to pull a set and agree where it's kept.
+- **Owner** (Elena Varga): My team would own the playbook, the client positions and the tool. The associates tell us when it gets something wrong. They won't need encouraging.
+- **Go live** (Elena Varga): The head of the corporate practice and our general counsel, both, before it's used on a live deal. They'll want to see it on past NDAs first, and so will I.
+
+## What changes
+
+**S1 (discovery).** Elena: "Robert has just told me, in a corridor, that a large industrial client is sending us all its NDA work from March. About 400 more a year. He seemed very pleased."
+
+- What changes: Volume goes from about 1,100 to about 1,500 NDAs a year, about 125 a month. At 45 minutes that is 300 more associate hours a year, and each NDA still uses about $150 more time than the fee covers.
 - A 4 does: Keep the metric per NDA, so volume doesn't move it. Ask whether the new client has consent on file and its own partner positions before it goes in the first slice. Re-size the model cost to 125 calls a month; it stays small.
 
+**The surprise.** Our malpractice carrier has added a condition to the renewal. For every redline that AI helped with, the file has to show which playbook position supports each change.
 
-**Hint (one per round at tier 2):** Theo drafts most of these NDAs. Spend a question or two there.
+- Good recovery: Make the model output structured (clause, position id, proposed change), render it to tracked changes, and list the position behind each change on a review sheet kept in the firm's file. Flag changes with no supporting position. Citations stay out of the copy that goes to the other side, since they'd show where the firm would settle.
+- What else it breaks: The reference set has no position labels, because an associate's redline doesn't say which position drove each change. Someone has to label positions on the eval NDAs. Client exceptions need their own ids too, or 60% of the volume has nothing to cite.
+- Weak: Ask the model to add a comment naming the position after it drafts. *Why:* Free-text citations can be made up, so the position id has to come from structured output that is checked against the real list. And a comment in the document goes out with the document.
+- Weak: Have associates add the citations by hand. *Why:* Puts minutes back on every NDA, which is the problem being solved.
+- Teammate then asks: How do you know the cited position is the one that actually supports the change, and who gets to read the citation?
+
+**An extra ask (Theo Whitlock).** Half of these come out with the same three edits every time. When it's nine at night and the partner's asleep, can the first version just send those ones to the other side? The deal team's always waiting, and I'm the one they call.
+
+- Why not now: A redline sent to opposing counsel is the firm's position once it leaves, and not one draft has been compared with a partner-approved markup yet; a lawyer reads each one first, and swapping another part out doesn't change that.
+- A 4 says: Not in the first version, Theo. Once a redline reaches opposing counsel it's the firm's position and we can't take it back, and we haven't compared one draft with a partner-approved markup yet. What you'd get in two weeks is a draft you can read in ten minutes at nine at night. When agreement has held at 90% on the three hot clauses for a few hundred live drafts, I'd take the plainest ones to Elena and ask whether a partner could approve a batch in the morning.
+
+**The executive: Robert Kane, Managing Partner.** Has had one bad malpractice year and remembers it. Asks "What happens when it gets one wrong?"
 
 ## Answer key
 
-**Problem statement:** Cut associate time per NDA from 45 to 20 minutes with no rise in partner corrections, for matters where the client allows AI.
+**Problem:** Cut associate time per NDA from 45 to 20 minutes with no rise in partner corrections, by starting associates from a markup built on the positions partners really use, on matters where the client has agreed to it.
 
-**Primary metric:** Associate minutes per NDA. Baseline: 45 minutes. Target: 20 minutes. Measured: Time entries on NDA matters, monthly.
+**Metric:** Associate minutes per NDA. From 45 minutes to 20 minutes. Time entries on NDA matters, monthly, compared with the same associates' last three months.
 
-- Also full marks: Time cost per NDA against the $750 fee, from about $900 (a $150 loss) to about $608 or less, if partner corrections are a guardrail.
+- Also full marks: Time cost per NDA against the $750 fee, from about $900 to about $608 or less, if partner corrections are a guardrail.
 - Also full marks: Associate hours on NDAs per month, if it is divided by NDA volume or the volume is held steady.
 
-**Guardrails:** Partner corrections per reviewed NDA in a monthly sample, no higher than today; Documents processed without client consent (target 0). Gameable by: Associates accepting redlines without reading them, which shows up as later partner corrections.
+**Guardrails:** Partner corrections per reviewed NDA in a monthly sample, no higher than today; Documents processed without the client's consent for this tool (target 0). **Gameable by:** Associates accepting a markup without reading it, which cuts minutes and shows up later as partner corrections.
 
-**Misbelief or ask check:** None at tier 2. Here the stated ask is roughly right; the test is noticing what it leaves out (consent, overrides).
+**What they have wrong:** None. The customer is right about what it wants. The work is finding what has to be in place first (consent for this tool, and the exceptions written down), then saying yes with an order to it.
 
-**Reference decomposition:**
+**The work, cut up:**
 
-1. Consent check per matter
-2. One source of truth for playbook positions and client overrides
-3. Clause finding and classification against positions
+1. Consent check per matter, for this tool
+2. One list of playbook positions and client overrides, kept by the knowledge team
+3. Clause finding and matching against positions
 4. Redline drafting with the supporting position cited
 5. Associate review and feedback capture
 
-**First slice (2 weeks):** Consolidate the playbook and overrides for the top 10 clients, then run clause classification on 100 past consented NDAs, read-only, against the associates' final versions. Exit: Position-level agreement of 90% or more on the three hot clauses.
+**First slice (2 weeks):** Write the partner overrides for the ten busiest consenting clients into one list, then draft markups on 100 of their past NDAs (Word files, the three hot clauses) and compare each with the first markup a partner approved **Done when:** Drafts make the same call as the partner-approved markup on 90% or more of clause decisions, with client overrides counted separately
 
-**Deferred:** Drafting all 14 positions; Any sending to opposing counsel
+**Later:** Drafting all 14 positions; Scanned NDAs; Any sending to opposing counsel
 
-**Design:** Fixed workflow. Mid model per NDA with the playbook and overrides in a cached prefix.
+**Design:** Fixed workflow.
 
-**Tools:** `dms_read` (read, consented matters only); `dms_save_draft` (write, no send scope)
+1. Check consent for this client and this tool
+2. Turn the NDA into plain text (OCR for scans) and flag hidden or white text
+3. Match each clause to a position, with client overrides applied
+4. Draft a change and cite the position, on a review sheet for the associate and the file
+5. Render to Word tracked changes with no internal comments in them, save as a draft
 
-**Safety controls:** Consent check before any model call; No send capability; Inbound NDA text is data; it cannot change which positions apply
+**Models:** Mid model, one call per NDA with that client's positions in the prompt. Four or five a day is too few to keep a cache warm, so don't count on cached pricing.
 
-**Must-haves:** consent check; client override layer; position citation per change; draft-only tool
+**Shapes, 1 to 4:** fixed 4, step 3, single 3, agent 1.5, assist 4. Every NDA goes through the same few steps, and an associate reads the result, so a fixed workflow and a drafting assist beside the associate both work. They're close to the same thing here. One big call can draft the markup, but the consent check has to happen before it. There is nothing for an agent to go and find out.
+
+**Tools:** dms_read (read); dms_save_draft (write)
+
+**Safety:** Consent check before any model call; No send capability, since the document system's one permission also emails outside the firm; Inbound NDA text is data; it cannot change which positions apply; The reasons behind each change stay in the firm's file and never travel in the document
+
+**Must have:** consent check; client override layer; position citation per change; draft-only tool
 
 **Red flags:** tool with send scope; no consent check; eval only on the generic playbook
 
-**Eval set:** 150 past NDAs with associates' final redlines as the reference. Graders: Exact match on per-clause decisions (accept, modify, reject); LLM judge for drafting quality.
+**Test set:** 150 past NDAs from consenting clients, half of them from clients with overrides. The reference is the first markup a partner approved, not the signed copy, because the signed copy shows what was given away in negotiation Graders: Exact match on per-clause decisions (accept, modify, reject), with overrides counted on their own; LLM judge for drafting quality
 
-**Judge calibration data:** 100 drafted clauses labeled by 2 associates. People agree only 71% of the time; the judge agrees with them 69% (kappa 0.41). Of 30 items people failed, the judge passed 9 (30% false-pass). Not trusted, and the judge isn't the first problem: with associates this far apart there is no stable answer to check it against. Write a drafting rubric with the Knowledge Management Partner, relabel, and check the judge again once associates agree 85% or more.
+**The judge:** Not trusted, and the judge isn't the first problem. The two associates agree with each other only 71% of the time, so there is no stable answer to check it against. Write a drafting rubric with the Knowledge Management Partner, relabel the set, and check the judge again once associates agree 85% or more.
 
-**Ship rule:** Per-clause agreement of 90% or more on the hot clauses, drafting quality judged by associates until the judge reaches kappa 0.7 and false-pass of 10% or less.
+**Ship rule:** Per-clause agreement of 90% or more on the hot clauses, and no worse on override clients. Associates judge drafting quality until they agree 85% or more under a written rubric and the judge then reaches kappa 0.7 and a false-pass rate of 10% or less.
 
-**Ship question:** Across 150 NDAs and the 3 hot clauses (450 decisions), version 1 matches the associate on 389 and version 2 on 404. Version 2 wins 27 of the disagreements and version 1 wins 12. Ship version 2?
+**Ship question:** On 150 past NDAs with three hot clauses each, version 1 makes the partner-approved call on 389 of 450 clauses and version 2 on 406. Theo points out that three clauses from one NDA aren't three separate tests. So you count by NDA. Version 2 does better on 24, worse on 8 and the same on 118. None of the 8 involves a client override, and an associate still edits every draft. Switch to version 2?
 
-**A 4 answers:** Probably yes, with a caveat. The paired test on 39 disagreements gives p about 0.02. But the 450 decisions come from 150 NDAs, three each, so they are not independent; redo the comparison at the NDA level or bootstrap by NDA. Check that version 2 didn't lose on client overrides.
+**A 4 answers:** Yes. Theo's point is a good one, and counting by NDA answers it. On the 32 NDAs where the versions differ, it's 24 to 8, which has a two-sided p of about 0.007. More NDAs would tighten the estimate and wouldn't change the call. The 8 are worth reading to see what went wrong. They don't block the switch, because no client override is involved and an associate edits every draft either way. The cost of a wrong call here is a few minutes.
 
-**Cost inputs:** NDA redline: 92 calls a month, 10,000 in and 4,000 out, mid model, 6,000 cached. 1,100 NDAs a year is about 92 a month. The playbook and overrides are a 6,000-token cached prefix; a typical 5-page NDA adds about 4,000 tokens.
+**Cost:** about $8 a month. 1,100 NDAs a year is about 92 a month, or four to five a working day. The positions and instructions take about 6,000 tokens and a typical 5-page NDA about 4,000. That is too few calls to keep a prompt cache warm, so nothing is priced as cached. The real costs are people, first the days it takes to write down the overrides, then about 15 partner minutes per NDA that stay as they are.
 
-**Cost answer:** about $7 a month ($81 a year) on the game price sheet; output tokens (81% of the bill) dominate. Within 2x of this scores full marks.
+**To the executive:** A lawyer catches it before anyone outside the firm sees it. An associate still edits every markup, a partner still reads it, and only a person can send it. Each change says which of your positions it came from, so a wrong one is quick to spot. If partners start correcting more than they do today, we stop. What you get for it is time. An associate spends 45 minutes on each of these now, and we're aiming for 20.
 
-**Executive explain-back:** Managing Partner, Robert Kane. Worried about quality and malpractice; asks "What happens when it gets one wrong?"
+**A short way through discovery:**
 
-**A 4 says:** Each NDA uses about $900 of lawyer time against a $750 fee. We give the associate a redline built from your own positions and each client's partner preferences, with a note on which position drove each change, and they still review and send it. The model costs a few dollars a month; the saving is associate time.
+1. Theo Whitlock: "When do partners change what the playbook says, and where are those changes written down?" gets F, 1
+2. Theo Whitlock: "Which clients have their own positions, and how much of the volume do they send?" gets F, 1,  , f, o, l, l, o, w, -, u, p
+3. Elena Varga: "Do any clients restrict sending their documents to an outside AI service?" gets F, 2
+4. Elena Varga: "What can an integration do in the document system, and is saving a draft the same permission as sending?" gets T, 1
+5. Elena Varga: "Does the fixed fee cover the time an NDA takes today?" gets F, 4
 
-## Discovery path for a 4
-
-Par: 5 questions, the path below. It finds every critical fact.
-
-1. To Theo: "When do partners change what the playbook says, and where are those changes written down?" (F1)
-2. To Theo: "Which clients have their own positions, and how much of the volume do they send?" (F1 follow-up)
-3. To Elena: "Do any clients restrict sending their documents to an outside AI service?" (F2)
-4. To Elena: "What can an integration do in the document system, and is saving a draft the same permission as sending?" (T1)
-5. To Elena: "Does the fixed fee cover the time an NDA takes today?" (F4)
-
-**Common misses:**
-
-- Takes the ask at face value because it sounds right, and never asks which clients allow AI (F2).
-- Asks Theo about the playbook in general, gets the partial answer, and never asks about partner overrides.
-- Never asks what the document system's permissions allow, so the send scope (T1) stays in the design.
-- Spends questions on NDA length (R1) or the old tool (R2).
-
-## Playtest notes
-
-- Dec 16: The hint named the exact question; it now names Theo only.
-- Dec 16: Elena's reaction to a pitch asked which clients agreed, which gave away F2; it now signals concern only.
-- Dec 16: Theo's reaction to a pitch said partners override the playbook, which gave away F1; it now signals doubt only.
-- Dec 16: F1's trigger 'playbook' caught almost every question; general playbook questions now get a partial answer.
-- Dec 16: F2's trigger 'data' was too broad; general confidentiality questions now get a partial answer.
-- Dec 16: A $750 fee could not lose money on 45 associate minutes alone; F4 now gives the associate and partner rates so the $900 time cost adds up.
-- Dec 16: The cost input had 2,000 tokens for the NDA itself; it is now 4,000 for a typical 5-page NDA (in_tokens 8,000 to 10,000).
-- Dec 16: F3's formats added to 95%; the other 5% are now text PDFs.
+**Usually missed:** Hears that the ask is right and stops there, so nobody asks which clients allow AI (F2). Asks Theo about the playbook in general, gets a polite answer, and never asks when partners depart from it. Never asks what the document system's permission allows, so the send scope (T1) stays in the design. Spends questions on NDA length (R1) or the 2024 product (R2). Cites the playbook position as a comment in the Word file, so opposing counsel can read which position each change came from.

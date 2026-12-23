@@ -14,7 +14,7 @@ const CSS = `
   white-space: normal; overflow-wrap: anywhere; word-break: normal; opacity: 0; transition: opacity .16s; }
 .sp-bubble.on { opacity: 1; }
 .sp-bubble.pop { animation: sp-pop .22s steps(4) both; }
-.sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 11px; letter-spacing: .5px; margin-bottom: 3px;
+.sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 12px; letter-spacing: .5px; margin-bottom: 3px;
   color: #a2552a; text-transform: none; }
 .sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, 40vh); overflow-y: auto; }
 .sp-bubble.good { border-left: 7px solid #3f8f5a; } .sp-bubble.mixed { border-left: 7px solid #d8a72f; } .sp-bubble.weak { border-left: 7px solid #c2453c; }
@@ -33,15 +33,18 @@ body.look-calm #speech { display: none; }
 .sp-bubble.script { cursor: default; padding: 8px 10px 9px 13px; min-width: min(300px, 86vw); }
 .sp-bubble .sp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .sp-bubble .sp-head .sp-name { flex: 1; margin: 0; } .sp-bubble .sp-role { color: #7a7282; font-family: var(--body, system-ui, sans-serif); letter-spacing: 0; font-size: 12px; }
-.sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 11px; color: #5c5566; white-space: nowrap; }
+.sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 12px; color: #5c5566; white-space: nowrap; }
 .sp-bubble .sp-x { appearance: none; background: none; border: 2px solid transparent; color: #231f2c; width: 30px; height: 30px; margin: -3px -3px -3px 0; padding: 0; font: 700 17px/1 var(--body, system-ui, sans-serif); cursor: pointer; border-radius: 4px; }
 .sp-bubble .sp-x:hover { background: #ece2ca; } .sp-bubble button:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 1px; }
 .sp-bubble .sp-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
 .sp-bubble .sp-dots { display: flex; gap: 5px; flex: 1; } .sp-bubble .sp-dots i { width: 8px; height: 8px; background: #d9cfb8; box-shadow: 0 0 0 2px #0b0c1422; } .sp-bubble .sp-dots i.on { background: #a2552a; } .sp-bubble .sp-dots i.was { background: #d3a27f; }
-.sp-bubble .sp-b { appearance: none; min-height: 34px; padding: 5px 11px; background: #efe5cd; color: #231f2c; border: 2px solid #0b0c14; border-radius: 4px; box-shadow: 0 2px 0 #0b0c1466; font-family: var(--pixel, monospace); font-size: 11px; cursor: pointer; }
+.sp-bubble .sp-b { appearance: none; min-height: 34px; padding: 5px 11px; background: #efe5cd; color: #231f2c; border: 2px solid #0b0c14; border-radius: 4px; box-shadow: 0 2px 0 #0b0c1466; font-family: var(--pixel, monospace); font-size: 12px; cursor: pointer; }
 .sp-bubble .sp-b:active { transform: translateY(2px); box-shadow: none; } .sp-bubble .sp-b.go { background: #f2c14e; } .sp-bubble .sp-b[disabled] { opacity: .35; cursor: default; }
 .sp-bubble .sp-b kbd { font: inherit; opacity: .6; margin-left: 5px; } @media (hover: none) { .sp-bubble .sp-b kbd { display: none; } .sp-bubble .sp-b { min-height: 42px; padding: 6px 14px; } .sp-bubble .sp-x { width: 40px; height: 40px; } }
 .sp-bubble.script.last { background: #fdf9ee; }
+.sp-bubble.faced { display: grid; grid-template-columns: 64px 1fr; column-gap: 11px; } .sp-bubble.faced > :not(.sp-face, .sp-tail) { grid-column: 2; min-width: 0; }
+.sp-bubble .sp-face { grid-row: 1 / span 2; width: 64px; height: 64px; box-sizing: border-box; image-rendering: auto; background: #cfe0dc; border: 2px solid #0b0c14; border-radius: 4px; margin-top: 2px; } .sp-bubble.faced .sp-foot { grid-column: 1 / -1 !important; }
+@media (max-width: 520px) { .sp-bubble.faced { grid-template-columns: 52px 1fr; column-gap: 9px; } .sp-bubble .sp-face { width: 52px; height: 52px; } }
 `;
 
 const GAP = 10;   // between the speaker's head and the bubble's tail tip
@@ -116,17 +119,18 @@ export class SpeechLayer {
     if (!this.raf) this.raf = requestAnimationFrame(this._tick);
     return el;
   }
-  // script({ key, name, role, lines, anchor, bounds, near, action, onLine, onClose }) -> { next, back, close, at }. A talk
+  // script({ key, name, role, portrait, lines, anchor, bounds, near, action, onLine, onClose }) -> { next, back, close, at }. A talk
   // with a fixed set of lines. It says where you are ("2 of 5"), goes on and back, and says plainly when it is over.
   // It never closes by itself while you are still reading. It closes on Done, the cross, Escape, a tap anywhere else,
   // or when near() stops being true (you walked off). onClose(finished) gets true when every line was shown.
-  // action: { label, fn } puts one more button on the last line.
+  // action: { label, fn } puts one more button on the last line. portrait: the speaker's face (a portraitURL).
   script(o) {
     const lines = (o.lines || []).map(l => String(l || '').trim()).filter(Boolean); if (!lines.length) return null;
     this.endScript(); const n = lines.length, key = o.key || o.name || 'speaker'; this.close(key, true); let i = 0, far = 0;
     const el = document.createElement('div'); el.className = 'sp-bubble script'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${o.name || 'Someone'} is talking`);
     if (o.speaker) el.dataset.speaker = o.speaker;
-    el.innerHTML = `<div class="sp-head"><b class="sp-name">${esc(o.name || '')}${o.role ? ` <span class="sp-role">${esc(o.role)}</span>` : ''}</b><span class="sp-n" aria-live="polite"></span><button type="button" class="sp-x" aria-label="Close">\u00d7</button></div>
+    if (o.portrait) el.classList.add('faced');
+    el.innerHTML = `${o.portrait ? `<img class="sp-face" data-face alt="" src="${esc(o.portrait)}">` : ''}<div class="sp-head"><b class="sp-name">${esc(o.name || '')}${o.role ? ` <span class="sp-role">${esc(o.role)}</span>` : ''}</b><span class="sp-n" aria-live="polite"></span><button type="button" class="sp-x" aria-label="Close">\u00d7</button></div>
       <span class="sp-text" aria-live="polite"></span><div class="sp-foot"><span class="sp-dots" aria-hidden="true">${n > 1 ? lines.map(() => '<i></i>').join('') : ''}</span><button type="button" class="sp-b act" hidden></button><button type="button" class="sp-b prev">Back</button><button type="button" class="sp-b go"></button></div><i class="sp-tail" aria-hidden="true"></i>`;
     this.root.appendChild(el); const q = (k) => el.querySelector(k), it = { key, el, o: { ...o, maxW: o.maxW || 360 }, born: performance.now(), shown: false };
     const api = { el, get at() { return i; }, of: n, next: () => { if (i < n - 1) { i++; draw(); } else api.close(true); }, back: () => { if (i > 0) { i--; draw(); } }, close: (done = i === n - 1) => { if (this.live !== api) return; this.live = null; document.removeEventListener('keydown', keys, true); document.removeEventListener('pointerdown', away, true); clearInterval(watch); it.o.onClose = null; this.close(key); try { o.onClose && o.onClose(!!done); } catch (e) { /* ignore */ } } };

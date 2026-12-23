@@ -37,7 +37,7 @@ export default {
     ['window_wide', 27.2, 0, { seed: 4 }], ['window', 35.3, 0, { seed: 6 }],
     ['law_hang', 38, 3, { kind: 'cables', y: 2 }], ['tv', 41.65, 3, { id: 'search', title: 'SEARCH JOBS', art: 'code', art2: 'bars', seed: 2 }],
     ['sign', 1, 9, { text: 'ADMINISTRATOR' }], ['sign_big', 8.8, 9, { text: 'RECORDS' }], ['sign', 15.4, 9, { text: 'ATTORNEY' }], ['clock', 17.8, 9],
-    ['corkboard', 19.7, 13, { id: 'hours', seed: 3 }], ['notice', 29.6, 13, { m: 'blue' }],
+    ['corkboard', 19.7, 13, { id: 'hours', seed: 3 }], ['notice', 29.6, 13, { m: 'blue', id: 'pinned' }],
     ['map', 35.6, 13, { seed: 4 }], ['picture', 38.8, 13, { seed: 4 }], ['picture', 43, 13, { seed: 1 }],
   ],
   items: [
@@ -50,7 +50,7 @@ export default {
     ['law_column', 7.2, 11], ['law_column', 11.8, 11], ['law_column', 5.3, 21.8], ['law_column', 10.9, 21.8],
     ['rug', 6.6, 17.4, { w: 4, h: 6, m: 'navy', m2: 'gold' }], ['boxes', 2.6, 22.4, { id: 'week' }], ['law_ticket', 11.2, 18.2, { m: 'navy' }], ['kiosk', 3.4, 17.4, { id: 'kiosk' }], ['law_reading', 12.2, 20, { w: 5.6, m: 'oak', seed: 3 }], ['chair', 13.2, 22, { m: 'green' }], ['chair', 15.8, 22, { m: 'green' }], ['bench', 1.1, 19.4, { m: 'navy' }], ['plant_tall', 1, 22.6, { seed: 4 }], ['mat', 7.5, 22.8, {}], ['plant', 18, 20.8, { seed: 5 }],
     ['counter', 26, 15, { m: 'white' }], ['fridge', 25, 15.05], ['desk_up', 21.6, 18.4, { m: 'oak', seed: 1, art: 'doc' }], ['desk_up', 25.6, 18.4, { m: 'oak', seed: 2, dual: 1, art: 'doc' }], ['chair', 22.6, 19.4, { m: 'navy' }], ['chair', 26.6, 19.4, { m: 'navy' }], ['law_piles', 24.6, 18.6, { seed: 1, n: 11 }], ['law_piles', 28.8, 18.4, { seed: 2, n: 8, m: 'gold' }], ['printer', 28.8, 20.8], ['boxes', 20.2, 20.6], ['bin', 24.7, 20.4], ['plant', 30, 16.6],
-    ['rug', 34, 17, { w: 9, h: 3.8, m: 'red', m2: 'gold' }], ['table_long', 35.4, 17.6, { m: 'walnut' }], ['whiteboard', 40, 15.1, { id: 'desk', seed: 3 }], ['plant_tall', 43.9, 19.8, { seed: 3 }], ['cooler', 32, 17.6], ['shelf_low', 35.6, 15, { m: 'walnut', seed: 3 }], ['coat_rack', 32, 20],
+    ['rug', 34, 17, { w: 9, h: 3.8, m: 'red', m2: 'gold', kind: 'medallion' }], ['table_long', 35.4, 17.6, { m: 'walnut', on: 'files' }], ['whiteboard', 40, 15.1, { id: 'desk', seed: 3 }], ['plant_tall', 43.9, 19.8, { seed: 3 }], ['cooler', 32, 17.6], ['shelf_low', 35.6, 15, { m: 'walnut', seed: 3 }], ['coat_rack', 32, 20],
   ],
   people: { greg: { x: 4.5, y: 4.6, face: 'down' }, rosa: { x: 10.1, y: 15.1, face: 'down' }, ken: { x: 41.1, y: 7.4, face: 'down' }, aisha: { x: 14.3, y: 4.6, face: 'down' } },
   exec: { x: 42.4, y: 20.2, face: 'left' }, teammate: { x: 34.4, y: 20.4, face: 'right' }, desk: { x: 39, y: 20.6, face: 'up' },

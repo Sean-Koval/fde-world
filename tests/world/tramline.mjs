@@ -15,6 +15,7 @@
 //   7. no page errors.
 // --shots slows the ride down and saves pictures of it to /tmp/tramline-*.png.
 import puppeteer from 'puppeteer';
+import { allowed } from './pace.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -74,6 +75,7 @@ check(/Ride to Harbor Park/.test(bubble) && /Civic Center > Harbor Junction > Ha
 if (SHOTS) await page.screenshot({ path: '/tmp/tramline-1-civic.png' });
 
 // 2. ride: out along the line from the city
+const limit = await allowed(page, 2000, 26);
 await record();
 await page.keyboard.press('e');
 if (SHOTS) { // pictures as it leaves
@@ -85,7 +87,7 @@ if (SHOTS) { // pictures as it leaves
 let s = await waitFor(settled('park'), SHOTS ? 20000 : 9000);
 check(s.place === 'park', `the tram takes you to Harbor Park (${s.place})`);
 const ride1 = await page.evaluate(() => window.__ride?.ms);
-if (!SHOTS) check(ride1 > 0 && ride1 < 2000, `in under two seconds (${ride1} ms)`);
+if (!SHOTS) check(ride1 > 0 && ride1 < limit, `in under two seconds (${ride1} ms, ${limit} allowed at this pace)`);
 let tr = await trail();
 const out1 = tr.filter(p => p.place === 'city' && p.run);
 const onBranch = out1.findIndex(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.jy + 4);
@@ -125,7 +127,7 @@ if (SHOTS) {
 s = await waitFor(settled('city'), SHOTS ? 20000 : 9000);
 check(s.place === 'city', `the tram takes you back to the city (${s.place})`);
 const ride2 = await page.evaluate(() => window.__ride?.ms);
-if (!SHOTS) check(ride2 > 0 && ride2 < 2000, `in under two seconds (${ride2} ms)`);
+if (!SHOTS) check(ride2 > 0 && ride2 < limit, `in under two seconds (${ride2} ms, ${limit} allowed at this pace)`);
 tr = await trail();
 const out2 = tr.filter(p => p.place === 'park' && p.run);
 check(out2.some(p => p.x < 0) && out2.filter(p => p.x < park.jx - 8).every(p => Math.abs(p.y - park.jy) < 3), `it leaves the park west along the line, past the edge (lowest x ${Math.min(...out2.map(p => p.x))})`);

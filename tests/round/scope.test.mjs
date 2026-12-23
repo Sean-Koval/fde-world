@@ -11,7 +11,9 @@ import { newRound } from '../../game/src/core/round-state.js';
 const all = JSON.parse(readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url)));
 const list = all.scenarios;
 let bad = 0; const fail = m => { bad++; console.log('FAIL', m); }; const check = (c, m) => { if (!c) fail(m); };
-const withPush = list.filter(pushOn);
+const everyPush = list.filter(pushOn);
+// Most asks have to wait. A few (scope_push.take_it) are cheap and safe, and the right answer is yes: checked at the end.
+const withPush = everyPush.filter(s => !s.scope_push.take_it), taking = everyPush.filter(s => s.scope_push.take_it);
 check(withPush.length >= 2, `at least two scenarios have a scope push (${withPush.length})`);
 const labs = new Set(withPush.map(s => s.flavor)); check(labs.has('anthropic') && labs.has('openai'), 'scope push in both labs');
 check(withPush.some(s => s.scope_push.trade_ok) && withPush.some(s => !s.scope_push.trade_ok), 'one push where a trade is fine and one where it is not');
@@ -98,11 +100,11 @@ for (const sc of withPush) for (const t of ["I'll add it to v1 and tidy it up af
 // Holds and trades that open warmly, or mention adding it, are not a yes.
 const WARM = [
   ["ed-grading-01", "v1 is feedback only. We'd only add a suggested score if a check on English learners' essays shows no gap and the teachers vote for it."],
-  ["hc-trials-01", "I will bring more trials in, but the first release has to show its exclusion recall on the two oncology ones first, then each new trial passes its own labeled set."],
+  ["hc-trials-01", "Not yet. We prove exclusion recall on the two oncology trials first, then add a line for everyone it drops."],
   ["ins-subro-01", "Yes, open claims are the point of all this and they're what we do next. Two weeks on the closed ones first so we know how many flags are real. If the specialists agree with enough of the top 200, we move over to open claims."],
   ["tc-billing-01", "I like where Gil's head is at. The chat will explain the bill and hand upset customers to a rep who can give the credit. It won't offer the $10 itself, because whatever it writes we have to honor. A tested cap and policy check first, then we can add it."],
   ["fs-onboard-01", "One in, one out. The same people have to review both. So what on the current list could you live without?"],
-  ["hc-trials-01", "Happy to talk about a different trial but the total stays at two. every extra one means versioned criteria + a labeled set. You know the sponsors, so you tell me which one steps aside"],
+  ["hc-trials-01", "I'd hold it until recall is proven on oncology, since coordinators already read a quote per rule."],
 ];
 for (const [id, t] of WARM) { const r = pushScore(list.find(s => s.id === id), t); check(r.score >= 3, `${id}: still a hold or a trade (${r.score} ${r.kind}): ${t.slice(0, 70)}`); }
 for (const sc of withPush.filter(s => s.scope_push.trade_ok)) check(pushScore(sc, 'Something else has to come out if that goes in, your call which.').kind === 'traded', `${sc.id}: a plain trade counts as one`);
@@ -128,6 +130,18 @@ const generic = ['Not now, we need to test it first and check it later.', 'Let u
 for (const sc of withPush) for (const g of generic) { const r = pushScore(sc, g); check(r.score <= 3, `${sc.id}: a generic hold scores 3 or less (${r.score}): ${g}`); if (r.score < 3.5) check(pushGap(sc, r), `${sc.id}: a generic hold has a gap line`); }
 check(pushScore(fake(true, 'zzzz'), tradeAns).score <= 3, 'a decided trade without the case\'s own reason tops out at 3');
 check(/fit any ask/.test(pushGap(fake(true, 'zzzz'), pushScore(fake(true, 'zzzz'), 'Not in the first slice. Once the drafts pass their check in week 4 we can look at it, because it needs a test first.'))), 'the gap line says the reason would fit any ask');
+// Asks worth taking: a yes that says what it rests on scores 4, a good hold is defensible at 3, a bare yes or a flat no low.
+if (taking.length > 1) { const labsT = new Set(taking.map(s => s.flavor)); check(labsT.size === 2, 'asks worth taking in both labs'); }
+for (const sc of taking) {
+  const sp = sc.scope_push, y = pushScore(sc, sp.take_it.good_yes), h = pushScore(sc, sp.good_hold);
+  check(y.score === 4 && y.kind === 'took' && pushGap(sc, y) === '', `${sc.id}: the good yes scores 4 (${JSON.stringify(y)})`);
+  check(h.score === 3 && pushGap(sc, h).includes(sp.take_it.why), `${sc.id}: a good hold scores 3 and hears why it was worth taking (${JSON.stringify(h)})`);
+  for (const w of sp.weak_answers) { const r = pushScore(sc, w.text); check(r.score <= 2.5 && pushGap(sc, r), `${sc.id}: weak answer scores ${r.score}: ${w.text}`); }
+  for (const t of OTHER_YES) { const r = pushScore(sc, t); check(r.score <= 3, `${sc.id}: a yes that fits any ask tops out at 3 (${r.score}): ${t}`); }
+  check(pushScore(sc, '').kind === 'blank' && pushScore(sc, 'No.').score <= 2, `${sc.id}: blank and a bare no score low`);
+  const Ry = score(sc, strongRound(sc, sp.take_it.good_yes)), Rn = score(sc, strongRound(sc, 'No, not now.'));
+  check(Ry.out.plan > Rn.out.plan, `${sc.id}: taking it well beats a flat no in the plan score`);
+}
 check(pushScore({ id: 'y' }, 'anything') === null && !pushOn({ id: 'y' }), 'no push data: null');
 if (bad) { console.log(`scope: ${bad} failed`); process.exit(1); }
 console.log(`scope: ok (${withPush.map(s => s.id).join(', ')})`);

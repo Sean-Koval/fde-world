@@ -5,6 +5,7 @@
 // boardwalk and back, and the Docks' north path still leads to the city; a reload resumes in the park. Desktop and
 // phone, with no console errors.   node tests/world/park.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
+import { allowed } from './pace.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -59,10 +60,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   };
   const toStop = () => page.evaluate(() => { const c = window.__world.city; c.cancelPath(); const s = c.tramSpots.find(t => t.ride); const at = c.platformSpot(s); c.player.body.reset(at.x, at.y); return at; });
   // time a ride inside the page, from the press to standing in the other place
-  const armRide = () => page.evaluate(() => {
+  let limit = 2000; const armRide = async () => { limit = await allowed(page, 2000, 26); return page.evaluate(() => {
     window.__ride = { t0: performance.now() };
     const off = window.__bus.on('world:place', () => { window.__ride.ms = Math.round(performance.now() - window.__ride.t0); off && off(); });
-  });
+  }); };
 
   // 1. the city's Harbor Junction stop offers the ride
   await toStop(); await sleep(400);
@@ -82,7 +83,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(settled('park'), 9000);
   const ride1 = await page.evaluate(() => window.__ride?.ms);
   check(s.place === 'park' && s.mode === 'city', `the tram takes you to Harbor Park (${s.place}, ${s.mode})`);
-  check(ride1 > 0 && ride1 < 2000, `the ride takes under two seconds (${ride1} ms)`);
+  check(ride1 > 0 && ride1 < limit, `the ride takes under two seconds (${ride1} ms, ${limit} allowed at this pace)`);
   const here = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops[0]; return { stop: st.id, d: Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y), lots: c.lots.filter(l => l.kind === 'company').length, homes: c.lots.filter(l => l.kind === 'home').length, place: window.__world.place, labels: window.__world.hud?.miniLabels?.length, base: window.__world.hud?.miniBase?.width }; });
   check(here.stop === 'park' && here.d < 64, `you step off at the park's stop (${Math.round(here.d)} px from the shelter)`);
   check(here.lots === 10 && here.labels === 10 && here.base === 64 * 2, `the park has ten companies, all on the minimap (${here.lots}, ${here.labels} labels, map ${here.base} px)`);
@@ -94,7 +95,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => { const c = window.__world.city; return c.lots.filter(l => l.kind === 'company').every(l => l.img && l.img.frame.name.startsWith('park_') && (l.sign || l.signBox)); }), 'every park company has its own building and a sign with its name');
 
   // 4. one real walk: tap-to-walk to an open company's door, then its round opens like a city door
-  const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });
+  const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company?.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });
   check(!!target && target.ok === true, `walking to ${target?.name}`);
   s = await waitFor(x => x.activeId === target.id && !!x.px, 20000);
   check(s.activeId === target.id, `the walk ends at ${target.name}'s door (${s.activeId})`);
@@ -126,7 +127,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(settled('city'), 9000);
   const ride2 = await page.evaluate(() => window.__ride?.ms);
   check(s.place === 'city', `the tram takes you back to the city (${s.place})`);
-  check(ride2 > 0 && ride2 < 2000, `under two seconds back (${ride2} ms)`);
+  check(ride2 > 0 && ride2 < limit, `under two seconds back (${ride2} ms, ${limit} allowed at this pace)`);
   const atHarbor = await page.evaluate(() => { const c = window.__world.city, st = c.city.tramStops.find(t => t.id === 'harbor'); return Math.hypot(c.player.x - st.shelter.x, c.player.y - st.shelter.y); });
   check(atHarbor < 64, `you step off at the city's Harbor Junction stop (${Math.round(atHarbor)} px)`);
 

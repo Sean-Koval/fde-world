@@ -1,10 +1,10 @@
 /* The Spire sheet: a floor list that reads top to bottom like the tower itself. */
 .tw-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.tw-band { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin: 8px 0 2px; }
+.tw-band { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin: 8px 0 2px; }
 .tw-floor { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
 .tw-floor.done { border-color: rgba(242,193,78,.35); }
 .tw-floor.next { border-color: rgba(127,168,232,.6); background: rgba(127,168,232,.08); }
-.tw-floor.boss .tw-n { background: #c86b3c; }
+.tw-floor.boss .tw-n { background: #ad5528; }
 .tw-n { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; background: #3b3d4c; font-weight: 700; }
 .tw-floor.done .tw-n { background: #b8902e; color: var(--ui-line); }
 .tw-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -17,7 +17,7 @@
 .tw-notes p { margin: 6px 0 0; line-height: 1.35; }
 .tw-doubt { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .tw-doubt i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
-.tw-doubt b { display: block; height: 100%; background: #c86b3c; transition: width .4s ease; }
+.tw-doubt b { display: block; height: 100%; background: #ad5528; transition: width .4s ease; }
 .tw-stars { color: var(--gold); font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
 .tw-starline { margin: 4px 0; }
 

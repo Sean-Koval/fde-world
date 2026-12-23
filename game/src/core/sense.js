@@ -6,6 +6,7 @@
 // Calibrated in tests/round/adversarial.test.mjs: every answer-key sample, the middling and weak samples, playtesters'
 // own words, every scripted question case and every ideal-path question pass; the adversarial set fails.
 import { gstems } from './text.js';
+import { opensNo } from './scope.js';
 
 // Small joining words (the same list the keyword-list check in grounding.js uses), plus a few more.
 export const JOIN = new Set(('a an the and or but if then than so to of in on at by for with from into onto as is are was were be been being it ' +
@@ -24,27 +25,29 @@ const SET = w => new Set(w.split(' '));
 const DET = SET('a an the our your their my'), PREP = SET('of to in on at by for with from into onto per'), CONJ = SET('and or but than because'),
   AUX = SET('is are was were been can could will would should may might must has had does did'), SUBJ = SET('we they i he she');
 function badPair(a, b) {
-  if (DET.has(a)) return DET.has(b) || PREP.has(b) || CONJ.has(b) || AUX.has(b) || SUBJ.has(b) || b === 'not';
-  if (PREP.has(a)) return AUX.has(b);
+  if (DET.has(a)) return DET.has(b) || PREP.has(b) || CONJ.has(b) || (AUX.has(b) && b !== 'may') || SUBJ.has(b) || b === 'not';
+  // "in may", "for may": the month. "What comes in is", "people writing in are": the little word belongs to the verb.
+  if (PREP.has(a)) return AUX.has(b) && b !== 'may' && !(/^(in|on|for|by|with)$/.test(a) && /^(is|are|was|were|would|will)$/.test(b));
   if (SUBJ.has(a)) return DET.has(b) || PREP.has(b) || SUBJ.has(b);
-  if (CONJ.has(a)) return CONJ.has(b) && !(a === 'and' && b === 'or');
+  if (CONJ.has(a)) return CONJ.has(b) && !(a === 'and' && (b === 'or' || b === 'because'));
   return false;
 }
 export function badPairs(t) {
   let bad = 0;
-  for (const seg of String(t || '').toLowerCase().replace(/[’']/g, '').replace(/(\w)-(\w)/g, '$1$2').split(/[.,;:!?()\n/"]+/)) {
+  for (const seg of String(t || '').toLowerCase().replace(/(^|\s)[‘’'](?=\w)/g, '$1"').replace(/[’']/g, '').replace(/(\w)-(\w)/g, '$1$2').split(/[.,;:!?()\n/"]+/)) {
     const w = seg.match(/[a-z]+|\d[\d.]*%?/g) || [];
     for (let i = 0; i + 1 < w.length; i++) if (/^[a-z]/.test(w[i]) && /^[a-z]/.test(w[i + 1]) && badPair(w[i], w[i + 1])) bad++;
   }
   return bad;
 }
-// Capitals out of place: sentence-opening words in the middle of a clause, and lowercase words right after a full
-// stop. Text written by hand has one or the other (names, or casual typing); shuffled text has plenty of both.
+// Capitals out of place: sentence-opening words in the middle of a clause (never a name), and lowercase words right
+// after a full stop. Text written by hand has one or the other (names, or casual typing); shuffled text has plenty of both.
+const OPENER = new Set([...JOIN, ...'first then ship start one two three every never people humans staff yes compare build launch keep read write check code route extract classify draft model human small mid large'.split(' ')]);
 function caseCounts(t) {
   const w = String(t || '').trim().split(/\s+/); let mid = 0, low = 0;
   for (let i = 1; i < w.length; i++) {
     const prev = w[i - 1], cur = w[i].replace(/^["'(]+/, ''), end = /[.!?]["')]*$/.test(prev) && !/_/.test(prev);
-    if (!end && !/[:;]$/.test(prev) && /^[A-Z][a-z]/.test(cur)) mid++;
+    if (!end && !/[:;]$/.test(prev) && /^[A-Z][a-z]/.test(cur) && OPENER.has(cur.toLowerCase().replace(/[^a-z].*$/, ''))) mid++;
     if (end && /^[a-z]/.test(cur) && !/_/.test(cur)) low++;
   }
   return { low, mid };
@@ -59,12 +62,16 @@ export function cardShuffled(texts) {
 const tokens = t => String(t || '').toLowerCase().replace(/[’']/g, '').match(/[a-z]+|\d[\d,.]*%?/g) || [];
 // A token that isn't a word: no vowel, a run of five consonants, three of the same letter, or a keyboard row.
 const MASHSEQ = /asdf|sdfg|dfgh|fghj|ghjk|hjkl|jkl|qwer|wert|erty|rtyu|tyui|yuio|uiop|zxcv|xcvb|cvbn|vbnm|qaz|wsx|edc|rfv|tgb|yhn|ujm|lkj|kjh|jhg|hgf|gfd|fds|dsa|poi|oiu|iuy|uyt|ytr|tre|rew|ewq|mnb|nbv|bvc|vcx|cxz/;
+// Two letters that never sit side by side inside an English word (checked against about 7,000 written words and every
+// scenario): "asdkj", "qwoei" and "zxmnc" have vowels and no long run of consonants, but each holds one of these.
+const NEVER2 = /bq|bx|cb|cf|cg|cj|cv|cw|cx|dx|fc|fj|fk|fq|fv|fx|fz|gq|gv|gx|hx|jb|jc|jf|jg|jh|jk|jl|jm|jn|jp|jq|jr|jt|jv|jw|jx|jy|jz|kj|kq|kx|kz|lq|lx|mj|mk|mq|mx|mz|oq(?!u)|pj|pq|px|q[a-tv-z]|rx|sj|sx|tq|tx|uj|vb|vd|vf|vg|vh|vj|vk|vm|vn|vp|vq|vt|vw|vx|vz|wj|wq|wv|wx|wz|xj|xk|xq|xr|xz|yj|yq|yx|zb|zc|zf|zg|zj|zk|zp|zq|zs|zx/;
 const REAL_RUN = /(tch|sch|ght|str|scr|spr|spl|thr|chr|phr|shr|nth|rst|nds|nts|mpt|ngth|rld|lds|rds)/g;
 export function mashToken(w) {
   if (/\d/.test(w) || w.length < 3) return false;
   if (JOIN.has(w)) return false;
-  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)$/.test(w);
+  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)s?$/.test(w);
   if (/(.)\1\1/.test(w)) return true;
+  if (w.length >= 4 && NEVER2.test(w)) return true;
   if (/[^aeiouy]{5,}/.test(w.replace(REAL_RUN, 'a'))) return true;
   const seq = w.match(new RegExp(MASHSEQ.source, 'g')) || [];
   return seq.length >= 2 || (seq.length === 1 && /^(asdf|qwer|zxcv|hjkl|jkl|sdf|dfg|xcv)/.test(w));
@@ -81,6 +88,7 @@ const WORK = new Set(('data model models review reviews reviewer people team tea
   'agreement agree kappa gate release launch deploy build solution pipeline automate automation automated automatic agentic llm llms rag api apis ' +
   'endpoint endpoints evaluation precision recall percent false pass passes fails approve approves approved reviewers specialists sign signoff ' +
   'company companies process processes processing invoice invoices claim claims patient patients student students order orders account accounts ' +
+  'approved agreed risky mistake mistakes wrong correct compare compared example examples labelled question questions message messages reviewed version scope promise timeline deadline lawyer lawyers attorney attorneys broker brokers adjuster adjusters nurse nurses clerk clerks analyst analysts advisor advisors teacher teachers associate associates expert experts code sources source drafts draft drafted ' +
   'everyone everything faster slower cheaper quality fix fixes fixed handle handles team staff manager managers engineer engineers').split(' '));
 const gst = t => [...gstems(t)];
 // What the player can see of the scenario: text pasted back from it isn't an answer.
@@ -100,6 +108,10 @@ export function pastedShare(text, shown) {
   grams(ws, 5).forEach((g, i) => { if (S.has(g)) for (let k = i; k < i + 5; k++) cov[k] = true; });
   return cov.filter(Boolean).length / ws.length;
 }
+
+// Something is asked: a question word opening a clause (typed without its apostrophe too), or a verb turned around for
+// a question ("do they", "had anyone", "is it").
+export const ASKING = /(^|[.,;:]\s*|\b(and|but|so|or)\s+)(who|what|when|where|why|how|which|whos|whats|hows|wheres|who's|what's|how's|where's|tell|walk|describe|show|explain|can|could|would|do|does|did|is|are|was|has|have|had|will)\b|\b(do|does|did|is|are|was|were|has|have|had|can|could|would|will) (it|they|you|we|i|that|this|there|he|she|anyone|anybody|someone|people|the|your)\b/i;
 
 // One field. kind: 'short' for fields that are naturally a few words (a baseline, a guardrail, a plan part), 'long'
 // for fields meant to hold sentences, 'question' for a discovery question. ctx: { sc } for the scenario checks.
@@ -130,7 +142,7 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (((alpha.length >= 12 && joins / alpha.length < 0.15) || (alpha.length >= 8 && joins === 0)) && !/[,;:.!?()\n]/.test(raw.replace(/\d[.,]\d/g, ''))) return { ok: false, why: 'keywords' };
   if (kind === 'question' && alpha.length >= 5 && joins / alpha.length < 0.2 && !/\?/.test(raw) && !/^(who|what|when|where|why|how|which|tell|walk|describe|show|explain|list|give)\b/i.test(raw)) return { ok: false, why: 'keywords' };
   // A long message with no question in it anywhere: no question mark, no question word, nothing asked.
-  if (kind === 'question' && alpha.length >= 20 && !/\?/.test(raw) && !/(^|[.,;:]\s*|\b(and|but|so)\s+)(who|what|when|where|why|how|which|tell|walk|describe|show|explain|can|could|would|do|does|is|are)\b/i.test(raw)) return { ok: false, why: 'shuffled' };
+  if (kind === 'question' && alpha.length >= 20 && !/\?/.test(raw) && !ASKING.test(raw)) return { ok: false, why: 'shuffled' };
   const sc = ctx.sc;
   if (sc && n >= 8) {
     const shown = ctx.shown !== undefined ? ctx.shown : shownText(sc);
@@ -156,6 +168,8 @@ const SCOPE_TALK = [
   /\b(add(ing)? (it|this|that|to|more|another|anything)|(put|get|squeeze|fit|include|build|slot|work|bring|take|leave|keep) (it|this|that|them)|(goes|go|going|put|come|comes|coming|stays?|left) (in|out|off)|take on|say (yes|no)|happy to|we (can|could|will|won'?t)|we'll|let'?s|(throw|fit) (it|that) in|(it|that|consider it) included|fine by me|works for me|convinced me|makes (total |a lot of )?sense|can'?t do it|won'?t be doing|promise you)\b/i,
   /\b(swap|trade|instead|in exchange|give up|make room|something else|your call|you (decide|choose|pick|tell me)|up to you|which (one|matters)|what (would|can) you|make space|out to make|(i can see|i hear|see) (why )?you|you want it|you need it|look at yours|(your|the) (folks|people|team|group|engineers))\b/i,
 ];
+// An answer to Sam's judge check talks about the judge's numbers, not the customer.
+const JUDGE_TALK = /\b\d+ (of|out of) (the |its )?\d+\b|\b(judge|kappa|agree\w*|pass(es|ed)? (the )?bad|gate)\b/i;
 const scopeTalk = t => SCOPE_TALK.filter(re => re.test(t)).length >= 2;
 
 // Which fields of a round are text the player wrote, and what kind each is.
@@ -206,9 +220,9 @@ export function cleanRound(sc, R) {
   if (offTopic(sc, [d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
   if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
-  if (push && !scopeTalk(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
+  if (push && !scopeTalk(String(push.ans || '')) && !opensNo(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
   if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
-  if (offTopic(sc, String(judgeCall || ''))) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
+  if (offTopic(sc, String(judgeCall || '')) && !JUDGE_TALK.test(judgeCall)) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
   pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
   Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad });
   const any = xs => xs.some(x => typeof x === 'string' && x.trim());

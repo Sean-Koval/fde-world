@@ -15,18 +15,25 @@ function sky(c, x, y, w, h, env, seed = 1) {
 }
 function windowIn(c, w, h, o, env) {
   const m = matOf(o.m || 'white'); A(c, INK, 0.22, 2, h - 2, w, 5); R(c, m.o, 0, 0, w, h); R(c, m.l, 1, 1, w - 2, h - 2); R(c, m.h, 1, 1, w - 2, 1); R(c, m.s, 3, 3, w - 6, h - 6);
-  if (env.scene) env.scene(c, 4, 4, w - 8, h - 8, env, o.seed || 1); else sky(c, 4, 4, w - 8, h - 8, env, o.seed || 1);
-  for (let k = 1; k < (o.panes || 2); k++) { const x = Math.round(k * w / (o.panes || 2)) - 1; R(c, m.l, x, 4, 3, h - 8); R(c, m.s, x + 2, 4, 1, h - 8); } R(c, m.l, 4, (h >> 1) - 1, w - 8, 2); R(c, m.s, 4, (h >> 1) + 1, w - 8, 1);
-  if (!(env.night > 0.5)) { A(c, P.white, 0.28, 8, 6, 3, h - 14); A(c, P.white, 0.18, 13, 6, 1, h - 14); }
+  if (env.hole) env.hole(c, 4, 4, w - 8, h - 8); else sky(c, 4, 4, w - 8, h - 8, env, o.seed || 1);
+  // slim bars: a transom near the top and uprights, so what is outside stays readable; two slanting streaks of glare
+  const n = o.panes || 2, ty = 4 + Math.round((h - 8) * 0.24), gl = env.night > 0.5 ? 0.09 : 0.2;
+  for (let y = 4; y < h - 4; y++) for (const [q, gw, a] of [[0.32, 5, gl], [0.5, 2, gl * 0.8]]) { const x = 4 + Math.round((w - 8) * q + (h * 0.5 - y) * 0.6), x0 = Math.max(4, x), x1 = Math.min(w - 4, x + gw); if (x1 > x0) A(c, P.white, a, x0, y, x1 - x0, 1); }
+  for (let k = 1; k < n; k++) { const x = Math.round(k * w / n) - 1; R(c, m.l, x, 4, 2, h - 8); R(c, m.s, x + 1, 4, 1, h - 8); }
+  R(c, m.l, 4, ty, w - 8, 2); R(c, m.s, 4, ty + 1, w - 8, 1); A(c, INK, 0.25, 4, 4, w - 8, 1); A(c, INK, 0.18, 4, 4, 1, h - 8);
   if (o.blind) { const s = matOf(o.blind === true ? 'cream' : o.blind); for (let y = 4; y < h * 0.42; y += 4) { R(c, s.l, 4, y, w - 8, 3); R(c, s.b, 4, y + 3, w - 8, 1); } R(c, s.s, w - 9, h * 0.42 | 0, 1, 8); }
   if (o.drape) { const s = matOf(o.drape); for (const [x, f] of [[-5, 1], [w - 8, 0]]) { R(c, s.o, x, -4, 13, h + 9); for (let k = 0; k < 11; k++) R(c, [s.l, s.b, s.s, s.b][(k + f) % 4], x + 1 + k, -3, 1, h + 7); R(c, P.y1, x + 1, h * 0.6 | 0, 11, 2); } R(c, INK, -8, -7, w + 16, 4); R(c, P.y1, -7, -6, w + 14, 2); }
   R(c, m.o, -3, h - 1, w + 6, 5); R(c, m.h, -2, h, w + 4, 1); R(c, m.b, -2, h + 1, w + 4, 2);
 }
-mount('window', 40, 36, 9, (c, o, env) => windowIn(c, 40, 36, o, env), { light: 40 });
-mount('window_wide', 72, 36, 9, (c, o, env) => windowIn(c, 72, 36, { panes: 4, ...o }, env), { light: 72 });
+mount('window', 40, 42, 7, (c, o, env) => windowIn(c, 40, 42, o, env), { light: 40 });
+mount('window_wide', 72, 44, 6, (c, o, env) => windowIn(c, 72, 44, { panes: 3, ...o }, env), { light: 72 });
 mount('window_tall', 36, 48, 7, (c, o, env) => windowIn(c, 36, 46, o, env), { light: 36 });
 // A window between two rooms: no weather in it, only the next room's light and a pale sheen.
-const glassIn = (c, w, h, o, env) => { const m = matOf(o.m || 'steel'); A(c, INK, 0.22, 2, h - 2, w, 5); R(c, m.o, 0, 0, w, h); R(c, m.l, 1, 1, w - 2, h - 2); R(c, m.h, 1, 1, w - 2, 1); const dim = (env.night || 0) > 0.5; for (let y = 4; y < h - 4; y++) R(c, mix(dim ? P.y1 : P.u4, dim ? P.w1 : P.s3, Math.round((y - 4) / (h - 8) * 5) / 5), 4, y, w - 8, 1); R(c, mix(P.s2, P.u2, 0.5), 4, h - 12, w - 8, 8); R(c, mix(P.s2, P.u2, 0.3), 9, h - 18, 12, 6); if (w > 50) R(c, mix(P.s2, P.u2, 0.3), w - 26, h - 20, 9, 8); for (let k = 1; k < (o.panes || 2); k++) { const x = Math.round(k * w / (o.panes || 2)) - 1; R(c, m.l, x, 4, 2, h - 8); R(c, m.s, x + 2, 4, 1, h - 8); } for (let k = 0; k < h - 12; k++) A(c, P.white, 0.3, 10 + ((h - k) >> 1), 6 + k, 4, 1); R(c, m.o, -2, h - 1, w + 4, 4); R(c, m.h, -1, h, w + 2, 1); };
+const glassIn = (c, w, h, o, env) => { const m = matOf(o.m || 'steel'); A(c, INK, 0.22, 2, h - 2, w, 5); R(c, m.o, 0, 0, w, h); R(c, m.l, 1, 1, w - 2, h - 2); R(c, m.h, 1, 1, w - 2, 1); // the next room, a little out of focus: its wall, its floor, a shelf, a plant
+  const W = w - 8, fy = h - 13, tone = (k) => mix(k, P.u4, 0.34), sd = o.seed || 1 + ((c.getTransform?.().e || 0) >> 6); R(c, tone(P.c4), 4, 4, W, fy - 4); R(c, tone(P.c3), 4, fy - 2, W, 2); R(c, tone(P.w4), 4, fy, W, 9); R(c, tone(P.w3), 4, fy, W, 1);
+  const sx = 7 + (sd * 5) % 7; R(c, tone(P.w2), sx, fy - 15, 15, 17); for (let r = 0; r < 3; r++) for (let q = 0; q < 6; q++) R(c, tone([P.r3, P.u2, P.y2, P.t2, P.p2 || P.u1, P.g2][(q + r * 2 + sd) % 6]), sx + 1 + q * 2 + (q > 2 ? 1 : 0), fy - 14 + r * 5, 2, 4);
+  const px = w - 14 - (sd * 3) % 6; ell(c, px, fy - 7, 4, 5, tone(P.g2)); ell(c, px - 1, fy - 9, 3, 3, tone(P.g3)); R(c, tone(P.c1), px - 2, fy - 3, 5, 5); if (w > 50) { R(c, tone(P.white), (w >> 1) - 1, fy - 17, 12, 8); R(c, tone(P.u2), (w >> 1) + 1, fy - 15, 7, 1); R(c, tone(P.r3), (w >> 1) + 1, fy - 13, 5, 1); }
+  for (let k = 1; k < (o.panes || 2); k++) { const x = Math.round(k * w / (o.panes || 2)) - 1; R(c, m.l, x, 4, 2, h - 8); R(c, m.s, x + 2, 4, 1, h - 8); } for (let k = 0; k < h - 12; k++) A(c, P.white, 0.3, 10 + ((h - k) >> 1), 6 + k, 4, 1); R(c, m.o, -2, h - 1, w + 4, 4); R(c, m.h, -1, h, w + 2, 1); };
 mount('glass', 40, 36, 9, (c, o, env) => glassIn(c, 40, 36, o, env));
 mount('glass_wide', 72, 38, 9, (c, o, env) => glassIn(c, 72, 38, { panes: 3, ...o }, env));
 mount('clock', 18, 18, 9, (c) => { A(c, INK, 0.25, 2, 3, 17, 17); ell(c, 9, 9, 9, 9, INK); ell(c, 9, 9, 8, 8, P.s2); ell(c, 9, 9, 7, 7, P.white); for (const [x, y] of [[9, 3], [9, 14], [3, 9], [14, 9]]) R(c, P.s0, x, y, 1, 1); R(c, INK, 8, 4, 2, 6); R(c, INK, 9, 9, 4, 1); R(c, P.r2, 9, 9, 1, 1); });

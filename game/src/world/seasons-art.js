@@ -157,65 +157,12 @@ function tilesSpring(px, json, cols) {
 
 // ------------------------------------------------------------------ props
 // frames: name -> {x, y, w, h} (atlas pixels)
-function treeWinter(px, r) {
-  // bare crown: the canopy becomes a lacy tangle of twigs with snow on the top surfaces
-  remap(px, r, {
-    g4: 'white',
-    g3: (x, y) => rnd(x, y, 31) < 0.35 ? 'none' : rnd(x, y, 32) < 0.45 ? 's5' : 'c1',
-    g2: (x, y) => rnd(x, y, 33) < 0.4 ? 'none' : rnd(x, y, 34) < 0.5 ? 'c0' : 'w1',
-    g1: (x, y) => rnd(x, y, 35) < 0.3 ? 'none' : 'w1',
-    g0: 'w0',
-  });
-}
-function treeFall(px, r) {
-  const red = (x, y) => rnd(x >> 1, y >> 1, 41) < 0.36;
-  remap(px, r, {
-    g4: (x, y) => red(x, y) ? 'r3' : 'y2', g3: (x, y) => red(x, y) ? 'r3' : 'y1',
-    g2: (x, y) => red(x, y) ? 'r2' : 'y0', g1: (x, y) => red(x, y) ? 'r1' : 'w2', g0: 'r0',
-  });
-}
-function treeSpring(px, r, p = 0.45) {
-  // blossom in clumps of 2x2, pale on the lit side, deeper pink in the shade
-  const bloom = (x, y) => rnd(x >> 1, y >> 1, 51) < p;
-  remap(px, r, { g4: (x, y) => bloom(x, y) ? 'white' : null, g3: (x, y) => bloom(x, y) ? 'k1' : null, g2: (x, y) => bloom(x, y) ? (rnd(x, y, 52) < 0.6 ? 'k1' : 'k0') : null, g1: (x, y) => bloom(x, y) && rnd(x, y, 53) < 0.5 ? 'k0' : null });
-}
-function wreath(px, r) {
-  // a small wreath with a red bow, hung on the lamp post (post at x 11-12)
-  const cx = 11.5, cy = 27.5, pts = [];
-  for (let y = 23; y <= 32; y++) for (let x = 7; x <= 16; x++) {
-    const d = Math.hypot(x - cx, y - cy);
-    if (d >= 1.6 && d <= 3.3) pts.push([x, y, (x < cx && y < cy + 1) ? 'g2' : 'g1']);
-  }
-  const ring = new Set(pts.map(([x, y]) => x + ',' + y));
-  for (const [x, y] of pts) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const k = (x + dx) + ',' + (y + dy);
-    if (!ring.has(k) && !px.opaque(r.x + x + dx, r.y + y + dy)) { ring.add(k); px.set(r.x + x + dx, r.y + y + dy, 'ink2'); }
-  }
-  for (const [x, y, c] of pts) px.set(r.x + x, r.y + y, c);
-  for (const [x, y, c] of [[9, 25, 'r3'], [14, 28, 'r3'], [10, 30, 'r2'], [11, 30, 'r3'], [12, 30, 'r3'], [13, 30, 'r2'], [11, 31, 'r2'], [12, 31, 'r1']]) px.set(r.x + x, r.y + y, c);
-}
 
-function propsSeason(px, frames, season, holiday) {
-  const f = (n) => frames[n];
+// Plants, benches, bikes, lamps and the big fountain come with a drawing per season (tools/art/flora.py, furniture.py:
+// 'tree_round@fall'); only the small 1x fountain is still turned to ice by rule.
+function propsSeason(px, frames, season) {
   const ICE = { u2: 'u4', u1: 'u3', u3: 's5', u4: 'white', u0: 'u2' };
-  if (season === 'winter') {
-    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeWinter(px, f(n));
-    if (f('tree_seat')) treeWinter(px, f('tree_seat'));
-    for (const n of ['tree_pine', 'tree_pine_b']) if (f(n)) remap(px, f(n), { g4: 'white', g3: (x, y) => rnd(x, y, 61) < 0.6 ? 's5' : 'g2', g2: 'g1', g1: 'g0' });
-    if (f('bush')) remap(px, f('bush'), { g4: 'white', g3: 's5', g2: 'g1', g1: 'g0', k1: 's5', k0: 's4' });
-    if (f('flower_bed')) remap(px, f('flower_bed'), { g1: 's4', g2: 's4', g3: 's5', g4: 'white', r2: 's5', r3: 's5', y2: 's5', y3: 'white', k0: 's5', k1: 'white', p1: 's4' });
-    for (const n of ['fountain_0', 'fountain_1', 'fountain_2', 'fountain_lg_0', 'fountain_lg_1', 'fountain_lg_2']) if (f(n)) remap(px, f(n), ICE);
-    if (f('planter')) remap(px, f('planter'), { g4: 'white', g3: 's5', g2: 'g1', k1: 's5', k0: 's4', y2: 's5' });
-    if (holiday) for (const n of ['lamp', 'lamp_lit', 'lamp_iron', 'lamp_iron_lit']) if (f(n)) wreath(px, f(n));
-  } else if (season === 'fall') {
-    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeFall(px, f(n));
-    if (f('tree_seat')) treeFall(px, f('tree_seat'));
-    if (f('bush')) remap(px, f('bush'), { g4: 'r3', g3: 'r2', g2: 'r1', g1: 'r0', g0: 'r0' });
-  } else if (season === 'spring') {
-    for (const n of ['tree_round', 'tree_round_b']) if (f(n)) treeSpring(px, f(n));
-    if (f('tree_seat')) treeSpring(px, f('tree_seat'));
-    if (f('bush')) treeSpring(px, f('bush'), 0.3);
-  }
+  if (season === 'winter') for (const n of ['fountain_0', 'fountain_1', 'fountain_2']) if (frames[n]) remap(px, frames[n], ICE);
 }
 
 // ------------------------------------------------------------------ buildings (winter: snow on the roofs)
@@ -273,7 +220,7 @@ export function seasonAtlas(kind, img, season, meta, opts = {}) {
       else old[name] = f;
     }
     const px = new Px(img, D);
-    if (kind === 'props') propsSeason(px, old, season, !!opts.holiday);
+    if (kind === 'props') propsSeason(px, old, season);
     else if (season === 'winter') buildingsWinter(px, old);
     return img;
   }

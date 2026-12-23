@@ -15,6 +15,7 @@ import { cardReaction, samReactions, execReaction } from '../../game/src/core/re
 import { scriptedProbes, aiProbes } from '../../game/src/core/review.js';
 import { judgeCard, judgeQuestion } from '../../game/src/core/evals.js';
 import { cleanWork } from '../../game/src/core/steps/work.js';
+import { drawn, alsoShapes } from '../../game/src/core/steps/board.js';
 import { stepAnswer, STEP_CALLS } from '../../game/src/core/steps/calls.js';
 import { takeLook, ledBy } from '../../game/src/core/floor.js';
 import { roundPack, factView, deliveryView } from '../../game/src/core/packs.js';
@@ -47,6 +48,7 @@ function cleanCards(src) {
     if (k === 'work') { out.work = cleanWork(src.work); continue; }
     try { out[k] = JSON.parse(JSON.stringify(src[k], (kk, v) => clip(v))); } catch (e) { /* skip */ }
   }
+  if (out.design) { delete out.design.also; const b = out.work && out.work.board; if (drawn(b)) out.design.also = alsoShapes(b); } // read off the drawing, never taken from the page
   if (JSON.stringify(out).length > 120000) throw Object.assign(new Error('cards too large'), { status: 413, code: 'too_large' });
   return out;
 }
@@ -85,7 +87,7 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
 }
 
 function applyAsk(sc, R, to, q, ref, line, src) {
-  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
+  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
   const led = !R.srv && !free ? ledBy(sc, R, newF) : null; if (led && sc.tier <= 2) R.budget++;
   const i = R.log.length;
