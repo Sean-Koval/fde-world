@@ -382,7 +382,11 @@ function makeController(root) {
       $$('[data-id]', pill).forEach(b => b.onclick = () => { pill.remove(); C.pickUp(b.dataset.id); });
       { const g = $('[data-a="go"]', pill); if (g) g.onclick = () => { pill.remove(); C.resume(); }; }
       $('[data-a="x"]', pill).onclick = () => { pill.remove(); C.render(); };
-      setTimeout(() => { if (pill.isConnected) { pill.remove(); if (!C.R && SET.look !== 'calm' && !C.sheet) C.render(); } }, 12000);
+      // it goes by itself after twelve seconds in view: on a slow computer the start screen can cover most of that
+      let left = 24; const wait = setInterval(() => {
+        if (!pill.isConnected) { clearInterval(wait); return; } if (document.hidden || document.getElementById('boot-msg') || --left > 0) return;
+        clearInterval(wait); pill.remove(); if (!C.R && SET.look !== 'calm' && !C.sheet) C.render();
+      }, 500);
     },
 
     /* ---------- routing ---------- */

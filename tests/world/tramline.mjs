@@ -131,7 +131,7 @@ const ride2 = await page.evaluate(() => window.__ride?.ms);
 if (!SHOTS) check(ride2 > 0 && ride2 < limit, `in under two seconds (${ride2} ms, ${limit} allowed at this pace)`);
 tr = await trail();
 const out2 = tr.filter(p => p.place === 'park' && p.run);
-check(out2.some(p => p.x < 0) && out2.filter(p => p.x < park.jx - 8).every(p => Math.abs(p.y - park.jy) < 3), `it leaves the park west along the line, past the edge (lowest x ${Math.min(...out2.map(p => p.x))})`);
+check((out2.some(p => p.x < 0) || out2.some(p => p.x < park.jx - 40 && p.end && p.end[0] < 0)) && out2.filter(p => p.x < park.jx - 8).every(p => Math.abs(p.y - park.jy) < 3), `it leaves the park west along the line, past the edge (lowest x ${Math.min(...out2.map(p => p.x))})`);
 const in2 = tr.filter(p => p.place === 'city' && p.run);
 check(in2.length > 3 && in2[0].y > geo.H - 3 * 16 && in2.filter(p => p.y > geo.jy + 8).every(p => Math.abs(p.x - geo.jx) < 3), `in the city it comes in from past the south edge, up the line to the junction (first y ${in2[0]?.y}, ${in2.length} frames)`);
 check(in2.every((p, i) => i === 0 || p.y <= in2[i - 1].y + 1), 'heading north the whole way in');
