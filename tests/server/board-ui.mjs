@@ -63,16 +63,26 @@ async function askFirst(page, sid, q) {
   await page.waitForSelector('#round #q');
   await page.evaluate(q => { const el = document.querySelector('#round #q'); el.value = q; el.dispatchEvent(new Event('input', { bubbles: true })); }, q);
   await page.focus('#round #q'); await page.keyboard.press('Enter');
-  await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 });
+  await page.waitForFunction(() => !window.__round.busy && (window.__round.R.log.length > 0 || document.querySelector('#qerr .err')), { timeout: 20000 });
+  if (await page.$('#qerr .err')) {
+    // The answer got lost on the way back. The question, who it was for and its name are kept, also when the page is reloaded.
+    const kept = () => page.evaluate(() => { const r = JSON.parse(localStorage.getItem('fdeg2.round')); return { id: r.pendingAsk?.id, to: r.pendingAsk?.to, q: r.pendingAsk?.q, draft: r.draft, spent: r.max - r.budget, log: r.log.length }; });
+    const before = await kept(); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round && window.__round.savedRound(), { timeout: 20000 }); await sleep(300);
+    await page.evaluate(() => window.__round.resume()); await page.waitForSelector('#round #q', { timeout: 15000 });
+    check(!!before.id && before.q === q && before.to === who && before.draft === q && before.spent === 0 && before.log === 0 && JSON.stringify(await kept()) === JSON.stringify(before), 'a lost answer leaves the question, its name and the budget as they were, also after a reload');
+    await page.click('#ask');
+    await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 });
+    check(await page.evaluate(() => !window.__round.R.pendingAsk && window.__round.R.log.filter(l => l.q).length === 1), 'asking again brings the answer once and forgets the name');
+  }
   return page.evaluate(() => ({ log: window.__round.R.log[0], srv: window.__round.R.srv, budget: window.__round.R.budget, pack: window.__round.sc.pack, facts: (window.__round.sc.facts || []).length, key: !!window.__round.sc.answer_key }));
 }
-async function finish(page) {
-  await page.evaluate(B => { const C = window.__round, R = C.R; R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+async function finish(page, sentAlready) {
+  if (!sentAlready) await page.evaluate(B => { const C = window.__round, R = C.R; R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
   // the verdict comes back, then the company's eight weeks of go-live, which this test skips
   await page.waitForFunction(() => ['golive', 'debrief'].includes(window.__round.R.scr), { timeout: 30000 });
   if (await page.evaluate(() => window.__round.R.scr) === 'golive') await dock(page, 1);
   await waitScr(page, 'debrief', 30000);
-  const r = await page.evaluate(() => ({ res: window.__round.R.res, srv: window.__round.R.srv, full: !!(window.__round.sc.answer_key && window.__round.sc.facts.length > 3) }));
+  const r = await page.evaluate(() => ({ res: window.__round.R.res, srv: window.__round.R.srv, waits: !!window.__round.R.pendingSubmit, full: !!(window.__round.sc.answer_key && window.__round.sc.facts.length > 3) }));
   await page.evaluate(() => window.__round.closeRound());
   return r;
 }
@@ -94,7 +104,12 @@ try {
   const menu = await page.evaluate(() => { window.__round.menu(); return document.body.innerText; });
   check(/Team server/.test(menu) && /Ranked/.test(menu), 'settings show the team server ranked/practice switch');
   await page.evaluate(() => window.__round.closeSheet && window.__round.closeSheet());
-  const a = await askFirst(page, 'ins-claims-00', 'How many claims emails come in on a normal day?');
+  // Lose replies after the server has done the work: the first answer, and every one of the three tries at handing in the round.
+  const lose = { ask: 1, submit: 3, rounds: 0 }, sent = { ask: [], submit: [] };
+  await page.exposeFunction('__lose', (op, body) => { if (sent[op]) sent[op].push(body); return lose[op]-- > 0; });
+  await page.evaluateOnNewDocument(() => { const real = window.fetch; window.fetch = async (...a) => { const r = await real(...a), op = String(a[0]).split('/').pop(); if (r.ok && ['ask', 'submit', 'rounds'].includes(op) && await window.__lose(op, a[1].body)) throw new Error('lost response'); return r; }; });
+  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round && window.__bus, { timeout: 20000 }); await sleep(300);
+  const a = await askFirst(page, 'ins-claims-00', 'Walk me through one claim email from arrival to answer.');
   check(!!(a.srv && a.srv.id) && a.log.src === 'server', `ranked round: the question went to the server's referee (src ${a.log.src})`);
   check(a.pack === 'round' && !a.key && a.facts <= 2, `the page holds the round pack and only the facts it earned (${a.facts})`);
   // A hint comes from the server (the page has no fact sheet to pick one from).
@@ -124,7 +139,19 @@ try {
   check(!!(ev && ev.rows.length === 2 && ev.rows.every(r => r.ok <= r.n)), `version one ran on the player's set, on the server (${ev && ev.rows.map(r => r.ok).join(', ')})`);
   const live = await store.getRanked(a.srv.id);
   check(live && live.state.log.filter(l => l.q).length === 1 && (live.state.hints || []).length === 1, 'the server keeps the question log and the hints taken');
-  const f = await finish(page);
+  check(sent.ask.length === 2 && sent.ask[0] === sent.ask[1] && a.budget === await page.evaluate(() => window.__round.R.max) - 1 && live.state.budget === a.budget, `the same question went out twice and cost one (${a.budget} left here, ${live.state.budget} on the server)`);
+  // Another company that can't be opened leaves this round alone.
+  lose.rounds = 1; const safe = await page.evaluate(async () => { const C = window.__round, id = C.R.srv.id; C.save(true); C.exitOffice(); C.startRound('hc-refill-01'); for (let i = 0; i < 100 && C.opening; i++) await new Promise(r => setTimeout(r, 50)); const s = C.savedRound(); C.resume(); return s && s.R.srv.id === id && s.R.log.length > 0 && C.R.srv.id === id; });
+  check(safe, 'a start that fails leaves the round in progress as it was'); await page.waitForFunction(() => window.__world.mode === 'office', { timeout: 15000 });
+  await page.evaluate(B => { const C = window.__round, R = C.R; R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+  await page.waitForFunction(() => /didn't answer/.test(document.querySelector('#round .rd-main').innerText), { timeout: 30000 });
+  const early = await store.myRounds('dev@localhost'), waits = await page.evaluate(() => { const r = JSON.parse(localStorage.getItem('fdeg2.round')); return { id: r.pendingSubmit?.id, res: r.res, done: r.srv.done }; });
+  check(early.length === 1 && !!waits.id && !waits.res && !waits.done && sent.submit.length === 3, `three lost replies: the round is on the board once, and the page still waits for its result (${early.length} row, ${sent.submit.length} tries)`);
+  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__round && window.__round.savedRound(), { timeout: 20000 }); await sleep(300);
+  await page.evaluate(() => window.__round.resume());
+  const f = await finish(page, true);
+  check(sent.submit.length === 4 && new Set(sent.submit).size === 1, 'every try, also after the reload, sent the very same round');
+  check(Math.abs(early[0].avg - f.res.avg) < 0.001 && !f.waits, 'the result is the one from the first try, and nothing is left waiting');
   check(f.srv && f.srv.done && f.res && typeof f.res.avg === 'number', `the server scored the round (${f.res && f.res.verdict})`);
   check(f.full, 'the full scenario arrived with the debrief');
   await sleep(300);

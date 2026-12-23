@@ -2,7 +2,7 @@
 import { esc, words, jargonIn, jargonSpans, techProblem, firstName, test } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { AI, useAI, aiOff, aiLabel, aiServes } from '../core/ai.js';
-import { srvAsk, srvHint, srvReact, srvProbes, srvSubmit, takeEarned, boardName } from '../core/board.js';
+import { srvAsk, srvHint, srvReact, srvProbes, srvSubmit, takeEarned, boardName, pendingSubmit, srvRefused } from '../core/board.js';
 import { scriptedRef, refText, aiRef, gatedRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
 import { scriptedProbes, aiProbes } from '../core/review.js';
 import { judgeRound, DIMS, BANDS, WEAK, execWords, GROUND_CAP, failedLine } from '../core/scoring.js';
@@ -374,25 +374,27 @@ export function scrJudging(C) {
   setTimeout(async () => {
     try {
       if (!C.R || C.R !== R || R.res) return;
-      let res = null, err = null;
+      let res = null, err = null, from = null;
       if (R.srv && R.srv.id && !R.srv.done) {
         // The server scores the round and sends the whole scenario back for the debrief.
-        let v = null, e1 = null; for (let k = 0; k < 3 && !v && C.R === R; k++) { try { v = await srvSubmit(sc, R); } catch (e) { e1 = e; v = null; } }
+        // What is sent is written down first, so a reply that gets lost is asked for again, not scored again: here, on a press, or
+        // after a reload.
+        pendingSubmit(sc, R); C.save(true);
+        let v = null, e1 = null; for (let k = 0; k < 3 && !v && C.R === R; k++) { try { v = await srvSubmit(sc, R); } catch (e) { e1 = e; v = null; if (srvRefused(e)) break; } }
         if (!C.R || C.R !== R) return;
-        if (v && v.result && typeof v.result.avg === 'number') {
-          res = v.result; R.srv.done = true; R.srv.board = v.board; R.srv.why = v.why || '';
-          if (v.scenario && v.scenario.facts) { C.sc = v.scenario; C.save(); }
-        } else if (sc.pack) {
-          // No fact sheet here to score with: offer the retry.
-          C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Hiring committee</div><h1>The ${esc(boardName())} didn't answer</h1><p>Your cards are saved. Try scoring again.</p></div></div>`;
-          C.dock([{ label: 'Try again', fn: () => { C.judging = false; scrJudging(C); } }]); return;
-        } else { R.srv = null; C.toast(`The ${boardName()} didn't score this round, so it's scored here and uploads as self-reported.`); }
-        void e1;
+        if (v && v.result && typeof v.result.avg === 'number') { res = v.result; from = v; }
+        else if (sc.pack || !srvRefused(e1)) {
+          // No fact sheet here to score with, or the board may have the round already: offer the retry before anything else.
+          C.main.innerHTML = `<div class="wrap"><div class="frame"><div class="tag">Hiring committee</div><h1>The ${esc(boardName())} didn't answer</h1><p>Your cards are saved. Try scoring again. A round that already arrived isn't counted twice.</p></div></div>`;
+          C.dock([{ label: 'Try again', fn: () => { C.judging = false; scrJudging(C); } }, ...(sc.pack ? [] : [{ label: 'Score it here instead', ghost: true, fn: () => { R.srv = null; delete R.pendingSubmit; C.judging = false; scrJudging(C); } }])]); return;
+        } else { R.srv = null; delete R.pendingSubmit; C.toast(`The ${boardName()} didn't score this round, so it's scored here and uploads as self-reported.`); }
       }
       if (!res) ({ res, err } = await judgeRound(C.sc, R, ai ? AI.fn : null));
       if (!C.R || C.R !== R) return;
       if (err) aiOff(err);
-      R.res = res; R.rev = 0; C.revealPending = true; C.save();
+      // The result, the board it went to and the scenario behind it are written together. Only then is the request forgotten.
+      if (from) { Object.assign(R.srv, { done: true, board: from.board, why: from.why || '' }); if (from.scenario && from.scenario.facts) C.sc = from.scenario; }
+      R.res = res; R.rev = 0; C.revealPending = true; if (C.save(true) && R.pendingSubmit) { delete R.pendingSubmit; C.save(); }
       // A server round holds no answer key until it's scored, so there the eight weeks play now, before the verdict.
       C.go(goLiveOn(C.sc) && !(R.live && R.live.done) ? 'golive' : 'debrief');
     } finally { if (C.R === R) C.judging = false; }

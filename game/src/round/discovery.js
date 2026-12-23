@@ -4,7 +4,7 @@ import { esc, firstName } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { demeanor } from '../core/demeanor.js';
 import { AI, useAI, aiOff, aiServes } from '../core/ai.js';
-import { srvAsk, srvHint, takeEarned, boardName } from '../core/board.js';
+import { srvAsk, srvHint, pendingAsk, takeEarned, boardName } from '../core/board.js';
 import { scriptedRef, refText, gatedRef, aiSay, speakerState, elaborateRef, isRecap, isFree } from '../core/referee.js';
 import { steerQ } from '../core/sense.js';
 import { lessonOf } from '../core/lessons.js';
@@ -131,7 +131,7 @@ export async function ask(C, qText) {
   const q = $('#q', C.main); const raw = String(qText != null ? qText : (q && q.value) || '').trim(); const err = $('#qerr', C.main);
   if (!raw) { if (err) err.innerHTML = '<p class="err">Type a question first.</p>'; return; }
   // A pending answer is not a spent question. Save the draft before the request and commit the reply and its cost together.
-  const who = R.with; C.busy = true; C.save(true); sfx('click');
+  const who = R.with; C.busy = true; if (R.srv) { R.draft = raw; pendingAsk(R, who, raw); } C.save(true); sfx('click');
   const say = $('#say', C.main), btn = $('#ask', C.main);
   if (btn) btn.disabled = true; if (q) q.disabled = true;
   if (say) { say.textContent = `${firstName(person(sc, who).name)} is thinking...`; say.classList.add('thinking'); }
@@ -163,7 +163,7 @@ export async function ask(C, qText) {
     if (R.srv) {
       // The team server didn't answer: the question isn't spent; ask again.
       C.busy = false; C.speaker(who, 'idle'); C.save(); C.render();
-      const e2 = $('#qerr', C.main); if (e2) e2.innerHTML = `<p class="err">The ${esc(boardName())} didn't answer. Try the question again.</p>`;
+      const e2 = $('#qerr', C.main); if (e2) e2.innerHTML = `<p class="err">The ${esc(boardName())} didn't answer. Ask it again: if it did get through, it won't count twice.</p>`;
       return;
     }
     const refused = aiOff(e); R.errs = (R.errs || 0) + 1; C.busy = false; C.speaker(who, 'idle');
@@ -182,7 +182,7 @@ export async function ask(C, qText) {
   const led = free ? null : ledBy(sc, R, newF), house = !!led && sc.tier <= 2 && !sv; if (house) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free || house ? { free: true } : {}), ...(led ? { led } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
-  newF.forEach(h => R.found.push(h)); R.draft = '';
+  newF.forEach(h => R.found.push(h)); R.draft = ''; delete R.pendingAsk;
   if (typeof rb === 'number') R.budget = rb; // the server's count wins
   // Tier 3 and up flag nothing: a finding gets no chime and no +FINDING emote, so the room doesn't give it away.
   const quiet = sc.tier >= 3 && (ref.kind === 'fact' || ref.kind === 'follow');
