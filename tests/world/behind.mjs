@@ -70,7 +70,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(st.pAlpha === 1, 'you yourself stay fully drawn');
   if (SHOTS) await page.screenshot({ path: `/tmp/behind-${vp.name}-city.png` });
   // the walk grid lets you path back there too, and a tap on the building walks you round to its door
-  const walkable = await page.evaluate((l) => { const c = window.__world.city; return c.grid.walkable(Math.floor(l.cx / 16), Math.floor((l.base.y - 12) / 16)); }, lot);
+  const walkable = await page.evaluate((l) => { const c = window.__world.city; return c.grid.walkable(Math.floor(l.cx / 16), Math.floor(l.base.y / 16) - 1); }, lot); // the first whole tile behind it
   check(walkable, 'the walk grid counts the space behind the building as open ground');
   await page.evaluate((l) => { const c = window.__world.city; c.tapMove(l.cx, l.top + l.h / 2); }, lot);
   const t0 = Date.now(); let near = null;
