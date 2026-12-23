@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scriptedRef, keywordOnlyRef, refText, isRecap } from '../../game/src/core/referee.js';
+import { scriptedRef, keywordOnlyRef, refText, isRecap, isFree } from '../../game/src/core/referee.js';
 import { score, blend } from '../../game/src/core/scoring.js';
 import { newRound, designText } from '../../game/src/core/round-state.js';
 import { test as rtest, isPitch, techProblem } from '../../game/src/core/text.js';
@@ -65,6 +65,7 @@ const expect = (name, cond) => { if (!cond) { bad++; console.error(`second chanc
   expect('a why question on a found fact gives its follow-up', x.r.kind === 'follow' && x.r.id === 'F1');
   x = ask(sc, ['F2'], 'tom', sc.facts.find(f => f.id === 'F2').hint_q);
   expect('the same question again repeats the fact while a follow-up is left', x.r.kind === 'fact' && !isRecap(sc, x.R, x.r) && x.text.endsWith(sc.facts.find(f => f.id === 'F2').say) && x.text !== sc.facts.find(f => f.id === 'F2').say);
+  expect('and hearing it again costs no question', isFree(sc, x.R, x.r));
   x = ask(sc, ['F1', 'F1+'], 'renee', f1.hint_q);
   expect('a fact with nothing new left is a free recap', isRecap(sc, x.R, x.r) && x.text.endsWith(f1.say) && x.text !== f1.say);
   x = ask(sc, ['F5'], 'renee', f3.hint_q);

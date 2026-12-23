@@ -32,7 +32,7 @@ export function scrBrief(C) {
     <p class="mute" style="margin-top:12px">${b.question_budget} questions. About ${b.time_box_minutes} minutes in all. The clock runs only while you play.</p>
     <div class="modeline">${icon('icon_star')}<span><b>Stakeholders: ${claude ? 'played by Claude' : 'scripted'}</b><br>${claude
       ? 'People answer in their own words; a hidden referee decides what each question earns.'
-      : sc.quality === 'auto' ? 'Scripted answers match keywords. This company\'s keyword lists are generated, so Claude mode plays it better.' : 'Scripted answers match keywords from a tuned list.'}</span></div>
+      : 'People answer from what they know. Ask about one thing at a time, in your own words.'}</span></div>
     ${pt ? `<div class="dlg take-back">${S.por(C, 'teammate', 'talk')}<div><div class="np">Sam Reyes<small>Your teammate</small></div><p class="say">${esc(samLine(pt))}</p></div></div>` : ''}
   </div></div>`;
   const count = () => { const n = w.flags.length; $('#brN', C.main).textContent = n ? `${n} in your notebook.` : ''; }; count();
