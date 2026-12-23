@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { newRound, discoveryShift, fireShifts } from '../../game/src/core/round-state.js';
-import { scriptedRef, elaborateRef, refText, isRecap, aiRef, gatedRef, aiSay } from '../../game/src/core/referee.js';
+import { scriptedRef, elaborateRef, refText, isRecap, isFree, aiRef, gatedRef, aiSay } from '../../game/src/core/referee.js';
 import { score, judgeRound, verdictOf } from '../../game/src/core/scoring.js';
 import { nextHint, hintTargets } from '../../game/src/core/hints.js';
 import { cardReaction, samReactions, execReaction } from '../../game/src/core/reactions.js';
@@ -87,7 +87,7 @@ export async function askLive(sc, R, to, q, { referee = null, voice = null } = {
 }
 
 function applyAsk(sc, R, to, q, ref, line, src) {
-  const free = isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (free) R.budget++;
+  const free = isFree(sc, R, ref); if (free) R.budget++;
   const newF = ref.hits.filter(h => !R.found.includes(h));
   const led = !R.srv && !free ? ledBy(sc, R, newF) : null; if (led && sc.tier <= 2) R.budget++;
   const i = R.log.length;
