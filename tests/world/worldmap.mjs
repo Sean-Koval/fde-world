@@ -151,8 +151,9 @@ for (const vp of [
     await page.evaluate(() => document.querySelector('#round .wm-place[data-region="works"]').focus()); await page.keyboard.press('Enter'); await sleep(200);
     const kb = await page.evaluate(() => ({ r: document.querySelector('#round .wm-info').dataset.region, a: document.activeElement?.getAttribute('data-region') || document.activeElement?.tagName }));
     check(kb.r === 'works' && kb.a === 'works', `Enter on a place picks it and stays on it (${JSON.stringify(kb)})`);
-    const walk = []; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowUp']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => document.activeElement?.dataset.key)); }
-    check(new Set(walk).size === 3 && walk.every(Boolean), `the arrow keys step from one to the next (${walk.join(', ')})`);
+    // right, right and back: every press moves on to another place (up from the topmost place has nowhere to go)
+    const walk = ['works']; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => document.activeElement?.dataset.key)); }
+    check(walk.every((w, i) => w && (!i || w !== walk[i - 1])), `the arrow keys step from one to the next (${walk.join(', ')})`);
     check(await page.evaluate(() => { const c = window.__world.city; return window.__world.mode === 'city' && !c.path; }), 'and nobody walks off in the street behind');
     const z0 = (await cam())[2]; await page.keyboard.press('+'); await sleep(500); check((await cam())[2] > z0, 'the + key zooms in'); await page.evaluate(() => document.querySelector('#round .wm-views [data-view="world"]').click()); await sleep(500);
     await page.mouse.move(5, 5);
