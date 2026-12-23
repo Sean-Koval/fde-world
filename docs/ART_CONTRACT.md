@@ -81,5 +81,5 @@ number, so every art pixel is the same whole number of screen pixels.
 `node tools/art-shots.mjs --out=DIR [--only=plaza,health] [--season=winter] [--night=0.78] [--phone] [--perf]` takes
 pictures at fixed spots. Take them before and after from the same spot, and look at them at full size.
 
-While the rebuild is under way `tests/golden/STALE` makes the golden street views report changes without failing; the
-world thread refreshes them once at the end. Please don't commit new goldens.
+`tests/golden/` holds the street views every run is compared with (docs/world.md). They were redrawn at the end of the
+rebuild. If your change is meant to alter them, look at the new pictures and commit them with it.
