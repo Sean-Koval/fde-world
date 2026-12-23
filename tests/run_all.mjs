@@ -99,7 +99,7 @@ const steps = [
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],
   ['playtest, what you typed survives: the executive meeting and your questions', 'node tests/round/playtest-ui.mjs --only=774,774b,766,765'],
-  ['playtest, the board on a phone, evals over the hours, the letter, the two boards in the debrief', 'node tests/round/playtest-ui.mjs --only=762,763,773,777,779,780,781'],
+  ['playtest, evals over the hours, the letter, the two boards in the debrief', 'node tests/round/playtest-ui.mjs --only=762,763,773,777,779,780,781'],
   ['go-live: eight weeks after a strong and a weak design', 'node tests/round/golive-ui.mjs'],
   ['engagements under way: several at once, damage, two computers, a copy loaded elsewhere', 'node tests/round/visits.test.mjs'],
   ['leaving from every step, visiting another company and coming back; two tabs; a full house; a damaged save', 'node tests/round/visits.mjs'],

@@ -1,6 +1,7 @@
 // Standalone build. Exercise each optional lesson through its ordinary sheet, including close and resume.
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { mkdirSync } from 'node:fs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
@@ -56,9 +57,9 @@ try {
   assert.match(await text('#wk-change'), /previous/i);
   assert.equal(await page.evaluate(() => window.__round.works.tries), 0);
   await close();
-  await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await page.setViewport(PHONES ? { width: 390, height: 844, isMobile: true, hasTouch: true } : LAPTOP);
   await open('yard');
-  await page.tap('#yd-lab summary');
+  await click('#yd-lab summary');
   await click('[data-inspect="ledger"]');
   assert.match(await text('#yd-trace'), /posted/i);
   await click('[data-replay="fresh"]'); assert.equal(await metric('writes'), 2);

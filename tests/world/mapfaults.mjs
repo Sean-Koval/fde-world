@@ -32,7 +32,7 @@ const go = async (page, place) => { await page.evaluate((p) => { const c = windo
 const until = async (page, fn, ms, ...a) => { const t = Date.now(); for (;;) { const v = await page.evaluate(fn, ...a); if (v || Date.now() - t > ms) return v; await sleep(120); } };
 
 // ---- 1. the bubble and the small map
-if (has(1)) for (const [w, h, touch] of [...(PHONES ? [[390, 844, true], [360, 640, true], [844, 390, true]] : []), [1280, 800], [1920, 1080]]) {
+if (has(1)) for (const [w, h, touch] of [...(PHONES ? [[390, 844, true], [360, 640, true], [844, 390, true]] : []), [1280, 800], [1440, 900]]) {
   const { browser, page } = await open(w, h, { touch });
   for (const place of ['city', 'park']) {
     await go(page, place);
