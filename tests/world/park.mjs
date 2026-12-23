@@ -94,7 +94,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => { const c = window.__world.city; return c.lots.filter(l => l.kind === 'company').every(l => l.img && l.img.frame.name.startsWith('park_') && (l.sign || l.signBox)); }), 'every park company has its own building and a sign with its name');
 
   // 4. one real walk: tap-to-walk to an open company's door, then its round opens like a city door
-  const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });
+  const target = await page.evaluate(() => { const c = window.__world.city; const l = c.lots.filter(l => l.company?.unlocked).sort((a, b) => Math.hypot(a.stand.x - c.player.x, a.stand.y - c.player.y) - Math.hypot(b.stand.x - c.player.x, b.stand.y - c.player.y))[0]; return l && { id: l.id, name: l.company.company, ok: c.walkToLot(l.id) }; });
   check(!!target && target.ok === true, `walking to ${target?.name}`);
   s = await waitFor(x => x.activeId === target.id && !!x.px, 20000);
   check(s.activeId === target.id, `the walk ends at ${target.name}'s door (${s.activeId})`);
