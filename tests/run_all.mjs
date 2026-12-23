@@ -92,6 +92,7 @@ const steps = [
   ['street furniture and tram doors', 'node --test tests/world/streets.test.mjs'],
   ['town activity reservations and routes', 'node --test tests/world/routines.test.mjs'],
   ['go-live: eight weeks at all 25 companies, strong, weak and repaired, saves and scores untouched', 'node tests/round/golive-companies.test.mjs'],
+  ['go-live saves: rounds from earlier rules stay as they were, and endings say what happened', 'node tests/round/golive-saves.test.mjs'],
   ['go-live needs thinking: no opening word, length, position or kind of move wins more than about a third', 'node tests/round/golive-choices.test.mjs'],
   ['engagement steps: the board, its cases, the test set, the meeting and their scores', 'node tests/round/steps.test.mjs'],
   ['players who paste, guess or barely try never pass, and a careful one does', 'node tests/round/players.test.mjs'],

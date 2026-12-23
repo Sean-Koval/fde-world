@@ -1,7 +1,7 @@
 // node tests/round/golive-companies.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { goLiveOn, playLive } from '../../game/src/core/golive.js';
+import { goLiveOn, playLive, RULES } from '../../game/src/core/golive.js';
 import { newRound, upgradeRound } from '../../game/src/core/round-state.js';
 import { score } from '../../game/src/core/scoring.js';
 import { cleanBoard } from '../../game/src/core/steps/board.js';
@@ -23,7 +23,7 @@ function finish(sc, R, pick) {
     assert.ok(last.choices.length >= 2);
     // 'fit': the move the situation asks for. 'wrong': always another one. Which fits is checked in golive-choices.test.mjs.
     picks[run.waiting] = pick === 'fit' ? last.fit : pick === 'wrong' ? (last.fit === 2 ? 0 : 2) : pick;
-    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: run.beats.length, picks, engine: 'cases' } })), sc);
+    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: run.beats.length, picks, engine: 'cases', rules: RULES } })), sc);
     run = playLive(sc, R, picks);
     assert.deepEqual(playLive(sc, restored, restored.live.picks), run, sc.id + ' after reload');
   }
@@ -152,7 +152,7 @@ for (const sc of companies) for (const b of [weak, watched]) {
     assert.equal(r.handled[e.beat.lever], 'checked by staff');
     const back = r.weeks.reduce((n, w) => n + w.returned, 0), again = r.weeks.reduce((n, w) => n + w.apps - w.kept - w.returned, 0);
     assert.equal(back, copies); assert.ok(r.ending.text.includes(again + ' needed extra review and ' + back + ' came back after release.'));
-    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: 3, picks: p, engine: 'cases' } })), sc);
+    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: 3, picks: p, engine: 'cases', rules: RULES } })), sc);
     assert.deepEqual(playLive(sc, restored, restored.live.picks), r);
   }
 }
