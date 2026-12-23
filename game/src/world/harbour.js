@@ -69,29 +69,33 @@ export class Gulls {
   }
 }
 
+// The railing along the water's edge and the posts of the pier: a capped timber rail on iron posts. box(colour, x, y, w,
+// h, alpha) puts each piece down, in world units: on the map here, and in the street seen from indoors (floors/outside.js).
+export function quayside(park, box) {
+  const W = park.W, H = park.H, m = park.marina, pierY0 = (H - 3) * T;
+  // Level along the water, with a corner post and a side rail wherever the quay steps out or back (parkmap.js SHORE).
+  const atPier = (x) => x >= m.x0 && x <= m.x1, post = (X, Y) => { box(0x252a3a, X, Y - 7, 2, 7); box(0x5f6b87, X, Y - 7, 0.5, 6.5); box(0x97a5be, X - 0.5, Y - 8, 3, 0.5); box(0x3b435a, X - 0.5, Y - 7.5, 3, 0.5); };
+  for (let x = 0; x < W - 2; x++) {
+    if (atPier(x)) continue; const X = x * T, Y = shoreRow(x) * T, next = x + 1 < W - 2 && !atPier(x + 1) ? shoreRow(x + 1) * T : Y;
+    box(0x0b0c14, X, Y - 1, T, 1, 0.28);
+    box(0x5a3a26, X, Y - 7, T, 2.5); box(0xd9a066, X, Y - 7.5, T, 0.5); box(0xa8693e, X, Y - 7, T, 1); // cap
+    box(0x3b435a, X, Y - 3.5, T, 0.5); box(0x5f6b87, X, Y - 4, T, 0.5);                                  // wire
+    post(X + 2, Y);
+    if (next === Y) continue; const deck = next > Y ? X + T : X + T - 2.5, top = Math.min(Y, next), end = Math.max(Y, next); // seen from its end: the cap runs away from you
+    box(0x5a3a26, deck, top - 7, 2.5, end - top); box(0xd9a066, deck + 0.5, top - 7, 0.5, end - top); box(0xa8693e, deck + 1, top - 7, 1, end - top);
+    post(deck, top); post(deck, end);
+  }
+  for (let y = Math.round(pierY0 / T) - 4; y <= H - 3; y += 2) for (const x of [m.x0 * T, (m.x1 + 1) * T - 3.5]) { // mooring posts, a rope round each
+    box(0x0b0c14, x, y * T + 11, 4.5, 1, 0.4); box(0x3d2326, x, y * T + 3, 3.5, 8); box(0x935a3c, x, y * T + 3, 1.5, 7.5); box(0xe2ad74, x, y * T + 2.5, 3.5, 1); box(0xeadfc9, x, y * T + 6, 3.5, 0.5); box(0xcdbba6, x, y * T + 7, 3.5, 0.5);
+  }
+}
 export class Harbour {
   constructor(scene, park, { nightDepth = 9000 } = {}) {
     this.scene = scene; this.park = park; this.t = 0;
-    const W = park.W, H = park.H, m = park.marina, pierY0 = (H - 3) * T;
     this.floats = harbourBoats(park).map((b, i) => { const f = floatBoat(scene, b.art, b.x, b.y, { flip: !!b.flip, i, rock: b.art === 'buoy' ? 5 : 2 }); if (f && b.sails) { f.speed = 9; this.cruiser = f; } return f; }).filter(Boolean);
     this.boats = this.floats.map((b) => b.hull);
-    // the railing along the water's edge and the posts of the pier: a capped timber rail on iron posts
-    const g = this.rail = scene.add.graphics().setDepth(-9.4), box = (c, x, y, w, h, a = 1) => g.fillStyle(c, a).fillRect(x, y, w, h);
-    // Level along the water, with a corner post and a side rail wherever the quay steps out or back (parkmap.js SHORE).
-    const atPier = (x) => x >= m.x0 && x <= m.x1, post = (X, Y) => { box(0x252a3a, X, Y - 7, 2, 7); box(0x5f6b87, X, Y - 7, 0.5, 6.5); box(0x97a5be, X - 0.5, Y - 8, 3, 0.5); box(0x3b435a, X - 0.5, Y - 7.5, 3, 0.5); };
-    for (let x = 0; x < W - 2; x++) {
-      if (atPier(x)) continue; const X = x * T, Y = shoreRow(x) * T, next = x + 1 < W - 2 && !atPier(x + 1) ? shoreRow(x + 1) * T : Y;
-      box(0x0b0c14, X, Y - 1, T, 1, 0.28);
-      box(0x5a3a26, X, Y - 7, T, 2.5); box(0xd9a066, X, Y - 7.5, T, 0.5); box(0xa8693e, X, Y - 7, T, 1); // cap
-      box(0x3b435a, X, Y - 3.5, T, 0.5); box(0x5f6b87, X, Y - 4, T, 0.5);                                  // wire
-      post(X + 2, Y);
-      if (next === Y) continue; const deck = next > Y ? X + T : X + T - 2.5, top = Math.min(Y, next), end = Math.max(Y, next); // seen from its end: the cap runs away from you
-      box(0x5a3a26, deck, top - 7, 2.5, end - top); box(0xd9a066, deck + 0.5, top - 7, 0.5, end - top); box(0xa8693e, deck + 1, top - 7, 1, end - top);
-      post(deck, top); post(deck, end);
-    }
-    for (let y = Math.round(pierY0 / T) - 4; y <= H - 3; y += 2) for (const x of [m.x0 * T, (m.x1 + 1) * T - 3.5]) { // mooring posts, a rope round each
-      box(0x0b0c14, x, y * T + 11, 4.5, 1, 0.4); box(0x3d2326, x, y * T + 3, 3.5, 8); box(0x935a3c, x, y * T + 3, 1.5, 7.5); box(0xe2ad74, x, y * T + 2.5, 3.5, 1); box(0xeadfc9, x, y * T + 6, 3.5, 0.5); box(0xcdbba6, x, y * T + 7, 3.5, 0.5);
-    }
+    const g = this.rail = scene.add.graphics().setDepth(-9.4);
+    quayside(park, (c, x, y, w, h, a = 1) => g.fillStyle(c, a).fillRect(x, y, w, h));
     this.gulls = new Gulls(scene, { depth: nightDepth - 1 });
   }
   update(dt) {

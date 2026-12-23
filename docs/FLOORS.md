@@ -71,7 +71,7 @@ walls are two rows deep; the front door is the gap in the bottom row.
 ```js
 export default {
   id: 'fs-onboard-01',
-  outside: { wall: 'brick', ground: 'ash' },        // the building's own front wall
+  outside: { wall: 'brick', ground: 'ash', yards: [[x0, y0, x1, y1, 'concrete']] },  // the front wall; paved yards off the plan
   map: [ '####', ... ],
   rooms: { a: { name: 'Applications team', floor: 'carpet_teal', wall: 'office' }, ... },
   walls: [ ['window_wide', x, y, { id, ... }], ... ],   // hung on a horizontal wall: y is that wall's top row
@@ -126,8 +126,12 @@ a clipboard or a printout is paper, and boards are white, chalk or cork. So name
   buildings across the road, that street's trees and lamps, people, the tram where there are rails, the sea by the harbour, rain, snow,
   fog, the hour. A new window mount calls `env.hole(c, x, y, w, h)` for its glass (or clears it itself and calls `env.glass`).
   Between rooms use `glass`, which shows no weather.
-- **In front of the door** `frontStreet()` lays the City's real tiles, paving, rails and street furniture. Things tall enough
-  to stand over the front rooms are left out. The other sides get this season's grass and the City's trees and bushes.
+- **The ground all round** is the City's own: `floors/round.js` cuts the street in front out of its map, `world/ground`
+  paints it stone for stone as it is outside, and `surroundings()` adds its lamps, benches, wild plants and quay railing.
+  Things tall enough to stand over the front rooms are left out. The other sides carry on that street's grass or woods.
+- **Yards:** anything heavy off the plan (a lorry, containers) stands on a yard, `yards: [[x0, y0, x1, y1, paving]]` in the
+  plan's tiles. Paving is `concrete` or `quaysetts`. A yard at the front finds its own way down to the street.
+- **Gardens:** a room whose floor is in `GARDEN` (`floors/round.js`) gets the town's grass or gravel, with this season's look.
 - **No roof:** a room marked `out: true`, and anything standing off the plan, takes night colours and snow.
 - **Light** through the windows leans with the sun, reddens at dusk, goes flat under cloud and is a lamp's glow at night.
 - `world.forceSeason`, `forceWeather`, `forceNight` and `forceHour` set it for tests. `tests/world/outside.mjs` checks all 25.

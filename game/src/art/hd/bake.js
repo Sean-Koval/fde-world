@@ -58,8 +58,9 @@ function capH(c, x, y, w) { R(c, CAP.o, x, y, w, 1); R(c, CAP.h, x, y + 1, w, 1)
 
 // env: { night 0..1,
 //   sky?: { hour, dusk, weather }   what the light through the windows is like
-//   street?: canvas                 the real ground in front of the door (floors/outside.js), as wide as the picture
-//   lawn?: canvas, plant?(c, g, taken)  this season's grass and planting for the other sides
+//   around?: canvas                 the real ground all round (floors/outside.js), the size of the picture
+//   garden?: { floor: 1 }           floors that `around` has already painted
+//   lawn?: canvas                   or a patch of ground to repeat; plant?(c, g, taken) puts trees on what is left
 //   wear?(canvas)                   weather on what stands outdoors: rooms marked `out`, things off the plan
 //   view?: true }                   leave the glass open: the scene hangs the live view behind it (result.glass says where)
 export function bakeFloor(plan, env = {}) {
@@ -67,28 +68,28 @@ export function bakeFloor(plan, env = {}) {
   const ox = MARGIN.x * TP, oy = MARGIN.top * TP, CW = (g.W + 2 * MARGIN.x) * TP, CH = (g.H + MARGIN.top + MARGIN.bottom) * TP;
   const [cv, c] = makeCanvas(CW, CH); c.translate(ox, oy);
   const put = (fn, x, y, w, h) => fill(c, x, y, w, h, fn, ox, oy);
-  const room = k => plan.rooms[k] || Object.values(plan.rooms)[0];
+  const room = k => plan.rooms[k] || Object.values(plan.rooms)[0], natural = k => !!env.around && !!env.garden?.[plan.rooms[k]?.floor]; // its ground is already there
 
   // outside: paving in front, planting round the sides
   const gd = MAT[plan.outside?.ground || 'steel'], lawn = [mix(P.g1, P.g2, 0.3), mix(P.g1, P.g2, 0.42)], shade = k => mix(k, P.u0, night * 0.55);
-  if (!env.lawn) put((x, y) => { // the season's own lawn covers all of this
+  if (!env.lawn && !env.around) put((x, y) => { // the season's own lawn covers all of this
     const ty = Math.floor(y / TP);
     if (ty >= g.H) { const lx = ((x % 48) + 48) % 48, row = Math.floor(y / 24), ly = y - row * 24, l = (lx + (row & 1) * 24) % 48; if (ty >= g.H + 3) return shade(P.s0); return shade(!l || !ly ? gd.s : ly === 1 || l === 1 ? gd.l : hash2(x, y) % 31 === 0 ? gd.s : mix(gd.b, gd.l, 0.35)); }
     const h = hash2(x >> 3, y >> 3), tx = ((x % 8) + 8) % 8, ty8 = ((y % 8) + 8) % 8, tuft = h % 5 === 0 && ty8 > 2 && ty8 < 6 && (tx === 2 + (h >> 4) % 3 || (tx === 4 + (h >> 4) % 3 && ty8 > 3)); return shade(tuft ? mix(P.g2, P.g3, 0.35) : lawn[hash2(x >> 5, y >> 4) & 1]);
   }, -ox, -oy, CW, CH);
   if (env.lawn) { c.fillStyle = c.createPattern(env.lawn, 'repeat'); c.fillRect(-ox, -oy, CW, CH); }
-  if (env.street) c.drawImage(env.street, -ox, g.H * TP);
+  if (env.around) c.drawImage(env.around, -ox, -oy);
 
   // floors, each tile from its room; a thin wall's tile is shared by the rooms beside it
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
-    const k = g.at(x, y); if (k === ' ') continue;
+    const k = g.at(x, y); if (k === ' ' || natural(k)) continue;
     if (k !== '#') { put(floorFn(room(k).floor), x * TP, y * TP, TP, TP); continue; }
-    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (q !== ' ' && q !== '#') put(floorFn(room(q).floor), x * TP + sx, y * TP, 16, TP); else if (q === '#') R(c, INK, x * TP + sx, y * TP, 16, TP);
+    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (natural(q)) continue; else if (q !== ' ' && q !== '#') put(floorFn(room(q).floor), x * TP + sx, y * TP, 16, TP); else if (q === '#') R(c, INK, x * TP + sx, y * TP, 16, TP);
   }
   // thresholds where one floor meets another
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y)) {
     const a = room(g.at(x, y)), d = g.open(x, y + 1) && room(g.at(x, y + 1)), r = g.open(x + 1, y) && room(g.at(x + 1, y));
-    if (d && d.floor !== a.floor) { R(c, P.w1, x * TP, (y + 1) * TP - 2, TP, 5); R(c, P.w4, x * TP, (y + 1) * TP - 1, TP, 2); }
+    if (d && d.floor !== a.floor && !(natural(g.at(x, y)) && natural(g.at(x, y + 1)))) { R(c, P.w1, x * TP, (y + 1) * TP - 2, TP, 5); R(c, P.w4, x * TP, (y + 1) * TP - 1, TP, 2); }
     if (r && r.floor !== a.floor) { R(c, P.w1, (x + 1) * TP - 2, y * TP, 5, TP); R(c, P.w4, (x + 1) * TP - 1, y * TP, 2, TP); }
   }
   if (env.plant) env.plant(c, g, (x, y) => (plan.items || []).some(([n, a, b, o = {}]) => { const p = PIECES[n]; return p && x + 1 > a && x < a + (o.w || p.fw) && y + 1 > b && y - 1 < b + (o.h || p.fd); }));
@@ -98,8 +99,8 @@ export function bakeFloor(plan, env = {}) {
     c.save(); c.translate(Math.round(x * TP), Math.round(y * TP)); p.draw(c, w, h, o); c.restore(); }
 
   // rooms with no roof get the weather too
-  if (env.wear) for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y) && room(g.at(x, y)).out) { const [k, q] = makeCanvas(TP, TP); q.drawImage(cv, x * TP + ox, y * TP + oy, TP, TP, 0, 0, TP, TP); c.drawImage(env.wear(k), x * TP, y * TP); }
-    else if (env.wear && g.isV(x, y)) for (const [sx, k0] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (k0 !== ' ' && k0 !== '#' && room(k0).out) { const [k, q] = makeCanvas(16, TP); q.drawImage(cv, x * TP + sx + ox, y * TP + oy, 16, TP, 0, 0, 16, TP); c.drawImage(env.wear(k), x * TP + sx, y * TP); }
+  if (env.wear) for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y) && room(g.at(x, y)).out && !natural(g.at(x, y))) { const [k, q] = makeCanvas(TP, TP); q.drawImage(cv, x * TP + ox, y * TP + oy, TP, TP, 0, 0, TP, TP); c.drawImage(env.wear(k), x * TP, y * TP); }
+    else if (env.wear && g.isV(x, y)) for (const [sx, k0] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (k0 !== ' ' && k0 !== '#' && room(k0).out && !natural(k0)) { const [k, q] = makeCanvas(16, TP); q.drawImage(cv, x * TP + sx + ox, y * TP + oy, 16, TP, 0, 0, 16, TP); c.drawImage(env.wear(k), x * TP + sx, y * TP); }
   // light through the windows, thrown on the floor under them: it leans with the sun, reddens at dusk, goes flat and grey
   // under cloud, and after dark is only the street lamps' glow
   const sky = env.sky || { hour: 10, dusk: 0, weather: 'clear' }, grey = sky.weather !== 'clear', lamp = night > 0.6;

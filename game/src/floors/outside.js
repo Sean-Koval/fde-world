@@ -1,11 +1,11 @@
 // The street as you see it from indoors. Everything here is painted from the city's own map and art (its lots, trees,
 // lamps, tiles, in this season's colours), so what is across the road from a company is what you see from its windows.
-//   frontStreet()   the ground in front of the door, from above, as the City draws it
-//   lawnPatch()     the grass round the other sides
+//   surroundings()  the ground all round the building, from above: the street in front of the door as the City draws
+//                   it, grass or woods round the other sides, and the plan's own yards
 //   Outside         the view through the windows: one small live picture (sky, far rows, the street, people, weather)
 //                   that every window on the floor shows its own part of
 // World units: 16 to a tile, 2 art pixels to a unit.
-import { A, frame, tileGid, originOf } from '../world/assets.js';
+import { frame, originOf } from '../world/assets.js';
 import { BLD } from '../world/bld3d-meta.js';
 import { buildCity, LAMPS, T } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
@@ -16,6 +16,10 @@ import { framePixels } from '../world/density.js';
 import { world } from '../world/state.js';
 import { MARGIN } from '../art/hd/bake.js';
 import { hash2, hashStr, makeCanvas, mulberry32 } from '../world/util.js';
+import { roundSpec } from './round.js';
+import { bakeGround, S } from '../world/ground/bake.js';
+import { greenery, forest } from '../world/greenery.js';
+import { quayside } from '../world/harbour.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
@@ -47,17 +51,9 @@ export function skyNow() {
 const px = (T2, f, name = f.frame) => { const t = T2.exists(f.key) && T2.get(f.key); return t && t.has(name) ? framePixels(t.get(name)) : null; };
 function draw(c, p, x, y, k = 2) { if (p) c.drawImage(p.img, p.x, p.y, p.w, p.h, Math.round(x), Math.round(y), Math.round(p.w / p.d * k), Math.round(p.h / p.d * k)); }
 
-function drawTiles(T2, c, city, X0, Y0, w, h) {
-  const tx0 = Math.floor(X0 / T), ty0 = Math.floor(Y0 / T), tx1 = Math.floor((X0 + w - 1) / T), ty1 = Math.floor((Y0 + h - 1) / T);
-  for (let y = ty0; y <= ty1; y++) for (let x = tx0; x <= tx1; x++) {
-    const name = city.ground[Math.max(0, Math.min(city.H - 1, y))]?.[Math.max(0, Math.min(city.W - 1, x))]; if (name) tile(T2, c, tileGid(name, x, y), (x * T - X0) * 2, (y * T - Y0) * 2);
-  }
-}
-function tile(T2, c, gid, x, y) {
-  const ts = [...A.tilesets].reverse().find(s => gid >= s.firstgid); if (!ts || !T2.exists(ts.key)) return;
-  const tex = T2.get(ts.key), d = tex.customData.big ? 1 : tex.customData.density || 1, i = gid - ts.firstgid, img = tex.source[0].image;
-  c.drawImage(img, (i % ts.columns) * T * d, Math.floor(i / ts.columns) * T * d, T * d, T * d, x, y, T * 2, T * 2);
-}
+const canvasOf = (g) => { const [cv, c] = makeCanvas(g.w, g.h); c.putImageData(new ImageData(new Uint8ClampedArray(g.data.buffer), g.w, g.h), 0, 0); return cv; };
+// What grows by itself out there, worked out once for a map.
+const wilds = new WeakMap(), wild = (city) => { if (!wilds.has(city)) wilds.set(city, [...forest(city), ...greenery(city)]); return wilds.get(city); };
 const propFrame = (p) => frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name);
 function drawProp(T2, c, p, X0, Y0, lit) {
   let f = propFrame(p); if (!f) return; if (lit && LAMPS.has(p.name)) f = frame('props', p.name + '_lit', 'lamp_lit') || f;
@@ -78,35 +74,33 @@ function nightTint(sky) {
 const groundTint = (sky) => { const k = 1 - 0.36 * Math.max(0, sky.night - 0.3) / 0.7; return nightTint(sky).map((v, i) => v * (i === 2 ? lerp(1, k, 0.8) : k)); };
 function tint(c, w, h, col) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = rgb(col); c.fillRect(0, 0, w, h); c.restore(); }
 
-// The street in front of the door, from above: w x h world units, its top edge at the front wall, `doorX` across.
-export function frontStreet(T2, st, sky, w, h, doorX) {
-  const [cv, c] = makeCanvas(w * 2, h * 2), X0 = Math.round(st.doorX - doorX), Y0 = st.lot.bottom; c.imageSmoothingEnabled = false;
-  drawTiles(T2, c, st.city, X0, Y0, w, h);
-  { const key = `ground_${st.place}_${sky.season}`; // the street's own painted paving (world/ground), when this place has been walked
-    if (T2.exists(key)) { const s = T2.get(key), d = s.customData.big ? 1 : s.customData.density || 1; c.drawImage(s.source[0].image, X0 * d, Y0 * d, w * d, h * d, 0, 0, w * 2, h * 2); } }
-  const lamps = [];
-  for (const p of [...st.city.props].sort((a, b) => a.y - b.y)) {
-    if (p.y < Y0 - 2 || p.y > Y0 + h + 60 || p.x < X0 - 40 || p.x > X0 + w + 40) continue;
-    const f = propFrame(p); if (!f) continue; const top = p.y - originOf(f.meta)[1] * f.meta.h; if (top < Y0 + 1) continue; // nothing that would stand up over the front rooms
-    drawProp(T2, c, p, X0, Y0, sky.night > 0.3); if (LAMPS.has(p.name)) lamps.push([(p.x - X0) * 2, (p.y - Y0) * 2, (top - Y0) * 2]);
+// Everything round the building, from above, as one picture the size of the floor's own (art/hd/bake.js: MARGIN tiles past
+// the plan on each side). The street in front is the City's own map and painter, so it is right however you came in; the
+// grass beside the building carries on from its verge, with a kerb where it meets the paving. f: the floor (floors/index.js).
+let last = { key: '' };                                       // the ground of the last floor seen: stepping back in is instant
+export function surroundings(T2, st, sky, f) {
+  const plan = f.plan, W = f.W + 2 * MARGIN.x * T, H = f.H + (MARGIN.top + MARGIN.bottom) * T, front = f.H + MARGIN.top * T, doorX = f.door.x + MARGIN.x * T;
+  const X0 = st ? Math.round(st.doorX - doorX) : 0, Y0 = st ? st.lot.bottom - front : 0, [cv, c] = makeCanvas(W * 2, H * 2); c.imageSmoothingEnabled = false;
+  const tx = Math.floor(X0 / T), ty = Math.floor(Y0 / T), key = [plan.id, st?.place, sky.season].join();
+  if (last.key !== key) last = { key, cv: canvasOf(bakeGround(roundSpec(st, sky.season, f, tx, ty, Math.ceil((X0 + W) / T) - tx, Math.ceil((Y0 + H) / T) - ty, X0, Y0))) };
+  c.drawImage(last.cv, tx * S - X0 * 2, ty * S - Y0 * 2);
+  const lamps = [], S0 = Y0 + front, h = MARGIN.bottom * T;
+  if (st) {
+    if (st.place === 'park') quayside(st.city, (col, x, y, w, k, a = 1) => { if (y < S0 || y > Y0 + H || x > X0 + W || x + w < X0) return; c.globalAlpha = a; c.fillStyle = '#' + col.toString(16).padStart(6, '0'); c.fillRect((x - X0) * 2, (y - Y0) * 2, w * 2, k * 2); c.globalAlpha = 1; });
+    for (const p of [...st.city.props, ...wild(st.city)].sort((a, b) => a.y - b.y)) {
+      if (p.y < S0 - 2 || p.y > S0 + h + 60 || p.x < X0 - 40 || p.x > X0 + W + 40) continue;
+      const q = propFrame(p); if (!q) continue; const top = p.y - originOf(q.meta)[1] * q.meta.h; if (top < S0 + 1) continue; // nothing that would stand up over the front rooms
+      drawProp(T2, c, p, X0, Y0, sky.night > 0.3); if (LAMPS.has(p.name)) lamps.push([(p.x - X0) * 2, (p.y - Y0) * 2, (top - Y0) * 2]);
+    }
   }
-  tint(c, w * 2, h * 2, groundTint(sky));
-  if (sky.night > 0.25) { for (const [x, y, t] of lamps) { glow(c, x, y - 4, 90, 44, '255,196,110', 0.5 * sky.night); glow(c, x, t + 10, 26, 26, '255,220,150', 0.8 * sky.night); } glow(c, doorX * 2, 0, 120, 70, '255,190,110', 0.55 * sky.night); }
+  tint(c, W * 2, H * 2, groundTint(sky));
+  if (sky.night > 0.25) { for (const [x, y, t] of lamps) { glow(c, x, y - 4, 90, 44, '255,196,110', 0.5 * sky.night); glow(c, x, t + 10, 26, 26, '255,220,150', 0.8 * sky.night); } glow(c, doorX * 2, front * 2, 120, 70, '255,190,110', 0.55 * sky.night); }
   return cv;
-}
-// A patch of this season's grass, to lay round the other sides.
-export function lawnPatch(T2, sky, st) {
-  // the same grass as the verge it meets out front
-  const near = {}; if (st) { const y = Math.floor(st.lot.bottom / T), x0 = Math.floor(st.doorX / T); for (let x = x0 - 22; x < x0 + 22; x++) { const g = st.city.ground[y]?.[x]; if (g?.startsWith('grass')) near[g] = (near[g] || 0) + 1; } }
-  const main = Object.keys(near).sort((a, b) => near[b] - near[a])[0] || 'grass';
-  const n = 12, [cv, c] = makeCanvas(n * 32, n * 32); c.imageSmoothingEnabled = false;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = hash2(x * 7 + 3, y * 5 + 1) % 9; tile(T2, c, tileGid(k === 0 && main !== 'grass_dark' ? 'grass_flowers' : main, x, y), x * 32, y * 32); }
-  tint(c, cv.width, cv.height, groundTint(sky)); return cv;
 }
 // Trees and bushes from the city's own planting on the empty ground round the building: g is the parsed plan, taken(x, y)
 // says what the plan already stands there. Nothing overhangs a room. c is in floor pixels (32 to a tile).
-export function plantRound(T2, c, g, taken, sky, seed) {
-  const r = mulberry32(seed), free = (x, y) => y < g.H && g.at(x, y) === ' ' && !taken(x, y), put = [];
+export function plantRound(T2, c, g, taken, sky, seed, plan = {}) {
+  const r = mulberry32(seed), yard = (x, y) => (plan.outside?.yards || []).some(([a, b, q, d]) => x + 1 > a - 0.5 && x < q + 0.5 && y + 1 > b && y < d + 1), free = (x, y) => y < g.H && g.at(x, y) === ' ' && !taken(x, y) && !yard(x, y), put = [];
   const one = (name, x, y) => { const f = frame('props', treeFrameName(name, x * 16 | 0, y * 16 | 0)) || frame('props', name), q = f && px(T2, f); if (!q) return; const w = q.w / q.d * 2, h = q.h / q.d * 2, [cv, k] = makeCanvas(w, h); draw(k, q, 0, 0); put.push([y, shaded(cv, sky, null), Math.round(x * 32 - w / 2), Math.round(y * 32 - h)]); };
   for (let y = 0; y < g.H; y += 1) for (let x = -MARGIN.x; x < g.W + MARGIN.x; x += 1) {
     if (r() > 0.2 || put.some(p => Math.abs(p[0] - y - 0.8) < 2 && Math.abs(p[4] - x - 0.5) < 2.2)) continue;
