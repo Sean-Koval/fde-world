@@ -31,9 +31,15 @@ const DRAW = {
 };
 // "|||| |||" as drawn tallies
 function tally(t) { if (!/^[|\s]+$/.test(t)) return `<span class="v">${esc(t)}</span>`; const n = (t.match(/\|/g) || []).length; return `<span class="tl" aria-label="${n}">${t.trim().split(/\s+/).map(g => `<i class="${g.length >= 5 ? 'x' : ''}">${'<u></u>'.repeat(Math.min(5, g.length))}</i>`).join('')}</span>`; }
+// A long label under a narrow bar goes on two lines, and gets smaller only if a single word still won't fit.
+function label(t, x, w) {
+  const fit = s => s.length * 6.8 <= w - 4, words = t.split(' '), lines = [t]; if (!fit(t) && words.length > 1) { let k = 1, best = 1e9; for (let j = 1; j < words.length; j++) { const m = Math.max(words.slice(0, j).join(' ').length, words.slice(j).join(' ').length); if (m < best) { best = m; k = j; } } lines.splice(0, 1, words.slice(0, k).join(' '), words.slice(k).join(' ')); }
+  const long = Math.max(...lines.map(l => l.length)), px = Math.max(9, Math.min(13, Math.floor((w - 4) / long / 0.52)));
+  return lines.map((l, j) => `<text x="${x}" y="${lines.length > 1 ? 177 + j * 13 : 182}"${px < 13 ? ` style="font-size:${px}px"` : ''}>${esc(l)}</text>`).join('');
+}
 function chart(d) {
-  const v = d.values || [], n = v.length || 1, max = d.max || Math.max(...v, 1), W = 480, H = 190, b = 26, w = W / n, mark = new Set(d.mark || []), y = q => H - b - (q / max) * (H - b - 14);
-  const lab = (d.labels || []).map((l, i) => `<text x="${(i + 0.5) * w}" y="${H - 8}">${esc(String(l))}</text>`).join('');
+  const v = d.values || [], n = v.length || 1, max = d.max || Math.max(...v, 1), W = 480, H = 194, b = 30, w = W / n, mark = new Set(d.mark || []), y = q => H - b - (q / max) * (H - b - 14);
+  const lab = (d.labels || []).map((l, i) => label(String(l), (i + 0.5) * w, w)).join('');
   const body = d.type === 'line' ? `<polyline points="${v.map((q, i) => `${(i + 0.5) * w},${y(q)}`).join(' ')}"/>${v.map((q, i) => `<circle class="${mark.has(i) ? 'm' : ''}" cx="${(i + 0.5) * w}" cy="${y(q)}" r="4"/>`).join('')}`
     : v.map((q, i) => `<rect class="${mark.has(i) ? 'm' : ''}" x="${i * w + 3}" y="${y(q)}" width="${w - 6}" height="${H - b - y(q)}"/>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.unit || 'Chart')}"><path d="M0 ${H - b}H${W}"/>${body}${lab}</svg>${d.unit ? `<small>${esc(d.unit)}</small>` : ''}`;
