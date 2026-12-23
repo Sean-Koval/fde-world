@@ -65,5 +65,21 @@ const still = await page.evaluate(async () => {
 check(still, 'with reduced motion the water and the boats hold still');
 check(!errors.length, `no console or shader errors (${errors.slice(0, 3).join(' | ')})`);
 await browser.close();
+
+// ---- night in a browser with no WebGL: the tint must darken the town, not paint over it
+{
+  const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--disable-3d-apis'] }), p = await b.newPage(); await p.setViewport({ width: 960, height: 600 });
+  await p.setRequestInterception(true); p.on('request', (r) => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+  await p.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
+  await p.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 40000 });
+  const plain = await p.evaluate(async () => {
+    const w = window.__world, c = w.city; w.forceNight = 0.78; c.updateDarkness(true); await new Promise(r => setTimeout(r, 900));
+    const v = c.game.canvas, d = v.getContext('2d').getImageData(0, 0, v.width, v.height).data, seen = new Map(); let n = 0;
+    for (let i = 0; i < d.length; i += 4 * 37) { const k = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; seen.set(k, (seen.get(k) || 0) + 1); n++; }
+    return { gl: !!c.game.renderer.gl, most: Math.max(...seen.values()) / n };
+  });
+  check(!plain.gl && plain.most < 0.25, `without WebGL the town still shows at night (the commonest colour covers ${Math.round(plain.most * 100)}% of the view)`);
+  await b.close();
+}
 if (fails) { console.log(`\n${fails} check(s) failed`); process.exit(1); }
 console.log('\noutdoors ok');
