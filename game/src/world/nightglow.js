@@ -58,8 +58,8 @@ export function patches(boxes, w, h) {
 
 let serial = 0;
 export function nightGlow(scene, nightDepth, cam = scene.cameras.main) {
-  const key = 'nightglow_' + (serial++), R = scene.game.renderer, lights = waiting.get(scene) || []; waiting.delete(scene);
-  const tex = scene.textures.addDynamicTexture(key, Math.ceil(cam.width), Math.ceil(cam.height));
+  let key = 'nightglow_' + (serial++); const even = (n) => Math.ceil(n / 2) * 2, R = scene.game.renderer, lights = waiting.get(scene) || []; waiting.delete(scene);
+  let tex = scene.textures.addDynamicTexture(key, even(cam.width), even(cam.height));
   const layer = () => scene.add.image(0, 0, key).setScrollFactor(0).setDepth(nightDepth + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
   const imgs = [layer()], me = { lights, img: imgs[0], imgs, drawn: [] }; let was = '', rest = 0;
   const draw = () => {
@@ -69,11 +69,14 @@ export function nightGlow(scene, nightDepth, cam = scene.cameras.main) {
       const box = boxOf(l.o); if (meet(box, view)) on.push({ o: l.o, line: typeof l.line === 'function' ? l.line() : l.line, box });
     }
     if (!on.length) { for (const i of imgs) i.setVisible(false); me.drawn = []; was = ''; return; }
-    const w = Math.ceil(cam.width), h = Math.ceil(cam.height), z = cam.zoom;
+    const w = even(cam.width), h = even(cam.height), z = cam.zoom;
     // without a graphics card, a view that stands still is drawn again every third frame: people walk on, the lights don't
     const now = [cam.scrollX, cam.scrollY, z, w, h, ...on.map((l) => l.o.alpha.toFixed(2))].join(); if (world.lite && now === was && ++rest % 3) return; was = now;
     me.drawn = [];
-    if (tex.width !== w || tex.height !== h) { tex.setSize(w, h); for (const i of imgs) i.setTexture(key).setSizeToFrame(); }
+    if (tex.width !== w || tex.height !== h) { // another window size: a new picture, since the old one's target keeps its size
+      const old = key; key = 'nightglow_' + (serial++); tex = scene.textures.addDynamicTexture(key, w, h);
+      for (const i of imgs) i.setTexture(key).setSizeToFrame(); scene.textures.remove(old);
+    }
     const ps = patches(on.map(({ box: b }) => ({ x: (b.x - v.x) * z, y: (b.y - v.y) * z, w: b.w * z, h: b.h * z })), w, h);
     while (imgs.length < ps.length) imgs.push(layer());
     imgs.forEach((i, k) => { const q = ps[k]; i.setVisible(!!q); if (q) i.setOrigin(0.5).setPosition(w / 2, h / 2).setScale(1 / z).setCrop(q.x, q.y, q.w, q.h); });
