@@ -21,6 +21,24 @@ Was a principal for eleven years and never lost the morning-announcements voice.
 - **Asked about someone else's area:** Ooh, that's below my floor. The folks who'd know are right down the hall.
 - **If pitched a solution:** Love it! Every essay, every kid, back by breakfast. Say that again when the superintendent's in the room.
 - **Red herring R3:** Three years running! Eighth grade took it worst. I've got the slide, every district in the state's got the slide. Next test is in the spring and I want that line pointing up! *Why it misleads:* Pulls the metric toward the yearly state score. It moves once a year and for a hundred reasons, so no six-week pilot can show anything in it. How fast comments come back, and whether students revise, can be seen in weeks.
+- **Can also tell you** (what success looks like): That state line pointing up! And a kid who can tell me what her teacher said about her essay. The board only asks me about the line. The kid's the one I'd put on the poster.
+- **Can also tell you** (why this is happening now): Spring testing's coming, the board wanted a plan, and I'm not good at walking into that room without one. Plus I went to a couple of goodbye parties for English teachers in June. Good ones. I'm tired of cake.
+- **Can also tell you** (where one day came from): A day has a ring to it! I picked it because two weeks is embarrassing. Nobody worked it out on paper. Bring me a number you can keep and I'll fall in love with that one.
+- **Can also tell you** (why people think scores fell): Everybody's got a theory! New reading books, bigger classes, phones. One principal blames the heating. We did change the books around then. Which one did it? Kenji says nobody's shown me that, and he says it slowly.
+- **Can also tell you** (what parents have heard): There was a very nice paragraph in the fall newsletter. It said we're exploring new tools. The official notices are Rhea's, and Rhea had opinions about my paragraph.
+- **Can also tell you** (answering an upset parent): I'd give them the teacher's name and get the two of them on the phone. Then I'd go and find out if what I'd just said was true. I've done those in the other order.
+- **Can also tell you** (what parents write in about): Grades! Why's it a B, why isn't it in yet, why did his friend get an A. My inbox could wallpaper a gym. Nobody has ever written me about a comment, and I've looked.
+- **Can also tell you** (whether the association has been brought in): They've heard! They watched the board meeting on video, same as everybody, and that wasn't the way to do it. Yolanda's a rep over at Eastfield and she was extremely polite to me. That's how I know.
+- **Can also tell you** (where to start): All nine! Same morning, big ribbon! If you're going to make me pick, somewhere the principal answers my emails. I was at one Tuesday with a very good marching band.
+- **Can also tell you** (vendors in touch): They find me! One of them sent a cake with our mascot on it. Nobody's signed anything. Rhea would've had the cake analyzed.
+- **Can also tell you** (the score or the comments): The comment's what the kid remembers! The score's what I can put on a slide. I asked for both so I wouldn't have to choose, and now you're going to make me choose.
+- **Can also tell you** (time set aside for grading): There's a planning period every day. Then there's lunch duty, and a parent at the door, and me with a visitor. So it's a planning period on paper. What the contract says to the minute, Yolanda can recite.
+- **Can also tell you** (teachers leaving): We lose a few good ones every June. I ask them why, and they say family, and then they say Sundays. English goes first. Math people sleep, I don't know how they do it.
+- **Can also tell you** (when he wants to see something): I'd love something to hold up before the spring test. A real classroom, a real kid, not a slide. After that it's testing, then graduations, and nobody hears a word I say until August.
+- **Can also tell you** (getting teachers trained on a tool): We've got two professional learning days left this year, and the fire marshal has half of one. Teachers learn from the teacher next door anyway. I just bring the bagels.
+- **Can also tell you** (hiring more teachers instead): I ask every spring! The board smiles, and then they show me the roof repairs. There was a year we got one. We named a stapler after her.
+- **Can also tell you** (what a bad mistake would do): Then I'm on the local news in my good tie. A kid pours her heart out and a computer tells her to watch her commas? That's a phone call I'd have to make myself.
+- **Can also tell you** (when he last taught): I taught history, before I was a principal for eleven years. I once gave a stack of papers back at graduation. The kids clapped. So I'm not up here throwing stones!
 
 ### Yolanda Pierce, English Department Chair, Eastfield High
 
@@ -33,6 +51,25 @@ Twenty years teaching English, building rep for the teachers' association. Grade
 - **Asked something broad:** A boy asked me last week whether I actually read them. I said, "Every word, Andre, including the ones you didn't mean to leave in." That's the job. There's just a lot of Andres.
 - **Asked about someone else's area:** That's district-office weather. I only teach under it.
 - **If pitched a solution:** A model doing my grading. Which part? Because there's a part I'd hand over by lunchtime, and a part you'd have to pry out of me.
+- **Can also tell you** (what success looks like to her): A child comes in and argues with something I wrote, because they read it. That's a good week. I'd also like to carry a smaller bag.
+- **Can also tell you** (the comment she writes most): "Where's your evidence?" I've written it so many times my hand does it while I'm thinking about dinner. Hugh next door has "be more specific." He's never said about what.
+- **Can also tell you** (what an essay tells her about a student): Who's reading at home. Who gave up around March. I have a boy who can't spell "necessary" and argues like a lawyer. None of that fits in a box marked one to six.
+- **Can also tell you** (how her teachers line up on scores): We sit in the library in August with a few papers and argue. It's lovely. Then school starts and we all go home to our own piles. How well it holds up is Kenji's department. He counts.
+- **Can also tell you** (when the grading gets done): Five classes and lunch duty, so not at school. Sundays, mostly, at the kitchen table. A few on a weeknight, until I notice I'm being unfair to people, and then I stop.
+- **Can also tell you** (the order she reads the pile in): I start with one I know will be good, so I remember what we're doing here. Then whatever's on top. The ones I think will be hard work sink. I'm not proud of that.
+- **Can also tell you** (the rubric she uses): The state's, for anything with a grade on it. I translate it first. "Demonstrates effective command" means nothing to a ninth grader. It doesn't mean a lot to me.
+- **Can also tell you** (students learning English): Slowly, and out loud if I can get them to sit with me. There's usually a good argument in there. Bettina Crowe is our specialist and I steal from her shamelessly.
+- **Can also tell you** (telling when a student didn't write it): It stops sounding like them. So I ask about paragraph two. The ones who wrote it won't stop talking about paragraph two. The others need the bathroom.
+- **Can also tell you** (six essays a semester): The district guide says six, out of a committee I sat on. I argued for fewer. Some ought to be practice, like scales on a piano. But once it's handed in, they look at you.
+- **Can also tell you** (what she'd do with the hours): Pull up a chair beside a child while they rewrite something. That's the best part of this job, and I get it in the doorway between bells. Also, sleep. I've heard good things.
+- **Can also tell you** (what she'd hand over): Start with the stapling. After that it depends where the minutes go. Take one essay apart with me, start to finish, and you'll see which part I'd give up.
+- **Can also tell you** (how new teachers learn to grade): Nobody teaches you. You get a mentor, a key to the copier and a pile. My first year I copied how the woman across the hall did it, including her handwriting.
+- **Can also tell you** (paper, screens and tools): They hand it in on the learning platform. I print mine, because I can't love a screen. The younger ones type their notes straight in. Then the grade goes in the gradebook, by hand, by me.
+- **Can also tell you** (a student she remembers): Dana. Sophomore. She wrote about her dad's truck three times over, and nobody made her, because she wanted the sound of the engine right. I've still got the last one in my desk.
+- **Can also tell you** (what students say about the wait): They ask when they're getting it back about an hour after they hand it in. Second week, they stop asking. I liked it better when they were asking.
+- **Can also tell you** (how students would take comments from a machine): They'd smell it by second period. They know when nobody's read their work. They've accused me of it, and I had read it. Twice.
+- **Can also tell you** (getting a score wrong): I changed one last month. I'd read it at eleven at night and I was cross with the one before it. I told her I'd been wrong. She's been unbearable since.
+- **Can also tell you** (what she makes of the state test): It's one morning in spring. I've had real writers freeze, and a boy who doesn't own a book sail through. I don't throw it out. I just don't hang a child on it.
 
 ### Dr. Kenji Watanabe, Director of Assessment and Research
 
@@ -46,6 +83,25 @@ Psychometrician. Ran last year's vendor pilot and wrote the memo that ended it. 
 - **Asked about someone else's area:** I haven't studied that, so I'd rather not say. Somebody else here will know it first hand.
 - **If pitched a solution:** It could work. What would you compare it with? I'd want that settled before anyone tries it on students.
 - **Red herring R1:** We do have nine years of state test essays with official scores. A graduate student could train a model on them, and several have offered. *Why it misleads:* Pulls the talk toward a training project. Those essays answer state test prompts, not classroom assignments, and teachers didn't ask for a scorer in the first place.
+- **Can also tell you** (what success looks like to him): A result I could show to somebody who doesn't like it, and it would still hold. If we also learned something about how the students write, I'd be very pleased.
+- **Can also tell you** (which students lose most on the state test): Eighth grade fell the furthest. By student group, the gaps were there before the decline started, and they're still there. Those are state scores, once a year, so I can say who and I can't say why.
+- **Can also tell you** (which part of the rubric is dropping): A little on every trait. I looked for one part of the rubric to blame, because that would have been a shorter report. The loss is spread across all of them.
+- **Can also tell you** (whether faster feedback helps): In our own data, nobody has looked. The platform keeps the dates, and I've never been asked to set them beside anything. There are published studies, but those were other people's students.
+- **Can also tell you** (something bought without the data): A reading program, some years ago. The brochure was excellent. We found out afterwards that it had been tried on much younger children. It's in a storage room now, very well organized.
+- **Can also tell you** (how big a pilot has to be): Tell me what you want to claim, and I'll tell you how many essays it takes. People usually bring me the essays first. The smallest group you mean to say something about decides it.
+- **Can also tell you** (whether the state test changed): Over those three years it was the same rubric with the same cut scores. I checked twice, because it's the first thing I would suspect. I was almost disappointed.
+- **Can also tell you** (whether class grades match state scores): Loosely. A classroom grade also has homework in it, and attendance, and some kindness. I wouldn't use one to check the other.
+- **Can also tell you** (fooling a scoring program): In published work, yes. Longer essays do well, and so do long words. We didn't test for it in our own pilot. We had stopped by then.
+- **Can also tell you** (schools that held steady): Two of the nine held steady. One of them has a very good writing club, and I would love that to be the reason. Two schools isn't evidence, so I've only told you and the librarian.
+- **Can also tell you** (the district's own writing sample): Once a year, in winter. Every grade writes to a set prompt, on the same morning, and my office collects it. Between those I have only what teachers choose to send me, and they're busy.
+- **Can also tell you** (training teachers to score): My office does it, one day each summer, for the teachers who score the benchmark. The last was in August. Everyone else gets a handout. I wrote the handout, and I wouldn't learn much from it.
+- **Can also tell you** (how the double scoring is done): Each teacher reads alone, with the student's name taken off, and neither sees what the other gave. It takes two weeks and a great deal of coffee. They're paid for it, though not enough.
+- **Can also tell you** (something people repeat that the data doesn't back): That our teachers are soft graders. I've heard it in three meetings. I set their scores against the state's own readers, and there's nothing in it. I've sent that around twice.
+- **Can also tell you** (when state results arrive): The test is in the spring and the results come back in late summer. By then the students have a different teacher. It's useful to me and not much use to them.
+- **Can also tell you** (how busy his office is): Testing season takes the spring and reports take the summer. Requests come in all year, and most of them are for yesterday. I can give a new project a morning a week, if it's a well-planned morning.
+- **Can also tell you** (how the fall teacher survey was run): My office sent it out and most of the English teachers answered, which is rare. Marcus has the results. He also has the comment cards, and I'd ask whether he's read those.
+- **Can also tell you** (judging whether a comment is good): Nobody here has measured that. We score essays. We've never scored a comment, mine included. I'd begin by asking a teacher what a comment is for, and Yolanda will have an opinion.
+- **Can also tell you** (whether he can stop a project): I recommend. The decision goes to Marcus, and above him. I've found that a recommendation with a table in it travels further, so I put a table in.
 
 ### Rhea Castellanos, Chief Technology and Privacy Officer
 
@@ -59,6 +115,23 @@ Signs every vendor privacy agreement in the district and can tell you the date o
 - **Asked about someone else's area:** That's not a data question. Someone in instruction would know.
 - **If pitched a solution:** Before that, where does the essay go, and who has signed for it? If you can tell me those two things we can talk.
 - **Red herring R2:** People ask me every week for a tool that detects which essays a computer wrote. I have four quotes in a folder. I haven't signed any of them. *Why it misleads:* Detectors get it wrong often enough to accuse real students, and some have flagged non-native English writers far more than others. It's a different problem, and no student gets feedback from it.
+- **Can also tell you** (what success looks like to her): Nobody calls me. The records are complete, I can say where each essay went, and the teachers don't notice my office was involved.
+- **Can also tell you** (tools without an agreement): If I could count them, I'd have agreements for them. I find one or two a month. Usually it's an invoice, or a teacher who's proud of it and shows me.
+- **Can also tell you** (a data scare): Nothing that went to the state. A list of lunch balances was emailed to the wrong school once. We had it back in nine minutes, and I wrote to every family on it.
+- **Can also tell you** (typed or on paper): Nearly all typed, and handed in on the platform. In-class writing is still on paper sometimes, and I can't see paper. A teacher could tell you how much of that there is.
+- **Can also tell you** (who acts on something worrying in an essay): That's a legal duty, and it isn't one I can assign to software or to my office. Yolanda knows how it works. Ask her before you plan anything around it.
+- **Can also tell you** (parents asking for records): They can ask for whatever we hold about their child. Then one of my engineers has to find it, all of it, in every system. So before you store anything, tell me where.
+- **Can also tell you** (laptops and internet): Every student has a district laptop. Internet at home I can't promise. We lend out hotspots, and there's a waiting list. A lot of homework gets handed in from the library parking lot.
+- **Can also tell you** (support calls): Nobody's free. August is passwords, and it runs into October. If a couple of hundred teachers get something new, I need a one-page guide and a name in curriculum who picks up first.
+- **Can also tell you** (how she found out): From the board agenda, the afternoon before the meeting. That's earlier than usual. Marcus did apologize. He brought a plant.
+- **Can also tell you** (the record of grade changes): It logs the account and the time for every change. I've pulled it for two grade disputes, and it settled both. It keeps going back several years.
+- **Can also tell you** (how people sign in): One district sign-in for staff and students. A new tool uses that or it doesn't come in. I'm not adding another password to a sixth grader's life.
+- **Can also tell you** (a bad day for the platform): The platform went down the night before finals. We found out from the students, who were delighted. I had a line of teachers at my door by seven with printouts.
+- **Can also tell you** (a vendor she turned down): A spelling game. It wanted birthdays and a photo. I asked why a spelling game needs a photo, and they said they'd get back to me. That was two years ago.
+- **Can also tell you** (which systems hold what): Essays are on the learning platform. Class lists come from the student records system. Test scores sit in Kenji's warehouse. Three systems, and they agree with each other most mornings.
+- **Can also tell you** (what teachers think of her office): That I'm the one who says no. I say yes most of the time. I just say it in writing and with a date, so it doesn't feel like a yes.
+- **Can also tell you** (when changes are allowed): Not in exam weeks, and not in report card week. Otherwise Thursday afternoons, one change at a time, and somebody stays until it's checked. I've got a calendar on the door.
+- **Can also tell you** (the district's AI policy): There's a draft. We're on version nine. Until it's signed, each teacher decides what students may use, so students get five different answers a day.
 
 ## What there is to find
 

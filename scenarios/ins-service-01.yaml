@@ -97,6 +97,126 @@ hidden:
       send:
       - '{name}. Go now, before the two o''clock.'
       - That's {name}'s area.
+    knows:
+    - id: K_rachel_success
+      about: "what success looks like"
+      say: "Something I can say out loud to the board without crossing my fingers. Customers hear back sooner, the service bill comes down, and nobody makes me explain it twice. Don't ask me to put figures on those. You bring them."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What do you want out of this project?"
+    - id: K_rachel_miss
+      about: "coming back with a lower number"
+      say: "They'd be disappointed, politely, and somebody would say the word Northgate. I'd live. What I couldn't do is stand there with a smaller number and no reason I can give without notes."
+      sample_questions:
+      - "What happens if we don't reach the target?"
+      - "Could you go back to the board with a smaller number?"
+      - "What does it mean for you if this falls short?"
+    - id: K_rachel_wait
+      about: "how long customers wait"
+      say: "Too long, and Frank has it in days on a screen downstairs. What I want is for nobody to have to write to us twice. I didn't put that in the board paper and I should have."
+      sample_questions:
+      - "How long do customers wait for an answer?"
+      - "What response time are you aiming for?"
+      - "Do you have a target for how fast you reply?"
+    - id: K_rachel_cost
+      about: "cost against service"
+      say: "Both, and cost is the one the board can read. I won't give you the yearly figure, finance would want to argue it with me first. If I could only keep one, I'd keep the faster answers. Don't quote me upstairs."
+      sample_questions:
+      - "Is this about saving money or about better service?"
+      - "What does customer service cost the company?"
+      - "How much do you want to save?"
+    - id: K_rachel_person
+      about: "keeping a person in the loop"
+      say: "Upstairs, no. In this room, possibly. Tell me what it does to my number, and get Ellen to give me the reason in one sentence I can read out."
+      sample_questions:
+      - "Could a person still approve some of the requests?"
+      - "Would you be open to a human in the loop?"
+      - "Does it really have to be without any staff?"
+    - id: K_rachel_complaints
+      about: "complaints that reach the top"
+      say: "Not the papers, and I'd like to keep it that way. I get the ones people address to whoever's in charge. They're beautifully written and they're about waiting."
+      sample_questions:
+      - "What do customers complain to you about?"
+      - "Do complaints ever reach you directly?"
+      - "Have you had bad press?"
+    - id: K_rachel_consult
+      about: "asking Compliance and Fraud first"
+      say: "No. I told them after. Ellen said \"I see\", very kindly, and I've been hearing it ever since. Hui asked me to put it in writing."
+      sample_questions:
+      - "Did you check with anyone before you promised it?"
+      - "Were Ellen and Hui involved in the plan?"
+      - "What did your colleagues say about the promise?"
+    - id: K_rachel_oldcust
+      about: "what older customers want"
+      say: "To hear from somebody who sounds as if they've read the letter. My aunt writes to her bank by hand and waits by the door. I did think of her when I gave the number. A bit late."
+      sample_questions:
+      - "What do your older customers expect from you?"
+      - "Will people over 70 be comfortable with an AI?"
+      - "What matters to a policyholder when they write in?"
+    - id: K_rachel_board
+      about: "dates and the board's calendar"
+      say: "The third quarter is what I said out loud. Before that I'm second on the agenda at the next meeting, after the auditors, and they'll want to see something move on a slide."
+      sample_questions:
+      - "When does this have to be finished?"
+      - "When is your next board meeting?"
+      - "What's the deadline?"
+    - id: K_rachel_leaving
+      about: "customers leaving"
+      say: "Some do. They say it's the rate, and sometimes it is. I haven't asked anyone to find out how many just got tired of us."
+      sample_questions:
+      - "Are you losing customers over this?"
+      - "Do people cancel because of the service?"
+      - "Has slow service cost you any business?"
+    - id: K_rachel_whynow
+      about: "why this is happening now"
+      say: "Our chair came back from a conference full of it, and the cost plan was due the same month. I had a gap on page four. I filled it."
+      sample_questions:
+      - "Why now?"
+      - "What started this project?"
+      - "Why is the board interested in AI?"
+    - id: K_rachel_why
+      about: "why those requests, end to end"
+      say: "Because a thing that's half done still needs a person, and I was asked about people. I listed the four requests I could name. I was on a train."
+      sample_questions:
+      - "Why do you want it fully automated?"
+      - "Why did you choose those four requests?"
+      - "Why an AI agent and not something simpler?"
+    - id: K_rachel_first
+      about: "what to do first"
+      say: "Whatever I can show soonest that won't fall over. If you've got two of those, give me the one a customer would notice."
+      sample_questions:
+      - "What should we do first?"
+      - "What's your top priority?"
+      - "If you could fix one thing, what would it be?"
+    - id: K_rachel_it
+      about: "the old systems"
+      say: "Old, and I've had two proposals to replace them, each one thicker than the last. Not this year. You'll be working with what's down there. Frank can tell you what it's like to live with."
+      sample_questions:
+      - "How old are your systems?"
+      - "Is there a plan to replace the policy system?"
+      - "What's IT's role in this?"
+    - id: K_rachel_decides
+      about: "who gets a say"
+      say: "I own it, so it's my name on it. Frank has to be able to run it. If Ellen and Hui both frown at the same page, I'll read that page again."
+      sample_questions:
+      - "Who makes the decisions on this project?"
+      - "Who else has to agree?"
+      - "Is this your call alone?"
+    - id: K_rachel_floor
+      about: "time spent on the service floor"
+      say: "At Christmas, with a tray of something from the good bakery. They stood up when I came in. I didn't love that. I should go down on an ordinary Tuesday."
+      sample_questions:
+      - "When did you last visit the service floor?"
+      - "Have you listened in on calls?"
+      - "Have you read any of the messages yourself?"
+    - id: K_rachel_day
+      about: "the job, and what people get wrong about it"
+      say: "Meetings about meetings, mostly. People think I like the big numbers. I like a day when nobody has to come and find me."
+      sample_questions:
+      - "What does your day look like?"
+      - "What do people get wrong about your job?"
+      - "What's the hardest part of being COO?"
     asides:
       tried: Phone menus. Press one, press two. Complaints doubled, and the board congratulated me on the savings.
       stop: If it ends up in the newspaper with a widow's name in it.
@@ -152,6 +272,161 @@ hidden:
       send:
       - That's one for {name}.
       - '{name} would give you a proper answer. Mine would be a story.'
+    knows:
+    - id: K_frank_letters
+      about: "the letters kept from this morning"
+      say: "One's from a gentleman whose wife did all the writing. This is his first go at it, and he's apologized for his spelling. I keep the ones I don't want anybody to answer in a hurry."
+      sample_questions:
+      - "Which letters did you keep back today?"
+      - "Can you read me one of those letters?"
+      - "Tell me about a customer you remember."
+    - id: K_frank_minutes
+      about: "how long one answer takes"
+      say: "A few minutes, once somebody's got it open. You look up the policy, you find the form, you write two lines. Getting to it is the slow part. Ask me about that."
+      sample_questions:
+      - "How long does one reply take?"
+      - "How much time does an agent spend on an email?"
+      - "What takes the time when you answer a letter?"
+    - id: K_frank_staff
+      about: "how many people and how much they get through"
+      say: "Fewer than I've got chairs for. A good one clears a tray before lunch. I don't hold them to a count, because then the long letters go to the bottom."
+      sample_questions:
+      - "How many people are on your team?"
+      - "How many messages does one agent handle a day?"
+      - "Are you short of staff?"
+    - id: K_frank_forms
+      about: "what goes wrong on the forms"
+      say: "The date. They put their birthday, bless them. Or they sign for a husband who's sitting right next to them. Then it goes back in the post and we all start again."
+      sample_questions:
+      - "What mistakes do customers make on the forms?"
+      - "Why do forms come back?"
+      - "Are the forms hard to fill in?"
+    - id: K_frank_identity
+      about: "checking who is writing"
+      say: "On the phone we ask them a few things. With the mail, go and ask Hui. That's a proper conversation and I'd only do half of it."
+      sample_questions:
+      - "How do you verify a customer?"
+      - "How does an agent know who they're dealing with?"
+      - "What do you ask callers to prove who they are?"
+    - id: K_frank_family
+      about: "sons and daughters who write in"
+      say: "They're usually kind and usually in a rush. We thank them, and we look for the paperwork before we say anything about the policy. Ellen can tell you exactly who counts."
+      sample_questions:
+      - "Do family members write in for a customer?"
+      - "What do you do when a daughter writes?"
+      - "How do you handle relatives?"
+    - id: K_frank_confused
+      about: "customers who aren't coping"
+      say: "The same question three days running. Or the handwriting changes. Or they thank me for coming round on Sunday. We ring those ourselves, and if it still feels wrong I walk it over to Ellen."
+      sample_questions:
+      - "What if somebody seems confused?"
+      - "What are the signs that someone needs help?"
+      - "What do you do with a customer who seems lost?"
+    - id: K_frank_systems
+      about: "the screens they work in"
+      say: "Three. The mailbox, the work system and policy admin, and none of them has met the others. You read it off one and type it in the next. I've seen people hold a ruler to the glass."
+      sample_questions:
+      - "What systems do your agents use?"
+      - "How many screens do they work in?"
+      - "Do the systems talk to each other?"
+    - id: K_frank_best
+      about: "what the best agents do"
+      say: "They write the way the customer wrote. Long letter, long answer. And they read the last line first, because that's where people put the thing they wanted."
+      sample_questions:
+      - "What makes a good service agent?"
+      - "What do your best people do differently?"
+      - "What can't you teach from a script?"
+    - id: K_frank_handoffs
+      about: "requests that go to other departments"
+      say: "Anything with money in it goes upstairs, and anything odd goes to Hui. Then it goes quiet. I can't see their pile, so when the customer asks me, I've got to go and ask somebody else."
+      sample_questions:
+      - "Which requests go to another department?"
+      - "What happens after you pass something on?"
+      - "Do things get lost between teams?"
+    - id: K_frank_channels
+      about: "what's counted in the monthly total"
+      say: "Paper's extra. That comes up on Nadia's cart and it isn't in that figure. The calls aren't either. It's the same people answering all of it, though, so it feels like one pile."
+      sample_questions:
+      - "Do you still get paper letters?"
+      - "Does the monthly figure include phone calls?"
+      - "What channels do customers use?"
+    - id: K_frank_death
+      about: "when a customer has died"
+      say: "One person takes it and keeps it, so the family only has to say it once. I write the first letter myself when I can. We don't send them a form on day one."
+      sample_questions:
+      - "What happens when a policyholder dies?"
+      - "How do you deal with a bereaved family?"
+      - "Who handles death claims and condolence letters?"
+    - id: K_frank_turnover
+      about: "people leaving the team"
+      say: "They leave in the first few months, or they stay for good. Nadia's the staying kind. Faisal's in week two, and I'm being very nice."
+      sample_questions:
+      - "Do many people leave your team?"
+      - "How long do agents stay?"
+      - "Is it hard to hire for this work?"
+    - id: K_frank_training
+      about: "learning the job"
+      say: "A few weeks before they answer anything alone, and most of a year before I'd hand them a death or a divorce. The products they pick up quickly. It's the reading between the lines."
+      sample_questions:
+      - "How long does it take to train a new agent?"
+      - "How do new people learn the job?"
+      - "What do new agents struggle with?"
+    - id: K_frank_machine
+      about: "what a machine might answer"
+      say: "You'd like me to say the easy ones. I'd want to read a few of its answers aloud to Nadia first. If she doesn't wince, we'll talk about which."
+      sample_questions:
+      - "What would you let an AI answer?"
+      - "Which messages could be automated?"
+      - "Would you trust a computer to write to customers?"
+    - id: K_frank_success
+      about: "what success would look like"
+      say: "That I can see the wood of my desk. And that when somebody writes to us, the next thing that happens is an answer, and they don't have to ring."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What would you want from this project?"
+      - "What would make this worth it for your team?"
+    - id: K_frank_quality
+      about: "checking the answers"
+      say: "I read a handful every Friday with a cup of tea. I look for the ones that are correct and unkind. When we've told somebody the wrong thing, they write back, and I ring them and say so."
+      sample_questions:
+      - "How do you check the quality of the replies?"
+      - "What happens when an agent gives a wrong answer?"
+      - "Who reviews the answers?"
+    - id: K_frank_order
+      about: "which message gets answered first"
+      say: "Oldest at the top, that's the rule. Then somebody spots a shaky hand or a black-edged envelope and it moves up. I've never told them to stop."
+      sample_questions:
+      - "How do you decide what to answer first?"
+      - "Do some messages get priority?"
+      - "Is it first come, first served?"
+    - id: K_frank_portal
+      about: "customers and the website"
+      say: "Some of them love it. A good many of ours would sooner find a stamp. We send them a leaflet about it, and they write back to thank us for the leaflet."
+      sample_questions:
+      - "Do your customers use the online portal?"
+      - "Would they be happy to do it online?"
+      - "How comfortable are your customers with technology?"
+    - id: K_frank_since
+      about: "how the pile got this big"
+      say: "It crept up. A couple of people retired and weren't replaced, and email made it easy to write. There used to be one tray. I remember the tray."
+      sample_questions:
+      - "When did you start falling behind?"
+      - "Was it always like this?"
+      - "Why is the pile so big?"
+    - id: K_frank_seventy
+      about: "the promise to the board"
+      say: "Rachel rang me after she'd said it. I like Rachel. I'd have liked the call to come before."
+      sample_questions:
+      - "What do you think of the 70% promise?"
+      - "Did Rachel ask you before she told the board?"
+      - "Is the target realistic, in your view?"
+    - id: K_frank_hours
+      about: "the hours they work"
+      say: "Weekdays, and I like them to get home for supper. What comes in overnight is on the mat in the morning. Mondays are deep."
+      sample_questions:
+      - "What hours does your team work?"
+      - "Is anyone there at night or on weekends?"
+      - "Which day of the week is the worst?"
     asides:
       tried: Standard replies. One gentleman wrote back, "Thank you for your form letter, here is mine." It was
         four pages.
@@ -197,6 +472,154 @@ hidden:
       send:
       - '{name} holds that. I only see it afterward.'
       - That's not mine. Ask {name}.
+    knows:
+    - id: K_hui_who
+      about: "who is behind it"
+      say: "When it begins with a message, strangers. When it's family or a carer, I hear of it from Ellen, and later. I don't have a reliable split between the two, so I won't give you one."
+      sample_questions:
+      - "Who commits the fraud?"
+      - "Is it usually a relative?"
+      - "Are these organized groups?"
+    - id: K_hui_hear
+      about: "how a suspicious request reaches them"
+      say: "My tools flag something, or Nadia walks over with a piece of paper, or a customer's family rings. I'd like there to be fewer of the last kind."
+      sample_questions:
+      - "How do you find out about a suspicious request?"
+      - "Who tells you when something looks wrong?"
+      - "How do cases reach you?"
+    - id: K_hui_recover
+      about: "getting money back"
+      say: "Sometimes, if the other bank is told within a day or two. After that, rarely. The customer is repaid by us, and it's written down as our loss."
+      sample_questions:
+      - "Can you get stolen money back?"
+      - "What happens to the customer who was robbed?"
+      - "Do victims get their money back?"
+    - id: K_hui_tools
+      about: "what the fraud tools do"
+      say: "They score one request at a time. Putting two together on the same policy is done by a person. Kofi goes to the records room and comes back with a folder."
+      sample_questions:
+      - "What tools do you use to detect fraud?"
+      - "How do your fraud tools work?"
+      - "Is any of the detection automated?"
+    - id: K_hui_ai
+      about: "criminals using AI"
+      say: "The letters are better written than they were. We used to catch some on the spelling. There's one voice recording I've played four times, and I can't confirm that it's a person."
+      sample_questions:
+      - "Are criminals using AI against you?"
+      - "Have you seen deepfake voices?"
+      - "Are the fake emails getting better?"
+    - id: K_hui_falsepos
+      about: "stopping a genuine customer"
+      say: "It happens most weeks. A woman had moved to be near her son and we held up her request. She was reasonable about it. I apologized. It takes one call."
+      sample_questions:
+      - "Do real customers get stopped too?"
+      - "What about false alarms?"
+      - "Do honest customers get caught by your checks?"
+    - id: K_hui_signs
+      about: "what looks suspicious"
+      say: "Urgency. A phone number we haven't seen. Somebody who writes \"the policyholder\" about themselves. No single one of those proves anything. I look for two together."
+      sample_questions:
+      - "What makes a message look suspicious?"
+      - "What are the warning signs?"
+      - "How do you spot a fake request?"
+    - id: K_hui_freeze
+      about: "freezing a policy"
+      say: "I can, and so can two of my team. Once I've been told, it takes a few minutes. How soon I'm told is the part that varies."
+      sample_questions:
+      - "How does a freeze work?"
+      - "How fast can you lock an account?"
+      - "Can you stop a payment?"
+    - id: K_hui_nottold
+      about: "things launched without them"
+      say: "The message form on the website. I learned about it from a customer. We spent some weeks reading back through what had come in. Nobody meant any harm by it."
+      sample_questions:
+      - "What went live without you knowing?"
+      - "Are you usually involved early in projects?"
+      - "Why do you say you're told late?"
+    - id: K_hui_load
+      about: "the team's workload"
+      say: "Six of us. Most alerts are closed the day they come in and nearly all of them are nothing. One that isn't can take a person a week."
+      sample_questions:
+      - "How big is your team?"
+      - "How many alerts do you handle?"
+      - "Is your team overloaded?"
+    - id: K_hui_record
+      about: "what should be recorded"
+      say: "What was asked, who asked, what was changed and at what time, in order. I should be able to read it without ringing anybody."
+      sample_questions:
+      - "What would you want logged?"
+      - "What audit trail do you need?"
+      - "What evidence do you need to investigate a case?"
+    - id: K_hui_insider
+      about: "employees involved in fraud"
+      say: "Not that I've been able to show. I do check. If there were an open case, I'd tell Ellen, and I wouldn't tell you."
+      sample_questions:
+      - "Could the thief be a colleague?"
+      - "Do you worry about insiders?"
+      - "Could an employee do this?"
+    - id: K_hui_success
+      about: "what success would look like"
+      say: "A quarter in which I ring nobody's family. And new systems that arrive on my desk before they arrive on the website."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What would you want from this project?"
+      - "What result would you be happy with?"
+    - id: K_hui_case
+      about: "one case, told as a story"
+      say: "A retired teacher. She had kept every letter we ever sent her, in order, so we could find the day it went wrong. I told her that helped. I still have her folder on my desk."
+      sample_questions:
+      - "Tell me about one case you remember."
+      - "Can you give me an example of a real victim?"
+      - "What was the worst case you worked on?"
+    - id: K_hui_misread
+      about: "what people get wrong about them"
+      say: "That I say no to things. I ask what happens first and what happens next. People often stop answering at the second question, and then they tell others I said no."
+      sample_questions:
+      - "What do people get wrong about your team?"
+      - "Do people think you block everything?"
+      - "What's difficult about your job?"
+    - id: K_hui_needs
+      about: "what they need from us"
+      say: "The design on paper, before anything is built. One page for each request type is enough. I'll mark it and send it back the same day."
+      sample_questions:
+      - "What do you need from us?"
+      - "What should we show you before we build?"
+      - "How do you want to be involved?"
+    - id: K_hui_police
+      about: "reporting it to the police"
+      say: "We file a report each time, and we tell the state as well. The police are polite. I've been asked to give evidence once."
+      sample_questions:
+      - "Do you report cases to the police?"
+      - "Does anyone get caught?"
+      - "Who do you have to notify about fraud?"
+    - id: K_hui_training
+      about: "teaching staff about fraud"
+      say: "One hour a year, and I give it. People remember the stories and forget the steps. Nadia argues with me about the steps, which is useful."
+      sample_questions:
+      - "Do you train the service staff on fraud?"
+      - "Do the agents know what to look for?"
+      - "How do staff learn to spot fraud?"
+    - id: K_hui_whyus
+      about: "why thieves choose this company"
+      say: "Our customers are older, and the money sits still for years. Many of them don't open a statement every month. Somebody looking for a quiet account would find one here."
+      sample_questions:
+      - "Why do criminals target your customers?"
+      - "What makes your policyholders vulnerable?"
+      - "Why is a life insurer attractive to thieves?"
+    - id: K_hui_portal
+      about: "how safe the portal is"
+      say: "It's given me less trouble than other things so far. People do use the same password everywhere, so I keep watching it."
+      sample_questions:
+      - "Is the online portal secure?"
+      - "Is the website safer than other channels?"
+      - "Do customers use strong passwords?"
+    - id: K_hui_wish
+      about: "what they'd ask for"
+      say: "One more analyst, and to be in the first meeting. I've put both in writing. The second one costs nothing."
+      sample_questions:
+      - "What would you change if you could?"
+      - "What would you do with more budget?"
+      - "What do you need more of?"
     asides:
       tried: Security questions, like a mother's maiden name. Those are printed in obituaries, so we stopped relying
         on them.
@@ -241,6 +664,154 @@ hidden:
       send:
       - '{name} is the right person. I only read the reports.'
       - I'd ask {name}. I could only tell you what's supposed to happen.
+    knows:
+    - id: K_ellen_disclose
+      about: "telling customers it's an AI"
+      say: "In some states we must, and I'd do it in all of them. Some of our customers will wish it good morning. They ought to know who they're talking to."
+      sample_questions:
+      - "Do we have to tell customers it's an AI?"
+      - "Should the AI say that it isn't a person?"
+      - "What are the rules on disclosing automation?"
+    - id: K_ellen_surrender
+      about: "what a customer is told before surrendering"
+      say: "What it will cost them. The surrender charge, that there may be tax, and the cover they give up. In writing, before they sign. A good number change their minds once they've seen it on paper."
+      sample_questions:
+      - "What do you tell a customer before a surrender?"
+      - "What does surrendering a policy cost the customer?"
+      - "Do people regret cashing out?"
+    - id: K_ellen_deadlines
+      about: "the time limits set by regulators"
+      say: "There are limits, and they depend on the state and the request. Paying out has the firm ones, because we owe interest if we're late. Tell me which request, and I'll look it up properly."
+      sample_questions:
+      - "Is there a legal deadline for answering customers?"
+      - "How quickly must you pay out by law?"
+      - "Are you ever late under the rules?"
+    - id: K_ellen_states
+      about: "keeping up with every state"
+      say: "The rules do differ, and that's the part people forget. I keep a table, state by state, and send a note round when one changes. Whether it's been read, I couldn't promise you."
+      sample_questions:
+      - "Are the rules different in each state?"
+      - "How do you keep up with rule changes?"
+      - "How do staff know which state's rules apply?"
+    - id: K_ellen_exam
+      about: "what an examiner looks for"
+      say: "There's one state or another with us most years. They pull files, and they ask who decided this and why. I like to have a name to give them."
+      sample_questions:
+      - "When is your next exam?"
+      - "What do examiners look at?"
+      - "What would an examiner ask about AI?"
+    - id: K_ellen_beneficiary
+      about: "disputes over a beneficiary"
+      say: "It does happen, and we usually learn of it after the funeral. Two people each believe it's theirs, and we may have to ask a court. One of those took years, and the form had been perfectly in order."
+      sample_questions:
+      - "Do families dispute who gets the money?"
+      - "What happens if a beneficiary change turns out to be wrong?"
+      - "Have you had complaints about beneficiaries?"
+    - id: K_ellen_trusted
+      about: "a trusted contact on file"
+      say: "They can, and I wish more did. We ask when the policy is sold, and then we don't ask again. I haven't the count in my head. It's a gentle question, and people like being asked."
+      sample_questions:
+      - "Can customers give you a trusted contact?"
+      - "Do you have an emergency contact for older customers?"
+      - "Who do you call if you're worried about a customer?"
+    - id: K_ellen_records
+      about: "records and how long they're kept"
+      say: "All of it, and for years after the policy ends. Letters, calls, who changed what. If we can't show it, an examiner will take it that it wasn't done."
+      sample_questions:
+      - "What records do you have to keep?"
+      - "How long do you keep customer correspondence?"
+      - "What documentation does the regulator want?"
+    - id: K_ellen_advice
+      about: "when an answer becomes advice"
+      say: "An answer can turn into advice quite easily. Telling somebody the value of a policy is information. Telling them it's a good moment to take it out is advice, and only a licensed person may do that."
+      sample_questions:
+      - "When does an answer count as financial advice?"
+      - "What is an unlicensed person not allowed to say?"
+      - "Can a service agent recommend anything?"
+    - id: K_ellen_consent
+      about: "when somebody else must agree"
+      say: "Sometimes the owner can't do it alone. A spouse, or whoever was named for good, has a right in it and has to agree in writing. It isn't common, so people forget to look."
+      sample_questions:
+      - "When does a spouse have to agree?"
+      - "What is an irrevocable beneficiary?"
+      - "Can an owner always change the beneficiary alone?"
+    - id: K_ellen_alone
+      about: "what a machine could finish"
+      say: "Perhaps some. I won't give you a list across a desk. Bring me one request, show me what the customer would see, and I'll tell you what has to happen first."
+      sample_questions:
+      - "Which requests could be fully automated?"
+      - "Is there anything you'd let a computer do alone?"
+      - "What are you comfortable automating?"
+    - id: K_ellen_success
+      about: "what success would look like"
+      say: "That I read the plan early and only had small things to say. And that somebody like my mother could use it and not feel hurried."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What would a good result be for compliance?"
+      - "What would you like this project to achieve?"
+    - id: K_ellen_complaints
+      about: "complaints and what happens to them"
+      say: "Each one is written down and answered by a named person. Most are about waiting. A few are about being passed around. I read every one of them myself, and I don't always sleep well after."
+      sample_questions:
+      - "What do customers complain about?"
+      - "How are complaints handled?"
+      - "How many formal complaints do you get?"
+    - id: K_ellen_privacy
+      about: "customer details and outside suppliers"
+      say: "Details may go to a supplier if there's an agreement, and if I've read it. Health details are stricter still. Please don't paste a customer's letter into anything until I know who's at the other end."
+      sample_questions:
+      - "What are the privacy rules on customer data?"
+      - "Can we send customer messages to an AI provider?"
+      - "What about medical information on a policy?"
+    - id: K_ellen_review
+      about: "how long their own review takes"
+      say: "About a week, if it reaches me as a draft. If it reaches me finished, it takes longer, because then we're both upset."
+      sample_questions:
+      - "How long does a compliance review take?"
+      - "How early should we involve you?"
+      - "What do you need to review the design?"
+    - id: K_ellen_misread
+      about: "what people get wrong about compliance"
+      say: "That I'm here to catch them out. I've usually got a way it could be done, and people have left the room before I reach it. I do speak slowly."
+      sample_questions:
+      - "What do people get wrong about compliance?"
+      - "Do people see you as the one who says no?"
+      - "What's the hardest part of your job?"
+    - id: K_ellen_promise
+      about: "the promise to the board"
+      say: "Rachel told me afterward. I said \"I see\", which I'm told is worse than shouting. She did come and apologize. She brought shortbread."
+      sample_questions:
+      - "What did you think of the 70% promise?"
+      - "Were you consulted before the board heard about it?"
+      - "How do you get on with Rachel?"
+    - id: K_ellen_breach
+      about: "what happens when a rule is broken"
+      say: "We put it right with the customer first, then we tell the state. There can be a fine. The letters go on for a good while longer than the fine does."
+      sample_questions:
+      - "What happens if you break a rule?"
+      - "How big are the penalties?"
+      - "What do you do after a compliance mistake?"
+    - id: K_ellen_wording
+      about: "approving what customers are sent"
+      say: "Every standard letter comes past me once. I take out the words nobody says at a kitchen table. What an agent writes freehand, I only see if somebody complains."
+      sample_questions:
+      - "Who approves the letters you send out?"
+      - "Do you check the wording of replies?"
+      - "What tone should the messages have?"
+    - id: K_ellen_story
+      about: "one customer they think about"
+      say: "A gentleman who wanted to take everything out because a new friend had told him to. The agent asked if he'd like to ring his sister first. He did. We never heard about the friend again."
+      sample_questions:
+      - "Tell me about a customer you worried about."
+      - "Can you give me an example of a case that was handled well?"
+      - "What case stays with you?"
+    - id: K_ellen_training
+      about: "teaching staff the rules"
+      say: "Every new agent has a morning with me, and there's a refresher each year with a short test. They pass the test. It's a tired afternoon in January I worry about."
+      sample_questions:
+      - "How do staff learn the rules?"
+      - "Do you train the service agents?"
+      - "Do agents know the compliance rules?"
     asides:
       tried: A chat window on the website. It told a widower to check with his wife, and we took it down the same
         day.

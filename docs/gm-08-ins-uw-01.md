@@ -19,6 +19,27 @@ Numerate and guarded. Fixed the loss ratio once and won't do it twice. Right abo
 - **Asked something broad:** We insure small businesses, most classes, at a proper price. Brokers say we're slow and they're right. I'd like to see the good accounts before another insurer has them.
 - **Asked about someone else's area:** That's a question for the floor. I only see the results a month later.
 - **If pitched a solution:** Which ones would go to the top of the list, and who decides that? I'd need an answer to that first.
+- **Can also tell you** (what success looks like): Brokers moving us up their list, and more premium on the books with the claims no worse than they are now. If I only get the first of those, I'll call it a failure and I'll say so.
+- **Can also tell you** (why they are doing this now): Growth stopped last year and I ran out of other explanations. Then I lost three accounts I wanted, all of them for being late. That I could put in front of Hugh.
+- **Can also tell you** (why they asked for sorting, and why AI): My underwriters' hours are what I'm short of. At the moment a hopeless file costs me the same hour as a good one. Reading a lot of email quickly sounded like something your people can do.
+- **Can also tell you** (why growth has stalled): Speed, as far as I can tell. Our price is fair and brokers say so. I've never seen it measured, so take that as my view and not as a finding.
+- **Can also tell you** (how the loss ratio was fixed): I put prices up where they were wrong and I turned down accounts people were fond of. It took years, and I wasn't invited to much. I'm not going through that again to win a popularity contest with brokers.
+- **Can also tell you** (the growth figure and what the board was told): There's a premium figure for the year and we're under it. I've told the board we'll be growing again. They asked how, and I said I'd come back to them.
+- **Can also tell you** (the ones that aren't at the top): I asked for the best first, and I meant first. Everybody should still get an answer. A slow answer to a small account has our name on it too.
+- **Can also tell you** (who is allowed to decline or quote): Any underwriter can. The authority is mine and I lend it to them in writing, with a limit that depends on how long they've been here. Saying no with nobody involved is something I haven't agreed to.
+- **Can also tell you** (the rules on turning a business down): It has to be a reason we can defend, the same reason for everybody, and we keep it on file. Legal has the wording, state by state. I've never argued with them about it.
+- **Can also tell you** (whether an AI could treat people unfairly): Yes, I worry about it. We can't refuse a shop because of who owns it, and a machine could end up doing that without anybody noticing. Nobody checks for it now. It would have to be somebody in my office.
+- **Can also tell you** (hiring more underwriters): Hugh would prefer it. Good ones are scarce, and a new one is most of a year from pricing anything alone. I'm not against it. I'd just be waiting.
+- **Can also tell you** (what an average policy is worth): A few thousand dollars a year, for most of them. One florist doesn't matter much to me. A lot of florists who renew for ten years do.
+- **Can also tell you** (when they want to see something): Something this quarter, even if it's small. The January renewals are the big ones, and brokers start sending those in the fall. The board asks me about growth every time it meets.
+- **Can also tell you** (who wins the accounts instead): Two or three of the bigger carriers, mostly. They answer first. I've read their policies and I wouldn't say they're better than ours. For what it looks like from the broker's chair, ask Chris.
+- **Can also tell you** (what they see, and when): One sheet a month. What we wrote, what we turned down, what it cost in claims. It's a few weeks old by the time I read it, and nothing on it tells me about the inbox.
+- **Can also tell you** (one account they lost): A hardware store, three generations, hardly a claim in all that time. We were still thinking about it when the broker wrote to say they'd signed elsewhere. It was a polite note. I've kept it.
+- **Can also tell you** (a wrong yes against a wrong no): A bad yes costs me for years. A bad no costs me one account, and perhaps a broker's patience. I'd accept some of the second. I'd want both of them counted.
+- **Can also tell you** (how underwriters' decisions are checked): Raj and I read a few files a month together, after they're written. If somebody priced one badly, we talk it through with them. We don't read the ones that were turned down.
+- **Can also tell you** (who they insure): Main street, mostly. Bakers, florists, garages, small offices. I'd take more of the offices. Somebody with a lease, a few staff and a sign they paid too much for.
+- **Can also tell you** (growth or the loss ratio, if they had to pick): The loss ratio. I can explain a slow year to the board. I've explained a bad one too, and I'd rather not do it again.
+- **Can also tell you** (how the appetite guide changes): A few times a year I change something. I write it into the guide and Raj reads it out on the floor. Whether everybody was listening is another matter.
 
 ### Raj Mehta, Underwriting Manager
 
@@ -31,6 +52,32 @@ Runs the floor, sees the inbox chaos, sticks up for his people.
 - **Asked something broad:** We get through what we can. An email comes in, somebody opens it, somebody else's phone rings. Good people. Nobody here is coasting.
 - **Asked about someone else's area:** Not my end of the building.
 - **If pitched a solution:** Okay. Would it sit in the inbox, or in yet another window? They've got five windows.
+- **Can also tell you** (what success looks like): My people go home at five and don't say sorry to a broker on the way out. And I scroll down and see the bottom of the inbox. I've heard there is one.
+- **Can also tell you** (how an email gets to an underwriter): Nobody hands them out. It's one shared inbox and people take a turn on it. Devi's on till lunch, then Tomek. You open it, it's yours.
+- **Can also tell you** (how long a first look takes): Couple of minutes, if the broker says what the business is. If it's a forward of a forward with six attachments, get a coffee first.
+- **Can also tell you** (what brokers leave out): The claims history. Or the year the roof was done. So we write back and ask, and then we wait. Some brokers send one tidy email with everything in it. You'd marry them.
+- **Can also tell you** (how much one underwriter gets done): Properly, start to finish? A handful. It depends how much the phone leaves you alone. I don't put anybody's count on the wall.
+- **Can also tell you** (how long pricing one account takes): A little shop with everything there, before your coffee's cold. A sawmill, that's a day, on and off. What takes the time is waiting for somebody to send you something.
+- **Can also tell you** (what an underwriter looks at): What the business is, what the building's like, what's gone wrong there before. Then you think of a price. The looking is what I pay them for.
+- **Can also tell you** (who does which kind of business): On paper everybody takes everything. Really, anything with a big roof ends up with Walt, and there are two of them who love a garage. We don't do regions.
+- **Can also tell you** (when a broker rings to chase): If they ring, a bit. Whoever picks up feels bad and goes and digs it out, and drops what they were doing. Please don't tell Chris's brokers that.
+- **Can also tell you** (the same business coming in twice): Happens. You find out when somebody across the room says hang on, I've got that one. Then there's a chat about whose it is. Olga keeps track of how often, she's got a folder.
+- **Can also tell you** (the ones that are quick to price): A florist. One little shop, clean record, every page there. You see it and you sit up. First somebody has to get to it.
+- **Can also tell you** (when a senior underwriter gets asked): If it scares you, you walk it over to Walt or one of the other seniors. Big building, odd trade, an old fire. Everybody's got a limit in writing, and past that you have to.
+- **Can also tell you** (the busy times): Mondays, always. And the fall, when everybody's January renewals turn up together. I don't take a vacation in October. I took one once.
+- **Can also tell you** (what underwriters are measured on): Premium they've written, and how their files look when Diane and I read them. There's no score for being quick. I've never been asked for one.
+- **Can also tell you** (training a new underwriter): Most of a year before I'd leave them alone with a price. You sit beside Walt or Devi and you ask about roofs. After that you ring them and ask about roofs.
+- **Can also tell you** (staffing and who has left): Every desk's taken, on paper. Somebody's always off, somebody's always on a course. Two of my best were halfway out the door in the spring. I'd take more people tomorrow.
+- **Can also tell you** (when somebody is away, or a file changes hands): It waits for them. Or somebody shouts, has anyone got the tile shop, and you hope. If you want to know what can be seen from outside, ask Olga. It's not much.
+- **Can also tell you** (how they say no today): You write an email. Some have a nice paragraph saved for it. Some put it off, because the broker rings up and wants to argue, and that's your morning.
+- **Can also tell you** (the programs they have open): Five windows. Mail, the rating engine, the policy system, a map so you can see the building, and whatever the broker sent. Nobody's ever asked me for a sixth.
+- **Can also tell you** (mistakes that happen): Somebody types a zero too many and the price comes out crazy, so you catch it. It's the ones that come out looking normal I think about.
+- **Can also tell you** (one file this week): Devi had a dental office. Did it beautifully, the photos, the roof, all of it. Broker writes back before lunch: thanks, we've placed it. She said a word, and opened the next one.
+- **Can also tell you** (what it would take for people to use a tool): Tell them why. If it says skip this one, they'll want to know what it saw. And let them say it's wrong without filling in a form about it.
+- **Can also tell you** (the rules for what they write): There's a guide. It's long, and Diane's changed bits of it since anybody printed it. People mostly know. If they don't, they shout over to Walt.
+- **Can also tell you** (how it used to be): Half as many, and a fax. You knew every broker by their handwriting. You could get to the end of the tray and go home.
+- **Can also tell you** (the one thing they'd fix first): Sort it for them. No, type it for them. Ask me at four o'clock and you'll get the other answer. Anything that means one less window, I'd kiss you.
+- **Can also tell you** (whether two underwriters would agree): On a plain one, always. On an odd one you'll get two answers and a story about some fire in the nineties. Then we ask Walt, and that's a third answer.
 
 ### Olga Petrova, IT Architect
 
@@ -44,6 +91,28 @@ Careful and literal. Keeps everything in writing because she's been blamed for t
 - **Asked about someone else's area:** That isn't a system, so I can't tell you.
 - **If pitched a solution:** What would it connect to, and under which account? Please write it down for me. I approve what's written down.
 - **Red herring R2:** The rating engine is fifteen years old. It's due to be replaced in 2028, if the budget is approved. *Why it misleads:* Tempts the player to wait for the new engine or design around it. Nothing in the first slice touches the rating engine, and the shared key problem (T1) exists today.
+- **Can also tell you** (what success looks like): Nobody telephones me about it at night. And on the day it goes live, my diagram is correct. That would be the first time.
+- **Can also tell you** (the box that is out of date): The one marked Broker Portal. We turned it off. It is still on the diagram because nobody will confirm to me in writing that it can go. In reality that arrow goes to email.
+- **Can also tell you** (what the files look like): Mostly PDF. Three or four files is ordinary. There are spreadsheets and photographs, and some brokers type everything into the email itself. Many of the PDFs are scans, and a few are scans of a fax.
+- **Can also tell you** (where the data may go): Today everything is in this building. A cloud service is not forbidden. It needs a written agreement about where the files are kept and who can read them, and it needs a review.
+- **Can also tell you** (how far back the records go): Quotes and policies go back to the first year of the policy system. Old attachments are on a shared drive, sorted by year and not by customer. Matching one to the other is done by hand.
+- **Can also tell you** (the mailbox and who can open it): There is one shared mailbox, on our own mail server. Every underwriter can open it, and so can broker support. Some brokers write to a person directly. I can't see those, and I have said so.
+- **Can also tell you** (getting a new supplier approved): Security reads it, then Legal, then Diane signs. It takes some weeks. It takes longer if the form is incomplete, and the form is always incomplete.
+- **Can also tell you** (the last change that broke something): I made the zip code field longer. The overnight print job stopped, and nobody noticed for two days. I have the email I sent beforehand, warning about the print job.
+- **Can also tell you** (how the 48 hours is measured): The mailbox records when an email arrives. The end is when a quote or a decline is sent. Somebody on the floor joins the two in a spreadsheet, once a month. It's approximate, and I've put that in writing.
+- **Can also tell you** (the private information in the files): Names, home addresses, payroll, claims, now and then a bank letter. Brokers send more than we asked for. I would treat every file as private.
+- **Can also tell you** (a place to try things): There is a test copy of the policy system with invented customers. There is a bakery in it called Test Bakery. For submissions there is nothing realistic, and we would have to build it.
+- **Can also tell you** (linking claims to policies): Yes. By policy number. Finance runs a report from it for Diane. What the report says is a question for her.
+- **Can also tell you** (whether the guide can be read by a system): There's a document. It's written for people, so it has words like "usually" in it. No system reads it. The current version is whichever one Diane has.
+- **Can also tell you** (what has to keep working): Email, the rating engine and the policy system. If those three are running, people can work the way they work today. Your part must be able to stop without stopping any of them.
+- **Can also tell you** (whether IT has time to run it): There are three of us, and we work office hours. We can keep the plumbing running. How it sorts the underwriters' work is not an IT question. That belongs to Raj.
+- **Can also tell you** (how the systems are joined up): The rating engine passes a finished quote to the policy system overnight. Email is connected to nothing. A person carries it across.
+- **Can also tell you** (what gets logged): The policy system records who changed what, and when. The rating engine records that something happened. Email records nothing useful.
+- **Can also tell you** (what they need before connecting anything): One page. Which system, whether you read or write, under whose name, and until what date. If it's one page I answer in a day or two. If it's slides I don't.
+- **Can also tell you** (the rating engine's supplier): They're polite and slow. I write, and some weeks later a letter comes. I number mine. They don't number theirs.
+- **Can also tell you** (what the mail filter checks): The mail filter looks for viruses and holds back a few files a week. It checks nothing else. Where the files come from is a separate question. You can ask me that one too.
+- **Can also tell you** (AI in use today): Not in anything I look after. One or two people have a chat program on their phones and believe I don't know.
+- **Can also tell you** (what people get wrong about the job): That I say no. I say "write it down". People hear no, and then they don't write it down, and then it's no.
 
 ### Chris Doyle, Head of Broker Relations
 
@@ -57,6 +126,30 @@ Everybody's friend, hears the complaints first, promises a little too much.
 - **Asked about someone else's area:** I'd only be telling you stories. Somebody here will have the proper answer.
 - **If pitched a solution:** If it gets people an answer sooner I'll carry it round to them myself. What would I tell them it does?
 - **Red herring R1:** Teresa at Harrow Lane showed me a competitor's portal on her laptop. Little bakery, she typed for under a minute and there was a price on the screen. I didn't sleep that night. *Why it misleads:* Pulls the player toward straight-through quoting, which needs a bind-capable credential and skips underwriters. The 48-hour gap comes from arrival-order work and unworked declines, not quote speed.
+- **Can also tell you** (what success looks like): The phone goes and it's somebody asking after my knees. That's it. And we're off the bottom of that survey, so I can hold my head up at the golf day.
+- **Can also tell you** (how they know they're ranked last): The trade paper asks brokers every spring. They give you marks for price, for claims, for answering. We do nicely on claims. For answering we came last, and they printed it, with a little chart.
+- **Can also tell you** (a good account that went elsewhere): A vet's practice. Two sisters, lovely place, not a claim in years. The broker's a friend and sent it to us first, as a favor. By the time we rang back it had gone. I got lunch out of it, from pity.
+- **Can also tell you** (whether brokers get a reply that it arrived): Not from a machine, no. Gwen on broker support types one now and then, out of kindness. Ask me what they ring us about and you'll hear the rest.
+- **Can also tell you** (what brokers are promised about timing): On paper, nothing. On the phone I say a couple of days and cross my fingers. Raj has asked me to stop doing that.
+- **Can also tell you** (what brokers have heard about this project): I may have said something was coming. I say that most years. They're kind enough to look hopeful.
+- **Can also tell you** (whether brokers know what we cover): They know some of it. They ask me, and I ask Diane. And if you've got a customer sitting in front of you, you'll try anybody, won't you? I would.
+- **Can also tell you** (how brokers would take a reply from a machine): Not if it's quick and it tells them something. They get letters from machines all day. If it's got a name at the bottom, though, it had better be somebody who picks up the phone.
+- **Can also tell you** (brokers who get looked after): I decided, I suppose. The big ones have my number. A couple of them have Raj's, God help him. There's no rule about it written down anywhere, it's whoever I've had lunch with.
+- **Can also tell you** (how many calls come in): Dozens. Gwen on support keeps a tally, go and look at the pad. By Thursday it looks like a fence. What they're ringing about, that's the sad part.
+- **Can also tell you** (what to say to a broker who isn't first): The truth, nicely. It's not our sort of thing, or it'll be next week. Don't tell them they've been scored. Nobody wants to hear that about themselves.
+- **Can also tell you** (figures per broker): There's a sheet every quarter from Diane's people. What we wrote with each of them, that's on it. What they sent us in the first place, that isn't. I mostly read the top of it.
+- **Can also tell you** (when a broker needs the answer): The renewal date. The old policy runs out, and nobody sits there with no cover just to be polite. Organized ones start looking a month or so ahead. The others ring me with a week to go.
+- **Can also tell you** (complaints that aren't about speed): The forms. Same question on page two and page five. And somebody wrote me a whole letter about the hold music. Fair enough, I've heard it.
+- **Can also tell you** (commission): About what everybody pays. Nobody's left us over commission, and nobody's stayed for it either. Diane sets it. I just hear about it.
+- **Can also tell you** (how a broker shops an account around): Three or four insurers at once, usually. First one back with something sensible tends to get it. They're not being unkind. They've got a customer tapping a foot on the other side of the desk.
+- **Can also tell you** (what broker relations does all day): Phones, visits, the golf day, and saying sorry. I've got one who's very good at saying sorry. I'm training the others.
+- **Can also tell you** (getting an answer out of the underwriters): I walk over to Raj and stand there till he looks up. It works. If I send an email it goes in with all the others, doesn't it?
+- **Can also tell you** (what brokers like about Northfield): We pay claims, and we don't make a fuss about it. When somebody's shop burns down we're very good. It's a shame so few of them get to see it.
+- **Can also tell you** (brokers and online forms): They'd say yes and then email you. They've got the customer's own form, and it goes to everybody. Olga built them somewhere to log in once. She'll tell you about it if you're gentle.
+- **Can also tell you** (how it was with brokers before): We picked up the phone. You'd say the name of the street and Walt would know the building. Some of them still talk about it, usually late in the evening.
+- **Can also tell you** (winning a new broker): Lunch, mostly. Then they send you one little thing to see what you do with it. A florist, say. What happens to that florist, that's what they tell the others.
+- **Can also tell you** (how brokers like to hear a no): One line about why, so they've got something to tell the customer. And a name to ring if they think we've got it wrong. They don't need a poem.
+- **Can also tell you** (a broker to try it with): Teresa would. She'd tell you every single thing that was wrong with it, before lunch. Start with somebody like that, and not with six of them at once.
 
 ## What there is to find
 

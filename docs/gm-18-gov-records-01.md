@@ -19,6 +19,24 @@ Runs the county for five elected commissioners who call him about the backlog ev
 - **Asked something broad:** We want to be the county that answers its residents. Right now we're the county that says it got your message. I'd like to fix that before the budget hearing.
 - **Asked about someone else's area:** You've gone past what I know. There's a person here who'll know exactly.
 - **If pitched a solution:** Say that again slower, I might want to use it on Thursday.
+- **Can also tell you** (the budget hearing): Soon. Paige has me practicing on anybody who sits down in here. I want one chart that goes the right way and one sentence under it that I can say without reading.
+- **Can also tell you** (what success looks like to Greg): The phone stops. Nobody's handed me a percentage. If I could say "most people hear from us on time" and no commissioner laughed, I'd frame it. You tell me what number goes with that.
+- **Can also tell you** (why requests went up): We put the form online and it turns out people like a form. Then the paper wrote about us, and they all asked for what the paper got. I can't be mad about it. It's sort of what we're for.
+- **Can also tell you** (being sued over records): We get sued, every county does. What for, and what it cost us, that's Aisha's. I just get the call that starts with "are you sitting down".
+- **Can also tell you** (the state contract and who decides changes to it): It's the state's contract. I ask, the state decides, and Ken tells me which form I should have used. I got a printer moved that way. It took a season.
+- **Can also tell you** (the old pile or the new requests first): The pile. The pile's what they read out at the meeting. But I don't want to be back here in a year with a new pile, so ask me again when I've slept.
+- **Can also tell you** (hiring more clerks): I asked last year. I got two temps and a speech about headcount. Software I can put in a budget once. People I have to defend every spring, by name.
+- **Can also tell you** (late against leaking something): A leak's worse, every time. Late is an angry letter. The other one's a person, and I'd be the one on the radio saying their name wasn't supposed to be there.
+- **Can also tell you** (what has been said about AI in public): I said we're "looking at AI". The commissioners heard "bought". The paper hasn't called yet. When it does I'd like a better sentence than the one I've got.
+- **Can also tell you** (who takes the heat when a request is late): On the phone, me. At the counter, Rosa's people, and they get it in person. Nobody ever yells at the form.
+- **Can also tell you** (whether other departments help): Some do. Public works sends things back before lunch. There's one I won't name because I'm having dinner with them. Rosa keeps score, I'd bet.
+- **Can also tell you** (where else it could go afterwards): Permits. Then whoever's nice to me. But I've stood up and promised a second one before the first one worked, and I still hear about that kiosk.
+- **Can also tell you** (who complains the most): The paper's the loudest. Residents are quieter, but they write to a commissioner, and then I get it with a note on top. The note's never "good job".
+- **Can also tell you** (how Greg hears what goes on downstairs): I get one number on a Monday, how big the pile is. Anything past that I'd have to go down and ask. I haven't been down since spring. I know how that sounds.
+- **Can also tell you** (why now): Three commissioners in one week, that's why. It used to be one a month, and it was always the same one. There's an election coming and people start reading their mail.
+- **Can also tell you** (why the request was for a fully automatic answer): I saw a demo. Guy types a question, letter comes out, room goes quiet. I thought, that's Rosa's whole pile. I wrote the request on the plane home. Aisha hasn't said anything about it yet, and that's never a good sign.
+- **Can also tell you** (one resident Greg remembers): A woman stopped me at the grocery store. She wanted the report on her son's accident and she'd been waiting since summer. She had the form number memorized. I put my cart back and went home.
+- **Can also tell you** (who decides on this project): Me, with five people looking over my shoulder. Anything with the law in it is Aisha's, and I've learned not to guess which things have the law in them.
 
 ### Rosa Delgado, Records Supervisor
 
@@ -32,6 +50,26 @@ Twenty years in the records office. Knows the regulars by name and is fond of a 
 - **Asked about someone else's area:** That's upstairs stuff. Somebody here gets paid to know that.
 - **If pitched a solution:** Show me on that one there, the box with the string around it. If it can do that one I'll listen.
 - **Red herring R1:** We had an odd one yesterday. Building permits, 1990s, on microfiche. The scans come out gray on gray and you can't read half of them. *Why it misleads:* Tempts the player into a text recognition project. Those are a handful of requests a month and take little clerk time once found.
+- **Can also tell you** (what happens when a request comes in): It comes in on the portal or over Lorna's counter. It gets a number and a date stamp, and it goes on the trolley. Then it sits with the others and waits for hands.
+- **Can also tell you** (finding the right department and getting files from it): I know who to call, after this long. The new ones have my phone list with the crossings out. Some send it back before lunch. Some I go and stand in the doorway with my coat on.
+- **Can also tell you** (how redacting is done by hand): On the screen, mostly. You draw a black box and then you draw the next one. Paper gets the marker and a trip to the photocopier, because if you hold marker up to the light, hon, you can read it.
+- **Can also tell you** (the same thing asked for twice): We get repeats all the time. There's a fence on Alder Lane and three neighbors have had that permit. If Dot remembers, she pulls the last one out and it's done. If it's Dot's day off, we start over.
+- **Can also tell you** (who checks a file before it goes out): There's a line for a second person on the checklist. Go and look at the one hanging off the scanner. Aisha can tell you why the line's there.
+- **Can also tell you** (whether something sent out can be taken back): Once it's gone it's on somebody's kitchen table, hon. All you can do is call and ask nicely. Last year's one is Aisha's to tell. She'd want to tell you herself.
+- **Can also tell you** (requests nobody can make sense of): I get one most weeks. "Everything about the road." Which road, hon? So you call, and it's a pothole. Or they don't pick up and you've got a mystery with a due date on it.
+- **Can also tell you** (what the piles and boxes in the room mean): That one's today. That one's waiting on somebody upstairs. String round it means don't touch, that's somebody's whole month. The one under the plant, I'd rather you didn't look at.
+- **Can also tell you** (when a request goes up to the county attorney): When it makes a clerk's stomach go funny. That's the rule, and it's a good one. It comes back when it comes back. There's two of them up there and they read every word.
+- **Can also tell you** (copy fees): Pennies a page on paper, nothing for email. I had a man pay his in nickels. It costs us more to chase it than it's worth, so for a little one I lose the bill.
+- **Can also tell you** (working with the records portal): It forgets what you typed if you go for a coffee. So they write the letter in Word and paste it in after. Emeka keeps one window open just so it doesn't log out.
+- **Can also tell you** (what success looks like to Rosa): The phone rings and I'm glad. Somebody asks where their thing is, and I can say it went out Tuesday. And Emeka goes home at five. I don't need a chart for that.
+- **Can also tell you** (training a clerk, and keeping one): A year before they've seen one of everything. The first month they sit with Dot and ask questions. The good ones get asked away by somebody with better chairs.
+- **Can also tell you** (busy times and a bad day): After an election. After a storm. After anything's in the paper. A bad day is when three of those people come to the counter at once and the printer's got opinions.
+- **Can also tell you** (the letter that goes with each release): Every one gets a letter. There's a template, and it reads like a parking ticket. Dot always puts a nicer first line on. Then comes the part Aisha reads, and you look up the wording again.
+- **Can also tell you** (how the office was before requests tripled): We knew who was waiting. You'd do a thing in the morning and call them after lunch, and they'd ask about your knees. Then it started coming in faster than we could open it.
+- **Can also tell you** (who the requesters are, and the regulars): Folks who had a car accident. Folks buying a house. And the regulars, who like a chat. Mr. Abernathy reads zoning maps for pleasure. He's no trouble. He brings me plums.
+- **Can also tell you** (one request Rosa remembers): A widow wanted the permit for a porch her husband built. She only wanted his handwriting. It was in a drawer, and it took us five weeks to get to her. She said thank you. I went and stood in the stack room.
+- **Can also tell you** (people asking where their request is): All day long. "Is it done?" No, hon. Every one of those is ten minutes I'm not doing somebody's request. I say it'll be soon, and I've started to hear myself.
+- **Can also tell you** (what upstairs gets wrong about the office): They think it's filing. You put a thing in a drawer, you take it out. Greg's a nice man. He sent us a cake with "Thanks, Filing" on it.
 
 ### Ken Ostrowski, Contractor Program Manager (Northgate)
 
@@ -45,6 +83,24 @@ Runs the county's systems under a state contract and carries a printed copy of i
 - **Asked about someone else's area:** That's county policy. I only cover the systems.
 - **If pitched a solution:** Is that a request or an idea? A request needs a form, and I can help you fill it in.
 - **Red herring R2:** The portal vendor is offering an AI add-on for next year. They sent me some slides. I haven't reviewed them yet. *Why it misleads:* Pulls the talk toward a build-versus-buy debate. It isn't available for a year and doesn't touch the email requests where the hours go.
+- **Can also tell you** (another company connecting to the systems): It's allowed if the state names the company in writing first. That's clause nine. I'll need a contact, a list of your staff and the purpose. I can print you the clause.
+- **Can also tell you** (how a change request works): It's a four page form. The county signs page three, and most of the time goes there. After that I put it on the calendar. I can tell you the date once the form is complete.
+- **Can also tell you** (whether Northgate sells its own product): Northgate runs what the county already has. We don't write software for sale. If you're asking whether I have an interest in this going one way, I don't.
+- **Can also tell you** (when the contract is renewed): We took over a little more than four years ago. There's an option to extend. It isn't this year, and the state decides on it, not the county and not me. They notify me in writing.
+- **Can also tell you** (what extra work from Northgate would cost): I'd need a written scope first. Then it's hours times the rate in the schedule, and the county gets a quote. I don't give a figure from a conversation. Somebody always writes it down.
+- **Can also tell you** (which systems hold sheriff material): The sheriff's office runs its own video system. I have no access to it. Reports they've filed with the county are in our document store, in a separate section with its own list of names.
+- **Can also tell you** (searching the document store): It searches titles, dates, departments and the text of typed files. A scanned page is a picture to it, so it finds the title and nothing else. The index is rebuilt every night.
+- **Can also tell you** (who Ken answers to at the state): A contract officer at the state technology office. I send a letter and I get a letter back. If something isn't covered, that's who says so. I've met them once.
+- **Can also tell you** (how an email search is asked for and run): The clerk sends a ticket with the words and the dates. One of my technicians enters them and starts the search, usually Sunil, usually at night. The results go in a folder and the clerk is told.
+- **Can also tell you** (access logs): The document store records who opened a file and when. Logs are kept for a year. They can't be edited, by me either. An auditor asked for them once, and I had them ready.
+- **Can also tell you** (how permissions are set up): By department. A clerk's account sees what the records office sees. If somebody moves, their old access is removed the same week. The sheriff's section has its own list, and it's short.
+- **Can also tell you** (the test copy of the portal): There's a test copy. The requests in it are made up. It runs the version before the current one, because nobody has asked me to update it. I'd need a ticket to give you a login.
+- **Can also tell you** (what the records office opens tickets about): Password resets. Then the scanner. Then "is my search done". I have a report by category and I can send it. The records office opens more tickets than any other department, and they're polite about it.
+- **Can also tell you** (switching something off): Disabling an account takes minutes, and any of my technicians can do it. I'd want the steps on one page before it goes in, and the name of whoever is allowed to ask for it.
+- **Can also tell you** (what success looks like to Ken): It runs for a year and nobody has to call me about it. The documentation matches what's installed. If the records office opens fewer tickets, I'll put that in my report to the state.
+- **Can also tell you** (outages, night work and a bad day): We patch on the second Sunday. A technician is on call every night. The last bad day was a burst pipe above the server room. We moved everything before the water reached it, and I wrote it up.
+- **Can also tell you** (whether Ken was consulted): I received a copy of the request. I wasn't asked for comments. I wrote some anyway and filed them. If somebody would like to read them, they're two pages.
+- **Can also tell you** (what people get wrong about Ken's job): People think I'm the one who says no. I say which form it is. The people who fill in the form usually get what they asked for. I have a drawer of them with dates on.
 
 ### Aisha Bello, Deputy County Attorney
 
@@ -57,6 +113,24 @@ Signs off on every hard redaction. Carries last year's mistake personally. Belie
 - **Asked something broad:** The records belong to the public and we look after them. When we keep something back we have to say why, and I have to be able to explain it to a judge.
 - **Asked about someone else's area:** I've only heard about that second-hand. One of the others deals with it directly.
 - **If pitched a solution:** Who would sign for what it does? I'd need that to be a person.
+- **Can also tell you** (who is legally responsible for a wrong redaction): The county, in most cases. A clerk who did their honest best isn't the one a court looks for. I've told the clerks that. I'm not sure they believe me.
+- **Can also tell you** (which redactions need a lawyer): The ones where nobody is named and you could still work out who it is. I read those myself, twice. I once found a person in a sentence about a blue truck.
+- **Can also tell you** (what a judge asks for): What we kept back, which part of the law we used, and who decided. They usually ask the third one last, and they look up when they ask it.
+- **Can also tell you** (how much reaches Aisha's desk): More than two attorneys can read slowly, and it ought to be read slowly. An easy one is an hour. A thick one is my evening. I don't keep a count, and I should.
+- **Can also tell you** (whether AI drafts and logs are public records): I'd assume somebody can ask for it, like anything we make while doing the county's work. Some drafts are protected, and I'd want to look up which before I answered you properly.
+- **Can also tell you** (records about children and victims): Slowly. You take out the name, and then everything that points to the name. The school, the street, who the aunt is. In a small county the aunt is enough.
+- **Can also tell you** (letting a record go out with nobody reading it): I wouldn't sign for one that nobody had read. Two pages can have a driver's home address on them, and the driver doesn't know we're having this conversation. Somebody should look, even briefly.
+- **Can also tell you** (what clerks get wrong about withholding): They hold back a whole page because one line on it worries them. The law wants the page with the line out. They do it to be careful, and I understand it. I still send it back.
+- **Can also tell you** (whether a requester's reason matters): We shouldn't ask. Anybody may request a record, and they may want it because it's Tuesday. We can ask which one they mean. Why they want it is their own business.
+- **Can also tell you** (what happens legally when the deadline passes): They can take us to court, and the judge can have us pay their lawyer. Most people don't. They write to a commissioner. I'd rather meet the deadline than explain it.
+- **Can also tell you** (sending records through an outside company's software): There has to be a contract with the right promises in it, and I read those myself. Residents don't have to consent. What the systems allow is a separate question, and Ken knows that one.
+- **Can also tell you** (people inside who would rather not release): It happens, and it's usually polite. "Do they really need that one?" I ask them to put it in an email. Then I mention that the email will be a public record too.
+- **Can also tell you** (the written guide for clerks, and training): There's a written guide. I wrote it in a hurry last year. It's nine pages and it ought to be three. I go through it with new clerks, and I can see the moment they stop listening.
+- **Can also tell you** (the county's rule on staff using AI): We haven't got a proper rule. There's a memo that says don't paste county records into a website. I wrote it on a Friday after I saw someone do it. They were trying to be quick.
+- **Can also tell you** (what success looks like to Aisha): I could open any release from this year and tell you why every line was kept back. And somebody asking for a simple thing would have it before they forgot they asked.
+- **Can also tell you** (telling the public that AI is used): I'd tell them, plainly, somewhere they'll see it. If they read it in the paper first, I'd be answering for that as well. I'd like somebody who isn't a lawyer to help me with the wording.
+- **Can also tell you** (when a requester disputes what was kept back): They write to me, and I read it again from the start. Now and then they're right, and I say so and send the page. It's the letters that say only "denied" that end up in front of a judge.
+- **Can also tell you** (what people get wrong about Aisha's job): People think I'm here to keep things in. I grew up two streets from here and I read every one of those requests as if my mother had sent it. I'd like more of them to go out whole.
 
 ## What there is to find
 

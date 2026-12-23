@@ -20,6 +20,26 @@ Runs operations and the client relationships. Orders the weekend pizza herself a
 - **Asked something broad:** Are we good at this? We're very good. Are we quick enough? Ask the patio furniture people, they'll tell you, they tell me every day around four.
 - **Asked about someone else's area:** Is that me? No. I sign the pizza receipts. Somebody here does know.
 - **If pitched a solution:** Codes and filing, done, while my people sleep? Do I want that? I'd sell my car for that.
+- **Can also tell you** (what success looks like to her): My phone's quiet at four. The parking lot's empty on a Saturday. Is that a metric? It's my metric. Walter will want something with a decimal point.
+- **Can also tell you** (how long entries take, now and before): In days? Mei-Lin has that. What do I know? Before the tariffs nobody rang me about it. Now they ring at four, with the container number ready.
+- **Can also tell you** (what clients have been told about timing): On paper? Nothing with a number in it. Out loud, to the patio furniture people, on a bad Friday? I said "soon". Did that help? It didn't.
+- **Can also tell you** (port storage charges): Who pays for the parking? They do. Who do they forward the bill to, with a note? Me. Every port has its own price list, and it gets worse the longer the box sits.
+- **Can also tell you** (how the brokerage charges): By the entry, and a bit more for every line past the first few. Does a hard line pay better than an easy one? It doesn't. Should it? Don't start me.
+- **Can also tell you** (what the weekend work costs): Time and a half, plus pizza. Have I added it up? Once. Did I like it? I closed the spreadsheet and ordered the pizza.
+- **Can also tell you** (wrong codes, from her side): Do I lie awake over that? Rafael does it for the two of us. He knows who pays and who gets the letter. Me? I get the phone call.
+- **Can also tell you** (whether the volume stays, and the busy season): Everybody told me it'd settle by summer. Did it settle? Look at the calendar. Is there still a busy season? I couldn't tell you where it starts.
+- **Can also tell you** (who has the final say): Me, for the money. Rafael, for anything with a code in it. And Walter, because it's his name on the door, and his grandfather's. Does Walter say much? He looks at the license on the wall.
+- **Can also tell you** (losing a specialist): We'd be in on Sundays too. Each of them knows some client's goods by heart, and that walks out the door with them. Has anybody updated their resume? I try not to look at the printer.
+- **Can also tell you** (which entry goes first): First come, first served. That's the rule. Do I break it when somebody big shouts? I do. Does the team love that? They don't.
+- **Can also tell you** (other brokers): Are they drowning too? Same water. A man at a conference told me his entries file themselves. Did I believe him? I wrote it down, didn't I?
+- **Can also tell you** (where the request came from): My idea. It was a Sunday, I was reading an invoice with a slice in my other hand, and I thought, why's a person doing this? So I wrote you people an email.
+- **Can also tell you** (why now): Why now? Three Saturdays in a row, and then I dropped a pizza on the stairs and nobody laughed. That's when I knew.
+- **Can also tell you** (one shipment that went badly): The pool toys people. Their box sat there over a holiday weekend, in the sun, with a line of children waiting on it. Did they make the season? Nearly. They sent me a photo of an empty shelf.
+- **Can also tell you** (how clients would take it): Would the patio furniture people care who does it, a person or a toaster? They wouldn't. Would the careful ones? They'd want it in writing. Desmond knows what their contracts say.
+- **Can also tell you** (what the team has been told): Do they know? They know you're here. They've counted the chairs. Did I make a speech? I put a note on the pizza box.
+- **Can also tell you** (who does what, from papers to filing): Papers come in, a clerk opens them, Mei-Lin's people work out what's in the box, a broker looks, out it goes. Did I make it sound easy? I did. It isn't.
+- **Can also tell you** (what she keeps an eye on): Entries out the door, hours worked, calls before lunch. Do I have a dashboard? I have a whiteboard. Can I read my own writing on it? Mostly.
+- **Can also tell you** (what kind of clients they have): Lamps, pumps, dog beds, one man who only does zippers. Do the small ones shout? Never. Do they get the same service? They get whatever's left by Friday. I don't love that.
 
 ### Rafael Quintero, Licensed Customs Broker and Compliance Manager
 
@@ -32,6 +52,27 @@ Holds one of the brokerage's licenses and approves work filed under it. Courteou
 - **Asked something broad:** We tell customs what the goods are, and the duty follows from that. Most of my day is reading other people's reasons and checking them.
 - **Asked about someone else's area:** That is not my work. I would rather you heard it from the person who does it.
 - **If pitched a solution:** Filed automatically. Then who signed it? I would need to know that before anything else.
+- **Can also tell you** (what success looks like to him): I would read a file, understand it, and approve it, without having to walk upstairs and ask anyone what they meant. And I would like to be home for dinner on a Friday.
+- **Can also tell you** (how he goes through the day's codes): The new ones first. Anything near an extra tariff I read slowly. Familiar goods from a careful importer go faster, but I still read them. Some take a minute. Some I carry about until the afternoon.
+- **Can also tell you** (entries that wait for a broker): Yes, that happens. If it reaches me late it waits overnight. When two of us are away it is worse. I would rather it waited than have me sign it with my coat on.
+- **Can also tell you** (work he sends back): Most days. Often the code is right and the reason is missing. I write "because?" in the margin and return it. I am told there is now a mug.
+- **Can also tell you** (what a customs audit is like): They choose the entries and you bring the papers. They are polite, and they are very patient. The last one took most of a season. I wore the same tie on the first day and the last.
+- **Can also tell you** (goods that are risky to get wrong): Anything with steel or aluminum in it. Whether the extra tariff applies can turn on what the thing is for. After that, goods that do two jobs, and parts of machines I have never seen.
+- **Can also tell you** (what has to be kept): The papers, the reason, what we relied on, and who approved it, for years afterwards. The papers we have. The reason is sometimes in an email, and sometimes in somebody's memory.
+- **Can also tell you** (correcting an entry after filing): We file a correction, and the client pays the difference or gets it back. There are some months in which that is simple. After that it is a protest and a great deal of paper. It is better to tell them before they tell you.
+- **Can also tell you** (hearing about a new tariff rule): Customs publishes a notice, very often on a Friday. I read it over the weekend and talk the team through it on Monday. What the software picks up by itself, Desmond can show you.
+- **Can also tell you** (clients asking for a lower duty): It happens. I tell them the code follows the goods, and the duty follows the code, in that order. Most accept it. One went to another broker, and I shook his hand.
+- **Can also tell you** (the other two brokers): Solange Mbeki is one, and you should meet her. We do not always agree. We put the thing on the table and each of us explains, and whoever is still talking after ten minutes is usually wrong.
+- **Can also tell you** (asking customs for a ruling): When the duty is large and none of us can agree. You write to customs, you send a sample, and you wait about a month. Then you are bound by the answer, so I do not ask lightly.
+- **Can also tell you** (what else on the entry goes wrong): Origin. Goods can pass through three countries and only one of them counts. Then value, when buyer and seller are cousins. Quantity is usually somebody's tired thumb.
+- **Can also tell you** (a part that was classified before): If the part is the same and the code was approved, the team uses it and it does not come to me. I see what is new. What the system holds about an old part, Desmond can show you.
+- **Can also tell you** (letters from customs): I open them myself. I answer by the date they give, with a copy of what we relied on. Then I stamp it and it goes in the box on my shelf. After that you would have to ask Desmond.
+- **Can also tell you** (when the facts are not there): Then I do not sign. It goes back to Mei-Lin's team and they write to the importer. I have been offered some very confident guesses.
+- **Can also tell you** (one case he remembers): A picnic basket with cutlery inside. Is it a basket, or is it cutlery? We gave it a whole morning. I went home and told my wife, and she said, it is a picnic.
+- **Can also tell you** (how a code is decided): You begin with the words of the heading, then the notes to the chapter, then what customs has said about similar goods. The rate comes last. If I see somebody look at the rate first, we have a talk.
+- **Can also tell you** (what a tool would have to show him): What it believes the goods are, which facts it used, and the reason, in words I could repeat to customs without blushing. And what it did not know. The last one never told us that.
+- **Can also tell you** (whether he was asked): Gwen told me in the corridor, walking quickly. I asked who would sign. She said we would talk about it, and here you are.
+- **Can also tell you** (what the license means): There is an examination, and most people fail it the first time. I did. After that your name is on the work, and it can be taken away from you. I keep mine where I can see it.
 
 ### Mei-Lin Zhou, Classification Team Lead
 
@@ -45,6 +86,29 @@ Ten years classifying goods, from machine parts to kitchenware. Runs the team of
 - **Asked about someone else's area:** Not my table, sorry! Somebody else here lives in that.
 - **If pitched a solution:** Ooh, okay, here, hold this. What is it? Exactly! And you're holding it. The model only gets the invoice.
 - **Red herring R1:** The tariff lists change all the time now! We had one switch on us at lunch. I keep telling people somebody should build a thing that watches for changes. *Why it misleads:* Tempts the player into building a tariff-update tracker. The filing software already loads the schedule and the extra-tariff lists from customs every night.
+- **Can also tell you** (what success looks like to her): I go home while it's still light! And somebody on my team says "look at this one!" because they've got time to look at it. We used to do that a lot.
+- **Can also tell you** (the worst descriptions): "Normal goods"! That's my favorite. "As discussed" is another. And one just said "blue". We opened the crate and it wasn't even blue!
+- **Can also tell you** (how much one person gets through): Depends who's got the spoons and who's got the pumps! Somebody on spoons flies. Somebody on pumps does a few and goes home cross. I don't count. Counting makes people hurry.
+- **Can also tell you** (finding out what was decided last time): That importer's parts list, in the software! If it isn't there I shout across the room. Somebody always remembers a hinge.
+- **Can also tell you** (the hardest things to classify): Anything that does two jobs! A lamp that's also a speaker. A stool that's a toolbox. And parts for a machine, because nobody ever sends me the machine.
+- **Can also tell you** (two classifiers, two codes): Oh yes! We had a week over a garden gnome with a bottle opener. We put it on the table, everybody says why, and in the end Rafael comes down and we all behave.
+- **Can also tell you** (what the new tariffs added to a line): More questions! Which country, which metal, how much of it. And then an extra code riding on top of the code. Some lines have more code than description now.
+- **Can also tell you** (how a new person learns): Kitchenware first! Spoons don't hurt anybody. A few months and they're some use to me, and about a year until Rafael stops reading over their shoulder.
+- **Can also tell you** (how the work is shared out): By importer, mostly. You get to know people's stuff! Piet has the plumbing. If somebody's buried, we swap, and then he complains about my lamps.
+- **Can also tell you** (photos and samples): All the time! A photo if they've got one. If it's here, Bartholomew opens the crate for me. Look at my desk, it's all things nobody asked to have back.
+- **Can also tell you** (work that isn't classifying): Typing! Emails! Reading a website about hinges at nine at night. Gwen had somebody follow us round with a clock once. Ask her what the clock said, I never heard.
+- **Can also tell you** (good and bad importers): The shoe people are angels! They send a drawing. Then there's somebody who only ever writes "gifts". Gifts! What's in a gift? That's the whole idea of a gift!
+- **Can also tell you** (working weekends): By Sunday I put salt in my coffee and drank it! We read everything twice and half of it goes in. Whether we slip more, Rafael keeps a book on that.
+- **Can also tell you** (languages on the paperwork): English, sort of! The Chinese ones I can read. Piet gets the Dutch and has a go at the German. For the rest there's a translation page open on every screen.
+- **Can also tell you** (what she'd like a computer to do): The dull bits! Anything I could do with my eyes shut. But it keeps its hands off the drawer of odd things. Those are mine, I get there early for those.
+- **Can also tell you** (how she works out a new thing): I pick it up. What's it made of? What's it for? Who'd buy it? Then the tariff book, then the rulings, then I ask somebody who'll disagree with me. That's the fun part!
+- **Can also tell you** (what's open on her desk): The filing software, the tariff book, the rulings site, somebody's website, and a magnet. You'd be amazed what people call steel. Never go anywhere without a magnet!
+- **Can also tell you** (who looks at a code before it goes): I read the new people's work. Anything new goes to one of the brokers after that. Joanie reads mine, because I asked her to, and she enjoys it far too much.
+- **Can also tell you** (what gets done first): Oldest on top! Until Gwen runs in with a container number written on her hand. Then that's on top. Some days she's got two hands.
+- **Can also tell you** (a mistake of her own): I once spent two days on a cake stand and called it a hat rack! It had a little hook. Rafael still sends me pictures of cakes. I keep the hook in my drawer.
+- **Can also tell you** (who answers at the importer): Whoever sent the invoice! Some nice person in shipping who's never seen the thing. They ask purchasing, purchasing asks the factory, and the factory's asleep.
+- **Can also tell you** (what would make her team trust it): Let it tell me what it doesn't know! I'd trust that. If it's cheerful about everything, it's a salesman, and I've met those.
+- **Can also tell you** (writing down the reason): Some do! Joanie writes novels. Piet writes "obviously". I've asked him what's obvious about it, and he wrote "see above".
 
 ### Desmond Achebe, Director of IT
 
@@ -58,6 +122,26 @@ Runs the filing software, the document inbox and the client data. Quiet and exac
 - **Asked about someone else's area:** I don't know the business side of that. I could only show you the table.
 - **If pitched a solution:** The software can file an entry, yes. Whether it should is a question for Rafael.
 - **Red herring R2:** We have every line we've filed since 2015. Well over ten million. About once a quarter somebody asks me why we don't train our own classifier on it. *Why it misleads:* Those lines hold the team's old mistakes along with its good work, contracts keep each importer's lines apart, and a trained model goes stale at the next schedule change.
+- **Can also tell you** (what success looks like to him): Nothing goes out that nobody meant to send. The overnight jobs are green. And people tell me before they connect something. That last one would be new.
+- **Can also tell you** (whether other programs can connect): Yes. It has an interface for other programs, and it's documented. The larger importers send us files through it already. It uses one login for everybody. You should ask me what that login can do.
+- **Can also tell you** (how documents arrive): The larger importers send files straight in. Everyone else emails, and it all lands in one inbox. A rule sorts it by the sender's address. If the address is new, Hal looks at it.
+- **Can also tell you** (the quality of the documents): About a third come as PDFs. Most of those are clean, some are photographs, and one importer still sends faxes. You can see the thumb in the photographs.
+- **Can also tell you** (the parts databases): Each importer has their own. A part number, a description, a code, and a tick for approved. The number and the code are always there. The description often isn't much.
+- **Can also tell you** (times and status history): Yes. When the documents came in and when the entry went out are both stored. I could give you the gap between them. Nobody's asked for it.
+- **Can also tell you** (who can press file): Brokers and a few senior clerks have the button. There's a field for who approved it, and the software wants that filled in. It doesn't look at what's in it.
+- **Can also tell you** (who makes the filing software): A vendor's. They release twice a year. If we want something changed it goes on a list, and some of my requests have been on it longer than Tuan's been here.
+- **Can also tell you** (how the tariff tables are updated): The filing software loads the schedule and the extra-tariff lists from customs every night, at two. I read the job report with my coffee. It's been green all year.
+- **Can also tell you** (when the link to customs is down): They queue, and go when it's back. It's happened a couple of times this year, for an hour or so. If it's longer there's a paper procedure. I've printed it, in case.
+- **Can also tell you** (whether the reason for a code is stored): Only the code. There's a comment box. Most of them are empty, and some say "obviously". The emails with the real answers stay in people's mailboxes.
+- **Can also tell you** (the IT team and its workload): There are four of us. This quarter it's the backups, the vendor's update and the printers. The printers take the most. I could give you a day a week, if I'm told early.
+- **Can also tell you** (security and clients' questions about it): No incident that I know of. The big importers send me a questionnaire every year, and I answer it myself. It's long. Question nine asks if we've ever connected anything we regretted.
+- **Can also tell you** (whether clients can see progress): No. They ring, or they write to Gwen. The software knows where each entry is. It could show them. That's a page somebody would have to build.
+- **Can also tell you** (a safe place to test): There's a training copy. It talks to a test system at customs, and nothing sent from it counts. The goods in it are all bananas. Whoever set it up liked bananas.
+- **Can also tell you** (fields that can't be trusted): The weights. Some are in pounds and some are in kilos, and the field doesn't say which. Every field is filled in. I check that every morning. It isn't the same thing.
+- **Can also tell you** (getting data out): Tell me the importer and the fields. A small one I can do the same day. If it has more than one importer in it, I'll stop, and we'll talk about why you need that.
+- **Can also tell you** (why invoices are typed in by hand): The emailed ones, yes. Hal types those. There's an import function, but it needs a layout for each importer, and there are a lot of importers. We've set up eleven.
+- **Can also tell you** (whether he was asked): I was copied in. I replied with one question, about what it would be connected to. The conversation moved on, and I think my question is still at the bottom of it.
+- **Can also tell you** (what people get wrong about his job): They think I'd stop them. I'd only like to know. People tell me on the day, or the day after. And they apologize, which makes it hard to say anything.
 
 ## What there is to find
 

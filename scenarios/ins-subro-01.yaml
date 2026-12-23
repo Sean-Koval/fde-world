@@ -89,6 +89,133 @@ hidden:
       send:
       - '{name} would know. I''d be guessing.'
       - Take that one to {name}, and tell me if the answer is interesting.
+    knows:
+    - id: K_linda_target
+      about: "the recovery target and how far off it is"
+      say: "More than last year, and last year we missed. We're behind again, enough that I've stopped opening the Monday email first thing. Marcus's report has the decimals if you want them."
+      sample_questions:
+      - "What is your recovery target?"
+      - "How far behind the target are you?"
+      - "Are you going to hit the number this year?"
+    - id: K_linda_timing
+      about: "when it is needed and what waiting costs"
+      say: "Something to show by year end. A quarter sooner and I'll buy lunch. Money that lands after that is next year's money, and next year doesn't help me."
+      sample_questions:
+      - "When do you need this by?"
+      - "What does waiting another month cost you?"
+      - "How soon do you want to see something?"
+    - id: K_linda_upstairs
+      about: "who above her is asking and what they expect"
+      say: "The CFO, mostly. He wants the total up and he'd like to say we did something with AI. He's put me on the agenda for the year end review, near the front."
+      sample_questions:
+      - "Who above you is asking for this?"
+      - "What does the CFO expect to see?"
+      - "Who do you report to about this?"
+    - id: K_linda_reports
+      about: "the reports, and how anybody would know about a miss"
+      say: "I get one page a month. Total, by state, with a little arrow. What isn't on the page I don't see. Marcus came up as an adjuster, so ask him about that end."
+      sample_questions:
+      - "What reports do you get about recoveries?"
+      - "How would you notice if a claim was missed?"
+      - "What do you look at to see how the team is doing?"
+    - id: K_linda_gross
+      about: "whether the total is before or after costs"
+      say: "That's what comes in the door. What it cost us to get it sits on another line, and finance does the subtraction. Don't let anybody quote it to you as profit."
+      sample_questions:
+      - "Is the recovery total before or after costs?"
+      - "Does that number include legal fees?"
+      - "What does it cost to run the recovery team?"
+    - id: K_linda_open
+      about: "more money by some other route than letters"
+      say: "If the money's real, I'll learn to love slow letters. You'd have to show me, though. I've stood up in front of people and said letters."
+      sample_questions:
+      - "Would you accept a different solution if it brought in more money?"
+      - "Are you set on letters?"
+      - "What if the answer turns out to be something else?"
+    - id: K_linda_jobs
+      about: "what happens to the specialists"
+      say: "They stay. I want them on the hard cases and off the paper. I've told them that to their faces, and I'd have to look at those faces afterwards."
+      sample_questions:
+      - "What happens to the specialists if this works?"
+      - "Will anybody lose their job over this?"
+      - "What would the team do instead of paperwork?"
+    - id: K_linda_embarrass
+      about: "the mistake that would embarrass the company"
+      say: "A demand to another carrier for an accident that was our driver's fault. Their VP has my number, and would enjoy using it."
+      sample_questions:
+      - "What mistake would embarrass you the most?"
+      - "What would it look like if this went publicly wrong?"
+      - "What would you hate to see go out to another insurer?"
+    - id: K_linda_carriers
+      about: "which insurers pay and which fight"
+      say: "The big ones pay when the file's clean. A few of the small ones will fight you over a parking lot. Marcus has the names, and some words to go with them."
+      sample_questions:
+      - "Which insurers are easy to deal with?"
+      - "Who fights every claim?"
+      - "Do some carriers pay faster than others?"
+    - id: K_linda_compare
+      about: "how they do against other insurers"
+      say: "Middle of the pack, last I heard, and I heard it at a conference dinner. I didn't come here to be middle of the pack."
+      sample_questions:
+      - "Are recoveries here good for an insurer your size?"
+      - "Are you better or worse than the industry?"
+      - "Is there a benchmark for this?"
+    - id: K_linda_outside
+      about: "outside law firms and agencies"
+      say: "There's a law firm for the odd one that ends up in court, and they take a cut. Everything else stays in the building. I like it that way."
+      sample_questions:
+      - "Do you outsource any recoveries?"
+      - "Do you use a law firm or a collection agency?"
+      - "What do outside lawyers cost you?"
+    - id: K_linda_claims
+      about: "the claims side of the house"
+      say: "That's another VP. We get along, we do lunch. The adjusters would help if I asked nicely and it didn't cost them any time. I haven't asked lately."
+      sample_questions:
+      - "How well do you work with the claims department?"
+      - "Do you need the claims VP on board?"
+      - "Would the adjusters help with this?"
+    - id: K_linda_say_no
+      about: "money not worth going after"
+      say: "If it costs more to chase than we'd get, leave it. Marcus makes that call and I've never had to overrule him. I don't let one go to be friendly. They'd bill us for the same dent."
+      sample_questions:
+      - "When is a recovery not worth chasing?"
+      - "Is there a minimum amount you go after?"
+      - "Do you ever let one go to keep the peace with another carrier?"
+    - id: K_linda_success
+      about: "what success looks like"
+      say: "The total's up, I can point at the thing that did it, and I don't need a second slide to explain. If Marcus says something nice about it, I'll frame that."
+      sample_questions:
+      - "What does success look like for you?"
+      - "How will you judge whether this worked?"
+      - "What would make you call this a win?"
+    - id: K_linda_why_now
+      about: "why this year and why AI"
+      say: "Because I've got a number to hit, and because every VP on my floor has an AI project to talk about in the elevator. I take the stairs at the moment."
+      sample_questions:
+      - "Why now?"
+      - "Why do you want to use AI for this?"
+      - "What made you start this project this year?"
+    - id: K_linda_picture
+      about: "how to picture the agent doing"
+      say: "Case comes in, letter goes out, person moves on to the next one. That's as far as I've drawn it. You're the ones with the whiteboard."
+      sample_questions:
+      - "What do you imagine the agent doing?"
+      - "Can you describe how you'd like this to work?"
+      - "What would the first version do, in your head?"
+    - id: K_linda_basics
+      about: "what subrogation is and what the team does"
+      say: "Somebody hits our driver, we pay for the car, and then we go and get it back from the other side's insurer. Eighteen people do that. It's a nice feeling when the check comes."
+      sample_questions:
+      - "What does the recovery team do?"
+      - "Can you explain subrogation to me?"
+      - "What is your job here?"
+    - id: K_linda_heads
+      about: "hiring more people"
+      say: "I asked for more people. I was told to go and look at technology first. So hello."
+      sample_questions:
+      - "Why not just hire more specialists?"
+      - "Have you asked for more staff?"
+      - "Is the team big enough?"
     asides:
       tried: We bought a letter template tool two years ago. Pretty letters. The number didn't move, and I never
         did get a straight answer why.
@@ -131,6 +258,133 @@ hidden:
       send:
       - You want {name} for that.
       - Not mine. Try {name}.
+    knows:
+    - id: K_marcus_age
+      about: "how old a claim is when it lands"
+      say: "Couple of weeks if the adjuster's quick. Some turn up months later and the car's been sold by then. Joel keeps an eye on the really old ones."
+      sample_questions:
+      - "How old is a case when your team gets it?"
+      - "How long after the accident do you hear about it?"
+      - "Do cases come to you quickly?"
+    - id: K_marcus_notworth
+      about: "cases that turn out to be nothing"
+      say: "Some. I had one last week where the other driver was a deer. You know in about five minutes, you close it, and nobody cries."
+      sample_questions:
+      - "How many of the cases you get are duds?"
+      - "Do you get referrals that go nowhere?"
+      - "What makes you drop a case?"
+    - id: K_marcus_gather
+      about: "what goes into a demand"
+      say: "Police report, photos, the repair bill, proof we paid it. Then the other carrier's claim number, which is never where you left it."
+      sample_questions:
+      - "What do you need before you can write a demand?"
+      - "What documents go into a demand?"
+      - "What information is hard to find for a letter?"
+    - id: K_marcus_excuses
+      about: "what other carriers say when they won't pay"
+      say: "\"Our driver says different.\" Then \"send us the photos again.\" Then they offer you half and act like it's your birthday."
+      sample_questions:
+      - "What excuses do other insurers give?"
+      - "Why do other carriers refuse to pay?"
+      - "What does a typical reply from another carrier say?"
+    - id: K_marcus_pasttools
+      about: "the tools that came before"
+      say: "One made very nice letters. Another gave us a map with colored dots on it. We didn't have a map problem. Nobody'd come down here and asked."
+      sample_questions:
+      - "What tools have you used before?"
+      - "Why didn't the earlier tools work out?"
+      - "What happened to the last software you got?"
+    - id: K_marcus_deadlines
+      about: "dates and running out of time"
+      say: "Bev keeps the calendar now, next to the plant. Before Bev it was whoever remembered. We've been late, and it cost us. Joel has the list and will show you."
+      sample_questions:
+      - "Who keeps track of the deadlines?"
+      - "Have you ever missed a filing date?"
+      - "Have you lost a case because it was too late?"
+    - id: K_marcus_notes
+      about: "what's in an adjuster's notes"
+      say: "A good one says who hit who, which way they were going and who saw it. What I mostly get is \"insured upset, will call back\". I wrote those too, when I was one."
+      sample_questions:
+      - "What do adjusters write in their notes?"
+      - "Are the adjuster's notes any good?"
+      - "What do you wish adjusters would write down?"
+    - id: K_marcus_caseload
+      about: "how many files one person carries"
+      say: "More than fit on one screen. Look at the sticky notes on the monitors, that's your chart. Priyanka's got two colors going."
+      sample_questions:
+      - "How many cases does each specialist have?"
+      - "How many files is one person working at once?"
+      - "Is the caseload spread evenly?"
+    - id: K_marcus_arbitration
+      about: "when to file for arbitration"
+      say: "When we've both said the same thing three times. I ring somebody I know over there first. Filing eats most of a morning, so I like to be sure."
+      sample_questions:
+      - "When do you take a case to arbitration?"
+      - "How do you decide to stop negotiating?"
+      - "How much work is an arbitration filing?"
+    - id: K_marcus_order
+      about: "which file comes first"
+      say: "Whoever calls us back goes first, you don't let that phone go. After that it's the big ones, and then the old ones."
+      sample_questions:
+      - "Which case do you work on first?"
+      - "How do you prioritize the files?"
+      - "Does anybody rank the cases?"
+    - id: K_marcus_fault
+      about: "splitting fault between two drivers"
+      say: "Toy cars. I'm serious, they're on the table in the project room. We push them round till we agree. Then we ring the other carrier, and they've got toy cars too."
+      sample_questions:
+      - "How do you decide who was at fault?"
+      - "What if both drivers were partly to blame?"
+      - "Who settles the percentage of fault?"
+    - id: K_marcus_review
+      about: "who reads a demand here first"
+      say: "Whoever wrote it, and a second pair of eyes if it's a big one. There are rules on top of that and Joel has them. I do what the sheet says."
+      sample_questions:
+      - "Who checks a letter before you send it?"
+      - "Do you review your team's letters?"
+      - "Is there a second look at a demand?"
+    - id: K_marcus_deductible
+      about: "getting the customer's deductible back"
+      say: "We ask for it along with ours. When it comes in, the customer gets a call and a check. It's the one call everybody here fights over."
+      sample_questions:
+      - "What happens to the customer's deductible?"
+      - "Who tells the customer when money comes in?"
+      - "Do customers call you about their deductible?"
+    - id: K_marcus_payment
+      about: "getting paid and settling for less"
+      say: "Months, when they agree. Longer when they say they agree. If they offer close to the number and my file's thin, I take it and go to lunch."
+      sample_questions:
+      - "How long until the other insurer pays?"
+      - "Do you ever settle for less than you asked?"
+      - "How do you know when a payment has come in?"
+    - id: K_marcus_success
+      about: "what he'd like to see change"
+      say: "Fewer mornings on hold, and files that show up with the report already in them. If Owen stops eating lunch with the headset on, you did something."
+      sample_questions:
+      - "What would success look like for you?"
+      - "If you could change one thing, what would it be?"
+      - "What would make your team's life easier?"
+    - id: K_marcus_training
+      about: "training a new specialist"
+      say: "Six months before they stop asking me things, a year before I'd give them a four-way stop. Adjusters pick it up faster. They've been lied to already."
+      sample_questions:
+      - "How long does it take to train a specialist?"
+      - "What makes a good recovery specialist?"
+      - "Do you hire people from claims?"
+    - id: K_marcus_story
+      about: "one case he remembers"
+      say: "Cyril chased a carrier for the price of a sandwich once. Eleven letters. They paid. The check never went to the bank, it went up on the wall."
+      sample_questions:
+      - "Which case do you still remember?"
+      - "Can you give me a real example of a recovery?"
+      - "What's your favorite war story?"
+    - id: K_marcus_misread
+      about: "what people get wrong about the unit"
+      say: "They think we write letters all day. Come and sit with Priyanka for a morning. Bring something to read."
+      sample_questions:
+      - "What do people get wrong about your team?"
+      - "What does Linda not see about the work?"
+      - "What would surprise me about this job?"
     asides:
       tried: We put a question on the closing screen, was somebody else at fault? They tick no and move on. It's
         the quickest way off the screen.
@@ -175,6 +429,126 @@ hidden:
       send:
       - '{name} owns that. I only move the data.'
       - That isn't in my systems. Try {name}.
+    knows:
+    - id: K_anika_fault
+      about: "a field for who was at fault"
+      say: "There's one. It's optional, so most people skip it, and the ones who don't can't agree what it means. Ask Marcus before you trust a name on a column."
+      sample_questions:
+      - "Is there a field for who was at fault?"
+      - "Do adjusters fill in the fault field?"
+      - "Can I query for claims where the other driver was to blame?"
+    - id: K_anika_where
+      about: "where notes, photos and reports are kept"
+      say: "Same platform. Notes sit in the claim record, photos and reports hang off it as attachments. Some of those reports are a photo of a printout. Payments are in finance's system."
+      sample_questions:
+      - "Where are the claim documents stored?"
+      - "Do I need more than one system to see a whole claim?"
+      - "Are the reports searchable or scanned?"
+    - id: K_anika_sandbox
+      about: "a place to test"
+      say: "There's a sandbox. Every claim in it is invented and everybody's name is Test. For anything realistic you'd ask for a copy, and that's a form."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "Can we try things out without touching production?"
+      - "Is the sandbox data realistic?"
+    - id: K_anika_outbound
+      about: "how demands leave the building"
+      say: "Email, or a carrier's portal with a person logged in. There's still a fax line. It's documented, and it works better than one of the portals."
+      sample_questions:
+      - "How do letters get sent to other insurers?"
+      - "Do you connect to the other carriers' systems?"
+      - "Which channel do demands go out on?"
+    - id: K_anika_events
+      about: "what a status change sets off"
+      say: "Yes. Reporting picks it up the same night, and some statuses send the customer a letter. The list is documented. Ask me before you touch a status."
+      sample_questions:
+      - "What happens when a claim's status changes?"
+      - "Does changing a claim trigger anything?"
+      - "What fires off when a claim is closed?"
+    - id: K_anika_accounts
+      about: "getting an account on the platform"
+      say: "Me, then security. One form, and one sentence saying what it's for. The sentence is where people get stuck."
+      sample_questions:
+      - "How would I request credentials for the platform?"
+      - "How do we get an account on the claims platform?"
+      - "What do you need from us to give us access?"
+    - id: K_anika_conflict
+      about: "two updates at once"
+      say: "Nothing clever. Last write wins. That's documented, which doesn't make it good."
+      sample_questions:
+      - "What happens if two people edit a claim at the same time?"
+      - "Is there any locking on a claim?"
+      - "Could our updates overwrite somebody's work?"
+    - id: K_anika_undo
+      about: "undoing bad writes"
+      say: "By hand, from the log, one claim at a time. There's no undo endpoint. I've done it once, over a weekend, with a printout and a ruler."
+      sample_questions:
+      - "How would we roll back a mistake?"
+      - "Can you undo changes to a claim?"
+      - "What if a tool writes the wrong thing to lots of claims?"
+    - id: K_anika_dates
+      about: "date of loss and state in the data"
+      say: "Both required, both clean. Date of loss and state are on every claim. What the deadline is, the system doesn't know. That's Joel's department."
+      sample_questions:
+      - "Is the date of loss recorded on every claim?"
+      - "Can we work out deadlines from the system?"
+      - "Do you store which state a claim is in?"
+    - id: K_anika_nightly
+      about: "other systems that read the claims"
+      say: "Finance, reporting and the fraud team's copy. They run after midnight, in that order, and they don't like company."
+      sample_questions:
+      - "What other systems use the claims data?"
+      - "What runs overnight on the platform?"
+      - "Who else pulls data from claims?"
+    - id: K_anika_roadmap
+      about: "what else IT is doing this year"
+      say: "A payments upgrade and a security audit, and it's the same three people for both. If you need one of them, get a date from me early."
+      sample_questions:
+      - "What else is IT working on this year?"
+      - "Does your team have time for this?"
+      - "What are your priorities right now?"
+    - id: K_anika_audit
+      about: "the record of who changed what"
+      say: "Yes. Who, when, old value, new value, on every field. It logs the account, so if two people share one, it blames the account."
+      sample_questions:
+      - "Is there an audit log on claims?"
+      - "Can you see who changed a claim?"
+      - "Do you log every update?"
+    - id: K_anika_limits
+      about: "how much load it can take"
+      say: "The limit's documented. Ten in the morning is the bad hour, because every adjuster is in it. If it gets slow, they ring me, and they don't ring politely."
+      sample_questions:
+      - "Is there a rate limit on the API?"
+      - "How much traffic can the system handle?"
+      - "Would we slow the adjusters down?"
+    - id: K_anika_module
+      about: "how a recovery is set up in the system"
+      say: "It's a status, a few fields and a work queue on the same claim. There was going to be a separate module. There's still a slide."
+      sample_questions:
+      - "Does subrogation have its own system?"
+      - "How does a recovery show up in the platform?"
+      - "Where do the specialists see their work?"
+    - id: K_anika_success
+      about: "what a good project looks like"
+      say: "I don't hear about it. The calls match what you told me, the account does one thing, and nobody asks me for an exception on a Friday."
+      sample_questions:
+      - "What does success look like from IT's side?"
+      - "What would make this a good project for you?"
+      - "How do you like to work with outside teams?"
+    - id: K_anika_vendor
+      about: "claim data going to an outside model"
+      say: "There's a security review. They want the list of fields, where they go and how long they stay. Bring the list. People bring a diagram with a cloud on it."
+      sample_questions:
+      - "Can claim data go to an outside AI service?"
+      - "What does the security review involve?"
+      - "Are you allowed to use cloud AI models?"
+    - id: K_anika_platform
+      about: "how old and how steady the platform is"
+      say: "Bought years ago and adjusted ever since. It's steady. The last outage was a certificate nobody renewed, and there's a calendar for those now."
+      sample_questions:
+      - "How old is the claims platform?"
+      - "How often does it go down?"
+      - "Did you build the platform or buy it?"
     asides:
       tried: A vendor connected a letter tool to the case API with a full-access key because it was "temporary".
         I took it out myself eleven months later.
@@ -229,6 +603,133 @@ hidden:
       send:
       - I'd defer to {name} on that.
       - That's {name}'s to answer.
+    knows:
+    - id: K_joel_file
+      about: "what in a claim file shouldn't travel"
+      say: "Our own notes on who was to blame. An adjuster thinks out loud, \"our driver may have been speeding\". That's meant for us. I'd rather it never went in an envelope."
+      sample_questions:
+      - "What in a claim file could hurt us?"
+      - "Which notes should stay inside the company?"
+      - "Can the other carrier ask for our file?"
+    - id: K_joel_ourfault
+      about: "asking when our own driver was partly at fault"
+      say: "It usually reduces what we can ask for, and in some states it can end it. Asking in good faith is fine. Asking when our own file says otherwise is a different matter."
+      sample_questions:
+      - "What if our driver was partly at fault?"
+      - "Can we get in trouble for asking for money we aren't owed?"
+      - "Is it a problem to demand the full amount when fault is shared?"
+    - id: K_joel_wrong
+      about: "a demand that went out wrong"
+      say: "One had the right accident and the wrong driver. The other carrier sent it back with a very polite note. It cost us an apology, and they've read our letters more slowly since."
+      sample_questions:
+      - "Have we ever sent a demand we shouldn't have?"
+      - "What did a bad letter cost you?"
+      - "Can you give me an example of a letter that went wrong?"
+    - id: K_joel_personal
+      about: "personal details in what we send"
+      say: "Sometimes more than there should be. A repair bill is fine. Medical pages or a date of birth have no business in a claim for a bumper. We take those out by hand."
+      sample_questions:
+      - "What private information is in a demand?"
+      - "Do medical records get sent to other insurers?"
+      - "How do you protect the customer's personal data?"
+    - id: K_joel_deductible
+      about: "rules on the customer's deductible"
+      say: "Yes, and they vary. Some states want the customer paid back in proportion, and some want them made whole before we keep anything. I'd check the state before I promised anyone a figure."
+      sample_questions:
+      - "What are the rules on returning the deductible?"
+      - "Does the customer get paid before we do?"
+      - "What if we only recover part of the money?"
+    - id: K_joel_proof
+      about: "what has to be kept on file"
+      say: "The repair bill, what we paid, the photos, and why we say it was their driver. If I can follow it a year later without ringing anyone, that's enough."
+      sample_questions:
+      - "What records do we have to keep?"
+      - "How do we justify the amount we asked for?"
+      - "What should be documented for each demand?"
+    - id: K_joel_ai_rules
+      about: "state rules on insurers using AI"
+      say: "Several do. The general idea is that whatever a system decides, we answer for it, and we can explain it when the regulator asks. I'd go state by state before I said more than that."
+      sample_questions:
+      - "Are there laws about insurers using AI?"
+      - "What would a regulator say about this?"
+      - "Do any states restrict AI in insurance?"
+    - id: K_joel_audit
+      about: "the last look at the files"
+      say: "Internal audit went through a sample last year. Marcus can tell you the part that concerned his team, and I think you should ask. I read a handful of letters a month myself."
+      sample_questions:
+      - "Is there a regular audit of subrogation?"
+      - "Does anybody audit the recovery unit?"
+      - "How often do you check the letters?"
+    - id: K_joel_wording
+      about: "templates and what people do to them"
+      say: "There are approved templates, and then there's what people do to them. I can recognize one of the specialists by the adjectives."
+      sample_questions:
+      - "Is there an approved template for a demand?"
+      - "Do all the letters use the same wording?"
+      - "Who writes the standard text?"
+    - id: K_joel_bound
+      about: "agreements with other insurers"
+      say: "Yes, with the carriers that signed the same agreement we did, and most of the large ones have. With the others it's a compromise or a courtroom."
+      sample_questions:
+      - "Have you agreed to arbitrate with other insurers?"
+      - "Is arbitration mandatory?"
+      - "What about a carrier that hasn't signed?"
+    - id: K_joel_commits
+      about: "what a demand letter commits us to"
+      say: "It says what we think happened and what we want for it. It isn't a lawsuit. But whatever we say about fault, they can quote back to us, so we should mean it."
+      sample_questions:
+      - "What does a demand letter commit us to?"
+      - "Is a demand legally binding?"
+      - "Can we take a demand back once it's sent?"
+    - id: K_joel_vendor
+      about: "signing an outside AI supplier"
+      say: "Me, information security and procurement. The contract has to say what they may keep, and for how long. I'd start now. Procurement has never surprised me by being early."
+      sample_questions:
+      - "Who has to approve an AI vendor?"
+      - "What contract do you need with a supplier?"
+      - "Can an outside company see our claim files?"
+    - id: K_joel_reviewtime
+      about: "how long his own review takes"
+      say: "A day, as a rule. Two if I'm in a hearing. I only see the large or odd ones, and I'm told people time me."
+      sample_questions:
+      - "How long does legal review take?"
+      - "Do you slow the letters down?"
+      - "Which letters come to you?"
+    - id: K_joel_letgo
+      about: "letters he'd stop reading"
+      say: "I'd begin with the dull ones. A small sum, a clear rear-ender, nobody hurt. I'd want to have read a long run of them and found nothing to correct. And some aren't mine to wave through, so ask me about the rules."
+      sample_questions:
+      - "What would it take for you to stop reading some letters?"
+      - "Which letters are low risk?"
+      - "Is there any letter you'd be happy not to read?"
+    - id: K_joel_driver
+      about: "writing to the other driver"
+      say: "If they have an insurer, we write to the insurer. Writing to the driver as well looks like pressure. If there's no insurer it's a different letter, and I'd like to see that one."
+      sample_questions:
+      - "Can we contact the other driver directly?"
+      - "What if the at-fault driver has no insurance?"
+      - "Do you ever write to the person instead of their insurer?"
+    - id: K_joel_success
+      about: "what success looks like to him"
+      say: "That I'm a little bored. Nothing comes back from another carrier with a question mark on it, and nobody rings me from a hallway."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would make you comfortable with this project?"
+      - "How would you know this was going well?"
+    - id: K_joel_states
+      about: "keeping up with nine states"
+      say: "There's a binder with nine tabs, and a newsletter I read on the train. When something changes I tell Marcus, and then I tell Marcus again."
+      sample_questions:
+      - "How do you keep up with the rules in each state?"
+      - "Which state is the hardest to deal with?"
+      - "How often do the rules change?"
+    - id: K_joel_role
+      about: "his job and what people get wrong about it"
+      say: "People think I say no. Mostly I'm asked at five in the afternoon about something that goes out at six. I'm much easier in the morning."
+      sample_questions:
+      - "What is your role here?"
+      - "What do people get wrong about legal?"
+      - "When should we bring you in?"
     asides:
       tried: There was a template project. I reviewed forty templates, then the wording changed and I reviewed them
         again.

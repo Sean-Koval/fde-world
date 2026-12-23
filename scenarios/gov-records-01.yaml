@@ -86,6 +86,133 @@ hidden:
       send:
       - '{name} knows that far better than I do.'
       - Go bug {name}. Say I sent you, it helps about half the time.
+    knows:
+    - id: K_greg_hearing
+      about: "the budget hearing"
+      say: "Soon. Paige has me practicing on anybody who sits down in here. I want one chart that goes the right way and one sentence under it that I can say without reading."
+      sample_questions:
+      - "What do you need for the budget hearing?"
+      - "When do you have to present to the commissioners?"
+      - "What are you going to tell the commissioners at the hearing?"
+    - id: K_greg_success
+      about: "what success looks like to Greg"
+      say: "The phone stops. Nobody's handed me a percentage. If I could say \"most people hear from us on time\" and no commissioner laughed, I'd frame it. You tell me what number goes with that."
+      sample_questions:
+      - "What does success look like for you?"
+      - "Is there an on-time target?"
+      - "How will you know this worked?"
+    - id: K_greg_tripled
+      about: "why requests went up"
+      say: "We put the form online and it turns out people like a form. Then the paper wrote about us, and they all asked for what the paper got. I can't be mad about it. It's sort of what we're for."
+      sample_questions:
+      - "Why did requests triple?"
+      - "What's driving the increase in requests?"
+      - "Why are so many people asking for records now?"
+    - id: K_greg_sued
+      about: "being sued over records"
+      say: "We get sued, every county does. What for, and what it cost us, that's Aisha's. I just get the call that starts with \"are you sitting down\"."
+      sample_questions:
+      - "Has the county been taken to court over records?"
+      - "What have lawsuits cost the county?"
+      - "Are you being sued right now?"
+    - id: K_greg_contract
+      about: "the state contract and who decides changes to it"
+      say: "It's the state's contract. I ask, the state decides, and Ken tells me which form I should have used. I got a printer moved that way. It took a season."
+      sample_questions:
+      - "Who can change the Northgate contract?"
+      - "What say do you have over the contractor?"
+      - "How do you work with Northgate?"
+    - id: K_greg_oldnew
+      about: "the old pile or the new requests first"
+      say: "The pile. The pile's what they read out at the meeting. But I don't want to be back here in a year with a new pile, so ask me again when I've slept."
+      sample_questions:
+      - "Which matters more, the old backlog or the new requests?"
+      - "Should we start with the backlog?"
+      - "What would you tackle first?"
+    - id: K_greg_hire
+      about: "hiring more clerks"
+      say: "I asked last year. I got two temps and a speech about headcount. Software I can put in a budget once. People I have to defend every spring, by name."
+      sample_questions:
+      - "Can you hire more clerks?"
+      - "Did you ask for more staff?"
+      - "Why buy software when you could add people?"
+    - id: K_greg_worse
+      about: "late against leaking something"
+      say: "A leak's worse, every time. Late is an angry letter. The other one's a person, and I'd be the one on the radio saying their name wasn't supposed to be there."
+      sample_questions:
+      - "Is a late answer worse than a bad release?"
+      - "What kind of mistake scares you more?"
+      - "Would you trade speed for safety?"
+    - id: K_greg_told
+      about: "what has been said about AI in public"
+      say: "I said we're \"looking at AI\". The commissioners heard \"bought\". The paper hasn't called yet. When it does I'd like a better sentence than the one I've got."
+      sample_questions:
+      - "What have you said publicly about AI?"
+      - "Do the commissioners know about this project?"
+      - "Does the press know you're looking at AI?"
+    - id: K_greg_blame
+      about: "who takes the heat when a request is late"
+      say: "On the phone, me. At the counter, Rosa's people, and they get it in person. Nobody ever yells at the form."
+      sample_questions:
+      - "Who takes the heat for late requests?"
+      - "Who is responsible for the backlog?"
+      - "Who do people yell at when an answer is late?"
+    - id: K_greg_depts
+      about: "whether other departments help"
+      say: "Some do. Public works sends things back before lunch. There's one I won't name because I'm having dinner with them. Rosa keeps score, I'd bet."
+      sample_questions:
+      - "Do other departments cooperate with the records office?"
+      - "Which departments are slow to hand over files?"
+      - "Can you make departments respond faster?"
+    - id: K_greg_next
+      about: "where else it could go afterwards"
+      say: "Permits. Then whoever's nice to me. But I've stood up and promised a second one before the first one worked, and I still hear about that kiosk."
+      sample_questions:
+      - "Would you roll this out to other departments?"
+      - "What comes after the records office?"
+      - "Is there a bigger plan for AI in the county?"
+    - id: K_greg_loudest
+      about: "who complains the most"
+      say: "The paper's the loudest. Residents are quieter, but they write to a commissioner, and then I get it with a note on top. The note's never \"good job\"."
+      sample_questions:
+      - "Who complains the most about the backlog?"
+      - "Which requesters are the angriest?"
+      - "What do residents say about the delays?"
+    - id: K_greg_report
+      about: "how Greg hears what goes on downstairs"
+      say: "I get one number on a Monday, how big the pile is. Anything past that I'd have to go down and ask. I haven't been down since spring. I know how that sounds."
+      sample_questions:
+      - "What reports do you get about the backlog?"
+      - "When were you last in the records office?"
+      - "How do you keep track of the backlog?"
+    - id: K_greg_whynow
+      about: "why now"
+      say: "Three commissioners in one week, that's why. It used to be one a month, and it was always the same one. There's an election coming and people start reading their mail."
+      sample_questions:
+      - "Why are you doing this now?"
+      - "What made this urgent?"
+      - "What changed that made you call us?"
+    - id: K_greg_whyauto
+      about: "why the request was for a fully automatic answer"
+      say: "I saw a demo. Guy types a question, letter comes out, room goes quiet. I thought, that's Rosa's whole pile. I wrote the request on the plane home. Aisha hasn't said anything about it yet, and that's never a good sign."
+      sample_questions:
+      - "Why do you want requests answered automatically?"
+      - "Whose idea was it to use AI?"
+      - "Where did the request to us come from?"
+    - id: K_greg_case
+      about: "one resident Greg remembers"
+      say: "A woman stopped me at the grocery store. She wanted the report on her son's accident and she'd been waiting since summer. She had the form number memorized. I put my cart back and went home."
+      sample_questions:
+      - "Tell me about one resident who waited too long."
+      - "Can you give me an example of a request that went badly?"
+      - "Is there one case that sticks with you?"
+    - id: K_greg_decides
+      about: "who decides on this project"
+      say: "Me, with five people looking over my shoulder. Anything with the law in it is Aisha's, and I've learned not to guess which things have the law in them."
+      sample_questions:
+      - "Who makes the decision on this project?"
+      - "Do the commissioners have to vote on this?"
+      - "How much authority do you have here?"
     asides:
       tried: Two temps and a webpage explaining the delay. The webpage got us four new requests, for the emails
         about the webpage.
@@ -142,6 +269,147 @@ hidden:
       send:
       - '{name} would know. Up the stairs, on the left.'
       - Try {name}. You might get an answer before Friday.
+    knows:
+    - id: K_rosa_intake
+      about: "what happens when a request comes in"
+      say: "It comes in on the portal or over Lorna's counter. It gets a number and a date stamp, and it goes on the trolley. Then it sits with the others and waits for hands."
+      sample_questions:
+      - "What happens when a new request arrives?"
+      - "How do requests come in?"
+      - "Walk me through the first steps for a new request."
+    - id: K_rosa_depts
+      about: "finding the right department and getting files from it"
+      say: "I know who to call, after this long. The new ones have my phone list with the crossings out. Some send it back before lunch. Some I go and stand in the doorway with my coat on."
+      sample_questions:
+      - "How do you know where the records are?"
+      - "How quickly do departments send you files?"
+      - "What do you do when a department doesn't answer?"
+    - id: K_rosa_redact
+      about: "how redacting is done by hand"
+      say: "On the screen, mostly. You draw a black box and then you draw the next one. Paper gets the marker and a trip to the photocopier, because if you hold marker up to the light, hon, you can read it."
+      sample_questions:
+      - "How do clerks black things out?"
+      - "What tool do you use for redaction?"
+      - "Do you redact on paper or on the computer?"
+    - id: K_rosa_repeat
+      about: "the same thing asked for twice"
+      say: "We get repeats all the time. There's a fence on Alder Lane and three neighbors have had that permit. If Dot remembers, she pulls the last one out and it's done. If it's Dot's day off, we start over."
+      sample_questions:
+      - "Do people ask for records you've already released?"
+      - "Can you reuse an old answer?"
+      - "Do you get duplicate requests?"
+    - id: K_rosa_check
+      about: "who checks a file before it goes out"
+      say: "There's a line for a second person on the checklist. Go and look at the one hanging off the scanner. Aisha can tell you why the line's there."
+      sample_questions:
+      - "Does a second person check the work before release?"
+      - "Who looks over a file before it goes out?"
+      - "Is there a final check?"
+    - id: K_rosa_recall
+      about: "whether something sent out can be taken back"
+      say: "Once it's gone it's on somebody's kitchen table, hon. All you can do is call and ask nicely. Last year's one is Aisha's to tell. She'd want to tell you herself."
+      sample_questions:
+      - "Can you take a release back once it's gone out?"
+      - "What do you do if something was sent by mistake?"
+      - "Have the clerks ever sent the wrong thing?"
+    - id: K_rosa_unclear
+      about: "requests nobody can make sense of"
+      say: "I get one most weeks. \"Everything about the road.\" Which road, hon? So you call, and it's a pothole. Or they don't pick up and you've got a mystery with a due date on it."
+      sample_questions:
+      - "How often are requests unclear?"
+      - "What do you do when you don't understand a request?"
+      - "Do people know how to ask for what they want?"
+    - id: K_rosa_piles
+      about: "what the piles and boxes in the room mean"
+      say: "That one's today. That one's waiting on somebody upstairs. String round it means don't touch, that's somebody's whole month. The one under the plant, I'd rather you didn't look at."
+      sample_questions:
+      - "What do these piles mean?"
+      - "How do you keep track of what's where?"
+      - "What is the box with the string?"
+    - id: K_rosa_attorney
+      about: "when a request goes up to the county attorney"
+      say: "When it makes a clerk's stomach go funny. That's the rule, and it's a good one. It comes back when it comes back. There's two of them up there and they read every word."
+      sample_questions:
+      - "When do you send a request to the attorney?"
+      - "How long does the attorney's office take?"
+      - "Which requests need a lawyer?"
+    - id: K_rosa_fees
+      about: "copy fees"
+      say: "Pennies a page on paper, nothing for email. I had a man pay his in nickels. It costs us more to chase it than it's worth, so for a little one I lose the bill."
+      sample_questions:
+      - "Do you charge for records?"
+      - "How much do copies cost?"
+      - "Do people have to pay before you start?"
+    - id: K_rosa_portal
+      about: "working with the records portal"
+      say: "It forgets what you typed if you go for a coffee. So they write the letter in Word and paste it in after. Emeka keeps one window open just so it doesn't log out."
+      sample_questions:
+      - "What do your clerks think of the portal?"
+      - "What's wrong with the software you use?"
+      - "Which systems do the clerks use every day?"
+    - id: K_rosa_success
+      about: "what success looks like to Rosa"
+      say: "The phone rings and I'm glad. Somebody asks where their thing is, and I can say it went out Tuesday. And Emeka goes home at five. I don't need a chart for that."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this helped?"
+      - "What do you want out of this project?"
+    - id: K_rosa_training
+      about: "training a clerk, and keeping one"
+      say: "A year before they've seen one of everything. The first month they sit with Dot and ask questions. The good ones get asked away by somebody with better chairs."
+      sample_questions:
+      - "How long does it take to train a clerk?"
+      - "How do new clerks learn the job?"
+      - "Do your clerks stay?"
+    - id: K_rosa_busy
+      about: "busy times and a bad day"
+      say: "After an election. After a storm. After anything's in the paper. A bad day is when three of those people come to the counter at once and the printer's got opinions."
+      sample_questions:
+      - "When are you busiest?"
+      - "What does a bad day look like?"
+      - "Are there times of year when more requests come in?"
+    - id: K_rosa_letters
+      about: "the letter that goes with each release"
+      say: "Every one gets a letter. There's a template, and it reads like a parking ticket. Dot always puts a nicer first line on. Then comes the part Aisha reads, and you look up the wording again."
+      sample_questions:
+      - "What goes in the response letter?"
+      - "Do you have templates for the letters?"
+      - "How long does a response letter take to write?"
+    - id: K_rosa_before
+      about: "how the office was before requests tripled"
+      say: "We knew who was waiting. You'd do a thing in the morning and call them after lunch, and they'd ask about your knees. Then it started coming in faster than we could open it."
+      sample_questions:
+      - "What was it like before requests tripled?"
+      - "When did you start falling behind?"
+      - "How did the office work a few years ago?"
+    - id: K_rosa_regulars
+      about: "who the requesters are, and the regulars"
+      say: "Folks who had a car accident. Folks buying a house. And the regulars, who like a chat. Mr. Abernathy reads zoning maps for pleasure. He's no trouble. He brings me plums."
+      sample_questions:
+      - "Who asks for records?"
+      - "Do you have regulars?"
+      - "What are the requesters like?"
+    - id: K_rosa_case
+      about: "one request Rosa remembers"
+      say: "A widow wanted the permit for a porch her husband built. She only wanted his handwriting. It was in a drawer, and it took us five weeks to get to her. She said thank you. I went and stood in the stack room."
+      sample_questions:
+      - "Tell me about one request you still think about."
+      - "Can you give me an example of a person who waited too long?"
+      - "What's a story that shows the problem?"
+    - id: K_rosa_calls
+      about: "people asking where their request is"
+      say: "All day long. \"Is it done?\" No, hon. Every one of those is ten minutes I'm not doing somebody's request. I say it'll be soon, and I've started to hear myself."
+      sample_questions:
+      - "How many people call to ask about their request?"
+      - "What do you tell people who are waiting?"
+      - "Can requesters see the status of their request?"
+    - id: K_rosa_misread
+      about: "what upstairs gets wrong about the office"
+      say: "They think it's filing. You put a thing in a drawer, you take it out. Greg's a nice man. He sent us a cake with \"Thanks, Filing\" on it."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What doesn't Greg understand about your office?"
+      - "Does anyone upstairs know what you do?"
     asides:
       tried: Overtime. A color-coded wall. A temp named Curtis, who was wonderful, and got hired by the library.
       stop: If my clerks end up babysitting it. They've got enough to look after.
@@ -198,6 +466,133 @@ hidden:
       send:
       - 'That sits with {name}.'
       - That's outside our contract. {name} can answer it.
+    knows:
+    - id: K_ken_vendor
+      about: "another company connecting to the systems"
+      say: "It's allowed if the state names the company in writing first. That's clause nine. I'll need a contact, a list of your staff and the purpose. I can print you the clause."
+      sample_questions:
+      - "Can an outside company connect to your systems?"
+      - "What does the contract say about other vendors?"
+      - "What do we need to sign before we can work with you?"
+    - id: K_ken_change
+      about: "how a change request works"
+      say: "It's a four page form. The county signs page three, and most of the time goes there. After that I put it on the calendar. I can tell you the date once the form is complete."
+      sample_questions:
+      - "How do I ask for a change to a system?"
+      - "How long does a change take to go through?"
+      - "What's on the change request form?"
+    - id: K_ken_sell
+      about: "whether Northgate sells its own product"
+      say: "Northgate runs what the county already has. We don't write software for sale. If you're asking whether I have an interest in this going one way, I don't."
+      sample_questions:
+      - "Does your company have a competing product?"
+      - "Do you make your own software?"
+      - "Is Northgate trying to sell the county something?"
+    - id: K_ken_renewal
+      about: "when the contract is renewed"
+      say: "We took over a little more than four years ago. There's an option to extend. It isn't this year, and the state decides on it, not the county and not me. They notify me in writing."
+      sample_questions:
+      - "When does your contract end?"
+      - "Is the contract up for renewal soon?"
+      - "How long has Northgate been here?"
+    - id: K_ken_cost
+      about: "what extra work from Northgate would cost"
+      say: "I'd need a written scope first. Then it's hours times the rate in the schedule, and the county gets a quote. I don't give a figure from a conversation. Somebody always writes it down."
+      sample_questions:
+      - "What would Northgate charge for extra work?"
+      - "How do you price an integration?"
+      - "What are your rates?"
+    - id: K_ken_sheriff
+      about: "which systems hold sheriff material"
+      say: "The sheriff's office runs its own video system. I have no access to it. Reports they've filed with the county are in our document store, in a separate section with its own list of names."
+      sample_questions:
+      - "Does the sheriff have separate systems?"
+      - "Where are the police reports kept?"
+      - "Do you manage body camera video?"
+    - id: K_ken_docsearch
+      about: "searching the document store"
+      say: "It searches titles, dates, departments and the text of typed files. A scanned page is a picture to it, so it finds the title and nothing else. The index is rebuilt every night."
+      sample_questions:
+      - "How good is the document store search?"
+      - "Can the document store read scans?"
+      - "What can you search on in the document store?"
+    - id: K_ken_state
+      about: "who Ken answers to at the state"
+      say: "A contract officer at the state technology office. I send a letter and I get a letter back. If something isn't covered, that's who says so. I've met them once."
+      sample_questions:
+      - "Who do you report to at the state?"
+      - "Who settles a question about the contract?"
+      - "Who at the state would we need to talk to?"
+    - id: K_ken_emailsearch
+      about: "how an email search is asked for and run"
+      say: "The clerk sends a ticket with the words and the dates. One of my technicians enters them and starts the search, usually Sunil, usually at night. The results go in a folder and the clerk is told."
+      sample_questions:
+      - "How does a clerk get an email search done?"
+      - "Who runs the email searches?"
+      - "Can clerks search email themselves?"
+    - id: K_ken_logs
+      about: "access logs"
+      say: "The document store records who opened a file and when. Logs are kept for a year. They can't be edited, by me either. An auditor asked for them once, and I had them ready."
+      sample_questions:
+      - "Do you log who opens a record?"
+      - "How long are access logs kept?"
+      - "Can we see an audit trail?"
+    - id: K_ken_permissions
+      about: "how permissions are set up"
+      say: "By department. A clerk's account sees what the records office sees. If somebody moves, their old access is removed the same week. The sheriff's section has its own list, and it's short."
+      sample_questions:
+      - "How do user permissions work?"
+      - "Who can see what in the document store?"
+      - "How do you decide who gets access?"
+    - id: K_ken_testcopy
+      about: "the test copy of the portal"
+      say: "There's a test copy. The requests in it are made up. It runs the version before the current one, because nobody has asked me to update it. I'd need a ticket to give you a login."
+      sample_questions:
+      - "Is there a test environment?"
+      - "Can we try things out without touching live requests?"
+      - "Does the portal have a staging version?"
+    - id: K_ken_tickets
+      about: "what the records office opens tickets about"
+      say: "Password resets. Then the scanner. Then \"is my search done\". I have a report by category and I can send it. The records office opens more tickets than any other department, and they're polite about it."
+      sample_questions:
+      - "What tickets does the records office open?"
+      - "What do clerks ask your team for help with?"
+      - "What are the most common support requests?"
+    - id: K_ken_off
+      about: "switching something off"
+      say: "Disabling an account takes minutes, and any of my technicians can do it. I'd want the steps on one page before it goes in, and the name of whoever is allowed to ask for it."
+      sample_questions:
+      - "How quickly can you switch something off?"
+      - "Is there a way to roll back a change?"
+      - "Who could shut the tool down in an emergency?"
+    - id: K_ken_success
+      about: "what success looks like to Ken"
+      say: "It runs for a year and nobody has to call me about it. The documentation matches what's installed. If the records office opens fewer tickets, I'll put that in my report to the state."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want from this project?"
+      - "What would make this go well from your side?"
+    - id: K_ken_outage
+      about: "outages, night work and a bad day"
+      say: "We patch on the second Sunday. A technician is on call every night. The last bad day was a burst pipe above the server room. We moved everything before the water reached it, and I wrote it up."
+      sample_questions:
+      - "What happens when a system goes down?"
+      - "When do you do maintenance?"
+      - "Is anyone on call at night?"
+    - id: K_ken_asked
+      about: "whether Ken was consulted"
+      say: "I received a copy of the request. I wasn't asked for comments. I wrote some anyway and filed them. If somebody would like to read them, they're two pages."
+      sample_questions:
+      - "Were you consulted before this request went out?"
+      - "Did anyone ask Northgate about this?"
+      - "When did you hear about this project?"
+    - id: K_ken_misread
+      about: "what people get wrong about Ken's job"
+      say: "People think I'm the one who says no. I say which form it is. The people who fill in the form usually get what they asked for. I have a drawer of them with dates on."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "Why do people think you always say no?"
+      - "What frustrates you about working with the county?"
     asides:
       tried: A faster server, in year two. The county asked for it and we delivered it. The searches took just as
         long, because the script hadn't changed.
@@ -245,6 +640,133 @@ hidden:
       send:
       - '{name} deals with that directly. I don''t.'
       - Please ask {name}. I'd like to hear what they say.
+    knows:
+    - id: K_aisha_hook
+      about: "who is legally responsible for a wrong redaction"
+      say: "The county, in most cases. A clerk who did their honest best isn't the one a court looks for. I've told the clerks that. I'm not sure they believe me."
+      sample_questions:
+      - "Who is legally responsible for a wrong redaction?"
+      - "Can a clerk be sued personally?"
+      - "Is the county liable if something private gets out?"
+    - id: K_aisha_judgment
+      about: "which redactions need a lawyer"
+      say: "The ones where nobody is named and you could still work out who it is. I read those myself, twice. I once found a person in a sentence about a blue truck."
+      sample_questions:
+      - "Which redactions need a lawyer's judgment?"
+      - "What are the hard redactions?"
+      - "Which decisions could a clerk make alone?"
+    - id: K_aisha_judge
+      about: "what a judge asks for"
+      say: "What we kept back, which part of the law we used, and who decided. They usually ask the third one last, and they look up when they ask it."
+      sample_questions:
+      - "What does a judge want to see?"
+      - "What do you have to prove in court?"
+      - "What happens if a withholding is challenged?"
+    - id: K_aisha_load
+      about: "how much reaches Aisha's desk"
+      say: "More than two attorneys can read slowly, and it ought to be read slowly. An easy one is an hour. A thick one is my evening. I don't keep a count, and I should."
+      sample_questions:
+      - "How many requests come to you?"
+      - "How long do you need to review one?"
+      - "How much of your time goes to records requests?"
+    - id: K_aisha_airecord
+      about: "whether AI drafts and logs are public records"
+      say: "I'd assume somebody can ask for it, like anything we make while doing the county's work. Some drafts are protected, and I'd want to look up which before I answered you properly."
+      sample_questions:
+      - "Are the AI's drafts public records?"
+      - "Could someone request the AI's logs?"
+      - "Is anything we build here open to a records request?"
+    - id: K_aisha_children
+      about: "records about children and victims"
+      say: "Slowly. You take out the name, and then everything that points to the name. The school, the street, who the aunt is. In a small county the aunt is enough."
+      sample_questions:
+      - "How do you handle records about children?"
+      - "What about victims of a crime?"
+      - "Are there special rules for sensitive people in the records?"
+    - id: K_aisha_nohuman
+      about: "letting a record go out with nobody reading it"
+      say: "I wouldn't sign for one that nobody had read. Two pages can have a driver's home address on them, and the driver doesn't know we're having this conversation. Somebody should look, even briefly."
+      sample_questions:
+      - "Could a simple record go out with nobody reading it?"
+      - "Does a person have to look at every release?"
+      - "Would you be comfortable with automatic releases?"
+    - id: K_aisha_clerks
+      about: "what clerks get wrong about withholding"
+      say: "They hold back a whole page because one line on it worries them. The law wants the page with the line out. They do it to be careful, and I understand it. I still send it back."
+      sample_questions:
+      - "What do clerks get wrong about withholding?"
+      - "Do clerks redact too much?"
+      - "What mistakes do you send back to the clerks?"
+    - id: K_aisha_reason
+      about: "whether a requester's reason matters"
+      say: "We shouldn't ask. Anybody may request a record, and they may want it because it's Tuesday. We can ask which one they mean. Why they want it is their own business."
+      sample_questions:
+      - "Can we ask why somebody wants a record?"
+      - "Does it matter what the record is for?"
+      - "Do people have to give a reason?"
+    - id: K_aisha_late
+      about: "what happens legally when the deadline passes"
+      say: "They can take us to court, and the judge can have us pay their lawyer. Most people don't. They write to a commissioner. I'd rather meet the deadline than explain it."
+      sample_questions:
+      - "What happens if you miss the legal deadline?"
+      - "Is there a penalty for answering late?"
+      - "Can someone take the county to court for being late?"
+    - id: K_aisha_outside
+      about: "sending records through an outside company's software"
+      say: "There has to be a contract with the right promises in it, and I read those myself. Residents don't have to consent. What the systems allow is a separate question, and Ken knows that one."
+      sample_questions:
+      - "Can an outside company handle county records?"
+      - "Do residents have to agree to their data being processed?"
+      - "What does the law say about sharing records with a vendor?"
+    - id: K_aisha_push
+      about: "people inside who would rather not release"
+      say: "It happens, and it's usually polite. \"Do they really need that one?\" I ask them to put it in an email. Then I mention that the email will be a public record too."
+      sample_questions:
+      - "Do people inside the county pressure you not to release things?"
+      - "What do you do when a department wants something kept back?"
+      - "Has anyone asked you to hide a record?"
+    - id: K_aisha_guide
+      about: "the written guide for clerks, and training"
+      say: "There's a written guide. I wrote it in a hurry last year. It's nine pages and it ought to be three. I go through it with new clerks, and I can see the moment they stop listening."
+      sample_questions:
+      - "Is there a written guide to redaction?"
+      - "How do clerks learn what to redact?"
+      - "When was the redaction policy last updated?"
+    - id: K_aisha_aipolicy
+      about: "the county's rule on staff using AI"
+      say: "We haven't got a proper rule. There's a memo that says don't paste county records into a website. I wrote it on a Friday after I saw someone do it. They were trying to be quick."
+      sample_questions:
+      - "Does the county have an AI policy?"
+      - "Are staff allowed to use AI tools?"
+      - "Has anyone here used ChatGPT for work?"
+    - id: K_aisha_success
+      about: "what success looks like to Aisha"
+      say: "I could open any release from this year and tell you why every line was kept back. And somebody asking for a simple thing would have it before they forgot they asked."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this project?"
+      - "How would you judge if this worked?"
+    - id: K_aisha_notice
+      about: "telling the public that AI is used"
+      say: "I'd tell them, plainly, somewhere they'll see it. If they read it in the paper first, I'd be answering for that as well. I'd like somebody who isn't a lawyer to help me with the wording."
+      sample_questions:
+      - "Should we tell the public we use AI?"
+      - "Would residents accept AI in records work?"
+      - "Do we have to disclose the AI?"
+    - id: K_aisha_appeal
+      about: "when a requester disputes what was kept back"
+      say: "They write to me, and I read it again from the start. Now and then they're right, and I say so and send the page. It's the letters that say only \"denied\" that end up in front of a judge."
+      sample_questions:
+      - "What if a requester disagrees with a redaction?"
+      - "Can people appeal?"
+      - "How often do you change your mind about a redaction?"
+    - id: K_aisha_misread
+      about: "what people get wrong about Aisha's job"
+      say: "People think I'm here to keep things in. I grew up two streets from here and I read every one of those requests as if my mother had sent it. I'd like more of them to go out whole."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "Do people think you're the one holding things back?"
+      - "Why did you choose this work?"
     asides:
       tried: A checklist, taped to every monitor. It helped for a while, and then people stopped looking at it.
       stop: If I asked who approved a redaction and nobody could give me a name.

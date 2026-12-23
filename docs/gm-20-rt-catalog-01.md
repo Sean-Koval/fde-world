@@ -21,6 +21,24 @@ Owns marketplace growth and answers to the board on conversion. Came from a fash
 - **Asked about someone else's area:** No idea, and I'd get it wrong. Somebody out on the floor has that.
 - **If pitched a solution:** Yes. That. Every listing, our format, done overnight. Can I see one? Do the garden hoses, they're hideous.
 - **Red herring R1:** Fernhollow just launched AI descriptions with photos of, like, a real kitchen. With a dog in it. The board sent me the link. *Why it misleads:* Pulls the player toward generating descriptions, which doesn't bring back filtered searches and adds the risk of made-up claims.
+- **Can also tell you** (what success looks like): Conversion back up, and I scroll for five minutes without wincing. If a stranger on a train thinks one shop made all this, we've done it. The board only wants the first half.
+- **Can also tell you** (who's asking, and when she has to show something): The board, at the spring meeting. I showed them a slide last year with an arrow going up. So I need a before and an after that make somebody put their coffee down.
+- **Can also tell you** (how far conversion has slipped): Down all year, a bit at a time, like a slow puncture. Home's the one I stare at, because it used to be gorgeous. The exact figure's on the board chart and I'm not opening that before lunch.
+- **Can also tell you** (what she'd fix first): Lamps. No, garden hoses. No, lamps, they're the first thing on the home page and they look like a police lineup. Do lamps and let me show people.
+- **Can also tell you** (what happens in the search box): I type "blue lamp" every morning. This morning I got a bath mat. What everyone else types, no idea, Hugo's lot keep all that.
+- **Can also tell you** (what lost sales are worth): Priscilla has it to the cent. She's our chief operating officer and she does it in her head, it's horrible. Enough that when I said it out loud in the meeting, people stopped eating their sandwiches.
+- **Can also tell you** (how many mistakes she could live with): Some, sure, have you seen it now? Wrong shade of beige, I'll live. A cot with a lawnmower in the photo, no. And for kids' things ask Joanna, and sit up straight when you do.
+- **Can also tell you** (suppliers, and changing their words): Aoife in seller relations takes those calls. They do complain. They'd complain about a compliment. But we need the big ones, so I'm nice. Nice-ish.
+- **Can also tell you** (a listing she loves): This one. Brass reading lamp. Felix shot it on the blue paper and somebody wrote one good sentence and then stopped. It took them most of an afternoon. I look at it when I'm sad.
+- **Can also tell you** (how much of the catalog sells): A slice of it. The rest sits there like the back of my wardrobe. Ravi knows which shelves do the selling. I only know which ones make me sad.
+- **Can also tell you** (things coming back): "Smaller than it looked." That's the one. Somebody ordered a rug and got a rug for a mouse. Returns land with another team, and nobody's put their list next to mine.
+- **Can also tell you** (the house format): Me. It's in my head and pinned up behind you. Short title, good photo, no capitals shouting. Ravi wrote the long, sensible version, and he actually uses it.
+- **Can also tell you** (why she wants all of it done): Because you scroll past one ugly one and the whole page goes down with it. At my last place nothing went up without being ironed. If you want to start with a few, fine, sell me on which.
+- **Can also tell you** (the story she'd hate to read): Something for a child. We had one letter like that and I never want to see that stationery again. Joanna will tell you, in order, with dates.
+- **Can also tell you** (who has a say): Me for how it looks, Priscilla for the money. Hugo if it goes near his pipes. And Joanna can stop anything dead. She's done it to me twice, she was right, I was furious.
+- **Can also tell you** (why she asked for AI, and why now): Because people can't type that fast. I've watched people try. And it's been a bad year, so for once nobody argued with me about spending something.
+- **Can also tell you** (her last company, and what's different here): Dresses. Every one steamed, pinned and written up by somebody with opinions. But we chose what we sold. Here people post me a wheelbarrow and I find out when you do.
+- **Can also tell you** (who shops here): New flat, baby coming, on the phone at midnight, one thumb. They need a lamp and a cot sheet by the weekend. They're tired. They won't read a paragraph for you.
 
 ### Ravi Menon, Catalog Operations Manager
 
@@ -33,6 +51,26 @@ Runs the twelve-person team that fixes listings. Knows the taxonomy better than 
 - **Asked something broad:** There are twelve of us. We look after where each product goes and what's written about it. It's careful work, and there's a good deal more of it than there are of us.
 - **Asked about someone else's area:** I'm sorry, that isn't something catalog operations keeps. One of my colleagues should have it.
 - **If pitched a solution:** Rewrite it into which category? A dog bed and a doll's bed are both small beds, and a supplier may just call it a bed.
+- **Can also tell you** (what success looks like): That we finish a listing and can leave it. I'd like my team to spend a week on things none of us has seen before. I'm told that isn't something you can put on a slide.
+- **Can also tell you** (what he thinks of the request): Parts of it I'd be glad of. I'd want to go through the word "format" slowly, because Celeste and I each have our own idea of it. If you'd like to see why, I have two kettles.
+- **Can also tell you** (how long one listing takes): It depends on the product. A rug takes a few minutes. A lamp with no picture of its plug can take most of an hour. I try not to count per person, because then people start choosing rugs.
+- **Can also tell you** (how they pick what to work on): Roughly by what sells. Then by who has written to us about it. Each of my specialists has a shelf, so Imogen does lighting and Tomasz does kitchens. I'd like to say it was more orderly than that.
+- **Can also tell you** (written guidance): We have one for ourselves, a page for each kind of product we've reached. Lamps are thorough. Garden is thin. The one for suppliers is much longer, and I'm afraid it shows.
+- **Can also tell you** (which suppliers make the work): It feels like the same names to us, yes. But I should be careful, we only see what we happen to open. Hugo sees every file, so he could tell you properly.
+- **Can also tell you** (how a bad listing gets noticed): Somebody notices. A shopper writes in, or Celeste sends a photograph of her screen, or one of us happens to pass it. There's no alarm. I should say, there's none that rings here.
+- **Can also tell you** (when a supplier leaves a detail out): The supplier's own website first, then their PDF, and then we write and ask. They seldom answer. If nobody can tell us, it stays blank. I did guess once, years ago. It said bowl. It was a hat.
+- **Can also tell you** (adding a category): I decide, after talking it over with whoever looks after that shelf. We add a few a year and we argue about each one. Hugo's team loads it. The last was for air fryer liners.
+- **Can also tell you** (the same product from two suppliers): They stay as two listings. The same kettle can be steel on one page and chrome on the other, and I couldn't tell you which is right without holding it. We notice them. We don't merge them.
+- **Can also tell you** (how far behind they are): There's always a list, and we don't reach the end of it. I used to announce how long it was on Mondays. I stopped, because it only made people quiet. It was shorter when there were fewer suppliers.
+- **Can also tell you** (training somebody new): About three months. I start them on cushions. Children's things and anything with a plug come last, and somebody reads over their shoulder. You need to have been wrong a few times first.
+- **Can also tell you** (whether people fear for their jobs): One or two have asked me. I told them I don't know of any such plan, which is true. I'd rather be able to say something firmer than that, if you hear anything.
+- **Can also tell you** (things they leave alone): A supplier's own name for something. If a maker calls a stool a "perch", that's their word, and we leave it. And listings that nobody has opened in a year. We let those sleep.
+- **Can also tell you** (the busy time): Autumn. The files get larger and our checking gets shorter. The first thing to go is writing back to suppliers. The second is lunch. Celeste can give you the dates that matter.
+- **Can also tell you** (what the team works in): The catalog editor, a spreadsheet each, and the supplier's website open beside it. And a ruler. I'm quite serious about the ruler, we have a rack of samples.
+- **Can also tell you** (checking each other's work): Somebody else reads a few of each person's on a Friday. If two of us disagree, we put both products on the rack and look at them together. It's slow, but nobody has minded losing yet.
+- **Can also tell you** (one listing, start to finish): A wooden spoon. The title said "natural beauty tool", so it was under hairbrushes. Someone bought it as one and wrote to us, very politely. It took Tomasz two emails and a photograph to put it with the spoons.
+- **Can also tell you** (what people get wrong about the work): That it's typing. Most of it is deciding what a thing is. A foot stool and a step stool look the same until somebody stands on one.
+- **Can also tell you** (what he'd ask for): A supplier who measures things. If I may have two wishes, somebody for garden. Nobody on the team gardens, and it shows.
 
 ### Joanna Pryce, Product Safety and Compliance Manager
 
@@ -45,6 +83,26 @@ Former regulator. Signs off on anything sold for children and still remembers la
 - **Asked something broad:** Most of the catalog needs nothing from me. A small part of it is sold for babies, and I read that part myself.
 - **Asked about someone else's area:** That isn't a safety question, so I'm not the right person for it.
 - **If pitched a solution:** Publishes automatically. Who checks it first?
+- **Can also tell you** (what success looks like): I would spend my time on the products that need it, and I could name the person who read each one. At present I can do the second part only for my own.
+- **Can also tell you** (what she thinks of the request): I have no objection to tidy lamps. My interest starts where a child does. I was told about the project on a Friday afternoon, so I've asked to be told sooner next time.
+- **Can also tell you** (how much there is to read): More than two people can read properly. New products come first, then changes, if we reach them. I won't estimate the number for you, because I'd be quoted.
+- **Can also tell you** (how a product comes to her): By its category, for the most part. Ravi's team keeps a short list of the odd ones and sends it across. Ask Ravi how something gets onto that list.
+- **Can also tell you** (checking a supplier's papers): I read them, and I check that the laboratory exists. If a page looks wrong, I telephone the laboratory. One certificate had been signed on a Sunday, by somebody who had retired.
+- **Can also tell you** (what happens on a recall): The notice carries a deadline and I work to it. I search for the product by hand, take each one down and write down when. I don't go home until the list is finished.
+- **Can also tell you** (who is responsible for a wrong statement): The supplier made the statement and we offered the product. When something is wrong, the letter comes to us. For anything firmer than that you'd want our lawyers.
+- **Can also tell you** (wording that can't be changed): Yes. The small parts warning, for one. The words are fixed, and nobody may improve them. Marketing did once. I asked for them back.
+- **Can also tell you** (changes after she has read something): Catalog can edit it. I'd learn of it by looking, and I look on Thursdays. I've asked for something better than Thursdays.
+- **Can also tell you** (the products that concern her most): Anything a baby sleeps in. After that, anything that comes apart in small pieces. Toys with good reviews don't reassure me. People review them in the first week.
+- **Can also tell you** (how long her check takes): A day, if the papers are there. Longer when I have to ask for them, and I usually have to ask. The sellers telephone Aoife about me. Aoife passes on the polite ones.
+- **Can also tell you** (rules outside children's goods): Pesticides, candles, anything with a plug or a gas bottle. Each has its own rules and its own paper. A garden is full of things you shouldn't drink.
+- **Can also tell you** (who covers for her): My colleague reads while I'm away, and I read it again when I'm back. We don't take the same week. That was my rule, and I'd like it not to depend on two people being well.
+- **Can also tell you** (her authority): I can have anything taken down, and I don't ask first. Putting something up is another matter, that's a commercial decision until it's for a child. Celeste and I have discussed this.
+- **Can also tell you** (what she works with): A spreadsheet, a folder of supplier documents, and a printer. People smile at the printer. I read more carefully on paper, and I can write on it.
+- **Can also tell you** (teaching somebody to review): A year, reading beside me. The rules take a month. Learning to be suspicious of a nice photograph takes the rest of it.
+- **Can also tell you** (what people get wrong about her job): They think I like saying no. I'd be very pleased to say yes in the first email. It would need to have the documents attached.
+- **Can also tell you** (one supplier reply): A bath seat. The seller wrote "tested", so I asked by whom. The reply was "by my sister". It's still on hold, and I've kept the email.
+- **Can also tell you** (how many mistakes are acceptable): For a cushion, a few. For a cot, none, and I won't give you a percentage for a cot. Tell me which product you mean and I'll tell you what I'd accept.
+- **Can also tell you** (keeping up with the rules): I used to work for the regulator, so I know who writes them and how slowly. I read the bulletin on Mondays. When something changes I tell Ravi and Aoife the same day, in writing.
 
 ### Hugo Lindahl, Catalog Data Engineering Lead
 
@@ -58,6 +116,27 @@ Built the feed pipeline and keeps it running. Cares about latency and hates surp
 - **Asked about someone else's area:** No table for that on my side. You'd want one of the others.
 - **If pitched a solution:** A model call per update. Sure. Do you want to multiply that out, or shall I?
 - **Red herring R2:** You could put the lot in a vector database, search by meaning, and never think about attributes again. I drew it on the glass in March. It's still there because the pen was permanent. *Why it misleads:* A search rebuild is a year of work. Filters still need attributes, and safety holds still need the fields filled correctly.
+- **Can also tell you** (what success looks like): Nobody notices. The pager stays in the drawer, and catalog stops sending me screenshots with red circles on them. I'd call that a launch.
+- **Can also tell you** (what he thinks of the request): It arrived as a slide with a rocket on it. The work under the rocket is reasonable. I've got questions about the word "automatically", and I ask them every time.
+- **Can also tell you** (why a feed goes red): Wrong number of columns, usually. Or a supplier has discovered commas. Red means it's stopped, and it sits there until one of us opens it. Outdoor Barn is red about once a week. We send them a card at Christmas.
+- **Can also tell you** (what happens when two versions meet): Newest file wins. That's all the pipe knows. Ask Ravi what it's like on the receiving end of that.
+- **Can also tell you** (going back to an earlier version): I keep the files for a while. Going back means finding the right one and playing it again. It works. It's an evening, and somebody has to order food.
+- **Can also tell you** (the worst format): The fax. About once a month it's upside down. After that it's spreadsheets with merged cells. I've met the man who merges them. He's very nice.
+- **Can also tell you** (tracing a change): If a feed did it, I've got the file name and the time. If a person did it, catalog keep their own list. The two have never been introduced.
+- **Can also tell you** (how site search works): It's a separate index. It eats titles, descriptions, fields, whatever's there, and picks up a change a few minutes later. I didn't build it. The person who did sails now.
+- **Can also tell you** (experiments on the site): Not through my pipe. I sent Celeste a report once, with charts. You could ask her what was in it, and then what became of it.
+- **Can also tell you** (supplier categories to ours): There's a lookup table. Their word on the left, ours on the right. Ravi's people add to it when they get time. One supplier's whole range is called "misc". So that's a row.
+- **Can also tell you** (knowing a product is for children): There's an age field. Somebody typed it. How far you can lean on that is a Joanna question. I only store it, very reliably.
+- **Can also tell you** (what the pipeline costs to run): Servers, and one database that costs more than my car. Finance sighs and pays it. There's no line in there for model calls, because nobody's asked me for one yet.
+- **Can also tell you** (who's on call): Noor, the other engineer and me, one week each. It's quiet until it isn't. Whoever has the pager doesn't get asked to do anything clever the next morning.
+- **Can also tell you** (what an empty field looks like): Null, if they're polite about it. Some send "N/A". One sends "ask Gary", and that goes into the field exactly as it is. I don't know Gary.
+- **Can also tell you** (how changes get shipped): Small ones, Wednesday or Thursday morning, with somebody watching the graph. There's a test copy with old files in it, not joined to anything. You can break that one. Everybody does.
+- **Can also tell you** (what it's built from): A queue, some Python and a database. One scheduled job predates everybody here, and we walk round it quietly. I built most of the rest. I'd do it differently, but you always say that.
+- **Can also tell you** (the busy hours): After midnight. The big files land then, the queue gets long, and it's usually empty by breakfast. Daytime's a drizzle. If you want a quiet hour, there's one around four in the afternoon.
+- **Can also tell you** (a bad night): A supplier's upload button was slow, so they pressed it until they felt better. We got the same file all night. Noor heard the fans before the alarm did. The supplier wrote to say it was fine now.
+- **Can also tell you** (what people get wrong about his job): That there's one button and I'm refusing to press it. There are nine, and one of them's a fax.
+- **Can also tell you** (getting a new engineer going): A month before they stop reading the log with one eye shut. Three before I'd hand them the pager. I give them a small supplier to look after first, like a hamster.
+- **Can also tell you** (what he'd change): Fewer ways to send me a file. One would be nice. I put it in the plan every year, and every year somebody signs a supplier who only does attachments.
 
 ## What there is to find
 

@@ -99,6 +99,151 @@ hidden:
       send:
       - '{name}! Tell them I said they''re brilliant.'
       - That's a {name} question. They'd know far better than me.
+    knows:
+    - id: K_bellamy_success
+      about: "what success looks like"
+      say: "That state line pointing up! And a kid who can tell me what her teacher said about her essay. The board only asks me about the line. The kid's the one I'd put on the poster."
+      sample_questions:
+      - "What does success look like to you?"
+      - "What would you want to brag about a year from now?"
+      - "How would you judge whether this project was worth it?"
+      - "What's the goal here, in your own words?"
+    - id: K_bellamy_why_now
+      about: "why this is happening now"
+      say: "Spring testing's coming, the board wanted a plan, and I'm not good at walking into that room without one. Plus I went to a couple of goodbye parties for English teachers in June. Good ones. I'm tired of cake."
+      sample_questions:
+      - "Why now?"
+      - "What made you start this project this year?"
+      - "What set this off?"
+      - "What's the urgency?"
+    - id: K_bellamy_one_day
+      about: "where one day came from"
+      say: "A day has a ring to it! I picked it because two weeks is embarrassing. Nobody worked it out on paper. Bring me a number you can keep and I'll fall in love with that one."
+      sample_questions:
+      - "Where did the one-day turnaround come from?"
+      - "Does it have to be back in a day?"
+      - "How firm is the overnight target?"
+      - "Would a slower turnaround be all right with you?"
+    - id: K_bellamy_scores_why
+      about: "why people think scores fell"
+      say: "Everybody's got a theory! New reading books, bigger classes, phones. One principal blames the heating. We did change the books around then. Which one did it? Kenji says nobody's shown me that, and he says it slowly."
+      sample_questions:
+      - "What do you think caused the drop in writing scores?"
+      - "What changed in the schools around the time scores began to fall?"
+      - "What do people blame for the scores?"
+      - "Did a new curriculum have anything to do with it?"
+    - id: K_bellamy_parents_told
+      about: "what parents have heard"
+      say: "There was a very nice paragraph in the fall newsletter. It said we're exploring new tools. The official notices are Rhea's, and Rhea had opinions about my paragraph."
+      sample_questions:
+      - "Do families know about this project?"
+      - "What have you announced to parents?"
+      - "How are you communicating this to the community?"
+      - "Has a letter gone home about it?"
+    - id: K_bellamy_parent_call
+      about: "answering an upset parent"
+      say: "I'd give them the teacher's name and get the two of them on the phone. Then I'd go and find out if what I'd just said was true. I've done those in the other order."
+      sample_questions:
+      - "How would you handle an angry parent about this?"
+      - "What would you say to a mother who's upset that a computer read the essay?"
+      - "What's your answer if a family objects to AI marking?"
+      - "How would you defend this to a parent?"
+    - id: K_bellamy_parents_complain
+      about: "what parents write in about"
+      say: "Grades! Why's it a B, why isn't it in yet, why did his friend get an A. My inbox could wallpaper a gym. Nobody has ever written me about a comment, and I've looked."
+      sample_questions:
+      - "What do parents complain about most?"
+      - "What do families email you about?"
+      - "What kind of complaints reach your office?"
+      - "Do parents care about the feedback or just the grade?"
+    - id: K_bellamy_union
+      about: "whether the association has been brought in"
+      say: "They've heard! They watched the board meeting on video, same as everybody, and that wasn't the way to do it. Yolanda's a rep over at Eastfield and she was extremely polite to me. That's how I know."
+      sample_questions:
+      - "Have you talked to the teachers' association yet?"
+      - "Is the union on board?"
+      - "Did you bring the union in early?"
+      - "How did the association find out?"
+    - id: K_bellamy_first_school
+      about: "where to start"
+      say: "All nine! Same morning, big ribbon! If you're going to make me pick, somewhere the principal answers my emails. I was at one Tuesday with a very good marching band."
+      sample_questions:
+      - "Which school should go first?"
+      - "Would you start small or do every school at once?"
+      - "Where would you like to pilot this?"
+      - "Which campus would make a good test?"
+    - id: K_bellamy_vendors
+      about: "vendors in touch"
+      say: "They find me! One of them sent a cake with our mascot on it. Nobody's signed anything. Rhea would've had the cake analyzed."
+      sample_questions:
+      - "Are you already in talks with a company?"
+      - "Has a supplier been picked?"
+      - "Which vendors have pitched you?"
+      - "Is there a product you've got your eye on?"
+    - id: K_bellamy_score_or_comment
+      about: "the score or the comments"
+      say: "The comment's what the kid remembers! The score's what I can put on a slide. I asked for both so I wouldn't have to choose, and now you're going to make me choose."
+      sample_questions:
+      - "If you could only have scores or comments, which would you take?"
+      - "What matters more to you, the number or the written feedback?"
+      - "Would you drop the scoring if you had to?"
+      - "Why did you ask for both a score and feedback?"
+    - id: K_bellamy_planning_time
+      about: "time set aside for grading"
+      say: "There's a planning period every day. Then there's lunch duty, and a parent at the door, and me with a visitor. So it's a planning period on paper. What the contract says to the minute, Yolanda can recite."
+      sample_questions:
+      - "How much school time do teachers get for grading?"
+      - "Is grading time built into the schedule?"
+      - "Are teachers paid for the hours they mark at home?"
+      - "Do they have a prep period?"
+    - id: K_bellamy_turnover
+      about: "teachers leaving"
+      say: "We lose a few good ones every June. I ask them why, and they say family, and then they say Sundays. English goes first. Math people sleep, I don't know how they do it."
+      sample_questions:
+      - "Are English teachers quitting?"
+      - "How bad is teacher burnout?"
+      - "What do teachers say when they leave?"
+      - "Is it hard to keep English teachers?"
+    - id: K_bellamy_timeline
+      about: "when he wants to see something"
+      say: "I'd love something to hold up before the spring test. A real classroom, a real kid, not a slide. After that it's testing, then graduations, and nobody hears a word I say until August."
+      sample_questions:
+      - "When do you need this up and running?"
+      - "What's your deadline?"
+      - "How soon do you want to see something?"
+      - "What dates matter in the school year?"
+    - id: K_bellamy_training
+      about: "getting teachers trained on a tool"
+      say: "We've got two professional learning days left this year, and the fire marshal has half of one. Teachers learn from the teacher next door anyway. I just bring the bagels."
+      sample_questions:
+      - "How would you train the teachers on a new tool?"
+      - "Is there professional development time for this?"
+      - "When could teachers learn how to use it?"
+      - "How do you normally roll out something new to staff?"
+    - id: K_bellamy_hiring
+      about: "hiring more teachers instead"
+      say: "I ask every spring! The board smiles, and then they show me the roof repairs. There was a year we got one. We named a stapler after her."
+      sample_questions:
+      - "Why not just hire more English teachers?"
+      - "Have you looked at making the classes smaller?"
+      - "Could you bring in extra readers to help grade?"
+      - "Is adding staff an option?"
+    - id: K_bellamy_mistake
+      about: "what a bad mistake would do"
+      say: "Then I'm on the local news in my good tie. A kid pours her heart out and a computer tells her to watch her commas? That's a phone call I'd have to make myself."
+      sample_questions:
+      - "What happens if the AI gets it wrong?"
+      - "What would a serious mistake look like to you?"
+      - "How much risk can you live with?"
+      - "What's the worst that could come of this?"
+    - id: K_bellamy_classroom
+      about: "when he last taught"
+      say: "I taught history, before I was a principal for eleven years. I once gave a stack of papers back at graduation. The kids clapped. So I'm not up here throwing stones!"
+      sample_questions:
+      - "Were you ever a teacher yourself?"
+      - "Have you ever graded essays?"
+      - "When were you last in a classroom?"
+      - "What did you do before this job?"
     asides:
       tried: We had a tool last year, a scoring one. Kenji wrote a memo. When Kenji writes a memo, you stop.
       stop: If I'm at a podium explaining it to somebody's mother. I've done that once.
@@ -145,6 +290,159 @@ hidden:
       send:
       - '{name} has that. I have children to teach.'
       - You want {name}. They'll have it written down.
+    knows:
+    - id: K_yolanda_success
+      about: "what success looks like to her"
+      say: "A child comes in and argues with something I wrote, because they read it. That's a good week. I'd also like to carry a smaller bag."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this had worked?"
+      - "What would you want to be different by June?"
+      - "What does good look like in your department?"
+    - id: K_yolanda_repeat
+      about: "the comment she writes most"
+      say: "\"Where's your evidence?\" I've written it so many times my hand does it while I'm thinking about dinner. Hugh next door has \"be more specific.\" He's never said about what."
+      sample_questions:
+      - "Which comment do you write most often?"
+      - "What mistakes do you see again and again?"
+      - "Do you find yourself repeating the same note on every paper?"
+      - "What do most students get wrong in their essays?"
+    - id: K_yolanda_know_kid
+      about: "what an essay tells her about a student"
+      say: "Who's reading at home. Who gave up around March. I have a boy who can't spell \"necessary\" and argues like a lawyer. None of that fits in a box marked one to six."
+      sample_questions:
+      - "What does an essay tell you about a student?"
+      - "Why does it matter that you read every one yourself?"
+      - "What would you miss if you didn't read them?"
+      - "What does a number leave out?"
+    - id: K_yolanda_norming
+      about: "how her teachers line up on scores"
+      say: "We sit in the library in August with a few papers and argue. It's lovely. Then school starts and we all go home to our own piles. How well it holds up is Kenji's department. He counts."
+      sample_questions:
+      - "How does your department agree on what a good essay is?"
+      - "Do teachers meet to compare their scoring?"
+      - "Would another teacher at Eastfield grade the same way you do?"
+      - "How do you keep grading consistent across classrooms?"
+    - id: K_yolanda_when
+      about: "when the grading gets done"
+      say: "Five classes and lunch duty, so not at school. Sundays, mostly, at the kitchen table. A few on a weeknight, until I notice I'm being unfair to people, and then I stop."
+      sample_questions:
+      - "When do you find time to grade?"
+      - "Do you grade at home?"
+      - "What does a normal day look like for you?"
+      - "How much of your weekend goes to this?"
+    - id: K_yolanda_order
+      about: "the order she reads the pile in"
+      say: "I start with one I know will be good, so I remember what we're doing here. Then whatever's on top. The ones I think will be hard work sink. I'm not proud of that."
+      sample_questions:
+      - "What order do you read the pile in?"
+      - "How do you choose which paper to grade next?"
+      - "Do some essays wait longer than others?"
+      - "Which ones do you put off?"
+    - id: K_yolanda_rubric
+      about: "the rubric she uses"
+      say: "The state's, for anything with a grade on it. I translate it first. \"Demonstrates effective command\" means nothing to a ninth grader. It doesn't mean a lot to me."
+      sample_questions:
+      - "What rubric do you use?"
+      - "Do you grade against the state rubric?"
+      - "Did you write your own scoring guide?"
+      - "Do students understand the rubric?"
+    - id: K_yolanda_english_learners
+      about: "students learning English"
+      say: "Slowly, and out loud if I can get them to sit with me. There's usually a good argument in there. Bettina Crowe is our specialist and I steal from her shamelessly."
+      sample_questions:
+      - "What do you do differently for English learners?"
+      - "How do you give feedback to a kid who's new to English?"
+      - "Who helps you with the English learners?"
+      - "Do students learning English need another kind of comment?"
+    - id: K_yolanda_cheating
+      about: "telling when a student didn't write it"
+      say: "It stops sounding like them. So I ask about paragraph two. The ones who wrote it won't stop talking about paragraph two. The others need the bathroom."
+      sample_questions:
+      - "How can you tell if a student had a computer write it?"
+      - "Are your students using AI to write their essays?"
+      - "What do you do when you think somebody cheated?"
+      - "Is plagiarism a big problem?"
+    - id: K_yolanda_six
+      about: "six essays a semester"
+      say: "The district guide says six, out of a committee I sat on. I argued for fewer. Some ought to be practice, like scales on a piano. But once it's handed in, they look at you."
+      sample_questions:
+      - "Why six essays a semester?"
+      - "Does every essay need detailed feedback?"
+      - "Could you assign fewer essays?"
+      - "Who sets the number of essays?"
+    - id: K_yolanda_time_back
+      about: "what she'd do with the hours"
+      say: "Pull up a chair beside a child while they rewrite something. That's the best part of this job, and I get it in the doorway between bells. Also, sleep. I've heard good things."
+      sample_questions:
+      - "What would you do with extra time?"
+      - "If the pile vanished, how would you spend your Sundays?"
+      - "What do you not get to do because of grading?"
+      - "Where would the saved hours go?"
+    - id: K_yolanda_handover
+      about: "what she'd hand over"
+      say: "Start with the stapling. After that it depends where the minutes go. Take one essay apart with me, start to finish, and you'll see which part I'd give up."
+      sample_questions:
+      - "Which part of the job would you happily give away?"
+      - "What could a computer do for you?"
+      - "What help would you actually use?"
+      - "Where would a tool be welcome in your department?"
+    - id: K_yolanda_new_teacher
+      about: "how new teachers learn to grade"
+      say: "Nobody teaches you. You get a mentor, a key to the copier and a pile. My first year I copied how the woman across the hall did it, including her handwriting."
+      sample_questions:
+      - "How do new teachers learn to grade?"
+      - "How long until a new teacher is quick at marking?"
+      - "Did anyone train you to give feedback?"
+      - "What do first-year teachers struggle with?"
+    - id: K_yolanda_screens
+      about: "paper, screens and tools"
+      say: "They hand it in on the learning platform. I print mine, because I can't love a screen. The younger ones type their notes straight in. Then the grade goes in the gradebook, by hand, by me."
+      sample_questions:
+      - "Do you grade on paper or on a screen?"
+      - "What tools do you use to mark essays?"
+      - "How does an essay get from the student to you and back?"
+      - "Where do you type your comments?"
+    - id: K_yolanda_story
+      about: "a student she remembers"
+      say: "Dana. Sophomore. She wrote about her dad's truck three times over, and nobody made her, because she wanted the sound of the engine right. I've still got the last one in my desk."
+      sample_questions:
+      - "Is there one student who sticks with you?"
+      - "Tell me about an essay you'll never forget."
+      - "Can you give me an example of a student who really improved?"
+      - "What's the best piece of writing you've had lately?"
+    - id: K_yolanda_kids_say
+      about: "what students say about the wait"
+      say: "They ask when they're getting it back about an hour after they hand it in. Second week, they stop asking. I liked it better when they were asking."
+      sample_questions:
+      - "What do students complain about?"
+      - "Do kids ask when they'll get their essays back?"
+      - "How do students feel about the wait?"
+      - "What do the kids say about your feedback?"
+    - id: K_yolanda_kids_ai
+      about: "how students would take comments from a machine"
+      say: "They'd smell it by second period. They know when nobody's read their work. They've accused me of it, and I had read it. Twice."
+      sample_questions:
+      - "How would students react to feedback from an AI?"
+      - "Would the kids know a computer wrote it?"
+      - "Should students be told that a machine helped?"
+      - "Would they trust comments from a program?"
+    - id: K_yolanda_regrade
+      about: "getting a score wrong"
+      say: "I changed one last month. I'd read it at eleven at night and I was cross with the one before it. I told her I'd been wrong. She's been unbearable since."
+      sample_questions:
+      - "Do you ever get a score wrong?"
+      - "What happens when a student disputes a grade?"
+      - "How often do you change a grade?"
+      - "Do you grade differently when you're tired?"
+    - id: K_yolanda_state_test
+      about: "what she makes of the state test"
+      say: "It's one morning in spring. I've had real writers freeze, and a boy who doesn't own a book sail through. I don't throw it out. I just don't hang a child on it."
+      sample_questions:
+      - "What do you make of the state writing test?"
+      - "Why do you think the state scores are going down?"
+      - "Do you teach to the test?"
+      - "Is the test a fair measure of your students' writing?"
     asides:
       tried: Peer review, comment stamps, a rubric with checkboxes. One girl got the same stamp four times and asked
         if I was all right.
@@ -201,6 +499,159 @@ hidden:
       send:
       - That would be {name}. I only have the spreadsheet.
       - '{name} sees that every day. I''d ask there.'
+    knows:
+    - id: K_watanabe_success
+      about: "what success looks like to him"
+      say: "A result I could show to somebody who doesn't like it, and it would still hold. If we also learned something about how the students write, I'd be very pleased."
+      sample_questions:
+      - "What would success look like from your side?"
+      - "What result would satisfy you?"
+      - "How would you want this project judged?"
+      - "What would you like to be able to say at the end?"
+    - id: K_watanabe_state_groups
+      about: "which students lose most on the state test"
+      say: "Eighth grade fell the furthest. By student group, the gaps were there before the decline started, and they're still there. Those are state scores, once a year, so I can say who and I can't say why."
+      sample_questions:
+      - "Which students are doing worst on the state test?"
+      - "Is there a gap between groups on the state scores?"
+      - "Who is falling behind in writing?"
+      - "Which grade level struggles the most?"
+    - id: K_watanabe_traits
+      about: "which part of the rubric is dropping"
+      say: "A little on every trait. I looked for one part of the rubric to blame, because that would have been a shorter report. The loss is spread across all of them."
+      sample_questions:
+      - "Which writing skill has dropped the most?"
+      - "Is it grammar or ideas that students lose points on?"
+      - "Where on the rubric are points being lost?"
+      - "Which trait is weakest?"
+    - id: K_watanabe_speed
+      about: "whether faster feedback helps"
+      say: "In our own data, nobody has looked. The platform keeps the dates, and I've never been asked to set them beside anything. There are published studies, but those were other people's students."
+      sample_questions:
+      - "Does quicker feedback make students write better?"
+      - "Do you have data on how long feedback takes?"
+      - "Is there proof that feedback timing matters?"
+      - "Has anyone studied the effect of late comments here?"
+    - id: K_watanabe_bought
+      about: "something bought without the data"
+      say: "A reading program, some years ago. The brochure was excellent. We found out afterwards that it had been tried on much younger children. It's in a storage room now, very well organized."
+      sample_questions:
+      - "What did the district buy without checking first?"
+      - "Has a purchase gone wrong because nobody looked at the evidence?"
+      - "What gets bought here without asking you?"
+      - "Can you give me an example of a program that didn't work out?"
+    - id: K_watanabe_pilot_size
+      about: "how big a pilot has to be"
+      say: "Tell me what you want to claim, and I'll tell you how many essays it takes. People usually bring me the essays first. The smallest group you mean to say something about decides it."
+      sample_questions:
+      - "How many essays would a pilot need?"
+      - "How big should the sample be?"
+      - "How long should we run a trial before trusting it?"
+      - "What would make a pilot convincing to you?"
+    - id: K_watanabe_same_test
+      about: "whether the state test changed"
+      say: "Over those three years it was the same rubric with the same cut scores. I checked twice, because it's the first thing I would suspect. I was almost disappointed."
+      sample_questions:
+      - "Did the test itself change in the last three years?"
+      - "Could the drop be because the state made it harder?"
+      - "Were the cut scores moved?"
+      - "Can we compare scores from one year to the next?"
+    - id: K_watanabe_grades
+      about: "whether class grades match state scores"
+      say: "Loosely. A classroom grade also has homework in it, and attendance, and some kindness. I wouldn't use one to check the other."
+      sample_questions:
+      - "Do classroom grades line up with state scores?"
+      - "Are teachers' grades a good predictor of test results?"
+      - "If a student gets an A in English, do they do well on the state test?"
+      - "How closely do grades and test scores track?"
+    - id: K_watanabe_gaming
+      about: "fooling a scoring program"
+      say: "In published work, yes. Longer essays do well, and so do long words. We didn't test for it in our own pilot. We had stopped by then."
+      sample_questions:
+      - "Could a student fool a scoring program?"
+      - "Do automatic scorers just reward length?"
+      - "Can kids game the system?"
+      - "What are the known weaknesses of machine scoring?"
+    - id: K_watanabe_schools
+      about: "schools that held steady"
+      say: "Two of the nine held steady. One of them has a very good writing club, and I would love that to be the reason. Two schools isn't evidence, so I've only told you and the librarian."
+      sample_questions:
+      - "Are any schools doing better than the others?"
+      - "Which schools bucked the trend?"
+      - "How do results compare between the nine schools?"
+      - "What are the best schools doing differently?"
+    - id: K_watanabe_benchmark
+      about: "the district's own writing sample"
+      say: "Once a year, in winter. Every grade writes to a set prompt, on the same morning, and my office collects it. Between those I have only what teachers choose to send me, and they're busy."
+      sample_questions:
+      - "How often does the district test writing itself?"
+      - "What is the benchmark essay?"
+      - "Do you gather writing from every school?"
+      - "How do you follow student writing during the year?"
+    - id: K_watanabe_scorer_training
+      about: "training teachers to score"
+      say: "My office does it, one day each summer, for the teachers who score the benchmark. The last was in August. Everyone else gets a handout. I wrote the handout, and I wouldn't learn much from it."
+      sample_questions:
+      - "How are teachers trained to use the rubric?"
+      - "Do you run scoring workshops?"
+      - "Who teaches the scorers?"
+      - "How much training does a scorer get?"
+    - id: K_watanabe_double
+      about: "how the double scoring is done"
+      say: "Each teacher reads alone, with the student's name taken off, and neither sees what the other gave. It takes two weeks and a great deal of coffee. They're paid for it, though not enough."
+      sample_questions:
+      - "How does double scoring work?"
+      - "Do the two scorers see each other's marks?"
+      - "Are the names removed before scoring?"
+      - "How do you run the benchmark scoring sessions?"
+    - id: K_watanabe_myth
+      about: "something people repeat that the data doesn't back"
+      say: "That our teachers are soft graders. I've heard it in three meetings. I set their scores against the state's own readers, and there's nothing in it. I've sent that around twice."
+      sample_questions:
+      - "What do people here believe that the data doesn't show?"
+      - "Is there a myth about student writing you'd like to correct?"
+      - "What gets repeated in meetings that isn't true?"
+      - "Which common belief about writing here is wrong?"
+    - id: K_watanabe_state_timing
+      about: "when state results arrive"
+      say: "The test is in the spring and the results come back in late summer. By then the students have a different teacher. It's useful to me and not much use to them."
+      sample_questions:
+      - "When do state scores come out?"
+      - "How long after the test do you get results?"
+      - "When will we next have state numbers?"
+      - "How soon could the state test tell us anything?"
+    - id: K_watanabe_workload
+      about: "how busy his office is"
+      say: "Testing season takes the spring and reports take the summer. Requests come in all year, and most of them are for yesterday. I can give a new project a morning a week, if it's a well-planned morning."
+      sample_questions:
+      - "How busy is your office?"
+      - "How much time can you give this project?"
+      - "What does your team spend the year doing?"
+      - "Do you have capacity to help with evaluation?"
+    - id: K_watanabe_survey
+      about: "how the fall teacher survey was run"
+      say: "My office sent it out and most of the English teachers answered, which is rare. Marcus has the results. He also has the comment cards, and I'd ask whether he's read those."
+      sample_questions:
+      - "How was the teacher survey run?"
+      - "How many teachers answered the survey?"
+      - "Who wrote the survey questions?"
+      - "Can we trust the fall survey?"
+    - id: K_watanabe_comments
+      about: "judging whether a comment is good"
+      say: "Nobody here has measured that. We score essays. We've never scored a comment, mine included. I'd begin by asking a teacher what a comment is for, and Yolanda will have an opinion."
+      sample_questions:
+      - "How do you measure the quality of feedback?"
+      - "Does anyone check whether teachers' comments are any good?"
+      - "Is there a standard for a good comment?"
+      - "What data do you have on the feedback itself?"
+    - id: K_watanabe_authority
+      about: "whether he can stop a project"
+      say: "I recommend. The decision goes to Marcus, and above him. I've found that a recommendation with a table in it travels further, so I put a table in."
+      sample_questions:
+      - "Can you stop a project if you don't like the results?"
+      - "How much say do you have in what gets approved?"
+      - "Who listens to your recommendations?"
+      - "What happens after you write a memo?"
     asides:
       tried: Last year's pilot. People liked it. I ran it, and I also recommended that we stop.
       stop: A single average for all of our students. I'd want to see each group before I agreed to anything.
@@ -257,6 +708,143 @@ hidden:
       send:
       - That's {name}'s area, not mine.
       - Go and see {name}. I'll be here.
+    knows:
+    - id: K_rhea_success
+      about: "what success looks like to her"
+      say: "Nobody calls me. The records are complete, I can say where each essay went, and the teachers don't notice my office was involved."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good outcome be from the technology side?"
+      - "When would you say this went well?"
+      - "What do you want out of this project?"
+    - id: K_rhea_unknown_tools
+      about: "tools without an agreement"
+      say: "If I could count them, I'd have agreements for them. I find one or two a month. Usually it's an invoice, or a teacher who's proud of it and shows me."
+      sample_questions:
+      - "How many apps are in use without your approval?"
+      - "How do you find out about unapproved software?"
+      - "Do teachers sign up for things without telling you?"
+      - "How much shadow IT is there?"
+    - id: K_rhea_breach
+      about: "a data scare"
+      say: "Nothing that went to the state. A list of lunch balances was emailed to the wrong school once. We had it back in nine minutes, and I wrote to every family on it."
+      sample_questions:
+      - "Have you ever had a data breach?"
+      - "Has student data ever leaked?"
+      - "What's the closest call you've had with privacy?"
+      - "Has anything been sent to the wrong people?"
+    - id: K_rhea_typed
+      about: "typed or on paper"
+      say: "Nearly all typed, and handed in on the platform. In-class writing is still on paper sometimes, and I can't see paper. A teacher could tell you how much of that there is."
+      sample_questions:
+      - "Are essays handed in online or on paper?"
+      - "What format do the essays come in?"
+      - "Is any student writing still by hand?"
+      - "Are all the essays in one system?"
+    - id: K_rhea_disclosure
+      about: "who acts on something worrying in an essay"
+      say: "That's a legal duty, and it isn't one I can assign to software or to my office. Yolanda knows how it works. Ask her before you plan anything around it."
+      sample_questions:
+      - "Who has to act if an essay mentions abuse?"
+      - "What happens legally if software sees a child is in danger?"
+      - "Would the district be liable if the tool missed something serious?"
+      - "Is your office responsible for alerts about student safety?"
+    - id: K_rhea_parent_request
+      about: "parents asking for records"
+      say: "They can ask for whatever we hold about their child. Then one of my engineers has to find it, all of it, in every system. So before you store anything, tell me where."
+      sample_questions:
+      - "Do parents have a right to see their child's data?"
+      - "What if a family wants a copy of everything you hold?"
+      - "How do you handle records requests?"
+      - "Could a parent demand to see the AI's comments?"
+    - id: K_rhea_devices
+      about: "laptops and internet"
+      say: "Every student has a district laptop. Internet at home I can't promise. We lend out hotspots, and there's a waiting list. A lot of homework gets handed in from the library parking lot."
+      sample_questions:
+      - "Does every student have a laptop?"
+      - "Can kids get online at home?"
+      - "What devices do students use?"
+      - "Do any students lack internet access?"
+    - id: K_rhea_helpdesk
+      about: "support calls"
+      say: "Nobody's free. August is passwords, and it runs into October. If a couple of hundred teachers get something new, I need a one-page guide and a name in curriculum who picks up first."
+      sample_questions:
+      - "Who will answer teachers' support questions?"
+      - "Can your help desk take on another tool?"
+      - "How busy is IT support?"
+      - "What happens when a teacher gets stuck with the software?"
+    - id: K_rhea_when_told
+      about: "how she found out"
+      say: "From the board agenda, the afternoon before the meeting. That's earlier than usual. Marcus did apologize. He brought a plant."
+      sample_questions:
+      - "How did you hear about this project?"
+      - "Were you consulted before this was announced?"
+      - "When were you brought in?"
+      - "Did Marcus check with you first?"
+    - id: K_rhea_audit
+      about: "the record of grade changes"
+      say: "It logs the account and the time for every change. I've pulled it for two grade disputes, and it settled both. It keeps going back several years."
+      sample_questions:
+      - "Is there an audit log for grades?"
+      - "Can you see who edited a grade?"
+      - "What gets logged in the gradebook?"
+      - "How far back do the records go?"
+    - id: K_rhea_login
+      about: "how people sign in"
+      say: "One district sign-in for staff and students. A new tool uses that or it doesn't come in. I'm not adding another password to a sixth grader's life."
+      sample_questions:
+      - "How do teachers and students log in?"
+      - "Do you have single sign-on?"
+      - "Would people need another account for this?"
+      - "How do you control who can see what?"
+    - id: K_rhea_bad_day
+      about: "a bad day for the platform"
+      say: "The platform went down the night before finals. We found out from the students, who were delighted. I had a line of teachers at my door by seven with printouts."
+      sample_questions:
+      - "What does a bad day look like for your team?"
+      - "Has the learning platform ever gone down?"
+      - "What happens when the system fails?"
+      - "How reliable is the platform?"
+    - id: K_rhea_refused
+      about: "a vendor she turned down"
+      say: "A spelling game. It wanted birthdays and a photo. I asked why a spelling game needs a photo, and they said they'd get back to me. That was two years ago."
+      sample_questions:
+      - "Which vendor did you say no to, and why?"
+      - "Have you ever turned a product down?"
+      - "What makes you reject a tool?"
+      - "Can you give me an example of a request you refused?"
+    - id: K_rhea_systems
+      about: "which systems hold what"
+      say: "Essays are on the learning platform. Class lists come from the student records system. Test scores sit in Kenji's warehouse. Three systems, and they agree with each other most mornings."
+      sample_questions:
+      - "What systems do you run?"
+      - "Where is all the student data stored?"
+      - "How do the different systems connect to each other?"
+      - "Where do class lists come from?"
+    - id: K_rhea_reputation
+      about: "what teachers think of her office"
+      say: "That I'm the one who says no. I say yes most of the time. I just say it in writing and with a date, so it doesn't feel like a yes."
+      sample_questions:
+      - "What do teachers get wrong about your job?"
+      - "How do teachers see your office?"
+      - "Do people think you slow things down?"
+      - "What's your relationship with the schools like?"
+    - id: K_rhea_change_window
+      about: "when changes are allowed"
+      say: "Not in exam weeks, and not in report card week. Otherwise Thursday afternoons, one change at a time, and somebody stays until it's checked. I've got a calendar on the door."
+      sample_questions:
+      - "When can we make changes to the live system?"
+      - "Are there times of year you freeze changes?"
+      - "How do you roll out an update?"
+      - "What's your process for releasing something new?"
+    - id: K_rhea_ai_policy
+      about: "the district's AI policy"
+      say: "There's a draft. We're on version nine. Until it's signed, each teacher decides what students may use, so students get five different answers a day."
+      sample_questions:
+      - "Does the district have an AI policy?"
+      - "What are students allowed to use AI for?"
+      - "Are there rules on teachers using AI?"
+      - "Who is writing the AI guidelines?"
     asides:
       tried: I blocked the free chat sites on the school network. Everyone has a phone, so it didn't do much.
       stop: An integration that asks for every permission because that was the default. I'd refuse it.

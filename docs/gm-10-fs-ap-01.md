@@ -20,6 +20,24 @@ Impatient, feels the board watching, refuses to set targets. Compares everything
 - **Asked about someone else's area:** I don't live down there. Somebody on my team will know.
 - **If pitched a solution:** If it can't pay invoices on its own, why are we talking?
 - **Red herring R1:** Brannock Steel, down the road. They run AP with 3 people. Three. Their CFO tells me every time we play golf, and I don't even like golf. *Why it misleads:* Pulls the player toward a headcount promise. Nobody knows what Brannock outsourced, how many invoices it has or what it pays for it, and the number is the CFO's anecdote, not data.
+- **Can also tell you** (what one invoice costs to process): Don't know. I know what the department costs and I know it annoys me. Divide one by the other if you like, and don't tell me what Brannock pays.
+- **Can also tell you** (how many jobs would go): You tell me what's realistic. If I say a number, somebody downstairs hears it by lunch, and then it's a promise or a threat.
+- **Can also tell you** (paying a scammer): Last year, yes. Priya took the call, so ask Priya. I had to explain it upstairs and I've had better mornings.
+- **Can also tell you** (missed discounts and late fees): Some. Sofia sends me a paragraph on it every month and I read the first line. She'll have it to the dollar.
+- **Can also tell you** (how much he'd let it pay alone): You're the expert, you tell me. If I name an amount in this room, Sofia writes it into a policy by Friday.
+- **Can also tell you** (who signs the big payments): The big ones come to me. I do them on my phone, walking between things. Sofia has the list of who signs what.
+- **Can also tell you** (whether money is tight): Cash is fine. We're not counting paper clips. I just don't like paying for slow.
+- **Can also tell you** (what success looks like): One page. A line going the right way, and nobody interrupts me while I'm showing it. Which line? You tell me what's realistic.
+- **Can also tell you** (when he needs something): They meet every quarter. They know I'm looking at something, and I'd like it to be a thing I can hold up at the next one. You've used three minutes, by the way.
+- **Can also tell you** (whether the plants run the same way): On paper they're the same. Each plant manager thinks theirs is the real one and the others are a hobby. Dwayne gets the paperwork from all three, ask him.
+- **Can also tell you** (buying another plant, or growing): Not this year. And if we were, I wouldn't say so with the door open.
+- **Can also tell you** (how he hears about problems): A supplier gets hold of my cell number. The reports say everything's fine, and then a man who sells us gaskets shouts at me in a parking lot.
+- **Can also tell you** (what finance should be doing instead): Tell me things before they happen. Right now I get a very neat account of last month.
+- **Can also tell you** (why he wants it fully automatic): Because with half of it automatic I pay for the machine and the people. I've bought that before. It came with a certificate.
+- **Can also tell you** (how long the month end takes): Too long. Sofia can give you the days. I start asking on the first and I'm still asking when it's nearly time to ask again.
+- **Can also tell you** (who can say yes or stop it): I decide. Sofia can stop me, and she'd do it with a document. Priya can stop me too, and she wouldn't need the document.
+- **Can also tell you** (who answers for a wrong payment): Me, standing up, in front of the board. Then I'd come and find you.
+- **Can also tell you** (how he thinks AP works): Paper comes in, money goes out, and there's eleven people standing in between. That's what I've got. Dwayne has the long version.
 
 ### Sofia Marin, Controller
 
@@ -32,6 +50,24 @@ Careful, owns the controls and the audit. Would rather be late than wrong, and c
 - **Asked something broad:** Accounts payable is well controlled. We closed last year's audit without a material finding, and the AP figures go into my controls pack every month. I can show you the pack.
 - **Asked about someone else's area:** That isn't mine to answer. Someone here will know it first hand.
 - **If pitched a solution:** Who would approve each invoice? The auditors will ask me that, so I have to ask you.
+- **Can also tell you** (what the auditors need a person for): They have not given me a list. They ask the same question of every control, which is who decided, and they write the name down.
+- **Can also tell you** (what is in the controls pack): The matching figures, late payments, open items and every override, each with its source beside it. The ERP produces most of it on the first working day. I check it by hand before it goes to Greg.
+- **Can also tell you** (keeping duties apart): The person who sets up a supplier may not pay that supplier. The clerks have separate roles for it, and I review the roles every quarter. That covers people. For the tools, please ask Priya.
+- **Can also tell you** (checking a change of bank details): There is a written procedure, and it was rewritten last year. Priya can tell you why, and take you through it. My part is testing that it was followed.
+- **Can also tell you** (paying the same invoice twice): A few each year. We run a check every month on supplier, amount and date. Now and then a supplier is honest and sends the money back before we have noticed.
+- **Can also tell you** (approval limits): They are in a schedule, by job title. Plant managers up to a point, then Greg. It's two pages and I can send it to you. If you're asking how long they take, I have measured that.
+- **Can also tell you** (what the auditors noted last year): Two minor points. Some old user accounts were closed late, which is corrected. The other was how we file approvals that were given by email, and I'm still working on that one.
+- **Can also tell you** (overriding a control): Seldom. Each one is logged with a name and a reason. I have sent some back, because 'the supplier called' isn't a reason.
+- **Can also tell you** (month end and unapproved invoices): We estimate them. If the goods have arrived and nobody has approved the invoice, I book an estimate and reverse it the next month. It takes my team several evenings and I'd be glad to do less of it.
+- **Can also tell you** (what is kept for each payment): The invoice, the order, the receipt and the approval, kept together for seven years. The auditors choose a sample and I have to produce all four for each one.
+- **Can also tell you** (procedure against practice): I would like to say there's no gap. I test a sample every quarter and the sample has been fine. A sample doesn't tell me about a very busy afternoon. Dwayne would.
+- **Can also tell you** (when the audit is): The auditors visit in the autumn and come back after year end. We may change the process before then, if the paper is ready before the change is.
+- **Can also tell you** (what comes to her for a signature): Anything that doesn't match and is over a plant manager's limit. Also a new supplier whose first invoice is a large one. It's a few a week, and I read each of them.
+- **Can also tell you** (suppliers that aren't real): A new supplier needs a tax form, an address and a second person's approval. Twice a year I compare supplier addresses with the payroll. There was one match, and it was somebody's spouse with a real business.
+- **Can also tell you** (the supplier master file): I own it, formally. It was last cleaned two years ago and it's due again. There are suppliers in it that closed before I joined the company.
+- **Can also tell you** (what success looks like): An audit with nothing to discuss, and a month end where my team goes home. If I report an improvement, I want to be able to show where the figure came from.
+- **Can also tell you** (what she thinks of the plan): I'm not opposed. I've read it twice, and I couldn't find the sentence that says who is responsible. I would like that sentence to exist before anything else does.
+- **Can also tell you** (the policy on small differences): There is a policy on small differences, and I signed it. How it works out at the desk is a question for Dwayne.
 
 ### Dwayne Fields, AP Manager
 
@@ -45,6 +81,24 @@ Runs the team, knows what the work really is. Protective of the clerks, especial
 - **Asked about someone else's area:** Not mine. Somebody upstairs owns that, and they've probably got a slide.
 - **If pitched a solution:** Sure. Can it do what Lorna does all day? Go sit with Lorna and then ask me again.
 - **Red herring R2:** Paper. The little family suppliers, all written by hand, some of them with coffee on. One had a drawing of a horse. That OCR tool we had 2 years ago just gave up on them. *Why it misleads:* True, but paper is only 10% of invoices and these small suppliers rarely offer the discount. Chasing handwriting spends questions while the 22 points of small freight and tax touches sit untouched.
+- **Can also tell you** (why an invoice gets stuck): Billed for stuff we never got. No order number. A price nobody remembers agreeing to. Those are the ones with a story. Then there's the dull ones, and you should ask me what we do with those.
+- **Can also tell you** (an email with new bank details): That goes to Lorna or Amadou, and they do the phoning. There's a card on the board about it. Priya wrote the rule, so ask her how come.
+- **Can also tell you** (what the slides leave out): There's a box on it that says 'process invoice'. That box is Perpetua with a sandwich in one hand. Nobody ever drew the sandwich.
+- **Can also tell you** (waiting for an approver): Plant managers, mostly. They've got a plant to run, and we're one more email. Sofia had the days counted, so ask her how bad it is.
+- **Can also tell you** (how the team splits the work): Lorna and Amadou get the awkward ones and the phone calls. Everybody else splits the suppliers by letter. Nobody wants S. S is all steel and shouting.
+- **Can also tell you** (suppliers asking for their money): All day long. You pick up, you look it up, you say it's coming. I've never counted them. If I did I'd have to tell somebody.
+- **Can also tell you** (spotting a fake email): The big one's Priya's story. The ones we catch are usually too polite. Nobody who sells us gaskets ever wrote 'kindly'.
+- **Can also tell you** (a price that doesn't match the order): We ring the buyer at the plant, the buyer rings the supplier, and we wait. Half the time the price went up and somebody said fine on the phone and never changed the order.
+- **Can also tell you** (what the plants forget): They'll order something on the phone and forget to give out a number. Or it turns up, somebody signs for it, and nobody books it in. Then Lorna rings Stan about a pump.
+- **Can also tell you** (the worst time of the month): The last three days. Every plant finds a drawer full of invoices, and Sofia wants it all in. I order pizza and I don't get to sit down with it.
+- **Can also tell you** (workarounds): There's a cheat sheet under every keyboard. Lorna wrote it. If the auditors ask, it's a placemat.
+- **Can also tell you** (a supplier who threatens to stop): I get on the phone, and then I walk the thing upstairs and stand there until it's signed. You don't want to be why a line stopped. I did that once over a box of seals.
+- **Can also tell you** (learning the job, and what's in people's heads): A month to learn the screens. A couple of years to learn the suppliers, and half of that's only in Lorna's head. When she's on vacation we find out which half.
+- **Can also tell you** (the job to get rid of first): The ones where you open it, shrug, and close it again. I'd pay for that out of my own lunch money. Ask me how many we open.
+- **Can also tell you** (what success looks like): I leave at five on the last day of the month and nobody's crying. And the phone's quieter. You want a number, go see Sofia, she likes them.
+- **Can also tell you** (mistakes, and who catches them): Sure we make them. Wrong plant, wrong date, a thing keyed twice. Mostly the next desk catches it. If it gets past us, Sofia finds it, and she writes it down.
+- **Can also tell you** (the tools the clerks use): The inbox, the ERP, and a phone. The ERP thinks about everything for a while before it does it. You learn to keep a coffee going.
+- **Can also tell you** (what he thinks of the plan): I think somebody saw a demo. I'd take the help. Send it down here for a week, and if it can get a straight answer out of a trucking company I'll buy it lunch.
 
 ### Priya Shah, IT Security Lead
 
@@ -58,6 +112,23 @@ Still upset about last year's fraud loss. Was the one who took the call. Trusts 
 - **Asked about someone else's area:** That isn't security. Somebody in finance will have it.
 - **If pitched a solution:** What would it be allowed to do? I'd need to know that before anything else.
 - **Red herring R3:** We passed our SOC 2 Type 2 in September with no exceptions. It took most of the summer. *Why it misleads:* Sounds like the systems are safe to connect. SOC 2 tests IT controls in general. It says nothing about what the AP integration key can do or about email reaching it.
+- **Can also tell you** (who can change bank details at a screen): It's a short list, by name. One person enters the change and a second one has to confirm it. I checked that myself, twice. That covers people sitting at a screen. Ask me about the tools separately.
+- **Can also tell you** (how often fake emails arrive): Most weeks. Some of the junk gets filtered. I can't tell you how many got past, only how many somebody told me about. As far as I can find, nobody's got into one of our own mailboxes.
+- **Can also tell you** (what isn't finished): We spent a year on the people. They were doing their best the first time. I haven't got to the tools yet, and that's what I'd ask me about.
+- **Can also tell you** (how people log in): Everyone has their own login, with a code on their phone. There were two shared ones in finance, and I made myself unpopular over that. A tool can't tap a phone, so it gets in another way.
+- **Can also tell you** (the change log): The ERP writes down every change to a supplier and which login made it. I read it on Monday mornings. It tells me what changed. It can't tell me whether anybody was fooled.
+- **Can also tell you** (sending data to an AI provider): Maybe. I'd want it in writing where the data goes, how long they keep it, and that nobody trains on it. If they answer with a brochure, that's a no.
+- **Can also tell you** (how payments reach the bank): The ERP sends it to the bank over an encrypted link. Nobody gets a copy they could edit. The bank sends a total back and Sofia's team compares it. I worry more about what was in it before it left.
+- **Can also tell you** (her security review): What it reads, what it writes, who's behind it, and what happens when it's wrong. Two or three weeks if they answer my questions. I do it myself, so please don't bring me five at once.
+- **Can also tell you** (stopping a bad payment): Sofia or me. The bank has a number for it and we've practiced. After that it depends how fast somebody noticed, and last year nobody noticed for days.
+- **Can also tell you** (insurance, and getting money back): There's a policy, and it paid part of last year's. Then they sent us a much longer form. Greg's office has the amounts. I only remember the phone calls.
+- **Can also tell you** (which ERP it is): One ERP for all three plants now. Kelvin in IT support can give you the version. I know it by who can get into it.
+- **Can also tell you** (people who have left): Leavers used to stay in the system for weeks. Now HR tells me the same day. Contractors are harder. Nobody thinks to tell me when a contractor stops.
+- **Can also tell you** (what she thinks of the plan): I read it and wrote one question on it. What's it allowed to do? I sent that back a while ago and I'm still waiting.
+- **Can also tell you** (what success looks like): A dull year. Nobody rings me at dinner to say they think they've done something stupid. And something new goes in and I was asked first.
+- **Can also tell you** (what she'd ask for): One more person. And for people to call me before they've bought the thing. It's always after.
+- **Can also tell you** (which systems are connected): The inbox, the AP tools, the ERP, the bank, in that order. Pick one of the joins and I'll tell you what goes across it.
+- **Can also tell you** (what clerks do when something looks off): They call me. I've told them I'd sooner have ten false alarms before lunch. I take donuts down there sometimes, so it's easier to pick up the phone.
 
 ## What there is to find
 

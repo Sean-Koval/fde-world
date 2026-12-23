@@ -84,6 +84,140 @@ hidden:
       send:
       - '{name} owns that.'
       - Ask {name}. Then tell me, because I should know it too.
+    knows:
+    - id: K_diane_success
+      about: "what success looks like"
+      say: "Fewer than eleven behind, and a sponsor who's stopped writing me letters. I'd look at patients enrolled, by trial, every Monday. If that moves in three months you'll hear me say thank you."
+      sample_questions:
+      - "What does success look like for you?"
+      - "How will you judge whether this worked?"
+      - "What result do you want from this project?"
+    - id: K_diane_targets
+      about: "how the enrollment targets were set"
+      say: "The sponsor proposes one, the investigator says what's realistic, and it gets rounded up somewhere in between. I signed most of them. I'd be tougher about it now."
+      sample_questions:
+      - "Who came up with the enrollment targets?"
+      - "Are the targets realistic?"
+      - "How do you decide the target number for a trial?"
+    - id: K_diane_behind
+      about: "what happens when a trial falls behind"
+      say: "First we ask the sponsor for more time. Then I move a coordinator over from a trial that's doing well. Dropping one goes to the research committee, with me and the investigator. I've done it once."
+      sample_questions:
+      - "What do you do when a trial falls behind?"
+      - "Who can decide to close a trial?"
+      - "Do you move staff between trials?"
+    - id: K_diane_seven
+      about: "what the trials on target have going for them"
+      say: "Short visits, mostly, and patients who are in the building anyway. I'd love to tell you it was management. Nadia would know what those coordinators do differently."
+      sample_questions:
+      - "Why are some trials on target and others not?"
+      - "What's different about the trials that are doing well?"
+      - "Which trials are going well?"
+    - id: K_diane_idea
+      about: "where the request came from"
+      say: "Me. A sponsor showed a slide at a dinner, charts going in one end and patients coming out of the other. I wrote the request the next morning. I may have been generous with the word automatically."
+      sample_questions:
+      - "Whose idea was this project?"
+      - "Why did you ask for automatic enrollment?"
+      - "Why do you think AI is the answer here?"
+    - id: K_diane_whynow
+      about: "why this is happening now"
+      say: "The warning came in writing. You plan for a slow quarter. You don't plan for that. The board had a copy before I'd finished my coffee."
+      sample_questions:
+      - "Why now?"
+      - "What made this urgent?"
+      - "What happened that made you start this project?"
+    - id: K_diane_report
+      about: "the Monday number"
+      say: "Patients enrolled, by trial, since the Monday before. Nadia's people fill in the log by Friday night and my office adds it up. The sponsors get theirs and I get mine."
+      sample_questions:
+      - "How do you report enrollment to the sponsors?"
+      - "What's in your weekly report?"
+      - "Which numbers do you look at every week?"
+    - id: K_diane_hospitals
+      about: "how the six hospitals take part"
+      say: "All six, on paper. The main one does most of it, because that's where the coordinators sit. The smaller ones send us somebody when a doctor there remembers we exist."
+      sample_questions:
+      - "Are all six hospitals involved in the trials?"
+      - "Which hospital enrolls the most patients?"
+      - "Do the smaller hospitals send you patients?"
+    - id: K_diane_first
+      about: "the one thing to fix first"
+      say: "Finding them. I've said so to the board, so bring a figure if you'd like me to say something else."
+      sample_questions:
+      - "What would you fix first?"
+      - "What's your top priority?"
+      - "If you had one wish for enrollment, what would it be?"
+    - id: K_diane_fees
+      about: "how sponsors pay the site"
+      say: "Something when we open the trial, then per patient, visit by visit. Nobody pays us to read a chart. An empty trial costs me a coordinator and brings in nothing."
+      sample_questions:
+      - "How do the sponsors pay you?"
+      - "How does a trial make money for the site?"
+      - "Do you get paid for screening?"
+    - id: K_diane_wrong
+      about: "the wrong enrollment, from her side"
+      say: "Yes, last year, and I was the one on the phone to the sponsor. Ask Dr. Okafor how it happened. That should come from the doctor who signed. I can still hear that call."
+      sample_questions:
+      - "Has a patient ever been enrolled by mistake?"
+      - "What did last year's mistake mean for you?"
+      - "Have you had a serious compliance problem?"
+    - id: K_diane_hiring
+      about: "adding coordinators"
+      say: "I've asked. The answer was next budget year. And a new coordinator needs months before they're any use, so it wouldn't save this summer. Would I turn one down? No."
+      sample_questions:
+      - "Why not hire more coordinators?"
+      - "Do you have enough staff?"
+      - "Is there money for another coordinator?"
+    - id: K_diane_promised
+      about: "what's been promised about AI"
+      say: "The sponsors have heard we're looking at it. The board heard about AI from me once before, and they remember how it ended. I haven't given anybody a date this time."
+      sample_questions:
+      - "What have you told the board about this project?"
+      - "Did you promise the sponsors anything?"
+      - "What does the board expect from AI?"
+    - id: K_diane_before
+      about: "how enrollment was in earlier years"
+      say: "Better. We had fewer trials and fewer people counting. I have a very nice slide from two years ago. I've stopped showing it."
+      sample_questions:
+      - "How was enrollment in past years?"
+      - "Were you always this far behind?"
+      - "When did enrollment start to slip?"
+    - id: K_diane_watching
+      about: "sitting with the coordinators"
+      say: "In the spring. I brought everyone coffee and got in the way for an hour. I should go down there more than I do, and Nadia is too polite to say it."
+      sample_questions:
+      - "Have you ever watched a coordinator work?"
+      - "When did you last sit with the team?"
+      - "How well do you know what the coordinators do?"
+    - id: K_diane_sponsors
+      about: "what the sponsors say about the site"
+      say: "That we're careful and we're slow. They say careful first, because they want something. One of them likes to tell me what the site across the state is doing."
+      sample_questions:
+      - "What do the sponsors complain about?"
+      - "What do sponsors think of you?"
+      - "How do you compare with other sites?"
+    - id: K_diane_misread
+      about: "her own job, and what people get wrong about it"
+      say: "That I sit in meetings. I do. And when a trial closes, I ring the investigator, and I tell a coordinator their study's gone. Nobody puts that on the org chart."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What does a normal day look like for you?"
+      - "What's the hardest part of your job?"
+    - id: K_diane_pace
+      about: "how soon they want to see something"
+      say: "Something on a screen in a month. I know what everybody says about a month. I'd rather see a small thing working than a big thing explained."
+      sample_questions:
+      - "How soon do you need this?"
+      - "What's your timeline for the project?"
+      - "When do you want to see a first version?"
+    - id: K_diane_risk
+      about: "what it may get wrong"
+      say: "I'm not the one who gets to say. Ask Dr. Okafor what's allowed to go wrong. I'd want to hear about it from you before I hear it from a sponsor."
+      sample_questions:
+      - "How accurate does the tool need to be?"
+      - "What if the AI makes a mistake?"
+      - "How many errors could you accept?"
     asides:
       tried: A vendor with a chart summary tool. Lovely demo. I signed it, so I'm the one who got to un-sign it.
       stop: If Dr. Okafor says no, it's no. I argue with him about plenty. I don't argue with him about that.
@@ -138,6 +272,161 @@ hidden:
       send:
       - '{name}! Definitely {name}.'
       - That's one for {name}. Say hi from me.
+    knows:
+    - id: K_nadia_steps
+      about: "from a name to a signed form"
+      say: "Dr. Okafor has his look, I ring, we chat, I send the leaflet. They come in, somebody goes through every page with them, and they go home and think. Then they sign, or their daughter rings me with questions."
+      sample_questions:
+      - "What are the steps to enroll someone?"
+      - "What happens after you find a good patient?"
+      - "How does somebody end up signing the consent form?"
+    - id: K_nadia_yield
+      about: "how many end up enrolled"
+      say: "Oh, it's small, and I say it quietly. A good week is one where I run out of pens, and I haven't run out of pens in a while. The log has the real count and Diane's got the log."
+      sample_questions:
+      - "How many patients do you enroll in a month?"
+      - "What share of the people you screen end up in a trial?"
+      - "How many signatures do you get in a good week?"
+    - id: K_nadia_pick
+      about: "which charts get read"
+      say: "Clinic list. I print who's coming in over the next few weeks and start with the ones I've got a feeling about. The feeling isn't in the binder."
+      sample_questions:
+      - "How do you decide which patients to look at?"
+      - "Where do the names come from?"
+      - "Which charts do you read first?"
+    - id: K_nadia_fallout
+      about: "why a good candidate falls through"
+      say: "Something they tell me on the phone. They've started a new tablet, or they're off to a daughter in Tucson for the winter. You can't see Tucson in a chart."
+      sample_questions:
+      - "Why do good candidates fall through?"
+      - "What rules people out at the last minute?"
+      - "What do you find out only when you talk to them?"
+    - id: K_nadia_calls
+      about: "what happens on the phone"
+      say: "Ring at teatime and most of them pick up. Before ten they think I'm selling something. Plenty say let me think, and a think can take a month. I've never counted the noes."
+      sample_questions:
+      - "Do patients answer when you call?"
+      - "How many people say yes on the phone?"
+      - "What's the best time to call patients?"
+    - id: K_nadia_refuse
+      about: "why patients say no"
+      say: "The driving, mostly. We're asking somebody who feels rotten to come in every other week and find parking. Then it's \"am I the guinea pig?\" And sometimes the husband says no and she'd have said yes."
+      sample_questions:
+      - "Why do people turn a trial down?"
+      - "What puts patients off?"
+      - "What are patients afraid of?"
+    - id: K_nadia_whocalls
+      about: "who makes the call"
+      say: "Me, or whoever's trial it is. If I know their doctor I'll put my head round the door first. There's wording the review board likes, and I say it, and then I ask about the dog."
+      sample_questions:
+      - "Who contacts the patient?"
+      - "Do you talk to the patient's doctor before you call?"
+      - "What do you say when you ring someone?"
+    - id: K_nadia_wait
+      about: "how long people wait to be rung"
+      say: "Longer than I'd like, and some we get to too late. Their visit's been and gone, or they've started something else. Diane's log has the dates. I just remember the names."
+      sample_questions:
+      - "How soon do you call someone after you've found them?"
+      - "Do you ever lose patients because you were too slow?"
+      - "How long do people wait for your call?"
+    - id: K_nadia_split
+      about: "how the trials are shared out"
+      say: "We've each got our own, two apiece, and I took the awkward ones. On paper it's even. Then somebody's off sick and it's anybody's guess."
+      sample_questions:
+      - "How is the work divided between coordinators?"
+      - "Who covers when someone is off?"
+      - "How many trials does each person have?"
+    - id: K_nadia_hunt
+      about: "the things that hide in a chart"
+      say: "Smoking! It's on one form, or in a nurse's note, or the dentist wrote he's \"cutting down\". And how far they can walk. I had a man who measured it in dog."
+      sample_questions:
+      - "What's hardest to find in a chart?"
+      - "Which details are always hidden somewhere different?"
+      - "What do you have to dig for?"
+    - id: K_nadia_log
+      about: "where they write things down"
+      say: "The log, on the big screen, one line a patient. Your initials and one word. If somebody forgets their line, two of us read the same chart. It's happened. We laughed, and then we didn't."
+      sample_questions:
+      - "Where do you keep track of who's been screened?"
+      - "What tools do the coordinators use?"
+      - "Do two people ever screen the same patient?"
+    - id: K_nadia_referrals
+      about: "names from nurses and clinics"
+      say: "Yes, bless them. There's a nurse on cardiology who sends me sticky notes with a heart on. They go on the same pile as everybody else. I try to do those first. I don't always."
+      sample_questions:
+      - "Do doctors refer patients to you?"
+      - "Do nurses tell you about possible patients?"
+      - "What happens to a referral from a clinic?"
+    - id: K_nadia_check
+      about: "who looks over the screening"
+      say: "Dr. Okafor, when it gets as far as him. Between ourselves we swap charts if one of us isn't sure. There isn't a second reader for every one, there are only nine of us."
+      sample_questions:
+      - "Who reviews your work?"
+      - "Does anybody double check a chart?"
+      - "How do you catch a screening mistake?"
+    - id: K_nadia_trust
+      about: "trusting a new tool"
+      say: "If it gave me somebody I knew was wrong and sounded very sure about it. One of those and I'd be back at the binder by lunch. That's how it went last time."
+      sample_questions:
+      - "Would you trust an AI with this?"
+      - "What would you need before you relied on a tool?"
+      - "How would you test a new tool?"
+    - id: K_nadia_several
+      about: "a patient who fits more than one trial"
+      say: "Oh, often. Same lady, three studies. We're meant to offer the one that suits her best, and Dr. Okafor settles it if we can't. Whoever read her chart first does tend to think she's theirs."
+      sample_questions:
+      - "What if a patient fits two trials?"
+      - "Do your trials compete for the same patients?"
+      - "Can somebody be in more than one trial?"
+    - id: K_nadia_training
+      about: "learning the job"
+      say: "Half a year before I stop hovering. The forms you can learn in a week. Knowing that \"doing well\" in a surgeon's note doesn't mean well, that takes longer."
+      sample_questions:
+      - "How long does it take to train a coordinator?"
+      - "How do new people learn to screen?"
+      - "What do new coordinators get wrong?"
+    - id: K_nadia_load
+      about: "how much one person gets through"
+      say: "A couple of charts a day each, if there's no visit and no sponsor in the building. I had a day like that in March. And everybody's own patients come in on top."
+      sample_questions:
+      - "How many charts can one person read in a day?"
+      - "How busy is each coordinator?"
+      - "What's a normal workload?"
+    - id: K_nadia_dropout
+      about: "people who leave a trial or miss visits"
+      say: "Every missed visit is somebody I know. The car wouldn't start, or they felt better, or worse. I ring the day before when I can."
+      sample_questions:
+      - "Do patients drop out after they join?"
+      - "Why do people miss their visits?"
+      - "How do you keep people in a trial?"
+    - id: K_nadia_story
+      about: "one patient they remember"
+      say: "There's a man on the arthritis study who'd told everybody he was finished. He brings his grandson to the visits now, and the boy presses the lift button. I keep that one for bad Mondays."
+      sample_questions:
+      - "Tell me about one patient you remember."
+      - "What's the best part of the job?"
+      - "Can you give me an example of a patient it went well for?"
+    - id: K_nadia_badday
+      about: "a bad day in the study office"
+      say: "A sponsor visiting, two people off, and somebody fainted at the front desk. That was a Tuesday. He's fine! I had a biscuit over the sink and called it lunch."
+      sample_questions:
+      - "What does a bad day look like?"
+      - "When are you busiest?"
+      - "What was your worst week?"
+    - id: K_nadia_dream
+      about: "what success would be for them"
+      say: "That I'd rung everybody I said I'd ring. That's it, that's the whole dream. And home before the dog's eaten something."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you do with more time?"
+      - "What do you wish was different?"
+    - id: K_nadia_ai
+      about: "using AI at their own desk"
+      say: "I asked one to write a leaflet once and it was terribly cheerful about side effects. What we're allowed to use, and what we aren't, that's Marco. I'd get it wrong."
+      sample_questions:
+      - "Have you ever used AI for work?"
+      - "Do the coordinators use ChatGPT?"
+      - "What AI tools are you allowed to use?"
     asides:
       tried: A summary tool. It was so quick. I trusted it for about two weeks, and then I went back to reading,
         and I don't love talking about why.
@@ -182,6 +471,147 @@ hidden:
       send:
       - '{name} is closer to that than I am.'
       - I would ask {name}, and I would ask to see the record.
+    knows:
+    - id: K_okafor_turndown
+      about: "patients they turn down"
+      say: "From time to time. Usually the coordinator had already marked the thing for me. I'm glad when they bring me a doubtful one. I would worry if they stopped."
+      sample_questions:
+      - "How often do you say no to a candidate?"
+      - "How many of Nadia's patients do you reject?"
+      - "Do you ever disagree with a coordinator's screening?"
+    - id: K_okafor_answerable
+      about: "what the signature means"
+      say: "I write my name beside a statement that this patient meets every criterion. If that's wrong I answer to the patient first, then to the review board, the sponsor and the regulator."
+      sample_questions:
+      - "What does your signature mean?"
+      - "Who holds you responsible if something is wrong?"
+      - "What are you legally responsible for?"
+    - id: K_okafor_consent
+      about: "the consent conversation"
+      say: "An investigator has it, or a coordinator who has been trained for it. The patient hears what we'll do, what could go wrong, and that saying no changes nothing about their care. Then we stop talking and let them think."
+      sample_questions:
+      - "How does the consent conversation go?"
+      - "Who can take consent from a patient?"
+      - "What do you tell patients before they sign?"
+    - id: K_okafor_evidence
+      about: "what they'd want from a tool"
+      say: "Enough that I could disagree with it. The last one gave me a confident paragraph. I would use yours beside my own reading for some time before I relied on it."
+      sample_questions:
+      - "What would you need to see from a tool to trust it?"
+      - "What should the AI show you?"
+      - "Would you trust software to help with screening?"
+    - id: K_okafor_review
+      about: "how their own review works"
+      say: "I sit down with them twice a week, after clinic. A straightforward one takes a few minutes. A difficult one waits until I've spoken to somebody, and I'm sorry to say the patient waits with it."
+      sample_questions:
+      - "How long does your review of a patient take?"
+      - "When do you do your reviews?"
+      - "How long does a candidate wait for you to look?"
+    - id: K_okafor_strict
+      about: "trials with very narrow criteria"
+      say: "One of them, perhaps. I told the sponsor so at the time, in writing. For the others I'd want to look at the record before I gave you an opinion."
+      sample_questions:
+      - "Are the entry criteria too strict?"
+      - "Is any trial impossible to fill?"
+      - "Could you ask a sponsor to loosen the criteria?"
+    - id: K_okafor_amend
+      about: "hearing about a change to a trial"
+      say: "The sponsor writes to me and to Nadia's office. I read it the same evening. How it gets from there to every desk, Nadia can tell you."
+      sample_questions:
+      - "How do you hear about a protocol change?"
+      - "What happens when a sponsor changes the trial?"
+      - "Who tells the coordinators about new criteria?"
+    - id: K_okafor_judgment
+      about: "the criteria that need a doctor"
+      say: "Words like \"adequate\" and \"clinically significant\". A potassium is a number and nobody argues with it. Nadia and I once spent an afternoon on the word \"recent\"."
+      sample_questions:
+      - "Which criteria need a doctor's judgment?"
+      - "Are any of the criteria open to interpretation?"
+      - "What do you and the coordinators disagree about?"
+    - id: K_okafor_colleagues
+      about: "the patients' own doctors"
+      say: "Most of them support it. A few are protective, and I understand that. They worry we'll change a treatment that's working, or that the patient won't come back to them."
+      sample_questions:
+      - "How do other doctors feel about the trials?"
+      - "Do doctors refer their own patients to you?"
+      - "Do any physicians object to their patients joining?"
+    - id: K_okafor_week
+      about: "how their time is divided"
+      say: "Two days on the trials, if nobody is very ill. The rest is clinic. A good deal of the signing happens in the evening, and I know that isn't ideal."
+      sample_questions:
+      - "How is your week divided?"
+      - "How much time do you have for research?"
+      - "How busy are you?"
+    - id: K_okafor_groups
+      about: "who is missing from the trials"
+      say: "Yes. Older patients, people who live a long way out, and people who'd need an interpreter. Our forms are long, and they're in English first. It troubles me. Those patients will be given the drug too."
+      sample_questions:
+      - "Who is underrepresented in your trials?"
+      - "Are your trial patients diverse?"
+      - "Which patients never get offered a trial?"
+    - id: K_okafor_fresh
+      about: "how old a result may be"
+      say: "The protocol says so, for each test. A blood count can be out of date in days. With a medication list, I would ask the patient, whatever the screen says."
+      sample_questions:
+      - "How recent does a lab result have to be?"
+      - "How old can the information in a chart be?"
+      - "Do you trust the medication list?"
+    - id: K_okafor_why
+      about: "why they do research"
+      say: "A patient asked me what else there was, and I had nothing to offer. A year later there was a trial for exactly that. I've tried to have one open ever since."
+      sample_questions:
+      - "Why did you get into research?"
+      - "What do the trials mean for your patients?"
+      - "Why does enrollment matter to you?"
+    - id: K_okafor_success
+      about: "what success would look like"
+      say: "More of my patients being offered something. And a year in which I don't have to telephone a sponsor with bad news. I would look at both of those together."
+      sample_questions:
+      - "What does success look like to you?"
+      - "What would you hope to see in a year?"
+      - "What would make this project worthwhile?"
+    - id: K_okafor_patients
+      about: "how patients would take it"
+      say: "Most are glad to be asked. One lady brought a list of questions longer than mine. I think they'd accept software reading their chart, if we told them so and a doctor was still in the room."
+      sample_questions:
+      - "How do patients feel about joining a trial?"
+      - "Would patients mind software reading their records?"
+      - "What do patients ask you?"
+    - id: K_okafor_pressure
+      about: "being pushed for numbers"
+      say: "Diane asks me every week, politely. It's a fair thing to ask. I tell her which patients I have seen, and I don't go further than that."
+      sample_questions:
+      - "Do you feel pressure to enroll more people?"
+      - "Does Diane push you for numbers?"
+      - "How do you handle the enrollment targets?"
+    - id: K_okafor_misread
+      about: "what people get wrong about them"
+      say: "That I'm there to slow things down. I've heard it said in the lift. I started most of these trials. I want them full."
+      sample_questions:
+      - "What do people misunderstand about your role?"
+      - "Do people think you slow things down?"
+      - "What do others get wrong about investigators?"
+    - id: K_okafor_behind
+      about: "why the trials are behind"
+      say: "I see the patients who reach me, and they come in ones and twos. What happens before that, I don't have a count for. Diane keeps the log."
+      sample_questions:
+      - "Why are the trials behind?"
+      - "How many candidates reach you each week?"
+      - "Do you see enough patients for the trials?"
+    - id: K_okafor_trials
+      about: "the six trials they lead"
+      say: "Cancer, for the most part, and one or two where a colleague and I share the patient. They run for years. I know most of the people in them by sight."
+      sample_questions:
+      - "What are your six trials about?"
+      - "What kind of patients are in your trials?"
+      - "How long does a trial last?"
+    - id: K_okafor_safety
+      about: "looking after people once they've joined"
+      say: "I see them at their visits and they have my number. If somebody is taken ill I report it to the sponsor within a day. I don't leave that to anyone else."
+      sample_questions:
+      - "What happens after a patient is enrolled?"
+      - "How do you monitor side effects?"
+      - "What do you do if a patient gets sick during a trial?"
     asides:
       tried: The vendor showed me a page about one of my own patients. It was well written. I asked where one sentence
         had come from, and nobody in the room could tell me.
@@ -238,6 +668,140 @@ hidden:
       send:
       - '{name} would have it. I only store what they type in.'
       - '{name} is the right person for that.'
+    knows:
+    - id: K_marco_fields
+      about: "which fields the trials need"
+      say: "I know which fields exist. I don't know which ones a trial asks about. Nadia could go down the list with you line by line, and I'd trust that over a guess from me."
+      sample_questions:
+      - "Which fields do the coordinators need?"
+      - "What part of the chart is structured?"
+      - "Is the information in fields or in the notes?"
+    - id: K_marco_hospitals
+      about: "the six hospitals' systems"
+      say: "Same system, six setups. Two of them name the same lab test differently, and one joined late. I keep a table that lines them up. It's right most of the time and I fix it when it isn't."
+      sample_questions:
+      - "Are all the hospitals on one system?"
+      - "Is the data the same at every hospital?"
+      - "Do the sites record things the same way?"
+    - id: K_marco_queries
+      about: "reports already built"
+      say: "I've built counts. A sponsor asks how many diabetics we see and I send back a number. Nobody's asked me for more than that."
+      sample_questions:
+      - "Do you already have reports for finding patients?"
+      - "What have you built for the research team?"
+      - "Do coordinators ask you to run searches?"
+    - id: K_marco_approval
+      about: "the right to read a chart"
+      say: "The review board decides that. The coordinators read under an approval they already have. I check that it's on paper before I open the door for anybody."
+      sample_questions:
+      - "Are coordinators allowed to read any chart?"
+      - "What permission do you need to look at a chart?"
+      - "Is it legal to screen patients without their consent?"
+    - id: K_marco_audit
+      about: "who opened which chart"
+      say: "Every chart that's opened is logged, with a name and a time. We read the log once a month, and whenever somebody complains."
+      sample_questions:
+      - "Do you track who looks at patient records?"
+      - "Is there an audit trail?"
+      - "How would you know if someone looked at a chart they shouldn't?"
+    - id: K_marco_history
+      about: "past screening decisions"
+      say: "The log has the outcome. Yes or no, a date, some initials. The reason is usually one word, and I can't tell you how careful the word is. Nadia might."
+      sample_questions:
+      - "Do you have records of past screening?"
+      - "Is there labeled data from old screenings?"
+      - "Can we see why past patients were rejected?"
+    - id: K_marco_criteria
+      about: "where trial criteria are stored"
+      say: "Not with me. The protocols arrive as PDFs and nobody's asked me to store them. What the coordinators work from, Nadia can show you."
+      sample_questions:
+      - "Do you store the trial criteria?"
+      - "Are the eligibility rules in your database?"
+      - "Can a system read the trial rules?"
+    - id: K_marco_queue
+      about: "how busy their team is"
+      say: "Three of us. Ahead of you there's a server move, a dashboard for the committee and a row of access requests. I'd rather you heard that now."
+      sample_questions:
+      - "How big is your team?"
+      - "What else is your team working on?"
+      - "How much time can your team give us?"
+    - id: K_marco_realtime
+      about: "how quickly new results show up"
+      say: "The record has it at once. Nobody's asked me to have it tap anyone on the shoulder, so it doesn't. Anything I hold comes later. Ask me about the copies."
+      sample_questions:
+      - "Can we get an alert when a new result comes in?"
+      - "Do updates come through live?"
+      - "How quickly does a new diagnosis show up?"
+    - id: K_marco_duplicates
+      about: "the same patient twice"
+      say: "Every week. Same person, two birthdays, or a married name in one place. We match them overnight and somebody looks at what's left. It's a small pile and it never quite empties."
+      sample_questions:
+      - "Do you have duplicate records?"
+      - "How good is the patient matching?"
+      - "How clean is the data?"
+    - id: K_marco_tracking
+      about: "where enrollment is tracked"
+      say: "The screening log. That one's ours, and I can export it. What the sponsors keep is on their own websites, and I've never had a login."
+      sample_questions:
+      - "Where is enrollment tracked?"
+      - "Can we export the screening log?"
+      - "What system holds the enrollment numbers?"
+    - id: K_marco_notes
+      about: "what the notes are like"
+      say: "Uneven. Some doctors write a page. Some write four letters and expect you to know them. A lot is pasted from the visit before. I store it exactly as it comes."
+      sample_questions:
+      - "How good are the doctors' notes?"
+      - "Are the notes messy?"
+      - "What format are the notes in?"
+    - id: K_marco_write
+      about: "writing back to the health record"
+      say: "Reading, I'd consider. Writing, no. A wrong line in a chart gets treated as true by the next doctor who opens it."
+      sample_questions:
+      - "Can we write back to the health record?"
+      - "Could the tool update the chart?"
+      - "Are you open to an integration that writes data?"
+    - id: K_marco_down
+      about: "when systems go down"
+      say: "A few hours a year, usually a Sunday. The coordinators go to paper and type it in on Monday. They complain to me about the typing."
+      sample_questions:
+      - "How often do your systems go down?"
+      - "What happens when the health record is offline?"
+      - "How reliable are your systems?"
+    - id: K_marco_breach
+      about: "what a leak would mean"
+      say: "It goes to the privacy office, and then the patients get letters. I've written that letter once. It took me most of a week."
+      sample_questions:
+      - "What happens if patient data leaks?"
+      - "Have you ever had a data breach?"
+      - "What are the consequences of a privacy mistake?"
+    - id: K_marco_why
+      about: "why the warehouse was built"
+      say: "People were emailing each other spreadsheets of patients. I built it so they'd stop. It took two years, and I still find the odd spreadsheet."
+      sample_questions:
+      - "Why did you build the warehouse?"
+      - "What is the warehouse used for?"
+      - "What was here before the warehouse?"
+    - id: K_marco_success
+      about: "what success would look like"
+      say: "An access log that's dull to read. The coordinators get what they need, no data goes where it shouldn't, and nobody phones me on a Sunday."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good outcome be for your team?"
+      - "How would you know the project went well?"
+    - id: K_marco_misread
+      about: "what people get wrong about them"
+      say: "That I like saying no. I ask which data because the answer changes. Once somebody tells me, it goes a lot faster."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "Do people see you as a blocker?"
+      - "What frustrates you about the requests you get?"
+    - id: K_marco_needs
+      about: "what they need from us"
+      say: "A list of fields, who will see them and how long you'd keep them. One page. The last vendor sent me a brochure."
+      sample_questions:
+      - "What do you need from us to get started?"
+      - "What should we send you first?"
+      - "How can we make this easy for your team?"
     asides:
       tried: We let a vendor in for a year. I read their access log afterward, and they'd opened far more than they
         needed. I've been stricter since.

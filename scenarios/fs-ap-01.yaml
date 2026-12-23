@@ -93,6 +93,133 @@ hidden:
       send:
       - '{name}. And don''t take an hour.'
       - Take it to {name}.
+    knows:
+    - id: K_greg_cost_per
+      about: "what one invoice costs to process"
+      say: "Don't know. I know what the department costs and I know it annoys me. Divide one by the other if you like, and don't tell me what Brannock pays."
+      sample_questions:
+      - "What does one invoice cost you?"
+      - "What's your cost per invoice?"
+      - "How much does the AP department cost?"
+    - id: K_greg_jobs
+      about: "how many jobs would go"
+      say: "You tell me what's realistic. If I say a number, somebody downstairs hears it by lunch, and then it's a promise or a threat."
+      sample_questions:
+      - "How many people do you want to cut?"
+      - "How many jobs would go?"
+      - "What happens to the clerks if this works?"
+    - id: K_greg_fraud
+      about: "paying a scammer"
+      say: "Last year, yes. Priya took the call, so ask Priya. I had to explain it upstairs and I've had better mornings."
+      sample_questions:
+      - "Have you ever been scammed?"
+      - "Has the company lost money to fraud?"
+      - "Did you ever pay a fake supplier?"
+    - id: K_greg_discounts
+      about: "missed discounts and late fees"
+      say: "Some. Sofia sends me a paragraph on it every month and I read the first line. She'll have it to the dollar."
+      sample_questions:
+      - "Are you missing early-payment discounts?"
+      - "What do late payments cost you?"
+      - "Do you pay late fees?"
+    - id: K_greg_trust
+      about: "how much he'd let it pay alone"
+      say: "You're the expert, you tell me. If I name an amount in this room, Sofia writes it into a policy by Friday."
+      sample_questions:
+      - "What amount could it pay without a person checking?"
+      - "How big a payment would you let software make?"
+      - "Is there a limit you'd want on automatic payments?"
+    - id: K_greg_big_payments
+      about: "who signs the big payments"
+      say: "The big ones come to me. I do them on my phone, walking between things. Sofia has the list of who signs what."
+      sample_questions:
+      - "Who approves the big payments?"
+      - "Do you sign any payments yourself?"
+      - "Which invoices come to you?"
+    - id: K_greg_cash
+      about: "whether money is tight"
+      say: "Cash is fine. We're not counting paper clips. I just don't like paying for slow."
+      sample_questions:
+      - "Is cash a problem?"
+      - "Is the company under financial pressure?"
+      - "How are the finances?"
+    - id: K_greg_success
+      about: "what success looks like"
+      say: "One page. A line going the right way, and nobody interrupts me while I'm showing it. Which line? You tell me what's realistic."
+      sample_questions:
+      - "What does success look like?"
+      - "How will you measure success?"
+      - "What would make this worth the money?"
+    - id: K_greg_deadline
+      about: "when he needs something"
+      say: "They meet every quarter. They know I'm looking at something, and I'd like it to be a thing I can hold up at the next one. You've used three minutes, by the way."
+      sample_questions:
+      - "When do you need this?"
+      - "What's the deadline?"
+      - "What have you told the board so far?"
+    - id: K_greg_plants
+      about: "whether the plants run the same way"
+      say: "On paper they're the same. Each plant manager thinks theirs is the real one and the others are a hobby. Dwayne gets the paperwork from all three, ask him."
+      sample_questions:
+      - "Do the three plants work the same way?"
+      - "How different are the plants?"
+      - "How is buying organized at the plants?"
+    - id: K_greg_growth
+      about: "buying another plant, or growing"
+      say: "Not this year. And if we were, I wouldn't say so with the door open."
+      sample_questions:
+      - "Are you planning to buy another company?"
+      - "Will invoice volume grow?"
+      - "What are your growth plans?"
+    - id: K_greg_finds_out
+      about: "how he hears about problems"
+      say: "A supplier gets hold of my cell number. The reports say everything's fine, and then a man who sells us gaskets shouts at me in a parking lot."
+      sample_questions:
+      - "How do you hear about problems in AP?"
+      - "Do suppliers complain to you?"
+      - "What reports do you get from AP?"
+    - id: K_greg_else
+      about: "what finance should be doing instead"
+      say: "Tell me things before they happen. Right now I get a very neat account of last month."
+      sample_questions:
+      - "What would you have the finance team do with more time?"
+      - "What should finance be spending its time on?"
+      - "What are you not getting from finance today?"
+    - id: K_greg_why_auto
+      about: "why he wants it fully automatic"
+      say: "Because with half of it automatic I pay for the machine and the people. I've bought that before. It came with a certificate."
+      sample_questions:
+      - "Why does it have to be fully autonomous?"
+      - "Why an agent and not a simpler tool?"
+      - "Would you accept something that only does part of it?"
+    - id: K_greg_close
+      about: "how long the month end takes"
+      say: "Too long. Sofia can give you the days. I start asking on the first and I'm still asking when it's nearly time to ask again."
+      sample_questions:
+      - "How long does month end take?"
+      - "How long does it take to close the books?"
+      - "What's slow about the close?"
+    - id: K_greg_who_decides
+      about: "who can say yes or stop it"
+      say: "I decide. Sofia can stop me, and she'd do it with a document. Priya can stop me too, and she wouldn't need the document."
+      sample_questions:
+      - "Who decides on this project?"
+      - "Who could block this?"
+      - "Who else has to agree?"
+    - id: K_greg_blame
+      about: "who answers for a wrong payment"
+      say: "Me, standing up, in front of the board. Then I'd come and find you."
+      sample_questions:
+      - "Who's responsible if the software pays the wrong account?"
+      - "Who takes the blame if it goes wrong?"
+      - "What happens if the agent makes a mistake?"
+    - id: K_greg_process
+      about: "how he thinks AP works"
+      say: "Paper comes in, money goes out, and there's eleven people standing in between. That's what I've got. Dwayne has the long version."
+      sample_questions:
+      - "How does accounts payable work today?"
+      - "What does the AP team do all day?"
+      - "Can you walk me through the invoice process?"
     asides:
       tried: A scanning thing, two years ago. I signed for it, and then I signed to get rid of it.
       stop: If it's another year and a steering committee. I've already got one of those.
@@ -139,6 +266,133 @@ hidden:
       send:
       - '{name} would know that directly. I''d only have the report.'
       - Please ask {name}.
+    knows:
+    - id: K_sofia_who_decided
+      about: "what the auditors need a person for"
+      say: "They have not given me a list. They ask the same question of every control, which is who decided, and they write the name down."
+      sample_questions:
+      - "Which controls must stay with a person?"
+      - "Would the auditors accept a machine approving invoices?"
+      - "Who would be the approver if software approved an invoice?"
+    - id: K_sofia_pack
+      about: "what is in the controls pack"
+      say: "The matching figures, late payments, open items and every override, each with its source beside it. The ERP produces most of it on the first working day. I check it by hand before it goes to Greg."
+      sample_questions:
+      - "What's in your controls pack?"
+      - "Who checks your figures?"
+      - "What do you report every month?"
+    - id: K_sofia_duties
+      about: "keeping duties apart"
+      say: "The person who sets up a supplier may not pay that supplier. The clerks have separate roles for it, and I review the roles every quarter. That covers people. For the tools, please ask Priya."
+      sample_questions:
+      - "How do you separate duties in AP?"
+      - "Can the same person set up a supplier and pay them?"
+      - "How is segregation of duties enforced?"
+    - id: K_sofia_bank_change
+      about: "checking a change of bank details"
+      say: "There is a written procedure, and it was rewritten last year. Priya can tell you why, and take you through it. My part is testing that it was followed."
+      sample_questions:
+      - "How do you check a change of bank details?"
+      - "What's the control on supplier bank changes?"
+      - "Who verifies new bank details?"
+    - id: K_sofia_duplicates
+      about: "paying the same invoice twice"
+      say: "A few each year. We run a check every month on supplier, amount and date. Now and then a supplier is honest and sends the money back before we have noticed."
+      sample_questions:
+      - "How often do you pay an invoice twice?"
+      - "How do you catch duplicate payments?"
+      - "Do you check for duplicates?"
+    - id: K_sofia_limits
+      about: "approval limits"
+      say: "They are in a schedule, by job title. Plant managers up to a point, then Greg. It's two pages and I can send it to you. If you're asking how long they take, I have measured that."
+      sample_questions:
+      - "What are your approval limits?"
+      - "Who can approve what amount?"
+      - "Who approves invoices?"
+    - id: K_sofia_audit_note
+      about: "what the auditors noted last year"
+      say: "Two minor points. Some old user accounts were closed late, which is corrected. The other was how we file approvals that were given by email, and I'm still working on that one."
+      sample_questions:
+      - "What did the auditors find last year?"
+      - "Were there any audit findings?"
+      - "What do the auditors want you to improve?"
+    - id: K_sofia_overrides
+      about: "overriding a control"
+      say: "Seldom. Each one is logged with a name and a reason. I have sent some back, because 'the supplier called' isn't a reason."
+      sample_questions:
+      - "How often are controls overridden?"
+      - "Do people bypass the controls?"
+      - "What happens when somebody overrides a control?"
+    - id: K_sofia_month_end
+      about: "month end and unapproved invoices"
+      say: "We estimate them. If the goods have arrived and nobody has approved the invoice, I book an estimate and reverse it the next month. It takes my team several evenings and I'd be glad to do less of it."
+      sample_questions:
+      - "How do you close the month?"
+      - "What happens at month end with unapproved invoices?"
+      - "Why does the close take so long?"
+    - id: K_sofia_records
+      about: "what is kept for each payment"
+      say: "The invoice, the order, the receipt and the approval, kept together for seven years. The auditors choose a sample and I have to produce all four for each one."
+      sample_questions:
+      - "What records do you keep for each payment?"
+      - "How long do you keep invoices?"
+      - "What evidence do the auditors ask for?"
+    - id: K_sofia_gap
+      about: "procedure against practice"
+      say: "I would like to say there's no gap. I test a sample every quarter and the sample has been fine. A sample doesn't tell me about a very busy afternoon. Dwayne would."
+      sample_questions:
+      - "Do people follow the procedure in practice?"
+      - "Is there a difference between the policy and reality?"
+      - "How do you know the controls are working?"
+    - id: K_sofia_audit_when
+      about: "when the audit is"
+      say: "The auditors visit in the autumn and come back after year end. We may change the process before then, if the paper is ready before the change is."
+      sample_questions:
+      - "When is your next audit?"
+      - "When do the auditors come?"
+      - "Is this a good time of year to change a process?"
+    - id: K_sofia_signs
+      about: "what comes to her for a signature"
+      say: "Anything that doesn't match and is over a plant manager's limit. Also a new supplier whose first invoice is a large one. It's a few a week, and I read each of them."
+      sample_questions:
+      - "Which invoices do you sign yourself?"
+      - "Which exceptions come to you?"
+      - "What gets escalated to you?"
+    - id: K_sofia_fake_supplier
+      about: "suppliers that aren't real"
+      say: "A new supplier needs a tax form, an address and a second person's approval. Twice a year I compare supplier addresses with the payroll. There was one match, and it was somebody's spouse with a real business."
+      sample_questions:
+      - "How do you check a new supplier is real?"
+      - "How do you detect fake suppliers?"
+      - "How is a new supplier set up?"
+    - id: K_sofia_master
+      about: "the supplier master file"
+      say: "I own it, formally. It was last cleaned two years ago and it's due again. There are suppliers in it that closed before I joined the company."
+      sample_questions:
+      - "Who owns the supplier master data?"
+      - "How clean is your supplier list?"
+      - "How many suppliers do you have?"
+    - id: K_sofia_success
+      about: "what success looks like"
+      say: "An audit with nothing to discuss, and a month end where my team goes home. If I report an improvement, I want to be able to show where the figure came from."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you want to get out of this project?"
+      - "How would you judge whether this worked?"
+    - id: K_sofia_idea
+      about: "what she thinks of the plan"
+      say: "I'm not opposed. I've read it twice, and I couldn't find the sentence that says who is responsible. I would like that sentence to exist before anything else does."
+      sample_questions:
+      - "What do you think of Greg's plan?"
+      - "How do you feel about automating AP?"
+      - "Do you agree with a fully autonomous agent?"
+    - id: K_sofia_small_diffs
+      about: "the policy on small differences"
+      say: "There is a policy on small differences, and I signed it. How it works out at the desk is a question for Dwayne."
+      sample_questions:
+      - "What's your policy on small differences?"
+      - "Do you have a tolerance for small price differences?"
+      - "What does the policy say about freight charges?"
     asides:
       tried: A scanning tool, two years ago. It produced so many exceptions that quarter that we stopped using it.
       stop: Any step where I can't tell the auditors which person decided.
@@ -195,6 +449,133 @@ hidden:
       send:
       - Go see {name}. Bring a pen.
       - '{name}''s got that one.'
+    knows:
+    - id: K_dwayne_stuck
+      about: "why an invoice gets stuck"
+      say: "Billed for stuff we never got. No order number. A price nobody remembers agreeing to. Those are the ones with a story. Then there's the dull ones, and you should ask me what we do with those."
+      sample_questions:
+      - "Why do invoices get stuck?"
+      - "What goes wrong with an invoice?"
+      - "What are the worst problems with invoices?"
+    - id: K_dwayne_bank_change
+      about: "an email with new bank details"
+      say: "That goes to Lorna or Amadou, and they do the phoning. There's a card on the board about it. Priya wrote the rule, so ask her how come."
+      sample_questions:
+      - "What do you do when a supplier changes banks?"
+      - "Who handles new bank details?"
+      - "How do you deal with bank change requests?"
+    - id: K_dwayne_slide
+      about: "what the slides leave out"
+      say: "There's a box on it that says 'process invoice'. That box is Perpetua with a sandwich in one hand. Nobody ever drew the sandwich."
+      sample_questions:
+      - "What's missing from the slide?"
+      - "What doesn't upstairs understand about AP?"
+      - "What do people get wrong about your team?"
+    - id: K_dwayne_approvers
+      about: "waiting for an approver"
+      say: "Plant managers, mostly. They've got a plant to run, and we're one more email. Sofia had the days counted, so ask her how bad it is."
+      sample_questions:
+      - "Who are you waiting on for approvals?"
+      - "Do the approvers slow you down?"
+      - "How long do managers take to approve?"
+    - id: K_dwayne_split
+      about: "how the team splits the work"
+      say: "Lorna and Amadou get the awkward ones and the phone calls. Everybody else splits the suppliers by letter. Nobody wants S. S is all steel and shouting."
+      sample_questions:
+      - "How is the work divided in your team?"
+      - "What does each person on your team do?"
+      - "Who does what in AP?"
+    - id: K_dwayne_wheres
+      about: "suppliers asking for their money"
+      say: "All day long. You pick up, you look it up, you say it's coming. I've never counted them. If I did I'd have to tell somebody."
+      sample_questions:
+      - "How many suppliers call asking for payment?"
+      - "Do suppliers chase you for money?"
+      - "How much time do supplier calls take?"
+    - id: K_dwayne_fake
+      about: "spotting a fake email"
+      say: "The big one's Priya's story. The ones we catch are usually too polite. Nobody who sells us gaskets ever wrote 'kindly'."
+      sample_questions:
+      - "Do you get fake invoices?"
+      - "How does your team spot a scam?"
+      - "Have your clerks caught any fraud?"
+    - id: K_dwayne_price_diff
+      about: "a price that doesn't match the order"
+      say: "We ring the buyer at the plant, the buyer rings the supplier, and we wait. Half the time the price went up and somebody said fine on the phone and never changed the order."
+      sample_questions:
+      - "What happens when the price is wrong?"
+      - "What if the invoice doesn't match the order?"
+      - "How do you resolve a price difference?"
+    - id: K_dwayne_plants
+      about: "what the plants forget"
+      say: "They'll order something on the phone and forget to give out a number. Or it turns up, somebody signs for it, and nobody books it in. Then Lorna rings Stan about a pump."
+      sample_questions:
+      - "Do you get invoices with no order number?"
+      - "Do the plants book in deliveries on time?"
+      - "What do the plants do that makes your job harder?"
+    - id: K_dwayne_month_end
+      about: "the worst time of the month"
+      say: "The last three days. Every plant finds a drawer full of invoices, and Sofia wants it all in. I order pizza and I don't get to sit down with it."
+      sample_questions:
+      - "When is your busiest time?"
+      - "What's the worst part of the month?"
+      - "What happens to your team at month end?"
+    - id: K_dwayne_workaround
+      about: "workarounds"
+      say: "There's a cheat sheet under every keyboard. Lorna wrote it. If the auditors ask, it's a placemat."
+      sample_questions:
+      - "Does your team have any workarounds?"
+      - "What shortcuts do your clerks use?"
+      - "What do you do that isn't in the procedure?"
+    - id: K_dwayne_threat
+      about: "a supplier who threatens to stop"
+      say: "I get on the phone, and then I walk the thing upstairs and stand there until it's signed. You don't want to be why a line stopped. I did that once over a box of seals."
+      sample_questions:
+      - "What if a supplier refuses to ship?"
+      - "Has a late payment ever stopped a plant?"
+      - "How do you handle an angry supplier?"
+    - id: K_dwayne_training
+      about: "learning the job, and what's in people's heads"
+      say: "A month to learn the screens. A couple of years to learn the suppliers, and half of that's only in Lorna's head. When she's on vacation we find out which half."
+      sample_questions:
+      - "How long does it take to train a new clerk?"
+      - "What happens when Lorna is out?"
+      - "What knowledge is only in people's heads?"
+    - id: K_dwayne_first_fix
+      about: "the job to get rid of first"
+      say: "The ones where you open it, shrug, and close it again. I'd pay for that out of my own lunch money. Ask me how many we open."
+      sample_questions:
+      - "What would you fix first?"
+      - "What's the most boring part of the job?"
+      - "What would help your team the most?"
+    - id: K_dwayne_success
+      about: "what success looks like"
+      say: "I leave at five on the last day of the month and nobody's crying. And the phone's quieter. You want a number, go see Sofia, she likes them."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good result be for your team?"
+      - "How would you know this worked?"
+    - id: K_dwayne_mistakes
+      about: "mistakes, and who catches them"
+      say: "Sure we make them. Wrong plant, wrong date, a thing keyed twice. Mostly the next desk catches it. If it gets past us, Sofia finds it, and she writes it down."
+      sample_questions:
+      - "What mistakes does your team make?"
+      - "How do you catch errors?"
+      - "Who checks the clerks' work?"
+    - id: K_dwayne_screens
+      about: "the tools the clerks use"
+      say: "The inbox, the ERP, and a phone. The ERP thinks about everything for a while before it does it. You learn to keep a coffee going."
+      sample_questions:
+      - "What systems do your clerks use?"
+      - "What software does AP work in?"
+      - "Is the ERP slow?"
+    - id: K_dwayne_idea
+      about: "what he thinks of the plan"
+      say: "I think somebody saw a demo. I'd take the help. Send it down here for a week, and if it can get a straight answer out of a trucking company I'll buy it lunch."
+      sample_questions:
+      - "What do you think of the CFO's plan?"
+      - "Do you think an AI agent could do this work?"
+      - "Would you use a tool like this?"
     asides:
       tried: The scanner. I gave it a fair go. It couldn't read half of what we get.
       stop: If my clerks end up checking the machine's homework and still have to do their own.
@@ -248,6 +629,126 @@ hidden:
       send:
       - '{name} knows that. I only see who logged in.'
       - Ask {name}, and let me know if it touches a system.
+    knows:
+    - id: K_priya_who_can
+      about: "who can change bank details at a screen"
+      say: "It's a short list, by name. One person enters the change and a second one has to confirm it. I checked that myself, twice. That covers people sitting at a screen. Ask me about the tools separately."
+      sample_questions:
+      - "Which people can edit supplier bank details?"
+      - "Does a bank change need two people?"
+      - "Is there dual approval in the ERP?"
+    - id: K_priya_phish
+      about: "how often fake emails arrive"
+      say: "Most weeks. Some of the junk gets filtered. I can't tell you how many got past, only how many somebody told me about. As far as I can find, nobody's got into one of our own mailboxes."
+      sample_questions:
+      - "How often do you get phishing emails?"
+      - "Has one of your mailboxes been hacked?"
+      - "How many fake emails reach the AP team?"
+    - id: K_priya_unfinished
+      about: "what isn't finished"
+      say: "We spent a year on the people. They were doing their best the first time. I haven't got to the tools yet, and that's what I'd ask me about."
+      sample_questions:
+      - "What's still left to fix?"
+      - "Where are you still exposed?"
+      - "What's next on your security list?"
+    - id: K_priya_logins
+      about: "how people log in"
+      say: "Everyone has their own login, with a code on their phone. There were two shared ones in finance, and I made myself unpopular over that. A tool can't tap a phone, so it gets in another way."
+      sample_questions:
+      - "Do you use two-factor login?"
+      - "Does finance share passwords?"
+      - "How do people log in to the ERP?"
+    - id: K_priya_logs
+      about: "the change log"
+      say: "The ERP writes down every change to a supplier and which login made it. I read it on Monday mornings. It tells me what changed. It can't tell me whether anybody was fooled."
+      sample_questions:
+      - "Is there an audit log of supplier changes?"
+      - "Who reviews the logs?"
+      - "Would you notice a suspicious change?"
+    - id: K_priya_outside_ai
+      about: "sending data to an AI provider"
+      say: "Maybe. I'd want it in writing where the data goes, how long they keep it, and that nobody trains on it. If they answer with a brochure, that's a no."
+      sample_questions:
+      - "Can we send invoices to an AI provider?"
+      - "What are your rules on using outside AI?"
+      - "Are you comfortable with invoice data in the cloud?"
+    - id: K_priya_payment_file
+      about: "how payments reach the bank"
+      say: "The ERP sends it to the bank over an encrypted link. Nobody gets a copy they could edit. The bank sends a total back and Sofia's team compares it. I worry more about what was in it before it left."
+      sample_questions:
+      - "How do payments get to the bank?"
+      - "Is the connection to the bank secure?"
+      - "Could somebody tamper with a payment file?"
+    - id: K_priya_review
+      about: "her security review"
+      say: "What it reads, what it writes, who's behind it, and what happens when it's wrong. Two or three weeks if they answer my questions. I do it myself, so please don't bring me five at once."
+      sample_questions:
+      - "What's your security review like?"
+      - "How do you approve a new tool?"
+      - "What do you check before a new system goes in?"
+    - id: K_priya_stop_payment
+      about: "stopping a bad payment"
+      say: "Sofia or me. The bank has a number for it and we've practiced. After that it depends how fast somebody noticed, and last year nobody noticed for days."
+      sample_questions:
+      - "Can you stop a payment once it's gone out?"
+      - "What do you do if you spot a fraudulent payment?"
+      - "Who do you call if a payment looks wrong?"
+    - id: K_priya_money_back
+      about: "insurance, and getting money back"
+      say: "There's a policy, and it paid part of last year's. Then they sent us a much longer form. Greg's office has the amounts. I only remember the phone calls."
+      sample_questions:
+      - "Did you get any of the money back?"
+      - "Are you insured against fraud?"
+      - "Did the insurance pay?"
+    - id: K_priya_erp
+      about: "which ERP it is"
+      say: "One ERP for all three plants now. Kelvin in IT support can give you the version. I know it by who can get into it."
+      sample_questions:
+      - "Which ERP do you use?"
+      - "Is it the same ERP at every plant?"
+      - "What version of the ERP are you on?"
+    - id: K_priya_leavers
+      about: "people who have left"
+      say: "Leavers used to stay in the system for weeks. Now HR tells me the same day. Contractors are harder. Nobody thinks to tell me when a contractor stops."
+      sample_questions:
+      - "What happens to accounts when someone leaves?"
+      - "Do ex-employees still have access?"
+      - "How do you remove access for contractors?"
+    - id: K_priya_idea
+      about: "what she thinks of the plan"
+      say: "I read it and wrote one question on it. What's it allowed to do? I sent that back a while ago and I'm still waiting."
+      sample_questions:
+      - "What do you think of Greg's plan?"
+      - "How do you feel about an AI agent in AP?"
+      - "Would you approve an autonomous agent?"
+    - id: K_priya_success
+      about: "what success looks like"
+      say: "A dull year. Nobody rings me at dinner to say they think they've done something stupid. And something new goes in and I was asked first."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good outcome be for security?"
+      - "What do you want out of this project?"
+    - id: K_priya_wish
+      about: "what she'd ask for"
+      say: "One more person. And for people to call me before they've bought the thing. It's always after."
+      sample_questions:
+      - "What do you need most?"
+      - "If you could change one thing, what would it be?"
+      - "What would make your job easier?"
+    - id: K_priya_systems
+      about: "which systems are connected"
+      say: "The inbox, the AP tools, the ERP, the bank, in that order. Pick one of the joins and I'll tell you what goes across it."
+      sample_questions:
+      - "What systems are involved in AP?"
+      - "How are the systems connected?"
+      - "What does the setup look like from email to bank?"
+    - id: K_priya_report
+      about: "what clerks do when something looks off"
+      say: "They call me. I've told them I'd sooner have ten false alarms before lunch. I take donuts down there sometimes, so it's easier to pick up the phone."
+      sample_questions:
+      - "What should a clerk do with a suspicious email?"
+      - "Do people report suspicious emails to you?"
+      - "How do you train the AP team to spot scams?"
     asides:
       tried: Training, posters, a quiz. Everybody passed the quiz, and it still happened.
       stop: A design where one system reads the email and also has the access. I'd say no to that.
