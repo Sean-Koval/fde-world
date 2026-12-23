@@ -24,6 +24,11 @@ ok(S.takeUp(S.roundId(a)), 'back to the first'); eq(open(), ['A', 'C', 'B'], 'no
 a.draft = 'A2'; ok(S.saveDraft(a, sc(0)) === 'ok', 'it saves on from where it was'); eq(S.readDraft().draft, 'A2');
 // another tab went to another company meanwhile
 S.takeUp(S.roundId(b)); a.draft = 'A3'; ok(S.saveDraft(a, sc(0)) === 'ok', 'a tab still playing the first takes its place back'); eq(open(), ['A3', 'B', 'C'], 'and the other is put aside, whole');
+// two tabs wrote at the same moment and one round fell out of both places: the tab that holds it puts it back
+S.unpark(S.roundId(b)); S.unpark(S.roundId(c)); S.store.set('round', { ...S.store.get('round'), draft: 'A3' }); eq(open(), ['A3']); S.takeUp('nope'); b.awardId = S.roundId(b); b.saveSeq = 3;
+ok(S.saveDraft(b, sc(1)) === 'ok', 'a round lost between two tabs is put back'); eq(open(), ['B', 'A3'], 'next to the other one');
+S.endRound(S.roundId(c)); ok(S.saveDraft(c, sc(2)) === 'conflict', 'a round finished or dropped in another tab stays gone until the player says so'); eq(open(), ['B', 'A3']);
+S.store.del('ended'); S.unpark(S.roundId(a)); S.takeUp(S.roundId(b)); ok(S.saveDraft(a, sc(0)) === 'ok'); S.saveDraft(c, sc(2)); S.takeUp(S.roundId(b)); S.takeUp(S.roundId(a)); eq(open(), ['A3', 'B', 'C']);
 // another tab really did change the same round
 const other = { ...S.readDraft(), draft: 'other tab', saveSeq: a.saveSeq + 1 }; S.store.set('round', other); a.draft = 'A4'; ok(S.saveDraft(a, sc(0)) === 'conflict', 'the same round changed twice is still a question for the player'); eq(S.readDraft().draft, 'other tab'); ok(S.saveDraft(a, sc(0), true) === 'ok', 'and their choice stands'); eq(S.readDraft().draft, 'A4');
 // storage full: the one in hand stays where it is
