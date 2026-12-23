@@ -681,6 +681,10 @@ function trials(sc, R, board) {
   return checks;
 }
 
+// "Have an associate hand it to an associate" is a tangle: where the fix already names who does it, say only that it is done by hand.
+const NAMES_WHO = /\b(adjuster|associate|lawyer|licensed|underwriting|dispatcher)/;
+const byHand = (p, action) => NAMES_WHO.test(action) ? `Do it by hand on every repeat: ${action}.` : `Have ${p.reviewer} ${action} on every repeat.`;
+
 // Saved picks refer to positions, even when the screen shuffles the buttons.
 // Old written rounds have requirement/risk IDs instead of a board incident.
 function incidentChoices(p, c, reserve) {
@@ -692,7 +696,7 @@ function incidentChoices(p, c, reserve) {
     reserve
       ? [`Use reserved time to add a step to ${action}.`, `You use ${p.slot} for the fix. The batch keeps moving. The change starts next week.`]
       : [`Pause the batch and add a step to ${action}.`, `The remaining ${p.unit} go back to ${p.team} for review. The fix starts next week.`],
-    [`Have ${p.reviewer} ${action} on every repeat.`, `They catch it before release. ${p.cost}`],
+    [byHand(p, action), `They catch it before release. ${p.cost}`],
     [p.release, `The first one comes back. ${fallout} Repeats still go unchecked.`],
   ];
 }
