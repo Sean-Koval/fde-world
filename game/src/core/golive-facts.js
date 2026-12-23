@@ -298,7 +298,7 @@ export const FACTS = {
   },
   'rt-returns-01': {
     c1: ['o', 'emails older than five days', 'Owen has the money, and a sticker. There are six like it, and they are all on my list.', 'There were six, somebody had the list, and the first was already paid.'],
-    c2: ['c', 'emails sent on Tuesday', 'What people want is all over the place, and some are angry. Two agents can write three hundred answers by tonight. They did it for years.', 'Every one wanted something else, and two agents could answer them by night.'],
+    c2: ['c', 'emails sent on Tuesday', 'The drafts are back, but plenty of them stop halfway. Every customer wants something else, and some are angry. Two agents can read and finish three hundred by tonight.', 'Any draft could stop halfway, and two agents could read and finish them all by night.'],
     c3: ['n', 'the slips in the pink tray', 'The slips that aren\'t in the system are in the pink tray. That is the whole problem, one tray.', 'All of it was in one tray.'],
     c4: ['c', 'packs over three years old', 'One summer in the desert is worse than four in a drawer. You have to hold it. It is fifteen a week.', 'It took hands on the pack, and fifteen a week is an hour.'],
     c5: ['n', 'watches and phones', 'Anything with a serial number can be checked in ten seconds. It is only watches, phones and beacons.', 'The serial number settled it, and only three kinds of thing have one.'],
