@@ -47,7 +47,7 @@ await Promise.all([ // two or three pages at a time, so a busy computer keeps up
   // reduced motion: from the game's own switch and from the computer's setting, nothing in a window moves by itself
   ...[['switch', { reducedMotion: true }, false], ['computer setting', {}, true]].map(async ([how, set, media]) => {
     const page = await open(DESK, { 'fdeg2.settings': { mode: 'scripted', ...set }, 'fdeg2.pro': { tier: 3, hist, seen: true }, 'fdeg2.guide': 'no' }, media);
-    await page.waitForFunction(() => window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1500);
+    await page.waitForFunction(() => window.__round && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1500);
     for (const [name, fn] of [['settings', () => window.__bus.emit('hud:menu', {})], ['wardrobe', () => window.__bus.emit('hud:career', { tab: 'wardrobe' })], ['game menu', () => { window.__round.closeSheet(); window.__world.hud.gameMenu.open(); }], ['closing card', () => { window.__world.hud.gameMenu.close(); window.__shots.endCard(window.__round, { sc: { id: 'fs-wealth-01', company: 'Pellham Wealth Partners' }, res: { verdict: 'Hire', avg: 3.4 }, moved: 'up', open: ['Pellham Wealth Partners'] }); }]]) {
       await page.evaluate(fn); await sleep(350);
       const moving = await page.evaluate(() => [...document.querySelectorAll('#hud, #round')].flatMap(e => e.getAnimations({ subtree: true })).filter(a => a.playState === 'running' && a.effect.getComputedTiming().duration > 20 && a.effect.target.getBoundingClientRect().width).map(a => `${a.effect.target.className || a.effect.target.tagName} ${a.animationName || a.transitionProperty}`));
@@ -58,7 +58,7 @@ await Promise.all([ // two or three pages at a time, so a busy computer keeps up
   // progress and settings from the first version still load, and the menus show them
   (async () => {
     const page = await open(DESK, { 'fdeg1.set': { mode: 'scripted', fast: true, look: 'pixel' }, 'fdeg1.pro': { tier: 3, hist, seen: true } });
-    await page.waitForFunction(() => window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(800);
+    await page.waitForFunction(() => window.__round && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(800);
     await page.evaluate(() => window.__bus.emit('hud:career', { tab: 'history' })); await sleep(350); const t = await page.evaluate(() => document.querySelector('.rd-sheet').textContent);
     check(/Larchmont/.test(t) && /Hire/.test(t), 'a first-version save: the old round is in the list'); await shot(page, 'old-save-rounds');
     await page.evaluate(() => window.__bus.emit('hud:menu', {})); await sleep(350);

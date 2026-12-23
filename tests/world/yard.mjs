@@ -30,7 +30,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
   await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
+  await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
   await sleep(600);
 
   const snap = () => page.evaluate(() => {

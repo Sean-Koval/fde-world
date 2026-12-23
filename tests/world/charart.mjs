@@ -37,7 +37,7 @@ async function open(browser, viewport, label) {
   page.on('pageerror', (e) => errors.push(`[${label}] pageerror ${e.message}`));
   await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto(URL, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__world && window.__world.city && window.__world.city.player && window.__cosmetics, { timeout: 20000 });
+  await page.waitForFunction(() => window.__round && window.__world && window.__world.city && window.__world.city.player && window.__cosmetics, { timeout: 20000 });
   await sleep(500);
   return page;
 }

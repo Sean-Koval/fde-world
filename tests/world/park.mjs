@@ -38,7 +38,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await page.evaluateOnNewDocument((run) => { try { if (localStorage.getItem('park-test-run') !== run) { localStorage.clear(); localStorage.setItem('park-test-run', run); } } catch (e) {} }, `${vp.name}-${Date.now()}`);
   const load = async () => {
     await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
+    await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
     await sleep(600);
   };
   await load();

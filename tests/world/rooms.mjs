@@ -47,7 +47,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
   await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
+  await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
   await sleep(600);
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /I.ll explore/.test(b.textContent)); if (b) b.click(); });
   await sleep(200);
