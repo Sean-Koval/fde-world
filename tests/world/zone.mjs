@@ -89,11 +89,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const props = await page.evaluate(() => {
     const z = window.__world.zone; const ps = z.props; const bad = [];
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
-    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
+    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && !/^(flower_bed|bin|sp_banner|sp_scope)$/.test(p.name)).map(p => p.name);
     return { n: ps.length, bad, onBad };
   });
   check(props.n > 20 && props.bad.length === 0, `Spire props never touch (${props.n} props)${props.bad.length ? ': ' + props.bad.slice(0, 3).join('; ') : ''}`);
-  check(props.onBad.length === 0, `no tree or lamp on the path or in the pond${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
+  check(props.onBad.length === 0, `no tree or lamp on the path or in the pool (banners and the telescope stand on paving)${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
 
   // 5. keeper talks, tower door opens the floor list, a floor plays through to a result
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.keeper.stand.x, z.keeper.stand.y); });
@@ -115,15 +115,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   let zs = await waitZ(z => z.floor === 1 && !z.iris);
   check(zs && zs.floor === 1, 'the tower door takes you inside, onto floor 1');
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'going in opens no sheet');
-  await page.waitForFunction(() => /Marisol/.test(document.querySelector('#speech .sp-bubble')?.textContent || ''), { timeout: 8000, polling: 100 }).catch(() => {}); // she speaks 0.65 s of game time after you arrive
+  await page.waitForFunction(() => /Marisol/.test(document.querySelector('#speech .sp-bubble')?.textContent || ''), { timeout: 20000 }).catch(() => {});   // the hello comes after a beat of game time, longer on a slow machine
   { const gb = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'); return b ? b.textContent : ''; });
     check(/Marisol/.test(gb), 'the floor master greets you in a bubble'); }
   // furniture never overlaps and stays clear of the lift, stairs, lectern and door
   const roomBad = await page.evaluate(() => {
     const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-    const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+    const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
     z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
     return bad;
   });
   check(roomBad.length === 0, `floor furniture stays clear${roomBad.length ? ': ' + roomBad.join(', ') : ''}`);
@@ -219,6 +219,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(x => /^Floor 4/.test(x.sheet || ''), 2000);
   check(await page.evaluate(() => /Vance: not convinced/.test(document.querySelector('#round .tw-doubt')?.textContent || '')), 'the boss shows a doubt bar on the landing');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-boss.png` });
+  // the landing is a live case: a chart, six evidence cards of which two open, and a call that needs a cause and a move
+  const caseNow = () => page.evaluate(() => { const q = s => document.querySelectorAll(`#round ${s}`).length, p = document.querySelector('#round .rd-sheet .pane'); return { charts: q('.tc-wall svg'), shut: q('[data-card]'), open: q('[data-open]'), ready: !document.querySelector('#round #tcCall')?.disabled, lamps: q('.tc-lamps i.ok, .tc-lamps i.no'), wide: p ? p.scrollWidth - p.clientWidth : 0 }; });
+  let cs = await caseNow();
+  check(cs.charts === 2 && cs.shut === 6 && cs.open === 0 && !cs.ready && cs.wide <= 1, `the landing shows two charts and six closed cards, and fits (${JSON.stringify(cs)})`);
+  for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelector('#round [data-card]')?.click()); await sleep(150); }
+  cs = await caseNow(); check(cs.open === 2 && cs.shut === 0 && !cs.ready, 'two cards open and the rest stay shut');
+  await page.evaluate(() => { document.querySelector('#round [data-cause]').click(); }); await page.evaluate(() => { document.querySelector('#round [data-act]').click(); }); await sleep(100);
+  check((await caseNow()).ready, 'a cause and a move make the call ready');
+  await page.evaluate(() => document.querySelector('#round #tcCall').click()); await sleep(200); cs = await caseNow();
+  check(cs.lamps === 2 && await page.evaluate(() => !!document.querySelector('#round .tc-res') && !!document.querySelector('#round #tcNext')), 'the call is marked and the next four days are shown');
+  await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(100);
+  check(await page.evaluate(() => /won't count/.test(document.querySelector('#round #twLeave')?.textContent || '')), 'leaving a landing half done asks once');
   await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(250);
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
   check(await standAt('piece'), 'the landing has a star plinth'); await sleep(300);
@@ -237,9 +249,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     zs = await waitZ(z => z.floor === hn && !z.iris); await sleep(400);
     const hi = await page.evaluate(() => {
       const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-      const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+      const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
       z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
       const kinds = new Set(spots.map(sp => sp.kind));
       return { bad, ok: ['master', 'resident', 'piece', 'lift'].every(k => kinds.has(k)) };
     });

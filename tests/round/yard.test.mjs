@@ -1,4 +1,4 @@
-// The Integration Yard (no DOM): systems data, Wire It Up, Log Detective, the service log and the skill map.
+// The Integration Yard (no DOM): systems data, Map the Fields, Night Run, Log Detective, the service log and the skill map.
 // The core modules import JSON, so this file bundles itself with esbuild first. Usage: node tests/round/yard.test.mjs
 import path from 'node:path';
 import fs from 'node:fs';

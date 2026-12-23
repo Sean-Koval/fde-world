@@ -7,6 +7,7 @@ import { workOf } from '../../core/steps/work.js';
 import { SIZES, ROOM, todaySeen, planLoad, span } from '../../core/steps/planread.js';
 import { line, stepCall, bindSeg, seg, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
+import { kitNote } from '../sidekit.js';
 
 const COLS = [['Now', 'First two weeks'], ['Blocked', 'Waiting on somebody'], ['Later', 'After it works']], WHO = { staff: 'Their team', system: 'A system', outside: 'Someone outside', rules: 'Rules', model: 'A model' };
 export function scrPlan(C) {
@@ -15,7 +16,7 @@ export function scrPlan(C) {
   const re = R.curve && R.replanSecs === null;
   C.main.innerHTML = `<div class="wrap stp-wide">${S.calmReact(C, 'problem')}${news}<div class="card stp" id="card"><div class="stp-head"><div class="tag"${re ? ' style="color:var(--red)"' : ''}>${re ? `Re-plan: ${esc(cb.from.name)} changed the rules` : 'Plan · about 8 minutes'}</div><h1>What ships first?</h1></div>
     ${R.curve ? `<div class="memo"><div class="from">${esc(cb.from.name)}, ${esc(cb.from.role)}${cb.from.source ? ` · passing on: ${esc(cb.from.source)}` : ''}</div>${esc(cb.text)}${cb.from.aside ? `<div class="mute" style="font-style:italic;margin-top:4px">“${esc(cb.from.aside)}”</div>` : ''}</div>` : ''}
-    <div id="today"></div>
+    ${kitNote(re ? 'curve' : 'plan', C)}<div id="today"></div>
     <div class="pl-say">${S.fieldHTML(pl, 'slice', 'In one sentence, the first slice', '', 2)}</div>
     <div id="stamps"></div><div id="kan"></div>
     <div class="pl-say">${S.fieldHTML(pl, 'exit', 'You keep going if', '', 2)}</div>

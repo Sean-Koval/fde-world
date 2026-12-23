@@ -17,14 +17,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { buildCity, PROP_META, lotBoxes, blockedTiles, isPedTile, CITY_VERTICALS } from '../../game/src/world/citymap.js';
+import { HARBOR_PARK } from '../../game/src/world/docksmap.js';   // the Docks' east path
 import { buildPark, PARK_DISTRICTS, PARK_BUILDING_META, WEST_GATE, DOCKS_GATE, gateToDocksY, docksToGateY, T, harbourBoats } from '../../game/src/world/parkmap.js';
 import { placeOf, wayTo } from '../../game/src/world/places.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const index = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8'));
-// the Docks' east path, read from its layout (zone-docks.js loads Phaser, so it isn't imported here)
-const hp = readFileSync(path.join(ROOT, 'game/src/scenes/zone-docks.js'), 'utf8').match(/HARBOR_PARK = \{ x0: (\d+), y0: (\d+), y1: (\d+) \}/);
-const HARBOR_PARK = hp ? { x0: +hp[1], y0: +hp[2], y1: +hp[3] } : {};
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; if (fails < 40) console.error('FAIL', msg); } };
 
