@@ -357,8 +357,8 @@ export function openCard(id) {
 export function callShift(causes, act) {
   const r = TOWER.run; if (!r || !r.steps || r.done) return null;
   const cs = caseOf(r), c = cs.shifts[r.i]; if (!c) return null;
-  const st = stepNow(r), picks = [...new Set(causes)].filter(x => c.causeOpts.includes(x));
-  if (st.act || !picks.length || picks.length > (cs.pairs ? 2 : 1) || !c.actOpts.includes(act)) return null;
+  const st = stepNow(r), picks = [...new Set(causes)];
+  if (st.act || !picks.length || !picks.every(x => c.causeOpts.includes(x)) || picks.length > (cs.pairs ? 2 : 1) || !c.actOpts.includes(act)) return null;
   st.causes = picks; st.act = act;
   const m = marksOf(c, st);
   r.res.push({ ok: !!m.cause }, { ok: !!m.act }); save();
