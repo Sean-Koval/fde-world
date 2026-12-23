@@ -42433,6 +42433,66 @@
    },
    {
     "who": "marisol",
+    "q": "Walk me through the last return email you handled, from opening it to closing it.",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Show me one ticket from this morning, start to finish.",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "What can't your agents see that they wish they could?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How does your team find out that a box has arrived?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Why do refunds take so long?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "How many times does the same customer write about one return?",
+    "found": [],
+    "want": [
+     "fact",
+     "F1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
     "q": "Can you tell me about what customers write in about most?",
     "found": [],
     "want": [
@@ -42654,6 +42714,76 @@
    {
     "who": "dale",
     "q": "Does anybody have to type in what the inspectors write?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "How does the care team or the customer find out you've finished an inspection?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Which step on the floor slows everything down the most?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "What do you record about an item, and where do you log it?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "How many returns are sitting unopened right now?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Why do refunds take so long?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "What slows the refund down on your side?",
+    "found": [],
+    "want": [
+     "fact",
+     "F2"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Who decides whether an item gets a refund, a repair or a rejection?",
     "found": [],
     "want": [
      "fact",
@@ -43109,6 +43239,46 @@
    },
    {
     "who": "dale",
+    "q": "If a refund went out before you'd opened the box, what could go wrong?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "How much fraud or abuse do you see in a typical month?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "Are there returns simple enough to refund without a full inspection?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
+    "q": "What do your inspectors look for when they open a box?",
+    "found": [],
+    "want": [
+     "fact",
+     "F4"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "dale",
     "q": "Can you tell me about what the inspection finds?",
     "found": [],
     "want": [
@@ -43466,6 +43636,26 @@
    {
     "who": "marisol",
     "q": "What ends up in the notes on an order?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Can you give me an example of a refund that was nearly sent by mistake?",
+    "found": [],
+    "want": [
+     "fact",
+     "T1"
+    ],
+    "src": "sample"
+   },
+   {
+    "who": "marisol",
+    "q": "Who presses the button on a refund, and what stops a wrong one?",
     "found": [],
     "want": [
      "fact",
@@ -48026,7 +48216,7 @@
     ]
    },
    "heldout": [
-    24,
+    23,
     83
    ]
   },
@@ -48114,7 +48304,7 @@
     ]
    },
    "heldout": [
-    32,
+    33,
     88
    ]
   },
@@ -48862,13 +49052,13 @@
   },
   "rt-returns-01": {
    "quality": "auto",
-   "pass": 159,
-   "cases": 159,
+   "pass": 178,
+   "cases": 178,
    "rate": 100,
    "by": {
     "sample": [
-     60,
-     60
+     79,
+     79
     ],
     "trigger": [
      30,
@@ -48901,7 +49091,7 @@
    },
    "heldout": [
     15,
-    65
+    84
    ]
   },
   "tc-billing-01": {

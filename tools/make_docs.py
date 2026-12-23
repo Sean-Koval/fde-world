@@ -71,6 +71,7 @@ def sheet(s, n):
             o += [f"- **{l}:** {one(c[k])}"] if c.get(k) else []
         o += [f"- **Red herring {r['id']}:** {one(r['text'])} *Why it misleads:* {one(r.get('why_misleading'))}" for r in c.get('red_herrings') or []]
         o += [f"- **Small talk:** {one(a.get('say') or a.get('text'))}" for a in c.get('asides') or [] if isinstance(a, dict)]
+        o += [f"- **Can also tell you** ({one(k['about'])}): {one(k['say'])}" for k in c.get('knows') or []]
         o += ['']
     o += ['## What there is to find', '']
     for f in H['facts']:

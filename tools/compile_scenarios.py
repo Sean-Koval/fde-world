@@ -470,6 +470,16 @@ def build_asides(v, who, sid):
         raise SystemExit(f'{sid}: {who} asides needs exactly {ASIDE_KINDS}')
     return {k: str(v[k]).strip() for k in ASIDE_KINDS}
 
+def build_knows(v, who, sid):
+    """hidden.stakeholders[].knows: small true answers to good questions that hold no fact (core/referee.js knowsRef)."""
+    out = []
+    for i, x in enumerate(v or []):
+        if set(x) != {'about', 'say', 'sample_questions'} or not str(x['say']).strip() or len(x['sample_questions']) < 3:
+            raise SystemExit(f'{sid}: {who} knows #{i + 1} needs about, say and at least 3 sample_questions')
+        out.append({'id': f'K_{who}_{i + 1}', 'about': str(x['about']).strip(), 'say': str(x['say']).strip(),
+                    'sample_questions': [str(q).strip() for q in x['sample_questions']]})
+    return out
+
 SHAPE_KEYS = ('fixed', 'step', 'single', 'agent', 'assist')
 def check_shape_fit(dz, sid):
     """answer_key.design.shape_fit: how well each of the five shapes fits, 1 to 4 (game/src/core/shape.js)."""
@@ -657,8 +667,9 @@ def build_base(Y, idx):
         s = stake[c['id']]
         ln = build_lines(s.get('lines'), s['id'], sid)
         asd = build_asides(s.get('asides'), s['id'], sid)
+        kn = build_knows(s.get('knows'), s['id'], sid)
         cast.append({
-            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}),
+            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}), **({'knows': kn} if kn else {}),
             'id': s['id'], 'name': s['name'], 'role': s['role'], 'place': PLACES[i % len(PLACES)],
             'persona': s.get('persona', ''), 'goals': s.get('goals') or [], 'speaking_style': s.get('speaking_style', ''),
             'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': ln['vague'] if ln else list(VAGUE),
