@@ -13,9 +13,14 @@ try {
   page.on('request', r => /^https?:/.test(r.url()) ? r.respond({ status: 200, body: '' }) : r.continue());
   await page.goto(new URL('../../game/dist/index.html', import.meta.url).href);
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city');
-  const check = async (area, kind) => {
-    const result = await page.evaluate(({ area, kind }) => {
+  const check = async (area, kind, night = false) => {
+    const result = await page.evaluate(({ area, kind, night }) => {
       const w = window.__world, scene = area === 'docks' ? w.zone : w.city, P = scene.peds;
+      w.forceHour = night ? 22 : 12;
+      w.forceNight = night ? .78 : 0;
+      w.darkness = w.forceNight;
+      w.reducedMotion = night;
+      scene.updateDarkness?.(true);
       if (!P?.routines) return { error: 'no routines' };
       if (scene.visits) { scene.visits.next = 1e9; scene.visits.clear(); }
       P.routines.clear();
@@ -50,7 +55,7 @@ try {
       window.townPlan = plan;
       return { count: plan.people.length, dirs: plan.people.map(q => q.dir),
         art: !!p.activityArt?.active, doing: plan.people.map(q => q.s.anims.currentAnim.key.slice(q.key.length + 1).split('_')[0]) };
-    }, { area, kind });
+    }, { area, kind, night });
     assert.equal(result.error, undefined, area + ' ' + kind + ': ' + result.error);
     assert.equal(result.count, kind === 'chat' ? 2 : 1);
     if (kind === 'chat') assert.deepEqual(result.dirs, ['right', 'left']);
@@ -68,7 +73,38 @@ try {
     if (process.argv.includes('--shots')) {
       mkdirSync('tests/out', { recursive: true });
       await new Promise(r => setTimeout(r, 500));
-      await page.screenshot({ path: 'tests/out/' + area + '-' + kind + '.png' });
+      await page.screenshot({ path: 'tests/out/' + area + '-' + kind + (night ? '-night' : '-day') + '.png' });
+    }
+    assert.equal(await page.evaluate(() => window.townPlan.period), night ? 'night' : 'lunch');
+    if (kind === 'chat') {
+      const chat = await page.evaluate(() => {
+        const { people } = window.townPlan;
+        const c = window.__world.city;
+        c.peds.talk(people[0].spot);
+        const spoke = () => c.conversation.el.querySelector('.sp-name').textContent;
+        const before = spoke();
+        c.conversation.next();
+        const after = spoke();
+        c.conversation.back();
+        const back = spoke();
+        while (c.conversation.at < c.conversation.of - 1) c.conversation.next();
+        const el = c.conversation.el;
+        const buttons = [...el.querySelectorAll('.sp-foot button')];
+        return { before, after, back, label: el.querySelector('.act').textContent,
+          rows: new Set(buttons.map(b => b.offsetTop)).size };
+      });
+      assert.notEqual(chat.before, chat.after);
+      assert.equal(chat.before, chat.back);
+      assert.equal(chat.label, 'Join in');
+      assert.equal(chat.rows, 1, 'Join in, Back and Done stay together');
+      if (process.argv.includes('--shots')) await page.screenshot({ path: 'tests/out/' + area + '-join-' + (night ? 'night' : 'day') + '.png' });
+      await page.click('.town-script .act');
+      assert.ok(await page.evaluate(() => {
+        const c = window.__world.city, { people } = window.townPlan;
+        const joined = c.conversation?.of === 2 && c.conversation?.at === 0 && people.every(p => p.talking);
+        c.conversation?.close();
+        return joined && people.every(p => !p.talking);
+      }));
     }
     assert.ok(await page.evaluate(() => {
       const w = window.__world, P = (w.zone || w.city).peds, plan = window.townPlan;
@@ -80,7 +116,7 @@ try {
       P.routines.advance(40000);
       return opened && plan.people.every(p => !p.talking && !p.activity && !p.activityArt && !/_(sit|eat|fish)_/.test(p.s.anims.currentAnim.key));
     }));
-    console.log('ok', area, kind, 'arrived, posed, spoke, released');
+    console.log('ok', area, kind, night ? 'night, reduced motion' : 'day', 'arrived, posed, spoke, released');
   };
   assert.ok(await page.evaluate(() => {
     const c = window.__world.city, V = c.visits;
@@ -96,10 +132,14 @@ try {
   }), 'the Larchmont visitor goes up the center of the steps to the actual opening');
   for (const place of ['city', 'park']) {
     if (place === 'park') await page.evaluate(() => window.__world.city.switchPlace('park', { hq: true }));
-    for (const kind of ['bench', 'meal', 'chat']) await check(place, kind);
+    for (const kind of ['bench', 'meal', 'chat']) {
+      await check(place, kind);
+      await check(place, kind, true);
+    }
   }
   await page.evaluate(() => window.__bus.emit('zone:enter', { id: 'docks', from: 'park' }));
   await page.waitForFunction(() => window.__world.zone?.hand && !document.querySelector('#hud .iris.on'));
   await check('docks', 'fish');
+  await check('docks', 'fish', true);
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }
