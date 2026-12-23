@@ -6,7 +6,7 @@ import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
-import { cityMini, drawExits, drawYou } from '../world/minimap.js';
+import { cityMiniLater, drawExits, drawYou } from '../world/minimap.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon } from '../ui/ui.js';
 import './hud.css';
@@ -252,10 +252,10 @@ export class Hud {
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(this.miniBase, 0, 0, cw, ch);
     this.miniLayer = c;
     const css = this.miniCanvas.clientWidth || 200, place = world.city?.place === 'park' ? 'park' : 'city';
-    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = () => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = async () => {
       if (world.mode === 'transition' && this.miniLayer === c) { setTimeout(() => idle(paint, { timeout: 350 }), 200); return; } // not while the tram pulls in
       if (this.miniLayer !== c) return; // the season or your progress changed meanwhile: a newer one is on its way
-      try { const m = cityMini(place, cw, cw / css, css >= 120); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
+      try { const m = await cityMiniLater(place, cw, cw / css, css >= 120); if (this.miniLayer !== c) return; ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
     };
     idle(paint, { timeout: 350 });
     return c;

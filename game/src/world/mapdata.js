@@ -10,8 +10,8 @@ import { worksTile, worksProps, HALL, RIG, TABLE_X, TABLE_ROW } from './worksmap
 import { docksRails } from './docksline.js';
 import { regionById, ZW, ZH } from './worldgeo.js';
 import { STATE_COLOR } from './minimap-colors.js';
-import { zoneTile, zoneProps } from '../scenes/Zone.js';
-import { docksTile, docksProps } from '../scenes/zone-docks.js';
+import { spireTile as zoneTile, spireProps as zoneProps } from './spiremap.js';
+import { docksTile, docksProps } from './docksmap.js';
 
 const T = 16;
 const ZONES = { spire: [zoneTile, zoneProps], yard: [yardTile, yardProps], works: [worksTile, worksProps], docks: [docksTile, docksProps] };

@@ -6,19 +6,18 @@ import { world } from './state.js';
 import { artImage } from './density.js';
 import { makeCanvas, hashStr, shade, hexToRgb } from './util.js';
 
-const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
 const imgs = {}, waiting = new Set();
-const URLS = Object.fromEntries(Object.entries(PNG).map(([p, u]) => [p.match(/bld_(\w+)\.png$/)[1], u]));
 export const iconsVersion = { n: 0 };
-// An atlas picture: the one the game already loaded, else its own copy, once. null until it is ready (onReady tells).
+const came = () => { iconsVersion.n++; cache.clear(); [...waiting].forEach(f => { try { f(); } catch (err) { /* the map has gone */ } }); };
+// A sheet of buildings: the one the game loaded. null until it is here; then onIcons() tells. fetchSheets: set by the page
+// (assets.js), brings the ones the street didn't need. A worker is given its own (giveAtlas).
+export const sheets = { fetch: null };
+export const giveAtlas = (name, img) => { imgs[name] = img; };
 function atlas(name) {
-  if (imgs[name]) return imgs[name].ok ? imgs[name].img : null;
+  if (imgs[name]) return imgs[name];
   const tex = world.game?.textures;
-  if (tex?.exists?.('bld_' + name)) { imgs[name] = { ok: true, img: artImage(tex.get('bld_' + name)) }; return imgs[name].img; }
-  if (!URLS[name] || typeof Image === 'undefined') return null;
-  const img = new Image(), e = imgs[name] = { ok: false, img };
-  img.onload = () => { e.ok = true; iconsVersion.n++; cache.clear(); [...waiting].forEach(f => { try { f(); } catch (err) { /* the map has gone */ } }); };
-  img.src = URLS[name];
+  if (tex?.exists?.('bld_' + name)) return (imgs[name] = artImage(tex.get('bld_' + name)));
+  if (sheets.fetch) { const f = sheets.fetch; sheets.fetch = null; f().then(came); }
   return null;
 }
 export const onIcons = fn => { waiting.add(fn); return () => waiting.delete(fn); };

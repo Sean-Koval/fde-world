@@ -1,6 +1,8 @@
 // Moves the world between city and engagement (office band) modes in response to round events.
 import { bus } from '../bus.js';
 import { world, fitView } from './state.js';
+import { needScene } from './parts.js';
+import { allArt } from './assets.js';
 import { setMusicMode } from '../audio/audio.js';
 import Phaser from 'phaser';
 
@@ -27,7 +29,7 @@ export function initDirector(game, hud) {
     world.mode = 'office';
     document.body.classList.add('in-round');
     setMusicMode('office');
-    await refresh();
+    await Promise.all([refresh(), needScene(game, 'Office')]);
     if (game.scene.isActive('City')) game.scene.sleep('City');
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
     game.scene.start('Office', { ...p, noEntrance: again });
@@ -57,7 +59,7 @@ export function initDirector(game, hud) {
   bus.on('zone:enter', queue(async ({ id, from = null, y } = {}) => {
     world.hud?.gameMenu?.close?.();
     world.hud?.hidePrompt?.();
-    if (world.look !== 'calm') await hud.iris('close', null, null, 320);
+    await Promise.all([needScene(game, 'Zone'), allArt(game.textures), world.look !== 'calm' && hud.iris('close', null, null, 320)]);
     if (game.scene.isActive('City')) game.scene.sleep('City');
     stopZone();
     document.body.classList.add('in-zone');
@@ -89,7 +91,7 @@ export function initDirector(game, hud) {
     world.hud?.hidePrompt?.();
     if (world.look !== 'calm') await hud.iris('close', null, null, 260);
     stopZone();
-    await nextFrame();
+    await Promise.all([nextFrame(), needScene(game, 'Zone')]);
     document.body.classList.add('in-zone');
     game.scene.start('Zone', { id, floor, room, from });
     await nextFrame();

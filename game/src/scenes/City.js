@@ -16,14 +16,14 @@ import { isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, upda
 import { BLD } from '../world/bld3d-meta.js';
 import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
-import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet, allArt } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
 import { Tram } from '../world/tram.js';
-import { cityGround, groundAhead } from '../world/ground/layer.js';
+import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { signpost } from '../world/signpost.js';
 import { Critters } from '../world/critters.js';
@@ -463,10 +463,10 @@ export class CityScene extends Phaser.Scene {
     if (place !== 'park' && place !== 'city') return Promise.resolve();
     this.cancelPath?.();
     clearTimeout(this._enterTimer);
-    return new Promise((res) => {
+    return Promise.all([allArt(this.textures), loadGround(this.textures, place)]).then(() => new Promise((res) => {
       this.events.once('create', () => res());
       this.scene.restart({ place, arrive });
-    });
+    }));
   }
   // Where to stand when the scene starts: as arrived, else where the save says, else outside HQ (or the park's stop).
   startSpot() {
@@ -723,6 +723,8 @@ export class CityScene extends Phaser.Scene {
   // only does work when the season actually changes.
   refreshWeather() {
     const season = currentSeason();
+    // another season's street is a picture to fetch first; everything changes together once it is here
+    if (this.groundSeason !== season && groundWaits(this.textures, this.place, season)) { loadGround(this.textures, this.place, season).then(() => { if (this.sys.isActive() || this.sys.isSleeping()) this.refreshWeather(); }); return; }
     applySeasonArt(season, isHoliday(season));
     if (this.place === 'park') applyParkSeason(this, season);
     if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
