@@ -17,6 +17,7 @@ import { hdGround, patTex, steps, TP } from './side-ground.js';
 import { put, shadow, blob, litWindows, pool, glowLights, nightTick, nightLights, metaOf, NIGHT_DEPTH } from './side-art.js';
 import * as art from './art-yard.js';
 import { person, stander, Rounds } from './side-life.js';
+import { LIT } from '../world/lit.js';
 export { yardTile, yardProps, TRACKS };
 
 const T = 16;
@@ -119,7 +120,7 @@ function drawMast(z) {
   if (!z.gantry) {
     const img = put(z, art.mastTex(z), x, base, { depth: base });
     z.occ?.add({ id: 'signal-mast', rect: { x: x - 8, y: top, w: 16, h: base - top }, front: base, parts: [img] });
-    z.gantry = { lamps: z.add.graphics().setDepth(base + 0.1), glow: z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode('ADD'), x: x - 0.5, top: top + 7, step: 7.5, door: { x: x - 16, y: base - 4 } };
+    z.gantry = { lamps: z.add.graphics().setDepth(base + 0.1), glow: z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT), x: x - 0.5, top: top + 7, step: 7.5, door: { x: x - 16, y: base - 4 } };
   }
   const r = rankOf(), G = z.gantry;
   G.lamps.clear(); G.glow.clear();
@@ -158,7 +159,7 @@ function drawSmall(z) {
     if (p.name === 'semaphore') { const k = art.semaphoreTex(z, false), img = put(z, k, p.x, p.y); z.addStatic(p.x - 3, p.y - 5, 6, 5); const [lx, ly] = metaOf(k).lamp, l = pool(z, p.x - 15 + lx / 2, p.y - 59 + ly / 2, 0.3, 0.3, { col: 0xff6a5a, a: 1 }); (z.semaphores = z.semaphores || []).push({ img, l }); continue; }
     if (!art.hasSmall(p.name)) continue; const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y), b = YARD_BODIES[p.name]; z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
     blob(z, p.x + 4, p.y - 1, img.displayWidth * 0.95, 6, 0.2);
-    if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass, { line: p.y + 0.15 }); }
+    if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass); }
   }
 }
 function drawWagons(z) {
@@ -169,7 +170,7 @@ function drawWagons(z) {
     const s = SYSTEMS[i], k = i++; if (!s) return; const lit = levelOf(s.id) > 0, at = wagonAt(r, c), key = art.wagonTex(z, s.id, SHORT[s.id] || s.id.toUpperCase().slice(0, 7), COLORS[k % COLORS.length], lit);
     const img = put(z, key, at.x, at.bottom).setRotation(Math.atan(at.slope));
     z.wagons.push({ id: s.id, img, lit, door: { x: at.x, y: at.bottom + 2 }, top: at.bottom - 32, w: img.displayWidth });
-    if (lit) z.wagons[z.wagons.length - 1].glow = z.add.image(at.x + 18, at.bottom - 28, 'fx_glow').setBlendMode('ADD').setDepth(NIGHT_DEPTH + 1).setScale(0.3).setTint(0xffc870).setAlpha(0.45);
+    if (lit) z.wagons[z.wagons.length - 1].glow = z.add.image(at.x + 18, at.bottom - 28, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.3).setTint(0xffc870).setAlpha(0.45);
   }));
   if (!z.wagonBodies) { z.wagonBodies = true; const [bw, bh] = WAGON_BODY; for (const w of z.wagons) { z.addStatic(w.door.x - bw / 2, w.door.y - 2 - bh, bw, bh); shadow(z, w.door.x, w.door.y - 2, 44, 8, 0.2); } }
   z.occ?.remove('wagon');
@@ -180,7 +181,7 @@ function drawWagons(z) {
 // The shunter comes in from the east along the loop, stops by the buffers with a word on its horn, and goes back out.
 // It waits for anyone standing on the line. The semaphore by the footbridge drops to clear while it's about.
 function drawShunter(z) {
-  const key = art.shunterTex(z), s = put(z, key, -100, 0).setVisible(false), lamp = z.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setDepth(NIGHT_DEPTH + 1).setScale(0.9, 0.5).setAlpha(0);
+  const key = art.shunterTex(z), s = put(z, key, -100, 0).setVisible(false), lamp = z.add.image(0, 0, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.9, 0.5).setAlpha(0);
   z.shunter = { s, lamp, x: ZW * T + 60, dir: -1, v: 0, wait: 5, on: false, smoke: z.add.graphics().setDepth(8000), puffs: [], pt: 0 };
   if (world.reducedMotion) { const x = 21.4 * T, y = roadY('loop', 21.4) * T + 5; s.setPosition(x, y).setDepth(y).setVisible(true); }
 }

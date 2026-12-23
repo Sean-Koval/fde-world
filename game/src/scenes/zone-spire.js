@@ -21,12 +21,13 @@ import { ROOM, RW, RH, WALL, SIDE, FRONT, CX, ITEMS, BOARD, planOf, walkGrid, G 
 import { tex, D } from './art-spire.js';
 import { drawItem } from './art-spire-items.js';
 import { paintRoom, paintView, boardRect, windowSpan, deskArt, noteArt, sparkArt, gateArt, pieceArt } from './art-spire-rooms.js';
+import { LIT } from '../world/lit.js';
 
 export { ROOM };
 const hash2 = (x, y) => hash(x, y) >>> 1;
 const NIGHT_DEPTH = 9000, ADD = Phaser.BlendModes.ADD;
 const greeted = new Set();                           // floors whose master has said hello this session
-const lampAt = (z, x, y, s, cool) => { const glow = z.add.image(x, y, cool ? 'fx_glow_cool' : 'fx_glow').setBlendMode(ADD).setDepth(NIGHT_DEPTH + 1).setScale(s).setAlpha(0); z.lamps.push({ glow, pool: null, sconce: true }); return glow; };
+const lampAt = (z, x, y, s, cool) => { const glow = z.add.image(x, y, cool ? 'fx_glow_cool' : 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(s).setAlpha(0); z.lamps.push({ glow, pool: null, sconce: true }); return glow; };
 
 // ------------------------------------------------------------------ pictures, kept only while you are on the floor
 const hour = () => { const d = world.darkness || 0; return d < 0.18 ? 'day' : d < 0.5 ? 'dusk' : 'night'; };

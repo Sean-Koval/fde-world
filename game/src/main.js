@@ -13,6 +13,7 @@ import { OfficeScene } from './scenes/Office.js';
 import { ZoneScene } from './scenes/Zone.js';
 import { initDirector } from './world/director.js';
 import { installHeldKeys } from './world/held.js';
+import { litContext, litModes } from './world/lit.js';
 
 installUI();
 installHeldKeys(); // before anything else listens, so no handler can hide a key release from the movement code
@@ -39,6 +40,7 @@ async function start() {
     // took. At 10 frames a second that is 12 seconds of walking through treacle. Six frames is enough to skip the hitch.
     fps: { target: 60, smoothStep: true, panicMax: 6 },
     banner: false,
+    callbacks: { preBoot: litContext, postBoot: litModes }, // light that stays behind people (world/lit.js)
     scene: [BootScene, CityScene, OfficeScene, ZoneScene],
   });
   world.game = game;

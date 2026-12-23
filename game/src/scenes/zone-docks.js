@@ -26,6 +26,7 @@ import { hdGround, steps, planks, S as HD, TP, railArt } from './side-ground.js'
 import { put, shadow, blob, litWindows, pool, glowLights, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
 import * as art from './art-docks.js';
 import { seaFx, person, stander, Rounds, Gulls } from './side-life.js';
+import { LIT } from '../world/lit.js';
 export { docksTile, docksProps };
 
 const T = 16;
@@ -111,7 +112,7 @@ function building(z, id, b, key, { windows, skip = 0, len = 16 } = {}) {
   const left = Math.round(b.cx - b.w / 2), top = b.bottom - b.h, img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(b.bottom);
   const r = docksSolids()[id]; z.addStatic(r.x, r.y, r.w, r.h); shadow(z, b.cx, b.bottom, b.w - 14, len);
   const parts = [img]; z.occ?.add({ id: `docks-${id}`, rect: { x: left, y: top, w: b.w, h: b.h }, front: b.bottom, parts });
-  if (windows) litWindows(z, id, left, top, windows, { skip, line: b.bottom + 0.15 });
+  if (windows) litWindows(z, id, left, top, windows, { skip });
   return { left, top, w: b.w, h: b.h, img, base: r, door: { x: b.cx, y: b.bottom - 1 } };
 }
 function drawBuildings(z) {
@@ -121,7 +122,7 @@ function drawBuildings(z) {
   // the lighthouse: its lamp turns, and at night two beams sweep the water
   const lk = art.lighthouseTex(z), lm = metaOf(lk), l = building(z, 'lighthouse', LIGHTHOUSE, lk, { windows: lm.glass, len: 14 }), lx = l.left + lm.lamp[0] / 2, ly = l.top + lm.lamp[1] / 2;
   pool(z, lx, ly, 1.1, 1.1, { col: 0xfff0b8, a: 1 }); pool(z, lx, LIGHTHOUSE.bottom + 4, 1.4, 0.6, { a: 0.3 });
-  const beam = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode('ADD').setPosition(lx, ly); z.light = { beam, a: 0.6 };
+  const beam = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT).setPosition(lx, ly); z.light = { beam, a: 0.6 };
   drawBeam(z.light);
 }
 function drawBeam(l) {
