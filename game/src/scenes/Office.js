@@ -301,7 +301,7 @@ export class OfficeScene extends Phaser.Scene {
     window.addEventListener('keydown', onKey); this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      const d = this.down; this.down = null; if (!d || !(this.mode === 'walk' || this.mode === 'talk') || has('rd-sheet-open')) return;
+      const d = this.down; this.down = null; if (world.hud?.speech?.tookTap() || !d || !(this.mode === 'walk' || this.mode === 'talk') || has('rd-sheet-open')) return;
       if (Math.hypot(p.x - d.x, p.y - d.y) > 12 * (world.px || 1) || p.upTime - d.t > 450) return; this.tap(p.worldX, p.worldY);
     });
   }

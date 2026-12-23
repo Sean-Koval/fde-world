@@ -340,7 +340,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      if (!this.down || world.paused || world.mode !== 'zone') { this.down = null; return; }
+      if (world.hud?.speech?.tookTap() || !this.down || world.paused || world.mode !== 'zone') { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
       if (moved < 12 * world.px && p.upTime - this.down.t < 450) { this.target = { x: p.worldX, y: p.worldY }; this.stuck = 0; sfx('click'); }
       this.down = null;
