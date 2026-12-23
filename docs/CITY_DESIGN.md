@@ -97,6 +97,12 @@ their doors, benches facing their shopfronts). Next: per-district palette touche
 
 ## Harbor Park (`game/src/world/parkmap.js`)
 
+**Walks that curve.** `PARK_BENDS` does for the park what `BENDS` does for the city: the north walk past Campus Commons
+and Telecom Hill, the walk by Power & Grid, the way down past Retail Row and the whole shore with its boardwalk.
+Companies follow their walk, some set back behind a paved forecourt (the fourth value of a slot). The loop round the
+green, the walks beside it, the line west and the west gate stay straight. Along the shore the walkable tiles keep a
+little inside the painted edge, so nobody stands beyond the railing (`world/harbour.js` draws it along the same curve).
+
 - **The green.** North pair of benches face south onto the cross walk and the fountain; south pair now `bench_n`,
   facing back toward it; bins beside each pair. **done** Next: the green's fountain could move to `fountain_lg` if the
   cross walk is widened to fit it. **next**
