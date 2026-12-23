@@ -693,8 +693,10 @@ export class CityScene extends Phaser.Scene {
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
     this.rain = this.add.particles(0, 0, 'fx_rain', {
       emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
-      lifespan: 1400, quantity: 3, frequency: 30, alpha: { start: 0.65, end: 0.25 }, emitting: false,
+      lifespan: 1400, quantity: 3, frequency: 22, alpha: { start: 0.95, end: 0.6 }, emitting: false,
     }).setDepth(NIGHT_DEPTH + 3);
+    // where drops land: small crowns that open into rings, on the ground under everyone's feet
+    this.splash = Array.from({ length: 26 }, (_, i) => { const im = this.add.image(0, 0, 'fx_splash0').setDepth(-3).setVisible(false); im.t = i * 0.037; return im; });
     // snow: slow flakes in two sizes that drift and fade in and out anywhere in view (they fall too slowly to come
     // only from the top: walking south would outrun them); the heavy kind falls faster and thicker
     this.snowZone = new Phaser.Geom.Rectangle(0, 0, 100, 100);
@@ -726,7 +728,7 @@ export class CityScene extends Phaser.Scene {
     this.season = season; this.weather = wx;
     this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
     world.season = season; world.weatherNow = wx.kind + (wx.heavy ? ' heavy' : '');
-    this.rain?.setFrequency(wx.heavy ? 20 : 30, wx.heavy ? 4 : 3);
+    this.rain?.setFrequency(wx.heavy ? 16 : 22, wx.heavy ? 5 : 3);
     if (this.snow) { this.snow.setFrequency(wx.heavy ? 30 : 50, wx.heavy ? 3 : 2); this.snow.speedY = wx.heavy ? { min: 28, max: 52 } : { min: 14, max: 30 }; this.snow.lifespan = wx.heavy ? 3500 : 5000; }
     if (!this.rainOn) this.rain?.stop();
     if (!this.snowOn) this.snow?.stop();
@@ -1217,7 +1219,7 @@ export class CityScene extends Phaser.Scene {
     let c;
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
-    if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
+    if (this.rainOn && dark < 0.3) c = [c[0] * 0.74, c[1] * 0.82, c[2] * 0.9]; // rain light: low and blue
     if (this.snowOn && dark < 0.3) c = [c[0] * 0.94, c[1] * 0.96, c[2]]; // snow light is cool and flat
     if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
@@ -1245,6 +1247,14 @@ export class CityScene extends Phaser.Scene {
     if (wantSnow !== this.snow.emitting) { if (wantSnow) this.snow.start(); else this.snow.stop(); }
     if (this.fogOn) this.fog.setPosition(v.x - 2, v.y - 2).setDisplaySize(v.width + 4, v.height + 4);
     if (rm) return;
+    if (this.splash) {
+      const on = this.rainOn && !world.reducedMotion;
+      for (const im of this.splash) {
+        if (!on) { im.setVisible(false); continue; }
+        const f = Math.floor((im.t += delta / 1000) / 0.09); if (f > 2) { im.t = -Math.random() * 0.35; im.setVisible(false).setPosition(v.x + Math.random() * v.width, v.y + Math.random() * v.height); continue; }
+        if (f >= 0) im.setVisible(true).setTexture('fx_splash' + f);
+      }
+    }
     // leaves from trees in view: green and a few turned in summer, red and gold and more of them in fall,
     // blossom petals in spring, none in winter
     this.leafT -= delta;
