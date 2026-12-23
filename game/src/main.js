@@ -17,6 +17,7 @@ import { listCompanies } from './core/progress.js';
 import { readConfig } from './core/backend.js';
 import { aheadNow } from './world/ahead/index.js';
 import { needScene, whenIdle } from './world/parts.js';
+import { litContext, litModes } from './world/lit.js';
 
 installUI();
 installHeldKeys(); // before anything else listens, so no handler can hide a key release from the movement code
@@ -52,6 +53,7 @@ async function start() {
     banner: false,
     audio: { noAudio: true },           // the sound is audio/audio.js's
     disablePreFX: true, disablePostFX: true, // no Phaser effects are used, and setting them up takes longer than a street
+    callbacks: { preBoot: litContext, postBoot: litModes }, // light that stays behind people (world/lit.js)
     scene: [BootScene, CityScene], // the insides and the side areas join when they are needed (world/parts.js)
   });
   world.game = game; mark('game');

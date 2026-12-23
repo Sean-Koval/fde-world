@@ -203,7 +203,8 @@ export function keywordOnlyRef(sc, R, q, who) {
 
 // Questions that cost nothing: a recap, a delivery question, small talk (and being sent to the colleague whose small talk
 // it is), and one they couldn't follow. The page and the server both count with this.
-export const isFree = (sc, R, ref) => isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'redirect' && !!ref.small) || (ref.kind === 'nonsense' && !ref.steer);
+// (A fact already heard is free too when it has more behind it: hearing the same words twice is never worth a question.)
+export const isFree = (sc, R, ref) => isRecap(sc, R, ref) || (ref.kind === 'fact' && R.found.includes(ref.id)) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'redirect' && !!ref.small) || (ref.kind === 'nonsense' && !ref.steer);
 
 // A fact the player already has, asked again, with nothing new behind it: a free recap (the question is refunded).
 export function isRecap(sc, R, ref) {

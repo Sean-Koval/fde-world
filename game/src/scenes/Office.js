@@ -31,6 +31,7 @@ import { hashStr, makeCanvas } from '../world/util.js';
 import { sfx } from '../audio/audio.js';
 import * as FX from '../world/fx.js';
 import { spriteAnchor, speech } from '../hud/speech.js';
+import { litScene } from '../world/lit.js';
 
 const WALK = 80, RUN = 136, STAFF = 34, GUIDED = 150;
 // How each turn of a talk looks on the person: the movement, how many rounds of it, and their face meanwhile.
@@ -49,6 +50,7 @@ export class OfficeScene extends Phaser.Scene {
   init(data) { this.payload = data || {}; }
 
   create() {
+    litScene(this);
     const d = this.payload, id = d.scenarioId;
     let co = null; try { co = listCompanies().find(c => c.id === id); } catch (e) { /* progress not ready */ }
     this.vertical = co?.vertical || 'financial services'; this.company = co?.company || '';

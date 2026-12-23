@@ -647,6 +647,8 @@ function makeController(root) {
         if (/^[1-9]$/.test(e.key)) { const c = C.sc.cast[+e.key - 1]; if (c) { e.preventDefault(); S.pick(C, c.id); } return; }
         if (e.key === 'Enter' && C.R.with) { const q = $('#q', C.main); if (q) { e.preventDefault(); q.focus(); } return; }
       }
+      // the evidence piles say 1, 2 and 3 from the moment the step opens, with no click on the card first
+      if (C.R.scr === 'framing' && !C.roaming && /^[1-3]$/.test(e.key)) { const b = $$('#wall [data-put]', C.main)[+e.key - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }
       if (e.key === 'n' || e.key === 'N') { e.preventDefault(); C.notebook(); }
     },
   };

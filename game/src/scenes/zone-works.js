@@ -20,6 +20,7 @@ import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
 
 import { paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
+import { LIT } from '../world/lit.js';
 const T = 16;
 const NIGHT_DEPTH = 9000;
 const WREN_LINES = [
@@ -39,7 +40,7 @@ const art = (z, key, paint) => { if (!z.textures.exists(key)) addArt(z.textures,
 const put = (z, x, y, key, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin(ox, oy);
 // Light that only shows after dark. The scene fades winGlow with the night but keeps a third of it by day, which suits a
 // window and not a pool on the paving, so this layer follows it from nothing.
-const glowLayer = z => z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+const glowLayer = z => z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT);
 const nightGlow = z => { z.winGlow = z.winGlow || glowLayer(z); return (z.nightGlow = z.nightGlow || glowLayer(z)); };
 function updateGlow(z) { const a = Math.max(0, ((z.winGlow?.alpha ?? 0.3) - 0.3) / 0.7); z.nightGlow?.setAlpha(a); z.lanternGlow?.setAlpha(a); z.inlay?.glow.setAlpha(a); }
 // Light from an opening onto the ground in front of it: wide and faint at the far end.
@@ -55,7 +56,7 @@ function drawRolls(z) {
 function drawInlay(z) {
   z.inlay = { x0: 13 * T + 4, y: PATH.y0 * T + 24 };
   put(z, z.inlay.x0, z.inlay.y - INLAY.y / 2, art(z, 'works_inlay', paintInlay), 0, 0).setDepth(-9.3);
-  z.inlay.g = z.add.graphics().setDepth(-9.2); z.inlay.glow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+  z.inlay.g = z.add.graphics().setDepth(-9.2); z.inlay.glow = z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT);
 }
 function updateInlay(z, dt) {
   const n = z.inlay; if (!n) return;
@@ -172,7 +173,7 @@ function drawTables(z) {
   loadWorks();
   for (const t of z.tables || []) { t.img.destroy(); t.lamp?.destroy(); }
   z.tables = [];
-  z.lanternGlow = z.lanternGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD);
+  z.lanternGlow = z.lanternGlow || z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT);
   z.lanternGlow.clear();
   LEVELS.forEach((L, i) => {
     const x = TABLE_X[i] * T + 8, bottom = (TABLE_ROW + 1) * T - 1, open = levelOpen(L.n);

@@ -17,6 +17,7 @@ import * as M from '../world/spiremap.js';
 import { glowLights } from './side-art.js';
 import { paintHill, tex, img, D } from './art-spire.js';
 import { TW, TH, paintTower, towerWindows, hallWindows, markerTex, thingTex, archTex, wallTex, parapetTex, bridgeTex, bridgeRail, domeTex } from './art-spire-tower.js';
+import { LIT } from '../world/lit.js';
 const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
 const NIGHT = 9000;                                       // Zone.js's night shade
@@ -98,11 +99,11 @@ export function buildTower(z) {
   const two = [], fade = { active: true, setAlpha() { const a = Math.min(...two.map(o => o.a)); z.towerImg.setAlpha(a); z.winLayer.setAlpha(a); } }, parts = () => [fade];
   two.push(z.occ.add({ id: 'spire', rect: { x: left + 10, y: AT.y - 66, w: w - 20, h: 60 }, front: AT.y - 8, parts }),  // the hall
     z.occ.add({ id: 'spire', rect: { x: AT.x - 30, y: top, w: 60, h: h - 66 }, front: AT.y - 8, parts }));         // the shaft above it
-  z.winGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(ADD);
-  z.beacon = z.add.image(AT.x, top + 4, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 2).setScale(0.5).setAlpha(0.5);
+  z.winGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT);
+  z.beacon = z.add.image(AT.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT + 2).setScale(0.5).setAlpha(0.5);
   if (!world.reducedMotion) z.tweens.add({ targets: z.beacon, alpha: 1, scale: 0.78, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   // the hall is lit whatever floor you are on: its tall windows, the round one, the door and the light on the steps
-  const hall = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(ADD), at = (x, yy) => [left + x / D, top + yy / D];
+  const hall = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT), at = (x, yy) => [left + x / D, top + yy / D];
   for (const q of hallWindows()) { const [x, yy] = at(q.x, q.y - 4); hall.fillStyle(0xffb35a, 0.34).fillRect(x - 1, yy - 1, q.w / D + 2, q.h / D + 4); hall.fillStyle(0xffd68a, 0.3).fillRect(x, yy, q.w / D, q.h / D + 2); }
   { const [x, yy] = at(152, 380); hall.fillStyle(0xffd68a, 0.5).fillCircle(x, yy, 4); const [dx, dy] = at(152, 430); hall.fillStyle(0xffd68a, 0.5).fillRect(dx - 6, dy - 5, 12, 5); }
   z.nightLit.push([hall, 1]);
@@ -150,8 +151,8 @@ export function buildKeeper(z) {
 // ------------------------------------------------------------------ lights that come on with the dark
 // halo at (x, y), a pool on the ground at (gx, gy)
 function lightAt(z, x, y, gx, gy, s = 0.55, p = 1.3) {
-  z.nightLit.push([z.add.image(x, y, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(s).setAlpha(0), 0.95]);
-  z.nightLit.push([z.add.image(gx, gy, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(p, p * 0.55).setAlpha(0), 0.2]);
+  z.nightLit.push([z.add.image(x, y, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT + 1).setScale(s).setAlpha(0), 0.95]);
+  z.nightLit.push([z.add.image(gx, gy, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT + 1).setScale(p, p * 0.55).setAlpha(0), 0.2]);
 }
 const litNow = () => Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35));
 const shadowAt = (z, x, y, w = 12, h = 5, a = 0.24) => z.add.ellipse(x + 1.5, y - 0.5, w, h, 0x1b1238, a).setDepth(-4.9);
@@ -180,7 +181,7 @@ function buildThings(z) {
   const dw = 148, dh = 172, dk = domeTex(z, season, dw, dh), { cx, bottom } = M.DOME, dome = img(z, dk, cx, bottom).setDepth(bottom);
   z.add.ellipse(cx + 8, bottom - 6, 84, 24, 0x1b1238, 0.24).setDepth(-4.9);
   z.occ.add({ id: 'observatory', rect: { x: cx - 33, y: bottom - 82, w: 66, h: 82 }, front: bottom, parts: [dome] });
-  const beam = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(ADD); beam.fillStyle(0xbfe0ff, 0.13).fillPoints([{ x: cx + 6, y: bottom - 66 }, { x: cx + 14, y: bottom - 70 }, { x: cx + 74, y: bottom - 190 }, { x: cx + 40, y: bottom - 200 }], true); beam.fillStyle(0xffd68a, 0.4).fillRect(cx + 1, bottom - 78, 8, 24);
+  const beam = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT); beam.fillStyle(0xbfe0ff, 0.13).fillPoints([{ x: cx + 6, y: bottom - 66 }, { x: cx + 14, y: bottom - 70 }, { x: cx + 74, y: bottom - 190 }, { x: cx + 40, y: bottom - 200 }], true); beam.fillStyle(0xffd68a, 0.4).fillRect(cx + 1, bottom - 78, 8, 24);
   z.nightLit.push([beam, 1]); lightAt(z, cx, bottom - 28, cx, bottom + 4, 0.4, 0.9);
   // solid parts of what is built (the tower adds its own)
   for (const r of M.spireSolids().slice(1)) z.addStatic(r.x, r.y, r.w, r.h);
@@ -235,7 +236,7 @@ function buildLife(z) {
   if (!night) for (let i = 0; i < 5; i++) life.birds.push({ s: z.add.image(0, 0, 'fx_bird').setDepth(NIGHT - 5).setScale(0.8), ph: i * 0.5 + (i > 2 ? 2.4 : 0), r: 46 + i * 9, h: i * 7, v: 0.55 + (i % 3) * 0.05 });
   const season = currentSeason();
   if (!night && (season === 'spring' || season === 'summer')) life.flies = [[28, 25], [33, 23.6], [11, 15], [32, 9.5], [24, 8], [13, 19]].map(([x, y], i) => ({ g: z.add.rectangle(x * T, y * T, 2, 1.5, [0xf5c85a, 0xfbf7ef, 0xf2aebe][i % 3]).setDepth(NIGHT - 6), x: x * T, y: y * T, ph: i * 1.9 }));
-  if (night && season !== 'winter') life.sparks = Array.from({ length: 14 }, (_, i) => { const h = hash2(i, 4), x = (i % 2 ? 26 + h % 9 : 8 + h % 6) * T, y = (i % 2 ? 24 : 23) * T + (h >> 5) % 40; return { g: z.add.image(x, y, 'fx_glow').setTint(0xd8ff8a).setBlendMode(ADD).setDepth(NIGHT + 1).setScale(0.09), x, y, ph: i * 1.3 }; });
+  if (night && season !== 'winter') life.sparks = Array.from({ length: 14 }, (_, i) => { const h = hash2(i, 4), x = (i % 2 ? 26 + h % 9 : 8 + h % 6) * T, y = (i % 2 ? 24 : 23) * T + (h >> 5) % 40; return { g: z.add.image(x, y, 'fx_glow').setTint(0xd8ff8a).setBlendMode(LIT).setDepth(NIGHT + 1).setScale(0.09), x, y, ph: i * 1.3 }; });
   if (still) { for (const b of life.birds) b.s.setVisible(false); }
   life.update = dt => {
     if (still) return;

@@ -12,7 +12,6 @@ import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '..
 import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
-import { behindPeople, nightGlow } from '../world/nightglow.js';
 import { frontDepth, isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { BLD } from '../world/bld3d-meta.js';
 import { warmSpill } from '../world/bldlights.js';
@@ -46,6 +45,7 @@ import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 import { legTo } from '../world/follow.js';
+import { LIT, litScene, lightPeople } from '../world/lit.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
@@ -65,6 +65,7 @@ export class CityScene extends Phaser.Scene {
   constructor() { super('City'); }
 
   create(data = {}) {
+    litScene(this);
     this.state = 'city';
     world.mode = 'city';
     this.companies = listCompanies();
@@ -231,7 +232,7 @@ export class CityScene extends Phaser.Scene {
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
-      if (lit) lot.lit = behindPeople(this, this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setAlpha(0), lot.depth + 0.15);
+      if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
       // the door as drawn: the doorway opens there, which is up the steps on the bank and the law firm
       lot.opening = doorOpening(m, left, top, lot.door);
       const op = lot.opening;
@@ -517,8 +518,8 @@ export class CityScene extends Phaser.Scene {
       if (p.name === 'statue') this.addStatue(p, obj, f, top);
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
-        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
+        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
+        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
         this.lamps.push({ obj, glow, pool, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
       }
       if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
@@ -526,7 +527,7 @@ export class CityScene extends Phaser.Scene {
       let parts = [obj];
       for (const o of m.over || []) { // a tram stop's lit panes and its snow lie over it
         const im = this.add.image(left + o.x, top + o.y, f.key, o.frame).setOrigin(0, 0);
-        if (o.kind === 'lit') { behindPeople(this, im.setAlpha(0), p.y + 0.15); this.stopLit.push(im); }
+        if (o.kind === 'lit') { im.setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT).setAlpha(0); this.stopLit.push(im); }
         else { im.setDepth(p.y + 0.1).setVisible(false); this.stopSnow.push(im); parts.push(im); }
       }
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
@@ -642,7 +643,7 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    crispCamera(cam); cullOffscreen(this, cam); nightGlow(this, NIGHT_DEPTH, cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     this.onResize();
     cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
     cam.centerOn(this.player.x, this.player.y);
@@ -701,7 +702,7 @@ export class CityScene extends Phaser.Scene {
     });
   }
   buildAmbience() {
-    this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T });
+    this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T }); lightPeople(this, this.night);
     this.paintNight();
     this.buildWater();
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);

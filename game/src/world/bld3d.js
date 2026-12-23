@@ -13,7 +13,7 @@ import { setDensity, artImage, DENSITY } from './density.js';
 import { makeCanvas } from './util.js';
 import { spillAt } from './bldlights.js';
 import { currentSeason } from './seasons.js';
-import { behindPeople } from './nightglow.js';
+import { LIT } from './lit.js';
 export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
@@ -61,17 +61,7 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   for (const [k, f] of Object.entries(m.frames)) {
     const [kind, layer] = k.split(':');
     if (kind === 'day' && layer !== 'main') parts.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[layer]));
-    if (kind === 'lit' && layer !== 'main') sets.lit.push(behindPeople(scene, put(`${name}|${k}`, f[4] / ART, f[5] / ART, nightDepth + 1).setAlpha(0), top + m.layers[layer] + 0.15));
-  }
-  // the lit windows and doors, in the same strips: each shines from its own piece of wall, behind whoever stands before it
-  const lf = m.frames['lit:main'];
-  if (lf) {
-    const tex = scene.textures.get(key), n = m.slices.length;
-    m.slices.forEach(([x0, x1, y], i) => {
-      const a = i ? Math.max(lf[4], x0 * ART) : lf[4], b = i < n - 1 ? Math.min(lf[4] + lf[2], x1 * ART) : lf[4] + lf[2]; if (b <= a) return;
-      const id = `${name}|l${i}`; if (!tex.has(id)) tex.add(id, 0, (lf[0] + a - lf[4]) / ART, lf[1] / ART, (b - a) / ART, lf[3] / ART);
-      lit.push(behindPeople(scene, put(id, a / ART, lf[5] / ART, nightDepth + 1).setAlpha(0), top + y - 0.85));
-    });
+    if (kind === 'lit') sets.lit.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, nightDepth + 1).setBlendMode(LIT).setAlpha(0));
   }
   // snow lies on the roofs and ledges: cut into the same strips, so it sorts with the wall under it
   const sf = m.frames['snow:main'];
@@ -204,7 +194,7 @@ export function addFlourishes(scene, name, left, top, depth, lot) {
     const x = left + f.at[0], y = top + f.at[1];
     if (f.type === 'flag') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'flag', g, x, y, c: f.c, ph: (x * 7 + y) % 6 }); }
     if (f.type === 'smoke') out.push({ type: 'smoke', g: scene.add.graphics().setDepth(9000 - 2).setAlpha(0.75), x, y, ph: (x * 5) % 9 });
-    if (f.type === 'blink') { const s = scene.add.image(x, y, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(f.tint || 0xff5a4a).setScale(0.16).setDepth(9002); out.push({ type: 'blink', s, ph: (x * 3) % 5 }); }
+    if (f.type === 'blink') { const s = scene.add.image(x, y, 'fx_glow').setBlendMode(LIT).setTint(f.tint || 0xff5a4a).setScale(0.16).setDepth(9002); out.push({ type: 'blink', s, ph: (x * 3) % 5 }); }
     if (f.type === 'spin') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'spin', g, x, y, r: f.r || 9, ky: f.ky || 0.9, n: f.n || 4, rate: f.rate || 1, c: f.c }); }
   }
   return out;

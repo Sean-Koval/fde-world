@@ -4,6 +4,7 @@
 import { world } from './state.js';
 import { frame } from './assets.js';
 import { harbourBoats, shoreRow } from './parkmap.js';
+import { LIT } from './lit.js';
 
 const T = 16;
 // where a boat's lamp hangs: right of its middle, up from the water, its colour
@@ -15,7 +16,7 @@ export function floatBoat(scene, name, x, y, { flip = false, rock = 2, i = 0 } =
   const wake = scene.add.graphics().setDepth(-9.45);
   const hull = scene.add.image(x, y, f.key, f.frame).setOrigin(0.5, 1).setFlipX(flip).setDepth(y);
   // after dark: a lamp at the masthead or in the wheelhouse, and its light trembling on the water under it
-  const L = LAMP[name], shine = L && [scene.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(9001).setScale(0.32).setTint(L[2]).setAlpha(0), scene.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(9001).setTint(L[2]).setAlpha(0)];
+  const L = LAMP[name], shine = L && [scene.add.image(x, y, 'fx_glow').setBlendMode(LIT).setDepth(9001).setScale(0.32).setTint(L[2]).setAlpha(0), scene.add.image(x, y, 'fx_glow').setBlendMode(LIT).setDepth(9001).setTint(L[2]).setAlpha(0)];
   const b = { hull, mirror, wake, x, y, w: f.meta.w, speed: 0, phase: i * 1.9, flip,
     update(t) {
       const still = world.reducedMotion, bob = still ? 0 : Math.sin(t * 1.5 + b.phase) * 0.9;

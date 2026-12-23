@@ -11,7 +11,7 @@ import { TRAM, STOP_META } from './tram-meta.js';
 import { doorPhase } from './street-detail.js';
 import { world } from './state.js';
 import { sfx } from '../audio/audio.js';
-import { behindPeople } from './nightglow.js';
+import { LIT } from './lit.js';
 
 const T = 16;
 const CAR = 40, GAP = 2;          // car length along the rails and the gap between the two cars (px)
@@ -99,10 +99,10 @@ export class Tram {
     this.next = 0; this.s = this.wrap(this.stops[0].s + BODY / 2); this.v = 0; this.dwell = 1.5; this.stopped = this.stops[0].id;
     this.cars = [true, false].map(front => {
       const s = scene.add.image(0, 0, 'bld_tram', 'e_front_0|day');
-      const lit = behindPeople(scene, scene.add.image(0, 0, 'bld_tram', 'e_front_0|lit').setAlpha(0), () => s.depth + 0.1);
+      const lit = scene.add.image(0, 0, 'bld_tram', 'e_front_0|lit').setBlendMode(LIT).setDepth(nightDepth + 1).setAlpha(0);
       return { front, s, lit };
     });
-    this.glow = scene.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setScale(0.45).setAlpha(0).setDepth(nightDepth + 1);
+    this.glow = scene.add.image(0, 0, 'fx_glow').setBlendMode(LIT).setScale(0.45).setAlpha(0).setDepth(nightDepth + 1);
     this.heldFor = 0; this.bellCool = 0; this.pedWait = 0; this.pedIgnore = 0; this.laps = 0; this.visits = [];
     this.place();
   }
@@ -275,13 +275,13 @@ export class Tram {
 // so often a tram runs its length, one way and then the other, ringing as it comes in. Like the loop's tram it is
 // solid, and it stops short and waits while the player stands on the rails ahead or anywhere it would touch them.
 export class PassingTram {
-  constructor(scene, pts, { every = 22, first = 3 } = {}) {
+  constructor(scene, pts, { nightDepth = 9000, every = 22, first = 3 } = {}) {
     makeTramTextures(scene);
     this.scene = scene; this.lines = [makePoly(pts), makePoly([...pts].reverse())];
     this.every = every; this.wait = first; this.run = null; this.next = 0; this.u = 0; this.v = 0; this.passes = 0; this.heldFor = 0;
     this.cars = [true, false].map(front => {
       const s = scene.add.image(-999, -999, 'bld_tram', 'e_front_0|day').setVisible(false);
-      return { front, s, lit: behindPeople(scene, scene.add.image(-999, -999, 'bld_tram', 'e_front_0|lit').setAlpha(0).setVisible(false), () => s.depth + 0.1) };
+      return { front, s, lit: scene.add.image(-999, -999, 'bld_tram', 'e_front_0|lit').setBlendMode(LIT).setDepth(nightDepth + 1).setAlpha(0).setVisible(false) };
     });
   }
   hits(x, y, w, h) { return !!this.run && touches(tramRects(b => this.at(b)), x, y, w, h); }

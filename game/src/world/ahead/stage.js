@@ -49,7 +49,6 @@ export class FakeTextures {
   getTextureKeys() { return Object.keys(this.list); }
   addCanvas(k, c) { return (this.list[k] = new Texture(k, c)); }
   addImage(k, c) { return this.addCanvas(k, c); }
-  addDynamicTexture() { return hole(); }                    // drawn anew every frame: nothing to send back
   remove(k) { delete this.list[k?.key || k]; }
   on() {} once() {} off() {}
 }

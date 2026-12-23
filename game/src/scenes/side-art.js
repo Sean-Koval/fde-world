@@ -7,7 +7,7 @@ import { currentSeason } from '../world/seasons.js';
 import { drawText } from '../world/pixelfont.js';
 import { world } from '../world/state.js';
 import { notes } from '../world/notes.js';
-import { behindPeople } from '../world/nightglow.js';
+import { LIT } from '../world/lit.js';
 
 export const NIGHT_DEPTH = 9000;
 const H3 = (x, y) => hash2(x + 31, y + 17);
@@ -103,7 +103,7 @@ export function blob(z, x, y, w, h = 6, a = 0.2, depth = -5) {
 // Lit things: each has a full alpha that comes up with the dark. Windows are painted warm over the night shade; lamps
 // throw a pool on the ground. nightTick (from the layout's update) keeps them in step with world.darkness.
 export function nightLights(z) { return z.nightLights || (z.nightLights = []); }
-export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = NIGHT_DEPTH + 1, a = 0.92, skip = 0, line = null } = {}) {
+export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = NIGHT_DEPTH + 1, a = 0.92, skip = 0 } = {}) {
   // drawn once onto two pictures (the panes, and the haze round them that is added on top): as live shapes they would be
   // cut into triangles again every frame
   const on = rects.filter((r, i) => !(skip && H3(i * 7, rects.length) % skip === 0)), M = 18;            // the others have gone home
@@ -117,11 +117,10 @@ export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = 
     }
     addArt(z.textures, panes, c, 2); addArt(z.textures, haze, c2, 2);
   }
-  const at = (key) => z.add.image(left + x0 / 2, top + y0 / 2, key).setOrigin(0, 0).setDepth(depth), g = at(panes), glow = at(haze).setBlendMode('ADD');
-  if (line != null) for (const o of [g, glow]) behindPeople(z, o, line); // the wall they are in: whoever stands before it covers them
+  const at = (key) => z.add.image(left + x0 / 2, top + y0 / 2, key).setOrigin(0, 0).setDepth(depth), g = at(panes).setBlendMode(LIT), glow = at(haze).setBlendMode(LIT);
   nightLights(z).push({ o: g, a }, { o: glow, a: 1 }); return [g, glow];
 }
-export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }
+export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode(LIT).setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }
 // Every glow standing in the area, as light on the ground and on whatever stands in it (world/light.js). The glow itself
 // is then only the shine in the air. Lamps from the props list are lit by the scene.
 export function glowLights(z) {

@@ -4,6 +4,7 @@ import { world } from '../world/state.js';
 import { hash2, makeCanvas } from '../world/util.js';
 import { currentSeason, currentWeather } from '../world/seasons.js';
 import { ensurePerson, A } from '../world/assets.js';
+import { LIT } from '../world/lit.js';
 
 const T = 16;
 // ------------------------------------------------------------------ the sea
@@ -37,7 +38,7 @@ export function seaFx(z, { rects, shore, calm = 1, reflect = [] }) {
   const pts = shore.map(([x, y, k], i) => ({ x: x / 2, y: y / 2, k, h: hash2(x, y) })).filter((p, i) => p.k !== 'top' || p.h % 2);
   // open water for sparkles: any point of the rects inside the map that no shore point is near
   const sparks = []; for (let i = 0; i < 150 && sparks.length < 46; i++) { const r = rects[hash2(i, 1) % rects.length], x = (r[0] + (hash2(i, 2) % 1000) / 1000 * r[2]) * T, y = (r[1] + (hash2(i, 5) % 1000) / 1000 * r[3]) * T; if (z.terrain?.kind[Math.floor(y / T)]?.[Math.floor(x / T)] && z.terrain.kind[Math.floor(y / T)][Math.floor(x / T)] !== 'water') continue; sparks.push({ x, y, ph: i * 1.7 }); }
-  const lights = z.add.graphics().setDepth(9001).setBlendMode('ADD');
+  const lights = z.add.graphics().setDepth(9001).setBlendMode(LIT);
   const rings = []; let t = 0, tick = 0, rain = 0;
   const draw = () => {
     g.clear();

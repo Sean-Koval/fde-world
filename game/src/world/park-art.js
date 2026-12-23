@@ -10,6 +10,7 @@ import { makeCanvas } from './util.js';
 import { BLD } from './bld3d-meta.js';
 import { PARK_BUILDING_META, PARK_PROP_META } from './parkmap.js';
 import { world } from './state.js';
+import { LIT as SHINE } from './lit.js';
 
 const INK = '#1d1a24';
 const GLASS = '#3f6f9e', GLASS_D = '#2c4f78', GLASS_L = '#9fd0ea', LIT = '#ffd77a', LIT_D = '#e8a64a';
@@ -999,6 +1000,6 @@ export function addTurbineBlades(scene, prop, nightDepth = 9000) {
   const m = PARK_PROP_META.turbine, top = prop.y - m.a[1] * m.h;
   const f = frame('props', 'turbine_blades'), b = scene.add.image(prop.x + 1, top + 12, f.key, f.frame).setDepth(prop.y + 1);
   if (!world.reducedMotion) scene.tweens.add({ targets: b, angle: 360, duration: 7000, repeat: -1 });
-  const light = scene.add.image(prop.x, top + 9, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xff6a5a).setScale(0.2).setDepth(nightDepth + 1).setAlpha(0);
+  const light = scene.add.image(prop.x, top + 9, 'fx_glow').setBlendMode(SHINE).setTint(0xff6a5a).setScale(0.2).setDepth(nightDepth + 1).setAlpha(0);
   return { blades: b, light };
 }
