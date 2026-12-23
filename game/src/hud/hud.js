@@ -239,10 +239,12 @@ export class Hud {
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(this.miniBase, 0, 0, cw, ch);
     this.miniLayer = c;
     const css = this.miniCanvas.clientWidth || 200, place = world.city?.place === 'park' ? 'park' : 'city';
-    (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = () => {
+      if (world.mode === 'transition' && this.miniLayer === c) { setTimeout(() => idle(paint, { timeout: 350 }), 200); return; } // not while the tram pulls in
       if (this.miniLayer !== c) return; // the season or your progress changed meanwhile: a newer one is on its way
       try { const m = cityMini(place, cw, cw / css, css >= 120); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
-    }, { timeout: 350 });
+    };
+    idle(paint, { timeout: 350 });
     return c;
   }
   drawMinimap(scale, player, markers, t) {

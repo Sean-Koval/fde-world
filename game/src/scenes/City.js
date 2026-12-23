@@ -12,6 +12,8 @@ import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { BLD } from '../world/bld3d-meta.js';
+import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -843,6 +845,7 @@ export class CityScene extends Phaser.Scene {
       if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
+      if (moving) this.warmAt = time + 1500; else if (time > (this.warmAt ??= time + 1500)) this.warmAt = warmSpill(this, BLD) ? time + 120 : Infinity; // standing still: get the other place's lights ready
       this.checkDoors();
       this.checkEdges(dt);
     } else {

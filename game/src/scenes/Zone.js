@@ -368,7 +368,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = this.target === this.walkLeg ? [this.target] : wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between (terrain-draw.js picks the legs up and down the stairs)
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between (terrain-draw.js picks the legs up and down the stairs)
       const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
       if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
