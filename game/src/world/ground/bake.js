@@ -74,24 +74,12 @@ export function* bakeSteps(map) {
     let v = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (bed[Math.max(0, Math.min(H - 1, by + j - 1)) * W + Math.max(0, Math.min(W - 1, bx + i - 1))] === 2) v += a[i] * b[j];
     return (v - 0.42) * S;
   };
-  // Streets that curve (map.bends, world/citymap.js BENDS): the tiles go round in whole steps, the paint in one smooth
-  // line. Near a bent street a pixel is worked out as if the street were straight: it is moved back along the curve, and
-  // the tiles it asks about are the ones that street's steps have put there. BD: which bend a tile belongs to, plus one.
-  const BD = new Uint8Array(W * H), bends = (map.bends || []).map((b) => {
-    const n = b.axis === 'h' ? W : H, off = b.axis === 'h' ? X0 : Y0, step = new Int8Array(n), curve = new Float32Array(n * S);
-    for (let k = 0; k < n; k++) step[k] = b.step(k + off);
-    for (let k = 0; k < n * S; k++) curve[k] = b.at((k + 0.5) / S + off);
-    return { h: b.axis === 'h', at: b.at0 - (b.axis === 'h' ? Y0 : X0), lo: b.lo, hi: b.hi, step, curve };
-  });
-  bends.forEach((b, i) => { const n = b.h ? W : H; for (let k = 0; k < n; k++) { let any = 0; for (let j = 0; j < S; j += 4) if (Math.abs(b.curve[k * S + j]) > 0.01) any = 1; if (!any) continue; for (let o = b.lo; o <= b.hi; o++) { const q = b.at + o + b.step[k], x = b.h ? k : q, y = b.h ? q : k; if (x >= 0 && y >= 0 && x < W && y < H) BD[y * W + x] = i + 1; } } });
-  let bend = null;
   const clampW = (x) => x < 0 ? 0 : x >= W ? W - 1 : x, clampH = (y) => y < 0 ? 0 : y >= H ? H - 1 : y;
-  const cell = (x, y) => { if (bend) { if (bend.h) y += bend.step[clampW(x)]; else x += bend.step[clampH(y)]; } return clampH(y) * W + clampW(x); };
+  const cell = (x, y) => clampH(y) * W + clampW(x);
   // one tile. A function of its own, not the body of the generator: browsers run it about twice as fast that way.
   const tile = (tx, ty) => {
     const ti = ty * W + tx, c0 = cls[ti], ox = (tx + X0) * S, oy = (ty + Y0) * S;
-    bend = BD[ti] ? bends[BD[ti] - 1] : null;
-    let same = !bend;
+    let same = true;
     for (let b = -1; b <= 1 && same; b++) for (let a = -1; a <= 1; a++) if (cl(tx + a, ty + b) !== c0 || bed[Math.max(0, Math.min(H - 1, ty + b)) * W + Math.max(0, Math.min(W - 1, tx + a))] === 2) { same = false; break; }
     if (same) {                                            // the middle of something: no edges to work out
       const M = mat[ti], P = M && pattern(M.pat);
@@ -104,11 +92,9 @@ export function* bakeSteps(map) {
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const px = ox + x, py = oy + y, o = (ty * S + y) * w + tx * S + x;
       // the four nearest tile centres
-      let fx = (x + 0.5) / S - 0.5, fy = (y + 0.5) / S - 0.5, sx = 0, sy = 0;   // sx, sy: how far the street has curved away here, in tiles
-      if (bend) { if (bend.h) fy -= sy = bend.curve[tx * S + x]; else fx -= sx = bend.curve[ty * S + y]; }
+      const fx = (x + 0.5) / S - 0.5, fy = (y + 0.5) / S - 0.5;
       const gx0 = Math.floor(fx), gy0 = Math.floor(fy), ax = tx + gx0, ay = ty + gy0, u = fx - gx0, v = fy - gy0;
       const ia = cell(ax, ay), ib = cell(ax + 1, ay), ic = cell(ax, ay + 1), id4 = cell(ax + 1, ay + 1), a = cls[ia], b = cls[ib], c = cls[ic], d = cls[id4];
-      const ux = px - Math.round(sx * S), uy = py - Math.round(sy * S);         // the pixel's place in the paving, which curves with the street
       const ha = a === HARD ? 1 : 0, hb = b === HARD ? 1 : 0, hc = c === HARD ? 1 : 0, hd = d === HARD ? 1 : 0;
       let D = -99, gx = 0, gy = 0;
       if (ha + hb + hc + hd) {
@@ -117,8 +103,14 @@ export function* bakeSteps(map) {
         const g = Math.sqrt(gx * gx + gy * gy); D = g > 1e-6 ? (f - 0.5) / g : f > 0.5 ? 99 : -99;
         if (g > 1e-6) { gx /= g; gy /= g; }
       }
+      // planks over water are sawn square: measured from the tile's own sides, with no rounding at the corners
+      if (map.squareDecks && (c0 === WATER_ || mat[ti] === mats.wood) && (a === HARD || a === WATER_) && (b === HARD || b === WATER_) && (c === HARD || c === WATER_) && (d === HARD || d === WATER_)) {
+        const hard = c0 === HARD, sx = u < 0.5 ? 1 : -1, sy = v < 0.5 ? 1 : -1, ex = sx > 0 ? S - 1 - x : x, ey = sy > 0 ? S - 1 - y : y, nx = cl(tx + sx, ty) !== c0, ny = cl(tx, ty + sy) !== c0;
+        const byX = nx && (!ny || ex < ey), far = nx || ny ? (byX ? ex : ey) : cl(tx + sx, ty + sy) !== c0 ? Math.max(ex, ey) : 99, side = hard ? -1 : 1;
+        D = hard ? far : -1 - far; gx = byX || (!ny && ex > ey) ? sx * side : 0; gy = gx ? 0 : sy * side;
+      }
       if (D >= 0) {                                        // paving
-        let mi = bend ? cell(tx + Math.floor(fx + 0.5), ty + Math.floor(fy + 0.5)) : ti;
+        let mi = ti;
         if (!mat[mi]) { let bw = -1; for (const [qi, k] of [[ia, (1 - u) * (1 - v)], [ib, u * (1 - v)], [ic, (1 - u) * v], [id4, u * v]]) if (k > bw && mat[qi]) { bw = k; mi = qi; } }
         const M = mat[mi] || mats.TRIM, P = pattern(M.pat);
         const quay = a === WATER_ || b === WATER_ || c === WATER_ || d === WATER_, wide = quay ? 9 : 5;
@@ -128,14 +120,14 @@ export function* bakeSteps(map) {
           if (D < 1) t += gy < -0.3 || gx < -0.3 ? -2 : 2; else if (D < 2) t += gy < -0.3 || gx < -0.3 ? 0 : 1; else if (D >= wide - 1) t -= 3;
           if (j === 0 && D < wide - 1) t -= 2;
           out[o] = R[Math.max(0, Math.min(10, t))];
-        } else if (M === mats.wood || M === mats.woodH) out[o] = D < 2 ? M.ramp[D < 1 ? 1 : 7] : tone(M, P, ux, uy, 0);
-        else out[o] = tone(M, P, ux, uy, D < wide + 2 && (gy > 0.3 || gx > 0.3) ? 0 : D < wide + 1 ? -1 : 0);
+        } else if (M === mats.wood || M === mats.woodH) out[o] = D < 2 ? M.ramp[D < 1 ? 1 : 7] : tone(M, P, px, py, 0);
+        else out[o] = tone(M, P, px, py, D < wide + 2 && (gy > 0.3 || gx > 0.3) ? 0 : D < wide + 1 ? -1 : 0);
         continue;
       }
       // soft ground: vote again, now over nine tiles (a quadratic spline: corners come out rounder than a kerb's), at a
       // point that wanders with slow noise, so a path meanders, and is nudged by quick noise, so its edge is ragged
       const nx = px + (at(big, px + 60, py) - 128) * 0.06 + (at(wob, px, py) - 128) * 0.045, ny = py + (at(big, px, py + 120) - 128) * 0.06 + (at(wob, px + 97, py + 53) - 128) * 0.045;
-      const qx = nx / S - X0 - sx, qy = ny / S - Y0 - sy, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by;
+      const qx = nx / S - X0, qy = ny / S - Y0, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by;
       WX[0] = (1 - p) * (1 - p) / 2; WX[2] = p * p / 2; WX[1] = 1 - WX[0] - WX[2]; WY[0] = (1 - q) * (1 - q) / 2; WY[2] = q * q / 2; WY[1] = 1 - WY[0] - WY[2];
       vote[0] = vote[1] = vote[2] = vote[3] = vote[4] = 0; bdw[0] = bdw[1] = bdw[2] = 0;
       for (let j = 0; j < 3; j++) { for (let i = 0; i < 3; i++) { const ci = cell(bx + i - 1, by + j - 1), k = WX[i] * WY[j], k2 = cls[ci]; vote[k2] += k; if (k2 === LAWN) bdw[bed[ci]] += k; } }
@@ -168,12 +160,9 @@ export function* bakeSteps(map) {
     }
   };
   for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) tile(tx, ty); }
-  bend = null;
   yield;
   const depth = cls.includes(WATER_) ? paintWater(out, wet, w, h, X0 * S, Y0 * S, water, nz, curb) : null;
-  // how many pixels a mark on a tile moves to lie along its street's true curve, at a pixel along the street
-  const lean = (x, y, k) => { const i = BD[y * W + x]; if (!i) return 0; const b = bends[i - 1]; return Math.round((b.curve[k] - b.step[b.h ? x : y]) * S); };
-  const B = { lean, stepAt: (x, y) => { const i = BD[y * W + x]; return i ? bends[i - 1] : null; }, out, w, h, W, H, X0, Y0, S, season, map, cls: cl, bedAt: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !!bed[y * W + x], mats, nz, dist, HARD, GRAVEL, WATER: WATER_, WOODS, LAWN };
+  const B = { out, w, h, W, H, X0, Y0, S, season, map, cls: cl, bedAt: (x, y) => x >= 0 && y >= 0 && x < W && y < H && !!bed[y * W + x], mats, nz, dist, HARD, GRAVEL, WATER: WATER_, WOODS, LAWN };
   yield; bands(B, mat);
   if (map.crossings) drawCrossings(B);
   if (map.rings) drawPlazaRings(B);
@@ -213,16 +202,13 @@ function bands(B, mat) {
     const m = mat[y * W + x]; if (!m || plankish(m)) continue;
     const D = mats.DISTRICT[dist(x + X0, y + Y0)] || mats.DISTRICT.park, deck = m === D.deck && m !== D.lane || m === mats.TRIM;
     const R = bandRamp(D.band);
-    const bd = B.stepAt(x, y);
     for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
-      let nx = x + dx, ny = y + dy;
-      if (bd) { if (bd.h && dx && nx >= 0 && nx < W) ny += bd.step[nx] - bd.step[x]; if (!bd.h && dy && ny >= 0 && ny < H) nx += bd.step[ny] - bd.step[y]; }   // its neighbour along the street, a step up or down where it curves
+      const nx = x + dx, ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
       const n = mat[ny * W + nx]; if (!n || n === m || plankish(n)) continue;
       if (!deck && (dx + dy < 0 || n !== (mats.DISTRICT[dist(nx + X0, ny + Y0)] || mats.DISTRICT.park).lane)) continue;   // two districts' lanes: one course between them
       for (let k = 0; k < S; k++) for (let e = 0; e < 5; e++) {
-        let ax = x * S + (dx ? (dx < 0 ? e : S - 1 - e) : k), ay = y * S + (dy ? (dy < 0 ? e : S - 1 - e) : k);
-        if (bd) { if (bd.h) ay += B.lean(x, y, ax); else ax += B.lean(x, y, ay); if (ay < 0 || ax < 0 || ax >= w || ay >= B.h) continue; }
+        const ax = x * S + (dx ? (dx < 0 ? e : S - 1 - e) : k), ay = y * S + (dy ? (dy < 0 ? e : S - 1 - e) : k);
         const g = dx ? ay + Y0 * S : ax + X0 * S, j = ((g % 20) + 20) % 20, lit = (dx < 0 || dy < 0) ? e === 1 : e === 3;
         out[ay * w + ax] = e === 0 || e === 4 ? R[1] : j === 0 ? R[1] : lit ? R[7] : R[(Math.floor(g / 20) * 7) % 5 === 0 ? 4 : 5];
       }
