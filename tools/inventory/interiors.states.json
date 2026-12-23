@@ -1,7 +1,7 @@
 {
   "rooms": "redone, checked in game by day and night",
-  "pieces": "redone, checked in game",
-  "mounts": "redone, checked in game",
+  "pieces": "redone, looked at close up, checked in game",
+  "mounts": "redone, looked at close up, checked in game",
   "items": {},
   "shared": {
     "Windows onto the street: the company's own street, live, by season, weather and hour": "redone, checked in game (tests/world/outside.mjs, all 25)",
@@ -12,6 +12,7 @@
     "Daylight on the floor under each window": "redone, checked in game at morning, noon, dusk and night",
     "Lamps, screens and ceiling light after dark, kept to their own room": "redone, checked in game",
     "Rooms with no roof: night colours and snow": "redone, checked in game",
-    "Walls you bump into, furniture you walk round, people you walk round": "redone, checked in game (floors.test, officewalk, all 25)"
+    "Walls you bump into, furniture you walk round, people you walk round": "redone, checked in game (floors.test, officewalk, all 25)",
+    "The project room's table and rug: eight builds, eight spreads, six rugs, no two companies alike": "redone, checked in game"
   }
 }

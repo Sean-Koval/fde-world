@@ -87,6 +87,11 @@ Give an item or wall piece an `id` to make it something you can look at. One ite
 table in the project room): that is where you start writing the problem card. Names of pieces, materials, floors and wall
 styles are in `art/hd/{furniture,mounts,kit,grounds}.js`.
 
+The project room should not look like the last one. `table_long` takes `kind` (slab, oval, pair, trestle, glass, island,
+leather, folding; `m2` colours the second half, the drawers or the leather) and `on` (papers, laptops, plans, files,
+parcels, charts, lunch, samples); `rug` takes `kind` (field, stripe, check, round, medallion, plain).
+See them all at `tools/lab/floorlab.html?variants=table_long:kind=oval,on=files|rug:kind=round,m=red`.
+
 ## Between the room and the steps (bus events)
 
 | Event | Direction | Meaning |
