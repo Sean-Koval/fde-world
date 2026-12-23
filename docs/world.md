@@ -152,9 +152,9 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 The door of the Docks' Harbour Master's office, the Works' Drafting Hall and the Yard's Switch House takes you into a
 room: the same Zone scene restarted with `room: 'inside'` (`zone:goto {id, room, from}`, `z.goRoom(room, from)`).
-Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`), 26 x 16 tiles, drawn to match the outside (its windows,
-colours and sign), with `fit: true` so the camera zooms in until the room fills the screen. Walk down through the
-doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
+The floors are plans in `game/src/floors/side/` (same format as the companies', see `FLOORS.md`), drawn and walked by
+`scenes/plan-room.js`; what each person and piece does is in `scenes/zone-rooms.js`. Their windows look out on the harbour,
+the works' roofs or the sidings (`floors/side/view.js`). Everyone at work inside has a line or two of their own.
 
 - Harbour Master's office: Captain Ines Vale at the desk (talks about the jobs you have cleared), the manifest board
   (opens the job list, `hud:docks {view:'jobs'}`), the chart table (First Crate, `view:'drill'`) and the harbour log.
