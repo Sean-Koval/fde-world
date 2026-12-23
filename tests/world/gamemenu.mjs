@@ -3,6 +3,7 @@
 // the city across a reload, and reset. Desktop and phone. Exits 1 on any failure or console error.
 //   node tests/world/gamemenu.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
@@ -22,7 +23,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 
 const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);

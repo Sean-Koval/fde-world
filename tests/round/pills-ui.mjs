@@ -3,6 +3,7 @@
 // gone; the guided-round offer is only made once, so a new player who opened the map first never saw it again.
 // Desktop and phone. Needs a built page (npm run build). Usage: node tests/round/pills-ui.mjs [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
+import { sizes, PHONES } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import path from 'node:path';
@@ -19,7 +20,7 @@ let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+for (const [label, vp] of sizes([['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]])) {
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
@@ -67,7 +68,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await p.close();
 }
 // a phone on its side: the first offer stays clear of the small map, the stick and the action button, and its buttons take a tap
-for (const [w, h] of [[844, 390], [667, 375]]) {
+for (const [w, h] of PHONES ? [[844, 390], [667, 375]] : []) {
   const p = await b.newPage(); await p.setViewport({ width: w, height: h, isMobile: true, hasTouch: true, isLandscape: true });
   await p.setRequestInterception(true); p.on('request', r => SITE.allows(r.url()) || /^(data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
   const unseed = await seedFirstLoad(p, () => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', fast: true, testing: true })); } catch (e) {} });

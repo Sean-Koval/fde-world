@@ -2,6 +2,7 @@
 // scene with round events, forces night, and saves screenshots to tests/out/. Exits 1 on any console error.
 //   node tests/world/smoke.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -170,6 +171,7 @@ try {
   await page.close();
 
   // ---------------------------------------------------------------- phone
+  if (PHONES) {
   const phone = await openPage(browser, { viewport: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, touch: true,
     ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }, 'phone');
   const pz = await phone.evaluate(() => ({ zoom: window.__world.city.cameras.main.zoom / window.__world.px, touch: window.__world.touch }));
@@ -207,6 +209,7 @@ try {
   await sleep(500);
   await shot(phone, 'office-phone.png');
   await phone.close();
+  }
 } finally {
   await browser.close();
 }

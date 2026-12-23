@@ -2,6 +2,7 @@
 // guided round with Sam from the brief to the debrief, where Study next links back to lessons. Desktop and phone.
 // Needs a built page (npm run build). Usage: node tests/round/learn-ui.mjs [--shots dir] [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { lockProblem, stampCards, passEvals, meet, goLive } from './steps-ui.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } e
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
 // Desktop is wide enough (5:4 or more) for the staged layout, where discovery is a tray under the office.
-for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]])) {
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
