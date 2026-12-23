@@ -7,6 +7,7 @@ import { converse } from './conversation.js';
 import { A, ensurePerson } from './assets.js';
 import { astar, simplify } from './pathfind.js';
 import { mulberry32 } from './util.js';
+import { frontDepth } from './solid.js';
 
 const T = 16;
 const dirName = (dx, dy) => (Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
@@ -311,11 +312,13 @@ export class Pedestrians {
         return;
       }
       if (speed <= 0) { this.idle(p, p.dir); return; }
-      const step = Math.min(d, speed * dt);
-      s.x += (dx / d) * step; s.y += (dy / d) * step;
+      const step = Math.min(d, speed * dt), nx = s.x + (dx / d) * step, ny = s.y + (dy / d) * step;
+      const tram = this.scene.tram || this.scene.passingTram; // it is in the way: wait at its side until it has gone
+      if (tram?.hits(nx - 5, ny - 7, 10, 6) && !tram.hits(s.x - 5, s.y - 7, 10, 6)) { p.stall = 0; this.idle(p, p.dir); return; }
+      s.x = nx; s.y = ny;
       const nd = dirName(dx, dy);
       if (nd !== p.dir || s.anims.currentAnim?.key !== `${p.key}_walk_${nd}`) { p.dir = nd; s.play(`${p.key}_walk_${nd}`, true); s.anims.timeScale = Math.max(0.62, p.speed / 50); }
-      s.setDepth(s.y);
+      s.setDepth(frontDepth(this.scene.fronts, s.x, s.y));
     });
   }
 }

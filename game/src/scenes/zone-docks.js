@@ -111,7 +111,7 @@ function building(z, id, b, key, { windows, skip = 0, len = 16 } = {}) {
   const left = Math.round(b.cx - b.w / 2), top = b.bottom - b.h, img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(b.bottom);
   const r = docksSolids()[id]; z.addStatic(r.x, r.y, r.w, r.h); shadow(z, b.cx, b.bottom, b.w - 14, len);
   const parts = [img]; z.occ?.add({ id: `docks-${id}`, rect: { x: left, y: top, w: b.w, h: b.h }, front: b.bottom, parts });
-  if (windows) litWindows(z, id, left, top, windows, { skip });
+  if (windows) litWindows(z, id, left, top, windows, { skip, line: b.bottom + 0.15 });
   return { left, top, w: b.w, h: b.h, img, base: r, door: { x: b.cx, y: b.bottom - 1 } };
 }
 function drawBuildings(z) {
@@ -255,7 +255,7 @@ function drawLine(z) {
   // out there), so on any window it rolls in along rails out of the scenery, never out of the dark past the map
   const pts = docksLinePath(ZW, T).map(p => p.slice());
   pts[0][1] = -SKIRT.rows * T; pts[pts.length - 1][0] = (ZW + SKIRT.cols) * T;
-  z.passingTram = new PassingTram(z, pts, { nightDepth: NIGHT_DEPTH });
+  z.passingTram = new PassingTram(z, pts);
 }
 
 /* ---------- the water and what floats on it ---------- */
