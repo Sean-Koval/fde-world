@@ -446,6 +446,15 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   body:not(.in-round):not(.look-calm) .rd-toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
   body:not(.in-round):not(.look-calm):has(.rd-pill) .rd-toast { bottom: calc(300px + env(safe-area-inset-bottom)); }
 }
+/* A phone on its side: an offer that high would slide under the small map. It fits between the stick and the action button. */
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 561px) {
+  body:not(.in-round):not(.look-calm) .rd-pill { bottom: calc(12px + env(safe-area-inset-bottom)); max-width: calc(100% - 304px); }
+}
+@media (pointer: coarse) and (max-height: 480px) and (min-width: 561px) and (max-width: 780px) {
+  body:not(.in-round):not(.look-calm) .rd-pill { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px 10px; }
+  body:not(.in-round):not(.look-calm) .rd-pill img { width: 40px; height: 40px; }
+  body:not(.in-round):not(.look-calm) .rd-pill .row { width: 100%; }
+}
 
 /* =====================================================================================================================
    Staging (wide screens). The round is staged like a game, not split into a canvas and a web form:
@@ -546,7 +555,8 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   .rd-sheet .pane > .top { padding-top: calc(6px + env(safe-area-inset-top)); }
 }
 /* A new screen eases in, so moving between phases reads as a step forward. */
-.rd-main.enter > .wrap { animation: rd-rise .3s ease-out both; }
+/* backwards, not both: a held transform pins every fixed panel inside to the card instead of the screen. */
+.rd-main.enter > .wrap { animation: rd-rise .3s ease-out backwards; }
 @keyframes rd-pop { from { transform: scale(.96); opacity: 0; } }
 @keyframes rd-up { from { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rd-main.enter > .wrap, .rd-sheet .pane { animation: none !important; } }

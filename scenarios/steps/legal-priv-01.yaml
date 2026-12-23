@@ -44,7 +44,7 @@ cases:
     held: "It was pulled out before anyone had to be brave about it. The lunch invitations were produced in full."
   - id: c2
     name: Ninety thousand down
-    item: "Week five, a Sunday. The run is 90,000 documents in when the model provider starts to time out."
+    item: "It is a Sunday. The run is 90,000 documents in when the model provider starts to time out."
     from: public
     in: text
     checks:

@@ -4,6 +4,7 @@ import { DIMS } from '../../core/scoring.js';
 import { firstName } from '../../core/text.js';
 import { workOf, boardFromText } from '../../core/steps/work.js';
 import { drawn, cleanBoard, tidy } from '../../core/steps/board.js';
+import { runCase } from '../../core/steps/cases.js';
 import { launchWeek, moments } from '../../core/steps/replay.js';
 import { evidenceCards, readEvidence } from '../../core/steps/evidence.js';
 import { cheatsOf } from '../../core/steps/gaming.js';
@@ -36,9 +37,14 @@ export function boardsHTML(sc, R) {
     <div class="db-say" id="lwSay" aria-live="polite"></div><div class="db-tabs" role="tablist"><button type="button" role="tab" data-bt="you" aria-selected="true" class="on">Your board</button><button type="button" role="tab" data-bt="four" aria-selected="false">A 4's board</button></div><div id="dbB"></div>`);
 }
 export function bindBoards(C) {
-  const el = $('#dbB', C.main); if (!el) return; const sc = C.sc, R = C.R, w = workOf(R), L = launchWeek(sc, R), four = tidy(cleanBoard((sc.steps && sc.steps.board) || boardFromText({ flow: ((sc.answer_key.design || {}).steps || []).join('\n') }))); let V = null;
-  const show = k => { if (V) V.destroy(); el.innerHTML = ''; el.className = ''; V = mountBoard(el, { board: k === 'you' ? w.board : four, readOnly: true, maxScale: 1 }); $$('[data-bt]', C.main).forEach(b => { const on = b.dataset.bt === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); };
-  show('you'); $$('[data-bt]', C.main).forEach(b => { b.onclick = () => { sfx('click'); show(b.dataset.bt); }; });
-  $$('[data-lw]', C.main).forEach(b => { b.onclick = async () => { const x = L.find(q => q.id === b.dataset.lw); if (!x) return; show('you'); $$('[data-lw]', C.main).forEach(z => z.classList.toggle('at', z === b)); $('#lwSay', C.main).innerHTML = `<p><b>${esc(x.day)}.</b> ${esc(x.item)}</p><p class="${x.ok ? 'ok' : 'no'}">${esc(x.line)}</p>${!x.heard && x.src && x.src.q ? `<p class="mute">${esc(x.src.who)} would have told you: "${esc(x.src.q)}"</p>` : ''}`; V.play({ path: x.path || [], ok: x.ok, at: x.at }, {}); }; });
+  const el = $('#dbB', C.main); if (!el) return; const sc = C.sc, R = C.R, w = workOf(R), L = launchWeek(sc, R), four = tidy(cleanBoard((sc.steps && sc.steps.board) || boardFromText({ flow: ((sc.answer_key.design || {}).steps || []).join('\n') }))); let V = null, now = null, up = 'you';
+  const show = k => { up = k; if (V) V.destroy(); el.innerHTML = ''; el.className = ''; V = mountBoard(el, { board: k === 'you' ? w.board : four, readOnly: true, maxScale: 1 }); $$('[data-bt]', C.main).forEach(b => { const on = b.dataset.bt === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); };
+  show('you'); $$('[data-bt]', C.main).forEach(b => { b.onclick = () => { sfx('click'); show(b.dataset.bt); walk(); }; });
+  $$('[data-lw]', C.main).forEach(b => { b.onclick = async () => { const x = L.find(q => q.id === b.dataset.lw); if (!x) return; now = x; show(up); $$('[data-lw]', C.main).forEach(z => z.classList.toggle('at', z === b)); walk(); }; });
+  // The case walks whichever board is up, and the line under it says which one.
+  function walk() {
+    if (!now) return; const c = up === 'four' && ((sc.steps || {}).cases || []).find(q => q.id === now.id), r = c ? runCase(four, c) : null, x = r ? { ...now, ok: r.ok, at: r.at, path: r.path, line: r.line } : now;
+    $('#lwSay', C.main).innerHTML = `<p><b>${esc(x.day)}.</b> ${esc(x.item)}</p><p class="${x.ok ? 'ok' : 'no'}"><b>${up === 'four' ? "On a 4's board:" : 'On your board:'}</b> ${esc(x.line)}</p>${!x.heard && x.src && x.src.q ? `<p class="mute">${esc(x.src.who)} would have told you: "${esc(x.src.q)}"</p>` : ''}`; V.play({ path: x.path || [], ok: x.ok, at: x.at }, {});
+  }
 }
 void fold; void DIMS;

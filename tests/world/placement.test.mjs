@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildCity, PROP_META, BENCH_FACING, isBikeRack, RACKS_V, RACKS_H, LAMPS, DISTRICT_OF, MAIN_STREET, lotBoxes, propBoxes, blockedTiles, isPedTile, ROAD_COLS, ROAD_ROWS, bendTile, T } from '../../game/src/world/citymap.js';
+import { buildCity, PROP_META, BENCH_FACING, isBikeRack, RACKS_V, RACKS_H, LAMPS, DISTRICT_OF, MAIN_STREET, lotBoxes, propBoxes, blockedTiles, isPedTile, ROAD_COLS, ROAD_ROWS, T } from '../../game/src/world/citymap.js';
 import { buildPark } from '../../game/src/world/parkmap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -48,7 +48,7 @@ function run(label, map, opts = {}) {
   // 2. on a promenade a bench faces out to the walking lane on its side of the planting strip
   for (const pr of map.promenades || []) for (const p of benches) {
     const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 4) / T);
-    const along = pr.axis === 'h' ? tx : ty, off = (pr.axis === 'h' ? ty : tx) - pr.at - bendTile(pr.id, along);
+    const along = pr.axis === 'h' ? tx : ty, off = (pr.axis === 'h' ? ty : tx) - pr.at;
     if (along < pr.from || along > pr.to || (off !== 0 && off !== 2)) continue;
     if (pr.axis === 'h' && (tx >= 27 && tx <= 44 && ty >= 18 && ty <= 29)) continue; // the plaza has its own layout
     const want = pr.axis === 'h' ? (off === 0 ? 'n' : 's') : (off === 0 ? 'w' : 'e');
@@ -97,7 +97,7 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
   // Insurance Quarter's hang baskets; the civic hall has its flagpoles; the tree-ring squares have seats
   const lampWant = (p) => {
     const tx = Math.floor(p.x / T), ty = Math.floor(p.y / T);
-    const pr = city.promenades.find(q => { const pos = q.axis === 'h' ? tx : ty, o = (q.axis === 'h' ? ty : tx) - q.at - bendTile(q.id, pos); return o >= 0 && o <= 2 && pos >= q.from && pos <= q.to; });
+    const pr = city.promenades.find(q => { const pos = q.axis === 'h' ? tx : ty, o = (q.axis === 'h' ? ty : tx) - q.at; return o >= 0 && o <= 2 && pos >= q.from && pos <= q.to; });
     if (!pr || city.squares.some(q => tx >= q.x0 && tx <= q.x1 && ty >= q.y0 && ty <= q.y1)) return null; // squares and the plaza keep the plain lamp
     if (pr.id === 'h' + MAIN_STREET) return 'lamp_banner';
     const d = DISTRICT_OF[(tx <= 23 ? 'A' : tx <= 48 ? 'B' : 'C') + (ty <= 17 ? 1 : ty <= 36 ? 2 : 3)];
@@ -126,7 +126,7 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
   const pv = city.paving || { crossings: [], frontages: [] };
   for (const l of city.lots.filter(q => q.kind === 'company' || q.kind === 'learn')) {
     const b = lotBoxes(l); if (!b) continue;
-    const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = l.at + bendTile(l.street, dc);
+    const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = l.at;
     const c = pv.crossings.find(q => dc >= q.x0 && dc <= q.x1 && row === q.y0);
     const paved = city.tramStops.some(s => { const f = s.platform; return dc + 1 >= f.x0 - 1 && dc - 1 <= f.x1 + 1 && row + 2 >= f.y0 - 1 && row <= f.y1 + 1; })
       || city.squares.some(q => dc + 1 >= q.x0 && dc - 1 <= q.x1 && row + 2 >= q.y0 && row <= q.y1); // a platform or a square paves it already
@@ -134,7 +134,7 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
     if (c) check(c.district === (l.kind === 'learn' ? 'civic' : DISTRICT_OF[(dc <= 23 ? 'A' : dc <= 48 ? 'B' : 'C') + (row <= 17 ? 1 : row <= 36 ? 2 : 3)]), `city, ${lbl}: the paving at ${dc},${row} is ${c.district}`);
   }
   for (const c of pv.crossings) for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) check(isPedTile(city.ground[y][x]), `city, ${lbl}: ${c.district} paving on ${city.ground[y][x]} at ${x},${y}`);
-  for (const f of pv.frontages) for (let x = f.x0; x <= f.x1; x++) { const y = f.y + bendTile(f.street, x); check(isPedTile(city.ground[y][x]), `city, ${lbl}: ${f.district} frontage on ${city.ground[y][x]} at ${x},${y}`); }
+  for (const f of pv.frontages) for (let x = f.x0; x <= f.x1; x++) { const y = f.y; check(isPedTile(city.ground[y][x]), `city, ${lbl}: ${f.district} frontage on ${city.ground[y][x]} at ${x},${y}`); }
   console.log(`city, ${lbl}: ${r.benches} benches, ${r.racks} bike racks, ${lamps.length} lamps, ${pv.crossings.length} paved door crossings, ${ends} dead ends`);
 }
 const park = buildPark(cos);

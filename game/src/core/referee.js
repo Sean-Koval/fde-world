@@ -267,7 +267,7 @@ function askedRef(sc, R, q, who, r) {
   }
   if (top.who !== who) return top.p >= (got ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
   if (f) {
-    if (top.p < SURE_OF.fact || !ASKS.test(t.replace(/["“][^"”]*["”]/g, ''))) return null;
+    if (top.p < SURE_OF.fact || !ASKS.test(t.replace(/["“][^"”]*(["”]|$)/g, ''))) return null;
     if (top.id.endsWith('+') && R.found.includes(f.id) && hasNewFollow(f, R)) return { ...followRef(f), near };
     const m = meaningRef(sc, R, f, who); if (m && m.kind === 'partial' && R.log.some(l => l.to === who && l.kind === 'partial' && l.id === m.id)) return null; // said that already
     return m && { ...m, near };

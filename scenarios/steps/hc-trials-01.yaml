@@ -206,5 +206,5 @@ exec:
     bad: ["Our technology is a generation ahead"]
 results:
   overall: 0.95
-  weak: {t: Old history that sits only in outside scans, re: "scan|outside|old|histor|referral|\\bocr\\b|pdf|other hospital|years ago|cancer|heart attack|exclusion|image", rate: 0.62}
+  weak: {t: Old history that sits only in outside scans, re: "scan|outside|old|histor|referral|\\bocr\\b|pdf|other hospital|years ago|cancer|heart attack|exclusion|image", core: "scan|outside|\\bold|histor|referral|\\bocr\\b|pdf|other hospital|years ago|image", rate: 0.62}
   miss: "It answered \"not met\" when the page was never searched. The right answer was \"unknown\"."

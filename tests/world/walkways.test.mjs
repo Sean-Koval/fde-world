@@ -40,7 +40,7 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(!props.some(p => p.name === 'hydrant'), `${label}: there is a hydrant, but the city has no roads`);
 
   // 1 + 2. promenades
-  const xy = promTile;   // a street curves: this is the tile it really runs through
+  const xy = promTile;
   const inSquare = (x, y) => city.squares.some(s => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
   let laneTiles = 0;
   for (const p of city.promenades) {

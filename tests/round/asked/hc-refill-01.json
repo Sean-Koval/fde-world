@@ -218,5 +218,7 @@
 {"who": "grace", "q": "Which medications are off limits for a quick refill and always need a closer look?", "want": ["K_grace_off_list"]},
 {"who": "kevin", "q": "What does it cost you, in nurse hours or dollars, to handle one portal message?", "want": ["K_kevin_nurse_cost"]},
 {"who": "kevin", "q": "What does your data say about how many messages get closed without any reply?", "want": ["K_kevin_closing"]},
-{"who": "grace", "q": "How do your nurses feel about the idea of AI in their work? I'm asking for the honest version.", "want": ["A_grace_team"]}
+{"who": "grace", "q": "How many messages does each clinic get in a typical day?", "want": ["K_grace_volume"]},
+{"who": "grace", "q": "How do your nurses feel about the idea of AI in their work? I'm asking for the honest version.", "want": ["A_grace_team"]},
+{"who": "kevin", "q": "How many messages does each clinic get in a typical day?", "want": ["K_kevin_per_clinic"]}
 ]

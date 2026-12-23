@@ -206,5 +206,5 @@ exec:
     bad: ["Our accuracy numbers are very good"]
 results:
   overall: 0.93
-  weak: {t: Faxed requests with poor scans, re: "fax|scan|ocr|handwrit|quality|blur|legib|unread|channel|portal|page|image", rate: 0.63}
+  weak: {t: Faxed requests with poor scans, re: "fax|scan|ocr|handwrit|quality|blur|legib|unread|channel|portal|page|image", core: "fax|scan|\\bocr\\b|handwrit|quality|blur|legib|unread|image", rate: 0.63}
   miss: "It guessed at smudged values instead of marking them unreadable. Nurses can't tell a guess from a reading."

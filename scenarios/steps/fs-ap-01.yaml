@@ -202,5 +202,5 @@ exec:
     bad: ["The accuracy is industry leading"]
 results:
   overall: 0.96
-  weak: {t: Scanned and handwritten paper invoices, re: "paper|scan|hand.?writ|small (supplier|vendor)|family|photo|image|legib|blur|smudge|coffee|poor quality|ocr", rate: 0.61}
+  weak: {t: Scanned and handwritten paper invoices, re: "paper|scan|hand.?writ|small (supplier|vendor)|family|photo|image|legib|blur|smudge|coffee|poor quality|ocr", core: "paper|scan|hand.?writ|photo|image|legib|blur|smudge|coffee|poor quality|\\bocr\\b", rate: 0.61}
   miss: "Amounts were read with a digit wrong or missing, and it was just as sure of those as of the right ones."

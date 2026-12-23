@@ -123,7 +123,7 @@ cases:
     checks:
       - k: does
         re: '(open|purchase|pending) (purchase )?orders?|\bpos?\b[^.]{0,30}(affect|list|tariff|codes?)|expos(ed|ure)|(affected|raised|new|extra|higher|changed|hit)[^.]{0,20}(tariff|dut(y|ies))[^.]{0,30}(list|codes?|lines?|orders?|parts?|batter|motor)|(affected|raised) (codes?|parts?|lines?|items?|list)|(list|codes?)[^.]{0,30}(affected|raised|extra tariff|new tariff)|batter(y|ies)|\bmotors?\b'
-        broke: "The open orders joined the same pile as the daily entries. Week three got there first."
+        broke: "The open orders joined the same pile as the daily entries. The daily entries got there first."
         good: ["Match open orders against the affected codes", "Look up which purchase orders the new tariff hits", "Join each parts database with the list of raised codes"]
         bad: ["Check the orders", "Suggest a code with lower duty"]
     held: "The list was on Rafael's desk by Thursday. Most of it came straight from codes approved long ago."

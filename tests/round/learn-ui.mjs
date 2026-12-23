@@ -86,6 +86,10 @@ for (const [label, vp] of [['desktop', { width: 1280, height: 800 }], ['phone', 
   await tap('.rd-sheet #lcBack'); await sleep(250);
   check(/1 of \d+ read/.test(await $t('.rd-sheet .lc h2')), `the list counts it as read (${(await $t('.rd-sheet .lc h2')).trim()})`);
 
+  // the "Read" tag once took the round screen's own class, and with it a dark box as tall as the card
+  const tag = await p.evaluate(() => { const e = document.querySelector('.rd-sheet .lc-item[data-l="discovery"] .lc-st'), s = getComputedStyle(e); return { h: e.offsetHeight, bg: s.backgroundColor, rd: e.classList.contains('rd') }; });
+  check(tag.h < 40 && /rgba\(0, 0, 0, 0\)|transparent/.test(tag.bg) && !tag.rd, `a lesson's tag is a plain word (${tag.h} px high, ${tag.bg})`);
+
   // 4. The guided round: Sam on every screen, free suggestions that find the key facts.
   await tap('.rd-sheet #lcGuide'); await waitScr('brief'); await sleep(300);
   let st = await R();

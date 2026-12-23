@@ -38,19 +38,15 @@ Status: **done** in this pass, **next** for a later pass.
 
 ## City (`game/src/world/citymap.js`)
 
-**Streets that curve.** The city is no longer a grid of straight streets and level rows of buildings.
-- `BENDS` says, per street, how many tiles it has moved off its row or column at points along it. The three east-west
-  streets sweep on either side of the plaza block, and both north-south streets wind south of it (the eastern one also
-  on its way up to the Spire). `bendAt` is the smooth line; `bendTile` is the whole tile nearest to it.
-- Everything that belongs to a street asks for its tile with `promTile(street, along, across)`: lanes, planting,
-  furniture, crossings, door forecourts. Never write `street.at + offset` yourself: on a curve that is the wrong tile.
-- The ground is painted along the smooth line (`ground/bake.js`, `map.bends`), courses of paving included, so a
-  street sweeps round though you walk on whole tiles. A prop in a strip leans up to half a tile to stay on it.
-- A bend is 0 where something needs a straight line: in the squares, along the tram's loop and its line south, in front
-  of the plaza block, and at every way off the map (`tests/world/curves.test.mjs` checks all of these).
-- Buildings follow their own street and stand at different depths: each lot is shifted by the bend at its front door,
-  and `SETBACK` pulls a few back behind a paved forecourt. The park, the pond and their paths follow the street too.
+**Straight streets, uneven layout.** Streets, paving, kerbs, planks and railings are always drawn dead straight. We tried
+bending them (PRs 182 and 187): stones and planks bent with the street and the city looked like a stretched picture, so
+Sean asked for it to go. Do not warp drawn ground again. What keeps the city from being a grid of level boxes is its
+layout, always in whole tiles:
+- Buildings stand at different depths (`SETBACK` in `citymap.js`); the paving in front of one that stands back is its
+  forecourt, so the street is wider there. A door never faces lawn.
 - The corners of the plaza are cut off into planted beds, and the north end of the Civic street is a short bay.
+- A street's tile is `promTile(street, along, across)`. `tests/world/layout.test.mjs` checks all of this, and that the
+  painted edges run straight.
 
 **Promenades, east-west (rows 13, 32, 51).** Doors are only on the north side (buildings face south).
 - Sitting runs: low planting in the strip; north side `bench_n` facing the shopfronts, south side `bench` facing
@@ -97,11 +93,9 @@ their doors, benches facing their shopfronts). Next: per-district palette touche
 
 ## Harbor Park (`game/src/world/parkmap.js`)
 
-**Walks that curve.** `PARK_BENDS` does for the park what `BENDS` does for the city: the north walk past Campus Commons
-and Telecom Hill, the walk by Power & Grid, the way down past Retail Row and the whole shore with its boardwalk.
-Companies follow their walk, some set back behind a paved forecourt (the fourth value of a slot). The loop round the
-green, the walks beside it, the line west and the west gate stay straight. Along the shore the walkable tiles keep a
-little inside the painted edge, so nobody stands beyond the railing (`world/harbour.js` draws it along the same curve).
+**Straight walks, uneven layout.** As in the city: walks, planks and railing are straight. Some companies stand a tile back
+behind a paved forecourt (the fourth value of a slot), and the quay steps in whole tiles (`SHORE`): out into two lookout
+decks, and south round the point.
 
 - **The green.** North pair of benches face south onto the cross walk and the fountain; south pair now `bench_n`,
   facing back toward it; bins beside each pair. **done** Next: the green's fountain could move to `fountain_lg` if the

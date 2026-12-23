@@ -38,6 +38,7 @@
 .bd-loop { float: right; font-weight: 400; background: #0004; padding: 0 4px; border-radius: 2px; }
 .bd-x { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .bd-n.sel .bd-x { -webkit-line-clamp: 8; }
+.bd.tall .bd-n.sel .bd-x, .bd.joining .bd-n.sel .bd-x { -webkit-line-clamp: 3; } /* never over the next piece while you're choosing it; the editor holds all the words */
 .bd-n.blank .bd-x { color: #8b8697; font-style: italic; }
 .bd-n.has-fail::after { content: ''; position: absolute; right: -5px; bottom: -5px; width: 12px; height: 12px; background: #b4322c; border: 2px solid #1b1722; transform: rotate(45deg); }
 .bd-n.sel { z-index: 3; box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 3px #e9973b, 0 6px 0 #0004; }
@@ -93,6 +94,7 @@
 .bd.tall .bd-mid { display: block; }
 .bd.tall .bd-pal { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: repeat(3, 1fr); }
 .rd .bd.tall .bd-add { padding: 4px 5px; font-size: 12px; min-height: 40px; }
+.bd.tall.editing .bd-pal { position: static; }
 .bd.tall .bd-tools { grid-column: 1 / -1; margin: 0; justify-content: flex-end; }
 .bd.tall .bd-insp { display: none; }
 .bd.tall.editing .bd-insp { display: block; position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; z-index: 25; max-height: 58vh; border-width: 3px 0 0; box-shadow: 0 -8px 20px #0007; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
