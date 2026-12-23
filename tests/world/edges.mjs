@@ -48,7 +48,7 @@ const waitMap = async (map, ms = 10000) => { const t0 = Date.now(); let s; while
 const standAt = (tx, ty) => page.evaluate((tx, ty) => { const w = window.__world; if (w.mode === 'zone') { const z = w.zone; z.target = null; z.player.body.reset(tx * 16 + 8, ty * 16 + 10); } else { const c = w.city; c.cancelPath(); c.player.body.reset(tx * 16 + 8, ty * 16 + 10); } }, tx, ty);
 // tile just inside an edge, on a span
 const inside = (side, at, w, h) => side === 'north' ? [at, 1] : side === 'south' ? [at, h - 2] : side === 'west' ? [1, at] : [w - 2, at];
-const sizeOf = (m) => m === 'city' ? [72, 55] : m === 'park' ? [64, 50] : [40, 28];
+const sizeOf = (m) => m === 'city' ? [72, 58] : m === 'park' ? [64, 50] : [40, 28];
 let shotN = 0;
 const shot = async (name) => { if (!SHOTS) return null; const f = `/tmp/edges-raw-${++shotN}-${name}.png`; await page.screenshot({ path: f }); return f; };
 const pairs = [];

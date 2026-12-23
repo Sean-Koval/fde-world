@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildCity, PROP_META, FOLIAGE, lotBoxes, blockedTiles, isPedTile, W, H, T } from '../../game/src/world/citymap.js';
+import { buildCity, PROP_META, FOLIAGE, lotBoxes, blockedTiles, isPedTile, promTile, W, H, T } from '../../game/src/world/citymap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const index = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8'));
@@ -40,7 +40,7 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(!props.some(p => p.name === 'hydrant'), `${label}: there is a hydrant, but the city has no roads`);
 
   // 1 + 2. promenades
-  const xy = (p, pos, off) => p.axis === 'h' ? [pos, p.at + off] : [p.at + off, pos];
+  const xy = promTile;   // a street curves: this is the tile it really runs through
   const inSquare = (x, y) => city.squares.some(s => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
   let laneTiles = 0;
   for (const p of city.promenades) {

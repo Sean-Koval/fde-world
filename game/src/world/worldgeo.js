@@ -3,7 +3,7 @@
 // round/worldmap.js paints it (each place's own ground, from the same tile functions the game walks on) and makes
 // each place clickable.
 //
-// Units are tiles. Every place keeps its real size (the city 72 x 55, Harbor Park 64 x 50, each side zone 40 x 28)
+// Units are tiles. Every place keeps its real size (the city 72 x 58, Harbor Park 64 x 50, each side zone 40 x 28)
 // and sits the way the game joins them:
 //
 //                    [ The Spire ]

@@ -117,8 +117,9 @@ export function drawCrossings(B) {
   for (const c of map.crossings) {
     const em = EMBLEM[c.district], ink = INK[c.district]; if (!em) continue;
     const x0 = (c.x0 - X0) * S, x1 = (c.x1 + 1 - X0) * S, y0 = (c.y0 - Y0) * S, y1 = (c.y1 + 1 - Y0) * S, R = ramp('#2b2136', ink[0], '#fff6df', 0.14);
-    for (let y = y0; y < y1; y++) for (const [e, x] of [0, 1, 2, 3, 4, 5].flatMap((e) => [[e, x0 + e], [5 - e, x1 - 1 - e]])) { const j = y % 14 === 0; out[y * w + x] = e === 0 || e === 5 || j ? R[2] : R[e === 1 ? 7 : 5]; }
-    const cols = ink.map((h) => C(h)), ex = Math.round((x0 + x1) / 2 - em[0].length), ey = Math.round((y0 + y1) / 2 - em.length);
+    const bow = (x) => map.bow ? Math.round(map.bow(c, x / S + X0) * S) : 0;   // on a curving street it curves too
+    for (let y = y0; y < y1; y++) for (const [e, x] of [0, 1, 2, 3, 4, 5].flatMap((e) => [[e, x0 + e], [5 - e, x1 - 1 - e]])) { const j = y % 14 === 0; out[(y + bow(x)) * w + x] = e === 0 || e === 5 || j ? R[2] : R[e === 1 ? 7 : 5]; }
+    const cols = ink.map((h) => C(h)), ex = Math.round((x0 + x1) / 2 - em[0].length), ey = Math.round((y0 + y1) / 2 - em.length) + bow((x0 + x1) / 2);
     em.forEach((row, b) => [...row].forEach((ch, a) => { if (ch === '.') return; for (let p = 0; p < 2; p++) for (let q = 0; q < 2; q++) { const wear = rnd(ex + a * 2 + p, ey + b * 2 + q, 12) < 0.05; if (!wear) put(B, ex + a * 2 + p, ey + b * 2 + q, cols[+ch - 1]); } }));
   }
 }

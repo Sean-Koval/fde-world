@@ -475,11 +475,11 @@ export class CityScene extends Phaser.Scene {
     if (a?.zone) { const z = zoneById(a.zone); if (z) return this.zoneLanding(z, null, a.y ?? null); }
     if (a?.door) { const l = lot(l => l.id === a.door); if (l) return { x: l.stand.x, y: l.stand.y + 4, facing: 'down' }; }
     if (a?.hq) { const l = lot(l => l.kind === 'hq'); if (l) return { x: l.stand.x, y: l.stand.y + 6, facing: 'down' }; }
-    if (!a) { const saved = this.savedPosition(); if (saved) return saved; }
-    const hq = lot(l => l.kind === 'hq');
-    if (hq) return { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' };
-    const s = this.tramSpots.find(t => t.ride);
-    return s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    const hq = lot(l => l.kind === 'hq'), s = this.tramSpots.find(t => t.ride);
+    const home = hq ? { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' } : s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    // the map may have changed since the save: wherever it says, you can walk from there
+    const saved = !a && this.savedPosition(), tile = (p) => [Math.floor(p.x / T), Math.floor((p.y - 3) / T)];
+    return saved && (!this.grid || astar(this.grid, ...tile(saved), ...tile(home))) ? saved : home;
   }
   // A walkable point on a stop's platform, beside its shelter, facing the rails.
   platformSpot(spot) {
