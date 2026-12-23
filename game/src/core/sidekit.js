@@ -26,7 +26,7 @@ export const KIT = [
   { id: 'twice', area: 'yard', step: 'design', need: 2, who: JUNO, line: 'Walk one item through, then send the same one again. What does the second one do?' },
   { id: 'quiet', area: 'yard', step: 'design', need: 3, who: JUNO, line: 'One night something on your drawing stops answering. Who finds out, and from what?' },
   { id: 'moved', area: 'spire', step: 'evals', need: 1, who: KEEPER, line: 'Say what you would do if the number dropped five points next week. If you can\'t, it isn\'t the number to watch.' },
-  { id: 'group', area: 'spire', step: 'evals', need: 2, who: KEEPER, line: 'An average hides the people it fails. Which group would you want to see on its own line?' },
+  { id: 'group', area: 'spire', step: 'evals', need: 2, who: KEEPER, line: 'An average hides the people it fails. Which kind of customer deserves a line of their own?' },
 ];
 
 // Defended rounds in each area, from the saves as they were loaded (each area loads its own).
