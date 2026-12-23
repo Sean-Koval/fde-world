@@ -71,6 +71,9 @@ exec:             # exactly 4 interruptions from this executive, in their voice,
 
 results:          # how version one really does, for the evals step
   overall: 0.94                      # share right on ordinary cases
-  weak: {t: "...", re: "...", rate: 0.62}   # the kind of case it does badly on (one of the scenario's hard cases) and the words a player might use for that slice
+  weak: {t: "...", re: "...", rate: 0.62}   # the kind of case it does badly on (one of the scenario's hard cases) and the words a player might use for that slice.
+  # Two more, when `re` holds loose words ("mixed", "reason"): `core` is the words that name what `miss` describes (only such a pile gets that line,
+  # any other gets its counts alone), and `not` is words of the other kinds of case (a pile with those and no `core` word is not the weak one).
+  # What a name leaves out ("no symptoms") never counts. tests/round/playtest.test.mjs checks that `t` earns its own `miss`.
   miss: "..."                   # 8 to 28 words: which way the misses in that pile went, and why it matters
 ```

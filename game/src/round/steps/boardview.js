@@ -72,8 +72,14 @@ export function mountBoard(el, o) {
   /* ---- choosing and editing ---- */
   function pick(id, focus) {
     if (join && id && nodeOf(b, id)) { finishJoin(id); return; }
-    sel = id; if (id && nodeOf(b, id)) last = id; draw(); inspect(); if (o.onPick) o.onPick(id);
+    sel = id; if (id && nodeOf(b, id)) last = id; draw(); inspect(); reveal(id); if (o.onPick) o.onPick(id);
     if (focus && insp) { const f = $('[data-f="t"]', insp); if (f && !(touch() && focus !== 'force')) { try { f.focus({ preventScroll: tall }); f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* ignore */ } } }
+  }
+  // On a phone the editor is a drawer over the lower half of the screen: bring what is being edited above it.
+  function reveal(id) {
+    if (!tall || ro || !id || !insp) return; const x = $(`.bd-n[data-id="${id}"]`, nodesEl) || $(`.bd-l[data-e="${id}"]`, surf); if (!x) return;
+    const page = el.closest('#round') || document.scrollingElement, r = x.getBoundingClientRect(), top = Math.max(0, page.getBoundingClientRect().top) + 100, low = Math.min(insp.getBoundingClientRect().top, innerHeight - insp.offsetHeight) - 12; // where it ends up, not where it is while it slides in
+    if (low <= top || (r.top >= top && r.bottom <= low)) return; try { page.scrollBy({ top: r.bottom > low ? Math.min(r.bottom - low, r.top - top) : r.top - top, behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
   }
   function finishJoin(id) { const a = join; join = null; el.classList.remove('joining'); if (id === a) { sel = a; draw(); inspect(); return; } snap(); const e = addEdge(b, a, id); if (e) { sfx('click'); change('join'); const s = nodeOf(b, e.b).k === 'sys' && !e.v; sel = s || (e.f && b.edges.some(q => q !== e && q.a === e.a && q.b === e.b)) ? e.id : null; last = id; say(`Arrow to ${nodeOf(b, id).t || KINDS[nodeOf(b, id).k]}`); } else { undo.pop(); sel = a; say('That arrow can\'t go there.'); sfx('fail'); } draw(); inspect(); }
   const seg = (name, opts, v) => `<span class="bd-seg" role="radiogroup" aria-label="${esc(name)}">${opts.map(([k, t]) => `<button type="button" role="radio" aria-checked="${v === k}" class="${v === k ? 'on' : ''}" data-seg="${name}" data-v="${k}">${esc(t)}</button>`).join('')}</span>`;
@@ -122,7 +128,7 @@ export function mountBoard(el, o) {
   function add(k, w, at) {
     if (b.nodes.length >= MAX_NODES) { sfx('fail'); say('The board is full.'); if (o.onFull) o.onFull(); return; } snap();
     const from = last && nodeOf(b, last) ? last : (b.nodes.filter(n => n.k !== 'sys').slice(-1)[0] || {}).id, spot = at ? { [X]: at[0], [Y]: at[1] } : tall ? tallSpot(b, from) : {}, n = addNode(b, k, { after: from, ...(w ? { who: w } : {}), ...spot });
-    sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
+    sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); if (!tall) try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
   }
 
   /* ---- pointer ---- */

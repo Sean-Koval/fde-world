@@ -104,4 +104,16 @@ It can lean on these, all pure functions with no DOM:
 - `results(sc, R, w.evals)` and `supports(e, res)`: what their eval set showed and whether their ship call followed from it.
 - `mountBoard(el, { board, readOnly: true })`, then `.play(result)` or `.point(id)`, draws their board and walks a case over it.
 
+## A board with no model
+
+A person or plain rules can be the right answer. `shownOn(R, sc).plain` is true for such a board. The design card then leaves out
+the two things that need a model (steering it with hidden text, and what it costs), Sam doesn't ask about either, and the grader is
+told so. What is still asked: what the rules may never do alone, how it breaks, how fast it has to be, and every must-have that
+isn't about a model.
+
+## What is saved while you type
+
+Everything half written lives on the round: `R.draft` (a question), `w.exec.draft` (the meeting), `w.bad.draft` and `w.bad.ask`
+(the note about a slip, and the executive's question back). `tests/round/playtest-ui.mjs` reloads the page in the middle of each.
+
 The debrief shows what the board held; living with it week by week belongs to go-live.

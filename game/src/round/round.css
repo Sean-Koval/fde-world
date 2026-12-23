@@ -546,7 +546,8 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   .rd-sheet .pane > .top { padding-top: calc(6px + env(safe-area-inset-top)); }
 }
 /* A new screen eases in, so moving between phases reads as a step forward. */
-.rd-main.enter > .wrap { animation: rd-rise .3s ease-out both; }
+/* backwards, not both: a held transform pins every fixed panel inside to the card instead of the screen. */
+.rd-main.enter > .wrap { animation: rd-rise .3s ease-out backwards; }
 @keyframes rd-pop { from { transform: scale(.96); opacity: 0; } }
 @keyframes rd-up { from { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rd-main.enter > .wrap, .rd-sheet .pane { animation: none !important; } }

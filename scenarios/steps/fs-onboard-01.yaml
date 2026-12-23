@@ -117,7 +117,7 @@ cases:
     held: "The analytics company got a page name and a time. The license stayed home."
   - id: c8
     name: Eight weeks with no real files
-    item: "Compliance has not cleared the provider yet. It is week two, and Renee asks what can be shown on Friday."
+    item: "Compliance has not cleared the provider yet, and Renee asks what can be shown on Friday."
     from: curve
     in: fields
     checks:

@@ -5,6 +5,9 @@ import { rx, words } from '../text.js';
 export const guardText = (p, w) => [p.g1, p.g2, p.assume, p.how, p.outs].filter(x => String(x || '').trim()).join('. ') + (w ? '' : '');
 const PLAIN = [{ id: 'g0', who: null, t: 'I would count only the easy ones. The hard ones can wait outside the number.', caught_re: 'every|\\ball\\b|total|hard|exclu|count' }];
 export const cheatsOf = sc => (sc.steps && sc.steps.cheats) || PLAIN.map(c => ({ ...c, who: sc.cast[0].id }));
+// How many different people make those tries: one person can have two of the ideas.
+const N = ['no', 'one', 'two', 'three', 'four', 'five'];
+export const triers = (sc, cap = false) => { const n = new Set(cheatsOf(sc).map(c => c.who)).size, t = `${N[n] || n} ${n === 1 ? 'person' : 'people'}`; return cap ? t[0].toUpperCase() + t.slice(1) : t; };
 // Who gets caught by what is on the card now. reads: ids a model says are caught.
 export function catches(sc, p, reads = []) {
   const t = guardText(p); return cheatsOf(sc).filter(c => reads.includes(c.id) || (words(t) >= 2 && rx(c.caught_re).test(t))).map(c => c.id);

@@ -207,5 +207,5 @@ exec:
     bad: ["The model is very well trained"]
 results:
   overall: 0.96
-  weak: {t: Programs whose transfer agreement just changed, re: "agreement|chang|transfer|nursing|engineer|new rule|rewrit|out.?of.?date|updated|program", rate: 0.71}
+  weak: {t: Programs whose transfer agreement just changed, re: "agreement|chang|transfer|nursing|engineer|new rule|rewrit|out.?of.?date|updated|program", core: "agreement|transfer|credit|new rule|rewrit|out.?of.?date|updated", rate: 0.71}
   miss: "Nearly all of them told the student a course would transfer when the new agreement says it won't. Hardly any went the other way."

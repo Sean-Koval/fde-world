@@ -124,7 +124,7 @@ cases:
       - {k: person, at: write, re: "case (api|file|system|record)|claims? (file|system|record|platform)", broke: "The case was closed within the minute. The $8,750 has not been seen since, or before."}
       - k: does
         re: "(what|how) the (other|carrier|insurer)[^.]{0,30}(said|says|answer|repl|wrote)|propos|suggest|tracker|follow.?up (list|log|status)|(specialist|person|people|staff|someone|human)s?\\b[^.]{0,50}(\\bclos|\\bden(y|ied|ial)|\\bstatus|dispute)|(\\bclos(e|es|ing)\\b|\\bden(ied|ial)s?\\b|status|dispute[ds]?)[^.]{0,50}(specialist|person|confirm|people|by hand)|\\b(read|sort|classif|label)\\w*[^.]{0,30}(repl(y|ies)|answers?|inbox|other (insurer|carrier)'?s? (email|message|letter))|(repl(y|ies)|inbox)[^.]{0,40}\\b(read|sort|status|label)"
-        broke: "Nothing was watching that inbox. Somebody found the email in week five, while looking for another one."
+        broke: "Nothing was watching that inbox. Somebody found the email weeks later, while looking for another one."
         good: ["Read the reply and propose a status", "Save it to the follow-up tracker", "Specialist confirms before a case is closed"]
         bad: ["Read the claim file", "Send a thank-you"]
       - k: says
@@ -188,5 +188,5 @@ exec:
     bad: ["That will be very rare"]
 results:
   overall: 0.93
-  weak: {t: Crashes where both drivers share the blame, re: "both|shared?|split|partial|partly|percent|50.?50|mixed|blame|fault|liab|unclear|disput|disagree", rate: 0.57}
+  weak: {t: Crashes where both drivers share the blame, re: "both|shared?|split|partial|partly|percent|50.?50|mixed|blame|fault|liab|unclear|disput|disagree", core: "shared?|split|partial|partly|percent|50.?50|fault|blame|liab|both (drivers|cars|sides)|disput|disagree|unclear", rate: 0.57}
   miss: "It called them not recoverable because our driver was partly at fault. Part of the money was still there to get."

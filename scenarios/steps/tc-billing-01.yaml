@@ -115,8 +115,8 @@ cases:
         bad: ["Tell them the price", "Reply politely"]
     held: "The chat said an agent would check, and quoted nothing. The agent asked Kyle, two desks along. He never said it."
   - id: c8
-    name: Week three, no keys
-    item: "The billing vendor won't issue new keys for 8 weeks. It is week three, and Gil asks what customers have seen so far."
+    name: Still no keys
+    item: "The billing vendor won't issue new keys for 8 weeks. None have come yet, and Gil asks what customers have seen so far."
     from: curve
     in: fields
     checks:
@@ -194,5 +194,5 @@ exec:
     bad: ["The model is very accurate"]
 results:
   overall: 0.93
-  weak: {t: Customers who say an agent promised them something, re: "promis|claim|past (offer|deal|quote)|told|quoted|screenshot|said|deal|kyle|written", rate: 0.61}
+  weak: {t: Customers who say an agent promised them something, re: "promis|claim|past (offer|deal|quote)|told|quoted|screenshot|said|deal|kyle|written", core: "promis|claim|past (offer|deal|quote)|\\btold\\b|quoted|\\bsaid\\b|\\bdeal|kyle", rate: 0.61}
   miss: "It explained the bill correctly and ignored the promise. The customer came straight back, angrier."
