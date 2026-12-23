@@ -104,3 +104,36 @@ assert.equal(playLive(college, risky, expand).weeks[nextMiss.week - 1].pause, tr
 assert.equal(playLive(college, risky, reserve).weeks[nextMiss.week - 1].pause, false);
 assert.ok(careful.weeks[1].apps < loose.weeks[1].apps);
 console.log('Holding expansion reserves time for the next repair');
+
+// A release has already happened by the time the sponsor offers more capacity.
+// The decision covers future repeats, even after restoring a mid-week save.
+for (const sc of companies) {
+  const R = round(sc, weak);
+  const allStaff = finish(sc, R, 1);
+  for (const week of [2, 5]) {
+    const incident = allStaff.run.beats.find(e => e.week === week && e.beat.lever && e.choices.length);
+    assert.ok(incident, sc.id + ' needs an incident to reproduce week ' + week);
+    const picks = { ...allStaff.picks, [incident.key]: 2 };
+    if (week === 5) picks['size.2'] = 0;
+    const run = playLive(sc, R, picks);
+    const expected = week === 2 ? 1 : 2;
+    assert.equal(run.weeks[week - 1].returned, expected, sc.id + ' week ' + week);
+    assert.equal(run.weeks[week].returned, 0, sc.id + ' staff cover repeats');
+    assert.equal(run.weeks.reduce((n, w) => n + w.returned, 0), expected);
+    assert.equal(run.handled[incident.beat.lever], 'checked by staff');
+    const reviews = run.weeks.reduce((n, w) => n + w.apps - w.kept - w.returned, 0);
+    assert.ok(run.ending.text.includes(reviews + ' needed extra review and ' + expected + ' came back after release.'));
+    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: 3, picks, engine: 'cases' } })), sc);
+    assert.deepEqual(playLive(sc, restored, restored.live.picks), run);
+  }
+}
+const firstWeek = finish(college, risky, 1).run.beats.filter(e => e.week === 1 && e.choices.length);
+assert.equal(firstWeek.length, 2);
+for (const [a, b] of [[2, 0], [0, 2]]) {
+  const stopped = playLive(college, risky, { ...reserve, [firstWeek[0].key]: a, [firstWeek[1].key]: b });
+  assert.equal(stopped.weeks[0].pause, true);
+  assert.equal(stopped.weeks[0].returned, 1, 'a repair can only stop the unreleased work');
+  assert.equal(stopped.weeks[1].returned, 1, 'a repeat already released before the reserve counts once');
+  assert.equal(stopped.weeks[2].returned, 0);
+}
+console.log('Returns survive a reserve, a pause and a reload without double counting');
