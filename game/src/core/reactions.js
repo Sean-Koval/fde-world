@@ -193,11 +193,11 @@ function designCheck(sc, R) {
   const shape = shapeScore(sc, d.shape, d.also);
   const mh = ck.must_haves || [], work = ownWork(dt), mhHit = mh.filter(m => saysMust(m, dt, work)).length, mustFrac = mhHit / Math.max(1, mh.length);
   const must = 1 + 3 * mustFrac;
-  const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
-  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
+  const drew = shownOn(R, sc), plain = drew.plain, safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits || (plain && !drew.alone && !test(ck.write_tool_re, dt)), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
+  const injOK = plain || !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2; if (!injOK) safety = Math.min(safety, 2.5);
   const fm = 1 + Math.min(3, Math.max(FAILS.filter(re => re.test(dt)).length, drew.fails));
-  const cost = money(d.cost) !== null ? 3.5 : 1.5;
+  const cost = plain || money(d.cost) !== null ? 3.5 : 1.5; // no model, no bill to work out
   const flags = (ck.red_flags || []).filter(f => f.re && test(f.re, dt));
   const c2 = sc.curveball2;
   const c2blocked = !!(R.curve2 && c2 && blockedDesign(c2, dt));
@@ -205,7 +205,7 @@ function designCheck(sc, R) {
   const comps = [shape, must, safety, fm, cost]; if (R.curve2 && c2) comps.push(c2blocked ? 1 : c2miss ? 1.5 : 3.5);
   const avg = comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * flags.length;
   const tone = writeBad || c2blocked || flags.length || saniOnly ? 'weak' : toneOf(avg, 3.1);
-  const gap = writeBad ? 'write' : c2blocked ? 'curve2' : flags.length ? 'risky' : c2miss ? 'curve2miss' : !safeOK ? 'safety' : !injOK ? 'inject' : mustFrac < 0.75 ? 'missing' : cost < 3 ? 'cost' : fm < 3 ? 'breaks' : '_';
+  const gap = writeBad ? (plain ? 'risky' : 'write') : c2blocked ? 'curve2' : flags.length ? 'risky' : c2miss ? 'curve2miss' : !safeOK && plain ? 'breaks' : !safeOK ? 'safety' : !injOK ? 'inject' : mustFrac < 0.75 ? 'missing' : cost < 3 ? 'cost' : fm < 3 ? 'breaks' : '_';
   return { tone, gap };
 }
 

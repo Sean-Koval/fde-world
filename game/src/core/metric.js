@@ -65,3 +65,13 @@ export function metricScore(sc, p) {
   }
   return { score: 2, kind: 'other' };
 }
+
+// The number somebody wrote and the unit it is in: "5 minutes by week 4" is 5 minutes, and the week is a deadline.
+// -> { v: number | null, u: '%' | 'minutes' | 'hours' | 'days' | 'weeks' | 'months' | 'seconds' | '$' | undefined }
+const UNITS = [[/^(%|percent)/i, '%'], [/^sec/i, 'seconds'], [/^min/i, 'minutes'], [/^h(ou)?rs?/i, 'hours'], [/^day/i, 'days'], [/^w(ee)?k/i, 'weeks'], [/^mo/i, 'months'], [/^dollar/i, '$']];
+const WHEN = /\b(by|within|in|before|after|from|until|over|during|inside|next|first|last|for|every|per)( the)?( (next|first|last))?( about)?\s*$|\b(day|week|month|quarter|year)s?\s*#?$/i;
+export function measured(text) {
+  const t = String(text || '').replace(/(\d),(?=\d{3})/g, '$1'), all = [];
+  for (const m of t.matchAll(/(\$\s*)?(-?\d+(?:\.\d+)?)(\s*[kKmM]\b)?\s*(%|percent\b|sec(?:ond)?s?\b|min(?:ute)?s?\b|h(?:ou)?rs?\b|days?\b|w(?:ee)?ks?\b|months?\b|dollars?\b)?/g)) all.push({ v: +m[2], u: m[1] ? '$' : m[4] ? (UNITS.find(x => x[0].test(m[4])) || [])[1] : undefined, when: WHEN.test(t.slice(0, m.index)) });
+  return all.find(x => x.u && !x.when) || all.find(x => !x.when) || all[0] || { v: null, u: undefined };
+}

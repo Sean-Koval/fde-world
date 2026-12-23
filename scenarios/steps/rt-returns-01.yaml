@@ -199,5 +199,5 @@ exec:
     bad: ["The accuracy is very high"]
 results:
   overall: 0.94
-  weak: {t: Used gear under the Trail Guarantee, re: "guarantee|used|worn|exception|old (gear|item)|zipper|policy|receipt|outside|window", rate: 0.63}
+  weak: {t: Used gear under the Trail Guarantee, re: "guarantee|used|worn|exception|old (gear|item)|zipper|policy|receipt|outside|window", core: "guarantee|\\bused\\b|worn|exception|old (gear|item)|zipper|policy|window", rate: 0.63}
   miss: "It approved gear that was past the terms about as often as it turned away gear that qualified."

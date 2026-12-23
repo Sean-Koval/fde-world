@@ -3,7 +3,7 @@
 import { workOf } from './work.js';
 import { boardResults } from './score.js';
 import { knownCases } from './cases.js';
-import { cheatsOf } from './gaming.js';
+import { cheatsOf, triers } from './gaming.js';
 import { planLoad } from './planread.js';
 import { supports } from './evalset.js';
 import { person, factOf } from '../round-state.js';
@@ -25,7 +25,7 @@ export function moments(sc, R) {
   const q = (R.log || []).filter(l => l.q), first = q.find(l => (l.hits || []).some(h => { const f = factOf(sc, String(h)); return f && f.kind === 'critical'; }));
   if (first) add(`question ${q.indexOf(first) + 1}`, 'Discovery', `You asked ${firstName(person(sc, first.to).name)}`, first.q, `"${cut(first.a, 170)}"`, true);
   const pit = q.find(l => l.pitch); if (pit) add(`question ${q.indexOf(pit) + 1}`, 'Discovery', 'You pitched', pit.q, 'It cost a question, and they started picturing your answer instead of their problem.', false);
-  if (w.metric.tries) { const c = cheatsOf(sc), left = c.filter(x => !(w.metric.caught || []).includes(x.id)); add(mins(L.problem), 'Problem', 'Three people tried to game your number', R.problem.metric, left.length ? `${firstName(person(sc, left[0].who).name)} got away with it: "${cut(left[0].t, 170)}"` : 'Your guardrails caught all three.', !left.length); }
+  if (w.metric.tries) { const c = cheatsOf(sc), left = c.filter(x => !(w.metric.caught || []).includes(x.id)); add(mins(L.problem), 'Problem', `${triers(sc, true)} tried to game your number`, R.problem.metric, left.length ? `${firstName(person(sc, left[0].who).name)} got away with it: "${cut(left[0].t, 170)}"` : 'Your guardrails caught every try.', !left.length); }
   if (w.done.plan) { const l = planLoad(R, w); add(mins(L.plan), 'Plan', `Your first slice: ${l.now.length} card${l.now.length === 1 ? '' : 's'}, ${l.days} days`, R.plan.slice, l.over ? `Room for 10 days, so it slips to week ${l.week}.` : `First result in week ${l.week || '?'}.`, !l.over && !l.stuck.length); }
   if (R.curve && sc.curveball) add(R.replanSecs != null ? `${R.replanSecs} seconds` : '', 'The surprise', `${firstName(person(sc, 'curve').name)} changed the rules`, sc.curveball.text, r.curveOk === false ? 'Your plan still did what was ruled out.' : 'You re-planned.', null);
   if (R.push && sc.scope_push) add('', 'An extra ask', { later: 'You moved it out of the first slice', trade: 'You traded something out for it', in: 'You let it in' }[w.plan.move.ask] || 'You answered', R.push.ans, r.push ? r.push.label || '' : '', w.plan.move.ask ? w.plan.move.ask !== 'in' : null);

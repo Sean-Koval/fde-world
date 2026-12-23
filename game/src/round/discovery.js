@@ -44,8 +44,8 @@ export function scrDiscovery(C) {
   const sc = C.sc, R = C.R, w = R.with, c = w && sc.cast.find(x => x.id === w);
   const used = R.max - R.budget;
   const pips = Array.from({ length: R.max }, (_, i) => `<i class="${i < used ? 'used' : ''}"></i>`).join('');
-  const hint = hintPanel(sc, R), left = R.budget;
-  const budget = `<div class="budget${left <= 3 ? ' low' : ''}" aria-label="${left} of ${R.max} questions left"><span>${used} asked · ${left} left</span><span class="pips">${pips}</span></div>`;
+  const hint = hintPanel(sc, R), left = R.budget, asked = R.log.filter(l => l.q).length; // some questions are free, so asked and left need not add up
+  const budget = `<div class="budget${left <= 3 ? ' low' : ''}" aria-label="${left} of ${R.max} questions left"><span>${asked} asked · ${left} left</span><span class="pips">${pips}</span></div>`;
   if (walking(C)) {
     const disc = R.scr === 'discovery';
     C.main.innerHTML = walkHUD(C, { por, hint: disc ? hint : '', budget: disc ? budget : '' }); bindWalk(C); if (disc) bindHints(C);
@@ -89,7 +89,10 @@ export function scrDiscovery(C) {
   const a = $('#ask', C.main); if (a) a.onclick = () => ask(C);
   bindLeads(C); bindHints(C); bindPlain(C);
   const x = $('#dlgX', C.main); if (x) x.onclick = () => stepAway(C);
-  $$('[data-raise]', C.main).forEach(b => b.onclick = () => { const q2 = $('#q', C.main); if (!q2) return; sfx('click'); R.draft = q2.value = b.dataset.raise + ' '; q2.focus(); C.save(); });
+  $$('[data-raise]', C.main).forEach(b => b.onclick = () => {
+    // What you looked at goes in front of the question you were writing. Another thing you looked at takes its place; your own words never go.
+    const q2 = $('#q', C.main); if (!q2) return; sfx('click'); let mine = q2.value; $$('[data-raise]', C.main).forEach(x => { if (mine.startsWith(x.dataset.raise)) mine = mine.slice(x.dataset.raise.length); });
+    R.draft = q2.value = `${b.dataset.raise} ${mine.trimStart()}`; q2.focus(); try { q2.setSelectionRange(q2.value.length, q2.value.length); } catch (e) { /* ignore */ } C.save(); });
   C.dock(finishDock(C));
   // Type the latest answer once.
   const say = $('#say', C.main);

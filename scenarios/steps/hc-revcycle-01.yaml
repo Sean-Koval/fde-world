@@ -96,7 +96,7 @@ cases:
     held: "The letter argued for the visit exactly as billed. Dr. Tan read it twice and found nothing to underline."
   - id: c6
     name: New job, new card
-    item: "June Abbott's insurance was checked at booking, five weeks before the visit. In week three, June changed jobs."
+    item: "June Abbott's insurance was checked at booking, five weeks before the visit. Two weeks after that, June changed jobs."
     from: F7
     in: fields
     checks:
@@ -209,5 +209,5 @@ exec:
     bad: ["That would be very unlikely"]
 results:
   overall: 0.92
-  weak: {t: Denials where the proof is in outside records, re: "outside|other hospital|record|scan|evidence|proof|medical necessity|reason|citation|source|patient.?(text|submitted)|payer", rate: 0.55}
+  weak: {t: Denials where the proof is in outside records, re: "outside|other hospital|record|scan|evidence|proof|medical necessity|reason|citation|source|patient.?(text|submitted)|payer", core: "outside|other hospital|record|evidence|proof|chart|source|medical necessity", rate: 0.55}
   miss: "The letter said the proof was in our chart when it sits with another provider. It should have said it was missing."

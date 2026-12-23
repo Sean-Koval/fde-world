@@ -221,6 +221,7 @@ export function mailHTML() {
 }
 export function showCurve(C) {
   const cb = C.sc.curveball; sfx('alert'); fx('curveball');
+  if (C.R.curve === 1) { C.R.planBefore = JSON.parse(JSON.stringify(C.R.plan)); C.save(); } // the plan as it stands when the news is read: the letter waited for them to finish typing
   const env = mailHTML();
   letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
     <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg(cb.from.id || 'curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}${cb.from.source ? `<br><span class="mute">Passing on: ${esc(cb.from.source)}</span>` : ''}</span></div>

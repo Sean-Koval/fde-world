@@ -77,8 +77,8 @@ cases:
         bad: ["Assign to an underwriter", "Put it in the queue"]
     held: "The parts maker was open on somebody's screen by Wednesday afternoon. The florist was answered on Thursday, and sent flowers."
   - id: c5
-    name: Week five, no Marcus
-    item: "Five weeks in, a broker sends the payroll report for a print shop. Marcus, the underwriter who asked for it, is on a boat."
+    name: A week without Marcus
+    item: "A broker sends the payroll report for a print shop. Marcus, the underwriter who asked for it, is on a boat."
     from: F3
     in: image
     checks:
@@ -208,5 +208,5 @@ exec:
     bad: ["That's very unlikely to happen"]
 results:
   overall: 0.95
-  weak: {t: Messy loss runs from other insurers, re: "loss|claims|scan|pdf|attachment|messy|handwrit|format|other (insurer|carrier)|unread|image|table", rate: 0.61}
+  weak: {t: Messy loss runs from other insurers, re: "loss|claims|scan|pdf|attachment|messy|handwrit|format|other (insurer|carrier)|unread|image|table", core: "loss|claims|scan|handwrit|table|messy|format", rate: 0.61}
   miss: "Losses went into the wrong year or were counted twice. The totals look tidy either way."

@@ -205,5 +205,5 @@ exec:
     bad: ["It's a very advanced model"]
 results:
   overall: 0.94
-  weak: {t: Symptoms tucked inside a refill request, re: "symptom|refill|inside|mixed|both|two (ask|thing|part)|more than one|red.?flag|urgent|emergenc|breath|chest|buried|hidden", rate: 0.61}
+  weak: {t: Symptoms tucked inside a refill request, re: "symptom|refill|inside|mixed|both|two (ask|thing|part)|more than one|red.?flag|urgent|emergenc|breath|chest|buried|hidden", core: "symptom|refill|red.?flag|urgent|emergenc|breath|chest|\\bpain", not: "billing|\\bbills?\\b|schedul|appointment|\\badmin|insurance|directions|parking|password|clinic hours", rate: 0.61}
   miss: "Nearly all of them filed a worrying symptom as a routine refill. Very few went the other way."
