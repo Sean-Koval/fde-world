@@ -33,6 +33,7 @@ for (const r of ROAD_ROWS) for (const c of ROAD_COLS) {
 for (const [x, y] of city.tram.rails) {
   for (const r of ROAD_ROWS) if (y >= r - 2 && y <= r + 4) check(bendTile('h' + r, x) === 0, `h${r} bends at the rail ${x},${y}`);
 }
+check(city.tramStops.length === 4 && city.tramStops.every((s) => city.tram.rails.some(([x, y]) => Math.abs(x * 16 + 8 - s.rail.x) <= 8 && Math.abs(y * 16 + 8 - s.rail.y) <= 8)), 'every tram stop has the rails beside it');
 for (const side of ['north', 'south', 'west', 'east']) {
   const w = cityWalk(side); if (!w) continue; const mid = (w.a.span[0] + w.a.span[1]) >> 1, v = side === 'north' || side === 'south';
   const id = v ? ROAD_COLS.map((c) => 'v' + c).sort((a, b) => Math.abs(a.slice(1) - mid) - Math.abs(b.slice(1) - mid))[0] : ROAD_ROWS.map((r) => 'h' + r).sort((a, b) => Math.abs(a.slice(1) - mid) - Math.abs(b.slice(1) - mid))[0];

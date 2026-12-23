@@ -359,7 +359,7 @@ export function buildCity(companies) {
     runs.forEach(cut);
     p.runs = split.sort((u, v) => u[0] - v[0]);
     p.open = open;
-    p.rails = [0, 2].filter(o => { const [x, y] = xy(p, Math.round((p.from + p.to) / 2), o); return railSet.has(y * W + x); });
+    p.rails = [0, 2].filter(o => { const [x, y] = xy(p, p.axis === 'h' ? (LOOP.x0 + LOOP.x1) >> 1 : (LOOP.y0 + LOOP.y1) >> 1, o); return railSet.has(y * W + x); });
     p.railSpan = p.rails.length ? [p.axis === 'h' ? LOOP.x0 : LOOP.y0, p.axis === 'h' ? LOOP.x1 : LOOP.y1] : null;
     for (const [a, b] of p.runs) for (let pos = a; pos <= b; pos++) {
       if (stop && pos >= stop.from && pos <= stop.to) continue; // platform paving
