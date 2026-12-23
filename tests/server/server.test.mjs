@@ -31,7 +31,8 @@ const repC = replay(sc, cheat);
 check(repC.R.found.filter(id => sc.facts.some(f => f.id === id)).length < sc.facts.length / 2, `a client claiming every fact gets only what its questions earned (${repC.R.found.length})`);
 const spam = { log: Array.from({ length: 60 }, (_, i) => ({ to: sc.cast[0].id, q: 'What does your team do every day, part ' + i + '?' })) };
 const repS = replay(sc, spam);
-check(repS.asked <= sc.brief.question_budget && repS.ignored > 0, `questions past the budget are ignored (${repS.asked} asked, ${repS.ignored} ignored)`);
+const paidS = repS.R.log.filter(l => l.q && !l.free && l.kind !== 'aside').length; // small talk about someone's day is free
+check(paidS <= sc.brief.question_budget && repS.R.budget <= 0 && repS.ignored > 0, `questions past the budget are ignored (${repS.asked} asked, ${paidS} paid, ${repS.ignored} ignored)`);
 let big = null; try { replay(sc, { exec: 'x'.repeat(200000), design: { flow: 'y'.repeat(50000) }, plan: { parts: Array(40).fill('z'.repeat(3900)) } }); } catch (e) { big = e.code; }
 check(big === 'too_large', 'oversized card text refused');
 
