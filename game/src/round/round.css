@@ -211,6 +211,7 @@
 body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .rd-mail, .rd-mail *, .rd-over:has(.rd-mail) { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 .rd.calm-motion .rd-mail * { animation-duration: 1ms !important; animation-delay: 0s !important; }
+.rd .letter .tag { margin-bottom: 8px; }
 .rd .letter .from { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 8px; }
 
 /* ---------- exec ---------- */
@@ -258,7 +259,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd details.side > summary h2 { display: inline; }
 .rd details.side > summary h2::after { content: ' +'; color: var(--ink2-dim); }
 .rd details.side[open] > summary h2::after { content: ' -'; }
-.rd details.side { margin-top: 10px; }
+.rd details.side { margin-top: 10px; } .rd details.side:not([open]) { border-top: 1px solid var(--doc-line); padding-top: 10px; } .rd .side-v { font: 600 13px/1 var(--body); color: var(--ink2-dim); margin-left: 6px; }
 .rd details.fold { margin-top: 8px; }
 .rd details.fold > summary { cursor: pointer; list-style: none; min-height: 40px; display: flex; align-items: center; color: var(--ink2-dim); font-size: 14px; }
 .rd details.fold > summary::-webkit-details-marker { display: none; }
@@ -434,9 +435,10 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 /* Phones: on the card screens the office band shrinks to a strip, so the form gets the screen. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
   body.in-round.rd-cards:not(.look-calm) { --band-h: 76px; }
-  /* The strip is too small to anchor a bubble on a speaker, so a reaction hangs just under it, at the top of the cards. */
-  body.in-round.rd-cards:not(.look-calm) .rd-react { top: calc(var(--band-h, 76px) + 10px); bottom: auto; transform: translateX(-50%); }
-  body.in-round.rd-cards:not(.look-calm) .rd-react.anim { animation-name: rd-bubble; }
+  /* The strip is too small to anchor a bubble on a speaker, so a reaction fills the strip itself: the clock, the way out and
+     the notebook under it stay in reach while someone talks. */
+  body.in-round.rd-cards:not(.look-calm) .rd-react { top: calc(var(--band-h, 76px) - 3px); bottom: auto; width: calc(100vw - 12px); min-height: 58px; padding: 4px 10px 4px 6px; font-size: 14px; line-height: 1.35; box-shadow: none; }
+  body.in-round.rd-cards:not(.look-calm) .rd-react::before { display: none; }
 }
 /* Touch screens in the city: notes and toasts sit above the joystick and the Enter button, never under them. */
 @media (pointer: coarse) {

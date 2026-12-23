@@ -1,0 +1,79 @@
+// The end of an engagement: one card on the street with your result, what it earned and the one thing to do next, until
+// you close it. It takes the place of the promotion card and of the notes that used to pile up over the city.
+import './endcard.css';
+import { esc } from '../core/text.js';
+import { bus } from '../bus.js';
+import { world } from '../world/state.js';
+import { SET, calmMotion } from '../core/settings.js';
+import { PROFILE, DEFAULT_LOOK } from '../core/profile.js';
+import { PRO } from '../core/progress.js';
+import { freshMedals } from '../core/medals.js';
+import { freshUnlocks, RARITY } from '../core/cosmetics.js';
+import { badges, titleOf } from '../core/career.js';
+import { standing } from '../core/standing.js';
+import { drawMedal, MEDAL_W, MEDAL_H } from '../art/people/medal-art.js';
+import { lookPortrait } from './team.js';
+import { $, $$, sfx } from './dom.js';
+
+const tone = v => (/hire/i.test(v) && !/lean/i.test(v) ? 'good' : /no/i.test(v) ? 'bad' : 'mid');
+// This round against your earlier ones at the same company.
+function against(sid, avg, rep) {
+  if (rep) return 'You had seen its answers, so it counts as practice.';
+  const best = Math.max(0, ...PRO.hist.filter(x => x.sid === sid).slice(0, -1).map(x => x.avg || 0));
+  if (!best) return '';
+  return avg > best ? `Your best here yet, up from ${best.toFixed(2)}.` : `Your best here is still ${best.toFixed(2)}.`;
+}
+function rewards(badgesBefore) {
+  const md = freshMedals(), un = freshUnlocks(), bg = badges().filter(b => b.got && !badgesBefore.includes(b.id));
+  if (md.items.length) bus.emit('medal:earned', { ids: md.items.map(i => i.id) });
+  if (un.items.length) bus.emit('wardrobe:unlocked', { ids: un.items.map(i => i.id) });
+  return { medals: md.items, badges: bg, wear: un.items.slice().sort((a, b) => RARITY[b.rarity].rank - RARITY[a.rarity].rank) };
+}
+const some = (l, n, more) => l.slice(0, n).map(x => `<span class="ui-badge">${esc(x.label || x)}</span>`).join('') + (l.length > n ? `<span class="ec-more">and ${l.length - n} ${more}</span>` : '');
+
+function cardHTML({ sc, res, moved, open }, w, st) {
+  const last = PRO.hist[PRO.hist.length - 1] || {}, t = tone(res.verdict), P = PROFILE.p, said = against(sc.id, res.avg, last.rep), next = st.now;
+  const tier = moved === 'up' ? `<p class="ec-up"><b>Promoted to tier ${PRO.tier}</b>${esc(titleOf(PRO.tier))}</p>`
+    : moved === 'down' ? `<p class="ec-down">Back to tier ${PRO.tier} for now. Two strong rounds move you up again.</p>` : '';
+  const doors = moved === 'up' && open.length ? `<section><b>${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open</b><p>${some(open, 6, 'more')}</p></section>` : '';
+  const medals = w.medals.length ? `<div class="ec-med">${w.medals.slice(0, 6).map(m => `<span><canvas width="${MEDAL_W}" height="${MEDAL_H}" data-m="${m.id}"></canvas><small>${esc(m.label)}</small></span>`).join('')}</div>${w.medals.length > 6 ? `<p><span class="ec-more">and ${w.medals.length - 6} more medal${w.medals.length === 7 ? '' : 's'}</span></p>` : ''}` : '';
+  const wear = w.wear.length ? `<p class="ec-wear">${some(w.wear, 3, 'more')}<button type="button" class="ui-btn sm" data-wear>Try ${w.wear.length === 1 ? 'it' : 'them'} on</button></p>` : '';
+  const earned = medals || wear || w.badges.length ? `<section class="ec-got"><b>You earned</b>${medals}${w.badges.length ? `<p>${some(w.badges, 3, w.badges.length === 4 ? 'more badge' : 'more badges')}</p>` : ''}${wear}</section>` : '';
+  return `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">${esc(sc.company)}</p>
+      <img alt="" src="${lookPortrait(P ? P.look : DEFAULT_LOOK, t === 'bad' ? 'neutral' : 'happy', P ? P.name : 'FDE')}">
+      <h1 id="promoT" class="ec-v ${t}">${esc(res.verdict)}</h1><p class="mute">${res.avg.toFixed(2)} of 4${said ? `. ${esc(said)}` : ''}</p>${tier}</div>
+    <div class="promo-open ui-win">${doors}${earned}
+      <section class="ec-next"><b>Next</b><p>${esc(next.kind === 'company' ? `Visit ${next.label}` : next.label)}</p><p class="ec-why">${esc(next.why)}</p>${st.gate ? `<p class="ec-why">${esc(st.gate.line)}</p>` : ''}</section>
+      <div class="ec-row"><button type="button" class="ui-btn go" data-ok>Back to the city</button></div></div></div>`;
+}
+
+export function endCard(C, { sc, res, moved, badgesBefore = [], open = [], onClose }) {
+  const host = C.root || document.body, w = rewards(badgesBefore);
+  const wrap = document.createElement('div'); wrap.className = 'rd rd-float ec-wrap';
+  const ov = document.createElement('div'); ov.className = `rd-promo ec${calmMotion() ? ' still' : ''}`;
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
+  ov.innerHTML = cardHTML({ sc, res, moved, open }, w, standing());
+  $$('[data-m]', ov).forEach(cv => { try { drawMedal(cv.getContext('2d'), cv.dataset.m); } catch (e) { /* the label is enough */ } });
+  wrap.append(ov);
+  const prev = document.activeElement;
+  const close = (then = onClose) => {
+    if (C.endCard !== wrap) return;
+    C.endCard = null; wrap.replaceWith(); document.removeEventListener('keydown', key, true);
+    try { if (prev && prev.isConnected) prev.focus(); } catch (e) { /* ignore */ }
+    if (then) then();
+  };
+  const key = e => { if (e.key !== 'Tab') e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } }; // the street stays put meanwhile
+  $('[data-ok]', ov).onclick = () => { sfx('click'); close(); }; ov.onclick = e => { if (e.target === ov) close(); };
+  const wear = $('[data-wear]', ov); if (wear) wear.onclick = () => close(() => C.career('wardrobe'));
+  // Up once the street is back in view: under the door's wipe nobody would see it land.
+  const t0 = Date.now(), ready = () => SET.look === 'calm' || Date.now() - t0 > 4000 || (world.mode === 'city' && world.hud && !world.hud.irisClosed);
+  const show = () => {
+    if (C.endCard !== wrap) return;
+    if (C.R) { C.endCard = null; return; }
+    if (!ready()) { setTimeout(show, 80); return; }
+    host.append(wrap); document.addEventListener('keydown', key, true);
+    sfx(moved === 'up' ? 'levelup' : tone(res.verdict) === 'good' ? 'success' : 'paper');
+    setTimeout(() => { const b = $('[data-ok]', ov); if (b) b.focus({ preventScroll: true }); }, 30);
+  };
+  C.endCard = wrap; C.closeEndCard = () => close(null); show();
+}
