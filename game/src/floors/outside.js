@@ -80,7 +80,8 @@ function tint(c, w, h, col) { c.save(); c.globalCompositeOperation = 'multiply';
 export function frontStreet(T2, st, sky, w, h, doorX) {
   const [cv, c] = makeCanvas(w * 2, h * 2), X0 = Math.round(st.doorX - doorX), Y0 = st.lot.bottom; c.imageSmoothingEnabled = false;
   drawTiles(T2, c, st.city, X0, Y0, w, h);
-  for (const k of ['paving_', 'street_art_']) { const key = k + st.place; if (!T2.exists(key)) continue; const s = T2.get(key), d = s.customData.big ? 1 : s.customData.density || 1; c.drawImage(s.source[0].image, X0 * d, Y0 * d, w * d, h * d, 0, 0, w * 2, h * 2); }
+  { const key = `ground_${st.place}_${sky.season}`; // the street's own painted paving (world/ground), when this place has been walked
+    if (T2.exists(key)) { const s = T2.get(key), d = s.customData.big ? 1 : s.customData.density || 1; c.drawImage(s.source[0].image, X0 * d, Y0 * d, w * d, h * d, 0, 0, w * 2, h * 2); } }
   const lamps = [];
   for (const p of [...st.city.props].sort((a, b) => a.y - b.y)) {
     if (p.y < Y0 - 2 || p.y > Y0 + h + 60 || p.x < X0 - 40 || p.x > X0 + w + 40) continue;

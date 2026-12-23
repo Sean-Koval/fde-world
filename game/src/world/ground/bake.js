@@ -10,6 +10,7 @@ import { noises, at, rnd } from './noise.js';
 import { materials, pattern, WATER, CURB, COPING, MID, C, pack } from './materials.js';
 import { JOINT } from './patterns.js';
 import { stamp, scatter } from './decor.js';
+import { drawMarks } from './marks.js';
 import { drawRails, drawSquare, drawPlazaRings, drawPlatforms, drawCrossings } from './artwork.js';
 
 export const S = 32;                                      // art pixels per tile
@@ -30,12 +31,14 @@ export function* bakeSteps(map) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const n = ground[y][x], i = y * W + x, c = classOf(n); cls[i] = c;
     if (c === LAWN && map.beds?.has(`${x + X0},${y + Y0}`)) bed[i] = 1;
+    if (c === LAWN && map.borders?.has(`${x + X0},${y + Y0}`)) bed[i] = 2;       // a garden border: dug soil with a stone edging
     if (c !== HARD) continue;
     const D = mats.DISTRICT[dist(x + X0, y + Y0)] || mats.DISTRICT.park;
     mat[i] = n.startsWith('floor') ? (map.planksH ? mats.woodH : mats.wood) : n === 'plaza_trim' ? mats.TRIM : n.startsWith('sidewalk') ? D.lane : D.deck;
+    const laid = map.paving2?.(x + X0, y + Y0); if (laid && mats.EXTRA[laid]) mat[i] = mats.EXTRA[laid];     // one tile's own paving
     if (map.railSet?.has(`${x + X0},${y + Y0}`)) mat[i] = mats.BED;
   }
-  const wet = new Uint8Array(w * h), WX = [0, 0, 0], WY = [0, 0, 0], vote = [0, 0, 0, 0, 0], bdw = [0, 0];
+  const wet = new Uint8Array(w * h), WX = [0, 0, 0], WY = [0, 0, 0], vote = [0, 0, 0, 0, 0], bdw = [0, 0, 0];
   const cl = (x, y) => cls[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))];
   const soft = mats.SOFT, water = WATER[season].map(C), curb = CURB[season] || CURB.summer, winter = season === 'winter';
   const soil = soft.soil.map(C);
@@ -53,19 +56,28 @@ export function* bakeSteps(map) {
     return M.ramp[t < 0 ? 0 : t > 10 ? 10 : t];
   };
   // grass has no joints: its patches of tone are ragged, and thicker lawn is darker and longer
+  const mown = season === 'winter' ? null : map.mown;
   const PL = pattern(soft.lawn.pat), PG = pattern(soft.long.pat), PW = pattern(soft.wood.pat), PV = pattern(soft.path.pat);
   const grass = (x, y, extra) => {
     const i = ((y & 255) << 8) | (x & 255), f = (fine[i] - 128) * 0.55, b = at(big, x >> 1, y >> 1) + f * 0.5;
-    const lush = b > 150, P = lush ? PG : PL, M = lush ? soft.long : soft.lawn;
+    const cut = mown ? mown(x >> 5, y >> 5) : 0;                             // a mown lawn: broad stripes, one way light, one way dark
+    const lush = b > 150 && !cut, P = lush ? PG : PL, M = lush ? soft.long : soft.lawn;
+    if (cut && ((((cut === 2 ? x + y : cut === 3 ? y : x) + ((wob[i] - 128) >> 5)) / 44) & 1) && (fine[i] & 3) !== 0) extra += 1;
     const t = MID + P.det[i] + extra + (mid[i] + f > 196 ? 1 : mid[i] + f < 52 ? -1 : 0);
     return M.ramp[t < 0 ? 0 : t > 10 ? 10 : t];
   };
   const plain = (M, P, x, y, extra) => { const i = ((y & 255) << 8) | (x & 255); const t = MID + P.det[i] + extra + (mid[i] > 180 ? 1 : mid[i] < 62 ? -1 : 0); return M.ramp[t < 0 ? 0 : t > 10 ? 10 : t]; };
 
+  // how far inside a garden border a spot is, in px: worked out without the wandering, so its edging runs true
+  const borderShare = (px, py) => {
+    const qx = px / S - X0, qy = py / S - Y0, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by, a = [(1 - p) * (1 - p) / 2, 0, p * p / 2], b = [(1 - q) * (1 - q) / 2, 0, q * q / 2]; a[1] = 1 - a[0] - a[2]; b[1] = 1 - b[0] - b[2];
+    let v = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) if (bed[Math.max(0, Math.min(H - 1, by + j - 1)) * W + Math.max(0, Math.min(W - 1, bx + i - 1))] === 2) v += a[i] * b[j];
+    return (v - 0.42) * S;
+  };
   for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) {
     const ti = ty * W + tx, c0 = cls[ti], ox = (tx + X0) * S, oy = (ty + Y0) * S;
     let same = true;
-    for (let b = -1; b <= 1 && same; b++) for (let a = -1; a <= 1; a++) if (cl(tx + a, ty + b) !== c0) { same = false; break; }
+    for (let b = -1; b <= 1 && same; b++) for (let a = -1; a <= 1; a++) if (cl(tx + a, ty + b) !== c0 || bed[Math.max(0, Math.min(H - 1, ty + b)) * W + Math.max(0, Math.min(W - 1, tx + a))] === 2) { same = false; break; }
     if (same) {                                            // the middle of something: no edges to work out
       const M = mat[ti], P = M && pattern(M.pat);
       for (let y = 0; y < S; y++) { let o = (ty * S + y) * w + tx * S; for (let x = 0; x < S; x++, o++) {
@@ -107,7 +119,7 @@ export function* bakeSteps(map) {
       const nx = px + (at(big, px + 60, py) - 128) * 0.06 + (at(wob, px, py) - 128) * 0.045, ny = py + (at(big, px, py + 120) - 128) * 0.06 + (at(wob, px + 97, py + 53) - 128) * 0.045;
       const qx = nx / S - X0, qy = ny / S - Y0, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by;
       WX[0] = (1 - p) * (1 - p) / 2; WX[2] = p * p / 2; WX[1] = 1 - WX[0] - WX[2]; WY[0] = (1 - q) * (1 - q) / 2; WY[2] = q * q / 2; WY[1] = 1 - WY[0] - WY[2];
-      vote.fill(0); bdw[0] = bdw[1] = 0;
+      vote.fill(0); bdw[0] = bdw[1] = bdw[2] = 0;
       for (let j = 0; j < 3; j++) { const cy = Math.max(0, Math.min(H - 1, by + j - 1)) * W; for (let i = 0; i < 3; i++) { const ci = cy + Math.max(0, Math.min(W - 1, bx + i - 1)), k = WX[i] * WY[j], k2 = cls[ci]; vote[k2] += k; if (k2 === LAWN) bdw[bed[ci]] += k; } }
       let best = LAWN, bv = -1; for (let k = 1; k < 5; k++) if (vote[k] > bv) { bv = vote[k]; best = k; }
       const others = 1 - vote[HARD] || 1, share = bv / others, edge = (share - 0.5) * S;   // px in from the soft edge, roughly
@@ -119,9 +131,11 @@ export function* bakeSteps(map) {
       } else if (best === WATER_) {
         wet[o] = 1; col = 0;                                 // painted once the whole shore is known
       } else {
-        const isBed = best === LAWN && bdw[1] > bdw[0];
+        const isBed = best === LAWN && bdw[1] > bdw[0], dug = best === LAWN && map.borders ? borderShare(px, py) : -9;
         if (best === LAWN && vote[WATER_] > 0.26) {   // a natural bank: wet mud, then sand and grass
           const e = (0.5 - vote[WATER_] / others) * S + f2 * 0.35; col = e < 0.8 ? soil[1] : e < 2 ? soil[2] : e < 4 ? soft.path.ramp[winter ? 9 : 5] : grass(px, py, -1);
+        } else if (dug > -1.5) {                              // the edging: rounded cobbles, lit on top; then turned earth
+          const i2 = ((py & 255) << 8) | (px & 255), g = (px + py * 3) % 9, e = dug + 1.5; col = e < 4.5 ? COPING[g === 0 ? 1 : e < 1.2 ? 3 : e < 3 ? 7 : 4] : e < 6 ? soil[0] : soil[fine[i2] + (mid[i2] >> 1) > 200 ? 2 : 1];
         } else if (isBed) col = D > -5 + f2 * 0.6 ? soil[D > -2 ? 0 : 1] : plain(soft.long, PG, px, py, D > -8 ? -1 : 0);
         else if (best === WOODS) col = plain(soft.wood, PW, px, py, 0);
         else col = grass(px, py, vote[WOODS] > 0.3 ? -1 : 0);
@@ -142,6 +156,7 @@ export function* bakeSteps(map) {
   if (map.crossings) drawCrossings(B);
   if (map.rings) drawPlazaRings(B);
   for (const s of map.squares || []) drawSquare(B, s);
+  if (map.marks) drawMarks(B);
   if (map.platforms) drawPlatforms(B);
   if (map.rails?.length) drawRails(B);
   yield; scatter(B); yield;

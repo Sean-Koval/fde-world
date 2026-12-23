@@ -453,6 +453,9 @@ def build():
     import boats      # boats, buoys, gulls, pigeons, sparrows, butterflies (2x)
     for n, (cv, m) in boats.build().items():
         add(n, cv, m['a'])
+    import docks      # the Docks' ship, crane, cargo and bollards (2x)
+    for n, (cv, a, c) in docks.build().items():
+        add(n, cv, a, dict(zip('xywh', c)) if c else None)
     import transit    # tram stops, cafe tables, trucks, pallets, the wind turbine (2x)
     for n, (cv, a, c) in transit.build().items():
         add(n, cv, a, dict(zip('xywh', c)) if c else None)
