@@ -1,0 +1,5 @@
+import{E as o,ai as a}from"./index-E4CP_S4p.js";import"./phaser-DIUF0PZB.js";function s({root:t}){o.on("world:enter",({scenarioId:n})=>{const e=a.scenarios.find(i=>i.id===n);if(!e)return;const r=e.cast.map(i=>({...i})),d={id:"exec",name:e.executive?.name||"Executive",role:e.executive?.role||"CEO"};o.emit("round:open",{scenarioId:n,cast:r,executive:d}),t.innerHTML=`<div style="padding:18px;font-family:var(--pixel);color:var(--ink);max-width:560px">
+      <div style="font-size:14px;margin-bottom:8px">${e.company}</div>
+      <div style="font-family:var(--body);font-size:14px;line-height:1.5;color:var(--ink-dim)">The round UI is not loaded in this build (world stub).
+      You are inside the office with ${r.map(i=>i.name).join(", ")}.</div>
+      <button id="stub-leave" style="margin-top:14px;font-family:var(--pixel);padding:8px 12px;background:#f2c14e;border:2px solid #0b0c14;cursor:pointer">Leave the office</button></div>`,t.querySelector("#stub-leave").onclick=()=>{t.innerHTML="",o.emit("round:closed",{scenarioId:n,verdict:null})}})}export{s as initStubRound};
