@@ -176,9 +176,18 @@ export class Hud {
     this.setAct(verbOf(key));
   }
   hidePrompt() { this.prompt.classList.add('hidden'); this.act.classList.remove('show'); }
+  // Where the HUD's own boxes are on the screen, looked up a few times a second.
+  panelBoxes() {
+    const t = performance.now(); if (this._boxes && t - this._boxT < 300) return this._boxes;
+    this._boxT = t;
+    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .prompt:not(.hidden)')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height));
+  }
   setArrow(x, y, angle) {
     if (x == null) { this.arrow.classList.add('hidden'); return; }
     this.arrow.classList.remove('hidden');
+    // never on top of a panel, a button, the small map or the door bubble: it slides in along its own line until clear
+    const boxes = this.panelBoxes(), on = () => boxes.some(b => x > b.left - 27 && x < b.right + 27 && y > b.top - 27 && y < b.bottom + 27);
+    for (let i = 0; i < 90 && on(); i++) { x -= Math.cos(angle) * 5; y -= Math.sin(angle) * 5; }
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
     this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
   }
