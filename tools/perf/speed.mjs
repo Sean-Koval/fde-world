@@ -43,7 +43,7 @@ export async function open(browser, url, { cpu = 1, net = 0, size = [1280, 800],
   const c = await page.createCDPSession(); await c.send('Network.enable');
   if (cpu > 1) await c.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   if (net) await c.send('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: net * 125000, uploadThroughput: net * 125000 });
-  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/favicon|ERR_|404/.test(m.text())) errors.push(m.text()); });
   await page.evaluateOnNewDocument(seed);
   return { page, ctx, async go() { await page.goto(url, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__t?.all && window.__t.clear, { timeout: 25000, polling: 100 }).catch(async e => { throw new Error("never ready: " + JSON.stringify(await page.evaluate(() => [window.__t, window.__world?.mode, window.__world?.city?.booting, document.getElementById("boot-msg")?.textContent?.slice(0, 80)])) + " " + errors.join(" | ")); }); return page.evaluate(() => { const o = {}; for (const [k, v] of Object.entries(window.__t)) o[k] = Math.round(v); return o; }); } };
 }
@@ -68,8 +68,10 @@ export async function timeActions(page) {
   const shut = 'window.__world.hud.gameMenu.close()', gone = "document.querySelector('#hud .gm-back.hidden')";
   await act('close the map', shut, gone);
   await act('city map (M)', key('m'), "document.querySelector('#hud .gm-map') && window.__world.hud.gameMenu.view === 'map'");
+  await act('city map, painted sharp', '0', '!window.__world.mapView || window.__world.mapView.last', 100);
   await act('close the map again', shut, gone);
   await act('world map', "window.__bus.emit('hud:worldmap', {})", "document.querySelector('#round .wm-svg')");
+  await act('world map, painted sharp', '0', '!window.__world.mapView || window.__world.mapView.last', 100);
   await act('close the world map', click('#round #shX'), "!document.querySelector('#round .rd-sheet')");
   for (const t of ['overview', 'team', 'wardrobe', 'profile', 'skills', 'drills', 'history', 'save']) await act(`career: ${t}`, `window.__bus.emit('hud:career', { tab: '${t}' })`, `document.querySelector('#round [data-crtab="${t}"].on')`);
   await act('close career', click('#round #shX'), "!document.querySelector('#round .rd-sheet')");

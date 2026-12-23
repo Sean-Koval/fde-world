@@ -2,6 +2,7 @@
 //   in:  { art: { city: url, ... } }                       the building sheets, for the little pictures
 //        { id, list, o }                                   o: what paintMap() takes, without P and sites; o.only: a place's own sites
 //   out: { id, map: ImageBitmap } or { id, error }
+import './ahead/plain.js';
 import { paintMap } from './mapart.js';
 import { mapPlaces, mapSites } from './mapdata.js';
 import { giveAtlas } from './mapicons.js';

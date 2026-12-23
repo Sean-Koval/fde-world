@@ -5,6 +5,7 @@ import makeWorker from 'virtual:fde-sceneworker';
 import { artFiles } from '../assets.js';
 import { setDensity } from '../density.js';
 import { currentSeason } from '../seasons.js';
+import { baked } from '../prebaked.js';
 import { takeNotes } from '../notes.js';
 import { world } from '../state.js';
 
@@ -33,7 +34,8 @@ function next() {
     if (!w) start();
     busy = p; p.state = 'work'; p.id = ++n; p.season = currentSeason();
     const { cast, executive, teammate, ...data } = p.data; void cast; void executive; void teammate;
-    w.postMessage({ id: p.id, scene: p.scene, data, store: saved(), world: Object.fromEntries(STATE.map((k) => [k, world[k]])) });
+    const place = world.city?.place || 'city', key = `ground_${place}_${p.season}`, g = p.scene === 'Office' && baked(key);
+    w.postMessage({ id: p.id, ground: g ? { key, url: new URL(g.url, location.href).href } : null, scene: p.scene, data, store: saved(), world: Object.fromEntries(STATE.map((k) => [k, world[k]])) });
     timer = setTimeout(() => quit('it took too long'), 90000);
   } catch (e) { quit(e); }
 }

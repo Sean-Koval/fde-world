@@ -115,7 +115,7 @@ export class ZoneScene extends Phaser.Scene {
     try {
       const id = this.zoneId, show = (cv) => hud.initZoneMap(cv, { scale: ZS, exits: zoneMiniExits(id), title: zoneMiniTitle(id) }), m = zoneMiniLater(id);
       if (m?.cv || !m) show(m ? m.cv : zoneMiniBase(id));
-      else { hud.initZoneMap(null); m.then((k) => { if (world.zone === this && this.sys.isActive()) show(k ? k.cv : zoneMiniBase(id)); }); }
+      else { hud.initZoneMap(null); m.then((k) => { if (world.zone === this && this.sys.isActive() && this.zoneId === id && this.zmapOn) show(k ? k.cv : zoneMiniBase(id)); }); }
       this.zmapOn = true;
     } catch (e) { console.warn('[zone] small map', e); hud.initZoneMap(null); }
   }

@@ -2,14 +2,13 @@
 // scenes/Zone.js) on an empty stage (stage.js) and sends back every picture that was painted, so entering only has to show
 // them. Nothing here has to be kept in step with the scenes: what they paint is what comes back.
 //   in:  { art: { key: url }, store }                              once: the sheets, and the page's saved values
-//        { id, scene: 'Office' | 'Zone', data, store, world }      world: the season, the weather, the hour (ahead/index.js)
+//        { id, scene: 'Office' | 'Zone', data, store, world, ground }  world: the season, the weather, the hour (ahead/index.js);
+//                                                                 ground: { key, url } the street's own painted paving
 //   out: { id, pictures: [{ key, map, density, frames, custom }], notes, ms } or { id, error }
+import './plain.js';
 import { hole, FakeTextures, rehearse } from './stage.js';
 import Phaser from 'phaser';
 
-// painted by the processor: these pictures are read and copied far more than they are drawn to a screen
-const plain = OffscreenCanvas.prototype.getContext;
-OffscreenCanvas.prototype.getContext = function (kind, o) { return plain.call(this, kind, kind === '2d' ? { ...o, willReadFrequently: true } : o); };
 self.Phaser = Phaser;
 const saved = {};
 const shim = () => {
@@ -26,10 +25,10 @@ const keepStore = (o) => { for (const k of Object.keys(saved)) delete saved[k]; 
 let ready = null, M = null, T = null, base = null;
 async function init({ art, store }) {
   shim(); keepStore(store);
-  const [pics, assets, seasons, state, note, office, zone] = await Promise.all([
+  const [pics, density, assets, seasons, state, note, office, zone] = await Promise.all([
     Promise.all(Object.entries(art).map(async ([key, url]) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return [key, await createImageBitmap(await r.blob())]; })),
-    import('../assets.js'), import('../seasons.js'), import('../state.js'), import('../notes.js'), import('../../scenes/Office.js'), import('../../scenes/Zone.js')]);
-  M = { ...seasons, world: state.world, ...note, Office: office.OfficeScene, Zone: zone.ZoneScene };
+    import('../density.js'), import('../assets.js'), import('../seasons.js'), import('../state.js'), import('../notes.js'), import('../../scenes/Office.js'), import('../../scenes/Zone.js')]);
+  M = { ...density, ...seasons, world: state.world, ...note, Office: office.OfficeScene, Zone: zone.ZoneScene };
   T = new FakeTextures(); for (const [k, p] of pics) T.addImage(k, p);
   assets.buildTextures({ textures: T }); base = new Set(T.getTextureKeys());
 }
@@ -38,6 +37,10 @@ self.onmessage = async ({ data: m }) => {
   const t0 = performance.now();
   try {
     await ready; keepStore(m.store); Object.assign(M.world, m.world);
+    if (m.ground && !T.exists(m.ground.key)) {
+      for (const k of base) if (k.startsWith('ground_')) { T.remove(k); base.delete(k); }
+      const r = await fetch(m.ground.url); if (r.ok) { M.setDensity(T.addImage(m.ground.key, await createImageBitmap(await r.blob())), 2); base.add(m.ground.key); }
+    }
     const season = M.currentSeason(); M.applySeasonArt(season, M.isHoliday(season));
     for (const k of T.getTextureKeys()) if (!base.has(k)) T.remove(k);
     const old = {}; for (const [n, o] of Object.entries(M.allNotes())) old[n] = new Set(Object.keys(o));
