@@ -1,5 +1,5 @@
 // Decomposition Docks' layout for the zone scene: a harbour town's cove south of the city (the map, its levels and
-// props: world/docksmap.js; the curved ground: side-ground.js; the landmarks' drawings: art-docks.js; what moves:
+// props: world/docksmap.js; the ground: side-ground.js; the landmarks' drawings: art-docks.js; what moves:
 // side-life.js). On the quay: the Harbour Master's office, where both games are played, the fish market and the
 // warehouses, the crane over the berth, the cargo ship moored at the long pier (its pennants fill in as you clear jobs,
 // and it sails off when you finish one), a board with the next job on it, and Marlo the dock hand. Up on the lookout a
@@ -45,7 +45,7 @@ const HAND_LINES = [
 const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Math.max(0, (x - 1.3) / 1.3) : 1);  // the walls run out into the woods at both ends
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
-  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(railArt(ZW, ZH, docksRails(ZW), docksCut(ZW, ZH)), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
+  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', straight: true, mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(railArt(ZW, ZH, docksRails(ZW), docksCut(ZW, ZH)), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
   // the sea keeps its depth past the map: the picture's last column and row carried on over the scenery's water, the
   // shallows there running out into deep water within a few tiles
   const key = `${g.key}_far`; if (!z.textures.exists(key)) {
@@ -94,7 +94,7 @@ function dressGround(g) {
   // on the quay's wall: iron ladders and lorry tyres; on the quay: the crane's rails, a painted line, damp patches
   const ladder = (x, y) => { for (const dx of [0, 9]) g.px('#39404d', x + dx, y - 6, 2, 38); for (let k = 0; k < 30; k += 5) g.px('#5d6678', x + 1, y + k, 9, 2); };
   const tyre = (x, y) => { for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.px('#1d1f28', x + Math.cos(a) * 7, y + Math.sin(a) * 7, 4, 4); g.px('#3d414f', x + Math.cos(a) * 7, y + Math.sin(a) * 7, 2, 1); } g.px('#39404d', x + 1, y - 16, 2, 11); };
-  ladder(29.4 * TP, 18 * TP); ladder(24.6 * TP, 17 * TP); ladder(16.2 * TP, 15 * TP); for (const x of [27.7, 28.6, 30.7, 31.8]) tyre(x * TP, 18.55 * TP); for (const x of [34.3, 35.3]) tyre(x * TP, 17.55 * TP);
+  ladder(29.4 * TP, 18 * TP); ladder(25.5 * TP, 16 * TP); ladder(16.2 * TP, 15 * TP); for (const x of [27.7, 28.6, 30.7, 31.8]) tyre(x * TP, 18.55 * TP); for (const x of [34.3, 35.3]) tyre(x * TP, 17.55 * TP);
   for (const y of [17.62]) { const Y = y * TP, X = 27.2 * TP, w = 5.6 * TP; g.px('#8b7a66', X, Y - 1, w, 8); g.px('#4a4c5a', X, Y, w, 5); g.px('#aeb2c0', X, Y, w, 2); }
   for (let x = 24.3 * TP; x < 37.6 * TP; x += 26) { g.px('rgba(226,170,52,0.8)', x, 12.05 * TP, 15, 4); if (hash2(x, 1) % 3 === 0) g.px('#cbbba1', x + 5, 12.05 * TP, 4, 4); }
   for (let i = 0; i < 9; i++) { const x = (4 + hash2(i, 41) % 31) * TP, y = (11.2 + (hash2(i, 43) % 26) / 10) * TP; g.px('rgba(70,60,54,0.10)', x, y, 30 + hash2(i, 3) % 24, 9); g.px('rgba(70,60,54,0.10)', x + 5, y - 4, 22, 17); }
@@ -215,11 +215,11 @@ function drawSmallProps(z) {
     if (p.name === 'signalmast') z.mast = { x: p.x, y: p.y, top: p.y - 86, door: { x: p.x + 2, y: p.y + 1 } };
   }
   for (const b of BEACH) { const key = b.name.startsWith('boat') ? art.beachBoatTex(z, b.name === 'boat_blue' ? 0 : 1) : art.smallTex(z, b.name); put(z, key, b.x, b.y, { depth: b.y }); const r = docksSolids()[b.name]; z.addStatic(r.x, r.y, r.w, r.h); blob(z, b.x + 4, b.y - 1, b.w * 1.2, 7, 0.18); }
-  // the iron rail along the edge of the promenade and the lookout
-  const t = DOCKS_TERRAIN; for (let x = 2; x < 38; x++) for (let y = 5; y < 11; y++) {
-    if (t.kind[y][x] !== 'face' || t.style[y][x] !== 'seawall') continue; const edge = (xx) => { for (let k = -2; k <= 2; k++) if (t.kind[y + k]?.[xx] === 'face' && t.style[y + k][xx] === 'seawall') return y + k; return y; };
-    const l = (edge(x - 1) - y) * 8, r = (edge(x + 1) - y) * 8, bend = (d) => Math.round(d); const key = art.railTex(z, bend((0 - l) * 1), bend(r - l));
-    z.add.image(x * T, y * T - 24 + l / 2, key).setOrigin(0, 0).setDepth(y * T + 1);
+  // the iron rail along the edge of the promenade and the lookout: straight runs, with a return down each side of a bay
+  const t = DOCKS_TERRAIN, wall = (x, y) => t.kind[y]?.[x] === 'face' && t.style[y][x] === 'seawall', high = (x, y) => t.level[y]?.[x] === 2;
+  for (let x = 2; x < 38; x++) for (let y = 5; y < 11; y++) {
+    if (wall(x, y)) z.add.image(x * T, y * T - 24, art.railTex(z)).setOrigin(0, 0).setDepth(y * T + 1);
+    if (y > 6 && high(x, y) && t.kind[y][x] === 'walk') for (const [d, X] of [[-1, x * T], [1, (x + 1) * T - 4]]) if (!high(x + d, y) && t.kind[y][x + d] !== 'stairs' && x + d > 1 && x + d < 38) z.add.image(X, y * T - 13, art.railSideTex(z)).setOrigin(0, 0).setDepth((y + 1) * T - 1);
   }
 }
 // The board at the foot of the stairs shows the job worth doing next; the berth sign, who the ship is loading for.

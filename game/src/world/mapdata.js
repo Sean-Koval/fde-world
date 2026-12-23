@@ -45,7 +45,7 @@ const MARKS = {
   docks: [['harbour', 'harbour', (OFFICE.left + OFFICE.w / 2) / T, OFFICE.bottom / T, OFFICE.w, OFFICE.h, 1.2, "Harbour Master's office"], ['market', 'market', MARKET.cx / T, MARKET.bottom / T, MARKET.w, MARKET.h, 0.85],
     ['warehouse', 'warehouse', WAREHOUSE.cx / T, WAREHOUSE.bottom / T, WAREHOUSE.w, WAREHOUSE.h, 0.9], ['crane', 'crane', CRANE.x / T, CRANE.bottom / T, CRANE.w, CRANE.h, 0.9],
     ['light', 'light', LIGHTHOUSE.cx / T, LIGHTHOUSE.bottom / T, LIGHTHOUSE.w * 1.4, LIGHTHOUSE.h, 1], ['ship', 'ship', (SHIP.left + SHIP.w / 2) / T, SHIP.bottom / T, SHIP.w, SHIP.h * 0.8, 1]],
-  yard: [['switchhouse', 'switchhouse', (HOUSE.left + HOUSE.w / 2) / T, HOUSE.bottom / T, HOUSE.w, HOUSE.h, 1.2, 'Switch House'], ['roundhouse', 'roundhouse', TABLE.cx, ROUNDHOUSE.y1 + 1, 176, 84, 1], ['turntable', 'turntable', TABLE.cx, TABLE.cy + TABLE.r, TABLE.r * 32, TABLE.r * 30, 1],
+  yard: [['switchhouse', 'switchhouse', (HOUSE.left + HOUSE.w / 2) / T, HOUSE.bottom / T, HOUSE.w, HOUSE.h, 1.2, 'Switch House'], ['roundhouse', 'roundhouse', TABLE.cx, ROUNDHOUSE.y1 + 1, 176, 66, 1], ['turntable', 'turntable', TABLE.cx, TABLE.cy + TABLE.r, TABLE.r * 32, TABLE.r * 30, 1],
     ['tower', 'watertower', (TOWER.x0 + TOWER.x1 + 1) / 2, TOWER.y1 + 1, 50, 98, 0.9], ...WAGON_X.flatMap((row, r) => row.map((c, i) => { const w = wagonAt(r, c); return ['wagon', `wagon${r * 5 + i}`, w.x / T, w.bottom / T, 48, 28, 1.1]; }))],
   works: [['drafting', 'drafting', HALL.cx / T, HALL.bottom / T, HALL.w, HALL.h, 1.2, 'Drafting Hall'], ['rig', 'rig', RIG.cx / T + 1.4, RIG.bottom / T, RIG.w, RIG.h, 1.05, 'Test Rig'],
     ...TABLE_X.map(x => ['table', 'table', x, TABLE_ROW + 1, 34, 22, 1])],

@@ -136,7 +136,7 @@ function walls(name, at) {
     const w = Y.wagonAt(r, c), [bw, bh] = Y.WAGON_BODY;
     solids.push({ x: w.x - bw / 2, y: w.bottom - bh, w: bw, h: bh });
     must[`wagon ${r ? 'bottom' : 'top'} ${i + 1}`] = [w.x / T | 0, (w.bottom + 10) / T | 0];
-    check(Math.abs(w.slope) < 0.22, `Integration Yard: wagon ${r ? 'bottom' : 'top'} ${i + 1} stands on a gentle curve (slope ${w.slope.toFixed(2)})`);
+    check(w.slope === 0, `Integration Yard: wagon ${r ? 'bottom' : 'top'} ${i + 1} stands level (slope ${w.slope.toFixed(2)})`);
   }));
   must['the overlook bench'] = [Y.OVERLOOK.x + 1, Y.OVERLOOK.y];
   must['the bridge'] = [Y.BRIDGE.x0, Y.BRIDGE.y0 + 2];
@@ -195,10 +195,10 @@ function walls(name, at) {
   checkMap('Decomposition Docks', t, props, { spawn: [20, 2], exits: { n: '19,20,21', e: '12,13,14' }, must, solids });
   const lv = (x, y) => t.level[y][x], rows = [], tops = [];
   check(lv(20, 5) > lv(20, 11) && lv(20, 11) > lv(5, 20), 'Decomposition Docks: the harbour road stands highest, the quay in the middle, the beach lowest');
-  // the quay is not a straight edge: its waterfront and the wall behind it both bend
+  // the quay is not one long line: its waterfront and the wall behind it step in and out (each stretch drawn straight)
   for (let x = 2; x < 38; x++) { let y = 27; while (y > 0 && !(t.kind[y][x] === 'face' && t.style[y][x] === 'quaywall')) y--; rows.push(y); y = 0; while (y < 27 && t.style[y][x] !== 'seawall') y++; tops.push(y); }
-  check(new Set(rows.filter(y => y > 0)).size >= 4, `Decomposition Docks: the waterfront bends (its wall stands on rows ${[...new Set(rows)].sort((a, b) => a - b).join(',')})`);
-  check(new Set(tops.filter(y => y < 27)).size >= 4, `Decomposition Docks: the sea wall above the quay bends too (rows ${[...new Set(tops)].sort((a, b) => a - b).join(',')})`);
+  check(new Set(rows.filter(y => y > 0)).size >= 4, `Decomposition Docks: the waterfront steps in and out (its wall stands on rows ${[...new Set(rows)].sort((a, b) => a - b).join(',')})`);
+  check(new Set(tops.filter(y => y < 27)).size >= 3, `Decomposition Docks: the sea wall above the quay steps in and out too (rows ${[...new Set(tops)].sort((a, b) => a - b).join(',')})`);
   check(new Set(D.PIERS.map(p => p.y1 - p.y0)).size >= 2 && D.PIERS.length >= 3, 'Decomposition Docks: piers of different lengths');
   // every building's base stands on the quay (or the breakwater), clear of walls, water and steps
   for (const [id, r] of Object.entries(D.docksSolids())) for (const [px, py] of [[r.x + 1, r.y + 1], [r.x + r.w - 1, r.y + 1], [r.x + 1, r.y + r.h - 1], [r.x + r.w - 1, r.y + r.h - 1]]) check(t.kind[py / T | 0][px / T | 0] === 'walk', `Decomposition Docks: the ${id}'s foot stands on open ground (${px / T | 0},${py / T | 0} is ${t.kind[py / T | 0][px / T | 0]})`);

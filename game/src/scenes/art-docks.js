@@ -224,8 +224,9 @@ export const jobBoardTex = (z, key, { title, lines, stars }) => tex(z, `docks_jo
   a.outline();
 });
 export const berthSignTex = (z, key, label, col) => { const w = Math.max(70, textWidth(label, 2) + 20); return tex(z, `docks_berth_${key}`, w, 66, (a) => { const m = w >> 1; a.px('#4a4c5a', m - 3, 30, 6, 36).px('#7d8296', m - 3, 30, 2, 36).px('#2b2c36', m - 8, 62, 16, 4); a.px('#16171f', 1, 4, w - 2, 30).px(col, 3, 6, w - 6, 26).px('#f6f1e2', 5, 8, w - 10, 22); a.text('BERTH 1', 10, 11, '#8a7f6a', 1); a.text(label, 10, 18, '#23314a', 2); a.outline(); }); };
-// An iron rail along the promenade's edge, one tile long at a time: ys = the edge's height at 0, 16 and 32 px across.
-export const railTex = (z, dy1, dy2) => tex(z, `docks_rail_${dy1}_${dy2}`, 34, 64, (a) => { const y = x => 26 + (x < 16 ? dy1 * x / 16 : dy1 + (dy2 - dy1) * (x - 16) / 16); for (let x = 0; x < 33; x++) { a.px('#2c3444', x, y(x), 1, 3).px('#77839a', x, y(x), 1, 1).px('#2c3444', x, y(x) + 9, 1, 1); } for (const x of [0, 16]) { a.px('#2c3444', x, y(x) - 2, 4, 23).px('#5d6880', x, y(x) - 2, 1, 23); a.px('#8b97ae', x, y(x) - 3, 4, 2); } for (const x of [6, 11, 22, 27]) a.px('#3b4559', x, y(x), 1, 19); });
+// An iron rail along the promenade's edge, one tile long at a time, and the same rail seen end on where the edge turns.
+export const railTex = (z) => tex(z, 'docks_rail', 34, 64, (a) => { a.px('#2c3444', 0, 26, 33, 3).px('#77839a', 0, 26, 33, 1).px('#2c3444', 0, 35, 33, 1); for (const x of [6, 11, 22, 27]) a.px('#3b4559', x, 29, 1, 16); for (const x of [0, 16]) a.px('#2c3444', x, 24, 4, 23).px('#5d6880', x, 24, 1, 23).px('#8b97ae', x, 23, 4, 2); });
+export const railSideTex = (z) => tex(z, 'docks_rail_side', 8, 56, (a) => { for (const y of [2, 18]) a.px('#2c3444', 2, y, 4, 23).px('#5d6880', 2, y, 1, 23); a.px('#2c3444', 2, 3, 4, 34).px('#77839a', 2, 3, 2, 34); for (const y of [1, 17, 33]) a.px('#8b97ae', 2, y, 4, 2); });
 // A gull, four frames: standing, wings up, level, down.
 export const gullTex = (z, f) => tex(z, `docks_gull${f}`, 32, 22, (a) => {
   if (f === 0) { a.oval(14, 12, 7, 4, '#f7f7f4'); a.px('#aeb6c0', 9, 10, 10, 3).px('#4a4c5a', 5, 11, 5, 2); a.oval(20, 7, 3.5, 3, '#ffffff'); a.px('#1b1d26', 21, 6, 1, 1).px('#e8a23c', 23, 7, 4, 2).px('#e8a23c', 13, 16, 1, 5).px('#e8a23c', 16, 16, 1, 5); }

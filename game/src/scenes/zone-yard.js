@@ -1,6 +1,6 @@
 // The Integration Yard's layout for the zone scene: a rail yard cut into a hillside east of the city (the map, its
-// levels, roads and props: world/yardmap.js; the curved ground: side-ground.js; the drawings: art-yard.js; what moves:
-// side-life.js). Nine wagons stand on two curving roads (one per fictional system; a wagon gets its colour and its lamp
+// levels, roads and props: world/yardmap.js; the ground: side-ground.js; the drawings: art-yard.js; what moves:
+// side-life.js). Nine wagons stand on two roads (one per fictional system; a wagon gets its colour and its lamp
 // once the system is in your service log), with the Switch House where the two games are played, Dex, an integration
 // engineer, a signal mast on the platform with a lamp per Yard rank, a roundhouse and its turntable, a siding with two
 // parked wagons, a water tower, and a shunter that runs the loop now and then. The way back is the path west.
@@ -50,10 +50,10 @@ function dexLines() {
 /* ---------- the ground ---------- */
 function drawGround(z) {
   const M = { ':': { m: 'ballast' }, '=': { m: 'ballast' }, b: { m: 'ballast' }, Q: { m: 'ballast' }, O: { m: 'ballast' }, Z: { m: 'ballast' }, U: { m: 'ballast' }, T: { m: 'ballast' }, x: { m: 'ballast' }, y: { m: 'ballast' }, c: { m: 'concrete' }, p: { m: 'flags' }, M: { m: 'flags' }, w: { m: 'ballast', cls: 'low' } };
-  hdGround(z, YARD_TERRAIN, { id: 'yard', mat: M, walls: { hi: 'concrete', mid: 'brick' }, coping: '#cfd1d8', fade: (x) => (x > 37 ? Math.max(0, 1 - (x - 37) / 1.6) : x < 3.4 ? Math.max(0, (x - 1.6) / 1.8) : 1),
+  hdGround(z, YARD_TERRAIN, { id: 'yard', straight: true, mat: M, walls: { hi: 'concrete', mid: 'brick' }, coping: '#cfd1d8', fade: (x) => (x > 37 ? Math.max(0, 1 - (x - 37) / 1.6) : x < 3.4 ? Math.max(0, (x - 1.6) / 1.8) : 1),
     wallStyle: (x, y, k) => (k === 3 && x < 13.6 && y > 10 ? 'bank' : null), trod: () => 0.35, over: (ctx, g) => dressGround(g) });
 }
-// A road: sleepers in the ballast, then the two rails with their shine and shade, following the curve.
+// A road: sleepers in the ballast, then the two rails with their shine and shade.
 function layRoad(g, id, x0, x1, { rust = false } = {}) {
   const Y = x => roadY(id, x / TP) * TP, H = 15;
   for (let x = x0 * TP + 3; x < x1 * TP - 3; x += 13) { const y = Y(x), s = (Y(x + 8) - Y(x - 8)) / 16; for (let k = -H; k < H; k++) { const X = x - Math.round(k * s); g.px(hash2(x | 0, k >> 1) % 7 ? '#5f4330' : '#6f5140', X, y + k, 6, 1); } g.px('#83634c', x + Math.round(H * s), y - H, 6, 1); g.px('rgba(24,18,20,0.4)', x - Math.round(H * s), y + H, 6, 2); }
@@ -62,20 +62,20 @@ function layRoad(g, id, x0, x1, { rust = false } = {}) {
 }
 const oval = (g, cx, cy, rx, ry, col) => { for (let y = -ry; y < ry; y++) { const w = rx * Math.sqrt(1 - ((y + 0.5) / ry) ** 2); g.px(typeof col === 'function' ? col(y / ry) : col, cx - w, cy + y, w * 2, 1); } };
 function dressGround(g) {
-  // the platforms' edges follow the roads: paving out to the curve, a pale coping and a yellow line
-  for (const [id, x0, x1, base, gap] of [['top', 15.4, 38, 7.1, 0.66], ['bottom', 27, 34.9, 23.1, 0.66]]) for (let x = x0 * TP; x < x1 * TP; x++) {
+  // the platforms' edges run beside the roads: a pale coping and a yellow line
+  for (const [id, x0, x1, base, gap] of [['top', 15, 38, 7.1, 0.6], ['bottom', 27, 35, 23.1, 0.66]]) for (let x = x0 * TP; x < x1 * TP; x++) {
     const y0 = Math.round((roadY(id, x / TP) + gap) * TP), y1 = base * TP; for (let y = y0 + 8; y < y1; y += 2) g.px(g.mat('flags', x, y), x, y, 1, 2);
     g.px('rgba(20,16,24,0.35)', x, y0 - 3, 1, 4); g.px('#e8e2d2', x, y0, 1, 6); if (x % 22 === 0) g.px('#a99f8c', x, y0, 1, 6); g.px('#8f8776', x, y0 + 6, 1, 1); if ((x / 26 | 0) % 3) g.px(g.winter ? '#d9b04a' : '#eab93c', x, y0 + 10, 1, 4);
   }
   // the turntable's pit: a stone rim, a sunk floor, the ring rail, short roads to the roundhouse doors
-  { const cx = TABLE.cx * TP, cy = TABLE.cy * TP, R = TABLE.r * TP; for (let i = 0; i < 5; i++) { const x = cx - 128 + i * 64, k = (x - cx) / R; const yt = 4.6 * TP + 10 * ((x - cx) / 162) ** 2, yb = Math.abs(k) < 1 ? cy - R * Math.sqrt(1 - k * k) + 6 : cy - 20; for (let y = yt; y < Math.min(yb, 6.2 * TP); y++) { if (((y - yt) | 0) % 12 < 5) g.px('#5f4330', x - 16, y, 32, 1); for (const o of [-9, 7]) { g.px('#23252f', x + o - 1, y, 5, 1); g.px('#c9ced8', x + o, y, 2, 1); } } }
+  { const cx = TABLE.cx * TP, cy = TABLE.cy * TP, R = TABLE.r * TP; for (let i = 0; i < 5; i++) { const x = cx - 128 + i * 64, k = (x - cx) / R; const yt = 4 * TP, yb = Math.abs(k) < 1 ? cy - R * Math.sqrt(1 - k * k) + 6 : cy - 20; for (let y = yt; y < Math.min(yb, 5.4 * TP); y++) { if (((y - yt) | 0) % 12 < 5) g.px('#5f4330', x - 16, y, 32, 1); for (const o of [-9, 7]) { g.px('#23252f', x + o - 1, y, 5, 1); g.px('#c9ced8', x + o, y, 2, 1); } } }
     oval(g, cx, cy, R + 3, R + 3, '#5b5148'); oval(g, cx, cy, R, R, k => (k < -0.4 ? '#d9d0be' : '#c4baa6')); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; for (let r = R - 11; r < R; r += 1) g.px('#93887a', cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1); }
     oval(g, cx, cy, R - 11, R - 11, '#3f3a3c'); oval(g, cx, cy + 5, R - 13, R - 17, k => (k < -0.55 ? '#5d5552' : '#7a706a')); for (let i = 0; i < 260; i++) { const a = hash2(i, 1) / 7, r = Math.sqrt((hash2(i, 2) % 1000) / 1000) * (R - 26); g.px(i % 3 ? '#8a8078' : '#665d58', cx + Math.cos(a) * r, cy + 5 + Math.sin(a) * r * 0.95, 3, 2); }
     for (let i = 0; i < 300; i++) { const a = i / 300 * Math.PI * 2, r = R - 24; g.px('#23252f', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 4, 4); g.px('#b9bec9', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 2, 1); } oval(g, cx, cy + 3, 12, 12, '#4a4e5c'); }
   // the roads
   layRoad(g, 'siding', ROADS.siding[0][0], 38.6, { rust: true }); layRoad(g, 'top', 10.75, 40); layRoad(g, 'loop', 17.4, 38.6); layRoad(g, 'bottom', 13.8, 40);
   // point levers where roads part, and check rails
-  for (const [x, y] of [[33.4, 6.05], [18, 20.45], [35.5, 20.6]]) { const X = x * TP, Y = y * TP; g.px('#23252f', X, Y, 10, 6); g.px('#f2c14e', X + 1, Y + 1, 8, 2); g.px('#e9e0c8', X + 4, Y - 9, 2, 10); g.px('#c94f45', X + 3, Y - 12, 4, 4); }
+  for (const [x, y] of [[36.9, 5.55], [17.6, 21.5], [35.6, 21.45]]) { const X = x * TP, Y = y * TP; g.px('#23252f', X, Y, 10, 6); g.px('#f2c14e', X + 1, Y + 1, 8, 2); g.px('#e9e0c8', X + 4, Y - 9, 2, 10); g.px('#c94f45', X + 3, Y - 12, 4, 4); }
   // steps and ramps
   steps(g, 14, 15, 9, 9, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' }); steps(g, 29, 30, 19, 19, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' });
   for (const [x0, y0, grass] of [[35, 11, false], [11, 17, true]]) { const X = x0 * TP, Y = y0 * TP - 8, w = 2 * TP, h = TP + 16; for (let y = 0; y < h; y++) { const k = y / h; for (let x = 0; x < w; x += 2) { const n = hash2(x, y) % 9; g.px(n === 0 ? '#a5a7b0' : n === 1 ? '#c9cad1' : '#b9bbc4', X + x, Y + y, 2, 1); } g.px(`rgba(20,18,28,${0.18 * (1 - k)})`, X, Y + y, w, 1); if (y % 8 === 3) g.px('rgba(60,62,74,0.35)', X + 6, Y + y, w - 12, 2); } for (const x of [0, w - 5]) for (let y = 0; y < h; y += 8) { g.px((y / 8) % 2 ? '#23252f' : '#f2c14e', X + x, Y + y, 5, 8); } if (g.winter) for (let i = 0; i < 26; i++) g.px('rgba(244,247,251,0.85)', X + 8 + hash2(i, 3) % (w - 22), Y + hash2(i, 5) % h, 8, 3); }
@@ -96,12 +96,12 @@ function dressGround(g) {
 /* ---------- buildings ---------- */
 function drawHouse(z) { z.house = standInZone(z, 'switchhouse', { left: HOUSE.left, bottom: HOUSE.bottom, id: 'switch-house' }); }
 function drawRoundhouse(z) {
-  const key = art.roundhouseTex(z), w = art.RH.w / 2, h = art.RH.h / 2, left = TABLE.cx * T - w / 2, top = 2, m = metaOf(key), front = 5 * T + 2;
+  const key = art.roundhouseTex(z), w = art.RH.w / 2, h = art.RH.h / 2, left = TABLE.cx * T - w / 2, top = 2, m = metaOf(key), front = 4 * T + 2;
   const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(front); z.occ?.add({ id: 'roundhouse', rect: { x: left, y: top, w, h }, front, parts: [img] });
   for (const [x, y] of m.bays) { pool(z, left + x / 2, top + y / 2 - 9, 0.62, 0.8, { col: 0xffb45c, a: 0.75 }); pool(z, left + x / 2, top + y / 2 + 6, 0.7, 0.6, { a: 0.4 }); }
   // the turntable's bridge: it swings round now and then, stops against a road, and waits
   const cx = TABLE.cx * T, cy = TABLE.cy * T, b = z.add.image(cx, cy, art.tableTex(z)).setScale(0.88).setDepth(-5.5), sh = z.add.image(cx + 3, cy + 5, art.tableTex(z)).setScale(0.88).setDepth(-5.6).setTintFill(0x0b0c14).setAlpha(0.3);
-  z.table = { b, sh, a: 0, from: 0, to: 0, u: 1, wait: 6, stops: [0, Math.PI / 2, 1.1, Math.PI / 2, 2.05, 0], i: 0, vents: m.vents.map(([x, y]) => [left + x / 2, top + y / 2]), smoke: z.add.graphics().setDepth(front + 0.5), puffs: [], t: 0 };
+  z.table = { b, sh, a: 0, from: 0, to: 0, u: 1, wait: 6, stops: [0, Math.PI / 2, Math.PI, Math.PI / 2, 0, -Math.PI / 2, 0], i: 0, vents: m.vents.map(([x, y]) => [left + x / 2, top + y / 2]), smoke: z.add.graphics().setDepth(front + 0.5), puffs: [], t: 0 };
 }
 function moveTable(z, dt) {
   const t = z.table; if (!t) return;
@@ -182,12 +182,12 @@ function drawWagons(z) {
 function drawShunter(z) {
   const key = art.shunterTex(z), s = put(z, key, -100, 0).setVisible(false), lamp = z.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setDepth(NIGHT_DEPTH + 1).setScale(0.9, 0.5).setAlpha(0);
   z.shunter = { s, lamp, x: ZW * T + 60, dir: -1, v: 0, wait: 5, on: false, smoke: z.add.graphics().setDepth(8000), puffs: [], pt: 0 };
-  if (world.reducedMotion) { const x = 20.6 * T, y = roadY('loop', 20.6) * T + 5; s.setPosition(x, y).setDepth(y).setVisible(true); }
+  if (world.reducedMotion) { const x = 21.4 * T, y = roadY('loop', 21.4) * T + 5; s.setPosition(x, y).setDepth(y).setVisible(true); }
 }
 function moveShunter(z, dt) {
   const u = z.shunter, p = z.player; if (!u) return;
   if (!u.on) { u.lamp.setAlpha(0); if ((u.wait -= dt) > 0) return; u.on = true; u.s.setVisible(true); if (u.dir < 0) for (const s of z.semaphores || []) { s.img.setTexture(art.semaphoreTex(z, true)); s.l.setTint(0x6cf0a0); } }
-  const end = u.dir < 0 ? 19.6 * T : ZW * T + 70, left = Math.abs(end - u.x), y = roadY('loop', u.x / T) * T + 5, ahead = (p.x - u.x) * u.dir, block = Math.abs(p.y - y) < 12 && ahead > -26 && ahead < 62;
+  const end = u.dir < 0 ? 21.4 * T : ZW * T + 70, left = Math.abs(end - u.x), y = roadY('loop', u.x / T) * T + 5, ahead = (p.x - u.x) * u.dir, block = Math.abs(p.y - y) < 12 && ahead > -26 && ahead < 62;
   const want = block ? 0 : Math.min(34, 5 + left * 0.7); u.v += Math.max(-60 * dt, Math.min(14 * dt, want - u.v)); if (block && ahead < 34) u.v = 0; u.x += u.dir * u.v * dt;
   if (block && u.v === 0 && (u.horn = (u.horn || 0) - dt) <= 0) { u.horn = 4; sfx('bell', { vol: 0.35 }); }
   const under = u.x > (BRIDGE.x0 - 2) * T && u.x < (BRIDGE.x1 + 3) * T, slope = (roadY('loop', u.x / T + 0.8) - roadY('loop', u.x / T - 0.8)) / 1.6; u.s.setPosition(u.x, y).setRotation(Math.atan(slope)).setDepth(under ? -6.5 : y);

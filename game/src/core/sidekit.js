@@ -22,7 +22,7 @@ export const KIT = [
   { id: 'wait', area: 'docks', step: 'plan', need: 1, who: MARLO, line: 'Which of these is waiting on somebody else? Asking takes a day, and the waiting costs you nothing if it starts first.' },
   { id: 'aboard', area: 'docks', step: 'plan', need: 3, who: VALE, line: 'Take each card and say what breaks if it stays ashore. If you can\'t name it, it isn\'t in the first sailing.' },
   { id: 'news', area: 'docks', step: 'curve', need: 2, who: MARLO, line: 'Put your finger on the card the news hits. Move that one and what leans on it. Leave the rest where it was.' },
-  { id: 'values', area: 'yard', step: 'design', need: 1, who: DEX, line: 'Open three of their real records before you trust a name on a drawing.' },
+  { id: 'values', area: 'yard', step: 'design', need: 1, who: DEX, line: 'A name on a drawing is a claim. Open three of their real records and see.' },
   { id: 'twice', area: 'yard', step: 'design', need: 2, who: JUNO, line: 'Walk one item through, then send the same one again. What does the second one do?' },
   { id: 'quiet', area: 'yard', step: 'design', need: 3, who: JUNO, line: 'One night something on your drawing stops answering. Who finds out, and from what?' },
   { id: 'moved', area: 'spire', step: 'evals', need: 1, who: KEEPER, line: 'Say what you would do if the number dropped five points next week. If you can\'t, it isn\'t the number to watch.' },

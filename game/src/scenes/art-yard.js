@@ -11,14 +11,14 @@ const dull = (c) => { const n = parseInt(c.slice(1), 16), v = [n >> 16, (n >> 8)
 const HM = (x, y) => hash2(x + 9, y + 43);
 const plate = (a, label, cx, y, { bg = '#23314a', fg = '#f6f1e2', trim = '#e9e0c8', s = 2, pad = 8 } = {}) => { const w = textWidth(label, s) + pad * 2, h = 5 * s + 8, x = Math.round(cx - w / 2); a.px(shade(bg, -0.55), x - 2, y - 2, w + 4, h + 4).px(trim, x - 1, y - 1, w + 2, h + 2).px(bg, x + 1, y + 1, w - 2, h - 2).px(shade(bg, 0.18), x + 1, y + 1, w - 2, 1); a.text(label, x + pad, y + 4, fg, s); };
 
-// ------------------------------------------------------------------ the roundhouse: five bays on a curve facing the turntable
-export const RH = { w: 352, h: 176 };
+// ------------------------------------------------------------------ the roundhouse: five bays in a row facing the turntable
+export const RH = { w: 352, h: 132 };
 export const roundhouseTex = (z) => tex(z, 'yard_roundhouse', RH.w, RH.h, (a) => {
-  a.meta = { bays: [], vents: [] }; const cx = 176, hw = 162, u = x => (x - cx) / hw, eave = x => 84 + 20 * u(x) ** 2, ridge = x => 30 + 24 * u(x) ** 2, foot = x => eave(x) + 62;
+  a.meta = { bays: [], vents: [] }; const cx = 176, hw = 162, u = x => (x - cx) / hw, eave = () => 66, ridge = () => 20, foot = () => 128;
   const br = bricks(['#8f5a4b', '#865345', '#996354', '#8b5748'], '#5f3a30', 10, 5), metal = ['#6f7787', '#687080', '#78808f'];
   for (let x = cx - hw; x < cx + hw; x++) {
     const r = Math.round(ridge(x)), e = Math.round(eave(x)), f = Math.round(foot(x)), lit = 0.1 - u(x) * 0.16;
-    for (let y = r; y < e; y++) { const v = (y - r) / (e - r), sx = cx + (x - cx) * (1 + (1 - v) * 0.1), seam = ((Math.round(sx) % 18) + 18) % 18; let c = metal[HM(Math.floor(sx / 18), Math.floor(v * 3)) % 3]; c = seam === 0 ? shade(c, -0.3) : seam === 1 ? shade(c, 0.25) : c; if (Math.abs(v - 0.5) < 0.012) c = shade(c, -0.25); if (HM(Math.floor(sx / 18), 7) % 4 === 0 && v > 0.55 && seam > 4 && seam < 9) c = '#8a6a55'; if (a.winter && (v < 0.8 || HM(x >> 2, 3) % 2) && seam !== 0) c = SNOWC; a.px(shade(c, lit - v * 0.1), x, y, 1, 1); }
+    for (let y = r; y < e; y++) { const v = (y - r) / (e - r), sx = x, seam = ((Math.round(sx) % 18) + 18) % 18; let c = metal[HM(Math.floor(sx / 18), Math.floor(v * 3)) % 3]; c = seam === 0 ? shade(c, -0.3) : seam === 1 ? shade(c, 0.25) : c; if (Math.abs(v - 0.5) < 0.012) c = shade(c, -0.25); if (HM(Math.floor(sx / 18), 7) % 4 === 0 && v > 0.55 && seam > 4 && seam < 9) c = '#8a6a55'; if (a.winter && (v < 0.8 || HM(x >> 2, 3) % 2) && seam !== 0) c = SNOWC; a.px(shade(c, lit - v * 0.1), x, y, 1, 1); }
     a.px('#3a3f4c', x, r - 3, 1, 3).px('#aab0be', x, r - 3, 1, 1).px('#e6dcc4', x, e, 1, 4).px('#a89c82', x, e + 4, 1, 1).px('rgba(20,14,20,0.35)', x, e + 5, 1, 5);
     for (let y = e + 5; y < f; y++) a.px(shade(br(x, y - e), lit * 0.8 - (y - e < 11 ? 0.22 : 0)), x, y, 1, 1);
     a.px('#77706c', x, f - 7, 1, 7).px('#a29a94', x, f - 7, 1, 1);
@@ -31,9 +31,13 @@ export const roundhouseTex = (z) => tex(z, 'yard_roundhouse', RH.w, RH.h, (a) =>
     for (const dx of [-7, 5]) a.px('#8c8f9b', bx + dx, f - 8, 2, 8);
     if (i === 1 || i === 4) { const c = i === 1 ? '#2f5f8f' : '#3c7a4c', y = f - 38; a.oval(bx, y + 10, 14, 14, '#16171f'); a.oval(bx, y + 9, 12, 12, c); a.oval(bx, y + 9, 8, 8, shade(c, -0.35)); a.px('#f2c14e', bx - 3, y - 4, 6, 6).px('#fff3cf', bx - 2, y - 3, 3, 3).px('#16171f', bx - 17, y + 21, 34, 11).px('#c94f45', bx - 16, y + 22, 32, 5).px('#8c8f9b', bx - 14, y + 28, 6, 4).px('#8c8f9b', bx + 8, y + 28, 6, 4).px('#16171f', bx - 4, y - 10, 8, 6); }   // an engine's nose
     else if (i === 2) { a.px('#8a6238', bx - 14, f - 20, 14, 12).px('#b98a55', bx - 14, f - 20, 14, 2).px('#5d6070', bx + 4, f - 26, 10, 18).px('#8c8f9b', bx + 4, f - 26, 10, 2).px('#f2c14e', bx + 7, f - 18, 4, 3); }
-    a.text(String(i + 1), bx - 2, e + 7, '#3a2622', 1);
+    if (i !== 2) a.text(String(i + 1), bx - 2, e + 7, '#3a2622', 1);
     // a smoke vent over each bay
     const vy = Math.round(ridge(bx)) - 8; a.px('#4a4f5e', bx - 9, vy, 18, 12).px('#7d8494', bx - 9, vy, 18, 3).px('#2b2f3b', bx - 7, vy + 5, 14, 2).px('#2b2f3b', bx - 7, vy + 8, 14, 2).poly([[bx - 12, vy], [bx, vy - 7], [bx + 12, vy]], a.winter ? SNOWC : '#5d6474'); a.meta.vents.push([bx, vy - 6]);
+    if (i === 2) {                                       // the middle bay's stepped gable, with the yard clock
+      const gb = (x, y) => shade(br(x, y), 0.04); for (const [hw2, y0] of [[31, 44], [23, 32], [14, 20]]) { a.rect(bx - hw2, y0, hw2 * 2, e + 6 - y0, gb); a.px(a.winter ? SNOWC : '#e6dcc4', bx - hw2 - 2, y0 - 3, hw2 * 2 + 4, 4).px('#a89c82', bx - hw2 - 2, y0 + 1, hw2 * 2 + 4, 1); }
+      a.oval(bx, 46, 13, 13, '#23252f'); a.oval(bx, 46, 11, 11, '#f6f1e2'); for (const [dx, dy] of [[0, -9], [8, 0], [0, 8], [-9, 0]]) a.px('#23252f', bx + dx, 46 + dy, 1, 1); a.px('#23252f', bx, 39, 1, 8).px('#23252f', bx, 46, 6, 1);
+    }
   }
   a.outline();
 });

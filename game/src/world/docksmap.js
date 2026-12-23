@@ -1,7 +1,7 @@
 // Decomposition Docks' map, pure (no Phaser) so tests and the World Map can read it: a harbour town's cove, south of
-// the city. You come in high, on the harbour road: grass, the tram line and a brick promenade that follows the top of a
-// curved sea wall, with a round lookout pushed out over the quay. The grand stairs (and a smaller flight in the west)
-// lead down to the working quay, which bends round the water: the Harbour Master's office in the west, the fish market
+// the city. You come in high, on the harbour road: grass, the tram line and a brick promenade that follows the top of the
+// sea wall, with a railed lookout pushed out over the quay. The grand stairs (and a smaller flight in the west)
+// lead down to the working quay, which steps round the water in straight runs and square bays: the Harbour Master's office in the west, the fish market
 // and the warehouses under the wall in the east, the crane on its apron over the ship's berth. Three piers go out from
 // it: the long one the ship lies at, one that bends into the cove, and the water taxi's in the east. By the office a
 // slipway drops to a beach and a boatyard, and from the beach a stone breakwater curls round the cove to a lighthouse.
@@ -32,23 +32,23 @@ const LEGEND = {
 };
 const MAT = [
   ',,,,,,,,,,,,,,,,,,,---F,,,,,,,,,,,,,,,,,', // 0
-  ',,,.,.,,.,.,..,...----F..,..,.,.,..,.,,,', // 1
-  ',,,......"........----RRRRRRRRRRRRRRRRFF', // 2
-  ',,,..".........."..----........."......,', // 3
-  ',,.......".........----.".."...........,', // 4
-  ',,...ccccc..".....------cccccccccccc.,,,', // 5
-  ',,ccccccccc.....cccccccccccccccccccccc,,', // 6
-  ',,ccccc###ccccccccccccccc#######ccccc#,,', // 7
-  ',,#SS##qqq#cccccc#SSSS##qqqqqqqq#####q,,', // 8
-  ',,.qqqqqqqq#cccc#qSSSSqqqqqqqqqqqqqqqq,,', // 9
-  ',,..qqqqqqqq####qqqqqqqqqqqqqqqqqqqqqq.,', // 10
-  ',,.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq.,', // 11
+  ',,,.......,,,......---F........,,,....,,', // 1
+  ',,,......".........---RRRRRRRRRRRRRRRRFF', // 2
+  ',,,..".............---.........".......,', // 3
+  ',,.......".........---...."..".........,', // 4
+  ',,cccccccc...."...-----.cccccccccccc..,,', // 5
+  ',,cccccccccccccccccccccccccccccccccccc,,', // 6
+  ',,ccccc####cccccccccccccc#######cccccc,,', // 7
+  ',,#SS##qqqq#ccccc#SSSS###qqqqqqq######,,', // 8
+  ',,.qqqqqqqqqcccccqSSSSqqqqqqqqqqqqqq..,,', // 9
+  ',,.qqqqqqqqq#####qqqqqqqqqqqqqqqqqqq..,,', // 10
+  ',,.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq.,,', // 11
   ',,.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq--', // 12
   ',,.qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq--', // 13
   ',,qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq--', // 14
-  ',,qqqqqqqqqqHPPHHHqqqqqqqqqqqqqqqqqq..,,', // 15
-  ',,qqqqqqqqHHwPPwwwHHPPHHqqqqqqqqqqqq..,,', // 16
-  ',,HHHrrrrHwwwPPwwwwwPPwwHHHqqqqqqHHHPP,,', // 17
+  ',,qqqqqqqqHHHPPHHHqqqqqqqqqqqqqqqqqq..,,', // 15
+  ',,qqqqqqqqwwwPPwwwHHPPHHHHHqqqqqqqqq..,,', // 16
+  ',,HHHrrrrHwwwPPwwwwwPPwwwwwqqqqqqHHHPP,,', // 17
   ',,sssrrrrsswwPPPPPwwPPwwwwwHHHHHHwwwPPww', // 18
   ',,ssssssssswwPPPPPwwPPwwwwwwwwwwwwwwPPww', // 19
   ',,sssssssswwwwwwwwwwPPwwwwwwwwwwwwwwPPww', // 20
@@ -68,16 +68,16 @@ const LVL = [
   '2222222222222222222222222222222222222222', // 4
   '2222222222222222222222222222222222222222', // 5
   '2222222222222222222222222222222222222222', // 6
-  '2222222111222222222222222111111122222122', // 7
-  '111ss11111122222212sss111111111111111111', // 8
-  '1111111111112222111sss111111111111111111', // 9
+  '2222222111122222222222222111111122222222', // 7
+  '111ss1111111222221ssss111111111111111111', // 8
+  '111111111111222221ssss111111111111111111', // 9
   '1111111111111111111111111111111111111111', // 10
   '1111111111111111111111111111111111111111', // 11
   '1111111111111111111111111111111111111111', // 12
   '1111111111111111111111111111111111111111', // 13
   '1111111111111111111111111111111111111111', // 14
-  '1111111111110110001111111111111111111111', // 15
-  '1111111111000110000011001111111111111111', // 16
+  '1111111111000110001111111111111111111111', // 15
+  '1111111111000110000011000001111111111111', // 16
   '11000rrrr0000110000011000001111110001111', // 17
   '00000rrrr0000111110011000000000000001100', // 18
   '0000000000000111110011000000000000001100', // 19
@@ -94,7 +94,7 @@ export const DOCKS_GRID = { mat: MAT, lvl: LVL, legend: LEGEND };
 export const DOCKS_TERRAIN = buildTerrain(DOCKS_GRID);
 
 export const PATH = { x0: 19, x1: 21, y1: 5 };          // the path down from the north edge to the promenade
-export const QUAY = { x0: 2, x1: 37, y0: 9, y1: 17 };   // the working quay's box (it bends inside it); docksview.js frames it
+export const QUAY = { x0: 2, x1: 37, y0: 9, y1: 17 };   // the working quay's box (it steps in and out inside it); docksview.js frames it
 export const HARBOR_PARK = { x0: 38, y0: 12, y1: 14 };  // the opening in the east edge, onto Harbor Park's boardwalk
 export const PIERS = [{ id: 'long', x0: 20, x1: 21, y0: 16, y1: 25 }, { id: 'bent', x0: 13, x1: 14, y0: 15, y1: 19 }, { id: 'bend', x0: 15, x1: 17, y0: 18, y1: 19 }, { id: 'taxi', x0: 36, x1: 37, y0: 17, y1: 20 }];
 export const STAIRS = [{ x0: 18, x1: 21, y0: 8, y1: 9 }, { x0: 3, x1: 4, y0: 8, y1: 8 }];
@@ -133,7 +133,7 @@ export function docksProps() {
   // the quay under the wall: green corners, the job board at the foot of the stairs, lamps
   add('tree_round', 2, 10); add('bush', 2, 12); add('jobboard', 16, 12); add('bench', 13, 12); add('planter', 23, 9);
   add('tree_round', 37, 9); add('parksign', 36, 15);
-  [[3, 14], [12, 14], [23, 12], [29, 11], [25, 16], [31, 14]].forEach(([x, y]) => add('lamp', x, y));
+  [[3, 14], [12, 14], [23, 12], [29, 11], [26, 15], [31, 14]].forEach(([x, y]) => add('lamp', x, y));
   // work: cargo by the crane, fish boxes by the market, crab pots by the slipway, bollards at the edge
   add('cargo', 28, 15); add('cargo2', 36, 11); add('fishcrates', 26, 13); add('crabpots', 2, 16);
   add('anchor', 5, 15); add('berthsign', 24, 14);

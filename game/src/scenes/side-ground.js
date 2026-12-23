@@ -1,7 +1,7 @@
-// The ground of a side area, painted at twice the tiles' density (32 art px per tile, shown at half scale) with curved
-// edges. A map is still tiles (world/terrain.js decides where you can walk), but every edge between two kinds of ground
-// is drawn through the tiles' corners as one smooth line, so a quay bends, a beach curves and a retaining wall sweeps
-// round a hill instead of stepping. Higher ground is given a real front: its wall is drawn down the tile south of it,
+// The ground of a side area, painted at twice the tiles' density (32 art px per tile, shown at half scale). What nature
+// makes has soft edges: a beach, a stream, a grass bank and a dirt path are drawn through the tiles' corners as one
+// smooth line. What people build is straight (spec.straight): paving, sea walls, quays and retaining walls keep to the
+// tiles' own lines with a small cut corner, and get their variety from the map's steps and bays. Higher ground is given a real front: its wall is drawn down the tile south of it,
 // lit by which way it faces, with a coping on top and a shadow at its foot.
 //
 //   hdGround(z, terrain, spec) paints one canvas per season, lays it at depth -9.6 (over the tilemap, under every prop),
@@ -140,6 +140,14 @@ function paint(z, t, spec, season) {
   const W9 = new Float32Array(TP * TP * 9), nc = [0, 0, 0, 0, 0, 0, 0, 0, 0], nm = nc.slice(), sum = new Float64Array(64); for (let y = 0; y < TP; y++) for (let x = 0; x < TP; x++) for (let k = 0; k < 9; k++) W9[(y * TP + x) * 9 + k] = wt[x][k % 3] * wt[y][(k / 3) | 0];
   const cx = v => v < 0 ? 0 : v >= t.W ? t.W - 1 : v, cy = v => v < 0 ? 0 : v >= t.H ? t.H - 1 : v;
   // (small functions called many times: the browser gets those running fast much sooner than one long loop)
+  // spec.straight: the ground a px belongs to when its tile, or the ground creeping into it, is something built
+  const built = mats.map(q => !['atlas', 'sand', 'rock', 'ballast', 'gravel'].includes(q.m)), CUT = 9;
+  const wallsUp = (i, c, x, y) => { const k = Math.max(cls[i], c); return k >= 2 && cls[i] !== c && spec.wallStyle?.(x / TP, y / TP, k) !== 'bank'; };
+  const square = (tx, ty, px, py, me) => {                // the tile's own ground, or its neighbour's across a cut corner
+    const l = px < TP / 2, u = py < TP / 2, dx = l ? px : TP - 1 - px, dy = u ? py : TP - 1 - py; if (dx + dy >= CUT) return me;
+    const a = cy(ty) * t.W + cx(tx + (l ? -1 : 1)), b = cy(ty + (u ? -1 : 1)) * t.W + cx(tx), d = cy(ty + (u ? -1 : 1)) * t.W + cx(tx + (l ? -1 : 1)), like = (i, j) => cls[i] === cls[j] && tile[i] === tile[j];
+    return like(a, b) && like(b, d) && !like(a, me) && (built[tile[me]] || cls[me] > cls[a]) && !(built[tile[a]] && cls[a] === cls[me]) ? a : me;
+  };
   const settle = (tx, ty) => {
     const n = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) n.push(cy(ty + j) * t.W + cx(tx + i));
     const me = n[4], same = n.every(q => tile[q] === tile[me] && cls[q] === cls[me]); uni[me] = same ? 1 : 0;
@@ -160,6 +168,7 @@ function paint(z, t, spec, season) {
       let best = -1, bw = -1, who = me, ww = -1; for (let k = 0; k < 9; k++) sum[nm[k]] = 0;
       for (let k = 0; k < 9; k++) if (nc[k] === c) { const m = nm[k], q = (sum[m] += W9[wo + k]); if (q > bw) { bw = q; best = m; } }
       for (let k = 0; k < 9; k++) if (nc[k] === c && nm[k] === best && W9[wo + k] > ww) { ww = W9[wo + k]; who = n[k]; }
+      if (spec.straight && (c !== cls[me] || best !== tile[me] || built[tile[me]]) && (built[tile[me]] || built[best] || wallsUp(me, c, tx * TP + px, ty * TP + py))) { who = square(tx, ty, px, py, me); c = cls[who]; best = tile[who]; }
       CL[o] = c; MT[o] = best; WHO[o] = who;
     }
   };
