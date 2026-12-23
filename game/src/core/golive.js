@@ -13,7 +13,10 @@
 import { test, words } from './text.js';
 import { cleanRound } from './sense.js';
 import { launchWeek } from './steps/replay.js';
-import { cleanBoard, drawn } from './steps/board.js';
+import { cleanBoard, drawn, reach, touches } from './steps/board.js';
+import { FACTS } from './golive-facts.js';
+import { rng } from './drills.js';
+import { hashStr } from './shuffle.js';
 import { flagHits, ownWork, saysMust } from './scoring.js';
 import { scoreEvals } from './evals.js';
 import { shiftHandled, designText } from './round-state.js';
@@ -681,61 +684,139 @@ function trials(sc, R, board) {
   return checks;
 }
 
-// "Have an associate hand it to an associate" is a tangle: where the fix already names who does it, say only that it is done by hand.
-const NAMES_WHO = /\b(adjuster|associate|lawyer|licensed|underwriting|dispatcher)/;
-const byHand = (p, action) => NAMES_WHO.test(action) ? `Do it by hand on every repeat: ${action}.` : `Have ${p.reviewer} ${action} on every repeat.`;
-
-// Saved picks refer to positions, even when the screen shuffles the buttons.
-// Old written rounds have requirement/risk IDs instead of a board incident.
-function incidentChoices(p, c, reserve) {
-  const [action, fallout] = p.cases[c.id] || [
-    'test the written plan against the next batch',
-    'The missing instruction sends the file back to ' + p.team + '.',
-  ];
-  return [
-    reserve
-      ? [`Use reserved time to add a step to ${action}.`, `You use ${p.slot} for the fix. The batch keeps moving. The change starts next week.`]
-      : [`Pause the batch and add a step to ${action}.`, `The remaining ${p.unit} go back to ${p.team} for review. The fix starts next week.`],
-    [byHand(p, action), `They catch it before release. ${p.cost}`],
-    [p.release, `The first one comes back. ${fallout} Repeats still go unchecked.`],
-  ];
+// ---- what you do about it ----
+// Four moves for an incident and three for an offer to grow. Which one fits comes from the facts (golive-facts.js) and from the
+// player's own board, never from the wording: each move can open with any of the same words, shuffled per incident.
+// Saved picks are positions in MOVES and SIZES, so the order here never changes (0 to 2 meant stop, staff and release before).
+export const MOVES = ['stop', 'check', 'on', 'aside'], SIZES = ['take', 'hold', 'part'];
+const FIT = { s: 'stop', c: 'check', o: 'on', n: 'aside', t: 'take', p: 'part', h: 'hold' };
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const SAY = {
+  stop: {
+    Hold: x => `Hold all the ${x.unit} until we have a step to ${x.action}.`,
+    Keep: x => `Keep every one of the ${x.unit} here until this is fixed.`,
+    Put: x => `Put the whole run on hold while we add a step to ${x.action}.`,
+    Let: x => `Let nothing more out this week, and fix this first.`,
+    Send: x => `Send all the ${x.unit} back to ${x.team} while we fix this.`,
+    Ask: x => `Ask ${x.team} to take over all the ${x.unit} until this is fixed.`,
+    Take: x => `Take the whole run offline and add a step to ${x.action}.`,
+  },
+  check: {
+    Hold: x => `Hold each one just long enough for ${x.reviewer} to read it.`,
+    Keep: x => `Keep going, but have ${x.reviewer} read each one before it goes out.`,
+    Put: x => `Put ${x.reviewer} on every one from now on, before it goes out.`,
+    Let: x => `Let ${x.reviewer} read each one first, and send it on after that.`,
+    Send: x => `Send each one past ${x.reviewer} first, every time.`,
+    Ask: x => `Ask ${x.reviewer} to look at each one before it goes out.`,
+    Take: x => `Take a minute over each one: ${x.reviewer} reads it before it goes.`,
+  },
+  on: {
+    Hold: x => `Hold off on any change today. Log it and fix it in the next update.`,
+    Keep: x => `Keep going as we are, and add a step to ${x.action} in the next update.`,
+    Put: x => `Put it on the list for the next update, and carry on with the ${x.unit}.`,
+    Let: x => `Let it run, and add a step to ${x.action} in the next update.`,
+    Send: x => `Send the ${x.unit} out as planned, and note this for the next update.`,
+    Ask: x => `Ask ${x.team} to note any more like it, and carry on until the next update.`,
+    Take: x => `Take a note of it, carry on, and fix it in the next update.`,
+  },
+  aside: {
+    Hold: x => `Hold back ${x.group} for ${x.team}, and run everything else.`,
+    Keep: x => `Keep ${x.group} out of it for now, and run the rest.`,
+    Put: x => `Put ${x.group} on a separate list for ${x.team}, and run the rest.`,
+    Let: x => `Let everything run except ${x.group}.`,
+    Send: x => `Send the rest through, and give ${x.group} to ${x.team}.`,
+    Ask: x => `Ask ${x.team} to handle ${x.group}, and run the rest as usual.`,
+    Take: x => `Take ${x.group} out of the run, and carry on with the rest.`,
+  },
+  take: {
+    Take: x => `Take on ${x.offer} this week, all of it.`, Give: x => `Give ${x.offer} the go-ahead, starting this week.`,
+    Say: x => `Say yes to ${x.offer}, the whole of it.`, Let: x => `Let ${x.offer} in now, every part of it.`,
+  },
+  hold: {
+    Take: x => `Take nothing new yet, and save ${x.slot} for a repair.`, Give: x => `Give it a few weeks before ${x.offer}, and save ${x.slot}.`,
+    Say: x => `Say not yet to ${x.offer}, and save ${x.slot}.`, Let: x => `Let ${x.offer} wait, and save ${x.slot} for a repair.`,
+  },
+  part: {
+    Take: x => `Take on a part of ${x.offer}, and leave the rest for later.`, Give: x => `Give ${x.offer} a small start, with one part of it.`,
+    Say: x => `Say yes to one part of ${x.offer} and no to the rest for now.`, Let: x => `Let in one part of ${x.offer} first, and look again in a month.`,
+  },
+};
+// A different opening word for every button, dealt out by the incident, so no word belongs to a move.
+function buttons(kinds, x, seed) {
+  const r = rng(hashStr(seed)), words = Object.keys(SAY[kinds[0]]); for (let i = words.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [words[i], words[j]] = [words[j], words[i]]; }
+  return kinds.map((k, i) => SAY[k][words[i]](x));
 }
-
-function volumeChoices(p, offer, open, ready) {
-  return [
-    [`Take on ${offer} this week.`, `Adding ${offer} brings in one more copy of each case every week. ` +
-      (ready ? `So far, ${p.team} can keep up without a second pass.` :
-        open ? 'Unchecked cases come back at the higher volume.' : p.cost)],
-    [`Hold off and save ${p.slot} for a repair.`, `You defer ${offer}. The next fix won’t stop the batch.` +
-      (open ? ` From next week, ${p.team} will check open exceptions before release.` : '')],
-  ];
+// Written rounds from before the board have requirements instead of incidents. Each still gets a situation of its own.
+const PLAIN = [
+  ['n', 'the ones that came in today', 'They all came in this morning, and they are in one tray.', 'All of them were in one tray.'],
+  ['c', 'the long ones', 'It is a judgment call each time. We get about ten a day.', 'It took a person to tell, and ten a day is no work.'],
+  ['o', 'the ones like it', 'It is the only one this month, and we put it right the same day.', 'It was one, and it was already put right.'],
+  ['s', 'the latest ones', 'We can\'t tell which ones it got wrong, and they can\'t be called back.', 'Nothing told the bad ones from the good ones, and they can\'t be called back.'],
+];
+// What the player's own board already does about it: is there a person between the step that broke and anything that leaves?
+function guard(board, at) {
+  if (!board) return null; const person = n => n.who === 'person', from = at && board.nodes.some(n => n.id === at) ? at : null;
+  const way = reach(board, from, { stop: person }).filter(n => n.id !== from), who = way.find(person), leak = way.find(n => !person(n) && (n.k === 'out' || touches(board, n.id, 'writes').length));
+  return who && !leak ? { by: clip(who.t || 'A person') } : { by: null, out: leak ? clip(leak.t || '') : '' };
+}
+// The move that fits this incident on this board, and why.
+function situation(sc, c, board) {
+  const [k, group, say, why] = (FACTS[sc.id] || {})[c.id] || PLAIN[hashStr(sc.id + c.id) % PLAIN.length], g = guard(board, c.at);
+  const by = g && g.by && `“${g.by}” on your board`;
+  if (by && k === 's') return { fit: 'check', grave: false, group, say, g, why: `${cap(by)} still comes after this step, so nothing had to stop. They only had to know what to look for.` };
+  if (by && k === 'c') return { fit: 'on', grave: false, group, say, g, why: `${cap(by)} already looks at each one, so another reader had nothing to add.` };
+  return { fit: FIT[k], grave: k === 's', group, say, g, why };
+}
+// What came of it. Every line ends with the fact that decided it.
+function outcome(move, q, x) {
+  const R = cap(x.reviewer), T = cap(x.team);
+  const line = {
+    stop: { stop: x.saved ? `Nothing else went out, and ${x.slot} got the fix in by midweek.` : 'Nothing else went out.', else: `For ${x.saved ? 'half a week' : 'a week'} ${x.team} did all the ${x.unit} the old way, the good ones too.` },
+    check: { check: `${R} caught the next ones before they went.`, stop: `${R} read them one by one and still let one through. Next week everything had to stop.`, aside: `It worked, but ${x.reviewer} read every one to find a few.`, on: `${R} read every one and changed nothing.` },
+    on: { on: 'Nobody lost a day over it, and the next update put it right.', else: `The next one got through. ${x.fallout}${q.grave ? ' Next week everything had to stop.' : ''}` },
+    aside: { aside: `The rest went out on time, and ${x.team} took care of the few.`, stop: `The next one wasn’t in that group. ${x.fallout} Next week everything had to stop.`, check: 'Some of the bad ones weren’t in that group, and some good ones were.', on: `${T} did by hand what would have been fine.` },
+  }[move];
+  return `${line[q.fit] || line.else} ${q.why}`;
+}
+function sizeOutcome(move, fit, why, x) {
+  const line = {
+    take: { take: 'It went in without a stumble.', part: 'Half of it went well and half of it didn’t. Next week was spent putting that right.', hold: 'It came back within days, and next week everything had to stop.' },
+    part: { part: 'The part you took went well, and the rest can follow.', take: 'It went well, and everybody asked why it was only a part.', hold: 'Even a part was too much, and next week everything had to stop.' },
+    hold: { hold: `You were glad of the time, and ${x.offer} can start two weeks later instead.`, else: `Nothing went wrong, and nothing moved. You still have ${x.slot} for a repair.` },
+  }[move];
+  return `${line[fit] || line.else} ${why}`;
 }
 
 // One repeat of each case already introduced per week, with extra copies for
 // each expansion. Counts refer only to this simulation, never to company volume.
+// What a move does to the weeks after it: stopping costs this week; a slip on something that can't be undone costs the next one
+// and comes back; a fix lands next week when the move fitted and later when it didn't; a judgment call stays with a person.
 function playPilot(sc, R, picks, board) {
   const pilot = PILOTS[sc.id], { unit, team, signoff } = pilot;
   const cases = trials(sc, R, board);
   const measure = { label: 'Needing a second pass', kept: 'Cleared first time', unit, base: 100, goal: 0 };
-  const beats = [], weeks = [], start = {}, held = {}, mood = { exec: 0 }, seen = [];
-  const run = { beats, weeks, start, held, mood, kept: 0, keptLabel: measure.kept, measure, signoff,
+  const beats = [], weeks = [], start = {}, held = {}, mood = { exec: 0 }, seen = [], calls = [];
+  const run = { beats, weeks, start, held, mood, calls, kept: 0, keptLabel: measure.kept, measure, signoff,
     labels: Object.fromEntries(cases.map(c => [c.id, c.name])), none: !cases.length, waiting: null, ending: null };
   if (!cases.length) {
     run.ending = { tone: 'bad', title: 'Nothing to launch', text: 'We have no working design for ' + unit + '. The team kept the old process.' };
     return run;
   }
-  const staff = new Set(), ignored = new Set(), repaired = new Set();
+  const staff = new Set(), open = new Set(), fixAt = new Map(), stopped = new Set(), growAt = [], offers = [2, 5];
   let copies = 1, reserve = 0, misses = 0, reviews = 0, next = 0;
   const moodChange = (id, by) => { mood[id] = Math.max(-2, Math.min(2, (mood[id] || 0) + by)); };
-  const respond = (e, choices, actions) => {
-    e.choices = choices.map(([text, result]) => ({ text, result }));
+  // e.fit is the position of the move the situation asks for. The page never shows it before the choice.
+  const respond = (e, kinds, texts, results, fit, act) => {
+    e.choices = kinds.map((k, i) => ({ text: texts[i], result: results(k) })); e.fit = kinds.indexOf(fit);
     const n = picks[e.key];
-    if (!Number.isInteger(n) || !actions[n]) { run.waiting = e.key; return false; }
-    e.pick = n; actions[n](); e.mood = { ...mood };
+    if (!Number.isInteger(n) || !e.choices[n]) { run.waiting = e.key; return false; }
+    e.pick = n; act(kinds[n]); e.mood = { ...mood };
     return true;
   };
   for (let week = 1; week <= WEEKS; week++) {
-    let pause = false;
+    let pause = stopped.has(week), half = false, slips = 0;
+    copies += growAt.filter(w => w === week).length;
+    for (const [id, w] of fixAt) if (w <= week) { held[id] = true; staff.delete(id); open.delete(id); }
     // Stagger the first seven weeks. Revisit an actual choice on quiet
     // weeks and at handover, giving fixes time to work before the ending.
     const end = Math.ceil(week * cases.length / (WEEKS - 1));
@@ -750,52 +831,65 @@ function playPilot(sc, R, picks, board) {
         text: c.line, item: c.item, name: c.name, cause: c.cause, mood: { ...mood }, choices: [], pick: null,
         heard: !c.ok && c.src && c.who ? { who: c.who, told: c.heard } : null };
       beats.push(e);
-      if (!c.ok && !respond(e, incidentChoices(pilot, c, reserve), [
-        () => { if (reserve) reserve--; else pause = true; repaired.add(c.id); },
-        () => { staff.add(c.id); moodChange(from, -1); },
-        () => { ignored.add(c.id); moodChange('exec', -1); },
-      ])) return run;
+      if (c.ok) continue;
+      const q = situation(sc, c, board), [action, fallout] = pilot.cases[c.id] || ['test the written plan against the next batch', `The missing instruction sends the file back to ${team}.`];
+      const x = { ...pilot, action, fallout, group: q.group, saved: reserve > 0 };
+      e.say = q.say; e.guard = q.g && (q.g.by ? { ok: true, t: q.g.by } : { ok: false, t: q.g.out });
+      if (!respond(e, MOVES, buttons(MOVES, x, `${sc.id}:${c.id}`), k => outcome(k, q, x), q.fit, k => {
+        const good = k === q.fit, soon = week + 1, late = week + 2;
+        calls.push({ name: c.name, good, why: q.why }); moodChange(from, good ? 1 : 0); if (!good) moodChange('exec', -1);
+        if (k === 'stop') { if (reserve) { reserve--; half = true; } else pause = true; if (q.fit === 'check') staff.add(c.id); else fixAt.set(c.id, soon); return; }
+        if (q.grave) { slips++; stopped.add(soon); fixAt.set(c.id, late); return; } // it got out: the stop comes anyway, a week later
+        if (good) { if (k === 'check' && !q.g?.by) staff.add(c.id); else fixAt.set(c.id, soon); return; }
+        if (k === 'on') { open.add(c.id); return; }
+        if (k === 'aside' && q.fit === 'check') { slips++; staff.add(c.id); return; }
+        staff.add(c.id); fixAt.set(c.id, late);
+      })) return run;
     }
     if (!batch.length) {
-      const c = seen.find(x => ignored.has(x.id)) || seen.find(x => staff.has(x.id)) || seen.find(x => repaired.has(x.id)) || seen.at(-1);
-      const text = ignored.has(c.id) ? `Another one came back to ${team}. We still have no check in place for this.` :
-        staff.has(c.id) ? `We still need ${pilot.reviewer} to ${pilot.cases[c.id]?.[0] || 'review the plan'} each time. We caught this one before release.` :
-        repaired.has(c.id) ? `We ran the fix past ${team}. This time it cleared on the first pass.` :
+      const c = seen.find(x => open.has(x.id)) || seen.find(x => staff.has(x.id)) || seen.find(x => fixAt.has(x.id)) || seen.at(-1);
+      const text = open.has(c.id) ? `Another one came back to ${team}. We still have no check in place for this.` :
+        staff.has(c.id) ? `We still need ${pilot.reviewer} to look at each of these. We caught this one before release.` :
+        fixAt.has(c.id) ? `We ran the fix past ${team}. This time it cleared on the first pass.` :
         `We asked ${pilot.reviewer} to try this on a different shift. The handoff held.`;
-      beats.push({ key: 'repeat.' + week, week, beat: { from: 'exec', tone: held[c.id] ? 'good' : 'bad' },
+      beats.push({ key: 'repeat.' + week, week, beat: { from: 'exec', tone: open.has(c.id) || !held[c.id] ? 'bad' : 'good' },
         name: c.name, text, choices: [], pick: null, mood: { ...mood } });
     }
     // Staff can cover future repeats, never recall a release already reported.
     // A stopped batch holds older repeats but not this week's explicit releases.
-    const released = pause ? batch.filter(c => ignored.has(c.id)).length : ignored.size;
-    if ((week === 2 || week === 5) && !pause) {
-      const ready = !staff.size && !ignored.size;
-      const offer = week === 2 ? pilot.expansion : pilot.extra;
-      const e = { key: 'size.' + week, week, beat: { from: 'exec', tone: 'ask' }, choices: [], pick: null, mood: { ...mood },
-        text: `We can add ${offer}. ` + (ready ? `Do we grow now or keep ${pilot.slot} free?` :
-          `We’re still doing second passes. Can ${team} cover the extra ${unit}?`) };
+    const released = (pause ? batch.filter(c => open.has(c.id)).length : open.size) + slips; let extra = 0;
+    // An offer waits for a week that isn't stopped.
+    if (offers.length && week >= offers[0] && !pause) {
+      const due = offers.shift(), offer = due === 2 ? pilot.expansion : pilot.extra, [k, say, because] = (FACTS[sc.id] || {})[due === 2 ? 'w2' : 'w5'];
+      // Whatever they say about the new work, growing while something is still going out wrong only sends out more of it.
+      const loose = open.size > 0, fit = loose ? 'hold' : FIT[k], why = loose ? 'Something was still going out wrong, and more work meant more of it.' : because, x = { ...pilot, offer };
+      const e = { key: 'size.' + due, week, beat: { from: 'exec', tone: 'ask' }, choices: [], pick: null, mood: { ...mood },
+        text: `We can add ${offer}. ${say}${loose ? ` And ${team} ${/s$/.test(team) ? 'are' : 'is'} still getting work back.` : ''}` };
       beats.push(e);
-      if (!respond(e, volumeChoices(pilot, offer, ignored.size, ready), [
-        () => { copies++; moodChange('exec', ready ? 1 : -1); },
-        () => { reserve++; for (const id of ignored) staff.add(id); ignored.clear(); },
-      ])) return run;
+      if (!respond(e, SIZES, buttons(SIZES, x, `${sc.id}:size.${due}`), m => sizeOutcome(m, fit, why, x), fit, m => {
+        calls.push({ name: cap(offer), good: m === fit, why }); moodChange('exec', m === fit ? 1 : -1);
+        if (m === 'hold') { reserve++; for (const id of open) staff.add(id); open.clear(); if (fit === 'hold') growAt.push(week + 2); return; }
+        if (fit === 'hold' || (fit === 'part' && m === 'take')) { extra = 1; stopped.add(week + 1); if (fit === 'part') growAt.push(week + 2); return; }
+        if (m === 'take') copies++; else growAt.push(week + 1);
+      })) return run;
     }
-    const apps = copies * seen.length;
-    const kept = pause ? 0 : copies * seen.filter(c => held[c.id]).length;
-    const returned = copies * released;
+    const apps = copies * seen.length + extra;
+    const clear = copies * seen.filter(c => held[c.id]).length, kept = pause ? 0 : half ? Math.floor(clear / 2) : clear;
+    const returned = Math.min(apps - kept, copies * released + extra);
     reviews += apps - kept - returned; misses += returned; run.kept += kept;
     weeks.push({ week, apps, kept, returned, pause, drop: round1(100 * (apps - kept) / apps) });
-    for (const id of repaired) held[id] = true;
   }
+  for (const [id, w] of fixAt) if (w <= WEEKS + 1) { held[id] = true; staff.delete(id); }
   run.handled = Object.fromEntries([...staff].map(id => [id, 'checked by staff']));
-  const last = weeks.at(-1);
-  const unresolved = seen.find(c => ignored.has(c.id));
+  const last = weeks.at(-1), good = calls.filter(c => c.good).length, share = calls.length ? good / calls.length : 1;
+  const unresolved = seen.find(c => open.has(c.id));
   const ending = unresolved ? ['bad', 'Back to the old process', `The sponsor stopped the rollout after another return on “${unresolved.name}”. ` +
       (pilot.cases[unresolved.id]?.[1] || `The plan still left ${team} without instructions.`)] :
-    staff.size ? ['ask', 'Still on a second shift', `The pilot stays live with a second check on ${unit}. ${pilot.cost}`] :
+    share < 0.4 && calls.length > 3 ? ['bad', 'Back to the old process', `The sponsor stopped the rollout. Too many weeks went on putting things right.`] :
+    share < 0.7 ? ['ask', 'Still on a second shift', `The pilot stays live with a second check on ${unit}. ${pilot.cost}`] :
     copies === 1 ? ['ask', 'A small pilot', `The final batch held. The sponsor wants a larger trial before adding ${pilot.expansion}.`] :
     ['good', 'Cleared for expansion', pilot.win];
-  run.ending = { tone: ending[0], title: ending[1], text: ending[2] + ' In week eight, ' + last.kept + ' of ' + last.apps +
+  run.ending = { tone: ending[0], title: ending[1], text: ending[2] + ` ${good} of your ${calls.length} calls fitted what was going on.` + ' In week eight, ' + last.kept + ' of ' + last.apps +
     ' cleared on the first pass. Across the eight weeks, ' + reviews + ' needed extra review and ' + misses + ' came back after release.' };
   return run;
 }

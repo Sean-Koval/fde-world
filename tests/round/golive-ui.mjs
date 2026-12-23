@@ -123,9 +123,10 @@ async function play(page, view, kind) {
   // motion settings. The runs above use Larchmont's numbered legacy beats.
   if (view === 'phone' && kind === 'weak') {
     await page.setViewport({ ...VIEW.phone, width: 320, height: 568 });
-    await page.evaluate(() => { const C = window.__round; C.R.live = null; C.R.work.board = C.sc.steps.board; C.go('golive'); });
+    await page.evaluate(() => { const C = window.__round; C.R.live = null; C.R.work.board = { nodes: [{ id: 'i', k: 'in', t: 'Upload' }, { id: 'm', k: 'step', who: 'model', t: 'Read it and open the account' }, { id: 'o', k: 'out', t: 'Welcome letter' }], edges: [{ a: 'i', b: 'm' }, { a: 'm', b: 'o' }], never: [] }; C.go('golive'); });
     for (let i = 0; i < 20 && !await page.$('#round [data-c]:enabled'); i++) await page.tap('#round .rd-dock .btn');
     await page.waitForSelector('#round [data-c]:enabled', { timeout: 3000 });
+    check(await page.evaluate(() => { const now = document.querySelector('#round .gl-now'), g = document.querySelector('#round .gl-guard'), first = document.querySelector('#round .gl-opts'); return !!now && !!g && now.textContent.length > 20 && now.getBoundingClientRect().bottom <= first.getBoundingClientRect().top && !document.querySelector('#round .gl-result'); }), '320px case: what is going on stands above the choices');
     for (const reduced of [false, true]) {
       await page.evaluate(reduced => { const C = window.__round; C.setSetting('fast', false); C.setSetting('reducedMotion', reduced); C.root.scrollTop = 0; }, reduced);
       await showChoices(page, '320px case, reduced motion ' + reduced, true);
@@ -143,6 +144,7 @@ async function play(page, view, kind) {
   }
   check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
 }
-for (const v of Object.keys(VIEW)) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
+const ONLY = (process.argv.find(a => a.startsWith('--view=')) || '').slice(7); // --view=phone plays one screen size
+for (const v of Object.keys(VIEW).filter(v => !ONLY || v === ONLY)) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);
