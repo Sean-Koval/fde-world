@@ -138,7 +138,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await zoneHold('ArrowDown', () => window.__world.zone.player.y > 10 * 16);
   const y1 = await page.evaluate(() => window.__world.zone.player.y);
   check(y1 - y0 > 80, `walking down the path reaches the quay (${Math.round(y1 - y0)} px)`);
-  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(33 * 16, 13 * 16 + 10); });
+  await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(33 * 16, 13 * 16 + 10);
+    // let go of the key on the very frame, so a slow machine doesn't walk on into Harbor Park
+    const g = window.__world.city.game, stop = () => { if (z.player.x > 38 * 16 + 8) { z.input.keyboard.resetKeys(); g.events.off('step', stop); } }; g.events.on('step', stop); });
   await zoneHold('ArrowRight', () => window.__world.zone.player.x > 38 * 16 + 8);
   const ex = await page.evaluate(() => ({ x: window.__world.zone.player.x, mode: window.__world.mode }));
   check(ex.x > 38 * 16 + 8 && ex.mode === 'zone', `walking east along the quay reaches the Harbor Park path and stays in the Docks until the very edge (${Math.round(ex.x)})`);
