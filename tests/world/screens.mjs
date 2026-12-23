@@ -74,6 +74,8 @@ await page.evaluate(() => {
     for (const v of city.tram?.parts() || []) movers.add(v);
     return movers;
   };
+  // The clock is stopped, so the night and the moving water are put where the camera now looks by hand.
+  H.settle = () => { cam.preRender(); city.night.follow(cam.worldView); city.sea?.update(cam.worldView, { rain: 0 }); };
   H.setup = async (season, night) => {
     if (city.scene.isPaused()) city.scene.resume();
     w.forceSeason = season; w.forceWeather = 'clear'; w.forceNight = night;
@@ -81,6 +83,7 @@ await page.evaluate(() => {
     city.cameras.main.stopFollow();
     await new Promise(r => setTimeout(r, 300));
     H.movers = await H.findMovers();
+    H.still = w.reducedMotion; w.reducedMotion = true; // no wind in the leaves, and the water at one fixed moment
     H.shown = new Map();
     for (const o of H.movers) { H.shown.set(o, o.visible); o.setVisible?.(false); }
     // hold every animation on its first frame, then stop the clock
@@ -88,7 +91,7 @@ await page.evaluate(() => {
     city.updateDarkness(true);
     city.scene.pause();
   };
-  H.teardown = () => { for (const [o, v] of H.shown || []) o.setVisible?.(v); H.shown = null; if (city.scene.isPaused()) city.scene.resume(); };
+  H.teardown = () => { w.reducedMotion = H.still; for (const [o, v] of H.shown || []) o.setVisible?.(v); H.shown = null; if (city.scene.isPaused()) city.scene.resume(); };
   // grab a rectangle of the game canvas (canvas pixels) after the next render
   H.grab = (x, y, wd, ht) => new Promise((res) => {
     game.renderer.snapshotArea(Math.round(x), Math.round(y), Math.round(wd), Math.round(ht), (img) => {
@@ -114,7 +117,7 @@ await page.evaluate(() => {
       if (!lot.signBox) continue;                  // a 3D building has its name painted on it: signBox says where
       const b = lot.signBox, own = [lot.img, lot.sign, lot.badge, lot.lit, ...(lot.parts || []), ...(lot.litParts || []), ...(lot.snowParts || [])].filter(Boolean);
       const at = lot.sign ? lot.sign.depth : lot.depth;
-      cam.centerOn(b.x + b.w / 2, b.y + b.h / 2); cam.preRender?.(); await tick();
+      cam.centerOn(b.x + b.w / 2, b.y + b.h / 2); H.settle(); await tick();
       const r = toCanvas(b);
       const full = await H.grab(r.x, r.y, r.w, r.h);
       const keep = new Set([...ground, ...own, city.night].filter(Boolean));
@@ -135,7 +138,7 @@ await page.evaluate(() => {
   };
   // 2. a fixed view of the street, as a PNG data URL
   H.view = async (fx, fy) => {
-    cam.setZoom(2); { const bd = cam.getBounds(); cam.centerOn(bd.x + fx * bd.width, bd.y + fy * bd.height); }; await tick();
+    cam.setZoom(2); { const bd = cam.getBounds(); cam.centerOn(bd.x + fx * bd.width, bd.y + fy * bd.height); }; H.settle(); await tick();
     const c = await H.grab(0, 0, game.canvas.width, game.canvas.height);
     return c.toDataURL('image/png');
   };

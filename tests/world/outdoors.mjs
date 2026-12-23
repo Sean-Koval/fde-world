@@ -43,11 +43,18 @@ check(night.seas >= 1, `the city's pond is moving water (${night.seas})`);
 // a jump across the map: the dark is there in the very first frame, not one frame late
 const bare = await page.evaluate(async () => {
   const c = window.__world.city, cam = c.cameras.main; let n = 0, seen = 0;
-  const look = () => { const v = cam.worldView, q = c.night; seen++; if (q.x > v.x || q.y > v.y || q.x + q.displayWidth < v.right || q.y + q.displayHeight < v.bottom) n++; };
+  const look = () => { const v = cam.worldView, q = c.night; seen++; if ((q.cameraFilter & cam.id) || q.x > v.x || q.y > v.y || q.x + q.displayWidth < v.right || q.y + q.displayHeight < v.bottom) n++; };
   c.game.events.on('postrender', look);
   for (const [x, y] of [[12, 8], [60, 34], [12, 48], [36, 8], [60, 50]]) { c.player.body.reset(x * 16, y * 16); cam.centerOn(x * 16, y * 16); await new Promise(r => setTimeout(r, 350)); }
   c.game.events.off('postrender', look); return { n, seen };
 });
+// and not even when the view moves first and the dark follows
+bare.late = await page.evaluate(async () => {
+  const c = window.__world.city, cam = c.cameras.main; c.scene.pause(); let n = 0;
+  for (const [x, y] of [[12, 8], [60, 34], [12, 48]]) { cam.centerOn(x * 16, y * 16); cam.preRender(); c.night.follow(cam.worldView); if (c.night.cameraFilter & cam.id) n++; await new Promise(r => setTimeout(r, 60)); }
+  c.scene.resume(); return n;
+});
+check(bare.late === 0, `the dark is never left out as off screen (${bare.late} of 3)`);
 check(bare.seen >= 5 && bare.n === 0, `jumping across the city at night never shows a bare, daylit frame (${bare.n} of ${bare.seen} frames)`);
 await page.evaluate(() => { window.__world.forceNight = 0; window.__world.city.updateDarkness(true); });
 
