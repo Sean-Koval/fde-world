@@ -12,7 +12,7 @@ import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries, cardEdits } from '../core/round-state.js';
-import { beat, $, $$, sfx, fx, typeOut, UI, icon, glyph, discTags } from './dom.js';
+import { beat, $, $$, sfx, fx, typeOut, UI, icon, glyph, discTags, later } from './dom.js';
 import { speech, readMs } from '../hud/speech.js';
 import { world } from '../world/state.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost, hintedFinds } from '../core/hints.js';
@@ -455,7 +455,8 @@ export function scrDebrief(C) {
   if (rev >= 5) h += `<div class="frame sec"><h2>Your takeaway</h2><p class="mute">One thing you'll do differently next round. You need it to close the round.</p><label class="sr" for="tk">Takeaway</label><textarea id="tk" rows="3">${esc(R.take)}</textarea></div>`;
   C.main.innerHTML = `<div class="wrap" style="display:grid;gap:12px">${h}</div>`;
   // bars grow in
-  requestAnimationFrame(() => requestAnimationFrame(() => $$('.bar4 i', C.main).forEach(i => { if (!i.closest('.tally.counting')) i.style.width = i.dataset.w + '%'; })));
+  const at = C.main; // the bars fill two frames from now, on this debrief: by then it may be closed, or another round's
+  requestAnimationFrame(() => requestAnimationFrame(() => at.isConnected && $$('.bar4 i', at).forEach(i => { if (!i.closest('.tally.counting')) i.style.width = i.dataset.w + '%'; })));
   const lamps = $$('#lamps > div', C.main), vd = $('#vd', C.main);
   const lit = () => { lamps.forEach((l, k) => { if (k <= vi) { l.classList.add('lit'); if (k === vi) l.classList.add('at'); } }); vd.style.visibility = 'visible'; };
   if (animate) {
@@ -473,7 +474,7 @@ export function scrDebrief(C) {
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
-  const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); setTimeout(() => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }, 40); };
+  const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); later(C, 40, () => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }); };
   bindDraft(C);
   const dk = rev === 1 && !R.d2 && !R.guided ? draftCard(sc, R) : null; // the guided round keeps to Sam's walk-through
   if (R.d2 && R.d2.open && !R.d2.done) C.dock([{ label: 'Score my second draft', fn: () => submitDraft(C) }, { label: 'Skip it', ghost: true, fn: () => { R.d2.open = false; R.d2.skipped = true; C.save(); C.render(); } }]);
@@ -501,7 +502,7 @@ function draftBlock(sc, R, r) {
 function openDraft(C, k) {
   const R = C.R; R.d2 = { k, open: true, at: Date.now(), vals: Object.fromEntries(draftFields(k, R).map(f => [f.path, f.value])) };
   sfx('paper'); C.save(); C.render();
-  setTimeout(() => { const el = $('#d2', C.main); if (el) { el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); const t = $('textarea', el); if (t) t.focus({ preventScroll: true }); } }, 40);
+  later(C, 40, () => { const el = $('#d2', C.main); if (el) { el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); const t = $('textarea', el); if (t) t.focus({ preventScroll: true }); } });
 }
 function submitDraft(C) {
   const R = C.R, sc = C.sc, d = R.d2; if (!d || d.done) return;
@@ -509,7 +510,7 @@ function submitDraft(C) {
   Object.assign(d, res, { done: true, open: false, secs: Math.round((Date.now() - (d.at || Date.now())) / 1000) });
   sfx(res.after > res.before ? 'success' : 'paper'); if (res.after > res.before && !calmMotion()) fx('reveal');
   C.save(); C.render();
-  setTimeout(() => { const el = $('#d2', C.main); if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' }); }, 40);
+  later(C, 40, () => { const el = $('#d2', C.main); if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' }); });
 }
 function bindDraft(C) {
   const R = C.R, d = R.d2; if (!d || !d.open || d.done) return;

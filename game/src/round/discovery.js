@@ -9,7 +9,7 @@ import { scriptedRef, refText, gatedRef, aiSay, speakerState, elaborateRef, isRe
 import { steerQ } from '../core/sense.js';
 import { lessonOf } from '../core/lessons.js';
 import { discoveryShift, person, discoveries } from '../core/round-state.js';
-import { $, $$, sfx, fx, typeOut, discTags } from './dom.js';
+import { $, $$, sfx, fx, typeOut, discTags, later } from './dom.js';
 import { hintState, nextHint, hintsShown, hintsTaken } from '../core/hints.js';
 import { ledBy, backLine, seenNotes } from '../core/floor.js';
 import { walkHUD, bindWalk, walking, floorOn, stepAway, roam, docName, plainFloor, bindPlain, placeOf } from './floor.js';
@@ -123,7 +123,7 @@ export function pick(C, id) {
   sfx(first ? 'step' : 'blip'); C.speaker(id, first ? 'arrive' : 'talk');
   if (first) C.typeNext = { text: C.sc.cast.find(c => c.id === id).greet };
   C.save(); C.render();
-  setTimeout(() => { const q = $('#q', C.main); try { if (q && matchMedia('(hover:hover)').matches) q.focus(); } catch (e) { /* ignore */ } }, 40);
+  later(C, 40, () => { const q = $('#q', C.main); try { if (q && matchMedia('(hover:hover)').matches) q.focus(); } catch (e) { /* ignore */ } });
 }
 export async function ask(C, qText) {
   const R = C.R, sc = C.sc;
