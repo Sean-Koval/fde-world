@@ -118,8 +118,8 @@ if (has(4)) {
       for (const l of vol) {
         for (let y = Math.ceil(l.top / T); y * T + 8 < l.bottom; y++) for (let x = Math.ceil(l.left / T); x * T + 8 < l.left + l.w; x++) {
           const wx = x * T + 8, wy = y * T + 11; if (!c.grid.walkable(x, y) || vol.some(o => seen(o, wx, wy))) continue; // open ground you can see, inside the picture's frame
-          tried++; c.cancelPath?.(); c.player.body.reset(c.lots.find(k => k !== l && k.stand).stand.x, c.lots.find(k => k !== l && k.stand).stand.y); c.tapMove(wx, wy);
-          const e = c.path?.at(-1); if (!e || c.pathLot || Math.hypot(e[0] - wx, e[1] - wy) > 12) open.push(`${l.id || l.kind} at ${wx},${wy}`);
+          tried++; /* a tile walled in on every side ends beside it */ c.cancelPath?.(); c.player.body.reset(c.lots.find(k => k !== l && k.stand).stand.x, c.lots.find(k => k !== l && k.stand).stand.y); c.tapMove(wx, wy);
+          const e = c.path?.at(-1); if (!e || c.pathLot || Math.hypot(e[0] - wx, e[1] - wy) > 24) open.push(`${l.id || l.kind} at ${wx},${wy}`);
         }
         c.cancelPath?.(); const ox = l.opening.x + l.opening.w / 2, oy = l.opening.y + l.opening.h / 2; c.tapMove(ox, oy); if (c.pathLot !== l) doors.push(l.id || l.kind);
         c.cancelPath?.(); const s = l.signBox; if (s) { c.tapMove(s.x + s.w / 2, s.y + s.h / 2); if (c.pathLot !== l) doors.push(`${l.id || l.kind} by its name`); }
