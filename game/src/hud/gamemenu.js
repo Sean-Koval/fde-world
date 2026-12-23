@@ -86,6 +86,8 @@ export class GameMenu {
     }
     best?.focus();
   }
+  // Your face on the badge is the one slow thing in the menu: drawn in a spare moment, so the first Esc answers at once.
+  warm() { try { portraitURL(playerSpec(PLAYER_SPEC), 'happy'); } catch (e) { /* drawn when the menu opens */ } }
   // ---------------------------------------------------------------- pause menu
   open() {
     if (!this.canOpen()) { bus.emit('hud:menu', {}); return; }

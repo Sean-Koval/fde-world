@@ -85,6 +85,7 @@ async function start() {
   }
   bus.release(); mark('round');
   world.roundLoaded = roundOk;
+  await whenIdle(); hud.gameMenu?.warm?.();
   await whenIdle(); allArt(game.textures);
   import('./world/mapview.js').then(async (m) => { await allArt(game.textures); await whenIdle(3000); m.paintAhead(listCompanies()); }).catch(() => { /* it is painted when it is opened */ });
   for (const k of ['Office', 'Zone']) { await whenIdle(); await needScene(game, k).catch(() => { /* asked for again at the door */ }); }

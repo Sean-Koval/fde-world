@@ -36,6 +36,7 @@ import { connectTeam } from '../core/team.js';
 import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
 import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
+import { whenIdle } from '../world/parts.js';
 
 // The phase bar: one segment per screen the player works through (review and the executive get their own).
 const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']], ['Evals', ['evals']],
@@ -276,6 +277,7 @@ function makeController(root) {
       });
       C.busy = C.execBusy = C.samBusy = C.execBeat = false;
       C.lastScr = null; C.lastTick = Date.now(); C.savedScr = null;
+      whenIdle(2500).then(() => { if (C.sc === sc && C.R) for (const m of ['neutral', 'talk']) C.portrait('exec', m); }); // the faces the later steps open with
       try { C.render(); C.emitPhase(); } catch (e) { console.warn('round', e); C.unreadable(); }
     },
     // A saved round that can't be drawn: say so, keep it out of the way, never lose it silently.

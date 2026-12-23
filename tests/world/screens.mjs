@@ -52,6 +52,8 @@ page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.st
 await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: 'summer', weather: 'clear' })); } catch (e) {} });
 await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
+// One step further out, so that the picture is one canvas pixel per CSS pixel on a computer with no graphics card too.
+await page.evaluate(() => { const c = window.__world.city; c.zoomSteps = -1; c.onResize(); });
 await sleep(800);
 
 // In-page helpers, installed once.

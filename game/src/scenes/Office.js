@@ -255,7 +255,7 @@ export class OfficeScene extends Phaser.Scene {
     return best;
   }
   use(t = this.near) {
-    if (this.mode !== 'walk' || !t || this.time.now - this.used < 250) return; this.used = this.time.now; this.path = null;
+    if (this.mode !== 'walk' || !t || this.time.now - this.used < 60) return; this.used = this.time.now; this.path = null;
     const dx = t.x - this.px, dy = t.y - this.py; this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); this.vx = this.vy = 0; this.syncPlayer();
     sfx(t.kind === 'look' ? 'paper' : 'blip'); bus.emit('floor:use', { kind: t.kind, id: t.id, look: t.look });
   }

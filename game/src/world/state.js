@@ -83,7 +83,7 @@ export function noCard() {
   let soft = false; try { const gl = document.createElement('canvas').getContext('webgl'); soft = SOFT.test(cardOf(gl)); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* hidden by the browser */ }
   store.set(K, { ua, soft }); return soft;
 }
-function isLite(game) {
+export function isLite(game) {
   if (lite === null) {
     const q = store.get('fdeg2.world.quality', null);
     if (q === 'high' || q === 'lite') lite = q === 'lite';

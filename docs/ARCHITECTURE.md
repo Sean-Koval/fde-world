@@ -14,6 +14,8 @@ pixel art, real movement and more features.
 - Phaser 3.90.0 (npm `phaser`), Vite 6, plain ES modules (JavaScript, no TypeScript).
 - `npm run build` must produce **one self-contained `game/dist/index.html`** (vite-plugin-singlefile; all images inlined
   as data URIs, at most ~50 data URIs in total, so pack sprites into atlases). It is published as a claude.ai artifact.
+- `npm run build:web` makes the same game as many files, the street first and the rest behind it: what is published. How it
+  stays quick, and what to keep to: `docs/SPEED.md`.
 - Artifact page rules: no network requests except Google Fonts stylesheets/fonts and the Claude runtime (`window.claude`).
   No alert/confirm/prompt. localStorage may throw: always try/catch. Must work on a phone (touch) and desktop (keyboard).
 - Claude runtime (only inside the artifact): `const sample = await window.claude?.use?.("sample")` (null = unavailable);

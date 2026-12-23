@@ -21,5 +21,8 @@ export const paintsAway = () => !!worker();
 // list: listCompanies(). o: see paintworker.js. -> a promise of an ImageBitmap (or null: paint it yourself), or null at once.
 export function paintLater(list, o) {
   const k = worker(); if (!k) return null;
-  return new Promise((res) => { const id = ++n; waiting.set(id, res); k.postMessage({ id, list: list.map((c) => ({ ...c })), o }); });
+  return new Promise((res) => {
+    const id = ++n, late = setTimeout(() => quit('no answer'), 12000);
+    waiting.set(id, (m) => { clearTimeout(late); res(m); }); k.postMessage({ id, list: list.map((c) => ({ ...c })), o });
+  });
 }

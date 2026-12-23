@@ -34,7 +34,7 @@ import { PLAQUE } from '../data/plaque.js';
 import { treeFrameName } from '../world/trees.js';
 import { greenery, forest } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
-import { world, chooseZoom } from '../world/state.js';
+import { world, chooseZoom, cssZoom, fitView, isLite } from '../world/state.js';
 import { held, keysTaken, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, hashStr, store } from '../world/util.js';
@@ -123,7 +123,7 @@ export class CityScene extends Phaser.Scene {
     bus.emit('world:ready', {});
     world.hud?.hint(world.touch ? 'Drag the stick or tap to walk. Tap a door bubble to enter.' : 'WASD / arrows to walk, Shift to run, E to enter. Click to walk there.', 6000);
   }
-  onWake() { this.input.keyboard.resetKeys(); this.lastT = 0; }
+  onWake() { this.input.keyboard.resetKeys(); this.lastT = 0; if (isLite(this.game)) this.onResize(); }
   // Just come into this place by tram, on foot from the Docks or straight to HQ: say where you are.
   arrived() {
     const a = this.arriveBy || {};
@@ -648,10 +648,18 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
   }
   onResize() {
-    const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
+    const cam = this.cameras.main, by = this.zoomSteps || 0;
+    // Drawn at one canvas pixel per art pixel, the street comes nearer by making the canvas smaller, not the zoom bigger.
+    if (isLite(this.game)) {
+      if (this.sys.isSleeping()) return; // inside a building the room sets the size; onWake sees to the street
+      const was = world.closeUp; world.closeUp = by ? (w, h) => cssZoom(w, h) + by : null;
+      if (by || was) fitView(this.game);
+      cam.setSize(this.scale.gameSize.width, this.scale.gameSize.height); cam.setZoom(chooseZoom(0, 0, 'city')); cam.setDeadzone(28, 18); return;
+    }
+    const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
     const base = chooseZoom(width, height, 'city'), step = base % 2 ? 1 : 2; // stay on even zooms where the view does (density.js)
-    cam.setZoom(Math.max(step, base + step * (this.zoomSteps || 0)));
+    cam.setZoom(Math.max(step, base + step * by));
     cam.setDeadzone(Math.round(28), Math.round(18));
   }
   buildInput() {
@@ -987,9 +995,9 @@ export class CityScene extends Phaser.Scene {
         // off it goes: round to the junction and down the line, the camera riding along; the fade closes on it
         this.cameras.main.startFollow(this.tram.cars[0].s, true, 0.2, 0.2, 0, 8);
         // (the fade, not the run, says when to go: the run carries on behind it until the other place is built)
-        this.tram.runLine(this.tram.lineOut(), { ms: 520, out: true });
+        this.tram.runLine(this.tram.lineOut(), { ms: 260, out: true });
         const slow = world.tramSlow || 1; // tests slow the ride down to take pictures of it
-        await new Promise(res => setTimeout(res, skipped ? 0 : 90 * slow));
+        await new Promise(res => setTimeout(res, skipped ? 0 : 120 * slow));
         const lead = this.tram.at(0), [sx, sy] = this.toScreen(lead.x, lead.y - 10);
         await world.hud?.iris('close', sx, sy, skipped ? 70 : 130 * slow);
       }
