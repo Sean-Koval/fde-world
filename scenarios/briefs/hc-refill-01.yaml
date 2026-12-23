@@ -1,4 +1,4 @@
-# Player brief for hc-refill-01. Safe to show the player.
+# Player brief for hc-refill-01. Safe to show the player. Written by tools/make_docs.py.
 id: hc-refill-01
 title: Brightwater Family Clinics, patient portal messages
 vertical: healthcare

@@ -37,7 +37,7 @@ export default {
     ['window_wide', 27.2, 0, { seed: 4 }], ['window', 35.3, 0, { seed: 6 }],
     ['law_hang', 38, 3, { kind: 'cables', y: 2 }], ['tv', 41.65, 3, { id: 'search', title: 'SEARCH JOBS', art: 'code', art2: 'bars', seed: 2 }],
     ['sign', 1, 9, { text: 'ADMINISTRATOR' }], ['sign_big', 8.8, 9, { text: 'RECORDS' }], ['sign', 15.4, 9, { text: 'ATTORNEY' }], ['clock', 17.8, 9],
-    ['corkboard', 19.7, 13, { id: 'hours', seed: 3 }], ['notice', 29.6, 13, { m: 'blue' }],
+    ['corkboard', 19.7, 13, { id: 'hours', seed: 3 }], ['notice', 29.6, 13, { m: 'blue', id: 'pinned' }],
     ['map', 35.6, 13, { seed: 4 }], ['picture', 38.8, 13, { seed: 4 }], ['picture', 43, 13, { seed: 1 }],
   ],
   items: [

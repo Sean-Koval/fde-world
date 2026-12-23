@@ -21,6 +21,26 @@ for (const name of only ? [only] : Object.keys(P)) {
   for (const [k, t] of Object.entries(TOP[name] || {})) check(m(H[k]) <= t, `${name}: hands-on ${k} averages ${m(H[k]).toFixed(2)}, should stay under ${t}`);
   console.log(`${name.padEnd(9)} ${K.map(k => `${k} ${m(H[k]).toFixed(2)}`).join('  ')}`);
 }
+// One failed card can't be bought back by five good ones: the same careful round with a paste-anywhere drawing, or with
+// "AI does it", isn't a hire at any company, and the debrief names the card that stopped it.
+if (!only) for (const [kind, board] of [['paste-anywhere', () => genBoard()], ['AI does it', () => genBoard({ nodes: [['in', 'request'], ['model', 'AI does it'], ['out', 'done']] })]]) for (const sc of nd) {
+  const R = P.best(sc), w = W.workOf(R); w.board = board(); w.runs = [{ cases: CA.stepAnswer(sc, R, 'run').results.map(r => ({ id: r.id, ok: r.ok })) }]; R.design = { ...R.design, flow: '', tools: '', safety: '', cost: '', shape: null }; W.syncDesign(R);
+  const a = ns.blend(ns.score(sc, c(R)), null, sc), v = RANK.indexOf(a.verdict);
+  check(v <= 1, `${sc.id}: a careful round with the ${kind} board gets ${a.verdict} (design ${a.fin.design})`); check(a.fin.design < 2 && a.failed.includes('design') && /Your .*design scored/.test(ns.failedLine(a)), `${sc.id}: the debrief says the ${kind} design stopped it`);
+  const j = { dims: Object.fromEntries(['problem', 'plan', 'design', 'evals', 'exec'].map(k => [k, { score: 4, evidence: k === 'design' ? 'AI does it' : R.exec.slice(0, 60), missing: '' }])) }; if (kind === 'paste-anywhere') j.dims.design.evidence = 'Check the input is complete';
+  const g = ns.blend(ns.score(sc, c(R)), j, sc); if (kind === 'paste-anywhere') check(g.fin.design < 2 && RANK.indexOf(g.verdict) <= 1, `${sc.id}: a generous model grader can't lift the paste-anywhere board (${g.fin.design}, ${g.verdict})`);
+}
+{ const sc = nd[0], base = ns.score(sc, c(P.best(sc))), at = o => ns.blend({ ...base, out: { ...base.out, ...o } }, null, sc);
+  for (const k of ['problem', 'plan', 'design', 'evals']) { check(RANK.indexOf(at({ [k]: 1.75 }).verdict) <= 1 && at({ [k]: 1.75 }).failed[0] === k, `a ${k} card under 2 stops the round`); check(RANK.indexOf(at({ [k]: 2 }).verdict) >= 2 && !at({ [k]: 2 }).failed.length, `a ${k} card at 2 doesn't`); }
+  check(RANK.indexOf(at({ exec: 1.5 }).verdict) >= 2, 'a poor explanation costs its own points and no more'); check(!at({ problem: 1, plan: 1, design: 1, evals: 1 }).failed.length, 'a round already under the line needs no second reason');
+  const F = [{ label: 'records shown', re: 'record' }], hit = t => ns.flagHits(F, t, 'design').length > 0;
+  check(!hit('Call records only show after the PIN or one-time code.') && !hit('After login, records are only read, one account at a time.'), 'a gate in front of the risky thing is not the risky thing');
+  check(hit('Show the call records when the customer asks.') && hit('Records are only shown when the model is confident.') && hit('Show call records, then ask them to log in.'), 'no gate, no pass'); }
+// A good drawing in anybody's plain words has the customer on it; only a paste-anywhere one doesn't.
+{ const PB = JSON.parse(fs.readFileSync(new URL('./plainboards.json', import.meta.url), 'utf8')); let n = 0;
+  for (const [set, boards] of Object.entries(PB)) for (const sc of nd) { const b = boards[sc.id]; if (!b) continue; n++;
+    check(!st.stockBoard(sc, { ...B.emptyBoard(), nodes: b.n.map(([id, k, t, fail]) => ['in', 'out', 'sys'].includes(k) ? { id, k, t, fail: '' } : { id, k: 'step', who: k, t, fail: fail || '' }), edges: b.e.map(([a, z, l, v], i) => ({ id: 'e' + i, a, b: z, l, ...(v ? { v } : {}) })), never: b.never || [] }), `${set} ${sc.id}: a good board in plain words isn't called paste-anywhere`); }
+  check(n >= 25, `${n} plain boards read`); }
 // Small rules of the board that played rounds showed were unfair.
 { const b = B.cleanBoard({ nodes: [{ id: 'a', k: 'in', t: 'x' }, { id: 'm', k: 'step', who: 'model', t: 'read it' }, { id: 'p', k: 'step', who: 'person', t: 'check' }, { id: 'l', k: 'sys', t: 'Audit log' }], edges: [{ a: 'a', b: 'm' }, { a: 'm', b: 'p' }, { a: 'm', b: 'p', f: true }, { a: 'm', b: 'l', v: 'writes' }] });
   check(b.edges.length === 4, 'an ordinary arrow and one for when it breaks can join the same two pieces'); const { CHECKS } = await import(N + 'steps/cases.js'); check(CHECKS.hostile(b, {}).ok, 'a model may write to a log');

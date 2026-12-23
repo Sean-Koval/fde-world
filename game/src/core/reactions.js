@@ -151,7 +151,7 @@ export function deliveryOf(sc) {
 }
 
 const hasNum = s => /\d/.test(s || '');
-const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|team)/i;
+const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|teachers?|counselors?|brokers?|dispatchers?|pharmacists?|technicians?|engineers?|team)/i;
 
 /* ---------- cards ---------- */
 function problemCheck(sc, R) {
@@ -190,7 +190,7 @@ const FAILS = [/hallucinat|wrong answer|made[- ]up|misclassif|false (positive|ne
 const SANITIZE = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i;
 function designCheck(sc, R) {
   const d = R.design || {}, ck = sc.checks, dt = designText(d);
-  const shape = shapeScore(sc, d.shape);
+  const shape = shapeScore(sc, d.shape, d.also);
   const mh = ck.must_haves || [], work = ownWork(dt), mhHit = mh.filter(m => saysMust(m, dt, work)).length, mustFrac = mhHit / Math.max(1, mh.length);
   const must = 1 + 3 * mustFrac;
   const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;

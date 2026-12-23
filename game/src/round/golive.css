@@ -2,7 +2,7 @@
 .rd .gl { display: grid; gap: 12px; align-items: start; }
 .rd .gl-story { display: grid; gap: 12px; min-width: 0; }
 .rd .gl-weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 10px; }
-.rd .gl-weeks i { font: normal 11px var(--pixel); text-align: center; padding: 4px 0; border: 2px solid var(--line); background: #fffdf6; color: var(--ink2-dim); }
+.rd .gl-weeks i { font: normal 12px var(--pixel); text-align: center; padding: 4px 0; border: 2px solid var(--line); background: #fffdf6; color: var(--ink2-dim); }
 .rd .gl-weeks i.done { background: #d9cba6; color: var(--ink2); }
 .rd .gl-weeks i.now { background: var(--gold); color: var(--ink2); }
 .rd .gl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }

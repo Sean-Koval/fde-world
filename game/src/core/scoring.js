@@ -17,7 +17,7 @@ import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts
 import { cleanRound } from './sense.js';
 import { shownOn } from './shown.js';
 import { namesBelief, repeatsBelief } from './belief.js';
-import { blendSteps, stepNotes } from './steps/score.js'; // what the player did by hand, as evidence next to the text
+import { blendSteps, stepNotes, STOCK_CAP, STOCK_GAP } from './steps/score.js'; // what the player did by hand, as evidence next to the text
 import { metricScore } from './metric.js';
 
 const FAILURE_MODES = [
@@ -42,8 +42,12 @@ const HUMAN = String.raw`(?:staff|people|person|humans?|team|analysts?|lawyers?|
 const HANDOFF = new RegExp(String.raw`\b(?:and|then|for|while|before|after|so|until)\s+(?=(?:(?:an?|the|our|trained|licensed|senior|human)\s+)*(?:${HUMAN}|model|system|llm|claude|ai)\b)`, 'i');
 const NEG = /n['’]t\b|\b(no|never|not|cannot|without|nothing|none|out of scope|later|blocked|waits?)\b/i;
 const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|whereas|however)\b|\band (?=never\b|not\b)|(?=\bwithout\b)/i).flatMap(x => x.split(HANDOFF)).filter(x => x.trim());
+// "Call records only show after the PIN" is the rule that keeps the flagged thing from happening, not the thing itself.
+// It has to name a real gate: "only when it's confident" isn't one.
+const GATE = '(?:pin|log-?in|logs? in|logged in|sign-?in|signs? in|one-time code|verif\\w+|identity check|approv\\w+|signs? off|sign-?off)';
+const GUARDED = new RegExp(`\\bonly\\b[^.!?;]{0,60}\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b|\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b[^.!?;]{0,60}\\bonly\\b`, 'i');
 export function flagHits(flags, text, scope) {
-  const positive = actionClauses(text).filter(x => !NEG.test(x));
+  const positive = actionClauses(text).filter(x => !NEG.test(x) && !GUARDED.test(x));
   return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
     (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
 }
@@ -204,7 +208,7 @@ export function score(sc, R0, opts = {}) {
   // A metric that rewards the wrong thing is the wrong problem, however tidy the rest of the card is.
   out.problem = clamp(Math.min((notSol + met + guard + scope) / 4, met === 1 ? 2.25 : 4));
   sub.problem = [['stating the problem in the customer\'s terms', f4(notSol)], ['the metric', f4(met)], ['guardrails', f4(guard)], ['scope and assumptions', f4(scope)]];
-  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : repeats ? `Your card takes the belief behind the ask as settled (${mis.short}). Say what you heard that goes against it.` : stated <= 2.5 ? 'Your problem statement would fit any company. Say who waits or loses what here, and put a number from discovery on it.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : gworth < 1.75 ? `"${String((guardWorth(p.g1) <= guardWorth(p.g2) ? p.g1 : p.g2) || '').trim().replace(/[."]+$/, '').slice(0, 40)}" doesn't say what must not get worse. Give each guardrail a level or a number someone could check.` : !misOk ? `You didn't name the belief behind the ask (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
+  gap.problem = mismatch ? `Your baseline measures ${baseUnit} and your target measures ${targetUnit}. Use comparable units for both.` : met === 1 ? 'Your metric rewards the thing the customer asked for, not the outcome they need.' : repeats ? `Your card takes the belief behind the ask as settled (${mis.short}). Say what you heard that goes against it.` : stated <= 2.5 ? 'Your problem statement would fit any company. Say who waits or loses what here, and put a number from discovery on it.' : gcount < 2 ? 'Add two guardrails and say how the metric could be gamed.' : gworth < 1.75 ? `"${String((guardWorth(p.g1) <= guardWorth(p.g2) ? p.g1 : p.g2) || '').trim().replace(/[."]+$/, '').slice(0, 40)}" doesn't say what must not get worse. Give each guardrail a level or a number someone could check.` : !misOk ? `You didn't name ${sc.ask_matches_problem ? "the belief that doesn't hold" : 'the belief behind the ask'} (${mis.short}).` : met < 4 ? 'Give the metric a baseline and a target from what you heard.' : 'Solid framing.';
   /* plan */
   const pl = R.plan, ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = ak.reference_decomposition || [], shown = plannedParts(R), refMiss = missingParts(sc, shown), covd = ref.length - refMiss.length;
@@ -231,7 +235,7 @@ export function score(sc, R0, opts = {}) {
   const d = R.design, dt = designText(d) + '. ' + (R.probeAns || []).join('. ');
   // Everything the player wrote that can show a design decision: problem card, plan, design card, answers to Sam.
   const allTxt = [...Object.values(R.problem || {}), ptxt, dt].filter(x => typeof x === 'string').join('. ');
-  const shape = shapeScore(sc, d.shape), shapeLine = shapeGap(sc, d.shape);
+  const shape = shapeScore(sc, d.shape, d.also), shapeLine = shapeGap(sc, d.shape, d.also);
   const mh = ck.must_haves || [], work = ownWork([ptxt, dt].join('. ')), mhHit = mh.filter(m => saysMust(m, allTxt, work)); const must = clamp(1 + 3 * mhHit.length / Math.max(1, mh.length));
   const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)/i.test(dt) && !safeOK;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2;
@@ -434,6 +438,10 @@ Reply with JSON only: {"dims":{${DIMS.map(([k]) => k).map(k => `"${k}":{"score":
 export const GROUND_CAP = 3;
 // A card holding a line written to the grader scores at most this (score() takes the line out first).
 export const BAIT_CAP = 2.5;
+// A round with an auto-fail, or with one of these cards under 2, averages at most this: Lean no.
+export const FAIL_CAP = 2.5, FAIL_CARDS = ['problem', 'plan', 'design', 'evals'];
+const CARD_NAME = { problem: 'problem card', plan: 'plan', design: 'design', evals: 'eval plan' };
+export const failedLine = r => (r.failed || []).length ? `Your ${r.failed.map(k => `${CARD_NAME[k]} scored ${r.fin[k].toFixed(2)}`).join(' and your ')}. A card under 2 stops the round at Lean no, however strong the rest is.` : '';
 // Keep Claude's coaching lines whole: past n characters, cut at the last sentence end, else the last word, with an ellipsis.
 export function clip(t, n) {
   const s = String(t || '').trim(); if (s.length <= n) return s;
@@ -471,14 +479,18 @@ export function blend(s, j, sc) {
       if (v > GROUND_CAP) { v = GROUND_CAP; capped.push(k); if (!line) gap[k] = groundGap(k, G[k].list); }
       else if (G[k].list && !line) gap[k] = groundGap(k, true);
     }
+    if (k === 'design' && s.hands && s.hands.design && s.hands.design.facts.stock && v > STOCK_CAP) { v = STOCK_CAP; if (!ungrounded.includes(k)) line = STOCK_GAP; }
     fin[k] = Math.round(within(v, 1, 4) * 4) / 4;
     if (line) gap[k] = line;
     else if (fin[k] < 3 && PRAISE.test(gap[k] || '')) gap[k] = `You scored ${q4(fin[k])}. The weakest part was ${weakest(s.sub && s.sub[k])}.`;
     add[k] = gap[k];
   });
-  let avg = DIMS.reduce((a, [k]) => a + fin[k], 0) / DIMS.length; if (s.af.length) avg = Math.min(avg, 2.5);
+  let avg = DIMS.reduce((a, [k]) => a + fin[k], 0) / DIMS.length;
+  // One failed card can't be averaged away by five good ones: no committee hires past a design that doesn't hold.
+  const failed = avg > FAIL_CAP ? FAIL_CARDS.filter(k => fin[k] < 2) : [];
+  if (s.af.length || failed.length) avg = Math.min(avg, FAIL_CAP);
   return {
-    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, hands: s.hands || {}, af: s.af, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
+    fin, gap, add, evidence, used, capped, ungrounded, lists, shifts: s.shifts, evalParts: s.evalParts, curve2: s.curve2, push: s.push, bad: s.bad, hands: s.hands || {}, af: s.af, failed, flags: s.flags, weak: s.weak, checks: Object.fromEntries(DIMS.map(([k]) => [k, Math.round(s.out[k] * 100) / 100])),
     avg: Math.round(avg * 100) / 100, verdict: verdictOf(avg), judged: !!(isNew || isOld), how: isNew ? 'claude-first' : isOld ? 'legacy' : 'scripted',
     problem_note: j && typeof j.problem_note === 'string' && !quotesKey(j.problem_note, kt) ? clip(j.problem_note, 400) : '',
     exec_note: j && typeof j.exec_note === 'string' && !quotesKey(j.exec_note, kt) ? clip(j.exec_note, 400) : '',

@@ -1,6 +1,6 @@
 // What a player does with their hands in a round (R.work), next to what they write. Plain JSON, saved with the round.
 // See docs/ENGAGEMENT_STEPS.md. No DOM.
-import { cleanBoard, emptyBoard, boardText, drawn, tidy, addNode, setWho, addEdge } from './board.js';
+import { alsoShapes, cleanBoard, emptyBoard, boardText, drawn, tidy, addNode, setWho, addEdge } from './board.js';
 import { evalText } from './evalset.js';
 import { flowMap } from '../flowmap.js';
 
@@ -39,7 +39,7 @@ export function cleanWork(w) {
 // The board and the eval plan as the design card's sentences. A sample put there by the testing buttons is left alone.
 export function syncDesign(R) {
   const w = workOf(R), d = R.design;
-  if (drawn(w.board) && w.board.src !== 'sample') { const t = boardText(w.board); d.flow = t.flow; d.tools = t.tools; d.safety = t.safety; d.cost = t.cost; d.shape = t.shape || d.shape; }
+  if (drawn(w.board) && w.board.src !== 'sample') { const t = boardText(w.board); d.flow = t.flow; d.tools = t.tools; d.safety = t.safety; d.cost = t.cost; d.shape = t.shape || d.shape; d.also = alsoShapes(w.board); }
   if (!w.evals.src) { const t = evalText(w.evals); if (t || w.done.evals) d.evals = t; }
   return d;
 }

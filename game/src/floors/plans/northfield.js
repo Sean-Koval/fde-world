@@ -36,7 +36,7 @@ export default {
   rooms: { h: { name: 'Brokers\u2019 hall', floor: 'cover_octagon', wall: 'cover_exchange' }, u: { name: 'Underwriting floor', floor: 'walnut', wall: 'cover_exchange' }, d: { name: 'Chief underwriter', floor: 'herringdark', wall: 'cover_oxblood' }, b: { name: 'Risk library', floor: 'carpet_plum', wall: 'cover_exchange' }, p: { name: 'Project room', floor: 'ash', wall: 'cover_exchange' }, k: { name: 'Tea room', floor: 'tile_diner', wall: 'plaster' }, s: { name: 'Strongroom', floor: 'tile_slate', wall: 'civic' } },
   walls: [
     ['cover_exchange', 2.25, 0], ['cover_arch', 13.3, 0, { seed: 4 }], ['cover_arch', 14.9, 0, { seed: 8 }], ['tv', 16.7, 0, { id: 'inbox', title: 'SUBMISSIONS', art: 'mail', art2: 'table' }], ['cover_arch', 19.2, 0, { seed: 2 }], ['cover_arch', 20.8, 0, { seed: 6 }], ['cover_trades', 22.5, 0, { id: 'board' }], ['cover_arch', 26.6, 0, { seed: 3 }], ['cover_arch', 28.2, 0, { seed: 9 }],
-    ['cover_arch', 31.4, 2, { seed: 5 }], ['picture', 33.1, 2, { seed: 4 }], ['cover_sheaf', 34.6, 2, { m: 'green' }], ['picture', 36.3, 2, { seed: 6 }], ['cover_arch', 37.7, 2, { seed: 7 }], ['cover_arch', 39.4, 2, { seed: 1 }],
+    ['cover_arch', 31.4, 2, { seed: 5 }], ['picture', 33.1, 2, { id: 'chart', seed: 4 }], ['cover_sheaf', 34.6, 2, { m: 'green' }], ['picture', 36.3, 2, { seed: 6 }], ['cover_arch', 37.7, 2, { seed: 7 }], ['cover_arch', 39.4, 2, { seed: 1 }],
     ['cover_sheaf', 36.4, 9],
     ['cover_sheaf', 1.4, 18], ['board', 6.1, 18, { seed: 2 }], ['picture', 18.9, 18, { seed: 5 }], ['vault', 28, 18],
     
@@ -56,7 +56,7 @@ export default {
     ['counter', 19.05, 21.2, { m: 'green', top: 'white' }], ['table_round', 20, 23.2, { on: 'coffee', m: 'white' }], ['stool', 19.1, 24.6, { m: 'red' }], ['stool', 22, 24.6, { m: 'red' }],
     ['server', 25, 20, { seed: 3 }], ['server', 25, 21.2, { seed: 6 }], ['desk', 26, 23, { m: 'steel', dual: 1, seed: 1 }], ['chair', 27, 22, { dir: 'down', m: 'red' }], ['safe', 25, 24.6, { id: 'log' }], ['files', 28.8, 24.8],
   ],
-  people: { diane: { x: 36.7, y: 5.4, face: 'down' }, raj: { x: 26.1, y: 7.4, face: 'down' }, olga: { x: 27.5, y: 22.8, face: 'down' }, chris: { x: 11.2, y: 7.8, face: 'left' } },
+  people: { diane: { x: 36.7, y: 5.4, face: 'down' }, raj: { x: 26.1, y: 7.4, face: 'down' }, olga: { x: 27.5, y: 22.8, face: 'down' }, chris: { x: 9.2, y: 8.3, face: 'left' } },
   exec: { x: 9.6, y: 24.4, face: 'left' }, teammate: { x: 1.8, y: 24.4, face: 'right' }, desk: { x: 4.5, y: 21.9, face: 'up' },
   meet: [[6.3, 22.5, 'down'], [7.7, 22.5, 'down'], [8.9, 23.4, 'left'], [1.9, 23.2, 'right'], [5.4, 25.2, 'up']],
   staff: [

@@ -55,8 +55,12 @@
   ],
   "_second": [
    [
-    "parents?|parent portal",
-    "no (ai |model )?scores?|scores?[^.!?\\n]{0,25}(never|not|stays?)|only the teacher|declin\\w*|(won'?t|not|never) (put|show|add|post)"
+    "\\bblind\\b|re-?reads?|second teacher|another teacher|spot.?check\\w*|random (sample|check)",
+    "teachers?|comments?|week\\w*|mixed|drafts?"
+   ],
+   [
+    "\\b(no|not|never|nothing|none|can'?t|cannot|won'?t|isn'?t|doesn'?t|don'?t|without)\\b|\\bnobody\\b",
+    "approve[- ]?all|(pre-?)?ticked|pre-?checked|pre-?selected|one click|bulk"
    ]
   ]
  },
@@ -168,13 +172,13 @@
     "history|\\brecords?\\b|\\blog(s|ged)?\\b|saved?|stored?|writes? down|tracker|database|resum\\w*|ledger"
    ]
   ],
-  "deadline engine": [
+  "deadline alerts": [
    [
     "\\bcode\\b|timers?|clock|nags?|remind\\w*|alerts?|scheduler|countdown|tracks?",
     "\\bdays?\\b|deadline|\\bdue\\b"
    ]
   ],
-  "evidence checklist by reason code": [
+  "evidence checklist by reason": [
    [
     "\\blists?\\b|checklists?|proof",
     "types?|reasons?|codes?|\\bdates?\\b|version"
@@ -217,7 +221,7 @@
     "\\b(no|not|never|nothing|none|can'?t|cannot|won'?t|isn'?t|doesn'?t|don'?t|hasn'?t|without|unavailable|withheld|excluded|removed)\\b|impossible"
    ]
   ],
-  "compliance pre-check": [
+  "compliance phrase check": [
    [
     "checks?|flags?|phrases?|\\brules?\\b",
     "compliance|\\bvictor\\b|promis\\w*|phrases?|disclosures?|reviewers?"
@@ -307,6 +311,12 @@
     "\\bchat\\b|assistant",
     "(that|the|own) office\\b|signed[- ]in|log(s|ged)?[- ]?in|\\bown\\b|belongs|never|\\bfacts\\b|read[- ]only|status fields"
    ]
+  ],
+  "test labels checked against current criteria": [
+   [
+    "past (cases|decisions|denials|requests)|old (cases|decisions|denials|labels)|labels?|test set|history",
+    "current|today'?s|new criteria|which criteria|criteria (set|version)|re-?read|re-?check\\w*|appeals?|overturned|reversed"
+   ]
   ]
  },
  "hc-refill-01": {
@@ -369,6 +379,12 @@
     "each fact|every (fact|statement|sentence|quote|clinical\\w*)|no fact|citations?|sentence without",
     "\\bnotes?\\b|author|who wrote|checked|source|verified|match\\w*|blocks?"
    ]
+  ],
+  "copied-forward text caught before it is quoted": [
+   [
+    "copied|copy.?forward|pasted|carried (over|forward)|repeated|same text|duplicat\\w*",
+    "notes?|flag\\w*|caught|catch\\w*|check\\w*|first (written|appears?|note)|original|dates?|skip\\w*|never quot\\w*"
+   ]
   ]
  },
  "hc-trials-01": {
@@ -403,6 +419,12 @@
    [
     "sponsors?|outreach|booking messages?|auto\\w* (message|booking)|recruitment",
     "review board|person calls|\\b(no|not|never|can'?t|cannot|won'?t|don'?t|declin\\w*|refus\\w*)\\b"
+   ]
+  ],
+  "opted-out patients removed before contact": [
+   [
+    "opt(ed)?[- ]?(out|outs)|registry|said no|do not contact|don'?t (want|contact)|asked not to",
+    "remov\\w*|drop\\w*|check\\w*|skip\\w*|filter\\w*|first|before|never|taken off|excluded?"
    ]
   ]
  },
@@ -628,6 +650,12 @@
     "overnight|untouched|no human touch",
     "brokers?|releas\\w*|approv\\w*|\\bholds?\\b|review\\w*|sampl\\w*"
    ]
+  ],
+  "questioned codes held": [
+   [
+    "question\\w*|challeng\\w*|disput\\w*|flagged by customs|customs (has )?(asked|changed|corrected)|notices?|corrected",
+    "\\bhold\\w*|\\bheld\\b|brokers?|stop\\w*|wait\\w*|never (reuse|file)|not reus\\w*|check\\w*"
+   ]
   ]
  },
  "lg-dispatch-01": {
@@ -695,7 +723,7 @@
   ]
  },
  "rt-returns-01": {
-  "inspection grade captured the same day": [
+  "same-day grades at the bench": [
    [
     "\\bgrad(e|es|ed)\\b|inspect\\w*",
     "same day|\\bday\\b|typed|record\\w*|24 hours|scan\\w*|tablet|right away|in the system"
@@ -707,21 +735,21 @@
     "decid\\w*|approv\\w*|exceptions?|over|above|\\$1?50|\\bsigns?\\b"
    ]
   ],
-  "no refund tool for the model": [
-   [
-    "refunds?|credits?|money",
-    "\\b(no|not|never|nothing|none|can'?t|cannot|won'?t|isn'?t|doesn'?t|don'?t|hasn'?t|without|unavailable|withheld|excluded|removed)\\b|agent does|staff accounts"
-   ]
-  ],
   "replies drafted from order data": [
    [
     "repl(y|ies)|templat\\w*|drafts?",
     "order (data|status|system|record)|(real|confirmed|actual) date|filled in|from the order"
    ]
+  ],
+  "a rule releases the refund": [
+   [
+    "refunds?|credits?|money",
+    "\\brules?\\b|\\bcode\\b|automatic\\w*|on (its|the) own|at the scan|as soon as|no model|without (a |the )?model"
+   ]
   ]
  },
  "tc-billing-01": {
-  "pre-expiry notice with engine offers": [
+  "notice before the price changes": [
    [
     "notices?|letter|heads[- ]up|\\bwarn\\w*|\\btell\\w*",
     "\\b(60|30)\\b|before|promo\\w*|\\bend(s|ing)?\\b|expir\\w*|early"

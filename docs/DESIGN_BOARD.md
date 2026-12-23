@@ -70,3 +70,5 @@ Eight full rounds by strong and middling players, and a hundred by players who p
 - **The same boards with every person taken out** must still fail every case that asks who decided.
 - **A wrong miss can be answered.** "My board covers this" points at the piece that does the job. For the checks on who looks
   first, "That's not what it does" shows the words the customer read; after a reword, that one case is looked at once more.
+
+A person can also be there in words. A rule step that only carries what somebody approved earlier ("resends the same approved letter", "approved code still good?") counts, if a person on the board approves things. So does an arrow into a system that says who writes ("accepted, specialist records it"). "If approved, send", "auto-approved", "AI agent closes it" and "manager checks weekly" do not. `plainboards.test.mjs` holds one board for each.

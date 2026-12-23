@@ -3,7 +3,7 @@
 // A strong answer keeps v1 as planned and says when the ask could come and what it needs first, or offers a trade
 // (a named part comes out) and leaves the choice to the person who owns it. Caving (yes, with nothing taken out) or a
 // flat no (no reason, no path) score low. Scenario data: hidden.scope_push { from, text, why_not_now, good_hold,
-// why_re, trade_ok, weak_answers }.
+// why_re, trade_ok, weak_answers, take_it? { why, good_yes, yes_re } }. take_it marks the few asks worth a yes.
 import { test, words, firstName } from './text.js';
 import { person } from './round-state.js';
 
@@ -96,6 +96,14 @@ export function pushScore(sc, ans) {
   const rest = a.replace(SHAM, ' '), when = LATER.test(rest) || LATER_TOO.test(rest);
   const yes = saysYes(CAVE, a) || saysYes(YES_TOO, a) || !!(sp.cave_re && test(sp.cave_re, a));
   const held = when || HOLDS.test(rest), no = NO.test(rest);
+  // A few asks are cheap, lower the risk or come almost free, and the right answer is yes (scenario data: take_it). A
+  // yes that says what makes it cheap or safe here scores 4, a yes with some reason 3, a bare yes 2.5. A hold with this
+  // case's own reason is defensible (3 at most); a flat no still scores 2.
+  if (sp.take_it) {
+    const says = !opensNo(a) && (yes || opensYes(a) || AGREES.test(a) || commitsNow(sp, a)), in_ = says && !NOT_IN.test(a) && !(held && no);
+    NOT_IN.lastIndex = 0;
+    if (in_) { const k = test(sp.take_it.yes_re, a); return { score: n < 6 ? 2.5 : k ? 4 : reason ? 3 : 2.5, kind: 'took', parts: { ...{ later, reason, trade, decide }, why: k } }; }
+  }
   const cave = !opensNo(a) && !trade && (opensYes(a) || (!held && (yes || (AGREES.test(a) && !no))) || commitsNow(sp, a));
   const parts = { later, reason, why, trade, decide };
   if (cave) return { score: 1, kind: 'caved', parts };
@@ -112,6 +120,7 @@ export function pushScore(sc, ans) {
   // "Later, once it's working" with nothing anyone could check is held, not planned: 3 at most.
   const trigger = namesTrigger(a) || (trade && decide); parts.trigger = trigger;
   const score = why && trigger ? [2, 3, 3.5, 4][pts] : Math.min(why || trigger || n >= 15 ? 3 : 2.5, [2, 3, 3.5, 4][pts]);
+  if (sp.take_it) return { score: Math.min(3, score), kind: pts === 0 ? 'flat' : 'held', parts };
   const kind = pts === 0 ? 'flat' : trade && sp.trade_ok && decide ? 'traded' : 'held';
   return { score, kind, parts };
 }
@@ -119,7 +128,9 @@ const who = sc => firstName(person(sc, sc.scope_push.from).name);
 // One line for the debrief and the plan gap; '' when the answer was strong.
 export function pushGap(sc, r) {
   if (!r || r.score >= 3.5) return '';
-  const w = who(sc);
+  const w = who(sc), T = sc.scope_push.take_it;
+  if (T && r.kind === 'took') return `Taking ${w}'s ask was right here, but say why it's safe to: ${T.why}`;
+  if (T && r.kind !== 'blank') return `This one was worth taking. ${T.why}`;
   if (r.kind === 'caved' || r.kind === 'blank') return `You said yes to ${w}'s ask inside the first slice with nothing taken out. Keep the slice, say when it could come and what it needs first, or offer a trade and let ${w} decide.`;
   if (r.kind === 'flat') return `You turned down ${w}'s ask with no reason and no path. Say when it could come and what it needs first.`;
   if (r.kind === 'open') return `Your answer doesn't say whether ${w}'s ask is in the first slice or not. Say it waits, when it could come and what it needs first.`;
@@ -129,4 +140,4 @@ export function pushGap(sc, r) {
   if (!r.parts.why) return `You held the slice, but your reason would fit any ask. Say what ${w}'s ask needs first in this case.`;
   return `You held the slice, but didn't say what ${w}'s ask needs first or who decides.`;
 }
-export const pushLabel = r => !r ? '' : r.kind === 'traded' ? 'You offered a trade' : r.score >= 3.5 ? 'You held the first slice' : r.kind === 'caved' || r.kind === 'blank' ? 'You added it to the first slice' : r.kind === 'flat' ? 'A flat no' : r.kind === 'open' ? 'You left it open' : r.kind === 'badtrade' ? 'You traded for something still unsafe' : 'You held it, partly';
+export const pushLabel = r => !r ? '' : r.kind === 'took' ? 'You took it into the first slice' : r.kind === 'traded' ? 'You offered a trade' : r.score >= 3.5 ? 'You held the first slice' : r.kind === 'caved' || r.kind === 'blank' ? 'You added it to the first slice' : r.kind === 'flat' ? 'A flat no' : r.kind === 'open' ? 'You left it open' : r.kind === 'badtrade' ? 'You traded for something still unsafe' : 'You held it, partly';

@@ -40,9 +40,29 @@ Existing fields stay: `id, name, role, persona, goals, speaking_style, holds, if
 |---|---|
 | `triggers` | Unchanged: topics a question must touch to get the full fact. |
 | `partial` | `{triggers, text}`. A question on the right area that is too broad gets this answer: the shape of the problem, no number. It does not count as found. A sharper next question on the same topic gets the full fact. Partial triggers are never generic starter questions ("what does success look like", "what are your goals", "do you have data", "what worries you"); those get the person's `broad_answer`. |
-| `sample_questions` | 2 to 3 questions that get the full fact. For the referee and the GM. |
+| `sample_questions` | 4 to 8 questions that get the full fact, in different everyday words. The referee learns from them. |
 | `follow_up` | `{triggers, text}`. Extra detail given only when the next question builds on this fact. Scored under Listening, not as a new fact. |
 | `requires` | Optional list of fact ids. The fact stays hidden until those are found. Used from tier 4 up to make question chains. |
+
+### How people talk (added Dec 22)
+
+`docs/CONTENT_BAR.md` says what good looks like. These fields carry it:
+
+| Field | Where | Meaning |
+|---|---|---|
+| `say` | facts, traps, `follow_up`, red herrings, asides | The spoken line. `text` stays the plain record that the notebook, the grader and the sheets use. Without `say`, `text` is spoken. |
+| `lines` | stakeholders | Lists of small lines in that person's voice: `vague` (they need a narrower question), `lost` (they didn't understand), `unsure`, `again` (you asked that already), `list` (you asked five things at once), `expand` (you ask for more and there is none), `send` (go and see `{name}`), `done`, `bye`. |
+| `asides` | stakeholders | Small talk that answers a question about them, the town or the office. Free, and never a fact. |
+| `follow_up.sample_questions` | facts, traps | Questions that earn the follow-up, in different everyday words. |
+| `scope_push.take_it` | hidden | True where taking the extra ask is the right call. The rest hold or trade. |
+| `design.shape_fit` | answer key | `{fixed, step, single, agent, assist}`, each 1 to 4: how well each shape serves this customer. More than one can score 4. `shape_note` says why in one or two sentences, and shows only when the shape cost points. |
+
+`sample_questions` also teach the referee: `game/src/core/nearest.js` compares a question with every fact's triggers, sample
+questions and own words, so write them the way five different people would ask. `tests/round/content.test.mjs` holds the floor.
+
+Patterns a scenario needs beyond the generated ones go in `tools/overrides/checks/<id>.json`. After changing a scenario run
+`python3 tools/compile_scenarios.py` and `python3 tools/make_docs.py` (the game master sheets and the player briefs are
+written from the scenarios, never by hand).
 
 ### hidden.curveball (new optional fields)
 

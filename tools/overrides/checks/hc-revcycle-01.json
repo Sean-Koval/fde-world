@@ -1,0 +1,5 @@
+{
+ "must": {
+  "copied-forward text caught before it is quoted": "cop(y|ied|ies|ying)[^.;]{0,25}(forward|over|past|old|note|text|earlier)|(carried|pulled) forward|clon(ed|ing)|(old|older|stale|earlier|prior) (text|note|notes|passages?|sentences?|findings?|visits?)|first (written|appear\\w*|entered|typed|recorded)|(date|dated|dates|day)[^.;]{0,35}(passage|sentence|line|finding|text was|written)|note (versions?|history)"
+ }
+}

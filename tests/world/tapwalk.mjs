@@ -48,8 +48,10 @@ try {
     check(!out.length, `${spots} walks at ${Math.round(1000 / frame)} frames a second end where you tapped${out.length ? ': ' + out.length + ' missed ' + JSON.stringify(out.slice(0, 6)) : ''}`);
   }
   // the Works' levels: a tap in the sunken garden from the spine walks you round by the steps (tests/world/terraces.mjs, at any frame rate)
-  await page.evaluate(() => { const g = window.__world.game; g.loop.start(g.loop.callback); window.__bus.emit('zone:enter', { id: 'works' }); });
-  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player && !window.__world.hud.irisClosed, { timeout: 30000 });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
+  await page.evaluate(() => window.__bus.emit('zone:enter', { id: 'works' }));
+  await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player && !window.__world.hud.irisClosed, { timeout: 60000 });
   for (const frame of [16.7, 50, 100, 160]) {
     const at = await page.evaluate((frame) => {
       const w = window.__world, z = w.zone, T = 16, game = w.game, p = z.player; let time = performance.now(), ms = 0, idle = 0;

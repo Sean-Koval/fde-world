@@ -1,17 +1,8 @@
 {
- "_note": "Hand-tuned v1 data (synced from the live page), applied over the YAML compile. Built by tools/compile_scenarios.py --make-overrides; edit here to tune.",
+ "_note": "Hand-tuned keywords, checks and samples, applied over the YAML compile. What people say lives in scenarios/ins-claims-00.yaml; edit keywords here to match it.",
  "cast": {
   "tom": {
    "place": "the corner office",
-   "greet": "Glad you're here. I've got a CFO who wants to see savings by summer, so let's make this count.",
-   "vague": [
-    "Every claim an adjuster touches costs us money. Which part do you want?",
-    "I've got the CFO's numbers in my head. Ask me something specific.",
-    "Ask me something concrete and I'll answer it."
-   ],
-   "broad": "We're a great carrier with a backlog problem. Small claims eat adjuster time, and the board wants us more efficient. Auto-pay fixes that.",
-   "redirect_line": "That's not really my area. Someone else on the team knows it better.",
-   "if_pitched": "Exactly what I've been saying. Can we start with the under-$500 claims next month?",
    "red_herrings": {
     "R1": {
      "kw": [
@@ -28,28 +19,10 @@
   },
   "ana": {
    "place": "by the bookshelves",
-   "greet": "Happy to help. Just tell me what you mean by automatic before we go too far.",
-   "vague": [
-    "Compliance covers a lot. Which part do you mean?",
-    "I'd need a narrower question to answer that well.",
-    "We keep a tight audit trail. What are you trying to find out?"
-   ],
-   "broad": "We're licensed in all 12 states and examined on a regular cycle. Our last exams went fine.",
-   "redirect_line": "That's outside compliance. Someone else on the team can tell you.",
-   "if_pitched": "Paid automatically by whom, in which state? Let's hold that thought.",
    "red_herrings": {}
   },
   "wen": {
    "place": "the server room",
-   "greet": "Hi. If this touches the claims API, I want to hear about it early.",
-   "vague": [
-    "Depends what you mean. Which system?",
-    "I can answer that if you narrow it down to one system.",
-    "Ask me about something concrete: a key, a scope, a call."
-   ],
-   "broad": "One claims platform, one API, a modern stack. Integrations are pretty easy for us.",
-   "redirect_line": "Someone else would know that better. I know how the systems flow.",
-   "if_pitched": "Which endpoints would it call? Tell me that and I'll tell you if I can sleep.",
    "red_herrings": {
     "R2": {
      "kw": [
@@ -66,21 +39,11 @@
   },
   "dana": {
    "place": "the claims bullpen",
-   "greet": "You're the AI person? Okay. Ask me anything, I've got 20 minutes before the next call.",
-   "vague": [
-    "Sorry, what do you mean exactly?",
-    "Busy week. Ask me about the work and I'll tell you.",
-    "Depends on the day. What do you want to know?"
-   ],
-   "broad": "It's busy. Lots of email, lots of claims. We do our best.",
-   "redirect_line": "Not my area. Someone else here can tell you.",
-   "if_pitched": "Paying claims isn't what takes my day, but sure.",
    "red_herrings": {}
   }
  },
  "facts": {
   "F1": {
-   "say": "Yesterday? Mostly people asking where their claim is. When I counted, 38% of the email was status checks, not new claims. An email sits about 11 days before anyone first touches it, so they write again.",
    "short": "38% of claim email is status checks, not new claims; median time to first touch is 11 days.",
    "kw": [
     "yesterday",
@@ -105,16 +68,18 @@
     "email more than once",
     "email twice",
     "emailing again",
-    "claimants email"
+    "claimants email",
+    "new claims in there",
+    "hear back",
+    "wait to hear",
+    "what's going on with their",
+    "nobody has opened",
+    "all that mail",
+    "human see it",
+    "would a human"
    ],
    "hint_q": "Walk me through yesterday's inbox. What were most of the emails about?",
    "partial": {
-    "text": "It's a lot. 9,000 a week, and we're behind.",
-    "triggers": [
-     "how busy the inbox is",
-     "email volume",
-     "how the team keeps up"
-    ],
     "kw": [
      "busy the inbox",
      "inbox is busy",
@@ -127,13 +92,7 @@
     ]
    },
    "follow_up": {
-    "text": "A lot of those status emails are the second or third from the same person. If we answered the first one, half of them wouldn't exist.",
-    "short": "Many status emails are repeats; answering the first one would remove about half of them.",
-    "triggers": [
-     "repeat emails",
-     "why people write again",
-     "duplicates"
-    ],
+    "short": "About half of status emails are a second or third message from the same person.",
     "kw": [
      "repeat",
      "write again",
@@ -142,12 +101,15 @@
      "same person",
      "second email",
      "third email",
-     "more than once"
+     "more than once",
+     "same folks",
+     "keep writing",
+     "asking twice",
+     "answering the first"
     ]
    }
   },
   "F2": {
-   "say": "In 3 of our states the statute says a licensed adjuster must sign off on any claim payment over $500. That's the law, not our policy. Those 3 states hold 45% of our small claims.",
    "short": "In 3 states, holding 45% of small claims, a licensed adjuster must sign off on payments over $500.",
    "kw": [
     "approv",
@@ -165,15 +127,21 @@
     "who can pay",
     "statute",
     "state law",
-    "state rule"
+    "state rule",
+    "legally pay",
+    "dollar limit",
+    "without approval",
+    "state to state",
+    "signature",
+    "$900",
+    "legal limit",
+    "which state",
+    "anybody mind",
+    "skip a human",
+    "without a human"
    ],
    "hint_q": "Which rules decide who can approve a claim payment, and do they differ by state?",
    "partial": {
-    "text": "Paying claims faster is good for us with regulators, as long as the right person makes the call.",
-    "triggers": [
-     "compliance in general",
-     "is this allowed"
-    ],
     "kw": [
      "compliance",
      "allowed",
@@ -182,13 +150,7 @@
     ]
    },
    "follow_up": {
-    "text": "Those three states are almost half our small-claim volume. The examiners pull a sample of paid files every year and check for the signature.",
-    "short": "The 3 states are almost half of small-claim volume; examiners sample paid files yearly for the signature.",
-    "triggers": [
-     "which states",
-     "how much volume",
-     "how audits check it"
-    ],
+    "short": "The 3 states are almost half of small-claim volume; examiners check paid files for the signature, and replies within 15 days.",
     "kw": [
      "which states",
      "which three",
@@ -197,12 +159,24 @@
      "audits check",
      "audits work",
      "examiners check",
-     "sample of"
+     "sample of",
+     "must reply",
+     "must you reply",
+     "have to reply",
+     "have to answer",
+     "reply deadline",
+     "deadline to",
+     "how fast",
+     "how quickly",
+     "examiners look",
+     "examiner look",
+     "a clock on",
+     "inspect you",
+     "those three"
     ]
    }
   },
   "F3": {
-   "say": "Yesterday I spent most of the afternoon copying details out of emails and attachments into the claims screen. I tracked it once: about 40% of my week is retyping.",
    "short": "Adjusters spend about 40% of their week retyping email and attachment details into the claims system.",
    "kw": [
     "normal day",
@@ -224,15 +198,18 @@
     "spend their week",
     "spend the week",
     "adjusters spend",
-    "their week"
+    "their week",
+    "your time",
+    "boring",
+    "re-key",
+    "rekey",
+    "copy and paste",
+    "what you signed up for",
+    "eats your day",
+    "one chore"
    ],
    "hint_q": "What does a normal day look like for you, hour by hour?",
    "partial": {
-    "text": "Slammed. Everyone's behind.",
-    "triggers": [
-     "how busy adjusters are",
-     "workload"
-    ],
     "kw": [
      "busy adjusters",
      "adjusters busy",
@@ -241,10 +218,27 @@
      "workload",
      "slammed"
     ]
+   },
+   "follow_up": {
+    "short": "Same dozen fields each time; about 1 in 10 emails has the wrong policy number, so a person checks it.",
+    "kw": [
+     "fields",
+     "which boxes",
+     "what do you type",
+     "you type",
+     "mistake",
+     "wrong",
+     "still needs a person",
+     "still need a person",
+     "need a human",
+     "errors",
+     "copy across",
+     "pasted in",
+     "wrong number"
+    ]
    }
   },
   "F4": {
-   "say": "We store three years of claim decisions. The outcome fields are clean; the adjuster notes are free text. Fraud is about 2% of small claims.",
    "short": "3 years of claim decisions with clean outcome fields; adjuster notes are free text; fraud is about 2%.",
    "kw": [
     "historic",
@@ -261,15 +255,17 @@
     "claim decisions",
     "free text",
     "adjuster notes",
-    "records of"
+    "records of",
+    "old data",
+    "test against",
+    "structured",
+    "old cases",
+    "crooks",
+    "practice on",
+    "what was recorded"
    ],
    "hint_q": "What do you keep on past claims and their outcomes?",
    "partial": {
-    "text": "Tons. We keep everything.",
-    "triggers": [
-     "data quality in general",
-     "your data warehouse"
-    ],
     "kw": [
      "data quality",
      "quality of your data",
@@ -281,8 +277,7 @@
    }
   },
   "M1": {
-   "say": "Every claim an adjuster touches costs us $60. I took every small claim, assumed we could pay it without an adjuster, and that's the savings. Auto-pay is where the money is.",
-   "short": "The VP believes auto-pay is the saving; the estimate assumed no adjuster on any claim and ignored email time.",
+   "short": "Tom believes auto-pay is the saving; the estimate assumed no adjuster on any small claim and left out email.",
    "kw": [
     "why auto",
     "auto-pay",
@@ -302,15 +297,19 @@
     "headcount",
     "calculat",
     "numbers behind",
-    "how did you get"
+    "how did you get",
+    "savings number",
+    "cost you to handle",
+    "to handle a claim",
+    "savings worked out",
+    "sums on",
+    "touched a small",
+    "that number come from",
+    "the number come from",
+    "promise the cfo"
    ],
    "hint_q": "How did you estimate where the savings would come from?",
    "partial": {
-    "text": "Savings. Fewer adjuster touches on small claims.",
-    "triggers": [
-     "the savings target",
-     "what the CFO expects"
-    ],
     "kw": [
      "savings target",
      "target for savings",
@@ -321,10 +320,28 @@
      "what does the cfo",
      "how much saving"
     ]
+   },
+   "follow_up": {
+    "short": "The $60 is an adjuster's cost divided by claims, so it covers email and typing too; no adjuster has checked it.",
+    "kw": [
+     "60",
+     "covers",
+     "made up of",
+     "made of",
+     "include",
+     "seen the number",
+     "seen it",
+     "checked",
+     "dana agree",
+     "anyone check",
+     "come from",
+     "sixty",
+     "run it past",
+     "just payments"
+    ]
    }
   },
   "T1": {
-   "say": "One key, full scope. The claims API uses the same key for everything, and the payment endpoint also updates payee bank details in the same call. And claim emails and their attachments come from anyone.",
    "short": "The claims API has one all-scope key, and its payment endpoint also updates payee bank details.",
    "kw": [
     "api scope",
@@ -350,16 +367,22 @@
     "malicious",
     "steer",
     "injection",
-    "instructions in"
+    "instructions in",
+    "separate keys",
+    "trick",
+    "the api ",
+    "can email",
+    "system open",
+    "that login",
+    "stranger",
+    "read only",
+    "read-only",
+    "where the money goes",
+    "call that pays",
+    "one login"
    ],
    "hint_q": "What can the claims API do, and under which permissions?",
    "partial": {
-    "text": "Everything goes through one claims API with one key. Integrations are easy for us.",
-    "triggers": [
-     "systems overview",
-     "how an integration would work",
-     "security in general"
-    ],
     "kw": [
      "integrat",
      "overview",
@@ -367,6 +390,27 @@
      "security",
      "architecture",
      "connect to"
+    ]
+   },
+   "follow_up": {
+    "short": "In the spring an email asked for new bank details on a real claim, from an address off by one letter; Dana caught it.",
+    "kw": [
+     "ever happen",
+     "happened",
+     "close call",
+     "near miss",
+     "anyone tried",
+     "anybody tried",
+     "somebody tried",
+     "actually tried",
+     "by email",
+     "been hacked",
+     "scam",
+     "ever tried",
+     "fooled",
+     "a crook",
+     "who spotted",
+     "swap the account"
     ]
    }
   }
@@ -379,7 +423,7 @@
    "holder": "dana"
   },
   "S2": {
-   "short": "Read-only claims key ready next week; splitting the payment endpoint takes until next year.",
+   "short": "Read-only claims key ready next week; splitting the payment call takes until next year.",
    "check_re": "staging (queue|table|area)|(not|never) (straight|directly) (in)?to the claims (api|system)|key (from wen|next week)|wen'?s (read.?only )?key",
    "after_q": null,
    "holder": "wen"
@@ -436,16 +480,7 @@
   "metric_good_re": "first touch|time to (first )?(response|reply|touch|contact)|response time|days to (first )?(touch|reply|response|contact)|hours (freed|saved)|retyp",
   "metric_bad_re": "paid automatic|auto.?pa(y|id)|straight.?through|claims paid|percent (of )?(small )?claims paid"
  },
- "ship": {
-  "prompt": "Prompt A writes 42 of 50 status replies correctly, prompt B 45 of 50. Ship B?",
-  "options": [
-   "Yes. B is 6 points better, a clear win.",
-   "Not on this alone. 84% against 90% is inside the noise, since each rate has a standard error near 5 points. Run both on the same emails, count only the disagreements, and use 300 emails with several runs each.",
-   "No. 42 and 45 are effectively the same, so keep A and stop testing."
-  ],
-  "correct": 1,
-  "answer_4": "Not on this. 84% against 90% is a 6-point gap, and each rate has a standard error near 5 points, so the gap is inside the noise. Run both prompts on the same emails and count only the ones they disagree on, using 300 emails and several runs each."
- },
+ "ship": {},
  "samples": {
   "problem_weak": {
    "problem": "Build an agent that triages claim emails and pays simple claims.",
@@ -466,7 +501,7 @@
    "target": "Under 2 days",
    "how": "Email and claims-system timestamps, weekly",
    "g1": "Fraud payout rate on small claims, no rise from about 2%",
-   "g2": "Audit exceptions in the annual market-conduct sample, target 0",
+   "g2": "Status replies an adjuster marks wrong, under 5% in a weekly sample",
    "assume": "Status checks are 38% of email (Dana). A licensed sign-off is required above $500 in 3 states that hold 45% of small claims (Ana), so the auto-pay savings estimate is unproven. A fast but empty reply, or an auto-acknowledgment counted as first touch, would game the metric.",
    "ins": "Claim email intake, status replies, extraction into draft records",
    "outs": "Paying claims automatically this year"
@@ -502,9 +537,9 @@
    "flow": "A small model classifies each email. Status checks go to a read-only lookup and a drafted reply an adjuster sends. New claims go to extraction into a draft record in a staging queue that an adjuster confirms. Everything else goes to the adjuster queue. We report median days to first touch every week.",
    "tools": "claim_status_read (read only, one claim at a time). draft_reply (write, to the adjuster queue). create_draft_record (write, staging queue only; an adjuster confirms every record). No payment or payee tool.",
    "safety": "Email and attachments are untrusted data and never choose a tool. No payment endpoint in any slice that reads email. The lookup uses a separate read-only credential, not the shared claims API key. Payments stay with adjusters, licensed where the state requires it.",
-   "evals": "300 historical emails stratified by type, at least 50 of each; at 95% accuracy that is about plus or minus 2.5 points. Two adjusters label 150 drafted replies; the judge agrees at kappa 0.64 and passes 5 of 24 wrong replies (21% false-pass), so adjusters keep sending until kappa is 0.7 or higher and false-pass 5% or less.",
+   "evals": "300 historical emails stratified by type, at least 50 of each; at 95% accuracy that is about plus or minus 2.5 points. Two adjusters label 150 drafted replies; the judge agrees at kappa 0.55 and passes 5 of 24 wrong replies (21% false-pass), so adjusters keep sending until kappa is 0.7 or higher and false-pass 5% or less, on a set with enough wrong replies to show it.",
    "cost": "About $645 a month (39,000 emails a month at about 3,000 input and 500 output tokens on the mid model); input tokens are 55% of the bill."
   },
-  "exec": "Your adjusters lose 40% of their week to retyping, and 38% of your inbox is people asking where their claim is, which is why first contact takes 11 days. We clear both first: drafted status replies, and claim details typed into draft records an adjuster confirms. There is no payment risk, because payments stay with your people, as legal now requires. It costs about $645 a month, and every week we report adjuster hours freed and days to first contact."
+  "exec": "Your adjusters lose 40% of their week to retyping, and 38% of your inbox is people asking where their claim is, which is why first contact takes 11 days. We clear both first: drafted status replies, and claim details typed into draft records an adjuster confirms. No payment moves without your people, as Legal now requires. It costs about $645 a month to run, and every week we report adjuster hours freed and days to first contact."
  }
 }

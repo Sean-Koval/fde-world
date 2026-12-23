@@ -1,0 +1,142 @@
+looks:
+  - id: call_board
+    at: queue
+    kind: screen
+    title: Today's numbers, up by the clock
+    source: Screen over the service floor
+    says: fact
+    about: F4
+    data:
+      cols: ["Today", ""]
+      rows:
+        - ["Calls about an email we haven't answered", "!30%"]
+        - ["Average wait for an email", "!5 business days"]
+        - ["Longest hold", "41 min"]
+        - ["Compliments", "7"]
+      foot: "Moses has a birthday on Thursday"
+    remark: The calls and the emails are the same people.
+    note: The service floor's own screen says 30% of calls chase an unanswered email, and an email waits 5 business days on average.
+  - id: letters_table
+    at: inbox
+    kind: pile
+    title: Four letters, already slit open
+    source: Table near Frank's desk, service floor
+    says: fact
+    about: F5
+    data:
+      cards:
+        - { head: "In blue ink", lines: ["Very neat. She'd like to know if you got her form, and hopes you're keeping well."], stamp: "HERS" }
+        - { head: "From a daughter", lines: ["Power of attorney attached, all nine pages, one upside down."], stamp: "CHECK" }
+        - { head: "From a law office", lines: ["Writes on behalf of the estate. Wants everything, by Friday."], stamp: "CHECK" }
+        - { head: "From a nephew", lines: ["Says he handles her affairs now. Nothing attached."], stamp: "WHO?" }
+    remark: Four letters, and only one of them is from the customer.
+    note: Messages come from policyholders, family with power of attorney, attorneys and people who only say they may act, so someone has to check who's writing.
+  - id: rules_board
+    at: rules
+    kind: board
+    title: Ellen's whiteboard
+    source: Whiteboard in the compliance office
+    says: fact
+    about: F3
+    data:
+      lines: ["One annuity cashed out to buy another  suitability and replacement review first", "New beneficiary  the owner's signature, verified", "Somebody leaning on an older customer  escalate, the same day", "Holding the money while we look  allowed in some states. Ask me which", "\"But he sounded nice\"  not a control"]
+    remark: The last one is in a different color, and underlined.
+    note: Swapping one annuity for another needs a suitability and replacement review, a new beneficiary needs the owner's verified signature, and suspected exploitation has to be escalated.
+  - id: work_report
+    at: report
+    kind: notice
+    title: A page still warm from the printer
+    source: Printer on the service floor
+    says: clue
+    about: F2a
+    data: { head: "Items opened this month, page 1", text: "Address changes, withdrawals and beneficiary changes make up most of the total. (At the foot of the page, small: this report counts items opened in the work system. Messages answered without opening an item are not included.)" }
+    remark: The footnote is smaller than everything else on the page.
+    note: The monthly work report counts items opened in the work system, and says that messages answered without an item aren't in it.
+  - id: pulled_files
+    at: forms
+    kind: pile
+    title: Folders pulled for Hui
+    source: Desk in the records room
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Mr. A", lines: ["Top sheet: new address", "Under it: new beneficiary"], stamp: FOR HUI }
+        - { head: "Mrs. D", lines: ["Top sheet: new address", "Under it: withdrawal form, torn in half"], stamp: CAUGHT }
+        - { head: "The B. brothers", lines: ["Top sheet: new address", "Under it: withdrawal"], stamp: FOR HUI }
+        - { head: "Mr. K", lines: ["Top sheet: new address", "Under it: nothing yet"], stamp: WATCHING }
+    remark: Four folders, and the top sheet is the same form every time.
+    note: Every folder pulled for the fraud desk begins with a new address.
+  - id: change_log
+    at: log
+    kind: screen
+    title: The middle one of Hui's six screens
+    source: Wall of screens at the fraud desk
+    says: clue
+    about: T1
+    data:
+      cols: [Time, What happened, By]
+      rows:
+        - ["9:12", Address, svc_main]
+        - ["9:14", Payment sent, svc_main]
+        - ["9:14", Beneficiary, svc_main]
+        - ["9:31", Address, svc_main]
+        - ["9:40", "!Payment sent", "!svc_main"]
+      foot: "Filter by person: not available"
+    remark: Whoever svc_main is, they've had a busy morning.
+    note: The policy system's log shows addresses, beneficiaries and payments all changed by the same service account.
+  - id: northgate_slide
+    at: trophies
+    kind: notice
+    title: A slide propped against a trophy
+    source: Low shelf in Rachel's office
+    says: counter
+    about: F2a
+    against: { who: rachel, id: R1 }
+    data: { head: "Northgate Life: our assistant handles 7 in 10 contacts!", text: "Footnote: contacts include password resets, office hours and requests for the fax number. Requests that change a policy are passed to an agent." }
+    remark: The trophy is for sailing.
+    note: Northgate's figure counts things like office hours and fax numbers, and it passes every request that changes a policy to a person.
+  - id: morning_post
+    at: staff4
+    kind: shadow
+    title: A stool at Nadia's end of the pod
+    source: Beside Nadia Haddad on the service floor
+    says: color
+    data:
+      steps:
+        - { t: "8:40", do: "Nadia opens a message. The customer sent a form last week.", say: "She wants to know if we got it. We did, it's in that tray. She doesn't know about the tray." }
+        - { t: "8:43", do: "She looks up the policy, finds the form, writes two lines back.", say: "Three minutes. It waited four days for me to have three minutes." }
+        - { t: "8:46", do: "The next one is the same question from somebody else.", say: "I could do these in my sleep. I have, I think." }
+        - { t: "8:52", do: "A new mailing address, for a policy that hasn't changed in decades.", say: "Huh. All those years on Alder Street, and now it's a mailbox in another state." }
+        - { t: "8:53", do: "She puts it in a separate tray and walks it over to Hui by hand.", say: "I just don't like it. That's not a rule, it's only me." }
+    remark: The tray system works as long as Nadia is in.
+    note: Nadia answered two "did you get my form" messages in minutes, and walked one odd address change over to the fraud desk because it felt wrong.
+  - id: poem
+    at: notice
+    kind: notice
+    title: A poem under the big lens
+    source: Reading table in the policyholder lounge
+    says: color
+    data: { head: "To whoever opens these", text: "I wrote to you in early spring / to ask about a simple thing. / The leaves are down, the frost is here. / I'll write again to you next year." }
+    remark: It scans better than most of our proposals.
+    note: One policyholder sends his complaints in verse, and somebody at Bayline keeps them where visitors can read them.
+staff:
+  - { id: staff1, name: Moses Tembo, role: Service agent, lines: ["That was my third 'did you get it' this morning. It isn't ten yet.", "I like the ones who want a chat. The screen doesn't like how long I take."] }
+  - { id: staff2, name: Bridget Lam, role: Service agent, lines: ["If I answer it without opening an item, it's like it never happened.", "So on paper I had a very quiet Tuesday."] }
+  - { id: staff3, name: Faisal Noorani, role: "Service agent, new", lines: ["One second. She's reading me her policy number. She's on the fourth digit.", "Week two. I've been offered three sons-in-law and a boat."] }
+  - { id: staff4, name: Nadia Haddad, role: "Post and email, 31 years", look: morning_post, lines: ["Sit there, and don't touch the left tray.", "They all think the machine opened it. It was me.", "Frank still reads the hard ones. Ask, and you'll hear that somebody else does."] }
+  - { id: staff5, name: Kofi Asante, role: Fraud analyst, lines: ["Back to records again. Hui wants another folder.", "When an address changes, I look at what comes next. Most of the time it's nothing."] }
+  - { id: staff6, name: Carol Finch, role: Lounge host, lines: ["Rachel's at the back, Frank's through on the left. Most visitors only do the back.", "We've got chairs with arms. You'd be surprised how much that matters.", "I read people their letters. Nobody's ever asked me to read one faster."] }
+  - { id: staff7, name: Winifred Sutter, role: Policyholder, lines: ["I wrote. Then I rang. Now I've come, and they've given me a biscuit.", "I'm in no hurry, dear. I'm eighty-eight. I've done hurry."] }
+  - { id: staff8, name: Clarence Abbey, role: Policyholder, lines: ["I come for the fish, mostly. The big one's called Dividend.", "They ask me who I am every time. I tell them it's a good question."] }
+back:
+  rachel: Good. Tell me you've found me a number.
+  frank: You came back. Mind the pile.
+  hui: I have six minutes before a call. What do you need?
+  ellen: Come in. Have you settled which requests it covers?
+overheard:
+  - "No, Mr. Ferraro, I can see it. It's right here. Yes. Yes, both pages."
+  - "She's sent cookies again."
+  - "Is a nephew family or a third party?"
+  - "He says the poem was also a complaint."
+  - "New address. Who's moving at ninety-one?"

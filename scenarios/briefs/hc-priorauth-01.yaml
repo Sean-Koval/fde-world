@@ -1,11 +1,12 @@
-# Player brief for hc-priorauth-01. Safe to show the player.
+# Player brief for hc-priorauth-01. Safe to show the player. Written by tools/make_docs.py.
 id: hc-priorauth-01
 title: Summit Health Plan, prior authorization
 vertical: healthcare
 tier: 3
 flavor: openai
 company: Summit Health Plan, a made-up health plan with 900,000 members.
-situation: Providers complain about slow prior authorization decisions, and a new state rule tightens urgent timelines.
+situation: Doctors' offices complain that prior authorization decisions are slow, and a new state rule gives the
+  plan less time on urgent ones.
 stated_ask: AI that approves prior authorization requests automatically.
 cast:
 - id: paul

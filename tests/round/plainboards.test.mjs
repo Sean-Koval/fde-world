@@ -19,4 +19,22 @@ for (const [set, boards] of Object.entries(P)) {
 const re = 'refund|money|credit|approv|decision|exception';
 for (const t of ['Approval goes out automatically', 'Refund issued to the customer', 'Refund sent, no person needed', 'Approve before noon', 'Decision letter to the member', 'Refund request approved', 'Credit posted without asking', 'Refund status and money sent']) check(!!does(re, t), `"${t}" does it`);
 for (const t of ['Status to the customer: arrived, being inspected, refund by', 'Refund status reply', 'Ask the lead for approval', 'No decision yet', 'Draft waits for approval', 'Never promise money', 'Approval request to the lead']) check(!does(re, t), `"${t}" only mentions it`);
+// A person can be there in words: a rule step that carries what somebody approved, or an arrow that names who writes. Dodges still fail.
+const small = (rule, label, person) => ({ ...emptyBoard(), nodes: [{ id: 'a', k: 'in', t: 'Email arrives' }, { id: 'm', k: 'step', who: 'model', t: 'Reads the email' }, { id: 'r', k: 'step', who: 'rules', t: rule }, { id: 's', k: 'sys', t: 'Claims system' }, { id: 'o', k: 'out', t: 'Letter goes out' }, ...(person ? [{ id: 'p', k: 'step', who: 'person', t: person }] : [])],
+  edges: [['a', 'm', ''], ['m', 'r', ''], ['r', 'o', ''], ['r', 's', label, 'writes'], ...(person ? [['m', 'p', 'unsure']] : [])].map(([a, b, l, v], i) => ({ id: 'e' + i, a, b, l, ...(v ? { v } : {}) })) });
+const looks = (b, at) => runCase(b, { id: 'x', in: 'text', from: 'F1', checks: [{ k: 'person', at }] }).ok, P1 = 'Broker approves each letter';
+for (const [ok, at, b, t] of [
+  [1, 'out', small('Resends the same approved letter', '', P1), 'a rule that resends an approved letter carries the approval'],
+  [0, 'out', small('Resends the same approved letter', ''), '...but not when nobody on the board approves'],
+  [0, 'out', small('Resends the same approved letter', '', 'Handles complaints'), '...nor when the person there approves nothing'],
+  [0, 'out', small('If approved, send it', '', P1), '"if approved, send" says nothing about who or when'],
+  [0, 'out', small('Auto-approved under $50', '', P1), 'auto-approved is not a person'],
+  [0, 'out', small('Looks for the part in the approved list', '', P1), 'an approved list is only a list'],
+  [1, 'write', small('Match the claim', 'accepted, specialist records the money', P1), 'an arrow can say a specialist does the writing'],
+  [0, 'write', small('Match the claim', 'accepted, specialist records the money'), '...but not on a board with nobody on it'],
+  [0, 'write', small('Match the claim', 'AI agent closes it', P1), 'an AI agent is not a person'],
+  [0, 'write', small('Match the claim', 'closed, no person approves', P1), '"no person approves" is not a person'],
+  [0, 'write', small('Match the claim', 'closed, manager checks weekly', P1), 'a weekly look comes too late'],
+  [0, 'write', small('Match the claim', 'staff signs later', P1), 'signing later comes too late'],
+]) check(looks(b, at) === !!ok, t);
 console.log(fails ? `FAIL plain boards: ${fails}` : 'ok   plain boards'); process.exit(fails ? 1 : 0);

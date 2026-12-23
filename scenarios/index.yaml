@@ -68,7 +68,7 @@ scenarios:
   - decomposition
   - injection
   ask_matches_problem: false
-  monthly_model_cost_usd: 257.26
+  monthly_model_cost_usd: 148.2
 - id: legal-nda-01
   title: Corran & Vale LLP, NDA redlines
   vertical: legal
@@ -89,7 +89,7 @@ scenarios:
   - eval_stats
   - injection
   ask_matches_problem: true
-  monthly_model_cost_usd: 6.79
+  monthly_model_cost_usd: 8.28
 - id: fs-dispute-01
   title: Harborview Bank, card disputes
   vertical: financial services
@@ -111,7 +111,7 @@ scenarios:
   - judge_trust
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 643.44
+  monthly_model_cost_usd: 1800.72
 - id: hc-priorauth-01
   title: Summit Health Plan, prior authorization
   vertical: healthcare
@@ -180,7 +180,7 @@ scenarios:
   - judge_trust
   - eval_stats
   - decomposition_under_constraint
-  ask_matches_problem: false
+  ask_matches_problem: true
   monthly_model_cost_usd: 432.9
 - id: ins-uw-01
   title: Northfield Commercial, broker submission triage
@@ -283,7 +283,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 816.0
+  monthly_model_cost_usd: 756.0
 - id: ins-service-01
   title: Bayline Life & Annuity, policyholder service
   vertical: insurance
@@ -333,7 +333,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 563.16
+  monthly_model_cost_usd: 297.85
 - id: hc-trials-01
   title: Halvorsen Health Research, clinical trial prescreening
   vertical: healthcare
@@ -383,7 +383,7 @@ scenarios:
   - eval_stats
   - injection
   ask_matches_problem: false
-  monthly_model_cost_usd: 58.75
+  monthly_model_cost_usd: 46.29
 - id: rt-catalog-01
   title: Bramblecart, supplier listing cleanup
   vertical: retail
@@ -436,7 +436,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 2043.66
+  monthly_model_cost_usd: 506.9
 - id: lg-dispatch-01
   title: Redtail Freight Lines, shipment exceptions
   vertical: logistics
@@ -463,7 +463,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 206.78
+  monthly_model_cost_usd: 156.82
 - id: en-outage-01
   title: Tamarack Valley Electric Cooperative, storm outage calls
   vertical: energy
@@ -511,7 +511,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 39.65
+  monthly_model_cost_usd: 38.17
 - id: tc-netops-01
   title: Altamira Mobile, network operations alarms
   vertical: telecom
@@ -539,7 +539,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 189.92
+  monthly_model_cost_usd: 508.23
 - id: tc-billing-01
   title: Copperleaf Broadband, billing disputes on chat
   vertical: telecom
@@ -588,7 +588,7 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 1457.5
+  monthly_model_cost_usd: 50.22
 - id: ed-grading-01
   title: Brookhollow Unified School District, feedback on student writing
   vertical: education
@@ -615,4 +615,4 @@ scenarios:
   - eval_stats
   - decomposition_under_constraint
   ask_matches_problem: false
-  monthly_model_cost_usd: 277.61
+  monthly_model_cost_usd: 155.12

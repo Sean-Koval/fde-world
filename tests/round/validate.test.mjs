@@ -57,15 +57,15 @@ const scOf = id => data.scenarios.find(s => s.id === id);
 const ask = (sc, found, who, q) => { const R = newRound(sc); R.found = [...found]; const r = scriptedRef(sc, R, q, who); return { r, R, text: refText(sc, R, r, who) }; };
 const expect = (name, cond) => { if (!cond) { bad++; console.error(`second chance: ${name}`); } };
 {
-  const sc = scOf('fs-onboard-01'), f1 = sc.facts.find(f => f.id === 'F1'), f3 = sc.facts.find(f => f.id === 'F3');
+  const sc = scOf('fs-onboard-01'), f1 = sc.facts.find(f => f.id === 'F1'), f3 = sc.facts.find(f => f.id === 'F5');
   let x = ask(sc, ['F1'], 'renee', 'Why do online applications get stuck between upload and decision?');
   expect('a why question on a found fact gives its follow-up', x.r.kind === 'follow' && x.r.id === 'F1');
   x = ask(sc, ['F2'], 'tom', sc.facts.find(f => f.id === 'F2').hint_q);
-  expect('the same question again repeats the fact while a follow-up is left', x.r.kind === 'fact' && !isRecap(sc, x.R, x.r) && x.text.startsWith('Like I said'));
+  expect('the same question again repeats the fact while a follow-up is left', x.r.kind === 'fact' && !isRecap(sc, x.R, x.r) && x.text.endsWith(sc.facts.find(f => f.id === 'F2').say) && x.text !== sc.facts.find(f => f.id === 'F2').say);
   x = ask(sc, ['F1', 'F1+'], 'renee', f1.hint_q);
-  expect('a fact with nothing new left is a free recap', isRecap(sc, x.R, x.r) && x.text === `${f1.short} (you have this)`);
-  x = ask(sc, ['F3'], 'renee', f3.hint_q);
-  expect('a fact with no follow-up is a free recap', isRecap(sc, x.R, x.r) && x.text.endsWith('(you have this)'));
+  expect('a fact with nothing new left is a free recap', isRecap(sc, x.R, x.r) && x.text.endsWith(f1.say) && x.text !== f1.say);
+  x = ask(sc, ['F5'], 'renee', f3.hint_q);
+  expect('a fact with no follow-up is a free recap', isRecap(sc, x.R, x.r) && x.text.endsWith(f3.say) && x.text !== f3.say);
   x = ask(sc, [], 'renee', f3.hint_q);
   expect('a new fact is not a recap', x.r.kind === 'fact' && !isRecap(sc, x.R, x.r));
   x = ask(sc, [], 'renee', 'Which coffee machine brand does the break room on your floor use?');
@@ -81,8 +81,8 @@ const expect = (name, cond) => { if (!cond) { bad++; console.error(`second chanc
   const sc = scOf('fs-onboard-01'), f3 = sc.facts.find(f => f.id === 'F3');
   const R = newRound(sc); R.found = ['F3']; R.log = [{ i: 0, to: 'renee', q: f3.hint_q, a: f3.say, kind: 'fact', id: 'F3', hits: ['F3'] }];
   const before = score(sc, R).out.discovery;
-  R.log.push({ i: 1, to: 'renee', q: f3.hint_q, a: `${f3.short} (you have this)`, kind: 'fact', id: 'F3', hits: ['F3'], free: true });
-  R.log.push({ i: 2, to: 'renee', q: f3.hint_q, a: `${f3.short} (you have this)`, kind: 'fact', id: 'F3', hits: ['F3'], free: true });
+  R.log.push({ i: 1, to: 'renee', q: f3.hint_q, a: `Like I said. ${f3.say}`, kind: 'fact', id: 'F3', hits: ['F3'], free: true });
+  R.log.push({ i: 2, to: 'renee', q: f3.hint_q, a: `Like I said. ${f3.say}`, kind: 'fact', id: 'F3', hits: ['F3'], free: true });
   expect('free recaps leave the discovery score alone', score(sc, R).out.discovery === before);
 }
 {

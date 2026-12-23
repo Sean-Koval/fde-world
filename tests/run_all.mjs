@@ -3,8 +3,10 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
+  ['game master sheets and briefs match the scenarios', 'python3 tools/make_docs.py --check'],
   ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
+  ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
@@ -101,6 +103,9 @@ const steps = [
   ['round play-throughs: old saves, resuming and the rest', 'node tests/round/play.mjs --only=d,e,f'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
+  ['every window: fits, reads, closes (desktop, phone)', 'node tests/round/windows.mjs --no-build --sizes=desk,phone'],
+  ['every window: fits, reads, closes (small phone, phone on its side)', 'node tests/round/windows.mjs --no-build --sizes=small,side'],
+  ['the plain list, reduced motion and first-version saves in every kind of window', 'node tests/round/states.mjs --no-build'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
   ['tap to walk lands where you tapped, 6 to 60 frames a second', 'node tests/world/tapwalk.mjs --no-build'],

@@ -1,0 +1,6 @@
+{
+ "must": {
+  "compliance phrase check": "(phrase|compliance|banned|wording|performance)[^.]{0,40}(check|list|filter|screen|classifier)|(check|screen|filter)\\w*[^.]{0,50}(compliance|phrases?|banned|promissory|performance)",
+  "non-transcript path": "without (a )?(transcripts?|recordings?)|(advisor'?s? )?(own )?notes[^.]{0,40}(instead|when no|if no|without)|no.?(recording|transcript) (path|option|fallback)|(clients?|meetings?)[^.]{0,40}(not|didn'?t|don'?t|without) (consent|recorded)|non.?transcript|notes.only|notes as (the )?(input|source|main)|voice (note|memo|message)s?|(advisors?.?s?.?|their) (own )?notes|bullets?[^.]{0,30}after (the|each|a) meeting"
+ }
+}

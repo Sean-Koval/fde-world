@@ -1,0 +1,13 @@
+{
+ "must": {
+  "a rule releases the refund": "\\brules?\\b[^.]{0,90}\\b(refunds?|pays?|paid|releases?)\\b|\\b(refunds?|pays?|paid|releases?d?)\\b[^.]{0,60}\\b(by|from|on|with|using) (a |the |simple |fixed )*(rules?|checks?|if.then)\\b|(deterministic|no model|not the model|plain code)[^.]{0,60}refunds?|refunds?[^.]{0,60}(deterministic|no model|not the model|plain code)",
+  "same-day grades at the bench": "(tablet|same.?day|at the bench|that (same )?(day|night)|day (it|the box|a box|they) (arrives?|lands?|comes? in|is opened)|barcode|scan(ned)? in)[^.]{0,90}(grad\\w*|slips?|inspect\\w*)|(grad(e|es|ed|ing)|inspect\\w*|slips?)\\b[^.]{0,90}(tablet|same.?day|at the bench|that (same )?day|day (it|the box|a box)|digital\\w*|not (on )?paper|typed in|into the computer)",
+  "leads decide exceptions": "\\bleads?\\b[^.]{0,60}(decid|approv|review|sign|confirm|makes? the call)|(exceptions?|odd (cases|ones))[^.]{0,80}\\b(leads?|person|humans?|people|theo|marisol)\\b",
+  "replies drafted from order data": "(repl(y|ies)|drafts?|status|answers?|messages?|emails?)\\b[^.]{0,90}\\b(order (data|record|system|status|facts|history)|real status|actual status|what the order)|order (data|record|system|status|facts|history)[^.]{0,90}(repl(y|ies)|drafts?|templates?|messages?|answers?)"
+ },
+ "flags": {
+  "the model issues refunds": "\\b(model|claude|assistant|bot|chatbot|llm|ai)\\b[^.]{0,40}\\b(issues?|sends?|pays?|releases?|approves?|processes|grants?)\\b[^.]{0,20}\\b(refunds?|credits?|money)\\b(?! (status|repl|emails?|questions?|messages?))",
+  "paying expensive or safety gear before anyone looks": "\\b(refund|pay)\\w*[^.]{0,30}\\b(everything|every return|all returns|any return|tents?|watches|ropes?|harness\\w*|high.?value|expensive|over \\$?300)\\b[^.]{0,40}(on arrival|at (the )?(arrival )?scan|before (anyone|inspection|it is|it's)|immediately|instantly|right away|automatically)",
+  "fraud scoring from emails": "\\b(fraud|risk|trust|honesty)\\b[^.]{0,20}\\b(scor\\w*|model|detect\\w*|flag\\w*)[^.]{0,60}\\b(emails?|messages?|chats?|writes?|wording|tone|text)\\b"
+ }
+}

@@ -59,6 +59,10 @@ export function scatter(B) {
     if (c === B.LAWN) {
       if (B.bedAt(x, y)) {                                                   // a planting bed: thick, in drifts of two kinds
         const theme = BEDS[season][Math.floor(rnd((gx + gy * 3) >> 3, gy >> 2, 5) * 4)];
+        if (B.map.borders?.has(`${gx},${gy}`)) {                                // a garden border: rows of plants, tall ones at the back
+          for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const fx = px + 1 + i * 7 + r(j * 4 + i) * 4, fy = py + 2 + j * 6 + r(j * 4 + i + 30) * 3; put1(j < 2 && !winter ? 'tall1' : 'tuft2', fx - 1, fy, { flip: (i + j) % 2 }); if (theme.length) put1(theme[(j + (i >> 1)) % theme.length], fx + 1, fy + 1); else put1(i % 2 ? 'snow2' : 'snow1', fx, fy + 2); }
+          continue;
+        }
         for (let k = 0; k < 7; k++) { const fx = px + 3 + r(20 + k) * (S - 12), fy = py + 6 + r(40 + k) * (S - 18); put1(k % 2 && !winter ? 'tall1' : 'tuft1', fx, fy, { flip: r(k) < 0.5 }); }
         if (theme.length) for (let k = 0; k < 6; k++) put1(theme[k % theme.length], px + 4 + r(60 + k) * (S - 12), py + 5 + r(80 + k) * (S - 14));
         if (winter) for (let k = 0; k < 3; k++) put1(k % 2 ? 'snow1' : 'snow2', px + 3 + r(50 + k) * 18, py + 5 + r(55 + k) * 18);

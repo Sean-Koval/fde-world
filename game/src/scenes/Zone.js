@@ -61,6 +61,10 @@ const KEEPER_LINES = [
 ];
 
 // Ground for one tile of the zone.
+// The Spire's forecourt and lawns: its star let into the paving, flower borders up the path and round the forecourt, and
+// lawns mown in stripes on the way in.
+const BORDERS = new Set([...[18, 19, 20, 21, 22, 23, 24, 25].flatMap((y) => [[PATH_X0 - 1, y], [PATH_X1 + 1, y]]), ...[12, 13, 14, 15, 16].flatMap((y) => [[PLAZA.x0 - 1, y], [PLAZA.x1 + 1, y]]), ...[14, 15, 16, 23, 24, 25, 26].map((x) => [x, PLAZA.y0 - 1])].map(([x, y]) => `${x},${y}`));
+const SPIRE_GROUND = { borders: BORDERS, mown: (x, y) => (y >= PLAZA.y0 - 3 && x > 9 && x < 32 ? 2 : 0), marks: [{ type: 'star', x: 20.5, y: 14.1, r: 1.75, points: 12, colors: ['#4b3f7a', '#e0b85c', '#efe6f2', '#8c6ab0'] }] };
 export function zoneTile(x, y) {
   if (x >= PATH_X0 && x <= PATH_X1 && y > PLAZA.y1) return 'path';
   if (x >= PLAZA.x0 && x <= PLAZA.x1 && y >= PLAZA.y0 && y <= PLAZA.y1) return (x === PLAZA.x0 || x === PLAZA.x1 || y === PLAZA.y1) ? 'plaza_trim' : 'plaza';
@@ -510,6 +514,9 @@ const SPIRE_LAYOUT = {
   spawn: (z, from) => from === 'inside' ? { x: TOWER_BASE.x, y: TOWER_BASE.y + 14, facing: 'down' } : { x: 20 * T + 8, y: ZH * T - 18, facing: 'up' },
   setup: () => loadTower(),
   tile: zoneTile,
+  groundSpec: () => SPIRE_GROUND,
+  // firelight from the braziers on the steps, and the star holding a little of the tower's own violet
+  lights: () => [[-20, 4], [20, 4]].map(([x, y]) => ({ x: TOWER_BASE.x + x, y: TOWER_BASE.y + y, rx: 58, ry: 40, a: 0.62, color: [255, 176, 96] })).concat({ x: TOWER_BASE.x, y: 14.1 * T, rx: 70, ry: 44, a: 0.42, color: [190, 160, 255] }),
   props: zoneProps,
   landmark: z => z.buildTower(),
   guide: z => z.buildKeeper(),
