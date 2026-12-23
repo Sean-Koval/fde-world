@@ -51,7 +51,7 @@ export default {
     ['rug', 24.8, 18.9, { w: 8, h: 3.4, m: 'sky' }], ['table_long', 25.6, 19.4, { m: 'honey', seed: 3 }], ['whiteboard', 30.8, 17.1, { id: 'desk', seed: 3 }], ['shelf_low', 28, 17, { on: 'plant', m: 'honey' }], ['plant_tall', 33, 21.4], ['coat_rack', 24, 17.1],
     ['bookshelf', 37.1, 17, { m: 'oak', seed: 1, id: 'precedents' }], ['bookshelf', 40, 17, { m: 'oak', seed: 6 }], ['law_ladder', 39.3, 17.35], ['law_reading', 37.4, 19.6, { w: 4.4, m: 'honey', seed: 5 }], ['chair', 38, 21.4, { m: 'teal' }], ['chair', 40.4, 21.4, { m: 'teal' }], ['armchair', 34.9, 21, { m: 'teal' }],
   ],
-  people: { elena: { x: 38.1, y: 6.2, face: 'down' }, theo: { x: 15.7, y: 4, face: 'down' } },
+  people: { elena: { x: 38.1, y: 6.2, face: 'down' }, theo: { x: 17.4, y: 4, face: 'down' } },
   exec: { x: 32.6, y: 20, face: 'left' }, teammate: { x: 25, y: 22.4, face: 'right' }, desk: { x: 29, y: 22.6, face: 'up' },
   meet: [[27, 19.5, 'down'], [30, 19.5, 'down'], [32.2, 21.2, 'left']],
   staff: [

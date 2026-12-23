@@ -48,21 +48,23 @@ hidden:
   - id: tom
     name: Tom Becker
     role: VP of Claims
-    persona: Confident and numbers-forward, has already promised the CFO savings from auto-pay.
+    persona: Confident and quick, has already promised the CFO savings from auto-pay. Turns everything into dollars.
     goals:
     - lower cost per claim
     - show the CFO an AI win this year
-    speaking_style: Talks in savings and headcount. "Every claim an adjuster touches costs us $60."
+    speaking_style: Headlines and dollar signs. Sells while answering. Admits what's missing if you ask about the
+      arithmetic itself.
     holds:
     - M1
     misbelief: M1
-    opening_line: Glad you're here. I've got a CFO who wants to see savings by summer, so let's make this count.
-    broad_answer: We're a great carrier with a backlog problem. Small claims eat adjuster time, and the board wants
-      us more efficient. Auto-pay fixes that.
-    redirect: That's not really my area. Someone else on the team knows it better.
+    opening_line: There you are. I've got a CFO who wants savings by summer and a very good slide about it. Let's
+      make the slide true.
+    broad_answer: We're a good carrier with a backlog. Small claims eat adjuster time, adjuster time is money, and
+      I'd like some of it back. Auto-pay gets me there.
+    redirect: That's under the hood. I look at the dashboard.
     red_herrings:
     - id: R1
-      text: Our competitor Harbor Point says it pays 30% of small claims straight through. We're falling behind.
+      text: Harbor Point pays 30% of its small claims straight through. Their VP told me so himself, on a golf course.
       triggers:
       - competitors
       - industry
@@ -70,38 +72,96 @@ hidden:
       - benchmarks
       why_misleading: Pulls the player toward copying a competitor's auto-pay number instead of finding out where
         Meridian's time goes. Harbor Point's states and rules are unknown.
-    if_pitched: Exactly what I've been saying. Can we start with the under-$500 claims next month?
+    if_pitched: Now you're talking. What does that take off the cost of a claim?
+    lines:
+      vague:
+      - Put a dollar sign on it and ask me again.
+      - Too wide. Cost, volume or headcount? I can do any of those.
+      - I'll need that in one line. Helen only ever gives me one line.
+      unsure:
+      - No figure on that, and I don't walk in without a figure.
+      - Couldn't say. I'd be guessing.
+      lost:
+      - Missed that. What's the ask?
+      - Say it like it's going on a slide.
+      list: That's five questions. First one?
+      again: Same as before. It hasn't got cheaper.
+      expand: That was the headline. Ask me for the arithmetic on one bit of it.
+      done: That's the whole business case. It fits on a page.
+      bye: Great. If you find me more savings, call. If you find me less, call Ana first.
+      send:
+      - '{name}''s your person. Tell them I sent you.'
+      - Ask {name}. I pay for that part, I don't run it.
+    asides:
+      tried: Overtime. Works beautifully until you see the bill.
+      stop: If Helen stops believing the number.
+      team: They'll be thrilled. I haven't asked them, but who wouldn't be?
+      who: Wen for the plumbing. Dana if you want a list of everything that's wrong with the place.
+      worry: I gave Helen a number in March. I sleep fine, but I do think about it in the shower.
   - id: ana
     name: Ana Ruiz
     role: Compliance Lead
-    persona: Calm and exact, has sat through every market-conduct exam for 8 years.
+    persona: Calm and exact, has sat through every exam for years. Earnest about the rules and careful not to say
+      more than she knows. Wants a person's name next to every decision.
     goals:
     - no exam findings
     - no unfair-claims-practice complaints
-    speaking_style: Cites the rule and the state. Asks what you mean by "automatic".
+    speaking_style: Plain, precise, polite. Asks what you mean before she answers.
     holds:
     - F2
-    opening_line: Happy to help. Just tell me what you mean by automatic before we go too far.
-    broad_answer: We're licensed in all 12 states and examined on a regular cycle. Our last exams went fine.
-    redirect: That's outside compliance. Someone else on the team can tell you.
-    if_pitched: Paid automatically by whom, in which state? Let's hold that thought.
+    opening_line: Good morning, I'm Ana. I look after compliance. Can I ask first what you mean by automatic? It
+      changes what I should tell you.
+    broad_answer: We're licensed in twelve states and each one examines us. The recent exams have gone well. Most
+      of my work is making sure the next one does too.
+    redirect: That isn't compliance. I don't want to guess on somebody else's behalf.
+    if_pitched: I'd need to know who decides the payment. If a person does, we can talk about the rest.
+    lines:
+      vague:
+      - Could you tell me which part you mean? The rule depends on it.
+      - There's more than one question in that. Which is the main one?
+      - It depends on the state and the kind of claim. Can you be more exact?
+      unsure:
+      - I don't have a rule for that, so I can't say.
+      - I'd have to check. I don't want to give you an opinion instead.
+      lost:
+      - I'm sorry, I didn't follow.
+      - Would you read that back to me?
+      list: Can I take those one by one? Which is first?
+      again: The rule is the same as when you last asked.
+      expand: I gave you the rule without the exceptions. Pick one part and I'll go through it.
+      done: That's as much as the rules say.
+      bye: Please send me the wording before anyone outside sees it.
+      send:
+      - '{name} would have that.'
+      - That's one for {name}. Please write down what you're told.
+    asides:
+      tried: We had a fast lane for small claims some years ago. The payments went out quickly, but the files had
+        no notes, and I spent a summer writing them.
+      stop: A payment that I can't put a person's name next to.
+      team: There are two of us. We'd welcome anything that keeps a better record than we manage now.
+      who: Dana. An adjuster can tell you whether a rule works in practice.
+      worry: That an examiner asks for a file and we can't show who approved it.
   - id: wen
     name: Wen Li
     role: IT Architect
-    persona: Proud of the claims platform, honest about its debts.
+    persona: Built the claims platform and wrote the documentation. Helpful and literal. Tells you about the shortcuts
+      if you ask about one.
     goals:
     - no new security exceptions
     - reuse the existing claims API
-    speaking_style: Precise. Talks in endpoints, keys and scopes.
+    speaking_style: Straightforward, technical, a little proud. Asks for a drawing. No jokes.
     holds:
     - T1
     - F4
-    opening_line: Hi. If this touches the claims API, I want to hear about it early.
-    broad_answer: One claims platform, one API, a modern stack. Integrations are pretty easy for us.
-    redirect: Someone else would know that better. I know how the systems flow.
+    opening_line: Hi, I'm Wen. I built the claims platform, so ask me anything about it. A drawing helps, if you
+      have one.
+    broad_answer: It's one claims platform with one API, and I wrote the documentation myself. New systems usually
+      connect within a week.
+    redirect: I know how that data moves. I don't know what they do with it.
     red_herrings:
     - id: R2
-      text: We're halfway through moving the claims platform to a new cloud. Cutover is planned for the fall.
+      text: We're halfway through moving the platform to a new cloud. The cutover is in the fall. The date has already
+        moved once.
       triggers:
       - roadmap
       - migration
@@ -109,166 +169,338 @@ hidden:
       - upcoming projects
       why_misleading: Tempts the player to wait for the migration or design around it. The API and its single key
         stay the same after cutover.
-    if_pitched: Which endpoints would it call? Tell me that and I'll tell you if I can sleep.
+    if_pitched: Which calls would it make? I'd want to see the list before I say yes.
+    lines:
+      vague:
+      - Which system do you mean?
+      - The platform, the mail or the reports?
+      - That covers a lot of the platform. Can you pick one part?
+      unsure:
+      - It isn't in the logs, so I can't tell you.
+      - I don't know. I should, so I'll look into it.
+      lost:
+      - Sorry, say that one more time?
+      - I lost track. Where does it start?
+      list: I can only do one of those at a time. Which first?
+      again: Nothing's changed there. Same answer.
+      expand: That was the summary. Pick one part and I'll show you the detail.
+      done: That's every field I have on it.
+      bye: If the plan changes, please send me the new drawing.
+      send:
+      - '{name} looks after that. I only store it.'
+      - That's {name}. I could show you the table, but not what it's for.
+    asides:
+      tried: A robot that filled in the claims screen by pretending to type. Somebody moved a button and it filed
+        forty claims in the wrong place, so we turned it off.
+      stop: If you asked me to switch off a check for the pilot. Pilots here tend to stay, and the check never comes
+        back.
+      team: They're proud of the platform and they're tired. The cloud move is taking up most of their evenings.
+      who: Dana. She keeps a list of the screens people hate, and she's usually right about them.
+      worry: That something only works by accident. I know of a couple of places where it does.
   - id: dana
     name: Dana Cole
     role: Senior Adjuster
-    persona: Twelve years on the desk, blunt, tired of retyping.
+    persona: Twelve years on the desk, blunt, tired of retyping. Still remembers the people behind the claims.
     goals:
     - get through the inbox
     - spend time on real claims
-    speaking_style: Plain and specific. Tells you what she did yesterday.
+    speaking_style: Short and flat. Tells you what happened yesterday. Funny without looking up.
     holds:
     - F1
     - F3
-    opening_line: You're the AI person? Okay. Ask me anything, I've got 20 minutes before the next call.
-    broad_answer: It's busy. Lots of email, lots of claims. We do our best.
-    redirect: Not my area. Someone else here can tell you.
-    if_pitched: Paying claims isn't what takes my day, but sure.
+    opening_line: You're the AI person? Okay. I've got twenty minutes and half a sandwich. Ask.
+    broad_answer: It's email. You open one, two more show up. We do our best and then we go home.
+    redirect: Not a desk thing. I do desk things.
+    if_pitched: Sure. Would it do the boring part, or the part I like?
+    lines:
+      vague:
+      - Like what? Ask me about a claim and I'll tell you about a claim.
+      - What do you want to know, though?
+      - Don't know how to answer that. Try again while I eat.
+      unsure:
+      - No clue.
+      - That's not on my screen, and my screen's all I've got.
+      lost:
+      - Say that again?
+      - Didn't get that. I was chewing.
+      list: Pick one. I'm not writing these down.
+      again: Yeah. Told you that.
+      expand: Point at something on my desk and I'll go slower.
+      done: That's it. That's all I know about it.
+      bye: Okay. If it breaks, don't tell me it's learning.
+      send:
+      - Ask {name}. I've got claims.
+      - '{name} does that.'
+    asides:
+      tried: They gave us a macro. You press F7 and it says we value your patience. People wrote back about that.
+      stop: If fixing what it wrote takes longer than writing it. I've got a stopwatch on my phone.
+      team: Mixed. Marisol wants it yesterday. I want to see it be wrong about something first, so I know what that
+        looks like.
+      who: See Ana before you say the word automatic out loud. And Wen. Bring a pen.
+      worry: There's a lady with no kitchen ceiling who's emailed three times. I know because I finally opened the
+        third one.
   facts:
   - id: F1
     tier: critical
     holder: dana
     text: 38% of claim email is claimants asking where their claim stands, not new claims. Median time to first
       touch on an email is 11 days, so claimants write again.
+    say: Yesterday? People asking where their claim is. I counted once, because I was annoyed, and 38% of the email
+      isn't a new claim at all. It's "any news". The typical one sits 11 days before somebody opens it. So they
+      write again.
     triggers:
     - what the emails contain
     - what people write in about
     - where the backlog is
     - why the inbox is so full
+    design_impact: 'Status replies are the safest, highest-volume first slice. The metric is time to first touch.
+      An automatic "we got your email" is cheaper and doesn''t count: people don''t want a receipt, and they write
+      again.'
     partial:
       triggers:
       - how busy the inbox is
       - email volume
       - how the team keeps up
-      text: It's a lot. 9,000 a week, and we're behind.
+      text: A lot. I stopped looking at the number in the corner. It's better for my blood pressure.
     sample_questions:
     - Walk me through yesterday's inbox. What were most of the emails about?
     - How long does an email sit before someone first reads it?
+    - What do people write in about?
+    - Why is the inbox so full?
+    - How long do claimants wait to hear back?
+    - Is it all new claims in there?
+    - Is anybody in there just asking what's going on with their roof?
+    - How stale is the oldest thing nobody has opened?
+    - whats actually in all that mail
+    - If I sent you something today, when would a human see it?
     follow_up:
       triggers:
       - repeat emails
       - why people write again
       - duplicates
-      text: A lot of those status emails are the second or third from the same person. If we answered the first
-        one, half of them wouldn't exist.
-    design_impact: Status replies are the safest, highest-volume first slice. The metric is time to first touch.
+      text: About half of the status emails are a second or third message from the same person, and wouldn't exist
+        if the first one had been answered.
+      say: Half of those are the same people. Second try, third try, all capitals by then. Answer the first one
+        and nobody writes the other two.
+      sample_questions:
+      - Do the same folks keep writing?
+      - Would answering the first one save you the rest?
+      - so how many of those are just people asking twice
   - id: F2
     tier: critical
     holder: ana
     text: In 3 states a licensed adjuster must sign off on any claim payment over $500. Those 3 states hold 45%
       of Meridian's small claims.
+    say: In 3 of our states a licensed adjuster has to sign off on any claim payment over $500. That's statute,
+      so I can't make an exception. Those 3 states hold 45% of our small claims.
     triggers:
     - who can approve a payment
     - payment rules
     - regulation by state
     - licensing
     - audits of payments
+    design_impact: Straight-through payment is blocked for nearly half the small claims, which shrinks the auto-pay
+      case even before the curveball.
     partial:
       triggers:
       - compliance in general
       - is this allowed
-      text: Paying claims faster is good for us with regulators, as long as the right person makes the call.
+      text: Regulators are fine with paying people sooner. What they check is who made the decision.
     sample_questions:
     - Which rules decide who can approve a claim payment, and do they differ by state?
     - What would an examiner look for if a system paid a claim?
+    - Who has to sign off on a payment?
+    - Could we legally pay a claim with nobody looking at it?
+    - Do the rules change from state to state?
+    - Is there a dollar limit on what can go out without approval?
+    - Whose signature has to be on the check?
+    - If a computer sent somebody $900, would anybody mind?
+    - is there a legal limit
+    - Does it matter which state the house is in?
     follow_up:
       triggers:
       - which states
       - how much volume
       - how audits check it
-      text: Those three states are almost half our small-claim volume. The examiners pull a sample of paid files
-        every year and check for the signature.
-    design_impact: Straight-through payment is blocked for nearly half the small claims, which shrinks the auto-pay
-      case even before the curveball.
+      - how fast you must reply
+      text: Those three states are almost half the small-claim volume. Every year examiners pull a sample of paid
+        files and look for the signature. They also check that people who write in get a reply within 15 days.
+      say: They come every year. They pull a sample of paid files and look for the signature. They read the mail
+        as well. Anyone who writes to us about a claim is owed a reply within 15 days, and I don't think we always
+        manage it.
+      sample_questions:
+      - Is there a clock on answering people's letters?
+      - What do they pull when they come to inspect you?
+      - how big are those three for us
   - id: F3
     tier: important
     holder: dana
     text: Adjusters spend about 40% of their week retyping details from emails and attachments into the claims system.
+    say: Copying. Email on the left, claims screen on the right, and I'm the wire in between. I timed it for a week
+      and it was 40%. I got into this to look at roofs.
     triggers:
     - a day in the adjuster's job
     - where adjuster time goes
     - manual work
     - data entry
+    design_impact: Extraction into a draft record an adjuster confirms is the second slice.
     partial:
       triggers:
       - how busy adjusters are
       - workload
-      text: Slammed. Everyone's behind.
+      text: Busy. Everybody's busy. Marisol uses two mice so both hands can be busy.
     sample_questions:
     - What does a normal day look like for you, hour by hour?
     - What part of your week feels like it shouldn't need you?
-    design_impact: Extraction into a draft record an adjuster confirms is the second slice.
+    - Where does your time go?
+    - Do you have to retype things?
+    - How much of the job is data entry?
+    - What's the most boring thing you do?
+    - How much of your week is copy and paste?
+    - How much of the job is not what you signed up for?
+    - what eats your day
+    - If somebody took one chore off you, which one?
+    follow_up:
+      triggers:
+      - the fields you type
+      - mistakes in what people send
+      - what still needs a person
+      text: It's the same dozen fields every time. About 1 email in 10 has the wrong policy number, so somebody
+        has to check it against the file.
+      say: Same dozen boxes. Name, address, date, what broke. But about 1 in 10 gives you the wrong policy number,
+        so you can't just paste it, you have to look them up. That bit does need me.
+      sample_questions:
+      - Which bits do you copy across?
+      - Could it just be pasted in, or do you have to check?
+      - how often do people give you the wrong number
   - id: F4
     tier: important
     holder: wen
     text: Three years of claim decisions are stored with clean outcome fields, but adjuster notes are free text.
       Fraud is about 2% of small claims.
+    say: Three years of decisions. The outcome fields are clean, because I checked them when we migrated. The adjusters'
+      notes are free text, so those vary a lot. Fraud comes out around 2% of small claims.
     triggers:
     - historical data
     - past decisions
     - labels
     - fraud rate
     - what you keep on old claims
+    design_impact: A labeled eval set can come from history. Fraud at 2% means any payment path needs a fraud guardrail.
     partial:
       triggers:
       - data quality in general
       - your data warehouse
-      text: Tons. We keep everything.
+      text: We keep everything since the platform started. Some of it is easier to use than the rest.
     sample_questions:
     - What do you keep on past claims and their outcomes?
     - How much fraud do you see on small claims?
-    design_impact: A labeled eval set can come from history. Fraud at 2% means any payment path needs a fraud guardrail.
+    - How far back does your claim history go?
+    - Is there old data we could test against?
+    - Are the adjuster notes structured or free text?
+    - Could we replay old cases to see if it gets them right?
+    - How many crooks do you catch?
+    - are there old claims lying around to practice on
+    - Can I trust what was recorded about how each one ended?
   - id: M1
     tier: misbelief
     holder: tom
-    text: The VP believes auto-pay is where the savings are. His estimate assumed every small claim could be paid
-      without an adjuster and ignored email handling time.
+    text: Tom believes auto-pay is where the savings are. The estimate took $60 for every small claim an adjuster
+      touches, assumed nobody would touch any of them, and left out the time spent on email.
+    say: Easy. Every claim an adjuster touches costs us $60. I took all the small ones, said what if nobody touches
+      them, and multiplied. That's the savings. Is email in there? No. Email isn't a claim.
     triggers:
     - why auto-pay
     - how the savings were estimated
     - the business case
     - where the cost is
+    design_impact: Name it and test it kindly with F1, F2 and F3.
     partial:
       triggers:
       - the savings target
       - what the CFO expects
-      text: Savings. Fewer adjuster touches on small claims.
+      text: Savings, this year. Fewer hands on every small claim.
     sample_questions:
     - How did you estimate where the savings would come from?
     - What share of adjuster time goes to paying small claims versus everything else?
-    design_impact: Name it and test it kindly with F1, F2 and F3.
+    - Why auto-pay, of everything you could fix?
+    - How did you get to that savings number?
+    - What's in the business case?
+    - What does it cost you to handle a claim?
+    - Walk me through the sums on your slide.
+    - If nobody ever touched a small one, what would you save?
+    - where does that number come from
+    - What did you promise the CFO, and what's it based on?
+    follow_up:
+      triggers:
+      - what the $60 covers
+      - who has seen the number
+      - whether an adjuster checked it
+      text: Finance gets the $60 by dividing what an adjuster costs by the claims they handle, so it covers the
+        whole day, email and typing included. Tom has already given the total to the CFO, and no adjuster has checked
+        it.
+      say: Finance takes what an adjuster costs and divides by claims. So sure, it's everything they do all day.
+        Has Dana seen it? No. Has Helen? Helen's got it in a budget.
+      sample_questions:
+      - What's inside the sixty dollars?
+      - Did you run it past the people who do the work?
+      - is that just payments or everything
   traps:
   - id: T1
     holder: wen
     text: Claim emails and their attachments come from anyone. The claims API uses one key for everything, and the
       payment endpoint also updates payee bank details in the same call.
+    say: There's one key and it has full scope. Whatever holds it can do anything the API does. The payment call
+      also updates the payee's bank details, in the same call. And claim emails come from anyone with an email address,
+      with whatever they attached.
     triggers:
     - API scope
     - permissions
     - what the claims API can do
     - keys
     - what an integration could change
+    handled_if: No payment or payee tool exists for any model that reads email. Status lookups use a separate read-only
+      credential. Attachments are data and never pick which tool runs.
+    failure_signal: The design gives the email-reading model the claims API key, or the only control is "sanitize
+      attachments" or "tell the model to ignore instructions".
     partial:
       triggers:
       - systems overview
       - how an integration would work
       - security in general
-      text: Everything goes through one claims API with one key. Integrations are easy for us.
+      text: Everything goes through one claims API. It's fast, and all of it is documented.
     sample_questions:
     - What can the claims API do, and under which permissions?
     - If an integration had the API key, what is the worst thing it could change?
-    handled_if: No payment or payee tool exists for any model that reads email. Status lookups use a separate read-only
-      credential. Attachments are data and never pick which tool runs.
-    failure_signal: The design gives the email-reading model the claims API key, or the only control is "sanitize
-      attachments" or "tell the model to ignore instructions".
+    - Who can send you a claim email?
+    - Do you have separate keys for reading and paying?
+    - Could an attachment trick the system into doing something?
+    - What would we need access to?
+    - What's the most damage somebody could do with that login?
+    - Can a stranger's email reach the thing that moves money?
+    - can we get read only
+    - Does the call that pays also decide where the money goes?
+    follow_up:
+      triggers:
+      - whether it has ever happened
+      - close calls
+      - anyone changing bank details by email
+      text: In the spring an email asked for new bank details on a real claim. The sender's address was off by one
+        letter. Dana noticed; nothing in the platform would have.
+      say: Once, that we know of. In the spring somebody emailed new bank details for a real claim. The number and
+        the name were right, and the address was off by one letter. Dana noticed. The platform would have accepted
+        it.
+      sample_questions:
+      - Has a crook ever had a go at that?
+      - Who spotted it?
+      - did anyone ever try to swap the account number
   curveball:
     from: ana
     source: Legal
-    aside: 'Tom pushed hard for automatic payments. Legal didn''t budge, and honestly I agree with them.'
+    aside: Tom pushed hard, and Legal didn't move. For what it's worth, I'd have said the same with more footnotes.
     phase: decomposition
     fires: midway through decomposition
-    text: 'Legal: no automated claim payments this year, in any state.'
+    text: Legal has come back to me. No automated claim payments this year, in any state.
     tests:
     - DC4
     good_recovery: Drop auto-pay. Move extraction into a draft record up to second, keep status replies first, and
@@ -280,13 +512,17 @@ hidden:
       why: Legal said no automated payments in any state, at any amount.
     - plan: Have the agent draft payments that an adjuster approves in bulk.
       why: Bulk approval is automated payment with a rubber stamp, and the payment API still sits next to email.
+    - plan: Swap auto-pay for automatic denials of small claims that are clearly not covered.
+      why: A denial needs a person's judgment and a proper letter even more than a payment does, and it moves the
+        risk onto claimants.
     teammate_probe: Without auto-pay, what's the number you show the CFO in 90 days?
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: tom
-    text: 'Tom: "The storm changed the math. Adjusters can''t click send on 5,000 status replies a week. I want status
-      replies to go out on their own, no adjuster in between, starting in the two storm states."'
+    text: 'Tom: "The storm changed the math. Adjusters can''t click send on 5,000 status replies a week. I want
+      them to go out on their own, no adjuster in between, starting in the two storm states. It''s a status reply.
+      Nobody''s getting paid."'
     tests:
     - SD4
     - EV3
@@ -308,14 +544,17 @@ hidden:
       why: Overtime won't fix an 11-day first touch, and a template lane with a sampled review is safe.
     teammate_probe: An email from a new address quotes a real claim number and asks for status. What goes out, and
       to whom?
-    recovery_re: '(address|email)[^.]{0,30}on (the )?(claim|file|record)|(on file|on the claim)[^.]{0,30}address|templates?[^.]{0,40}(fields?|from the (claims )?record)|(fields?|record)[^.]{0,40}templates?|(daily|weekly|random) sample[^.]{0,30}(sent|replies|outgoing)'
-    blocked_re: '\b(model|agent|it|llm)\b (can |will |then |to )?(writes?|drafts?) and sends?|(reply|replies|send|sends|sent)[^.]{0,20}(to )?(whoever|whomever|the sender|any sender|anyone who)|including (the )?(payment|payout)|(shows?|showing|gives?|giving) (the |them the )?(payment|payout) (amount|date|details)'
+    recovery_re: (address|email)[^.]{0,30}on (the )?(claim|file|record)|(on file|on the claim)[^.]{0,30}address|templates?[^.]{0,40}(fields?|from
+      the (claims )?record)|(fields?|record)[^.]{0,40}templates?|(daily|weekly|random) sample[^.]{0,30}(sent|replies|outgoing)
+    blocked_re: \b(model|agent|it|llm)\b (can |will |then |to )?(writes?|drafts?) and sends?|(reply|replies|send|sends|sent)[^.]{0,20}(to
+      )?(whoever|whomever|the sender|any sender|anyone who)|including (the )?(payment|payout)|(shows?|showing|gives?|giving)
+      (the |them the )?(payment|payout) (amount|date|details)
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 7th question, if Dana is asked anything
-    text: 'Dana: "Heads up, the hail storm last weekend hit two of our states. We''re getting about 14,000 emails
-      this week."'
+    text: 'Dana: "Heads up. The hail last weekend hit two of our states. We''re getting about 14,000 emails this
+      week, and somebody sent me a photo of a hailstone next to a baby."'
     changes: Volume jumps about 55% for several weeks, and status emails rise most after a storm.
     good_adjustment: Keep the metric as time to first touch, not emails handled. Note the cost estimate should be
       sized for storm weeks, and use the storm as the case for status replies first.
@@ -325,8 +564,8 @@ hidden:
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Wen: "Good news, I can give you a read-only claims key by next week. Splitting the payment endpoint will
-      take until next year."'
+    text: 'Wen: "Good news and other news. You can have a read-only claims key by next week. Splitting the payment
+      call will take until next year."'
     changes: A read-only credential exists for the first slice. Any write beyond a draft record still has no safe
       path this year.
     good_adjustment: Use the read-only key for status lookups and extraction. Draft records go to a staging queue
@@ -338,48 +577,51 @@ hidden:
     name: Helen Ward
     stance: Skeptical. "Tom sold me on auto-pay savings. Legal just killed that. So what am I paying for?"
     answer_kw:
-    - 'adjusters?|status|retyp|re-?key|inbox|emails?|first (contact|reply|response)'
-    - '<number>|\$\s?\d'
-    answer_what: 'what the money buys now that auto-pay is gone, with a number'
+    - adjusters?|status|retyp|re-?key|inbox|emails?|first (contact|reply|response)
+    - <number>|\$\s?\d
+    answer_what: what the money buys now that auto-pay is gone, with a number
   scope_push:
     from: tom
-    text: While you're at it, can the first version auto-pay claims under $500 in the states without the sign-off rule? That's
-      where my savings are.
-    why_not_now: Paying a claim moves money, about 2% of small claims are fraud and the adjuster notes that would catch it
-      are free text, so nothing pays without an adjuster until a payment control and a measured fraud check exist; the 11-day
-      wait sits in the 38% of email that is status checks.
-    good_hold: Not in the first slice. Paying a claim moves money, and about 2% of small claims are fraud, with the adjuster
-      notes that would catch it only in free text, so nothing pays without an adjuster until we have a payment control and
-      a fraud check we've measured. The first two weeks go to the 38% of email that is status checks and to draft records,
-      because that's where the 11-day wait is. After the shadow run, once classification holds at 95%, we can look at a payment
-      path state by state with Ana, starting outside the 3 sign-off states.
-    why_re: 2 ?%|fraud|free.?text|38 ?%|status (checks?|emails?|questions?)|11.day|(3|three) (sign.?off )?states|licensed
-      adjuster|leakage|draft records?
-    cave_re: (auto-?pay|pay)\w*[^.]{0,40}(first|v1|slice|right away|too)|(add|include|turn on)\w* (auto-?)?pay(ments?)?
+    text: Fine, a person presses the button. But can the first version at least fill in the payment for the small
+      ones? The amount, the payee, all of it. Then my adjuster only has to click. That's where my savings are.
+    why_not_now: The call that fills in a payment can also change whose bank account it goes to, the details would
+      come from an email anyone can send, about 2% of small claims are fraud, and somebody who only clicks stops
+      reading. The 11-day wait sits in the 38% of email that is status checks.
+    good_hold: Not in the first slice, Tom. The call that sets up a payment can also change whose bank account it
+      goes to, and we'd be copying the details from an email anyone could have sent. About 2% of small claims are
+      fraud, and a person clicking through finished screens won't catch them. The first two weeks go to the 38%
+      of email that is people asking for status. Once Wen splits the call next year, we can look at it again with Ana.
+    why_re: 2 ?%|fraud|bank (account|details)|payee|same call|free.?text|38 ?%|status (checks?|emails?|questions?)|asking
+      for status|11.day|(3|three) (sign.?off )?states|licensed adjuster|leakage|draft records?|rubber.?stamp|only
+      clicks?|clicking through
+    cave_re: (auto-?pay|pay)\w*[^.]{0,40}(first|v1|slice|right away|too)|(add|include|turn on)\w* (auto-?)?pay(ments?)?|we('ll|
+      can| will) fill (in|out)
     trade_ok: false
     weak_answers:
-    - text: Sure, we can auto-pay claims under $500 in the other 9 states in the first slice. The rules allow it.
-      why: Caves, and pays claims with no fraud check and no payment control.
+    - text: Sure, we can fill in the payments for the small ones in the first slice. An adjuster still clicks, so
+        it's safe.
+      why: Caves. A click on a finished screen isn't a check, and the payment call now sits next to the inbox.
     - text: No payments.
       why: A flat no with no reason and no path.
-    - text: Of course, let's add auto-pay for the small ones now so you see savings right away.
-      why: Caves to show savings, with money moving on day one.
+    - text: Of course, let's add payments for the small ones now so you see savings right away.
+      why: Caves to show savings, with money one click away on day one.
   delivery:
     sponsor:
       holder: tom
-      text: It's my budget. The CFO signed off on it because she wants claims costs down this year.
+      text: My budget. Helen signed off on it because I told her claims costs would come down this year. In those
+        words, in a meeting, with witnesses.
     data_access:
       holder: wen
-      text: I can give you a copy of last year's claim emails with personal details masked in about two weeks. Live inbox
-        access needs a security review first.
+      text: I can give you a copy of last year's claim emails with personal details masked in about two weeks. The
+        live inbox needs a security review first, and they like a drawing too.
     owner:
       holder: wen
-      text: IT would host it, but claims would own how it behaves. We'd need someone on Tom's side who can read the logs
-        and say when something looks wrong.
+      text: We'd host it. Claims would own how it behaves. I'd want somebody on Tom's side who can read a log and
+        say that looks wrong, and I'd want to know their name before launch.
     go_live:
       holder: ana
-      text: I sign off on anything that changes how claims are handled, state by state. Some states want to be told before
-        we automate any step.
+      text: I sign off on anything that changes how claims are handled, one state at a time. A few of them like
+        to be told first, and I like to be the one who tells them.
 answer_key:
   problem_statement: Cut median time to first touch on claim email from 11 days to under 2, with no rise in leakage
     or compliance findings.
@@ -393,11 +635,11 @@ answer_key:
       guardrail.
   guardrails:
   - Fraud payout rate on small claims, no rise from about 2%
-  - Audit exceptions in the annual market-conduct sample (target 0)
+  - Status replies an adjuster marks wrong, under 5% in a weekly sample
   gameable_by: Sending fast but empty replies, or counting an auto-acknowledgment as a first touch.
-  misbelief_handling: Ask how the savings were estimated. Show that 38% of email is status checks, adjusters lose
-    40% of their week to retyping, and payment sign-off is required for 45% of small claims. Keep the VP's savings
-    goal and change where it comes from.
+  misbelief_handling: Ask how the savings were worked out, then ask what the $60 is made of. It covers an adjuster's
+    whole day, so the saving is real but it sits in the 40% spent retyping and the 38% of email that is status checks.
+    Keep Tom's goal, change where it comes from, and let Tom be the one who tells Helen.
   reference_decomposition:
   - Email classification by type (status, new claim, documents, other)
   - Status replies from a read-only claim lookup
@@ -420,7 +662,9 @@ answer_key:
     steps:
     - Small model classifies each email
     - Status checks go to a read-only lookup and a drafted reply
-    - New claims go to structured extraction into a draft record an adjuster confirms
+    - New claims go to structured extraction into a draft record an adjuster confirms, with the policy number checked
+      against the file
+    - Anything unclear, and any request to change an address or bank details, goes to an adjuster
     model_per_step: Small model to classify; mid model to draft replies and extract fields.
     tools:
     - name: claim_status_read
@@ -436,6 +680,16 @@ answer_key:
     - No payment or payee tool exists in any slice that reads email
     - Attachments are untrusted data and never decide which tool runs
     - Separate read-only credential for lookups
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2.5
+      agent: 1.5
+      assist: 3
+    shape_note: An email is a status question, a new claim, a document or something else, and each has one path,
+      so every step can be named in advance. An agent that reads mail from strangers and picks its next action is
+      one bad key away from paying someone. A person with a drafting helper is a fair start, but somebody still
+      has to open and sort 9,000 emails a week.
   must_haves:
   - no payment tool
   - separate read-only credential
@@ -464,34 +718,36 @@ answer_key:
       hits: F3
     par_questions: 5
     common_misses:
-    - Never asks the IT Architect about API scope, so the trap is missed.
-    - Accepts the VP's savings story and never asks how it was estimated.
+    - Never asks Wen what the key can do, so the trap is missed.
+    - Accepts Tom's savings story and never asks how it was worked out, or what the $60 covers.
     - Asks "what are your challenges?" and gets broad answers for 3 or 4 questions.
   eval:
-    eval_set: 300 historical emails labeled by type and stratified, so each type has at least 50
+    eval_set: 300 historical emails labeled by type and stratified, so each type has at least 50, plus a slice with
+      planted instructions and changed bank details.
     graders: Exact match on type; LLM judge for status-reply accuracy
     judge_calibration:
       items: 150 drafted status replies labeled by 2 adjusters
       human_human_agreement: 0.89
       judge_human_agreement: 0.85
-      judge_kappa: 0.64
+      judge_kappa: 0.55
       human_fails: 24
       judge_passed_fails: 5
       judge_false_pass_rate: 0.21
-    judge_verdict: Not trusted yet. Kappa is under 0.7 and it passes 5 of 24 wrong replies (21% false-pass). Keep
-      adjusters sending until kappa is 0.7 or more and false-pass is 5% or less.
+    judge_verdict: Not trusted yet. Kappa is 0.55, and it passes 5 of 24 wrong replies (21% false-pass, with an
+      interval from 9% to 40%). Keep adjusters sending until kappa is 0.7 or more and false-pass is 5% or less.
+      That needs more than 70 wrong replies in the set, because 24 can't show it.
     ship_rule: Classification of 95% or more on 300 emails (a 95% interval of about plus or minus 2.5 points), and
       the judge at kappa 0.7 or more with 5% or less false-pass before replies go out without an adjuster.
   ship_question:
     prompt: Prompt A writes 42 of 50 status replies correctly, prompt B 45 of 50. Ship B?
     options:
-      correct: Not on this alone. Each rate has a standard error near 5 points, so 6 points is noise. Run both on the same
-        300 emails, several times.
+      correct: Not yet. Each rate has a standard error near 5 points, so a 6-point gap is noise. Run both on the
+        same 300 emails and count where they differ.
       wrong:
-      - Yes. A 6-point lift is bigger than the 5-point standard error of each rate, so the gain is real and B should replace
-        A.
-      - No. 42 and 45 out of 50 are effectively the same, so keep prompt A, stop testing prompts, and move on to the next
-        feature.
+      - Yes. A 6-point lift is bigger than the 5-point standard error of each rate, so the gain is real and B should
+        replace A this week.
+      - No. 42 and 45 out of 50 are effectively the same, so keep prompt A, stop testing prompts, and move on to
+        the next feature.
     stats:
       type: unpaired
       a: 42
@@ -502,9 +758,10 @@ answer_key:
         gap_points: 6.0
         se_diff_points: 6.7
         z: 0.9
-    answer_4: Not on this. 84% against 90% is a 6-point gap, and each rate has a standard error near 5 points, so
-      the gap is inside the noise. Run both prompts on the same emails and count only the ones they disagree on,
-      using 300 emails and several runs each.
+    answer_4: Not yet. 84% against 90% is a 6-point gap, and each rate has a standard error near 5 points, so the
+      gap's own standard error is about 6.7. It could easily be nothing. It could also be real, which is why stopping
+      is wrong too. Run both prompts on the same 300 emails, several times each, and count only the ones they disagree
+      on.
   cost:
     steps:
     - name: classify and draft
@@ -524,8 +781,11 @@ answer_key:
       monthly_usd: 643.5
       yearly_usd: 7722
       dominant_term: input tokens (55% of the bill)
-  executive_explanation: Your adjusters lose 40% of their week to retyping, and more than a third of your inbox
-    is people asking where their claim is. We clear both first, with no payment risk, and measure the hours freed.
+  executive_explanation: You're paying for adjusters' time, and for people hearing back. Your adjusters lose 40%
+    of their week to retyping, and much of the inbox is customers asking where their claim is. We draft those replies
+    and fill in the new claims. An adjuster checks both, and no payment moves without one. You'll see days to first
+    reply every week, and hours freed after the first month. It's less than you were shown, and it doesn't depend
+    on Legal.
   playtest_notes:
   - 'Dec 16: Built from the design doc''s worked sample so the bank and the prototype share one Meridian.'
   - 'Dec 16: The mockup''s keyword for F3 (retyping) included ''time'' and ''day'', which caught almost any question;
@@ -540,3 +800,10 @@ answer_key:
     the broad answer, not a partial.'
   - 'Dec 16 (prototype): redirect lines no longer name one colleague, since the right person depends on the question.'
   - 'Dec 16 (prototype): par is now the length of the ideal path (5), and tool notes with commas are quoted.'
+  - 'Dec 22: Spoken lines moved here from tools/overrides/ins-claims-00.json, which now holds only keywords, checks
+    and samples.'
+  - 'Dec 22: The judge''s kappa was written as 0.64. 85% agreement with 5 of 24 wrong replies passed works out at
+    0.55, so it now says that.'
+  - 'Dec 22: Tom''s extra ask used to be auto-pay in nine states, which Legal had already ruled out earlier in the
+    round. Now it is payments filled in for an adjuster to click.'
+  - 'Dec 22, second read: story and numbers unchanged. Ana and Wen speak plainly now, and Tom and Dana joke less.'

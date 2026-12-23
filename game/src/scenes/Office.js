@@ -154,17 +154,25 @@ export class OfficeScene extends Phaser.Scene {
     const sp = spec || this.spec(id, role), key = ensurePerson(this, 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(sp)) % 99999), sp);
     const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
     const p = { id, name, role, key, s, home: { x, y, facing }, dir: facing, inRoom: true, ...extra };
-    s.play(`${key}_idle_${facing}`); p.sitting = false; if (p.sit) this.sitDown(p); else if (p.work) this.rest(p);
+    s.play(`${key}_idle_${facing}`); p.sitting = false; if (!p.sit && (p.cast || p.staffId) && !p.walk && this.seatAt(p.home)) p.sit = 1; if (p.sit) this.sitDown(p); else if (p.work) this.rest(p);
     p.sh = this.add.image(x, y - 1, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5); if (p.sit) p.sh.setVisible(false);
     for (const a of [id, ...aliases]) if (a) this.people.set(slug(a), p);
     return p;
   }
+  // The chair or bench under someone who faces us. Its back is behind them, so they are drawn in front of it.
+  seatAt(h) {
+    if (h.facing !== 'down') return null;
+    for (const [n, x, y, o = {}] of this.plan.items || []) {
+      if (n === 'chair' && o.dir === 'down' && Math.abs(h.x - (x + 0.5) * U) < U * 0.7 && h.y > (y + 0.2) * U && h.y < (y + 2) * U) return { x: (x + 0.5) * U, y: (y + 1) * U - 4, depth: (y + 0.95) * U + 0.5 };
+      if (n === 'bench' && h.x > x * U && h.x < (x + PIECES.bench.fw) * U && y * U > h.y - U && y * U < h.y + U * 1.5) { const f = (y + PIECES.bench.fd) * U + 1; return { y: f, depth: f + 1 }; }
+    }
+    return null;
+  }
   // Someone on a chair: they really sit (the seat is 5 units up), a little forward of where they would stand.
   sitDown(p, on = true) {
-    // a bench has no back, so someone facing us sits on top of it with their feet in front
-    const h = p.home, b = on && h.facing === 'down' && !p.work && (this.f.plan.items || []).find(([n, x, y]) => n === 'bench' && h.x > x * U && h.x < (x + PIECES.bench.fw) * U && y * U > h.y - U && y * U < h.y + U * 1.5);
-    const y = b ? (b[2] + PIECES.bench.fd) * U + 1 : h.y + (h.facing === 'up' ? 1 : 3);
-    p.sitting = on; p.s.y = on ? y : h.y; p.s.setDepth(!on ? h.y : b ? y + 1 : h.y - 6); p.baseY = p.s.y;
+    const h = p.home, seat = on ? this.seatAt(h) : null; p.sitting = on;
+    if (seat) p.s.setPosition(seat.x ?? h.x, seat.y).setDepth(seat.depth); else { p.s.y = on ? h.y + (h.facing === 'up' ? 1 : 3) : h.y; p.s.setDepth(on ? h.y - 6 : h.y); }
+    p.baseY = p.s.y;
     this.rest(p, p.home.facing); p.sh?.setVisible(!on);
   }
   // What someone does when nobody needs them: type, write, read or make a call where their work is, else stand or sit.

@@ -1,0 +1,25 @@
+# Player brief for rt-returns-01. Safe to show the player. Written by tools/make_docs.py.
+id: rt-returns-01
+title: Cairnline Outfitters, returns and exchanges
+vertical: retail
+tier: 2
+flavor: anthropic
+company: Cairnline Outfitters, a made-up outdoor-gear retailer with 38 stores in the Mountain West and a busy online
+  shop.
+situation: Returns are up 40% since it launched a lifetime Trail Guarantee. The care team is six days behind on
+  email and card chargebacks are climbing.
+stated_ask: Use Claude to answer return and exchange requests over email and chat, and issue the refunds automatically.
+cast:
+- id: jess
+  role: Director of Customer Experience
+- id: marisol
+  role: Customer Care Team Lead
+- id: dale
+  role: Returns Center Manager
+public_numbers:
+- About 6,200 returns a month
+- About 9,400 return emails and chats a month
+- 7 care agents and 2 leads
+- One returns center, where every return is shipped
+question_budget: 15
+time_box_minutes: 45

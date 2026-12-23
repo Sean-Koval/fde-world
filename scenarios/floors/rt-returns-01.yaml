@@ -1,0 +1,133 @@
+looks:
+  - id: bench_tally
+    at: log
+    kind: board
+    title: A tally sheet on Dale's desk
+    source: Dale's desk in the returns hall
+    says: fact
+    about: F4
+    data:
+      lines: ["Under $150  1 in 80", "Over $300, tents and watches  1 in 9", "Ropes, harnesses, helmets, beacons  3% of boxes, Ingrid only", "Used rope  Ingrid cuts it up", "Oddest find  one padlock, in a watch box"]
+    remark: The padlock is holding the sheet down.
+    note: Last quarter the bench changed the refund on 1 in 80 ordinary returns under $150 and 1 in 9 items over $300. Safety gear is 3% of returns, goes to one certified tech, and is destroyed if used.
+  - id: rota
+    at: comments
+    kind: notice
+    title: A rota with a lot of underlining
+    source: Corkboard in the care team's room
+    says: fact
+    about: F5
+    data: { head: "Six weeks from January 2", text: "Expect 2.5 times a normal month. 4 temps start the first Monday. Each temp sits next to somebody who knows things. Lunch is staggered. Nobody books the 9th off, I mean it. M." }
+    note: The care team plans for six weeks at 2.5 times normal volume in January, with 4 temps starting.
+  - id: slip_tray
+    at: slips
+    kind: pile
+    title: Something pink in every slot
+    source: Slip rack on the returns hall wall
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "Slip, fleece jacket, medium", lines: ["Graded: restock", "Wendell, Monday morning"], stamp: TO KEY }
+        - { head: "Slip, day pack, green", lines: ["Graded: restock", "Wendell, Monday morning"], stamp: TO KEY }
+        - { head: "Slip, tent, 2 person", lines: ["Graded: damaged, see photo", "No photo"], stamp: TO KEY }
+        - { head: "Sticky note on the bottom slip", lines: ["Con, start from this end please, these are LAST Monday's"], stamp: THANKS }
+    remark: The bottom row is older than the top one.
+    note: Graded slips from last Monday are still in the rack, waiting for Connie to type them in.
+  - id: order_view
+    at: queue
+    kind: screen
+    title: The inbox, up on the wall
+    source: Inbox screen in the care team's room
+    says: clue
+    about: F1
+    data:
+      cols: ["Subject", "This customer has written", "Their order says"]
+      rows:
+        - ["Hello, just checking", "once", "Received"]
+        - ["Me again", "twice", "Received"]
+        - ["RE: RE: Me again", "!three times", "Received"]
+        - ["IS ANYBODY THERE", "!three times", "Received"]
+        - ["Do you sell gift cards", "once", "no order"]
+      foot: "Sorted by: oldest"
+    remark: The emails change. The last column doesn't.
+    note: On the care inbox, customers were writing two and three times about orders that all still said "Received".
+  - id: buttons
+    at: helpdesk
+    kind: screen
+    title: The reply box on a spare screen
+    source: Empty desk in the middle of the care team
+    says: clue
+    about: T1
+    data:
+      cols: ["Button", "Asks anyone first?"]
+      rows: [["Reply", "No"], ["Refund order", "!No"], ["Give store credit", "!No"], ["Send return label", "!No"], ["Change signature", "Yes, needs a supervisor"]]
+      foot: "Somebody has put tape over one of these on the next screen along"
+    remark: You need a supervisor to change your signature.
+    note: The help desk's refund, credit and label buttons work without anyone else's approval.
+  - id: chat_tally
+    at: binder
+    kind: board
+    title: A tally kept on the back of a pad
+    source: Table of policy binders in the care team
+    says: counter
+    about: R1
+    against: { who: jess, id: R1 }
+    data:
+      lines: ["Where is it  |||| |||| |||| |||| |||| ||||", "Can I send it back  |||| |||| |", "Is the store open  |||| ||", "What should I pack  ||", "Marry me (same man)  |"]
+    note: On the care team's chat tally for the week, two people asked for packing advice and thirty asked where something was.
+  - id: parcel_pile
+    at: parcels
+    kind: pile
+    title: A small mountain of cardboard
+    source: Parcels waiting in the returns hall
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "Front row, small box", lines: ["Landed: last Thursday", "Written on the side: just a shirt!"], stamp: NOT OPENED }
+        - { head: "Front row, soft bag", lines: ["Landed: last Thursday", "Tape still on"], stamp: NOT OPENED }
+        - { head: "Second row, long box", lines: ["Landed: last Friday", "Written on the side: please hurry, birthday"], stamp: NOT OPENED }
+        - { head: "Back row, against the wall", lines: ["Landed: this morning", "Still cold from the truck"], stamp: NOT OPENED }
+    remark: The shirt will have to take its turn.
+    note: Boxes in the returns hall wait in the order they landed, and the front row landed last Thursday.
+  - id: bench_hour
+    at: staff4
+    kind: shadow
+    title: Stand with Wendell for a while
+    source: Beside Wendell Oakes at the conveyor belt
+    says: color
+    data:
+      steps:
+        - { t: "10:12", do: "Wendell takes the next box in line. The sticker says it landed last Thursday. He shakes out a rain shell and runs his thumb down the zip.", say: "Fine. They're mostly fine." }
+        - { t: "10:13", do: "He ticks restock on a pink slip and slots it in the rack on the wall.", say: "Forty seconds. You can time me, Dale does." }
+        - { t: "10:21", do: "The next box is a tent. He unrolls all of it and smells it.", say: "Woodsmoke. She'll have written that it was never used." }
+        - { t: "10:29", do: "A coil of rope. He puts it down without opening the bag and walks it over to Ingrid.", say: "Not mine. Not if it was my own brother's." }
+    note: Wendell opens boxes in the order they landed. He spent under a minute on a jacket that had waited since last Thursday, eight on a tent, and walked a rope over to Ingrid unopened.
+  - id: guarantee_wall
+    at: till
+    kind: notice
+    title: A boot in a glass case
+    source: The pay and returns counter on the shop floor
+    says: color
+    data: { head: "Replaced under the Trail Guarantee, no questions", text: "Eleven hundred miles, two resoles and one goat. The goat's owner has written to apologize." }
+    note: The shop keeps a worn-out boot on the counter that was replaced under the Trail Guarantee after eleven hundred miles.
+staff:
+  - { id: staff1, name: Theo Lam, role: Customer care lead, lines: ["I'm the other lead. Yes, there are two of us.", "I read the whole letter before I decide. Marisol reads the first line and she's faster.", "People tell you about the trip. You can't just say no to a trip."] }
+  - { id: staff2, name: Bea Santos, role: "Temp, since October", lines: ["There's a button for everything. I've been told which ones to be afraid of.", "I got an email last month that sounded exactly like a supervisor. I still think about it."] }
+  - { id: staff3, name: Ingrid Moen, role: Certified gear tech, lines: ["If I can't tell you where a rope has been, nobody climbs on it.", "Used rope gets cut up the same day. I sign for every piece.", "Between ropes I mend zips. Zips don't need a signature."] }
+  - { id: staff4, name: Wendell Oakes, role: Inspector, look: bench_hour, lines: ["You can stand there. Not there, that's where the tent goes.", "I take them in order. The front of the line is last week's.", "I grade it and I put it in the rack. After that I couldn't tell you."] }
+  - { id: staff5, name: Connie Albright, role: Receiving clerk, lines: ["Walk with me, there's a truck in. There's always a truck in.", "I key the pink ones when the phone's quiet. The phone isn't quiet.", "I do them in order. Mostly. If somebody cries on the phone I go and find theirs."] }
+  - { id: staff6, name: Juniper Askew, role: Shop cashier, lines: ["Pay here, or send something back here. Same smile either way.", "I put it on the truck to the returns hall and I say good luck. I mean it, too."] }
+  - { id: staff7, name: Caspian Roe, role: Climbing wall instructor, lines: ["The green holds are easy. The coral ones are a personality test.", "We retire the wall ropes ourselves. Ingrid checks that we did."] }
+  - { id: staff8, name: Halima Osgood, role: Shop floor assistant, lines: ["I fold it, they unfold it. It's a kind of tide.", "Try the boots on with the socks you'll wear. Please. It saves everybody a box."] }
+back:
+  jess: You came back! Did Dale show you the padlock?
+  marisol: Still here. Still reading. What.
+  dale: Hello again. What did you want to look at?
+overheard:
+  - "It says received. It said received yesterday too."
+  - "Who sends back one sock?"
+  - "Con, is this a seven or a one?"
+  - "No, sir, I can't smell it over the phone."
+  - "That's a store question. No, the other store."

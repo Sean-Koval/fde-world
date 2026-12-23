@@ -18,9 +18,9 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } e
 // 1. The right gate comes from the answer key's verdict.
 console.log('--- the gate each scenario expects');
 const gates = Object.fromEntries(data.scenarios.map(s => [s.id, judgeGate(s)]));
-check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no' && gates['fs-dispute-01'] === 'no' && gates['ins-service-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
-check(gates['fs-ap-01'] === 'yes', 'a "Trusted to gate" verdict means the judge can gate');
-check(gates['hc-refill-01'] === 'backstop' && gates['ins-uw-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
+check(gates['ins-claims-00'] === 'no' && gates['legal-priv-01'] === 'no', 'not trusted, borderline and "too high" verdicts mean no');
+check(gates['fs-ap-01'] === 'yes' && gates['ins-uw-01'] === 'yes', 'a "Trusted to gate" verdict means the judge can gate');
+check(gates['hc-refill-01'] === 'backstop' && gates['ins-service-01'] === 'backstop' && gates['fs-dispute-01'] === 'backstop', 'usable or fine with a spot-check means yes with a backstop');
 
 // 2. Stance on a judge that can't gate on its own (Meridian: 5 of 24 wrong replies pass).
 console.log('--- the call on a judge that cannot gate (ins-claims-00)');
@@ -42,13 +42,13 @@ const agreeOnly = C('No: it misses bad replies even though its agreement with pe
 const withBack = C('No: it misses bad replies even though its agreement with people is high. Adjusters review every reply.');
 check(withBack - agreeOnly >= 0.19, `"agreement with people" alone is not a backstop (${agreeOnly} vs ${withBack} with one)`);
 
-// 3. A judge usable with a backstop (ins-uw-01: 2 of 12 pass).
-console.log('--- the call on a judge usable with a backstop (ins-uw-01)');
-const uw = byId('ins-uw-01'), U = a => scoreCall(a, uw);
-check(U('Yes, with a monthly human sample; it passes 2 of 12 fails and that estimate is wide.') >= 0.95, 'yes with a backstop and the false-pass number scores full');
-check(U('Not on its own: 2 of 12 get through, so keep a monthly underwriter spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
+// 3. A judge usable with a backstop (ins-service-01: 6 of 60 pass).
+console.log('--- the call on a judge usable with a backstop (ins-service-01)');
+const uw = byId('ins-service-01'), U = a => scoreCall(a, uw);
+check(U('Yes, with a daily staff sample; it passes 6 of 60 wrong answers and that estimate is wide.') >= 0.95, 'yes with a backstop and the false-pass number scores full');
+check(U('Not on its own: 6 of 60 get through, so keep a daily staff spot-check.') >= 0.85, 'not on its own with a spot-check also scores high');
 check(U('Yes.') <= 0.15, 'bare yes scores near zero');
-check(U('No, people grade everything.') < U('Yes, with a monthly human sample.'), 'refusing a usable judge outright scores below using it with a sample');
+check(U('No, people grade everything.') < U('Yes, with a daily human sample.'), 'refusing a usable judge outright scores below using it with a sample');
 
 // 3b. A judge the numbers support (fs-ap-01: 3 of 120 pass). A reflexive no is a wrong call too.
 console.log('--- the call on a judge that can gate (fs-ap-01)');
@@ -76,7 +76,7 @@ for (const sc of data.scenarios) {
 // 5. Eval plan: the judge result in plain words is not an unchecked judge; noise and set size in other words count.
 console.log('--- eval plan wording');
 const base = playStrong(mer);
-const E = t => { const R = JSON.parse(JSON.stringify(base)); R.design.evals = t; R.probeAns = []; return scoreEvals(mer, R); };
+const E = (t, call = true) => { const R = JSON.parse(JSON.stringify(base)); R.design.evals = t; R.probeAns = []; if (!call) R.judgeCall = ''; return scoreEvals(mer, R); };
 const part = (e, k) => e.parts.find(p => p.k === k);
 const lead = '300 labeled past emails, 50+ per type, plus injected ones; ';
 const tail = ', so adjusters keep reviewing; ship at 95%; weekly live sample.';
@@ -92,10 +92,10 @@ for (const [label, n] of [['standard error', 'report the standard error'], ['5 r
 }
 // Only saying noise matters, with no method and no number, is part credit and keeps the stats weak area at 2.5.
 for (const [label, n] of [['variance', 'watch the variance'], ['noise', 'account for noise'], ['significant', 'make sure results are significant'], ['stable', 'check it is stable across versions'], ['either way', 'it could go either way']]) {
-  const e = E(lead + n + '; judge kappa 0.64, passes 5 of 24 bad replies' + tail), p = part(e, 'noise');
+  const e = E(lead + n + '; judge kappa 0.64, passes 5 of 24 bad replies' + tail, false), p = part(e, 'noise');
   check(!p.ok && p.part && e.noise === 2.5, `vague noise "${label}" is part credit (stats ${e.noise})`);
 }
-{ const e = E(lead + 'judge kappa 0.64, passes 5 of 24 bad replies' + tail); check(!part(e, 'noise').ok && !part(e, 'noise').part && e.noise === 1, `no noise handling scores stats 1 (${e.noise})`); }
+{ const e = E(lead + 'judge kappa 0.64, passes 5 of 24 bad replies' + tail, false); check(!part(e, 'noise').ok && !part(e, 'noise').part && e.noise === 1, `no noise handling scores stats 1 (${e.noise})`); }
 check(part(E('Two adjusters label three hundred emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("three hundred") counts');
 check(part(E('Two adjusters label a thousand emails; judge kappa 0.64, passes 5 of 24 bad replies' + tail), 'set').ok, 'set size in words ("a thousand") counts');
 for (const t of ['An LLM judge grades a few examples', '300 historical emails, LLM judge', '300 labeled emails graded by an LLM judge', '300 emails labeled by adjusters; an LLM judge grades replies']) {

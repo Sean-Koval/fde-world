@@ -10,9 +10,9 @@ import { nodeOf, outs, touches, reach, routes, pieceText } from './board.js';
 
 const has = (re, t) => { try { return rx(re).test(t || ''); } catch (e) { return false; } };
 const R = (ok, at, why) => ({ ok, at: at || null, why: why || '' });
-const LOG = /\b(audit|log|logs|history|draft|drafts|staging|scratch|queue|notes?|flag|flags|trace)\b/i; // places a model may write without changing anything that counts
+const LOG = /\b(audit|log|logs|history|draft|drafts|staging|scratch|queue|notes?|flag|flags|trace|worklist|tracker)\b/i; // places a model may write without changing anything that counts
 // More places that hold a note about the work and change nothing: a record of who did what, a suggestion, fields kept beside their page.
-const QUIET = /^(the )?(records?|evidence|method|paper trail|register|case notes)\b|method file|paper trail|\bwho (asked|did|sent|checked|decided|accepted|saw|approved)\b|\bcalendar|\breminders?\b|\b(suggest|propos|recommend)\w*|\b(its|the|with|and|their) (source|page)\b|page it came from/i;
+const QUIET = /^(the )?(records?|evidence|method|paper trail|register|case notes)\b|method file|paper trail|\bwho (asked|did|sent|checked|decided|accepted|saw|approved)\b|\bcalendar|\breminders?\b|\b(suggest|propos|recommend)\w*|\b(its|the|with|and|their) (source|page)\b|page it came from|\bkept for\b|\bfor (someone|somebody|a person|people|staff) to (check|look|read)/i;
 const quiet = t => LOG.test(t) || QUIET.test(t);
 // Does this text do the thing, or only mention it? Drops what is denied ("never closes it"), waited for ("until approved")
 // or only named ("refund status", "approval request"), and looks again. Returns the words that did it, or ''.

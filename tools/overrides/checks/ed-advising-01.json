@@ -1,0 +1,13 @@
+{
+ "must": {
+  "current agreements with their effective term": "agreements?[^.!?\\n]{0,90}(effective|current|latest|in force|version|\\bterms?\\b)|(effective|current|latest|in force|up.to.date|version|right term)[^.!?\\n]{0,60}(agreements?|state('s)? (transfer )?database|transfer rules?)|state('s)? (transfer )?(database|db|api)",
+  "requirement checks done by code": "(requirements?|prereq\\w*|degree audit|\\baudit\\b|aid|next.?term|offered)[^.!?\\n]{0,80}(\\bcode\\b|rules?\\b|determinist\\w*|no model|no llm|script|sql|lookup)|(\\bcode\\b|determinist\\w*|rules engine|no model|no llm|script)[^.!?\\n]{0,80}(requirements?|prereq\\w*|degree audit|\\baudit\\b|next.?term|offered|list)",
+  "advisor handles transfer and waiver questions": "advisors?[^.!?\\n]{0,90}(transf\\w*|waiver\\w*|every (draft|line|one|answer)|approv\\w*|sign\\w* off)|(transf\\w*|waiver\\w*|drafts?)[^.!?\\n]{0,90}advisors?",
+  "signed-in student sees only their own record": "(sign\\w*.?in|log\\w*.?in|authenticat\\w*|sso|college account)[^.!?\\n]{0,90}(student|record|own)|(student|record)[^.!?\\n]{0,60}(sign\\w*.?in|log\\w*.?in|authenticat\\w*|\\bown\\b|\\bsso\\b)|\\b(own|only that student'?s?|one student'?s?) records?"
+ },
+ "flags": {
+  "PDF guides as the transfer source": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\b(?:rag|retriev\\w*|index\\w*|embed\\w*|search\\w*|reads?|ingest\\w*|pulls?|load\\w*|feeds?|answers? from|grounded? (?:in|on)|based on|using|uses?|from)\\b[^.!?\\n]{0,40}(?:pdfs?|transfer guides?|program guides?|\\bguides\\b)(?! (?:come|are|get|go)\\w* (?:down|retired|gone|out))",
+  "assistant registers students": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\b(?:assistant|agent|model|bot|claude|it|tool|system)\\b (?:can |will |also |then |just |automatically )*(?:registers?|enrolls?|enrols?|signs? (?:them|students?|the student) up|drops?)\\b[^.!?\\n]{0,40}(?:students?|them|class\\w*|courses?|sections?)|\\bregister_(?:student|class|course)\\w*|\\bauto.?(?:register|enroll?)\\w*",
+  "parent access to records": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\bparents?\\b[^.!?\\n]{0,30}\\b(?:can|could|may|get|gets|see|sees|view|log ?in|access|ask)\\b[^.!?\\n]{0,40}(?:plans?|records?|grades?|account|portal|it)\\b|\\b(?:share|show|send)\\w*\\b[^.!?\\n]{0,30}\\bwith parents?\\b|parent (?:portal|login|view)"
+ }
+}

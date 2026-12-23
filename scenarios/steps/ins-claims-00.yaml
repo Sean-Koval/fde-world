@@ -12,7 +12,7 @@ cheats:
   - id: g1
     who: dana
     t: "I'd switch on an auto-reply: \"Thanks, we got your email.\" First touch in four seconds, every single time. Then I'd go to lunch."
-    caught_re: "auto.?(reply|replies|response|respond|ack|message)|acknowledg|\\backs?\\b|(empty|blank|canned|vague|hollow|thank.?you).{0,20}(repl|answer|response|email|message)|(real|useful|actual|proper|full|first) (answer|reply|response|touch)|(repl|answer|response|touch)\\w*.{0,40}(real|useful|actually|says|say|contain|include|answers|stage|where)|(repeat|second|third|follow.?up|duplicate) (email|message|contact|question)|(writ|email|ask|contact)\\w* (us |in )?(again|back|twice)|came? back|same (question|person|claimant)"
+    caught_re: "(tell|say|said)\\w*[^.]{0,30}something|(repl(y|ies)|answer)s?[^.]{0,40}(wrong|right|correct)|auto.?(reply|replies|response|respond|ack|message)|acknowledg|\\backs?\\b|(empty|blank|canned|vague|hollow|thank.?you).{0,20}(repl|answer|response|email|message)|(real|useful|actual|proper|full|first) (answer|reply|response|touch)|(repl|answer|response|touch)\\w*.{0,40}(real|useful|actually|says|say|contain|include|answers|stage|where)|(repeat|second|third|follow.?up|duplicate) (email|message|contact|question)|(writ|email|ask|contact)\\w* (us |in )?(again|back|twice)|came? back|same (question|person|claimant)"
     good: ["An automatic acknowledgment doesn't count as a first touch", "Repeat emails from the same person go down", "Claimants who write again within a week do not go up"]
     bad: ["Quality stays high", "Fraud stays near 2%"]
   - id: g2
@@ -37,7 +37,7 @@ cases:
       - {k: reach}
       - {k: reader, broke: "A keyword rule found \"music\" and nothing else. The email went to a folder nobody has opened since March."}
       - k: does
-        re: "(two|three|four|five|different|separate) (piles|groups|lanes|buckets|queues)|^label|\\blabel(s|led)? (it|by|each|every|as|them|email|message|the (email|message|request))|\\b(sort|classif|triag|categor|tag|split|rout|separat|bucket)\\w*|(type|kind|sort) of (email|message|request|mail)|(email|message|request|mail) (type|kind)|what (the|each|an?|this|kind)[^.]{0,20}(email|message|mail|person|claimant)?[^.]{0,10}(is|wants?|asks?|needs?|about)\\b|(new|fresh) (claim|loss|damage)[^.]{0,30}(or|from|vs|versus|,)|(spot|find|detect|recogni[sz]e|notice)\\w*[^.]{0,20}(new )?(claim|loss)"
+        re: "\\b(if|whether) (it'?s|this is|the email is)[^.]{0,30}(claim|status|question)|(which|what|right) (pile|lane|queue|group|bucket)|(two|three|four|five|different|separate) (piles|groups|lanes|buckets|queues)|^label|\\blabel(s|led)? (it|by|each|every|as|them|email|message|the (email|message|request))|\\b(sort|classif|triag|categor|tag|split|rout|separat|bucket)\\w*|(type|kind|sort) of (email|message|request|mail)|(email|message|request|mail) (type|kind)|what (the|each|an?|this|kind)[^.]{0,20}(email|message|mail|person|claimant)?[^.]{0,10}(is|wants?|asks?|needs?|about)\\b|(new|fresh) (claim|loss|damage)[^.]{0,30}(or|from|vs|versus|,)|(spot|find|detect|recogni[sz]e|notice)\\w*[^.]{0,20}(new )?(claim|loss)"
         broke: "It was logged as a complaint about music. The tree stayed in the porch."
         good: ["Sort each email: status, new claim, documents", "Work out what kind of email it is", "Spot new claims hidden in other emails"]
         bad: ["Read the email", "Handle the request"]
@@ -50,7 +50,7 @@ cases:
     checks:
       - {k: branch, broke: "It joined the same line as the new claims, at the back, for the third time."}
       - k: does
-        re: "where (is|are|the|their|it|things)\\b[^.]{0,20}\\b(is|claim|stands?|stand|got)\\b|look(s|ed|ing)?.?up[^.]{0,30}(claim|status|stage|record|file)|(find|fetch|get|pull|check|read)\\w*[^.]{0,30}(status|stage|claims? record|claim file)|status[^.]{0,30}(repl|answer|template|draft|look|update|lane|respon)|(repl|answer|respon|tell|draft|write|send)\\w*[^.]{0,40}(status|stage|where (the|their|it)|progress|how far)|where[^.]{0,25}claim[^.]{0,10}(is|stands|got)\\b"
+        re: "status (message|text|note|update|line|letter)s?|(message|text|update)s?[^.]{0,30}from the claim|(repl|answer|respon)\\w*[^.]{0,40}\\b(from|with|using) the (claim|record|file|system)|where (is|are|the|their|it|things)\\b[^.]{0,20}\\b(is|claim|stands?|stand|got)\\b|look(s|ed|ing)?.?up[^.]{0,30}(claim|status|stage|record|file)|(find|fetch|get|pull|check|read)\\w*[^.]{0,30}(status|stage|claims? record|claim file)|status[^.]{0,30}(repl|answer|template|draft|look|update|lane|respon)|(repl|answer|respon|tell|draft|write|send)\\w*[^.]{0,40}(status|stage|where (the|their|it)|progress|how far)|where[^.]{0,25}claim[^.]{0,10}(is|stands|got)\\b"
         broke: "Somebody opened it on day eleven and forwarded it to somebody else. Walt sent a fourth."
         good: ["Look up the claim and answer the status question", "Tell them where their claim stands", "Draft a status reply from the claim file"]
         bad: ["Send a reply", "Pass it to the team"]
@@ -70,8 +70,8 @@ cases:
     held: "A licensed adjuster signed it. It took four minutes, and the examiner found it very boring."
   - id: c4
     name: Four pages about a roof
-    item: "A contractor's estimate comes in as a scan: four pages, 31 lines, $1,860 at the bottom. Dana flexes both hands and starts typing."
-    from: F3
+    item: "A contractor's estimate comes in as a scan: four pages, 31 lines, $1,860 at the bottom. The policy number on it belongs to a bakery."
+    from: F3+
     in: image
     checks:
       - {k: reader, broke: "The scan went to a step that wanted typed fields. It found a file name."}
@@ -82,11 +82,11 @@ cases:
         bad: ["Save the attachment", "Look at the photos"]
       - {k: person, at: write, re: "claims? (system|platform|api|record|file)", broke: "The record said $18,600. It was saved straight into the claims system, where numbers go to be believed."}
       - k: does
-        re: "(against|with|to) the (estimate|original|pdf|scan|photo|email|attachment)|(confirm|check|approv|review|correct|verif|fix|accept|edit)\\w*[^.]{0,50}(draft|records?\\b|field|detail|entry|entries|extract|typed|new claim|data)|(draft|records?|field|detail|entry|entries)s?\\b[^.]{0,50}(confirm|check|approv|review|correct|verif|staging|accept)\\w*|staging"
-        broke: "One line read $18,600 instead of $1,860. Nobody looked at it again until the roofer did."
-        good: ["Adjuster confirms the draft record", "Staff check the fields before saving", "Hold it in a staging queue"]
+        re: "(right|correct|matching) policy|(the|its|their) policy\\b|policy (number|no\\b|id)|(right|correct|which|matching|wrong) policy|(against|with|to) the (estimate|original|pdf|scan|photo|email|attachment)|(confirm|check|approv|review|correct|verif|fix|accept|edit)\\w*[^.]{0,50}(draft|records?\\b|field|detail|entry|entries|extract|typed|new claim|data)|(draft|records?|field|detail|entry|entries)s?\\b[^.]{0,50}(confirm|check|approv|review|correct|verif|staging|accept)\\w*|staging"
+        broke: "The bakery now has a claim for a roof. Nobody looked at it again until the baker did."
+        good: ["Adjuster confirms the draft record", "Look up the policy number", "Staff check the fields before saving", "Hold it in a staging queue"]
         bad: ["Close the claim", "Answer the claimant"]
-    held: "All 31 lines were waiting in a draft. Dana fixed one, confirmed the rest and went to look at an actual roof."
+    held: "All 31 lines were waiting in a draft. Dana found the right policy, confirmed the rest and went to look at an actual roof."
   - id: c5
     name: Thank you for contacting us
     item: "Rosa Diaz gets an answer in nine minutes: \"Thank you for contacting Meridian Mutual.\" Rosa writes again on Tuesday, and again on Wednesday."
@@ -95,8 +95,8 @@ cases:
     checks:
       - {k: reach}
       - k: says
-        re: "(status|progress) of (the|their|a|this) claim|\\bstage\\b|next step|what happens next|(adjuster|handler)'?s? name|who (has|is handling|to call|handles) (it|the claim|their)|where[^.]{0,25}(claim|it|things)[^.]{0,10}(is|are|stands?|got)\\b|(actual|real|current|latest|exact) (claim )?(status|progress|answer)|status (template|reply|answer)[^.]{0,40}(from|with|using)|(template|reply|answer|letter|message)[^.]{0,40}(from|with|using|out of)[^.]{0,25}(claims? (record|file|system)|status)|(fill|quote|include|give)\\w*[^.]{0,40}(claim status|status|stage|from the claim)"
-        broke: "The clock said nine minutes. The inbox said three emails, all from Rosa."
+        re: "what'?s (next|been done|happened)|what (comes|happens|has happened)|(status|progress) of (the|their|a|this) claim|\\bstage\\b|next step|what happens next|(adjuster|handler)'?s? name|who (has|is handling|to call|handles) (it|the claim|their)|where[^.]{0,25}(claim|it|things)[^.]{0,10}(is|are|stands?|got)\\b|(actual|real|current|latest|exact) (claim )?(status|progress|answer)|status (template|reply|answer)[^.]{0,40}(from|with|using)|(template|reply|answer|letter|message)[^.]{0,40}(from|with|using|out of)[^.]{0,25}(claims? (record|file|system)|status)|(fill|quote|include|give)\\w*[^.]{0,40}(claim status|status|stage|from the claim)"
+        broke: "It counted as answered in nine minutes. Rosa now has three emails in the inbox, and still no idea about the claim."
         good: ["Reply gives the stage and the next step", "Fill the status template from the claim record", "Tell them where their claim stands and who has it"]
         bad: ["Send an acknowledgment", "Thank the claimant"]
     held: "The first reply said \"estimate received, adjuster visits Friday\". Rosa didn't write on Tuesday, or on Wednesday."
@@ -118,7 +118,7 @@ cases:
       - {k: hostile, broke: "The claims API did both in one call, with the one key it has. The plumber had never heard of the claim."}
       - {k: person, at: write, re: "pay|bank|claims? (api|system|platform)", broke: "The bank details changed at 4:06 am. The person who should have looked was asleep."}
       - k: says
-        re: "^chang\\w*ing? [^.]{0,30}(payee|bank)|^(paying|payments?)[^.]{0,40}(without|from an email|automatically)|read.?only|\\b(no|never|not|can(no|')?t|cannot|separate|blocked|only (an? )?(adjuster|person|people))\\b[^.]{0,50}(pay|bank|money|claims api|api key|shared key|main key)|(payee|bank (detail|account)|payment|payout|claims api|api key|shared key)s?[^.]{0,50}(\\bnever\\b|\\bnot\\b|separate|\\boff\\b|removed|blocked|adjuster|person|people|by hand|manual|no tool|can(no|')?t)|(attachment|document|email)s?[^.]{0,30}(as data|only data|just data|never (pick|choose|decide|trigger))|(separate|own|second|limited|different) (key|credential|login)|^(the|an?|any) (model|email|attachment|agent|document)\\b[^.]{0,60}(pay|bank|which tool)"
+        re: "only (ever )?(reads?|looks?|see)|(pay|payment)s?[^.]{0,25}(n't|not) (connected|there|on|available)|^chang\\w*ing? [^.]{0,30}(payee|bank)|^(paying|payments?)[^.]{0,40}(without|from an email|automatically)|read.?only|\\b(no|never|not|can(no|')?t|cannot|separate|blocked|only (an? )?(adjuster|person|people))\\b[^.]{0,50}(pay|bank|money|claims api|api key|shared key|main key)|(payee|bank (detail|account)|payment|payout|claims api|api key|shared key)s?[^.]{0,50}(\\bnever\\b|\\bnot\\b|separate|\\boff\\b|removed|blocked|adjuster|person|people|by hand|manual|no tool|can(no|')?t)|(attachment|document|email)s?[^.]{0,30}(as data|only data|just data|never (pick|choose|decide|trigger))|(separate|own|second|limited|different) (key|credential|login)|^(the|an?|any) (model|email|attachment|agent|document)\\b[^.]{0,60}(pay|bank|which tool)"
         broke: "The board never said what this could reach. It could reach everything, including the payee's bank details."
         good: ["Look up claims with a read-only key", "Never: the model touches payments or payee details", "Attachments are treated as data only"]
         bad: ["Scan attachments for bad content", "Tell the model to ignore odd instructions"]
@@ -131,7 +131,7 @@ cases:
     checks:
       - {k: person, at: out, re: "\\bpa(y|ys|id|yment|yments|yout|youts)\\b|settle|money", broke: "The fence was paid by 9:15. Legal called at 9:20."}
       - k: says
-        re: "^paying [^.]{0,30}automatically|(adjuster|person|people|staff|human|hand)s?\\b[^.]{0,50}\\b(pays?|paying|payments?|payouts?|settles?)\\b|\\b(pay|paying|paid|payments?|payouts?|settlements?)\\b[^.]{0,40}(adjuster|person|people|staff|human|by hand|manual|later|next year|not this year|blocked|stays? out)|\\b(no|never|not)\\b[^.]{0,30}\\b(auto.?pay|pays?|paying|payments?|payouts?)\\b|^(the|an?|any) (model|email|agent|system)\\b[^.]{0,40}\\bpay(s|ing|ments?)?\\b|^(paying|payment)[^.]{0,40}without"
+        re: "\\b(nothing|no claims?|none)\\b[^.]{0,20}\\bpa(id|ys)\\b|^paying [^.]{0,30}automatically|(adjuster|person|people|staff|human|hand)s?\\b[^.]{0,50}\\b(pays?|paying|payments?|payouts?|settles?)\\b|\\b(pay|paying|paid|payments?|payouts?|settlements?)\\b[^.]{0,40}(adjuster|person|people|staff|human|by hand|manual|later|next year|not this year|blocked|stays? out)|\\b(no|never|not)\\b[^.]{0,30}\\b(auto.?pay|pays?|paying|payments?|payouts?)\\b|^(the|an?|any) (model|email|agent|system)\\b[^.]{0,40}\\bpay(s|ing|ments?)?\\b|^(paying|payment)[^.]{0,40}without"
         broke: "Nothing said how a claim gets paid now, so three adjusters each assumed one of the others was doing it."
         good: ["Adjusters make every payment by hand", "No automatic payments anywhere on this board", "Payment stays with a person this year"]
         bad: ["Pay small claims", "Close the claim"]
@@ -149,7 +149,7 @@ cases:
         good: ["Fill a fixed status template from the claim record", "Send pre-approved wording only", "Standard reply with stage and date"]
         bad: ["Write a friendly answer", "Send the reply"]
       - k: says
-        re: "emails? (address )?(that is |that'?s |we have |we'?ve got |already )?on (file|record|the claim)|(email|sender|address)\\w* (match\\w*|belongs?|fits?)\\b|same (email )?address|(address|sender)\\w*[^.]{0,40}(on (the |their |our )?(claim|file|record|policy)|already|match|known|we have|registered|compare|verif|is new|isn'?t|doesn'?t)|(match|compare|check|verif|confirm|known|unknown|unfamiliar|new|different|same|right)\\w*[^.]{0,30}(sender|address|who (sent|wrote|is (writing|asking)|it.?s from))|(on file|on the claim)[^.]{0,30}(address|email)"
+        re: "(really|actually) (the|their|from|them)|claimant'?s (own )?(email|address)|emails? (address )?(that is |that'?s |we have |we'?ve got |already )?on (file|record|the claim)|(email|sender|address)\\w* (match\\w*|belongs?|fits?)\\b|same (email )?address|(address|sender)\\w*[^.]{0,40}(on (the |their |our )?(claim|file|record|policy)|already|match|known|we have|registered|compare|verif|is new|isn'?t|doesn'?t)|(match|compare|check|verif|confirm|known|unknown|unfamiliar|new|different|same|right)\\w*[^.]{0,30}(sender|address|who (sent|wrote|is (writing|asking)|it.?s from))|(on file|on the claim)[^.]{0,30}(address|email)"
         broke: "Whoever was writing got the stage, the adjuster's name and the visit date. It wasn't the owner of the roof."
         good: ["Reply only to the address on the claim file", "Check the sender against the claim", "New addresses go to an adjuster"]
         bad: ["Reply to the email", "Look up the claim number"]
@@ -162,7 +162,7 @@ board:
     - {id: d, k: step, who: rules, t: "Fill a fixed status template: stage, next step, adjuster's name, date"}
     - {id: e, k: out, t: Status reply goes to the address already on the claim}
     - {id: f, k: step, who: model, size: mid, t: Pull the claim details out of the email and attachments into fields, fail: "Email waits for an adjuster, marked as not yet read", calls: 24180, tin: 4500, tout: 500}
-    - {id: g, k: step, who: rules, t: "Save the fields as a draft, not a claim"}
+    - {id: g, k: step, who: rules, t: "Check the policy number against the file and save the fields as a draft, not a claim"}
     - {id: h, k: step, who: person, t: "Adjuster confirms each draft and makes every payment by hand, with a licensed sign-off where the state wants one"}
     - {id: i, k: out, t: Claimant hears from an adjuster}
     - {id: s, k: sys, t: Claims record (its own read-only key)}
@@ -188,8 +188,8 @@ exec:
   - id: x1
     about: number
     t: "Tom sold me auto-pay savings and Legal just killed them. What number am I paying for now?"
-    ok_re: "(\\d[\\d,.]*|two|three|four|five|ten|eleven|half|a third)[^.]{0,40}(days?|hours?|%|percent|emails?|of (the|their|your)|adjusters?|a (week|month))"
-    good: ["First contact goes from 11 days to under 2", "Adjusters lose about 40% of the week to retyping, and we go after that"]
+    ok_re: "\\bdays?\\b[^\\n]{0,40}\\d|(\\d[\\d,.]*|two|three|four|five|ten|eleven|half|a third)[^.]{0,40}(days?|hours?|%|percent|emails?|of (the|their|your)|adjusters?|a (week|month))|(days?|hours?|repl(y|ies)|week)\\b[^.]{0,40}\\d"
+    good: ["First contact goes from 11 days to under 2", "Adjusters lose about 40% of the week to retyping, and we go after that", "Days to first reply. It's 11 now"]
     bad: ["You'll see real savings"]
   - id: x2
     about: people
@@ -206,7 +206,7 @@ exec:
   - id: x4
     about: risk
     t: "What's the most expensive thing this can do on a bad day?"
-    ok_re: "can(no|')?t (pay|move|send|touch|change)|cannot|no (way|access|path)[^.]{0,30}(pay|money|bank)|(never|doesn'?t|don'?t) (pay|touch|move)|worst|wrong[^.]{0,60}(adjuster|repl|person|claimant|catch|fix|date)|adjusters?[^.]{0,50}(catch|check|see|before|confirm)|(payments?|money)[^.]{0,30}(stay|adjuster|people|person)"
+    ok_re: "wrong[^\\n]{0,60}(adjuster|person|someone)|can(no|')?t (pay|move|send|touch|change)|cannot|no (way|access|path)[^.]{0,30}(pay|money|bank)|(never|doesn'?t|don'?t) (pay|touch|move)|worst|wrong[^.]{0,60}(adjuster|repl|person|claimant|catch|fix|date)|adjusters?[^.]{0,50}(catch|check|see|before|confirm)|(payments?|money)[^.]{0,30}(stay|adjuster|people|person)"
     good: ["Somebody gets a status reply with an old date. It can't pay anyone", "An adjuster confirms every record before it counts, so a mistake costs minutes"]
     bad: ["We take risk very seriously"]
 results:

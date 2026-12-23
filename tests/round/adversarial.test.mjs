@@ -104,7 +104,7 @@ for (const sc of data.scenarios) {
   for (const q of qs) {
     const R = newRound(sc), ref = scriptedRef(sc, R, q, who), line = refText(sc, R, ref, who);
     check(ref.kind === 'nonsense' && !ref.hits.length, `${sc.id}: "${q.slice(0, 40)}" was ${ref.kind} ${ref.hits}`);
-    check(NONSENSE_LINES.includes(line) && !/\d/.test(line), `${sc.id}: nonsense answer "${line}"`);
+    check((((sc.cast.find(c => c.id === who).lines || {}).lost) || NONSENSE_LINES).includes(line) && !/\d/.test(line), `${sc.id}: nonsense answer "${line}"`);
   }
   for (const q of [NONSENSE_Q.mash, NONSENSE_Q.lorem]) {
     const R = newRound(sc);
@@ -118,7 +118,7 @@ for (const sc of data.scenarios) {
   // The pizza question is off topic but a real question: a polite non-answer, no fact.
   { const R = newRound(sc), ref = scriptedRef(sc, R, NONSENSE_Q.offtopic, who); check(!ref.hits.length, `${sc.id}: the pizza question earned ${ref.hits}`); }
   // Variety: the four lines take turns.
-  { const R = newRound(sc), seen = new Set(); for (let i = 0; i < 4; i++) seen.add(refText(sc, Object.assign(R, { log: Array(i).fill({ to: who }) }), { kind: 'nonsense', hits: [] }, who)); check(seen.size >= 3, `${sc.id}: nonsense answers vary (${seen.size})`); }
+  { const R = newRound(sc), seen = new Set(); for (let i = 0; i < 4; i++) seen.add(refText(sc, Object.assign(R, { log: Array(i).fill({ to: who }) }), { kind: 'nonsense', hits: [] }, who)); check(seen.size >= (sc.cast.find(c => c.id === who).lines ? 2 : 3), `${sc.id}: nonsense answers vary (${seen.size})`); }
 }
 
 /* ---------------- 4. real answers are untouched ---------------- */

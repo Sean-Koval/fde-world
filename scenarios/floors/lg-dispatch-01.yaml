@@ -1,0 +1,139 @@
+looks:
+  - id: wall_list
+    at: queue
+    kind: screen
+    title: The list on the wall
+    source: Wall screen over the dispatch hall
+    says: clue
+    about: F1
+    data:
+      cols: ["Scanned", "What the driver said", "Touched by"]
+      rows:
+        - ["Yesterday, 7:50", "!Closed, opens at 9", "Kasia, now"]
+        - ["Yesterday, 8:15", "Pallet leaning", "nobody"]
+        - ["Yesterday, 8:20", "!Needs appointment", "nobody"]
+        - ["Today, 9:05", "!Closed, gate locked", "nobody"]
+        - ["Today, 9:40", "!Needs appointment, call Rosa", "nobody"]
+      foot: "Sorted by: oldest"
+    remark: The bottom two could still go tomorrow. Nobody will see them today.
+    note: The wall list is sorted oldest first, and this morning's closed deliveries sit under yesterday's.
+  - id: sticky_wall
+    at: board
+    kind: board
+    title: A board buried in sticky notes
+    source: Route board on the dispatch hall wall
+    says: fact
+    about: F4
+    data:
+      lines: ["Repeats, share of all closed/appt  60%", "Places on this board  400, give or take", "In the actual system  0", "Granite yard  before lunch ONLY", "Big-box DC, dock 9  book by noon, ask for Rosa", "School site  not at recess"]
+    remark: This is the most accurate database in the building.
+    note: About 60% of closed or appointment-needed deliveries are repeat receivers, roughly 400 of them. Their rules live on sticky notes and not in the receiver master data.
+  - id: extra_freight
+    at: log
+    kind: binder
+    title: A logbook on the dock desk
+    source: Logbook on the desk in the cross-dock
+    says: fact
+    about: F5
+    data:
+      pages:
+        - { title: What goes in this book, text: "Freight that showed up here and belongs somewhere else. About 60 pieces a day go missing across the network. 45% of them are standing on a dock like this one within three days." }
+        - { title: Time to find the owner, text: "Average, 11 days. Longest, a canoe." }
+        - { title: This week's descriptions, text: "Brown carton. Brown carton, taped. Carton (brown). Canoe paddle. Please describe the freight, people." }
+    note: About 60 pieces a day are reported short, 45% of them reach another dock within three days, and matching them to their owner takes 11 days on average.
+  - id: scorecard
+    at: report
+    kind: notice
+    title: A spreadsheet left in the printer
+    source: Printer tray in the dispatch hall
+    says: fact
+    about: F6
+    data:
+      head: "Carrier scorecard: exception response"
+      text: "Target, under 4 hours. Redtail, red. Same as last month. Handwritten in the margin, in Brenda's writing: 14% of revenue. Bid opens third quarter. BREATHE."
+    note: The home-improvement chain, 14% of revenue, wants exceptions answered in under 4 hours. Redtail is in the red, and the freight goes to bid in the third quarter.
+  - id: handheld_shelf
+    at: photos
+    kind: pile
+    title: Dock photos on the corkboard
+    source: Corkboard in the claims room
+    says: clue
+    about: F3
+    data:
+      cards:
+        - { head: "A locked gate, taken from the cab", lines: ["Code: OTHER", "Note: gate lckd guard says 2morrow 7a"], stamp: "" }
+        - { head: "A carton with a hole in it", lines: ["Code: OTHER", "Note: fork thru ctn 3 of 8, cust mad"], stamp: "" }
+        - { head: "A perfectly good pallet", lines: ["Code: DAMAGED", "Note: not damaged hit wrong btn"], stamp: ASK HIM }
+    remark: Three drivers, three clear stories. One useful code between them, and it's wrong.
+    note: On three pinned dock photos the driver's typed note says what happened and the code doesn't.
+  - id: apology
+    at: file
+    kind: notice
+    title: A printed page, "Words to Avoid"
+    source: Table of open files in the claims room
+    says: clue
+    about: F2
+    data:
+      head: "Words to avoid when writing to customers"
+      text: "Sorry. Our fault. We damaged. Make it right. Someone has stuck a yellow slip on it: Forwarded to customer in error, 9:12 AM."
+    remark: A whole list of ways to say it was us.
+    note: Claims sent staff a list of words not to use with customers, all of them ways of accepting fault.
+  - id: gate_code
+    at: forms
+    kind: notice
+    title: A half-filled form on top of the box
+    source: Box of blank forms on a cabinet in the dispatch hall
+    says: clue
+    about: T1
+    data:
+      head: "Change of delivery address"
+      text: "New address: filled in. Requested by: filled in. How did you check it was really them? Blank. There's no box for it. Somebody drew one in marker."
+    note: The form for changing a delivery address has no place to say how the request was checked.
+  - id: letters_folder
+    at: letters
+    kind: pile
+    title: Brenda's folder, left on the armchair
+    source: Armchair in Brenda's office
+    says: counter
+    about: M1
+    against: { who: marcus, id: R3 }
+    data:
+      cards:
+        - { head: "Wednesday: Where is my dishwasher?", lines: ["Stapled: driver's scan, Monday 8:20 AM", "Needs appointment"], stamp: WE KNEW }
+        - { head: "Friday: Is my order lost??", lines: ["Stapled: driver's scan, Wednesday 1:05 PM", "Closed, gate locked"], stamp: WE KNEW }
+        - { head: "Friday: Third time asking", lines: ["Stapled: nothing", "No scan on this one"], stamp: "" }
+    remark: Somebody went through these one by one.
+    note: In Brenda's folder, two of three complaint letters have a driver's scan stapled to them from two days before the customer wrote.
+  - id: tail_lights
+    at: staff1
+    kind: shadow
+    title: Sit beside Kasia for the last half hour
+    source: Beside Kasia Wren in the dispatch hall
+    says: color
+    data:
+      steps:
+        - { t: "3:28", do: "Kasia rings a receiver about yesterday's closed delivery. It rings out.", say: "They've gone. They were there at two. I was on the pallet from Tuesday at two." }
+        - { t: "3:36", do: "A new one lands at the bottom of the list. A garden center, open till five.", say: "That one I could fix. It's just not next." }
+        - { t: "3:41", do: "She looks at Marcus's back, scrolls down and rings the garden center anyway. Ninety seconds.", say: "Done. Goes out tomorrow. You didn't see that." }
+        - { t: "3:58", do: "Through the doorway, the dock starts closing up tomorrow's trailers.", say: "And that's the day." }
+    note: Kasia skipped down the list to rebook a new delivery in ninety seconds, and had to do it quietly.
+staff:
+  - { id: staff1, name: Kasia Wren, role: Exceptions clerk, look: tail_lights, lines: ["Sit, if you don't mind watching somebody listen to a phone ring.", "I know which ones I could save. I'm supposed to do them in order.", "Marcus is fair. He just grew up on a dock."] }
+  - { id: staff2, name: Theo Banerjee, role: Exceptions clerk, lines: ["CNEE is the consignee. SHPR's the shipper. OS&D is over, short and damaged. That's us.", "Half this job is knowing who picks up the phone at lunch."] }
+  - { id: staff3, name: Lorraine Stubbs, role: Customer service rep, lines: ["I was on the phone with one man for six minutes this morning. I had nothing to tell him.", "If somebody told me at noon, I could tell them at noon.", "Ask Brenda to read you one. You won't be able to stop her."] }
+  - { id: staff4, name: Marvella Dupree, role: Dock clerk, lines: ["If it comes off a trailer and nobody wants it, it goes in my book.", "People write 'brown carton'. I've got a dock full of brown cartons.", "The paddle came in Monday. The canoe came in Thursday. So that one I solved."] }
+  - { id: staff5, name: Zeke Halloway, role: Dock hand, lines: ["Mind the yellow line. The forklift doesn't.", "Can't stop, I've got a trailer to fill."] }
+  - { id: staff6, name: Ines Oduya, role: Claims examiner, lines: ["I'm over from claims, looking for a photo. I'm usually looking for a photo.", "Yolanda makes me read my emails out loud before I send them.", "Half the files don't have a picture. The other half have a thumb."] }
+  - { id: staff7, name: Winifred Cobb, role: Driver sign-in clerk, lines: ["Name, truck, door. If you're not a driver, just the name.", "They tell me all about their day at this desk. Then they go home, and it's gone."] }
+  - { id: staff8, name: Naldo Fitch, role: City driver, lines: ["I picked OTHER because it's at the top. My gloves are wet.", "I type it all out. I figure somebody reads it."] }
+back:
+  brenda: Quick, before the phone goes. What did they tell you down there?
+  marcus: You're back. You get a donut or did you bring one?
+  yolanda: Come in. Did something come up about the wording?
+  pete: Hi again. I checked what I told you earlier, and it was right.
+overheard:
+  - "No sir, it is not lost. It's in a building. We're discussing which building."
+  - "Who types LOL on a damage report?"
+  - "He said Tuesday. He didn't say which one."
+  - "Do NOT write back yet. Yolanda hasn't seen it."
+  - "There is a canoe on the dock and I'm not asking."

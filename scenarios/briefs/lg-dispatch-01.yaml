@@ -1,0 +1,27 @@
+# Player brief for lg-dispatch-01. Safe to show the player. Written by tools/make_docs.py.
+id: lg-dispatch-01
+title: Redtail Freight Lines, shipment exceptions
+vertical: logistics
+tier: 3
+flavor: openai
+company: Redtail Freight Lines, a made-up regional less-than-truckload carrier with 31 terminals across the Midwest.
+situation: Customer complaints about shipment problems doubled this year, the exceptions desk works a queue that
+  is always a day behind, and the biggest shipper has put the carrier on a performance warning.
+stated_ask: An AI agent that reads driver notes, scans and customer emails, figures out what went wrong with a shipment,
+  and fixes it by rescheduling the delivery, filing the claim and emailing the customer.
+cast:
+- id: brenda
+  role: VP of Customer Operations
+- id: marcus
+  role: Exceptions Desk Supervisor
+- id: yolanda
+  role: Cargo Claims Manager
+- id: pete
+  role: Director of Operations Technology
+public_numbers:
+- About 9,000 shipments a day
+- About 600 shipment exceptions a day
+- 14 people on the exceptions desk
+- About 1,800 customer emails a day
+question_budget: 12
+time_box_minutes: 50

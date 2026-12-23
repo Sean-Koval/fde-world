@@ -149,3 +149,6 @@ body.in-round.rd-wide:not(.look-calm):not(.rd-talk) .rd-dock .row, body.rd-wide 
 @media (max-width: 560px) { .rd .rd-steps { min-width: 0; } .rd .rd-steps .st { min-width: 0; } .rd .rd-steps .st.now { flex: 0 0 auto; min-width: 58px; } .rd .rd-steps .st.now > span { overflow: visible; } }
 /* The verdict stamps in from three times its size: no sideways scrollbar for that moment. */
 body.in-round[class] #round { overflow-x: hidden; }
+/* One column: the sorted wall is long, so the way to the statement stays in reach while you pin. */
+.fr-write { display: none; }
+@media (max-width: 1000px) { .fr-write { display: block; position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; margin-top: 8px; } .fr-write .btn { width: 100%; min-height: 44px; } }

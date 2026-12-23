@@ -1,0 +1,129 @@
+looks:
+  - id: called_about
+    at: book
+    kind: board
+    title: Gloria's notepad
+    source: Notepad on the reception desk
+    says: fact
+    about: F6
+    data:
+      lines: ["\"I never got the document you promised\"  |||| |||| ||||", "Parking  |||| |", "Wanted a chat  ||||", "How an email was written  0", "Greyhound was sick in the hall  |"]
+    remark: The zero is written in and underlined.
+    note: The top complaint from clients is a promised document that never arrived. None were about how an email was written.
+  - id: meeting_kinds
+    at: board
+    kind: board
+    title: Whiteboard with a napkin stuck to it
+    source: Whiteboard in operations
+    says: fact
+    about: F2
+    data:
+      lines: ["Last month, on video  60%", "Left behind  recording and transcript", "In person or by phone  the rest", "Left behind  whatever they wrote down", "Napkins  1 (it counted)"]
+    remark: Somebody typed up the napkin by hand. There's a tick beside it.
+    note: 60% of meetings are recorded and transcribed. For the rest, in person or by phone, the only record is what the advisor wrote down.
+  - id: retention_binder
+    at: cabinet
+    kind: binder
+    title: The short binder
+    source: Tall cabinet in Victor's office
+    says: fact
+    about: F4
+    data:
+      pages:
+        - { title: How long, text: "Client emails: 6 years, with the name of the author. The rule is 3 years on the brokerage side and 5 on the advisory side. One clock. Do not ask me for two." }
+        - { title: Machines, text: "Any email drafted by AI, in whole or in part, is labeled in the archive. The label is for us and for examiners. It does not go to the client." }
+        - { title: Adjectives, text: "This page is deliberately blank." }
+    note: Client emails are kept 6 years with who wrote them, longer than the 3 and 5 the rules ask for, and anything AI drafted has to be labeled in the archive.
+  - id: card_pile
+    at: report
+    kind: pile
+    title: Cards left on the printer lid
+    source: Printer in the advisors' room
+    says: clue
+    about: F5
+    data:
+      cards:
+        - { head: Monday, lines: ["\"The Averys. Boat sold. Send the fee thing.\"", "Clipped to it: no email yet"], stamp: TO WRITE UP }
+        - { head: Tuesday, lines: ["\"Mrs. Oyelaran, gifts to grandchildren?\"", "Clipped to it: no email yet"], stamp: TO WRITE UP }
+        - { head: Wednesday, lines: ["A name, and a drawing of a sailing boat"], stamp: TO WRITE UP }
+    remark: It's Thursday.
+    note: Notes from earlier in the week were lying on the printer, and nobody had started the emails.
+  - id: tweed_jacket
+    at: coats
+    kind: notice
+    title: A tweed jacket on a hook
+    source: Hooks in the back hall
+    says: clue
+    about: F3
+    data:
+      head: "Index card, top pocket"
+      text: "Beneficiary form!! Told her Friday. (Which Friday is not recorded. The jacket has been to the dry cleaner since.)"
+    remark: The ink ran, but you can still read the exclamation marks.
+    note: A promise to a client was written on a card and left in the pocket of a jacket that has since been cleaned.
+  - id: old_access
+    at: notices
+    kind: notice
+    title: A page headed DOES ANYONE KNOW
+    source: Corkboard in the back hall
+    says: clue
+    about: T1
+    data:
+      head: "Things nobody remembers asking for"
+      text: "Fax gateway (still works). Badge for the old building. CRM key: sends mail, writes tasks, and something for the trading desk. Task list: the desk still gets a copy of everything. If any of this is yours, tell Jess. (Nobody has told Jess.)"
+    remark: Pinned over last year's summer party.
+    note: Jess has pinned up a list of old access that nobody owns. On it are a CRM key that can do something for the trading desk and a task list the desk still reads.
+  - id: review_sheet
+    at: queue
+    kind: board
+    title: Clipboard on the side table
+    source: Sign-in sheet in compliance
+    says: counter
+    about: M1
+    against: { who: omar, id: R3 }
+    data:
+      lines: ["This morning 8:50, R. Castell  reading", "This morning 9:15, O. Haddad  next", "This morning 10:05, P. Lindqvist  waiting", "This morning 10:40, R. Castell  sent back, see adjective", "Yesterday  cleared by five"]
+    remark: The oldest thing in here is younger than my coffee.
+    note: Everything waiting for compliance had arrived that morning, and the day before had been cleared.
+  - id: vendor_brochure
+    at: brochures
+    kind: notice
+    title: Brochure with a robot on it
+    source: Coffee table in the advisors' room
+    says: counter
+    about: F2
+    against: { who: jess, id: R2 }
+    data: { head: "Never write a meeting note again!", text: "In grey at the bottom: works with recorded video meetings. Customer is responsible for obtaining each participant's consent to AI processing. There are four copies. One has been used as a coaster." }
+    note: The vendor's summaries only work on recorded video meetings, and getting consent is left to the firm.
+  - id: bea_friday
+    at: staff2
+    kind: shadow
+    title: The seat across from Bea
+    source: Beside Bea Thornquist in the advisors' room
+    says: color
+    data:
+      steps:
+        - { t: "2:05", do: "Bea lays out a week of index cards in order.", say: "He numbers them. They don't start at one." }
+        - { t: "2:11", do: "She holds a card to the light.", say: "Is that 'trust' or 'toast'? With this family it could be either." }
+        - { t: "2:20", do: "From the next desk Omar dictates an email to a client from memory. It's very good.", say: "See, once he starts, he's quick. It's the starting." }
+        - { t: "2:24", do: "She presses submit, and a review number comes back.", say: "That'll be read before I've got my coat on. They're not the ogres people say." }
+        - { t: "2:31", do: "She finds a card with only a phone number on it, and turns it over twice.", say: "Well. Somebody's expecting something." }
+    note: Bea spent half an hour sorting the week's cards. The email itself took Omar a few minutes once he began.
+staff:
+  - { id: staff1, name: Rufus Castell, role: Advisor, lines: ["Compliance sent one back today over an adjective. I'd call it an adverb.", "I do mine at the end of the week. You get a run at it that way."] }
+  - { id: staff2, name: Bea Thornquist, role: Omar's assistant, look: bea_friday, lines: ["If he's told you he'll send you something, tell me as well.", "I check the pockets before the dry cleaner comes. That's not in my job description.", "Ask Jess when he writes them. He'll tell you he does it on the day."] }
+  - { id: staff3, name: Ludo Ferreira, role: Operations analyst, lines: ["Mind the boxes. We've been moving in since April.", "I type up the photos of cards. Last week one was a photo of a thumb."] }
+  - { id: staff4, name: Sanna Kettunen, role: Account opening, lines: ["Two minutes. I have a trust with eleven cousins in it.", "The carpet stops at our door. I try not to read anything into that."] }
+  - { id: staff5, name: Gloria Pruitt, role: Reception, lines: ["Michelle spent a week sitting in with the advisors. She brought her own chair.", "The fire's not real. Mr. Pellham asked me to stop telling people.", "I write down what people ring about. It's a short list with a long top."] }
+  - { id: staff6, name: Pernilla Lindqvist, role: Advisor, lines: ["I write mine in the car park before I drive home. People think I'm strange.", "Mine go out the next day. I assumed everybody's did."] }
+  - { id: staff7, name: Anselm Okoye, role: Compliance reviewer, lines: ["We're usually clear by five. Nobody believes that, so I've stopped saying it.", "If I never read 'well positioned' again it'll be too soon.", "I'm only out here for the biscuits. Operations has the good ones."] }
+back:
+  michelle: Hi, welcome back. What did you find?
+  victor: Again. I take it something I said turned out to be true.
+  omar: Ah, my favorite question machine. Sit, sit.
+  jess: Hi. I checked that figure again after you left. It's still right.
+overheard:
+  - "I'll send you that. I will. I'm writing it on my hand."
+  - "Can a portfolio be 'cheerful'?"
+  - "Does anyone have the Averys' new address? The boat one, not the house one."
+  - "He's in a meeting. He's in the meeting after that too."
+  - "No, the greyhounds are Tuesday."

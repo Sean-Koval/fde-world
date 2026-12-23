@@ -1,0 +1,22 @@
+# Player brief for en-outage-01. Safe to show the player. Written by tools/make_docs.py.
+id: en-outage-01
+title: Tamarack Valley Electric Cooperative, storm outage calls
+vertical: energy
+tier: 2
+flavor: anthropic
+company: Tamarack Valley Electric Cooperative, a made-up rural electric co-op owned by its members across four counties.
+situation: Three big storms last year flooded the co-op's phones. In the worst one, members sat on hold for an hour
+  or got a busy signal, and the board wants a fix before the next storm season.
+stated_ask: A Claude assistant that answers member calls and texts during storms and tells each member when their
+  power will be back.
+cast:
+- id: marisol
+  role: Member Services Manager
+- id: wade
+  role: Manager of System Operations
+public_numbers:
+- About 48,000 meters on 6,100 miles of line
+- 11 member service representatives
+- 14,000 calls in the first 6 hours of the July windstorm
+question_budget: 15
+time_box_minutes: 45

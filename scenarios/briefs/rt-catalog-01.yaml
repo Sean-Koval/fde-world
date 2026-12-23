@@ -1,0 +1,27 @@
+# Player brief for rt-catalog-01. Safe to show the player. Written by tools/make_docs.py.
+id: rt-catalog-01
+title: Bramblecart, supplier listing cleanup
+vertical: retail
+tier: 3
+flavor: openai
+company: Bramblecart, a made-up online marketplace for home, garden and kids' goods, selling for about 4,200 suppliers.
+situation: Shoppers can't find what they search for, conversion fell this year, and the catalog team fixes listings
+  by hand more slowly than supplier feeds break them.
+stated_ask: An AI pipeline that rewrites every supplier listing into our format, with clean titles, filled attributes
+  and the right category, and publishes it automatically.
+cast:
+- id: celeste
+  role: VP of Marketplace
+- id: ravi
+  role: Catalog Operations Manager
+- id: joanna
+  role: Product Safety and Compliance Manager
+- id: hugo
+  role: Catalog Data Engineering Lead
+public_numbers:
+- About 4,200 supplier feeds
+- 2.6 million live listings
+- About 180,000 listing updates a day
+- 12 people in catalog operations
+question_budget: 12
+time_box_minutes: 50
