@@ -6,6 +6,7 @@
 // Walking off the way-out edge returns you to the city road you left by.
 // The Docks, the Works and the Yard each have a business you can walk into (zone-rooms.js): the same scene with
 // data { id, room: 'inside' }, a baked room in place of the zone's map.
+import { viewOf } from '../world/pixel-quad.js';
 import Phaser from 'phaser';
 import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
@@ -318,7 +319,7 @@ export class ZoneScene extends Phaser.Scene {
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
-    { const v = this.cameras.main.worldView; this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
+    { const v = viewOf(this.cameras.main); this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }

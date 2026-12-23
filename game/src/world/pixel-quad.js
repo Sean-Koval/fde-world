@@ -4,6 +4,13 @@
 // shows its edge.
 import { world } from './state.js';
 
+// What a camera is about to show. Its own worldView is still the last frame's while a scene updates, so after a jump a
+// picture placed by it would leave the new view bare for a frame (at night: a flash of daylight).
+export function viewOf(cam) {
+  const width = cam.width / cam.zoom, height = cam.height / cam.zoom, b = cam.useBounds;
+  const x = Math.floor((b ? cam.clampX(cam.scrollX) : cam.scrollX) + (cam.width - width) / 2), y = Math.floor((b ? cam.clampY(cam.scrollY) : cam.scrollY) + (cam.height - height) / 2);
+  return { x, y, width, height, right: x + width, bottom: y + height };
+}
 const MARGIN = 20; let serial = 0;
 export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL, fps = 14, setup = () => {} }) {
   const R = scene.game.renderer, img = scene.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(depth).setBlendMode(blend).setScale(0.5).setVisible(false);
