@@ -12,7 +12,7 @@ import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '..
 import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
-import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { BLD } from '../world/bld3d-meta.js';
 import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
@@ -35,7 +35,7 @@ import { treeFrameName } from '../world/trees.js';
 import { greenery, forest } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
-import { held } from '../world/held.js';
+import { held, keysTaken, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signName } from '../world/pixelfont.js';
@@ -248,7 +248,7 @@ export class CityScene extends Phaser.Scene {
     const m = f.meta, left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
     Object.assign(lot, { left, top, w: m.w, h: m.h, vol: true });
     const b = standBuilding(this, f.frame.split('|')[0], left, top, { nightDepth: NIGHT_DEPTH });
-    lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; lot.snowParts = b.snow; lot.spill = b.spill;
+    lot.art = f.frame.split('|')[0]; lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; lot.snowParts = b.snow; lot.spill = b.spill;
     lot.rise = f.meta.door.y - f.meta.sill.y; lot.sill = { x: left + m.sill.x, y: top + m.sill.y };
     lot.depth = lot.sill.y - 1;
     lot.solid = b.rects;
@@ -265,7 +265,7 @@ export class CityScene extends Phaser.Scene {
     else lot.signTop = op.y - 8;
     this.sunShade.add(m.cast, left, top + m.base);
     this.flourishes.push(...addFlourishes(this, f.frame.split('|')[0], left, top, Math.max(...b.parts.map(p => p.depth)), lot));
-    this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w: m.w, h: m.h }, front: top + fp.y + 4, parts: () => [...lot.parts, ...lot.snowParts, lot.badge] });
+    this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w: m.w, h: m.h }, front: top + fp.y + 4, parts: () => [...lot.parts, ...lot.snowParts, lot.badge], covers: (x, y) => onBuilding(this, lot.art, x - left, y - top) });
     this.lots.push(lot);
   }
   makeSign(lot, name, accent = '#f2c14e') {
@@ -664,7 +664,7 @@ export class CityScene extends Phaser.Scene {
       if (world.mode === 'transition' && e.key === 'Escape' && !isTyping(e.target) && this.stuckInDoor()) { e.preventDefault(); world.hud?.gameMenu?.open(); return; }
       if (world.mode !== 'city' || isTyping(e.target)) return;
       if (world.paused && !world.hud?.gameMenu?.isOpen) world.paused = false; // a pause with no menu showing is left over
-      if (world.paused) return; // the game menu or full map is open and handles its own keys
+      if (world.paused || keysTaken()) return; // the game menu, the full map or a sheet is open and handles its own keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       // one-shot keys are read from DOM events so a very quick tap is never missed
@@ -674,7 +674,7 @@ export class CityScene extends Phaser.Scene {
         this.onResize();
         return;
       }
-      if (k === 'e' || k === ' ' || k === 'enter') this.interact();
+      if (k === 'e' || ((k === ' ' || k === 'enter') && !onControl(e))) this.interact();
       else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
       else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
       else if (k === 'n') bus.emit('hud:notes', {});
@@ -684,7 +684,7 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      if (world.hud?.speech?.tookTap() || !this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
+      if (world.hud?.speech?.tookTap() || !this.down || this.state !== 'city' || world.paused || keysTaken()) { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
       if (moved < 12 * world.px && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
       this.down = null;
@@ -819,10 +819,11 @@ export class CityScene extends Phaser.Scene {
     const p = this.player, body = p.body;
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
-      const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
+      const blocked = world.paused || keysTaken(); // a sheet over the street: nobody walks behind it
+      const inp = blocked ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
       let tx = 0, ty = 0, run = inp.run, steer = 0, landed = false;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
-      else if (this.path) {
+      else if (this.path && !blocked) {
         const top = ((run = run || this.pathRun) ? RUN : WALK) * (world.ride || 1);
         let leg = legTo(p, ...this.path[0], top, delta);
         while (this.path.length > 1 && leg.d < 3) { this.path.shift(); leg = legTo(p, ...this.path[0], top, delta); } // corners cost no pause
@@ -884,8 +885,17 @@ export class CityScene extends Phaser.Scene {
     }
   }
   // ------------------------------------------------------------------ tap to move
-  tapMove(wx, wy) {
-    const lot = this.lots.find(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom);
+  // The building a tap is on. Its picture's frame has open ground in its corners, and behind a roof there may be a path:
+  // so the frontmost building whose own pixels are under the tap, or, where it touches no building, one whose frame it
+  // is in only if you couldn't walk to that spot anyway.
+  lotAt(wx, wy) {
+    const near = this.lots.filter(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom).sort((a, b) => b.bottom - a.bottom);
+    return near.find(l => !l.vol || onBuilding(this, l.art, wx - l.left, wy - l.top))
+      || (near.length && !this.grid.walkable(Math.floor(wx / T), Math.floor((wy - 3) / T)) ? near[0] : null);
+  }
+  // to: the building to go to, when that is known already (the maps' "walk there")
+  tapMove(wx, wy, to = null) {
+    const lot = to || this.lotAt(wx, wy);
     const gx = lot ? lot.stand.x : wx, gy = lot ? lot.stand.y : wy;
     const p = this.player;
     const s = this.grid.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T));
@@ -922,7 +932,7 @@ export class CityScene extends Phaser.Scene {
       world.hud?.toast(id === 'hq' ? `HQ is in the city. Walking to the tram: ride it back from here.` : `${co.company} is in ${there}. Walking to the tram that goes there.`, 3600);
       return 'tram';
     }
-    this.tapMove(lot.left + lot.w / 2, lot.bottom - 1); // a point inside the lot, so the path ends at its door
+    this.tapMove(lot.stand.x, lot.stand.y, lot);
     return !!this.path || Math.hypot(this.player.x - lot.stand.x, this.player.y - lot.stand.y) < 24;
   }
   backToHQ() {
@@ -1286,7 +1296,7 @@ export class CityScene extends Phaser.Scene {
   }
   updateHud(time, delta) {
     const hud = world.hud; if (!hud) return;
-    if (this.state === 'city' && this.active) {
+    if (this.state === 'city' && this.active && !document.body.classList.contains('rd-sheet-open')) {
       const lot = this.active;
       const [sx, sy] = this.toScreen(lot.door.x, (lot.signTop ?? lot.door.y - 30) - 4);
       const [, by] = this.toScreen(lot.door.x, lot.stand.y + 14);

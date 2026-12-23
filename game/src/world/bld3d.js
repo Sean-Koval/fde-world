@@ -9,7 +9,8 @@
 import Phaser from 'phaser';
 import { BLD } from './bld3d-meta.js';
 import { A } from './assets.js';
-import { setDensity, DENSITY } from './density.js';
+import { setDensity, artImage, DENSITY } from './density.js';
+import { makeCanvas } from './util.js';
 import { spillTexture } from './bldlights.js';
 import { currentSeason } from './seasons.js';
 export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
@@ -77,6 +78,22 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   return { parts, lit, snow, spill, rects, depth: back, meta: m };
 }
 
+// Is a point (world units from the picture's top left) on the building as drawn, not on the empty corners of its frame?
+// Read from a small outline of each building, made once: clicks and "am I behind this?" both ask.
+const outlines = new Map();
+export function onBuilding(scene, name, x, y) {
+  const m = BLD[name]; if (!m) return false;
+  let o = outlines.get(name);
+  if (!o) {
+    const w = Math.ceil(m.w), h = Math.ceil(m.h), img = artImage(scene.textures.get(texKey(m.atlas))), [, ctx] = makeCanvas(w, h);
+    for (const [k, f] of Object.entries(m.frames)) if (k.startsWith('day:')) ctx.drawImage(img, f[0], f[1], f[2], f[3], f[4] / ART, f[5] / ART, f[2] / ART, f[3] / ART);
+    const d = ctx.getImageData(0, 0, w, h).data, on = new Uint8Array(w * h); for (let i = 0; i < on.length; i++) on[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+    outlines.set(name, o = { w, h, on });
+  }
+  x = Math.floor(x); y = Math.floor(y);
+  return x >= 0 && y >= 0 && x < o.w && y < o.h && o.on[y * o.w + x] === 1;
+}
+
 // Stand one in a side zone (scenes/Zone.js and its layouts): the building, its walls, shadow, flags and night windows, all
 // kept by the scene, which only has to know the record it gets back. Placed by its left edge, or with its door at doorX.
 export function standInZone(z, name, { left, doorX, bottom, id }) {
@@ -96,7 +113,7 @@ export function standInZone(z, name, { left, doorX, bottom, id }) {
   if (b.spill) (z.spills = z.spills || []).push(b.spill);
   z.litParts = z.litParts || []; z.litParts.push(...b.lit);
   z.flourishes = z.flourishes || []; z.flourishes.push(...addFlourishes(z, name, left, top, Math.max(...b.parts.map(p => p.depth)), o));
-  z.occ?.add({ id, rect: { x: left, y: top, w: m.w, h: m.h }, front: o.base.y + 4, parts: () => [...o.parts, ...o.snow] });
+  z.occ?.add({ id, rect: { x: left, y: top, w: m.w, h: m.h }, front: o.base.y + 4, parts: () => [...o.parts, ...o.snow], covers: (x, y) => onBuilding(z, name, x - left, y - top) });
   return o;
 }
 

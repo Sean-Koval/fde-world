@@ -40,6 +40,9 @@ export function refreshArt(tex) {
   s.update();
   if (d > 1) { s.width = s.image.width / d; s.height = s.image.height / d; }
 }
+// A texture's whole picture at its full size, for reading or copying art pixels. The plain canvas renderer draws from a
+// small copy, so its getSourceImage() is not the picture the art's own numbers are about.
+export const artImage = (tex) => tex.customData?.big || tex.getSourceImage();
 // A frame's rectangle in the pixels of its own image: { img, x, y, w, h, d }.
 export function framePixels(fr) {
   const d = fr.texture.customData?.big ? 1 : fr.texture.customData?.density || 1;
