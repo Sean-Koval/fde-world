@@ -24,12 +24,12 @@
 .dk-hold { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; min-height: 64px; padding: 6px; border-radius: 4px; background: repeating-linear-gradient(90deg, #3a2a1c 0 22px, #33251a 22px 24px); box-shadow: inset 0 3px 0 #0006; }
 .dk-empty { grid-column: 1 / -1; margin: 12px 4px; color: #c9c2b0; }
 .dk-hull { height: 20px; margin: 0 -10px -1px; border: 2px solid #0b0c14; border-top: 0; border-radius: 0 0 40% 12% / 0 0 100% 100%; background: linear-gradient(#2b4a7a 0 60%, #b8463a 60%); display: flex; align-items: center; justify-content: center; }
-.dk-hull span { font: 10px/1 var(--pixel, monospace); color: #f4f1e8; letter-spacing: 1px; }
+.dk-hull span { font: 12px/1 var(--pixel, monospace); color: #f4f1e8; letter-spacing: 1px; }
 .dk-slot { position: relative; display: flex; align-items: stretch; gap: 3px; animation: dk-drop .25s ease-out both; }
 @keyframes dk-drop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
-.dk-num { position: absolute; left: -4px; top: -5px; z-index: 1; min-width: 16px; height: 16px; border-radius: 8px; background: #f2c14e; color: #0b0c14; font: 10px/16px var(--pixel, monospace); text-align: center; border: 1px solid #0b0c14; }
+.dk-num { position: absolute; left: -4px; top: -5px; z-index: 1; min-width: 16px; height: 16px; border-radius: 8px; background: #f2c14e; color: #0b0c14; font: 12px/16px var(--pixel, monospace); text-align: center; border: 1px solid #0b0c14; }
 .dk-mv { display: flex; flex-direction: column; gap: 2px; }
-.rd .dk-mv button { flex: 1; width: 22px; min-height: 22px; padding: 0; border: 1px solid #0b0c14; border-radius: 3px; background: #4b4f63; color: #f4f1e8; font-size: 9px; cursor: pointer; }
+.rd .dk-mv button { flex: 1; width: 22px; min-height: 22px; padding: 0; border: 1px solid #0b0c14; border-radius: 3px; background: #4b4f63; color: #f4f1e8; font-size: 12px; cursor: pointer; }
 .rd .dk-mv button:disabled { opacity: .3; cursor: default; }
 .dk-slot.blocked .dk-crate { box-shadow: 0 0 0 2px #e06e5a; }
 
@@ -42,9 +42,9 @@
 .rd .dk-crate:focus-visible { outline: 3px solid #7fa8e8; outline-offset: 2px; }
 .rd .dk-crate.in { background: linear-gradient(#6e4a3066 0 3px, #0000 3px calc(100% - 3px), #6e4a3066 calc(100% - 3px)), repeating-linear-gradient(90deg, #d9a96c 0 30px, #c8955a 30px 32px); }
 .dk-lab { font-weight: 600; padding-right: 28px; overflow-wrap: anywhere; }
-.dk-days { position: absolute; right: 4px; top: 4px; padding: 1px 4px; border-radius: 3px; background: #0b0c14; color: #f2c14e; font: 10px/1.2 var(--pixel, monospace); }
-.dk-needs { font-size: 11px; color: #4a2f16; font-style: italic; }
-.dk-flag { font: 9px/1.2 var(--pixel, monospace); padding: 2px 4px; border-radius: 3px; color: #0b0c14; }
+.dk-days { position: absolute; right: 4px; top: 4px; padding: 1px 4px; border-radius: 3px; background: #0b0c14; color: #f2c14e; font: 12px/1.2 var(--pixel, monospace); }
+.dk-needs { font-size: 12px; color: #38220d; font-style: italic; }
+.dk-flag { font: 12px/1.2 var(--pixel, monospace); padding: 2px 4px; border-radius: 3px; color: #0b0c14; }
 .dk-flag.no { background: #e06e5a; } .dk-flag.new { background: #6cc48a; }
 .dk-docklab { margin: 12px 0 4px; }
 .dk-dock { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 8px; border-radius: 6px; background: repeating-linear-gradient(0deg, #5d5a66 0 14px, #55525e 14px 16px); border: 2px solid #0b0c14; }
@@ -64,13 +64,13 @@
 .dk-miss { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.04); border-left: 4px solid #e06e5a; }
 .dk-miss.order { border-left-color: #7fa8e8; } .dk-miss.missing { border-left-color: #f2c14e; }
 .dk-miss p { margin: 3px 0 0; }
-.dk-kind { font: 10px/1 var(--pixel, monospace); padding: 2px 4px; margin-right: 4px; border-radius: 3px; background: #0b0c14; color: #f4f1e8; }
-.dk-tag { font-size: 11px; padding: 1px 5px; border-radius: 8px; background: #3b3d4c; white-space: nowrap; }
+.dk-kind { font: 12px/1 var(--pixel, monospace); padding: 2px 4px; margin-right: 4px; border-radius: 3px; background: #0b0c14; color: #f4f1e8; }
+.dk-tag { font-size: 12px; padding: 1px 5px; border-radius: 8px; background: #3b3d4c; white-space: nowrap; }
 .dk-ref { margin-top: 10px; } .dk-ref summary { cursor: pointer; color: #9aa0b8; } .dk-ref ol { margin: 6px 0; padding-left: 22px; }
 
 /* First Crate: two crates side by side */
 .dk-pair { display: flex; align-items: stretch; gap: 8px; }
-.dk-or { align-self: center; font: 10px/1 var(--pixel, monospace); color: #9aa0b8; }
+.dk-or { align-self: center; font: 12px/1 var(--pixel, monospace); color: #9aa0b8; }
 .rd .dk-pick { min-height: 64px; justify-content: center; }
 .rd .dk-pick.right { box-shadow: 0 0 0 3px #6cc48a, 0 3px 0 #0b0c14; }
 .rd .dk-pick.wrong { box-shadow: 0 0 0 3px #e06e5a, 0 3px 0 #0b0c14; }

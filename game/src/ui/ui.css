@@ -11,7 +11,7 @@
   --pixel-face: 'FDE Pixel', ui-monospace, monospace;
   --pixel: var(--pixel-face);
   --body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --t-xs: 11px; --t-sm: 12px; --t-md: 14px; --t-lg: 21px; --t-xl: 28px;
+  --t-xs: 12px; --t-sm: 12px; --t-md: 14px; --t-lg: 21px; --t-xl: 28px;
   /* city: night blue, four steps, and one light edge */
   --ui-line: #0b0c14; --ui-well: #14162a; --ui-1: #1f2241; --ui-2: #2b3058; --ui-3: #3b4279; --ui-hi: #5a64ab;
   --ui-ink: #f8f4e9; --ui-dim: #b9bbd8; --ui-faint: #8b8fb8;
@@ -139,3 +139,5 @@
 @media (prefers-reduced-motion: reduce) { .ui-back, .ui-back > *, .ui-meter i { animation: none !important; transition: none !important; } }
 body.ui-still .ui-back, body.ui-still .ui-back > *, body.ui-still .ui-meter i { animation: none !important; transition: none !important; }
 @media (max-width: 560px) { .ui-body { padding: 14px 12px; } .ui-doc { padding: 18px 16px; } .ui-bar { padding-left: 12px; } }
+@media (pointer: coarse) { .ui-seg button { min-height: 38px; } }
+@media (max-width: 400px) { .ui-bar h2, .ui-bar .ttl { font-size: 18px; } }

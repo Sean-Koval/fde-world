@@ -14,7 +14,7 @@ const CSS = `
   white-space: normal; overflow-wrap: anywhere; word-break: normal; opacity: 0; transition: opacity .16s; }
 .sp-bubble.on { opacity: 1; }
 .sp-bubble.pop { animation: sp-pop .22s steps(4) both; }
-.sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 11px; letter-spacing: .5px; margin-bottom: 3px;
+.sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 12px; letter-spacing: .5px; margin-bottom: 3px;
   color: #a2552a; text-transform: none; }
 .sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, 40vh); overflow-y: auto; }
 .sp-bubble.good { border-left: 7px solid #3f8f5a; } .sp-bubble.mixed { border-left: 7px solid #d8a72f; } .sp-bubble.weak { border-left: 7px solid #c2453c; }
@@ -33,12 +33,12 @@ body.look-calm #speech { display: none; }
 .sp-bubble.script { cursor: default; padding: 8px 10px 9px 13px; min-width: min(300px, 86vw); }
 .sp-bubble .sp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .sp-bubble .sp-head .sp-name { flex: 1; margin: 0; } .sp-bubble .sp-role { color: #7a7282; font-family: var(--body, system-ui, sans-serif); letter-spacing: 0; font-size: 12px; }
-.sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 11px; color: #5c5566; white-space: nowrap; }
+.sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 12px; color: #5c5566; white-space: nowrap; }
 .sp-bubble .sp-x { appearance: none; background: none; border: 2px solid transparent; color: #231f2c; width: 30px; height: 30px; margin: -3px -3px -3px 0; padding: 0; font: 700 17px/1 var(--body, system-ui, sans-serif); cursor: pointer; border-radius: 4px; }
 .sp-bubble .sp-x:hover { background: #ece2ca; } .sp-bubble button:focus-visible { outline: 3px solid #2f6fb0; outline-offset: 1px; }
 .sp-bubble .sp-foot { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
 .sp-bubble .sp-dots { display: flex; gap: 5px; flex: 1; } .sp-bubble .sp-dots i { width: 8px; height: 8px; background: #d9cfb8; box-shadow: 0 0 0 2px #0b0c1422; } .sp-bubble .sp-dots i.on { background: #a2552a; } .sp-bubble .sp-dots i.was { background: #d3a27f; }
-.sp-bubble .sp-b { appearance: none; min-height: 34px; padding: 5px 11px; background: #efe5cd; color: #231f2c; border: 2px solid #0b0c14; border-radius: 4px; box-shadow: 0 2px 0 #0b0c1466; font-family: var(--pixel, monospace); font-size: 11px; cursor: pointer; }
+.sp-bubble .sp-b { appearance: none; min-height: 34px; padding: 5px 11px; background: #efe5cd; color: #231f2c; border: 2px solid #0b0c14; border-radius: 4px; box-shadow: 0 2px 0 #0b0c1466; font-family: var(--pixel, monospace); font-size: 12px; cursor: pointer; }
 .sp-bubble .sp-b:active { transform: translateY(2px); box-shadow: none; } .sp-bubble .sp-b.go { background: #f2c14e; } .sp-bubble .sp-b[disabled] { opacity: .35; cursor: default; }
 .sp-bubble .sp-b kbd { font: inherit; opacity: .6; margin-left: 5px; } @media (hover: none) { .sp-bubble .sp-b kbd { display: none; } .sp-bubble .sp-b { min-height: 42px; padding: 6px 14px; } .sp-bubble .sp-x { width: 40px; height: 40px; } }
 .sp-bubble.script.last { background: #fdf9ee; }

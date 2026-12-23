@@ -50,7 +50,7 @@
 .wk-flag.rev { background: var(--info); } .wk-flag.def { background: var(--ok); }
 .wk-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; align-items: center; }
 .wk-nums span { font-size: 12px; padding: 2px 7px; border-radius: 3px; background: #ffffff10; border: 1px solid #ffffff22; }
-.wk-nums .wk-ncap i { font: 11px/1.4 inherit; font-family: var(--sans, inherit); font-style: normal; color: var(--ui-dim); margin-left: 6px; }
+.wk-nums .wk-ncap i { font: 12px/1.4 inherit; font-family: var(--sans, inherit); font-style: normal; color: var(--ui-dim); margin-left: 6px; }
 .rd .wk-nums button { font-size: 12.5px; min-height: 30px; padding: 3px 8px; border-radius: 3px; background: #e4ecf4; border: 1px solid var(--info-d); color: var(--ui-2); cursor: pointer; text-align: left; } .rd .wk-nums button:hover { background: #cfe0f0; }
 .wk-answer .wk-nums .wk-ncap { color: var(--doc-accent); } .wk-answer .wk-nums .wk-ncap i { color: var(--doc-dim); }
 .wk-demo { margin-top: 10px; padding: 8px 10px; border: 2px solid var(--info-d); border-radius: 4px; background: var(--ui-well); }
