@@ -74,20 +74,23 @@ function nightTint(sky) {
   if (d < 0.3) { if (sky.weather === 'rain') c = c.map(v => v * 0.86); if (sky.weather === 'snow') c = [c[0] * 0.94, c[1] * 0.96, c[2]]; if (sky.weather === 'fog') c = c.map(v => v * 0.95); }
   return c;
 }
+// The ground seen from indoors: a shade deeper at night than the City's, since your eyes are used to the lit room.
+const groundTint = (sky) => { const k = 1 - 0.36 * Math.max(0, sky.night - 0.3) / 0.7; return nightTint(sky).map((v, i) => v * (i === 2 ? lerp(1, k, 0.8) : k)); };
 function tint(c, w, h, col) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = rgb(col); c.fillRect(0, 0, w, h); c.restore(); }
 
 // The street in front of the door, from above: w x h world units, its top edge at the front wall, `doorX` across.
 export function frontStreet(T2, st, sky, w, h, doorX) {
   const [cv, c] = makeCanvas(w * 2, h * 2), X0 = Math.round(st.doorX - doorX), Y0 = st.lot.bottom; c.imageSmoothingEnabled = false;
   drawTiles(T2, c, st.city, X0, Y0, w, h);
-  for (const k of ['paving_', 'street_art_']) { const key = k + st.place; if (!T2.exists(key)) continue; const s = T2.get(key), d = s.customData.big ? 1 : s.customData.density || 1; c.drawImage(s.source[0].image, X0 * d, Y0 * d, w * d, h * d, 0, 0, w * 2, h * 2); }
+  { const key = `ground_${st.place}_${sky.season}`; // the street's own painted paving (world/ground), when this place has been walked
+    if (T2.exists(key)) { const s = T2.get(key), d = s.customData.big ? 1 : s.customData.density || 1; c.drawImage(s.source[0].image, X0 * d, Y0 * d, w * d, h * d, 0, 0, w * 2, h * 2); } }
   const lamps = [];
   for (const p of [...st.city.props].sort((a, b) => a.y - b.y)) {
     if (p.y < Y0 - 2 || p.y > Y0 + h + 60 || p.x < X0 - 40 || p.x > X0 + w + 40) continue;
     const f = propFrame(p); if (!f) continue; const top = p.y - originOf(f.meta)[1] * f.meta.h; if (top < Y0 + 1) continue; // nothing that would stand up over the front rooms
     drawProp(T2, c, p, X0, Y0, sky.night > 0.3); if (LAMPS.has(p.name)) lamps.push([(p.x - X0) * 2, (p.y - Y0) * 2, (top - Y0) * 2]);
   }
-  tint(c, w * 2, h * 2, nightTint(sky));
+  tint(c, w * 2, h * 2, groundTint(sky));
   if (sky.night > 0.25) { for (const [x, y, t] of lamps) { glow(c, x, y - 4, 90, 44, '255,196,110', 0.5 * sky.night); glow(c, x, t + 10, 26, 26, '255,220,150', 0.8 * sky.night); } glow(c, doorX * 2, 0, 120, 70, '255,190,110', 0.55 * sky.night); }
   return cv;
 }
@@ -98,7 +101,7 @@ export function lawnPatch(T2, sky, st) {
   const main = Object.keys(near).sort((a, b) => near[b] - near[a])[0] || 'grass';
   const n = 12, [cv, c] = makeCanvas(n * 32, n * 32); c.imageSmoothingEnabled = false;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const k = hash2(x * 7 + 3, y * 5 + 1) % 9; tile(T2, c, tileGid(k === 0 && main !== 'grass_dark' ? 'grass_flowers' : main, x, y), x * 32, y * 32); }
-  tint(c, cv.width, cv.height, nightTint(sky)); return cv;
+  tint(c, cv.width, cv.height, groundTint(sky)); return cv;
 }
 // Trees and bushes from the city's own planting on the empty ground round the building: g is the parsed plan, taken(x, y)
 // says what the plan already stands there. Nothing overhangs a room. c is in floor pixels (32 to a tile).
@@ -115,9 +118,9 @@ export function plantRound(T2, c, g, taken, sky, seed) {
 }
 // Weather on things that stand outdoors: night colours, and snow on whatever is green in winter.
 export function weathered(cv, sky) {
-  const c = cv.getContext('2d');
+  const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0);
   if (sky.season === 'winter') { const d = c.getImageData(0, 0, cv.width, cv.height), a = d.data; for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 200) continue; const R = a[i], G = a[i + 1], B = a[i + 2]; if (G <= R + 8 || G <= B + 18) continue; const x = i / 4 % cv.width, y = i / 4 / cv.width | 0; if (G < 84 || hash2(x >> 2, y >> 1) % 7 === 0) continue; const k = 200 + Math.min(50, G * 0.3); a[i] = k - 8; a[i + 1] = k; a[i + 2] = Math.min(255, k + 10); } c.putImageData(d, 0, 0); }
-  const n = nightTint(sky); if (n[0] + n[1] + n[2] < 750) { c.save(); c.globalCompositeOperation = 'source-atop'; const k = 1 - (n[0] + n[1] + n[2]) / 765; c.fillStyle = `rgba(${sky.night > 0.6 ? '18,26,66' : '120,70,60'},${Math.min(0.6, k)})`; c.fillRect(0, 0, cv.width, cv.height); c.restore(); }
+  const n = nightTint(sky); if (n[0] + n[1] + n[2] < 750) { c.save(); c.globalCompositeOperation = 'source-atop'; const k = 1 - (n[0] + n[1] + n[2]) / 765; c.fillStyle = `rgba(${sky.night > 0.6 ? '18,24,60' : '120,70,60'},${Math.min(0.68, k * 1.15)})`; c.fillRect(0, 0, cv.width, cv.height); c.restore(); }
   return cv;
 }
 

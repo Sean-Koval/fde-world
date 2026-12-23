@@ -16,6 +16,7 @@ import { Outside, VIEW, frontStreet, lawnPatch, plantRound, weathered } from '..
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
 import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, offPlan, MARGIN } from '../art/hd/bake.js';
 import { PIECES } from '../art/hd/furniture.js';
+import { nightLight } from '../art/hd/light.js';
 import '../art/hd/sets/index.js';
 import { floorData } from '../core/floor.js';
 import { getScenario } from '../core/scenarios.js';
@@ -130,17 +131,17 @@ export class OfficeScene extends Phaser.Scene {
     for (const h of doorHeads(this.f.g)) { const img = this.add.image(h.x * U - 3, (h.y1 - 1) * U - 6, key, 'head' + h.w).setOrigin(0).setScale(0.5).setDepth((h.y1 + 1) * U - 2); img.head = true; this.fades.push(img); }
     for (const t of wallTops(this.f.g)) this.add.image(t.x, t.y, key, 'walltop').setOrigin(0).setScale(0.5).setDepth(t.depth);
   }
+  // After dark: shade over the rooms, and light from every lamp, screen and ceiling that stays inside its own walls.
   buildLight() {
-    const dark = this.night;
-    this.shade = this.add.rectangle(-200, -200, this.f.W + 400, this.f.H + 400, 0x3a3f7a).setOrigin(0).setDepth(9000).setBlendMode(Phaser.BlendModes.MULTIPLY).setAlpha(dark > 0.1 ? 0.18 + dark * 0.34 : 0).setVisible(dark > 0.1);
-    const glow = (x, y, s, a, key = 'fx_glow') => this.add.image(x, y, key).setBlendMode('ADD').setDepth(9001).setScale(s).setAlpha(a);
-    if (dark > 0.1) {
-      for (const [x, y, s] of this.glows) glow(x, y, s * 1.7, 0.5 * dark + 0.15);
-      for (const [x, y] of this.info.lamps) glow(x, y + 10, 1.1, 0.5 * dark + 0.1);
-      // the ceiling lights are on where people still are: a warm pool in the middle of each room
-      for (const r of this.roomBoxes()) { const g = glow(r.cx, r.cy, 1, 0.22 * dark + 0.06); g.setScale(r.w / 44, r.h / 44); }
-      for (const [x, y, w, h] of this.info.screens) { const g = glow(x + w / 2, y + h / 2 + 8, 1, 0.45 * dark, 'fx_glow_cool'); g.setScale(w / 34, h / 22); }
-    }
+    const dark = this.night; for (const k of ['night_shade', 'night_glow']) if (this.textures.exists(k)) this.textures.remove(k); if (dark <= 0.1) return;
+    const lamps = [...this.glows.map(([x, y, s]) => [x, y, s * 54, 0.42 * dark + 0.12, 'warm']), ...this.info.lamps.map(([x, y]) => [x, y + 10, 36, 0.4 * dark + 0.1, 'warm']),
+      ...this.info.screens.map(([x, y, w, h]) => [x + w / 2, y + h / 2 + 8, w * 0.95, 0.42 * dark, 'cool', h * 1.4])];
+    // the ceiling lights are on where people still are: a pool in each room, two or three in a long one
+    for (const r of this.roomBoxes()) { if (this.plan.rooms[r.k]?.out) continue; const n = Math.max(1, Math.round(r.w / 190)), m = Math.max(1, Math.round(r.h / 170)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = r.cx + ((i + 0.5) / n - 0.5) * r.w, y = r.cy + ((j + 0.5) / m - 0.5) * r.h; if (this.f.g.at(Math.floor(x / U), Math.floor(y / U)) === r.k) lamps.push([x, y, Math.min(130, r.w / n * 0.72), 0.2 * dark + 0.05, 'room', Math.min(110, r.h / m * 0.72)]); } }
+    const q = nightLight(this.f.g, { dark, lamps, out: k => !!this.plan.rooms[k]?.out });
+    this.textures.addCanvas('night_shade', q.shade); this.textures.addCanvas('night_glow', q.glow);
+    this.add.image(q.x, q.y, 'night_shade').setOrigin(0).setScale(q.shadeScale).setDepth(9000).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(9001).setBlendMode(Phaser.BlendModes.ADD);
   }
   roomBoxes() {
     if (this._rooms) return this._rooms; const g = this.f.g, m = {};
@@ -410,8 +411,8 @@ export class OfficeScene extends Phaser.Scene {
   }
   async courier() {
     const c = this.addPerson('courier_' + Date.now(), 'Courier', 'Courier', this.spec('courier', 'Courier'), 0, 0, 'up'), pts = this.route(this.f.door.inside.x, this.f.door.inside.y, this.px + 18, this.py - 2), from = pts.slice(-3)[0]; c.s.setPosition(from[0], from[1]);
-    const env = frame('ui', 'envelope'), img = env ? this.add.image(c.s.x + 6, c.s.y - 14, env.key, env.frame).setDepth(8900) : null, follow = () => img && img.active && img.setPosition(c.s.x + 6, c.s.y - 14); this.events.on('update', follow);
-    await this.walk(c, pts.slice(-2), 80); this.face(c, 'left'); FX.emote(this, c.s, 'new_fact', 900); this.events.off('update', follow);
+    const env = frame('ui', 'envelope'), img = env ? this.add.image(c.s.x + 6, c.s.y - 14, env.key, env.frame).setDisplaySize(10, 10).setDepth(8900) : null, follow = () => img && img.active && img.setPosition(c.s.x - 7, c.s.y - 13); this.events.on('update', follow);
+    await this.walk(c, pts.slice(-2), 80); this.face(c, 'left'); follow(); actPerson(c.s, 'hand', { dir: 'left' }); FX.emote(this, c.s, 'new_fact', 900); this.events.off('update', follow);
     if (img && img.active) { FX.sparkle(this, img.x, img.y, 8); this.tweens.add({ targets: img, x: this.px + 4, y: this.py - 16, alpha: 0, delay: 200, duration: 700, onComplete: () => img.destroy() }); }
     await new Promise(r => this.time.delayedCall(600, r)); await this.walk(c, [from], 80); c.s.destroy(); c.sh?.destroy(); c._emote?.destroy(); this.people.delete(slug(c.id));
   }

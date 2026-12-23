@@ -24,7 +24,7 @@ A hospital system, a health plan's offices and a research institute are the same
 **Harbor Park exteriors.** The 10 park companies each have their own drawing (`park-art.js`), so they already differ;
 they are simpler than the city's and get a detail pass after the city.
 
-**Interiors.** `game/src/art/interiors.js` draws one room per *vertical*, not per company: every bank in the Financial
+**Interiors.** (As it was; since KAN-755 every company has its own floor plan, see `FLOORS.md`.) `game/src/art/interiors.js` drew one room per *vertical*, not per company: every bank in the Financial
 District has the same vault, teller line and rug, and every clinic the same exam bed. The five Harbor Park verticals
 (education, telecom, energy, retail, logistics) have no layout at all and fall back to the bank: a school district and
 a freight carrier both show a vault and a teller counter. The windows show a plain sky gradient. The view round the

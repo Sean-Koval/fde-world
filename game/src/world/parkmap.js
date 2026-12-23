@@ -291,7 +291,11 @@ export function buildPark(companies) {
   // the boardwalk: lamps and benches by the railing, bollards along the edge, a few posts on the marina pier
   const doorCols = lots.filter(l => l.bottom / T >= boardwalkTop(l.cx / T)).map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });
   const nearDoor = (x) => doorCols.some(d => Math.abs(d - x) <= 2);
-  for (let x = 4; x <= W - 4; x += 6) { if (nearDoor(x) || (x >= MARINA.x0 - 1 && x <= MARINA.x1 + 1)) continue; const y = shoreRow(x) - 1; P(x % 12 === 4 ? 'lamp' : 'bench', x, y, x % 12 === 4 ? { lamp: true } : {}); }
+  const pier = (x) => x >= MARINA.x0 - 1 && x <= MARINA.x1 + 1;
+  for (let x0 = 4; x0 <= W - 4; x0 += 6) { // a lamp every twelve tiles, moved along a little where a door or the pier wants the railing clear
+    const lamp = x0 % 12 === 4, x = lamp ? [0, 1, -1, 2, -2, 3, -3, 4].map((d) => x0 + d).find((c) => !nearDoor(c) && !pier(c)) : x0; if (x == null || (!lamp && (nearDoor(x) || pier(x)))) continue;
+    P(lamp ? 'lamp' : 'bench', x, shoreRow(x) - 1, lamp ? { lamp: true } : {});
+  }
   for (let x = 7; x <= W - 4; x += 12) if (!nearDoor(x)) P('bin', x, shoreRow(x) - 1);
   // border trees
   for (let x = 1; x < W - 1; x += 2) { const k = hash2(x, 3) % 3; at(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, {}, [[0, 0]]); }

@@ -6,7 +6,11 @@ const { PIECES } = await import('/game/src/art/hd/furniture.js');
 if (q.get('set')) for (const n of q.get('set').split(',')) await import(`/game/src/art/hd/sets/${n}.js`);
 const { MOUNTS } = await import('/game/src/art/hd/mounts.js');
 const cv = document.getElementById('c'), c = cv.getContext('2d');
-if (q.get('sheet')) {
+if (q.get('variants')) {          // ?variants=table_long:kind=oval,on=files|table_long:...
+  let x = 8, y = 20, rh = 0; cv.width = 1300; cv.height = 1400; c.fillStyle = '#b9a183'; c.fillRect(0, 0, 1300, 1400);
+  for (const v of q.get('variants').split('|')) { const [n, r] = v.split(':'), o = Object.fromEntries((r || '').split(',').map(a => a.split('=')).map(([a, b]) => [a, isNaN(+b) ? b : +b])), p = pieceCanvas(n, o); if (x + p.w > 1300) { x = 8; y += rh + 22; rh = 0; } c.drawImage(p.canvas, x, y); c.fillStyle = '#000'; c.fillText(r, x + 6, y + p.h + 8); x += p.w + 10; rh = Math.max(rh, p.h); }
+  window.sheetH = y + rh + 20;
+} else if (q.get('sheet')) {
   const list = Object.keys(PIECES).filter(n => !q.get('only') || q.get('only').split(',').includes(n)); let x = 8, y = 8, rh = 0; const W = 1300; cv.width = W * k; cv.height = 2600 * k; c.imageSmoothingEnabled = false; c.fillStyle = '#b9a183'; c.fillRect(0, 0, cv.width, cv.height); c.font = '10px sans-serif';
   for (const n of list) { const p = pieceCanvas(n, {}); if (x + p.w > W) { x = 8; y += rh + 16; rh = 0; } c.drawImage(p.canvas, x * k, y * k, p.w * k, p.h * k); c.fillStyle = '#000'; c.fillText(n, x * k + 6, (y + p.h + 8) * k); x += Math.max(p.w, 50) + 10; rh = Math.max(rh, p.h); }
   cv.height && (window.sheetH = (y + rh + 20) * k);

@@ -89,6 +89,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
+  C.applyLook();
   document.addEventListener('keydown', e => C.onKey(e));
   // Typing tracker: letters that interrupt wait for a pause, and on touch screens the dock steps aside while you type.
   root.addEventListener('input', () => { C.lastInput = Date.now(); }, true);
@@ -192,6 +193,7 @@ function makeController(root) {
     },
     applyLook() {
       document.body.classList.toggle('look-calm', SET.look === 'calm');
+      document.body.classList.toggle('ui-still', calmMotion());
       if (C.shell) { C.shell.classList.toggle('calm-motion', calmMotion() || SET.look === 'calm'); C.shell.classList.toggle('calm', SET.look === 'calm'); }
     },
 
@@ -287,12 +289,12 @@ function makeController(root) {
     },
     openLocked(sc) {
       C.sc = sc; C.R = null; C.locked = sc; C.switching = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.render();
     },
     askSwitch(saved, sc) {
       C.sc = sc; C.R = null; C.locked = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.switching = saved; C.drawSwitch();
     },
     // Only when as many engagements are open as fit: go back to one, or let one go to make room.

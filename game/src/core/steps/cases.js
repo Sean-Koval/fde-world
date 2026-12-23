@@ -23,6 +23,13 @@ export function does(re, text) {
   return find(MENTION.reduce((q, m) => q.replace(m, ' , '), t).replace(/(\s*,)+/g, ',').trim());
 }
 const last = l => l[l.length - 1];
+// Two ways a person is there without standing on the line: a rule step that only carries what somebody approved earlier ("resends the
+// same approved letter"), and an arrow that says who does the writing ("accepted, specialist records it"). Neither counts unless a
+// person on the board approves things, or any person at all is there. "If approved, send" is not one: it doesn't say who, or when.
+const EARLIER = /\b(same|already|previously|earlier|last)\s+(been\s+|time'?s\s+)?(approved|signed|cleared)\b|\bapproved\b[^.;:]{0,20}\b(still|current|recent|unchanged|earlier|before)\b/i;
+const APPROVES = /\b(approv|sign|review|decid|check|confirm|pick|accept)\w*/i;
+const carries = (b, n) => n.who === 'rules' && EARLIER.test(n.t) && b.nodes.some(q => q.who === 'person' && APPROVES.test(q.t));
+const BY_HAND = /(?<!\b(?:no|not|without|never|before|until|the ai|if)\s(?:an?\s|the\s)?)\b(person|human|someone|somebody|staff|manager|lead|specialist|analyst|clerk|adjuster|broker|nurse|lawyer|planner|reviewer|supervisor)s?\s+(records?|enters?|types?|writes?|approves?|signs?|closes?|posts?|updates?)\b(?![^.;]*\b(later|after(wards)?|next (day|week)|weekly|monthly)\b)/i;
 // What each kind of check looks at. Returns { ok, at: the piece it broke on, why: plain words when the case has none }.
 export const CHECKS = {
   // Work gets somewhere: from the way in to an out, a write or a person.
@@ -49,9 +56,9 @@ export const CHECKS = {
   person(b, c, k) {
     const at = k.at || 'write';
     for (const m of b.nodes.filter(n => n.who === 'model')) {
-      for (const n of reach(b, m.id, { stop: q => q.who === 'person' })) {
-        if (n.who === 'person') continue;
-        const say = e => (k.re ? does(k.re, [nodeOf(b, e.b).t, e.l, n.t].join('. ')) : nodeOf(b, e.b).t), w = touches(b, n.id, 'writes').find(e => !LOG.test(nodeOf(b, e.b).t) && !quiet(nodeOf(b, e.b).t) && !quiet(e.l || '') && say(e));
+      for (const n of reach(b, m.id, { stop: q => q.who === 'person' || carries(b, q) })) {
+        if (n.who === 'person' || carries(b, n)) continue;
+        const say = e => (k.re ? does(k.re, [nodeOf(b, e.b).t, e.l, n.t].join('. ')) : nodeOf(b, e.b).t), w = touches(b, n.id, 'writes').find(e => !LOG.test(nodeOf(b, e.b).t) && !quiet(nodeOf(b, e.b).t) && !quiet(e.l || '') && !BY_HAND.test(e.l || '') && say(e));
         if (w) return { ...R(false, n.id, 'This changes their system and no person has looked first.'), word: say(w) };
         if (at !== 'write' && n.k === 'out' && (!k.re || does(k.re, n.t))) return { ...R(false, n.id, 'This leaves the building and no person has looked first.'), word: k.re ? does(k.re, n.t) : n.t };
       }

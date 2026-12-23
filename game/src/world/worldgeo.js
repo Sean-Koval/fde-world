@@ -29,7 +29,7 @@ export const WORLD = { w: 212, h: 164 };
 
 // x, y: the place's top-left tile on the shared map
 export const REGIONS = [
-  { id: 'city', name: 'The city', dir: 'Centre', x: 60, y: 40, w: CW, h: CH },
+  { id: 'city', name: 'The city', dir: 'Center', x: 60, y: 40, w: CW, h: CH },
   { id: 'spire', name: 'The Spire', dir: 'North', x: 76, y: 5, w: ZW, h: ZH },
   { id: 'works', name: 'Blueprint Works', dir: 'West', x: 10, y: 54, w: ZW, h: ZH },
   { id: 'yard', name: 'Integration Yard', dir: 'East', x: 142, y: 50, w: ZW, h: ZH },

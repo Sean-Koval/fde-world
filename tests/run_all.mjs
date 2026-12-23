@@ -106,6 +106,7 @@ const steps = [
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['every window: fits, reads, closes (desktop, phone)', 'node tests/round/windows.mjs --no-build --sizes=desk,phone'],
   ['every window: fits, reads, closes (small phone, phone on its side)', 'node tests/round/windows.mjs --no-build --sizes=small,side'],
+  ['the plain list, reduced motion and first-version saves in every kind of window', 'node tests/round/states.mjs --no-build'],
   ['team board screens', 'node tests/round/team-ui.mjs'],
   ['world smoke', 'node tests/world/smoke.mjs --no-build'],
   ['tap to walk lands where you tapped, 6 to 60 frames a second', 'node tests/world/tapwalk.mjs --no-build'],

@@ -6,7 +6,9 @@
 // grass above the quay, from the north edge to the east edge (world/docksline.js), and a tram runs through now and then.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
-import { A, ensurePerson } from '../world/assets.js';
+import { A, ensurePerson, frame, originOf } from '../world/assets.js';
+import { addArt, artCanvas } from '../world/density.js';
+import { currentSeason } from '../world/seasons.js';
 import { floatBoat, Gulls } from '../world/harbour.js';
 import { world } from '../world/state.js';
 import { Pedestrians } from '../world/life.js';
@@ -43,6 +45,18 @@ const HAND_LINES = [
   'Ask me one good question on the big jobs. Some dependencies aren\'t written on any crate.',
 ];
 
+// What a working quay has on its floor (world/ground/marks.js): the crane's rails, bays for the cargo, a compass rose where
+// the path arrives, a yellow line to stay behind and years of oil.
+const QUAY_MARKS = [
+  { type: 'rail', x0: 23, x1: 37, y: 16.72 }, { type: 'rail', x0: 23, x1: 37, y: 12.1 },
+  { type: 'hatch', x: 29.4, y: 12.6, w: 3.2, h: 3.7 },
+  { type: 'line', x0: 3, y0: 16.86, x1: 37, y1: 16.86, color: 'yellow', dash: 22 },
+  { type: 'bay', x: 12.1, y: 12.3, w: 2.9, h: 2.1, text: 'A1' }, { type: 'bay', x: 25.1, y: 12.4, w: 2.9, h: 2.1, text: 'B1' }, { type: 'bay', x: 33.6, y: 14.2, w: 2.9, h: 2.1, text: 'B2' },
+  { type: 'bay', x: 3.1, y: 14.4, w: 3.6, h: 1.8, text: 'KEEP CLEAR', size: 2, color: 'yellow' },
+  { type: 'star', x: 20.5, y: 14.2, r: 2.1 },
+  { type: 'tracks', x0: 3, x1: 19, y: 15.1 }, { type: 'tracks', x0: 22, x1: 37, y: 13.2 },
+  { type: 'stain', x: 28.2, y: 15.6, r: 0.5 }, { type: 'stain', x: 16.4, y: 13.4, r: 0.6 }, { type: 'stain', x: 34.6, y: 12.9, r: 0.45 }, { type: 'stain', x: 10.2, y: 15.8, r: 0.4 },
+];
 export function docksTile(x, y) {
   if (y >= QUAY.y1 + 1) {
     for (const p of PIERS) if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1) return 'floor_wood';
@@ -89,104 +103,81 @@ function rectOn(ctx) { return (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fi
 // The Harbour Master's office, one of the 3D buildings (tools/art/vol/m_side.py), its door where the path comes up.
 function drawOffice(z) { z.office = standInZone(z, 'harbour', { doorX: OFFICE.cx, bottom: OFFICE.bottom, id: 'harbour-office' }); z.winGlow = null; }
 
-// The cargo ship, moored along the east side of the long pier, bow to the east.
-function shipTexture(z) {
-  const key = 'docks_ship';
-  if (z.textures.exists(key)) return key;
-  const { w, h } = SHIP; const [c, ctx] = makeCanvas(w, h); const rect = rectOn(ctx);
-  const deck = 80, keel = h - 2;
-  // hull, row by row: a raked bow on the right, a rounded stern on the left
-  for (let y = deck; y <= keel; y++) {
-    const k = (y - deck) / (keel - deck);
-    const x0 = Math.round(4 + k * 10), x1 = Math.round(w - 4 - k * 34);
-    rect('#0b0c14', x0 - 1, y, x1 - x0 + 2, 1);
-    const col = y < deck + 4 ? '#f4f1e8' : y < keel - 10 ? '#2b4a7a' : '#b8463a';
-    rect(col, x0, y, x1 - x0, 1);
-  }
-  rect('#3a5c94', 10, deck + 5, w - 30, 2);                       // a highlight along the hull
-  const name = 'MV FIRST SLICE', nw = textWidth(name);
-  drawText(ctx, name, Math.round(w / 2 - nw / 2 - 6), deck + 12, '#f4f1e8');
-  // the hold: four hatch covers along the deck (the crates go in here)
-  for (let i = 0; i < 4; i++) { const hx = 58 + i * 30; rect('#0b0c14', hx - 1, deck - 9, 26, 10); rect('#8a6a3a', hx, deck - 8, 24, 8); rect('#a5814a', hx, deck - 8, 24, 2); rect('#6e542c', hx + 11, deck - 8, 2, 8); }
-  // the bridge at the stern, with a funnel
-  rect('#0b0c14', 9, 40, 38, deck - 40); rect('#e9e6dc', 10, 41, 36, deck - 41); rect('#c9c5b8', 10, 41, 36, 3);
-  for (let i = 0; i < 4; i++) { rect('#24273e', 13 + i * 8, 48, 6, 6); rect('#3a3f5e', 13 + i * 8, 48, 6, 2); }
-  for (let i = 0; i < 4; i++) rect('#24273e', 13 + i * 8, 62, 6, 5);
-  rect('#0b0c14', 22, 22, 14, 19); rect('#d9a03a', 23, 23, 12, 17); rect('#2b4a7a', 23, 28, 12, 4);
-  // the foremast, with a stay down to the bow
-  rect('#0b0c14', w - 54, 6, 3, deck - 6); rect('#5a5c6b', w - 53, 6, 1, deck - 6); rect('#0b0c14', w - 66, 22, 28, 2);
-  ctx.fillStyle = '#0b0c14'; for (let i = 0; i < 40; i++) ctx.fillRect(w - 52 + Math.round(i * 0.9), 8 + Math.round(i * 1.8), 1, 1);
-  // the pennant line from the mast top back to the bridge (the pennants are drawn on top by the layout)
-  for (let i = 0; i <= 120; i++) ctx.fillRect(Math.round(w - 53 - i * 1.05), Math.round(7 + i * 0.27), 1, 1);
-  z.textures.addCanvas(key, c);
-  return key;
+// The cargo ship, moored along the east side of the long pier, bow to the east. The ship, crane, cargo and bollards are
+// drawn in tools/art/docks.py; what shines on them after dark is a picture of its own on top.
+const art = (name) => frame('props', currentSeason() === 'winter' ? name + '@winter' : name) || frame('props', name);
+function shine(z, name, x, y) {
+  const f = frame('props', name); if (!f) return null;
+  const im = z.add.image(x, y, f.key, f.frame).setOrigin(0, 0).setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0); (z.litParts = z.litParts || []).push(im); return im;
+}
+function shipName(z) { // lettered on the bow, a shadow under each stroke
+  const key = 'docks_shipname', name = 'MV FIRST SLICE', nw = textWidth(name);
+  if (!z.textures.exists(key)) { const [c, ctx] = artCanvas(nw + 2, 8); ctx.scale(2, 2); drawText(ctx, name, 0.5, 1, '#101a38'); drawText(ctx, name, 0, 0, '#f5f4ee'); addArt(z.textures, key, c); }
+  return z.add.image(0, 0, key).setOrigin(0, 0);
 }
 // Pennants along the line, one per job: lit (in its level's colour) once you've cleared it.
 const PENNANT_COLS = [0xf2c14e, 0x6cc48a, 0x7fa8e8, 0xe06e5a];
 export function pennantSpots() {
-  return PUZZLES.map((p, i) => { const t = (i + 0.7) / (PUZZLES.length + 0.2); return { id: p.id, level: p.level, x: Math.round(SHIP.w - 53 - t * 126), y: Math.round(7 + t * 126 * 0.27) }; });
+  return PUZZLES.map((p, i) => { const t = (i + 0.7) / (PUZZLES.length + 0.2); return { id: p.id, level: p.level, x: Math.round(153 - t * 108), y: Math.round(9 + 12 * Math.sin(t * Math.PI) + t * 9) }; });
 }
 function drawPennants(z) {
   loadDocks();
   const g = z.pennants || (z.pennants = z.add.graphics());
   g.clear();
+  g.lineStyle(0.5, 0x3b435a, 1).beginPath(); for (let k = 0; k <= 24; k++) { const t = k / 24, x = 154 - t * 116, y = 8 + 12 * Math.sin(t * Math.PI) + t * 9; if (k) g.lineTo(x, y); else g.moveTo(x, y); } g.strokePath(); // the line they hang on, mast top to funnel
   for (const s of pennantSpots()) {
     const lit = starsFor(s.id) >= 2, col = lit ? PENNANT_COLS[(s.level - 1) % PENNANT_COLS.length] : 0x5a5c6b;
-    g.fillStyle(0x0b0c14, 1).fillTriangle(s.x - 1, s.y, s.x + 5, s.y, s.x + 2, s.y + 8);
-    g.fillStyle(col, 1).fillTriangle(s.x, s.y + 1, s.x + 4, s.y + 1, s.x + 2, s.y + 6);
+    g.fillStyle(0x151722, 1).fillTriangle(s.x - 0.5, s.y, s.x + 5.5, s.y, s.x + 2.5, s.y + 8);
+    g.fillStyle(col, 1).fillTriangle(s.x + 0.25, s.y + 0.5, s.x + 4.75, s.y + 0.5, s.x + 2.5, s.y + 7);
+    g.fillStyle(0xffffff, lit ? 0.35 : 0.12).fillTriangle(s.x + 0.25, s.y + 0.5, s.x + 2.5, s.y + 0.5, s.x + 2.2, s.y + 6);
   }
   z.litPennants = clearedCount();
 }
 function drawShip(z) {
-  const key = shipTexture(z), { left, bottom, w, h } = SHIP, top = bottom - h;
-  z.add.graphics().setDepth(-6).fillStyle(0x0b0c14, 0.18).fillRect(left + 10, bottom - 4, w - 30, 6);
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(bottom);
+  const f = art('dock_ship'), { left, bottom, w, h } = SHIP, top = bottom - h;
+  const img = z.add.image(left, top, f.key, f.frame).setOrigin(0, 0).setDepth(bottom), lit = shine(z, 'dock_ship_lit', left, top);
+  const name = shipName(z).setPosition(left + 112, top + 91).setDepth(bottom + 0.4);
   drawPennants(z);
   z.pennants.setPosition(left, top).setDepth(bottom + 0.5);
-  // a wake line at the waterline, and the gangway from the pier up to the deck
-  const gang = z.add.graphics().setDepth(PIERS[0].y0 * T + 4 * T);
-  gang.fillStyle(0x0b0c14, 1).fillRect(PIERS[0].x1 * T + 12, 21 * T + 2, 14, 6);
-  gang.fillStyle(0x9a6a3c, 1).fillRect(PIERS[0].x1 * T + 13, 21 * T + 3, 12, 4);
-  gang.fillStyle(0x6e4a30, 1); for (let x = 0; x < 12; x += 3) gang.fillRect(PIERS[0].x1 * T + 13 + x, 21 * T + 3, 1, 4);
-  z.ship = { img, left, top, w, h, home: left, door: { x: PIERS[0].x1 * T + 6, y: 21 * T + 4 }, sailing: false };
-  z.occ?.add({ id: 'ship', rect: { x: left, y: top, w, h }, front: bottom, parts: () => [img, z.pennants] });
-  if (!world.reducedMotion) z.tweens.add({ targets: [img, z.pennants], y: '+=1', duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  // the water along her side: foam that comes and goes, and her shadow on it
+  const foam = z.add.graphics().setDepth(bottom + 0.3);
+  z.shipFoam = { g: foam, t: 0 };
+  // the gangway from the pier up to the deck
+  const gang = z.add.graphics().setDepth(PIERS[0].y0 * T + 4 * T), gx = PIERS[0].x1 * T + 12, gy = 21 * T + 2;
+  gang.fillStyle(0x151722, 1).fillRect(gx, gy, 16, 7); gang.fillStyle(0x935a3c, 1).fillRect(gx + 0.5, gy + 1, 15, 5); gang.fillStyle(0xc0834f, 1).fillRect(gx + 0.5, gy + 1, 15, 1.5);
+  gang.fillStyle(0x653c30, 1); for (let x = 1.5; x < 15; x += 2) gang.fillRect(gx + x, gy + 1, 0.5, 5);
+  gang.fillStyle(0xdfe2ec, 1).fillRect(gx, gy - 4, 16, 0.5).fillRect(gx, gy - 4, 0.5, 5).fillRect(gx + 8, gy - 4, 0.5, 5).fillRect(gx + 15.5, gy - 4, 0.5, 5);
+  z.ship = { img, lit, name, left, top, w, h, home: left, parts: [img, name, z.pennants, lit].filter(Boolean), door: { x: PIERS[0].x1 * T + 6, y: 21 * T + 4 }, sailing: false };
+  z.occ?.add({ id: 'ship', rect: { x: left, y: top, w, h }, front: bottom, parts: () => [img, name, z.pennants] });
+  if (!world.reducedMotion) z.tweens.add({ targets: z.ship.parts, y: '+=1', duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+}
+function shipFoam(z, dt) {
+  const F = z.shipFoam, s = z.ship; if (!F || !s) return;
+  F.t += world.reducedMotion ? 0 : dt; const step = Math.floor(F.t * 6); if (F.step === step && !s.sailing) return; F.step = step;
+  const g = F.g.clear(), x0 = s.img.x + 8, y = s.top + s.h - 3, a = s.img.alpha;
+  for (let i = 0; i < 168; i += 2) { const k = Math.sin(i * 0.21 + step * 0.35) + Math.sin(i * 0.083 - step * 0.22); if (k > 0.1) g.fillStyle(k > 1 ? 0xffffff : 0xc5ebee, a * (k > 1 ? 0.95 : 0.7)).fillRect(x0 + i, y + Math.round(k), 2, 1); }
+  if (s.sailing) for (let i = 0; i < 26; i++) g.fillStyle(0xffffff, a * (1 - i / 26) * 0.8).fillRect(x0 - i * 3, y - 2 + Math.round(Math.sin(i + step) * 2), 3, 1.5);
 }
 // Off she goes: the ship sails east out of the harbour, then a fresh one comes in to the berth.
 export function sailShip(z) {
   const s = z.ship; if (!s || s.sailing) return;
   s.sailing = true;
-  const parts = [s.img, z.pennants];
+  const parts = s.parts;
   if (world.reducedMotion) { s.sailing = false; return; }
   sfx('whoosh');
   z.tweens.add({ targets: parts, x: `+=${ZW * T - s.left + 40}`, duration: 2600, ease: 'Sine.easeIn',
     onComplete: () => {
-      parts.forEach(o => { o.x = s.home; o.setAlpha(0); });
-      z.tweens.add({ targets: parts, alpha: 1, duration: 700, delay: 500, onComplete: () => { s.sailing = false; } });
+      parts.forEach(o => { o.x -= ZW * T - s.left + 40; if (o !== s.lit) o.setAlpha(0); });
+      z.tweens.add({ targets: parts.filter(o => o !== s.lit), alpha: 1, duration: 700, delay: 500, onComplete: () => { s.sailing = false; } });
     } });
 }
 
 function drawCrane(z) {
-  const key = 'docks_crane', { w, h } = CRANE;
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(w, h); const rect = rectOn(ctx);
-    const leg = (x) => { rect('#0b0c14', x - 1, 30, 6, h - 30); rect('#e0a33a', x, 31, 4, h - 32); for (let y = 36; y < h - 4; y += 10) rect('#0b0c14', x, y, 4, 1); };
-    leg(6); leg(w - 12);
-    rect('#0b0c14', 4, 40, w - 8, 5); rect('#e0a33a', 5, 41, w - 10, 3);             // cross beam
-    rect('#0b0c14', 2, 22, w - 4, 10); rect('#e0a33a', 3, 23, w - 6, 8); rect('#f2c14e', 3, 23, w - 6, 2); // the jib
-    rect('#0b0c14', 10, 8, 18, 16); rect('#3c6db0', 11, 9, 16, 14); rect('#8fd0ff', 13, 11, 12, 5);       // the cab
-    rect('#0b0c14', 0, h - 4, 14, 4); rect('#0b0c14', w - 16, h - 4, 14, 4);                                // feet
-    z.textures.addCanvas(key, c);
-  }
-  const left = Math.round(CRANE.x - w / 2), top = CRANE.bottom - h;
-  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(CRANE.bottom);
-  // the cable and hook with a crate on it, swinging gently over the berth
-  const hook = z.add.container(left + w - 8, top + 31).setDepth(CRANE.bottom + 0.2);
-  const g = z.add.graphics();
-  g.fillStyle(0x0b0c14, 1).fillRect(-1, 0, 1, 34).fillRect(-4, 34, 7, 2);
-  g.fillStyle(0x0b0c14, 1).fillRect(-7, 36, 13, 11); g.fillStyle(0x9a6a3c, 1).fillRect(-6, 37, 11, 9); g.fillStyle(0x6e4a30, 1).fillRect(-6, 41, 11, 1).fillRect(-1, 37, 1, 9);
-  hook.add(g);
-  if (!world.reducedMotion) z.tweens.add({ targets: hook, angle: { from: -4, to: 4 }, duration: 1800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  const { w, h } = CRANE, f = art('dock_crane'), left = Math.round(CRANE.x - w / 2), top = CRANE.bottom - h;
+  const img = z.add.image(left, top, f.key, f.frame).setOrigin(0, 0).setDepth(CRANE.bottom); shine(z, 'dock_crane_lit', left, top);
+  // the falls and the block with a crate on it, swinging gently over the berth
+  const hf = frame('props', 'dock_hook'), hook = z.add.image(left + 47.5, top + 35, hf.key, hf.frame).setOrigin(0.5, 0).setDepth(CRANE.bottom + 0.2);
+  if (!world.reducedMotion) z.tweens.add({ targets: hook, angle: { from: -3, to: 3 }, duration: 2100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   z.crane = { img, hook, left, top, w, h };
   // only the two feet block; walk between the legs
   z.addStatic(left, CRANE.bottom - 6, 14, 6); z.addStatic(left + w - 16, CRANE.bottom - 6, 14, 6);
@@ -195,14 +186,11 @@ function drawCrane(z) {
 
 function drawSmallProps(z) {
   const tex = (key, w, h, draw) => { if (!z.textures.exists(key)) { const [c, ctx] = makeCanvas(w, h); draw(rectOn(ctx), ctx); z.textures.addCanvas(key, c); } return key; };
-  const bollard = tex('docks_bollard', 8, 9, (r) => { r('#0b0c14', 1, 0, 6, 9); r('#3b3d4c', 2, 1, 4, 7); r('#5a5c6b', 2, 1, 4, 2); r('#0b0c14', 0, 2, 8, 2); });
-  const cargo = tex('docks_cargo', 26, 22, (r) => {
-    const box = (x, y, w2, h2, a, b) => { r('#0b0c14', x, y, w2, h2); r(a, x + 1, y + 1, w2 - 2, h2 - 2); r(b, x + 1, y + Math.floor(h2 / 2), w2 - 2, 1); for (let k = x + 4; k < x + w2 - 2; k += 4) r(b, k, y + 1, 1, h2 - 2); };
-    box(0, 9, 14, 13, '#3f8f50', '#2f6b3c'); box(12, 11, 14, 11, '#3c6db0', '#2b4a7a'); box(5, 0, 13, 11, '#c0504d', '#8a3a37');
-  });
+  const put = (name, x, y, depth) => { const f = art(name), [ox, oy] = originOf(f.meta); return z.add.image(x, y, f.key, f.frame).setOrigin(ox, oy).setDepth(depth); };
+  let stack = 0;
   for (const p of z.props) {
-    if (p.name === 'bollard') { z.add.image(p.x, p.y - 2, bollard).setOrigin(0.5, 1).setDepth(p.y - 2); z.addStatic(p.x - 3, p.y - 6, 6, 4); }
-    if (p.name === 'cargo') { z.add.image(p.x, p.y, cargo).setOrigin(0.5, 1).setDepth(p.y); z.addStatic(p.x - 12, p.y - 8, 24, 8); }
+    if (p.name === 'bollard') { put('dock_bollard', p.x, p.y - 2, p.y - 2); z.addStatic(p.x - 3, p.y - 6, 6, 4); }
+    if (p.name === 'cargo') { put('dock_cargo_' + (stack++ % 3), p.x, p.y, p.y); z.addStatic(p.x - 12, p.y - 8, 24, 8); }
   }
   // the Harbor Park sign: an arrow east, along the path off the quay
   const label = 'HARBOR PARK', tw = textWidth(label), bw = tw + 16, bh = 12, H2 = bh + 12;
@@ -272,7 +260,10 @@ export const DOCKS_LAYOUT = {
   // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
-  groundSpec: () => ({ cut: docksCut(ZW, ZH) }),
+  groundSpec: () => ({ cut: docksCut(ZW, ZH), marks: QUAY_MARKS,
+    paving2: (x, y) => (x > QUAY.x0 && x < QUAY.x1 && y > QUAY.y0 && y < QUAY.y1 ? (y <= QUAY.y0 + 2 ? 'quaysetts' : 'concrete') : null) }),
+  // the ship's bridge and mast lamps, and the crane's cab, on the water and the quay
+  lights: () => [{ x: SHIP.left + 28, y: SHIP.bottom - 30, rx: 54, ry: 60, a: 0.55, color: [255, 214, 130] }, { x: SHIP.left + 156, y: SHIP.bottom - 36, rx: 60, ry: 34, a: 0.6, color: [255, 236, 190] }, { x: SHIP.left + 60, y: SHIP.bottom + 14, rx: 70, ry: 26, a: 0.45, color: [255, 214, 130] }, { x: CRANE.x, y: CRANE.bottom - 4, rx: 44, ry: 26, a: 0.55, color: [255, 230, 170] }],
   rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)
   props: docksProps,
   landmark(z) { drawWater(z); drawLine(z); drawOffice(z); drawShip(z); drawCrane(z); },
@@ -289,7 +280,7 @@ export const DOCKS_LAYOUT = {
   sail(z) { sailShip(z); },
   update(z, dt) {
     z.peds.update(dt, z.player);
-    z.passingTram?.update(dt, z.player);
+    z.passingTram?.update(dt, z.player); shipFoam(z, dt);
     if (z.water && !world.reducedMotion) {
       z.water.t += dt; for (const b of z.water.floats) b.update(z.water.t); z.water.gulls.update(dt);
     }

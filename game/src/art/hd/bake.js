@@ -99,6 +99,7 @@ export function bakeFloor(plan, env = {}) {
 
   // rooms with no roof get the weather too
   if (env.wear) for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y) && room(g.at(x, y)).out) { const [k, q] = makeCanvas(TP, TP); q.drawImage(cv, x * TP + ox, y * TP + oy, TP, TP, 0, 0, TP, TP); c.drawImage(env.wear(k), x * TP, y * TP); }
+    else if (env.wear && g.isV(x, y)) for (const [sx, k0] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (k0 !== ' ' && k0 !== '#' && room(k0).out) { const [k, q] = makeCanvas(16, TP); q.drawImage(cv, x * TP + sx + ox, y * TP + oy, 16, TP, 0, 0, 16, TP); c.drawImage(env.wear(k), x * TP + sx, y * TP); }
   // light through the windows, thrown on the floor under them: it leans with the sun, reddens at dusk, goes flat and grey
   // under cloud, and after dark is only the street lamps' glow
   const sky = env.sky || { hour: 10, dusk: 0, weather: 'clear' }, grey = sky.weather !== 'clear', lamp = night > 0.6;
