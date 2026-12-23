@@ -26,7 +26,11 @@ export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL
       if (!q.dirty && !off && (world.reducedMotion || now - last < Math.max(1000 / fps, 3.4 * scene.game.loop.delta))) return; // on a slow machine at most every fourth frame
       last = now; q.dirty = false; view = v; at = { x: Math.floor(v.x) - MARGIN, y: Math.floor(v.y) - MARGIN };
       const u = S.uniforms; u.uAt.value = at; for (const k in q.values) u[k].value = q.values[k];
-      R.pipelines.clear(); S.load(); S.flush(); R.pipelines.rebind();
+      R.pipelines.clear(); S.load();
+      // the picture can be bigger than the canvas (two art pixels to a unit, a margin all round): without this the
+      // renderer's clip rectangle, which is the canvas, cuts its right and bottom edges off
+      R.gl.disable(R.gl.SCISSOR_TEST); S.flush(); R.gl.enable(R.gl.SCISSOR_TEST);
+      R.pipelines.rebind();
       img.setPosition(at.x, at.y);
     },
     destroy() { scene.events.off('shutdown', drop); drop(); img.destroy(); },

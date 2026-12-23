@@ -10,7 +10,10 @@ import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
+import { cullOffscreen } from '../world/cull.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { BLD } from '../world/bld3d-meta.js';
+import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -636,7 +639,7 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    crispCamera(cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     this.onResize();
     cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
     cam.centerOn(this.player.x, this.player.y);
@@ -844,6 +847,7 @@ export class CityScene extends Phaser.Scene {
       if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
+      if (moving) this.warmAt = time + 1500; else if (time > (this.warmAt ??= time + 1500)) this.warmAt = warmSpill(this, BLD) ? time + 120 : Infinity; // standing still: get the other place's lights ready
       this.checkDoors();
       this.checkEdges(dt);
     } else {

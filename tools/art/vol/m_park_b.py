@@ -1240,6 +1240,7 @@ def bramblecart():
             m.box(ax - 1, ax + 1, ay - 1, ay + 1, DZ, DZ + 3, front='p0', side='p0', solid=False, ground=False, cast=False)
             m.cylinder(ax, ay, 6, DZ + 3, DZ + 3.6, 's4', top='s5', solid=False, ground=False)
             m.cylinder(ax, ay, 1.2, DZ + 3.6, DZ + 4.4, 'p0', top='p1', solid=False, ground=False, cast=False)
+            m.fx.append(dict(type='spin', at=m.proj(ax, ay, DZ + 4.4), r=5.5, ky=.5, n=2, rate=14, c=['s2']))
     bd = front_face(8, 4, 'p1')
     bd.hline(0, 0, bd.w, 'k1')
     bd.rect(5, 3, 6, 3, 'u3')
