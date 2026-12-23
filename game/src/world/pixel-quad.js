@@ -14,6 +14,7 @@ export function viewOf(cam) {
 const MARGIN = 20; let serial = 0;
 export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL, fps = 14, setup = () => {} }) {
   const R = scene.game.renderer, img = scene.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(depth).setBlendMode(blend).setScale(0.5).setVisible(false);
+  img.followsView = true; // never left out as off screen (world/cull.js)
   let S = null, key = '', w = 0, h = 0, last = -1, at = null, view = null;
   const drop = () => { if (!S) return; if (img.scene) img.setTexture('fx_white'); S.destroy(); S = null; };
   const build = (nw, nh) => {
