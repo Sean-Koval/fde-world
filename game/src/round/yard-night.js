@@ -24,7 +24,7 @@ function headHTML(st, job) {
   return `<div class="yn-head"><div><span class="cr-tag">${esc(sys(st.sys).name)}</span><b>${esc(job.what)}</b></div>
     <dl><div><dt>To move</dt><dd>${count(job.n)}</dd></div><div><dt>Starts</dt><dd>${clock(START)}</dd></div><div><dt>Needed by</dt><dd>${clock(job.due)}</dd></div><div><dt>They allow</dt><dd>${count(job.limit)} an hour</dd></div></dl></div>`;
 }
-const risksHTML = job => `<div class="yn-risks"><span>What has gone wrong here before. Expect some of it tonight:</span>${job.risks.map(k => `<i>${esc(RISKS[k])}</i>`).join('')}<p>${esc(job.risks.map(k => RISKS_SHORT[k]).join(', '))}.</p></div>`;
+const risksHTML = job => `<div class="yn-risks"><span>What has gone wrong here before. Expect some of it tonight:</span>${job.risks.map(k => `<i>${esc(RISKS[k])}</i>`).join('')}<p>${esc(job.risks.map(k => RISKS_SHORT[k]).join(', ').replace(/^./, c => c.toUpperCase()))}.</p></div>`;
 function trackHTML(st, job) {
   const S = stations(job), live = st.phase === 'set', at = live ? st.at || S[0].id : null;
   return `<div class="yn-track${live ? '' : ' ran'}" role="group" aria-label="The job, step by step">${S.map(d => { const v = st.plan[d.id], k = v ? d.opts.findIndex(o => o.id === v) : -1;

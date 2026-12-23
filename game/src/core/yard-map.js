@@ -15,7 +15,7 @@ export const LEVELS = [                 // by Yard rank
 export const HOLDS = 0.995;             // a line holds when this share of the export comes out right
 
 /* ---------- treatments: what you can do to a value on the way across ---------- */
-const HELD = '\u23f8 held for a person', pad = (n, w = 2) => String(n).padStart(w, '0');
+const HELD = 'held for a person', pad = (n, w = 2) => String(n).padStart(w, '0');
 const ymd = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const slash = (s, a, b) => { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(s); if (!m) return s === '' ? '' : 'not a date'; const mo = +m[a], d = +m[b]; return mo < 1 || mo > 12 || d > 31 ? 'not a date' : `${m[3]}-${pad(mo)}-${pad(d)}`; };
 const num = s => { const v = Number(String(s).replace(/[$,\s]/g, '')); return s !== '' && Number.isFinite(v) ? v : null; };
