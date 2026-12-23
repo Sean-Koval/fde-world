@@ -6,15 +6,24 @@ import { esc, firstName } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { person } from '../core/round-state.js';
 import { takeLook, argues, staffOf } from '../core/floor.js';
+import { world } from '../world/state.js';
+import { glyph } from '../ui/ui.js';
+import './looks.css';
 import { $, sfx } from './dom.js';
 
 const flag = v => { const s = String(v), hot = s.startsWith('!'); return [esc(hot ? s.slice(1) : s), hot]; };
 const PAGES = { pile: d => d.cards || [], binder: d => d.pages || [], shadow: d => d.steps || [] };
 
+// The same rows look like what they are written on: a lit screen, a whiteboard, a chalkboard, a corkboard or a sheet of paper.
+export function surface(look) {
+  const t = `${look.title} ${look.source || ''}`.toLowerCase();
+  if (look.kind === 'screen') return /pinned|clipboard|printout|printed|reference page|sign-off/.test(t) ? 'sheet' : 'lit';
+  if (/chalk|painted board|price board/.test(t)) return 'chalk'; if (/whiteboard|training board|war room|route board/.test(t)) return 'white'; if (/corkboard|sticky|wall board|wall map/.test(t)) return 'cork'; return 'sheet';
+}
 const DRAW = {
-  screen: d => `<div class="lk-screen"><table><thead><tr>${(d.cols || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows || []).map(r => `<tr>${r.map(v => { const [t, hot] = flag(v); return `<td${hot ? ' class="hot"' : ''}>${t}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${d.foot ? `<p>${esc(d.foot)}</p>` : ''}</div>`,
+  screen: (d, i, C, look) => `<div class="lk-screen on-${surface(look)}"><table><thead><tr>${(d.cols || []).map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${(d.rows || []).map(r => `<tr>${r.map(v => { const [t, hot] = flag(v); return `<td${hot ? ' class="hot"' : ''}>${t}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${d.foot ? `<p>${esc(d.foot)}</p>` : ''}</div>`,
   chart: d => `<div class="lk-chart">${chart(d)}${d.foot ? `<p>${esc(d.foot)}</p>` : ''}</div>`,
-  board: d => `<div class="lk-board">${(d.lines || []).map((l, i) => { const [a, b] = String(l).split(/\s{2,}(.+)/); return `<div class="pin p${i % 4}"><span>${esc(a)}</span>${b ? tally(b) : ''}</div>`; }).join('')}</div>`,
+  board: (d, i, C, look) => `<div class="lk-board on-${surface(look)}">${(d.lines || []).map((l, i) => { const [a, b] = String(l).split(/\s{2,}(.+)/); return `<div class="pin p${i % 4}"><span>${esc(a)}</span>${b ? tally(b) : ''}</div>`; }).join('')}</div>`,
   notice: d => `<div class="lk-paper">${d.head ? `<b>${esc(d.head)}</b>` : ''}<p>${esc(d.text || '')}</p></div>`,
   pile: (d, i) => { const c = d.cards[i], bad = /back|fail|no|reject|late|hold|miss|wrong/i.test(c.stamp || ''); return `<div class="lk-pile"><div class="sheet"><b>${esc(c.head)}</b>${(c.lines || []).map(l => `<p>${esc(l)}</p>`).join('')}${c.stamp ? `<em class="${bad ? 'bad' : ''}">${esc(c.stamp)}</em>` : ''}</div></div>`; },
   binder: (d, i) => { const p = d.pages[i]; return `<div class="lk-binder"><i></i><i></i><i></i><b>${esc(p.title)}</b><p>${esc(p.text)}</p></div>`; },
@@ -36,7 +45,8 @@ export function openLook(C, id) {
   const a = easy && argues(sc, R, look); if (first) { if (easy || !found) C.newNotes++; C.save(); bus.emit('floor:seen', { id }); }
   C.looking = id; sfx('paper');
   const after = () => { C.looking = null; C.render(); };
-  C.overlay(`<div class="look k-${look.kind}" role="dialog" aria-modal="true" aria-label="${esc(look.title)}"><div class="lk-top"><span><b>${esc(look.title)}</b><small>${esc(look.source || '')}</small></span><button type="button" class="lk-x" aria-label="Close">\u00d7</button></div>
+  const pic = world.office?.pictureOf?.(id);
+  C.overlay(`<div class="look k-${look.kind}" role="dialog" aria-modal="true" aria-label="${esc(look.title)}"><div class="lk-top">${pic ? `<img class="lk-pic" alt="" src="${pic}">` : ''}<span><b>${esc(look.title)}</b><small>${esc(look.source || '')}</small></span><button type="button" class="lk-x" aria-label="Close">${glyph('close')}</button></div>
     <div class="lk-body" id="lkB"></div><div class="lk-foot"><div class="lk-note" id="lkN"></div><div class="row">${n > 1 ? '<button class="btn ghost sm" id="lkP">Back</button><span class="lk-n" id="lkC"></span><button class="btn sm" id="lkF">Next</button>' : ''}<button class="btn sm" id="lkD">Done</button></div></div></div>`, ov => {
     const draw = () => {
       const last = i === n - 1; $('#lkB', ov).innerHTML = (DRAW[look.kind] || DRAW.notice)(d, i, C, look); $('#lkB', ov).scrollTop = 0;
