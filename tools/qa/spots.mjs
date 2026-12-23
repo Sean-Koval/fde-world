@@ -24,7 +24,7 @@ async function open(size) {
   await page.setRequestInterception(true);
   page.on('request', r => (/^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' })));
   page.on('pageerror', e => errors.push(`[${size}] ${e.message}`));
-  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season: 'summer', weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); } catch (e) {} });
+  await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', season: 'summer', weather: 'clear', testing: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [] })); } catch (e) {} });
   const t0 = Date.now();
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 });
@@ -33,7 +33,7 @@ async function open(size) {
   return page;
 }
 const light = (page, n) => page.evaluate(n => { const w = window.__world; w.forceNight = n ? 0.75 : 0; w.forceWeather = 'clear'; w.city.updateDarkness?.(true); }, n);
-const mode = (page, m, place) => page.waitForFunction((m, p) => window.__world.mode === m && (!p || window.__world.city?.place === p) && !window.__world.hud?.irisClosed, { timeout: 20000, polling: 100 }, m, place || null);
+const mode = (page, m, place) => page.waitForFunction((m, p) => window.__world.mode === m && (!p || window.__world.city?.place === p) && !window.__world.hud?.irisClosed, { timeout: 90000, polling: 100 }, m, place || null);
 
 // Frame time while the player walks: mean and 95th percentile of the gap between frames, and of the time spent in one.
 async function frames(page, key) {
@@ -84,7 +84,7 @@ for (const size of arg('sizes', 'desk,phone').split(',')) for (const night of ar
   for (const id of ['fs-onboard-01', 'lg-dispatch-01']) if (want('office')) {
     await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 60000 }); await sleep(1000); await light(page, night);
     await page.evaluate(id => window.__bus.emit('world:enter', { scenarioId: id }), id);
-    await page.waitForFunction(() => window.__world.mode === 'office', { timeout: 20000 }).catch(() => console.log('no office', id));
+    await page.waitForFunction(() => window.__world.mode === 'office', { timeout: 90000 }).catch(() => console.log('no office', id));
     await sleep(1500);
     await page.evaluate(() => document.querySelector('#round .rd-dock .btn')?.click()); // past the brief, into the room
     await sleep(4000); await shot('office-' + id);

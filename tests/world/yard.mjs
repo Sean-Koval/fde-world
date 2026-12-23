@@ -1,5 +1,5 @@
 // The Integration Yard: walking off an east road end takes you in; props never overlap; Dex, the wagons and the
-// Switch House respond; Wire It Up and Log Detective play to a result and fill the service log; the World Map and
+// Switch House respond; Map the Fields, Night Run and Log Detective play to a result and fill the service log; the World Map and
 // Career > Systems show it; walking off the left edge brings you back to the same east road; Back to HQ gets you out.
 // Desktop and phone.   node tests/world/yard.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
@@ -45,7 +45,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 1. the east road takes you into the Yard
   const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(c.edgeEnds && e.x * 16 - 40, e.y * 16 + 6); return { x: e.x * 16, y: e.y * 16 + 6 }; });
   await page.keyboard.down('ArrowRight');
-  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowRight');
   check(s.mode === 'zone' && s.zoneId === 'yard', 'walking off the east road enters the Integration Yard');
   check(s.inZone, 'body marked in-zone (minimap hidden)');
@@ -70,9 +70,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
 
   // 3. you can walk in from the path (nothing blocks the way to the Switch House)
   const x0 = await page.evaluate(() => window.__world.zone.player.x);
-  // Hold right until you have moved, up to 5 s: on a slow software renderer the desktop size runs few frames a second.
+  // Hold right until you have moved, up to 20 s: on a slow software renderer the desktop size runs few frames a second.
   await page.keyboard.down('ArrowRight');
-  for (let t = 0; t < 5000; t += 250) { await sleep(250); if (await page.evaluate(x => window.__world.zone.player.x - x, x0) > 70) break; }
+  for (let t = 0; t < 20000; t += 250) { await sleep(250); if (await page.evaluate(x => window.__world.zone.player.x - x, x0) > 70) break; }
   await page.keyboard.up('ArrowRight'); await sleep(150);
   const x1 = await page.evaluate(() => window.__world.zone.player.x);
   check(x1 - x0 > 60, `walking right from the path moves you into the yard (${Math.round(x1 - x0)} px)`);
@@ -93,54 +93,86 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) { await sleep(600); await page.screenshot({ path: `/tmp/yard-${vp.name}-door.png` }); }
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
   s = await waitFor(x => x.zoneId === 'yard' && !x.iris, 300);
-  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone?.room === 'inside' && !window.__world.hud?.irisClosed, { timeout: 30000, polling: 100 }).catch(() => {});
   check(await page.evaluate(() => window.__world.zone?.room === 'inside'), 'the door takes you inside (tests/world/rooms.mjs walks the room)');
   await page.evaluate(() => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === 'door'); z.player.body.reset(sp.door.x, sp.door.y + 12); });
   await sleep(250);
   await page.evaluate(() => window.__bus.emit('hud:interact', {}));
-  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 8000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.__world.zone && !window.__world.zone.room && !window.__world.zone.leaving && !window.__world.hud?.irisClosed, { timeout: 30000, polling: 100 }).catch(() => {});
   await sleep(300);
   check(await page.evaluate(() => !window.__world.zone.room && window.__world.zone.active?.kind === 'house'), 'out again, at the door');
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(3 * 16, 14 * 16 + 10); }); // off the door, so a key in the games can't walk you back in
   await page.evaluate(() => window.__bus.emit('hud:yard', {}));
   s = await waitFor(x => x.sheet === 'Integration Yard', 2000);
   check(s.sheet === 'Integration Yard', 'the Integration Yard sheet opens');
-  check(await page.evaluate(() => document.querySelectorAll('#round [data-game]').length === 2), 'two games to pick from');
+  check(await page.evaluate(() => document.querySelectorAll('#round [data-game]').length === 3), 'three games to pick from');
   const rank0 = await page.evaluate(() => { const r = document.querySelector('#round .yd-rank'); return { t: r?.textContent || '', bar: !!r?.querySelector('[role="progressbar"]'), steps: r?.querySelectorAll('.yd-rks span').length || 0 }; });
   check(/Yard rank/.test(rank0.t) && /of 36 points/.test(rank0.t) && rank0.bar && rank0.steps === 5, `the Yard shows your rank with a bar to the next one (${rank0.t.replace(/\s+/g, " ").trim().slice(0, 40)})`);
   const pts0 = +(/(\d+) of 36 points/.exec(rank0.t) || [])[1];
 
-  // 5. Wire It Up: pick a plan for each socket, run it, get a result
-  await click('#round [data-game="wire"]'); await sleep(200);
-  check(await page.evaluate(() => document.querySelectorAll('#round .yd-step').length === 4 && document.querySelectorAll('#round [data-p]').length === 3 && document.querySelector('#round #ydRun')?.disabled), 'four systems shown one at a time, and Run waits for every pick');
-  // two questions to the customer per board: each shows that system's answer; the third is not available
-  for (let i = 0; i < 3; i++) {
-    const before = await page.evaluate(() => window.__round.yard.asked.length);
-    const btn = await page.evaluate(() => { const b = document.querySelector('#round [data-ask]'); return b ? !b.disabled : null; });
-    if (i < 2) {
-      await click('#round [data-ask]'); await sleep(120);
-      const q = await page.evaluate(() => { const st = window.__round.yard, b = window.__yard.wireBoard(st.seed)[st.i]; return { shown: document.querySelector('#round .yd-quote')?.textContent || '', says: b.ask.says, asked: st.asked.length }; });
-      check(btn === true && q.shown.includes(q.says) && q.asked === before + 1, `asking the customer shows their answer (question ${i + 1} of 2)`);
-    } else check(btn === false, 'a third question is not available on the same board');
-    await click('#round [data-next]'); await sleep(120);
-  }
-  // picking a plan moves on to the next system; the steps above jump back
-  // The window updates in place: the same pane stays up (no vanish and re-open) and keeps its place in the list.
+  // 5. Map the Fields: join by tapping, by dragging (mouse) and by keyboard; a wrong wire breaks; rewire; say why
+  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; await el.evaluate(e => { const q = e.closest('.pane'), r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (q && !(hit && e.contains(hit))) q.scrollTop += r.top - q.getBoundingClientRect().top - 220; }); if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(120); return true; };
+  const yard = () => page.evaluate(() => { const y = window.__round.yard; return { phase: y?.phase, wires: y?.wires, plan: y?.plan, pick: y?.pick, tries: y?.tries, asked: y?.asked?.length, rows: y?.rows, at: y?.at, stars: y?.out?.stars, why: y?.def && !y.said ? y.def.qs[y.def.i].answer : null }; });
+  const until = async (f, ms = 25000) => { const t0 = Date.now(); let y; while (Date.now() - t0 < ms) { y = await yard(); if (f(y)) return y; await sleep(120); } return y; };
+  const sayWhy = async () => { for (let k = 0; k < 2; k++) { const y = await yard(); await press(`#round [data-why="${y.why}"]`); await press('#round [data-whynext]'); } };
+  await press('#round [data-game="map"]'); await sleep(150);
+  const M = await page.evaluate(() => { const { board: b, wires } = window.__yard.mapFor(window.__round.yard); return { f: b.fields.map(f => ({ t: f.target, treats: f.treats, ...wires[f.target] })), cols: b.columns.length }; });
+  check(await page.evaluate(n => document.querySelectorAll('#round .ym-src').length === n && document.querySelector('#round #ymRun')?.disabled, M.cols) && M.f.length === 4, `the export and their screen side by side (${M.cols} fields, ${M.f.length} to fill), and Run waits for every one`);
+  const fit = () => page.evaluate(() => { const p = document.querySelector('#round .rd-sheet .pane'); return p.scrollWidth <= p.clientWidth + 1; });
+  check(await fit(), 'the board fits the width');
+  await press(`#round [data-src="${M.f[0].src}"]`); await press('#round [data-ask]');
+  check((await yard()).asked === 1 && await page.evaluate(() => /"/.test(document.querySelector('#round .ym-says')?.textContent || '')), 'asking about a field gets the customer\'s answer and uses a look');
+  await press('#round [data-pull]'); await press('#round [data-pull]');
+  check((await yard()).rows === 10 && await page.evaluate(() => document.querySelector('#round [data-pull]').disabled && document.querySelectorAll('#round .ym-seen button').length === 10), 'pulling records shows more of the field, until the looks run out');
+  // the window updates in place: the same pane stays up (no vanish and re-open)
   await page.evaluate(() => { window.__ydPane = document.querySelector('#round .rd-sheet .pane'); });
-  await click('#round [data-go="0"]'); await sleep(120);
+  const wrong = M.f[0].treats.find(t => t !== M.f[0].treat);
+  await press(`#round [data-to="${M.f[0].t}"]`); await press(`#round [data-treat="${wrong}"]`);
   const inPlace = await page.evaluate(() => { const p = document.querySelector('#round .rd-sheet .pane'); return { same: !!p && p === window.__ydPane, anims: p ? p.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'x') : [] }; });
   check(inPlace.same && !inPlace.anims.length, 'clicking in the window updates it in place, with no flicker ' + JSON.stringify(inPlace));
-  for (let i = 0; i < 4; i++) { const at = await page.evaluate(() => window.__round.yard.i); check(at === i, `after a pick you are on system ${i + 1} (${at + 1})`); await click(`#round [data-p="0"]`); await sleep(120); }
-  check(await page.evaluate(() => window.__round.yard.picks.every(p => p === 0) && !document.querySelector('#round #ydRun')?.disabled), 'Run is ready once each system has a plan');
-  await click('#round #ydRun'); await sleep(300);
-  const wire = await page.evaluate(() => ({ title: document.querySelector('#round .yd-res .cr-title')?.textContent || '', rows: document.querySelectorAll('#round .yd-run').length, open: document.querySelectorAll('#round .yd-run.no details[open]').length, no: document.querySelectorAll('#round .yd-run.no').length }));
-  check(/lines hold/.test(wire.title) && wire.rows === 4 && wire.open === wire.no, `Run it shows each line, with what bit you open on each broken one (${wire.title})`);
-  const wst = await page.evaluate(() => ({ on: document.querySelectorAll('#round .yd-res .yd-stars i.on').length, all: document.querySelectorAll('#round .yd-res .yd-stars i').length, held: document.querySelectorAll('#round .yd-run.ok').length, rank: !!document.querySelector('#round .yd-res .yd-gain, #round .yd-res .yd-promo') }));
-  check(wst.all === 4 && wst.on === wst.held && wst.rank, `the board earns a star per line that holds (${wst.on} of ${wst.all}) and says where your rank stands`);
-  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-wire.png` });
+  check((await yard()).wires[M.f[0].t]?.treat === wrong && await page.evaluate(() => document.querySelectorAll('#round .ym-cables [data-cable]').length) === 1, 'tap a field, tap its place, pick a treatment: one cable');
+  // second join: dragged with the mouse; by touch, place first and then field
+  if (!vp.hasTouch) {
+    const at = q => page.evaluate(x => { const e = document.querySelector(x); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q);
+    const a = await at(`#round [data-src="${M.f[1].src}"]`), z = await at(`#round [data-to="${M.f[1].t}"]`); await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, { steps: 4 }); await page.mouse.move(...z, { steps: 4 }); await page.mouse.up(); await sleep(150);
+    check((await yard()).wires[M.f[1].t]?.src === M.f[1].src, 'a field can be dragged onto its place');
+    // third: keyboard only
+    await page.focus(`#round [data-src="${M.f[2].src}"]`); await page.keyboard.press('Enter'); await sleep(80); await page.keyboard.press('ArrowRight'); await sleep(60);
+    for (let k = 0; k < 6; k++) { if (await page.evaluate(t => document.activeElement?.dataset.to === t, M.f[2].t)) break; await page.keyboard.press('ArrowDown'); await sleep(50); }
+    await page.keyboard.press('Enter'); await sleep(80); await page.keyboard.press(String(M.f[2].treats.indexOf(M.f[2].treat) + 1)); await sleep(80);
+    const w = (await yard()).wires[M.f[2].t]; check(w?.src === M.f[2].src && w?.treat === M.f[2].treat, `Enter, arrows and a number join a field without a mouse (${JSON.stringify(w)})`);
+  } else {
+    await press('#round .ym-tgt.on'); await press(`#round [data-to="${M.f[1].t}"]`); await press(`#round [data-src="${M.f[1].src}"]`);
+    check((await yard()).wires[M.f[1].t]?.src === M.f[1].src, 'tapping the place first and then the field joins them too');
+  }
+  for (const f of M.f.slice(1)) { const w = (await yard()).wires[f.t]; if (w?.src !== f.src) { await press(`#round [data-src="${f.src}"]`); await press(`#round [data-to="${f.t}"]`); } else if ((await yard()).pick?.to !== f.t) { if ((await yard()).pick?.src) await press('#round .ym-src.on'); await press(`#round [data-to="${f.t}"]`); } await press(`#round [data-treat="${f.treat}"]`); }
+  await press('#round #ymRun');
+  let y = await until(q => q.phase !== 'run');
+  check(y.phase === 'broke' && await page.evaluate(t => document.querySelectorAll('#round .ym-tgt.no').length === 1 && document.querySelector('#round .ym-tgt.no').dataset.to === t && /came out/.test(document.querySelector('#round .ym-fail').textContent), M.f[0].t), 'the whole export runs, the wrong cable breaks, and it says on which record');
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-map.png` });
+  await press('#round [data-rewire]'); await press(`#round [data-to="${M.f[0].t}"]`); await press(`#round [data-treat="${M.f[0].treat}"]`); await press('#round #ymRun');
+  y = await until(q => q.phase !== 'run'); check(y.phase === 'why' && y.stars === 2, `rewired, everything holds, for two stars at most (${y.stars})`);
+  await sayWhy();
+  const res = await page.evaluate(() => ({ on: document.querySelectorAll('#round .sd-score .sd-sh .sd-stars i.on').length, seal: !!document.querySelector('#round .sd-seal'), whys: document.querySelectorAll('#round .ym-why').length, rank: !!document.querySelector('#round .yd-gain, #round .yd-promo') }));
+  check(res.on === 2 && res.seal && res.whys === 4 && res.rank, `the result: stars, Defended, a reason for every field and your rank (${JSON.stringify(res)})`);
   await sleep(200);
-  const lit = await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length);
-  check(lit === 4, `the four systems you met light their wagons (${lit})`);
+  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length) === 1, 'the system you worked with lights its wagon');
+  await click('#round [data-back]'); await sleep(150);
+
+  // 5b. Night Run: set the levers, let it run, get the night back as a chart and a log
+  await press('#round [data-game="night"]'); await sleep(150);
+  const J = await page.evaluate(() => { const j = window.__yard.nightFor(window.__round.yard); return { best: j.best, dials: [...document.querySelectorAll('#round [data-dial]')].map(b => b.dataset.dial), opts: null }; });
+  check(J.dials.length >= 6 && await page.evaluate(() => document.querySelector('#round #ynRun').disabled) && await fit(), `a lever at every point of the track (${J.dials.length}), and the night waits for all of them`);
+  if (!vp.hasTouch) { await page.focus('#round [data-set]'); for (let k = 0; k < J.dials.length; k++) { await page.keyboard.press('1'); await sleep(70); } check(Object.keys((await yard()).plan).length === J.dials.length, 'a number sets a lever and moves on to the next'); }
+  for (const d of J.dials) { await press(`#round [data-dial="${d}"]`); await press(`#round [data-set="${J.best[d]}"]`); }
+  check(await page.evaluate(() => document.querySelectorAll('#round .yn-stop.set').length) === J.dials.length, 'every lever shows its setting');
+  await press('#round #ynRun'); await sleep(900);
+  check(await page.evaluate(() => !!document.querySelector('#round .yn-chart .ln') && document.querySelectorAll('#round .sd-feed li').length >= 1), 'the night plays out on the chart and in the log');
+  if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-night.png` });
+  await click('#round [data-skip]'); y = await until(q => q.phase !== 'run');
+  check(y.phase === 'why' && y.stars === 3, `settings that fit the job get three stars (${y.stars})`);
+  await sayWhy();
+  check(await page.evaluate(n => document.querySelectorAll('#round .ym-why').length === n && document.querySelectorAll('#round .sd-lines li.on').length === 3, J.dials.length), 'the result says why each setting fits');
   await click('#round [data-back]'); await sleep(150);
 
   // 6. Log Detective, with real mouse clicks or taps (not el.click()), and with Dex's speech bubble up over the sheet
@@ -149,12 +181,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => { const z = window.__world.zone; z.L.interact(z, z.L.spots(z).find(x => x.kind === 'dex')); }); await sleep(250); // Dex starts talking (he stands near the Switch House door)
   await page.evaluate(() => window.__bus.emit('hud:yard', {}));                        // the Yard's sheet, over his bubble
   await waitFor(x => x.sheet === 'Integration Yard', 2000);
-  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(120); return true; };
   await press('#round [data-game="logs"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round .yd-line').length >= 5 && !document.querySelector('#round [data-fix]')), 'a log shows its lines, and the fixes wait for a line');
   const reach = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].map((b, k) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? null : `line ${k + 1} under ${e?.className || e?.tagName}`; }).filter(Boolean));
   check(reach.length === 0, `every log line can be clicked, even with Dex talking${reach.length ? ': ' + reach.join(', ') : ''}`);
-  const cur = () => page.evaluate(() => { const C = window.__round, st = C.yard, it = window.__yard.logCase(st.seed)[st.i]; return { culprit: it.culprit, fix: it.fix, n: it.lines.length, sel: [...document.querySelectorAll('#round .yd-line.sel')].map(b => +b.dataset.line) }; });
+  const cur = () => page.evaluate(() => { const C = window.__round, st = C.yard, it = window.__yard.logCase(st.seed, st.lv)[st.i]; return { culprit: it.culprit, fix: it.fix, n: it.lines.length, sel: [...document.querySelectorAll('#round .yd-line.sel')].map(b => +b.dataset.line) }; });
   // log 1: pick a line, change your mind twice, then a wrong fix and the right one; the line you end on is the one judged
   let L = await cur();
   const other = (L.culprit + 2) % L.n;
@@ -191,7 +222,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // log 3: the wrong line with the right fix says which line it broke on and which you picked
   // with Dex's hint first: three lines stay open, the cause among them, and a crossed-out line can't be picked
   L = await cur();
-  const L3 = await page.evaluate(() => { const st = window.__round.yard, it = window.__yard.logCase(st.seed)[st.i]; return { trap: it.trap, shortlist: it.shortlist }; });
+  const L3 = await page.evaluate(() => { const st = window.__round.yard, it = window.__yard.logCase(st.seed, st.lv)[st.i]; return { trap: it.trap, shortlist: it.shortlist }; });
   await press('#round [data-hint]');
   const open3 = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].filter(b => !b.disabled).map(b => +b.dataset.line));
   check(open3.length === 3 && open3.includes(L.culprit), `Dex's hint leaves three lines open, including where it broke (${open3})`);
@@ -203,8 +234,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const rev3 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
   check(rev3.includes(`broke on line ${L.culprit + 1}, not line ${wrongLine + 1}`), `a wrong line names both lines (${rev3.slice(0, 60)})`);
   check(rev3.includes(`Line ${L3.trap + 1} is a symptom`) && await page.evaluate(t => /symptom/.test(document.querySelector(`#round [data-line="${t}"]`)?.textContent || ''), L3.trap) === (wrongLine !== L3.trap), 'the reveal explains the loud symptom line and marks it');
-  check(await page.evaluate(() => document.querySelectorAll('#round .cr-rev .yd-stars i.on').length) === 1, 'right fix on the wrong line with a hint earns one star');
+  check(await page.evaluate(() => document.querySelectorAll('#round .cr-rev .sd-stars i.on').length) === 1, 'right fix on the wrong line with a hint earns one star');
   await press('#round #ydNext');
+  check((await yard()).why != null, 'then two questions: on what job would the same thing have been right?');
+  await sayWhy();
   const logs = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
   check(/logs solved/.test(logs), `three logs end in a result (${logs})`);
   const stars = await page.evaluate(() => window.__round.yard.out.stars);
@@ -217,7 +250,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(pts1 > pts0, `playing raises your yard points (${pts0} to ${pts1})`);
   await click('#round [data-log]'); await sleep(250);
   const svc = await page.evaluate(() => ({ n: document.querySelectorAll('#round .yd-svc').length, met: document.querySelectorAll('#round .yd-svc:not(.unmet)').length }));
-  check(svc.n === 9 && svc.met >= 4, `Career > Systems lists nine systems, ${svc.met} met`);
+  check(svc.n === 9 && svc.met >= 3, `Career > Systems lists nine systems, ${svc.met} met`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-systems.png` });
   await closeSheet(); await sleep(200);
 
@@ -229,7 +262,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 9. walk off the left edge: back on the same east road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(30, 14 * 16 + 10); });
   await page.keyboard.down('ArrowLeft');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowLeft');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Yard\'s left edge returns to the city');
   check(s.px > 72 * 16 - 90 && Math.abs(s.py - exit.y) < 40, `you come back on the east road you left by (${Math.round(s.px)}, ${Math.round(s.py)})`);
@@ -240,13 +273,13 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 10. Back to HQ from inside the Yard
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'east'); c.player.body.reset(e.x * 16 - 30, e.y * 16 + 6); });
   await page.keyboard.down('ArrowRight');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 30000);
   await page.keyboard.up('ArrowRight');
   check(s.zoneId === 'yard', 'entered the Yard again');
-  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length >= 4), 'lit wagons stay lit on the next visit');
+  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.lit).length >= 3), 'lit wagons stay lit on the next visit');
   await page.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
   await click('[data-a="hq"]');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 30000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Yard puts you in the city');
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);

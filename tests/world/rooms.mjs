@@ -1,7 +1,7 @@
 // Business insides: the Harbour Master's office (Decomposition Docks), the Drafting Hall (Blueprint Works) and the Switch
 // House (Integration Yard) each have a room you walk into. The door takes you in; the room fills most of the screen;
 // you can walk to every spot; each person talks; each piece of furniture opens its game or answers; nothing in a room
-// overlaps; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
+// overlaps, every bit of floor can be walked to from the door and nothing traps you; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
 //   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone] [--room=docks|works|yard]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
@@ -29,7 +29,7 @@ const ROOMS = [
     opens: [['drafting', 'Blueprint Works', () => true], ['incidents', 'Blueprint Works', () => window.__round.works?.game === 'breaks' || !!document.querySelector('#round .wk-brk, #round [data-break]')]],
     says: ['plans'] },
   { id: 'yard', door: 'house', person: 'operator', name: /Juno/, sheet: 'Integration Yard',
-    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'wire'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
+    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'map'], ['clock', 'Integration Yard', () => window.__round.yard?.game === 'night'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
     says: [] },
 ];
 
@@ -99,14 +99,31 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       const z = window.__world.zone, cam = z.cameras.main, ww = z.W * 16, wh = z.H * 16;
       const shown = Math.min(1, (ww * cam.zoom) / cam.width) * Math.min(1, (wh * cam.zoom) / cam.height);
       const fill = Math.min(1, (ww * cam.zoom) / cam.width);
-      // furniture never stands in other furniture, and every room can be walked into
+      if (z.L.floor) { // a floor plan (plan-room.js): furniture never stands in other furniture, and every room can be walked into
       const f = z.L.floor, walls = f.solids.length - (z.L.plan.items || []).length, parts = f.solids.slice(-Math.max(0, [...z.L.plan.items].length)).filter(q => q.w < 200), bad = [];
       for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const a = parts[i], b = parts[j]; if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 6 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 6) bad.push(`${Math.round(a.x / 16)},${Math.round(a.y / 16)}/${Math.round(b.x / 16)},${Math.round(b.y / 16)}`); }
       const seen = new Set(); for (let y = 0; y < f.nav.h; y++) for (let x = 0; x < f.nav.w; x++) if (f.ok[f.nav.idx(x, y)]) seen.add(f.g.at(x >> 1, y >> 1)); const shut = Object.keys(z.L.plan.rooms).filter(k => !seen.has(k)).map(k => z.L.plan.rooms[k].name);
-      return { zoom: cam.zoom, shown, fill, n: parts.length, bad, shut, rooms: Object.keys(z.L.plan.rooms).length, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
+      return { cutOff: [], n: parts.length, floor: 999, zoom: cam.zoom, shown, fill, n: parts.length, bad, shut, rooms: Object.keys(z.L.plan.rooms).length, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
+      }
+      // furniture never overlaps other furniture: where it touches the floor, for the rooms drawn by room-kit.js (a thing
+      // may stand in front of another there), else its whole picture
+      const parts = z.roomParts?.length ? z.roomParts.flatMap(p => p.solids.map(s => ({ k: p.k, x: s.x, y: s.y, w: s.w, h: s.h }))) : z.children.list.filter(o => o.type === 'Image' && /^biz_/.test(o.texture?.key || '')).map(o => ({ k: o.texture.key, x: o.x, y: o.y, w: o.displayWidth, h: o.displayHeight }));
+      const bad = [];
+      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+        const a = parts[i], b = parts[j];
+        if (a.k !== b.k && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.k}/${b.k}`);
+      }
+      // flood the floor with a pair of feet (10 x 6) from the door
+      const solid = [...z.solids3d, ...z.colliders.filter(c => c.body).map(c => ({ x: c.body.x, y: c.body.y, w: c.body.width, h: c.body.height }))];
+      const free = (x, y) => !solid.some(s => x - 5 < s.x + s.w && x + 5 > s.x && y - 7 < s.y + s.h && y - 1 > s.y), S = 4, grid = new Map(), seen = new Set(), key = (x, y) => y * 1000 + x;
+      for (let y = 40; y < wh - 12; y += S) for (let x = 16; x < ww - 12; x += S) if (free(x, y)) grid.set(key(x, y), [x, y]);
+      const todo = [[208, 236]]; seen.add(key(208, 236)); while (todo.length) { const [x, y] = todo.pop(); for (const [dx, dy] of [[S, 0], [-S, 0], [0, S], [0, -S]]) { const k = key(x + dx, y + dy); if (grid.has(k) && !seen.has(k)) { seen.add(k); todo.push([x + dx, y + dy]); } } }
+      const cutOff = z.L.spots(z).filter(s => ![...seen].some(k => Math.abs(k % 1000 - s.door.x) <= S && Math.abs(Math.floor(k / 1000) - s.door.y - 10) <= S)).map(s => s.kind), shut = [...grid.keys()].filter(k => !seen.has(k)).length;
+      return { cutOff, shut, floor: grid.size, zoom: cam.zoom, shown, fill, n: new Set(parts.map(p => p.k)).size, bad, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
     });
     check(lay.n >= 4 && !lay.bad.length, `${lay.n} pieces of furniture, none overlapping${lay.bad.length ? ': ' + lay.bad.join(', ') : ''}`);
-    check(lay.rooms >= 4 && !lay.shut.length, `${lay.rooms} rooms, all open to walk into${lay.shut.length ? ', but not ' + lay.shut.join(', ') : ''}`);
+    check(!lay.cutOff.length && lay.floor > 800, `from the door you can walk to every spot${lay.cutOff.length ? ': not to ' + lay.cutOff.join(', ') : ''}`);
+    check(Array.isArray(lay.shut) ? !lay.shut.length : lay.shut === 0, `no floor or room you can see but not reach (${lay.shut} of ${lay.floor} places)`);
     check(vp.name === 'phone' ? lay.zoom >= 2 : lay.fill > 0.85, `the room fills the screen (zoom ${lay.zoom}, ${Math.round(lay.fill * 100)}% of the width)`);
     check(lay.spots.includes('door') && lay.spots.includes(R.person), `the room has a person and a way out (${lay.spots.join(', ')})`);
     if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}.png` });
@@ -139,7 +156,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     }
 
     // the people at work: each can be walked up to, has a numbered line or says it and is done, and goes back to work
-    const staff = await page.evaluate(() => window.__world.zone.L.plan.staff.map((p, n) => ({ n, name: p.name })));
+    const staff = await page.evaluate(() => (window.__world.zone.L.plan?.staff || window.__world.zone.L.staff).map((p, n) => ({ n, name: p.name })));
     for (const p of staff) {
       const sp = await page.evaluate((n) => { const z = window.__world.zone, s = z.L.spots(z).find(x => x.kind === 'worker' && x.n === n); return { x: s.door.x, y: s.door.y }; }, p.n);
       await tapWalk(sp.x, sp.y + 10, () => !window.__world.zone.target); const on = await page.evaluate(n => window.__world.zone.active?.kind === 'worker' && window.__world.zone.active.n === n, p.n); await interact(); await sleep(250);

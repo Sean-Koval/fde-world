@@ -26,6 +26,7 @@ import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap
 import { bindLeads } from './steps/leads.js';
 import { goLiveOn } from '../core/golive.js';
 import { liveLine } from './golive.js';
+import { areaNext } from './sidekit.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
 export const PF = [['problem', 'Problem statement', 'What the customer needs, in their terms, with a number.', 3], ['metric', 'Primary metric', 'The one number that says it worked', 1],
@@ -423,7 +424,7 @@ export function scrDebrief(C) {
     ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}${failedLine(r) ? `<div class="af${animate ? ' counting' : ''}" data-failed>${esc(failedLine(r))}</div>` : ''}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
     <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}${liveLine(C)}</div>`;
-  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}${momentsHTML(sc, R)}</div>` + studyNext(r) + draftBlock(sc, R, r);
+  if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}${momentsHTML(sc, R)}</div>` + studyNext(r, C) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
     const factRow = f => { const ok = R.found.includes(f.id), c = person(sc, f.holder), fo = f.follow_up && R.found.includes(f.id + '+'); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'Found' : 'Missed'} · ${esc(f.kind)} · ${esc(c.name)}, ${esc(c.role)}</div>${esc(f.short)}${ok ? '' : `<div class="mute">A question that finds it: "${esc(f.hint_q)}"</div>`}${f.follow_up ? `<div class="mute">${fo ? 'You also got the follow-up' : 'Follow-up you could have asked for'}: ${esc(f.follow_up.short || f.follow_up.text)}</div>` : ''}</div>`; };
@@ -579,10 +580,10 @@ function dimNotes(r, k) {
   return h;
 }
 // Lessons for the round's lowest scores, opened in the Learning Center.
-function studyNext(r) {
-  const rows = lessonsForRound(r); if (!rows.length) return '';
+function studyNext(r, C) {
+  const rows = lessonsForRound(r), area = areaNext(r, C); if (!rows.length) return '';
   const lab = Object.fromEntries([...DIMS, ...WEAK]);
-  return `<div class="frame sec lc-next"><h2>Study next</h2><p class="mute">Lessons for your lowest scores this round. Each takes about five minutes.</p>${rows.map(x => `<div class="miss"><div class="k">${esc(lab[x.key] || x.key)} · ${x.v.toFixed(2)}</div><button class="btn ghost sm" data-lesson="${x.id}">Lesson: ${esc(lessonOf(x.id).title)}</button></div>`).join('')}</div>`;
+  return `<div class="frame sec lc-next"><h2>Study next</h2><p class="mute">Lessons for your lowest scores this round. Each takes about five minutes.</p>${rows.map(x => `<div class="miss"><div class="k">${esc(lab[x.key] || x.key)} · ${x.v.toFixed(2)}</div><button class="btn ghost sm" data-lesson="${x.id}">Lesson: ${esc(lessonOf(x.id).title)}</button></div>`).join('')}${area}</div>`;
 }
 export function bindLessons(C) { $$('[data-lesson]', C.main).forEach(b => { b.onclick = () => { sfx('paper'); C.learn(b.dataset.lesson); }; }); }
 function selfNote(R, k) { if (!R.self || !R.self[k]) return ''; const d = R.self[k] - R.res.fin[k]; return `<div class="g mute">You gave yourself ${R.self[k]}. ${Math.abs(d) <= 0.5 ? 'Close to the committee.' : d > 0 ? 'Higher than the committee.' : 'Lower than the committee.'}</div>`; }

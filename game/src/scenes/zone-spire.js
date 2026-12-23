@@ -1,380 +1,127 @@
-// Inside the Spire: one room per floor, the same Zone scene with a baked room instead of a tile map.
-// Each floor has a floor master behind a lectern (talk to them to take the floor's questions), a lift to any
-// floor you have reached, stairs up (barred until you clear the floor) and stairs down (floor 1 has the front door).
-// The look follows the band (basics, evals, safety, then the scoping, design, cloud and summit wings) and the windows
-// show the view rising as you climb: city, clouds, sky above the clouds, dusk, then space.
+// Inside the Spire: one room per floor, the same Zone scene with a painted room instead of a tile map.
+// Each floor has a floor master behind a desk (talk to them to take the floor's questions), a lift to any floor you
+// have reached, stairs up (barred until you clear the floor) and stairs down (floor 1 has the front door).
+// Where everything stands is world/spirerooms.js planOf(n): three ways to set out a room, mirrored on every other
+// floor, in the wing's own shape, with furniture for the floor's name; every fourth floor is a control room with a
+// live wall board. It is painted by art-spire-rooms.js and art-spire-items.js. The windows show the view rising as you
+// climb (city at the real hour and season, clouds, high sky, dusk, then space).
 // Each floor also has a resident to chat with and two notes on the floor; the notes teach the idea behind the
 // master's questions and show beside them once found.
+// Only the floor you are on keeps its pictures: the room, its view and its furniture are dropped when you leave it.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hash2, shade, mulberry32 } from '../world/util.js';
-import { drawText, textWidth } from '../world/pixelfont.js';
+import { hash2 as hash } from '../world/util.js';
+import { currentSeason } from '../world/seasons.js';
+import { addArt } from '../world/density.js';
 import { TOWER, TOP, rulesOf, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars } from '../core/tower.js';
+import { ROOM, RW, RH, WALL, SIDE, FRONT, CX, ITEMS, BOARD, planOf, walkGrid, G } from '../world/spirerooms.js';
+import { tex, D } from './art-spire.js';
+import { drawItem } from './art-spire-items.js';
+import { paintRoom, paintView, boardRect, windowSpan, deskArt, noteArt, sparkArt, gateArt, pieceArt } from './art-spire-rooms.js';
 
-const T = 16;
-export const ROOM = { w: 24, h: 16 };              // tiles: 384 x 256 px
-const RW = ROOM.w * T, RH = ROOM.h * T;
-const NIGHT_DEPTH = 9000;
-const WALL = 64;                                     // back wall height in px
-const SIDE = 12;                                     // side wall width
-const FRONT = RH - 12;                               // top of the front wall
-const CX = RW / 2;
-export const SPOTS = {
-  lift: { x: 44, y: WALL + 2 },
-  up: { x: 336, y: WALL + 2 },
-  down: { x: 44, y: 170 },
-  master: { x: CX, y: 118 },
-  door: { x: CX, y: FRONT - 18 },
-};
-const LIFT = { x0: 22, x1: 66 };
-const STAIRS_UP = { x0: 312, x1: 360, y0: 10 };
-const WELL = { x0: 20, x1: 68, y0: 196 };
-const DOOR_GAP = { x0: CX - 16, x1: CX + 16 };
-const WINDOWS = [{ x: 88, y: 14, w: 40, h: 32 }, { x: 256, y: 14, w: 40, h: 32 }];
-const SCONCES = [{ x: 142, y: 24 }, { x: 242, y: 24 }];
-const MASTER_AT = { x: CX, y: 104 };
-export const RESIDENT_AT = { x: 296, y: 198 };       // the floor's resident stands here (feet)
-export const PIECE_AT = { x: 262, y: 94 };           // the floor's own object, under the right-hand window
-export const NOTE_AT = { a: { x: 312, y: 104 }, b: { x: 86, y: 150 } }; // two notes on the floor, clear of furniture
+export { ROOM };
+const hash2 = (x, y) => hash(x, y) >>> 1;
+const NIGHT_DEPTH = 9000, ADD = Phaser.BlendModes.ADD;
 const greeted = new Set();                           // floors whose master has said hello this session
+const lampAt = (z, x, y, s, cool) => { const glow = z.add.image(x, y, cool ? 'fx_glow_cool' : 'fx_glow').setBlendMode(ADD).setDepth(NIGHT_DEPTH + 1).setScale(s).setAlpha(0); z.lamps.push({ glow, pool: null, sconce: true }); return glow; };
 
-const rectOn = (ctx) => (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
+// ------------------------------------------------------------------ pictures, kept only while you are on the floor
+const hour = () => { const d = world.darkness || 0; return d < 0.18 ? 'day' : d < 0.5 ? 'dusk' : 'night'; };
+const viewKey = n => (n <= 36 ? `spire_view_${n}_${n <= 24 ? hour() : hour() === 'night' ? 'night' : 'day'}_${n <= 24 ? currentSeason() : ''}` : `spire_view_${n}`);
+const itemKey = (i, style) => `spire_item_${i.name}_${style}_${i.k % 5}`;
+function buildPictures(z, p) {
+  const n = p.n, room = `spire_room_${n}`, view = viewKey(n), keep = new Set([room, view, ...allItems(p).map(i => itemKey(i, p.style))]);
+  for (const k of z.textures.getTextureKeys()) if (/^spire_(room|view|item|desk|piece|gate)_/.test(k) && !keep.has(k)) z.textures.remove(k);
+  if (!z.textures.exists(room)) addArt(z.textures, room, paintRoom(p, themeOf(n), floorOf(n), n >= TOP), D);
+  if (!z.textures.exists(view)) addArt(z.textures, view, paintView(n, hour(), currentSeason()), D);
+  z.view = z.add.image(0, 0, view).setOrigin(0, 0).setDepth(-10.2);
+  z.add.image(0, 0, room).setOrigin(0, 0).setDepth(-10);
+}
+// what hangs on the wall has a size but stands nowhere
+const allItems = p => [...p.items, ...p.wall.filter(w => w.kind === 'item').map((w, i) => ({ name: w.name, hung: true, x: w.x + w.w / 2, y: 56, k: i }))];
+function itemTexture(z, i, style) { const [w, h] = ITEMS[i.name]; return tex(z, itemKey(i, style), w * D + 2, h * D + 2, b => drawItem(b, i.name, style, i.k % 5)); }
 
-function drawFloor(ctx, th) {
-  const rect = rectOn(ctx);
-  const y0 = WALL, y1 = FRONT;
-  if (th.floorKind === 'planks') {
-    for (let y = y0, row = 0; y < y1; y += 8, row++) {
-      let x = SIDE - ((row * 13) % 40);
-      while (x < RW - SIDE) {
-        const len = 32 + (hash2(x + 3, row) % 3) * 8;
-        const base = (hash2(x, row) % 2) ? th.floorA : th.floorB;
-        rect(shade(base, ((hash2(row, x) % 5) - 2) * 0.03), x, y, len, 8);
-        rect(shade(base, 0.12), x, y, len, 1);
-        rect(shade(base, -0.35), x + len - 1, y, 1, 8);
-        x += len;
-      }
-      rect(shade(th.floorB, -0.4), SIDE, y + 7, RW - SIDE * 2, 1);
-    }
-  } else if (th.floorKind === 'parquet') {
-    for (let y = y0; y < y1; y += 16) for (let x = SIDE; x < RW - SIDE; x += 16) {
-      const flip = ((x / 16) + (y / 16)) % 2;
-      for (let k = 0; k < 4; k++) {
-        const col = shade(k % 2 ? th.floorA : th.floorB, ((hash2(x + k, y) % 3) - 1) * 0.04);
-        if (flip) { rect(col, x + k * 4, y, 4, 16); rect(shade(col, -0.3), x + k * 4 + 3, y, 1, 16); }
-        else { rect(col, x, y + k * 4, 16, 4); rect(shade(col, -0.3), x, y + k * 4 + 3, 16, 1); }
-      }
-    }
-  } else {
-    for (let y = y0, row = 0; y < y1; y += 16, row++) for (let x = SIDE - (row % 2) * 8; x < RW - SIDE; x += 16) {
-      const col = shade((hash2(x, y) % 2) ? th.floorA : th.floorB, ((hash2(y, x) % 5) - 2) * 0.04);
-      rect(col, x, y, 16, 16); rect(shade(col, 0.14), x + 1, y + 1, 14, 1);
-      rect(shade(th.floorB, -0.45), x, y + 15, 16, 1); rect(shade(th.floorB, -0.45), x + 15, y, 1, 16);
-    }
+function buildFurniture(z, p) {
+  const sh = z.add.graphics().setDepth(-8.5); sh.fillStyle(0x1b1230, 0.26);
+  z.live = []; z.occItems = 0;
+  for (const i of allItems(p)) {
+    const [w, h, bw, bh, , more] = ITEMS[i.name], key = itemTexture(z, i, p.style);
+    if (i.hung) { const top = Math.max(7, 31 - h / 2), im = z.add.image(i.x, top - 0.5, key).setOrigin(0.5, 0).setDepth(-9); if (more?.lit) lampAt(z, i.x, top + h - more.lit[1], more.lit[2], more.lit[3]); void im; continue; }
+    const im = z.add.image(i.x, i.y + 0.5, key).setOrigin(0.5, 1).setDepth(i.y);
+    sh.fillEllipse(i.x + 2, i.y - 1, Math.max(bw, w * 0.72) + 7, Math.min(14, bh + 3));
+    z.addStatic(i.box.x, i.box.y, i.box.w, i.box.h);
+    if (h > 34 && i.zone === 'M') z.occ.add({ id: `${i.name}@${i.x},${i.y}`, kind: 'prop', rect: { x: i.x - w / 2, y: i.y - h, w, h }, front: i.y, parts: [im] });
+    if (more?.lit) { const [dx, dy, sc, cool] = more.lit, g = lampAt(z, i.x + dx, i.y - dy, sc, cool); if (/brazier|firebowl|campstove/.test(i.name) && !world.reducedMotion) z.tweens.add({ targets: g, scale: sc * 1.18, duration: 160 + (i.k % 4) * 40, yoyo: true, repeat: -1 }); }
+    if (/^(rack|conveyor|coil|console|terminal)$/.test(i.name)) z.live.push({ i, g: z.add.graphics().setDepth(i.y + 0.1) });
   }
-  // soft shadow under the back wall
-  for (let k = 0; k < 6; k++) rect(`rgba(11,12,20,${0.28 - k * 0.045})`, SIDE, y0 + k, RW - SIDE * 2, 1);
+  for (const [x, y, w] of [[p.master.x, p.master.y, 13], [p.desk.x + 1, p.desk.y - 1, p.desk.w + 8], [p.piece.x + 1, p.piece.y - 1, 27], [p.resident.x + 1, p.resident.y - 1, 13]]) sh.fillEllipse(x, y, w, w > 40 ? 12 : 7);
+  if (p.landing) z.live.push({ board: true, g: z.add.graphics().setDepth(-9) });
+  drawLive(z, 0);
 }
 
-function drawRug(ctx, th, boss) {
-  const rect = rectOn(ctx);
-  const x = CX - 48, y = 90, w = 96, h = 92;
-  rect('#0b0c14', x - 1, y - 1, w + 2, h + 2); rect(th.rug, x, y, w, h);
-  rect(th.trim, x + 3, y + 3, w - 6, 1); rect(th.trim, x + 3, y + h - 4, w - 6, 1); rect(th.trim, x + 3, y + 3, 1, h - 6); rect(th.trim, x + w - 4, y + 3, 1, h - 6);
-  for (let yy = y + 8; yy < y + h - 8; yy += 8) for (let xx = x + 8 + ((yy - y) % 16 ? 4 : 0); xx < x + w - 8; xx += 8) rect(shade(th.rug, 0.22), xx, yy, 2, 2);
-  for (let xx = x + 2; xx < x + w - 2; xx += 4) { rect(shade(th.trim, -0.2), xx, y - 3, 2, 2); rect(shade(th.trim, -0.2), xx, y + h + 1, 2, 2); } // fringe
-  if (boss) { // the landing's emblem: a ring with a star
-    const cx = CX, cy = y + h / 2 + 8;
-    for (let a = 0; a < 64; a++) { const t = (a / 64) * Math.PI * 2; rect(th.trim, Math.round(cx + Math.cos(t) * 22), Math.round(cy + Math.sin(t) * 14), 2, 2); }
-    rect(th.trim, cx - 1, cy - 8, 2, 16); rect(th.trim, cx - 8, cy - 1, 16, 2); rect(shade(th.trim, 0.3), cx - 3, cy - 3, 6, 6);
+// ------------------------------------------------------------------ what moves in a room
+const COL = { mint: 0x8fdcc3, gold: 0xf5c85a, red: 0xdc6b4e, sky: 0x6db1dc, dim: 0x33507a, white: 0xfbf7ef };
+function drawLive(z, t) {
+  const p = z.plan;
+  for (const l of z.live || []) {
+    const g = l.g; g.clear(); if (l.board) { drawBoard(g, boardRect(p), BOARD[p.n], t, p.n); continue; }
+    const { i } = l, x0 = i.x - i.w / 2, y0 = i.y - i.h;
+    if (i.name === 'rack') for (let r = 0; r < 10; r++) { const on = hash2(Math.floor(t * 3 + r * 0.7), r + i.k) % 3; g.fillStyle([COL.mint, COL.sky, COL.gold][(r + i.k) % 3], on ? 1 : 0.25).fillRect(x0 + 4, y0 + 6 + r * 4, 1, 1); g.fillStyle(COL.mint, hash2(Math.floor(t * 5), r * 3 + i.k) % 2 ? 1 : 0.2).fillRect(x0 + 6, y0 + 6 + r * 4, 1, 1); }
+    else if (i.name === 'terminal' || i.name === 'console') { const on = Math.floor(t * 2) % 2; g.fillStyle(COL.mint, on ? 1 : 0).fillRect(x0 + 5, y0 + (i.name === 'console' ? 15 : 14), 1.5, 1); }
+    else if (i.name === 'conveyor') { const L = i.w - 8; for (let k = 0; k < 3; k++) { const x = x0 + 4 + ((t * 11 + k * L / 3) % L), C = [0xd49a62, 0x5d93d2, 0x3fae9c][k], w = 11; if (x + w > x0 + i.w - 3) continue; g.fillStyle(0x1b1726, 1).fillRect(x - 0.5, y0 + 1.5, w + 1, 12.5); g.fillStyle(C, 1).fillRect(x, y0 + 2, w, 11.5); g.fillStyle(0xffffff, 0.35).fillRect(x, y0 + 2, w, 3); g.fillStyle(0x1b1726, 0.25).fillRect(x + w - 1.5, y0 + 5, 1.5, 8.5); g.fillStyle(0xfbf7ef, 1).fillRect(x + 3, y0 + 7, 4, 2.5); } }
+    else if (i.name === 'coil' && Math.floor(t * 4) % 5 < 2) { const s = Math.floor(t * 12); let x = i.x + (s % 2 ? 14 : -14), y = y0 + 9; g.fillStyle(0xe6f6ff, 1); for (let k = 0; k < 9; k++) { const q = hash2(s, k); x += (s % 2 ? 1 : -1) * (q % 3) * 0.7; y += 1 + (q >> 3) % 2; g.fillRect(x, y, 0.5 + (k % 3 === 0 ? 0.5 : 0), 2); } }
   }
 }
-
-// What a window shows: the city close by on the lower floors, rooftops and clouds in the middle, sky at the top.
-function drawView(ctx, wx, wy, w, h, n, salt) {
-  const rect = rectOn(ctx);
-  if (n > 12) { drawHighView(rect, wx, wy, w, h, n, salt); return; }
-  const high = n >= 10;
-  const sky = high ? ['#1d2a5e', '#2c3f86', '#4a62b0'] : n >= 7 ? ['#6fa8e8', '#92c0f0', '#bcdcf8'] : ['#8fc4f4', '#acd4f6', '#d2e8fa'];
-  for (let i = 0; i < h; i++) rect(sky[Math.min(2, Math.floor(i / h * 3))], wx, wy + i, w, 1);
-  const r = mulberry32(n * 97 + salt);
-  if (high) {
-    for (let i = 0; i < 9; i++) rect(r() < 0.3 ? '#ffe9a8' : '#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.6), 1, 1);
-    if (n === 12 && salt) { rect('#f6e7b0', wx + w - 12, wy + 5, 6, 6); rect('#fff7d6', wx + w - 11, wy + 6, 3, 3); }
-    // a sea of cloud below
-    for (let x = 0; x < w; x += 6) { const cy = wy + h - 9 + Math.floor(r() * 3); rect('#e6ecf8', wx + x, cy, 8, wy + h - cy); rect('#ffffff', wx + x + 1, cy, 5, 1); }
-    return;
-  }
-  // skyline: the horizon sinks as you climb
-  const base = wy + h, top = wy + Math.round(h * (0.25 + Math.min(0.7, (n - 1) * 0.11)));
-  const cols = ['#5b5f78', '#6a6e8a', '#4e5268', '#7a6e8a', '#5e6e7e'];
-  for (let x = 0; x < w;) {
-    const bw = 4 + Math.floor(r() * 6), bh = Math.max(2, Math.floor((base - top) * (0.4 + r() * 0.6)));
-    const col = cols[Math.floor(r() * cols.length)];
-    rect(col, wx + x, base - bh, Math.min(bw, w - x), bh); rect(shade(col, 0.15), wx + x, base - bh, Math.min(bw, w - x), 1);
-    for (let yy = base - bh + 2; yy < base - 1; yy += 3) for (let xx = x + 1; xx < Math.min(x + bw, w) - 1; xx += 2) if (r() < 0.35) rect('#f2d68a', wx + xx, yy, 1, 1);
-    x += bw;
-  }
-  if (n >= 4) { // clouds drifting past
-    const cy = wy + 4 + Math.floor(r() * 8), cx = wx + Math.floor(r() * (w - 14));
-    rect('#ffffff', cx, cy, 12, 3); rect('#ffffff', cx + 3, cy - 2, 6, 2); rect('#dfe9f6', cx, cy + 3, 12, 1);
-    if (n >= 7) { const c2 = wx + Math.floor(r() * (w - 16)); rect('#f4f8ff', c2, wy + h - 10, 16, 3); rect('#f4f8ff', c2 + 4, wy + h - 12, 7, 2); }
-  }
+// A landing's wall board, live: what each control room keeps an eye on.
+function drawBoard(g, q, kind, t, n) {
+  const { x, y, w, h } = q, f = (c, a, X, Y, ww, hh) => { if (ww > 0 && hh > 0) g.fillStyle(c, a).fillRect(Math.round((x + X) * 2) / 2, Math.round((y + Y) * 2) / 2, ww, hh); }, s = Math.floor(t), R = (i, k) => (hash2(i, k + n) % 100) / 100;
+  const line = (X, Y, ww, hh, C, k, amp = 1) => { const N = Math.floor(ww / 1.5); for (let i = 0; i < N; i++) { const u = i + t * 3, v = 0.5 + 0.28 * Math.sin(u / 7 + k) * amp + 0.16 * Math.sin(u / 2.7 + k * 2) * amp; f(C, 0.95, X + i * 1.5, Y + hh * (1 - v), 1.5, 0.5); f(C, 0.14, X + i * 1.5, Y + hh * (1 - v) + 0.5, 1.5, hh * v); } };
+  const bars = (X, Y, ww, hh, k, cols) => { const N = 8, bw = ww / N; for (let i = 0; i < N; i++) { const v = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(i * 1.3 + k + t * 0.5)); f(cols[i % cols.length], 0.9, X + i * bw, Y + hh * (1 - v), bw - 1, hh * v); } };
+  const nodes = (P, L, bad) => { for (const [a, b] of L) { const [ax, ay] = P[a], [bx, by] = P[b], m = Math.ceil(Math.hypot(bx - ax, by - ay)); for (let i = 0; i < m; i += 1.5) f(COL.dim, 1, ax + (bx - ax) * i / m, ay + (by - ay) * i / m, 0.5, 0.5); const u = (t * 0.5 + a * 0.23 + b * 0.31) % 1, C = bad === b ? COL.red : COL.mint; f(C, 1, ax + (bx - ax) * u - 0.75, ay + (by - ay) * u - 0.75, 1.5, 1.5); } P.forEach(([X, Y], i) => { const C = i === bad ? COL.red : COL.sky, on = i !== bad || Math.floor(t * 2) % 2; f(0x0d1524, 1, X - 4, Y - 3, 8, 6); f(C, on ? 1 : 0.35, X - 4, Y - 3, 8, 0.5); f(C, on ? 1 : 0.35, X - 4, Y + 2.5, 8, 0.5); f(C, on ? 1 : 0.35, X - 4, Y - 3, 0.5, 6); f(C, on ? 1 : 0.35, X + 3.5, Y - 3, 0.5, 6); f(C, 0.6, X - 2, Y - 0.5, 3 + i % 3, 1); }); };
+  if (kind === 'intake') { line(2, 2, w * 0.56, h - 4, COL.mint, 1); for (let i = 0; i < 6; i++) { f(i === s % 6 ? COL.gold : COL.dim, 1, w * 0.62, 3 + i * 4.6, 2, 2); f(COL.white, 0.7, w * 0.62 + 4, 3.5 + i * 4.6, 10 + R(i + (s >> 2), 3) * 30, 1); } }
+  else if (kind === 'evals') { for (let r = 0; r < 5; r++) for (let c = 0; c < 26; c++) { const i = r * 26 + c, done = i < (t * 5) % 150, ok = R(i, 5) > 0.17; f(done ? (ok ? COL.mint : COL.red) : COL.dim, done ? 0.95 : 0.6, 3 + c * 3.4, 3 + r * 4.2, 2.4, 3); } bars(w - 44, 3, 40, h - 6, 2, [COL.sky, COL.gold]); f(COL.white, 0.8, 3, h - 5, ((t * 5) % 150) / 150 * 86, 1.5); }
+  else if (kind === 'gate') { f(COL.gold, 1, w / 2 - 1, 2, 2, h - 4); for (let k = 0; k < 9; k++) { const bad = k % 4 === 1, u = (t * 0.22 + k * 0.111) % 1, Y = 4 + (k * 7) % (h - 8), stop = bad && u > 0.5, X = stop ? w / 2 - 4 - (u - 0.5) * w * 0.8 : u * w; if (X < 1 || X > w - 3) continue; f(bad ? COL.red : COL.mint, stop ? Math.max(0, 1 - (u - 0.5) * 3) : 1, X, Y, 3, 2); } for (let i = 0; i < 5; i++) f(COL.dim, 0.8, 3, 5 + i * 5.5, 14 + R(i, 1) * 20, 0.5); }
+  else if (kind === 'plan') { for (let i = 0; i < 6; i++) { const X = 4 + i * 11, ww = 26 + R(i, 2) * 30, pr = Math.max(0, Math.min(1, ((t * 0.12) % 1.4) * 1.6 - i * 0.16)); f(COL.dim, 1, X, 3 + i * 4.7, ww, 3); f([COL.sky, COL.gold, COL.mint][i % 3], 1, X, 3 + i * 4.7, ww * pr, 3); } const X = 4 + ((t * 0.12) % 1.4) / 1.4 * (w - 8); f(COL.red, 1, X, 1, 0.5, h - 2); }
+  else if (kind === 'cost') { bars(4, 4, w * 0.5, h - 7, 1, [COL.gold, COL.sky, COL.mint]); line(w * 0.58, 3, w * 0.38, h * 0.5, COL.red, 3, 0.7); for (let i = 0; i < 3; i++) { f(COL.dim, 1, w * 0.58, h * 0.66 + i * 3.6, w * 0.38, 2); f([COL.gold, COL.sky, COL.mint][i], 1, w * 0.58, h * 0.66 + i * 3.6, w * 0.38 * (0.35 + 0.5 * (0.5 + 0.5 * Math.sin(t * 0.7 + i * 2))), 2); } }
+  else if (kind === 'latency') { for (let i = 0; i < 80; i++) { const X = (i * 1.75 + 200 - (t * 4) % 200) % (w - 6), slow = R(i, 7) > 0.92; f(slow ? COL.red : COL.sky, 0.9, 3 + X, slow ? 4 + R(i, 8) * 7 : h - 7 - R(i, 9) * 12, 1, 1); } f(COL.gold, 0.9, 2, 13, w - 4, 0.5); line(2, h * 0.52, w - 4, h * 0.42, COL.mint, 2, 0.5); }
+  else if (kind === 'incident') { nodes([[14, 8], [44, 6], [44, 24], [76, 15], [108, 7], [108, 25], [130, 16]], [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]], [3, 5, 2, 4][Math.floor(t / 7) % 4]); }
+  else { nodes([[12, 8], [34, 22], [56, 8], [78, 22]], [[0, 1], [1, 2], [2, 3]], -1); line(w * 0.66, 2, w * 0.32, h - 5, COL.gold, 1); }
 }
-
-// Above floor 12: above the clouds by day (13-24), high blue sky (25-36), dusk (37-48), then space (49-60).
-function drawHighView(rect, wx, wy, w, h, n, salt) {
-  const tier = n <= 24 ? 0 : n <= 36 ? 1 : n <= 48 ? 2 : 3;
-  const sky = [['#4f9be8', '#79b6f0', '#a8d2f8'], ['#245fc0', '#3f7ad6', '#6c9de6'], ['#3b2f6e', '#b8577a', '#f2a05a'], ['#07060f', '#0f0c22', '#1b1638']][tier];
-  for (let i = 0; i < h; i++) rect(sky[Math.min(2, Math.floor(i / h * 3))], wx, wy + i, w, 1);
-  const r = mulberry32(n * 97 + salt);
-  if (tier === 3) {
-    for (let i = 0; i < 22; i++) rect(r() < 0.25 ? '#ffe9a8' : '#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.75), 1, 1);
-    if (n === TOP && salt) { rect('#c98a4b', wx + 5, wy + 5, 7, 7); rect('#e8b26a', wx + 6, wy + 6, 4, 3); rect('#f6e7b0', wx + 2, wy + 8, 13, 1); }
-    // the curve of the earth far below, with a thin line of air
-    for (let x = 0; x < w; x++) {
-      const dx = (x - w / 2) / (w * 0.8), y0 = wy + h - 7 + Math.round(h * 0.35 * dx * dx), d = wy + h - y0;
-      if (d > 0) { rect('#2f6fb3', wx + x, y0, 1, d); rect('#8fd0ff', wx + x, y0, 1, 1); if (d > 3 && r() < 0.2) rect('#e8eef5', wx + x, y0 + 2, 1, 1); }
-    }
-    return;
-  }
-  if (tier < 2) { const sx = wx + w - 12; rect('#fff3b0', sx, wy + 4, 7, 7); rect('#ffffff', sx + 2, wy + 6, 3, 3); }
-  else { const sx = wx + 4 + Math.floor(r() * (w - 14)); rect('#ffd27a', sx, wy + h - 13, 8, 5); rect('#fff0c0', sx + 2, wy + h - 12, 4, 2); }
-  if (tier === 0) for (let i = 0; i < 2; i++) { const bx = wx + 3 + Math.floor(r() * (w - 8)), by = wy + 6 + Math.floor(r() * 8); rect('#3b3d4c', bx, by, 2, 1); rect('#3b3d4c', bx + 3, by, 2, 1); rect('#3b3d4c', bx + 2, by + 1, 1, 1); }
-  if (tier === 1) for (let i = 0; i < 4; i++) rect('#e8eeff', wx + Math.floor(r() * w), wy + Math.floor(r() * h * 0.4), 1, 1);
-  // the cloud sea, lower and further away as you climb
-  const sea = tier === 2 ? ['#e8b0b8', '#ffd8c8'] : ['#e6ecf8', '#ffffff'], lift = tier === 0 ? 11 : 7;
-  for (let x = 0; x < w; x += 6) { const cy = wy + h - lift + Math.floor(r() * 3); rect(sea[0], wx + x, cy, 8, wy + h - cy); rect(sea[1], wx + x + 1, cy, 5, 1); }
+// daylight falling from the windows across the floor
+function buildShafts(z, p) {
+  const g = z.add.graphics().setDepth(-8.8).setBlendMode(ADD), [, bt] = windowSpan(p.style); void bt;
+  for (const w of p.wall) if (w.kind === 'window') for (const [k, a] of [[0, 0.5], [5, 0.5]]) g.fillStyle(0xffffff, a).fillPoints([{ x: w.x + 3 + k, y: WALL }, { x: w.x + w.w - 3 - k, y: WALL }, { x: w.x + w.w + 19 - k, y: WALL + 78 - k * 2 }, { x: w.x + 25 + k, y: WALL + 78 - k * 2 }], true);
+  z.shafts = g;
 }
-function drawBackWall(ctx, n, th, f) {
-  const rect = rectOn(ctx);
-  rect('#0b0c14', 0, 0, RW, 6);
-  rect(th.wall, 0, 6, RW, WALL - 6);
-  for (let x = SIDE; x < RW; x += 24) rect(shade(th.wall, -0.08), x, 6, 1, WALL - 26); // panel seams
-  rect(shade(th.wall, 0.12), 0, 6, RW, 2);
-  rect(th.wallDark, 0, WALL - 20, RW, 16);                                          // wainscot
-  rect(shade(th.wallDark, 0.15), 0, WALL - 20, RW, 1);
-  for (let x = SIDE + 6; x < RW; x += 24) rect(shade(th.wallDark, -0.15), x, WALL - 17, 14, 10);
-  rect(th.trim, 0, WALL - 21, RW, 1);
-  rect('#2a1e16', 0, WALL - 4, RW, 4);                                              // skirting
-  // windows
-  WINDOWS.forEach((wd, i) => {
-    rect('#0b0c14', wd.x - 2, wd.y - 2, wd.w + 4, wd.h + 4);
-    drawView(ctx, wd.x, wd.y, wd.w, wd.h, n, i);
-    rect('#0b0c14', wd.x + wd.w / 2 - 1, wd.y, 2, wd.h); rect('#0b0c14', wd.x, wd.y + wd.h / 2 - 1, wd.w, 2);
-    rect('rgba(255,255,255,0.18)', wd.x + 2, wd.y + 2, 3, 8);
-    rect(th.trim, wd.x - 3, wd.y + wd.h + 2, wd.w + 6, 2); rect(shade(th.trim, -0.35), wd.x - 3, wd.y + wd.h + 4, wd.w + 6, 1);
-  });
-  // name plate
-  const l1 = `FLOOR ${n}`, l2 = f.name.toUpperCase();
-  const pw = Math.max(textWidth(l1), textWidth(l2)) + 14, px = Math.round(CX - pw / 2), py = 10;
-  rect('#0b0c14', px - 1, py - 1, pw + 2, 22); rect('#23243a', px, py, pw, 20); rect(th.trim, px, py, pw, 2);
-  drawText(ctx, l1, Math.round(CX - textWidth(l1) / 2), py + 5, th.trim);
-  drawText(ctx, l2, Math.round(CX - textWidth(l2) / 2), py + 12, '#f4f1e8');
-  if (f.boss) { // banners either side of the plate on a landing
-    for (const bx of [px - 16, px + pw + 6]) { rect('#0b0c14', bx - 1, 8, 12, 30); rect('#a8323c', bx, 9, 10, 26); rect(th.trim, bx, 9, 10, 2); rect('#0b0c14', bx + 4, 31, 2, 4); rect(th.trim, bx + 3, 17, 4, 4); }
-  }
-  // sconces (their glow is added by the scene)
-  for (const s of SCONCES) { rect('#0b0c14', s.x - 3, s.y, 6, 8); rect('#3b3d4c', s.x - 2, s.y + 1, 4, 6); rect('#f2c14e', s.x - 1, s.y - 3, 2, 3); rect('#fff1b8', s.x, s.y - 2, 1, 1); }
-  // the lift
-  rect('#0b0c14', LIFT.x0, 12, LIFT.x1 - LIFT.x0, WALL - 12);
-  rect('#5f6378', LIFT.x0 + 1, 13, LIFT.x1 - LIFT.x0 - 2, WALL - 14);
-  rect('#0b0c14', LIFT.x0 + 4, 22, LIFT.x1 - LIFT.x0 - 8, WALL - 22);
-  const dw = (LIFT.x1 - LIFT.x0 - 10) / 2;
-  for (const dx of [LIFT.x0 + 5, LIFT.x0 + 5 + dw]) { rect('#9aa0b8', dx, 23, dw, WALL - 24); rect('#b9bfd4', dx + 1, 24, 2, WALL - 27); rect('#7a7f95', dx + dw - 2, 23, 1, WALL - 24); }
-  rect('#0b0c14', CXof(LIFT) - 7, 14, 14, 7); drawText(ctx, String(n), CXof(LIFT) - Math.floor(textWidth(String(n)) / 2), 15, '#f08a4b');
-  rect('#0b0c14', LIFT.x1 + 1, 34, 5, 9); rect('#c9c3b0', LIFT.x1 + 2, 35, 3, 7); rect('#f08a4b', LIFT.x1 + 3, 36, 1, 2); rect('#8fd0ff', LIFT.x1 + 3, 39, 1, 2);
-  // stairs up, or the top floor's alcove
-  const s = STAIRS_UP;
-  rect('#0b0c14', s.x0 - 2, s.y0 - 2, s.x1 - s.x0 + 4, WALL - s.y0 + 2);
-  if (n < TOP) {
-    const steps = 6, sh = (WALL - s.y0) / steps;
-    for (let i = 0; i < steps; i++) {
-      const y = WALL - (i + 1) * sh, k = i / steps;
-      rect(shade(th.floorA, -0.1 - k * 0.55), s.x0, y, s.x1 - s.x0, sh);
-      rect(shade(th.floorA, 0.1 - k * 0.55), s.x0, y, s.x1 - s.x0, 2);
-    }
-    rect('#2a1e16', s.x0, s.y0, 3, WALL - s.y0); rect('#2a1e16', s.x1 - 3, s.y0, 3, WALL - s.y0);       // rails
-    rect(th.trim, s.x0 + 1, s.y0, 1, WALL - s.y0); rect(th.trim, s.x1 - 2, s.y0, 1, WALL - s.y0);
-  } else {
-    drawView(ctx, s.x0, s.y0, s.x1 - s.x0, WALL - s.y0 - 4, TOP, 7);
-    rect(th.trim, s.x0, WALL - 6, s.x1 - s.x0, 2);
-    const lab = 'TOP'; drawText(ctx, lab, Math.round((s.x0 + s.x1) / 2 - textWidth(lab) / 2), WALL - 14, '#0b0c14');
-  }
-}
-function CXof(r) { return Math.round((r.x0 + r.x1) / 2); }
-
-function drawShell(ctx, n, th) {
-  const rect = rectOn(ctx);
-  rect('#0b0c14', 0, 0, SIDE, RH); rect(shade(th.wallDark, -0.35), 2, 6, SIDE - 4, RH - 8);
-  rect('#0b0c14', RW - SIDE, 0, SIDE, RH); rect(shade(th.wallDark, -0.35), RW - SIDE + 2, 6, SIDE - 4, RH - 8);
-  rect('#0b0c14', 0, FRONT, RW, RH - FRONT); rect(shade(th.wallDark, -0.25), 2, FRONT + 2, RW - 4, RH - FRONT - 4);
-  rect(th.trim, SIDE, FRONT, RW - SIDE * 2, 1);
-  if (n === 1) { // the front door: a gap with a mat and daylight on the floor
-    rect(shade(th.floorA, 0.05), DOOR_GAP.x0, FRONT, DOOR_GAP.x1 - DOOR_GAP.x0, RH - FRONT);
-    rect('rgba(255,236,170,0.18)', DOOR_GAP.x0, FRONT - 22, DOOR_GAP.x1 - DOOR_GAP.x0, 22);
-    rect('#0b0c14', DOOR_GAP.x0 - 2, FRONT - 1, 2, RH - FRONT + 1); rect('#0b0c14', DOOR_GAP.x1, FRONT - 1, 2, RH - FRONT + 1);
-    rect('#5a3a26', CX - 12, FRONT - 10, 24, 9); rect('#6e4a30', CX - 11, FRONT - 9, 22, 7);
-    for (let x = CX - 10; x < CX + 10; x += 3) rect('#4a2e1e', x, FRONT - 8, 1, 5);
-  }
-  if (n > 1) { // the stairwell down
-    const w = WELL;
-    rect('#0b0c14', w.x0 - 2, w.y0 - 2, w.x1 - w.x0 + 4, FRONT - w.y0 + 2);
-    const steps = 6, sh = (FRONT - w.y0) / steps;
-    for (let i = 0; i < steps; i++) { const y = w.y0 + i * sh, k = i / steps; rect(shade(th.floorA, -0.05 - k * 0.6), w.x0, y, w.x1 - w.x0, sh); rect(shade(th.floorA, 0.12 - k * 0.6), w.x0, y, w.x1 - w.x0, 1); }
-    rect('#2a1e16', w.x0 - 4, w.y0 - 6, w.x1 - w.x0 + 8, 4); rect(th.trim, w.x0 - 4, w.y0 - 6, w.x1 - w.x0 + 8, 1);   // railing
-    rect('#2a1e16', w.x1 + 1, w.y0 - 6, 3, FRONT - w.y0 + 6); rect(th.trim, w.x1 + 1, w.y0 - 6, 1, FRONT - w.y0 + 6);
-    for (let x = w.x0; x < w.x1; x += 8) rect('#2a1e16', x, w.y0 - 2, 2, 3);
-  }
-}
-
-function roomTexture(z, n) {
-  const key = `spire_room_${n}`;
-  if (z.textures.exists(key)) return key;
-  const th = themeOf(n), f = floorOf(n);
-  const [c, ctx] = makeCanvas(RW, RH);
-  drawFloor(ctx, th);
-  drawRug(ctx, th, !!f.boss);
-  drawShell(ctx, n, th);
-  drawBackWall(ctx, n, th, f);
-  z.textures.addCanvas(key, c);
-  return key;
-}
-
-function lecternTexture(z, n) {
-  const th = themeOf(n), key = `spire_lectern_${th.floorKind}`;
-  if (z.textures.exists(key)) return key;
-  const [c, ctx] = makeCanvas(30, 18); const rect = rectOn(ctx);
-  rect('#0b0c14', 0, 0, 30, 18); rect('#6e4a30', 1, 1, 28, 16); rect('#8a5a36', 1, 1, 28, 3); rect(th.trim, 1, 4, 28, 1);
-  rect('#5a3a26', 4, 7, 22, 8); rect('#0b0c14', 14, 8, 2, 6); rect('#f4f1e8', 6, 1, 8, 2); rect('#e8e0c8', 16, 1, 8, 2);
-  z.textures.addCanvas(key, c);
-  return key;
-}
-
-function gateTexture(z) {
-  const key = 'spire_gate';
-  if (z.textures.exists(key)) return key;
-  const w = STAIRS_UP.x1 - STAIRS_UP.x0, h = WALL - STAIRS_UP.y0;
-  const [c, ctx] = makeCanvas(w, h); const rect = rectOn(ctx);
-  rect('#0b0c14', 0, 0, w, 3); rect('#0b0c14', 0, h - 3, w, 3);
-  rect('#3b3d4c', 1, 1, w - 2, 1); rect('#3b3d4c', 1, h - 2, w - 2, 1);
-  for (let x = 2; x < w - 1; x += 6) { rect('#0b0c14', x, 0, 3, h); rect('#7a7f95', x + 1, 1, 1, h - 2); }
-  rect('#0b0c14', w / 2 - 5, h / 2 - 5, 10, 10); rect('#b8902e', w / 2 - 4, h / 2 - 4, 8, 8); rect('#0b0c14', w / 2 - 1, h / 2 - 2, 2, 4);
-  z.textures.addCanvas(key, c);
-  return key;
-}
-
-// Furniture from the props atlas, by band. Kept clear of the lift, stairs, lectern and door (the test checks this).
-export function roomProps(n) {
-  const out = [];
-  const add = (name, x, y) => out.push({ name, x, y });
-  add('plant_pot', 80, WALL + 14); add('plant_pot', 304, WALL + 14);
-  if (n <= 4) { add('bookshelf', 30, 126); add('water_cooler', 356, 128); add('bench', 346, 180); }
-  else if (n <= 8) { add('bookshelf', 30, 126); add('desk_computer', 348, 126); add('chair', 348, 146); add('whiteboard', 348, 196); }
-  else if (n <= 12) { add('whiteboard', 32, 128); add('sofa', 346, 140); add('plant_pot', 360, 196); }
-  else if (n <= 24) { add('whiteboard', 32, 128); add('desk_computer', 348, 126); add('chair', 348, 146); add('plant_pot', 360, 196); }
-  else if (n <= 36) { add('bookshelf', 30, 126); add('desk_computer', 348, 126); add('chair', 348, 146); add('whiteboard', 348, 196); }
-  else if (n <= 48) { add('bookshelf', 30, 126); add('sofa', 346, 140); add('plant_pot', 360, 196); }
-  else { add('whiteboard', 32, 128); add('water_cooler', 356, 128); add('bench', 346, 180); }
-  if (n === 1) { add('sofa', 46, 232); add('plant_pot', CX - 28, 238); add('plant_pot', CX + 28, 238); add('bench', 290, 236); }
-  else { add('bench', 112, 236); add('bench', 272, 236); }
-  return out;
+function lightShafts(z) {
+  const h = hour(), n = z.floor, day = n > 48 ? 0.045 : n > 36 ? 0.13 : h === 'day' ? 0.16 : h === 'dusk' ? 0.12 : 0.03;
+  z.shafts.setAlpha(day);
+  const key = viewKey(n); if (z.view.texture.key === key) return;   // the hour has moved on: a new view in the same windows
+  const old = z.view.texture.key; if (!z.textures.exists(key)) addArt(z.textures, key, paintView(n, h, currentSeason()), D);
+  z.view.setTexture(key); z.textures.remove(old);
 }
 
 function buildMaster(z, n) {
-  const m = masterOf(n);
+  const m = masterOf(n), p = z.plan, at = p.master;
   let spec; try { spec = A.people.lookFor(m.id, m.title, { seed: m.seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${m.id}`, spec || A.people.lookFor(m.id, ''));
-  const s = z.add.sprite(MASTER_AT.x, MASTER_AT.y, key, 0).setOrigin(0.5, 1).setDepth(MASTER_AT.y);
+  const s = z.add.sprite(at.x, at.y, key, 0).setOrigin(0.5, 1).setDepth(at.y);
   s.play(`${key}_idle_down`);
-  z.master = { s, key, m, line: 0, door: SPOTS.master };
-  z.add.image(CX, MASTER_AT.y + 14, lecternTexture(z, n)).setOrigin(0.5, 1).setDepth(MASTER_AT.y + 14);
-  z.addStatic(CX - 15, MASTER_AT.y - 4, 30, 18);
+  z.master = { s, key, m, line: 0, door: p.spots.master };
+  z.add.image(p.desk.x, p.desk.y, tex(z, `spire_desk_${n}`, p.desk.w * D, (p.landing ? 21 : 19) * D, b => deskArt(b, p, themeOf(n)))).setOrigin(0.5, 1).setDepth(p.desk.y);
+  z.addStatic(p.desk.x - p.desk.w / 2, at.y - 4, p.desk.w, p.desk.y - at.y + 4);
 }
 
-function noteTexture(z) {
-  if (z.textures.exists('spire_note')) return 'spire_note';
-  const [c, ctx] = makeCanvas(12, 10); const rect = rectOn(ctx);
-  rect('#0b0c14', 0, 1, 12, 9); rect('#f4f1e8', 1, 2, 10, 7); rect('#d9d2bd', 8, 2, 3, 3); rect('#0b0c14', 8, 2, 1, 1);
-  rect('#7a7f95', 3, 4, 5, 1); rect('#7a7f95', 3, 6, 6, 1);
-  z.textures.addCanvas('spire_note', c);
-  return 'spire_note';
-}
-function sparkleTexture(z) {
-  if (z.textures.exists('spire_sparkle')) return 'spire_sparkle';
-  const [c, ctx] = makeCanvas(7, 7); const rect = rectOn(ctx);
-  rect('#f2c14e', 3, 0, 1, 7); rect('#f2c14e', 0, 3, 7, 1); rect('#fff6d0', 3, 3, 1, 1);
-  z.textures.addCanvas('spire_sparkle', c);
-  return 'spire_sparkle';
-}
-// The floor's own object, drawn small in the room's pixel style. 26 x 28, feet at the bottom.
-const PW = 26, PH = 28;
-function pieceTexture(z, id) {
-  const key = `spire_piece_${id}`;
-  if (z.textures.exists(key)) return key;
-  const [c, ctx] = makeCanvas(PW, PH); const r = rectOn(ctx), K = '#0b0c14';
-  const legs = (col) => { r(K, 3, 22, 3, 6); r(K, 20, 22, 3, 6); r(col, 4, 22, 1, 5); r(col, 21, 22, 1, 5); };
-  if (id === 'board') {           // cork board on legs, pinned requests
-    legs('#6e4a30'); r(K, 1, 2, 24, 21); r('#6e4a30', 2, 3, 22, 19); r('#c49a5c', 3, 4, 20, 17);
-    r('#f4f1e8', 5, 6, 6, 5); r('#f2c14e', 13, 5, 7, 6); r('#e8e0c8', 6, 13, 7, 6); r('#9fd0ff', 15, 13, 6, 5);
-    r('#c84a3c', 7, 6, 1, 1); r('#c84a3c', 16, 5, 1, 1); r('#c84a3c', 9, 13, 1, 1); r('#c84a3c', 17, 13, 1, 1);
-  } else if (id === 'cabinet') {  // pigeonholes with letters
-    r(K, 0, 1, 26, 27); r('#6e4a30', 1, 2, 24, 25); r('#8a5a36', 1, 2, 24, 2);
-    for (let y = 5; y < 25; y += 7) for (let x = 2; x < 24; x += 8) { r('#3a2618', x, y, 7, 6); if ((x + y) % 3) r('#f4f1e8', x + 1, y + 2, 5, 3); }
-  } else if (id === 'files') {    // grey filing cabinet
-    r(K, 3, 1, 20, 27); r('#7a7f95', 4, 2, 18, 25); r('#9aa0b5', 4, 2, 18, 2);
-    for (const y of [5, 13, 21]) { r('#5a5f73', 5, y, 16, 6); r('#d9d2bd', 11, y + 2, 4, 1); r('#f4f1e8', 7, y - 1, 4, 1); }
-  } else if (id === 'scales') {   // brass balance on a stand
-    r(K, 7, 24, 12, 4); r('#b8902e', 8, 25, 10, 2); r(K, 12, 6, 2, 19); r('#d4ad4a', 12, 7, 1, 17);
-    r(K, 2, 6, 22, 2); r('#d4ad4a', 3, 6, 20, 1); r(K, 2, 8, 1, 6); r(K, 23, 8, 1, 4);
-    r(K, 0, 14, 7, 3); r('#d4ad4a', 1, 14, 5, 2); r(K, 19, 12, 7, 3); r('#d4ad4a', 20, 12, 5, 2); r('#f2c14e', 12, 4, 2, 2);
-  } else if (id === 'papers') {   // a table with graded stacks
-    legs('#5a3a26'); r(K, 0, 17, 26, 6); r('#8a5a36', 1, 18, 24, 4);
-    for (const [x, h] of [[3, 9], [10, 13], [17, 7]]) { r(K, x - 1, 17 - h - 1, 8, h + 1); r('#f4f1e8', x, 17 - h, 6, h); for (let y = 17 - h + 2; y < 17; y += 3) r('#d9d2bd', x, y, 6, 1); }
-    r('#c84a3c', 12, 6, 2, 2);
-  } else if (id === 'scope') {    // brass telescope on a tripod, aimed at the window
-    r(K, 12, 14, 2, 10); r(K, 6, 22, 2, 6); r(K, 18, 22, 2, 6); r(K, 7, 21, 12, 2);
-    r('#5a5f73', 6, 23, 1, 4); r('#5a5f73', 19, 23, 1, 4);
-    for (let k = 0; k < 6; k++) { r(K, 5 + k * 3, 14 - k * 2, 5, 5); r('#b8902e', 6 + k * 3, 15 - k * 2, 3, 3); }
-    r('#9fd0ff', 22, 3, 3, 2);
-  } else if (id === 'lever') {    // stone block with an iron lever
-    r(K, 2, 14, 22, 14); r('#7a7f95', 3, 15, 20, 12); r('#9aa0b5', 3, 15, 20, 2); r('#5a5f73', 8, 20, 10, 2);
-    r(K, 14, 2, 3, 14); r('#3b3d4c', 15, 3, 1, 12); r(K, 12, 0, 7, 4); r('#c84a3c', 13, 1, 5, 2);
-  } else if (id === 'evidence') { // table with boxes and a tag
-    legs('#5a3a26'); r(K, 0, 17, 26, 6); r('#6e4a30', 1, 18, 24, 4);
-    r(K, 2, 8, 11, 10); r('#c49a5c', 3, 9, 9, 8); r('#8a5a36', 3, 12, 9, 1); r(K, 14, 11, 10, 7); r('#c49a5c', 15, 12, 8, 5);
-    r('#f4f1e8', 17, 9, 5, 3); r(K, 19, 12, 1, 1);
-  } else if (id === 'lamp') {     // signal lamp on a post
-    r(K, 11, 10, 4, 18); r('#5a5f73', 12, 11, 2, 16); r(K, 6, 24, 14, 4); r('#5a5f73', 7, 25, 12, 2);
-    r(K, 6, 0, 14, 11); r('#3b3d4c', 7, 1, 12, 9); r('#f2c14e', 9, 3, 8, 5); r('#fff6d0', 11, 4, 3, 2);
-  } else if (id === 'kanban') {   // planning board on legs, three columns of sticky notes
-    legs('#5a5f73'); r(K, 1, 2, 24, 21); r('#5a5f73', 2, 3, 22, 19); r('#e8eef5', 3, 4, 20, 17);
-    r('#9aa0b5', 9, 4, 1, 17); r('#9aa0b5', 16, 4, 1, 17);
-    for (const [x, ys, col] of [[4, [5, 10, 15], '#f2c14e'], [10, [5, 10], '#9fd0ff'], [17, [5], '#8fd08a']]) for (const y of ys) r(col, x, y, 5, 4);
-  } else if (id === 'blueprint') { // drafting table with a blueprint
-    legs('#5a3a26'); r(K, 0, 9, 26, 14); r('#2f5fa8', 1, 10, 24, 11); r('#8a5a36', 1, 21, 24, 2);
-    for (let x = 3; x < 24; x += 4) r('#4a78c0', x, 10, 1, 11);
-    r('#e8eef5', 4, 12, 7, 1); r('#e8eef5', 4, 12, 1, 6); r('#e8eef5', 10, 12, 1, 6); r('#e8eef5', 4, 17, 7, 1);
-    r('#e8eef5', 11, 14, 4, 1); r('#e8eef5', 15, 13, 6, 4); r('#2f5fa8', 16, 14, 4, 2); r('#f2c14e', 21, 7, 2, 3);
-  } else if (id === 'meter') {    // a cost meter: dial and a running total
-    r(K, 3, 1, 20, 27); r('#5a5f73', 4, 2, 18, 25); r('#7a7f95', 4, 2, 18, 2);
-    r(K, 6, 5, 14, 10); r('#f4f1e8', 7, 6, 12, 8); r('#c84a3c', 12, 8, 1, 5); r('#c84a3c', 13, 7, 1, 2); r('#9aa0b5', 8, 13, 10, 1);
-    r(K, 6, 17, 14, 6); for (let x = 7; x < 19; x += 3) r('#8fd08a', x, 18, 2, 4);
-  } else {                        // plinth with a star
-    r(K, 4, 12, 18, 16); r('#9aa0b5', 5, 13, 16, 14); r('#c9cddb', 5, 13, 16, 2); r(K, 2, 10, 22, 3); r('#c9cddb', 3, 10, 20, 2);
-    r('#f2c14e', 12, 1, 2, 9); r('#f2c14e', 8, 4, 10, 2); r('#f2c14e', 10, 2, 6, 6); r('#fff6d0', 12, 4, 2, 2);
-  }
-  z.textures.addCanvas(key, c);
-  return key;
-}
 function buildPiece(z, n) {
-  const pc = pieceOf(n); if (!pc) return;
-  const img = z.add.image(PIECE_AT.x, PIECE_AT.y, pieceTexture(z, pc.id)).setOrigin(0.5, 1).setDepth(PIECE_AT.y);
-  z.addStatic(PIECE_AT.x - 11, PIECE_AT.y - 8, 22, 8);
-  const glow = z.add.image(PIECE_AT.x, PIECE_AT.y - 14, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(PIECE_AT.y + 1).setScale(0.7).setAlpha(0);
+  const pc = pieceOf(n), p = z.plan; if (!pc) return;
+  const { x, y } = p.piece, img = z.add.image(x, y + 0.5, tex(z, `spire_piece_${pc.id}_${p.style}`, 54, 58, b => pieceArt(b, pc.id, p.style))).setOrigin(0.5, 1).setDepth(y);
+  z.addStatic(x - 11, y - 8, 22, 8);
+  // staged: a brass ring let into the floor in front of it, so you see it is something to use
+  const ring = z.add.graphics().setDepth(-8.6); ring.lineStyle(1, 0xf5c85a, 0.75).strokeEllipse(x, y + 1, 40, 15); ring.lineStyle(0.5, 0xfbe9a6, 0.5).strokeEllipse(x, y + 1, 45, 18);
+  const glow = z.add.image(x, y - 14, 'fx_glow').setBlendMode(ADD).setDepth(y + 1).setScale(0.7).setAlpha(0);
   z.piece = { img, glow, pc };
   lightPiece(z);
 }
@@ -386,19 +133,19 @@ function lightPiece(z) {
 
 function buildLife(z, n) {
   const life = lifeOf(n); if (!life) return;
-  const r = life.resident;
+  const r = life.resident, at = z.plan.resident;
   let spec; try { spec = A.people.lookFor(r.id, r.title, { seed: r.seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${r.id}`, spec || A.people.lookFor(r.id, ''));
-  const s = z.add.sprite(RESIDENT_AT.x, RESIDENT_AT.y, key, 0).setOrigin(0.5, 1).setDepth(RESIDENT_AT.y);
-  s.play(`${key}_idle_left`);
-  z.addStatic(RESIDENT_AT.x - 6, RESIDENT_AT.y - 6, 12, 6);
+  const s = z.add.sprite(at.x, at.y, key, 0).setOrigin(0.5, 1).setDepth(at.y);
+  s.play(`${key}_idle_${at.x > z.plan.master.x ? 'left' : 'right'}`);
+  z.addStatic(at.x - 6, at.y - 6, 12, 6);
   z.resident = { s, key, r, line: 0 };
   z.notes = {};
   const have = notesFound(n).map(x => x.id);
   for (const note of life.notes) {
-    const at = NOTE_AT[note.id];
-    const img = z.add.image(at.x, at.y, noteTexture(z)).setOrigin(0.5, 1).setDepth(at.y - 4);
-    const spark = z.add.image(at.x + 5, at.y - 11, sparkleTexture(z)).setDepth(at.y - 3);
+    const at = z.plan.notes[note.id];
+    const img = z.add.image(at.x, at.y, tex(z, 'spire_note', 26, 21, noteArt)).setOrigin(0.5, 1).setDepth(at.y - 4);
+    const spark = z.add.image(at.x + 5, at.y - 11, tex(z, 'spire_sparkle', 14, 14, sparkArt)).setDepth(at.y - 3);
     const found = have.includes(note.id);
     if (found) { img.setAlpha(0.55); spark.setVisible(false); }
     else if (!world.reducedMotion) z.tweens.add({ targets: spark, alpha: 0.2, scale: 0.6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -432,46 +179,69 @@ function masterSay(z, text) {
 
 function drawGate(z) {
   loadTower();
-  const n = z.floor, open = n <= TOWER.top || n >= TOP;
+  const n = z.floor, up = z.plan.up, open = n <= TOWER.top || n >= TOP;
   if (n >= TOP) return;
   if (!z.gate) {
-    z.gate = z.add.image(STAIRS_UP.x0, STAIRS_UP.y0, gateTexture(z)).setOrigin(0, 0).setDepth(-9);
-    z.gateBody = z.addStatic(STAIRS_UP.x0, WALL - 2, STAIRS_UP.x1 - STAIRS_UP.x0, 4);
+    z.gate = z.add.image(up.x0, up.y0, tex(z, `spire_gate_${z.plan.style}`, (up.x1 - up.x0) * D, (WALL - up.y0) * D, b => gateArt(b, z.plan.style))).setOrigin(0, 0).setDepth(-9);
+    z.gateBody = z.addStatic(up.x0, WALL - 2, up.x1 - up.x0, 4);
   }
   if (open && z.gate.visible && z.gateShut) {
     z.gateShut = false;
     if (world.reducedMotion || !z.sys.isActive()) z.gate.setVisible(false);
-    else z.tweens.add({ targets: z.gate, y: STAIRS_UP.y0 - 40, alpha: 0, duration: 700, ease: 'Sine.easeIn', onComplete: () => z.gate.setVisible(false) });
-  } else if (!open) { z.gateShut = true; z.gate.setVisible(true).setAlpha(1).setY(STAIRS_UP.y0); }
+    else z.tweens.add({ targets: z.gate, y: up.y0 - 40, alpha: 0, duration: 700, ease: 'Sine.easeIn', onComplete: () => z.gate.setVisible(false) });
+  } else if (!open) { z.gateShut = true; z.gate.setVisible(true).setAlpha(1).setY(up.y0); }
   else z.gate.setVisible(false);
+}
+
+// A tap on the far side of the furniture: walk round it. Zone.js walks straight at z.target, so a tap that has something
+// in its way becomes a few legs over the room's walk grid (world/spirerooms.js).
+function roomWalk(z) {
+  const p = z.player; if (!p) return;
+  if (z.target && z.target !== z.leg) {
+    z.legs = null; z.leg = z.target;
+    const gr = z.walkGrid || (z.walkGrid = walkGrid(z.plan)), cell = (x, y) => { let best = -1, bd = 1e9; const cx = Math.floor(x / G), cy = Math.floor(y / G); for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const X = cx + dx, Y = cy + dy; if (X < 0 || Y < 0 || X >= gr.W || Y >= gr.H || !gr.seen[Y * gr.W + X]) continue; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = Y * gr.W + X; } } return best; };
+    const clear = (ax, ay, bx, by) => { const m = Math.ceil(Math.hypot(bx - ax, by - ay) / 3); for (let i = 0; i <= m; i++) { const x = ax + (bx - ax) * i / m, y = ay + (by - ay) * i / m; if (!gr.open[Math.floor(y / G) * gr.W + Math.floor(x / G)]) return false; } return true; };
+    const goal = z.target, a = cell(p.x, p.y), b = cell(goal.x, goal.y);
+    if (a < 0 || b < 0 || a === b || clear(p.x, p.y, goal.x, goal.y)) return;
+    const from = new Int32Array(gr.W * gr.H).fill(-2), q = [a]; from[a] = -1;
+    for (let k = 0; k < q.length && from[b] === -2; k++) { const i = q[k]; for (const d of [1, -1, gr.W, -gr.W]) { const j = i + d; if (j < 0 || j >= from.length || from[j] !== -2 || !gr.seen[j]) continue; from[j] = i; q.push(j); } }
+    if (from[b] === -2) return;
+    const path = []; for (let i = b; i !== -1; i = from[i]) path.push({ x: (i % gr.W) * G + G / 2, y: Math.floor(i / gr.W) * G + G / 2 }); path.reverse();
+    const legs = []; let at = path[0]; for (let i = 1; i < path.length; i++) if (!clear(at.x, at.y, path[i].x, path[i].y)) { at = path[i - 1]; legs.push(at); } legs.push(clear(path[path.length - 1].x, path[path.length - 1].y, goal.x, goal.y) ? goal : path[path.length - 1]);
+    z.legs = legs; z.leg = z.legs.shift(); z.target = z.leg; z.stuck = 0; return;
+  }
+  if (z.legs && !z.target) {                                     // arrived at one corner: on to the next (or give up if you took over)
+    if (!z.legs.length || Math.hypot(p.x - z.leg.x, p.y - z.leg.y) > 6) { z.legs = null; return; }
+    z.leg = z.legs.shift(); z.target = z.leg; z.stuck = 0;
+  }
 }
 
 export const SPIRE_FLOOR_LAYOUT = {
   size: ROOM,
   exit: 'none',
   indoor: true,
-  setup: z => loadTower(),
+  setup(z) { loadTower(); z.plan = planOf(z.floor); z.live = null; z.walkGrid = null; },
   spawn(z, from) {
+    const SPOTS = z.plan.spots;
     if (from === 'outside') return { x: CX, y: FRONT - 6, facing: 'up' };
-    if (from === 'below') return { x: SPOTS.down.x, y: SPOTS.down.y + 14, facing: 'right' };
+    if (from === 'below') return { x: SPOTS.down.x, y: SPOTS.down.y + 14, facing: z.plan.mirror ? 'left' : 'right' };
     if (from === 'above') return { x: SPOTS.up.x, y: WALL + 20, facing: 'down' };
     return { x: SPOTS.lift.x, y: WALL + 20, facing: 'down' };
   },
   ground(z) {
-    const n = z.floor;
-    z.add.image(0, 0, roomTexture(z, n)).setOrigin(0, 0).setDepth(-10);
-    z.addStatic(0, 0, RW, WALL - 2);                       // back wall
-    z.addStatic(0, 0, SIDE, RH); z.addStatic(RW - SIDE, 0, SIDE, RH);
-    if (n === 1) { z.addStatic(0, FRONT + 2, DOOR_GAP.x0, RH - FRONT); z.addStatic(DOOR_GAP.x1, FRONT + 2, RW - DOOR_GAP.x1, RH - FRONT); }
-    else { z.addStatic(0, FRONT + 2, RW, RH - FRONT); z.addStatic(WELL.x0 - 4, WELL.y0 - 4, WELL.x1 - WELL.x0 + 8, FRONT - WELL.y0 + 6); }
+    const p = z.plan, n = z.floor;
+    buildPictures(z, p);
+    for (const r of [[0, 0, RW, WALL - 2], [0, 0, SIDE, RH], [RW - SIDE, 0, SIDE, RH]]) z.addStatic(...r);
+    if (n === 1) { z.addStatic(0, FRONT + 2, p.gap.x0, RH - FRONT); z.addStatic(p.gap.x1, FRONT + 2, RW - p.gap.x1, RH - FRONT); }
+    else { z.addStatic(0, FRONT + 2, RW, RH - FRONT); z.addStatic(p.well.x0 - 4, p.well.y0 - 4, p.well.x1 - p.well.x0 + 8, FRONT - p.well.y0 + 6); }
+    for (const m of p.mass) for (const r of m.rects) z.addStatic(r.x, r.y, r.w, r.h);
   },
-  props: z => roomProps(z.floor),
+  // furniture, for the tests and anyone else who asks what is in the room (drawn by buildFurniture, not the props atlas)
+  props: z => z.plan.items.map(i => ({ name: `room_${i.name}`, x: i.x, y: i.y, bw: i.box.w, bh: i.box.h })),
   landmark(z) {
     drawGate(z);
-    for (const s of SCONCES) {
-      const glow = z.add.image(s.x, s.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.6).setAlpha(0);
-      z.lamps.push({ glow, pool: null, sconce: true });
-    }
+    for (const s of z.plan.sconces) lampAt(z, s.x, s.y - 2, 0.6);
+    buildFurniture(z, z.plan); buildShafts(z, z.plan); lightShafts(z);
   },
   guide(z) {
     buildMaster(z, z.floor);
@@ -488,7 +258,10 @@ export const SPIRE_FLOOR_LAYOUT = {
     drawGate(z); lightPiece(z);
     if (wasShut && !z.gateShut) { sfx('levelup'); z.cheer = true; }
   },
-  update(z) {
+  update(z, dt = 0) {
+    z.roomT = (z.roomT || 0) + dt; roomWalk(z);
+    if (z.live?.length && !world.reducedMotion && z.roomT - (z.liveAt || 0) > 0.09) { z.liveAt = z.roomT; drawLive(z, z.roomT); }
+    if (z.roomT - (z.hourAt || 0) > 3) { z.hourAt = z.roomT; lightShafts(z); }
     if (z.cheer && !document.body.classList.contains('rd-sheet-open')) {
       z.cheer = false;
       masterSay(z, z.floor >= TOP ? 'That is the top. The whole Spire is yours.' : `The stairs are open. Floor ${z.floor + 1} is waiting.`);
@@ -496,7 +269,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   },
   exitCheck(z) { // floor 1: walking out of the front door
     const p = z.player;
-    if (z.floor === 1 && p.y > RH - 5 && p.body.velocity.y > 5 && p.x > DOOR_GAP.x0 && p.x < DOOR_GAP.x1) z.goFloor(0, 'inside');
+    if (z.floor === 1 && p.y > RH - 5 && p.body.velocity.y > 5 && p.x > z.plan.gap.x0 && p.x < z.plan.gap.x1) z.goFloor(0, 'inside');
   },
   hint(touch, z) {
     const m = masterOf(z.floor), f = floorOf(z.floor);
@@ -504,23 +277,23 @@ export const SPIRE_FLOOR_LAYOUT = {
     return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's ${rulesOf(z.floor).count} questions.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
   },
   spots(z) {
-    const n = z.floor;
-    const out = [{ kind: 'master', door: SPOTS.master, top: MASTER_AT.y - 30 }, { kind: 'lift', door: SPOTS.lift, top: 20 }];
-    if (z.piece) out.push({ kind: 'piece', door: { x: PIECE_AT.x, y: PIECE_AT.y }, top: PIECE_AT.y - 32 });
-    if (z.resident) out.push({ kind: 'resident', door: { x: RESIDENT_AT.x, y: RESIDENT_AT.y }, top: RESIDENT_AT.y - 34 });
-    for (const id of Object.keys(z.notes || {})) out.push({ kind: 'note', id, door: NOTE_AT[id], top: NOTE_AT[id].y - 22 });
-    if (n < TOP) out.push({ kind: 'up', door: SPOTS.up, top: 20 });
-    if (n > 1) out.push({ kind: 'down', door: SPOTS.down, top: WELL.y0 - 26 });
-    else out.push({ kind: 'door', door: SPOTS.door, top: FRONT - 30 });
+    const n = z.floor, p = z.plan, S = p.spots;
+    const out = [{ kind: 'master', door: S.master, top: p.master.y - 30 }, { kind: 'lift', door: S.lift, top: 20 }];
+    if (z.piece) out.push({ kind: 'piece', door: p.piece, top: p.piece.y - 32 });
+    if (z.resident) out.push({ kind: 'resident', door: p.resident, top: p.resident.y - 34 });
+    for (const id of Object.keys(z.notes || {})) out.push({ kind: 'note', id, door: p.notes[id], top: p.notes[id].y - 22 });
+    if (n < TOP) out.push({ kind: 'up', door: S.up, top: 20 });
+    if (n > 1) out.push({ kind: 'down', door: S.down, top: p.well.y0 - 26 });
+    else out.push({ kind: 'door', door: S.door, top: FRONT - 30 });
     return out;
   },
   info(z, spot) {
     const n = z.floor, tap = world.touch, m = masterOf(n), f = floorOf(n);
     if (spot.kind === 'master') {
       const run = currentRun(), best = TOWER.best[n];
-      const status = run && run.n === n && !run.done ? 'Your questions are waiting.'
+      const status = run && run.n === n && !run.done ? (f.boss ? 'The case is waiting where you left it.' : 'Your questions are waiting.')
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of ${rulesOf(n).count}` : ''}. Ask again for practice.`
-          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} right to open the stairs.`;
+          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} ${f.boss ? 'marks' : 'right'} to open the stairs.`;
       return { title: `${m.name}, ${m.title}`, status: `${starText(n)}. ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     }
     if (spot.kind === 'piece') {

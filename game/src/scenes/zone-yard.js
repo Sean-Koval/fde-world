@@ -1,29 +1,31 @@
 // The Integration Yard's layout for the zone scene: a rail yard cut into a hillside east of the city (the map, its
-// levels and props: world/yardmap.js). Two tracks with nine wagons (one per fictional system; a wagon's lamp lights
-// once the system is in your service log), the Switch House where the two games are played, Dex, an integration
-// engineer, and a signal mast at the top platform with a lamp per Yard rank, a siding with two parked wagons and a water tower. The way back is the path west.
-import Phaser from 'phaser';
+// levels, roads and props: world/yardmap.js; the ground: side-ground.js; the drawings: art-yard.js; what moves:
+// side-life.js). Nine wagons stand on two roads (one per fictional system; a wagon gets its colour and its lamp
+// once the system is in your service log), with the Switch House where the two games are played, Dex, an integration
+// engineer, a signal mast on the platform with a lamp per Yard rank, a roundhouse and its turntable, a siding with two
+// parked wagons, a water tower, and a shunter that runs the loop now and then. The way back is the path west.
 import { bus } from '../bus.js';
-import { A, frame, ensurePerson } from '../world/assets.js';
 import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas } from '../world/util.js';
+import { hash2 } from '../world/util.js';
 import { standInZone } from '../world/bld3d.js';
-import { drawText, textWidth } from '../world/pixelfont.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
-import { YARD_TERRAIN, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TOWER, SLEEPERS, BRIDGE, yardTile, yardProps } from '../world/yardmap.js';
-import { drawTerrain, puddlesOf, EXTRA } from '../world/terrain-draw.js';
+import { YARD_TERRAIN, ROADS, roadY, wagonAt, WAGON_BODY, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TABLE, TOWER, SLEEPERS, BRIDGE, YARD_BODIES, yardTile, yardProps } from '../world/yardmap.js';
 import { waterFx } from '../world/water-fx.js';
 import { currentSeason } from '../world/seasons.js';
+import { hdGround, patTex, steps, TP } from './side-ground.js';
+import { put, shadow, blob, litWindows, pool, glowLights, nightTick, nightLights, metaOf, NIGHT_DEPTH } from './side-art.js';
+import * as art from './art-yard.js';
+import { person, stander, Rounds } from './side-life.js';
 export { yardTile, yardProps, TRACKS };
 
 const T = 16;
-const NIGHT_DEPTH = 9000;
+const SKIRT_X = 24 * T;                                   // how far the roads run on past the east edge
 const SHORT = { paperline: 'PAPER', ticketdesk: 'TICKET', relaydesk: 'RELAY', quarry: 'QUARRY', gatekeeper: 'GATE', vaultline: 'VAULT', chartbridge: 'CHART', policycore: 'POLICY', clientmcp: 'MCP' };
 const COLORS = ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a', '#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c'];
 const DEX_LINES = [
   'I\'m Dex. I wire customers\' systems together for a living, and every one of them has a quirk.',
-  'In the Switch House: Wire It Up, where you connect four systems, and Log Detective, where you find the line that broke.',
+  'In the Switch House: Map the Fields, where two systems disagree about the same records, Night Run, where a job works while you sleep, and Log Detective, where you find the line that broke.',
   'Each wagon on the tracks is a system. Once you\'ve met one, its lamp comes on. The signal mast at the end of the top platform lights a lamp per rank.',
   'First questions on any system: how do I get in, who signs off, and how fresh is the data? Security reviews take weeks, so ask on day one.',
   'Read the error before you guess. 429 means slow down, 403 means ask someone for access, and zero characters out of a PDF means it\'s a scan.',
@@ -44,223 +46,185 @@ function dexLines() {
   return [DEX_LINES[0], where, ...DEX_LINES.slice(1)];
 }
 
-function wagonSpots() {
-  const out = []; let i = 0;
-  WAGON_X.forEach((row, r) => row.forEach(tx => { const s = SYSTEMS[i++]; if (!s) return; const bottom = (TRACKS[r] + 1) * T - 2; out.push({ id: s.id, x: tx * T + T, bottom }); }));
-  return out;
-}
 
-function wagonTexture(z, s, i, lit) {
-  const key = `yard_wagon_${s.id}_${lit ? 1 : 0}`;
-  if (z.textures.exists(key)) return key;
-  const label = SHORT[s.id] || s.id.toUpperCase(), tw = textWidth(label);
-  const w = Math.max(30, tw + 10), h = 22;
-  const [c, ctx] = makeCanvas(w, h);
-  const rect = (col, x, y, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(x, y, ww, hh); };
-  const body = lit ? COLORS[i % COLORS.length] : '#5a5c6b';
-  rect('#0b0c14', 0, 3, w, 15); rect(body, 1, 4, w - 2, 13); rect('rgba(255,255,255,0.18)', 1, 4, w - 2, 2); rect('rgba(0,0,0,0.22)', 1, 14, w - 2, 3);
-  for (let x = 6; x < w - 2; x += 8) rect('rgba(0,0,0,0.18)', x, 6, 1, 8); // planks
-  rect('#0b0c14', Math.floor((w - tw) / 2) - 2, 7, tw + 4, 7); drawText(ctx, label, Math.floor((w - tw) / 2), 8, lit ? '#f4f1e8' : '#b9b5c8');
-  rect('#0b0c14', 3, 17, 6, 5); rect('#3b3d4c', 4, 18, 4, 3); rect('#0b0c14', w - 9, 17, 6, 5); rect('#3b3d4c', w - 8, 18, 4, 3); // wheels
-  rect('#0b0c14', Math.floor(w / 2) - 2, 0, 4, 4); rect(lit ? '#f2c14e' : '#3a3f5e', Math.floor(w / 2) - 1, 1, 2, 2); // lamp
-  z.textures.addCanvas(key, c);
-  return key;
+/* ---------- the ground ---------- */
+function drawGround(z) {
+  const M = { ':': { m: 'ballast' }, '=': { m: 'ballast' }, b: { m: 'ballast' }, Q: { m: 'ballast' }, O: { m: 'ballast' }, Z: { m: 'ballast' }, U: { m: 'ballast' }, T: { m: 'ballast' }, x: { m: 'ballast' }, y: { m: 'ballast' }, c: { m: 'concrete' }, p: { m: 'flags' }, M: { m: 'flags' }, w: { m: 'ballast', cls: 'low' } };
+  hdGround(z, YARD_TERRAIN, { id: 'yard', straight: true, mat: M, walls: { hi: 'concrete', mid: 'brick' }, coping: '#cfd1d8', fade: (x) => (x > 37 ? Math.max(0, 1 - (x - 37) / 1.6) : x < 3.4 ? Math.max(0, (x - 1.6) / 1.8) : 1),
+    wallStyle: (x, y, k) => (k === 3 && x < 13.6 && y > 10 ? 'bank' : null), trod: () => 0.35, over: (ctx, g) => dressGround(g) });
 }
-
-function drawTracks(z) {
-  const g = z.add.graphics().setDepth(-8);
-  // the rails start at a buffer stop and run off the east edge (under the overbridge, which hides them)
-  TRACKS.forEach((row, r) => {
-    const y0 = row * T, x0 = (r ? 12 : 9) * T, end = (ZW + EXTRA) * T;
-    const spans = r ? [[x0, BRIDGE.x0 * T], [(BRIDGE.x1 + 1) * T, end]] : [[x0, end]];
-    for (const [a, b] of spans) {
-      g.fillStyle(0x5a3a26, 1); for (let x = a; x < b; x += 6) g.fillRect(x, y0 + 2, 3, 12);   // sleepers
-      g.fillStyle(0x0b0c14, 1).fillRect(a, y0 + 4, b - a, 2).fillRect(a, y0 + 10, b - a, 2);
-      g.fillStyle(0xa8a6b8, 1).fillRect(a, y0 + 4, b - a, 1).fillRect(a, y0 + 10, b - a, 1);  // rails
-    }
-  });
+// A road: sleepers in the ballast, then the two rails with their shine and shade.
+function layRoad(g, id, x0, x1, { rust = false } = {}) {
+  const Y = x => roadY(id, x / TP) * TP, H = 15;
+  for (let x = x0 * TP + 3; x < x1 * TP - 3; x += 13) { const y = Y(x), s = (Y(x + 8) - Y(x - 8)) / 16; for (let k = -H; k < H; k++) { const X = x - Math.round(k * s); g.px(hash2(x | 0, k >> 1) % 7 ? '#5f4330' : '#6f5140', X, y + k, 6, 1); } g.px('#83634c', x + Math.round(H * s), y - H, 6, 1); g.px('rgba(24,18,20,0.4)', x - Math.round(H * s), y + H, 6, 2); }
+  if (!g.winter && rust) for (let x = x0 * TP; x < x1 * TP; x += 17) { const h = hash2(x | 0, 5), y = Y(x) + (h % 20) - 9; g.px('#4f7a3a', x + h % 9, y - 5, 1, 7); g.px('#6a9a48', x + h % 9 + 2, y - 7, 1, 9); g.px('#4f7a3a', x + h % 9 + 4, y - 3, 1, 5); if (h % 5 === 0) g.px('#f2d25a', x + h % 9 + 1, y - 9, 3, 2); }
+  for (const o of [-9, 7]) for (let x = x0 * TP; x < x1 * TP; x++) { const y = Math.round(Y(x) + o); g.px('#23252f', x, y - 1, 1, 6); g.px(rust ? '#9a7a68' : '#dfe3ea', x, y, 1, 1); g.px(rust ? '#7a5a4a' : '#9aa0ae', x, y + 1, 1, 1); g.px(rust ? '#5a4034' : '#5d6272', x, y + 2, 1, 2); g.px('rgba(20,16,20,0.3)', x, y + 5, 1, 2); }
 }
-
-function drawCrates(z) {
-  const key = 'yard_crates';
-  if (!z.textures.exists(key)) {
-    const [c, ctx] = makeCanvas(18, 18);
-    const box = (x, y, s) => { ctx.fillStyle = '#0b0c14'; ctx.fillRect(x, y, s, s); ctx.fillStyle = '#9a6a3c'; ctx.fillRect(x + 1, y + 1, s - 2, s - 2); ctx.fillStyle = '#6e4a30'; ctx.fillRect(x + 1, y + Math.floor(s / 2), s - 2, 1); ctx.fillRect(x + Math.floor(s / 2), y + 1, 1, s - 2); };
-    box(0, 7, 11); box(8, 9, 9); box(4, 0, 9);
-    z.textures.addCanvas(key, c);
+const oval = (g, cx, cy, rx, ry, col) => { for (let y = -ry; y < ry; y++) { const w = rx * Math.sqrt(1 - ((y + 0.5) / ry) ** 2); g.px(typeof col === 'function' ? col(y / ry) : col, cx - w, cy + y, w * 2, 1); } };
+function dressGround(g) {
+  // the platforms' edges run beside the roads: a pale coping and a yellow line
+  for (const [id, x0, x1, base, gap] of [['top', 15, 38, 7.1, 0.6], ['bottom', 27, 35, 23.1, 0.66]]) for (let x = x0 * TP; x < x1 * TP; x++) {
+    const y0 = Math.round((roadY(id, x / TP) + gap) * TP), y1 = base * TP; for (let y = y0 + 8; y < y1; y += 2) g.px(g.mat('flags', x, y), x, y, 1, 2);
+    g.px('rgba(20,16,24,0.35)', x, y0 - 3, 1, 4); g.px('#e8e2d2', x, y0, 1, 6); if (x % 22 === 0) g.px('#a99f8c', x, y0, 1, 6); g.px('#8f8776', x, y0 + 6, 1, 1); if ((x / 26 | 0) % 3) g.px(g.winter ? '#d9b04a' : '#eab93c', x, y0 + 10, 1, 4);
   }
-  for (const p of z.props.filter(q => q.name === 'crates')) { z.add.image(p.x, p.y, key).setOrigin(0.5, 1).setDepth(p.y); z.addStatic(p.x - 8, p.y - 6, 16, 6); }
+  // the turntable's pit: a stone rim, a sunk floor, the ring rail, short roads to the roundhouse doors
+  { const cx = TABLE.cx * TP, cy = TABLE.cy * TP, R = TABLE.r * TP; for (let i = 0; i < 5; i++) { const x = cx - 128 + i * 64, k = (x - cx) / R; const yt = 4 * TP, yb = Math.abs(k) < 1 ? cy - R * Math.sqrt(1 - k * k) + 6 : cy - 20; for (let y = yt; y < Math.min(yb, 5.4 * TP); y++) { if (((y - yt) | 0) % 12 < 5) g.px('#5f4330', x - 16, y, 32, 1); for (const o of [-9, 7]) { g.px('#23252f', x + o - 1, y, 5, 1); g.px('#c9ced8', x + o, y, 2, 1); } } }
+    oval(g, cx, cy, R + 3, R + 3, '#5b5148'); oval(g, cx, cy, R, R, k => (k < -0.4 ? '#d9d0be' : '#c4baa6')); for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; for (let r = R - 11; r < R; r += 1) g.px('#93887a', cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1); }
+    oval(g, cx, cy, R - 11, R - 11, '#3f3a3c'); oval(g, cx, cy + 5, R - 13, R - 17, k => (k < -0.55 ? '#5d5552' : '#7a706a')); for (let i = 0; i < 260; i++) { const a = hash2(i, 1) / 7, r = Math.sqrt((hash2(i, 2) % 1000) / 1000) * (R - 26); g.px(i % 3 ? '#8a8078' : '#665d58', cx + Math.cos(a) * r, cy + 5 + Math.sin(a) * r * 0.95, 3, 2); }
+    for (let i = 0; i < 300; i++) { const a = i / 300 * Math.PI * 2, r = R - 24; g.px('#23252f', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 4, 4); g.px('#b9bec9', cx + Math.cos(a) * r, cy + 4 + Math.sin(a) * r, 2, 1); } oval(g, cx, cy + 3, 12, 12, '#4a4e5c'); }
+  // the roads
+  layRoad(g, 'siding', ROADS.siding[0][0], 38.6, { rust: true }); layRoad(g, 'top', 10.75, 40); layRoad(g, 'loop', 17.4, 38.6); layRoad(g, 'bottom', 13.8, 40);
+  // point levers where roads part, and check rails
+  for (const [x, y] of [[36.9, 5.55], [17.6, 21.5], [35.6, 21.45]]) { const X = x * TP, Y = y * TP; g.px('#23252f', X, Y, 10, 6); g.px('#f2c14e', X + 1, Y + 1, 8, 2); g.px('#e9e0c8', X + 4, Y - 9, 2, 10); g.px('#c94f45', X + 3, Y - 12, 4, 4); }
+  // steps and ramps
+  steps(g, 14, 15, 9, 9, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' }); steps(g, 29, 30, 19, 19, { n: 5, tread: '#cfd0d6', riser: '#8b8e99', cheek: '#b7bac4', dark: '#5d606c' });
+  for (const [x0, y0, grass] of [[35, 11, false], [11, 17, true]]) { const X = x0 * TP, Y = y0 * TP - 8, w = 2 * TP, h = TP + 16; for (let y = 0; y < h; y++) { const k = y / h; for (let x = 0; x < w; x += 2) { const n = hash2(x, y) % 9; g.px(n === 0 ? '#a5a7b0' : n === 1 ? '#c9cad1' : '#b9bbc4', X + x, Y + y, 2, 1); } g.px(`rgba(20,18,28,${0.18 * (1 - k)})`, X, Y + y, w, 1); if (y % 8 === 3) g.px('rgba(60,62,74,0.35)', X + 6, Y + y, w - 12, 2); } for (const x of [0, w - 5]) for (let y = 0; y < h; y += 8) { g.px((y / 8) % 2 ? '#23252f' : '#f2c14e', X + x, Y + y, 5, 8); } if (g.winter) for (let i = 0; i < 26; i++) g.px('rgba(244,247,251,0.85)', X + 8 + hash2(i, 3) % (w - 22), Y + hash2(i, 5) % h, 8, 3); }
+  // the apron: a painted loading bay, a manhole, drains, cracks with weeds, oil
+  { const X = 20.4 * TP, Y = 17.25 * TP; for (let k = 0; k < 10; k++) g.px('rgba(238,190,66,0.8)', X + k * 34, Y + 16, 20, 4); }
+  for (const [x, y] of [[20.7, 14.3], [31.4, 13.4]]) { oval(g, x * TP, y * TP, 11, 9, '#6f7280'); oval(g, x * TP, y * TP, 9, 7, k => (Math.round(k * 7) % 2 ? '#5d606c' : '#8b8e99')); }
+  for (let i = 0; i < 16; i++) { const x = (14 + hash2(i, 41) % 19) * TP, y = (11.4 + (hash2(i, 43) % 70) / 10) * TP; if (YARD_TERRAIN.style[y / TP | 0]?.[x / TP | 0] !== 'apron') continue; if (i % 3 === 0) { oval(g, x, y, 13, 8, 'rgba(30,26,36,0.16)'); oval(g, x + 4, y + 1, 7, 4, 'rgba(30,26,36,0.18)'); } else { let X = x, Yy = y; for (let k = 0; k < 16; k++) { g.px('rgba(60,62,74,0.5)', X, Yy, 2, 1); X += 2; Yy += (hash2(k, i) % 3) - 1; } if (!g.winter) for (let k = 0; k < 3; k++) g.px('#5f8f45', x + k * 9, y - 3, 2, 5); } }
+  // weeds and wild flowers through the ballast, oil between the rails
+  if (!g.winter) for (let i = 0; i < 260; i++) { const x = (hash2(i, 71) % 400) / 10 * TP, y = (30 + hash2(i, 73) % 210) / 10 * TP, c = YARD_TERRAIN.code[y / TP | 0]?.[x / TP | 0]; if (c !== ':') continue; const f = g.fall; for (let k = 0; k < 4; k++) g.px(f ? ['#8a7a3a', '#a08a42'][k % 2] : ['#4f7a3a', '#6a9a48', '#5a8a40'][k % 3], x + k * 2, y - (hash2(i, k) % 7), 1, 5 + hash2(k, i) % 4); if (i % 4 === 0) g.px(i % 8 ? '#e8c84a' : '#c98ad0', x + 2, y - 8, 3, 3); }
+  for (let i = 0; i < 30; i++) { const id = i % 2 ? 'top' : 'bottom', x = (16 + hash2(i, 81) % 22) * TP; oval(g, x, roadY(id, x / TP) * TP, 9 + i % 5, 3, 'rgba(24,18,24,0.28)'); }
+  // the drain along the foot of the south bank: a stone channel with a culvert at one end and a grating at the other
+  { const y = 24 * TP, x0 = 21 * TP, x1 = 27 * TP; for (let x = x0 - 6; x < x1 + 6; x++) { const e = Math.min(1, Math.min(x - x0 + 10, x1 + 10 - x) / 14), q = Math.round((1 - e) * 5); g.px('#8f8a80', x, y + 4 + q, 1, 24 - 2 * q); g.px('#c9c3b6', x, y + 4 + q, 1, 2); if (x % 19 === 0) g.px('#5d5952', x, y + 4 + q, 1, 24 - 2 * q); g.px('#2f5a66', x, y + 9 + q, 1, 14 - 2 * q); g.px('#1f404a', x, y + 9 + q, 1, 3); }
+    g.px('#23252f', x0 - 9, y + 2, 16, 24); g.px('#14161e', x0 - 5, y + 8, 10, 14); g.px('#c4c7d0', x0 - 9, y + 2, 16, 3); for (let k = 0; k < 4; k++) g.px('#23252f', x1 - 12 + k * 4, y + 7, 2, 18); if (!g.winter) for (let i = 0; i < 22; i++) { const x = x0 + 14 + hash2(i, 9) % (x1 - x0 - 34); for (let k = 0; k < 3; k++) g.px(['#4f7a3a', '#6a9a48', '#3f6331'][k], x + k * 2, y + 26 - hash2(i, k) % 9, 1, 8); } }
+  // the railwaymen's allotment on the meadow: a fenced bed with rows of vegetables
+  { const X = 4.2 * TP, Y = 21.7 * TP, w = 3.7 * TP, h = 1.9 * TP; g.px('rgba(40,70,30,0.3)', X - 4, Y - 3, w + 8, h + 6); for (let y = 0; y < h; y++) g.px(y % 14 < 9 ? ['#7a5638', '#6f4d31', '#85603f'][hash2(y, 1) % 3] : '#5a3d27', X + (hash2(y, 3) % 3), Y + y, w - (hash2(y, 5) % 4), 1); if (!g.winter) for (let r = 0; r < 4; r++) for (let x = 6; x < w - 8; x += 9 + r) { const c = [['#5fa04a', '#7cc25c'], ['#3f8a4a', '#c94f45'], ['#7aa83c', '#e8a23c'], ['#4a8a5a', '#a8d08a']][r], y = Y + 5 + r * 14; g.px(c[0], X + x - 3, y, 8, 5); g.px(c[0], X + x - 1, y - 3, 4, 9); g.px(c[1], X + x, y, 3, 3); } else for (let i = 0; i < 30; i++) g.px('#f1f5fb', X + hash2(i, 2) % (w - 12), Y + hash2(i, 7) % (h - 4), 10, 3); for (const [x, y, ww, hh] of [[-6, -6, w + 12, 3], [-6, h + 3, w + 12, 3], [-6, -6, 3, h + 12], [w + 3, -6, 3, h + 12]]) { g.px('#5d3d25', X + x, Y + y + 1, ww, hh + 1); g.px('#b98a55', X + x, Y + y, ww, Math.max(1, hh - 1)); } }
 }
 
-// The Switch House, one of the 3D buildings (tools/art/vol/m_side.py).
-function drawHouse(z) { z.house = standInZone(z, 'switchhouse', { doorX: HOUSE.cx, bottom: HOUSE.bottom, id: 'switch-house' }); z.winGlow = null; }
+/* ---------- buildings ---------- */
+function drawHouse(z) { z.house = standInZone(z, 'switchhouse', { left: HOUSE.left, bottom: HOUSE.bottom, id: 'switch-house' }); }
+function drawRoundhouse(z) {
+  const key = art.roundhouseTex(z), w = art.RH.w / 2, h = art.RH.h / 2, left = TABLE.cx * T - w / 2, top = 2, m = metaOf(key), front = 4 * T + 2;
+  const img = z.add.image(left, top, key).setOrigin(0, 0).setDepth(front); z.occ?.add({ id: 'roundhouse', rect: { x: left, y: top, w, h }, front, parts: [img] });
+  for (const [x, y] of m.bays) { pool(z, left + x / 2, top + y / 2 - 9, 0.62, 0.8, { col: 0xffb45c, a: 0.75 }); pool(z, left + x / 2, top + y / 2 + 6, 0.7, 0.6, { a: 0.4 }); }
+  // the turntable's bridge: it swings round now and then, stops against a road, and waits
+  const cx = TABLE.cx * T, cy = TABLE.cy * T, b = z.add.image(cx, cy, art.tableTex(z)).setScale(0.88).setDepth(-5.5), sh = z.add.image(cx + 3, cy + 5, art.tableTex(z)).setScale(0.88).setDepth(-5.6).setTintFill(0x0b0c14).setAlpha(0.3);
+  z.table = { b, sh, a: 0, from: 0, to: 0, u: 1, wait: 6, stops: [0, Math.PI / 2, Math.PI, Math.PI / 2, 0, -Math.PI / 2, 0], i: 0, vents: m.vents.map(([x, y]) => [left + x / 2, top + y / 2]), smoke: z.add.graphics().setDepth(front + 0.5), puffs: [], t: 0 };
+}
+function moveTable(z, dt) {
+  const t = z.table; if (!t) return;
+  if (t.u < 1) { t.u = Math.min(1, t.u + dt / 5); const k = t.u * t.u * (3 - 2 * t.u); t.a = t.from + (t.to - t.from) * k; t.b.setRotation(t.a); t.sh.setRotation(t.a); if (t.u >= 1) t.wait = 9; } else if ((t.wait -= dt) <= 0) { t.i = (t.i + 1) % t.stops.length; t.from = t.a; t.to = t.stops[t.i]; t.u = 0; }
+  // smoke from two of the vents
+  t.t -= dt; if (t.t <= 0) { t.t = 0.5; const [x, y] = t.vents[t.i % 2 ? 1 : 4]; t.puffs.push({ x, y, r: 1.5, a: 0.5 }); } t.smoke.clear(); for (const p of t.puffs) { p.y -= dt * 7; p.x += dt * 3.5; p.r += dt * 1.7; p.a -= dt * 0.13; if (p.a > 0) t.smoke.fillStyle(0xdfe1e8, p.a).fillCircle(p.x, p.y, p.r); } t.puffs = t.puffs.filter(p => p.a > 0);
+}
 
-// The signal mast at the west end of the top platform: a lattice pole on a concrete plinth with a relay cabinet,
-// and a signal head of five lamps, one per Yard rank, lit up to your rank. Seen from the knoll as you arrive; stand
-// by it to read where you are. The plinth fills its tile, and that tile is the whole collider (a terrain block), so
-// you walk behind the pole and round the plinth, never through either.
+/* ---------- the signal mast ---------- */
+// At the west end of the platform: a lattice post on a concrete plinth with a relay cabinet, and a signal head of five
+// lamps, one per Yard rank, lit up to your rank. Stand by it to read where you are. The plinth fills its tile, and that
+// tile is the whole collider (a terrain block), so you walk behind the post and round the plinth, never through either.
 function drawMast(z) {
-  const x = MAST.x * T + 8, base = (MAST.y + 1) * T, top = base - 78;
+  const x = MAST.x * T + 8, base = (MAST.y + 1) * T, top = base - 88;
   if (!z.gantry) {
-    const key = 'yard_signal_mast';
-    if (!z.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(24, 80);
-      const r = (col, xx, yy, w, h) => { ctx.fillStyle = col; ctx.fillRect(xx, yy, w, h); };
-      // plinth: top face and front face, filling the 16 px tile (canvas x 4..20)
-      r('#0b0c14', 4, 66, 16, 14); r('#b4b6c1', 5, 67, 14, 6); r('#8c8f9b', 5, 73, 14, 6); r('#5d6070', 5, 78, 14, 1);
-      r('rgba(11,12,20,0.18)', 5, 70, 14, 1);
-      // relay cabinet on the plinth, east of the pole
-      r('#0b0c14', 13, 58, 7, 12); r('#6f7280', 14, 59, 5, 10); r('#8c8f9b', 14, 59, 5, 2); r('#f2c14e', 15, 63, 3, 2); r('#0b0c14', 16, 63, 1, 1);
-      // the pole: steel lattice, a ladder up its west side
-      r('#0b0c14', 8, 14, 6, 56); r('#5d6070', 9, 14, 4, 56);
-      for (let y = 16; y < 68; y += 5) { r('#3b3d4c', 9, y, 4, 1); r('#7d8090', 9, y + 2, 1, 1); r('#7d8090', 12, y + 3, 1, 1); }
-      r('#0b0c14', 5, 22, 1, 46); r('#0b0c14', 7, 22, 1, 46); for (let y = 24; y < 68; y += 4) r('#3b3d4c', 5, y, 3, 1);
-      // the signal head: a black board with a hood over each lamp
-      r('#0b0c14', 4, 0, 14, 40); r('#23243a', 5, 1, 12, 38); r('#f2c14e', 5, 1, 12, 1);
-      for (let k = 0; k < 5; k++) { r('#0b0c14', 6, 3 + k * 7, 10, 2); r('#3b3d4c', 7, 3 + k * 7, 8, 1); }
-      r('#0b0c14', 2, 38, 18, 3); r('#5d6070', 3, 38, 16, 1);           // the walkway under the head
-      z.textures.addCanvas(key, c);
-    }
-    const img = z.add.image(x - 12, base, key).setOrigin(0, 1).setDepth(base);
+    const img = put(z, art.mastTex(z), x, base, { depth: base });
     z.occ?.add({ id: 'signal-mast', rect: { x: x - 8, y: top, w: 16, h: base - top }, front: base, parts: [img] });
-    z.gantry = { lamps: z.add.graphics().setDepth(base + 0.1), glow: z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(Phaser.BlendModes.ADD),
-      x: x - 1, top: base - 80 + 5, step: 7, door: { x: x - 16, y: base - 4 } };
-    // the mast's tile is a terrain block (MAST in world/yardmap.js): nothing more to add here
+    z.gantry = { lamps: z.add.graphics().setDepth(base + 0.1), glow: z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode('ADD'), x: x - 0.5, top: top + 7, step: 7.5, door: { x: x - 16, y: base - 4 } };
   }
   const r = rankOf(), G = z.gantry;
   G.lamps.clear(); G.glow.clear();
   for (let k = 0; k < RANKS.length; k++) {
-    const ly = G.top + k * G.step, on = k <= r.i;
-    G.lamps.fillStyle(on ? (k === RANKS.length - 1 ? 0x6cc48a : 0xf2c14e) : 0x3a3f5e, 1).fillRect(G.x - 2, ly, 4, 4);
-    if (on) { G.lamps.fillStyle(0xfff1b8, 1).fillRect(G.x - 2, ly, 1, 1); G.glow.fillStyle(0xffc870, 0.35).fillRect(G.x - 6, ly - 3, 12, 10); }
+    const ly = G.top + k * G.step, on = k <= r.i, c = on ? (k === RANKS.length - 1 ? 0x6cc48a : 0xf2c14e) : 0x333748;
+    G.lamps.fillStyle(c, 1).fillCircle(G.x, ly, 2);
+    if (on) { G.lamps.fillStyle(0xfff6d6, 1).fillRect(G.x - 1.5, ly - 1.5, 1.5, 1.5); G.glow.fillStyle(0xffc870, 0.2).fillCircle(G.x, ly, 6).fillCircle(G.x, ly, 4); }
   }
   G.lit = r.i + 1;
 }
 
-// The terrace north of the top track: a siding with two wagons parked on it (a boxcar and a tank wagon), the water
-// tower on the knoll's corner and a stack of spare sleepers. Each stands on block tiles in the map, drawn to fill them.
+/* ---------- the stock and what stands by the roads ---------- */
 function drawTerrace(z) {
-  const g = z.add.graphics().setDepth(-8);
-  const y0 = SIDING.row * T, a = SIDING.x0 * T - 8, b = (SIDING.x1 + 1) * T + 8;
-  g.fillStyle(0x5a3a26, 1); for (let x = a; x < b; x += 6) g.fillRect(x, y0 + 2, 3, 12);
-  g.fillStyle(0x0b0c14, 1).fillRect(a, y0 + 4, b - a, 2).fillRect(a, y0 + 10, b - a, 2);
-  g.fillStyle(0x8a7a6e, 1).fillRect(a, y0 + 4, b - a, 1).fillRect(a, y0 + 10, b - a, 1);    // rusty: nobody runs on it much
-  if (currentSeason() !== 'winter') for (let x = a + 4; x < b; x += 23) { g.fillStyle(0x4f7a3a, 1).fillRect(x, y0 + 7, 1, 3).fillRect(x + 2, y0 + 6, 1, 4); g.fillStyle(0x6a9a48, 1).fillRect(x + 1, y0 + 5, 1, 5); }
   const winter = currentSeason() === 'winter';
   for (const p of PARKED) {
-    const key = `yard_parked_${p.kind}_${winter ? 'w' : 's'}`, w = (p.x1 - p.x0 + 1) * T, h = 30;
-    if (!z.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(w, h);
-      const r = (col, xx, yy, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(xx, yy, ww, hh); };
-      // bogies over the rails at the bottom of the tile
-      for (const bx of [4, w - 16]) { r('#0b0c14', bx, h - 8, 12, 7); r('#3b3d4c', bx + 1, h - 7, 10, 3); r('#0b0c14', bx + 2, h - 4, 3, 3); r('#0b0c14', bx + 7, h - 4, 3, 3); r('#6f7280', bx + 3, h - 3, 1, 1); r('#6f7280', bx + 8, h - 3, 1, 1); }
-      r('#0b0c14', 1, h - 10, w - 2, 3); r('#3b3d4c', 2, h - 9, w - 4, 1);
-      if (p.kind === 'box') {
-        r('#0b0c14', 1, 2, w - 2, h - 11); r('#8a3a2c', 2, 4, w - 4, h - 14); r('#a5483a', 2, 4, w - 4, 2); r('#6e2c22', 2, h - 12, w - 4, 2);
-        r(winter ? '#f4f6fa' : '#5d6070', 2, 2, w - 4, 3);                                              // the roof
-        for (let xx = 6; xx < w - 4; xx += 5) r('rgba(11,12,20,0.22)', xx, 5, 1, h - 16);            // ribs
-        r('#0b0c14', w / 2 - 7, 6, 14, h - 16); r('#7a3226', w / 2 - 6, 7, 12, h - 18); r('#0b0c14', w / 2, 7, 1, h - 18); r('#c0c2cc', w / 2 - 6, 7, 12, 1); // sliding door
-        r('rgba(214,144,96,0.45)', 8, 9, 1, 8); r('rgba(214,144,96,0.35)', w - 10, 8, 1, 9);            // rust streaks
-        r('#f4f1e8', 5, 14, 6, 1); r('#f4f1e8', 5, 16, 4, 1); r('#f4f1e8', w - 12, 14, 7, 1);          // stencilled numbers
-      } else {
-        r('#0b0c14', 3, 5, w - 6, h - 14); r('#2b2c36', 4, 6, w - 8, h - 16); r('#4b4f63', 4, 7, w - 8, 3); r('#1c1d26', 4, h - 12, w - 8, 2);
-        r('#0b0c14', 2, 7, 2, h - 18); r('#0b0c14', w - 4, 7, 2, h - 18);                              // rounded ends
-        r('#0b0c14', w / 2 - 4, 1, 8, 5); r('#5d6070', w / 2 - 3, 2, 6, 3); if (winter) r('#f4f6fa', 4, 5, w - 8, 2);  // the dome
-        r('#f2c14e', 10, h - 16, w - 20, 2); r('#0b0c14', 10, h - 15, w - 20, 1);                      // hazard band
-        r('#0b0c14', 2, h - 12, w - 4, 1);                                                               // walkway
-      }
-      z.textures.addCanvas(key, c);
-    }
-    const bottom = (SIDING.row + 1) * T - 1, left = p.x0 * T;
-    const img = z.add.image(left, bottom, key).setOrigin(0, 1).setDepth(bottom);
-    z.occ?.add({ id: `parked-${p.kind}`, rect: { x: left, y: bottom - h, w, h }, front: bottom, parts: [img] });
+    const cx = (p.x0 + p.x1 + 1) / 2, y = Math.round(roadY('siding', cx) * T + 5), img = put(z, art.parkedTex(z, p.kind), cx * T, y, { depth: y }); shadow(z, cx * T, y, 44, 8, 0.2);
+    z.occ?.add({ id: `parked-${p.kind}`, rect: { x: cx * T - 24, y: y - 30, w: 48, h: 30 }, front: y, parts: [img] });
   }
-  // the water tower: a timber tank on four steel legs, a spout swung out toward the track
-  {
-    const key = `yard_water_tower_${winter ? 'w' : 's'}`, w = (TOWER.x1 - TOWER.x0 + 1) * T, h = 86;
-    if (!z.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(w + 14, h);
-      const r = (col, xx, yy, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(xx, yy, ww, hh); };
-      for (const lx of [2, w - 6]) { r('#0b0c14', lx, 34, 4, h - 34); r('#5d6070', lx + 1, 34, 2, h - 35); r('#8c8f9b', lx - 1, h - 3, 6, 3); }   // front legs
-      for (const lx of [7, w - 11]) { r('#0b0c14', lx, 34, 3, h - 50); r('#3b3d4c', lx + 1, 34, 1, h - 51); }                                   // back legs
-      for (let y = 42; y < h - 8; y += 14) { r('#3b3d4c', 4, y, w - 8, 1); r('#3b3d4c', 4 + ((y / 14) % 2) * 4, y + 6, w - 12, 1); }               // braces
-      r('#0b0c14', 0, 12, w, 24); r('#7a5236', 1, 13, w - 2, 22); for (let xx = 4; xx < w - 1; xx += 4) r('#5e3e28', xx, 13, 1, 22);               // staves
-      r('#3b3d4c', 0, 16, w, 2); r('#3b3d4c', 0, 29, w, 2); r('#9a6a46', 1, 13, w - 2, 1);                                                          // hoops
-      r('#0b0c14', 2, 3, w - 4, 10); r(winter ? '#f4f6fa' : '#4b4f63', 3, 4, w - 6, 8); r('#0b0c14', w / 2 - 1, 0, 3, 4);                            // roof
-      r('#0b0c14', w - 2, 26, 14, 4); r('#5d6070', w - 1, 27, 12, 2); r('#0b0c14', w + 10, 26, 3, 9); r('#3b3d4c', w + 11, 27, 1, 7);              // spout
-      r('#f4f1e8', w / 2 - 5, 20, 3, 5); r('#f4f1e8', w / 2 + 1, 20, 3, 5);                                                                          // "12"
-      if (winter) for (let xx = 2; xx < w - 2; xx += 3) r('#d8f0ff', xx, 36, 1, 2 + (xx % 3));                                                     // icicles
-      z.textures.addCanvas(key, c);
-    }
-    const bottom = (TOWER.y1 + 1) * T, left = TOWER.x0 * T;
-    const img = z.add.image(left, bottom, key).setOrigin(0, 1).setDepth(bottom);
-    z.occ?.add({ id: 'water-tower', rect: { x: left, y: bottom - h, w: w + 14, h }, front: bottom, parts: [img] });
-  }
-  // spare sleepers, stacked crosswise
-  {
-    const key = 'yard_sleepers', w = (SLEEPERS.x1 - SLEEPERS.x0 + 1) * T;
-    if (!z.textures.exists(key)) {
-      const [c, ctx] = makeCanvas(w, 20);
-      const r = (col, xx, yy, ww, hh) => { ctx.fillStyle = col; ctx.fillRect(xx, yy, ww, hh); };
-      for (let k = 0; k < 3; k++) { const y = 14 - k * 5; r('#0b0c14', 1 + k, y, w - 2 - 2 * k, 6); r('#5a3a26', 2 + k, y + 1, w - 4 - 2 * k, 4); r('#7a5236', 2 + k, y + 1, w - 4 - 2 * k, 1); for (let xx = 6 + k; xx < w - 4; xx += 6) r('#3a2416', xx, y + 1, 1, 4); }
-      z.textures.addCanvas(key, c);
-    }
-    const bottom = (SLEEPERS.y + 1) * T - 1;
-    z.add.image(SLEEPERS.x0 * T, bottom, key).setOrigin(0, 1).setDepth(bottom);
+  { const bottom = (TOWER.y1 + 1) * T, left = TOWER.x0 * T, img = z.add.image(left - 1, bottom, art.towerTex(z)).setOrigin(0, 1).setDepth(bottom); shadow(z, left + 16, bottom, 28, 12, 0.18); z.occ?.add({ id: 'water-tower', rect: { x: left, y: bottom - 98, w: 46, h: 98 }, front: bottom, parts: [img] }); }
+  // buffer stops at the roads' west ends, and the spare sleepers
+  const g = z.add.graphics(); g.setDepth(-7); const px = (c, x, y, w, h) => g.fillStyle(c, 1).fillRect(x, y, w, h);
+  for (const [x, y] of [[SIDING.x0 * T - 8, roadY('siding', 14.7) * T], [13.3 * T, roadY('bottom', 13.7) * T]]) { px(0x16171f, x - 4, y - 11, 13, 20); px(0xb23f33, x - 3, y - 10, 11, 7); px(0xd8604f, x - 3, y - 10, 11, 2); px(0xf6f1e2, x - 1, y - 8, 3, 4); px(0xf6f1e2, x + 4, y - 8, 3, 4); px(0x5d6272, x - 3, y - 3, 3, 11); px(0x5d6272, x + 5, y - 3, 3, 11); px(0x8c8f9b, x - 3, y - 3, 1, 11); px(0x3b3d4c, x, y - 1, 5, 9); if (winter) px(0xf1f5fb, x - 3, y - 11, 11, 1); }
+  { const x = SLEEPERS.x0 * T, b = (SLEEPERS.y + 1) * T; for (let r = 0; r < 4; r++) { const y = b - 5 - r * 4; if (r % 2) for (let k = 0; k < 4; k++) { px(0x2f2018, x + 1 + k * 8, y, 6, 4.5); px(0x6b4a34, x + 1.5 + k * 8, y + 0.5, 5, 3.5); px(0x8f6b4e, x + 1.5 + k * 8, y + 0.5, 5, 1); } else { px(0x2f2018, x, y, 32, 4.5); px(0x5f4330, x + 0.5, y + 0.5, 31, 3.5); px(0x83634c, x + 0.5, y + 0.5, 31, 1); } } if (winter) px(0xf1f5fb, x + 1, b - 18, 30, 1.5); }
+  g.setDepth((SLEEPERS.y + 1) * T);
+  // the ballast and the rails carry on past the east edge, along the scenery
+  for (const [r, n] of [[6, 1], [20, 4]]) z.add.tileSprite(ZW * T, r * T, SKIRT_X, n * T, patTex(z, 'ballast')).setOrigin(0, 0).setTileScale(0.5, 0.5).setDepth(-9.55);
+  for (const id of ['top', 'bottom']) { const e = z.add.graphics().setDepth(-9.5), y = roadY(id, 40) * T, x0 = ZW * T; for (let x = x0 + 2; x < x0 + SKIRT_X; x += 6.5) e.fillStyle(0x5f4330, 1).fillRect(x, y - 7.5, 3, 15); for (const o of [-4.5, 3.5]) { e.fillStyle(0x23252f, 1).fillRect(x0, y + o - 0.5, SKIRT_X, 3); e.fillStyle(0xdfe3ea, 1).fillRect(x0, y + o, SKIRT_X, 0.5); e.fillStyle(0x9aa0ae, 1).fillRect(x0, y + o + 0.5, SKIRT_X, 0.5); } }
+}
+function drawBridge(z) {
+  const rows = BRIDGE.y1 - BRIDGE.y0 + 1, key = art.bridgeTex(z, rows), x = BRIDGE.x0 * T - 3, y = BRIDGE.y0 * T - 8;
+  z.add.graphics().setDepth(-7.5).fillStyle(0x0b0c14, 0.32).fillRect(BRIDGE.x0 * T + 6, BRIDGE.y0 * T + 8, 2 * T + 8, rows * T - 8);
+  z.add.image(x, y, key).setOrigin(0, 0).setDepth(-5.8); for (const [lx, ly] of metaOf(key).lamps) { pool(z, x + lx / 2, y + ly / 2 - 2, 0.35, 0.35, { a: 0.9 }); } pool(z, x + 19, y + rows * 8, 1.2, 1.6, { a: 0.22 });
+}
+function drawSmall(z) {
+  for (const p of z.props) {
+    if (p.name === 'semaphore') { const k = art.semaphoreTex(z, false), img = put(z, k, p.x, p.y); z.addStatic(p.x - 3, p.y - 5, 6, 5); const [lx, ly] = metaOf(k).lamp, l = pool(z, p.x - 15 + lx / 2, p.y - 59 + ly / 2, 0.3, 0.3, { col: 0xff6a5a, a: 1 }); (z.semaphores = z.semaphores || []).push({ img, l }); continue; }
+    if (!art.hasSmall(p.name)) continue; const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y), b = YARD_BODIES[p.name]; z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
+    blob(z, p.x + 4, p.y - 1, img.displayWidth * 0.95, 6, 0.2);
+    if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass); }
   }
 }
-
-// The drain along the cutting: water runs out of a culvert pipe at its west end and east into a grating.
-function drawDrain(z) {
-  const t = YARD_TERRAIN, tiles = [];
-  for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) if (t.kind[y][x] === 'water') tiles.push([x, y]);
-  if (!tiles.length) return null;
-  const xs = tiles.map(p => p[0]), y = tiles[0][1], x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const g = z.add.graphics().setDepth(-9.3);
-  const px = x0 * T, py = y * T;
-  g.fillStyle(0x0b0c14, 1).fillRect(px, py + 2, 9, 12); g.fillStyle(0x8c8f9b, 1).fillRect(px + 1, py + 3, 7, 10); g.fillStyle(0x1c1d26, 1).fillRect(px + 2, py + 5, 5, 6); g.fillStyle(0xb4b6c1, 1).fillRect(px + 1, py + 3, 7, 1);
-  const ex = (x1 + 1) * T - 8;
-  g.fillStyle(0x0b0c14, 1).fillRect(ex, py + 3, 7, 10); for (let k = 0; k < 3; k++) g.fillStyle(0x6f7280, 1).fillRect(ex + 1 + k * 2, py + 4, 1, 8);
-  return waterFx(z, { flows: [{ x0, x1, y0: y, y1: y, dir: 'e', speed: 14 }], falls: [], ponds: [], puddles: puddlesOf(t), rows: t.H });
-}
-
 function drawWagons(z) {
   loadYard();
-  z.wagons = z.wagons || [];
-  for (const w of z.wagons) w.img.destroy();
-  z.wagons = [];
-  wagonSpots().forEach((sp) => {
-    const i = SYSTEMS.findIndex(s => s.id === sp.id), s = SYSTEMS[i], lit = levelOf(s.id) > 0;
-    const key = wagonTexture(z, s, i, lit);
-    const img = z.add.image(sp.x, sp.bottom, key).setOrigin(0.5, 1).setDepth(sp.bottom);
-    const fw = img.width;
-    z.wagons.push({ id: s.id, img, lit, door: { x: sp.x, y: sp.bottom + 2 }, top: sp.bottom - 26, w: fw });
-  });
-  if (!z.wagonBodies) { z.wagonBodies = true; for (const w of z.wagons) z.addStatic(w.door.x - w.w / 2 + 2, w.door.y - 10, w.w - 4, 8); }
+  for (const w of z.wagons || []) { w.img.destroy(); w.glow?.destroy(); }
+  z.wagons = []; let i = 0;
+  WAGON_X.forEach((row, r) => row.forEach((c) => {
+    const s = SYSTEMS[i], k = i++; if (!s) return; const lit = levelOf(s.id) > 0, at = wagonAt(r, c), key = art.wagonTex(z, s.id, SHORT[s.id] || s.id.toUpperCase().slice(0, 7), COLORS[k % COLORS.length], lit);
+    const img = put(z, key, at.x, at.bottom).setRotation(Math.atan(at.slope));
+    z.wagons.push({ id: s.id, img, lit, door: { x: at.x, y: at.bottom + 2 }, top: at.bottom - 32, w: img.displayWidth });
+    if (lit) z.wagons[z.wagons.length - 1].glow = z.add.image(at.x + 18, at.bottom - 28, 'fx_glow').setBlendMode('ADD').setDepth(NIGHT_DEPTH + 1).setScale(0.3).setTint(0xffc870).setAlpha(0.45);
+  }));
+  if (!z.wagonBodies) { z.wagonBodies = true; const [bw, bh] = WAGON_BODY; for (const w of z.wagons) { z.addStatic(w.door.x - bw / 2, w.door.y - 2 - bh, bw, bh); shadow(z, w.door.x, w.door.y - 2, 44, 8, 0.2); } }
   z.occ?.remove('wagon');
-  for (const w of z.wagons) z.occ?.add({ id: `wagon-${w.id}`, kind: 'wagon', rect: { x: w.door.x - w.w / 2, y: w.img.y - w.img.height, w: w.w, h: w.img.height }, front: w.img.y, parts: [w.img] });
+  for (const w of z.wagons) z.occ?.add({ id: `wagon-${w.id}`, kind: 'wagon', rect: { x: w.door.x - w.w / 2, y: w.img.y - 30, w: w.w, h: 30 }, front: w.img.y, parts: [w.img] });
 }
+
+/* ---------- what moves ---------- */
+// The shunter comes in from the east along the loop, stops by the buffers with a word on its horn, and goes back out.
+// It waits for anyone standing on the line. The semaphore by the footbridge drops to clear while it's about.
+function drawShunter(z) {
+  const key = art.shunterTex(z), s = put(z, key, -100, 0).setVisible(false), lamp = z.add.image(0, 0, 'fx_glow').setBlendMode('ADD').setDepth(NIGHT_DEPTH + 1).setScale(0.9, 0.5).setAlpha(0);
+  z.shunter = { s, lamp, x: ZW * T + 60, dir: -1, v: 0, wait: 5, on: false, smoke: z.add.graphics().setDepth(8000), puffs: [], pt: 0 };
+  if (world.reducedMotion) { const x = 21.4 * T, y = roadY('loop', 21.4) * T + 5; s.setPosition(x, y).setDepth(y).setVisible(true); }
+}
+function moveShunter(z, dt) {
+  const u = z.shunter, p = z.player; if (!u) return;
+  if (!u.on) { u.lamp.setAlpha(0); if ((u.wait -= dt) > 0) return; u.on = true; u.s.setVisible(true); if (u.dir < 0) for (const s of z.semaphores || []) { s.img.setTexture(art.semaphoreTex(z, true)); s.l.setTint(0x6cf0a0); } }
+  const end = u.dir < 0 ? 21.4 * T : ZW * T + 70, left = Math.abs(end - u.x), y = roadY('loop', u.x / T) * T + 5, ahead = (p.x - u.x) * u.dir, block = Math.abs(p.y - y) < 12 && ahead > -26 && ahead < 62;
+  const want = block ? 0 : Math.min(34, 5 + left * 0.7); u.v += Math.max(-60 * dt, Math.min(14 * dt, want - u.v)); if (block && ahead < 34) u.v = 0; u.x += u.dir * u.v * dt;
+  if (block && u.v === 0 && (u.horn = (u.horn || 0) - dt) <= 0) { u.horn = 4; sfx('bell', { vol: 0.35 }); }
+  const under = u.x > (BRIDGE.x0 - 2) * T && u.x < (BRIDGE.x1 + 3) * T, slope = (roadY('loop', u.x / T + 0.8) - roadY('loop', u.x / T - 0.8)) / 1.6; u.s.setPosition(u.x, y).setRotation(Math.atan(slope)).setDepth(under ? -6.5 : y);
+  const k = Math.max(0, Math.min(1, ((world.darkness || 0) - 0.2) / 0.3)); u.lamp.setPosition(u.x - 34, y - 14).setAlpha(k * 0.9);
+  u.pt -= dt; if (u.pt <= 0 && u.v > 2 && !under) { u.pt = 0.22; u.puffs.push({ x: u.x - 12, y: y - 33, r: 1.4, a: 0.42 }); } u.smoke.clear(); for (const q of u.puffs) { q.y -= dt * 10; q.x += dt * 3; q.r += dt * 2.4; q.a -= dt * 0.28; if (q.a > 0) u.smoke.fillStyle(0xc9ccd6, q.a).fillCircle(q.x, q.y, q.r); } u.puffs = u.puffs.filter(q => q.a > 0);
+  if (left < 1.5) { u.on = false; u.v = 0; u.wait = u.dir < 0 ? 8 : 22; if (u.dir > 0) { u.s.setVisible(false); u.x = ZW * T + 60; for (const s of z.semaphores || []) { s.img.setTexture(art.semaphoreTex(z, false)); s.l.setTint(0xff6a5a); } } u.dir = -u.dir; }
+}
+function drawLife(z) {
+  const a = person(z, 'yard-hand-a', 'Rail worker', { seed: 23 }), b = person(z, 'yard-hand-b', 'Rail worker', { seed: 64 });
+  z.rounds = [
+    new Rounds(z, a, [{ x: 36.2 * T, y: 9.4 * T, wait: 3, face: 'right', via: [[36.2 * T, 8.6 * T], [24.6 * T, 8.6 * T]] }, { x: 24.6 * T, y: 8.7 * T, wait: 3, face: 'left', via: [[24.6 * T, 8.6 * T], [36.2 * T, 8.6 * T]] }], { speed: 25 }),
+    new Rounds(z, b, [{ x: 31.2 * T, y: 13.6 * T, wait: 4, face: 'up', via: [[31.2 * T, 18.5 * T], [21.5 * T, 18.7 * T], [16.5 * T, 18.7 * T]] }, { x: 16.5 * T, y: 13.6 * T, wait: 3, face: 'right', via: [[16.5 * T, 18.7 * T], [21.5 * T, 18.7 * T], [31.2 * T, 18.5 * T]] }], { speed: 26, start: 1 }),
+  ];
+  stander(z, person(z, 'yard-barista', 'Barista', { seed: 7 }), 35.75 * T, 13.7 * T, 'down');
+}
+// The drain along the cutting: water runs out of a culvert at its west end and east into a grating.
+const drawDrain = (z) => waterFx(z, { flows: [{ x0: 21, x1: 26, y0: 24, y1: 24, dir: 'e', speed: 14 }], falls: [], ponds: [], puddles: [], rows: YARD_TERRAIN.H });
 
 export const YARD_LAYOUT = {
   exit: 'west',
   signLabel: 'TO THE CITY',
   spawn: (z, from) => from === 'inside' ? { x: HOUSE.cx, y: HOUSE.bottom + 14, facing: 'down' } : { x: 3 * T, y: 14 * T + 10, facing: 'right' },
-  setup(z) { loadYard(); z.gantry = null; z.water = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; },
+  setup(z) { loadYard(); z.gantry = null; z.water = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; Object.assign(z, { nightLights: null, nightK: -1, nightT: 0, semaphores: null, rounds: null, table: null, shunter: null }); },
+  lights: glowLights, ownWater: true,
   tile: yardTile,
   props: yardProps,
-  landmark(z) { drawTerrain(z, YARD_TERRAIN, { id: 'yard' }); drawTracks(z); drawTerrace(z); z.water = drawDrain(z); drawHouse(z); drawWagons(z); drawMast(z); },
+  landmark(z) { drawGround(z); drawRoundhouse(z); drawTerrace(z); drawBridge(z); z.water = drawDrain(z); drawHouse(z); drawWagons(z); drawMast(z); },
   guide(z) {
-    drawCrates(z);
-    let spec; try { spec = A.people.lookFor('yard-dex', 'Integration engineer', { seed: 31 }); } catch (e) { spec = null; }
-    const key = ensurePerson(z, 'ppl_yard_dex', spec || A.people.lookFor('dex', ''));
-    z.dex = { s: z.add.sprite(DEX.x, DEX.y, key, 0).setOrigin(0.5, 1).setDepth(DEX.y), key, line: 0, door: { x: DEX.x, y: DEX.y - 12 }, stand: { x: DEX.x, y: DEX.y + 12 } };
-    z.dex.s.play(`${key}_idle_down`);
-    z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5);
+    drawSmall(z); drawShunter(z); drawLife(z);
+    const key = person(z, 'yard-dex', 'Integration engineer', { seed: 31 });
+    z.dex = { s: stander(z, key, DEX.x, DEX.y, 'down'), key, line: 0, door: { x: DEX.x, y: DEX.y - 12 }, stand: { x: DEX.x, y: DEX.y + 12 } };
+    z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5); nightTick(z, 9);
   },
   refresh(z) { drawWagons(z); drawMast(z); },
-  update(z, dt) { z.water?.update(dt); },
+  update(z, dt) { dt = Math.min(dt, 0.1); z.water?.update(dt); nightTick(z, dt); if (world.reducedMotion) return; moveTable(z, dt); moveShunter(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); },
   hint: touch => touch ? 'The Integration Yard. Take the ramp down to the Switch House and tap its door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Take the ramp down to the Switch House door and press E to go in. Walk off the left edge to go back.',
-  spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 30 }, { kind: 'dex', door: z.dex.door }, ...(z.gantry ? [{ kind: 'gantry', door: z.gantry.door, top: z.gantry.top }] : []), ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
+  spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 34 }, { kind: 'dex', door: z.dex.door }, ...(z.gantry ? [{ kind: 'gantry', door: z.gantry.door, top: z.gantry.top }] : []), ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
   info(z, spot) {
     const tap = world.touch;
     if (spot.kind === 'house') return { title: 'Switch House', status: yardLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };

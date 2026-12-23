@@ -17,6 +17,7 @@
 // sit where the line's two ends line up (world/edges.js RAILS); the walk to the Docks then lines up too, since the
 // rails sit as far from it on both maps. Each way out of the city leads to the zone that way (edges.js WALKS: one per
 // side); the Docks' quay runs east into the park's boardwalk (parkmap.js WEST_GATE).
+import { WAGON_X, wagonAt } from './yardmap.js';
 import { W as CW, H as CH } from './citymap.js';
 import { WALKS, RAILS } from './edges.js';
 import { PW, PH, GREEN, WEST_GATE, shoreRow } from './parkmap.js';
@@ -38,14 +39,15 @@ export const REGIONS = [
   { id: 'park', name: 'Harbor Park', dir: 'South-east', x: 138, y: 100, w: PW, h: PH },
 ];
 // The side zones' buildings and landmarks, in each zone's tiles [x, y, w, h, colour, roof]: the Spire's tower,
-// the Harbour Master's office, the ship and the crane, the Switch House and its wagons, the Drafting Hall and the
+// the Harbour Master's office, the fish market and warehouses, the ship, the crane and the lighthouse, the Switch House,
+// the roundhouse, its turntable and the wagons, the Drafting Hall and the
 // Test Rig (positions from scenes/zone-*.js).
 export const LANDMARKS = {
-  spire: [[17.5, 5, 6, 7, '#5d5478', '#f2c14e']],
-  docks: [[5.5, 10.3, 6, 3.7, '#efe6cf', '#2f6f5a'], [22.4, 20.5, 13, 4, '#7a4a3a', '#efe6cf'], [30, 14.5, 2.5, 2, '#e0a33a', '#3b3d4c']],
-  yard: [[21.5, 12.8, 7, 4.2, '#a0503c', '#3b3d4c'],
-    ...[10, 15, 20, 25, 30].map((x, i) => [x, 5.5, 3.5, 1.4, ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a'][i], null]),
-    ...[12, 18, 24, 30].map((x, i) => [x, 20.5, 3.5, 1.4, ['#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c'][i], null])],
+  spire: [[17.3, 9, 6.4, 2.2, '#b7b1c8', '#5f5a78'], [18.3, 3.2, 4.4, 6.4, '#8e88a4', '#f2c14e'], [32.6, 8, 3.8, 2.6, '#e8dfc8', '#3fae9c'], [18, 24.2, 1, 0.8, '#b7b1c8', null], [22, 24.2, 1, 0.8, '#b7b1c8', null]],
+  docks: [[5.4, 10, 6.2, 4, '#efe6cf', '#2f6a70'], [23.4, 8.6, 7.2, 2.8, '#d8c9a8', '#c0664a'], [30.9, 7.8, 6.2, 3.6, '#a15b47', '#56586a'],
+    [22.6, 21.6, 12.6, 3.2, '#2f5490', '#efe6cf'], [30, 15.4, 2.2, 2.2, '#e6a52e', '#3b3d4c'], [13.6, 22.4, 1.8, 2.4, '#f1ecdf', '#c2493d']],
+  yard: [[21.2, 12.6, 7.6, 4.4, '#a15b47', '#4e5267'], [2.6, 1.6, 10.6, 3.6, '#8f5a4b', '#6f7787'], [5.4, 4.9, 5.2, 5.2, '#d9d0be', null], [6, 5.5, 4, 4, '#5d5552', null], [36, 2.6, 2, 2.4, '#8a5c3c', '#565a70'],
+    ...WAGON_X.flatMap((row, r) => row.map((cx, i) => [cx - 1.4, wagonAt(r, cx).bottom / 16 - 1.5, 2.8, 1.3, [['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a'], ['#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c']][r][i], null]))],
   works: [[8.5, 7.8, 9, 5.2, '#8a5a48', '#7fa8e8'], [19.5, 7.4, 10, 1.6, '#5a6a7a', '#c9c7d2'], ...[7, 12, 17, 22].map(x => [x - 1, 18.2, 2, 0.8, '#5d93b2', null])],
 };
 
