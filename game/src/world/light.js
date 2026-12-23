@@ -115,12 +115,21 @@ export function spillFrom(px, unitsW, unitsH, { low = 30 } = {}) {
 }
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; }
 
+// Phaser asks whether a 2D canvas can multiply by drawing a picture that has not loaded yet, so it often says no where the
+// answer is yes, and the night tint would then paint over the whole town. Ask the canvas itself instead.
+function multiplyOnCanvas(r) {
+  const M = Phaser.BlendModes.MULTIPLY; if (!r?.blendModes || r.blendModes[M] === 'multiply') return;
+  const [, g] = canvas(1, 1); g.globalCompositeOperation = 'multiply';
+  if (g.globalCompositeOperation === 'multiply') r.blendModes[M] = 'multiply';
+}
+
 export function nightLight(scene, depth, B) {
   const gl = !!scene.game.renderer?.gl, key = 'lightmap_' + (serial++);
   const [c, ctx] = canvas(Math.ceil(B.w / 2), Math.ceil(B.h / 2)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
   const tex = scene.textures.addCanvas(key, c);
   scene.events.once('shutdown', () => scene.textures.exists(key) && scene.textures.remove(key));
   if (!gl) { // no shaders: the plain tint, and the pools laid over it
+    multiplyOnCanvas(scene.game.renderer);
     const r = scene.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     const over = scene.add.image(B.x, B.y, key).setOrigin(0, 0).setScale(2).setDepth(depth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     return Object.assign(r, { lightKey: key, paint: (l, s) => { paintLight(ctx, B, l, s, scene.textures); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,

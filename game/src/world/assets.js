@@ -10,7 +10,7 @@ import { ensurePerson as ensureFigure, ensurePlayerPerson, fitFeet, PERSON_DIRS 
 import { initSeasons } from './seasons.js';
 import { queueBuildings, registerBuildings } from './bld3d.js';
 import { tramProps } from './tram.js';
-import { setDensity } from './density.js';
+import { setDensity, artCanvas, addArt } from './density.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
 const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
@@ -205,33 +205,32 @@ function makeFxTextures(scene) {
   radial('fx_glow_cool', 64, [[0, 'rgba(170,210,255,0.8)'], [0.4, 'rgba(120,170,255,0.3)'], [1, 'rgba(100,150,255,0)']]);
   radial('fx_vignette', 128, [[0, 'rgba(0,0,0,0)'], [0.65, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0.55)']]);
   const pix = (key, w, h, draw) => { if (T.exists(key)) return; const [c, ctx] = makeCanvas(w, h); draw(ctx); T.addCanvas(key, c); };
-  pix('fx_dust', 3, 3, (ctx) => { ctx.fillStyle = '#e8e0cc'; ctx.fillRect(1, 0, 1, 3); ctx.fillRect(0, 1, 3, 1); });
   pix('fx_dot', 2, 2, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 2, 2); });
-  pix('fx_rain', 1, 6, (ctx) => { ctx.fillStyle = 'rgba(190,210,255,0.7)'; ctx.fillRect(0, 0, 1, 6); });
-  pix('fx_leaf', 3, 2, (ctx) => { ctx.fillStyle = '#e0a03f'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#b9772f'; ctx.fillRect(1, 1, 2, 1); });
-  pix('fx_leaf2', 3, 2, (ctx) => { ctx.fillStyle = '#7cbf62'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#58994b'; ctx.fillRect(1, 1, 2, 1); });
-  pix('fx_leaf_red', 3, 2, (ctx) => { ctx.fillStyle = '#dc6b4e'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#b2463f'; ctx.fillRect(1, 1, 2, 1); });
-  pix('fx_leaf_gold', 3, 2, (ctx) => { ctx.fillStyle = '#f5c85a'; ctx.fillRect(0, 0, 3, 1); ctx.fillStyle = '#e89a3c'; ctx.fillRect(1, 1, 2, 1); });
-  pix('fx_petal', 2, 2, (ctx) => { ctx.fillStyle = '#f2aebe'; ctx.fillRect(0, 0, 2, 1); ctx.fillStyle = '#d9779a'; ctx.fillRect(1, 1, 1, 1); });
-  if (!T.exists('fx_snow')) { // two flakes: 2x2 and 1x1
-    const [c, ctx] = makeCanvas(4, 2);
-    ctx.fillStyle = '#fbf7ef'; ctx.fillRect(0, 0, 2, 2); ctx.fillRect(3, 0, 1, 1);
-    ctx.fillStyle = '#e6e7ec'; ctx.fillRect(1, 1, 1, 1);
-    const t = T.addCanvas('fx_snow', c); t.add('big', 0, 0, 0, 2, 2); t.add('small', 0, 3, 0, 1, 1);
-  }
-  pix('fx_sparkle', 5, 5, (ctx) => { ctx.fillStyle = '#fff6c4'; ctx.fillRect(2, 0, 1, 5); ctx.fillRect(0, 2, 5, 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(2, 2, 1, 1); });
+  // what drifts, falls and flies: small pictures at the art's own density, one letter to an art pixel
+  const fine = (key, rows, pal) => {
+    if (T.exists(key)) return; const [c, ctx] = artCanvas(rows[0].length / 2, rows.length / 2);
+    rows.forEach((r, y) => [...r].forEach((ch, x) => { if (pal[ch]) { ctx.fillStyle = pal[ch]; ctx.fillRect(x, y, 1, 1); } })); addArt(T, key, c); return T.get(key);
+  };
+  fine('fx_dust', ['..aa..', '.abba.', 'abbbba', 'abbbca', '.acca.', '..aa..'], { a: 'rgba(214,200,172,0.55)', b: 'rgba(240,232,212,0.8)', c: 'rgba(196,180,152,0.7)' });
+  fine('fx_rain', ['....a', '....a', '....a', '...ab', '...b.', '...b.', '...b.', '..ab.', '..b..', '..b..', '..b..', '.ab..', '.b...', '.b...', '.c...', 'ac...', 'c....', 'c....'], { a: 'rgba(200,222,255,0.35)', b: 'rgba(206,226,255,0.75)', c: 'rgba(240,248,255,0.95)' });
+  // a drop landing: a crown, then a ring that opens
+  fine('fx_splash0', ['..........', '...c..c...', '..c.cc.c..', '....cc....', '..........'], { c: 'rgba(240,248,255,0.95)' });
+  fine('fx_splash1', ['..c....c..', '..........', '..bbccbb..', '.b......b.', '..bbbbbb..'], { b: 'rgba(206,226,255,0.6)', c: 'rgba(240,248,255,0.9)' });
+  fine('fx_splash2', ['..........', '..bb..bb..', 'b........b', 'b........b', '..bb..bb..'], { b: 'rgba(206,226,255,0.4)' });
+  const LEAF = ['..aa..d.', '.abbad..', 'abbdbba.', 'abdbbbba', '.dbbcca.', 'd.accc..', '...aa...', '........'];
+  for (const [key, a, b, c, d] of [['fx_leaf', '#d08a34', '#eeb350', '#b9772f', '#8d5a2a'], ['fx_leaf2', '#5a9c48', '#8fcb68', '#4c8a3a', '#2f6b3f'], ['fx_leaf_red', '#b2463f', '#e4755a', '#8a2f38', '#5a2834'], ['fx_leaf_gold', '#e89a3c', '#ffdc78', '#c98526', '#8d5a2a']]) fine(key, LEAF, { a, b, c, d });
+  fine('fx_petal', ['.aa.', 'abba', 'abbc', '.cc.'], { a: '#f2aebe', b: '#ffd9e2', c: '#d9779a' });
+  { const t = fine('fx_snow', ['.a..a...', '..ab....', 'aabbaa.b', '.abba...', '.a..a...', '........'], { a: 'rgba(230,238,250,0.85)', b: '#ffffff' }); if (t) { t.add('big', 0, 0, 0, 3, 3); t.add('small', 0, 3.5, 1, 0.5, 0.5); } } // two flakes: a crystal and a speck
+  fine('fx_sparkle', ['....aa....', '....bb....', '....bb....', '...abba...', 'abbbwwbbba', 'abbbwwbbba', '...abba...', '....bb....', '....bb....', '....aa....'], { a: 'rgba(255,238,160,0.6)', b: '#fff6c4', w: '#ffffff' });
+  fine('fx_arrow', ['....kkkkkkkkkk....', '....kwwwwwwwyk....', '....kwyyyyyyok....', '....kwyyyyyyok....', '....kwyyyyyyok....', '....kwyyyyyyok....', '....kwyyyyyyok....', 'kkkkkwyyyyyyokkkkk', 'kwwwwwyyyyyyyyyyok', '.kwyyyyyyyyyyyyok.', '..kwyyyyyyyyyyok..', '...kwyyyyyyyyok...', '....kwyyyyyyok....', '.....kwyyyyok.....', '......kwyyok......', '.......kwok.......', '........kk........', '..................'], { k: '#1d1a24', w: '#ffeaa6', y: '#f5c85a', o: '#cf8a2c' });
+  fine('fx_bird', ['b............b', 'bb..........bb', '.bbb......bbb.', '..abbb..bbba..', '...aabbbbaa...', '.....bbbb.....', '......ww......', '..............'], { a: '#4a5068', b: '#2b2f42', w: '#a7adc2' });
+  fine('fx_bird2', ['..............', '..............', '.....bbbb.....', '.bbbbbbbbbbbb.', 'bbaaabbbbaaabb', 'b.....ww.....b', '..............', '..............'], { a: '#4a5068', b: '#2b2f42', w: '#a7adc2' });
   pix('fx_confetti', 3, 3, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 3, 3); });
   pix('fx_trail', 4, 4, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(1, 0, 2, 4); ctx.fillRect(0, 1, 4, 2); });
   pix('fx_marker', 12, 7, (ctx) => {
     ctx.fillStyle = '#1d1a24'; ctx.fillRect(2, 0, 8, 7); ctx.fillRect(0, 2, 12, 3);
     ctx.fillStyle = '#f2c14e'; ctx.fillRect(3, 1, 6, 5); ctx.fillRect(1, 3, 10, 1); ctx.fillStyle = '#1d1a24'; ctx.fillRect(4, 2, 4, 3); ctx.fillStyle = '#f2c14e'; ctx.fillRect(5, 3, 2, 1);
   });
-  pix('fx_arrow', 9, 10, (ctx) => {
-    ctx.fillStyle = '#1d1a24'; ctx.fillRect(2, 0, 5, 5); ctx.fillRect(0, 4, 9, 2); ctx.fillRect(1, 6, 7, 1); ctx.fillRect(2, 7, 5, 1); ctx.fillRect(3, 8, 3, 1); ctx.fillRect(4, 9, 1, 1);
-    ctx.fillStyle = '#f2c14e'; ctx.fillRect(3, 1, 3, 4); ctx.fillRect(1, 5, 7, 1); ctx.fillRect(2, 6, 5, 1); ctx.fillRect(3, 7, 3, 1); ctx.fillRect(4, 8, 1, 1);
-  });
-  pix('fx_bird', 7, 4, (ctx) => { ctx.fillStyle = '#2a2a36'; ctx.fillRect(0, 0, 1, 1); ctx.fillRect(1, 1, 2, 1); ctx.fillRect(3, 2, 1, 1); ctx.fillRect(4, 1, 2, 1); ctx.fillRect(6, 0, 1, 1); });
-  pix('fx_bird2', 7, 4, (ctx) => { ctx.fillStyle = '#2a2a36'; ctx.fillRect(0, 2, 3, 1); ctx.fillRect(3, 2, 1, 1); ctx.fillRect(4, 2, 3, 1); ctx.fillRect(3, 1, 1, 1); });
   pix('fx_white', 4, 4, (ctx) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 4, 4); });
   pix('fx_door', 14, 20, (ctx) => { ctx.fillStyle = '#100c14'; ctx.fillRect(0, 0, 14, 20); ctx.fillStyle = '#2a2230'; ctx.fillRect(1, 1, 12, 18); ctx.fillStyle = '#ffd77a'; ctx.globalAlpha = 0.4; ctx.fillRect(2, 14, 10, 6); });
 }
