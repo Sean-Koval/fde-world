@@ -53,8 +53,11 @@ for (const place of ['city', 'park']) {
   if (place === 'park') { await page.evaluate(() => window.__world.city.switchPlace('park', { hq: true })); await page.waitForFunction(() => window.__world.city?.place === 'park' && window.__world.mode === 'city', { timeout: 20000 }); await new Promise(r => setTimeout(r, 600)); }
   const doors = await page.evaluate(async () => {
     const c = window.__world.city, V = c.visits || c.townVisits, out = [];
-    for (const lot of c.lots.filter(l => l.vol && l.company)) {
-      V.goIn({ visit: { lot }, s: c.add.image(-99, -99, 'fx_glow') }); const s = lot.swing; s.set(0);
+    const lots = c.lots.filter(l => l.vol && l.company);
+    for (const lot of lots) V.goIn({ visit: { lot }, s: c.add.image(-99, -99, 'fx_glow') }); // a visitor goes in, and the door shuts behind them
+    for (let i = 0; i < 100 && lots.some(l => l.swing.k > 0 || i < 12); i++) await new Promise(r => setTimeout(r, 100));
+    for (const lot of lots) {
+      const s = lot.swing; s.set(0);
       const seen = []; s.open(180); for (let i = 0; i < 40 && s.k < 1; i++) { await new Promise(r => requestAnimationFrame(r)); seen.push(s.k); } const over = c.fronts.find(f => f.x0 === lot.left && f.y0 === lot.top).strips.filter(q => q.x0 < lot.opening.x + lot.opening.w && q.x1 > lot.opening.x).every(q => q.depth < lot.doorFx.depth);
       out.push({ id: lot.id, ok: s.leaves.length > 0 && s.k === 1 && over && lot.doorFx.visible && seen.every((k, i) => !i || k >= seen[i - 1]) }); s.set(0); if (lot.doorFx.visible) out.at(-1).ok = false;
     }

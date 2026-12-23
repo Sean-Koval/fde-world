@@ -517,7 +517,7 @@ export function buildCity(companies) {
         else set(RACKS_H[hash2(m0, p.at) % RACKS_H.length], 0, -T + 3);
         shrubs();
       } else if (n === 1) { if ((!h || south) && !lamp()) set('bush'); } // (the little beds by the tram's north rail stay low, under the district's sign)
-      else if (n === 2) { if (h) lamp(); else set('tree_round'); }
+      else if (n === 2) lamp();
       else if (h && n >= 5) { lamp(); for (const k of [-1, 1]) set('tree_round', k * (n * T / 2 - 11), 0, { bed: true }); }
       else if (!h && n >= 5 && turn++ % 2) for (const k of [-1, 1]) set('tree_round', k * 24);
       else { lamp(); if (h) shrubs(); } // (down a north-south bed the lamp would stand over its own shrub: flowers only)

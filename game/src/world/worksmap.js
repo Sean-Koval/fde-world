@@ -132,8 +132,8 @@ export function worksProps() {
   add('rolls', 27, 10); add('coffee_cart', 32, 9); add('lamp', 33, 5);
   // the sunken garden: benches looking north at the tables, a bin and blueprint rolls between them, lamps,
   // a bench looking west over the pond
-  add('bench_n', 10, 23); add('bin', 12, 23); add('rolls', 22, 23); add('bench_n', 19, 23); add('lamp', 24, 22);
-  add('bench_w', 8, 22); add('lamp', 11, 22);
+  add('bench_n', 10, 23); add('bin', 12, 23); add('rolls', 22, 23); add('bench_n', 19, 23); add('lamp', 24, 21);
+  add('bench_w', 8, 22); add('lamp', 11, 21);
   // the copse the way in bends round, and the lawn east of the garden
   add('tree_round', 30, 17); add('tree_pine', 31, 19); add('tree_round', 33, 21); add('tree_pine', 28, 21); add('bush', 34, 19);
   // the woods: a tree on every other woods tile, clear of everything else
