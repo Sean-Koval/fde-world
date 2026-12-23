@@ -1,7 +1,9 @@
 // World owner. Builds ONE self-contained game/dist/index.html (every asset inlined). See docs/ARCHITECTURE.md.
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
 import { listing } from './src/core/packs.js';
 
 // FDE_PUBLIC=1 (npm run build:public): the page served by the team server and by local play with --server. Its
@@ -20,11 +22,26 @@ const publicData = () => ({
   },
 });
 
+// The pictures go into the page as lossless WebP (tools/art/small.py), less than half the size. A copy that wasn't made
+// from the PNG as it is now is left out and the PNG goes in instead.
+const smallArt = () => ({
+  name: 'fde-small-art',
+  enforce: 'pre',
+  apply: 'build',
+  load(id) {
+    const m = id.match(/^(.*[\\/]src[\\/]assets)[\\/](\w+)\.png\?url$/); if (!m) return null;
+    const list = path.join(m[1], 'small/small.json'), webp = path.join(m[1], `small/${m[2]}.webp`), png = path.join(m[1], `${m[2]}.png`);
+    if (!existsSync(list) || !existsSync(webp)) return null;
+    if (JSON.parse(readFileSync(list, 'utf8'))[m[2]] !== createHash('sha256').update(readFileSync(png)).digest('hex')) { this.warn(`${m[2]}.png has changed: run python3 tools/art/small.py to make the page smaller`); return null; }
+    return `export default ${JSON.stringify('data:image/webp;base64,' + readFileSync(webp).toString('base64'))};`;
+  },
+});
+
 export default defineConfig({
   root: new URL('.', import.meta.url).pathname,
   base: './',
   publicDir: false,
-  plugins: [publicData(), viteSingleFile()],
+  plugins: [publicData(), smallArt(), viteSingleFile()],
   define: { __FDE_PUBLIC__: JSON.stringify(PUBLIC) },
   build: {
     outDir: PUBLIC ? 'dist-public' : 'dist',
