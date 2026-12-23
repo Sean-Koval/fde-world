@@ -64,7 +64,7 @@ Object.assign(PROP_META, PARK_PROP_META);
 export const PARK_DISTRICTS = [
   { name: 'Campus Commons', vertical: 'education', color: '#e8a0d8', x: 7, y: 16, slots: [[6.5, 13, 'park_college'], [15.5, 13, 'park_school']] },
   { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish', 0.6], [57.5, 13, 'park_mast']] },
-  { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar', 0.8]] },
+  { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar', 0.3]] },
   { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear', 0.5], [38.2, 38, 'park_catalog']] },
   { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [18, 38, 'park_customs', 0.8]] },
 ];
@@ -74,8 +74,8 @@ export const PARK_VERTICALS = PARK_DISTRICTS.map(d => d.vertical);
 // tiles, south or east positive. The walks round the tram's loop, the loop, the line west and the west gate are straight.
 // [axis, its first row or column, how far it reaches either side, points]
 export const PARK_BENDS = {
-  north: ['h', 14, -2, 3, [[2, 1.9], [6, 1.6], [11, 0.7], [17.5, 0], [44.5, 0], [49.5, 0.9], [56, 2.2], [61, 1.7]]],   // Campus Commons and Telecom Hill
-  power: ['h', 28, -2, 3, [[46.6, 0], [51, -1], [55.5, -2], [61, -1.3]]],                                                 // in front of Power & Grid
+  north: ['h', 14, -2, 3, [[2, 1.9], [6, 1.6], [11, 0.7], [17.5, 0], [44.5, 0], [49.5, 0.6], [56, 1.35], [61, 0.9]]],   // Campus Commons and Telecom Hill
+  power: ['h', 28, -2, 3, [[46.6, 0], [51, -0.7], [55.5, -1.2], [61, -0.2]]],                                                 // in front of Power & Grid
   east: ['v', 44, -1, 2, [[32.6, 0], [35, -1.1], [37.4, 0]]],                                                            // down to the boardwalk by Retail Row
   shore: ['h', 39, -2, 9, [[3, 0], [9, 1], [13, 1.35], [19, 0.4], [24, 0.1], [31, 1], [36, 1.3], [42, 0.4], [44, 0.3], [49, 1.3], [55, 2.6], [61, 3]]],   // the boardwalk and the water below it
 };
