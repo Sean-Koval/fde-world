@@ -63,7 +63,7 @@ Object.assign(PROP_META, PARK_PROP_META);
 // Slots fill in tier order (then id), like the city's.
 export const PARK_DISTRICTS = [
   { name: 'Campus Commons', vertical: 'education', color: '#e8a0d8', x: 7, y: 16, slots: [[6.5, 13, 'park_college'], [15.5, 13, 'park_school', 1]] },
-  { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish', 1], [57.5, 13, 'park_mast']] },
+  { name: 'Telecom Hill', vertical: 'telecom', color: '#5fb8e8', x: 50, y: 16, slots: [[49, 13, 'park_dish'], [57.5, 13, 'park_mast', 1]] },
   { name: 'Power & Grid', vertical: 'energy', color: '#a6d65a', x: 47, y: 30, slots: [[49.5, 27, 'park_substation'], [57.5, 27, 'park_solar', 1]] },
   { name: 'Retail Row', vertical: 'retail', color: '#ef7fa0', x: 33, y: 32, slots: [[28, 38, 'park_gear', 1], [38.2, 38, 'park_catalog']] },
   { name: 'Freight Yard', vertical: 'logistics', color: '#e0a33a', x: 12, y: 31, slots: [[6, 38, 'park_freight'], [18, 38, 'park_customs', 1]] },
