@@ -363,6 +363,9 @@ try {
         const vi = RANK.indexOf(res.verdict);
         check(kind === 'strong' ? vi >= 3 : vi <= 1, `${sid} ${kind}: ${res.verdict} ${res.avg.toFixed(2)} [${Object.values(res.fin).join(' ')}] af=${res.af.length}`);
         check(!!closed && closed[1].verdict === res.verdict, `${sid} ${kind}: round:closed carries the verdict`);
+        const card = await page.waitForSelector('#round .ec', { timeout: 9000 }).then(() => page.evaluate(() => { const q = x => document.querySelector('#round .ec ' + x); return { v: q('.ec-v').textContent, next: q('.ec-next p').textContent, y: q('[data-ok]').getBoundingClientRect().bottom <= innerHeight }; }), () => null);
+        check(!!card && card.v === res.verdict && card.next.length > 5 && card.y, `${sid} ${kind}: one closing card on the street with the verdict, what's next and the way on in view (${card && card.next})`);
+        await page.keyboard.press('Escape'); await sleep(80); check(!(await page.$('#round .ec')), `${sid} ${kind}: and it closes`);
         const ev = await page.evaluate(() => window.__events.map(e => e[0]));
         check(ev.includes('round:open') && ev.includes('round:phase') && ev.includes('round:speaker') && ev.includes('sfx'), `${sid} ${kind}: emits round:open, round:phase, round:speaker, sfx`);
         const phases = await page.evaluate(() => window.__events.filter(e => e[0] === 'round:phase').map(e => e[1].phase));

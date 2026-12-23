@@ -37,9 +37,11 @@ export const spotOf = C => { const o = world.office; if (!o || !C.sc || !C.R || 
 
 /* ---------- the walking HUD ---------- */
 const roomOf = (sc, id) => { const f = floorOf(sc.id), q = (f.plan.people || {})[id]; return q ? q.room || f.roomAt(q.x * 16, q.y * 16 - 2) : ''; };
+// Where someone is, in one set of words for the brief, the walking list and the talk: the room they are in.
+export const placeOf = (sc, c) => roomOf(sc, c.id) || c.place;
 export function walkHUD(C, { por, hint = '', budget = '' }) {
   const sc = C.sc, R = C.R, disc = R.scr === 'discovery', s = seenCount(sc, R);
-  const chips = sc.cast.map((c, k) => { const n = R.log.filter(l => l.to === c.id && l.q).length, room = roomOf(sc, c.id) || c.place;
+  const chips = sc.cast.map((c, k) => { const n = R.log.filter(l => l.to === c.id && l.q).length, room = placeOf(sc, c);
     return `<button class="chip" data-id="${c.id}" aria-label="Go and talk to ${esc(c.name)}, ${esc(c.role)}, ${esc(room)}">${por(C, c.id, 'neutral')}<span><span class="nm">${esc(firstName(c.name))}</span><span class="rl">${esc(c.role)}</span><span class="rm">${esc(room)}${n ? ` · asked ${n}` : ''}</span></span>${k < 9 ? `<span class="key" aria-hidden="true">${k + 1}</span>` : ''}${R.log.some(l => l.to === c.id && l.fresh) ? '<span class="dot" title="New"></span>' : ''}</button>`; }).join('');
   return `<div class="wrap fl-hud">${budget}
     <div class="chips" role="group" aria-label="Stakeholders">${chips}</div>

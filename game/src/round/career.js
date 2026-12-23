@@ -334,15 +334,11 @@ function bindSave(C, pane) {
 
 /* ---------- after a round ---------- */
 // Toast text for tier moves and new badges, and a floating offer of the suggested drill.
-export function afterRound(C, { badgesBefore }) {
-  const now = badges().filter(b => b.got).map(b => b.id), fresh = now.filter(id => !badgesBefore.includes(id));
-  const msgs = [];
-  if (fresh.length) { const b = badges().filter(x => fresh.includes(x.id)).map(x => x.label); msgs.push(`Badge${b.length > 1 ? 's' : ''}: ${b.join(', ')}`); }
-  if (!hasProfile()) msgs.push('Add your name in Career, Profile to join the team board');
-  // One at a time: the verdict toast, then these, then the drill offer once they're done.
-  msgs.forEach(m => C.toast(m));
+// Once the closing card (endcard.js) is put away: at most one note, then a drill for the skill that held you back.
+export function afterRound(C) {
+  if (!hasProfile()) C.toast('Add your name in Career, Profile to join the team board');
   syncSoon();
-  whenToastsDone(() => { if (!C.R) offerDrill(C); });
+  whenToastsDone(() => { if (!C.R && !C.sheet) offerDrill(C); });
 }
 export function offerDrill(C) {
   if (typeof document === 'undefined') return;
