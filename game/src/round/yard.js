@@ -121,7 +121,7 @@ function logsHTML(st) {
   }).join('');
   const hint = done ? '' : a.hint ? '<p class="sm yd-dex"><b>Dex:</b> "I crossed out the lines that are fine. It broke on one of the three still lit."</p>'
     : '<div class="row yd-ask"><button class="btn ghost sm" data-hint>Ask Dex for a hint</button><span class="mute sm">costs one star</span></div>';
-  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Tap another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
+  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Click another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
     if (j && k !== j.fix && k !== a.fix) return ''; // once it is checked, only yours and the right one
     let cls = a.fix === k ? 'sel' : ''; if (j) cls = k === j.fix ? 'right' : k === a.fix ? 'pick wrong' : '';
     return `<button data-fix="${k}" class="${cls}" aria-pressed="${a.fix === k}"${done ? ' disabled' : ''}><span class="yd-key">${k + 1}</span>${esc(f)}</button>`; }).join('')}</div>`
@@ -136,7 +136,7 @@ function logsHTML(st) {
   const said = it.note ? `<p class="yd-said"><b>${esc(it.note.who)}:</b> "${esc(it.note.says)}"</p>` : '';
   return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.done && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
     <div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length}: ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
-      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}${/[.?!]$/.test(it.job) ? '' : '.'}</p>${done ? '' : '<p class="yd-goal">Tap the first line where something is already wrong, then pick what fixes it. Later lines only carry the mistake forward.</p>'}${said}
+      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}${/[.?!]$/.test(it.job) ? '' : '.'}</p>${done ? '' : '<p class="yd-goal">Click the first line where something is already wrong, then pick what fixes it. Later lines only carry the mistake forward.</p>'}${said}
       <div class="yd-case"><div><div class="yd-term"><div class="yd-tbar" aria-hidden="true"><i></i><i></i><i></i><span>run.log, ${esc(it.name)}</span></div>
         <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}</div><div class="yd-fixes">${fixes}${reveal}</div></div></div>
     <div class="row yd-foot">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;

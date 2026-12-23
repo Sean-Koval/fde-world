@@ -152,7 +152,7 @@ function toolHTML(st, S) {
   const d = S.end, late = d - v.deadline;
   const msg = !n ? `Load what the first release needs, in an order that finishes by day ${v.deadline}. Press "Now" on a crate and it appears on the chart.` : easy(st) ? `This plan finishes on day ${d}${late > 0 ? `, ${plural(late, 'day')} too late.` : late === 0 ? ', just in time to sail.' : `, ${plural(-late, 'day')} before she sails.`}`
     : `If nothing had to wait, this would finish on day ${d}. Some crates will have to wait for others.`;
-  return `<div class="dk-tool"><div class="dk-tt"><span class="${late > 0 && easy(st) ? 'bad' : ''}">${msg}</span>${n ? '<span class="mute">Drag a crate to move it, or tap it for buttons. Nobody will check your order for you: if one crate should wait for another, give it the higher number.</span>' : ''}</div></div>`;
+  return `<div class="dk-tool"><div class="dk-tt"><span class="${late > 0 && easy(st) ? 'bad' : ''}">${msg}</span>${n ? '<span class="mute">Drag a crate to move it, or click it for buttons. Nobody will check your order for you: if one crate should wait for another, give it the higher number.</span>' : ''}</div></div>`;
 }
 const orderHTML = st => (st.order.length ? `<ol class="dk-order" aria-label="The order">${st.order.map((id, i) => { const c = crateIn(st.v, id); return `<li><button class="${c.who}${id === st.sel ? ' sel' : ''}${under(st).includes(id) ? ' lock' : ''}" data-pickid="${id}"><b>${i + 1}</b>${esc(c.short)}</button></li>`; }).join('')}</ol>` : '');
 function loadHTML(st) {
