@@ -130,6 +130,11 @@ export async function run(assert) {
     console.log('  mean stars: ' + Object.entries(mean).map(([b, x]) => `${b} ${x.toFixed(2)}`).join(', '));
     ok(mean.strong > 2.85, `a careful reader comes home with three stars (${mean.strong.toFixed(2)})`);
     for (const b of ['copier', 'tapper', 'everything', 'random', 'plain', 'veteran']) { ok(mean[b] < 1.5, `${b}: a shortcut earns less than one and a half stars (${mean[b].toFixed(2)})`); ok(two[b] < 0.35, `${b}: a shortcut doesn't open level 2 (${two[b].toFixed(2)} of its tries clear a job)`); }
+    // Level 1 shows every wait and the day a plan ends, so it has no days to spare: one crate in the wrong spot usually costs the day.
+    let moved = 0, cost = 0, careful = 0, voyages = 0; for (const p of PUZZLES.filter(x => x.level === 1)) for (let i = 1; i <= 8; i++) { const v = makeVoyage(p.id, i * 7919 + 13), best = byChain(v, mustSail(v)); careful += playBot('strong', p.id, i * 7919 + 13).stars === 3; voyages++; ok(v.deadline === v.best && sail(v, best).end === v.deadline, `${p.id}/${i}: thinking it through finishes on the very day she sails`);
+      for (let a = 0; a < best.length; a++) for (let b = 0; b < best.length; b++) if (a !== b) { const w = best.slice(), [x] = w.splice(a, 1); w.splice(b, 0, x); const S = sail(v, w); moved++; cost += S.end > v.deadline || S.redo.length > 0 || S.harm.length > 0; } }
+    console.log(`  level 1: one crate moved to another spot costs the day ${Math.round(cost / moved * 100)}% of the time; a careful player makes it on ${careful} of ${voyages} voyages`);
+    ok(cost / moved > 0.55 && careful === voyages, 'at level 1 the order matters, and a careful player still always makes the day');
     ok(mean.sorter < 2 && mean.latewaits < mean.strong - 0.5, 'sorting right without thinking about the order isn\'t enough');
   }
 

@@ -106,7 +106,7 @@
 .rd .ym-src:disabled, .rd .ym-tgt:disabled { cursor: default; opacity: 1; }
 .rd .ym-more { min-height: 36px; margin-top: 3px; font: inherit; font-size: 13px; color: var(--ui-dim); background: none; border: 2px dashed #555b7e; cursor: pointer; } .rd .ym-more:hover:not(:disabled) { border-color: var(--gold); color: #fff; } .rd .ym-more:disabled { opacity: .45; cursor: default; }
 .ym-drag, .ym-drag * { cursor: grabbing !important; }
-.rd .ym-bench, .rd .yn-dial { padding: 10px 12px; background: var(--ui-2); border: 3px solid var(--line); } .rd .ym-bench, .yn-deck { position: sticky; bottom: -16px; z-index: 5; } .rd .ym-bench { box-shadow: 0 -6px 14px #0006; }
+.rd .ym-bench, .rd .yn-dial { padding: 10px 12px; background: var(--ui-2); border: 3px solid var(--line); } .rd .ym-bench, .yn-deck { position: sticky; bottom: 0; z-index: 5; } .rd .ym-bench { box-shadow: 0 -6px 14px #0006; }
 .ym-bench::after, .yn-deck::after { content: ''; position: absolute; left: -10px; right: -10px; top: 100%; height: 40px; background: var(--panel, var(--ui-1)); }
 .ym-bh { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; } .ym-bh b i { font-style: normal; opacity: .6; } .ym-looks { font-size: 13px; color: var(--gold); white-space: nowrap; }
 .ym-tip { margin: 0; font-size: 13.5px; line-height: 1.4; color: #d3d7ea; }
@@ -131,7 +131,7 @@
 
 /* Night Run: a track with a lever at each point, then the night as a chart. */
 .yn-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; } .yn-head > div { flex: 1 1 260px; } .yn-head b { display: block; margin-top: 3px; font-family: var(--pixel); font-size: 16px; line-height: 1.35; } .yn-head dl { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; } .yn-head dt { font-size: 12.5px; color: var(--ui-dim); } .yn-head dd { margin: 0; font-weight: 700; font-size: 15px; white-space: nowrap; }
-.yn-risks { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 13.5px; line-height: 1.4; color: #d3d7ea; } .yn-risks span { flex-basis: 100%; color: var(--gold); font-family: var(--pixel); font-size: 11px; } .yn-risks i { font-style: normal; } .yn-risks p { display: none; } .yn-risks i::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--no); vertical-align: 1px; }
+.yn-risks { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 13.5px; line-height: 1.4; color: #d3d7ea; } .yn-risks span { flex-basis: 100%; color: var(--gold); font-family: var(--pixel); font-size: 11px; } .yn-risks i { font-style: normal; } .yn-risks p { display: none; } .yn-risks i::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; background: var(--no); vertical-align: 1px; }
 .yn-track { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 14px 0 12px; padding-top: 4px; }
 .yn-track::before { content: ''; position: absolute; left: 0; right: 0; top: 48px; height: 12px; background: repeating-linear-gradient(90deg, #6b5236 0 6px, transparent 6px 14px); border-block: 3px solid var(--ui-faint); }
 .rd .yn-stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 4px 8px; font: inherit; font-size: 13px; line-height: 1.3; text-align: center; color: var(--ui-dim); background: none; border: 2px solid transparent; cursor: pointer; } .yn-stop b { color: #fff; font-size: 13.5px; } .yn-now { min-height: 18px; }
@@ -146,17 +146,17 @@
 @media (max-width: 700px) { .yn-deck { margin: 10px -6px 0; background: var(--panel, var(--ui-1)); box-shadow: 0 -8px 14px #0007; } .yn-track { gap: 0; margin: 0; padding: 0; } .yn-track.ran { margin-top: 12px; } .yn-track::before { top: 34px; height: 10px; }
   .rd .yn-stop { padding: 0 0 4px; border-bottom: 0; } .yn-lever { width: 38px; height: 46px; transform-origin: 50% 100%; } .yn-lever::before { left: 7px; } .yn-lever i { left: 16px; height: 28px; } .yn-stop b { font-size: 0; } .yn-stop b::before { content: attr(data-tiny); font-size: 12px; } .yn-now { display: none; } .yn-stop b span { display: none; }
   .yn-risks i { display: none; } .yn-risks p { display: block; margin: 0; }
-  .yn-dial #ynRun:disabled { display: none; }
+  .yn-dial #ynRun:disabled, .yn-dial #ynRun + .ym-tip { display: none; } .yn-dial #ynRun:disabled + .ym-tip { display: block; }
   .yn-opts { grid-template-columns: 1fr; gap: 5px; } .rd .yn-opts button { min-height: 40px; padding: 6px 8px; } .rd .yn-dial { padding: 8px 9px; } .yn-head dl { gap: 4px 16px; } .yn-head dd { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .yn-lever i { transition: none; } }
 @media (min-width: 1000px) { .rd .ym-src { min-height: 34px; padding-block: 3px; } .ym-side { gap: 4px; } .ym-side.to { gap: 6px; } .rd .ym-tgt { padding-block: 4px 5px; } .rd .ym-work .ym-more { min-height: 32px; } .rd-sheet .pane.sd-pane.ym-pane { width: min(1160px, 100%); } .ym-work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: 0 14px; align-items: start; margin-top: 10px; } .ym-work .ym-board { grid-column: 1; grid-row: 1 / 3; margin: 0; } .ym-work > .sd-facts, .ym-work > .ym-log, .ym-work > .ym-broke { grid-column: 2; margin: 0 0 10px; } .ym-work .sd-facts { grid-template-columns: 1fr; } .rd .ym-work .ym-bench { position: static; grid-column: 2; box-shadow: none; } .ym-work .ym-bench::after { display: none; } .ym-work .ym-treats { grid-template-columns: 1fr; gap: 5px; } .rd .ym-work .ym-treats button { min-height: 38px; padding: 4px 8px; } .ym-work .sd-feed ol { max-height: 330px; } .ym-work .sd-feed li { grid-template-columns: 34px 1fr !important; } }
-@media (max-width: 520px) { .rd .yd-pane .sd-note { padding: 7px 10px 6px; } .rd .yd-pane .sd-note figcaption { margin-top: 2px; } .rd .yd-pane .sd-facts { gap: 6px; } }
+@media (max-width: 520px) { .rd .yd-pane .sd-note { padding: 6px 10px; } .rd .yd-pane .sd-note blockquote, .rd .yd-pane .sd-note figcaption { display: inline; margin: 0; } .rd .yd-pane .sd-note figcaption::before { content: ' '; } .ym-work .ym-bf:has(#ymRun:disabled) { display: none; } .rd .yd-pane .sd-facts { gap: 6px; } }
 
 /* What to do, in one line, before anything else; and at the end, the one thing to remember from this round. */
-.rd .yd-goal { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ui-dim); max-width: 100ch; }
+.rd .yd-goal { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--ui-dim); }
 .rd .yd-take { margin-top: 10px; padding: 10px 12px; background: var(--ui-well); border-left: 4px solid var(--gold); font-size: 14px; line-height: 1.5; } .yd-take b { color: var(--gold); font-family: var(--pixel); font-weight: 400; font-size: 12px; } .yd-take p { margin: 2px 0 0; }
 .ym-tip.dim { color: var(--ui-dim); margin-top: 4px; }
 .yd-sum { flex-wrap: wrap; }
 /* Check and Next stay in sight under a long log */
-.yd-foot { position: sticky; bottom: -16px; z-index: 5; margin: 10px -4px -16px !important; padding: 10px 4px 16px; background: var(--panel, var(--ui-1)); border-top: 2px solid #ffffff1f; }
+.yd-foot { position: sticky; bottom: 0; z-index: 5; margin: 10px -4px 0 !important; padding: 10px 4px; background: var(--panel, var(--ui-1)); border-top: 2px solid #ffffff1f; }
 .yd-fixes .cr-rev { margin-top: 10px; }

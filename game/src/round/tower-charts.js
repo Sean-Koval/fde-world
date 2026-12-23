@@ -14,8 +14,8 @@ function ticks(lo, hi, want = 4) {
 }
 
 // Score by day, with the band a normal day falls in, the release, and (once you have acted) the days after your move.
-export function dayChart(w, c, { width, after = null }) {
-  const W = width, narrow = W < 460, H = narrow ? 226 : 268, L = 40, R = narrow ? 10 : 64, T = 34, B = 40;
+export function dayChart(w, c, { width, after = null, height = 0 }) {
+  const W = width, narrow = W < 460, H = height || (narrow ? 226 : 268), L = 40, R = narrow ? 10 : 64, T = 34, B = 40;
   const pts = [...w.score, ...(after || [])], n = pts.length, days = w.score.length, real = pts.filter(v => v != null);
   const lo = Math.max(0, Math.floor((Math.min(...real, w.lo) - 0.02) * 20) / 20), hi = Math.min(1, Math.ceil((Math.max(...real, w.hi) + 0.02) * 20) / 20);
   const X = i => L + 10 + i * (W - L - R - 20) / (n - 1), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
@@ -41,21 +41,21 @@ export function dayChart(w, c, { width, after = null }) {
 }
 
 // Before and since, one row each, both with their margins: hollow is before, filled is the last four days.
-export function rowChart(rows, { width, label = 'Passed', lo: lo0, hi: hi0, first = true, names = 84 }) {
-  const W = width, rowH = 44, T = 6, B = 24, H = T + B + rows.length * rowH, L = names, R = 46;
+export function rowChart(rows, { width, label = 'Passed', lo: lo0, hi: hi0, first = true, names = 84, rowH = 44 }) {
+  const W = width, T = 6, B = 24, H = T + B + rows.length * rowH, L = names, R = 46;
   const vals = rows.flatMap(r => [r.was - (r.wasM || 0), r.now - (r.nowM || 0), r.was + (r.wasM || 0), r.now + (r.nowM || 0)]);
   const lo = lo0 ?? Math.max(0, Math.floor((Math.min(...vals) - 0.01) * 20) / 20), hi = hi0 ?? Math.min(1, Math.ceil((Math.max(...vals) + 0.01) * 20) / 20);
   const X = v => L + (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * (W - L - R);
   const row = (r, i) => {
-    const y = T + i * rowH, a = y + 14, b = y + 30, d = Math.round(r.now * 100) - Math.round(r.was * 100);
+    const y = T + i * rowH, a = y + rowH / 2 - 8, b = y + rowH / 2 + 8, mid = y + rowH / 2 + 4, d = Math.round(r.now * 100) - Math.round(r.was * 100);
     const bar = (v, m, yy, cls) => (m ? line(X(v - m), yy, X(v + m), yy, `tc-err ${cls}`) + line(X(v - m), yy - 4, X(v - m), yy + 4, `tc-err ${cls}`) + line(X(v + m), yy - 4, X(v + m), yy + 4, `tc-err ${cls}`) : '') + `<circle cx="${f(X(v))}" cy="${yy}" r="5" class="tc-dot ${cls}"/>`;
-    return `<g>${i ? line(0, y, W, y, 'tc-grid') : ''}${first && !i ? `<rect x="0" y="${y}" width="${W}" height="${rowH}" class="tc-row1"/>` : ''}${txt(4, y + 26, r.name, 'tc-lab')}${bar(r.was, r.wasM, a, 'was')}${bar(r.now, r.nowM, b, 'now')}
-      ${txt(W - 4, y + 26, signed(d), 'tc-val', 'end')}<rect x="0" y="${y}" width="${W}" height="${rowH}" class="tc-hit" data-x="${f(X(r.now))}" data-y="${b}" data-tip="${esc(r.name)}: ${pct(r.was)}${r.wasM ? ` ± ${Math.round(r.wasM * 100)}` : ''} before, ${pct(r.now)}${r.nowM ? ` ± ${Math.round(r.nowM * 100)}` : ''} now"/></g>`;
+    return `<g>${i ? line(0, y, W, y, 'tc-grid') : ''}${first && !i ? `<rect x="0" y="${y}" width="${W}" height="${rowH}" class="tc-row1"/>` : ''}${txt(4, mid, r.name, 'tc-lab')}${bar(r.was, r.wasM, a, 'was')}${bar(r.now, r.nowM, b, 'now')}
+      ${txt(W - 4, mid + 1, signed(d), 'tc-val', 'end')}<rect x="0" y="${y}" width="${W}" height="${rowH}" class="tc-hit" data-x="${f(X(r.now))}" data-y="${b}" data-tip="${esc(r.name)}: ${pct(r.was)}${r.wasM ? ` ± ${Math.round(r.wasM * 100)}` : ''} before, ${pct(r.now)}${r.nowM ? ` ± ${Math.round(r.nowM * 100)}` : ''} now"/></g>`;
   };
   return `<svg class="tc-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}, before and in the last four days. ${esc(rows.map(r => `${r.name}: ${pct(r.was)} then ${pct(r.now)}`).join('. '))}">
     ${ticks(lo, hi, W < 360 ? 3 : 4).map(v => line(X(v), T, X(v), H - B, 'tc-grid') + txt(X(v), H - 7, pct(v), 'tc-ax', 'middle')).join('')}${rows.map(row).join('')}</svg>`;
 }
-export const beforeNow = '<p class="tc-key"><span><i class="was"></i>before</span><span><i class="now"></i>last 4 days</span><span class="mute">bars show the margin of error</span></p>';
+export const beforeNow = '<p class="tc-key"><span><i class="was"></i>before</span><span><i class="now"></i>last 4 days</span><span class="mute">bars: margin of error</span></p>';
 
 // Seconds by day: the slowest calls.
 export function spark(vals, { width, unit = 's', start = 0 }) {

@@ -12,7 +12,7 @@ export const still = () => calmMotion() || !!SET.fast;
 
 // facts: [{ who, says, fresh }]: notes from the customer, pinned in a row. `fresh` marks one you just asked for.
 export const factsHTML = (facts, title = 'What the customer told you') => `<div class="sd-facts"><div class="sd-cap">${esc(title)}</div>${facts.length
-  ? facts.map(f => `<figure class="sd-note${f.fresh ? ' fresh' : ''}"><blockquote>${esc(f.says)}</blockquote><figcaption>${esc(f.who)}</figcaption></figure>`).join('') : '<p class="mute sm">Nothing yet.</p>'}</div>`;
+  ? facts.map(f => `<figure class="sd-note${f.fresh ? ' fresh' : ''}"><blockquote>${esc(f.says)}</blockquote>${f.who ? `<figcaption>${esc(f.who)}</figcaption>` : ''}</figure>`).join('') : '<p class="mute sm">Nothing yet.</p>'}</div>`;
 
 // lines: [{ on, label, why }], one per star: each says what earned or lost it.
 export function scoreHTML({ title, sub = '', lines, best, defended }) {

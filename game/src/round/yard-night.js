@@ -59,7 +59,7 @@ export function nightHTML(st) {
   if (st.phase === 'run') return `${headHTML(st, job)}<div class="yn-night">${chartHTML(st, job, START)}</div>${feedHTML('The night')}${trackHTML(st, job)}`;
   if (st.phase === 'broke') return `${headHTML(st, job)}<div class="cr-card ym-broke"><div class="cr-title">${st.run.faults.length === 1 ? 'One thing' : `${st.run.faults.length} things`} went wrong</div>${st.run.faults.map(f => `<div class="ym-fail"><p>${esc(f.text)}</p></div>`).join('')}
       <div class="row"><button class="btn" data-rewire>Change the levers and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">The same night again. A second run can earn two stars at most.</p></div><div class="yn-night">${chartHTML(st, job)}</div>`;
-  return `${headHTML(st, job)}<p class="yd-goal">Set the levers, then go home. The job has to be done by ${clock(job.due)} with nobody watching it.</p>${factsHTML(job.facts, 'What you know about it')}${risksHTML(job)}<div class="yn-deck">${trackHTML(st, job)}${dialHTML(st, job)}</div>`;
+  return `${headHTML(st, job)}<p class="yd-goal">Set the levers, then go home. The job has to be done by ${clock(job.due)} with nobody watching it.</p>${risksHTML(job)}${factsHTML(job.facts, 'What they told you')}<div class="yn-deck">${trackHTML(st, job)}${dialHTML(st, job)}</div>`;
 }
 const AREA = { speed: 0, slow: 0, load: 1, twice: 1, bad: 1, save: 1, tell: 2 };
 function resultHTML(st, job, S) {
@@ -72,7 +72,7 @@ function resultHTML(st, job, S) {
     return `<details class="ym-why${same || !hurt ? '' : ' no'}"${hurt ? ' open' : ''}><summary><b>${esc(d.name)}</b> ${esc(optOf(d.id, mine).short)}${same ? '' : hurt ? '' : ' · got away with it'}</summary>${same ? '' : `<p><b>Fits this job:</b> ${esc(optOf(d.id, best).say)}</p>`}<p>${esc(nightWhy(job, d.id))}</p></details>`; }).join('');
   return `${scoreHTML({ title: o.stars === 3 ? 'A quiet night' : o.stars ? 'They got by' : 'A bad night', lines, best: o.best, defended: defended(st.def.qs, st.def.picks) })}${st.rankLine || ''}
     <div class="yn-night">${chartHTML(st, job)}</div><div class="ym-whys">${rows}</div><div class="yd-take"><b>Take this with you</b><p>${esc(nightPattern(job, (st.first || st.run).faults).text)}</p></div>
-    <div class="row" style="margin-top:10px"><button class="btn" data-again>Another night</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
+    <div class="row yd-foot"><button class="btn" data-again>Another night</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
 }
 
 export function bindNight(C, pane, { open, foot, rankLine, progress }) {

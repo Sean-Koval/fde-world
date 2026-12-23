@@ -1,5 +1,6 @@
 /* What the side areas' games share: notes from the customer, the star lines, the running log, defending a choice. */
 .rd-sheet .pane.sd-pane { width: min(940px, 100%); }
+@media (min-width: 900px) { .rd-sheet .pane.sd-pane { max-height: min(94vh, 980px); } }
 .rd .sd-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--pixel); font-size: 11px; letter-spacing: .3px; color: var(--gold); margin-bottom: 6px; }
 .rd .sd-facts { margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
 .rd .sd-facts > .sd-cap { grid-column: 1 / -1; margin: 0; }

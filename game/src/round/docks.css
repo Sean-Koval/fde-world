@@ -49,6 +49,7 @@
 @container (max-width: 72px) { .dk-box b { position: absolute; left: 0; right: 0; top: 4px; margin: 0; text-align: center; } .dk-box span { position: absolute; left: 1px; right: 1px; bottom: 5px; height: 13px; font-size: 11px; line-height: 13px; text-align: center; white-space: normal; text-overflow: clip; } }
 @container (max-width: 25px) { .dk-box span { display: none; } .dk-box b { position: static; margin: 0 auto; } }
 .dk-lane.wait .dk-box b { position: static; margin: 0 0 0 5px; } .dk-lane.wait .dk-box span { position: static; height: auto; text-align: left; }
+@container (max-width: 58px) { .dk-lane.wait .dk-box span { display: none; } .dk-lane.wait .dk-box b { margin: 0 auto; } }
 .rd .dk-box:hover { filter: brightness(1.08); }
 .rd .dk-box.sel { outline: 3px solid var(--doc); outline-offset: -1px; z-index: 3; }
 .rd .dk-box.lock { cursor: default; filter: saturate(.55) brightness(.85); }

@@ -66,7 +66,7 @@ function benchHTML(st, B) {
 export function mapHTML(st) {
   const B = boardOf(st), S = sys(st.sys);
   const head = `<div class="ym-head"><b>${esc(S.name)}</b> <i aria-hidden="true"></i> <b>${esc(B.to)}</b><span>${esc(B.what)}</span></div>`;
-  const goal = `<p class="yd-goal">Give every field on the right a field from their export, and say how it should come across. Then ${BIG} real records run through it, the rare ones too.</p>`;
+  const goal = `<p class="yd-goal">Join each field on the right to one from their export, and say how it should come across. Then ${BIG} records run through it.</p>`;
   if (st.phase === 'done') return resultHTML(st, B, S);
   if (st.phase === 'why') return `${head}${defendHTML(st.def, `${S.ask.who} asks`)}`;
   if (st.phase === 'run') return `${head}<div class="ym-work ran">${boardHTML(st, B)}<div class="ym-log"><div class="ym-meter"><i></i><span>0 of ${BIG}</span></div>${feedHTML('The whole export')}</div></div>`;
@@ -75,7 +75,7 @@ export function mapHTML(st) {
     return `${head}<div class="ym-work ran"><div class="cr-card ym-broke"><div class="cr-title">${plural(b.length, 'cable')} didn't hold</div>${b.map(l => `<div class="ym-fail"><b class="mono">${esc(l.target)}</b><span>${l.wrong} of ${l.of} came out wrong.</span>${l.bad.slice(0, 2).map(x => `<p>${esc(x.text)}</p>`).join('')}</div>`).join('')}
       <div class="row"><button class="btn" data-rewire>Rewire and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">A second run can earn two stars at most.</p></div>${boardHTML(st, B)}</div>`;
   }
-  return `${head}${goal}<div class="ym-work">${factsHTML(B.facts.map(x => ({ who: S.ask.who, says: x })), 'What they wrote with it')}${boardHTML(st, B)}${benchHTML(st, B)}</div>`;
+  return `${head}${goal}<div class="ym-work">${factsHTML(B.facts.map(x => ({ who: '', says: x })), `The note that came with it. ${S.ask.who}`)}${boardHTML(st, B)}${benchHTML(st, B)}</div>`;
 }
 function resultHTML(st, B, S) {
   const o = st.out, off = st.run.lines.filter(l => !l.ok), ok = st.run.lines.filter(l => l.ok), lines = [];
@@ -87,7 +87,7 @@ function resultHTML(st, B, S) {
   const rows = B.fields.map((f, k) => { const l = st.run.lines[k]; return `<details class="ym-why${l.ok ? '' : ' no'}"${l.ok ? '' : ' open'}><summary><b class="mono">${esc(f.target)}</b> ${l.ok ? 'held' : 'broke'}</summary>${l.ok ? '' : `<p><b>You:</b> ${esc(yours(f))}</p>`}<p><b>It needed:</b> ${esc(f.src)}, ${esc(low(TREATS[f.treat].label))}</p><p>${esc(f.why)}</p></details>`; }).join('');
   return `${scoreHTML({ title: o.stars === 3 ? 'All of it holds' : o.stars ? 'Most of it holds' : 'Not yet', lines, best: o.best, defended: defended(st.def.qs, st.def.picks) })}${st.rankLine || ''}
     <div class="ym-whys">${rows}</div><div class="yd-take"><b>Take this with you</b><p>${esc(mapPattern(B, (st.first || st.run).lines).text)}</p></div>
-    <div class="row" style="margin-top:10px"><button class="btn" data-again>New export</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
+    <div class="row yd-foot"><button class="btn" data-again>New export</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
 }
 
 /* ---------- cables ---------- */

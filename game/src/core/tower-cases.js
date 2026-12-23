@@ -138,7 +138,7 @@ const VARIANT = {
   prompt: [
     { says: c => 'Going back to the last version takes ten minutes and loses nothing we need.', act: 'rollback', sib: c => 'Going back was quick and safe. Fixing it in place left the fault running for three more days.' },
     { says: c => 'That release also closed a privacy leak. If we go back, the leak is open again.', act: 'forward', sib: c => 'Going back did fix the score. It also opened the privacy leak again, and the customer had told you so.' },
-    { says: c => `The old version is gone. What it does counts the moment it does it, so nobody can check first. We can still do every ${c.sys.item} by hand.`, act: 'stop', sib: c => `There was no version to go back to, and no moment to check in. The bad ${c.sys.items} kept counting until somebody switched it off.` },
+    { says: c => `The old version is gone. Each ${c.sys.item} counts the moment it's made, so nobody can check it first. People can still do every one by hand.`, act: 'stop', sib: c => `There was no version to go back to, and no moment to check in. The bad ${c.sys.items} kept counting until somebody switched it off.` },
   ],
   judge: [
     { says: c => 'The judge\'s score only feeds the weekly chart. Nothing is sent because of it.', act: 'recal', sib: c => 'Nothing is sent on the judge\'s word, so having people check every one cost days and protected nobody. Re-setting the judge was enough.' },

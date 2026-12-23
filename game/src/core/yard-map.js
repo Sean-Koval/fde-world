@@ -392,5 +392,5 @@ const HABIT = {
 export function mapPattern(B, lines = []) {
   const broke = lines.filter(l => !l.ok).sort((a, b) => a.first - b.first)[0], tricky = B.fields.filter(f => sameName(f.target, f.cols) !== f.src || f.treat !== f.treats[0]);
   const f = (broke && B.fields.find(x => x.target === broke.target)) || pick(rng(subSeed(B.seed, 9)), tricky.length ? tricky : B.fields);
-  return { target: f.target, text: `${HABIT[f.kind]} Here: ${f.why}` };
+  return { target: f.target, text: `${HABIT[f.kind]} ${/^Here /.test(f.why) ? '' : 'This time: '}${f.why}` };
 }
