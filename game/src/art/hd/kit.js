@@ -13,10 +13,13 @@ export const CAP_H = 12;              // the top of a wall
 export const INK = P.ink;
 
 const hx = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+// Floors and walls ask for a mix at every pixel, so what is kept is found without building a key string each time.
 const MIX = new Map();
 export function mix(a, b, t) {
-  const k = a + b + t; let v = MIX.get(k);
-  if (!v) { const A = hexToRgb(a), B = hexToRgb(b); v = '#' + A.map((q, i) => hx(q + (B[i] - q) * t)).join(''); MIX.set(k, v); }
+  let m = MIX.get(a); if (!m) MIX.set(a, m = new Map());
+  let n = m.get(b); if (!n) m.set(b, n = new Map());
+  let v = n.get(t);
+  if (!v) { const A = hexToRgb(a), B = hexToRgb(b); v = '#' + A.map((q, i) => hx(q + (B[i] - q) * t)).join(''); n.set(t, v); }
   return v;
 }
 export const rgba = (h, a) => { const [r, g, b] = hexToRgb(h); return `rgba(${r},${g},${b},${a})`; };
@@ -123,14 +126,14 @@ export const textW = (s, k = 1) => textWidth(s) * k;
 export function centerText(c, s, x, w, y, col, k = 1) { text(c, s, Math.round(x + (w - textW(s, k)) / 2), y, col, k); }
 
 // Fill a block from a colour function in one go (floors and wallpaper). fn(x, y) in canvas coordinates.
-const RGB = new Map();
+const RGB = new Map(), ONE = new Uint8ClampedArray(4), ONE32 = new Uint32Array(ONE.buffer); // a colour as one number, in this machine's byte order
 export function fill(c, x0, y0, w, h, fn, ox = 0, oy = 0) {
   if (w <= 0 || h <= 0) return;
-  const img = c.createImageData(w, h), d = img.data;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  const img = c.createImageData(w, h), d = new Uint32Array(img.data.buffer); let last = null, px = 0;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
     const k = fn(x0 + x, y0 + y); if (!k) continue;
-    let v = RGB.get(k); if (!v) { v = hexToRgb(k); RGB.set(k, v); }
-    const i = (y * w + x) * 4; d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; d[i + 3] = 255;
+    if (k !== last) { last = k; px = RGB.get(k); if (px === undefined) { ONE.set([...hexToRgb(k), 255]); px = ONE32[0]; RGB.set(k, px); } }
+    d[i] = px;
   }
   c.putImageData(img, x0 + ox, y0 + oy);
 }
