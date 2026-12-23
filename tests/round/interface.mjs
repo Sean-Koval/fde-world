@@ -9,6 +9,7 @@
 //   11. news shown above a card reads dark on its white note
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { lockProblem } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const DIST_DIR = path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const URL = pathToFileURL(DIST).href;
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP;
 const DESK = { width: 1280, height: 800 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let failed = false; const errors = [];
@@ -107,7 +108,7 @@ try {
       await tap(`.bd-add.k-${k}`); await tap('#bdT'); await page.keyboard.type(t, { delay: 10 });
     }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
-    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type on a phone (${JSON.stringify(s)})`);
+    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type (${JSON.stringify(s)})`);
     check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
     await page.evaluate(() => document.activeElement.blur()); await sleep(400);
     s = await page.evaluate(() => ({ ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
@@ -139,10 +140,12 @@ try {
     const left = await page.evaluate(() => window.__round.R.budget);
     check(t === `Finish with ${left} questions left?` && (await page.evaluate(() => window.__round.R.scr)) === 'discovery', `4: the confirm says how many questions are left ("${t}")`);
     await page.evaluate(() => window.__round.pickPerson('chris')); await sleep(100);
-    for (let i = 0; i < 6; i++) { await setVal(page, '#q', `What do brokers say about our response times, part ${i}?`); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, i); await sleep(80); }
+    // Six different questions, some of them small talk that costs nothing: the sixth brings the news.
+    const six = ['What does a normal Monday look like for you?', 'How do brokers usually reach you?', 'Who do you hand a file to when you are done with it?', 'What software do you have open all day?', 'What was the last complaint you heard?', 'Who covers for you when you are away?'], lastQ = six[5];
+    for (const q of six) { const n = await page.evaluate(() => window.__round.R.log.length); await setVal(page, '#q', q); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, n); await sleep(80); }
     await page.waitForSelector('#round #sayNews', { timeout: 4000 }).catch(() => {});
     const d = await page.evaluate(() => ({ you: (document.querySelector('#round #dlgbox .mute') || {}).textContent || '', news: !!document.querySelector('#round #sayNews') }));
-    check(d.news && /part 5/.test(d.you), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
+    check(d.news && d.you.includes(lastQ), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
     const steps = await page.evaluate(() => [...document.querySelectorAll('#round .rd-steps .st')].map(s => s.textContent));
     check(steps.includes('Review') && steps.includes('Exec'), `10: the phase bar has Review and Exec (${steps.join(' ')})`);
     await page.close();

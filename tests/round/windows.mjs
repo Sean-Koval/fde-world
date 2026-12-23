@@ -1,9 +1,10 @@
 // Every window outside a round, on a desktop, a phone, a small phone and a phone on its side: it fits, it is centered,
 // its words can be read, its buttons have names and are big enough to tap, focus stays inside, and Close, Escape and a
 // tap outside all work.
-//   node tests/round/windows.mjs [--no-build] [--sizes=desk,phone,small,side] [--only=yard,...] [--out=dir] [--list]
+//   node tests/round/windows.mjs [--no-build] [--sizes=desk,low,laptop14,hd,wide,qhd,ultra, and phone,small,side] [--only=yard,...] [--out=dir] [--list]
 // --list prints every finding instead of the first few; --out saves a picture of each window.
 import puppeteer from 'puppeteer';
+import { LAPTOP, HD, WIDE } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,8 +18,8 @@ if (!has('no-build')) execSync('npx vite build game --logLevel warn', { cwd: ROO
 const OUT = arg('out', '') && path.resolve(ROOT, arg('out', '')), ONLY = arg('only', '').split(',').filter(Boolean);
 if (OUT) mkdirSync(OUT, { recursive: true });
 const srv = await serveFile(path.join(ROOT, 'game/dist/index.html'));
-const SIZES = { laptop14: { width: 1440, height: 900 }, hd: { width: 1920, height: 1080 }, qhd: { width: 2560, height: 1440 }, ultra: { width: 3440, height: 1440 }, desk: { width: 1280, height: 800 }, phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, small: { width: 360, height: 640, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, side: { width: 844, height: 390, deviceScaleFactor: 1, isMobile: true, hasTouch: true } };
-const BIG = { hd: 14, qhd: 17, ultra: 17 }; // the smallest lettering allowed on a big screen, in pixels on the page
+const SIZES = { laptop14: { width: 1440, height: 900 }, qhd: { width: 2560, height: 1440 }, ultra: { width: 3440, height: 1440 }, desk: LAPTOP, hd: HD, wide: WIDE, low: { width: 1366, height: 660 }, phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, small: { width: 360, height: 640, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, side: { width: 844, height: 390, deviceScaleFactor: 1, isMobile: true, hasTouch: true } };
+const BIG = { hd: 14, wide: 14, qhd: 17, ultra: 17 }; // the smallest lettering allowed on a big screen, in pixels on the page
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const day = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const HIST = [['fs-onboard-01', 3.4, 'Hire'], ['rt-returns-01', 2.6, 'Lean no'], ['hc-refill-01', 3.8, 'Strong hire']].map(([sid, avg, verdict], i) => ({ sid, avg, verdict, date: day(6 - i * 2), scores: {}, weak: { discovery: 3, constraint: 3.6, judge: 2, injection: 3.6 }, af: 0 }));
@@ -41,7 +42,7 @@ const check = (ok, what, more) => { if (!ok) failed++; results.push(`${ok ? 'ok 
 const isOpen = () => { const s = document.querySelector('#round .rd-sheet .pane'); if (s) return true; return !!window.__world.hud.gameMenu.isOpen || [...document.querySelectorAll('#hud [role="dialog"]')].some(e => e.getBoundingClientRect().width && getComputedStyle(e).visibility !== 'hidden'); };
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-await Promise.all(arg('sizes', 'desk,phone,small,side').split(',').map(async size => {
+await Promise.all(arg('sizes', 'desk,hd,low,wide').split(',').map(async size => {
   const page = await (await browser.createBrowserContext()).newPage(); await page.setViewport(SIZES[size]);
   const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.evaluateOnNewDocument(h => {

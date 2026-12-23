@@ -307,7 +307,7 @@ function makeController(root) {
         <p>You have ${l.length} engagements open, and that's as many as you can carry. Finish one, or let one go to start here.</p>
         <div class="open-list">${l.map(x => `<div class="open-row"><span><b>${esc(x.company)}</b><small>${esc(x.step)}</small></span><button class="btn sm" data-go="${esc(x.id)}">Go back in</button><button class="btn ghost sm" data-drop="${esc(x.id)}">Let it go</button></div>`).join('')}</div></div></div>`;
       $$('[data-go]', C.main).forEach(b => b.onclick = () => C.pickUp(b.dataset.go));
-      $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Tap again to drop it'; b.classList.add('danger'); return; } C.dropRound(b.dataset.drop); if (openRounds().length >= PARK_MAX) C.drawSwitch(); else C.startRound(sc.id); }; });
+      $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Click again to drop it'; b.classList.add('danger'); return; } C.dropRound(b.dataset.drop); if (openRounds().length >= PARK_MAX) C.drawSwitch(); else C.startRound(sc.id); }; });
       C.dock([{ label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
@@ -332,7 +332,7 @@ function makeController(root) {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
         const co = C.sc.company, leave = () => { C.exitOffice(); C.toast(`Saved. ${co} will be as you left it.`); };
         $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
-        twoTap($('#lvDrop', ov), 'Tap again: this work is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
+        twoTap($('#lvDrop', ov), 'Click again: this work is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
         $('#lvSave', ov).focus();
       }, true);
     },

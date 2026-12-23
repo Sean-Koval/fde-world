@@ -96,7 +96,7 @@ export function coachFor(sc, R) {
   }
   if (scr === 'framing') {
     out.title = 'Write the problem, not the solution.';
-    out.say = ['Sort what you heard first: solid if somebody counted it, unchecked if they only believe it. Pin up to three cards that back your statement, and tap a number on them to use it as today\'s.',
+    out.say = ['Sort what you heard first: solid if somebody counted it, unchecked if they only believe it. Pin up to three cards that back your statement, and click a number on them to use it as today\'s.',
       'Then say what the client needs in their words, with no technology in it, and the one number that says it worked. Three people will try to hit your number without helping anyone, so think about what must not get worse.'];
     out.list = found.filter(f => f.kind !== 'trap').map(f => f.short);
     if (out.list.length) out.say.push('What you found that belongs on this card:');
@@ -105,7 +105,7 @@ export function coachFor(sc, R) {
   }
   if (scr === 'plan') {
     out.title = 'Break it into parts, then pick a thin slice.';
-    out.say = ['Tap where your first slice starts and stops in the way they work today. Then make 3 to 5 cards that each produce something, size them, and keep the first two weeks inside the line. A card that waits on somebody should say who.',
+    out.say = ['Click where your first slice starts and stops in the way they work today. Then make 3 to 5 cards that each produce something, size them, and keep the first two weeks inside the line. A card that waits on somebody should say who.',
       'Put the eval set early: real past cases with the right answers. Then pick the smallest end-to-end slice you could run with real users, cheap to undo, and write the numbers that say it worked.'];
     out.list = found.map(impactOf).filter(Boolean).slice(0, 4);
     if (out.list.length) out.say.push('What your findings mean for the plan:');

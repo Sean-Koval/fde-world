@@ -36,9 +36,10 @@ export const curve2On = (sc, SET) => !!sc && !!sc.curveball2 && curveOn(sc, SET)
 export const designParts = R => ['flow', 'tools', 'safety', 'evals', 'cost'].filter(k => String((R.design || {})[k] || '').trim()).length;
 export const planParts = R => R.plan.parts.filter(p => String(p || '').trim()).length;
 
-// Discovery news fires after the Nth question, when the holder is the person being asked.
+// Discovery news fires after the Nth question, when the holder is the person being asked. A question about the everyday
+// things around the work costs nothing but is still a question asked, so it brings the news closer.
 export function discoveryShift(sc, R, who) {
-  return (sc.shifts || []).find(x => x.phase === 'discovery' && x.holder === who && x.after_q != null && R.log.filter(l => !l.free).length > x.after_q - 1 && !R.found.includes(x.id)) || null;
+  return (sc.shifts || []).find(x => x.phase === 'discovery' && x.holder === who && x.after_q != null && R.log.filter(l => !l.free || l.kind === 'aside').length > x.after_q - 1 && !R.found.includes(x.id)) || null;
 }
 // Phase news: 'framing' fires when the problem card locks, 'decomposition' when the plan locks, 'design' on the design screen.
 export function fireShifts(sc, R, phase) {

@@ -22,7 +22,7 @@ export function scrBrief(C) {
   C.main.innerHTML = `<div class="wrap"><div class="frame br">
     <div class="tag">Customer brief · tier ${sc.tier} · ${esc(sc.vertical)}${R.practice ? ' · practice' : ''}</div>
     <h1>${esc(sc.company)}</h1>${been ? `<p class="mute">${esc(been)}</p>` : ''}<p>${esc(b.company)}</p>
-    <p class="br-how">Tap a line to flag anything you'd want to check yourself. <span id="brN"></span></p>
+    <p class="br-how">Click a line to flag anything you'd want to check yourself. <span id="brN"></span></p>
     <p class="br-t">${li('situation')}</p>
     <h2>What they asked for</h2><blockquote class="br-t">${li('ask')}</blockquote>
     <h2>What you know</h2><div class="nums br-nums">${li('number')}</div>

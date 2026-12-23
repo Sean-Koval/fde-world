@@ -1,6 +1,7 @@
 // What the Dec 22 playtest found in the engagement steps, played the way it was found (KAN-761's tickets).
 // node tests/round/playtest-ui.mjs [--no-build] [--only=774,781]
 import puppeteer from 'puppeteer';
+import { sizes, PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -77,7 +78,7 @@ const T = {
     const t = await txt(p, '.budget'); ok(/1 asked/.test(t) && /15 left/.test(t), `765 a free question counts as asked and costs nothing (${t})`);
   },
   async 762() {
-    for (const v of [DESK, PHONE]) { const n = v === PHONE ? 'phone' : 'desktop', p = await open(v); await at(p, 'fs-onboard-01', 'evals');
+    for (const v of sizes([DESK, PHONE])) { const n = v === PHONE ? 'phone' : 'desktop', p = await open(v); await at(p, 'fs-onboard-01', 'evals');
       await press(p, '[data-g="model"]'); await put(p, '#ev_n', '200'); await press(p, '[data-g="people"]'); await put(p, '#es0', 'Clear photos'); await put(p, '#es1', 'Dark photos'); await put(p, '[data-en="0"]', '300'); await put(p, '[data-en="1"]', '100'); await press(p, '[data-g="model"]'); await put(p, '#ev_pct', '90'); await sleep(60);
       const s = await p.evaluate(() => ({ time: document.querySelector('#round #evTime').textContent, off: document.querySelector('#round #evGo').disabled, say: document.querySelector('#round #evGo').nextElementSibling.textContent }));
       ok(s.off && /over|too many|hours/i.test(s.say), `762 ${n}: over 20 hours it can't run, and says why (${s.say})`); ok(!/-|−/.test(s.time) && /over/i.test(s.time), `762 ${n}: the clock says how far over (${s.time})`);
@@ -94,12 +95,13 @@ const T = {
       await put(p, '#f_base', a); await put(p, '#f_target', b); await sleep(30); const t = await note(); ok(/Today is in/.test(t) === !!bad, `779 "${a}" to "${b}" ${bad ? 'is' : 'is not'} a mismatch`); }
   },
   async 780() {
-    for (const [v, n] of [[DESK, 'desktop'], [PHONE, 'phone']]) { const p = await open(v); await at(p, 'hc-refill-01', 'plan'); await put(p, '#pp0', 'Sort the inbox'); await p.focus('#round #pp1'); await p.keyboard.type('Launch it to two clinics', { delay: 15 });
+    for (const [v, n] of sizes([[DESK, 'desktop'], [PHONE, 'phone']])) { const p = await open(v); await at(p, 'hc-refill-01', 'plan'); await put(p, '#pp0', 'Sort the inbox'); await p.focus('#round #pp1'); await p.keyboard.type('Launch it to two clinics', { delay: 15 });
       ok(await val(p, '#pp1') === 'Launch it to two clinics', `780 ${n}: the letter doesn't cut you off mid-word`);
       await p.evaluate(() => document.activeElement.blur()); await p.waitForSelector('#round #gotit', { timeout: 15000 }); await p.waitForFunction(() => { const b = document.querySelector('#round #gotit'); return b && !b.disabled; }, { timeout: 15000 }); await sleep(100); await press(p, '#gotit'); await p.waitForSelector('#round [data-hit]', { timeout: 8000 });
       const l = await p.evaluate(() => [...document.querySelectorAll('#round [data-hit]')].map(x => x.textContent)); ok(l.some(x => x.includes('Launch it to two clinics')), `780 ${n}: the list to stamp shows the whole card (${l.join(' | ')})`); }
   },
   async 781() {
+    if (!PHONES) return;
     const p = await open(PHONE); await at(p, 'hc-refill-01', 'design'); await p.evaluate(() => scrollTo(0, 0));
     for (const k of ['in', 'model', 'out']) { await p.evaluate(k => document.querySelector(`#round .bd-add.k-${k}`).click(), k); await still(p, '.bd-n.sel');
       const f = await seen(p, '.bd-insp [data-f="t"]'), j = await seen(p, '.bd-insp [data-a="join"]'), n = await seen(p, '.bd-n.sel'), top = (await seen(p, '.bd-insp')).top;
@@ -108,6 +110,7 @@ const T = {
     const pal = await seen(p, '.bd-pal'); ok(pal.inside, '781 after closing, the pieces to add are still in reach');
   },
   async 777() {
+    if (!PHONES) return;
     const p = await open(PHONE); await at(p, 'hc-revcycle-01', 'design');
     for (const k of ['in', 'rules', 'model', 'rules', 'person', 'rules', 'out']) { await p.evaluate(k => document.querySelector(`#round .bd-add.k-${k}`).click(), k); await sleep(60); await put(p, '.bd-insp [data-f="t"]', k === 'rules' ? 'Check the claim against the payer rules, the dates of service, the codes on the chart and the letter that came back, then put the odd ones on a list for the desk' : 'Short'); await press(p, '.bd-insp [data-a="close"]'); }
     for (let i = 0; i < 20 && !(await p.$('#round .rd-env')); i++) await sleep(150); for (let i = 0; i < 20 && await p.$('#round .rd-env'); i++) { await p.evaluate(() => { const b = document.querySelector('#round .rd-env .btn'); if (b) b.click(); }); await sleep(200); } // the customer's letter comes first

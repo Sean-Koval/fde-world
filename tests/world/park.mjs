@@ -5,6 +5,7 @@
 // boardwalk and back, and the Docks' north path still leads to the city; a reload resumes in the park. Desktop and
 // phone, with no console errors.   node tests/world/park.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { allowed } from './pace.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -22,7 +23,7 @@ const SHOTS = process.argv.includes('--shots');
 const ONLY = process.argv.find(a => a.startsWith('--only='))?.slice(7);
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   if (ONLY && ONLY !== vp.name) continue;
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();

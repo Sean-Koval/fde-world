@@ -8,7 +8,7 @@
 //   - offsetWidth, clientWidth, scrollTop and style lengths are already the interface's own pixels
 //   - stylesheets write calc(90 * var(--vh)) and calc(90 * var(--vw)), never 90vh or 90vw (tests/round/scale.test.mjs)
 const STEPS = [3, 2, 1.5, 1.25];
-const MIN_W = 1420, MIN_H = 740; // what a step has to leave: at least a laptop's worth of room, so no layout for small windows kicks in
+const MIN_W = 1420, MIN_H = 760; // what a step has to leave: at least a laptop's worth of room, so no layout for small windows kicks in
 
 export function scaleFor(w, h) { return STEPS.find(k => w / k >= MIN_W && h / k >= MIN_H) || 1; }
 

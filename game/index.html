@@ -34,7 +34,11 @@
   /* Wide screens: the round is staged, not split. Talking (discovery): the office fills the screen above a dialogue tray
      (--dlg-h). Documents and results: the office fills the screen, dimmed, under a centered page. See round.css. */
   @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+<<<<<<< HEAD
     body.in-round { --top-h: 54px; --dlg-h: max(250px, min(340px, calc(100 * var(--vh) - 420px))); --band-w: 0px; }
+=======
+    body.in-round { --top-h: 54px; --dlg-h: max(296px, min(340px, calc(100vh - 420px))); --band-w: 0px; }
+>>>>>>> origin/next
     body.in-round #game { inset: 0; height: auto; border-bottom: 0; }
     body.in-round.rd-guided { --dlg-h: max(310px, min(400px, calc(100 * var(--vh) - 440px))); } /* room for Sam's suggestion bar */
     body.in-round.rd-talk:not(.look-calm) #game { inset: 0 0 calc(var(--dlg-h) * var(--k)) 0; }

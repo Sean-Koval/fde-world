@@ -117,7 +117,7 @@ export function bindThreshold(pane) {
       'All risky replies caught within capacity. The score alone missed an error on the wrong account.';
     return `<p>Eight replies are waiting. You have three review slots. Release every safe reply and catch every unsafe one.</p>
       <div class="lab-row"><b>Release at</b>${[70, 80, 85, 95].map(v => choice('threshold', v, v + '%', v === s.threshold)).join('')}</div>
-      <p>Tap a reply to override its route. Changing the threshold resets your overrides.</p>
+      <p>Click a reply to override its route. Changing the threshold resets your overrides.</p>
       <div class="lab-cases">${REPLIES.map(([score, clue, unsafe], i) => {
         const held = review(s, i);
         return choice('review', i, `<b>${score}%</b> ${clue}<small>${held ? 'Review' : 'Release'}${s.audited ? held === unsafe ? ' · right' : unsafe ? ' · unsafe' : ' · unnecessary' : ''}</small>`, held);

@@ -24,6 +24,7 @@ export function ownQuestion(sc, q, who) {
   if (!OWN.has(sc)) {
     const m = new Map(), add = (w, id, qs) => (qs || []).forEach(x => { const k = w + '|' + plain(x); if (!m.has(k)) m.set(k, id); });
     for (const f of sc.facts) add(f.holder, f.id, [...(f.sample_questions || []), ...(f.triggers || [])]);
+    for (const f of sc.facts) if (f.follow_up) add(f.holder, f.id + '+', [...(f.follow_up.sample_questions || []), ...(f.follow_up.triggers || [])]);
     for (const c of sc.cast) for (const k of c.knows || []) add(c.id, k.id, k.sample_questions);
     OWN.set(sc, m);
   }
@@ -55,9 +56,10 @@ export function rankAsked(sc, q, who) {
     for (let d = 0; d < D; d++) h[d] += z * v[i * D + d];
   }
   let m = 0; for (const x of h) m += x * x; m = Math.sqrt(m);
-  const known = all ? seen / all : 0; if (!m) return { known, list: [] };
-  const list = idx.topics.filter(t => t.who === who || t.fact).map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, p: s / m * sc.asked.unit * W.scale }; });
-  let e = 0; for (let d = 0; d < D; d++) e += h[d] * none[d]; list.push({ id: 'NONE', who, p: e / m * W.none.unit * W.scale }); // nothing they could answer
-  const top = Math.max(...list.map(t => t.p)); let sum = 0; for (const t of list) { t.p = Math.exp(t.p - top); sum += t.p; } for (const t of list) t.p /= sum;
-  return { known, list: list.sort((a, b) => b.p - a.p) };
+  const known = all ? seen / all : 0; if (!m) return { known, list: [], wide: [] };
+  const room = idx.topics.map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, fact: t.fact, p: s / m * sc.asked.unit * W.scale }; });
+  let e = 0; for (let d = 0; d < D; d++) e += h[d] * none[d]; const nothing = { id: 'NONE', who, p: e / m * W.none.unit * W.scale }; // nothing they could answer
+  const soft = ts => { const hi = Math.max(...ts.map(t => t.p)), out = ts.map(t => ({ id: t.id, who: t.who, p: Math.exp(t.p - hi) })), sum = out.reduce((a, t) => a + t.p, 0); for (const t of out) t.p /= sum; return out.sort((a, b) => b.p - a.p); };
+  // `wide`: the same question against everything anybody here can talk about, so a person can tell that it's a colleague's.
+  return { known, list: soft([...room.filter(t => t.who === who || t.fact), nothing]), wide: soft([...room, nothing]) };
 }

@@ -5,7 +5,7 @@ import { SET, calmMotion } from '../core/settings.js';
 import { demeanor } from '../core/demeanor.js';
 import { AI, useAI, aiOff, aiServes } from '../core/ai.js';
 import { srvAsk, srvHint, takeEarned, boardName } from '../core/board.js';
-import { scriptedRef, refText, gatedRef, aiSay, speakerState, elaborateRef, isRecap } from '../core/referee.js';
+import { scriptedRef, refText, gatedRef, aiSay, speakerState, elaborateRef, isRecap, isFree } from '../core/referee.js';
 import { steerQ } from '../core/sense.js';
 import { lessonOf } from '../core/lessons.js';
 import { discoveryShift, person, discoveries } from '../core/round-state.js';
@@ -36,7 +36,7 @@ function hintPanel(sc, R) {
   const note = st.can ? '' : st.why === 'hard' ? 'Hard mode gives one hint a round.' : st.why === 'done' ? "You've found everything worth finding here. Finish discovery when you're ready." : '';
   return `<div class="hints" id="hints">${earlier.map(line).join('')}
     ${last ? `<div class="hint${last.found ? ' got' : ''}"><b>Hint ${shown.length}</b> ${esc(last.text)}${last.found ? ' <span class="hint-got">Found</span>' : ''}</div>` : ''}
-    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Tap to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
+    <div class="hint-row">${st.can ? `<button class="btn ghost sm" id="hint">${label}</button>` : ''}${note ? `<span class="mute hint-note">${note}</span>` : ''}<button class="btn ghost sm hint-mode" id="hintMode" aria-label="Hint mode: ${mode}. Click to switch.">Hints: ${mode === 'hard' ? 'Hard' : 'Easy'}</button></div>
     ${shown.length ? `<div class="hint-row hint-lc"><span class="mute">Stuck on what to ask?</span><button class="btn ghost sm" data-lesson="discovery">Lesson: ${esc(lessonOf('discovery').title)}</button></div>` : ''}</div>`;
 }
 /* ======================= discovery ======================= */
@@ -54,7 +54,7 @@ export function scrDiscovery(C) {
   const newBy = id => R.log.some(l => l.to === id && l.fresh);
   const chips = sc.cast.map((x, k) => `<button class="chip${x.id === w ? ' on' : ''}" data-id="${x.id}" aria-pressed="${x.id === w}">${por(C, x.id, x.id === w ? 'talk' : 'neutral')}<span><span class="nm">${esc(firstName(x.name))}</span><span class="rl">${esc(x.role)}</span></span>${k < 9 ? `<span class="key" aria-hidden="true">${k + 1}</span>` : ''}${newBy(x.id) ? '<span class="dot" title="New"></span>' : ''}</button>`).join('');
   let body = '';
-  if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Tap a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
+  if (!c) body = `<div class="frame"><p class="say">Pick someone to talk to.${SET.look === 'pixel' ? ' Click a name, or press 1 to ' + Math.min(9, sc.cast.length) + '.' : ''}</p><p class="mute" style="font-size:13px">Ask one question at a time. Each costs one of your ${R.max}. Ask about their work, not about what you'd build.</p></div>`;
   else {
     const lines = R.log.filter(l => l.to === w);
     // News that landed right after your question shows under the answer, so your question and its answer stay up.
@@ -177,7 +177,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (!free) R.budget--;
+  const free = sv ? !!sv.free : isFree(sc, R, ref); if (!free) R.budget--;
   // You looked before you asked: the question that lands it is on the house at tier 1 and 2, and never counts against you.
   const led = free ? null : ledBy(sc, R, newF), house = !!led && sc.tier <= 2 && !sv; if (house) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free || house ? { free: true } : {}), ...(led ? { led } : {}) });
@@ -195,7 +195,7 @@ export async function ask(C, qText) {
   C.save(true); C.render();
   if (sh) {
     setTimeout(() => {
-      if (!C.R || C.R !== R) return;
+      if (!C.R || C.R !== R || R.found.includes(sh.id)) return; // a second quick question must not bring it twice
       R.found.push(sh.id); R.shiftAt[sh.id] = R.act;
       R.log.push({ i: R.log.length, to: who, q: '', a: sh.text, hits: [sh.id], kind: 'shift', src: 'script', fresh: true });
       C.newNotes++; sfx('alert'); C.speaker(who, 'new_fact'); C.toast(`Something changed: ${firstName(person(sc, who).name)} has news`);

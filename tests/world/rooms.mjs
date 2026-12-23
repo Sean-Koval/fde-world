@@ -4,6 +4,7 @@
 // overlaps, every bit of floor can be walked to from the door and nothing traps you; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
 //   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone] [--room=docks|works|yard]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -34,7 +35,7 @@ const ROOMS = [
 ];
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   if (ONLY && ONLY !== vp.name) continue;
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();

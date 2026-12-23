@@ -53,7 +53,7 @@ function wall(C, fresh) {
   const el = $('#wall', C.main), R = C.R, e = workOf(R).evidence, all = evidenceCards(C.sc, R), deck = all.filter(c => !e.bins[c.id]), top = deck[0]; if (!el) return;
   el.innerHTML = `<div class="fr-top"><h2>What you heard</h2><span>${deck.length ? `${deck.length} to sort` : 'All sorted'}</span></div>
     ${top ? `<div class="fr-deck" style="--n:${Math.min(3, deck.length - 1)}"><div class="fr-now${fresh && !calmMotion() ? ' deal' : ''}" id="deckTop" data-id="${top.id}" tabindex="0" role="group" aria-label="${esc(by(C, top))} said: ${esc(top.t)}. Press 1, 2 or 3 to sort it.">${cardHTML(C, top, true)}</div></div>`
-      : `<div id="wallSay" aria-live="polite"></div><p class="fr-hint">Tap a card to pin it to your statement, up to three. Tap Move to change its pile.</p>`}
+      : `<div id="wallSay" aria-live="polite"></div><p class="fr-hint">Click a card to pin it to your statement, up to three. Click Move to change its pile.</p>`}
     <div class="fr-bins">${BINS.map(([k, t, sub], i) => { const l = all.filter(c => e.bins[c.id] === k); return `<div class="fr-bin b-${k}${l.length ? '' : ' none'}" data-bin="${k}"><button type="button" class="fr-put" data-put="${k}"${top ? '' : ' disabled'}><b>${esc(t)}</b><small>${esc(sub)}</small>${top ? `<kbd>${i + 1}</kbd>` : ''}${l.length ? `<em>${l.length}</em>` : ''}</button>
       <div class="fr-l">${l.map(c => { const on = e.pins.includes(c.id); return `<div class="fr-c${on ? ' pinned' : ''}" data-c="${c.id}"><button type="button" class="fr-pin" data-pin="${c.id}" aria-pressed="${on}">${cardHTML(C, c)}</button><button type="button" class="fr-mv" data-mv="${c.id}">Move</button></div>`; }).join('')}</div></div>`; }).join('')}</div>${top ? '' : '<div class="fr-write"><button type="button" class="btn sm" id="toWrite">Write the statement</button></div>'}`;
   const tw = $('#toWrite', el); if (tw) tw.onclick = () => { const f = $('.fr-card textarea', C.main); if (f) { scrollTo(f); f.focus({ preventScroll: true }); } };
@@ -78,7 +78,7 @@ function pins(C) {
   const el = $('#pins', C.main), e = workOf(C.R).evidence, all = evidenceCards(C.sc, C.R); if (!el) return; const l = e.pins.map(id => all.find(c => c.id === id)).filter(Boolean);
   const shown = c => (c.t.length > 110 ? c.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : c.t);
   el.innerHTML = l.map(c => `<div class="fr-note"><i aria-hidden="true"></i><small>${esc(by(C, c))}</small>${esc(shown(c))}<div>${numsIn(shown(c)).map(n => `<button type="button" class="fr-use" data-use="${esc(n)}" aria-label="Use ${esc(n)} as where it is today">${esc(n)}</button>`).join('')}</div></div>`).join('') + Array.from({ length: 3 - l.length }, () => '<div class="fr-note none">Pin evidence here</div>').join('');
-  if (l.some(c => numsIn(shown(c)).length)) el.insertAdjacentHTML('beforeend', '<p class="fr-uh">Tap a number to put it under Today.</p>');
+  if (l.some(c => numsIn(shown(c)).length)) el.insertAdjacentHTML('beforeend', '<p class="fr-uh">Click a number to put it under Today.</p>');
   $$('[data-use]', el).forEach(b => { b.onclick = () => { const f = $('#f_base', C.main); if (!f) return; f.value = b.dataset.use; f.dispatchEvent(new Event('input', { bubbles: true })); sfx('stamp', { pitch: 1.2 }); f.classList.remove('got'); void f.offsetWidth; f.classList.add('got'); }; });
 }
 

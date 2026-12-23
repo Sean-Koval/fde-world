@@ -120,7 +120,7 @@ export function mountBoard(el, o) {
   // The empty board says how to begin; after that one line along the bottom says what can be done.
   function tip() {
     const t = $('.bd-tip', el); if (!t) return; t.classList.toggle('start', !b.nodes.length);
-    t.innerHTML = join ? '<b>Tap where it goes next.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>' : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>' : b.edges.length < 2 ? `<span>${touch() ? 'Tap a piece, then Arrow from here.' : 'Drag from the dot on a piece to where it goes next.'}</span>` : touch() ? '' : '<span>Keys: arrows move a piece, Enter writes, C starts an arrow, Delete removes, Ctrl Z undoes.</span>';
+    t.innerHTML = join ? '<b>Click where it goes next.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>' : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>' : b.edges.length < 2 ? `<span>${touch() ? 'Tap a piece, then Arrow from here.' : 'Drag from the dot on a piece to where it goes next.'}</span>` : touch() ? '' : '<span>Keys: arrows move a piece, Enter writes, C starts an arrow, Delete removes, Ctrl Z undoes.</span>';
     const x = $('[data-a]', t); if (x) x.onclick = () => { join = null; el.classList.remove('joining'); inspect(); };
   }
   function startJoin(id) { const n = nodeOf(b, id); if (!n || n.k === 'out') return; join = id; el.classList.add('joining'); if (insp) insp.innerHTML = ''; tip(); say('Choose where the arrow goes, then press Enter.'); }

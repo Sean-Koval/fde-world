@@ -5,6 +5,7 @@
 //   node tests/round/career-ui.mjs [--build]   (default: uses game/dist from the build step)
 // Screenshots go to tests/out/round-career-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
@@ -26,7 +27,7 @@ const URL = pathToFileURL(DIST).href;
 const errors = []; let failed = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP; // the plain list's page
 const DESK = { width: 1280, height: 800 };
 
 const HIST = [{ sid: 'fs-onboard-01', name: 'Larchmont Credit Union', tier: 2, date: '2026-12-15', at: Date.UTC(2026, 11, 15), verdict: 'Hire', avg: 3.4,

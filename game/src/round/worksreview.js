@@ -20,7 +20,7 @@ const live = () => useAI(SET) && aiServes('default');
 const face = (id, who, mood) => { const c = reviewCast(id, who); return `<img class="por" src="${portraitURL(specFor({ id }, c.id, c.role), mood, c.name, id + c.id)}" alt="">`; };
 
 // Their numbers. At the table a tap puts one into the answer.
-export const numbersHTML = (id, tap) => `<div class="wk-nums"><span class="wk-ncap">Their numbers${tap ? '<i>tap to quote</i>' : ''}</span>${reviewOf(id).numbers.map(n => tap ? `<button data-num="${esc(n)}">${esc(n)}</button>` : `<span>${esc(n)}</span>`).join('')}</div>`;
+export const numbersHTML = (id, tap) => `<div class="wk-nums"><span class="wk-ncap">Their numbers${tap ? '<i>click to quote</i>' : ''}</span>${reviewOf(id).numbers.map(n => tap ? `<button data-num="${esc(n)}">${esc(n)}</button>` : `<span>${esc(n)}</span>`).join('')}</div>`;
 
 /* ---------- live traffic ---------- */
 // The dial under the drawing: a normal day on the left, the customer's worst rush on the right.

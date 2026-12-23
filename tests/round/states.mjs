@@ -2,6 +2,7 @@
 // saved by the first version of the game.
 //   node tests/round/states.mjs [--no-build] [--out=dir]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,7 @@ const hist = [{ sid: 'fs-onboard-01', avg: 3.4, verdict: 'Hire', date: '2026-12-
 
 await Promise.all([
   // the plain list: no city at all, every window still opens from the page's own buttons
-  ...[['desk', DESK], ['phone', PHONE]].map(async ([size, vp]) => {
+  ...sizes([['desk', DESK], ['phone', PHONE]]).map(async ([size, vp]) => {
     const page = await open(vp, { 'fdeg2.settings': { mode: 'scripted', look: 'calm' }, 'fdeg2.pro': { tier: 2, hist, seen: true }, 'fdeg2.guide': 'no' });
     await sleep(900); await shot(page, `${size}-plain-list`); await good(page, `${size} plain list`, '#round');
     check(await page.evaluate(() => !!document.querySelector('#boot-msg.gone') || !document.querySelector('#boot-msg') || getComputedStyle(document.querySelector('#boot-msg')).opacity === '0'), `${size} plain list: the start screen has gone`);

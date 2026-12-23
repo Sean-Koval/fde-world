@@ -201,6 +201,10 @@ export function keywordOnlyRef(sc, R, q, who) {
   return keywordRef(sc, R, t, who) || { kind: BROAD.test(t.trim()) || words(t) < 4 ? 'broad' : 'vague', hits: [] };
 }
 
+// Questions that cost nothing: a recap, a delivery question, small talk (and being sent to the colleague whose small talk
+// it is), and one they couldn't follow. The page and the server both count with this.
+export const isFree = (sc, R, ref) => isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'redirect' && !!ref.small) || (ref.kind === 'nonsense' && !ref.steer);
+
 // A fact the player already has, asked again, with nothing new behind it: a free recap (the question is refunded).
 export function isRecap(sc, R, ref) {
   if (ref.kind === 'follow') return R.found.includes(ref.id + '+');
@@ -243,8 +247,11 @@ function pointsBack(sc, R, t, who, k) {
 // the keyword reading only stands in when that isn't sure. Small answers (YAML `knows`: how long training takes, why a
 // policy was launched) hold no fact: free like an aside, no finding. A fact needs a surer reading than a small answer, a
 // starter ("Tell me about your work") never earns one, and neither does a list or a pitch.
-const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85 };
+const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85, odd: 0.05, colleague: 0.5, mine: 0.05, strong: 0.9, kept: 0.3, doubt: 0.4 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
+// About the person in front of you (their day, their job, what they like or wish for): nobody else can answer that, however
+// well a colleague's small answer fits the words.
+const SELF = /\b(your|ur)\b(?: [a-z'-]+){0,2} (day|days|week|job|role|title|career|background|life|plate|time|desk)\b|\b(your|ur) (team|work)\b(?! \w+ (?:on|with)\b)|\bfor (you|u)\b|\b(about|bothers?|worry|worries|surprised|makes?|made) (you|yourself|u)\b|\b(you|u) (?:\w+ )?(like|love|enjoy|hate|wish|fear|prefer|feel|proud)\b|\b(you|u) do (here|all day|every day|before|exactly)\b|\b(you|u) (worked|work|been|end up|ended up|get|got|start|started|come|came) (here|at|in this|into this|this job)\b|\bbefore this job\b|\bwho are you\b/i;
 // Naming a thing ("I was looking at yesterday's log.") asks nothing, so no finding is worked out from it.
 const ASKS = /\?|\b(who|whos|what|whats|when|where|wheres|which|why|how|hows|is|are|do|does|did|can|could|would|will|should|have|any|tell|show|walk|talk|explain|describe|help|curious|wonder(ing)?|know|understand|hear)\b/i;
 function askedRef(sc, R, q, who, r) {
@@ -252,36 +259,53 @@ function askedRef(sc, R, q, who, r) {
   // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
   if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
   if (r.kind === 'broad' && r.aside) return null; // "What worries you?" already gets their own answer
-  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && r.id === own) return null;
-  const { known, list } = rankAsked(sc, t, who), top = own && list.some(x => x.id === own) ? { id: own, who, p: 1 } : list[0], base = id => id.replace(/\+$/, ''); 
+  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && (r.id === own || (r.kind === 'follow' && r.id + '+' === own))) return null;
+  const { known, list, wide } = rankAsked(sc, t, who), top = own && list.some(x => x.id === own) ? { id: own, who, p: 1 } : list[0], base = id => id.replace(/\+$/, ''); 
   // A keyword caught in a line about nothing ("how many giraffes per invoice") finds nothing.
   if (top && top.id === 'NONE' && r.kind === 'fact' && top.p >= SURE_OF.none && !list.some(x => base(x.id) === r.id && x.p >= 0.05)) return { kind: 'vague', hits: [], specific: true };
   if (!top || top.id === 'NONE' || known < SURE_OF.known) return null;
+  // Something only a colleague can talk about, and nothing of this person's comes close: they say whose it is, free like the
+  // small answer itself would have been.
+  const theirs = wide[0];
+  if (!own && theirs.who !== who && /^K_/.test(theirs.id) && theirs.p >= SURE_OF.colleague && !['broad', 'pitch', 'list', 'follow'].includes(r.kind) && ASKS.test(t) && !SELF.test(t) && !(top.who === who && top.p >= SURE_OF.strong) && !(r.kind === 'fact' && list.some(x => base(x.id) === r.id && x.p >= SURE_OF.kept))
+    && wide.filter(x => x.who === who && x.id !== 'NONE').reduce((a, x) => a + x.p, 0) <= SURE_OF.mine) return { kind: 'redirect', redirect: theirs.who, small: true, hits: [], near: theirs.p >= SURE_OF.near ? 1 : 0.5 };
   const near = top.p >= SURE_OF.near ? 1 : 0.5, f = factOf(sc, base(top.id)), got = r.kind === 'fact' || r.kind === 'follow';
   const starter = ['broad', 'pitch'].includes(r.kind); if (r.kind === 'list') return null;
   if (starter && (f || !/^[AK]_/.test(top.id) || top.p < SURE_OF.starter || (r.kind === 'pitch' && !/\?/.test(t)))) return null;
-  if (r.kind === 'delivery' && top.p < SURE_OF.delivery) return null;
+  if (r.kind === 'delivery' && (top.p < SURE_OF.delivery || (!own && list.some(x => x.id === r.id && x.p >= 0.02)))) return null;
   if (got) { // a keyword already led to one of their facts
     if (base(top.id) === r.id) return null;
-    const had = list.find(x => base(x.id) === r.id); if (top.p < SURE_OF.over || (had && had.p >= SURE_OF.under)) return null;
+    const had = list.find(x => base(x.id) === r.id); if (top.p < SURE_OF.over || (!own && had && had.p >= SURE_OF.under)) return null;
   }
   if (top.who !== who) return top.p >= (got ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
   if (f) {
-    if (top.p < SURE_OF.fact || !ASKS.test(t)) return null;
+    if (top.p < SURE_OF.fact || !ASKS.test(t.replace(/["“][^"”]*(["”]|$)/g, ''))) return null;
     if (top.id.endsWith('+') && R.found.includes(f.id) && hasNewFollow(f, R)) return { ...followRef(f), near };
     const m = meaningRef(sc, R, f, who); if (m && m.kind === 'partial' && R.log.some(l => l.to === who && l.kind === 'partial' && l.id === m.id)) return null; // said that already
     return m && { ...m, near };
   }
   // Their general line on a finding, or a lead to one, gives way only to a clearly better answer.
   if (top.p < (r.kind === 'partial' ? SURE_OF.line : SURE_OF.small) || (r.lead && top.id.startsWith('A_'))) return null;
+  if (!own && (list.find(x => x.id === 'NONE') || { p: 0 }).p > SURE_OF.doubt * top.p) return null; // it may well be about nothing they know
   if (top.id.startsWith('D_')) return { kind: 'delivery', id: top.id, hits: [], near };
   if (top.id.startsWith('A_')) { const k = top.id.slice(3 + who.length); return { kind: 'aside', id: 'A_' + k, aside: k, hits: [], near }; }
   return { kind: knowOf(sc.cast.find(c => c.id === who), top.id) ? 'aside' : 'herring', id: top.id, hits: [], near };
 }
 
+// Word for word what they already asked this person, and it found something: the same answer again, not the detail behind it.
+const bare = q => (lc(firstQ(q)).match(/[a-z0-9]+/g) || []).join(' ');
+const sameAgain = (R, q, who) => { const t = bare(q), l = bareFollow(lc(firstQ(q))) ? null : (R.log || []).find(l => l.to === who && l.kind === 'fact' && l.id && l.q && bare(l.q) === t); return l && R.found.includes(l.id) ? { kind: 'fact', id: l.id, hits: [l.id] } : null; };
+
 export function scriptedRef(sc, R, q, who) {
+  const again = sameAgain(R, q, who); if (again) return again;
   const r = factRef(sc, R, q, who);
   if (!sc.asked || ['nonsense', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
+  // A keyword alone finds nothing when the question, read whole, is hardly about that finding ("an outside AI provider"
+  // is not "outside office hours"): then they answer what it is about, or say they don't know.
+  if (r.kind === 'fact' && !ownQuestion(sc, q, who)) {
+    const { list } = rankAsked(sc, firstQ(q), who), p = list.filter(x => x.id.replace(/\+$/, '') === r.id).reduce((n, x) => n + x.p, 0);
+    if (list.length && p < SURE_OF.odd) { const v = { kind: 'vague', hits: [], specific: true }; return askedRef(sc, R, q, who, v) || v; }
+  }
   return askedRef(sc, R, q, who, r) || r;
 }
 function factRef(sc, R, q, who) {
