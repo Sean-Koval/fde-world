@@ -101,6 +101,8 @@ check(part(E('Two adjusters label a thousand emails; judge kappa 0.64, passes 5 
 for (const t of ['An LLM judge grades a few examples', '300 historical emails, LLM judge', '300 labeled emails graded by an LLM judge', '300 emails labeled by adjusters; an LLM judge grades replies']) {
   const e = E(t); check(e.judgeMention && !e.judgeChecked && e.score <= 1.75, `unchecked judge still auto-fails: "${t}"`);
 }
+for (const t of ['The model grader is switched on only after agreeing with our two leads on 100 notes.', 'We use an LLM judge once it catches as many bad replies as a second person would.', 'No judge scores count until they match what the analysts said.', 'LLM judge for tone only, and not trusted yet.']) check(judgeComparedToPeople(t), `a judge held back until it does as well as people is checked: ${t}`);
+for (const t of ['An LLM judge only runs once a night to save money.', 'The judge scores each reply after it is sent.', 'A judge grades tone, and only bad ones are kept.']) check(!judgeComparedToPeople(t), `a judge nobody compared stays unchecked: ${t}`);
 check(judgeComparedToPeople('The LLM judge is checked against adjuster labels on 150 replies'), 'a judge checked against labels counts as compared with people');
 
 // 6. Calling the judge good enough when the key says no caps the judge part.
