@@ -90,7 +90,12 @@ async function play(page, view, kind) {
         return r.height >= 44 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
       }));
       check(pressable, L + ': each choice is pressable at ' + s.week);
-      const want = kind === 'strong' ? 0 : 2; await page.click(`#round [data-c="${want}"]`); await sleep(60);
+      // The hit checks leave the last option centered. With shuffled answers
+      // the intended one can now sit behind the sticky header on a phone.
+      const target = `#round [data-c="${kind === 'strong' ? 0 : 2}"]`;
+      await page.$eval(target, b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      if (view === 'phone') await page.tap(target); else await page.click(target);
+      await sleep(60);
       if (!(await page.$('#round .gl-result'))) check(false, `${L}: no result shown at "${s.week}"`);
       await sleep(80); await shot(`b${s.at}-picked`);
     } else if (s.at) { await sleep(380); await shot(`b${s.at}`); }
