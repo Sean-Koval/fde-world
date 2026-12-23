@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Reps call members on medical equipment, who: staff, note: "Promised within 1 hour, took 9 in July", fact: F4, hide: true}
   - {id: t7, t: Operations sets a restoration estimate, who: staff, note: "Not known until crews drive the lines, 12 to 18 hours in", fact: F2}
 slice: {core: [t4], ok: [t1, t2, t3, t5]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "\\b(text|sms)(s|ing|ed)?\\b[^.]{0,60}(members?|everyone|every|\\ball\\b|customers?|people|anyone|households?)|(send|sends|sending|sent)[^.]{0,40}\\b(texts?|sms)\\b|outage (notices?|alerts?|texts?|messages?|notifications?)|(notify|alert)\\w*[^.]{0,30}(members?|customers?|everyone|people)|\\bfills? text templates"
+  spare_re: "inbound|incoming|repl(y|ies)|\\bread(s|ing)?\\b|screen|hazard|menu|2,?000|medical|cap\\b|phone line|voice"
+  good: ["Match dark meters to members and send one plain text from a fixed template", "Text everyone whose meter is out within ten minutes", "Automatic outage alerts to all members who signed up"]
+  bad: ["Read replies and put hazard reports at the front of a person queue", "Say in the phone menu whether we know an address is out", "Only storm control can set a restoration time"]
 cheats:
   - id: g1
     who: marisol

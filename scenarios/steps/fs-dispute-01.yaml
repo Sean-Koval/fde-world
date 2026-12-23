@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Analyst decides on a temporary credit, who: staff, note: "Due in 10 business days on debit cards", fact: F2}
   - {id: t7, t: Dispute closes, who: system}
 slice: {core: [t2], ok: [t1, t3, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(issue|grant|post|apply|give|credit)s?\\b[^.]{0,30}(provisional )?(credits?|money|accounts?)\\b|write[^.]{0,20}(access|back|to)[^.]{0,30}(core|account|ledger|banking)|(update|change)s? (the )?(core|account|ledger)"
+  spare_re: "analysts?|by hand|a person|staff|read.?only|checklist|draft"
+  good: ["Issue the provisional credit automatically on day ten", "Post credits to the account when the rule says so", "Write the case outcome back to the core banking system"]
+  bad: ["Analysts decide every credit", "Ask the customer for missing evidence on day one", "Pull the evidence together with read-only tools"]
 cheats:
   - id: g1
     who: andre

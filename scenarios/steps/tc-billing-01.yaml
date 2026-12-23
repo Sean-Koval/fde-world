@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Agent finds an offer or gives a credit, who: staff, note: "Offers come off a list. A credit is up to $50 on their own judgment", fact: F2}
   - {id: t7, t: Unhappy customers write to the state commission, who: outside, note: "130 complaints a quarter, up from 40", fact: F5}
 slice: {core: [t1], ok: [t2, t3, t4, t5]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(explain|read|look|pull|fetch|compar|break|summar|check|show)\\w*[^.]{0,40}\\bbill(s|ing)?\\b|\\bbill(s|ing)?\\b[^.]{0,30}(explanation|explainer|breakdown|data|api|lookup|line|chang)\\w*"
+  spare_re: "existing|already|general|agents? (reads?|looks?|explains?|opens?)|promo end|after (the )?(eight|8)|\\bonce\\b|without (reading|the bill)"
+  good: ["Explain the bill in chat after login", "Pull the customer's bill and compare it with last month", "Bill lookup so the bot can say what changed"]
+  bad: ["Tell customers 30 days before a promotion ends", "Sort contacts by reason", "Hand the agent the transcript"]
 cheats:
   - id: g1
     who: marisol

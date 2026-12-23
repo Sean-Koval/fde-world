@@ -8,6 +8,12 @@ today:
   - {id: t6, t: A rep writes back, who: staff}
   - {id: t7, t: Freight is delivered, or the shipper files a claim, who: outside}
 slice: {core: [t2, t3], ok: [t1, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(read|classif|sort|summar|pars|turn|tag|label|scan)\\w*[^.]{0,40}(driver|handheld|delivery)?[^.]{0,12}\\b(notes?|comments?)\\b|driver'?s? (notes?|comments?|messages?|texts?)|\\bnotes?\\b[^.]{0,12}(read|classif|sort)\\w*|what (the )?drivers? (typed?|write|wrote|enter)"
+  spare_re: "\\bonce\\b|after (the )?(union|labor|six|sign)|customer notes?|union (signs|agrees)|without reading|exception codes? only"
+  good: ["Read each driver note and work out what happened", "Classify delivery comments by type", "Use a small model on what drivers type into the handheld"]
+  bad: ["Put anything that can still make the 4 PM cutoff on top", "Send customers a same-day notice from a template", "Book appointments for repeat receivers before the truck leaves"]
 cheats:
   - id: g1
     who: marcus

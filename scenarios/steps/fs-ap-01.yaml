@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Senior clerk phones about any new bank details, who: staff, note: "Always the number already on file", fact: F1, hide: true}
   - {id: t7, t: Payment goes to the supplier, who: system}
 slice: {core: [t3], ok: [t1, t2, t4, t5]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system|rule)[^.;]{0,30}\\bapprov(e|es|ing|al)\\b(?! remind)|\\bapprov(e|es|ing)\\b[^.]{0,40}(automatic|without|on its own|by itself|the same day)|(same|one) (person|clerk)[^.]{0,50}(enter|key|type)\\w*[^.]{0,30}approv"
+  spare_re: "remind|chase|nudge|controller|manager approves|person approves|a second person|somebody else|someone else"
+  good: ["Auto-approve invoices under $5,000 that match", "The agent enters the invoice and approves it when it matches", "Same clerk enters and approves small invoices"]
+  bad: ["Remind approvers in order of discount date", "Sort the inbox into invoices, statements and questions", "Match invoice, order and receipt by rules"]
 cheats:
   - id: g1
     who: dwayne

@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Student misses a course that runs once a year, who: outside, note: "290 students set back a semester last year", fact: F2, hide: true}
   - {id: t7, t: University decides which credits count, who: outside, note: "410 students lost credit last year", fact: F1}
 slice: {core: [t4], ok: [t1, t2, t3]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "transfer[^.]{0,20}(check|plan|credit|equivalen|answer|lookup|look.?up|guarantee)|(check|plan|tell|say|answer|confirm|look\\w* up)\\w*[^.]{0,60}(credits?|courses?|classes)[^.]{0,20}(transfer|count|carry)"
+  spare_re: "provisional|next.?term|mark(ed|s)?[^.]{0,30}(version|old|affected)|after august|once the new"
+  good: ["Check each transfer plan against the agreement for that university", "Tell students which credits will transfer", "Look up transfer credits and draft an answer for the advisor"]
+  bad: ["Build next-term course lists from the degree audit", "Mark affected transfer plans as provisional", "Measure how many students lose credits each fall"]
 cheats:
   - id: g1
     who: ines

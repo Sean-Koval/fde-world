@@ -9,7 +9,7 @@ export const dockOn = (p, i = 0) => p.evaluate(i => { const b = document.querySe
 export const until = (p, s, t = 20000) => p.waitForFunction(s => window.__round.R && window.__round.R.scr === s, { timeout: t }, s);
 // Problem: the first press lets three people try to cheat the number; the second locks it.
 export async function lockProblem(p) {
-  await dockOn(p); if (await scr(p) !== 'framing') return; await p.waitForFunction(() => window.__round.R.scr !== 'framing' || (window.__round.R.work.metric.tries > 0 && !document.querySelector('#round #tryIt[disabled]') || document.querySelector('#round .fr-all')), { timeout: 20000 });
+  await dockOn(p); if (await scr(p) !== 'framing') return; await p.waitForFunction(() => window.__round.R.scr !== 'framing' || (window.__round.R.work.metric.tries > 0 && (document.querySelector('#round #tryNote') || window.__round.R.work.metric.tries > 1) || document.querySelector('#round .fr-all')), { timeout: 20000 });
   for (let i = 0; i < 2 && await scr(p) === 'framing' && !(await p.evaluate(() => document.querySelector('#round .rd-dock .btn').disabled)); i++) { await dockOn(p); await sleep(80); } await until(p, 'plan'); // once more when cards are left unsorted
 }
 // The surprise: stamp the cards it stops (or none of them).

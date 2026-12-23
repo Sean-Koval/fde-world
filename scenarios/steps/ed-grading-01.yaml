@@ -8,6 +8,12 @@ today:
   - {id: t6, t: "Student revises, or doesn't", who: outside, note: "About 7 in 10 never do", fact: F1}
   - {id: t7, t: Grade goes out to report cards and parents, who: system, note: "Synced every night", fact: T1}
 slice: {core: [t3], ok: [t1, t4, t5, t6]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(draft|screen|suggest|generat|write|scor|grad|read|summar)\\w*[^.]{0,50}(essays?|writing|comments?|feedback|papers?)|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)[^.]{0,60}(essays?|writing|comments?|feedback|papers?)|(essays?|student writing|papers?)[^.]{0,30}(to|through|into) (the )?(claude|model|ai|provider)|screen[^.]{0,20}every essay"
+  spare_re: "guide|rubric|names?[^.]{0,12}(replac|remov|strip)|teachers? (reads?|reviews?|edits?|sends?|writes?|scores?|grades?)|label|measure|by hand|template|made.?up|sample essays? (we|written)|inside (the )?district"
+  good: ["Claude drafts two comments on each essay", "Screen every essay for signs a student is in trouble", "Suggest feedback beside the student's writing"]
+  bad: ["Write a comment guide with four teachers", "Teacher reviews and edits every comment before it goes out", "Measure minutes per essay before and after"]
 cheats:
   - id: g1
     who: yolanda

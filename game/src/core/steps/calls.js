@@ -20,7 +20,7 @@ export function stepAnswer(sc, R, what, arg = {}) {
   if (what === 'badask') return { ask: R.bad ? badAsk(sc, badScore(sc, R.bad.ans), R.started) : null };
   if (what === 'results') return { result: results(sc, R, w.evals) };
   if (what === 'sorted') { const e = readEvidence(sc, R, w); return e ? { wrong: e.wrong.length, of: e.n } : null; }
-  if (what === 'hit') { const h = readHit(sc, R, w); return h ? { left: h.real.filter(k => !(w.plan.hit || []).includes(k)).length, extra: (w.plan.hit || []).filter(k => !h.real.includes(k)).length, real: h.real.length } : null; }
+  if (what === 'hit') { const h = readHit(sc, R, w); return h ? { left: h.real.filter(k => !(w.plan.hit || []).includes(k)).length, all: h.all, real: h.real.length } : null; }
   return null;
 }
 // What a page may hold before the debrief: how the work runs today, with nothing they haven't found.

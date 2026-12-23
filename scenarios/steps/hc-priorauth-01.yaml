@@ -8,6 +8,12 @@ today:
   - {id: t6, t: A decision is made, who: staff, note: "Only a clinician can deny", fact: F2}
   - {id: t7, t: Decision letter goes to the office, who: system}
 slice: {core: [t3], ok: [t1, t2, t4]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(auto\\w*|instant\\w*|(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)|system|rules?)[^.]{0,30}\\bapprov(e|es|ed|ing|als?)\\b|\\bapprov(e|es|ing)\\b[^.]{0,40}(automatic|instant|without|on its own|by rule|in one click|straight away)"
+  spare_re: "nurse|doctor|clinician|person|human|reviewer|never"
+  good: ["Auto-approve requests that meet every criterion", "Rules approve the simple imaging requests", "Approve complete requests automatically, same day"]
+  bad: ["Ask for missing documents in the portal", "A nurse approves each request from a short summary", "Track the urgent clock and warn before it runs out"]
 cheats:
   - id: g1
     who: paul

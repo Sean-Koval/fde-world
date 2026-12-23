@@ -8,6 +8,12 @@ today:
   - {id: t6, t: Staff decide and write a note, who: staff, note: "Everyone words the note their own way", fact: F2+}
   - {id: t7, t: Account opens, who: system}
 slice: {core: [t4], ok: [t1, t3, t5]}
+news:
+  # The kind of plan card the news stops as written. Only a clear match is ever held against the player.
+  stops_re: "(claude|\\bmodel\\b|\\bai\\b|\\bllm\\b|assistant|\\bagent\\b|\\bbot\\b)[^.]{0,60}(documents?|uploads?|\\bids?\\b|applications?|pay ?stubs?|statements?|photos?|files?)|(documents?|uploads?|\\bids?\\b|photos?|files?)[^.]{0,30}(to|with|by|through) (claude|the model|a model|an? ai|an? llm)"
+  spare_re: "in.?house|redact|synthetic|fake|made.?up|\\bonce\\b|\\bafter\\b|\\bwhen (the )?(review|vendor)|staff"
+  good: ["Claude reads each uploaded ID and says what is wrong with it", "Send every document to the model to check type and expiry", "The model checks uploads for legibility"]
+  bad: ["Send a fixed message on what is missing, at any hour", "Rules check file type and expiry date in house", "Measure how many applications stall each week"]
 cheats:
   - id: g1
     who: renee
