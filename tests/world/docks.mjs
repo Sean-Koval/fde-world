@@ -139,11 +139,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const y1 = await page.evaluate(() => window.__world.zone.player.y);
   check(y1 - y0 > 80, `walking down the path reaches the quay (${Math.round(y1 - y0)} px)`);
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(33 * 16, 13 * 16 + 10);
-    // let go of the key on the very frame, so a slow machine doesn't walk on into Harbor Park
-    const g = window.__world.city.game, stop = () => { if (z.player.x > 38 * 16 + 8) { z.input.keyboard.resetKeys(); g.events.off('step', stop); } }; g.events.on('step', stop); });
+    // hold the player at the last tile, so a slow machine doesn't walk on into Harbor Park before the key is let go
+    const g = window.__world.city.game; window.__hold = () => { if (z.player.x > 38 * 16 + 8) z.player.body.reset(38 * 16 + 9, z.player.y); }; g.events.on('step', window.__hold); });
   await zoneHold('ArrowRight', () => window.__world.zone.player.x > 38 * 16 + 8);
   const ex = await page.evaluate(() => ({ x: window.__world.zone.player.x, mode: window.__world.mode }));
   check(ex.x > 38 * 16 + 8 && ex.mode === 'zone', `walking east along the quay reaches the Harbor Park path and stays in the Docks until the very edge (${Math.round(ex.x)})`);
+  await page.evaluate(() => window.__world.city.game.events.off('step', window.__hold));
   await stand('parksign'); await sleep(250);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'parksign'), 'the Harbor Park sign can be read');
   // water blocks: walking south off the quay stops at the waterfront
