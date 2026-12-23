@@ -297,7 +297,32 @@ function askedRef(sc, R, q, who, r) {
 const bare = q => (lc(firstQ(q)).match(/[a-z0-9]+/g) || []).join(' ');
 const sameAgain = (R, q, who) => { const t = bare(q), l = bareFollow(lc(firstQ(q))) ? null : (R.log || []).find(l => l.to === who && l.kind === 'fact' && l.id && l.q && bare(l.q) === t); return l && R.found.includes(l.id) ? { kind: 'fact', id: l.id, hits: [l.id] } : null; };
 
+// "What's your role on the nursing team?" is an introduction, whatever else its words resemble: they say who they are, it costs
+// nothing and finds nothing. Only when that is the whole question: "your role in reviewing refills" is about the work.
+// "What do you do here?" stays the opener it always was: their general line, and a push towards a real question.
+const INTRO = /^(?:(?:so|and|hi|hello|hey|ok|okay|sorry|first|well|thanks|great)\b[ ,.!]*)*(?:(?:(?:can|could|would|will) you (?:please )?)?(?:tell me|describe|explain|introduce)(?: a (?:bit|little)(?: more)?)?(?: about)? )?(?:(?:what(?:'s|s| is| are)?|who are you and what(?:'s| is)) )?your (?:own |current |official |exact )?(?:role|job|job title|title|position)(?: is)?(?: (?:here|as (?:an? |the )?[\w' ,&()-]{2,60}|(?:on|in|at|with|within) (?:the |your |this )?(?:[\w'&-]+ ){0,4}(?:team|department|group|company|organi[sz]ation|desk|office|side)))*[ ?.!]*$|^(?:(?:so|and|hi|hello|ok|okay)\b[ ,.!]*)*what does your (?:job|role) involve(?: here)?[ ?.!]*$/;
+export const isIntro = q => INTRO.test(lc(firstQ(q)).trim());
+const INTRO_LINES = [
+  r => `${r}. That's what the door says, at least. Ask me about one part of the work and I'll tell you how it really goes.`,
+  r => `My title is ${r}. What that comes to depends on the day, so ask me about one part of it.`,
+  r => `${r}, on paper. In practice, whatever came in that morning. What would you like to know about the work?`,
+  r => `${r} is what my badge says. It's easier to show than to describe, so pick one part of the work and ask me about that.`,
+];
+const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) % INTRO_LINES.length](String(c.role || '').replace(/\s*\([^)]*\)\s*$/, ''));
+
 export function scriptedRef(sc, R, q, who) {
+  const r = readRef(sc, R, q, who);
+  // Their own way of answering it (a small answer, an aside) is better than the introduction; anything that costs or finds is not.
+  if (isIntro(q) && !['aside', 'nonsense', 'delivery'].includes(r.kind) && !ownQuestion(sc, q, who)) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [] };
+  // They have told you this, and the question is about that and not about what lies behind it: the same answer again, free. Without
+  // this a repeat in other words, or right after the answer, was charged for a detail nobody asked about.
+  if (r.kind === 'follow' && !r.elab && sc.asked && R.found.includes(r.id) && !DIG.test(lc(firstQ(q)).trim()) && !isFollow(lc(firstQ(q)))) {
+    const { list } = rankAsked(sc, firstQ(q), who), p = id => (list.find(x => x.id === id) || { p: 0 }).p;
+    if (p(r.id) >= SURE_OF.over && p(r.id + '+') < SURE_OF.under) return { kind: 'fact', id: r.id, hits: [r.id] };
+  }
+  return r;
+}
+function readRef(sc, R, q, who) {
   const again = sameAgain(R, q, who); if (again) return again;
   const r = factRef(sc, R, q, who);
   if (!sc.asked || ['nonsense', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
@@ -408,7 +433,7 @@ export function refText(sc, R, ref, who) {
       return `That's more ${fn}'s area. ${fn} sits ${where}.`;
     }
     case 'aside': {
-      const k = knowOf(c, ref.id); if (!k) return c.asides[ref.aside];
+      const k = knowOf(c, ref.id); if (!k) return ref.aside === 'role' ? introText(sc, c) : c.asides[ref.aside];
       return (R.log.some(l => l.to === who && l.id === k.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + k.say;
     }
     case 'broad': return (ref.aside && (c.asides || {})[ref.aside]) || c.broad || c.vague[0];

@@ -57,6 +57,24 @@ export class MemoryStore {
   async openRanked(user, scenario_id, state) { const id = randomUUID(); this.d.live[id] = { id, user, scenario_id, state, status: 'open', created_at: now(), updated_at: now() }; this.save(); return this.d.live[id]; }
   async getRanked(id) { return this.d.live[id] || null; }
   async saveRanked(id, state, status = 'open') { const l = this.d.live[id]; if (l) { l.state = state; l.status = status; l.updated_at = now(); this.save(); } return l; }
+  // Check the version after any model calls. Publish the state and optional
+  // board entry in one file replacement, or let the caller read the winner.
+  async commitRanked(id, user, state, row) {
+    const live = this.d.live[id];
+    if (!live || live.user !== user || live.status !== 'open' || (live.state.srvMeta?.rev || 0) !== state.srvMeta.rev - 1) return false;
+    const previous = this.d;
+    const next = { ...previous, live: { ...previous.live, [id]: { ...live, state, updated_at: now(), status: row ? 'done' : 'open' } } };
+    if (row) {
+      const key = user + '|' + live.scenario_id;
+      const entry = { ...row, id: randomUUID(), created_at: now() };
+      state.srvMeta.resultId = entry.id;
+      next.rounds = [...previous.rounds, entry];
+      next.seen = { ...previous.seen, [key]: previous.seen[key] || now() };
+    }
+    this.d = next;
+    try { this.save(); } catch (e) { this.d = previous; throw e; }
+    return true;
+  }
   // A player has seen a scenario's answers (a debrief, or the full scenario for local practice).
   async markSeen(user, sid) { this.d.seen = this.d.seen || {}; this.d.seen[user + '|' + sid] = this.d.seen[user + '|' + sid] || now(); this.save(); }
   async hasSeen(user, sid) { return !!(this.d.seen && this.d.seen[user + '|' + sid]); }
@@ -115,6 +133,27 @@ export class PgStore {
     return r.rows[0] || null;
   }
   async saveRanked(id, state, status = 'open') { await this.q('update live_rounds set state = $2, status = $3, updated_at = now() where id = $1', [id, JSON.stringify(state), status]); }
+  // Keep locks short: inference has already finished. A second worker
+  // scoring the same round will observe the winner after the row lock.
+  async commitRanked(id, user, state, row) {
+    const client = await this.pool.connect();
+    const tx = new PgStore(this.url); tx.pool = client;
+    try {
+      await tx.q('begin');
+      const current = await tx.q(`select id from live_rounds where id = $1 and player_id = $2
+        and status = 'open' and coalesce((state->'srvMeta'->>'rev')::integer, 0) = $3 for update`,
+        [id, user, state.srvMeta.rev - 1]);
+      if (!current.rowCount) { await tx.q('rollback'); return false; }
+      if (row) {
+        state.srvMeta.resultId = (await tx.addRound(row)).id;
+        await tx.markSeen(user, row.scenario_id);
+      }
+      await tx.saveRanked(id, state, row ? 'done' : 'open');
+      await tx.q('commit');
+      return true;
+    } catch (e) { await tx.q('rollback'); throw e; }
+    finally { client.release(); }
+  }
   async markSeen(user, sid) { await this.upsertPlayer(user); await this.q('insert into seen (player_id, scenario_id) values ($1,$2) on conflict do nothing', [user, sid]); }
   async hasSeen(user, sid) { return (await this.q('select 1 from seen where player_id = $1 and scenario_id = $2', [user, sid])).rows.length > 0; }
   async getSave(user) {

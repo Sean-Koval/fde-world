@@ -44,13 +44,21 @@ export async function uploadPractice(sc, R, client = {}, fetchFn) {
 export async function openScenario(id, fetchFn) { return withTimeout(post(cfg(), route(`/scenarios/${encodeURIComponent(id)}/open`), {}, fetchFn), 15000); }
 
 export async function srvStart(sc, practice, fetchFn) { return withTimeout(post(cfg(), route('/rounds'), { scenario_id: sc.id, build: BUILD, practice: !!practice }, fetchFn), 15000); }
-export async function srvAsk(R, to, question, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/ask`), { to, question }, fetchFn), 60000); }
+// A question or a finished round is sent under a name of its own, written into the round (R.pendingAsk, R.pendingSubmit) before it
+// leaves. If the reply is lost, the same request goes out again under the same name, after a reload too, and the server hands back
+// the answer it already gave. A new question gets a new name. Rounds saved before this existed simply have nothing pending.
+const newKey = () => { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); } };
+export function pendingAsk(R, to, q) { const p = R.pendingAsk; if (!p || p.to !== to || p.q !== q || typeof p.id !== 'string') R.pendingAsk = { id: 'ask.' + newKey(), to, q }; return R.pendingAsk; }
+export function pendingSubmit(sc, R) { const p = R.pendingSubmit; if (!p || typeof p.id !== 'string' || !p.round) R.pendingSubmit = { id: 'submit.' + newKey(), round: JSON.parse(JSON.stringify(roundBody(sc, R))) }; return R.pendingSubmit; }
+// Did the server itself turn the request down? Then the same request won't do better. Silence and trouble on the way are worth another try.
+export const srvRefused = e => !!e && ['no_round', 'scenario_gone', 'round_closed', 'request_conflict', 'bad_request_id'].includes(e.code);
+export async function srvAsk(R, to, question, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/ask`), { to, question, request_id: pendingAsk(R, to, question).id }, fetchFn), 60000); }
 export async function srvHint(R, mode, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/hint`), { mode }, fetchFn), 15000); }
 export async function srvReact(sc, R, card, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/react`), { card, round: roundBody(sc, R) }, fetchFn), 15000); }
 export async function srvProbes(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/probes`), { round: roundBody(sc, R) }, fetchFn), 60000); }
 // A hands-on step that needs the hidden sheet (core/steps/calls.js): the server runs the same code on this round.
 export async function srvStep(sc, R, what, arg, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/step`), { what, arg: arg || {}, round: roundBody(sc, R) }, fetchFn), 20000); }
-export async function srvSubmit(sc, R, fetchFn) { return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/submit`), { round: roundBody(sc, R), build: BUILD }, fetchFn), 120000); }
+export async function srvSubmit(sc, R, fetchFn) { const p = pendingSubmit(sc, R); return withTimeout(post(cfg(), route(`/rounds/${rid(R)}/submit`), { round: p.round, build: BUILD, request_id: p.id }, fetchFn), 120000); }
 
 // Facts and delivery details a question earned join the page's copy of the round pack.
 export function takeEarned(sc, v) {

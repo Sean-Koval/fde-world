@@ -5,6 +5,7 @@
 //   web     (PORT, 8080): the game page, the board page and the whole API, for people signed in through IAP
 //   upload  (UPLOAD_PORT, 8081): the round and practice API only, for local play with an upload token
 // On GKE, IAP sits in front of web; upload is a separate route with no IAP, so it accepts upload tokens only.
+import { createHash } from 'node:crypto';
 import { send, fail, readJSON, pageWith, PAGE_HEADERS, limiter } from './lib/http.mjs';
 import { cleanSave, MAX_SAVE } from '../game/src/core/cloudsave.js';
 import { publicPack, replay, askLive, scoreRound, summary, mergeCards, serverHint, serverReaction, serverProbes, serverStep, hintLeft } from './lib/rounds.mjs';
@@ -127,56 +128,72 @@ export function createApp(opts) {
     if (m && req.method === 'POST') {
       const live = await store.getRanked(m[1]);
       if (!live || live.user !== user) return fail(res, 404, 'no_round');
-      if (live.status !== 'open') return fail(res, 409, 'round_closed');
       const sc = scenarios.get(live.scenario_id); if (!sc) return fail(res, 410, 'scenario_gone');
-      const R = typeof live.state === 'string' ? JSON.parse(live.state) : live.state;
+      const op = m[2], key = body.request_id;
+      if (key !== undefined && (typeof key !== 'string' || !/^[a-zA-Z0-9_.-]{1,96}$/.test(key))) return fail(res, 400, 'bad_request_id');
+      const input = key && createHash('sha256').update(JSON.stringify(body)).digest('hex');
+      const stateOf = l => typeof l.state === 'string' ? JSON.parse(l.state) : l.state;
       const model = tier => opts.gateway && opts.gateway.tiers().includes(tier) ? opts.gateway.sampleFor(user) : null;
-      if (m[2] === 'ask') {
-        if (!perUserAsks(user)) return fail(res, 429, 'rate_limited');
-        // The voice is the server's only on the hosted page; local play voices the server's line with the player's CLI.
-        const r = await askLive(sc, R, String(body.to || ''), String(body.question || ''), { referee: model('quick'), voice: body.voice === false ? null : model('default') });
-        if (!r) return fail(res, 400, 'bad_question');
-        if (r.kind === 'out_of_questions') return fail(res, 409, 'out_of_questions');
-        await store.saveRanked(live.id, R, 'open');
-        return send(res, 200, r);
+      const finish = r => {
+        const { resultId: id, practice, fresh } = r.srvMeta, board = !practice && fresh ? 'ranked' : 'self_reported';
+        return send(res, 200, { id, board, result: r.res, scenario: sc, why: board === 'ranked' ? '' : practice ? 'practice' : 'seen_before' });
+      };
+      // The answer to a request this round already took, sent again to the page that lost it. Receipts belong to the signed-in
+      // player's round: the same key with another operation or another body never gets one.
+      const again = l => {
+        if (!key || !l || l.user !== user) return false;
+        const r = stateOf(l), receipt = op === 'submit' && l.status === 'done' ? r.srvMeta.submission : op === 'ask' ? r.srvMeta.questions?.find(q => q.key === key) : null;
+        if (!receipt || receipt.key !== key) return false;
+        if (receipt.input !== input) fail(res, 409, 'request_conflict');
+        else if (op === 'submit') finish(r);
+        else send(res, 200, receipt.reply);
+        return true;
+      };
+      // What each request does to the round. Returns { reply } to send, { bad: [status, code] } to refuse without saving, or { row }
+      // for the board.
+      const work = {
+        async ask(R) {
+          // The voice is the server's only on the hosted page; local play voices the server's line with the player's CLI.
+          const reply = await askLive(sc, R, String(body.to || ''), String(body.question || ''), { referee: model('quick'), voice: body.voice === false ? null : model('default') });
+          if (!reply) return { bad: [400, 'bad_question'] };
+          if (reply.kind === 'out_of_questions') return { bad: [409, 'out_of_questions'] };
+          if (key) (R.srvMeta.questions ||= []).push({ key, input, reply });
+          return { reply };
+        },
+        async hint(R) { return { reply: serverHint(sc, R, body.mode) }; },
+        async react(R) {
+          mergeCards(R, body.round);
+          const r = serverReaction(sc, R, String(body.card || ''));
+          if (r && body.card && ['problem', 'plan', 'design', 'exec', 'sam'].includes(body.card)) { R.reacts = R.reacts || {}; R.reacts[body.card] = r; }
+          return { reply: { reaction: r } };
+        },
+        async probes(R) { mergeCards(R, body.round); const reply = await serverProbes(sc, R, model('default')); R.probes = reply.probes; return { reply }; },
+        async step(R) { mergeCards(R, body.round); const reply = serverStep(sc, R, String(body.what || ''), body.arg); return reply ? { reply } : { bad: [400, 'bad_step'] }; },
+        // the server's discovery and hints, the client's cards, scored by the server (with its grader when it has one)
+        async submit(R) {
+          mergeCards(R, body.round);
+          for (const ph of ['framing', 'decomposition', 'design']) for (const x of sc.shifts || []) if (x.phase === ph && !R.found.includes(x.id)) { R.found.push(x.id); R.shiftAt[x.id] = R.act; }
+          const result = R.res = await scoreRound(sc, R, model('complex')), meta = R.srvMeta, client = body.client || {};
+          if (key) meta.submission = { key, input };
+          return { row: { user, board: !meta.practice && meta.fresh ? 'ranked' : 'self_reported', scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
+            local: null, backend: String(client.backend || 'server').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30),
+            detail: { asked: R.log.filter(l => l.q).length, found: R.found.length, practice: !!meta.practice, repeat: !meta.practice && !meta.fresh } } };
+        },
+      }[op];
+      // Two requests can work on one round at the same time (a reaction while Sam's questions load). Each works on a copy and saves
+      // only if nobody saved in between; the later one does its work again on the newer round, so neither undoes the other and
+      // nothing reopens a round that is finished.
+      for (let n = 0; n < 5; n++) {
+        const now = n ? await store.getRanked(live.id) : live;
+        if (again(now)) return;
+        if (now.status !== 'open') return fail(res, 409, 'round_closed');
+        if (!n && op === 'ask' && !perUserAsks(user)) return fail(res, 429, 'rate_limited');
+        const R = structuredClone(stateOf(now)); R.srvMeta = R.srvMeta || {}; R.srvMeta.rev = (R.srvMeta.rev || 0) + 1;
+        const r = await work(R);
+        if (r.bad) return fail(res, ...r.bad);
+        if (await store.commitRanked(live.id, user, R, r.row)) return r.row ? finish(R) : send(res, 200, r.reply);
       }
-      if (m[2] === 'hint') {
-        const r = serverHint(sc, R, body.mode);
-        await store.saveRanked(live.id, R, 'open');
-        return send(res, 200, r);
-      }
-      if (m[2] === 'react') {
-        mergeCards(R, body.round);
-        const r = serverReaction(sc, R, String(body.card || ''));
-        if (r && body.card && ['problem', 'plan', 'design', 'exec', 'sam'].includes(body.card)) { R.reacts = R.reacts || {}; R.reacts[body.card] = r; }
-        await store.saveRanked(live.id, R, 'open');
-        return send(res, 200, { reaction: r });
-      }
-      if (m[2] === 'probes') {
-        mergeCards(R, body.round);
-        const r = await serverProbes(sc, R, model('default'));
-        R.probes = r.probes;
-        await store.saveRanked(live.id, R, 'open');
-        return send(res, 200, r);
-      }
-      if (m[2] === 'step') {
-        mergeCards(R, body.round);
-        const r = serverStep(sc, R, String(body.what || ''), body.arg);
-        await store.saveRanked(live.id, R, 'open');
-        return r ? send(res, 200, r) : fail(res, 400, 'bad_step');
-      }
-      // submit: the server's discovery and hints, the client's cards, scored by the server (with its grader when it has one)
-      mergeCards(R, body.round);
-      for (const ph of ['framing', 'decomposition', 'design']) for (const x of sc.shifts || []) if (x.phase === ph && !R.found.includes(x.id)) { R.found.push(x.id); R.shiftAt[x.id] = R.act; }
-      const result = await scoreRound(sc, R, model('complex'));
-      const meta = R.srvMeta || {}, board = !meta.practice && meta.fresh ? 'ranked' : 'self_reported';
-      await store.saveRanked(live.id, Object.assign(R, { res: result }), 'done');
-      await store.markSeen(user, sc.id);
-      const client = body.client || {};
-      const row = await store.addRound({ user, board, scenario_id: sc.id, tier: sc.tier, company: sc.company, avg: result.avg, verdict: result.verdict, fin: result.fin,
-        local: null, backend: String(client.backend || 'server').slice(0, 30), model: String(client.model || '').slice(0, 60), build: String(body.build || '').slice(0, 30),
-        detail: { asked: R.log.filter(l => l.q).length, found: R.found.length, practice: !!meta.practice, repeat: !meta.practice && !meta.fresh } });
-      return send(res, 200, { id: row.id, board, result, scenario: sc, why: board === 'ranked' ? '' : meta.practice ? 'practice' : 'seen_before' });
+      return fail(res, 409, 'round_changed');
     }
 
     return fail(res, 404, 'not_found');

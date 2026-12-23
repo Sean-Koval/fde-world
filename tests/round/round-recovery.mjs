@@ -46,6 +46,16 @@ try {
   await page.keyboard.press('End'); await page.keyboard.type(' next'); await page.reload();
   await page.waitForFunction(() => window.__round && window.__world?.city?.player);
   assert.equal(await page.evaluate(() => window.__round.savedRound().R.draft), 'Other tab next');
+  // Going into another company puts this round aside with its half-written question, and picking it up brings both back.
+  // Only giving it up on purpose removes it.
+  const held = await page.evaluate(() => {
+    const C = window.__round; C.startRound('hc-refill-01');
+    const other = C.engagements().find(e => e.sid === 'fs-onboard-01'); C.pickUp(other.id);
+    const back = { sid: C.R.sid, draft: C.R.draft, open: C.engagements().length };
+    C.dropRound(C.engagements().find(e => e.sid === 'hc-refill-01').id);
+    return { ...back, left: C.engagements().map(e => e.sid), still: C.savedRound()?.R.draft };
+  });
+  assert.deepEqual(held, { sid: 'fs-onboard-01', draft: 'Other tab next', open: 2, left: ['fs-onboard-01'], still: 'Other tab next' });
   assert.deepEqual(errors, []);
-  console.log('PASS blocked storage, live export, retry, competing tab, pagehide draft flush');
+  console.log('PASS blocked storage, live export, retry, competing tab, pagehide draft flush, a round put aside');
 } finally { await browser.close(); await site.close(); }
