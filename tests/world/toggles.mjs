@@ -41,7 +41,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       inRound: document.body.classList.contains('in-round'), menu: w.hud?.gameMenu?.view || null,
       dock: [...document.querySelectorAll('#round .rd-dock button')].map(b => b.textContent.trim()) };
   });
-  const ticking = async () => { const a = (await snap()).frame; await sleep(400); const b = (await snap()).frame; return b - a > 3; };
+  // the loop goes round: a few more frames, however long this machine takes to draw them
+  const ticking = async () => { const a = (await snap()).frame, t = Date.now(); while (Date.now() - t < 4000) { await sleep(100); if ((await snap()).frame - a > 3) return true; } return false; };
   const pos = () => page.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
   const moved = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 4;
   const tapWalk = async (dy) => { const a = await pos(); await page.evaluate((dy) => { const c = window.__world.city; c.tapMove(c.player.x, c.player.y + dy); }, dy); await sleep(800); return moved(a, await pos()); };

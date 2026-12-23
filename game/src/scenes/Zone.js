@@ -6,9 +6,11 @@
 // Walking off the way-out edge returns you to the city road you left by.
 // The Docks, the Works and the Yard each have a business you can walk into (zone-rooms.js): the same scene with
 // data { id, room: 'inside' }, a baked room in place of the zone's map.
+import { viewOf } from '../world/pixel-quad.js';
 import Phaser from 'phaser';
 import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
+import { cullOffscreen } from '../world/cull.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -294,7 +296,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
   }
   buildCamera() {
     const cam = this.cameras.main;
-    crispCamera(cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
@@ -367,7 +369,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between (terrain-draw.js picks the legs up and down the stairs)
       const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
       if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
@@ -394,7 +396,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
-    { const v = this.cameras.main.worldView; this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
+    { const v = viewOf(this.cameras.main); this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }
     this.updateHud();
   }

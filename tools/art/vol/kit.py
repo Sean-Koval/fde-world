@@ -478,7 +478,7 @@ def small_text(f, s, x, y, c):
         cx += len(g[0]) + 1
 
 
-def sign(m, text, cx, z, y, face='ink2', ink='y3', rim='y1', pad=6, depth=1.5, h=9, w=None, lit=True, mount=True):
+def sign(m, text, cx, z, y, face='ink2', ink='y3', rim='y1', pad=6, depth=1.5, h=9, w=None, lit=True, mount=True, shade=True):
     """The business's name on a raised board: centred on cx, bottom at z, standing off the wall at depth y. The game
     reads m.sign for the lock and check badges; the name itself is painted here."""
     tw = text_px(text)
@@ -493,6 +493,8 @@ def sign(m, text, cx, z, y, face='ink2', ink='y3', rim='y1', pad=6, depth=1.5, h
         f.glow(2, 2, f.w - 4, f.h - 4, 'sign', .16)
     lettering(f, text, (f.w - tw) // 2, (f.h - 10) // 2, ink, dk(face, .55), glow='sign' if lit else None)
     m.box(cx - W / 2, cx + W / 2, y - depth, y, z, z + h, front=f, side=dk(rim, .2), top=lt(rim, .1), solid=False, ground=False)
+    if not shade:  # the same board again, out of any shadow that falls across the name
+        m.front(cx - W / 2, z, y - depth - .05, f, unlit=True)
     m.sign = dict(x=cx - W / 2, z=z + h, w=W, h=h, y=y - depth, text=text)
     return W
 

@@ -2,7 +2,7 @@
 // under the trees, and the depth of the forest behind the border trees. Pure, so tests/world/greenery.test.mjs can check
 // it. Nothing here blocks anyone: you walk through it, and it never grows on paving, by a door or on the rails.
 import { rnd, noises, at } from './ground/noise.js';
-import { lotBoxes, PROP_META } from './citymap.js';
+import { lotBoxes, PROP_META, promTile } from './citymap.js';
 
 const T = 16;
 const lawn = (n) => !!n && n.startsWith('grass') && !n.startsWith('grass_dark');
@@ -14,7 +14,7 @@ export function greenery(map) {
   const boxes = props.map((p) => { const m = PROP_META[p.name]; if (!m) return { x: p.x - 10, y: p.y - 10, w: 20, h: 12 }; return { x: p.x - m.a[0] * m.w + m.c[0], y: p.y - m.a[1] * m.h + m.c[1], w: m.c[2], h: m.c[3] }; });
   for (const l of lots) { const b = lotBoxes(l); if (b) boxes.push(b.footprint, b.apron, { x: b.sprite.x, y: b.footprint.y, w: b.sprite.w, h: b.sprite.y + b.sprite.h - b.footprint.y }); }
   const clear = (x, y) => !boxes.some((b) => x > b.x - 7 && x < b.x + b.w + 7 && y > b.y - 3 && y < b.y + b.h + 9);
-  const beds = new Set(); for (const p of map.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) beds.add(p.axis === 'h' ? `${t},${p.at + 1}` : `${p.at + 1},${t}`);
+  const beds = new Set(); for (const p of map.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) beds.add(promTile(p, t, 1).join());
   const add = (kind, x, y) => { if (clear(x, y)) out.push({ name: 'wild_' + kind, x: Math.round(x), y: Math.round(y) }); };
   // how far a lawn tile is from anything: wide open grass gets more growing in it, so no part of a green lies bare
   const lone = (x, y) => { for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (!lawn(tile(x + a, y + b))) return false; const px = x * T + 8, py = y * T + 8; return !boxes.some((b) => px > b.x - 26 && px < b.x + b.w + 26 && py > b.y - 26 && py < b.y + b.h + 26); };
@@ -32,7 +32,7 @@ export function greenery(map) {
     if (kerb && drift > 0.4 && r(11) < 0.5) add(r(12) < 0.7 ? kind : 'grass', px + 4 + r(13) * 8, py + 7 + r(14) * 7);  // borders along the walks
     else if (drift > (wide ? 0.4 : 0.52)) {                    // meadows: thin at the rim, thick with one kind of flower in the middle
       const thick = Math.min(1, (drift - (wide ? 0.38 : 0.52)) / 0.2);
-      for (let k = 0; k < 3; k++) if (r(20 + k) < thick * (k ? 0.55 : 0.8)) add(r(24 + k) < 0.35 + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(32 + k) * 11);
+      for (let k = 0; k < (wide ? 4 : 3); k++) if (r(20 + k) < thick * (k ? (wide ? 0.72 : 0.55) : 0.85)) add(r(24 + k) < (wide ? 0.55 : 0.35) + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(36 + k) * 11);
     }
     else if (r(19) < 0.05) add('grass', px + 3 + r(20) * 10, py + 6 + r(21) * 9);
   }

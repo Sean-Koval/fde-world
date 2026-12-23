@@ -40,6 +40,15 @@ check(night.n > 20 && night.lamps > 300, `every one of ${night.n} lamps lights t
 check(night.far < 40, `away from lamps and doors it stays dark (${night.far})`);
 check(night.nShops > 8 && night.shops > 200, `${night.nShops} buildings throw light from the door onto the pavement (dimmest ${night.shops}: ${night.all})`);
 check(night.seas >= 1, `the city's pond is moving water (${night.seas})`);
+// a jump across the map: the dark is there in the very first frame, not one frame late
+const bare = await page.evaluate(async () => {
+  const c = window.__world.city, cam = c.cameras.main; let n = 0, seen = 0;
+  const look = () => { const v = cam.worldView, q = c.night; seen++; if (q.x > v.x || q.y > v.y || q.x + q.displayWidth < v.right || q.y + q.displayHeight < v.bottom) n++; };
+  c.game.events.on('postrender', look);
+  for (const [x, y] of [[12, 8], [60, 34], [12, 48], [36, 8], [60, 50]]) { c.player.body.reset(x * 16, y * 16); cam.centerOn(x * 16, y * 16); await new Promise(r => setTimeout(r, 350)); }
+  c.game.events.off('postrender', look); return { n, seen };
+});
+check(bare.seen >= 5 && bare.n === 0, `jumping across the city at night never shows a bare, daylit frame (${bare.n} of ${bare.seen} frames)`);
 await page.evaluate(() => { window.__world.forceNight = 0; window.__world.city.updateDarkness(true); });
 
 // ---- birds

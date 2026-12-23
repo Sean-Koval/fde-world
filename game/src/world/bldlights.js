@@ -2,6 +2,7 @@
 // the colour of a sign. Where it shines from comes from the models (bld-lights-data.js, written by tools/art/vol/export.py).
 //   lightsOf(name, left, top, vertical) -> every source in world units with its colour, strength and hours, for anyone who draws
 //     light, water reflections or a street seen from inside
+//   warmSpill(scene, metas) -> paints one that isn't painted yet; the city does it while you stand still
 //   spillTexture(scene, name) -> the building's whole pool of light as one picture, painted once; bld3d.js lays it down
 import { SPILL } from './bld-lights-data.js';
 import { makeCanvas } from './util.js';
@@ -20,6 +21,14 @@ export function lightsOf(name, left = 0, top = 0, vertical = null) {
   for (const [x0, y0, x1, y1, color, strength, height] of s.side || []) out.push({ kind: 'side', x0: left + x0, y0: top + y0, x1: left + x1, y1: top + y1, color, strength, height, hours });
   for (const [x, y, r, color, strength] of s.lamps || []) out.push({ kind: 'lamp', x: left + x, y: top + y, r, color, strength, hours: LAMP_HOURS });
   return out;
+}
+
+// Paint the pools of buildings elsewhere before you get there (one a call, each a few ms), so the ride to Harbor Park isn't
+// held up by them. Returns false when there is nothing left to do.
+export function warmSpill(scene, metas) {
+  const next = Object.keys(SPILL).find(n => metas[n] && !scene.textures.exists('spill_' + n));
+  if (next) spillTexture(scene, next, metas[next]);
+  return !!next;
 }
 
 const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

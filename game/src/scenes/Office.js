@@ -80,7 +80,7 @@ export class OfficeScene extends Phaser.Scene {
       try { env.lawn = lawnPatch(T2, sky, out.st); env.wear = (cv) => weathered(cv, sky); env.plant = (c, g, taken) => plantRound(T2, c, g, taken, sky, hashStr(this.plan.id)); if (out.st) env.street = frontStreet(T2, out.st, sky, W, MARGIN.bottom * U, this.f.door.x + MARGIN.x * U); } catch (e) { console.warn('[world] street view', e); }
       const b = bakeFloor(this.plan, env); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens, glass: b.glass });
     }
-    this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [], glass: [] }; this.night = night;
+    this.floorKey = key; this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [], glass: [] }; this.night = night;
     this.add.image(-MARGIN.x * U, -MARGIN.top * U, key).setOrigin(0).setScale(0.5).setDepth(-20);
     this.fgrid = this.f.nav; this.buildViews();
   }
@@ -222,6 +222,17 @@ export class OfficeScene extends Phaser.Scene {
   }
   // Someone's face for the talk panel, as they look in the room.
   faceOf(id) { const p = this.staff.find(s => s.staffId === id) || this.people.get(slug(id)); try { return p ? A.people.portraitURL(personOf(p.key)?.spec, 'happy') : null; } catch (e) { return null; } }
+  // A small picture of the thing you are looking at, cut out of the room itself (w x h art pixels, a data URL).
+  pictureOf(lookId, w = 128, h = 84) {
+    const l = (this.data_.looks || []).find(q => q.id === lookId), s = l && this.f.spots[l.at]; if (!s) return null;
+    try {
+      const [cv, c] = makeCanvas(w, h), top = s.top ?? s.y - 20, x0 = Math.round(s.x * 2 - w / 2), y0 = Math.round((top + s.y) - h / 2) + 2, sx = x0 + MARGIN.x * U * 2, sy = y0 + MARGIN.top * U * 2;
+      for (const q of this.panes || []) c.drawImage(this.outside.canvas, q.sx || 0, VIEW.h - q.h - 1, q.w, q.h, Math.round(q.x * 2 - x0), Math.round(q.y * 2 - y0), q.w, q.h);
+      c.drawImage(this.textures.get(this.floorKey).getSourceImage(), sx, sy, w, h, 0, 0, w, h);
+      for (const b of [...this.blockers].sort((a, d) => a.depth - d.depth)) { const f = b.frame, X = b.x * 2 - x0, Y = b.y * 2 - y0; if (X > w || Y > h || X + f.cutWidth < 0 || Y + f.cutHeight < 0) continue; c.drawImage(f.source.image, f.cutX, f.cutY, f.cutWidth, f.cutHeight, Math.round(X), Math.round(Y), f.cutWidth, f.cutHeight); }
+      return cv.toDataURL();
+    } catch (e) { return null; }
+  }
   castPeople() { return [...new Set(this.people.values())].filter(p => p.cast); }
 
   // ------------------------------------------------------------------ what you can use

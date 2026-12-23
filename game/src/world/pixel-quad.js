@@ -4,6 +4,13 @@
 // shows its edge.
 import { world } from './state.js';
 
+// What a camera is about to show. Its own worldView is still the last frame's while a scene updates, so after a jump a
+// picture placed by it would leave the new view bare for a frame (at night: a flash of daylight).
+export function viewOf(cam) {
+  const width = cam.width / cam.zoom, height = cam.height / cam.zoom, b = cam.useBounds;
+  const x = Math.floor((b ? cam.clampX(cam.scrollX) : cam.scrollX) + (cam.width - width) / 2), y = Math.floor((b ? cam.clampY(cam.scrollY) : cam.scrollY) + (cam.height - height) / 2);
+  return { x, y, width, height, right: x + width, bottom: y + height };
+}
 const MARGIN = 20; let serial = 0;
 export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL, fps = 14, setup = () => {} }) {
   const R = scene.game.renderer, img = scene.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(depth).setBlendMode(blend).setScale(0.5).setVisible(false);
@@ -26,7 +33,11 @@ export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL
       if (!q.dirty && !off && (world.reducedMotion || now - last < Math.max(1000 / fps, 3.4 * scene.game.loop.delta))) return; // on a slow machine at most every fourth frame
       last = now; q.dirty = false; view = v; at = { x: Math.floor(v.x) - MARGIN, y: Math.floor(v.y) - MARGIN };
       const u = S.uniforms; u.uAt.value = at; for (const k in q.values) u[k].value = q.values[k];
-      R.pipelines.clear(); S.load(); S.flush(); R.pipelines.rebind();
+      R.pipelines.clear(); S.load();
+      // the picture can be bigger than the canvas (two art pixels to a unit, a margin all round): without this the
+      // renderer's clip rectangle, which is the canvas, cuts its right and bottom edges off
+      R.gl.disable(R.gl.SCISSOR_TEST); S.flush(); R.gl.enable(R.gl.SCISSOR_TEST);
+      R.pipelines.rebind();
       img.setPosition(at.x, at.y);
     },
     destroy() { scene.events.off('shutdown', drop); drop(); img.destroy(); },

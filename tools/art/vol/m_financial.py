@@ -155,7 +155,7 @@ def larchmont():
     ridge_cap(m, (113, 9, H + 1.5), (81, 41, H + 26.5), 's2')
     m.box(27, 83, 40, 42, H + 26, H + 28, front='t2', side='t1', top='t3', solid=False, ground=False, cast=False)
     doorway(m, 63.5, 0, 12, 15, 26)
-    sign(m, 'LARCHMONT', 81, 34.5, 12, face='g1', ink='y3', rim='g3', w=56)
+    sign(m, 'LARCHMONT', 81, 34.5, 12, face='g1', ink='y3', rim='g3', w=56, shade=False)
     # ---- the gabled bay: arched window onto the tellers
     B0, B1, BY = 2, 50, 2
     H2 = 50

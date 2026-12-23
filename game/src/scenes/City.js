@@ -1,6 +1,7 @@
 // The city: tilemap ground, buildings, props, the player, life, day/night, doors into client companies.
 // One scene walks two places: the city (citymap.js) and Harbor Park (parkmap.js). Which one it builds is
 // this.place; the tram ride and the walk through the Docks restart the scene in the other one (places.js).
+import { viewOf } from '../world/pixel-quad.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
@@ -10,7 +11,10 @@ import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
+import { cullOffscreen } from '../world/cull.js';
 import { isVolume, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { BLD } from '../world/bld3d-meta.js';
+import { warmSpill } from '../world/bldlights.js';
 import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
 import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -472,11 +476,11 @@ export class CityScene extends Phaser.Scene {
     if (a?.zone) { const z = zoneById(a.zone); if (z) return this.zoneLanding(z, null, a.y ?? null); }
     if (a?.door) { const l = lot(l => l.id === a.door); if (l) return { x: l.stand.x, y: l.stand.y + 4, facing: 'down' }; }
     if (a?.hq) { const l = lot(l => l.kind === 'hq'); if (l) return { x: l.stand.x, y: l.stand.y + 6, facing: 'down' }; }
-    if (!a) { const saved = this.savedPosition(); if (saved) return saved; }
-    const hq = lot(l => l.kind === 'hq');
-    if (hq) return { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' };
-    const s = this.tramSpots.find(t => t.ride);
-    return s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    const hq = lot(l => l.kind === 'hq'), s = this.tramSpots.find(t => t.ride);
+    const home = hq ? { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' } : s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    // the map may have changed since the save: wherever it says, you can walk from there
+    const saved = !a && this.savedPosition(), tile = (p) => [Math.floor(p.x / T), Math.floor((p.y - 3) / T)];
+    return saved && (!this.grid || astar(this.grid, ...tile(saved), ...tile(home))) ? saved : home;
   }
   // A walkable point on a stop's platform, beside its shelter, facing the rails.
   platformSpot(spot) {
@@ -636,7 +640,7 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    crispCamera(cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     this.onResize();
     cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
     cam.centerOn(this.player.x, this.player.y);
@@ -844,6 +848,7 @@ export class CityScene extends Phaser.Scene {
       if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.solids, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
+      if (moving) this.warmAt = time + 1500; else if (time > (this.warmAt ??= time + 1500)) this.warmAt = warmSpill(this, BLD) ? time + 120 : Infinity; // standing still: get the other place's lights ready
       this.checkDoors();
       this.checkEdges(dt);
     } else {
@@ -1235,7 +1240,7 @@ export class CityScene extends Phaser.Scene {
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
+    const seen = viewOf(cam); this.night.follow(seen); this.sea?.update(seen, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain

@@ -176,9 +176,18 @@ export class Hud {
     this.setAct(verbOf(key));
   }
   hidePrompt() { this.prompt.classList.add('hidden'); this.act.classList.remove('show'); }
+  // Where the HUD's own boxes are on the screen, looked up a few times a second.
+  panelBoxes() {
+    const t = performance.now(); if (this._boxes && t - this._boxT < 300) return this._boxes;
+    this._boxT = t;
+    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .prompt:not(.hidden)')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height));
+  }
   setArrow(x, y, angle) {
     if (x == null) { this.arrow.classList.add('hidden'); return; }
     this.arrow.classList.remove('hidden');
+    // never on top of a panel, a button, the small map or the door bubble: it slides in along its own line until clear
+    const boxes = this.panelBoxes(), on = () => boxes.some(b => x > b.left - 27 && x < b.right + 27 && y > b.top - 27 && y < b.bottom + 27);
+    for (let i = 0; i < 90 && on(); i++) { x -= Math.cos(angle) * 5; y -= Math.sin(angle) * 5; }
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
     this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
   }
@@ -239,10 +248,12 @@ export class Hud {
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(this.miniBase, 0, 0, cw, ch);
     this.miniLayer = c;
     const css = this.miniCanvas.clientWidth || 200, place = world.city?.place === 'park' ? 'park' : 'city';
-    (window.requestIdleCallback || ((f) => setTimeout(f, 60)))(() => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = () => {
+      if (world.mode === 'transition' && this.miniLayer === c) { setTimeout(() => idle(paint, { timeout: 350 }), 200); return; } // not while the tram pulls in
       if (this.miniLayer !== c) return; // the season or your progress changed meanwhile: a newer one is on its way
       try { const m = cityMini(place, cw, cw / css, css >= 120); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
-    }, { timeout: 350 });
+    };
+    idle(paint, { timeout: 350 });
     return c;
   }
   drawMinimap(scale, player, markers, t) {

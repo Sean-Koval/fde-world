@@ -246,11 +246,11 @@ export function paintMap(o) {
     if (/^tree_seat/.test(pr.name)) continue;
     if (/^tree/.test(pr.name)) { const q = hash2(pr.x, pr.y); plant(X, Y, /pine/.test(pr.name) ? 1 : 0, q % 3, S > 8 ? 1 : 0); }
     else if (/^bush|^flower_bed|^planter/.test(pr.name) && S >= 7) { const t = treeSprite(pal, season, 0, 0, Math.max(2, Math.round(S * 0.36))); up.push([Y, t.c, sx(X) - (t.w >> 1), sy(Y) - t.h]); }
-    else if (/^fountain|^turbine/.test(pr.name)) stand(pr.name === 'turbine' ? ['turbine', 60, 120, 1.1] : ['fountain', 64, 48, 1.1], X, Y);
+    else if (/^fountain|^turbine|^statue$/.test(pr.name)) stand(pr.name === 'statue' ? ['statue', 48, 74, 1.1] : pr.name === 'turbine' ? ['turbine', 60, 120, 1.1] : ['fountain', 64, 48, 1.1], X, Y);
   }
   function stand([style, a, b, k], X, Y, look = '', extra = {}) {
     const pw = Math.max(3, Math.round(a / T * k * S)), ph = Math.max(3, Math.round(b / T * k * S)), ic = icon(style, a, b, pw, ph, { season, look, ...extra });
-    up.push([Y, ic.c, sx(X) - (pw >> 1) - ic.pad, sy(Y) - ph - ic.pad, /boat|ship|light|crane|turbine|fountain|table/.test(style) ? 0 : ph]);
+    up.push([Y, ic.c, sx(X) - (pw >> 1) - ic.pad, sy(Y) - ph - ic.pad, /boat|ship|light|crane|turbine|fountain|statue|table/.test(style) ? 0 : ph]);
   }
   for (const [X, Y, k] of [[78, 137, 1.5], [121, 143, 1.2], [44, 153, 1.6], [172, 151.5, 1.3], [100, 158, 1.4]]) if (seen(X, Y)) stand(['boat', 40, 46, k], X, Y);
   if (seen(130, 154, 8)) stand(['light', 72, 130, 1.25], 130, 154);
