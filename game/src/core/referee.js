@@ -5,7 +5,7 @@ import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
 import { rankFacts } from './nearest.js';
-import { rankAsked } from './asked.js';
+import { rankAsked, ownQuestion } from './asked.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
 // A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
@@ -239,34 +239,50 @@ function pointsBack(sc, R, t, who, k) {
   return top && top.score >= NEAR.miss ? null : followRef(f);
 }
 
-// Where a scenario carries `asked` (core/asked.js), what the question is after is read from how people really word it,
-// and the keyword reading only stands in when nothing there comes close. Small answers (YAML `knows`: how long training
-// takes, why a policy was launched) hold no fact: free like an aside, no finding.
-const ASKED = { any: 0.12, over: 0.04, fact: 0.15, firm: 0.25, delivery: 0.35, sure: 0.2, theirs: 0.03 };
+// Where a scenario carries `asked` (core/asked.js), what the question is after is read from how people really word it, and
+// the keyword reading only stands in when that isn't sure. Small answers (YAML `knows`: how long training takes, why a
+// policy was launched) hold no fact: free like an aside, no finding. A fact needs a surer reading than a small answer, a
+// starter ("Tell me about your work") never earns one, and neither does a list or a pitch.
+const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
-function askedRef(sc, R, t, who, r, not) {
+// Naming a thing ("I was looking at yesterday's log.") asks nothing, so no finding is worked out from it.
+const ASKS = /\?|\b(who|whos|what|whats|when|where|wheres|which|why|how|hows|is|are|do|does|did|can|could|would|will|should|have|any|tell|show|walk|talk|explain|describe|help|curious|wonder(ing)?|know|understand|hear)\b/i;
+function askedRef(sc, R, q, who, r) {
+  const t = firstQ(q);
   // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
   if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
-  const all = rankAsked(sc, t, not), base = id => id.replace(/\+$/, '');
-  const mine = all.find(x => x.who === who), rival = all.find(x => x.who !== who && factOf(sc, base(x.id))); if (!mine) return null;
-  const got = r.kind === 'fact' || r.kind === 'follow', near = mine.score >= ASKED.sure ? 1 : 0.5;
-  if (rival && rival.score >= ASKED.fact && rival.score > mine.score + ASKED.theirs && !got && !knowOf(sc.cast.find(c => c.id === who), mine.id)) return { kind: 'redirect', redirect: rival.who, hits: [] };
-  if (mine.score < (got ? ASKED.fact : r.kind === 'delivery' ? ASKED.delivery : ['aside', 'broad', 'pitch'].includes(r.kind) ? ASKED.firm : ASKED.any)) return null;
-  if (got) { const id = r.kind === 'follow' ? r.id + '+' : r.id, had = all.find(x => x.id === id); if (base(mine.id) === r.id || mine.score < (had ? had.score : 0) + ASKED.over) return null; }
-  if (mine.id.startsWith('D_')) return { kind: 'delivery', id: mine.id, hits: [], near };
-  if (mine.id.startsWith('A_')) { const k = mine.id.slice(3 + who.length); return { kind: 'aside', id: 'A_' + k, aside: k, hits: [], near }; }
-  const f = factOf(sc, base(mine.id));
-  if (f) {
-    if (R.found.includes(f.id) && hasNewFollow(f, R)) { const plus = all.find(x => x.id === f.id + '+'), plain = all.find(x => x.id === f.id); if (plus && plus.score >= plain.score) return { ...followRef(f), near }; }
-    const m = meaningRef(sc, R, f, who); return m && { ...m, near };
+  if (r.kind === 'broad' && r.aside) return null; // "What worries you?" already gets their own answer
+  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && r.id === own) return null;
+  const { known, list } = rankAsked(sc, t, who), top = own && list.some(x => x.id === own) ? { id: own, who, p: 1 } : list[0], base = id => id.replace(/\+$/, ''); 
+  // A keyword caught in a line about nothing ("how many giraffes per invoice") finds nothing.
+  if (top && top.id === 'NONE' && r.kind === 'fact' && top.p >= SURE_OF.none && !list.some(x => base(x.id) === r.id && x.p >= 0.05)) return { kind: 'vague', hits: [], specific: true };
+  if (!top || top.id === 'NONE' || known < SURE_OF.known) return null;
+  const near = top.p >= SURE_OF.near ? 1 : 0.5, f = factOf(sc, base(top.id)), got = r.kind === 'fact' || r.kind === 'follow';
+  const starter = ['broad', 'pitch'].includes(r.kind); if (r.kind === 'list') return null;
+  if (starter && (f || !/^[AK]_/.test(top.id) || top.p < SURE_OF.starter || (r.kind === 'pitch' && !/\?/.test(t)))) return null;
+  if (r.kind === 'delivery' && top.p < SURE_OF.delivery) return null;
+  if (got) { // a keyword already led to one of their facts
+    if (base(top.id) === r.id) return null;
+    const had = list.find(x => base(x.id) === r.id); if (top.p < SURE_OF.over || (had && had.p >= SURE_OF.under)) return null;
   }
-  return { kind: knowOf(sc.cast.find(c => c.id === who), mine.id) ? 'aside' : 'herring', id: mine.id, hits: [], near };
+  if (top.who !== who) return top.p >= (got ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
+  if (f) {
+    if (top.p < SURE_OF.fact || !ASKS.test(t)) return null;
+    if (top.id.endsWith('+') && R.found.includes(f.id) && hasNewFollow(f, R)) return { ...followRef(f), near };
+    const m = meaningRef(sc, R, f, who); if (m && m.kind === 'partial' && R.log.some(l => l.to === who && l.kind === 'partial' && l.id === m.id)) return null; // said that already
+    return m && { ...m, near };
+  }
+  // Their general line on a finding, or a lead to one, gives way only to a clearly better answer.
+  if (top.p < (r.kind === 'partial' ? SURE_OF.line : SURE_OF.small) || (r.lead && top.id.startsWith('A_'))) return null;
+  if (top.id.startsWith('D_')) return { kind: 'delivery', id: top.id, hits: [], near };
+  if (top.id.startsWith('A_')) { const k = top.id.slice(3 + who.length); return { kind: 'aside', id: 'A_' + k, aside: k, hits: [], near }; }
+  return { kind: knowOf(sc.cast.find(c => c.id === who), top.id) ? 'aside' : 'herring', id: top.id, hits: [], near };
 }
 
-export function scriptedRef(sc, R, q, who, not = false) {
+export function scriptedRef(sc, R, q, who) {
   const r = factRef(sc, R, q, who);
-  if (!sc.asked || ['nonsense', 'list', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
-  return askedRef(sc, R, firstQ(q), who, r, not) || r;
+  if (!sc.asked || ['nonsense', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
+  return askedRef(sc, R, q, who, r) || r;
 }
 function factRef(sc, R, q, who) {
   const ns = nonsenseQ(sc, q); if (ns) return ns;

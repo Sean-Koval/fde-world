@@ -87,6 +87,147 @@ hidden:
       send:
       - '{name}. Go now, if you can.'
       - Ask {name}. Tell them I said it's urgent.
+    knows:
+    - id: K_helen_order
+      about: "what the court ordered"
+      say: "Everything relevant in forty people's files, delivered to the other side. One date, ten weeks. If the judge wants it in pieces, the judge will say so."
+      sample_questions:
+      - "What did the court order you to do?"
+      - "What has to be delivered, and when?"
+      - "Can you explain the court order to me?"
+    - id: K_helen_judge
+      about: "the judge and the extension"
+      say: "There's a trial date and the judge means to keep it. I asked for eleven weeks and got a short answer. I won't be asking twice."
+      sample_questions:
+      - "Could you ask for more time?"
+      - "What's the judge like?"
+      - "Why won't the court give you an extension?"
+    - id: K_helen_log
+      about: "the list of what was withheld"
+      say: "Everything we hold back gets listed and explained. The order says how. Daniel's group writes it, and you should hear from Daniel what that involves."
+      sample_questions:
+      - "What does the court want in the privilege log?"
+      - "What is a privilege log?"
+      - "Do you have to list what you held back?"
+    - id: K_helen_disclose
+      about: "telling the court and the other side about AI"
+      say: "They'll ask, and I won't be caught hiding it. So the method has to be something I can say out loud in court without looking at a note."
+      sample_questions:
+      - "Would you have to disclose that AI was used?"
+      - "Does the other side have to know we're using a model?"
+      - "Would the court accept AI review?"
+    - id: K_helen_budget
+      about: "what the client will pay"
+      say: "Laura sets the cap and Laura will tell you what it is. I've said we'll stay under it. I don't intend to go back and explain why we didn't."
+      sample_questions:
+      - "What's the budget?"
+      - "How tight is the client's budget?"
+      - "How much has been spent so far?"
+    - id: K_helen_late
+      about: "what happens if the date is missed"
+      say: "I'd be standing up in court to explain it, and I'd need a better reason than volume. I'd know by week six. If you think we'll miss it, I want to hear in week two."
+      sample_questions:
+      - "What happens if you miss the deadline?"
+      - "What if we aren't finished in ten weeks?"
+      - "What would the judge do if you were late?"
+    - id: K_helen_before_ai
+      about: "software used on earlier cases"
+      say: "On the last case, yes, a vendor's. I was told that it had worked. Pete found out otherwise. Ask Pete, and ask for the long version."
+      sample_questions:
+      - "Has the firm used AI in a review before?"
+      - "How did software do on your last case?"
+      - "What's your experience with tools like this?"
+    - id: K_helen_never
+      about: "decisions kept for lawyers"
+      say: "The close ones. I want those decided by a lawyer whose name I know. And I don't want to find out afterwards which ones were close."
+      sample_questions:
+      - "Which decisions would you never give to a machine?"
+      - "What must a lawyer decide?"
+      - "Where does the software have to stop?"
+    - id: K_helen_opponent
+      about: "the lawyers on the other side"
+      say: "Good, and well paid. They'll challenge anything that's vague and some things that aren't. Assume that every page we write gets read by somebody who wants us to be wrong."
+      sample_questions:
+      - "What's the other side like?"
+      - "Will the plaintiffs challenge what you withhold?"
+      - "Who are the opposing lawyers?"
+    - id: K_helen_terms
+      about: "what was agreed before collection"
+      say: "Agreed, in writing, before anything was collected. Who, what years, which words. It took a month of letters and I'm not reopening it."
+      sample_questions:
+      - "How were the custodians chosen?"
+      - "Who agreed on the search terms?"
+      - "What date range do the documents cover?"
+    - id: K_helen_final_call
+      about: "who settles a disagreement"
+      say: "Daniel decides. If Daniel can't, it comes to me, and it takes me a minute. We don't hold meetings about it."
+      sample_questions:
+      - "Who decides when lawyers disagree about a document?"
+      - "Who has the last word on privilege?"
+      - "Do hard documents come to you?"
+    - id: K_helen_overwithhold
+      about: "holding back too much"
+      say: "The court can order them out, fine the client, and read the next ones itself. After that the judge doesn't believe us about anything. I've seen it happen to another firm."
+      sample_questions:
+      - "What if we withhold too much?"
+      - "What happens if something was wrongly marked privileged?"
+      - "Is it safer to just hold back anything doubtful?"
+    - id: K_helen_success
+      about: "what success looks like"
+      say: "It goes out on the day, nobody rings me about it, and the judge never learns my client's name for the wrong reason."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you judge whether this worked?"
+      - "What's the most important result for you?"
+    - id: K_helen_idea
+      about: "why they asked for Claude"
+      say: "Because a room full of lawyers reading email is slow, and I've signed enough of those bills. A model reads at night. I want to know what it's good for by the end of the week."
+      sample_questions:
+      - "Why do you want to use AI for this?"
+      - "Why Claude?"
+      - "Where did the idea come from?"
+    - id: K_helen_case
+      about: "what the case is about"
+      say: "Product liability. A device, patients who say it failed them, and a company that says it didn't. Don't spend your time on the merits."
+      sample_questions:
+      - "What is the case about?"
+      - "What is Corvane accused of?"
+      - "Who is suing your client?"
+    - id: K_helen_team
+      about: "the lawyers on the case"
+      say: "Daniel and the associates, contract attorneys in the ballroom, and Pete's three. I've asked other partners for people. They were all sorry."
+      sample_questions:
+      - "Who's on the team for this case?"
+      - "How many lawyers do you have on this?"
+      - "Could you put more people on it?"
+    - id: K_helen_updates
+      about: "how they want to be kept informed"
+      say: "One line, every Friday. The date, whether we'll make it, and what you need from me. If it's bad, don't wait for Friday."
+      sample_questions:
+      - "How do you want updates from me?"
+      - "How often should we report to you?"
+      - "How should I tell you when something goes wrong?"
+    - id: K_helen_first
+      about: "what should be done first"
+      say: "Whatever takes longest. I don't know which that is, and I've been told three different things. Come back with one answer."
+      sample_questions:
+      - "What should we do first?"
+      - "Which documents should go first?"
+      - "What do you need by the end of this week?"
+    - id: K_helen_last_case
+      about: "the previous big case"
+      say: "We made the date. I'm told what it did to the people downstairs. Daniel still has the boxes, so ask there."
+      sample_questions:
+      - "How did the last big case go?"
+      - "What did you learn from the last production?"
+      - "Was the previous case like this one?"
+    - id: K_helen_approve
+      about: "who has to agree to the plan"
+      say: "Me. And Laura for the money, and for anything that touches Corvane's documents. Bring us the same page, not two versions."
+      sample_questions:
+      - "Who has to approve the plan?"
+      - "Who else needs to agree before we start?"
+      - "Who are the decision makers?"
     asides:
       tried: More people. It works, and the client pays for all of them.
       stop: If I had to tell the judge that we relied on software and nobody checked it.
@@ -143,6 +284,154 @@ hidden:
       send:
       - '{name} knows that one. I''d only be able to tell you how many there are.'
       - Go see {name}.
+    knows:
+    - id: K_pete_rate
+      about: "how fast a reviewer reads"
+      say: "Short emails, one a minute if they've had coffee. Then somebody opens a contract with six attachments and that's the hour gone. I've got it by reviewer and I don't show the reviewers."
+      sample_questions:
+      - "How fast does a reviewer work?"
+      - "How many documents does one person review in a day?"
+      - "How long does one document take?"
+    - id: K_pete_cost
+      about: "what a reviewer costs"
+      say: "I know the rate, and it's on Laura's invoice in black and white. She's got it with her. She'll want to walk you through it, so take a chair."
+      sample_questions:
+      - "What does a contract reviewer cost?"
+      - "What's the price per document?"
+      - "How much do you pay the reviewers?"
+    - id: K_pete_reviewers
+      about: "who is reviewing"
+      say: "A ballroom of them, already going. Not as many as Helen asked for. I've got more logins than people, and more chairs than logins."
+      sample_questions:
+      - "How many reviewers do you have?"
+      - "When does the review start?"
+      - "Can we get more reviewers?"
+    - id: K_pete_custodians
+      about: "the biggest custodians"
+      say: "Two engineers and thirty-one. Thirty-one kept every email since the building opened, and printed the good ones. I've got that drive under my foot."
+      sample_questions:
+      - "Who has the most documents?"
+      - "Which people do the documents come from?"
+      - "Is the volume spread evenly over the forty custodians?"
+    - id: K_pete_lawyers
+      about: "the list of lawyers' names"
+      say: "Daniel keeps the list, I load it. Every so often a name turns up that isn't on it and we do the whole thing again. There's two Hendersons. One of them's a lawyer."
+      sample_questions:
+      - "Do you have a list of the lawyers?"
+      - "Is the list of Corvane's lawyers complete?"
+      - "Who maintains the lawyer names you search for?"
+    - id: K_pete_qc
+      about: "checking the reviewers' work"
+      say: "I pull a random batch every morning and an associate reads it again. If the misses go up I call it a bad batch and we do it over. Nobody claps."
+      sample_questions:
+      - "How do you check the reviewers' work?"
+      - "Is there quality control on the first pass?"
+      - "What happens when a reviewer makes a mistake?"
+    - id: K_pete_schedule
+      about: "the plan for the ten weeks"
+      say: "I've got a chart. The last box says \"checks\", and every time something slips, that's the box that gets thinner. I color it red now. It doesn't help."
+      sample_questions:
+      - "What's the schedule for the review?"
+      - "When does the first pass have to be finished?"
+      - "How much time is left for checking at the end?"
+    - id: K_pete_languages
+      about: "documents in other languages"
+      say: "Bit of German from a supplier, bit of Spanish, and one long thread in what I think is Dutch about a boat. Small pile. Small piles are the ones people forget."
+      sample_questions:
+      - "Are all the documents in English?"
+      - "Are there other languages in the collection?"
+      - "Do we need translators?"
+    - id: K_pete_failed
+      about: "files that wouldn't open"
+      say: "There's always a drawer of those. Passwords, mostly, and some that are just broken. We email people for the password. One of them said it was the dog's name, and it wasn't."
+      sample_questions:
+      - "Did any files fail to load?"
+      - "What about password-protected files?"
+      - "What happens to documents you can't open?"
+    - id: K_pete_coded
+      about: "documents already reviewed by lawyers"
+      say: "There's a batch Daniel's associates did right at the start, properly, no rushing. It's in a folder of its own and I've told people not to touch it."
+      sample_questions:
+      - "Do you have documents lawyers have already reviewed?"
+      - "Is there a set we can test the model on?"
+      - "Could we measure a model against past decisions?"
+    - id: K_pete_disagree
+      about: "reviewers who code the same document differently"
+      say: "More than they'd tell you. I slip the same document to two people now and then. I've got the count, and Daniel's asked me not to put it on a slide."
+      sample_questions:
+      - "How often do reviewers disagree with each other?"
+      - "How consistent are the reviewers?"
+      - "Would two reviewers make the same call?"
+    - id: K_pete_hosting
+      about: "where the documents live"
+      say: "Right there. Middle rack, the loud one. Our servers, our room, my key. Last night it ran warm and I came in to look at it."
+      sample_questions:
+      - "Where are the documents stored?"
+      - "Is the platform in the cloud or in-house?"
+      - "Who hosts the review platform?"
+    - id: K_pete_log_tool
+      about: "how the privilege log is put together"
+      say: "In a spreadsheet, by people. Not my spreadsheet. Go and stand next to Tessa in the ballroom for ten minutes and watch her do one. Bring her something to eat."
+      sample_questions:
+      - "How is the privilege log made today?"
+      - "What tool do they use for the log?"
+      - "Does the platform produce the privilege log?"
+    - id: K_pete_last_case
+      about: "the last big production"
+      say: "The machine hours I can tell you. The people hours are on an easel in the war room, and somebody's drawn a coffin on it. Ask Daniel about the coffin."
+      sample_questions:
+      - "How did the last production go?"
+      - "Where did the time go on the last case?"
+      - "What took longer than planned last time?"
+    - id: K_pete_success
+      about: "what success looks like"
+      say: "Numbers in equals numbers out, and I can say so under oath without my voice going funny. And one Friday where I go home."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this?"
+      - "How will you know this went well?"
+    - id: K_pete_night
+      about: "a bad night"
+      say: "Two Fridays ago I started an index before I left. By midnight it was sulking and by three it was sending me emails with nothing in them. We're friends again now."
+      sample_questions:
+      - "What's a bad night like for you?"
+      - "What happens when something breaks at night?"
+      - "Why no jobs on a Friday?"
+    - id: K_pete_audit
+      about: "proving what was done"
+      say: "Everything's logged. Who opened it, who changed it, what time. I sat in a chair once while a lawyer read my own log back to me, line by line. It held up. I've kept the tie."
+      sample_questions:
+      - "Is there an audit trail?"
+      - "Can you prove who changed a document?"
+      - "What was it like being deposed?"
+    - id: K_pete_collection
+      about: "how the documents were gathered"
+      say: "Drives in the mail, a download from their mail server, and paper out of desk drawers. We scan the paper here. Most of it's in. I say most because there's always a drawer."
+      sample_questions:
+      - "How were the documents collected?"
+      - "Is the collection complete?"
+      - "Is more data still coming in?"
+    - id: K_pete_sandbox
+      about: "somewhere safe to try things"
+      say: "I've got a spare workspace with nothing real in it. Well, some menus. Kyle learned on that one. After the thing with the real menu."
+      sample_questions:
+      - "Is there a test environment?"
+      - "Can we try the tool without touching the real case?"
+      - "Do you have a workspace we can experiment in?"
+    - id: K_pete_misunderstood
+      about: "what people get wrong about the job"
+      say: "They think I press a button. I do press a button. It's what I check for the two days before I press it that nobody's asked about."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What don't the lawyers understand about your work?"
+      - "What do you wish the partners knew?"
+    - id: K_pete_wish
+      about: "what they would change"
+      say: "Somebody tells me what they need before they need it. I'd put that ahead of a new server. Then the server."
+      sample_questions:
+      - "What would make your job easier?"
+      - "What would you change if you could?"
+      - "What do you need most right now?"
     asides:
       tried: Weekend shifts, a second vendor and a bigger server. The server was the only one that didn't complain.
       stop: Anything that changes a document's coding and can't tell me when it did it and why. I've been deposed.
@@ -187,6 +476,175 @@ hidden:
       send:
       - '{name} would know. I''d get it nearly right, which is worse.'
       - Can I send you to {name}? I'll walk you over if you like.
+    knows:
+    - id: K_daniel_hard_call
+      about: "what makes a document hard to call"
+      say: "When it's half business. So, a lawyer says \"I'd ship on Tuesday.\" Is that advice, or is that just, um, somebody who likes Tuesdays? I spent a whole evening on one like that."
+      sample_questions:
+      - "What makes a document hard to decide?"
+      - "Can you give me an example of a borderline document?"
+      - "Which documents make you hesitate?"
+    - id: K_daniel_copied
+      about: "a lawyer who is only copied in"
+      say: "Not by itself, no. People copy a lawyer the way they'd, sorry, the way you'd carry an umbrella. You still have to read it and see if anybody asked for anything."
+      sample_questions:
+      - "Is an email privileged just because a lawyer was copied?"
+      - "What if a lawyer is on the CC line?"
+      - "Does having a lawyer on the thread make it privileged?"
+    - id: K_daniel_mixed
+      about: "documents that are partly legal advice"
+      say: "Right now we hold the whole thing and explain it. Some judges only want the one paragraph blacked out. Ours hasn't said, and I've, um, started saving a pile in case."
+      sample_questions:
+      - "What do you do when only part of a document is privileged?"
+      - "Do you redact or withhold?"
+      - "What about an email that's half legal and half business?"
+    - id: K_daniel_protocol
+      about: "instructions for first-pass reviewers"
+      say: "There's a protocol, nine pages, sorry. I wrote it, then I wrote a one-page version because nobody, well. And I do a morning of training with real examples. The examples are what they remember."
+      sample_questions:
+      - "What instructions do the reviewers get?"
+      - "Is there a written guide for reviewers?"
+      - "How are the reviewers trained?"
+    - id: K_daniel_volume
+      about: "how much comes up to Daniel"
+      say: "More than I get, um, through. A pile by lunch and another by dinner. Most take a couple of minutes. Then there's one that takes till the cleaners come."
+      sample_questions:
+      - "How many documents come to you for a decision?"
+      - "How long do you spend on a hard one?"
+      - "How big is your own pile?"
+    - id: K_daniel_mistakes
+      about: "what new reviewers get wrong"
+      say: "They stop at the top message. So the top says \"thanks!\" and they mark it fine, and three replies down there's a lawyer. I did it myself my first year. Twice in one day."
+      sample_questions:
+      - "What mistakes do reviewers make?"
+      - "What do new reviewers get wrong?"
+      - "What do contract attorneys miss most?"
+    - id: K_daniel_two_hats
+      about: "in-house lawyers with business jobs"
+      say: "One of them ran regulatory for a while as well. So half that person's emails are a lawyer talking and half are, um, a manager talking, and they don't tell you which. Laura would know who did what when."
+      sample_questions:
+      - "Do Corvane's lawyers also have business roles?"
+      - "Are all the in-house lawyers' emails legal?"
+      - "How do you treat a lawyer who's also a manager?"
+    - id: K_daniel_waiver
+      about: "advice sent outside the company"
+      say: "Yes, it can go. Forward your lawyer's note to a supplier and, well, you've told the supplier. We look at every outside address. The hard part is somebody's personal account that looks like a stranger."
+      sample_questions:
+      - "Can privilege be lost?"
+      - "What happens if advice was shared with somebody outside?"
+      - "How do you check whether an email left the company?"
+    - id: K_daniel_consultants
+      about: "advisers and outside firms"
+      say: "They're everywhere in this one. If the lawyer hired them to help give advice, it can be fine. If marketing hired them, it isn't. So you go looking for who signed the letter. Sorry, that's the short version."
+      sample_questions:
+      - "Are there consultants in the emails?"
+      - "Do outside advisers break privilege?"
+      - "What about PR firms and regulatory consultants?"
+    - id: K_daniel_slip
+      about: "a privileged document that got out"
+      say: "Once. On the second to last day. I rang the other side, I wrote the letter, they sent it back and were very decent about it. Then I sat in the stairwell for a while."
+      sample_questions:
+      - "Have you ever let a privileged document out by accident?"
+      - "Tell me about a mistake you made."
+      - "What do you do when one gets out?"
+    - id: K_daniel_over_under
+      about: "too much or too little withheld"
+      say: "Under, for me. If it's gone it's gone. But over isn't free, because every one you hold back you have to explain. Helen's the one who gets shouted at for over. I'm the one who doesn't sleep about under."
+      sample_questions:
+      - "Is it worse to withhold too much or too little?"
+      - "Which mistake do you fear more?"
+      - "Would you rather hold back a doubtful one?"
+    - id: K_daniel_reason
+      about: "what a tool would have to show"
+      say: "The sentence. Just, point at the sentence. If it says \"privileged, high confidence\" I'll read the whole thing anyway, and then I've done it twice."
+      sample_questions:
+      - "What would make you trust a tool's answer?"
+      - "What should the model show you with each document?"
+      - "How should a suggestion be explained to you?"
+    - id: K_daniel_change_mind
+      about: "changing a rule halfway through"
+      say: "Badly. I send a message round, and then somebody, me, goes back and searches for the ones that looked like it. I always think I've got them all. I've a list called \"earlier ones\". It's long."
+      sample_questions:
+      - "What happens when you change a rule in the middle?"
+      - "How do you fix decisions made before a rule changed?"
+      - "Do the instructions change during the review?"
+    - id: K_daniel_sensitive
+      about: "subjects that need more care"
+      say: "Anything with the word recall in it. Complaints, the ones where a patient writes in, I read those slowly. And there's one set that Helen and Laura watch themselves. Helen can tell you which."
+      sample_questions:
+      - "Which subjects are the most sensitive?"
+      - "Are there topics you read more carefully?"
+      - "What do you flag for special attention?"
+    - id: K_daniel_other_reasons
+      about: "other reasons to hold something back"
+      say: "Patients' names, yes, those get covered up. Trade secrets still go, but with a stamp that says who's allowed to look. And, um, somebody's divorce. That isn't privileged with us, but nobody needs to read it."
+      sample_questions:
+      - "Do you hold back documents for reasons other than privilege?"
+      - "What about patient information in the documents?"
+      - "How do you deal with trade secrets?"
+    - id: K_daniel_backup
+      about: "who else can decide"
+      say: "Mina. Mina's very good, and Mina doesn't apologize, so it goes faster. If we're both out, it waits. I had a cold in the spring and it, sorry, it was bad."
+      sample_questions:
+      - "Can anybody else make these decisions?"
+      - "Who covers for you when you're away?"
+      - "Are you the only one who decides on privilege?"
+    - id: K_daniel_alone
+      about: "letting software clear a document"
+      say: "The parking ones? The fire drills? I'd like to say yes. I'd want to watch it be right about parking for a good while first, and then, um, ask me again."
+      sample_questions:
+      - "Could the software clear documents on its own?"
+      - "Would you be comfortable with no lawyer looking at some of them?"
+      - "Are there documents a machine could decide alone?"
+    - id: K_daniel_success
+      about: "what success looks like"
+      say: "Nobody rings me on a Sunday to say a sentence is vague. And Mina goes home while it's light. That's, yes, that's really all of it."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you hope to get out of this?"
+      - "How would you know it went well?"
+    - id: K_daniel_definition
+      about: "what privilege means, in plain words"
+      say: "Say you asked your doctor something and it stayed between you. It's that, with a lawyer. You have to be asking for advice, and you have to have meant it to be private. Everything after that is exceptions."
+      sample_questions:
+      - "What does privileged mean?"
+      - "Can you explain privilege to somebody who isn't a lawyer?"
+      - "Why is some of this kept secret from the other side?"
+    - id: K_daniel_example
+      about: "one real document as an example"
+      say: "This morning. An email with the subject \"lunch\". It's about lunch for two pages, then one line, \"legal says don't put that in writing\". And they'd put it in writing. That one took me a bit."
+      sample_questions:
+      - "Can you give me an example from this week?"
+      - "Walk me through a document you looked at today."
+      - "Tell me about one document that stuck with you."
+    - id: K_daniel_handoff
+      about: "from first reader to final decision"
+      say: "So the ballroom reads first and tags anything that might be. That comes to Mina and me. We decide, and then, um, it goes back out to somebody to be written up. The same document gets opened a lot."
+      sample_questions:
+      - "How does a document get from first review to a decision?"
+      - "What are the steps in a privilege review?"
+      - "What happens after a reviewer flags something?"
+    - id: K_daniel_bad_day
+      about: "a bad day"
+      say: "Three in the morning, a new batch, and I can't remember if I already read this one or one just like it. Mina messages me then. I answer, which, sorry, I know I shouldn't."
+      sample_questions:
+      - "What does a bad day look like?"
+      - "How late do you work?"
+      - "How stressful is it at the busiest time?"
+    - id: K_daniel_wish
+      about: "what would help from the client and the platform"
+      say: "Who people are. That's it. A list from Corvane that says this name is a lawyer until June and then isn't. I've asked. I got an org chart with a photograph of a barbecue on it."
+      sample_questions:
+      - "What information do you wish you had?"
+      - "What would make your job easier?"
+      - "What do you need from Corvane?"
+    - id: K_daniel_help_test
+      about: "helping to test a tool"
+      say: "Yes. Please. I'd read its wrong ones, all of them, I'd want to. I can't give you associates for whole days, but an hour each morning before it gets loud, I could do that."
+      sample_questions:
+      - "Would you help us test the tool?"
+      - "Could your associates check the model's work?"
+      - "How much time could you give us?"
     asides:
       tried: Templates for the descriptions. Then everybody used the same template for everything, and the judge
         noticed before I did.
@@ -243,6 +701,168 @@ hidden:
       send:
       - I believe {name} handles that.
       - '{name}, I think. I''d like to hear the answer too.'
+    knows:
+    - id: K_laura_invoice
+      about: "the last invoice"
+      say: "One section ran to three pages, and I had to ask what the work was. Mr. Osei explained it to me very patiently. I would suggest you ask the same question downstairs."
+      sample_questions:
+      - "What was on the last invoice?"
+      - "Which part of the bill surprised you?"
+      - "Do you check the firm's invoices?"
+    - id: K_laura_more_money
+      about: "going over the budget"
+      say: "The board, and only the board. I would have to stand in front of them and explain why the first number was wrong. I've never had to do that and I don't plan to start."
+      sample_questions:
+      - "What happens if the review goes over budget?"
+      - "Who can approve more money?"
+      - "Is there any flexibility in the budget?"
+    - id: K_laura_other_matters
+      about: "the company's other cases"
+      say: "There are some, and I can't discuss them. What I can tell you is that a document that leaves this building can be read by people who aren't in this case."
+      sample_questions:
+      - "What other cases does Corvane have?"
+      - "Could this production affect other lawsuits?"
+      - "Which other matters should I know about?"
+    - id: K_laura_ai_rules
+      about: "rules on using AI with company documents"
+      say: "Yes. It has to be agreed in writing beforehand, and nothing of ours may be used to teach anybody's system. I wrote that part. I would read the provider's terms myself, including the small print."
+      sample_questions:
+      - "Does Corvane have a policy on AI?"
+      - "Are you comfortable with a model reading your documents?"
+      - "What conditions would you put on using AI?"
+    - id: K_laura_owns_privilege
+      about: "who owns the privilege"
+      say: "Corvane does. The firm advises and I decide. We have never given it up on purpose, and I'd want to be asked before anybody suggested it."
+      sample_questions:
+      - "Who owns the privilege?"
+      - "Who can waive privilege?"
+      - "Is it the firm or the company that decides about privilege?"
+    - id: K_laura_board
+      about: "what the board knows"
+      say: "They know we're considering it. They asked whether it was safe and then whether it was cheaper, in that order. I was pleased about the order."
+      sample_questions:
+      - "Does the board know about this?"
+      - "What does the board think of using AI?"
+      - "What have you told your board?"
+    - id: K_laura_two_hats
+      about: "in-house people with legal and business roles"
+      say: "One of my lawyers looked after regulatory for a time. I can give the firm the dates. I believe I did, on a page with a good many other things."
+      sample_questions:
+      - "Do any of your lawyers have business roles?"
+      - "Who in your legal team also does other work?"
+      - "Have your in-house lawyers changed jobs?"
+    - id: K_laura_updates
+      about: "how they want to be kept informed"
+      say: "A short note each week with the cost to date and what it bought. If something has gone wrong, a telephone call the same day. Please don't let me find it on an invoice."
+      sample_questions:
+      - "How do you want to be kept informed?"
+      - "How often would you like an update?"
+      - "What should we tell you, and when?"
+    - id: K_laura_patient_data
+      about: "patients' information in the documents"
+      say: "Names, dates of birth, and what the device did or didn't do for them. We are obliged to protect that, and so is everyone who handles it for us. I'd ask you to treat it as if it were yours."
+      sample_questions:
+      - "Is there patient information in the documents?"
+      - "What are your duties about patient data?"
+      - "Do privacy laws apply to these documents?"
+    - id: K_laura_budget_basis
+      about: "how the budget was set"
+      say: "From the previous case, with some added for inflation. I knew how many people's files we'd be handing over. Nobody told me how many documents that meant until it was approved."
+      sample_questions:
+      - "How did you arrive at the budget?"
+      - "What is the budget based on?"
+      - "When was the budget set?"
+    - id: K_laura_settle
+      about: "whether they would settle"
+      say: "That isn't something I can discuss, and I'd rather you didn't read anything into my saying so."
+      sample_questions:
+      - "Would you consider settling?"
+      - "Is a settlement possible?"
+      - "Why not settle the case?"
+    - id: K_laura_before
+      about: "earlier productions"
+      say: "Once, a smaller one. I learned to ask for the bill every month and not at the end. And when somebody tells me that it's nearly finished, I now ask what is left."
+      sample_questions:
+      - "Has Corvane done a document production before?"
+      - "What did you learn from the last one?"
+      - "How did your previous case go?"
+    - id: K_laura_custodians
+      about: "whose files were collected"
+      say: "It was negotiated. They asked for a great many more and Helen brought them down. They could go back to the judge, and I've asked some people to keep their files tidy in case."
+      sample_questions:
+      - "How were the forty people chosen?"
+      - "Could the other side ask for more custodians?"
+      - "Why these forty people?"
+    - id: K_laura_hold
+      about: "keeping documents safe from deletion"
+      say: "The notice went out the day after the complaint did. I checked with IT that the automatic deletion was off. Then I asked them to show me."
+      sample_questions:
+      - "Were any documents deleted?"
+      - "When did the legal hold go out?"
+      - "Is anything missing from the collection?"
+    - id: K_laura_press
+      about: "emails reaching the press"
+      say: "Engineers write to each other the way you'd expect. Read at a kitchen table, some of it would sound terrible. We would answer the questions, but I would prefer not to be asked them."
+      sample_questions:
+      - "What if the emails ended up in the news?"
+      - "Are you worried about publicity?"
+      - "Would these documents embarrass the company?"
+    - id: K_laura_contact
+      about: "who can answer questions at Corvane"
+      say: "Yes, my paralegal, on weekdays. We usually know a name within the hour. The firm sends us four questions when they've saved up forty, so do encourage them to ask sooner."
+      sample_questions:
+      - "Who at Corvane can answer questions about people in the emails?"
+      - "Is there a contact at the company for the reviewers?"
+      - "Can you tell us who somebody in an email is?"
+    - id: K_laura_success
+      about: "what success looks like"
+      say: "That we did what the court asked, that I paid what I said I would, and that nobody can show me a page they shouldn't have. I'd ask to see all of that in writing."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you judge the firm's work at the end?"
+      - "What's the most important result for Corvane?"
+    - id: K_laura_firm
+      about: "working with Ashby Kerr"
+      say: "They're good, and they're busy. Helen tells me the date. Mr. Osei tells me the difficulty. I've had to learn which of them to ask for what."
+      sample_questions:
+      - "How is it working with Ashby Kerr?"
+      - "Are you happy with the firm?"
+      - "Do you trust your lawyers?"
+    - id: K_laura_convince
+      about: "what would convince them about a model"
+      say: "Show me ten that it got wrong, and tell me who caught them. If you say it didn't get any wrong, I'll have more questions than when I came in."
+      sample_questions:
+      - "What would convince you to trust a model?"
+      - "What proof would you want before we use it?"
+      - "What do you need to see to feel comfortable with AI?"
+    - id: K_laura_sensitive
+      about: "documents they would hate to see out"
+      say: "There is a set that I would rather not name in this room. Helen knows which one it is, and why. Please ask her about it."
+      sample_questions:
+      - "Which documents are you most worried about?"
+      - "Is there anything you'd hate to see released?"
+      - "Which files need the most protection?"
+    - id: K_laura_employees
+      about: "how employees feel about it"
+      say: "Uncomfortable. They've been told that strangers are reading their email from years ago. One of them came to apologize to me about something, and I had to say that I hadn't got to it yet."
+      sample_questions:
+      - "How do your employees feel about their emails being read?"
+      - "Do the engineers know what's happening?"
+      - "What has this case done to people at Corvane?"
+    - id: K_laura_idea
+      about: "whose idea AI was"
+      say: "Helen's. I said I'd listen. A model that reads quickly is only interesting to me if fewer people are paid to read the same thing."
+      sample_questions:
+      - "Was it your idea to use AI?"
+      - "Why did you agree to try a model?"
+      - "What do you expect AI to do for you?"
+    - id: K_laura_approve
+      about: "what they approve before anything goes out"
+      say: "I sign for Corvane before each delivery. Helen signs for the court. I ask what's been held back and why, and I read a few of them myself, usually on a Sunday."
+      sample_questions:
+      - "Do you approve what gets sent out?"
+      - "What do you check before a production goes out?"
+      - "Do you look at the documents yourself?"
     asides:
       tried: Changing law firms, once. We ended up paying the new one to learn what the old one already knew.
       stop: Finding out that our documents had been used to train somebody's product. I'd stop it the same day.

@@ -1,49 +1,63 @@
-// Which of the things a person can talk about a question is after, learned from how people really ask. A scenario may
-// carry `asked` (scenarios/asked/<id>.yaml): a few dozen differently worded questions for every fact, follow-up, side
-// issue and small answer. The question is compared with all of them, on word stems and word pairs, rare ones counting
-// more, and scored by its five closest examples and by the topic as a whole. Deterministic, no model calls.
+// Which of the things a person can talk about a question is after, learned from tens of thousands of ways of asking
+// (scenarios/asked/<id>.yaml, tools/train_asked.py). Every word and word pair has a small vector and so has every topic: a
+// fact, a follow-up, a side issue, a small answer. The question is the sum of its words, and the topic it points at most is
+// what it's after. Deterministic, no model calls.
+import W from '../data/wordvecs.js';
 const STOP = new Set(`a an the and or of to in on at by for with is are was were be been do does did you your i me my we our us it its this that there they them their have has had would could can will if from as so any u ur`.split(' '));
 const SUFFIX = ['ations', 'ation', 'ments', 'ment', 'ings', 'ing', 'ions', 'ion', 'ers', 'ies', 'ied', 'able', 'es', 'ed', 'er', 'ly', 's'];
 const stem = w => { for (const x of SUFFIX) if (w.endsWith(x) && w.length - x.length >= 3) { w = w.slice(0, -x.length); break; } return w.slice(0, 6); };
-const PAIR = 0.5, NEAR = 5, WHOLE = 0.5;
-function feats(q) {
-  const raw = String(q).toLowerCase().replace(/['\u2019]/g, '').match(/[a-z0-9]+/g) || [], t = raw.map(stem), f = new Map();
-  t.forEach((s, i) => { if (!STOP.has(raw[i])) f.set(s, 1); if (i) f.set(t[i - 1] + '_' + s, PAIR); });
+// "Can you tell me about the pile?" asks what "the pile?" asks: the way in says nothing about the subject.
+const LEAD = /^\s*(?:(?:hi|hey|hello|ok|okay|so|and|well|sorry|quick one|quick question)\b[ ,:!.]*)*(?:(?:can|could|would|will) (?:you|u) (?:please )?|please |i'?d like to (?:know|hear|understand) |i want to (?:know|understand) )?(?:(?:tell|walk|show|talk) (?:me|us) (?:a (?:bit|little) (?:more )?|more )?(?:about|through)? ?|(?:describe|explain)(?: to me)? )?/;
+const PAIR = 0.5, MOST = 24;
+export function feats(q) {
+  const raw = String(q).toLowerCase().replace(LEAD, '').replace(/['\u2019]/g, '').match(/[a-z0-9]+/g) || [], t = raw.map(stem), f = new Map();
+  t.forEach((s, i) => { if (!STOP.has(raw[i])) f.set(s, 1); if (i && !f.has(t[i - 1] + '_' + s)) f.set(t[i - 1] + '_' + s, PAIR); });
   return f;
 }
-const unit = v => { let m = 0; v.forEach(z => { m += z * z; }); m = Math.sqrt(m) || 1; v.forEach((z, k) => v.set(k, z / m)); return v; };
-const dot = (a, b) => { let d = 0; a.forEach((z, k) => { const y = b.get(k); if (y) d += z * y; }); return d; };
+const bytes = b64 => { const s = atob(b64), a = new Int8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = (s.charCodeAt(i) << 24) >> 24; return a; };
+let words = null;
+const load = () => { if (!words) { const at = new Map(); W.words.split(' ').forEach((w, i) => at.set(w, i)); words = { at, v: bytes(W.v), none: bytes(W.none.v) }; } return words; };
+// The questions a scenario itself gives for a topic (sample questions, triggers): asked word for word, they mean that topic.
+const plain = q => (String(q).toLowerCase().replace(LEAD, '').match(/[a-z0-9]+/g) || []).join(' ');
+const OWN = new WeakMap();
+export function ownQuestion(sc, q, who) {
+  if (!OWN.has(sc)) {
+    const m = new Map(), add = (w, id, qs) => (qs || []).forEach(x => { const k = w + '|' + plain(x); if (!m.has(k)) m.set(k, id); });
+    for (const f of sc.facts) add(f.holder, f.id, [...(f.sample_questions || []), ...(f.triggers || [])]);
+    for (const c of sc.cast) for (const k of c.knows || []) add(c.id, k.id, k.sample_questions);
+    OWN.set(sc, m);
+  }
+  return OWN.get(sc).get(who + '|' + plain(q)) || null;
+}
 const CACHE = new WeakMap();
+const FACT = /^[A-QS-Z]\d+[a-z]?$/;
 function index(sc) {
   if (CACHE.has(sc)) return CACHE.get(sc);
-  const who = {}, extra = {};
-  for (const f of sc.facts) {
-    who[f.id] = who[f.id + '+'] = f.holder; extra[f.id] = [...(f.triggers || []), ...(f.sample_questions || [])];
-    if (f.follow_up) extra[f.id + '+'] = [...(f.follow_up.triggers || []), ...(f.follow_up.sample_questions || [])];
-  }
+  const who = {};
+  for (const f of sc.facts) who[f.id] = who[f.id + '+'] = f.holder;
+  for (const d of sc.delivery || []) who[d.id] = d.holder;
   for (const c of sc.cast) {
-    for (const r of c.red_herrings || []) { who[r.id] = c.id; extra[r.id] = r.triggers || []; }
-    for (const k of c.knows || []) { who[k.id] = c.id; extra[k.id] = [k.about, ...k.sample_questions]; }
+    for (const r of c.red_herrings || []) who[r.id] = c.id;
+    for (const k of c.knows || []) who[k.id] = c.id;
+    for (const k of Object.keys(c.asides || {})) who[`A_${c.id}_${k}`] = c.id;
   }
-  for (const d of sc.delivery || []) { who[d.id] = d.holder; extra[d.id] = d.triggers || []; }
-  for (const c of sc.cast) for (const k of Object.keys(c.asides || {})) who[`A_${c.id}_${k}`] = c.id;
-  const topics = Object.entries(sc.asked).map(([id, qs]) => ({ id, who: who[id], qs: [...new Set([...qs, ...(extra[id] || [])])] }));
-  const df = new Map(); let n = 0;
-  for (const t of topics) { t.f = t.qs.map(feats); n += t.f.length; t.f.forEach(f => f.forEach((_, k) => df.set(k, (df.get(k) || 0) + 1))); }
-  const vec = f => { const v = new Map(); f.forEach((z, k) => v.set(k, z * Math.log(1 + n / (0.5 + (df.get(k) || 0))))); return unit(v); };
-  for (const t of topics) {
-    t.v = t.f.map(vec); const c = new Map(); t.v.forEach(v => v.forEach((z, k) => c.set(k, (c.get(k) || 0) + z)));
-    c.forEach((z, k) => c.set(k, Math.sqrt(z))); t.c = unit(c);
-  }
-  const idx = { topics, vec }; CACHE.set(sc, idx); return idx;
+  const v = bytes(sc.asked.v), idx = { v, topics: sc.asked.topics.map((id, i) => ({ id, i, who: who[id], fact: FACT.test(id) })).filter(t => t.who) };
+  CACHE.set(sc, idx); return idx;
 }
-// Topics ranked by how close the question comes, best first: [{ id, who, score }]. `not` leaves out an example that is
-// the question itself (tests measure with it, so a question never vouches for itself).
-export function rankAsked(sc, q, not = false) {
-  const { topics, vec } = index(sc), v = vec(feats(q));
-  return topics.map(t => {
-    const d = t.v.map((x, i) => (not && t.qs[i] === q ? 0 : dot(v, x))).sort((a, b) => b - a), k = Math.min(NEAR, d.length);
-    let whole = dot(v, t.c); if (not && t.qs.includes(q)) whole -= whole / Math.sqrt(t.qs.length);
-    return { id: t.id, who: t.who, score: WHOLE * whole + (1 - WHOLE) * d.slice(0, k).reduce((a, b) => a + b, 0) / k };
-  }).sort((a, b) => b.score - a.score);
+// What this person could be asked about here (their own topics, and the facts their colleagues hold), best first:
+// [{ id, who, p }], p from 0 to 1 and adding up to 1. `known`: how much of the question is made of words seen before.
+export function rankAsked(sc, q, who) {
+  const { at, v, none } = load(), idx = index(sc), D = W.dim, h = new Float32Array(D); let n = 0, seen = 0, all = 0;
+  for (const [k, z] of feats(q)) {
+    const word = !k.includes('_'), has = at.has(k); if (word) { all++; if (has) seen++; }
+    if ((!has && !word) || n >= MOST) continue; // a word never seen counts as an odd one ("?")
+    const i = has ? at.get(k) : at.get('?'); n++;
+    for (let d = 0; d < D; d++) h[d] += z * v[i * D + d];
+  }
+  let m = 0; for (const x of h) m += x * x; m = Math.sqrt(m);
+  const known = all ? seen / all : 0; if (!m) return { known, list: [] };
+  const list = idx.topics.filter(t => t.who === who || t.fact).map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, p: s / m * sc.asked.unit * W.scale }; });
+  let e = 0; for (let d = 0; d < D; d++) e += h[d] * none[d]; list.push({ id: 'NONE', who, p: e / m * W.none.unit * W.scale }); // nothing they could answer
+  const top = Math.max(...list.map(t => t.p)); let sum = 0; for (const t of list) { t.p = Math.exp(t.p - top); sum += t.p; } for (const t of list) t.p /= sum;
+  return { known, list: list.sort((a, b) => b.p - a.p) };
 }

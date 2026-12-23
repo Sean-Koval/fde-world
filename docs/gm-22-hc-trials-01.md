@@ -20,6 +20,25 @@ Answers to the hospital board and to the sponsors. Signed the last AI vendor and
 - **Asked something broad:** We run careful trials and the sponsors know it. What they want from me every Monday is a bigger number than last Monday. So that's what I want from you.
 - **Asked about someone else's area:** That's a level below what I carry. Somebody on this floor has it.
 - **If pitched a solution:** Everyone who qualifies, found for us? The sponsors ask for that on every call.
+- **Can also tell you** (what success looks like): Fewer than eleven behind, and a sponsor who's stopped writing me letters. I'd look at patients enrolled, by trial, every Monday. If that moves in three months you'll hear me say thank you.
+- **Can also tell you** (how the enrollment targets were set): The sponsor proposes one, the investigator says what's realistic, and it gets rounded up somewhere in between. I signed most of them. I'd be tougher about it now.
+- **Can also tell you** (what happens when a trial falls behind): First we ask the sponsor for more time. Then I move a coordinator over from a trial that's doing well. Dropping one goes to the research committee, with me and the investigator. I've done it once.
+- **Can also tell you** (what the trials on target have going for them): Short visits, mostly, and patients who are in the building anyway. I'd love to tell you it was management. Nadia would know what those coordinators do differently.
+- **Can also tell you** (where the request came from): Me. A sponsor showed a slide at a dinner, charts going in one end and patients coming out of the other. I wrote the request the next morning. I may have been generous with the word automatically.
+- **Can also tell you** (why this is happening now): The warning came in writing. You plan for a slow quarter. You don't plan for that. The board had a copy before I'd finished my coffee.
+- **Can also tell you** (the Monday number): Patients enrolled, by trial, since the Monday before. Nadia's people fill in the log by Friday night and my office adds it up. The sponsors get theirs and I get mine.
+- **Can also tell you** (how the six hospitals take part): All six, on paper. The main one does most of it, because that's where the coordinators sit. The smaller ones send us somebody when a doctor there remembers we exist.
+- **Can also tell you** (the one thing to fix first): Finding them. I've said so to the board, so bring a figure if you'd like me to say something else.
+- **Can also tell you** (how sponsors pay the site): Something when we open the trial, then per patient, visit by visit. Nobody pays us to read a chart. An empty trial costs me a coordinator and brings in nothing.
+- **Can also tell you** (the wrong enrollment, from her side): Yes, last year, and I was the one on the phone to the sponsor. Ask Dr. Okafor how it happened. That should come from the doctor who signed. I can still hear that call.
+- **Can also tell you** (adding coordinators): I've asked. The answer was next budget year. And a new coordinator needs months before they're any use, so it wouldn't save this summer. Would I turn one down? No.
+- **Can also tell you** (what's been promised about AI): The sponsors have heard we're looking at it. The board heard about AI from me once before, and they remember how it ended. I haven't given anybody a date this time.
+- **Can also tell you** (how enrollment was in earlier years): Better. We had fewer trials and fewer people counting. I have a very nice slide from two years ago. I've stopped showing it.
+- **Can also tell you** (sitting with the coordinators): In the spring. I brought everyone coffee and got in the way for an hour. I should go down there more than I do, and Nadia is too polite to say it.
+- **Can also tell you** (what the sponsors say about the site): That we're careful and we're slow. They say careful first, because they want something. One of them likes to tell me what the site across the state is doing.
+- **Can also tell you** (her own job, and what people get wrong about it): That I sit in meetings. I do. And when a trial closes, I ring the investigator, and I tell a coordinator their study's gone. Nobody puts that on the org chart.
+- **Can also tell you** (how soon they want to see something): Something on a screen in a month. I know what everybody says about a month. I'd rather see a small thing working than a big thing explained.
+- **Can also tell you** (what it may get wrong): I'm not the one who gets to say. Ask Dr. Okafor what's allowed to go wrong. I'd want to hear about it from you before I hear it from a sponsor.
 
 ### Nadia Rahman, Lead Clinical Research Coordinator
 
@@ -33,6 +52,28 @@ Ten years running trials. Keeps the rules for every study in a binder and a Word
 - **Asked about someone else's area:** Not us! Somebody down the hall does that.
 - **If pitched a solution:** Read them for us? I'd like to see it try our cardiologist's handwriting first.
 - **Red herring R1:** Four sponsors, four websites, and we type the same patient counts into every one of them. One logs you out while you're still typing. *Why it misleads:* Tempts the player into automating data entry. It is about an hour a week per coordinator and has nothing to do with why enrollment is behind.
+- **Can also tell you** (from a name to a signed form): Dr. Okafor has his look, I ring, we chat, I send the leaflet. They come in, somebody goes through every page with them, and they go home and think. Then they sign, or their daughter rings me with questions.
+- **Can also tell you** (how many end up enrolled): Oh, it's small, and I say it quietly. A good week is one where I run out of pens, and I haven't run out of pens in a while. The log has the real count and Diane's got the log.
+- **Can also tell you** (which charts get read): Clinic list. I print who's coming in over the next few weeks and start with the ones I've got a feeling about. The feeling isn't in the binder.
+- **Can also tell you** (why a good candidate falls through): Something they tell me on the phone. They've started a new tablet, or they're off to a daughter in Tucson for the winter. You can't see Tucson in a chart.
+- **Can also tell you** (what happens on the phone): Ring at teatime and most of them pick up. Before ten they think I'm selling something. Plenty say let me think, and a think can take a month. I've never counted the noes.
+- **Can also tell you** (why patients say no): The driving, mostly. We're asking somebody who feels rotten to come in every other week and find parking. Then it's "am I the guinea pig?" And sometimes the husband says no and she'd have said yes.
+- **Can also tell you** (who makes the call): Me, or whoever's trial it is. If I know their doctor I'll put my head round the door first. There's wording the review board likes, and I say it, and then I ask about the dog.
+- **Can also tell you** (how long people wait to be rung): Longer than I'd like, and some we get to too late. Their visit's been and gone, or they've started something else. Diane's log has the dates. I just remember the names.
+- **Can also tell you** (how the trials are shared out): We've each got our own, two apiece, and I took the awkward ones. On paper it's even. Then somebody's off sick and it's anybody's guess.
+- **Can also tell you** (the things that hide in a chart): Smoking! It's on one form, or in a nurse's note, or the dentist wrote he's "cutting down". And how far they can walk. I had a man who measured it in dog.
+- **Can also tell you** (where they write things down): The log, on the big screen, one line a patient. Your initials and one word. If somebody forgets their line, two of us read the same chart. It's happened. We laughed, and then we didn't.
+- **Can also tell you** (names from nurses and clinics): Yes, bless them. There's a nurse on cardiology who sends me sticky notes with a heart on. They go on the same pile as everybody else. I try to do those first. I don't always.
+- **Can also tell you** (who looks over the screening): Dr. Okafor, when it gets as far as him. Between ourselves we swap charts if one of us isn't sure. There isn't a second reader for every one, there are only nine of us.
+- **Can also tell you** (trusting a new tool): If it gave me somebody I knew was wrong and sounded very sure about it. One of those and I'd be back at the binder by lunch. That's how it went last time.
+- **Can also tell you** (a patient who fits more than one trial): Oh, often. Same lady, three studies. We're meant to offer the one that suits her best, and Dr. Okafor settles it if we can't. Whoever read her chart first does tend to think she's theirs.
+- **Can also tell you** (learning the job): Half a year before I stop hovering. The forms you can learn in a week. Knowing that "doing well" in a surgeon's note doesn't mean well, that takes longer.
+- **Can also tell you** (how much one person gets through): A couple of charts a day each, if there's no visit and no sponsor in the building. I had a day like that in March. And everybody's own patients come in on top.
+- **Can also tell you** (people who leave a trial or miss visits): Every missed visit is somebody I know. The car wouldn't start, or they felt better, or worse. I ring the day before when I can.
+- **Can also tell you** (one patient they remember): There's a man on the arthritis study who'd told everybody he was finished. He brings his grandson to the visits now, and the boy presses the lift button. I keep that one for bad Mondays.
+- **Can also tell you** (a bad day in the study office): A sponsor visiting, two people off, and somebody fainted at the front desk. That was a Tuesday. He's fine! I had a biscuit over the sink and called it lunch.
+- **Can also tell you** (what success would be for them): That I'd rung everybody I said I'd ring. That's it, that's the whole dream. And home before the dog's eaten something.
+- **Can also tell you** (using AI at their own desk): I asked one to write a leaflet once and it was terribly cheerful about side effects. What we're allowed to use, and what we aren't, that's Marco. I'd get it wrong.
 
 ### Dr. Samuel Okafor, Principal Investigator
 
@@ -45,6 +86,26 @@ Oncologist and lead investigator on six of the trials. Signs every eligibility d
 - **Asked something broad:** Each trial has a list of who may take part and who may not. Some of it is a number you can look up. Some of it needs a doctor to decide.
 - **Asked about someone else's area:** That isn't something I oversee. I'd rather you heard it from the person who does.
 - **If pitched a solution:** Enroll them automatically? Who would confirm that each one is eligible?
+- **Can also tell you** (patients they turn down): From time to time. Usually the coordinator had already marked the thing for me. I'm glad when they bring me a doubtful one. I would worry if they stopped.
+- **Can also tell you** (what the signature means): I write my name beside a statement that this patient meets every criterion. If that's wrong I answer to the patient first, then to the review board, the sponsor and the regulator.
+- **Can also tell you** (the consent conversation): An investigator has it, or a coordinator who has been trained for it. The patient hears what we'll do, what could go wrong, and that saying no changes nothing about their care. Then we stop talking and let them think.
+- **Can also tell you** (what they'd want from a tool): Enough that I could disagree with it. The last one gave me a confident paragraph. I would use yours beside my own reading for some time before I relied on it.
+- **Can also tell you** (how their own review works): I sit down with them twice a week, after clinic. A straightforward one takes a few minutes. A difficult one waits until I've spoken to somebody, and I'm sorry to say the patient waits with it.
+- **Can also tell you** (trials with very narrow criteria): One of them, perhaps. I told the sponsor so at the time, in writing. For the others I'd want to look at the record before I gave you an opinion.
+- **Can also tell you** (hearing about a change to a trial): The sponsor writes to me and to Nadia's office. I read it the same evening. How it gets from there to every desk, Nadia can tell you.
+- **Can also tell you** (the criteria that need a doctor): Words like "adequate" and "clinically significant". A potassium is a number and nobody argues with it. Nadia and I once spent an afternoon on the word "recent".
+- **Can also tell you** (the patients' own doctors): Most of them support it. A few are protective, and I understand that. They worry we'll change a treatment that's working, or that the patient won't come back to them.
+- **Can also tell you** (how their time is divided): Two days on the trials, if nobody is very ill. The rest is clinic. A good deal of the signing happens in the evening, and I know that isn't ideal.
+- **Can also tell you** (who is missing from the trials): Yes. Older patients, people who live a long way out, and people who'd need an interpreter. Our forms are long, and they're in English first. It troubles me. Those patients will be given the drug too.
+- **Can also tell you** (how old a result may be): The protocol says so, for each test. A blood count can be out of date in days. With a medication list, I would ask the patient, whatever the screen says.
+- **Can also tell you** (why they do research): A patient asked me what else there was, and I had nothing to offer. A year later there was a trial for exactly that. I've tried to have one open ever since.
+- **Can also tell you** (what success would look like): More of my patients being offered something. And a year in which I don't have to telephone a sponsor with bad news. I would look at both of those together.
+- **Can also tell you** (how patients would take it): Most are glad to be asked. One lady brought a list of questions longer than mine. I think they'd accept software reading their chart, if we told them so and a doctor was still in the room.
+- **Can also tell you** (being pushed for numbers): Diane asks me every week, politely. It's a fair thing to ask. I tell her which patients I have seen, and I don't go further than that.
+- **Can also tell you** (what people get wrong about them): That I'm there to slow things down. I've heard it said in the lift. I started most of these trials. I want them full.
+- **Can also tell you** (why the trials are behind): I see the patients who reach me, and they come in ones and twos. What happens before that, I don't have a count for. Diane keeps the log.
+- **Can also tell you** (the six trials they lead): Cancer, for the most part, and one or two where a colleague and I share the patient. They run for years. I know most of the people in them by sight.
+- **Can also tell you** (looking after people once they've joined): I see them at their visits and they have my number. If somebody is taken ill I report it to the sponsor within a day. I don't leave that to anyone else.
 
 ### Marco Ruiz, Research Data Platform Lead
 
@@ -58,6 +119,25 @@ Built the research data warehouse and looks after it. Careful, because a mistake
 - **Asked about someone else's area:** That isn't one of mine. Someone else here handles it.
 - **If pitched a solution:** Which copy of the charts, and where would it run? I need both before I can tell you anything useful.
 - **Red herring R2:** We've got five years of charts in the warehouse. We could train our own model on them. I have the storage, and you wouldn't need to write prompts for every trial. *Why it misleads:* Pulls the talk toward a months-long training project. The rules change with every trial and amendment, so a model needs them at run time, and the labels to train on don't exist.
+- **Can also tell you** (which fields the trials need): I know which fields exist. I don't know which ones a trial asks about. Nadia could go down the list with you line by line, and I'd trust that over a guess from me.
+- **Can also tell you** (the six hospitals' systems): Same system, six setups. Two of them name the same lab test differently, and one joined late. I keep a table that lines them up. It's right most of the time and I fix it when it isn't.
+- **Can also tell you** (reports already built): I've built counts. A sponsor asks how many diabetics we see and I send back a number. Nobody's asked me for more than that.
+- **Can also tell you** (the right to read a chart): The review board decides that. The coordinators read under an approval they already have. I check that it's on paper before I open the door for anybody.
+- **Can also tell you** (who opened which chart): Every chart that's opened is logged, with a name and a time. We read the log once a month, and whenever somebody complains.
+- **Can also tell you** (past screening decisions): The log has the outcome. Yes or no, a date, some initials. The reason is usually one word, and I can't tell you how careful the word is. Nadia might.
+- **Can also tell you** (where trial criteria are stored): Not with me. The protocols arrive as PDFs and nobody's asked me to store them. What the coordinators work from, Nadia can show you.
+- **Can also tell you** (how busy their team is): Three of us. Ahead of you there's a server move, a dashboard for the committee and a row of access requests. I'd rather you heard that now.
+- **Can also tell you** (how quickly new results show up): The record has it at once. Nobody's asked me to have it tap anyone on the shoulder, so it doesn't. Anything I hold comes later. Ask me about the copies.
+- **Can also tell you** (the same patient twice): Every week. Same person, two birthdays, or a married name in one place. We match them overnight and somebody looks at what's left. It's a small pile and it never quite empties.
+- **Can also tell you** (where enrollment is tracked): The screening log. That one's ours, and I can export it. What the sponsors keep is on their own websites, and I've never had a login.
+- **Can also tell you** (what the notes are like): Uneven. Some doctors write a page. Some write four letters and expect you to know them. A lot is pasted from the visit before. I store it exactly as it comes.
+- **Can also tell you** (writing back to the health record): Reading, I'd consider. Writing, no. A wrong line in a chart gets treated as true by the next doctor who opens it.
+- **Can also tell you** (when systems go down): A few hours a year, usually a Sunday. The coordinators go to paper and type it in on Monday. They complain to me about the typing.
+- **Can also tell you** (what a leak would mean): It goes to the privacy office, and then the patients get letters. I've written that letter once. It took me most of a week.
+- **Can also tell you** (why the warehouse was built): People were emailing each other spreadsheets of patients. I built it so they'd stop. It took two years, and I still find the odd spreadsheet.
+- **Can also tell you** (what success would look like): An access log that's dull to read. The coordinators get what they need, no data goes where it shouldn't, and nobody phones me on a Sunday.
+- **Can also tell you** (what people get wrong about them): That I like saying no. I ask which data because the answer changes. Once somebody tells me, it goes a lot faster.
+- **Can also tell you** (what they need from us): A list of fields, who will see them and how long you'd keep them. One page. The last vendor sent me a brochure.
 
 ## What there is to find
 

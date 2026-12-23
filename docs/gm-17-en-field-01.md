@@ -20,6 +20,26 @@ Owns the capital plan and the commission audit. Sat through the hearing after th
 - **Asked something broad:** We inspect more than the rules ask us to, and on the whole the system is safe. What frightens me is finding out about a problem after it has happened.
 - **Asked about someone else's area:** I don't know that part in detail. I'd be passing on what somebody told me.
 - **If pitched a solution:** Yes, that's what I asked for. How soon could it start?
+- **Can also tell you** (what success looks like): That I can sit down in front of the commission and answer every question without looking at my shoes. And that slide showing less than it did the month before.
+- **Can also tell you** (why this is happening now): I'd been showing that same slide for a year and people had stopped asking about it. Then the letter from the commission came, and they started asking again.
+- **Can also tell you** (where the idea of using a model came from): Another utility showed one at a conference. They sounded very sure of it. I wrote the request on the plane home, so if the wording's off, that's why.
+- **Can also tell you** (what is and isn't known about the waiting findings): I know how many there are and how old. I don't know what's in them. The ones we've read, I can put a date next to. The unread ones are what I think about at night.
+- **Can also tell you** (when the pile grew): After Cedar Flat. We told every inspector to write down anything they weren't sure of, and they did. It grew for most of that year, and then it stayed.
+- **Can also tell you** (explaining a past decision to an auditor): I could show them a date and a work order. For the reasoning I'd be looking down the table at Priya, and I don't want her put on the spot twice.
+- **Can also tell you** (the hearing after the fire): Cedar Flat. The hearing ran a whole day and they read our own paperwork back to me. Priya can take you through what failed. I can tell you what the chair felt like.
+- **Can also tell you** (time limits on repairs): Every priority has a time limit in the standard, and we report the ones we miss. Priya knows them by heart. I only know them once we're past one.
+- **Can also tell you** (what a bad audit would mean): A fine, and the fine isn't the worst of it. They can put somebody in our building to watch us work, and we'd be explaining it to every town we serve.
+- **Can also tell you** (hiring more engineers): It's always been about three. I've had an opening approved since last winter. The people who can do this work have better offers, and I can't blame them for taking one.
+- **Can also tell you** (who is answerable): The company pays and I'm the one who sits at the table. Nobody ever calls the inspector. It seems fair to me. It's what I'm paid for.
+- **Can also tell you** (the previous audit): Dates that didn't match and signatures nobody could read. We fixed the form. They were polite about it, and they told us they'd be back.
+- **Can also tell you** (the repair budget): Repairs come out of the capital plan, and that's mine. It has never run out on a dangerous pole. By autumn it's tight, and then the small jobs wait for the new year.
+- **Can also tell you** (where the fire risk is): The foothills, the east side, everywhere the grass goes brown by June. The state draws the map and we live by it. How it enters into a priority is Priya's subject.
+- **Can also tell you** (inspecting more often than required): That was me, after the fire. I'd have a pole looked at too often before I'd explain why nobody had looked. I hadn't thought hard enough about who would read it all.
+- **Can also tell you** (who has to agree): I can approve the project. Priya has to agree with it, or it won't get used, and Legal will want to read anything the commission might read. Nobody else gets a vote.
+- **Can also tell you** (what has been promised upward): I told the board the pile would be going down before the auditors arrive. I didn't say by how much, and they noticed.
+- **Can also tell you** (what would happen to the engineers): Nobody loses a job over this. I want them designing the hill rebuild, which is what I hired them for. Please say so if anybody asks you.
+- **Can also tell you** (how much error is acceptable): You want a number, and I can't give you one I'd repeat out loud. One we should have caught is one too many. A crew sent out for nothing, I can explain that.
+- **Can also tell you** (what customers and towns say): They complain about outages and they complain about tree trimming. Since the fire, the hill towns send me photographs of their own poles. I look at every one.
 
 ### Tomas Varga, Inspection Program Manager
 
@@ -33,6 +53,26 @@ Manages the two contract inspection firms and their quality checks. Has ridden a
 - **Asked about someone else's area:** That's indoors. I couldn't tell you about indoors.
 - **If pitched a solution:** You want it to read the report. Okay. Which part, the part he picked from a list or the part he meant?
 - **Red herring R1:** One of our firms bills by the pole and the other by the hour, and finance is on me to make them match. You can guess which one spends longer looking up. *Why it misleads:* Pulls the talk toward a contract project. It changes nothing about how fast a dangerous finding reaches an engineer.
+- **Can also tell you** (how many inspectors there are): Two outfits, a few dozen between them, more in summer. None of them work for us, strictly speaking. I know most of the trucks by the dents.
+- **Can also tell you** (how an inspector is trained): A week in a room with slides, then a couple of weeks riding with somebody who's done it. After that it's you, a pole and a dog. I'd have the room and the truck the other way round.
+- **Can also tell you** (the same pole reported more than once): Happens a good bit. There's a leaner on Miller's Lane that's been written up by three different people and a retired schoolteacher. Ben could count them. I just keep meeting that pole.
+- **Can also tell you** (taking the pictures): Cold thumb, low sun, dog on your sleeve. You take four and hope. What they look like once they get indoors, ask Ben, who has to look at them all.
+- **Can also tell you** (findings that never matter): Missing number plates. Bird nests with nobody home. Somebody nails a yard sale sign to a pole and that's a finding. I took that one down myself, and it was a good sale.
+- **Can also tell you** (why more findings come in than before): After the fire the word went round, if in doubt, write it up. Then they got tablets, and a tap's easier than a pencil in the rain. Same rules, faster thumbs.
+- **Can also tell you** (what comes back to the inspector): Not much. It goes indoors and that's the last we hear, unless it was wrong enough for somebody to ring me. They'd like to know, too. They ask me about their poles by name.
+- **Can also tell you** (the hills and the valley): More from the hills. Wind, woodpeckers, sun on one side all day. In the valley it's cars. A valley pole gets hit, a hill pole gets tired.
+- **Can also tell you** (looking at a pole after the repair): Not as a rule. The crew sends a picture and the job's shut. The next inspector round might see it, and that can be years. I look when I'm passing, out of nosiness.
+- **Can also tell you** (the tablet and no signal): Each firm has its own tablet and its own app. No signal up the hill, so it holds everything till they're back near a road. It doesn't like gloves and it doesn't like rain. It's an indoor thing, really.
+- **Can also tell you** (a note too short to use): Me, usually. I ring whoever wrote it, and they say "you know, bad". So I get in the truck. It's a nice drive, most of them.
+- **Can also tell you** (checking the inspectors' work): The tablet stamps a time and a place. And I drive out behind them, a few poles a week, and look for boot prints. You can tell when somebody's rated a pole from the road.
+- **Can also tell you** (how much one inspector covers): Flat street in the valley, you can walk past dozens. Up the hill, with a gate and a dog at each one, be happy with ten. Everybody's in a hurry in October.
+- **Can also tell you** (what success looks like): Two people look at one pole and I get one answer. And I'm not sent back to look at it a third time. The dogs would be glad of it too.
+- **Can also tell you** (what the office gets wrong about the field): They think you look at a pole and it tells you. You've got to knock on it. A good one rings and a bad one thuds. There's no box on the form for a thud.
+- **Can also tell you** (which poles are inspected when): There's a map with colors. Every pole comes round every five years, a grid at a time, hills before the dry season if we can. You can't get up there once it's snowed, and nobody should try.
+- **Can also tell you** (dogs, gates and landowners): Nine bites. The little ones are the worst, they've got something to prove. If you can't get in, you leave a card and come back, and the dog remembers you.
+- **Can also tell you** (one inspection from start to finish): Last week, back of a dairy. Pole looked lovely from the lane. Walked round and you could put your hand in it. Woodpeckers. The farmer had been meaning to mention it.
+- **Can also tell you** (what an inspector looks at): Bottom first. Rot starts where the wood meets the ground. Then up: the arm, the bolts, the glass, the guy wire. Then you go round the back and do it again.
+- **Can also tell you** (what would make the inspectors' job easier): A form that fits in one hand. The other one's holding a hat or a gate. And let them talk to it. They'll tell you a whole story about a pole, they just won't type it.
 
 ### Priya Natarajan, Principal Distribution Engineer
 
@@ -45,6 +85,27 @@ Leads the three engineers who review findings. Testified to the commission after
 - **Asked something broad:** Most of what we read is routine. About one in a hundred is serious, and we can't tell which one until we open it.
 - **Asked about someone else's area:** That isn't engineering. I'd rather not guess.
 - **If pitched a solution:** It would set the priority? Then I'd need to know who is responsible when it's wrong. Today it's one of us.
+- **Can also tell you** (how long one review takes): A routine finding takes two or three minutes. If the note and the photographs disagree, it can take most of an hour, because then I have to find out which one is right.
+- **Can also tell you** (what is read first): The photographs, before the note and well before the code. I look at anything holding weight. Then I read the note and ask whether it describes the same thing I just saw.
+- **Can also tell you** (which finding is opened next): I don't choose. There is a list and we open the next one on it. Gail asked for the log of how that works out, and she has it.
+- **Can also tell you** (how many are reviewed): I keep a log, by month, of what comes in and what we clear. Gail has it. I would rather you read it than rely on my memory.
+- **Can also tell you** (what a serious finding looks like): Last month. A photograph of a bolt with the wood lifting around it, quite small. The note said "see photo". One of my reviewers rang the yard before finishing the page.
+- **Can also tell you** (whether the reviewers agree with each other): On the routine ones I believe so. On the difficult ones we turn a chair round and talk until we do. Nobody has measured it. I would like somebody to.
+- **Can also tell you** (the written standard): There is a standard. It says what each priority means and gives a page of examples. It doesn't have an example for every condition, and that is where the judgment comes in.
+- **Can also tell you** (when the photos aren't enough): It happens every day. I ask for new photographs through Tomas and somebody goes back. Until they arrive the finding stays open, and I don't like that part.
+- **Can also tell you** (what is looked up beyond the report): The pole's record, the map, and what was done to it before. Those are three separate screens. If a hospital is on the line, I want to know that as well, and it's on none of them.
+- **Can also tell you** (findings that need no repair): More than people expect. A crack along the grain is often just the pole drying. I close it and write why, and the next inspector reports it again.
+- **Can also tell you** (other duties): Design. There's a rebuild of the hill circuits that is waiting for drawings from us, and storm duty when the wind gets up. Reviewing was meant to be part of the job.
+- **Can also tell you** (whose name is on a priority): One of the three of us sets it, and our name stays with it. I take that seriously, and so do they. What the commission wants to see about it, Gail has in writing.
+- **Can also tell you** (an old one that should have been seen): Yes. You look at the date, and then you pick up the telephone. I remember each of them. They don't look different from the others until they are open.
+- **Can also tell you** (from priority to repair crew): The priority sets a limit and the planners book a crew inside it. If it can't wait, we ring the yard ourselves and Otis sends somebody. The routine ones wait for a full day's work nearby.
+- **Can also tell you** (how the reason is written down): There's a comment box. We are supposed to write the reason in full. On a long afternoon it is three words, and I have been as bad as anybody.
+- **Can also tell you** (what a photo can't show): Rot inside the wood. A loose bolt that hasn't moved yet. Anything on the side nobody photographed. When I'm concerned about one of those, a photograph can't settle it and somebody has to go.
+- **Can also tell you** (what success looks like): That when something is dangerous, one of us has read it, and soon. And that the three of us are still the ones deciding. I need both.
+- **Can also tell you** (training a reviewer): An engineer who already knows the hardware needs about half a year beside one of us. The hardware is the easy part. Learning what not to be frightened of takes longer.
+- **Can also tell you** (what the reports should say and don't): Which side of the pole, how long the crack is, and whether anything moved. Those three would save me a great many questions. "Bad" does not help me.
+- **Can also tell you** (helping to test a tool): Yes, if you tell me the hours in advance and I can take them out of something else. My reviewers would do it properly or not at all. Please don't ask on a Friday with wind.
+- **Can also tell you** (whether anyone checks the engineers): No. One of us reads it and that is the decision. I know that isn't ideal. There are three of us, and a second reading of everything would be a second job.
 
 ### Ben Achterberg, Asset Data Platform Lead
 
@@ -58,6 +119,27 @@ Runs the asset database, the photo store and the link to the work management sys
 - **Asked about someone else's area:** That's never me. I just store what they send.
 - **If pitched a solution:** Easy enough to hook up. Which photos did you think you'd get?
 - **Red herring R2:** We've got years of findings with a priority on every one. We could train our own vision model, never pay for prompts. Well, somebody could. I've priced the graphics cards. *Why it misleads:* Pulls toward a months-long training project. It would learn the inspectors' priorities, and those disagree with each other.
+- **Can also tell you** (records that don't line up): It all joins. Well. Give a pole a new number and its old findings stay behind with the old one. We've got a little orphanage of findings nobody's claimed. I visit when it rains.
+- **Can also tell you** (poles nobody has recorded): None. Well. We find a few every year, usually behind somebody's barn. An inspector rings up and says there's a pole here, and I say there isn't, and there's a photo of them leaning on it.
+- **Can also tell you** (how long findings have waited): Sure, every finding has a date in and a date out. Sort by it and there's your oldest. Priya's team makes the log out of that, and the log goes to Gail. I'm just the dates.
+- **Can also tell you** (past findings with the engineers' priority): Years of them. The inspector's rating and the engineer's are both kept. Well. Before the last upgrade the engineer's one wrote over the other. So, years, with a bit at the bottom you shouldn't lean on.
+- **Can also tell you** (what the crew found): There's a link, sure. Well. There's a job number, and the crew writes "done". Sometimes "done, windy". What they actually found up there mostly stays in the truck.
+- **Can also tell you** (what is held on each pole): Everything. Well. Height, wood or steel, where it is, last time somebody looked at it. Age is good for the new ones. For the old ones it mostly says the first of January, because somebody once had to type something.
+- **Can also tell you** (repeats in the data): Oh, plenty. Nothing stops two people filing the same crack, so they do. I started counting once and got a different answer each time. Same pole's easy to spot. Same crack, you'd have to look at the pictures.
+- **Can also tell you** (what is left blank): All the ones that aren't mandatory. Well. Nearly all. "Wind exposure" has been empty since the day we added it, apart from one that says "breezy".
+- **Can also tell you** (how a priority reaches the crews): The work management system. An engineer sets the priority, it goes across, and a planner builds the job. It's instant. Well. It's overnight.
+- **Can also tell you** (the record of who changed what): Who and when, yes, always. Why, no. There's a comment box, and what's in the comment box is whatever kind of day they were having.
+- **Can also tell you** (outage and fire records): Outages, yes, but by circuit, so you'd know which street went dark and not which pole did it. Fires are a folder. Well. Fires are a folder on Priya's side of the building.
+- **Can also tell you** (the fire risk map): It's a layer on the map, straight from the state. Turn it on and every pole knows if it's in or out. The ones on the line are in. Well. I put them in. It seemed polite.
+- **Can also tell you** (how the reports arrive): One firm sends as they go, the other sends a lump at midnight. It all arrives. Well. If a tablet dies on a hill, I don't get an error, I get nothing, and nothing looks very tidy.
+- **Can also tell you** (sending data to an outside service): Photos of poles, nobody minds. A map of which poles are weak, everybody minds. Security has a page on it. They'd want to read the vendor's contract before anything left the building, slowly.
+- **Can also tell you** (reports people ask for): Gail wants the big number once a month, so I send the big number. Nobody's asked what's in it. Well. I put a second chart next to it once. It got taped to a wall.
+- **Can also tell you** (size and speed of the photo store): Huge. Opens in a blink. Well. In a blink if you're in this building. The engineers get a second or two each, and they've got a lot of seconds.
+- **Can also tell you** (what success looks like): One record per pole and I never have to say "well" again. Failing that, somebody asks me why a thing changed and I can show them, instead of guessing in a confident voice.
+- **Can also tell you** (when something goes down): My phone goes. Then I'm in the kitchen with a laptop at two in the morning, talking to a server. It's never down for long. Well. There was one Sunday, and we don't discuss Sunday.
+- **Can also tell you** (correcting a wrong record): You email me and I fix it. Well. You email me, I ask who's sure, and then we all wait for somebody to drive past it. The sea pole's been waiting on that for a while.
+- **Can also tell you** (somewhere safe to test): There's a test copy. It's identical. Well. It was identical in March. Good enough to break things in, and I'd much rather you broke that one.
+- **Can also tell you** (what they would change): One tablet app, the same for everybody. Then one box that says what's broken and one that says how sure you are. People laugh when I say that last one. Nobody's that sure up a hill.
 
 ## What there is to find
 

@@ -92,6 +92,224 @@ hidden:
       send:
       - '{name}''ll know. Bring your own chair.'
       - Ask {name}. Give it a few minutes, you'll get a proper answer.
+    knows:
+    - id: K_marisol_success
+      about: "what a good result looks like to her and to Gil"
+      say: "I'd like to hear this floor go quiet. The wait down to something I could say out loud, and fewer letters with the state's name on them. Gil will want a figure. He always wants a figure."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What does a good result look like in six months?"
+    - id: K_marisol_why_now
+      about: "why this is happening now"
+      say: "No hearing booked, no big day. It's just been building and building. Then the paper had a go at us, and Gil read it on a plane with nothing else to do."
+      sample_questions:
+      - "Why now?"
+      - "Why are you doing this project now?"
+      - "Is there a deadline we should know about?"
+    - id: K_marisol_why_chat
+      about: "why they asked for a chat agent"
+      say: "Gil saw one somewhere, on a phone company's website I think, and he liked it. I heard \"fewer calls\" and said yes. I'd have said yes to a trained parrot."
+      sample_questions:
+      - "Why a chat agent?"
+      - "Whose idea was the chatbot?"
+      - "Why did you ask for a chat agent and not something else?"
+    - id: K_marisol_before
+      about: "what the floor was like before it got busy"
+      say: "Quieter. You could hear the radio. We had a quiz on Thursdays, and people had time to be nosy with the regulars. I want the quiz back."
+      sample_questions:
+      - "What was it like here before the calls went up?"
+      - "How were things two years ago?"
+      - "What did a normal day look like before all this?"
+    - id: K_marisol_repeat
+      about: "people who ring back about the same thing"
+      say: "More than I'd like. You get, \"I rang Tuesday and somebody told me it was sorted.\" We don't count them properly. Every call's brand new as far as the system's concerned."
+      sample_questions:
+      - "Do people call back about the same problem?"
+      - "How often does a customer have to call twice?"
+      - "What's your first call resolution?"
+    - id: K_marisol_steps
+      about: "how a rep works through an ordinary billing call"
+      say: "They check who it is, find the bill and read it through with them, line by line. By the end of that they've either worked it out or they want something done about it. Then the rep types it all up."
+      sample_questions:
+      - "Walk me through a billing call from start to finish."
+      - "What steps does an agent take on a dispute?"
+      - "How does a rep handle a billing question?"
+    - id: K_marisol_minutes
+      about: "where the time goes in a call, and what comes after it"
+      say: "Finding the account, then hearing the whole story, then saying it back so they know you listened. The sorry takes longer than you'd think. Then there's the typing up, with the next one already flashing."
+      sample_questions:
+      - "What takes the longest on a billing call?"
+      - "Why does an average call take 11 minutes?"
+      - "What part of the call could be shorter?"
+    - id: K_marisol_credits
+      about: "credits the reps give on the phone"
+      say: "They've got some they can give on their own. Kyle's careful with it. Emmett's got a soft spot for anybody who sounds like somebody's nan. Curtis sees what it all adds up to, so ask him about the money."
+      sample_questions:
+      - "Do your reps give out credits?"
+      - "When does a rep give someone a credit?"
+      - "Which reps give away the most?"
+    - id: K_marisol_escalate
+      about: "what happens when a rep can't settle it"
+      say: "It goes to a supervisor, and the hairy ones come to me. Same day, if somebody's at their desk. The customer usually wants to stay on the line for it, so you get to hear their telly."
+      sample_questions:
+      - "What happens when a rep can't solve it?"
+      - "When does a call go to a supervisor?"
+      - "How do escalations work?"
+    - id: K_marisol_right
+      about: "how often the customer turns out to be right"
+      say: "Less often than they think, more often than I'd like. Nobody keeps a tally. When they are right it's usually about a box they've already sent back."
+      sample_questions:
+      - "Are the customers usually right about their bill?"
+      - "How many disputes turn out to be a real mistake?"
+      - "How often did we actually get the bill wrong?"
+    - id: K_marisol_screens
+      about: "what reps have on their screens, and what they'd like there"
+      say: "The CRM for who they are, the bill in another window, and the notes from last time if anybody wrote some. They'd love it all on one page. Emmett's asked for a bigger font."
+      sample_questions:
+      - "What tools do your reps use?"
+      - "What does an agent have on screen during a call?"
+      - "How many systems does a rep have to open?"
+    - id: K_marisol_bill_confusing
+      about: "what people can't make sense of on the bill"
+      say: "Fees with initials. Part months, where you've paid for nine days of something. I've been here years and I still read those twice. I had a man read me his like it was scripture."
+      sample_questions:
+      - "What's confusing about the bill?"
+      - "Which part of the bill do people struggle with?"
+      - "Is the bill hard to read?"
+    - id: K_marisol_hangups
+      about: "how long people hold, and who gives up"
+      say: "Plenty give up. I've got the figure on a board, and I've turned the board a bit towards the wall. That's a joke. It's a little bit towards the wall."
+      sample_questions:
+      - "How long do people wait on hold?"
+      - "How many people give up while they're waiting?"
+      - "What's your abandon rate?"
+    - id: K_marisol_busy
+      about: "the busiest times"
+      say: "Monday mornings, and the few days after the bills land. And any day it's raining sideways, because then you've got the outages on top. I bring biscuits on those days. They don't last."
+      sample_questions:
+      - "When are you busiest?"
+      - "What's your worst day of the week?"
+      - "Is there a time of the month when it peaks?"
+    - id: K_marisol_states
+      about: "whether the three states differ"
+      say: "It goes with how many customers we've got in each. One of the three shouts louder, and I'm not saying which, because I'm from there."
+      sample_questions:
+      - "Is one state worse than the others?"
+      - "Do the calls differ between the three states?"
+      - "Where do most of your callers live?"
+    - id: K_marisol_turnover
+      about: "reps leaving"
+      say: "More went than I wanted, and I know all their names. It's the good patient ones who go, because somebody offers them a quieter job. I can't blame them. I do a bit."
+      sample_questions:
+      - "Are you losing reps?"
+      - "How many people have left the team?"
+      - "What's your turnover like?"
+    - id: K_marisol_team_split
+      about: "how the 220 agents are divided up"
+      say: "They're all trained on billing now. Some started on outages or tech and I borrowed them. You can tell which. They keep asking people to switch the router off and on."
+      sample_questions:
+      - "How is the team organized?"
+      - "How many of your agents work on billing?"
+      - "Do all the reps take billing calls?"
+    - id: K_marisol_call_cost
+      about: "what a call costs"
+      say: "Finance has a number for that and they like it more than I do. It's mostly somebody's wages and a chair. Gil would have it to the penny."
+      sample_questions:
+      - "What does a call cost you?"
+      - "How much does one contact cost?"
+      - "How much do you spend on billing calls in a year?"
+    - id: K_marisol_existing
+      about: "the phone menu and chat they have today"
+      say: "There's a phone menu, and people press zero until it gives up. Chat is real people, Shanice and that lot, with a few of them going at once. No bot. Not yet, anyway."
+      sample_questions:
+      - "What does your chat look like today?"
+      - "Is there a phone menu now?"
+      - "Who answers the chat today?"
+    - id: K_marisol_bot_never
+      about: "who should always get a person"
+      say: "Anybody crying. Anybody whose husband's just died and the account's in his name, and we get one of those most weeks. And anybody who's already asked twice for a person."
+      sample_questions:
+      - "Which calls should always go to a human?"
+      - "Who should never have to talk to a bot?"
+      - "What shouldn't we automate?"
+    - id: K_marisol_codes
+      about: "how calls are logged and sorted"
+      say: "There's a drop-down at the end. Half of them pick \"billing, other\" because the next one's already ringing. Tasha's team listens to a pile and sorts it properly, and that's the count I'd trust."
+      sample_questions:
+      - "How are calls categorized?"
+      - "Do reps log a reason for each call?"
+      - "Can I trust your call reason data?"
+    - id: K_marisol_warning
+      about: "what reps and customers hear before a change"
+      say: "My reps find out when the phone goes. What gets sent out beforehand, and to who, is Curtis's end. Ask him. He'll have the exact name of the file."
+      sample_questions:
+      - "Do your reps get any warning before a change?"
+      - "What are customers told before something on the bill changes?"
+      - "Does marketing tell you when a new deal starts or stops?"
+    - id: K_marisol_credit_proof
+      about: "how a customer knows a credit went through"
+      say: "They see it on the next bill. Until then it's our word and a line in the notes. So they ring again to check it's there, and I would too."
+      sample_questions:
+      - "How does a customer know their credit went through?"
+      - "Do people get confirmation of a credit?"
+      - "When does a credit show up on the bill?"
+    - id: K_marisol_sales
+      about: "what sales tells people"
+      say: "\"Free installation.\" \"You can cancel any time.\" Somebody in a shop said that in March with a lovely big smile, and my reps get to explain it in June."
+      sample_questions:
+      - "What do the sales people tell customers?"
+      - "Does sales oversell?"
+      - "Do the shops cause you extra calls?"
+    - id: K_marisol_elderly
+      about: "people who won't use chat or an app"
+      say: "A fair few. They've had the same home phone since the year dot and they want a voice. My mum's one. She thinks chat is something you do over a fence."
+      sample_questions:
+      - "Will your older customers use a chat?"
+      - "Are there people who will only ever phone?"
+      - "How many customers aren't online?"
+    - id: K_marisol_training
+      about: "training a new rep"
+      say: "A few weeks in a classroom, then somebody like Denise in your ear. It's most of a year before nothing surprises them. Denise still gets surprised, and she's been here longer than the carpet."
+      sample_questions:
+      - "How long does it take to train a new rep?"
+      - "How do you train people?"
+      - "How long before a new agent is any good?"
+    - id: K_marisol_handover
+      about: "passing a customer from one person to another"
+      say: "Today it goes to the next free rep, who knows nothing about it, and the customer has to say it all again. That's when you hear the really good swearing."
+      sample_questions:
+      - "What happens when a chat gets passed to the phone?"
+      - "Does the customer have to repeat themselves when they're transferred?"
+      - "How do you hand a customer from one rep to another?"
+    - id: K_marisol_paper
+      about: "the newspaper story"
+      say: "That people were waiting too long to talk to us, and that was fair. They put a picture of the wrong building on it. I've clung to that."
+      sample_questions:
+      - "What did the newspaper say?"
+      - "Was the article in the local paper fair?"
+      - "Have you read the story in the paper?"
+    - id: K_marisol_quality
+      about: "how reps are checked and scored"
+      say: "Tasha's lot listen to a sample every week and mark them for being right and for being kind. The length gets measured too. I've told everyone I don't read that one out."
+      sample_questions:
+      - "How do you check the quality of calls?"
+      - "How are your reps measured?"
+      - "How do you know a rep gave the right answer?"
+    - id: K_marisol_modem
+      about: "one real dispute that's dragged on"
+      say: "The man with the modem. He says he brought it in, the shop says what modem, and he's got a photo of himself holding it outside. I believe him. It's still going round."
+      sample_questions:
+      - "Tell me about one dispute that went wrong."
+      - "Can you give me a real example of a difficult case?"
+      - "What's the story with the man and his modem?"
+    - id: K_marisol_error_ok
+      about: "how many mistakes she could live with"
+      say: "On shop opening times, I'd shrug. On somebody's money, I'd want it as good as my best rep on a good day. Nobody's right every time. I'd want to hear about it before the customer tells me."
+      sample_questions:
+      - "How often could it be wrong and you'd still use it?"
+      - "How accurate does it need to be?"
+      - "What error rate would you accept?"
     asides:
       tried: A callback button. It was lovely. People pressed it and then rang anyway, to check we'd got it.
       stop: If it makes it harder to get a person. I've been the customer in that loop. I'd unplug it with my own
@@ -151,6 +369,217 @@ hidden:
       send:
       - '{name} would know that. I don''t work with that side of things.'
       - Try {name} for that one.
+    knows:
+    - id: K_curtis_success
+      about: "what a good result looks like to him"
+      say: "The ledger balances every morning, and I can say where each entry came from. That's my test. If there are also fewer calls for Marisol's people, that would be good."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this project went well?"
+      - "What do you want out of this?"
+    - id: K_curtis_spring
+      about: "whether prices changed last spring"
+      say: "No, there wasn't a general price change last spring. The price table looks the same before and after. I can only speak for the table. What people ring about is Marisol's side."
+      sample_questions:
+      - "Did your prices go up last year?"
+      - "Was there a big billing change last spring?"
+      - "Did anything change in the system when the calls started to rise?"
+    - id: K_curtis_why_higher
+      about: "what the platform knows about why a bill went up"
+      say: "It holds every line on the bill, and the date each line last changed. So the reason is in there. It isn't printed. I have no report that counts those bills."
+      sample_questions:
+      - "Can the system say why somebody's bill went up?"
+      - "Can you compare this month's bill with the last one?"
+      - "How many customers got a bigger bill this month?"
+    - id: K_curtis_credit_entry
+      about: "how a credit is entered and what is recorded"
+      say: "The rep enters it on their screen and it posts to the ledger under their login. There is a field for the reason. Most of them say \"goodwill\" or \"see notes\", and the notes are blank."
+      sample_questions:
+      - "How is a credit entered?"
+      - "Do you record the reason for each credit?"
+      - "What happens in the system when a rep gives a credit?"
+    - id: K_curtis_reverse
+      about: "undoing a credit"
+      say: "Yes. I post a second entry that cancels the first. Nothing is ever deleted. It takes me a few minutes, but the customer sees both lines on the bill, and I'm told they ring about it."
+      sample_questions:
+      - "Can you undo a credit?"
+      - "What happens if a credit was a mistake?"
+      - "How do you take back a wrong adjustment?"
+    - id: K_curtis_checks
+      about: "his morning checks after the nightly run"
+      say: "The run finishes before I get in. I compare its totals with the day before, read the reject list, and sign it off at eleven. What turns up is usually a missing file, or a date somebody typed by hand."
+      sample_questions:
+      - "What are the eleven o'clock checks?"
+      - "What happens in the nightly run?"
+      - "What do you check every morning?"
+    - id: K_curtis_wrong_bills
+      about: "how often a bill is actually wrong"
+      say: "Very few. The printed amount nearly always matches what the account says it should be. The ones that don't are mostly equipment charges entered by hand. I keep a log of those."
+      sample_questions:
+      - "How often is a bill wrong?"
+      - "How accurate are the bills?"
+      - "How many billing errors do you find in a month?"
+    - id: K_curtis_fresh
+      about: "how up to date the data is"
+      say: "It's last night's. Payments come in during the day and wait in a holding file until the run. If you look in the afternoon, you're seeing the end of yesterday."
+      sample_questions:
+      - "How up to date is the billing data?"
+      - "Is the data real time?"
+      - "When does the billing data refresh?"
+    - id: K_curtis_reps_see
+      about: "what reps can see from the platform"
+      say: "They see the current bill, the last few before it, and the balance. There's more in the account record than that. It was left off to keep their screen short."
+      sample_questions:
+      - "What can the reps see from billing?"
+      - "What billing information does a rep get on screen?"
+      - "Is there anything in your system the call floor can't see?"
+    - id: K_curtis_fee_names
+      about: "the names of fees on the bill"
+      say: "The short codes. \"RSN FEE\" is one. That's the regional sports fee. The line on the bill only has room for so many letters. I've offered to spell them out, but it needs a wider column."
+      sample_questions:
+      - "What do the codes on the bill mean?"
+      - "Which charges have confusing names?"
+      - "Why are the fee names so short?"
+    - id: K_curtis_price_requests
+      about: "how a price or promotion gets set up"
+      say: "Marketing sends me the price change form. For a list price I get a few weeks. For a promotion it can be a few days, and now and then I learn about it from the file."
+      sample_questions:
+      - "Who sets the prices?"
+      - "How does a new promotion get into the system?"
+      - "How much notice does marketing give you?"
+    - id: K_curtis_change_time
+      about: "how long a change request takes"
+      say: "About two weeks for a small one. It waits for a test run, and then for a night with nothing else scheduled. Anything described to me as \"just a field\" takes longer."
+      sample_questions:
+      - "How long does a change take?"
+      - "What's the turnaround on a change request?"
+      - "How fast can you change something in the platform?"
+    - id: K_curtis_tell_care
+      about: "who tells the call floor about a change"
+      say: "There isn't a step for it. I put it in the release note, and the release note goes to a mailing list. I don't know who is still on that list."
+      sample_questions:
+      - "Who tells the call center about changes?"
+      - "Do you warn Marisol's team before a big change?"
+      - "How do you communicate changes to other teams?"
+    - id: K_curtis_states
+      about: "how the three states differ"
+      say: "No. The plans are the same, but each state has its own taxes and its own rule on late fees. There is one table per state. I update a table when the letter comes."
+      sample_questions:
+      - "Is billing the same in all three states?"
+      - "Do taxes differ between states?"
+      - "What's different about billing in each state?"
+    - id: K_curtis_credit_reports
+      about: "the report on credits"
+      say: "One. It's the Monthly Adjustments Summary, by department, and it goes to finance. In all the time I've sent it, I have had one question about it."
+      sample_questions:
+      - "Is there a report on credits?"
+      - "Who looks at the credits each month?"
+      - "Does anyone review the credits that go out?"
+    - id: K_curtis_history
+      about: "how far back the records go"
+      say: "As far back as the last move, when we came onto this platform, and that's years. Each price has a start date. You'd see every plan the account has been on."
+      sample_questions:
+      - "How far back does the data go?"
+      - "Can I see what a customer paid in the past?"
+      - "How much history do you keep?"
+    - id: K_curtis_cycle
+      about: "bill days, and changes in the middle of a month"
+      say: "Each account has a bill day. A new price starts on the first bill after its date. If a customer changes plan partway through a month, each part is charged by the day, so there are two lines."
+      sample_questions:
+      - "When in the month do bills go out?"
+      - "How do you work out a part month?"
+      - "What date does a new price take effect?"
+    - id: K_curtis_plan_codes
+      about: "how many plans are live"
+      say: "More than anyone needs. An old plan stays live while one customer is still on it. There is a plan in there with a single account on it. They pay on time."
+      sample_questions:
+      - "How many plans do you have?"
+      - "Are there a lot of old plans still in the system?"
+      - "How complicated is the price list?"
+    - id: K_curtis_test_copy
+      about: "the test system"
+      say: "Yes. It's a copy with made-up accounts in it, and it's refreshed when I remember to do it. You could try things there. It isn't connected to the ledger. You'd still need a login, and that's a request."
+      sample_questions:
+      - "Is there a test environment?"
+      - "Can we try this somewhere safe first?"
+      - "Do you have a staging system?"
+    - id: K_curtis_private
+      about: "data that has to stay in the platform"
+      say: "Call records, card numbers and account PINs. Those stay where they are. Marisol can tell you the rule on who may be told what about a bill."
+      sample_questions:
+      - "What data can't leave the billing system?"
+      - "Is there sensitive data in the platform?"
+      - "What are we not allowed to export?"
+    - id: K_curtis_disputes
+      about: "disputes that reach the billing team"
+      say: "We get some each week, as tickets. Most of the time the bill matches the account, and I send it back with the lines explained. They wait a day or two. Longer if Wendell is away."
+      sample_questions:
+      - "Do disputes ever come to your team?"
+      - "What happens when a dispute is sent to billing?"
+      - "How long does your team take to look into a dispute?"
+    - id: K_curtis_equipment
+      about: "charges for boxes and modems that were sent back"
+      say: "Yes, those come up. The shop scans the box, and the scan should stop the rental charge that night. If nobody scans it, the charge carries on. I can't see a shelf from here."
+      sample_questions:
+      - "What happens when a customer returns a modem?"
+      - "Why do people get charged for equipment they sent back?"
+      - "How do equipment charges work?"
+    - id: K_curtis_never_asked
+      about: "what people never ask him"
+      say: "What the nightly files are for. People ask me to add things to them. I can't remember anybody asking to sit down and open one."
+      sample_questions:
+      - "What do people never ask you?"
+      - "What should I be asking you?"
+      - "What do you wish somebody would ask about?"
+    - id: K_curtis_workload
+      about: "how busy he and Wendell are"
+      say: "The run and the checks take the morning. Change requests take the rest. If one of us is off, the requests wait. It took Wendell most of a year to learn the run."
+      sample_questions:
+      - "How busy are you?"
+      - "Do you have time to work on this with us?"
+      - "What happens when you're on vacation?"
+    - id: K_curtis_bad_night
+      about: "a time the nightly run went wrong"
+      say: "The run stopped partway once, because a file arrived empty. We restarted it from the beginning, and the bills went out a day late. I check for empty files by eye now."
+      sample_questions:
+      - "Has the nightly run ever failed?"
+      - "Tell me about the last time something broke."
+      - "What was your worst night?"
+    - id: K_curtis_vendor
+      about: "who built the platform and who can change it"
+      say: "An outside vendor wrote it and still supports it. I can change the tables and the reports myself. Anything in the program goes to them, and it comes back with a quote."
+      sample_questions:
+      - "Who built the billing platform?"
+      - "Do you need the vendor to make changes?"
+      - "What can you change yourself?"
+    - id: K_curtis_bill_print
+      about: "changing the layout or wording of the bill"
+      say: "The layout is a template, and I can add a line of text to it. The press prints whatever the run sends. Somebody in compliance reads any new wording first."
+      sample_questions:
+      - "Can we change how the bill looks?"
+      - "Who designs the bill?"
+      - "Could you add a message to the bill?"
+    - id: K_curtis_late_fees
+      about: "how late fees are added"
+      say: "The system adds one a few days after the due date, by itself. A rep can take it off again. How many days of grace there are depends on the state."
+      sample_questions:
+      - "How do late fees work?"
+      - "When is a late fee charged?"
+      - "Can a late fee be taken off?"
+    - id: K_curtis_offer_upkeep
+      about: "who keeps the offer table up to date"
+      say: "Marketing owns that table. They send me the changes and I load them, usually once a month. I check that it loads. I don't check whether an offer is wise."
+      sample_questions:
+      - "Who maintains the offer table?"
+      - "How often do the offers change?"
+      - "Who writes the rules for the offers?"
+    - id: K_curtis_contact_details
+      about: "what contact details they hold for customers"
+      say: "A postal address for every account. An email for most, though people change theirs and don't tell us. The bill goes by whichever one the customer picked."
+      sample_questions:
+      - "Do you have an email address for every customer?"
+      - "How do you reach customers?"
+      - "What contact details do you hold?"
     asides:
       tried: We automated late fee waivers once. It ran for a weekend and waived fees for people who hadn't asked, so we
         turned it off. Finance still brings it up.

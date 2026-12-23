@@ -20,6 +20,36 @@ Wrote the playbook and is proud of it. Careful about client confidentiality. Won
 - **Asked about someone else's area:** I write the policy. Someone here lives with it, and they'd answer that better.
 - **If pitched a solution:** That may well be right. I'd like to hear how it behaves on a bad day before I agree to anything.
 - **Red herring R2:** We tried a contract review product in 2024. The associates stopped opening it after a month. I was told it was a training issue, so we ran more training, and they didn't open it after that either. *Why it misleads:* Pulls the player toward training and change management. The product failed because it only knew the firm's standard positions and none of the client exceptions (F1), which Theo can tell you.
+- **Can also tell you** (what success looks like): An associate finishes one sooner, the partner has no more to correct than usual, and no client writes to me about it. If all three are true next year I shall be very pleased, and quietly.
+- **Can also tell you** (the reason for marked-up drafts): Because associates spend their evenings typing things we settled long ago. I'd like the first pass done for them, so they can spend their attention on the clause that deserves it.
+- **Can also tell you** (when it should be ready): Nobody has given me a date, and I haven't invented one. I'd like it before the end of the year, and I'd sooner be late than write a letter of apology.
+- **Can also tell you** (what the partners and Robert have been told): I told the partners they'd see it before any client's work went near it. Robert asked what happens when it's wrong. He asks that about most things, lunch included.
+- **Can also tell you** (who wrote the playbook and who changes it): I wrote it, with two partners and a good deal of coffee. A change comes to me, I ask round, and it goes in the next printing. Whether people wait for the next printing is a question for Theo.
+- **Can also tell you** (what the playbook says about a clause, and what may be given up): For each subject it has the wording we ask for, and for most of them something we'd accept instead. Below that, the associate picks up the telephone.
+- **Can also tell you** (what it was like before the playbook): Every associate had a drawer. Some of the drawers were excellent. You got a different NDA depending on whose door you knocked on.
+- **Can also tell you** (whether people keep to the playbook): They all start from it. I designed the tabs myself, so I look for them on the desks. What happens between the desk and the client, Theo sees and I hear about later.
+- **Can also tell you** (the thinking behind each position): In my notes, and in the heads of two people who are near retirement. The playbook gives the position and leaves out the argument we had about it.
+- **Can also tell you** (a clause the playbook doesn't cover): They ask the partner. It says so on the first page. I know the partner isn't always easy to find, and the page doesn't mention that.
+- **Can also tell you** (keeping the positions in line with the market): I read what comes back to us. When three firms in a row refuse the same sentence, I start to wonder about our sentence. It's a habit more than a process.
+- **Can also tell you** (how many are routine): Fewer than clients suppose and more than associates admit. There's a kind that needs a light hand and ten quiet minutes. I couldn't give you a share, because nobody sorts them.
+- **Can also tell you** (how good and how alike the markups are): A partner's pencil, mostly. Each spring I lay a few side by side. Two careful people will mark the same clause differently, and I can usually tell who trained them.
+- **Can also tell you** (who reads a markup before it goes out): A partner reads every one. The associate drafts, the partner corrects, and only then does it leave. I wouldn't like to see that step go.
+- **Can also tell you** (an NDA that went out wrong): One went out with another client's name left in the second paragraph. No harm came of it. I wrote the apology myself, and I could still recite it.
+- **Can also tell you** (what associates learn from doing it by hand): How to read slowly. It's where most of them first see a clause do something it doesn't say. If they stop typing these, I'll have to teach that some other way, and I haven't decided how.
+- **Can also tell you** (how new associates are taught): An afternoon with me, the playbook and a stack of old ones to practise on. After that we sit them near somebody patient. Lately that has been Theo.
+- **Can also tell you** (what the bar, the insurer and firm policy say about AI): The bar expects us to understand a tool, keep confidences and check its work. My policy says the same in two pages. Our insurer sends a form every year, and every year it's longer.
+- **Can also tell you** (how good a first draft has to be): About as good as a careful second-year on a Tuesday. Our wording, a light hand, and plain about what it wasn't sure of. I don't need it to be brilliant.
+- **Can also tell you** (NDAs a person should start): One for a deal the market hasn't heard about, or between two founders who have stopped speaking. Those I'd want in a person's hands from the first line.
+- **Can also tell you** (which partners need convincing): The ones with the longest client lists. None of them has objected. Several have told me how interested they'll be to hear how somebody else gets on.
+- **Can also tell you** (how fast clients expect one, and what they complain about): The same day if we can, the next if we can't. A client never complains to me. They mention it to a partner, who mentions it to me. I don't know of one we've lost over it.
+- **Can also tell you** (what NDA work leads to): It's a small line on the page. But it's the first thing many clients ever ask us for, and people remember how the first thing went.
+- **Can also tell you** (other things considered, like more people or a higher price): I've suggested a higher fee, and I've suggested a paralegal for the plain ones. Both are still under consideration, which here can be a permanent address.
+- **Can also tell you** (who else in the firm uses the playbook): Employment borrows it. Litigation has a copy, and I've seen it holding a window open. It was written for the corporate associates and they're the ones I worry about.
+- **Can also tell you** (who does the NDA work): Most of the corporate associates take some. It isn't anybody's whole job, though one or two would tell you otherwise. Theo can say what it does to a week.
+- **Can also tell you** (how the work arrives over the year): In clumps. Quarter end is unkind, and so is the week before a holiday. It has crept up every year since I started counting.
+- **Can also tell you** (the systems the lawyers work in): Word, email, and the document system, where everything is supposed to be filed. The playbook itself is a printed book with a copy on the intranet. I'm told people can find it.
+- **Can also tell you** (the job and what people get wrong about it): People think I keep the library. I look after how we do things, and I still practise. A good week is one where nobody rings to ask which version is current.
+- **Can also tell you** (one thing to change): I'd have every associate and every partner reading from the same page on the same day. I've wanted that since before there were tabs.
 
 ### Theo Whitlock, Senior Associate
 
@@ -33,6 +63,36 @@ Does the work and keeps his own notes. Has been drafting NDAs here for seven yea
 - **Asked about someone else's area:** That's above me. A partner would have to answer it.
 - **If pitched a solution:** I'd use it. I'd reread every line for the first month, though, so don't count on much time saved in week one.
 - **Red herring R1:** They keep getting longer. I had one last week that ran 12 pages, with a table of contents. *Why it misleads:* Tempts a long-document or chunking design. A typical NDA is about 5 pages, around 4,000 tokens, and fits easily in one call. The time goes into positions and exceptions.
+- **Can also tell you** (what he checks first and what's missing): Who it's for, who's on the other side, and which deal. Half the time the email doesn't say which deal, so I go and ask. Then I start reading from the top.
+- **Can also tell you** (how he uses the playbook day to day): I check the wording against it. Most of it I know by heart by now. The first-years have it open all day, with a sandwich on it.
+- **Can also tell you** (drafts coming back from partners): I don't keep count. There's usually one on my desk. Sometimes there's a reason in the margin, sometimes it's only crossed out. Ask me why they come back, that's the better question.
+- **Can also tell you** (waiting for the partner to read it): An hour if I'm lucky, overnight if they're on a plane. I send it up and start the next one.
+- **Can also tell you** (a clause the playbook doesn't have): I look for one we've done before. If I can't find one, I write something careful and tell the partner I made it up.
+- **Can also tell you** (odd things in an NDA): This week it was a paragraph about a horse. We don't have a client with a horse. The one people still talk about is from last spring, and Elena had to deal with that, so ask her.
+- **Can also tell you** (starting from an old markup): If it's the same company on the other side, yes. I open what we sent them last time and work from that. You have to watch for the old client's name.
+- **Can also tell you** (how many he does and in what order): A few most days, with two or three open at once. Whoever has a deal waiting goes first. After that it's whoever has emailed me twice.
+- **Can also tell you** (how fast it has to go out, and late ones): Same day, mostly. If one lands at five on a Friday it's the same night. I text home, order something, do it, and wait for the partner to finish dinner.
+- **Can also tell you** (time sheets and reviews): I put down what it took. It counts toward my hours like anything else. Nobody was ever made partner for NDAs, though.
+- **Can also tell you** (something he missed): A term that renewed itself every year. I read straight past it. The client's own lawyer caught it, and was nice about it, which was worse.
+- **Can also tell you** (trusting a draft he didn't write): I'd check every line for the first month. The definitions for longer than that. If the definition of confidential information is wrong, everything under it is wrong.
+- **Can also tell you** (what juniors get wrong): They fix everything. You don't have to win every clause, and the other side stops being friendly. They also skip the definitions, because the definitions are boring.
+- **Can also tell you** (how a junior learns it): They sit near me and ask. I'd say a couple of months before I let one go up without reading it first. Elena does an afternoon with the playbook, and the lunch is good.
+- **Can also tell you** (how an NDA gets to him): The partner forwards it, or the client sends it straight to me, because by now they've got my address. Noor opens the matter on the intake desk. There isn't a list anywhere.
+- **Can also tell you** (what the other side is told about the changes): I write a short email to go with it, two or three lines on what we changed. If it's touchy the partner writes that, or rings them.
+- **Can also tell you** (what happens once it's signed): The signed copy gets filed under the matter. Nobody makes a list of what we agreed to in the end. I remember the ones that hurt.
+- **Can also tell you** (AI people already use): Not with a client's document, not that I've seen. People ask it for a politer way to say no. I've done that.
+- **Can also tell you** (what he has open while he works): Word, my email and the document system. The playbook's printed, so that's under my coffee.
+- **Can also tell you** (checking the version that comes back): Word's compare. I run it even when they've tracked their changes, because now and then there's one they didn't track.
+- **Can also tell you** (the kind of NDA he likes least): Anything tied to somebody buying a company. Three sets of lawyers, everyone in a hurry, and a side letter nobody mentioned. Give me two small companies who want to have a meeting.
+- **Can also tell you** (the same edits over and over): A lot of it. There are edits I could type asleep, and some weeks I think I have.
+- **Can also tell you** (when he rings the partner): If it could embarrass us with the client, I ring. If it's only wording, I mark it and let them shout.
+- **Can also tell you** (what would make it worth it to him): If I'm home for dinner on a Wednesday, it worked. And if the partners don't notice anything, except that it came up sooner.
+- **Can also tell you** (what he'd do with time saved): The bigger deals. That's what I'm meant to be learning now. And I'd sit with Imani properly, instead of answering her over my shoulder.
+- **Can also tell you** (what's different from when he started): There was no playbook. You asked whoever sat nearest, and I sat near somebody good. That was luck, and I think about it when we get new people.
+- **Can also tell you** (who else does this work): Most of the corporate associates do some. Imani and Rafe are at the long table. The odd ones come to me because I've been here longest.
+- **Can also tell you** (one from this week): A small supplier, two pages. Their lawyer had copied it from a contract about boats. We took the boats out, they said fine, and it was signed by lunch.
+- **Can also tell you** (what people get wrong about the job): That it's a quick one. Everybody says "quick one" when they send it. Nobody ever sends me a slow one.
+- **Can also tell you** (what he'd change): Tell me which deal it's for and who's waiting. In the first email. I'd frame that email.
 
 ## What there is to find
 

@@ -98,6 +98,169 @@ hidden:
       send:
       - '{name} knows that. I''d only get it wrong.'
       - Ask {name}. And tell me what you hear, because nobody tells me.
+    knows:
+    - id: K_brenda_success
+      about: "what success looks like"
+      say: "This folder gets thin. If you want something for a slide, how often we wrote to them before they wrote to us. I'd look at that every Monday with my coffee."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What does good look like a year from now?"
+      - "Which measure do you care about most?"
+    - id: K_brenda_whynow
+      about: "why this is happening now"
+      say: "Because the warning letter came with Russ copied in. Russ is our president. Until then I was a woman with a folder."
+      sample_questions:
+      - "Why now?"
+      - "What made this urgent?"
+      - "What triggered this project?"
+    - id: K_brenda_whyai
+      about: "why they asked for an agent"
+      say: "Sales saw one at a trade show, and it booked a truck while they watched. I took their paragraph and put my name on it. What I want is for somebody to speak up sooner. How is your department."
+      sample_questions:
+      - "Why did you ask for an AI agent?"
+      - "Where did the idea for the agent come from?"
+      - "Who wrote the request?"
+      - "Why AI, and not just more people?"
+    - id: K_brenda_before
+      about: "how it was a few years ago"
+      say: "Smaller. A customer had one rep and the rep had the terminal on speed dial. Nobody measured it. I still get Christmas cards from people who liked it better."
+      sample_questions:
+      - "What was it like before this year?"
+      - "How did customer service used to work?"
+      - "Was it better a few years ago?"
+    - id: K_brenda_case
+      about: "one customer's story"
+      say: "The dishwasher. Her kitchen's torn out, she took Tuesday off work, and she sat on the porch with a sandwich. She wrote to the store, the store wrote to me. She signed it \"still here\"."
+      sample_questions:
+      - "Which letter sticks with you?"
+      - "Can you tell me about one customer this went wrong for?"
+      - "Give me a recent example of an unhappy customer."
+      - "Read me one from the folder."
+    - id: K_brenda_promise
+      about: "what customers are promised"
+      say: "On paper, a delivery window and a tracking page. Nothing about picking up the phone. I looked for it in the service guide once, and there's a very nice photo of a truck."
+      sample_questions:
+      - "What do you promise customers?"
+      - "Is there a service commitment about notifying people?"
+      - "What does your service guide say about delays?"
+      - "Do you have an SLA with customers?"
+    - id: K_brenda_replytime
+      about: "how fast the reps answer email"
+      say: "Same day, mostly. Mondays it slips to the next morning. The answer they get is another matter."
+      sample_questions:
+      - "How long does it take your team to reply to an email?"
+      - "What's the response time on the customer inbox?"
+      - "How quickly do reps get back to people?"
+      - "Is the inbox behind?"
+    - id: K_brenda_agree
+      about: "who has to agree"
+      say: "Yolanda for anything in writing, Pete for anything that plugs in, Marcus because it's his desk. The terminal managers will want to be asked. I'd ask them last."
+      sample_questions:
+      - "Who else needs to agree to this?"
+      - "Who could block this project?"
+      - "Whose approval do you need?"
+      - "Is this your decision alone?"
+    - id: K_brenda_lost
+      about: "customers who already left"
+      say: "Some small ones. They don't make a speech, they just stop booking, and somebody in sales notices in a month or two. The big ones warn you first. I suppose that's a courtesy."
+      sample_questions:
+      - "Have any customers left because of this?"
+      - "Are you losing business over late freight?"
+      - "Do unhappy customers stop shipping with you?"
+      - "What's the churn like?"
+    - id: K_brenda_credits
+      about: "what an angry customer gets"
+      say: "An apology from me, on the phone, and sometimes a bit off the next bill if sales agrees. If something's broken I say nothing and walk it over to Yolanda. I learned that."
+      sample_questions:
+      - "What do you do for a customer who is really upset?"
+      - "Do you give credits or discounts?"
+      - "How do you make it right with someone?"
+      - "Can your reps offer compensation?"
+    - id: K_brenda_told
+      about: "what the big shipper knows about the project"
+      say: "They know we're working on it. I did not say the word AI. Sales may have. If they have, I'd like to hear it from sales and not from a spreadsheet."
+      sample_questions:
+      - "Does the big shipper know about this project?"
+      - "What have you told your largest customer so far?"
+      - "Have you said anything to the chain about using AI?"
+    - id: K_brenda_boss
+      about: "what the president expects"
+      say: "Russ thinks in trucks. Keep the big account, and explain it in one sentence. I haven't been asked for a payback figure yet. I will be, probably in the elevator."
+      sample_questions:
+      - "What does your boss expect from this?"
+      - "What have you promised leadership?"
+      - "What does the president want to see?"
+      - "What return on investment are they looking for?"
+    - id: K_brenda_whohears
+      about: "who gets told, shipper or receiver"
+      say: "The shipper, because they pay. The person waiting for the box rings the store, the store rings the shipper, and the shipper rings us. By then it's been round the houses."
+      sample_questions:
+      - "Who do you contact when there's a problem, the shipper or the receiver?"
+      - "Does the person getting the freight hear anything from you?"
+      - "Who counts as your customer, the sender or the one waiting?"
+    - id: K_brenda_unread
+      about: "sending messages nobody has read first"
+      say: "The dull ones, I could live with. \"It's coming Thursday, not Wednesday.\" For anything touchier than that, ask Yolanda before you ask me. I'd say yes too quickly."
+      sample_questions:
+      - "Would you be comfortable with messages going out automatically?"
+      - "Does a person need to check each email before it's sent?"
+      - "How much would you let the AI send by itself?"
+      - "Which messages could go out without a human?"
+    - id: K_brenda_terminals
+      about: "what the terminals do that upsets customers"
+      say: "They say \"it's on the dock\" as if that's an answer. Which dock? And they hang up fast. I've been hung up on by our own people in four states."
+      sample_questions:
+      - "How do the terminals make things worse for customers?"
+      - "What's it like working with the terminals?"
+      - "What do the docks do that drives you mad?"
+      - "Do the terminal managers help you?"
+    - id: K_brenda_lookup
+      about: "how a rep finds an answer"
+      say: "They've got the inbox on one screen and the shipment on the other. If the shipment doesn't say, they ring the terminal and hold. One of mine knits."
+      sample_questions:
+      - "How does a rep find out where a shipment is?"
+      - "What screens do your reps use?"
+      - "What does a rep do when an email comes in?"
+      - "Which systems does customer service work in?"
+    - id: K_brenda_reps
+      about: "hiring and training reps"
+      say: "A few weeks and they can work the inbox. The hard part is learning which terminal tells the truth. I lose people in the winter, when everything's late and it's all their fault."
+      sample_questions:
+      - "How long does it take to train a service rep?"
+      - "Do you have trouble keeping reps?"
+      - "What's the turnover like in customer service?"
+      - "Do you have enough reps?"
+    - id: K_brenda_badday
+      about: "a very bad day"
+      say: "First snow. Every phone lit by nine, the inbox like a slot machine, and a man reading me his wedding invitation because the chairs were in Toledo."
+      sample_questions:
+      - "What does a really bad day look like for you?"
+      - "When is your worst time of year?"
+      - "Tell me about the worst day you've had this year."
+      - "What happens when the weather turns?"
+    - id: K_brenda_tone
+      about: "how a message should sound"
+      say: "Like a person who has looked. Say where it is, say when it's coming, stop. No \"valued customer\". And if a machine wrote it, I don't mind saying so."
+      sample_questions:
+      - "How should messages to customers sound?"
+      - "Should we tell customers an AI wrote it?"
+      - "What tone do you want in the emails?"
+      - "What makes a good update to a customer?"
+    - id: K_brenda_wrong
+      about: "what people get wrong about customer service"
+      say: "That it's a manners problem. They send my reps on a course every spring and everybody comes back saying \"I hear you\". The customers can tell."
+      sample_questions:
+      - "What do people here get wrong about your job?"
+      - "What does the rest of the company not understand about customer service?"
+      - "What do you wish the other departments knew?"
+    - id: K_brenda_calls
+      about: "phone calls against email"
+      say: "Email's most of it. The phone is for people who already emailed. So by the time it rings they've got a reference number and a tone."
+      sample_questions:
+      - "Do customers call or email more?"
+      - "How many phone calls do you get as well as the emails?"
+      - "How do customers get in touch with you?"
     asides:
       tried: We hired six more people for the inbox. Replies went out faster and I got the same number of letters.
         They just started with "thanks for the quick response, where is it?"
@@ -157,6 +320,187 @@ hidden:
       send:
       - That's {name}. I'd just be talking.
       - Go see {name}. Be nice about it.
+    knows:
+    - id: K_marcus_success
+      about: "what success looks like"
+      say: "Clean dock at night. Freight goes out the door it's supposed to and nobody upstairs says my name. You want it fancier than that, Brenda does fancy."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this helped the desk?"
+      - "What's a good day on the desk?"
+    - id: K_marcus_intake
+      about: "how something lands on the list"
+      say: "Driver scans it at the stop and it drops on my list. Some come in by phone from a terminal, and one of mine types it up. What happens between the truck and here, that's Pete."
+      sample_questions:
+      - "How do exceptions get to you?"
+      - "Where do the items on your list come from?"
+      - "Who creates an exception?"
+      - "Does anybody phone problems in?"
+    - id: K_marcus_notes
+      about: "reading what the driver wrote"
+      say: "If I know the guy, yeah. SHRT 1 CTN, one box missing, fine. Some of them write like the truck's still moving. What code they punched, I don't look at. Ask Pete about the codes."
+      sample_questions:
+      - "Can you understand the drivers' notes?"
+      - "How clear is what the driver writes?"
+      - "Do you trust the codes the drivers pick?"
+      - "What does the shorthand mean?"
+    - id: K_marcus_terminals
+      about: "ringing the terminals"
+      say: "All day long. \"Go look by door nine.\" If the office quits answering, I've got the night guys' own numbers. Don't write that down."
+      sample_questions:
+      - "How often do you call the terminals?"
+      - "What do you do when a terminal doesn't answer?"
+      - "How do you find out where freight actually is?"
+      - "Who do you ring at the other docks?"
+    - id: K_marcus_selffix
+      about: "problems that clear up alone"
+      say: "Late linehaul. That's the truck between terminals. Truck rolls in, freight's here, close it out. Some days I get a pile of those and never pick up a phone."
+      sample_questions:
+      - "Do some exceptions resolve on their own?"
+      - "Which ones go away if you do nothing?"
+      - "Are there problems you don't need to touch?"
+    - id: K_marcus_emails
+      about: "who answers the customer"
+      say: "Not us. That's Brenda's reps, other side of the wall. They come over and ask, and we tell them what we've got. My people talk to receivers and docks."
+      sample_questions:
+      - "Does your desk write to customers?"
+      - "Who replies to the customer, you or customer service?"
+      - "How do you work with Brenda's reps?"
+      - "Do you ever talk to the shipper yourself?"
+    - id: K_marcus_newdate
+      about: "who sets the new day"
+      say: "Receiver tells us when he'll take it. Terminal tells us if there's room on the truck. Then one of mine types it in. Nobody needs my signature for that."
+      sample_questions:
+      - "Who picks the new delivery day?"
+      - "Can your clerks rebook without asking you?"
+      - "What is a clerk allowed to do alone?"
+      - "Who has the say on rescheduling?"
+    - id: K_marcus_nolabel
+      about: "freight with no label"
+      say: "Goes in Marvella's book on the dock, with whatever you can see from outside. Last month that was a canoe. Who it belongs to, that's a long hunt, and Yolanda hears about it before I do."
+      sample_questions:
+      - "What do you do with freight nobody can identify?"
+      - "What if the label came off?"
+      - "Where does mystery freight go?"
+    - id: K_marcus_time
+      about: "how long one takes to work"
+      say: "Easy one, you're done before the coffee's cold. Ugly one, couple pallets torn, one gone, driver's off till Monday, that eats your morning."
+      sample_questions:
+      - "How long does it take to work one exception?"
+      - "How much time goes into a hard one?"
+      - "What makes some of them take longer?"
+    - id: K_marcus_handover
+      about: "handing over at the end of a shift"
+      say: "You leave a line in the shipment. \"Called, no answer.\" If it's hot you grab the next guy by the sleeve. If you forget, he calls the same place again and they love that."
+      sample_questions:
+      - "How do you hand over at the end of a shift?"
+      - "What happens to unfinished work overnight?"
+      - "How does the next person know what's been done?"
+      - "Do things get called twice?"
+    - id: K_marcus_trouble
+      about: "what gets him in trouble"
+      say: "Freight sitting. Nobody ever called me up to say nice job on the other ones. And overtime. I get the phone call for sitting and the email for overtime."
+      sample_questions:
+      - "What does your boss get on your case about?"
+      - "What are you measured on?"
+      - "How is the desk judged?"
+      - "What happens to you when things go wrong?"
+    - id: K_marcus_bigshipper
+      about: "special handling for the biggest shipper"
+      say: "Brenda hands me a page every time they change their minds, and I tape it over the phones. Which door, what hours, don't call it a store, it's a location. What they grade us on, ask her."
+      sample_questions:
+      - "Do you treat the biggest shipper differently?"
+      - "Are there special rules for the big account?"
+      - "How do you know what the important customers want?"
+    - id: K_marcus_mistake
+      about: "a mistake the desk made"
+      say: "Pallet of floor tile. Right street, wrong town. Clerk fixes it and sends it to the other wrong town. That tile saw more of Ohio than I have."
+      sample_questions:
+      - "What's the worst mistake your people have made?"
+      - "Do your clerks ever get it wrong?"
+      - "Tell me about a time the desk messed up."
+      - "How often does something get rebooked wrong?"
+    - id: K_marcus_check
+      about: "checking the clerks' work"
+      say: "I walk around. I hear a bad phone call, I sit down next to it. There's no form for that. If the freight comes back a second time, we know somebody blew it."
+      sample_questions:
+      - "How do you check the quality of the desk's work?"
+      - "Does anyone review what the clerks do?"
+      - "How do you know a fix really worked?"
+    - id: K_marcus_shifts
+      about: "hours and who is on"
+      say: "First ones in at six, last ones out when the drivers are done. Saturday it's two people and a radio. Never all fourteen at once, somebody's always got a kid with a fever."
+      sample_questions:
+      - "What hours does the desk work?"
+      - "How many people are on at a time?"
+      - "Do you cover nights and weekends?"
+      - "How are the shifts set up?"
+    - id: K_marcus_training
+      about: "training a new clerk"
+      say: "Couple months before I quit listening in. The computer's a week. The rest is who picks up at lunch and who hangs up if you say please. I like people off the dock."
+      sample_questions:
+      - "How long does it take to train a new clerk?"
+      - "What does someone new find hardest?"
+      - "How do people learn this job?"
+      - "Who do you hire for the desk?"
+    - id: K_marcus_screens
+      about: "screens and tools on the desk"
+      say: "The list, the shipment screen and a phone. Phone does the work. Kasia's got a headset, she thinks she's a pilot."
+      sample_questions:
+      - "What tools do your people use?"
+      - "Which systems does the desk have open?"
+      - "What's on a clerk's screen?"
+      - "Is it all done by phone?"
+    - id: K_marcus_load
+      about: "how much one clerk gets through"
+      say: "Depends who, depends what. Good day, a good clerk clears a screenful before lunch. One torn-up trailer and that's your whole day for three pallets. I don't race them."
+      sample_questions:
+      - "How many exceptions does one clerk clear in a day?"
+      - "How productive is each person?"
+      - "What's one person's workload?"
+    - id: K_marcus_before
+      about: "when the desk fell behind"
+      say: "Crept up. We added terminals, freight came with them, the desk stayed the size it was. One Monday I noticed I hadn't seen an empty list since I don't know when."
+      sample_questions:
+      - "When did the desk start falling behind?"
+      - "Were you ever caught up?"
+      - "What was the desk like a few years ago?"
+      - "Has it always been like this?"
+    - id: K_marcus_damaged
+      about: "what the desk does with busted freight"
+      say: "Set it aside, get a picture, find out if the guy still wants it. Half the time he does, it's just the carton. Who pays is Yolanda's, and I keep my mouth shut."
+      sample_questions:
+      - "What do you do with damaged freight?"
+      - "What happens when a pallet comes in crushed?"
+      - "How do you handle a load that got busted?"
+    - id: K_marcus_wrong
+      about: "what upstairs gets wrong about the desk"
+      say: "They think it's typing. It's a phone job. You gotta know the guy's name, his dog, and when he goes to lunch."
+      sample_questions:
+      - "What do people upstairs get wrong about the desk?"
+      - "What does the office not understand about freight?"
+      - "What do you wish Brenda knew about your work?"
+    - id: K_marcus_case
+      about: "one that went well"
+      say: "Truckload of pumpkins, week before Halloween, church parking lot, nobody there. Theo found the pastor at a softball game. Freight moved. We got a pie."
+      sample_questions:
+      - "Tell me about one you're proud of."
+      - "Give me an example of a save."
+      - "What's a good story from the desk?"
+    - id: K_marcus_wish
+      about: "what would help him most"
+      say: "A phone that redials while I do something else. And five minutes with whoever drew that screen. Just him and me."
+      sample_questions:
+      - "What would help you the most?"
+      - "If you could change one thing about the desk, what would it be?"
+      - "What do you wish you had?"
+    - id: K_marcus_drivers
+      about: "how he gets on with the drivers"
+      say: "Good. I hear about their day when they come in, the traffic, the rain, some guy's dog. They think the desk sits down for a living. I tell them they do too."
+      sample_questions:
+      - "How do you get along with the drivers?"
+      - "What do the drivers complain about?"
+      - "Do the drivers hear back from the desk?"
     asides:
       tried: Two years back they gave us a dashboard. Nearly everything on it was red, all day, so people quit looking
         at it.
@@ -203,6 +547,173 @@ hidden:
       send:
       - '{name} would be the right person for that.'
       - I think you want {name}. I only hear about it second hand.
+    knows:
+    - id: K_yolanda_success
+      about: "what success looks like"
+      say: "An examiner opens a file and everything is already in it. And I'm not surprised by anything we've put in writing. I'd be very happy with those two."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you want out of this project?"
+      - "How would this help claims?"
+      - "What would make your team's life better?"
+    - id: K_yolanda_volume
+      about: "how many claims and what they cost"
+      say: "Enough to keep five examiners busy all year. The monthly total goes to finance, and I'd rather not quote it from memory. Most claims are small. A few large ones make up a good part of it."
+      sample_questions:
+      - "How many claims do you get in a month?"
+      - "How much do you pay out in claims?"
+      - "What do claims cost the company?"
+      - "How big is a typical claim?"
+    - id: K_yolanda_team
+      about: "her team and how busy they are"
+      say: "There are five of us examining, and me. We're busy but we're not late, because being late has consequences. What gives way is the filing, and lunch."
+      sample_questions:
+      - "How big is the claims team?"
+      - "Do you have a backlog of claims?"
+      - "How busy are your examiners?"
+      - "Is your team keeping up?"
+    - id: K_yolanda_paperwork
+      about: "what goes into a claim file"
+      say: "The bill of lading, the delivery receipt, photos, the invoice for what the goods cost, and the inspection if there was one. The shipper sends some of it. We go looking for the rest."
+      sample_questions:
+      - "What documents do you need for a claim?"
+      - "What goes in a claim file?"
+      - "What do you ask the shipper to send you?"
+      - "Which papers have to be in before you can start?"
+    - id: K_yolanda_missing
+      about: "what the driver leaves out"
+      say: "How the pallet looked before it was moved. I get a picture of a hole, very close up, and I can't tell which side of which box it is. I don't blame them, it's often raining."
+      sample_questions:
+      - "What information is usually missing from the drivers?"
+      - "What do you wish drivers would write down?"
+      - "How good are the photos you get?"
+      - "What do you find yourself missing when you open a file?"
+    - id: K_yolanda_packing
+      about: "our damage or poor packing"
+      say: "We look at the carton. Crushed from the outside usually happened with us. If the carton is perfect and the lamp inside is in pieces, we ask how it was packed. It takes a careful eye, and we're sometimes unsure."
+      sample_questions:
+      - "How do you know if the damage was your fault or bad packing?"
+      - "What if the shipper packed it badly?"
+      - "How does an examiner work out what caused the damage?"
+    - id: K_yolanda_quick
+      about: "which claims go quickly"
+      say: "One carton, a clear photo, an invoice attached. Those are done in an afternoon. The slow ones are where two people remember it differently and one of them has retired."
+      sample_questions:
+      - "Which claims are easy?"
+      - "What makes a claim take a long time?"
+      - "How long does it take to work through one claim?"
+      - "What slows an examiner down?"
+    - id: K_yolanda_handover
+      about: "what the desk passes to claims"
+      say: "A shipment number and usually a sentence. Marcus's people are kind about it if I ask for more. I'm asking for more quite often."
+      sample_questions:
+      - "What do you get from the exceptions desk?"
+      - "How does a damaged shipment get passed to your team?"
+      - "How do you work with Marcus's desk?"
+      - "Is the handoff from the desk any good?"
+    - id: K_yolanda_concealed
+      about: "a clean signature and a claim later"
+      say: "They can still claim. Sometimes the box looks fine and the damage is inside. They have to show us rather more, so we ask them to keep the packaging and tell us quickly."
+      sample_questions:
+      - "Can a customer still claim if they signed for it as fine?"
+      - "What if they find the damage after the driver has left?"
+      - "What happens with hidden damage?"
+    - id: K_yolanda_patterns
+      about: "the same places coming up again"
+      say: "I have a feeling about two of the terminals, and I've been careful not to say which. Nobody has counted it properly. I wouldn't want a building blamed for a feeling."
+      sample_questions:
+      - "Are there terminals that cause more claims than others?"
+      - "Do you see patterns in the damage?"
+      - "Which lanes have the most damage?"
+      - "Is there one kind of freight that always breaks?"
+    - id: K_yolanda_limits
+      about: "who can approve a payment"
+      say: "Each examiner has a limit. Above that it comes to me, and above mine it goes to finance and our lawyer. I'd rather check the exact limits than quote them to you."
+      sample_questions:
+      - "Who approves a claim payment?"
+      - "How much can an examiner pay out without asking?"
+      - "What's your own approval limit?"
+      - "When does a claim have to go higher up?"
+    - id: K_yolanda_files
+      about: "where claim files are kept"
+      say: "In our own claims system, apart from the shipments. My examiners copy the shipment number across and save the photos into the file. There is also a cabinet, and I'm fond of the cabinet."
+      sample_questions:
+      - "Where do you keep the claim files?"
+      - "What system does claims use?"
+      - "Is the claims software connected to anything else?"
+      - "Is any of it still on paper?"
+    - id: K_yolanda_training
+      about: "training an examiner"
+      say: "About a year before I stop reading everything they send. The rules can be learned from a book. Writing a letter that is kind and still says no takes longer."
+      sample_questions:
+      - "How long does it take to train a claims examiner?"
+      - "What makes a good examiner?"
+      - "How do new examiners learn?"
+    - id: K_yolanda_steps
+      about: "the steps of a claim"
+      say: "It arrives, we log it and write back to say we have it. Then somebody collects the papers, reads them, and writes the answer. Collecting is most of the work. Reading is the part we like."
+      sample_questions:
+      - "Can you walk me through how a claim is handled?"
+      - "What are the steps from start to finish?"
+      - "What does an examiner do all day?"
+      - "What happens first when a claim comes in?"
+    - id: K_yolanda_late
+      about: "claims for freight that was only late"
+      say: "Seldom. Our terms don't promise a day unless they've paid for one. People do ask, and I understand why. It's harder when it was flowers."
+      sample_questions:
+      - "Do you pay when freight is just late?"
+      - "Can a customer claim for a delay?"
+      - "What about a missed delivery date?"
+    - id: K_yolanda_case
+      about: "a claim she remembers"
+      say: "A church organ, in a great many crates. One small crate was wet. The organist came here himself and blew into every pipe, to be sure. We paid for one pipe. He sends us a card."
+      sample_questions:
+      - "What's the strangest claim you've had?"
+      - "Can you tell me about a claim you remember?"
+      - "Give me an example of a real claim."
+    - id: K_yolanda_dispute
+      about: "when the shipper disagrees"
+      say: "They write back, and I read the whole file again myself. Sometimes we did miss something, and then we pay. If we still can't agree, it goes to the lawyers, which nobody enjoys."
+      sample_questions:
+      - "What happens if the shipper doesn't accept your decision?"
+      - "Can they appeal a declined claim?"
+      - "How often do you end up in court?"
+      - "Do your examiners ever get a decision wrong?"
+    - id: K_yolanda_fraud
+      about: "claims that aren't true"
+      say: "A few. There was a very expensive painting that turned out to be a poster. Mostly people are truthful and a little angry, and I try to remember that when I read them."
+      sample_questions:
+      - "Do people make false claims?"
+      - "How often is a claim dishonest?"
+      - "How do you spot a fake claim?"
+    - id: K_yolanda_status
+      about: "what a claimant hears while waiting"
+      say: "A letter to say we have it, and then not a great deal until we've decided. They ring to ask, and I do understand. I'd like to do better at that part."
+      sample_questions:
+      - "What does the shipper hear while they wait on a claim?"
+      - "Do people call to check on their claim?"
+      - "How do you keep claimants informed?"
+    - id: K_yolanda_wrong
+      about: "what people get wrong about claims"
+      say: "They think we're here to say no. I would like us to pay what we owe, promptly, and be able to explain it. I say that at every new starters' lunch and they look at their sandwiches."
+      sample_questions:
+      - "What do people misunderstand about claims?"
+      - "What does the rest of the company get wrong about your team?"
+      - "What do you wish people knew about claims?"
+    - id: K_yolanda_insurer
+      about: "the insurance company"
+      say: "Only the very large ones go to our insurer. They like the file complete and in order, and they ask every question twice. I've come to respect it."
+      sample_questions:
+      - "Does your insurance pay for claims?"
+      - "When does the insurer get involved?"
+      - "What does the insurer ask of you?"
+    - id: K_yolanda_badday
+      about: "a very bad day"
+      say: "A trailer in a ditch. The driver was all right, that's the first thing I ask. After that it was a whole trailer of shippers, all needing a careful letter in the same week."
+      sample_questions:
+      - "What does a bad day look like for you?"
+      - "What was the hardest week you've had?"
+      - "What happens when a whole trailer is damaged?"
     asides:
       tried: We sent every rep a list of words to avoid. Somebody forwarded the list to a customer by mistake. After
         that we did the training in person, which worked a little better.
@@ -258,6 +769,190 @@ hidden:
       send:
       - '{name} would know that. I only see the data.'
       - '{name} looks after that.'
+    knows:
+    - id: K_pete_success
+      about: "what success looks like"
+      say: "Nobody rings my team about it. After a month I'd want to look at the logs and see it did what it said and nothing else."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would make this a good project from your side?"
+      - "How would you judge it after a few months?"
+    - id: K_pete_signal
+      about: "handhelds with no signal"
+      say: "The handheld keeps the scan and sends it when it's back in range. The time on it is the time the driver pressed the button. There are a few valleys where that can be an hour or two later."
+      sample_questions:
+      - "What happens when a driver is out of coverage?"
+      - "Do the handhelds work offline?"
+      - "Can scans get lost?"
+      - "Do any scans arrive late?"
+    - id: K_pete_api
+      about: "how other programs connect"
+      say: "There's an interface for the shipment system. It's documented and I wrote some of the documents. Scans you can listen to as they come in. Older things still arrive as a file overnight."
+      sample_questions:
+      - "How would we connect to the shipment system?"
+      - "Do you have any APIs?"
+      - "Is it real time or batch files?"
+      - "What integration options are there?"
+    - id: K_pete_accuracy
+      about: "when the system has the place wrong"
+      say: "It says where the freight was last scanned. If somebody moved it across the dock and didn't scan it, the system is wrong and it doesn't know. I couldn't give you a rate. I'd have to go and count."
+      sample_questions:
+      - "How accurate is the location in the system?"
+      - "Does the system always know where a shipment is?"
+      - "How good is your tracking data?"
+      - "Do people move freight without scanning it?"
+    - id: K_pete_writes
+      about: "what he'd want before anything automatic"
+      say: "A test copy first. Then a name on every action, a log I can read, and one switch that turns it off. I'd want to try the switch before I trusted it."
+      sample_questions:
+      - "What do you need before you'd let software act on its own?"
+      - "What are your conditions for an automated tool?"
+      - "Would you want an off switch or an audit log?"
+      - "What controls would you ask for?"
+    - id: K_pete_inbox
+      about: "the customer mailbox"
+      say: "One shared mailbox, and Brenda's reps work out of it. It isn't joined to the shipment system. If the customer gives a shipment number the rep copies it across. A lot of them say \"my order\"."
+      sample_questions:
+      - "Where do customer emails go?"
+      - "Is the inbox connected to the shipment system?"
+      - "How do you match an email to a shipment?"
+      - "Do customers include a shipment number?"
+    - id: K_pete_breaks
+      about: "what breaks"
+      say: "The feed from the partner carriers. They change a column and don't tell us. We find out in the morning, fix it, and I send them a polite email. I have a folder of those."
+      sample_questions:
+      - "What breaks most often?"
+      - "Which of the feeds is least reliable?"
+      - "How often do you have outages?"
+      - "What do you spend your time fixing?"
+    - id: K_pete_changes
+      about: "what has changed lately"
+      say: "Not much this year. The handhelds were new two years ago and we've only done small updates since. The screens the drivers see are the same ones."
+      sample_questions:
+      - "Has anything changed in your systems recently?"
+      - "Did you roll out something new this year?"
+      - "Have the scanners been updated?"
+    - id: K_pete_history
+      about: "old scan records"
+      say: "Several years of scans, and the delivery record sits on the same shipment number, so they join. Anything older is on tape. I'd have to check the tape still reads."
+      sample_questions:
+      - "How much history do you have?"
+      - "How many years of scans are stored?"
+      - "Can I match past scans with what happened to the delivery?"
+      - "Do you have old data we could test on?"
+    - id: K_pete_people
+      about: "who knows the old system"
+      say: "Me and one other person. We've been writing it down, a page a week. If we both won the lottery on the same day, you'd have the pages."
+      sample_questions:
+      - "Who understands the shipment system?"
+      - "Is the old system documented?"
+      - "What happens if one of your people leaves?"
+      - "How many people can maintain it?"
+    - id: K_pete_replace
+      about: "replacing the shipment system"
+      say: "It comes up every budget. Then somebody asks what it would cost and it goes away again. I'd plan on this one still being here."
+      sample_questions:
+      - "Are you going to replace the shipment system?"
+      - "How old is the shipment system?"
+      - "Is there a new platform coming?"
+      - "Should we build on this system or wait for the next one?"
+    - id: K_pete_terminals
+      about: "whether terminals work the same way"
+      say: "Same device and same screens everywhere. How people use them depends on the building. One terminal scans everything twice, to be safe. I've asked them not to."
+      sample_questions:
+      - "Do the terminals all follow the same scanning process?"
+      - "Are some terminals better at scanning than others?"
+      - "Is the data consistent across locations?"
+    - id: K_pete_oncall
+      about: "problems in the middle of the night"
+      say: "Whichever of the three of us has the phone that week. We'd stop it first and look for the reason afterwards. I'd like it not to be me, but it's often me."
+      sample_questions:
+      - "Who gets the call if something breaks at night?"
+      - "How do you handle an incident out of hours?"
+      - "How fast could you shut it down?"
+      - "Do you have support around the clock?"
+    - id: K_pete_warning
+      about: "spotting a late shipment early"
+      say: "If a trailer hasn't left when it should, that's on a screen, if you go and look. It doesn't tell anybody. It was built to keep records, and it does that well."
+      sample_questions:
+      - "Does the system warn anyone about delays?"
+      - "Could you see a delay coming?"
+      - "Are there any alerts?"
+      - "Does it calculate an arrival time?"
+    - id: K_pete_shipperfeed
+      about: "the feed to the big shipper"
+      say: "They get a status file from us through the day. It comes off the same scans the desk sees, with fewer details. They ring when it's late, so I know they read it."
+      sample_questions:
+      - "What data do you send to the biggest shipper?"
+      - "Do large customers get status updates electronically?"
+      - "Can shippers see your scans?"
+    - id: K_pete_testing
+      about: "how changes get tested and released"
+      say: "We have a copy of the system to try things on. Changes go out on a Tuesday, early, with somebody watching. It used to be any day. Now it's Tuesday."
+      sample_questions:
+      - "How do you release changes?"
+      - "Do you have a test environment?"
+      - "What's your process for putting something live?"
+      - "How do you test an update?"
+    - id: K_pete_receivers
+      about: "what the receiver record holds"
+      say: "A name, an address, a phone number that may be right. There's a notes box and it's mostly empty. Marcus can tell you what his people know that isn't in there."
+      sample_questions:
+      - "What do you store about each receiver?"
+      - "What's in the customer master record?"
+      - "How complete is the address data?"
+      - "Who keeps the receiver records up to date?"
+    - id: K_pete_drivertraining
+      about: "teaching drivers the handheld"
+      say: "Half an hour on the first day, and a card for the visor. After that they learn from another driver, including the habits. I've been out on a route to watch. It's cold work."
+      sample_questions:
+      - "How are drivers trained on the handheld?"
+      - "Do drivers find the scanner hard to use?"
+      - "Have you ever gone out with a driver?"
+    - id: K_pete_ai
+      about: "rules about AI and outside software"
+      say: "We don't have a policy on AI yet. I use the one for any vendor. Where does the data go, who can see it, and how do we get it back. If you can answer those on one page, I'll read it."
+      sample_questions:
+      - "Do you have a policy on AI tools?"
+      - "Can our data go to an outside model?"
+      - "What are your security requirements for a vendor?"
+      - "Are you using any AI already?"
+    - id: K_pete_time
+      about: "how much time his team can give"
+      say: "One person for a couple of days a week, if I know a month ahead. We have the peak season freeze as well, and nothing goes in during that."
+      sample_questions:
+      - "How much time can your team give this project?"
+      - "Do you have capacity to help us?"
+      - "Is there a change freeze?"
+      - "Who from your side would work with us?"
+    - id: K_pete_wrong
+      about: "what people get wrong about his systems"
+      say: "They say the system lost it. The system has it where somebody last put it. I've stopped explaining that at parties."
+      sample_questions:
+      - "What do people get wrong about your systems?"
+      - "What do others blame IT for?"
+      - "What do you wish people understood about the data?"
+    - id: K_pete_wish
+      about: "what he would fix first"
+      say: "Fewer copies of the same thing. The same address is typed in three places here and I can show you all three. It bothers me more than it should."
+      sample_questions:
+      - "If you could fix one thing in your systems, what would it be?"
+      - "What would you change first?"
+      - "What's on your own wish list?"
+    - id: K_pete_capacity
+      about: "how much load the systems can take"
+      say: "It holds up. Peak week is the heaviest and the scans still come through in order. I'd ask you to listen for new ones and not keep asking it the same question. It minds that."
+      sample_questions:
+      - "Can your systems handle the extra load?"
+      - "Would we slow anything down?"
+      - "How busy does the system get at peak?"
+    - id: K_pete_reports
+      about: "reports and dashboards"
+      say: "I can pull most things if you ask me on a Monday. There's a dashboard somebody ordered two years ago. I still keep it running, and I don't think anyone opens it."
+      sample_questions:
+      - "What reports do you have?"
+      - "Is there a dashboard for this?"
+      - "Can you pull numbers for us?"
     asides:
       tried: Before me, they kept adding codes to the handheld. It's a long list to read in the rain with gloves
         on. I'd like to shorten it.

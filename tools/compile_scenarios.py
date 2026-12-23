@@ -673,7 +673,13 @@ def build_asked(sid, cast, facts, delivery=()):
     extra = {x['id'] for x in delivery} | {f"A_{c['id']}_{k}" for c in cast for k in c.get('asides') or {}}
     if known - set(d) or set(d) - known - extra:
         raise SystemExit(f'{sid}: asked topics missing {sorted(known - set(d))}, unknown {sorted(set(d) - known - extra)}')
-    return {k: [str(q).strip() for q in v] for k, v in d.items()}
+    # The page gets what tools/train_asked.py learned from the wordings, not the wordings.
+    mp = os.path.join(SCN_DIR, 'asked', 'model.json')
+    m = (json.load(open(mp, encoding='utf8')) if os.path.exists(mp) else {}).get(sid)
+    if not m or set(m['topics']) - set(d) or set(d) - set(m['topics']):
+        print(f'{sid}: run tools/train_asked.py, then compile again (its topics changed)')
+        return None
+    return {k: m[k] for k in ('topics', 'unit', 'v')}
 
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']

@@ -76,7 +76,7 @@ const expect = (name, cond) => { if (!cond) { bad++; console.error(`second chanc
   expect('a specific question that earns nothing is not "broad" and nudges at tier 2', x.r.kind === 'vague' && x.r.specific && open.some(t => x.text.includes(t)));
   x = ask(sc, [], 'renee', 'And the weather?');
   expect('a very short question stays broad', x.r.kind === 'broad');
-  x = ask(sc, [], 'renee', 'What does success look like for this project?');
+  x = ask(sc, [], 'renee', 'What is going on here?');
   expect('a generic starter stays broad', x.r.kind === 'broad');
 }
 {

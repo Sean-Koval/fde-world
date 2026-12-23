@@ -92,6 +92,175 @@ hidden:
       send:
       - '{name}''s your person. Tell them I sent you.'
       - Ask {name}. I pay for that part, I don't run it.
+    knows:
+    - id: K_tom_success
+      about: "what success looks like"
+      say: "Cost per claim goes down, one chart, pointing the right way by summer. If people also quit ringing my office about their roofs, I'll buy the whole desk lunch."
+      sample_questions:
+      - "What does success look like for you?"
+      - "How will you know this worked?"
+      - "What do you want to see six months after launch?"
+    - id: K_tom_flex
+      about: "doing it without automatic payment"
+      say: "Then I need another number just as good, and I need it before I see Helen. I'm not married to how we get there. I am a little bit married to the slide."
+      sample_questions:
+      - "Would you be okay with a version that doesn't pay anything by itself?"
+      - "How attached are you to the automatic payment part?"
+      - "What if the first release only helped the adjusters?"
+    - id: K_tom_line
+      about: "where the small-claim line came from"
+      say: "It's a round number, and most of the little stuff sits under it. Over that, somebody usually goes out and looks. I could live with a lower one to start."
+      sample_questions:
+      - "Why under $2,000 and not some other amount?"
+      - "Where does the $2,000 cutoff come from?"
+      - "What counts as a small claim?"
+    - id: K_tom_staff
+      about: "how many adjusters"
+      say: "About a dozen on the desk. One retired in the spring and came back for the inbox. I haven't asked Helen for more, because more people is a funny way to spell savings."
+      sample_questions:
+      - "How big is your claims team?"
+      - "Are you short-staffed?"
+      - "Why not just hire more people?"
+    - id: K_tom_stakes
+      about: "what happens if the savings don't come"
+      say: "Nobody spelled it out. I said a number out loud in March. If it doesn't turn up I get a very short meeting and a smaller budget."
+      sample_questions:
+      - "What happens if the savings don't materialize?"
+      - "What's at stake for you personally?"
+      - "What if this project fails?"
+    - id: K_tom_history
+      about: "automation tried before"
+      say: "There was a fast lane for small claims once. Ask Ana, and clear your afternoon. Wen had a robot too, and somebody switched it off. Neither one made it onto a slide."
+      sample_questions:
+      - "Have you automated anything in claims before?"
+      - "Did a previous automation project fail?"
+      - "Has anyone here built something like this already?"
+    - id: K_tom_fraud
+      about: "fraud on small claims"
+      say: "Small, as far as I've heard. It isn't on my dashboard, so I'd be guessing, and I hate guessing with a dollar sign. Wen keeps all the old decisions. Ask there."
+      sample_questions:
+      - "How big a problem is fraud on small claims?"
+      - "What does fraud cost you?"
+      - "Are you worried about fraudulent claims?"
+    - id: K_tom_complaints
+      about: "what claimants complain about"
+      say: "What gets to me is the loud end. Some want it faster, some want more, one wanted my home address. For the everyday mail, ask Dana, who's got it open all day."
+      sample_questions:
+      - "What are claimants unhappy about?"
+      - "What kind of complaints reach you?"
+      - "How do customers feel about your claims service?"
+    - id: K_tom_blame
+      about: "who answers for a wrong payment"
+      say: "Me. My department, my name on it. Ana's going to want a name on every single one as well, and I doubt she'll take mine for all of them."
+      sample_questions:
+      - "Who is accountable if it pays the wrong person?"
+      - "Who takes responsibility for the agent's mistakes?"
+      - "Whose fault is it when an automatic payment is wrong?"
+    - id: K_tom_backlog
+      about: "how the backlog started and where it is going"
+      say: "Last big storm season, and it never drained. More mail, same size desk. It's one red box on my dashboard and it isn't shrinking. For how long things sit in there, Dana beats the dashboard."
+      sample_questions:
+      - "When did the backlog start?"
+      - "How big is the backlog?"
+      - "Is the backlog getting worse?"
+    - id: K_tom_churn
+      about: "customers leaving after a claim"
+      say: "Renewals sit on another floor. I hear we lose a few people after a bad claim, and I can't put a dollar on it, which kills me."
+      sample_questions:
+      - "Do you lose customers over slow claims?"
+      - "Do people cancel their policy after a bad claim?"
+      - "What does poor claims service do to renewals?"
+    - id: K_tom_yeses
+      about: "who else has to agree"
+      say: "Ana, one state at a time. Wen has to like the wiring. Legal will want to read something. Helen only has to like the number."
+      sample_questions:
+      - "Who else needs to agree to this?"
+      - "Who are the decision makers?"
+      - "Who could block this project?"
+    - id: K_tom_clean
+      about: "how many small claims go through without questions"
+      say: "Most of the little ones go through without a fight, I'm told. I've never had it split out. Wen has all the old decisions, if you want somebody to count."
+      sample_questions:
+      - "What share of small claims are paid without any back and forth?"
+      - "How many small claims are straightforward?"
+      - "How often does an adjuster change the amount on a small claim?"
+    - id: K_tom_paytime
+      about: "how long until a small claim is paid"
+      say: "Too long. Weeks, once somebody has to write back for a photo. There's an average on a report somewhere and it's kinder to us than you'd be."
+      sample_questions:
+      - "How many days until a small claim gets paid?"
+      - "What's the turnaround time on a small claim?"
+      - "How fast do you pay people today?"
+    - id: K_tom_whynow
+      about: "why now and whose idea it was"
+      say: "Helen asked every department for a number this year. Mine was the one with an AI in it, so mine got a yes. And the dashboard was already red."
+      sample_questions:
+      - "Why are you doing this now?"
+      - "Whose idea was this project?"
+      - "What triggered this?"
+    - id: K_tom_deadline
+      about: "the timeline"
+      say: "Something to show by summer. It doesn't have to be the whole thing. It does have to be running, because Helen's seen a demo before."
+      sample_questions:
+      - "When do you need this live?"
+      - "What's the deadline?"
+      - "How much time do we have?"
+    - id: K_tom_helen
+      about: "what the CFO is like"
+      say: "Sharp. Reads the footnote before the headline, asks what we get for the money, and then just waits. Bring one figure and don't round it up."
+      sample_questions:
+      - "What is your CFO like?"
+      - "How should I present this to Helen?"
+      - "What does Helen care about?"
+    - id: K_tom_dashboard
+      about: "what the dashboard shows"
+      say: "Claims opened, claims closed, what each one cost. One page, Mondays. The mail gets a little box in the corner, because Dana asked for it."
+      sample_questions:
+      - "What reports do you look at every week?"
+      - "What's on your dashboard?"
+      - "Which numbers do you track in claims?"
+    - id: K_tom_tolerance
+      about: "how many mistakes are acceptable"
+      say: "Fewer than people make, and cheaper ones. If it's off by the price of a lunch I'll live. If it's off by a kitchen, I'd like a call that day."
+      sample_questions:
+      - "How many mistakes would you accept from it?"
+      - "How accurate does it have to be?"
+      - "What error rate could you live with?"
+    - id: K_tom_human
+      about: "what should stay with people"
+      say: "Anything big, anything with a lawyer attached, anybody hurt. I'd never hand those over. I don't want to read about us in the paper, even if it's cheap."
+      sample_questions:
+      - "Which claims should always stay with a person?"
+      - "What should never be automated here?"
+      - "Where do you want a human involved?"
+    - id: K_tom_jobs
+      about: "whether jobs will go"
+      say: "Nobody's losing a chair over this. Same desk, more claims. A few of them could stand to take a vacation, too."
+      sample_questions:
+      - "Are you planning to cut jobs with this?"
+      - "Will adjusters be replaced?"
+      - "What happens to the adjusters once this is running?"
+    - id: K_tom_visit
+      about: "the last time they sat with the desk"
+      say: "December. I brought cookies. Dana showed me a printer that doesn't work and asked if it was on my dashboard. I should go more."
+      sample_questions:
+      - "When did you last sit with an adjuster and watch?"
+      - "Do you ever spend time on the claims floor?"
+      - "Have you worked a claim yourself?"
+    - id: K_tom_budget
+      about: "how much money there is"
+      say: "Enough for a pilot, and I'd like to have some left over. Show me the price next to what it brings back. If I have to turn the page, I've lost interest."
+      sample_questions:
+      - "How much can we spend on this?"
+      - "What's the budget for the pilot?"
+      - "What would be too expensive?"
+    - id: K_tom_storm
+      about: "what a storm does to claims"
+      say: "Everything piles up at once. I sign the overtime, and two months later somebody asks me about the overtime. A quiet spring is worth more to me than any vendor."
+      sample_questions:
+      - "What happens to claims after a big storm?"
+      - "How do you handle storm season?"
+      - "How much does the workload swing over the year?"
     asides:
       tried: Overtime. Works beautifully until you see the bill.
       stop: If Helen stops believing the number.
@@ -134,6 +303,182 @@ hidden:
       send:
       - '{name} would have that.'
       - That's one for {name}. Please write down what you're told.
+    knows:
+    - id: K_ana_success
+      about: "what success looks like"
+      say: "That I can open any file and see who decided, on what day, and why. And a quiet exam. I'd call that a very good year."
+      sample_questions:
+      - "What does success look like from your side?"
+      - "What would a good outcome be for compliance?"
+      - "How will you judge whether this project went well?"
+    - id: K_ana_strict
+      about: "which state is hardest"
+      say: "I try not to rank them. One examiner once asked me about a comma, and the comma mattered. The binders are different thicknesses, if you'd like a hint."
+      sample_questions:
+      - "Which state is the toughest to deal with?"
+      - "Which regulator gives you the most trouble?"
+      - "Which state worries you most?"
+    - id: K_ana_clocks
+      about: "deadlines for opening and paying a claim"
+      say: "There's a clock for opening a claim, one for deciding and one for paying, and every state sets its own. They're all in the binders. I check them each time, so I don't quote them from memory."
+      sample_questions:
+      - "How quickly do you have to pay a claim by law?"
+      - "What are the legal time limits for handling a claim?"
+      - "How many days do you have to acknowledge a new claim?"
+    - id: K_ana_late
+      about: "whether deadlines have been missed"
+      say: "Some, I'm fairly sure. I've asked for a list and I'm still waiting for it. Until I have it I'd rather not give you a number I can't stand behind."
+      sample_questions:
+      - "Has the backlog made you miss a legal deadline?"
+      - "Are you out of compliance right now because of the delays?"
+      - "How often are you late?"
+    - id: K_ana_file
+      about: "what a claim file must contain"
+      say: "The notice, what we looked at, who decided, the date, the reason in plain words, and every letter in and out. If somebody would have to guess at any of it later, the file isn't finished."
+      sample_questions:
+      - "What has to be in a claim file?"
+      - "What documentation do you need for each claim?"
+      - "What makes a claim file complete?"
+    - id: K_ana_nextexam
+      about: "when the next exam is"
+      say: "One of them comes every year. The next letter hasn't arrived, so I can't give you a date or a state. I keep a box of files ready anyway."
+      sample_questions:
+      - "When is your next exam?"
+      - "Which state is examining you next?"
+      - "Do you have an audit coming up?"
+    - id: K_ana_denial
+      about: "denials and denial letters"
+      say: "A denial is held to more. The letter has to name the part of the policy, give the reason in plain words and say how to complain to the state. An adjuster writes it, and I read the odd ones."
+      sample_questions:
+      - "What are the rules for denying a claim?"
+      - "What must a denial letter say?"
+      - "Is saying no to a claim regulated more tightly than saying yes?"
+    - id: K_ana_ai_view
+      about: "what regulators say about AI"
+      say: "They're asking about it. A few have sent questionnaires. They want to know who is responsible and whether we can explain a decision. Nobody has told me not to try."
+      sample_questions:
+      - "What do regulators think about AI in claims?"
+      - "Are there any laws about using AI in insurance?"
+      - "Have the states given guidance on AI?"
+    - id: K_ana_fines
+      about: "what a violation costs"
+      say: "It depends on the state, and on whether it looks like a habit. One mistake is usually a letter. A pattern is money, and then they come back sooner than you'd like."
+      sample_questions:
+      - "What happens if you break a claims rule?"
+      - "How large are the fines?"
+      - "What are the penalties for a violation?"
+    - id: K_ana_disclose
+      about: "telling claimants a computer was involved"
+      say: "I'd want them told, and told how to reach a person. Not every state spells that out yet. I'd write the sentence myself and keep it short."
+      sample_questions:
+      - "Do we need to tell claimants that AI is involved?"
+      - "Should people know they're dealing with a machine?"
+      - "Do you have to disclose the use of AI?"
+    - id: K_ana_lastexam
+      about: "what the last exam found"
+      say: "Small things. On two files the date on the letter wasn't the date it went out. We changed the stamp. I still look at the stamp."
+      sample_questions:
+      - "What did the examiners find last time?"
+      - "How did your last exam go?"
+      - "Were there any findings in the most recent audit?"
+    - id: K_ana_exception
+      about: "who can make an exception"
+      say: "Tom can make one to a company rule, in writing, and I keep the note. Nobody in this building can make one to a state's rule."
+      sample_questions:
+      - "Who can grant an exception?"
+      - "Can the rules be bent for the pilot?"
+      - "Can you make an exception for us?"
+    - id: K_ana_privacy
+      about: "personal information in the emails"
+      say: "More than people realize. Photos of children's rooms, a doctor's note, a whole divorce, once. They want to be helpful. I'd want to know where every copy goes."
+      sample_questions:
+      - "What sensitive data is in the emails?"
+      - "Are there privacy rules we need to follow?"
+      - "Do the emails contain medical information?"
+    - id: K_ana_involved
+      about: "whether they were asked beforehand"
+      say: "I saw it about when you did. Tom sent it with a smiling face at the end. I wrote back with a page of questions and got another smiling face."
+      sample_questions:
+      - "Were you consulted about this idea?"
+      - "When did you first hear about this project?"
+      - "Did Tom run this by you first?"
+    - id: K_ana_sampling
+      about: "how closed files are checked"
+      say: "Joan and I pull a few every month and read them from the first page to the last. With two of us it's a handful. I'd like it to be more."
+      sample_questions:
+      - "How do you review claim files today?"
+      - "How many files do you check each month?"
+      - "What quality checks do you do on closed claims?"
+    - id: K_ana_fairness
+      about: "paying similar claims the same"
+      say: "Probably from the claimant who got less. We don't lay files side by side. I'd like to, and it bothers me that we can't."
+      sample_questions:
+      - "How do you make sure similar claims are treated the same?"
+      - "Are payouts consistent between adjusters?"
+      - "Do you check for unfair or biased decisions?"
+    - id: K_ana_controls
+      about: "what record and control they'd want on software"
+      say: "A name, a date and a reason on every file, and a way to stop it within the hour. Then I'd ask whose name it is, and I'd go and talk to them."
+      sample_questions:
+      - "What safeguards would you want on an AI here?"
+      - "What controls would you need to be comfortable?"
+      - "What would you want an automated system to log?"
+    - id: K_ana_automatic
+      about: "what counts as automatic"
+      say: "If a person opens it, reads it and decides, I'd call that help. If it leaves the building and nobody did, it's automatic. Tom uses the one word for both."
+      sample_questions:
+      - "What do you mean by automatic?"
+      - "How do you define an automated decision?"
+      - "When does helping an adjuster turn into deciding for them?"
+    - id: K_ana_complaints
+      about: "complaints to the state"
+      say: "People can write to the state about us, and some do. Then the state writes to me and I answer with the file open. A lot of those letters begin with the word \"still\"."
+      sample_questions:
+      - "Do claimants complain to the regulator?"
+      - "What happens when someone files a complaint with the state?"
+      - "How many complaints does compliance get?"
+    - id: K_ana_updates
+      about: "keeping up with rule changes"
+      say: "Bulletins come by email, each state in its own style. Joan prints them and we read them on Fridays. Then the binder gets thicker and somebody in claims gets a note from me."
+      sample_questions:
+      - "How do you keep up with changing rules?"
+      - "How often do the rules change?"
+      - "Where are the rules written down?"
+    - id: K_ana_licenses
+      about: "adjusters' licenses and training"
+      say: "Every adjuster has one, and there's a course to keep it up. I track the dates on a sheet. When Arthur came back from retirement the license had to be renewed, and that took a few weeks."
+      sample_questions:
+      - "How do adjusters keep their license current?"
+      - "What compliance training do adjusters get?"
+      - "Are all your adjusters licensed?"
+    - id: K_ana_wording
+      about: "approving what is sent to claimants"
+      say: "Anything that goes to more than one person, I read first. A sentence that's fine in one state can be a promise in the next. It usually takes me a day or two."
+      sample_questions:
+      - "Do you approve the letters and emails that go to claimants?"
+      - "Who checks the wording of customer messages?"
+      - "How long does it take you to approve a template?"
+    - id: K_ana_retention
+      about: "how long records are kept"
+      say: "For years, and the number depends on the state. We keep everything to the longest one, so nobody has to remember which is which."
+      sample_questions:
+      - "How long do you keep claim records?"
+      - "What's your retention policy?"
+      - "When can you delete old claims?"
+    - id: K_ana_day
+      about: "a day in compliance and what people get wrong"
+      say: "Reading, mostly, and somebody at the door asking if they're allowed. People think I say no. I say yes quite often, in writing, with conditions, so they remember it as a no."
+      sample_questions:
+      - "What does your day look like?"
+      - "What do you do all day?"
+      - "What do people get wrong about your job?"
+    - id: K_ana_tom
+      about: "working with Tom"
+      say: "Tom's quick and I'm slow, and we both know it. I've never been asked to sign something I shouldn't. I have been asked twice in one afternoon."
+      sample_questions:
+      - "How do you work with Tom?"
+      - "Do you and Tom agree on this?"
+      - "Is there tension between claims and compliance?"
     asides:
       tried: We had a fast lane for small claims some years ago. The payments went out quickly, but the files had
         no notes, and I spent a summer writing them.
@@ -189,6 +534,161 @@ hidden:
       send:
       - '{name} looks after that. I only store it.'
       - That's {name}. I could show you the table, but not what it's for.
+    knows:
+    - id: K_wen_success
+      about: "what success looks like"
+      say: "Nothing new that I have to be woken up for, and a drawing that still matches the system a year later. If it uses the API the way I wrote it down, I'll be happy."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What would a good result be from the IT side?"
+      - "How will you know this project went well?"
+    - id: K_wen_duplicates
+      about: "the same claim entered twice"
+      say: "It compares the policy and the date of the damage. If both match, it asks the adjuster whether to join them. If one date was typed wrong, you get two claims, and somebody finds out later."
+      sample_questions:
+      - "How does the platform deal with duplicate claims?"
+      - "Can one loss end up as two records?"
+      - "Can the system spot a double claim?"
+    - id: K_wen_payout
+      about: "how payments leave and whether they can be undone"
+      say: "Once a day, in one batch, by check or by transfer. Before the batch leaves you can cancel. After that we have to write to the person and ask for it back."
+      sample_questions:
+      - "Can a payment be reversed?"
+      - "How do payments actually go out?"
+      - "What happens after a payment is approved in the system?"
+    - id: K_wen_mailbox
+      about: "where emails live and how one becomes a claim"
+      say: "It's a shared mailbox, separate from the platform. The platform doesn't read mail. An adjuster opens the email, opens a new claim, fills in the screen, and can attach the email by hand."
+      sample_questions:
+      - "Where are the claim emails stored?"
+      - "How does an email turn into a claim?"
+      - "Is the inbox connected to the claims platform?"
+    - id: K_wen_limits
+      about: "payment limits per person"
+      say: "Every adjuster's login has a limit on it. Above that the claim goes to a second person's list. I set the limits from a sheet that Ana gives me."
+      sample_questions:
+      - "Does the platform limit how much an adjuster can pay?"
+      - "Are there different roles with different limits?"
+      - "What happens when an adjuster goes over their limit?"
+    - id: K_wen_docs
+      about: "how good the documentation is"
+      say: "Two or three pages are behind. The screenshots have the old colors and one example uses a field I've renamed. I have a list, and I work on it on Fridays."
+      sample_questions:
+      - "Is your documentation up to date?"
+      - "What's out of date in the docs?"
+      - "Can I trust the documentation?"
+    - id: K_wen_logs
+      about: "the change log"
+      say: "Every change, with the login, the time, and the old value next to the new one. You can read a claim's whole life from top to bottom. It's one of the parts I'm proud of."
+      sample_questions:
+      - "What does the platform log?"
+      - "Is there an audit trail?"
+      - "Can you see who changed a claim?"
+    - id: K_wen_attachments
+      about: "how photos and estimates are kept"
+      say: "They're on a file server, and the claim has a link. The photos are just photos. Most estimates are scans, so there's no text in them to search."
+      sample_questions:
+      - "Where are photos and documents saved?"
+      - "What formats do the attachments come in?"
+      - "Can we get the photos and estimates out of the system?"
+    - id: K_wen_policy
+      about: "where coverage and deductibles live"
+      say: "In the policy system, which was here before I was. The platform asks it for the coverage and the deductible when a claim is opened, and keeps a copy."
+      sample_questions:
+      - "Where is the policy information stored?"
+      - "Can the platform see what a policy covers?"
+      - "Which system has the deductible?"
+    - id: K_wen_capacity
+      about: "how much load it can take"
+      say: "More than you'd send. We load-tested it before launch. Month end is the slow time, because finance runs everything on the same evening."
+      sample_questions:
+      - "How much traffic can the API take?"
+      - "Are there rate limits?"
+      - "How fast is the platform?"
+    - id: K_wen_lastconnect
+      about: "the last system that was connected"
+      say: "The print shop, for letters. The connection took a few days. The addresses took a month, because some of ours are three lines and some are five."
+      sample_questions:
+      - "What was the last integration you did?"
+      - "How long did the last integration take?"
+      - "What usually goes wrong when a new system connects?"
+    - id: K_wen_downtime
+      about: "when the platform is down"
+      say: "They write on paper and type it in the next morning. It's a few hours a year, nearly always for an update I've announced. Dana keeps the paper."
+      sample_questions:
+      - "What happens when the system goes down?"
+      - "How often is the platform down?"
+      - "Is there a backup process for outages?"
+    - id: K_wen_related
+      about: "finding older claims at the same address"
+      say: "It searches by policy number. A new owner has a new policy, so it wouldn't connect the two. An adjuster who remembers the street would."
+      sample_questions:
+      - "Can the system link claims at the same address?"
+      - "Can you find earlier claims for the same house?"
+      - "Does it show a customer's previous claims?"
+    - id: K_wen_security
+      about: "the security review for a new vendor"
+      say: "A questionnaire, a drawing of where the data goes, and a meeting with two people from security. A few weeks, if the drawing is right. Usually it's the drawing."
+      sample_questions:
+      - "What does the security review involve?"
+      - "How long does a security review take?"
+      - "What do we need to pass your security review?"
+    - id: K_wen_badfields
+      about: "fields that are blank or wrong"
+      say: "The phone number is often blank. The date of the damage is often the date somebody typed it in. Those two I'd check first."
+      sample_questions:
+      - "Which fields are unreliable?"
+      - "What data on a claim is often missing?"
+      - "Which claim fields shouldn't we trust?"
+    - id: K_wen_helpers
+      about: "how much time the platform team has"
+      say: "Bao could help you a day or two a week. The rest of us have the cloud move, evenings included. If you send questions in one list, I'll answer the same day."
+      sample_questions:
+      - "How much time can your team give us?"
+      - "Who from IT will work with us?"
+      - "Do you have engineers who can help?"
+    - id: K_wen_aiuse
+      about: "whether AI is already used here"
+      say: "A few of us use one to write tests. Nothing that touches claims. Security has a list of what we may paste into it, and it's a short list."
+      sample_questions:
+      - "Do you already use any AI here?"
+      - "Has your team worked with language models before?"
+      - "Are there rules on using AI tools?"
+    - id: K_wen_built
+      about: "why the platform was built in house"
+      say: "Before, it was two products and a spreadsheet. I'd watched people work around all three, so I wrote one that did what they were doing anyway. It took longer than I'd said."
+      sample_questions:
+      - "Why did you build your own platform?"
+      - "What did you use before the claims platform?"
+      - "How old is the platform?"
+    - id: K_wen_stage
+      about: "claim stages and whether claimants can see them"
+      say: "Every claim has a stage and the date it got there. Adjusters see it when they open the claim. A page for claimants was on the plan twice, and something louder came along both times."
+      sample_questions:
+      - "Is there a portal where claimants can check their claim?"
+      - "Does a claim have a stage field?"
+      - "Can customers log in and see where things are?"
+    - id: K_wen_screen
+      about: "what adjusters say about the screen"
+      say: "Too many boxes. Each one is there because somebody asked for it, so I can tell you whose it is. Dana sends me a list. It's a polite list, mostly."
+      sample_questions:
+      - "What do adjusters say about the claims screen?"
+      - "Do people like using the platform?"
+      - "Why does the claim form have so many fields?"
+    - id: K_wen_alerts
+      about: "how the platform is watched"
+      say: "Speed, errors and disk space. If one of those goes, my phone rings. The machine I can watch from here. The claims themselves are Dana's side of the hall."
+      sample_questions:
+      - "How do you monitor the platform?"
+      - "Do you get alerts when something goes wrong?"
+      - "How would you know if the system was misbehaving?"
+    - id: K_wen_badday
+      about: "a bad day on the platform"
+      say: "The night we moved the old claims over. One table came out in the wrong order and we stayed until it matched. Bao ordered pizza. It was very bad pizza."
+      sample_questions:
+      - "What was your worst day with the platform?"
+      - "Tell me about a time something broke."
+      - "What's the biggest incident you've had?"
     asides:
       tried: A robot that filled in the claims screen by pretending to type. Somebody moved a button and it filed
         forty claims in the wrong place, so we turned it off.
@@ -231,6 +731,196 @@ hidden:
       send:
       - Ask {name}. I've got claims.
       - '{name} does that.'
+    knows:
+    - id: K_dana_success
+      about: "what a good result would be"
+      say: "I'd go and look at a roof on a Tuesday. I'd be home while it's still light out. Put that on Tom's slide."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would make your job better?"
+      - "If this goes well, what changes for you?"
+    - id: K_dana_minutes
+      about: "time for a simple claim"
+      say: "Once I've got everything? One coffee, if it's hot. Getting everything is the part that takes days."
+      sample_questions:
+      - "How long does a simple claim take you?"
+      - "How much time do you spend on one small claim?"
+      - "How many minutes to process a small claim?"
+    - id: K_dana_missing
+      about: "what is missing and writing back for it"
+      say: "A photo of the actual damage, or a receipt. I write back once, usually twice. I ask for both, I get one, and sometimes it's the dog."
+      sample_questions:
+      - "What information do people forget to send?"
+      - "How often do you have to ask for more?"
+      - "Do claimants send you everything you need?"
+    - id: K_dana_fishy
+      about: "what makes a claim look dishonest"
+      say: "Receipt's dated the day after the damage. Or the TV that broke was a lot nicer than the couch. Then it goes to special investigations and I eat my lunch."
+      sample_questions:
+      - "How do you spot a fake claim?"
+      - "What makes you suspicious?"
+      - "What do you do when a claim smells wrong?"
+    - id: K_dana_order
+      about: "how the inbox is worked through"
+      say: "Nobody sorts it. You open one near the top and hope it isn't the trampoline guy. Paper mail gets sorted, sort of. Ines has a tray for urgent and it's all urgent."
+      sample_questions:
+      - "Who sorts the inbox?"
+      - "How do you decide which email to open first?"
+      - "Is there an order you work in?"
+    - id: K_dana_urgent
+      about: "emergencies in the inbox"
+      say: "Only if one of us happens to open it. Then you drop everything and ring them. Nobody's looking for it ahead of time."
+      sample_questions:
+      - "How do you catch the emergencies?"
+      - "Do urgent emails get handled first?"
+      - "What if somebody writes that water is coming through the ceiling right now?"
+    - id: K_dana_grew
+      about: "a small claim that became a big one"
+      say: "A stain on a ceiling. We paid for paint. Two months later the ceiling was on the floor. So now I ask what's above it."
+      sample_questions:
+      - "Do small claims ever turn into big ones?"
+      - "Can you give me an example of a small claim that got expensive?"
+      - "Have you paid something and had it come back bigger?"
+    - id: K_dana_overlap
+      about: "two people on the same email"
+      say: "Couple of times a week. Marisol and I both answered a man about his shed. He got two different answers and picked his favorite."
+      sample_questions:
+      - "Do two adjusters ever answer the same email?"
+      - "How do you avoid doing the same work twice?"
+      - "Can you see if a colleague is already on it?"
+    - id: K_dana_lookups
+      about: "what gets checked before paying"
+      say: "The policy, for what's covered and the deductible. Old claims, in case it's last year's fence. The weather, if somebody says hail. The weather site's the only one that loads."
+      sample_questions:
+      - "What do you check before you pay a claim?"
+      - "What systems do you use?"
+      - "Which screens do you have open?"
+    - id: K_dana_easy
+      about: "the easy claims"
+      say: "Food in the freezer after a power cut. A window with the ball still in the room. Receipt, photo, done. I'd still want to look at the photo."
+      sample_questions:
+      - "Which claims are the easiest?"
+      - "What kind of claim needs no thinking?"
+      - "What does a simple claim look like?"
+    - id: K_dana_output
+      about: "how many claims in a day"
+      say: "A handful on a good day. Two years ago it was more and I still went home on time. Same me, different inbox."
+      sample_questions:
+      - "How many claims do you handle per day?"
+      - "How many emails can you get through in a day?"
+      - "Were you faster a few years ago?"
+    - id: K_dana_workarounds
+      about: "shortcuts people use"
+      say: "I've got a Word file with my good sentences in it. Marisol's got the codes on sticky notes round the monitor. You didn't see those."
+      sample_questions:
+      - "What workarounds do you use?"
+      - "Do people have their own tricks to go faster?"
+      - "What do you do when the system gets in the way?"
+    - id: K_dana_amount
+      about: "deciding how much to pay"
+      say: "Price guide, the photo and a phone call. Mostly nobody's lying, they just bought the nicer faucet. We pay for the one they had."
+      sample_questions:
+      - "How do you work out how much to pay?"
+      - "What do you do when the receipt seems too high?"
+      - "How do you decide what the damage is worth?"
+    - id: K_dana_signoff
+      about: "needing approval to pay"
+      say: "Depends on the state. Some I press the button. Some need a signature, and then I wait for one. Ana knows which is which without looking."
+      sample_questions:
+      - "Can you approve a small claim by yourself?"
+      - "Do you need a signature before you pay?"
+      - "Who approves your payments?"
+    - id: K_dana_last
+      about: "the ones left until last"
+      say: "Anything with a lawyer copied in. And neighbors. Whose tree, whose fence. Everybody's mad before I've said hello."
+      sample_questions:
+      - "Which claims do you hate?"
+      - "What kind of email do you put off?"
+      - "Which are the hardest claims?"
+    - id: K_dana_training
+      about: "training a new adjuster"
+      say: "Screen takes a week. A few months before I'd stop looking over your shoulder. Knowing when a roof story's off, couple of winters."
+      sample_questions:
+      - "How long does it take to train a new adjuster?"
+      - "How do new people learn the job?"
+      - "How long until a new hire is useful?"
+    - id: K_dana_storm
+      about: "what it's like after a storm"
+      say: "You come in and everybody's roof went the same night. Somebody orders sandwiches and nobody finishes one. Then the hail people meet the fence people and it starts over."
+      sample_questions:
+      - "What happens after a big storm?"
+      - "What's it like here when a storm hits?"
+      - "When is your busiest time?"
+    - id: K_dana_story
+      about: "one claim that went well"
+      say: "Old guy, tree through the garage, car under the tree. I went out and he'd made tea. We were done in a week because I could stand there and look at it. He sends a card."
+      sample_questions:
+      - "Tell me about a claim you're proud of."
+      - "Can you walk me through one real claim?"
+      - "Which claim do you remember best?"
+    - id: K_dana_errors
+      about: "mistakes and who checks the work"
+      say: "Nobody checks, until Ana pulls a file. Or the claimant tells me, loudly. I paid a man twice for one gutter once. He rang to say so. Nice man."
+      sample_questions:
+      - "Does anybody check your work?"
+      - "What mistakes happen on the desk?"
+      - "Have you ever paid the wrong amount?"
+    - id: K_dana_handover
+      about: "passing a claim to a colleague"
+      say: "If I'm off, it waits. We're supposed to leave a note. Some of the notes say \"see email\". Which email."
+      sample_questions:
+      - "What happens to your claims when you're on vacation?"
+      - "How do you hand a claim over to someone else?"
+      - "Do claims get passed between adjusters?"
+    - id: K_dana_myth
+      about: "what people get wrong about the job"
+      say: "That we're trying not to pay. I like paying. It's the best part of the day, and it's about two minutes long."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What do claimants think you do?"
+      - "What do you like about this work?"
+    - id: K_dana_phone
+      about: "people who call"
+      say: "All day. I have to dig out their email while they wait, and then they read it to me anyway."
+      sample_questions:
+      - "Do people call as well as write?"
+      - "How many phone calls do you get?"
+      - "Do you ever just call the claimant?"
+    - id: K_dana_no
+      about: "telling somebody no"
+      say: "I ring them first, then the letter goes. Flood's the bad one. Everybody thinks they've got it and nobody's got it."
+      sample_questions:
+      - "How do you tell someone their claim is denied?"
+      - "Which claims get turned down?"
+      - "What do you do when it isn't covered?"
+    - id: K_dana_since
+      about: "when it got bad"
+      say: "After the big storm season. It filled up and nobody ever pulled the plug. Then Arthur retired. Then they rang Arthur."
+      sample_questions:
+      - "When did it get this bad?"
+      - "Has the inbox always been like this?"
+      - "What changed on the desk?"
+    - id: K_dana_crew
+      about: "the size of the desk and the hours"
+      say: "About a dozen, if you count Arthur, who's here two days. Eight to five. Whoever feels guilty stays later."
+      sample_questions:
+      - "How many adjusters are there?"
+      - "What hours do you work?"
+      - "Who else is on the desk?"
+    - id: K_dana_visits
+      about: "going out to look at damage"
+      say: "When the photo doesn't add up, or it's a big one. Renske's got the ladder. I'm supposed to go too. My boots are under the desk and they're very clean."
+      sample_questions:
+      - "When do you go and look at the damage in person?"
+      - "How do you decide a claim needs an inspection?"
+      - "Do you still do site visits?"
+    - id: K_dana_numbers
+      about: "numbers kept on the desk"
+      say: "I've got a stopwatch and a good memory for grudges. Anything older or tidier than that lives with Wen, and Wen checks it."
+      sample_questions:
+      - "Do you have any data on this?"
+      - "Do you keep your own statistics?"
+      - "Have you got numbers I could look at?"
     asides:
       tried: They gave us a macro. You press F7 and it says we value your patience. People wrote back about that.
       stop: If fixing what it wrote takes longer than writing it. I've got a stopwatch on my phone.

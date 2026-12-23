@@ -21,6 +21,27 @@ Owns customer service and the exceptions desk. Keeps a folder of customer letter
 - **Asked about someone else's area:** I don't run that part. I just get the letters about it.
 - **If pitched a solution:** Yes, please. Pete and Yolanda will both have conditions, and you should hear them out, but yes.
 - **Red herring R1:** Sales wants a chatbot on the tracking page. A competitor has one, with a little truck that waves at you. Customers do ask about it, I'll give them that. *Why it misleads:* Customers can already look up a shipment. A chatbot would tell them faster that nobody has touched their freight yet.
+- **Can also tell you** (what success looks like): This folder gets thin. If you want something for a slide, how often we wrote to them before they wrote to us. I'd look at that every Monday with my coffee.
+- **Can also tell you** (why this is happening now): Because the warning letter came with Russ copied in. Russ is our president. Until then I was a woman with a folder.
+- **Can also tell you** (why they asked for an agent): Sales saw one at a trade show, and it booked a truck while they watched. I took their paragraph and put my name on it. What I want is for somebody to speak up sooner. How is your department.
+- **Can also tell you** (how it was a few years ago): Smaller. A customer had one rep and the rep had the terminal on speed dial. Nobody measured it. I still get Christmas cards from people who liked it better.
+- **Can also tell you** (one customer's story): The dishwasher. Her kitchen's torn out, she took Tuesday off work, and she sat on the porch with a sandwich. She wrote to the store, the store wrote to me. She signed it "still here".
+- **Can also tell you** (what customers are promised): On paper, a delivery window and a tracking page. Nothing about picking up the phone. I looked for it in the service guide once, and there's a very nice photo of a truck.
+- **Can also tell you** (how fast the reps answer email): Same day, mostly. Mondays it slips to the next morning. The answer they get is another matter.
+- **Can also tell you** (who has to agree): Yolanda for anything in writing, Pete for anything that plugs in, Marcus because it's his desk. The terminal managers will want to be asked. I'd ask them last.
+- **Can also tell you** (customers who already left): Some small ones. They don't make a speech, they just stop booking, and somebody in sales notices in a month or two. The big ones warn you first. I suppose that's a courtesy.
+- **Can also tell you** (what an angry customer gets): An apology from me, on the phone, and sometimes a bit off the next bill if sales agrees. If something's broken I say nothing and walk it over to Yolanda. I learned that.
+- **Can also tell you** (what the big shipper knows about the project): They know we're working on it. I did not say the word AI. Sales may have. If they have, I'd like to hear it from sales and not from a spreadsheet.
+- **Can also tell you** (what the president expects): Russ thinks in trucks. Keep the big account, and explain it in one sentence. I haven't been asked for a payback figure yet. I will be, probably in the elevator.
+- **Can also tell you** (who gets told, shipper or receiver): The shipper, because they pay. The person waiting for the box rings the store, the store rings the shipper, and the shipper rings us. By then it's been round the houses.
+- **Can also tell you** (sending messages nobody has read first): The dull ones, I could live with. "It's coming Thursday, not Wednesday." For anything touchier than that, ask Yolanda before you ask me. I'd say yes too quickly.
+- **Can also tell you** (what the terminals do that upsets customers): They say "it's on the dock" as if that's an answer. Which dock? And they hang up fast. I've been hung up on by our own people in four states.
+- **Can also tell you** (how a rep finds an answer): They've got the inbox on one screen and the shipment on the other. If the shipment doesn't say, they ring the terminal and hold. One of mine knits.
+- **Can also tell you** (hiring and training reps): A few weeks and they can work the inbox. The hard part is learning which terminal tells the truth. I lose people in the winter, when everything's late and it's all their fault.
+- **Can also tell you** (a very bad day): First snow. Every phone lit by nine, the inbox like a slot machine, and a man reading me his wedding invitation because the chairs were in Toledo.
+- **Can also tell you** (how a message should sound): Like a person who has looked. Say where it is, say when it's coming, stop. No "valued customer". And if a machine wrote it, I don't mind saying so.
+- **Can also tell you** (what people get wrong about customer service): That it's a manners problem. They send my reps on a course every spring and everybody comes back saying "I hear you". The customers can tell.
+- **Can also tell you** (phone calls against email): Email's most of it. The phone is for people who already emailed. So by the time it rings they've got a reference number and a tone.
 
 ### Marcus Tillman, Exceptions Desk Supervisor
 
@@ -34,6 +55,30 @@ Twenty years in freight, started on the dock and still takes the dock's side. Ru
 - **Asked about someone else's area:** Not my side of the dock. Somebody else has that.
 - **If pitched a solution:** So it rings a guard shack at six in the morning and gets a straight answer out of the guy? Okay. I'd pay to hear that call.
 - **Red herring R3:** Ask any terminal manager. It's the receivers. Guy locks up at two-thirty, tells nobody, and then his customer writes Brenda like we lost it. And customers want everything yesterday now. You can't fix that from a desk. *Why it misleads:* Pulls the player toward customers and receivers nobody controls. The driver's scan already said the stop had failed, and one call the same day would have saved it.
+- **Can also tell you** (what success looks like): Clean dock at night. Freight goes out the door it's supposed to and nobody upstairs says my name. You want it fancier than that, Brenda does fancy.
+- **Can also tell you** (how something lands on the list): Driver scans it at the stop and it drops on my list. Some come in by phone from a terminal, and one of mine types it up. What happens between the truck and here, that's Pete.
+- **Can also tell you** (reading what the driver wrote): If I know the guy, yeah. SHRT 1 CTN, one box missing, fine. Some of them write like the truck's still moving. What code they punched, I don't look at. Ask Pete about the codes.
+- **Can also tell you** (ringing the terminals): All day long. "Go look by door nine." If the office quits answering, I've got the night guys' own numbers. Don't write that down.
+- **Can also tell you** (problems that clear up alone): Late linehaul. That's the truck between terminals. Truck rolls in, freight's here, close it out. Some days I get a pile of those and never pick up a phone.
+- **Can also tell you** (who answers the customer): Not us. That's Brenda's reps, other side of the wall. They come over and ask, and we tell them what we've got. My people talk to receivers and docks.
+- **Can also tell you** (who sets the new day): Receiver tells us when he'll take it. Terminal tells us if there's room on the truck. Then one of mine types it in. Nobody needs my signature for that.
+- **Can also tell you** (freight with no label): Goes in Marvella's book on the dock, with whatever you can see from outside. Last month that was a canoe. Who it belongs to, that's a long hunt, and Yolanda hears about it before I do.
+- **Can also tell you** (how long one takes to work): Easy one, you're done before the coffee's cold. Ugly one, couple pallets torn, one gone, driver's off till Monday, that eats your morning.
+- **Can also tell you** (handing over at the end of a shift): You leave a line in the shipment. "Called, no answer." If it's hot you grab the next guy by the sleeve. If you forget, he calls the same place again and they love that.
+- **Can also tell you** (what gets him in trouble): Freight sitting. Nobody ever called me up to say nice job on the other ones. And overtime. I get the phone call for sitting and the email for overtime.
+- **Can also tell you** (special handling for the biggest shipper): Brenda hands me a page every time they change their minds, and I tape it over the phones. Which door, what hours, don't call it a store, it's a location. What they grade us on, ask her.
+- **Can also tell you** (a mistake the desk made): Pallet of floor tile. Right street, wrong town. Clerk fixes it and sends it to the other wrong town. That tile saw more of Ohio than I have.
+- **Can also tell you** (checking the clerks' work): I walk around. I hear a bad phone call, I sit down next to it. There's no form for that. If the freight comes back a second time, we know somebody blew it.
+- **Can also tell you** (hours and who is on): First ones in at six, last ones out when the drivers are done. Saturday it's two people and a radio. Never all fourteen at once, somebody's always got a kid with a fever.
+- **Can also tell you** (training a new clerk): Couple months before I quit listening in. The computer's a week. The rest is who picks up at lunch and who hangs up if you say please. I like people off the dock.
+- **Can also tell you** (screens and tools on the desk): The list, the shipment screen and a phone. Phone does the work. Kasia's got a headset, she thinks she's a pilot.
+- **Can also tell you** (how much one clerk gets through): Depends who, depends what. Good day, a good clerk clears a screenful before lunch. One torn-up trailer and that's your whole day for three pallets. I don't race them.
+- **Can also tell you** (when the desk fell behind): Crept up. We added terminals, freight came with them, the desk stayed the size it was. One Monday I noticed I hadn't seen an empty list since I don't know when.
+- **Can also tell you** (what the desk does with busted freight): Set it aside, get a picture, find out if the guy still wants it. Half the time he does, it's just the carton. Who pays is Yolanda's, and I keep my mouth shut.
+- **Can also tell you** (what upstairs gets wrong about the desk): They think it's typing. It's a phone job. You gotta know the guy's name, his dog, and when he goes to lunch.
+- **Can also tell you** (one that went well): Truckload of pumpkins, week before Halloween, church parking lot, nobody there. Theo found the pastor at a softball game. Freight moved. We got a pie.
+- **Can also tell you** (what would help him most): A phone that redials while I do something else. And five minutes with whoever drew that screen. Just him and me.
+- **Can also tell you** (how he gets on with the drivers): Good. I hear about their day when they come in, the traffic, the rain, some guy's dog. They think the desk sits down for a living. I tell them they do too.
 
 ### Yolanda Reyes, Cargo Claims Manager
 
@@ -46,6 +91,28 @@ Runs the cargo claims team and works with the carrier's lawyers and insurer. Car
 - **Asked something broad:** Shippers send us claims for loss and damage. We investigate, collect the paperwork, and pay the ones we owe. It's slow work if you do it properly.
 - **Asked about someone else's area:** That's outside claims. I don't want to tell you something wrong.
 - **If pitched a solution:** We don't file claims. The shipper files one and we answer it. So could you tell me which part you mean, please?
+- **Can also tell you** (what success looks like): An examiner opens a file and everything is already in it. And I'm not surprised by anything we've put in writing. I'd be very happy with those two.
+- **Can also tell you** (how many claims and what they cost): Enough to keep five examiners busy all year. The monthly total goes to finance, and I'd rather not quote it from memory. Most claims are small. A few large ones make up a good part of it.
+- **Can also tell you** (her team and how busy they are): There are five of us examining, and me. We're busy but we're not late, because being late has consequences. What gives way is the filing, and lunch.
+- **Can also tell you** (what goes into a claim file): The bill of lading, the delivery receipt, photos, the invoice for what the goods cost, and the inspection if there was one. The shipper sends some of it. We go looking for the rest.
+- **Can also tell you** (what the driver leaves out): How the pallet looked before it was moved. I get a picture of a hole, very close up, and I can't tell which side of which box it is. I don't blame them, it's often raining.
+- **Can also tell you** (our damage or poor packing): We look at the carton. Crushed from the outside usually happened with us. If the carton is perfect and the lamp inside is in pieces, we ask how it was packed. It takes a careful eye, and we're sometimes unsure.
+- **Can also tell you** (which claims go quickly): One carton, a clear photo, an invoice attached. Those are done in an afternoon. The slow ones are where two people remember it differently and one of them has retired.
+- **Can also tell you** (what the desk passes to claims): A shipment number and usually a sentence. Marcus's people are kind about it if I ask for more. I'm asking for more quite often.
+- **Can also tell you** (a clean signature and a claim later): They can still claim. Sometimes the box looks fine and the damage is inside. They have to show us rather more, so we ask them to keep the packaging and tell us quickly.
+- **Can also tell you** (the same places coming up again): I have a feeling about two of the terminals, and I've been careful not to say which. Nobody has counted it properly. I wouldn't want a building blamed for a feeling.
+- **Can also tell you** (who can approve a payment): Each examiner has a limit. Above that it comes to me, and above mine it goes to finance and our lawyer. I'd rather check the exact limits than quote them to you.
+- **Can also tell you** (where claim files are kept): In our own claims system, apart from the shipments. My examiners copy the shipment number across and save the photos into the file. There is also a cabinet, and I'm fond of the cabinet.
+- **Can also tell you** (training an examiner): About a year before I stop reading everything they send. The rules can be learned from a book. Writing a letter that is kind and still says no takes longer.
+- **Can also tell you** (the steps of a claim): It arrives, we log it and write back to say we have it. Then somebody collects the papers, reads them, and writes the answer. Collecting is most of the work. Reading is the part we like.
+- **Can also tell you** (claims for freight that was only late): Seldom. Our terms don't promise a day unless they've paid for one. People do ask, and I understand why. It's harder when it was flowers.
+- **Can also tell you** (a claim she remembers): A church organ, in a great many crates. One small crate was wet. The organist came here himself and blew into every pipe, to be sure. We paid for one pipe. He sends us a card.
+- **Can also tell you** (when the shipper disagrees): They write back, and I read the whole file again myself. Sometimes we did miss something, and then we pay. If we still can't agree, it goes to the lawyers, which nobody enjoys.
+- **Can also tell you** (claims that aren't true): A few. There was a very expensive painting that turned out to be a poster. Mostly people are truthful and a little angry, and I try to remember that when I read them.
+- **Can also tell you** (what a claimant hears while waiting): A letter to say we have it, and then not a great deal until we've decided. They ring to ask, and I do understand. I'd like to do better at that part.
+- **Can also tell you** (what people get wrong about claims): They think we're here to say no. I would like us to pay what we owe, promptly, and be able to explain it. I say that at every new starters' lunch and they look at their sandwiches.
+- **Can also tell you** (the insurance company): Only the very large ones go to our insurer. They like the file complete and in order, and they ask every question twice. I've come to respect it.
+- **Can also tell you** (a very bad day): A trailer in a ditch. The driver was all right, that's the first thing I ask. After that it was a whole trailer of shippers, all needing a careful letter in the same week.
 
 ### Pete Sorensen, Director of Operations Technology
 
@@ -59,6 +126,30 @@ Runs the transportation system, the handhelds and the data feeds. Quiet and meth
 - **Asked about someone else's area:** That's not a systems question. I'd ask the person who does that work.
 - **If pitched a solution:** Okay. I'd need to know which system it reads from and which one it writes to. Do you have that yet?
 - **Red herring R2:** We're also looking at a route planning package. The vendor says it would cut miles by about 6%. We haven't tested that yet. *Why it misleads:* A different project. A shorter route doesn't help a stop nobody has rebooked.
+- **Can also tell you** (what success looks like): Nobody rings my team about it. After a month I'd want to look at the logs and see it did what it said and nothing else.
+- **Can also tell you** (handhelds with no signal): The handheld keeps the scan and sends it when it's back in range. The time on it is the time the driver pressed the button. There are a few valleys where that can be an hour or two later.
+- **Can also tell you** (how other programs connect): There's an interface for the shipment system. It's documented and I wrote some of the documents. Scans you can listen to as they come in. Older things still arrive as a file overnight.
+- **Can also tell you** (when the system has the place wrong): It says where the freight was last scanned. If somebody moved it across the dock and didn't scan it, the system is wrong and it doesn't know. I couldn't give you a rate. I'd have to go and count.
+- **Can also tell you** (what he'd want before anything automatic): A test copy first. Then a name on every action, a log I can read, and one switch that turns it off. I'd want to try the switch before I trusted it.
+- **Can also tell you** (the customer mailbox): One shared mailbox, and Brenda's reps work out of it. It isn't joined to the shipment system. If the customer gives a shipment number the rep copies it across. A lot of them say "my order".
+- **Can also tell you** (what breaks): The feed from the partner carriers. They change a column and don't tell us. We find out in the morning, fix it, and I send them a polite email. I have a folder of those.
+- **Can also tell you** (what has changed lately): Not much this year. The handhelds were new two years ago and we've only done small updates since. The screens the drivers see are the same ones.
+- **Can also tell you** (old scan records): Several years of scans, and the delivery record sits on the same shipment number, so they join. Anything older is on tape. I'd have to check the tape still reads.
+- **Can also tell you** (who knows the old system): Me and one other person. We've been writing it down, a page a week. If we both won the lottery on the same day, you'd have the pages.
+- **Can also tell you** (replacing the shipment system): It comes up every budget. Then somebody asks what it would cost and it goes away again. I'd plan on this one still being here.
+- **Can also tell you** (whether terminals work the same way): Same device and same screens everywhere. How people use them depends on the building. One terminal scans everything twice, to be safe. I've asked them not to.
+- **Can also tell you** (problems in the middle of the night): Whichever of the three of us has the phone that week. We'd stop it first and look for the reason afterwards. I'd like it not to be me, but it's often me.
+- **Can also tell you** (spotting a late shipment early): If a trailer hasn't left when it should, that's on a screen, if you go and look. It doesn't tell anybody. It was built to keep records, and it does that well.
+- **Can also tell you** (the feed to the big shipper): They get a status file from us through the day. It comes off the same scans the desk sees, with fewer details. They ring when it's late, so I know they read it.
+- **Can also tell you** (how changes get tested and released): We have a copy of the system to try things on. Changes go out on a Tuesday, early, with somebody watching. It used to be any day. Now it's Tuesday.
+- **Can also tell you** (what the receiver record holds): A name, an address, a phone number that may be right. There's a notes box and it's mostly empty. Marcus can tell you what his people know that isn't in there.
+- **Can also tell you** (teaching drivers the handheld): Half an hour on the first day, and a card for the visor. After that they learn from another driver, including the habits. I've been out on a route to watch. It's cold work.
+- **Can also tell you** (rules about AI and outside software): We don't have a policy on AI yet. I use the one for any vendor. Where does the data go, who can see it, and how do we get it back. If you can answer those on one page, I'll read it.
+- **Can also tell you** (how much time his team can give): One person for a couple of days a week, if I know a month ahead. We have the peak season freeze as well, and nothing goes in during that.
+- **Can also tell you** (what people get wrong about his systems): They say the system lost it. The system has it where somebody last put it. I've stopped explaining that at parties.
+- **Can also tell you** (what he would fix first): Fewer copies of the same thing. The same address is typed in three places here and I can show you all three. It bothers me more than it should.
+- **Can also tell you** (how much load the systems can take): It holds up. Peak week is the heaviest and the scans still come through in order. I'd ask you to listen for new ones and not keep asking it the same question. It minds that.
+- **Can also tell you** (reports and dashboards): I can pull most things if you ask me on a Monday. There's a dashboard somebody ordered two years ago. I still keep it running, and I don't think anyone opens it.
 
 ## What there is to find
 

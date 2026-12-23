@@ -95,6 +95,126 @@ hidden:
       send:
       - '{name} has that. Tell them I sent you.'
       - Go ask {name}. They'll know it better than I do.
+    knows:
+    - id: K_paul_success
+      about: "what a good result looks like to him"
+      say: "A shorter line, and the state rule met. And I'd like to walk into a hospital again without some old colleague grabbing my sleeve about a request."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What result are you hoping for?"
+    - id: K_paul_better_off
+      about: "whether anyone measures if patients do better"
+      say: "We don't measure that. We measure days. I'd ask the surgeons if their patients turn up in better shape than last year. They'd know, and they'd tell me over a sandwich."
+      sample_questions:
+      - "How can you tell if people's health improves?"
+      - "Do you measure patient outcomes?"
+      - "What does the delay do to patients' health?"
+    - id: K_paul_harm
+      about: "a patient who waited too long"
+      say: "A man's knee locked on a ladder while his scan was waiting here. He was all right. I've read that file more than once, and I still can't tell you why it took so long."
+      sample_questions:
+      - "Tell me about a patient who waited too long."
+      - "Has anybody come to harm because of a delay?"
+      - "Can you give me a real case?"
+    - id: K_paul_fear_more
+      about: "which kind of mistake is worse"
+      say: "Sitting on something. An extra scan costs money. A late one, you can't give back. Ellen in finance would like the other half of that answer written down, I expect."
+      sample_questions:
+      - "Which mistake is worse, a wrong yes or a late answer?"
+      - "Is it worse to approve something unneeded or to delay something needed?"
+      - "What error rate would you accept?"
+    - id: K_paul_disagree
+      about: "when a nurse and a medical director see it differently"
+      say: "The nurse sends it up, and the director decides. If they're still arguing they come and find me, and I ask to see the chart. The chart usually wins."
+      sample_questions:
+      - "What happens when a nurse and a doctor disagree?"
+      - "Who has the last word on a hard case?"
+      - "How do you settle a difference of opinion between reviewers?"
+    - id: K_paul_savings
+      about: "what prior authorization saves the plan"
+      say: "Ellen has a figure. I've never fully believed it, because nobody subtracts what the waiting costs. It does stop some things that shouldn't be done. I've seen those too."
+      sample_questions:
+      - "How much money does prior auth save?"
+      - "What does prior authorization cost to run?"
+      - "Is prior auth worth it?"
+    - id: K_paul_appeals
+      about: "denials that are appealed"
+      say: "More often than I'd like to read about. Gloria runs appeals, and it's its own system over there. Ben can tell you how the two sets of records fit together."
+      sample_questions:
+      - "How many denials get appealed?"
+      - "Do appeals often win?"
+      - "Who handles appeals?"
+    - id: K_paul_criteria
+      about: "where the clinical criteria come from"
+      say: "We buy a national set, and a committee of ours adjusts it. I chair that. It's a slow meeting with bad coffee, and it matters more than anything else on my calendar."
+      sample_questions:
+      - "Where do the clinical criteria come from?"
+      - "Who writes the criteria?"
+      - "Who can change the rules you review against?"
+    - id: K_paul_when
+      about: "when he needs something, and what he's told the board"
+      say: "Before the board meets. I've told them it gets faster, and I didn't say how much. I never promised a patient a date either. Something small that works is fine by me."
+      sample_questions:
+      - "When do you need this by?"
+      - "What have you promised the board?"
+      - "What's the deadline for this project?"
+    - id: K_paul_past_auto
+      about: "an earlier system that was meant to help"
+      say: "There was a system, before I came. It was meant to sort things for the nurses. They worked around it until somebody switched it off. The older ones will tell you about it."
+      sample_questions:
+      - "Have you automated any of this before?"
+      - "Was there an earlier system that was supposed to fix this?"
+      - "Did a past software project fail here?"
+    - id: K_paul_regulator
+      about: "telling the state about AI"
+      say: "Nobody's told me I have to, as of today. I'd tell them anyway. Compliance hears it first, then me, and then it can go near a real patient."
+      sample_questions:
+      - "Do you have to tell the state you're using AI?"
+      - "What do regulators think of AI in these decisions?"
+      - "Are there laws about using AI for coverage decisions?"
+    - id: K_paul_directors
+      about: "what the medical directors do all day"
+      say: "They read what the nurses send up, then get on the phone with a doctor who's cross about it. Rashid has Thursdays. Nobody asks to swap for a Thursday."
+      sample_questions:
+      - "What do the medical directors do all day?"
+      - "How many doctors do you have reviewing?"
+      - "What takes up your physicians' time?"
+    - id: K_paul_approved
+      about: "how many requests end in a yes"
+      say: "Most of them. I don't carry the exact share around with me. That's what galls me, all that waiting and then we say yes."
+      sample_questions:
+      - "How many requests get approved?"
+      - "What's your approval rate?"
+      - "How many do you deny?"
+    - id: K_paul_stop_reviewing
+      about: "things they could stop reviewing"
+      say: "The list gets looked at once a year. I'd take a few things off it tomorrow. Ask Carla which ones her nurses would drop, they'll have an opinion before you've finished asking."
+      sample_questions:
+      - "What could come off the review list?"
+      - "Is there anything on the prior auth list that shouldn't be there?"
+      - "Who decides what needs prior authorization?"
+    - id: K_paul_surgeon
+      about: "what it was like from the surgeon's side"
+      say: "I had a woman in the office who did nothing but fax plans like this one. She kept a tally on the wall. I'd come out of surgery and she'd shake her head at me through the glass."
+      sample_questions:
+      - "What was prior auth like when you were a surgeon?"
+      - "Why did you leave surgery for a health plan?"
+      - "What do you remember about dealing with insurers?"
+    - id: K_paul_headcount
+      about: "whether this is about having fewer nurses"
+      say: "I'm not here to cut nurses. Ellen asks me that politely about once a month. I say I want it faster, and Ellen writes something down."
+      sample_questions:
+      - "Is this about cutting nurses?"
+      - "Do you want fewer nurses at the end of this?"
+      - "Will anyone lose their job?"
+    - id: K_paul_floor
+      about: "how often he sits with the nurses"
+      say: "Not often enough. I did a morning in the spring, and I asked so many questions that I slowed them down. Somebody gave me a chair by the window after that."
+      sample_questions:
+      - "When did you last sit with a nurse reviewer?"
+      - "How often are you out on the floor?"
+      - "Have you watched a review being done?"
     asides:
       tried: We hired forty contract nurses two summers ago. The line got shorter, the contract ended, and the line
         came back.
@@ -141,6 +261,140 @@ hidden:
       send:
       - '{name} would have that, probably in writing.'
       - You'd want {name} for that.
+    knows:
+    - id: K_carla_success
+      about: "what a good result looks like to her"
+      say: "Nurses spending their day on nursing. I'd measure it before and after, the same way both times, or I wouldn't believe it. And accuracy no worse than now."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What do you want this project to do for your nurses?"
+    - id: K_carla_time_per
+      about: "how long one request takes a nurse"
+      say: "An easy one with everything attached is a few minutes. A long cancer chart can take most of a morning. An average would mislead you, so I don't quote one."
+      sample_questions:
+      - "How long does one review take?"
+      - "How many cases does a nurse do in a day?"
+      - "What's the average time per request?"
+    - id: K_carla_wait_vs_work
+      about: "how much of the time a case is just sitting"
+      say: "Mostly it's sitting. A case gets handled for minutes and waits for days. I timed the handling. I never timed the sitting, and Ben would have the dates for that."
+      sample_questions:
+      - "Is most of the delay just waiting?"
+      - "Where does a request spend most of its time?"
+      - "Why does a decision take six days?"
+    - id: K_carla_urgent
+      about: "what counts as urgent and who says so"
+      say: "The office marks it. A nurse looks at the mark and can take it off, but hardly ever does. Nobody wants to be the one who got that wrong."
+      sample_questions:
+      - "What counts as urgent?"
+      - "Who decides that a request is urgent?"
+      - "Do offices mark too many as urgent?"
+    - id: K_carla_send_up
+      about: "which cases go to a doctor"
+      say: "A small share. Anything that might end in a no has to go up, and anything where two criteria could both fit. I get the count each month. I'd rather look it up than guess."
+      sample_questions:
+      - "How many cases go to a medical director?"
+      - "When does a nurse send a case to a doctor?"
+      - "What share gets escalated to a physician?"
+    - id: K_carla_queue
+      about: "how the work is handed out"
+      say: "One queue, oldest first. Urgent gets pulled forward. Oncology goes to nurses who've worked on an oncology ward, when they're in. When they're on leave, it goes to whoever's next."
+      sample_questions:
+      - "How do nurses get their cases?"
+      - "How is the work divided up?"
+      - "In what order do you work through requests?"
+    - id: K_carla_criteria_check
+      about: "how a nurse checks a case against the criteria"
+      say: "Two screens. The criteria on one and the chart on the other. Some of my experienced nurses know them by heart, and I ask them to open the page anyway."
+      sample_questions:
+      - "How does a nurse check a request against the criteria?"
+      - "What does a nurse have on screen during a review?"
+      - "What tools do the nurses use?"
+    - id: K_carla_consistency
+      about: "whether two nurses reach the same answer"
+      say: "Mostly. Each quarter a few of them get the same cases and we compare. Where they differ, it's nearly always the long charts. It's a small sample, so I won't give you a percentage."
+      sample_questions:
+      - "Would two nurses decide the same way?"
+      - "How consistent are the decisions?"
+      - "Have you tested whether reviewers agree?"
+    - id: K_carla_turnover
+      about: "nurses leaving"
+      say: "Fewer than you'd expect, and always the ones with six or seven years here. The exit interviews say \"paperwork\". I asked HR to write down more than one word."
+      sample_questions:
+      - "Do you lose many nurses?"
+      - "Why do nurses leave?"
+      - "Is it hard to keep reviewers?"
+    - id: K_carla_copying
+      about: "what nurses type by hand"
+      say: "The member number, the codes, the dates off a scan. You can't copy out of a picture. Then the page number, for the letter. I've seen them write it on their hands."
+      sample_questions:
+      - "What do nurses have to type in by hand?"
+      - "How much retyping is there?"
+      - "Does information move between systems automatically?"
+    - id: K_carla_measured
+      about: "how nurses' work is checked"
+      say: "A senior nurse re-reads a sample from everybody each month. I look at accuracy first, then how many were closed. Mistakes turn up there, or when an office rings about one."
+      sample_questions:
+      - "How do you check the quality of decisions?"
+      - "How are the nurses evaluated?"
+      - "How do you find out a decision was wrong?"
+    - id: K_carla_hate
+      about: "the request nobody wants"
+      say: "A long chart with the pages out of order. Nobody complains out loud. It stays open on the screen while they go for coffee, and then they do it."
+      sample_questions:
+      - "What kind of request do nurses hate?"
+      - "What's the worst part of the job for your nurses?"
+      - "Which cases does nobody want?"
+    - id: K_carla_monday
+      about: "the busiest days"
+      say: "Mondays are the heaviest. Faxes come in all weekend and nobody's here to open them. After a holiday it takes us most of the week to get level again."
+      sample_questions:
+      - "Which day is the busiest?"
+      - "What happens after a long weekend?"
+      - "When does the work pile up?"
+    - id: K_carla_clock
+      about: "what warns a nurse about a deadline"
+      say: "A color in the queue. It goes amber, and then red. By the time it's red, somebody's lunch is cancelled. My supervisors walk round and look for red as well."
+      sample_questions:
+      - "How do you know time's running out on a case?"
+      - "How do you keep track of deadlines?"
+      - "What warns you that a case is running late?"
+    - id: K_carla_duplicates
+      about: "the same request coming in twice"
+      say: "It happens. An office sends it on the portal, hears nothing, and faxes it as well. Then two nurses have the same patient open. I haven't counted how often."
+      sample_questions:
+      - "Do you get the same request twice?"
+      - "How many duplicates are there?"
+      - "What happens when a request comes in twice?"
+    - id: K_carla_training
+      about: "training a new nurse reviewer"
+      say: "About three months before I'd let one work alone, and longer for oncology. Kwame's in the second week and asks good questions. We pair them with somebody patient."
+      sample_questions:
+      - "How long does it take to train a new nurse?"
+      - "How do you train reviewers?"
+      - "When is a new nurse ready to work alone?"
+    - id: K_carla_letters
+      about: "who writes the letters"
+      say: "The nurse does, from a template, and fills in the reason. A denial letter goes to a medical director to sign. Those take longer, because somebody's going to read them out loud to a lawyer."
+      sample_questions:
+      - "Who writes the letters?"
+      - "How are decision letters made?"
+      - "How long does it take to write a letter?"
+    - id: K_carla_spare
+      about: "what the nurses would do with more time"
+      say: "Ring the offices. A short call settles things that a fax doesn't. They'd do it now if there weren't a queue behind them."
+      sample_questions:
+      - "What would your nurses do with more time?"
+      - "If you freed up some hours, where would they go?"
+      - "What isn't getting done today?"
+    - id: K_carla_story
+      about: "one case she remembers"
+      say: "An infusion last winter. The nurse read it three times, still didn't like it, and rang the office. The weight on the form was another patient's. One call. I wrote that one down."
+      sample_questions:
+      - "Tell me about one case that stuck with you."
+      - "Can you give me an example of a tricky request?"
+      - "What's a case you remember?"
     asides:
       tried: Templates for the letters. It saved each nurse a few minutes a day, and they used it to ring offices
         back. I'd do it again.
@@ -195,6 +449,133 @@ hidden:
       send:
       - '{name} knows that. I only do the connections.'
       - I'd ask {name}. Sorry.
+    knows:
+    - id: K_ben_success
+      about: "what a good result looks like to him"
+      say: "Fewer calls that start with \"is the fax down\". And I'd like to be able to look at any record and say what made it. That's about all I'd ask for."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What do you want out of this project?"
+    - id: K_ben_fax_path
+      about: "how a fax becomes a record"
+      say: "The fax server saves a picture. The OCR reads it, and the intake service makes a record from that. If it can't read a page at all, it goes to Tomasz to be typed in."
+      sample_questions:
+      - "How does a fax become a record?"
+      - "What happens to a fax after it arrives?"
+      - "Who types in the ones that can't be read?"
+    - id: K_ben_lag
+      about: "how long before a request reaches the queue"
+      say: "From the portal, about a minute. From fax it depends on the pile. If the server's behind it can be an hour or two, and on a Monday it can be longer."
+      sample_questions:
+      - "How long until a new request shows up in the queue?"
+      - "How quickly do requests get into the system?"
+      - "Is there a delay between receiving a request and seeing it?"
+    - id: K_ben_attachments
+      about: "whether attachments stay with their request"
+      say: "They're tied by the request number. If an office faxes a page later without the number on it, it sits in a folder until somebody matches it. That folder's never empty."
+      sample_questions:
+      - "Do attachments stay with the request?"
+      - "Can a page get lost?"
+      - "How do you link a document to a request?"
+    - id: K_ben_broke
+      about: "the last thing that broke"
+      say: "The fax server filled its disk on a Saturday. Nobody noticed until Monday, because a quiet queue looks like a quiet weekend. I get a text message about the disk now."
+      sample_questions:
+      - "What broke last?"
+      - "Tell me about the last outage."
+      - "How often do things go down?"
+    - id: K_ben_ehr
+      about: "links to the hospitals' chart systems"
+      say: "No, not yet. A couple of the big hospitals have asked for it. Each one would be its own project, and there are four of us."
+      sample_questions:
+      - "Are you connected to the hospitals' systems?"
+      - "Can you pull a chart straight from a doctor's system?"
+      - "Do you have any link to electronic health records?"
+    - id: K_ben_vendor
+      about: "who makes the UM system and who can change it"
+      say: "It's bought in. We can change settings and add fields ourselves. Anything about how it works goes to the vendor as a request, and then we wait. I keep a list."
+      sample_questions:
+      - "Who makes the UM system?"
+      - "Do you need the vendor to change something?"
+      - "What can you change yourselves in the UM system?"
+    - id: K_ben_urgent_flag
+      about: "how a request gets its urgent flag in the system"
+      say: "On the portal it's a checkbox. On a fax it's whatever they wrote, usually across the top in big letters. Tomasz sets the flag by hand on those."
+      sample_questions:
+      - "How is an urgent request flagged in the system?"
+      - "How do you know a fax is urgent?"
+      - "What sets the urgent flag?"
+    - id: K_ben_timestamps
+      about: "which times are recorded"
+      say: "Received, opened, sent back and decided. If a case has been sent back, be careful with \"received\". It isn't always the first time we saw it. People have made charts from that."
+      sample_questions:
+      - "Which dates and times do you record?"
+      - "Can we measure how long each step takes?"
+      - "What events are logged on a request?"
+    - id: K_ben_mismatch
+      about: "wrong member numbers and codes"
+      say: "It still makes a record and puts it on an exceptions list, and an intake clerk works through that. A wrong code that happens to be a real code goes straight through. I can't catch those."
+      sample_questions:
+      - "What happens when the member ID is wrong?"
+      - "How does the system handle a code that doesn't exist?"
+      - "Do you validate the data when it comes in?"
+    - id: K_ben_test
+      about: "the test system"
+      say: "Yes, there's one with made-up members in it. The faxes in there are all tidy, because I typed them. So things work in test that don't work on a Monday."
+      sample_questions:
+      - "Do you have a test system?"
+      - "Can we have some invented members to test on?"
+      - "Where can we try things safely?"
+    - id: K_ben_capacity
+      about: "how busy his team is"
+      say: "Busy. There's a network move this quarter, and the password tickets never stop. I could give you a morning or two each week. If something breaks I'd have to cancel, sorry."
+      sample_questions:
+      - "How busy is your team?"
+      - "How much time can you give us?"
+      - "What else is going on in IT?"
+    - id: K_ben_criteria_files
+      about: "what form the criteria are kept in"
+      say: "Documents, mostly. The publisher sends them, and the nurses have a page to search them. I think you can buy a version a program could read. We haven't."
+      sample_questions:
+      - "Could software use the criteria as they are?"
+      - "How are the clinical criteria stored?"
+      - "Are the guidelines just PDFs?"
+    - id: K_ben_receipt
+      about: "what an office gets back when it sends a request"
+      say: "On the portal they see a line that says \"received\", with the date. On fax they get whatever their own machine prints. I don't send anything else."
+      sample_questions:
+      - "Do offices get a confirmation when they send a request?"
+      - "How does an office know we got it?"
+      - "Does the system send any automatic messages?"
+    - id: K_ben_oldest
+      about: "the part he's afraid to touch"
+      say: "The fax server. It was here before I was, and it lives on a machine I don't like restarting. I put a note on it so the cleaners don't."
+      sample_questions:
+      - "What's the oldest part of the system?"
+      - "What makes you nervous to change?"
+      - "Which piece of this is the most fragile?"
+    - id: K_ben_code_list
+      about: "the list of codes that need approval"
+      say: "There's a table, by procedure code. Carla's side owns what's in it and I load it, about once a quarter. It's a plain table. I like that one."
+      sample_questions:
+      - "Is there a list of codes that need prior auth?"
+      - "Can the system look up whether a procedure needs approval?"
+      - "Who keeps the list of codes up to date?"
+    - id: K_ben_portal
+      about: "the provider portal and what it asks for"
+      say: "A form with the member, the codes and the dates, and a box to attach files. Carla's team chose the fields when we built it. I'd have to look up when that was."
+      sample_questions:
+      - "What does the portal ask for?"
+      - "What does the portal form look like?"
+      - "How does the portal work?"
+    - id: K_ben_build
+      about: "how long it takes to change or connect something"
+      say: "A field on the portal, a week or two. A new connection takes longer, and most of that is people signing things. I'd rather tell you a long number than a wrong one."
+      sample_questions:
+      - "How long does it take to change something?"
+      - "How long would a new integration take?"
+      - "What's the turnaround on a change request?"
     asides:
       tried: A portal, so offices could stop faxing. Some of them did.
       stop: Anything that logs in as something else. Then I can't work out who did what.
@@ -238,6 +619,140 @@ hidden:
       send:
       - That's {name}. I'd be passing on gossip.
       - '{name} can tell you. I only hear about it afterwards.'
+    knows:
+    - id: K_nina_success
+      about: "what a good result looks like to her"
+      say: "One morning where the first call is somebody saying hello. And I'd love to ring an office with good news, just to hear what they sound like."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What do you want out of this?"
+    - id: K_nina_status_calls
+      about: "calls asking where a request is"
+      say: "Loads. It's how my day starts. \"Hi Nina, it's me, where is it?\" I don't even get a name any more. I've never counted them properly, I just look it up."
+      sample_questions:
+      - "How many calls are about where a request is?"
+      - "Do offices ring to ask about the status?"
+      - "How often do you get asked \"where's my request\"?"
+    - id: K_nina_why_fax
+      about: "why offices still fax"
+      say: "Because the fax is by the door and the portal wants a password they've lost. One office told me the fax has never once logged them out."
+      sample_questions:
+      - "Why do offices still use fax?"
+      - "What don't they like about the portal?"
+      - "Why won't they use the portal?"
+    - id: K_nina_paperwork
+      about: "whether offices know what to send up front"
+      say: "Some do. The ones who send us ten a day have it taped to the wall. The rest go by whatever worked last time, and last time was a different procedure."
+      sample_questions:
+      - "Do offices know what documents to send?"
+      - "How does an office find out what we need?"
+      - "Is there a list of what to send for each procedure?"
+    - id: K_nina_workarounds
+      about: "tricks offices use to get a faster answer"
+      say: "Everything's urgent on a Friday. They send it twice, once by fax and once with a rude note. A few have my cell number. I gave it to them, so that's my own fault."
+      sample_questions:
+      - "What do offices do to get a faster answer?"
+      - "Do offices have tricks to get around us?"
+      - "Do they mark things urgent when they aren't?"
+    - id: K_nina_specialty
+      about: "which kinds of doctors complain most"
+      say: "Orthopedics are the loudest. They've got a theater booked and a patient who can't do stairs. The cancer offices are quieter. That's harder to listen to."
+      sample_questions:
+      - "Which kinds of practice give you the most grief?"
+      - "Which kind of doctor is angriest?"
+      - "Do some specialties have it worse?"
+    - id: K_nina_left
+      about: "practices leaving the network"
+      say: "One small practice told me they would. Then they didn't mention it again, and that bothered me more. If they do go, it comes to us as a form, not a phone call."
+      sample_questions:
+      - "Do practices walk away from us?"
+      - "Do doctors threaten to leave?"
+      - "Are you losing providers?"
+    - id: K_nina_big_small
+      about: "big hospital groups against small offices"
+      say: "The big ones have a person who does nothing else, and a system to do it in. In a two-doctor office it's whoever's on the front desk, between a cough and a delivery."
+      sample_questions:
+      - "How do small offices compare with big hospitals?"
+      - "Is it harder for small practices?"
+      - "Who does the prior auth work in a doctor's office?"
+    - id: K_nina_denied
+      about: "what offices say after a no"
+      say: "\"Just tell me what would've made it a yes.\" I hear that one in my sleep. And they'd like to hear it before the patient does."
+      sample_questions:
+      - "What do offices say when a request is denied?"
+      - "What do they want to know when we say no?"
+      - "How do offices take a denial?"
+    - id: K_nina_computer
+      about: "how offices would feel about a computer"
+      say: "Half of them would say \"fine, as long as it picks up\". The other half would want to know who to shout at. I'd be that person, wouldn't I? I'd just like to be told."
+      sample_questions:
+      - "How would offices feel about a computer answering?"
+      - "Would doctors mind if AI was involved?"
+      - "Should we tell the offices it's AI?"
+    - id: K_nina_other_plan
+      about: "what offices like about other plans"
+      say: "One of them shows you where your request has got to, like a parcel. I hear about that parcel a lot. Nobody's ever said a kind word about their hold music, though."
+      sample_questions:
+      - "What do other plans do better?"
+      - "Which plan do the offices like most?"
+      - "What do offices say about other insurers?"
+    - id: K_nina_office_time
+      about: "the work a request makes for an office"
+      say: "Longer than you'd think. If the notes are in another system it's a lunch break gone. They tell me what they were going to eat, as well."
+      sample_questions:
+      - "How long does it take an office to prepare a request?"
+      - "How much work is a request for the office?"
+      - "What does an office have to do to send us a request?"
+    - id: K_nina_promises
+      about: "what offices have been promised"
+      say: "Only that we're looking at it. Well. I told Fairmont it'd be better by summer, and I wish I hadn't, because they've written it down."
+      sample_questions:
+      - "What have you promised the offices?"
+      - "Have providers been told this is coming?"
+      - "What have we told doctors about getting faster?"
+    - id: K_nina_story
+      about: "a case she carried through herself"
+      say: "A lady with a broken wrist. Three of us each thought somebody else had it. I walked it upstairs myself in the end. She sent a card, written with the other hand."
+      sample_questions:
+      - "Tell me about one patient you remember."
+      - "Can you give me a real example?"
+      - "What's a case that got forgotten?"
+    - id: K_nina_inside
+      about: "getting a request moved inside the plan"
+      say: "I go to Carla. She says \"what's the number\" before I've sat down. It works. But it only works for the offices who think to ring me."
+      sample_questions:
+      - "Who do you go to when one needs to move faster?"
+      - "Can you speed one up for somebody?"
+      - "How do you escalate something for an office?"
+    - id: K_nina_rule_news
+      about: "how offices hear that rules changed"
+      say: "A newsletter, and a notice on the portal. I put a soup recipe in the newsletter once to see if anyone read it. Nobody's mentioned the soup."
+      sample_questions:
+      - "How do offices hear about rule changes?"
+      - "Do offices read our updates?"
+      - "How do you tell doctors that something changed?"
+    - id: K_nina_log
+      about: "how complaints are recorded"
+      say: "There's the chalkboard, and a spreadsheet I'm always behind on. The rest is in my head, and on sticky notes. If I won the lottery you'd be in trouble."
+      sample_questions:
+      - "Where do complaints end up?"
+      - "Is there a record of the calls?"
+      - "Do you log what the offices say?"
+    - id: K_nina_call_time
+      about: "what one call takes her team"
+      say: "A couple of minutes if I can see it. Longer if I've got to go and find a nurse. I've done one with the phone under my chin and a sandwich in each hand."
+      sample_questions:
+      - "How long does one call take?"
+      - "What do you have to do during a call?"
+      - "What tools do you use on the phones?"
+    - id: K_nina_tone
+      about: "how a message to an office should sound"
+      say: "Like a person who's read it. Short. Start with what they've got to do, then say sorry. They read these standing up. If it says \"pursuant to\", I'm throwing it on the floor."
+      sample_questions:
+      - "How should a message to an office sound?"
+      - "What would a good letter to an office look like?"
+      - "How would you word it?"
     asides:
       tried: We made a tip sheet for the offices. Two pages, laminated. I don't think many of them read it.
       stop: If it sent an office something none of us would say out loud on the phone.

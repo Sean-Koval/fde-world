@@ -90,6 +90,218 @@ hidden:
       send:
       - '{name} will have that. I don''t look at the reports much.'
       - Ask {name}. I know the patients better than the systems.
+    knows:
+    - id: K_grace_success
+      about: "what success looks like"
+      say: "That I can go home on a Friday and not wonder who's in there. And that my nurses get lunch. I know you need a number. Kevin will give you a number."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What would a good result be for your nurses?"
+    - id: K_grace_why_now
+      about: "why this came up now"
+      say: "The survey came back and messaging was at the bottom again. The same week I found a nurse crying in the supply room over an inbox. One of those two got us a meeting."
+      sample_questions:
+      - "Why are you doing this now?"
+      - "What made this urgent?"
+      - "What happened that got this project started?"
+    - id: K_grace_why_chatbot
+      about: "where the chatbot idea came from"
+      say: "That was settled in a meeting I wasn't in. I'd asked for help with the inbox, and what came back was a chatbot. I'm not against it. I'd like to know what it would say to people."
+      sample_questions:
+      - "Whose idea was the chatbot?"
+      - "Why a chatbot?"
+      - "Did you ask for a chatbot yourself?"
+    - id: K_grace_before
+      about: "how it was before the portal"
+      say: "Phones. They rang all day and it was awful. But when one rang, somebody picked it up, and you could hear how the person sounded."
+      sample_questions:
+      - "What was it like before the portal?"
+      - "How did patients reach you before there was a portal?"
+      - "Was it better when people just phoned?"
+    - id: K_grace_wait
+      about: "how long a reply takes, and the target"
+      say: "Days, for a lot of them. I can't give you an average for everything, I've only ever counted one kind. The portal page says we'll reply soon. Nobody has told me what soon is."
+      sample_questions:
+      - "How many days does a patient wait for a reply?"
+      - "How long does it take to get a reply?"
+      - "What's your target for replying?"
+      - "How far behind are you on the inbox?"
+    - id: K_grace_one_message
+      about: "what one message takes a nurse"
+      say: "If it's a quick question, a minute or two. If it needs the chart, longer, and by then somebody's called you into a room. Kevin had a refill timed, step by step. Ask him for that one."
+      sample_questions:
+      - "How long does a nurse spend on one message?"
+      - "What does a nurse do with a message after opening it?"
+      - "Can you walk me through answering one message?"
+    - id: K_grace_when_inbox
+      about: "when nurses get to the inbox"
+      say: "Between patients. You read half of one on your way back from a room. Some do it through lunch and some do it after their shift, and I haven't had the heart to tell them to stop."
+      sample_questions:
+      - "When do your nurses find time for the inbox?"
+      - "Do nurses answer messages between patients?"
+      - "Do nurses stay late to answer messages?"
+    - id: K_grace_clinician_only
+      about: "what needs a nurse and what doesn't"
+      say: "How somebody's feeling, or what to do with their medicine. That's a nurse or a doctor. Whether the flu shot's free doesn't take a license. Nobody has ever written down where the line is."
+      sample_questions:
+      - "Which messages really need a nurse?"
+      - "What can only a nurse or doctor answer?"
+      - "Could someone who isn't a nurse answer some of these?"
+    - id: K_grace_who_works
+      about: "who looks at the messages"
+      say: "Here it's Tova, and Yusra in between patients. At the small clinics it's whoever sits down first. Nobody's only on messages. Kevin has the headcount, if you want it by clinic."
+      sample_questions:
+      - "Who answers the messages?"
+      - "How many nurses work on the inbox?"
+      - "Is there one person in charge of the inbox?"
+    - id: K_grace_nonclinical
+      about: "messages that aren't medical"
+      say: "It all comes to us, whatever it's about. Billing we forward. For appointments, somebody walks over to the front desk. None of it's hard, but you've still had to open it and read it."
+      sample_questions:
+      - "What do you do with billing messages?"
+      - "What happens to appointment requests?"
+      - "Who handles the messages that aren't medical?"
+    - id: K_grace_turnover
+      about: "nurses who have left"
+      say: "A few, this past year. I took each of them for coffee. One said it was the inbox. The others said it was the commute, and I didn't push."
+      sample_questions:
+      - "Have you lost nurses over this?"
+      - "Are nurses quitting?"
+      - "Why do nurses leave?"
+    - id: K_grace_chase
+      about: "what patients do when nobody answers"
+      say: "They call and ask if we got it. Or they send it again, a bit shorter. A few come and stand at the desk. I've never counted the doubles, but I do recognize them."
+      sample_questions:
+      - "What do patients do when they don't hear back?"
+      - "Do people send the same message twice?"
+      - "Do patients call when you don't answer?"
+    - id: K_grace_survey
+      about: "what patients say about messaging"
+      say: "Somebody wrote, 'It's like mailing a letter to a drain.' I kept that one. Most of them could live with a no. They can't stand not hearing."
+      sample_questions:
+      - "What do patients say about messaging in the survey?"
+      - "What do patients complain about?"
+      - "Why is the satisfaction score so low?"
+    - id: K_grace_why_nurses
+      about: "why every message goes to a nurse"
+      say: "Nobody decided it, that I know of. The portal opened and the messages had to go somewhere. A nurse will always pick a thing up, so they came to us."
+      sample_questions:
+      - "Why do nurses answer all the messages?"
+      - "Who decided that nurses handle the inbox?"
+      - "How did the portal become the nurses' job?"
+    - id: K_grace_best_clinic
+      about: "how the clinics compare"
+      say: "The small ones, I think. They know everybody by name, and there's one nurse out there who can't go home with anything unread. Whether they're quicker on paper, Kevin would know."
+      sample_questions:
+      - "Which clinic does this best?"
+      - "Is it the same at every clinic?"
+      - "Are some clinics worse than others?"
+    - id: K_grace_liability
+      about: "who answers for a wrong answer"
+      say: "The nurse whose clinic it was, then me, then Hannah, our chief medical officer. I don't know how you'd call a family and tell them it was the computer."
+      sample_questions:
+      - "Who's responsible if the bot gets it wrong?"
+      - "Who is liable for bad advice?"
+      - "Whose license is on the line?"
+    - id: K_grace_language
+      about: "patients who don't write in English"
+      say: "Some do. Spanish we can manage at most clinics. For anything else we have an interpreter line, and that's made for phone calls. So those tend to wait for somebody brave."
+      sample_questions:
+      - "Do patients write in Spanish?"
+      - "What languages do the messages come in?"
+      - "How do you handle patients who don't speak English?"
+    - id: K_grace_extra_hour
+      about: "what nurses would do with more time"
+      say: "They'd call people. The ones just home from the hospital, and the ones who've gone quiet. And they'd finish a sandwich."
+      sample_questions:
+      - "What would your nurses do with the time saved?"
+      - "What isn't getting done because of the inbox?"
+      - "If the inbox went away, what would nurses do?"
+    - id: K_grace_doctors
+      about: "what the doctors think"
+      say: "They're kind about it. They hear it from the patient first, in the exam room. 'I wrote to you last week.' Then they come and find me. I wish they'd ask what sort of day the nurses were having."
+      sample_questions:
+      - "What do the doctors think about the inbox?"
+      - "Do doctors complain about slow replies?"
+      - "How do the physicians feel about all this?"
+    - id: K_grace_doctor_handoff
+      about: "passing a message to a doctor"
+      say: "The nurse writes a line on top and sends it over. The answer comes back to the inbox, to whoever opens it next, and they have to read it all again. How long it sits in between, ask Kevin."
+      sample_questions:
+      - "What happens when a message needs a doctor?"
+      - "How does a nurse pass a message to a doctor?"
+      - "How do doctors get involved in a message?"
+    - id: K_grace_worst_day
+      about: "the worst day of the week"
+      say: "Monday. It has the whole weekend in it. The Monday after Thanksgiving, Tova didn't get out of a coat until ten."
+      sample_questions:
+      - "Which day is the worst?"
+      - "When is the inbox busiest?"
+      - "What does a bad day look like?"
+    - id: K_grace_templates
+      about: "ready-made replies"
+      say: "We have a few. 'Thank you, we have received your message.' Patients can smell them. Most of the nurses keep their own lines on a sticky note and change the name."
+      sample_questions:
+      - "Do you have templates for replies?"
+      - "Do nurses use canned answers?"
+      - "Do nurses write every reply from scratch?"
+    - id: K_grace_order
+      about: "the order nurses work in"
+      say: "However they each like to. Tova starts with the oldest and Yusra starts with the newest. I've asked them who does the middle."
+      sample_questions:
+      - "What order do nurses answer messages in?"
+      - "How does a nurse pick which message to open first?"
+      - "Do you answer the oldest ones first?"
+    - id: K_grace_training
+      about: "training a nurse on messages"
+      say: "A couple of weeks next to somebody before they do messages alone. The system takes a day. Knowing what a patient means by 'a bit off' takes years."
+      sample_questions:
+      - "How long does it take to train a nurse on the inbox?"
+      - "How do new nurses learn to answer messages?"
+      - "What training do nurses get for the portal?"
+    - id: K_grace_mistakes
+      about: "checking replies, and mistakes"
+      say: "I pull a few each month and read them through, when there's time. We once sent the right answer to the wrong Mrs. Alvarez. We called them both, and now we read the name out loud."
+      sample_questions:
+      - "Does anybody check the replies?"
+      - "How often do nurses get an answer wrong?"
+      - "How do you know the answers are good?"
+    - id: K_grace_story
+      about: "one patient's message"
+      say: "Mr. Oyelaran asked if his cold medicine was all right with his other pills. By the time we answered, the cold was gone. He wrote back to say thank you. I felt terrible."
+      sample_questions:
+      - "Is there one patient's message you still remember?"
+      - "What's a real example of a patient who waited?"
+      - "Which patient do you still think about?"
+    - id: K_grace_screens
+      about: "the screens a nurse uses"
+      say: "The inbox is one screen and the chart's another. If you stop to help somebody, the chart logs you out. Kevin can tell you what talks to what."
+      sample_questions:
+      - "What screens do nurses have open?"
+      - "What software do your nurses use?"
+      - "Is the inbox in the same system as the chart?"
+    - id: K_grace_misunderstood
+      about: "what people get wrong about the work"
+      say: "People think we sit and type. Mostly we read something from a person we can't see, and try to work out if they're all right."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What doesn't management understand about the inbox?"
+      - "What do outsiders not see about nursing?"
+    - id: K_grace_bots
+      about: "how patients would take a bot"
+      say: "Some wouldn't mind. My older patients would write 'Dear nurse' to it and wait. I'd want it to say what it is, in the first line."
+      sample_questions:
+      - "How would patients feel about talking to a bot?"
+      - "Should we tell patients it's an AI?"
+      - "Would your patients trust a computer's answer?"
+    - id: K_grace_first_fix
+      about: "what she'd fix first"
+      say: "I'd like nobody to have to choose between the person in the room and the person on the screen. If you took one pile away I think I'd cry. Ask me which pile's the tallest."
+      sample_questions:
+      - "If you could fix one thing, what would it be?"
+      - "Where would you start?"
+      - "What help do you need most?"
     asides:
       tried: We put up a banner asking people to call us if it's urgent. It didn't change what they sent.
       stop: If it told a patient something that a nurse should have told them.
@@ -147,6 +359,217 @@ hidden:
       send:
       - That's one for {name}. I'd only be reading it off an email.
       - '{name}. Try between patients.'
+    knows:
+    - id: K_kevin_types
+      about: "what the reports show about messages"
+      say: "How many came in, how many are open, by clinic, by month. Nothing about what's in them. Nobody tags them. Grace's people sorted a batch by hand, with stickers, so ask her."
+      sample_questions:
+      - "What do your dashboards show about messages?"
+      - "Do you have the messages split by type?"
+      - "What reports do you have on the inbox?"
+    - id: K_kevin_per_clinic
+      about: "messages at each clinic"
+      say: "Divide by fourteen, then by the days we're open, and you're close for most of them. The one by the hospital gets about double. It also has about double the patients, so nobody's in trouble."
+      sample_questions:
+      - "How many messages does each clinic get?"
+      - "Which clinic gets the most messages?"
+      - "Is the volume even across the clinics?"
+    - id: K_kevin_clock
+      about: "the reply time tile, and trusting it"
+      say: "There's a tile for it. The clock starts when a message lands and stops when somebody closes it. Some people close it when it's read, some when it's done. So I show that tile quickly."
+      sample_questions:
+      - "How do you measure response time?"
+      - "What's the average reply time on your dashboard?"
+      - "How reliable are your numbers?"
+    - id: K_kevin_pharmacy
+      about: "requests that come from pharmacies"
+      say: "Different pile. The pharmacies send theirs to the chart side, or they fax. We still have a fax. The portal count is only what patients type."
+      sample_questions:
+      - "Do pharmacies send you requests too?"
+      - "Where do pharmacy requests go?"
+      - "Do you still get faxes?"
+    - id: K_kevin_routing
+      about: "where a message goes, and who can change it"
+      say: "One bucket for each clinic. The patient picks a subject and it goes in the same bucket anyway. I can change a few settings. For the rest I open a ticket with the vendor and get older."
+      sample_questions:
+      - "How are messages routed?"
+      - "Where does a message go when a patient hits send?"
+      - "Can you change how the inbox is set up?"
+    - id: K_kevin_growth
+      about: "how message volume has grown"
+      say: "Up every year. Up most the year we printed the web address on the appointment cards. That was my idea. I got a certificate."
+      sample_questions:
+      - "Is the message volume growing?"
+      - "How fast is the inbox growing?"
+      - "Why are there so many more messages now?"
+    - id: K_kevin_phones
+      about: "phone calls next to the portal"
+      say: "They dipped for a month and then they came back. So now we've got both. Plenty of people send a message and then phone to see if we got it."
+      sample_questions:
+      - "How many people still phone?"
+      - "Did the portal cut down on calls?"
+      - "Do more patients call or write?"
+    - id: K_kevin_duplicates
+      about: "messages sent twice"
+      say: "I can't see that. The system counts them as two messages, so I do too. My chart's probably a bit taller than it should be."
+      sample_questions:
+      - "How many messages are duplicates?"
+      - "Can you tell when a patient sends the same thing twice?"
+      - "Do repeat messages get counted twice?"
+    - id: K_kevin_overtime
+      about: "overtime, and how much is the inbox"
+      say: "It's up, and it's the line I get asked about upstairs. How much of it is messages, I can't show you. There's no code on the timesheet for the inbox."
+      sample_questions:
+      - "How much overtime are nurses doing?"
+      - "What does the overtime cost you?"
+      - "How much nurse time goes on messages?"
+    - id: K_kevin_staffing
+      about: "nurse numbers and openings"
+      say: "There's a handful of openings. There's always a handful. A new nurse takes months to find, and the agency ones cost enough that I read the invoice sitting down."
+      sample_questions:
+      - "Are you short of nurses?"
+      - "How many nurses do you have?"
+      - "How hard is it to hire a nurse?"
+    - id: K_kevin_budget
+      about: "whose money it is"
+      say: "Nursing's money, so that's Grace. I make the slide that asks for it. My slides have a mixed record."
+      sample_questions:
+      - "What's your budget for this?"
+      - "Who's paying for the project?"
+      - "Is there money set aside for this?"
+    - id: K_kevin_why_chatbot
+      about: "where the chatbot idea came from"
+      say: "That was me, more or less. Grace asked for help with the inbox, I'd just seen a chatbot at a conference, and the form had one line to fill in."
+      sample_questions:
+      - "Why did you ask for a chatbot?"
+      - "Whose idea was the chatbot?"
+      - "Did you look at anything other than a chatbot?"
+    - id: K_kevin_same_way
+      about: "whether clinics work the same way"
+      say: "Same steps everywhere, on paper. Who does them, and at what time of day, I've got fourteen answers. One clinic does everything before nine and is very smug about it."
+      sample_questions:
+      - "Do all the clinics work the same way?"
+      - "Is the process standard across the clinics?"
+      - "Does every clinic follow the same steps?"
+    - id: K_kevin_other_staff
+      about: "staff who aren't nurses"
+      say: "Front desks and medical assistants. A few of each at most clinics. None of them is in the message inbox today. What they'd be allowed to answer is Grace's call, and I've learned not to guess."
+      sample_questions:
+      - "Could the front desk answer some messages?"
+      - "What other staff work at a clinic?"
+      - "Do medical assistants help with the inbox?"
+    - id: K_kevin_paid
+      about: "being paid for messages"
+      say: "Next to nothing. A doctor can bill for a few, if it takes real time, and hardly anybody does. A nurse answering one earns us zero. Divided by fourteen, still zero."
+      sample_questions:
+      - "Do you earn anything when a nurse answers a message?"
+      - "Can you bill insurance for portal messages?"
+      - "Does the inbox make any money?"
+    - id: K_kevin_rollout
+      about: "the last big change at every clinic"
+      say: "The check-in kiosks. All fourteen on one Monday, with an hour's training each. By Tuesday I knew why nobody does it that way. One of them's still frozen."
+      sample_questions:
+      - "How did your last rollout go?"
+      - "How do you roll out something new to all the clinics?"
+      - "How do you train staff on a new system?"
+    - id: K_kevin_when
+      about: "what time messages come in"
+      say: "Two bumps. One first thing in the morning and one after dinner. The chart looks like a camel. What people are writing at that hour, ask Grace."
+      sample_questions:
+      - "What time do most messages come in?"
+      - "When during the day is the inbox busiest?"
+      - "Do messages come in at night?"
+    - id: K_kevin_hours
+      about: "clinic hours and the roster"
+      say: "Weekdays, eight to six. A couple open on Saturday mornings for shots. What happens to messages outside that is Grace's side, so ask her who's on call."
+      sample_questions:
+      - "What hours are the clinics open?"
+      - "Are you open on weekends?"
+      - "Who works nights and weekends?"
+    - id: K_kevin_success
+      about: "what success looks like"
+      say: "Messaging off the bottom of the survey. That's the one the CEO looks at. I'd also like overtime to go down, so I can stop bringing cookies to that meeting."
+      sample_questions:
+      - "What does success look like for you?"
+      - "Which number do you want to move?"
+      - "What does leadership expect from this?"
+    - id: K_kevin_first_clinic
+      about: "which clinic to start with"
+      say: "The one downstairs. I can walk there when it breaks. And Tova's there. If Tova says it's good, the other clinics hear about it by lunch."
+      sample_questions:
+      - "Which clinic should we start with?"
+      - "Where would you run a pilot?"
+      - "Which clinic would be the best test?"
+    - id: K_kevin_losing
+      about: "patients leaving over slow replies"
+      say: "I can't see it. People who leave don't fill in a form. The front desks say they hear it, usually from somebody asking for a copy of their records."
+      sample_questions:
+      - "Are patients leaving because of this?"
+      - "Do slow replies cost you patients?"
+      - "Do you track patients who leave?"
+    - id: K_kevin_passed
+      about: "messages passed between people"
+      say: "No count. The system keeps the last name on it and forgets the others. I've seen one with four sets of initials in the notes, and it was about parking."
+      sample_questions:
+      - "How many people touch one message?"
+      - "Do messages get passed around?"
+      - "Can you see who's had a message?"
+    - id: K_kevin_why_now
+      about: "why this came up now"
+      say: "The survey. Messaging came last again, and this time somebody put it on a slide that wasn't mine."
+      sample_questions:
+      - "Why now?"
+      - "What got this project started?"
+      - "Why is this a priority this year?"
+    - id: K_kevin_promised
+      about: "what's been promised, and by when"
+      say: "I said there'd be something to look at this quarter. I may also have told the front desks, and they've told everybody. So, no pressure."
+      sample_questions:
+      - "Is there a deadline?"
+      - "What have you promised people?"
+      - "When do you need this live?"
+    - id: K_kevin_bad_day
+      about: "a very bad day"
+      say: "The first Monday of flu season. Nurses out sick, the waiting room full, and the messages didn't stop to be polite. I answered phones. I'm not good at phones."
+      sample_questions:
+      - "What does a bad day look like?"
+      - "Tell me about your worst day this year."
+      - "What happens when half the nurses are out?"
+    - id: K_kevin_savings
+      about: "what it would have to save"
+      say: "If I can show one less agency shift a week, people upstairs start smiling. Give me your price and I'll divide it by fourteen."
+      sample_questions:
+      - "What would it have to save to be worth it?"
+      - "What return do you need to see?"
+      - "How would you justify the cost?"
+    - id: K_kevin_vendor
+      about: "working with the portal vendor"
+      say: "Nice people. They answer tickets. A small change is a week or two. A big one turns into a talk about next year's contract."
+      sample_questions:
+      - "What's the portal vendor like to work with?"
+      - "How quickly does the vendor make changes?"
+      - "Who supports the portal?"
+    - id: K_kevin_misunderstood
+      about: "what people get wrong about the job"
+      say: "That I'm the one who cuts nurses. I've never had a spare nurse to cut. I spend most of my week trying to find one for Tuesday."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What do the nurses not understand about operations?"
+      - "What does your week look like?"
+    - id: K_kevin_one_change
+      about: "the one thing he'd change"
+      say: "One screen that shows me what's stuck and where. Right now I find out when somebody phones me about it."
+      sample_questions:
+      - "If you could change one thing, what would it be?"
+      - "What do you wish you could see?"
+      - "What would make your job easier?"
+    - id: K_kevin_others
+      about: "what other clinic groups do"
+      say: "The hospital up the road has a bot. It says good morning and gives you the phone number. Their manager told me it's going great, and then asked how ours was going."
+      sample_questions:
+      - "What are other clinics doing about this?"
+      - "Do any competitors have a chatbot?"
+      - "Have you seen this work somewhere else?"
     asides:
       tried: We hired two float nurses just for the inbox. It got better for five weeks and then flu season came.
       stop: If the nurses have to type something twice. They'll be polite about it, and they won't do it.

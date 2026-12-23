@@ -92,6 +92,178 @@ hidden:
       send:
       - '{name} would know that better than I do.'
       - That's one for {name}. You can say I sent you.
+    knows:
+    - id: K_michelle_success
+      about: "what success looks like"
+      say: "A client hears from us while the meeting's still warm. I haven't put a figure on that yet. If you suggest one, please show me where it comes from, because Arthur will ask."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What target do you have in mind?"
+      - "How fast should a follow-up go out?"
+    - id: K_michelle_whynow
+      about: "why this year, and the date behind it"
+      say: "I've told the advisors they'd have something by the end of the year. Nothing falls over in January if they don't, except my word. I'd like to keep it."
+      sample_questions:
+      - "Why now?"
+      - "Is there a deadline for this?"
+      - "What happens if this slips into next year?"
+      - "Have you promised anyone a date?"
+    - id: K_michelle_lost
+      about: "clients who left"
+      say: "Two families said something close to it, very politely. Most people who leave don't give a reason. They send a form, and it's always correctly filled in."
+      sample_questions:
+      - "Have you lost clients because of slow follow-ups?"
+      - "Do clients leave over this?"
+      - "Why do clients leave the firm?"
+    - id: K_michelle_value
+      about: "the money at stake"
+      say: "What we look after is in the annual report, and I'd rather you took it from there than from me. I've never managed to put a price on a late email. Arthur asked me to try once."
+      sample_questions:
+      - "How much money do you manage?"
+      - "What is slow follow-up costing the firm?"
+      - "How much is at stake here?"
+      - "What's one client worth to you?"
+    - id: K_michelle_quick
+      about: "whether some advisors are quicker"
+      say: "Some are. Pernilla does it in the car park before driving home. My best advisors aren't always my quickest. If you want it by person, Jess can do that properly."
+      sample_questions:
+      - "Are some advisors quicker than others?"
+      - "Who is good at this already?"
+      - "Do your top advisors reply faster?"
+    - id: K_michelle_consultants
+      about: "what the last consultants did"
+      say: "They gave us a workshop and a card with five values on it. I still have the card. Nobody watched an advisor work. I asked them if they'd like to, and they had a flight."
+      sample_questions:
+      - "What did the previous consultants say?"
+      - "Did anything come of the consultants' work?"
+      - "Why did the consultants think it was culture?"
+    - id: K_michelle_howknow
+      about: "how she hears from clients"
+      say: "We send a survey once a year, and Gloria at reception writes down what people ring about. Then there's what they tell me when I sit in. For what they say to an advisor, ask Omar."
+      sample_questions:
+      - "How do you find out what clients think?"
+      - "Do you survey your clients?"
+      - "Where does the feedback about slow follow-ups come from?"
+      - "How many clients have complained?"
+    - id: K_michelle_promised
+      about: "when a promise isn't kept"
+      say: "The client rings, I apologize, and somebody goes and finds the form. I hate those calls, because we meant it when we said it. How often it happens, an advisor would have to tell you."
+      sample_questions:
+      - "What happens when something promised to a client doesn't get done?"
+      - "Who chases the things advisors said they'd do?"
+      - "What are clients waiting for after a meeting?"
+      - "Who is responsible when a promise is forgotten?"
+    - id: K_michelle_agree
+      about: "who has to agree"
+      say: "Arthur, because it's his name on the door. Victor, for anything that reaches a client. And Jess has to be able to live with it. I'd go to Jess earlier than people usually do."
+      sample_questions:
+      - "Who else needs to agree to this?"
+      - "Who has to approve the project?"
+      - "Who could stop this?"
+      - "Is this your decision alone?"
+    - id: K_michelle_pay
+      about: "how advisors are paid"
+      say: "Mostly a share of the fees on what they look after. Nothing in it mentions follow-ups. I've wondered about changing that and I've never found a version I liked."
+      sample_questions:
+      - "How are the advisors paid?"
+      - "Is there a bonus for good follow-up?"
+      - "Do advisors have any incentive to be quick?"
+    - id: K_michelle_worse
+      about: "a slow email against a wrong one"
+      say: "The wrong one, by a long way. I can apologize for slow. A mistake in writing stays in somebody's kitchen drawer for years, and they take it out when you visit."
+      sample_questions:
+      - "Which is worse, being late or being wrong?"
+      - "How bad would a mistake in an email be?"
+      - "What kind of error worries you most in a draft?"
+    - id: K_michelle_refuse
+      about: "advisors who won't use it, and who goes first"
+      say: "A few won't touch it. One still writes with a fountain pen, and his clients love it. I wouldn't force him. I've a list of people who've asked to go first, and it's longer than I expected."
+      sample_questions:
+      - "Will some advisors refuse to use it?"
+      - "Who would try it first?"
+      - "Would you make it compulsory?"
+      - "How would you roll it out to the advisors?"
+    - id: K_michelle_time
+      about: "time lost to work after meetings"
+      say: "An evening most weeks, if you ask them. Some say two. I never know how much of that is writing and how much is dreading it. Jess can tell you how long the writing takes."
+      sample_questions:
+      - "How much time do advisors spend on admin?"
+      - "How many hours a week go into follow-up work?"
+      - "What would advisors do with the time they'd get back?"
+    - id: K_michelle_victor
+      about: "talking to Victor about it"
+      say: "Once, over coffee. We were both very polite and neither of us had anything to show the other. I'd like to do it again with something on the table."
+      sample_questions:
+      - "Have you talked to Victor about this?"
+      - "How do you and compliance get along?"
+      - "What does Victor think of your project?"
+    - id: K_michelle_assistants
+      about: "assistants"
+      say: "The senior ones have one, and the rest share. They keep the diary and chase the signatures. The email carries the advisor's name, so I've always wanted the advisor to write it."
+      sample_questions:
+      - "Do the advisors have assistants?"
+      - "Could an assistant write the follow-ups?"
+      - "What do the assistants do?"
+      - "Who helps an advisor with paperwork?"
+    - id: K_michelle_lasttool
+      about: "last year's writing tool"
+      say: "It arrived in a box, more or less. The advisors had an afternoon's training and the clients got the rest. I said yes to it, and I should have read more of it first. Victor can tell you what it wrote. He has it by heart."
+      sample_questions:
+      - "What happened with last year's tool?"
+      - "Why did the last AI tool fail?"
+      - "What did you learn from the previous tool?"
+      - "Who chose the tool you had last year?"
+    - id: K_michelle_goodemail
+      about: "what a good follow-up looks like"
+      say: "Short, and it sounds like the person who wrote it, with one line that shows they were listening. I love the one an advisor wrote to my mother. She's a client. She has it on the fridge."
+      sample_questions:
+      - "What does a good follow-up email look like?"
+      - "What should be in the email?"
+      - "Do you have an example of a great one?"
+      - "How long should the email be?"
+    - id: K_michelle_told
+      about: "what clients are told to expect"
+      say: "\"You'll hear from me soon.\" That's what everybody says, and I said it for years. Nobody has ever written down what soon means here."
+      sample_questions:
+      - "What do you tell clients about when they'll hear from you?"
+      - "Is there a service standard for follow-ups?"
+      - "When do clients expect the email?"
+    - id: K_michelle_case
+      about: "one client's story"
+      say: "A widower, first meeting on his own. His wife had always taken the notes. He told me he'd sat by the computer after dinner, a few nights running, in case we'd written. I think about him."
+      sample_questions:
+      - "Can you tell me about one client who waited too long?"
+      - "Give me a real example of this going wrong."
+      - "Which client sticks in your mind?"
+    - id: K_michelle_before
+      about: "how it was when she was an advisor"
+      say: "Fewer clients and fewer meetings. I wrote mine on the train home, and I had a long train. People here have a parking space now, and I'm not sure it helped."
+      sample_questions:
+      - "How did you handle follow-ups when you were an advisor?"
+      - "Was it always this slow?"
+      - "What has changed since you were an advisor?"
+    - id: K_michelle_clientsai
+      about: "telling clients about AI"
+      say: "I'd want to be able to say yes if a client asked me whether a computer helped. If we're embarrassed to say it, we shouldn't be doing it. How we record it is Victor's to answer."
+      sample_questions:
+      - "Should clients know that AI helped write the email?"
+      - "How would clients feel about AI writing to them?"
+      - "Do you plan to tell clients about the tool?"
+    - id: K_michelle_wrong
+      about: "what people get wrong about advisors"
+      say: "That they're salesmen. A good one spends half the meeting hearing about somebody's knee. Then we send them a form about productivity."
+      sample_questions:
+      - "What do people get wrong about advisors?"
+      - "What don't outsiders understand about the job?"
+      - "What do you wish the rest of the firm knew about advisors?"
+    - id: K_michelle_training
+      about: "training new advisors"
+      say: "They sit in with a senior advisor for most of a year. We teach them the products, and how to listen. I looked last week, and there isn't a page on what to do after the client has left."
+      sample_questions:
+      - "How do you train new advisors?"
+      - "How long until a new advisor sees clients alone?"
+      - "Does anyone teach advisors how to follow up?"
     asides:
       tried: Reminders, mostly, and a training day. It helped for about a week each time.
       stop: If an advisor sent a client something they hadn't read. I'd stop it that afternoon and ring the client
@@ -138,6 +310,175 @@ hidden:
       send:
       - '{name} has that. You''d be getting it second-hand from me.'
       - I'd suggest {name}.
+    knows:
+    - id: K_victor_success
+      about: "what success looks like"
+      say: "I hear nothing about it. My reviewers go home on time, and an examiner looks at it on a Wednesday and turns the page."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you want from this project?"
+      - "What would make you pleased with it?"
+    - id: K_victor_whyrule
+      about: "why he started reading everything"
+      say: "Last year there was software writing to our clients, and I decided I would sooner read the lot. I signed it on a Monday. I have not been asked to look at it again. People sigh instead."
+      sample_questions:
+      - "Why did you decide to read every email?"
+      - "What led to that policy?"
+      - "Who made the rule about reviewing everything?"
+      - "Would you ever change that policy?"
+    - id: K_victor_case
+      about: "a sentence he remembers"
+      say: "\"Sleep well, Harold, the market will look after you.\" It was a Tuesday. By the Friday the market had other plans, and Harold had kept the email. I have it framed."
+      sample_questions:
+      - "What's the worst sentence an advisor has written?"
+      - "Can you give me an example of a bad email?"
+      - "Do you have a favourite from your collection?"
+      - "Read me one of your exhibits."
+    - id: K_victor_recordings
+      about: "keeping recordings and transcripts"
+      say: "We keep them, because once a thing exists somebody will ask for it. I was not consulted on whether it should exist. For how long is written in the short binder."
+      sample_questions:
+      - "Do you have to keep the meeting recordings?"
+      - "Does a transcript count as a record?"
+      - "How do you treat recordings under the rules?"
+    - id: K_victor_consent
+      about: "clients agreeing to be recorded"
+      say: "They sign for it in the client agreement. Some states want everybody in the room to agree, so we ask everybody everywhere. If you plan to lean on that clause, have Legal read it first."
+      sample_questions:
+      - "Do clients consent to being recorded?"
+      - "What did clients sign about recordings?"
+      - "Do the state laws on recording differ?"
+      - "What are the privacy rules on meeting recordings?"
+    - id: K_victor_advice
+      about: "what counts as advice"
+      say: "If a client could act on it, I read it as advice. \"Lovely to see you\" is safe. \"Lovely to see you, and I'd hold on to those\" is not. People are surprised how short the distance is."
+      sample_questions:
+      - "What counts as a recommendation in an email?"
+      - "How do you tell advice from small talk?"
+      - "Where's the line between information and advice?"
+    - id: K_victor_handback
+      about: "sending an email back"
+      say: "It returns through the same system with a note against the sentence. Usually once. There is one gentleman who has managed three rounds on a birthday message."
+      sample_questions:
+      - "How do you send an email back to an advisor?"
+      - "What does the advisor get when you reject something?"
+      - "How many times does an email go back and forth?"
+      - "Do you tell them what to change?"
+    - id: K_victor_rush
+      about: "busy times in the review queue"
+      say: "Some days are heavier. I know them by the sandwiches. If you want counts, Jess Kim has counts."
+      sample_questions:
+      - "When is your team busiest?"
+      - "Is there a busy day of the week for reviewers?"
+      - "Do emails arrive evenly or in waves?"
+    - id: K_victor_harmless
+      about: "emails that look harmless"
+      say: "I'd want to know who had decided it was harmless. \"It's only a thank-you note\" is how one of my better exhibits begins."
+      sample_questions:
+      - "Could a simple thank-you note skip review?"
+      - "Are there emails that don't need checking?"
+      - "What would convince you to let some emails go straight out?"
+    - id: K_victor_vendor
+      about: "approved AI vendors"
+      say: "None. If somebody tells you one is approved, I'd be glad of the name. I'd want to know where the client's words go, who can read them, and whether they come back."
+      sample_questions:
+      - "Is any AI vendor approved here?"
+      - "What do you need from an AI vendor?"
+      - "Can client data go to an outside model?"
+      - "What are the rules on using AI?"
+    - id: K_victor_around
+      about: "advisors who go around review"
+      say: "A conversation with me, and then a letter on file. It has happened twice. One of them now sends me his Christmas cards to approve."
+      sample_questions:
+      - "What happens if an advisor skips the review?"
+      - "Has anybody sent an email without approval?"
+      - "Can an advisor get in trouble for this?"
+      - "Do people ever go around you?"
+    - id: K_victor_exams
+      about: "how an exam goes"
+      say: "Two polite people with a list. They ask for a client, a year and everything we said to them. They're never rude, and I've learned to worry when they stop writing."
+      sample_questions:
+      - "What does a regulatory exam look like?"
+      - "How often do the examiners come?"
+      - "How do you prepare for an exam?"
+      - "What was your last exam like?"
+    - id: K_victor_howreview
+      about: "what a reviewer does with an email"
+      say: "Reads it, on paper if I had my way. The email on one side, the client's record on the other. If a sentence makes them read it twice, that's the sentence."
+      sample_questions:
+      - "How does a reviewer check an email?"
+      - "What do your reviewers look for?"
+      - "What tools do the reviewers use?"
+      - "Walk me through reviewing one email."
+    - id: K_victor_training
+      about: "training a reviewer"
+      say: "About half a year. The rules take a week. The rest is learning to be suspicious of cheerful people. Anselm took to it at once, which I'm told is a little sad."
+      sample_questions:
+      - "How do you train a reviewer?"
+      - "How long before a new reviewer is any good?"
+      - "What makes a good compliance reviewer?"
+    - id: K_victor_agreement
+      about: "reviewers who disagree"
+      say: "They do, on wording. It's brought to me and I decide, and I write down why. There's a drawer of those. It's the nearest thing we have to literature."
+      sample_questions:
+      - "Do your reviewers always agree?"
+      - "What happens when two reviewers see it differently?"
+      - "How consistent are the review decisions?"
+      - "Who settles a borderline email?"
+    - id: K_victor_missed
+      about: "what gets past review"
+      say: "Something does, now and then. I read a handful every Thursday that have already gone. I found one in June about a client's \"guaranteed good company\". He'd meant the dinner."
+      sample_questions:
+      - "How often does review miss something?"
+      - "Who checks the reviewers?"
+      - "Do you look at emails after they've gone out?"
+      - "Has a bad email ever got through?"
+    - id: K_victor_texts
+      about: "texts and other channels"
+      say: "Not permitted for business. If a client texts, the advisor answers by email or picks up the telephone. I'm aware of how old that makes me sound."
+      sample_questions:
+      - "Can advisors text their clients?"
+      - "What about WhatsApp or text messages?"
+      - "Do phone calls get reviewed too?"
+      - "Which channels are allowed?"
+    - id: K_victor_policies
+      about: "the written rules"
+      say: "There's a policy manual, and a short binder for people who won't read the manual. I update both in January. Advisors sign to say they've read it. I admire their confidence."
+      sample_questions:
+      - "Are your rules written down?"
+      - "Is there a policy document we can read?"
+      - "How often do the policies change?"
+      - "Do the advisors know the rules?"
+    - id: K_victor_advisors
+      about: "getting on with the advisors"
+      say: "Cordially. Omar Haddad brings me stories, and I bring him his adjectives. They think I dislike them. I've read every word they've written for a year. It's closer to fondness."
+      sample_questions:
+      - "How do you get along with the advisors?"
+      - "What do the advisors think of you?"
+      - "What's your relationship with Omar like?"
+      - "Do you ever sit down with the advisors?"
+    - id: K_victor_wrong
+      about: "what people get wrong about compliance"
+      say: "That we enjoy it. Nobody on my team went to school hoping to delete the word \"exciting\". We would like the email to go. We'd like it to go once."
+      sample_questions:
+      - "What do people get wrong about compliance?"
+      - "What do you wish advisors understood about your job?"
+      - "Do people see you as the villain?"
+    - id: K_victor_badday
+      about: "a very bad day"
+      say: "The day a subject line reads \"FYI\" and it's from a client's lawyer. We had one last autumn, on a Wednesday. It came to nothing. I aged."
+      sample_questions:
+      - "What's a bad day in compliance?"
+      - "What was your worst day this year?"
+      - "Have you ever been fined?"
+      - "Has a client ever threatened to sue?"
+    - id: K_victor_privacy
+      about: "an email to the wrong client"
+      say: "Then we tell both clients, and I write it up the same day. It's rare. Two families called Lindgren live on the same road, and I think about them more than I should."
+      sample_questions:
+      - "What if an email goes to the wrong person?"
+      - "How do you handle a privacy breach?"
+      - "Have you ever had a data leak?"
     asides:
       tried: Last year's tool, for a month. After that I offered a training session on wording. Three people came.
       stop: The words "it learned that by itself". I'd have the plug out before the end of the sentence.
@@ -199,6 +540,181 @@ hidden:
       send:
       - That's {name}. Say hello from me.
       - '{name} would know. {name} always knows.'
+    knows:
+    - id: K_omar_success
+      about: "what success looks like"
+      say: "I go home for dinner and Mrs. Oyelaran gets her note. Everybody's happy, including my wife. If there's a number for that, Michelle will find it."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this?"
+      - "What would make this worth it for you?"
+    - id: K_omar_notes
+      about: "how he takes notes"
+      say: "A card, a pen, a few words. \"Boat sold. Knee better.\" I don't write while they're talking, it's rude. It goes in the jacket and Bea fishes it out."
+      sample_questions:
+      - "How do you take notes?"
+      - "What do you write on the index cards?"
+      - "Do you take notes during the meeting?"
+      - "Where do you keep your notes?"
+    - id: K_omar_when
+      about: "when he writes the emails"
+      say: "When I get a clear run at it. I like to say it's the same day. If you want what really happens, Jess has it down to the minute, and I'd ask her when I'm not in the room."
+      sample_questions:
+      - "When do you write your follow-ups?"
+      - "Do you write the email on the same day?"
+      - "What time of day do you write to clients?"
+      - "How soon after a meeting do you start writing?"
+    - id: K_omar_remember
+      about: "what is hard to remember later"
+      say: "The small thing. I've got the boat, the dog, the grandson's exam. Then there was something about a sister, and was it her sister or his? I sit there and look at the ceiling."
+      sample_questions:
+      - "What do you forget by the time you write it?"
+      - "What's the hard part of writing the email?"
+      - "How well do you remember a meeting a few days later?"
+      - "Do your notes tell you enough?"
+    - id: K_omar_day
+      about: "a normal day"
+      say: "Four meetings, sometimes five, and lunch is usually one of them. There's about ten minutes between, and that's if nobody gets out the photographs."
+      sample_questions:
+      - "What does a normal day look like?"
+      - "How many clients do you see in a day?"
+      - "How much time do you have between meetings?"
+      - "How many clients do you have?"
+    - id: K_omar_touch
+      about: "the personal part of an email"
+      say: "The dog. Always the dog. \"How did Biscuit get on at the vet?\" Anybody can send a man a statement. Nobody else is going to ask about Biscuit."
+      sample_questions:
+      - "What makes your emails yours?"
+      - "How personal are your follow-ups?"
+      - "What do you add that nobody else would?"
+      - "What do you like to put in an email?"
+    - id: K_omar_call
+      about: "ringing the client instead"
+      say: "All the time! I love the phone. Of course then I still owe them the email, and now I've got two conversations to remember."
+      sample_questions:
+      - "Do you ever phone the client instead of writing?"
+      - "Would a call be better than an email?"
+      - "Do clients prefer a call?"
+    - id: K_omar_handoff
+      about: "things other people have to do"
+      say: "Account opening, mostly. That's Sanna. I put my head round the door and say \"the Averys, the trust thing\", and I get a look, and I come back with a coffee."
+      sample_questions:
+      - "How do you pass work to other departments?"
+      - "What do you need other teams to do after a meeting?"
+      - "Who opens accounts or sends forms for you?"
+      - "How does operations find out what a client needs?"
+    - id: K_omar_voice
+      about: "somebody else writing his emails"
+      say: "They'd know. I sign off \"warmly\" and I've got a thing about commas. A client once asked if I was ill because I'd written \"kind regards\"."
+      sample_questions:
+      - "Could somebody else write your emails?"
+      - "How would you describe your writing style?"
+      - "Would clients spot an email you didn't write?"
+      - "What would it take for a draft to sound like you?"
+    - id: K_omar_template
+      about: "emails he reuses"
+      say: "There's one from years ago I open to get going. I change the names. Once I didn't change all of the names, and now I read it aloud first."
+      sample_questions:
+      - "Do you use a template?"
+      - "Do you copy from old emails?"
+      - "Do you start from a blank page?"
+      - "Are there standard letters you use?"
+    - id: K_omar_record
+      about: "recording his meetings"
+      say: "On the video ones, there's a little red light and everybody sits up straight. Some say no thank you, and I switch it off. In the office it's just us and the biscuits. Jess knows how many are which."
+      sample_questions:
+      - "Do you record your meetings?"
+      - "Does anyone mind the recording?"
+      - "How do clients feel about being recorded?"
+      - "Do you ever watch a recording back?"
+    - id: K_omar_crm
+      about: "using the CRM"
+      say: "We have an understanding, the CRM and I. I leave it alone and Bea apologizes to it for me. It wants eleven boxes filled in before it'll let me say a man's happy."
+      sample_questions:
+      - "Do you use the CRM?"
+      - "What do you think of the CRM?"
+      - "Do you put your meetings into the system?"
+      - "Who fills in the CRM for you?"
+    - id: K_omar_nofollow
+      about: "meetings that need no email"
+      say: "The ones that are really just lunch. Though I always send a line. You'd be amazed who keeps them. A lady in Fairfield has mine in a biscuit tin."
+      sample_questions:
+      - "Do you write after every meeting?"
+      - "When do you not send an email?"
+      - "Are some follow-ups just a thank-you?"
+    - id: K_omar_sensitive
+      about: "delicate things clients tell him"
+      say: "Then I write that one myself, by hand if I can. People tell me things in there they haven't told their children. You don't let a machine be sorry about somebody's husband."
+      sample_questions:
+      - "What about private things clients tell you?"
+      - "How do you write to someone who's been bereaved?"
+      - "Which emails would you never let a machine write?"
+      - "How do you handle sensitive subjects in an email?"
+    - id: K_omar_speed
+      about: "how quick he is at the keyboard"
+      say: "Oh, I'm quick! I can hear them talking and I just write it back. My spelling's terrible. Jess timed us all, I believe, so you can check up on me."
+      sample_questions:
+      - "How long does it take you to write one?"
+      - "Are you a fast writer?"
+      - "Do you find writing easy?"
+      - "Do you enjoy writing the emails?"
+    - id: K_omar_bea
+      about: "what Bea does for him"
+      say: "She reads my writing, which my own mother can't. She lays out the cards, she reminds me who's who, and she sends me back for my glasses. If Bea took a cruise I'd have to go with her."
+      sample_questions:
+      - "What does Bea do for you?"
+      - "How does your assistant help?"
+      - "What would happen if Bea were away?"
+    - id: K_omar_prep
+      about: "getting ready for a meeting"
+      say: "Bea hands me last time's card and I read it on the walk down the corridor. That's how I know to ask about the knee. If there's no card, I ask about the weather and listen hard."
+      sample_questions:
+      - "How do you prepare for a meeting?"
+      - "What do you look at before a client comes in?"
+      - "How do you remember what was said last time?"
+    - id: K_omar_case
+      about: "a follow-up that mattered"
+      say: "A fisherman, sold his boat after a lifetime on it. I wrote him three lines about the boat and nothing about money. He's sent me four of his cousins. All fishermen. My office smells of it."
+      sample_questions:
+      - "Which follow-up really made a difference?"
+      - "Can you give me an example of a great client email?"
+      - "What's your best client story?"
+    - id: K_omar_lost
+      about: "a client he lost"
+      say: "One, two years ago. He went to a firm with an app. I still send a card on his birthday. I'd like to tell you it was the app, but I never asked him."
+      sample_questions:
+      - "Have you ever lost a client?"
+      - "Why did a client leave you?"
+      - "Do clients move to other firms?"
+    - id: K_omar_busy
+      about: "the busiest time of year"
+      say: "January, when everybody wants to be a new person, and April, when they've met their accountant. In August I could teach the greyhounds to play cards."
+      sample_questions:
+      - "When is your busiest time of year?"
+      - "Are some months worse than others?"
+      - "When do you fall behind the most?"
+    - id: K_omar_phone
+      about: "his phone, and speaking a note"
+      say: "I talk to it in the car, mostly to my brother. I've never tried it for work. Typing with my thumbs, no. I've got big thumbs, and it thinks I mean other words."
+      sample_questions:
+      - "Would you dictate a note after a meeting?"
+      - "Do you use your phone for work?"
+      - "How do you feel about voice notes?"
+      - "What would be the easiest way for you to capture a meeting?"
+    - id: K_omar_wrong
+      about: "what people get wrong about the job"
+      say: "They think I talk about money. I talked about a hip for most of an hour this morning. The money was two minutes, on the way out."
+      sample_questions:
+      - "What do people get wrong about being an advisor?"
+      - "What would surprise me about your job?"
+      - "What does the office not understand about your day?"
+    - id: K_omar_juniors
+      about: "helping the younger advisors"
+      say: "They come in with me and sit by the window. I tell them to listen for what the client says twice. Then they go and type for an hour, bless them, and I go to the next one."
+      sample_questions:
+      - "What do you teach the younger advisors?"
+      - "How did you learn to do this?"
+      - "Do junior advisors work differently from you?"
     asides:
       tried: That tool last year. It told a retired judge his money was "working hard for him". He printed it out
         and brought it in.
@@ -257,6 +773,197 @@ hidden:
       send:
       - '{name} would know. I have the timestamps but not the reasons.'
       - You'd want {name} for that, I think.
+    knows:
+    - id: K_jess_success
+      about: "what success looks like"
+      say: "It runs, and I don't find out about it from an error message. I'd also like to see the numbers before and after. I could make that chart."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you judge whether this worked?"
+      - "What would a good result be for your team?"
+    - id: K_jess_transcripts
+      about: "how good the transcripts are"
+      say: "Good on ordinary words. Bad on names, and when two people talk at once. It wrote \"a new tea\" for \"annuity\" all the way through one meeting. I haven't measured it, I just read some."
+      sample_questions:
+      - "How accurate are the transcripts?"
+      - "Is the transcript quality any good?"
+      - "Does it know who is speaking?"
+      - "What mistakes does the transcription make?"
+    - id: K_jess_crmdata
+      about: "problems in the CRM data"
+      say: "Old phone numbers, two records for one person, and dates typed in by hand. The meeting times are better, because they come from the calendar. I have a page of known problems, if you'd like it."
+      sample_questions:
+      - "How clean is the CRM data?"
+      - "What are the data quality problems?"
+      - "Can I trust the CRM?"
+      - "Are there duplicates in the CRM?"
+    - id: K_jess_tasks
+      about: "tasks in the CRM"
+      say: "A task has a title, an owner, a date and a box for done. It's done when somebody ticks the box. Nothing checks whether the form really went out. I can't see that from here."
+      sample_questions:
+      - "How does a task work in the CRM?"
+      - "What fields does a task have?"
+      - "How do you know when something promised has been done?"
+      - "Can you track whether a task was completed?"
+    - id: K_jess_ids
+      about: "matching records between systems"
+      say: "No. The archive goes by email address and the CRM has its own client number. I keep a table that joins them. It's right for nearly everybody, and I check the rest by hand on Mondays."
+      sample_questions:
+      - "How do you match a client across systems?"
+      - "Is there a shared client ID?"
+      - "Can the archive be joined with the CRM?"
+    - id: K_jess_household
+      about: "how families are recorded"
+      say: "There's a household record, and people sit under it. Each person has their own email address, unless they share one, and quite a few couples do. After a divorce we have to do it by hand."
+      sample_questions:
+      - "How are households set up in the CRM?"
+      - "Do couples share a record?"
+      - "How is a family stored in the system?"
+      - "What happens to the record when a couple splits up?"
+    - id: K_jess_fails
+      about: "the integration that fails most"
+      say: "The calendar sync. It drops a meeting, so the meeting never shows in the CRM, and the advisor thinks somebody deleted it. We get a few of those each month and put them back."
+      sample_questions:
+      - "What breaks most often?"
+      - "Which integration is the least reliable?"
+      - "How often do you have outages?"
+      - "What happens when one of the systems is down?"
+    - id: K_jess_submit
+      about: "how an email gets to compliance"
+      say: "There's a submit button in the CRM. It goes into the review queue, a number comes back, and if it's approved the CRM sends it. Nobody forwards anything, as far as I know."
+      sample_questions:
+      - "How does an email get to compliance?"
+      - "What system does the review happen in?"
+      - "Who presses send after it's approved?"
+      - "How is an email submitted for review?"
+    - id: K_jess_coverage
+      about: "how many meetings have a note"
+      say: "I haven't counted that one. I could. I'd have to decide whether a note that just says \"nice\" counts, because there are some of those."
+      sample_questions:
+      - "How many meetings have notes in the CRM?"
+      - "Do advisors write up every meeting in the system?"
+      - "How long are the notes in the CRM?"
+      - "How good are the meeting notes?"
+    - id: K_jess_cloud
+      about: "where client data may go"
+      say: "Our own cloud account, and the three vendors we have contracts with. No AI company is on that list. Adding one starts with a form, and Victor reads the form."
+      sample_questions:
+      - "Where can client data be sent?"
+      - "Which cloud do you use?"
+      - "Do you have an approved model provider?"
+      - "What's the process for adding a new vendor?"
+    - id: K_jess_drafts
+      about: "putting a draft in front of the advisor"
+      say: "The CRM has a drafts folder for each advisor, and a program can put something there without sending it. Which login it would use is a separate question, and I'd like you to ask it."
+      sample_questions:
+      - "Can we save a draft for the advisor?"
+      - "Where would a draft show up?"
+      - "Is there a drafts folder we could use?"
+      - "Can something be prepared without being sent?"
+    - id: K_jess_archive
+      about: "getting into the email archive"
+      say: "Victor decides, and I open it. He'll ask what you want it for, and he writes down the answer. Last time somebody said \"research\" and it took a while."
+      sample_questions:
+      - "Who gives access to the email archive?"
+      - "Can we read old follow-up emails?"
+      - "How do we get past emails to test with?"
+      - "What's in the email archive?"
+    - id: K_jess_unofficial
+      about: "tools people brought in themselves"
+      say: "Two advisors were using a note app on their own phones. I noticed because the notes arrived in the CRM with a little advert at the bottom. I asked them to stop and they did, I think."
+      sample_questions:
+      - "Are advisors already using their own AI tools?"
+      - "Has anyone brought in unofficial software?"
+      - "Do people use ChatGPT here?"
+    - id: K_jess_wrongclient
+      about: "tracing an email to the wrong client"
+      say: "The log has who sent it, which record it was sent from and the address. It doesn't know the address was wrong. We'd find out from the client, and then I could show you exactly how it happened."
+      sample_questions:
+      - "Would you notice if an email reached the wrong client?"
+      - "What do the logs show about an email?"
+      - "Can you trace who sent what?"
+      - "What gets logged?"
+    - id: K_jess_busy
+      about: "what her team is busy with"
+      say: "The office move, still, and a calendar upgrade. One of us goes on leave soon, so there'll be three. I can give you some mornings. I'd rather say that now than let you down."
+      sample_questions:
+      - "How much time does your team have for this?"
+      - "What else are you working on?"
+      - "Who from your team could help us?"
+      - "When could you start?"
+    - id: K_jess_testing
+      about: "testing and releases"
+      say: "There's a test copy of the CRM with made-up clients in it. Somebody named them all after cheeses. We release on Wednesday mornings, and never the week before quarter end."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "How do you release changes?"
+      - "Where can we try things safely?"
+      - "Is there a time when nothing can be changed?"
+    - id: K_jess_history
+      about: "how much history there is"
+      say: "Meetings and email times go back several years. Before we changed CRMs it's a spreadsheet, and I wouldn't use it. I can tell you which columns I believe."
+      sample_questions:
+      - "How far back does your data go?"
+      - "How much history do you have?"
+      - "Do you have last year's numbers?"
+    - id: K_jess_photos
+      about: "photos of handwritten notes"
+      say: "Some advisors send in a picture of a card, and Ludo types it up, very carefully. There's a pile called the thumbs, where that's all you can see."
+      sample_questions:
+      - "What happens to handwritten notes?"
+      - "Who types up the index cards?"
+      - "Can handwritten notes be read by a computer?"
+    - id: K_jess_security
+      about: "security checks on new tools"
+      say: "There's a review, and it isn't my team that does it. They want a drawing of what connects to what, and what it can see. If you make the drawing first, it goes quicker."
+      sample_questions:
+      - "Is there a security review?"
+      - "What does security want to see?"
+      - "Who checks a new tool is safe?"
+      - "How do you handle passwords and logins?"
+    - id: K_jess_incident
+      about: "a bad day"
+      say: "A calendar update moved every meeting by an hour, on a Monday. A lot of clients sat in reception together and got to know each other. Gloria brought out the good biscuits. It was my change."
+      sample_questions:
+      - "What's the worst thing that has gone wrong on your watch?"
+      - "Tell me about a bad day."
+      - "Have you ever had a serious incident?"
+    - id: K_jess_asked
+      about: "whether anyone has asked for the data"
+      say: "Not really. I sent it round once, as an attachment. I think the subject line was wrong. I'm not very good at subject lines."
+      sample_questions:
+      - "Has anyone asked you for this data before?"
+      - "Who else has seen these numbers?"
+      - "Does Michelle know what your data shows?"
+    - id: K_jess_wrong
+      about: "what people get wrong about the systems"
+      say: "They think the systems talk to each other. We carry things between them, at night mostly. It looks smooth because four people are careful."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What do people assume about the systems?"
+      - "What do you wish people knew about the integrations?"
+    - id: K_jess_wish
+      about: "what she would fix first"
+      say: "I'd retire a few things nobody uses. There's a fax gateway, and it still works, and that's what bothers me. I've never had a quiet month to do it."
+      sample_questions:
+      - "What would you fix first if you had the time?"
+      - "What's on your wish list?"
+      - "What would you change about the setup?"
+    - id: K_jess_dashboards
+      about: "reports people get"
+      say: "Michelle gets one page a month, with how many meetings and how long until the email goes. It's one number for the whole firm. It doesn't show anybody's name, and I was asked to keep it that way."
+      sample_questions:
+      - "What reports do you send out?"
+      - "Does management see any numbers on follow-ups?"
+      - "Is there a dashboard?"
+      - "Do you report by advisor?"
+    - id: K_jess_connect
+      about: "connecting something new"
+      say: "The last one took about a month, and most of that was waiting for signatures. We'd need to know who to ring when your side is down, and somebody has to answer. The last people had a chatbot."
+      sample_questions:
+      - "How long does it take to connect a new tool?"
+      - "What do you need from us to set up an integration?"
+      - "How hard is it to add another integration?"
     asides:
       tried: Last year's tool. It was already live when I heard about it. I found out from an error message.
       stop: If it needs somebody awake at night to look after it. There are four of us, and one is about to go on
