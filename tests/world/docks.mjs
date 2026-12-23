@@ -53,7 +53,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     if (vp.hasTouch) await el.tap(); else await el.click();
     await sleep(60); return true;
   };
-  const zoneHold = async (key, until, ms = 6000) => { await page.keyboard.down(key); const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(until)) break; await sleep(100); } await page.keyboard.up(key); await sleep(120); };
+  // held for ms of the game's own time (a frame moves you 50 ms at most), so a slow machine walks as far as a fast one
+  const clock = () => page.evaluate(() => { const g = window.__world.city.game; if (!g.walkClock) { g.walkClock = { t: 0 }; g.events.on('step', (t, d) => { g.walkClock.t += Math.min(50, d); }); } return g.walkClock.t; });
+  const zoneHold = async (key, until, ms = 6000) => { const c0 = await clock(), t0 = Date.now(); await page.keyboard.down(key); while (await clock() - c0 < ms && Date.now() - t0 < 60000) { if (await page.evaluate(until)) break; await sleep(100); } await page.keyboard.up(key); await sleep(120); };
   const stand = (kind) => page.evaluate((k) => { const z = window.__world.zone, sp = z.L.spots(z).find(x => x.kind === k); z.target = null; z.player.body.reset(sp.door.x, sp.door.y + 12); return !!sp; }, kind);
   const docks = () => page.evaluate(() => { const st = window.__round.docks; return st ? JSON.parse(JSON.stringify(st)) : null; });
 
