@@ -7,7 +7,8 @@ files, any fact's sample questions or any `knows` entry:
 Every word and word pair gets a small vector, shared by all companies, and every topic (a fact, a follow-up, a side issue,
 a small answer) gets one too. A question is the sum of its words' vectors; the topic it points at most is what it's after.
 They are trained together (softmax over what one person can answer, plus the facts their colleagues hold, so a question put
-to the wrong person is recognised). Same seed, same result. Writes:
+to the wrong person is recognised). A quarter of the questions are also put to nobody in particular, against every topic at
+the company, so a person can tell that a question is a colleague's. Same seed, same result. Writes:
 
     game/src/data/wordvecs.js      the shared word vectors (8 bits a number)
     scenarios/asked/model.json     each company's topic vectors, which the compiler puts into scenarios.json
@@ -19,9 +20,10 @@ import base64, collections, hashlib, json, math, os, re, sys
 import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASKED = os.path.join(ROOT, 'scenarios', 'asked')
-DIM, EPOCHS, RATE, DROP, SCALE, BATCH, SEED = 48, 10, .01, .4, 8., 512, 0
+DIM, EPOCHS, RATE, DROP, SCALE, BATCH, SEED = 48, 14, .01, .4, 8., 512, 0
+ALL = '*'  # asked of the room: every topic of everybody at the company, so a question can be told to be a colleague's
 NONE, ASKERS = 'NONE', 6  # how many people each empty question is put to
-MIN_WORD, MIN_PAIR, PAIR, CROSS, NATURAL = 2, 8, .5, .35, 3
+MIN_WORD, MIN_PAIR, PAIR, CROSS, ROOM, NATURAL = 2, 8, .5, .35, .25, 3
 
 js = open(os.path.join(ROOT, 'game/src/core/asked.js'), encoding='utf8').read()
 STOP = set(re.search(r'const STOP = new Set\(`([^`]+)`', js).group(1).split())
@@ -110,12 +112,15 @@ def train(rows, who):
     tid = {k: i for i, k in enumerate(topics)}
     people = sorted({(s, p) for s in who for p in who[s].values()})
     pick = {g: [tid[g[0], t] for t, p in who[g[0]].items() if p == g[1] or is_fact(t)] + [tid[NONE]] for g in people}
+    for c in who:
+        pick[c, ALL] = [tid[c, t] for t in who[c]] + [tid[NONE]]
+    people = people + [(c, ALL) for c in who]
     wide = max(map(len, pick.values()))
     gi, G, K = {g: i for i, g in enumerate(people)}, np.zeros((len(people), wide), int), np.zeros((len(people), wide), bool)
     for g, v in pick.items():
         G[gi[g], :len(v)], K[gi[g], :len(v)] = v, True
     pos = {g: {t: i for i, t in enumerate(v)} for g, v in pick.items()}
-    rest = {g: [h for h in people if h[0] == g[0] and h != g] for g in people}
+    rest = {g: [h for h in people if h[0] == g[0] and h != g and h[1] != ALL] for g in people}
     L = 24
     X, Z = np.zeros((len(rows), L), int), np.zeros((len(rows), L), np.float32)
     for i, f in enumerate(fs):
@@ -131,16 +136,22 @@ def train(rows, who):
     mom, step = [[np.zeros_like(W), np.zeros_like(W)] for W in (E, C)], 0
     for e in range(EPOCHS):
         rng.shuffle(order)
+        turns = np.concatenate([order, -1 - rng.choice(order, int(len(order) * ROOM))])  # below zero: put to nobody in particular
+        rng.shuffle(turns)
         rate = RATE * (1 - e / EPOCHS)
-        for a in range(0, len(order), BATCH):
-            ix = order[a:a + BATCH]
+        for a in range(0, len(turns), BATCH):
+            room = turns[a:a + BATCH] < 0
+            ix = np.where(room, -1 - turns[a:a + BATCH], turns[a:a + BATCH])
             z = Z[ix] * (rng.random(Z[ix].shape) > DROP)
             g, y = g0[ix].copy(), y0[ix].copy()
-            for r in np.nonzero(fact[ix] & (rng.random(len(ix)) < CROSS))[0]:  # the same question, put to a colleague
+            for r in np.nonzero(fact[ix] & (rng.random(len(ix)) < CROSS) & ~room)[0]:  # the same question, put to a colleague
                 o = rest[people[g[r]]]
                 if o:
                     h = o[rng.integers(len(o))]
                     g[r], y[r] = gi[h], pos[h][T[ix[r]]]
+            for r in np.nonzero(room)[0]:
+                g[r] = gi[people[g[r]][0], ALL]
+                y[r] = pos[people[g[r]]][T[ix[r]]]
             h = (E[X[ix]] * z[:, :, None]).sum(1)
             size = np.linalg.norm(h, axis=1, keepdims=True) + 1e-6
             u, cc = h / size, C[G[g]]
