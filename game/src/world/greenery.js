@@ -32,7 +32,7 @@ export function greenery(map) {
     if (kerb && drift > 0.4 && r(11) < 0.5) add(r(12) < 0.7 ? kind : 'grass', px + 4 + r(13) * 8, py + 7 + r(14) * 7);  // borders along the walks
     else if (drift > (wide ? 0.4 : 0.52)) {                    // meadows: thin at the rim, thick with one kind of flower in the middle
       const thick = Math.min(1, (drift - (wide ? 0.38 : 0.52)) / 0.2);
-      for (let k = 0; k < 3; k++) if (r(20 + k) < thick * (k ? 0.55 : 0.8)) add(r(24 + k) < 0.35 + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(32 + k) * 11);
+      for (let k = 0; k < (wide ? 4 : 3); k++) if (r(20 + k) < thick * (k ? (wide ? 0.72 : 0.55) : 0.85)) add(r(24 + k) < (wide ? 0.55 : 0.35) + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(36 + k) * 11);
     }
     else if (r(19) < 0.05) add('grass', px + 3 + r(20) * 10, py + 6 + r(21) * 9);
   }
