@@ -11,6 +11,8 @@ import { hash2 as hash } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
 import { terrainColliders, route, turns, T } from '../world/terrain.js';
 import { waterFx } from '../world/water-fx.js';
+import { movingWater } from '../world/water.js';
+import { viewOf } from '../world/pixel-quad.js';
 import { SKIRT } from '../world/skirt.js';
 import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
 import * as M from '../world/spiremap.js';
@@ -56,6 +58,19 @@ function buildHill(z) {
   const pool = []; for (let y = 22; y < 27; y++) for (let x = 0; x < t.W; x++) if (t.kind[y][x] === 'water') pool.push([x, y]);
   const run = (y0, y1, speed, x0 = M.STREAM.x0, x1 = M.STREAM.x1) => ({ x0, x1, y0, y1, dir: 's', speed });
   z.waterfx = waterFx(z, { flows: [run(0, 3, 34), run(4, 5, 34, 6, 7), run(6, 6, 34, 5, 7), run(7, 7, 34, 4, 6), run(8, 8, 34, 4, 5), run(9, 9, 34, 4, 6), run(10, 10, 34), run(13, 16, 30), run(18, 20, 30), run(27, 27, 20, 6, 7)], falls: [], ponds: season === 'winter' ? [] : [{ tiles: pool, lilies: 6, fish: true }], rows: t.H, skirt: SKIRT.rows });
+}
+
+// The same swell, sliding light and lapping foam as the city's water (world/water.js), on the stream and the pool. The
+// hill has no baked depth picture, so how far each spot is from the bank is measured here from the map. In winter the
+// pool is ice, painted with the ground, and only the stream moves.
+function hillWater(z) {
+  const w = t.W * T, h = t.H * T, winter = currentSeason() === 'winter', data = new Uint8Array(w * h), wet = (x, y) => t.kind[Math.min(t.H - 1, Math.max(0, y))][x] === 'water' && !(winter && y >= 22 && y < 27);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (wet(x / T | 0, y / T | 0)) data[y * w + x] = 255;
+  const at = (x, y) => (x < 0 || x >= w ? 0 : y < 0 || y >= h ? 255 : data[y * w + x]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y)) data[y * w + x] = Math.min(at(x, y), at(x - 1, y) + 1, at(x, y - 1) + 1, 60);
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) if (at(x, y)) data[y * w + x] = Math.min(at(x, y), at(x + 1, y) + 1, at(x, y + 1) + 1);
+  for (let i = 0; i < data.length; i++) if (data[i]) data[i] = Math.max(1, data[i] - 2);   // the painted banks reach a little way in
+  return movingWater(z, { key: 'spire_hill', depth: { w, h, data }, img: { x: 0, y: 0 } }, { season: currentSeason(), depth: -9.5, flow: [0, 20], freeze: false });
 }
 
 // Water coming down the crags: a braided sheet, foam where it lands, mist that drifts off.
@@ -270,7 +285,7 @@ export const SPIRE_LAYOUT = {
   tile: M.spireTile,
   lights: glowLights, ownWater: true,
   props: M.spireProps,
-  landmark(z) { buildHill(z); buildThings(z); z.falls = buildFalls(z); z.buildTower(); },
+  landmark(z) { buildHill(z); z.swell = hillWater(z); buildThings(z); z.falls = buildFalls(z); z.buildTower(); },
   guide(z) { z.buildKeeper(); z.life = buildLife(z); if (z.flags) drawFlags(z, 0); },
   // on the summit the camera looks up the tower, as far as keeps you clear of the buttons at the bottom
   lean: (z, py, vh) => { const k = Math.max(0, Math.min(1, (330 - py) / 90)), s = k * k * (3 - 2 * k); return -s * Math.max(0, Math.min(100, vh / 2 - 46)); },
@@ -279,7 +294,9 @@ export const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
   update(z, dt) {
-    if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
+    if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }   // the stream's streaks move thirty times a second
+    z.falls?.update(dt); z.life?.update(dt);
+    const v = viewOf(z.cameras.main); z.swell?.update(v, { rain: z.rainOn ? 0.5 : 0 });
     const lit = litNow(); if (lit !== z.litWas) { z.litWas = lit; for (const [o, a] of z.nightLit) o.setAlpha(lit * a); }
     if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); } }
   },

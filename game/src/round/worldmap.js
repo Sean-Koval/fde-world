@@ -3,7 +3,7 @@
 // south-east, with the roads that join them, the tram line, and hills, woods and sea between. One press looks at the
 // city or Harbor Park up close, where every company has its name. Pick a place or a company and its card says what it
 // is, how you stand with it and how to get there; the way is drawn on the map, and "Walk there" sets you off.
-// Opened from the map sign by HQ, the M key in a zone, or the game menu (bus 'hud:worldmap').
+// Opened from the M key in a zone, or the game menu (bus 'hud:worldmap').
 // The map itself is world/mapview.js (painting world/mapart.js, names world/maplabels.js, routes world/maproute.js).
 import './tower.css';
 import './worldmap.css';
@@ -44,7 +44,7 @@ function regionInfo(id, here, list) {
   let what = '', blurb = '', tram = '', open = true;
   if (id === 'city') {
     blurb = `${n} client compan${n === 1 ? 'y' : 'ies'} in five districts round the plaza, with your HQ and the fountain in the middle.`;
-    what = `${districtList(list, DISTRICTS)}<p class="sm">Also here: HQ on the plaza, the Learning Center on the plaza's north side, and the map sign by HQ.</p>`;
+    what = `${districtList(list, DISTRICTS)}<p class="sm">Also here: HQ on the plaza, and the Learning Center on the plaza's north side.</p>`;
     tram = `A loop round the plaza with four stops: ${stopNames(TRAM_NETWORK.city)}. The Harbor Park line leaves the loop at ${esc(TRAM_NETWORK.city.find(s => s.id === TRAM_NETWORK.junction).name)} and runs south through the Docks.`;
   } else if (id === 'park') {
     blurb = `${n} more client compan${n === 1 ? 'y' : 'ies'} in five districts round a green, on the harbour shore.`;
@@ -82,7 +82,7 @@ function regionInfo(id, here, list) {
 const GOOD = { 'Lean hire': 1, Hire: 2, 'Strong hire': 3 };
 export const stars = c => (GOOD[c.verdict] ? `<span class="wm-stars" aria-hidden="true">${Array(GOOD[c.verdict]).fill(glyphSvg('star', '#ffd86a')).join('')}</span>` : '');
 function standing(s) {
-  const c = s.co; if (!c) return s.id === 'hq' ? 'Home base. Rounds, the map sign and your team.' : 'Lessons and a guided first round.';
+  const c = s.co; if (!c) return s.id === 'hq' ? 'Home base. Rounds and your team.' : 'Lessons and a guided first round.';
   if (!c.unlocked) return `Locked. It opens at tier ${c.tier}; you are at tier ${openTier()}.`;
   const best = c.verdict ? `Best result: ${c.verdict}${c.plays > 1 ? `, over ${c.plays} rounds` : ''}.` : "You haven't worked here yet.";
   return `${c.weekly ? "This week's engagement. " : ''}${best}`;

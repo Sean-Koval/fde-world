@@ -7,8 +7,8 @@ import { PLAQUE } from '../../game/src/data/plaque.js';
 assert.equal(doorPhase(null,4),0);
 assert.equal(doorPhase('Junction',0),0);
 assert.equal(doorPhase('Junction',4.2),0);
-assert.equal(doorPhase('Junction',2),2);
-assert.equal(doorPhase('Junction',.22),1);
+assert.equal(doorPhase('Junction',2),4);
+assert.equal(doorPhase('Junction',.23),2);
 
 // street furniture and planting: drawn at twice the detail, with a drawing for winter (plants: for every season) the
 // same size, anchor and footprint as the summer one

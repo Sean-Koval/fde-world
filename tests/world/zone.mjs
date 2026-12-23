@@ -1,4 +1,4 @@
-// Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
+// Side zones: the World Map shows them, walking off the north road takes you to The Spire,
 // the tower door leads inside (floor masters, residents and notes, barred stairs, the lift and stars, the front door), walking off the Spire's bottom edge brings you back to the same road,
 // closed edges push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
@@ -42,19 +42,10 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const waitFor = async (pred, ms = 7000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
   const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
 
-  // 1. map sign
-  const sign = await page.evaluate(() => {
-    const c = window.__world.city, m = c.mapSign; if (!m) return null;
-    const near = c.city.props.filter(p => Math.abs(p.x - m.door.x) < 20 && Math.abs(p.y - (m.door.y - 2)) < 16).map(p => p.name);
-    c.cancelPath(); c.player.body.reset(m.stand.x, m.stand.y); return { near, x: m.door.x, y: m.door.y };
-  });
-  check(!!sign, 'map sign stands near HQ');
-  check(sign && sign.near.length === 0, `no street prop under the map sign${sign && sign.near.length ? ' (' + sign.near.join(', ') + ')' : ''}`);
-  await sleep(300);
-  check(await page.evaluate(() => window.__world.city.active?.kind === 'mapsign'), 'standing at the sign selects it');
-  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  // 1. the World Map
+  await page.evaluate(() => window.__bus.emit('hud:worldmap', {}));
   let s = await waitFor(x => x.sheet === 'World map', 2000);
-  check(s.sheet === 'World map', 'map sign opens the World Map');
+  check(s.sheet === 'World map', 'the World Map opens');
   check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'city' && /The city/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="city"]'); })()), 'World Map marks the city as where you are');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
   await closeSheet(); await sleep(200);
@@ -72,10 +63,6 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   } else console.log('skip every zone is open, so there is no closed edge to try');
 
   // 3. walk off the north road into The Spire
-  if (SHOTS) {
-    await page.evaluate(() => { const c = window.__world.city, m = c.mapSign; c.player.body.reset(m.stand.x - 30, m.stand.y + 10); });
-    await sleep(900); await page.screenshot({ path: `/tmp/zone-${vp.name}-sign.png` });
-  }
   const exitX = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 70); return e.x * 16; });
   await page.keyboard.down('ArrowUp');
   s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);

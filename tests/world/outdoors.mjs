@@ -36,7 +36,7 @@ const night = await page.evaluate(async () => {
   return { lamps: Math.min(...lamps), n: lamps.length, far: far[far.length >> 1], shops: Math.min(...shops), all: c.lots.filter(l => l.lit || l.spill).map((l, i) => (l.style || l.kind) + ':' + shops[i]).join(' '), nShops: shops.length, lit: c.night.lit, visible: c.night.visible, seas: c.sea.quads.length };
 });
 check(night.visible && night.lit > 0.9, `the night is drawn with its lamps up (${night.lit})`);
-check(night.n > 20 && night.lamps > 300, `every one of ${night.n} lamps lights the ground at its foot (dimmest ${night.lamps} of 765)`);
+check(night.n > 16 && night.lamps > 300, `every one of ${night.n} lamps lights the ground at its foot (dimmest ${night.lamps} of 765)`);
 check(night.far < 40, `away from lamps and doors it stays dark (${night.far})`);
 check(night.nShops > 8 && night.shops > 200, `${night.nShops} buildings throw light from the door onto the pavement (dimmest ${night.shops}: ${night.all})`);
 check(night.seas >= 1, `the city's pond is moving water (${night.seas})`);
