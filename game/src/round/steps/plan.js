@@ -1,5 +1,6 @@
 // The plan step: mark where the first slice sits in the customer's own work, size and place cards on a two week board,
 // stamp what a surprise stops, and answer an extra ask by moving cards. Logic: core/steps/planread.js.
+import { uiK } from '../../ui/scale.js';
 import { SET, calmMotion } from '../../core/settings.js';
 import { person, shiftsFor, cardEdits, curveOn, planParts } from '../../core/round-state.js';
 import { firstName, words } from '../../core/text.js';
@@ -59,7 +60,7 @@ function kanban(C, focus) {
   $$('[data-to]', el).forEach(b => { b.onclick = () => move(C, +b.dataset.s, b.dataset.to); });
   $$('[data-add]', el).forEach(b => { b.onclick = () => { w.shown = [...new Set([...w.shown, free])]; pl.st[free] = b.dataset.add; sfx('paper'); done(); kanban(C, `#pp${free}`); }; });
   $$('[data-g]', el).forEach(g => { g.onpointerdown = q => { if (q.button) return; q.preventDefault(); const c = g.closest('.pl-c'), k = +g.dataset.g, x0 = q.clientX, y0 = q.clientY; let over = null; try { g.setPointerCapture(q.pointerId); } catch (z) { /* ignore */ } c.classList.add('drag');
-    g.onpointermove = m => { c.style.transform = `translate(${m.clientX - x0}px, ${m.clientY - y0}px) rotate(1.2deg)`; c.style.pointerEvents = 'none'; const u = document.elementFromPoint(m.clientX, m.clientY); over = u && u.closest('.pl-col'); $$('.pl-col', el).forEach(z => z.classList.toggle('aim', z === over)); };
+    g.onpointermove = m => { c.style.transform = `translate(${(m.clientX - x0) / uiK()}px, ${(m.clientY - y0) / uiK()}px) rotate(1.2deg)`; c.style.pointerEvents = 'none'; const u = document.elementFromPoint(m.clientX, m.clientY); over = u && u.closest('.pl-col'); $$('.pl-col', el).forEach(z => z.classList.toggle('aim', z === over)); };
     g.onpointerup = g.onpointercancel = () => { g.onpointermove = null; c.classList.remove('drag'); c.style.transform = ''; c.style.pointerEvents = ''; if (over && over.dataset.col !== pl.st[k]) move(C, k, over.dataset.col); else $$('.pl-col', el).forEach(z => z.classList.remove('aim')); }; }; });
   if (focus) { const f = $(focus, el); if (f) { try { f.focus({ preventScroll: false }); } catch (e) { /* ignore */ } } }
 }
@@ -84,7 +85,7 @@ function stamps(C) {
 /* ---- an extra ask, just before the plan locks ---- */
 export function showPush(C) {
   const sp = C.sc.scope_push, p = person(C.sc, sp.from), R = C.R, w = workOf(R), m = w.plan.move, pl = R.plan, t0 = Date.now(); sfx('alert'); C.speaker(sp.from, 'new_fact');
-  C.overlay(`<div class="frame letter pl-push" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has one more ask" style="max-width:600px;max-height:90vh;overflow:auto">
+  C.overlay(`<div class="frame letter pl-push" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has one more ask" style="max-width:600px;max-height:calc(90 * var(--vh));overflow:auto">
     <div class="tag">Before you lock the plan</div><div class="from">${C.portraitImg(sp.from, 'think')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 10px">${esc(sp.text)}</p>
     <div class="pl-ask">${seg('Where does the ask go?', [['later', 'After it works'], ['trade', 'In, and something comes out'], ['in', 'In, on top']], m.ask)}</div><div id="outs"></div>

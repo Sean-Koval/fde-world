@@ -21,7 +21,7 @@ if (!existsSync(path.join(DIST_DIR, 'index.html'))) { console.error('no build');
 const URL = pathToFileURL(path.join(DIST_DIR, 'index.html')).href;
 const PLAY = arg('play', 'strong'); // which sample fills the design card: strong or weak (weak gets the second draft)
 const ID = arg('id', 'fs-onboard-01'); // the company to play
-const SIZES = {
+const SIZES = { laptop14: { width: 1440, height: 900 }, hd: { width: 1920, height: 1080 }, qhd: { width: 2560, height: 1440 }, ultra: { width: 3440, height: 1440 },
   desk: { width: 1280, height: 800 },
   phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   tablet: { width: 1024, height: 768, deviceScaleFactor: 1, isMobile: true, hasTouch: true },

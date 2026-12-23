@@ -193,7 +193,7 @@ import { showPush } from './steps/plan.js';
 export function editCard(C) {
   const R = C.R, sc = C.sc, draft = JSON.parse(JSON.stringify(R.problem || {}));
   const news = shiftsFor(sc, R, ['framing']).map(x => `<p class="mute" style="font-size:13px;margin:0 0 6px"><b>${esc(firstName(person(sc, x.holder).name))}:</b> ${esc(x.text)}</p>`).join('');
-  C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Update the problem card" style="max-width:560px;max-height:88vh;overflow:auto">
+  C.overlay(`<div class="frame" role="dialog" aria-modal="true" aria-label="Update the problem card" style="max-width:560px;max-height:calc(88 * var(--vh));overflow:auto">
     <div class="tag">Problem card · after the news</div><h1>Update the problem card</h1>${news}
     ${PF.map(f => fieldHTML(draft, ...f)).join('')}<div id="eerr"></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="ecSave">Save the card</button><button class="btn ghost" id="ecCancel">Cancel</button></div></div>`, ov => {

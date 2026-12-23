@@ -46,7 +46,7 @@
 #speech .town-script .sp-b.go { color: var(--gold-ink); background: var(--gold); border-color: var(--ui-line); }
 #speech .town-script .sp-b.go:hover { background: var(--gold-hi); }
 #speech .town-script .sp-b kbd { font-size: 14px; }
-#speech .town-script .sp-text { max-height: min(34vh, max(60px, calc(var(--sp-maxh, 100vh) - 112px))); }
+#speech .town-script .sp-text { max-height: min(calc(34 * var(--vh)), max(60px, calc(var(--sp-maxh, calc(100 * var(--vh))) - 112px))); }
 #speech .town-script button:focus-visible { outline: 3px solid var(--info-d); }
 #speech .town-script.above .sp-tail { border-top-color: var(--ui-line); }
 #speech .town-script.below .sp-tail { border-bottom-color: var(--ui-line); }

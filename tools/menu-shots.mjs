@@ -8,7 +8,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || `--${k}=${d}`).split('=')[1];
 const OUT = path.resolve(ROOT, arg('out', 'tests/out/menus')), URL = pathToFileURL(path.resolve(ROOT, arg('dist', 'game/dist/index.html'))).href;
 const ONLY = arg('only', '').split(',').filter(Boolean);
-const SIZES = { desk: { width: 1280, height: 800 }, laptop: { width: 1366, height: 660 }, phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, small: { width: 360, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, side: { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
+const SIZES = { laptop14: { width: 1440, height: 900 }, hd: { width: 1920, height: 1080 }, qhd: { width: 2560, height: 1440 }, ultra: { width: 3440, height: 1440 }, desk: { width: 1280, height: 800 }, laptop: { width: 1366, height: 660 }, phone: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, small: { width: 360, height: 640, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, side: { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
 mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];

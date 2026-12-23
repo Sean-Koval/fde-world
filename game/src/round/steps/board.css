@@ -97,7 +97,7 @@
 .bd.tall.editing .bd-pal { position: static; }
 .bd.tall .bd-tools { grid-column: 1 / -1; margin: 0; justify-content: flex-end; }
 .bd.tall .bd-insp { display: none; }
-.bd.tall.editing .bd-insp { display: block; position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; z-index: 25; max-height: 58vh; border-width: 3px 0 0; box-shadow: 0 -8px 20px #0007; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.bd.tall.editing .bd-insp { display: block; position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; z-index: 25; max-height: calc(58 * var(--vh)); border-width: 3px 0 0; box-shadow: 0 -8px 20px #0007; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .rd .bd.tall .bd-l, .bd.tall .bd-l { font-size: 12px; max-width: 124px; }
 @keyframes bd-pop { from { transform: scale(.6); opacity: 0; } }
 @keyframes bd-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }

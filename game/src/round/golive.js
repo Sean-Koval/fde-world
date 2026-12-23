@@ -1,6 +1,7 @@
 // The Go-live screen: the player's design runs for eight weeks, one beat at a time (rules and numbers: core/golive.js).
 // State is R.live = { at: beats shown, picks: { [beat key]: choice }, end: bool, done: bool }, so a resumed round is
 // where it was. Nothing here changes a score.
+import { rectOf } from '../ui/scale.js';
 import { esc, firstName } from '../core/text.js';
 import { selfGradeDue } from '../core/progress.js';
 import { person } from '../core/round-state.js';
@@ -96,9 +97,9 @@ const leave = C => { const L = C.R.live; L.done = true; C.go(C.R.res ? 'debrief'
 function showChoices(C) {
   const list = $('.gl-opts', C.main), first = $('button:enabled', list);
   first.focus({ preventScroll: true });
-  const top = $('.rd-top', C.shell).getBoundingClientRect().bottom + 8;
-  const bottom = $('.rd-dock', C.shell).getBoundingClientRect().top - 8;
-  const box = list.getBoundingClientRect();
+  const top = rectOf($('.rd-top', C.shell)).bottom + 8;
+  const bottom = rectOf($('.rd-dock', C.shell)).top - 8;
+  const box = rectOf(list);
   if (box.top >= top && box.bottom <= bottom) return;
   const space = Math.max(0, bottom - top - box.height);
   C.root.scrollBy({ top: box.top - top - space / 2, behavior: calmMotion() ? 'instant' : 'smooth' });

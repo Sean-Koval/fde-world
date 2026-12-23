@@ -85,6 +85,16 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 - `prefers-reduced-motion`, the Reduced motion setting and the calm look turn all of it off.
 - Sounds: `click` for a press, `paper` for a document or notebook, `door` for places, `success` and `fail` for results. One sound per act.
 
+## Size on a big window
+
+The game is for laptops and desktops. A laptop shows the interface at its own size; on a bigger window all of it grows together, in steps (`game/src/ui/scale.js`): 1.25 from about 1920 x 1080, 1.5 from about 2560 x 1440 (ultrawides too), 2 on a 4K screen at full resolution. A step is used only when it leaves at least a laptop's worth of room, so the layouts, line lengths and proportions you design at 1440 x 900 are what a big screen shows. The city and the rooms are not part of this: the canvas picks its own zoom.
+
+- `#hud`, `#round`, `#speech`, tips and drag ghosts carry `zoom: var(--k)`. A new layer on the body needs the same.
+- In CSS write lengths as always. For a share of the window write `calc(90 * var(--vh))` or `calc(90 * var(--vw))`, never `90vh`: inside a zoomed layer that is taller than the window. `tests/round/scale.test.mjs` fails on it.
+- In code, a place on the page (a pointer, `getBoundingClientRect`, the canvas, `innerWidth`) is in page pixels, and styles are in the interface's own. Go through `rectOf(el)`, `pointOf(event)`, `uiW()`, `uiH()` or divide by `uiK()`. `offsetWidth`, `clientWidth` and `scrollTop` need nothing.
+- Icons stay sharp at a size and a half: the sheet is swapped for one enlarged with hard edges first.
+- Look at a change at 1280, 1440, 1920, 2560 and 3440 wide: `node tests/round/windows.mjs --sizes=laptop14,hd,qhd,ultra --out=dir`, `node tests/round/bigscreen.mjs`, or run any browser suite on a big monitor with `node --import ./tests/bigview.mjs tests/world/works.mjs`.
+
 ## Offers, questions and the start screen
 
 | Need | Use |
