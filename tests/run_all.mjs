@@ -83,6 +83,7 @@ const steps = [
   ['3D buildings: every wall, rail and step blocks where it is drawn, every door reached only by its own way in', 'node tests/world/boundaries.test.mjs'],
   ['street furniture and tram doors', 'node --test tests/world/streets.test.mjs'],
   ['town activity reservations and routes', 'node --test tests/world/routines.test.mjs'],
+  ['go-live: eight weeks at all 25 companies, strong, weak and repaired, saves and scores untouched', 'node tests/round/golive-companies.test.mjs'],
   ['engagement steps: the board, its cases, the test set, the meeting and their scores', 'node tests/round/steps.test.mjs'],
   ['players who paste, guess or barely try never pass, and a careful one does', 'node tests/round/players.test.mjs'],
   ['good boards in plain words hold, and boards nobody looks at do not', 'node tests/round/plainboards.test.mjs'],

@@ -145,7 +145,7 @@ export class SpeechLayer {
       if (k === 'escape') api.close(); else if (k === 'e' || k === 'enter' || k === ' ') { if (e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); return; } const f = document.activeElement; if (f && el.contains(f) && k !== 'e') return; api.next(); } else if (k === 'backspace' || k === 'q') api.back(); else return;
       e.preventDefault(); e.stopImmediatePropagation();
     };
-    const away = (e) => { if (el.contains(e.target) || (e.target.closest && e.target.closest('#hud .joy, #hud .act'))) return; api.close(); };
+    const away = (e) => { if (el.contains(e.target) || (e.target.closest && e.target.closest('#hud .joy, #hud .act'))) return; if (e.target.tagName === 'CANVAS') this.spent = performance.now(); api.close(); };
     // A few steps to the side is fine; walking off ends the talk.
     const watch = setInterval(() => { let ok = true; try { ok = o.near ? !!o.near() : true; } catch (e) { ok = false; } far = ok ? 0 : far + 1; if (far > 2) api.close(); }, 120);
     q('.sp-x').onclick = () => api.close(); q('.go').onclick = () => api.next(); q('.prev').onclick = () => api.back(); q('.act').onclick = () => { const f = o.action.fn; api.close(true); f(); };
@@ -154,6 +154,8 @@ export class SpeechLayer {
   }
   // The touch button and E do the same thing: true when a scripted talk took the press.
   advance() { if (!this.live) return false; this.live.next(); return true; }
+  // The tap that puts a talk away does only that: a scene asks before it walks anyone to where the tap landed.
+  tookTap() { const t = this.spent; this.spent = 0; return !!t && performance.now() - t < 900; }
   endScript() { if (this.live) this.live.close(); }
   has(key) { return this.items.has(key); }
   close(key, now = false) {

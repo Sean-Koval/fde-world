@@ -680,7 +680,7 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      if (!this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
+      if (world.hud?.speech?.tookTap() || !this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
       if (moved < 12 * world.px && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
       this.down = null;
