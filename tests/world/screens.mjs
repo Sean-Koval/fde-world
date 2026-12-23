@@ -70,6 +70,7 @@ await page.evaluate(() => {
       const b = before.get(o);
       if (!b || b[0] !== o.x || b[1] !== o.y) movers.add(o);
       if (o.type === 'ParticleEmitter') movers.add(o);
+      if (/^(pigeon|sparrow)_/.test(o.frame?.name || '')) movers.add(o); // a flock lands where it likes, and may be standing still just now
     }
     for (const o of [city.player, city.marker, city.target, city.fog, ...(city.birds || [])]) if (o) movers.add(o);
     for (const p of city.peds?.list || []) for (const v of Object.values(p)) if (v && v.setVisible && v.scene === city) movers.add(v);
@@ -88,6 +89,7 @@ await page.evaluate(() => {
     H.still = w.reducedMotion; w.reducedMotion = true; // no wind in the leaves, and the water at one fixed moment
     H.shown = new Map();
     for (const o of H.movers) { H.shown.set(o, o.visible); o.setVisible?.(false); }
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))); // lights that blink go steady
     // hold every animation on its first frame, then stop the clock
     for (const o of city.children.list) if (o.anims?.currentAnim) o.anims.pause(o.anims.currentAnim.frames[0]);
     city.updateDarkness(true);

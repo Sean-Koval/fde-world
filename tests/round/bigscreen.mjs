@@ -26,7 +26,7 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
     localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted', testing: true, fast: true })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 5, hist: [], seen: true })); localStorage.setItem('fdeg2.guide', JSON.stringify('no'));
   });
   await page.goto(srv.url, { waitUntil: 'load', timeout: 90000 });
-  await page.waitForFunction(() => window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1200);
+  await page.waitForFunction(() => window.__round && window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1200);
   const say = (ok, what, more) => check(ok, `${size}: ${what}`, more), ev = (f, ...a) => page.evaluate(f, ...a), shot = async n => { if (OUT) await page.screenshot({ path: path.join(OUT, `${size}-${n}.png`) }); };
   const mid = s => ev(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, s);
   const frames = () => ev(() => new Promise(r => { const t = performance.now(); let n = 0; const f = () => { if (++n > 3 && performance.now() - t > 200) r(); else requestAnimationFrame(f); }; f(); })); // a slow machine may draw one a second

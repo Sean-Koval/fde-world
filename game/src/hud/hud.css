@@ -86,13 +86,8 @@ body.in-zone #hud .zmini.ready:not(.hidden) { display: block; }
 #hud .act:active { transform: translateY(4px); box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), inset 0 2px 0 var(--gold-lo); }
 
 /* what the game says */
-<<<<<<< HEAD
-#hud .toast { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(90vw, 480px); padding: 9px 16px 11px; text-align: center; overflow-wrap: anywhere;
-  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; transition: opacity .1s, transform .1s; box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
-=======
 #hud .toast { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(calc(90 * var(--vw)), 480px); padding: 9px 16px 11px; text-align: center; overflow-wrap: anywhere;
-  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; transition: opacity .2s, transform .2s; box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
->>>>>>> origin/next
+  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; transition: opacity .1s, transform .1s; box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
 body:has(.rd-pill) #hud .toast { bottom: calc(118px + env(safe-area-inset-bottom)); }
 #hud .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 #hud .hint { position: absolute; left: 50%; top: calc(110px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(520px, calc(100% - 24px)); padding: 7px 14px 9px; text-align: center; font: 500 14px/1.4 var(--body); opacity: 0; transition: opacity .20s; }

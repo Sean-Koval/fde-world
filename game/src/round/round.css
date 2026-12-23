@@ -336,13 +336,8 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd .resume { margin: 10px 0; }
 
 /* ---------- toast ---------- */
-<<<<<<< HEAD
-.rd-toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); z-index: 50; background: var(--ui-1); color: var(--ui-ink); padding: 9px 16px 10px; max-width: min(92vw, 520px); text-align: center;
-  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; pointer-events: none; transition: opacity .08s, transform .08s;
-=======
 .rd-toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); z-index: 50; background: var(--ui-1); color: var(--ui-ink); padding: 9px 16px 10px; max-width: min(calc(92 * var(--vw)), 520px); text-align: center;
-  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
->>>>>>> origin/next
+  font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; pointer-events: none; transition: opacity .08s, transform .08s;
   box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
 .rd-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -547,13 +542,8 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 /* Menus, maps and every business's window (Yard, Docks, Works, Spire...): a centered window, like the pause menu, on any
    screen with room for one, portrait tablets and narrow desktop windows included. The notebook stays a side panel. */
 @media (min-width: 640px) and (min-height: 520px) {
-<<<<<<< HEAD
-  .rd-sheet:not([data-name="notebook"]) { align-items: center; justify-content: center; padding: 3vh 16px; }
-  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(90vh, 940px); animation: ui-in .07s ease-out both;
-=======
   .rd-sheet:not([data-name="notebook"]) { align-items: center; justify-content: center; padding: calc(3 * var(--vh)) 16px; }
-  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(calc(90 * var(--vh)), 940px); animation: ui-in .2s ease-out both;
->>>>>>> origin/next
+  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(calc(90 * var(--vh)), 940px); animation: ui-in .07s ease-out both;
     box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 13px 0 #0006; }
   .rd-sheet[data-name="worldmap"] .pane { width: min(980px, 100%); }
   .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
