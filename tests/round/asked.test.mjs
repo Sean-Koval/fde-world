@@ -3,7 +3,7 @@
 // tests/round/asked/<id>.json: questions by writers who saw only what a player sees, labeled by a reader. The matcher
 // learns from the even lines (tools/train_asked.py); this measures the odd ones.
 import { readFileSync } from 'node:fs';
-import { scriptedRef, refText, refereePrompt, aiRef } from '../../game/src/core/referee.js';
+import { scriptedRef, refText, refereePrompt, aiRef, isFree } from '../../game/src/core/referee.js';
 import { newRound } from '../../game/src/core/round-state.js';
 import { roundPack } from '../../game/src/core/packs.js';
 
@@ -48,5 +48,52 @@ for (const sc of with_) {
   check(talked / asked <= 0.06, `empty questions get a small answer ${talked} times in ${asked}: ${seen.join('; ')}`);
   check(found / asked <= 0.02, `empty questions find something ${found} times in ${asked}`);
   console.log(`empty questions: ${talked} small answers and ${found} finds in ${asked}`);
+}
+// Questions from playtests that once got an unrelated answer (KAN-778, 785 to 788, 792), asked as they were then. None of
+// these sentences may go into scenarios/asked: a matcher that has learned them proves nothing.
+{
+  const PLAYED = [
+    ['fs-onboard-01', 'renee', 'Can you walk me through a recent online application from submission to account opening?', 'K_renee_steps'],
+    ['fs-onboard-01', 'renee', 'Could you take me step by step through the last online application you handled, from filing to opening the account?', 'K_renee_steps'],
+    ['fs-onboard-01', 'renee', 'How do staff contact members now when a document needs replacing?', 'K_renee_notice'],
+    ['fs-onboard-01', 'tom', 'What identity checks must staff perform before opening an account?', 'K_tom_cip'],
+    ['fs-onboard-01', 'tom', 'What restrictions apply to sending member IDs and pay stubs to an outside AI provider?', 'D_data_access'],
+    ['fs-onboard-01', 'renee', 'What restrictions apply to sending member IDs and pay stubs to an outside AI provider?', '>tom'],
+    ['fs-onboard-01', 'tom', 'Are there limits on sharing a member\u2019s ID and pay stubs with a third-party AI service?', 'D_data_access'],
+    ['hc-refill-01', 'kevin', 'How many messages does each clinic get in a typical day?', 'K_kevin_per_clinic'],
+    ['hc-refill-01', 'grace', 'How many messages does each clinic get in a typical day?', '>kevin'],
+    ['hc-refill-01', 'grace', 'On an ordinary day, how many messages come in at one clinic?', '>kevin'],
+    ['hc-refill-01', 'kevin', 'What is the daily inbox volume for each site?', 'K_kevin_per_clinic'],
+    ['hc-refill-01', 'grace', 'What is the daily inbox volume for each site?', '>kevin'],
+    ['hc-refill-01', 'kevin', 'How much would we save per clinic if we cut the time per refill in half?', 'K_kevin_savings'],
+  ];
+  const flat = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  for (const [id, who, q, want] of PLAYED) {
+    const sc = with_.find(s => s.id === id); if (!sc) continue;
+    const R = newRound(sc), r = scriptedRef(sc, R, q, who), got = r.kind === 'redirect' ? '>' + r.redirect : r.id;
+    check(got === want, `${id} ${who}: "${q}" reaches ${want} (got ${r.kind} ${got || ''})`);
+    check(!flat(readFileSync(new URL(`../../scenarios/asked/${id}.yaml`, import.meta.url), 'utf8')).includes(flat(q)), `"${q}" is not among the wordings the matcher learns`);
+    if (r.small) check(isFree(sc, R, r) && !r.hits.length, 'being sent to a colleague for small talk is free and finds nothing');
+  }
+}
+// The same question twice gets the same finding, also with something else asked in between; "why?" still goes deeper.
+{
+  const put = (sc, R, q, who) => { const r = scriptedRef(sc, R, q, who); R.log.push({ i: R.log.length, to: who, q, kind: r.kind, id: r.id, hits: r.hits }); for (const h of r.hits) if (!R.found.includes(h)) R.found.push(h); return r; };
+  let same = 0, asked = 0;
+  for (const sc of with_) for (const f of sc.facts) for (const q of f.sample_questions || []) {
+    if (/\bthat number\b/.test(q)) continue; // points back at the last answer, so it goes deeper
+    const R = newRound(sc), a = put(sc, R, q, f.holder); if (a.kind !== 'fact') continue;
+    for (const between of [null, 'How long have you worked here?']) { if (between) put(sc, R, between, f.holder); const b = put(sc, R, q, f.holder); asked++; if (b.kind === 'fact' && b.id === a.id) same++; else check(false, `${sc.id} ${f.holder}: "${q}" twice gets ${a.id} twice (got ${b.kind} ${b.id || ''})`); }
+  }
+  console.log(`the same question again: the same finding ${same} of ${asked} times`);
+}
+// Small talk that is one person's, put to somebody else: they name the colleague, and a finding nobody asked for stays put.
+{
+  let put = 0, named = 0, gave = 0;
+  for (const sc of with_) for (const x of read(`./asked/${sc.id}.json`).filter((x, i) => i % 2 && x.want.length === 1 && /^K_/.test(x.want[0]))) for (const c of sc.cast) {
+    if (c.id === x.who) continue; const r = scriptedRef(sc, newRound(sc), x.q, c.id); put++; if (r.kind === 'redirect' && r.redirect === x.who) named++; if (r.kind === 'fact') gave++;
+  }
+  if (!only) { check(named / put >= 0.6, `a colleague's question is sent on ${named} times in ${put}`); check(gave / put <= 0.08, `a colleague's question gets a finding ${gave} times in ${put}`); }
+  console.log(`a colleague's small talk: sent to the right person ${named}, given a finding ${gave}, of ${put}`);
 }
 console.log(bad ? `asked: ${bad} of ${n} failed` : `asked: ok (${n} checks)`); process.exit(bad ? 1 : 0);

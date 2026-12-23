@@ -208,6 +208,13 @@ hidden:
       - "What does the member see after they submit?"
       - "Can applicants check the status of their application?"
       - "What do you tell people about how long it will take?"
+    - id: K_renee_steps
+      about: "the steps of an application, from the form to an open account"
+      say: "You fill in the form, you send your pictures, you do the selfie. Then it waits for one of my five. They open it, check the pictures against what you typed, and say yes, or they write to you. Then we both wait. That's the part to ask me about."
+      sample_questions:
+      - "What happens to an application from start to finish?"
+      - "Can you take me through one application step by step?"
+      - "What are the steps to open an account online?"
     - id: K_renee_calls
       about: "calls and visits from people asking about their application"
       say: "Every single day. They ring, or they come in and stand in line for Luis with their phone held out. The team keeps a tally by the coffee machine of what it's about. Do go and look, it surprised me."

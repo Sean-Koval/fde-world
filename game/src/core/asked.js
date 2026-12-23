@@ -55,9 +55,13 @@ export function rankAsked(sc, q, who) {
     for (let d = 0; d < D; d++) h[d] += z * v[i * D + d];
   }
   let m = 0; for (const x of h) m += x * x; m = Math.sqrt(m);
-  const known = all ? seen / all : 0; if (!m) return { known, list: [] };
+  const known = all ? seen / all : 0; if (!m) return { known, list: [], wide: [] };
   const list = idx.topics.filter(t => t.who === who || t.fact).map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, p: s / m * sc.asked.unit * W.scale }; });
   let e = 0; for (let d = 0; d < D; d++) e += h[d] * none[d]; list.push({ id: 'NONE', who, p: e / m * W.none.unit * W.scale }); // nothing they could answer
+  // The same question against everything anybody here can talk about: a colleague's small answers aren't among this person's
+  // topics, so this is how they know it's a question for somebody else.
+  const wide = idx.topics.map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, p: s / m * sc.asked.unit * W.scale }; });
+  { const hi = Math.max(...wide.map(t => t.p)); let sum = 0; for (const t of wide) { t.p = Math.exp(t.p - hi); sum += t.p; } for (const t of wide) t.p /= sum; wide.sort((a, b) => b.p - a.p); }
   const top = Math.max(...list.map(t => t.p)); let sum = 0; for (const t of list) { t.p = Math.exp(t.p - top); sum += t.p; } for (const t of list) t.p /= sum;
-  return { known, list: list.sort((a, b) => b.p - a.p) };
+  return { known, list: list.sort((a, b) => b.p - a.p), wide };
 }

@@ -250,7 +250,11 @@ found went from 22 (34%) to 35 (54%); on 1,150 off-topic questions (25 per cast 
 there is one; a question of six words or more is never answered as "too broad" (tier 1 and 2 name a topic the person
 can speak to, tier 3 and up just say it isn't theirs); asking again about a fact the player already has, with no
 follow-up left, gets a short recap tagged "(you have this)" and costs no question, and discovery efficiency ignores
-those recaps. Auto scenarios still say "best with Claude" in the list and the brief.
+those recaps. The same question word for word to the same person, now or later, gets the same finding, never the detail
+behind it. A question only a colleague can answer (their `knows`, read by `core/asked.js` against everything anybody at the
+company can talk about) sends the player to that colleague by name and costs no question, as the small answer itself would
+have; a colleague's *finding* still costs one. A keyword that led to a finding the question is almost surely not about gives
+way sooner. `isFree` in `core/referee.js` is the one list of what costs nothing, for the page and the server. Auto scenarios still say "best with Claude" in the list and the brief.
 
 A good open question that names no topic ("Walk me through the last case that went wrong") gets a **lead**
 (`leadFor` in `understand.js`), only when everything above found nothing: the person's own general line (the `partial`)
