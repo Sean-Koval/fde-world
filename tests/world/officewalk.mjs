@@ -36,7 +36,11 @@ for (const id of ids) {
   let s = await state(); check(s.mode === 'walk' && !s.with && await ev(() => { const r = document.querySelector('#round .chip').getBoundingClientRect(), c = document.elementFromPoint(innerWidth * .6, innerHeight * .5); return r.width > 0 && c.tagName === 'CANVAS'; }), `${id}: discovery starts on your feet, the room is under your finger`);
   // everyone and everything is offered when you stand by it
   const T = await ev(() => window.__world.office.targets().map(t => ({ kind: t.kind, id: t.id }))), missed = [];
-  for (const t of T) { if (!await put(t.kind, t.id)) { missed.push(t.id + ' has no spot'); continue; } if (!await until((k, i) => { const n = window.__world.office.near; return n && n.kind === k && n.id === i; }, 1500, t.kind, t.id)) missed.push(`${t.kind} ${t.id} (offered ${(await state()).near})`); }
+  const offered = t => until((k, i) => { const n = window.__world.office.near; return n && n.kind === k && n.id === i; }, 1500, t.kind, t.id);
+  for (const t of T) { if (!await put(t.kind, t.id)) { missed.push(t.id + ' has no spot'); continue; }
+    // staff on their rounds may be stopped right by a thing you can look at, which then comes first: catch them further on
+    let ok = await offered(t); for (let k = 0; !ok && k < 8 && t.kind === 'staff'; k++) { await put('look', T.find(x => x.kind === 'look')?.id); await new Promise(r => setTimeout(r, 1500)); await put(t.kind, t.id); ok = await offered(t); }
+    if (!ok) missed.push(`${t.kind} ${t.id} (offered ${(await state()).near})`); }
   check(!missed.length, `${id}: all ${T.length} people and things can be used` + (missed.length ? ': ' + missed.join(', ') : ''));
   // look at one thing three times: the cross, Escape, a tap outside
   const L = T.filter(t => t.kind === 'look'); if (L.length) {
