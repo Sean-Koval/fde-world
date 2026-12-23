@@ -19,7 +19,7 @@ import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
 import { greenery } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
-import { world, chooseZoom } from '../world/state.js';
+import { world, chooseZoom, cssZoom, fitView } from '../world/state.js';
 import { held, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
@@ -73,6 +73,9 @@ export class ZoneScene extends Phaser.Scene {
   create() {
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
+    const ww = this.W * T, wh = this.H * T;
+    world.closeUp = this.L.fit ? (w, h) => Math.max(cssZoom(w, h), Math.min(6, Math.floor(Math.min(w / ww, h / wh) / 2) * 2)) : null;
+    fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
     this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = [];
     this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });

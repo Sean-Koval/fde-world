@@ -17,6 +17,7 @@ export const world = {
   minimap: store.get('fdeg2.world.minimap', true),
   px: 1, zoom: 3,        // canvas pixels per CSS pixel, and the outdoor camera zoom in canvas pixels (fitView)
   forceDpr: null,        // tests: pretend the screen has this pixel ratio
+  closeUp: null,         // inside, a room is drawn bigger than the street: (w, h) => CSS pixels to a world unit (the lite view asks)
   mode: 'city',          // city | transition | office
   game: null,
 };
@@ -54,8 +55,8 @@ export function cssZoom(w, h) {
 // browser scales it down smoothly.
 // lite: a machine with no graphics chip (or one that can't keep up) gets one canvas pixel per art pixel, the fewest that
 // still hold the whole picture; the browser makes it bigger.
-export function viewScale(w, h, dpr = 1, lite = false) {
-  const want = cssZoom(w, h), raw = want * dpr;
+export function viewScale(w, h, dpr = 1, lite = false, close = 0) {
+  const want = (lite && close) || cssZoom(w, h), raw = want * dpr;
   if (lite) return { zoom: 2, px: 2 / want, smooth: want % 2 === 1 };
   const lo = Math.max(2, Math.floor(raw / 2) * 2), hi = Math.max(2, Math.ceil(raw / 2) * 2);
   const near = raw - lo <= hi - raw ? lo : hi;
@@ -108,7 +109,7 @@ export function watchSpeed(game) {
 export function fitView(game) {
   const el = document.getElementById('game'); if (!el || !game?.scale) return;
   const w = el.clientWidth, h = el.clientHeight; if (!(w > 0 && h > 0)) return;
-  const v = viewScale(w, h, world.forceDpr || window.devicePixelRatio || 1, isLite(game));
+  const v = viewScale(w, h, world.forceDpr || window.devicePixelRatio || 1, isLite(game), world.closeUp?.(w, h));
   const W = Math.round(w * v.px), H = Math.round(h * v.px), s = game.scale;
   world.lite = isLite(game);                              // a slow machine: scenes may leave out a layer (side-life.js)
   if (W === s.gameSize.width && H === s.gameSize.height && v.px === world.px && v.zoom === world.zoom && s.canvas.style.width === w + 'px') return;

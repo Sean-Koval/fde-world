@@ -21,7 +21,7 @@ import '../art/hd/sets/index.js';
 import { floorData } from '../core/floor.js';
 import { getScenario } from '../core/scenarios.js';
 import { listCompanies } from '../core/progress.js';
-import { world } from '../world/state.js';
+import { world, fitView } from '../world/state.js';
 import { crispCamera } from '../world/density.js';
 import { held } from '../world/held.js';
 import { notes } from '../world/notes.js';
@@ -40,6 +40,8 @@ const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' 
 const wide = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches; } catch (e) { return true; } };
 const has = (k) => document.body.classList.contains(k);
 
+// How big a floor is drawn, in CSS pixels to a world unit, for a window of this size.
+const closeUp = (w, h) => (w >= 2200 && h >= 1150 ? 6 : w / 64 >= 11 && h / 64 >= 7.5 ? 4 : 2);
 export class OfficeScene extends Phaser.Scene {
   constructor() { super('Office'); }
   init(data) { this.payload = data || {}; }
@@ -51,6 +53,7 @@ export class OfficeScene extends Phaser.Scene {
     this.f = floorOf(id); this.plan = this.f.plan; this.data_ = floorData(getScenario(id)) || {};
     this.people = new Map(); this.staff = []; this.fades = []; this.glows = [];
     this.mode = 'desk'; this.modeId = null; this.near = null; this.path = null; this.used = 0; this.leaving = false;
+    world.closeUp = closeUp; fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
     this.buildFloor(); this.buildPieces(); this.buildCast(d); this.buildStaff(); this.buildLight(); this.buildMarks();
     this.flair = attachFlair(this, { mode: 'office', keys: false });
     this.buildCamera(); this.buildInput();
@@ -286,7 +289,7 @@ export class OfficeScene extends Phaser.Scene {
   }
   layout(now) {
     const cam = this.cameras.main, { width: w, height: h } = this.scale.gameSize; cam.setSize(w, h);
-    const k = world.px || 1, cw = w / k, ch = h / k, z = 2 * Math.max(1, Math.round((cw >= 2200 && ch >= 1150 ? 6 : cw / 64 >= 11 && ch / 64 >= 7.5 ? 4 : 2) * k / 2)); cam.setZoom(z); this.zoom = z; if (now === true || !this.sys.isActive()) this.aim(1);
+    const k = world.px || 1, cw = w / k, ch = h / k, z = 2 * Math.max(1, Math.round(closeUp(cw, ch) * k / 2)); cam.setZoom(z); this.zoom = z; if (now === true || !this.sys.isActive()) this.aim(1);
   }
   aim(k) {
     const cam = this.cameras.main, v = this.view(), z = cam.zoom; let tx = this.px, ty = this.py - 12;
