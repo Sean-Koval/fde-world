@@ -16,6 +16,7 @@ import { vboards, boards, bricks } from './side-art.js';
 import { shunterTex, parkedTex, smallTex } from './art-yard.js';
 import { crew, roomOf, paintShell, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX } from './room-kit.js';
 import sidePlan from '../floors/side/yard.js';
+import { LIT } from '../world/lit.js';
 
 const NAME = 'Juno Okafor, switch operator';
 const CUSTARD = '#e2d6b2', BLOOD = '#7d3b34', BRASS = '#d9a93e', IRON = '#4a4e5e', ORANGE = '#f08a4b', PAPER = '#f6f0de';
@@ -191,7 +192,7 @@ function furnish(z) {
   cut.forEach(([x0, x1], i) => piece(z, `sh_rail_${i}`, x1 - x0, 80, drawRail(x0, x1), x0, 76, { depth: i === 3 ? 119 : 143 }));
   // the train that goes by, on the near road
   z.shTrain = [shunterTex(z), parkedTex(z, 'tank'), parkedTex(z, 'box')].map(k => z.add.image(-200, 49, k).setOrigin(0.5, 1).setDepth(-10.3).setVisible(false)); z.shT = { x: 420, wait: 3, on: false };
-  z.shLive = z.add.graphics().setDepth(-8.7); z.shFire = z.add.graphics().setDepth(180.1); z.shOver = z.add.graphics().setDepth(208.1); z.shGlow = z.add.graphics().setDepth(9001).setBlendMode('ADD');
+  z.shLive = z.add.graphics().setDepth(-8.7); z.shFire = z.add.graphics().setDepth(180.1); z.shOver = z.add.graphics().setDepth(208.1); z.shGlow = z.add.graphics().setDepth(9001).setBlendMode(LIT);
   shafts(z, [[69, 86, 98, 70], [89, 105, 98, 70], [108, 124, 98, 70], [127, 143, 98, 70], [242, 262, 80, 96], [265, 285, 80, 96], [288, 308, 80, 96]]);
   if (world.reducedMotion) { z.shT = { x: 270, wait: 1e9, on: true }; move(z, 0); }                       // it stands at the platform instead
   tint(z);

@@ -12,6 +12,7 @@
 import { world } from './state.js';
 import { pixelQuad } from './pixel-quad.js';
 import { artImage } from './density.js';
+import { LIT } from './lit.js';
 
 export const LIGHT = { lamp: [255, 206, 132], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
 // The ripple both shaders share, so a streak on the water and the light around it are one thing.
@@ -129,12 +130,17 @@ export function nightLight(scene, depth, B) {
   const [c, ctx] = canvas(Math.ceil(B.w / 2), Math.ceil(B.h / 2)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
   const tex = scene.textures.addCanvas(key, c);
   scene.events.once('shutdown', () => scene.textures.exists(key) && scene.textures.remove(key));
+  let px = null; // the picture's numbers, read when somebody asks and again after it is repainted
+  const lightAt = (x, y) => { // 0..1 for red, green, blue, at a point on the ground
+    const cx = Math.floor((x - B.x) / 2), cy = Math.floor((y - B.y) / 2); if (cx < 0 || cy < 0 || cx >= c.width || cy >= c.height) return [0, 0, 0];
+    px = px || ctx.getImageData(0, 0, c.width, c.height).data; const o = (cy * c.width + cx) * 4; return [px[o] / 255, px[o + 1] / 255, px[o + 2] / 255];
+  };
   if (!gl) { // no shaders: the plain tint, and the pools laid over it
     multiplyOnCanvas(scene.game.renderer);
     const r = scene.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
-    const over = scene.add.image(B.x, B.y, key).setOrigin(0, 0).setScale(2).setDepth(depth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
-    return Object.assign(r, { lightKey: key, paint: (l, s) => { paintLight(ctx, B, l, s, scene.textures); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,
-      setAmbient(rgb, lit) { r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
+    const over = scene.add.image(B.x, B.y, key).setOrigin(0, 0).setScale(2).setDepth(depth + 0.5).setBlendMode(LIT).setAlpha(0); over.followsView = true;
+    return Object.assign(r, { lightKey: key, lightAt, amb: [1, 1, 1], paint: (l, s) => { px = null; paintLight(ctx, B, l, s, scene.textures); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,
+      setAmbient(rgb, lit) { r.amb = rgb.map(v => v / 255); r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
   const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
   let water = null;
@@ -143,10 +149,10 @@ export function nightLight(scene, depth, B) {
   } });
   q.set('uMapAt', { x: B.x, y: B.y }); q.set('uMap', { x: B.w, y: B.h });
   return Object.assign(q.img, {
-    quad: q, lightKey: key, lit: 0, bounds: B,
-    paint(lights, spills = []) { paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; return this; },
+    quad: q, lightKey: key, lit: 0, bounds: B, lightAt, amb: [1, 1, 1],
+    paint(lights, spills = []) { px = null; paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; return this; },
     setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
-    setAmbient(rgb, lit) { this.lit = lit; q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
+    setAmbient(rgb, lit) { this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
     follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },
   });
 }

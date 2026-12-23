@@ -44,6 +44,8 @@ Harbor Park's streets have one paving to a neighbourhood: `parkDistrict` in `wor
 
 The other end of the tram line is painted ahead, a few milliseconds a frame (`groundAhead`), so the ride never waits for it.
 
+**What shines stays behind people** (`world/lit.js`). Lit windows, doors and lamp glows sit above the night (depth 9001) so it doesn't dim them. Give them `setBlendMode(LIT)`, never `ADD`: people are drawn with `BODY`, which marks where they stand, and `LIT` keeps off the mark. A scene with people calls `litScene(this)` first in `create()` and `lightPeople(this, this.night)` after making its night. Any sprite whose sheet is called `ppl_…` is marked by itself. It works with and without WebGL; `tests/world/litpeople.mjs` checks every place (`--canvas` for no WebGL).
+
 ## Light
 
 - A 3D building's own light (`world/bldlights.js`) is painted into the night's lamplight picture, not laid on top, so it colours the paving and shows on the water. Zones collect it in `z.spills`.

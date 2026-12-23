@@ -11,7 +11,6 @@ import Phaser from 'phaser';
 import { converse } from '../world/conversation.js';
 import { bus } from '../bus.js';
 import { cullOffscreen } from '../world/cull.js';
-import { nightGlow } from '../world/nightglow.js';
 import { addArt, artCanvas, crispCamera, drawFrame } from '../world/density.js';
 import { A, tileGid, tileGidsFor, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
 import { stepPerson, dir4 } from '../world/people.js';
@@ -44,6 +43,7 @@ import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead, frontDepth } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
+import { LIT, litScene, lightPeople } from '../world/lit.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -72,6 +72,7 @@ export class ZoneScene extends Phaser.Scene {
   }
 
   create() {
+    litScene(this);
     world.hud?.setArrow?.(null); // the city's way-finding arrow points at a city business; it has no meaning in here
     this.L.setup?.(this);
     this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = []; this.passingTram = null; this.fronts = [];
@@ -88,7 +89,7 @@ export class ZoneScene extends Phaser.Scene {
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
-    this.night = nightLight(this, NIGHT_DEPTH, shade);
+    this.night = nightLight(this, NIGHT_DEPTH, shade); lightPeople(this, this.night);
     const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
     this.night.paint([...lights, ...(this.L.lights?.(this) || [])], [...this.spills, ...(this.L.spills?.(this) || [])]);
     this.sea = this.groundArt && !this.L.ownWater ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
@@ -182,8 +183,8 @@ export class ZoneScene extends Phaser.Scene {
       else if (p.name.startsWith('tree')) this.addStatic(p.x - 4, p.y - 6, 8, 6);
       if (p.name.startsWith('tree')) this.occ.add({ id: `${p.name}@${p.x},${p.y}`, kind: 'prop', rect: { x: left, y: top, w: m.w, h: m.h }, front: p.y, parts: [obj] });
       if (p.name === 'lamp') {
-        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
+        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
+        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
         this.lamps.push({ obj, glow, pool });
       }
     }
@@ -219,7 +220,7 @@ export class ZoneScene extends Phaser.Scene {
   }
   buildCamera() {
     const cam = this.cameras.main;
-    crispCamera(cam); cullOffscreen(this, cam); nightGlow(this, NIGHT_DEPTH, cam);
+    crispCamera(cam); cullOffscreen(this, cam);
     if (this.L.indoor) cam.setBackgroundColor('#0b0c14');
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
