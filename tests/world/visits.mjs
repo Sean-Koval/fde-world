@@ -33,6 +33,8 @@ async function visit(verdict) {
   return page.evaluate(async (verdict) => {
     const c = window.__world.city, V = c.visits, wait = (ms) => new Promise(r => setTimeout(r, ms));
     V.next = 1e9; V.inside = [600, 700]; V.lastSaid = -1e9;
+    // a visitor keeps quiet when a passer-by has just spoken (3.5 s), so passers-by wait until the visit is over
+    const every = V.gossipEvery; V.gossipEvery = 1e12;
     const lot = c.lots.find(l => l.kind === 'company' && l.id === 'fs-dispute-01') || c.lots.find(l => l.kind === 'company');
     lot.company = { ...lot.company, verdict };
     // the last visit's bubble can still be on screen (it fades on game time): only a bubble said by this visit counts
@@ -48,7 +50,7 @@ async function visit(verdict) {
     // timed on the visits' own game clock (V.clock), with a generous wall-clock cap: a busy machine runs the game slow
     const t0 = performance.now(), g0 = V.clock;
     while (V.clock - g0 < 45000 && performance.now() - t0 < 120000 && V.done === before) await wait(100);
-    V.goIn = goIn;
+    V.goIn = goIn; V.gossipEvery = every;
     const fresh = () => [...document.querySelectorAll('#speech .sp-bubble')].find(e => e.dataset.speaker === 'town-visit' && !old.has(e));
     const t1 = performance.now();
     while (V.done > before && !fresh() && performance.now() - t1 < 4000) await wait(100);
@@ -107,10 +109,10 @@ check(rise.up && /town is happier/.test(rise.toast), `a rising mood flashes the 
 // left alone near businesses, visits happen on their own
 const auto = await page.evaluate(async () => {
   const c = window.__world.city, V = c.visits; V.next = 500; V.gap = [1500, 2500]; V.inside = [800, 1200];
-  // 14 s on the visits' own game clock, with a generous wall-clock cap: under a full test
-  // run frames come several times slower than real time, and 14 s of wall clock was a few seconds of game time
+  // 30 s on the visits' own game clock (one visit there and back takes up to about 16 s), with a generous wall-clock
+  // cap: under a full test run frames come several times slower than real time
   const n0 = V.done, g0 = V.clock, t0 = performance.now();
-  while (V.clock - g0 < 14000 && performance.now() - t0 < 90000 && V.done === n0) await new Promise(r => setTimeout(r, 200));
+  while (V.clock - g0 < 30000 && performance.now() - t0 < 90000 && V.done === n0) await new Promise(r => setTimeout(r, 200));
   return { n: V.done - n0, game: (V.clock - g0) / 1000, wall: (performance.now() - t0) / 1000 };
 });
 check(auto.n >= 1, `visits happen on their own (${auto.n} in ${auto.game.toFixed(1)} s game time, ${auto.wall.toFixed(1)} s wall)`);
