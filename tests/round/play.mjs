@@ -11,6 +11,7 @@
 // f: a template round (one boilerplate pasted into every card): the debrief shows the grounding cap plainly.
 // Screenshots go to tests/out/round-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { BOILER } from './grading.cases.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
@@ -43,7 +44,7 @@ const errors = [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let failed = false;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP;
 const DESK = { width: 1280, height: 800 };
 
 async function openPage(browser, { viewport = PHONE, settings = { mode: 'scripted', fast: true }, storage = null, claude = false, label = 'page' } = {}) {

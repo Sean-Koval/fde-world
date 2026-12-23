@@ -1,10 +1,11 @@
 // Against the standalone build: node tests/world/town-talk.mjs
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import assert from 'node:assert/strict';
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
 try {
-  for (const touch of [false, true]) {
+  for (const touch of PHONES ? [false, true] : [false]) {
     const page = await browser.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.setViewport(touch ? { width: 390, height: 844, isMobile: true, hasTouch: true } : { width: 1280, height: 800 });

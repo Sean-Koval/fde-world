@@ -5,6 +5,7 @@
 //  4. a click on open ground beside or behind a building walks to that ground, and a click on the building to its door (KAN-775)
 //   node tests/world/mapfaults.mjs [--no-build] [--only=1,2]
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -31,7 +32,7 @@ const go = async (page, place) => { await page.evaluate((p) => { const c = windo
 const until = async (page, fn, ms, ...a) => { const t = Date.now(); for (;;) { const v = await page.evaluate(fn, ...a); if (v || Date.now() - t > ms) return v; await sleep(120); } };
 
 // ---- 1. the bubble and the small map
-if (has(1)) for (const [w, h, touch] of [[390, 844, true], [360, 640, true], [844, 390, true], [1280, 800]]) {
+if (has(1)) for (const [w, h, touch] of [...(PHONES ? [[390, 844, true], [360, 640, true], [844, 390, true]] : []), [1280, 800], [1440, 900]]) {
   const { browser, page } = await open(w, h, { touch });
   for (const place of ['city', 'park']) {
     await go(page, place);

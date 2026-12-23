@@ -2,6 +2,7 @@
 // reloads half-way, runs the cases, and goes all the way to the debrief. Needs a build (npm run build).
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { mkdirSync } from 'node:fs';
 import { serveFile } from '../serve.mjs';
 import { seedFirstLoad } from '../seed.mjs';
@@ -82,5 +83,5 @@ async function phone() {
   assert.equal(await p.$eval('#round .rd-dock .btn', b => b.disabled), false, "a joined board can be locked");
 }
 let bad = null;
-try { await Promise.all([desk(), phone()]); assert.deepEqual(errors, []); console.log('Passed: brief to debrief by hand, board by keyboard and by touch, reload half-way.'); } catch (e) { bad = e; console.error(e); } finally { await browser.close(); await site.close(); }
+try { await Promise.all([desk(), PHONES && phone()]); assert.deepEqual(errors, []); console.log('Passed: brief to debrief by hand, board by keyboard and by touch, reload half-way.'); } catch (e) { bad = e; console.error(e); } finally { await browser.close(); await site.close(); }
 process.exit(bad ? 1 : 0);
