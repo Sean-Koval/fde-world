@@ -2,6 +2,7 @@
 // three people at the customer try to game it. Logic: core/steps/evidence.js and gaming.js.
 import { SET, calmMotion } from '../../core/settings.js';
 import { words } from '../../core/text.js';
+import { measured } from '../../core/metric.js';
 import { workOf } from '../../core/steps/work.js';
 import { evidenceCards, BINS } from '../../core/steps/evidence.js';
 import { guardText } from '../../core/steps/gaming.js';
@@ -84,7 +85,7 @@ const NUMS = /\$\d[\d,.]*\d ?(?:k|m|million|thousand)?\b|\b\d[\d,.]*(?: to \d[\d
 const numsIn = t => [...new Set((String(t).match(NUMS) || []).map(x => x.trim()))].slice(0, 3);
 
 /* ---- the number, drawn ---- */
-const first = t => { const m = String(t || '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? +m[0] : null; };
+const first = t => measured(t).v;
 function gauge(C) {
   const el = $('#gauge', C.main), p = C.R.problem; if (!el) return; const a = first(p.base), b = first(p.target);
   if (a === null && b === null) { el.innerHTML = '<div class="fr-bar"><span class="from none">?</span><span class="to none">?</span></div>'; return; }
@@ -93,7 +94,7 @@ function gauge(C) {
 }
 
 // Two plain checks beside the number: nobody they heard said this figure, or today and the target are in different units.
-const UNIT = [[/%|percent/i, '%'], [/\bdays?\b/i, 'days'], [/\bweeks?\b/i, 'weeks'], [/\bhours?\b/i, 'hours'], [/\bmin(ute)?s?\b/i, 'minutes'], [/\$|dollars?/i, '$']], unit = t => (UNIT.find(u => u[0].test(String(t || ''))) || [])[1];
+const unit = t => measured(t).u;
 function numNote(C) {
   const el = $('#numNote', C.main), p = C.R.problem; if (!el) return; const a = first(p.base), u = unit(p.base), z = unit(p.target), out = [];
   if (a !== null && !evidenceCards(C.sc, C.R).some(c => c.t.replace(/,/g, '').split(/[^\d.]+/).some(q => q && +q === a)) && !(C.R.log || []).some(l => String(l.a || '').replace(/,/g, '').includes(String(a)))) out.push(`Nobody gave you ${a}. If you worked it out or guessed, say which.`);

@@ -196,5 +196,5 @@ exec:
     bad: ["This technology is much newer"]
 results:
   overall: 0.93
-  weak: {t: Essays by English learners, re: "english learn|\\bells?\\b|second language|multiling|language|group|learning plan|speech.?to.?text|dictat", rate: 0.69}
+  weak: {t: Essays by English learners, re: "english learn|\\bells?\\b|second language|multiling|language|group|learning plan|speech.?to.?text|dictat", core: "english learn|\\bells?\\b|second language|multiling|language|dictat|speech.?to.?text", rate: 0.69}
   miss: "The comments fixed grammar and passed over the idea. Teachers would have praised the evidence first."

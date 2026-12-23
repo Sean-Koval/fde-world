@@ -90,14 +90,14 @@ export function showPush(C) {
     <label class="l" for="pushAns">What do you say back?</label><textarea id="pushAns" rows="4"></textarea><div id="pusherr"></div>
     ${SET.testing ? '<div class="testing row"><span class="mute" style="font-size:12px">Testing:</span><button class="btn ghost sm" data-pfill="strong">Fill strong</button><button class="btn ghost sm" data-pfill="weak">Fill weak</button></div>' : ''}
     <div class="row" style="margin-top:10px"><button class="btn" id="pushSend">Answer and lock the plan</button></div></div>`, ov => {
-    const ta = $('#pushAns', ov), err = t => { $('#pusherr', ov).innerHTML = `<p class="err" role="alert">${esc(t)}</p>`; };
+    const ta = $('#pushAns', ov); ta.value = m.draft || ''; ta.oninput = () => { m.draft = ta.value; C.save(); }; const err = t => { $('#pusherr', ov).innerHTML = `<p class="err" role="alert">${esc(t)}</p>`; };
     const outs = () => { const l = pl.parts.map((t, k) => [t, k]).filter(([t, k]) => String(t).trim() && pl.st[k] === 'Now'); $('#outs', ov).innerHTML = m.ask === 'trade' ? `<div class="pl-out"><small>What comes out?</small>${l.map(([t, k]) => `<button type="button" data-out="${k}" aria-pressed="${m.out === k}" class="${m.out === k ? 'on' : ''}">${esc(shortOf(t))}</button>`).join('')}</div>` : ''; $$('[data-out]', ov).forEach(b => { b.onclick = () => { m.out = +b.dataset.out; sfx('paper'); outs(); }; }); };
-    bindSeg($('.stp-seg', ov), v => { m.ask = v; if (v !== 'trade') m.out = null; outs(); }); outs();
-    $$('[data-pfill]', ov).forEach(b => { b.onclick = () => { const s = b.dataset.pfill === 'strong'; ta.value = !s ? sp.weak_answers[0].text : sp.take_it ? sp.take_it.good_yes : sp.good_hold; m.ask = s && !sp.take_it ? 'later' : 'in'; m.out = null; $$('.stp-seg button', ov).forEach(x => x.classList.toggle('on', x.dataset.v === m.ask)); outs(); }; });
+    bindSeg($('.stp-seg', ov), v => { m.ask = v; if (v !== 'trade') m.out = null; C.save(); outs(); }); outs();
+    $$('[data-pfill]', ov).forEach(b => { b.onclick = () => { const s = b.dataset.pfill === 'strong'; ta.value = !s ? sp.weak_answers[0].text : sp.take_it ? sp.take_it.good_yes : sp.good_hold; m.draft = ta.value; m.ask = s && !sp.take_it ? 'later' : 'in'; m.out = null; $$('.stp-seg button', ov).forEach(x => x.classList.toggle('on', x.dataset.v === m.ask)); outs(); }; });
     $('#pushSend', ov).onclick = () => {
       const a = ta.value.trim(); if (!m.ask) { err('Say where the ask goes first.'); return; } if (m.ask === 'trade' && m.out === null) { err('Pick what comes out.'); return; }
       if (words(a) < 3) { err(`Answer ${firstName(p.name)} in at least a sentence.`); try { ta.focus(); } catch (e) { /* ignore */ } return; }
-      if (m.ask === 'trade') pl.st[m.out] = 'Later'; R.push = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; C.save(); C.closeOverlay(); C.speaker(sp.from, 'idle'); sfx('paper'); S.lockPlan(C);
+      if (m.ask === 'trade') pl.st[m.out] = 'Later'; R.push = { ans: a, secs: Math.round((Date.now() - t0) / 1000) }; m.draft = ''; C.save(); C.closeOverlay(); C.speaker(sp.from, 'idle'); sfx('paper'); S.lockPlan(C);
     };
   });
 }

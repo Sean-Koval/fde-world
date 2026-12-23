@@ -188,5 +188,5 @@ exec:
     bad: ["That will be very rare"]
 results:
   overall: 0.93
-  weak: {t: Crashes where both drivers share the blame, re: "both|shared?|split|partial|partly|percent|50.?50|mixed|blame|fault|liab|unclear|disput|disagree", rate: 0.57}
+  weak: {t: Crashes where both drivers share the blame, re: "both|shared?|split|partial|partly|percent|50.?50|mixed|blame|fault|liab|unclear|disput|disagree", core: "shared?|split|partial|partly|percent|50.?50|fault|blame|liab|both (drivers|cars|sides)|disput|disagree|unclear", rate: 0.57}
   miss: "It called them not recoverable because our driver was partly at fault. Part of the money was still there to get."

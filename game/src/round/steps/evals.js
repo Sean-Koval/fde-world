@@ -3,14 +3,14 @@
 import { calmMotion } from '../../core/settings.js';
 import { words } from '../../core/text.js';
 import { workOf, syncDesign } from '../../core/steps/work.js';
-import { HOURS, PER, GRADERS, total, used, range } from '../../core/steps/evalset.js';
+import { HOURS, PER, GRADERS, total, used, range, named, unnamed, overBy } from '../../core/steps/evalset.js';
 import { stepCall, seg, bindSeg, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
 
 const LEFT = e => Math.max(0, Math.floor((HOURS - used(e)) * 60 / PER));
-const rowsOf = e => e.slices.filter(s => String(s.t).trim() && +s.n > 0);
-const ready = e => rowsOf(e).length > 0 && e.grader && e.bar.pct;
-const goSay = e => { const l = [rowsOf(e).length ? '' : 'which cases go in, and how many', e.grader ? '' : 'who marks them', e.bar.pct ? '' : 'the bar'].filter(Boolean); return l.length ? `Still to decide: ${l.join(', ')}.` : 'Your set and your bar are fixed once you do.'; };
+const rowsOf = named, hrs = h => `${h.toFixed(h % 1 ? 1 : 0)} hour${h === 1 ? '' : 's'}`;
+const ready = e => rowsOf(e).length > 0 && e.grader && e.bar.pct && !unnamed(e) && !overBy(e);
+const goSay = e => { if (overBy(e)) return `That's ${hrs(overBy(e))} over the ${HOURS} they can lend. Take out some cases${e.grader === 'model' && +e.check ? ', or some of the double-checks' : ''}.`; if (unnamed(e)) return 'One pile has cases but no name. Say what kind they are, or set it to 0.'; const l = [rowsOf(e).length ? '' : 'which cases go in, and how many', e.grader ? '' : 'who marks them', e.bar.pct ? '' : 'the bar'].filter(Boolean); return l.length ? `Still to decide: ${l.join(', ')}.` : 'Your set and your bar are fixed once you do.'; };
 export function scrEvals(C) {
   const R = C.R, w = workOf(R), e = w.evals, ran = !!e.result; if (!e.slices.length) e.slices = [{ t: '', n: 0 }, { t: '', n: 0 }];
   const ro = ran ? ' readonly' : '', dis = ran ? ' disabled' : '';
@@ -60,7 +60,7 @@ function check(C) {
 }
 // The clock, what a perfect score on this many cases could prove, and whether it can run.
 function refresh(C) {
-  const e = workOf(C.R).evals, t = $('#evTime', C.main), h = used(e), n = total(e); if (t) t.innerHTML = `<span class="ev-clock"><i style="width:${Math.min(100, 100 * h / HOURS)}%"></i></span><b>${(HOURS - h).toFixed(h % 1 ? 1 : 0)} hours left</b>`;
+  const e = workOf(C.R).evals, t = $('#evTime', C.main), h = used(e), n = total(e); if (t) { t.classList.toggle('over', overBy(e) > 0); t.innerHTML = `<span class="ev-clock"><i style="width:${Math.min(100, 100 * h / HOURS)}%"></i></span><b>${overBy(e) ? `${hrs(overBy(e))} over` : `${(HOURS - h).toFixed(h % 1 ? 1 : 0)} hours left`}</b>`; }
   const r = $('#evRange', C.main); if (r) { const top = n ? range(n, n)[0] : null; r.innerHTML = n ? `<div class="ev-ax"><i class="ok" style="left:${Math.max(0, (top - 50) * 2)}%"></i>${e.bar.pct ? `<u style="left:${(e.bar.pct - 50) * 2}%"></u>` : ''}</div><p>If every one of your ${n} came out right, you could still only say it's better than ${Math.floor(top)}%.</p>` : '<p>Put some cases in your set to see what it could prove.</p>'; }
   const b = $('#evGo', C.main); if (b) { b.disabled = !ready(e); b.nextElementSibling.textContent = goSay(e); }
 }

@@ -12,6 +12,7 @@ import { readMeeting } from './meeting.js';
 import { person } from '../round-state.js';
 import { firstName } from '../text.js';
 import { grounding } from '../grounding.js';
+import { shownOn } from '../shown.js';
 
 export const WEIGHT = { problem: 0.35, plan: 0.4, design: 0.6, evals: 0.4, exec: 0.25 };
 const mean = l => { let a = 0, n = 0; for (const [v, k] of l) if (v !== null && v !== undefined) { a += v * k; n += k; } return n ? a / n : 0; };
@@ -50,7 +51,7 @@ export function stepNotes(sc, R) {
   if (!R.work) return ''; const w = workOf(R), s = stepScores(sc, R), out = [];
   if (s.problem) out.push(`Problem: caught ${(w.metric.caught || []).length} of ${cheatsOf(sc).length} ways to game the metric (first try ${(w.metric.caught0 || []).length}). Player's own cheat: ${JSON.stringify(w.metric.cheat)}`);
   if (s.plan) out.push(`Plan: first slice ${s.plan.facts.load.days} days of 10; ${s.plan.facts.load.stuck} cards wait on something outside it.`);
-  if (s.design) out.push(`Board: ${s.design.facts.held} of ${s.design.facts.of} real cases held. Broke on: ${s.design.facts.broke.join('; ') || 'none'}. Drawing: ${JSON.stringify(boardText(w.board))}`);
+  if (s.design) out.push(`Board: ${s.design.facts.held} of ${s.design.facts.of} real cases held. Broke on: ${s.design.facts.broke.join('; ') || 'none'}. Drawing: ${JSON.stringify(boardText(w.board))}${shownOn(R, sc).plain ? ' There is no model on this board: do not ask for model cost, for limits on a model, or for a defence against hidden instructions.' : ''}`);
   if (s.evals) out.push(`Evals: ${s.evals.parts.map(([l, v]) => `${l} ${v.toFixed(1)}`).join('; ')}. Call: ${w.evals.call}, because ${JSON.stringify(w.evals.why)}`);
   if (s.exec) out.push(`Meeting: ${JSON.stringify(w.exec.turns)}`);
   return out.join('\n');

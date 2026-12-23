@@ -154,3 +154,4 @@ body.in-round[class] #round { overflow-x: hidden; }
 @media (max-width: 1000px) { .fr-write { display: block; position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 2; margin-top: 8px; } .fr-write .btn { width: 100%; min-height: 44px; } }
 @media (pointer: coarse), (max-width: 760px) { .rd .fr-mv { min-height: 36px; min-width: 48px; text-align: left; } .rd .pl-m .stp-seg button { min-height: 40px; min-width: 40px; } .rd .pl-mv button { min-height: 40px; } .rd .pl-w select { min-height: 40px; } }
 .rd .stp-meters small { font-size: 12px; }
+#evTime.over b { color: #a12b25; } #evTime.over .ev-clock i { background: #b4322c; }
