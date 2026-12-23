@@ -410,8 +410,8 @@ export class OfficeScene extends Phaser.Scene {
   }
   async courier() {
     const c = this.addPerson('courier_' + Date.now(), 'Courier', 'Courier', this.spec('courier', 'Courier'), 0, 0, 'up'), pts = this.route(this.f.door.inside.x, this.f.door.inside.y, this.px + 18, this.py - 2), from = pts.slice(-3)[0]; c.s.setPosition(from[0], from[1]);
-    const env = frame('ui', 'envelope'), img = env ? this.add.image(c.s.x + 6, c.s.y - 14, env.key, env.frame).setDepth(8900) : null, follow = () => img && img.active && img.setPosition(c.s.x + 6, c.s.y - 14); this.events.on('update', follow);
-    await this.walk(c, pts.slice(-2), 80); this.face(c, 'left'); FX.emote(this, c.s, 'new_fact', 900); this.events.off('update', follow);
+    const env = frame('ui', 'envelope'), img = env ? this.add.image(c.s.x + 6, c.s.y - 14, env.key, env.frame).setDisplaySize(10, 10).setDepth(8900) : null, follow = () => img && img.active && img.setPosition(c.s.x - 7, c.s.y - 13); this.events.on('update', follow);
+    await this.walk(c, pts.slice(-2), 80); this.face(c, 'left'); follow(); actPerson(c.s, 'hand', { dir: 'left' }); FX.emote(this, c.s, 'new_fact', 900); this.events.off('update', follow);
     if (img && img.active) { FX.sparkle(this, img.x, img.y, 8); this.tweens.add({ targets: img, x: this.px + 4, y: this.py - 16, alpha: 0, delay: 200, duration: 700, onComplete: () => img.destroy() }); }
     await new Promise(r => this.time.delayedCall(600, r)); await this.walk(c, [from], 80); c.s.destroy(); c.sh?.destroy(); c._emote?.destroy(); this.people.delete(slug(c.id));
   }

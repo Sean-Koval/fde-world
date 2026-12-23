@@ -289,12 +289,12 @@ function makeController(root) {
     },
     openLocked(sc) {
       C.sc = sc; C.R = null; C.locked = sc; C.switching = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.render();
     },
     askSwitch(saved, sc) {
       C.sc = sc; C.R = null; C.locked = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.switching = saved; C.drawSwitch();
     },
     // Only when as many engagements are open as fit: go back to one, or let one go to make room.
