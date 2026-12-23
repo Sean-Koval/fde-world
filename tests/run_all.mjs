@@ -9,6 +9,7 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
   ['people answer the question that was asked', 'node tests/round/asked.test.mjs'],
+  ['news in a talk comes after so many questions, free or not', 'node tests/round/news.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
   ['design shapes fit the scenario', 'node tests/round/shape.test.mjs'],
   ['speed on the design card: live, minutes, hours or batch', 'node tests/round/speed.test.mjs'],
