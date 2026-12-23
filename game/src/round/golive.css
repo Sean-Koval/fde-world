@@ -35,6 +35,7 @@
 .rd .gl-why q { font-style: italic; }
 .rd .gl-opts button { min-height: 44px; font-size: 15px; }
 .rd .gl-opts button:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 22%, var(--doc)); }
+.rd .gl-opts button:enabled:focus { outline: 3px solid var(--info-d); outline-offset: 2px; }
 .rd .gl-opts button.chosen { background: color-mix(in srgb, var(--gold) 22%, var(--doc)); color: var(--doc-ink); opacity: 1; cursor: default; }
 .rd .gl-result { font-size: 16px; margin: 10px 0 0; max-width: 62ch; }
 .rd .gl-paper { background: var(--doc); border: 2px solid var(--doc-line); text-align: center; padding: 8px 12px 12px; margin: 8px 0 14px; }
@@ -58,4 +59,8 @@
 @media (max-width: 859px) {
   .rd .gl-story { grid-row: 1; }
   .rd .gl-opts { grid-template-columns: 1fr; }
+}
+/* Keep both actions on one row so they leave room for the choices. */
+@media (max-width: 360px) {
+  .rd-main:has(.gl-opts) + .rd-dock .btn { padding-inline: var(--s2); }
 }

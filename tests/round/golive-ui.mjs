@@ -26,7 +26,32 @@ const CARDS = {
   weak: { problem: S.problem_weak, plan: { parts: ['Read the uploads', 'Approve accounts automatically', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: 'All members, all at once', exit: '' }, design: S.design_weak, exec: 'We automate approvals with AI.', found: [] },
 };
 
-// Each run has its own browser: only the front tab of a browser draws, and the runs go side by side.
+// Do not scroll the choices in the test before trying the visible primary
+// action. On a phone the entire list can start below the sticky footer.
+async function showChoices(page, label, touch) {
+  const dock = '#round .rd-dock .btn';
+  const before = await page.evaluate(() => JSON.stringify(window.__round.R.live));
+  const ready = await page.$$eval(dock, ([guide, skip]) => !guide.disabled && !guide.classList.contains('ghost') &&
+    !skip.disabled && skip.classList.contains('ghost') && /Skip/.test(skip.textContent));
+  check(ready, label + ': the primary action can reveal choices and Skip is secondary');
+  if (!ready) return;
+  if (touch) await page.tap(dock); else { await page.focus(dock); await page.keyboard.press('Enter'); }
+  const visible = await page.waitForFunction(() => {
+    const options = [...document.querySelectorAll('#round .gl-opts button:enabled')];
+    const top = document.querySelector('#round .rd-top').getBoundingClientRect().bottom;
+    const bottom = document.querySelector('#round .rd-dock').getBoundingClientRect().top;
+    const fits = document.querySelector('#round .gl-opts')?.offsetHeight <= bottom - top - 16;
+    return options.length && document.activeElement === options[0] && (fits ? options : [options[0]]).every(b => {
+      const r = b.getBoundingClientRect();
+      return r.top >= top && r.bottom <= bottom && r.height >= 44 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
+    });
+  }, { timeout: 2500 }).then(() => true, () => false);
+  check(visible, label + ': focus and choices are clear of the header and dock');
+  check(await page.evaluate(before => window.__round.R.scr === 'golive' && JSON.stringify(window.__round.R.live) === before &&
+    !document.querySelector('#round .gl-result'), before), label + ': showing the choices makes no decision');
+}
+
+// Only a browser's front tab draws. Run a pair at a time to limit pressure on shared machines.
 async function run(view, kind) {
   const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
   try { await play(await browser.newPage(), view, kind); } finally { await browser.close(); }
@@ -47,18 +72,24 @@ async function play(page, view, kind) {
   check((await page.$eval('#round .rd-steps', e => e.textContent)).includes('Go-live'), `${L}: the phase bar shows Go-live`);
   const shot = n => page.screenshot({ path: path.join(OUT, `golive-${view}-${kind}-${n}.png`) });
   const state = () => page.evaluate(() => { const C = window.__round, b = document.querySelector('#round .rd-dock .btn');
-    // Pressable: the middle of the button, scrolled into view, is the button itself.
-    const hit = el => { el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === el || el.contains(at)) && r.height >= 40; };
-    const opts = [...document.querySelectorAll('#round [data-c]:not(:disabled)')], ok = opts.every(hit); const top = document.querySelector('#round').scrollTop; if (opts.length) { C.root.scrollTop = 0; window.scrollTo(0, 0); }
-    return { scr: C.R.scr, at: C.R.live && C.R.live.at, opts: opts.length, optsOk: ok, dock: b && b.textContent, off: b && b.disabled, dockOk: b ? hit(b) : null, wide: document.documentElement.scrollWidth > innerWidth + 1, week: (document.querySelector('#glBeat .tag') || {}).textContent, why: !!document.querySelector('#round .gl-why'), top }; });
+    // Check what the player can press before scrolling the page.
+    const hit = el => { const r = el.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === el || el.contains(at)) && r.height >= 40; };
+    const opts = [...document.querySelectorAll('#round [data-c]:not(:disabled)')];
+    return { scr: C.R.scr, at: C.R.live && C.R.live.at, opts: opts.length, dock: b && b.textContent, dockOk: b ? hit(b) : null, wide: document.documentElement.scrollWidth > innerWidth + 1, week: (document.querySelector('#glBeat .tag') || {}).textContent, why: !!document.querySelector('#round .gl-why') }; });
   await sleep(500); await shot('0'); let s = await state(), n = 0, asked = 0, resumed = false; const weeks = [];
   while (s.scr === 'golive' && n++ < 40) {
     if (s.wide) check(false, `${L}: scrolls sideways at "${s.week}"`);
     if (!s.dockOk) check(false, `${L}: the dock button can't be pressed at "${s.week}"`);
     if (s.opts) {
-      asked++; if (!s.optsOk) check(false, `${L}: a choice can't be pressed at "${s.week}"`);
-      if (!s.off) check(false, `${L}: could move on without choosing at "${s.week}"`);
+      asked++;
+      await showChoices(page, L + ' ' + s.week, view === 'phone');
       await sleep(380); await shot(`b${s.at}-ask`);
+      const pressable = await page.$$eval('#round [data-c]:enabled', buttons => buttons.every(b => {
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect();
+        return r.height >= 44 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
+      }));
+      check(pressable, L + ': each choice is pressable at ' + s.week);
       const want = kind === 'strong' ? 0 : 2; await page.click(`#round [data-c="${want}"]`); await sleep(60);
       if (!(await page.$('#round .gl-result'))) check(false, `${L}: no result shown at "${s.week}"`);
       await sleep(80); await shot(`b${s.at}-picked`);
@@ -83,8 +114,30 @@ async function play(page, view, kind) {
   await page.evaluate(() => { const C = window.__round; if (C.R.scr === 'selfgrade') { C.R.self = null; C.go('judging'); } });
   await page.waitForFunction(() => window.__round.R.scr === 'debrief', { timeout: 15000 });
   check(await page.evaluate(t => (document.querySelector('#liveLine') || {}).textContent.includes(t), end), `${L}: the debrief names the ending`);
+  // A board-driven launch with a longer case on a small screen, both
+  // motion settings. The runs above use Larchmont's numbered legacy beats.
+  if (view === 'phone' && kind === 'weak') {
+    await page.setViewport({ ...VIEW.phone, width: 320, height: 568 });
+    await page.evaluate(() => { const C = window.__round; C.R.live = null; C.R.work.board = C.sc.steps.board; C.go('golive'); });
+    for (let i = 0; i < 20 && !await page.$('#round [data-c]:enabled'); i++) await page.tap('#round .rd-dock .btn');
+    await page.waitForSelector('#round [data-c]:enabled', { timeout: 3000 });
+    for (const reduced of [false, true]) {
+      await page.evaluate(reduced => { const C = window.__round; C.setSetting('fast', false); C.setSetting('reducedMotion', reduced); C.root.scrollTop = 0; }, reduced);
+      await showChoices(page, '320px case, reduced motion ' + reduced, true);
+      if (!reduced) await sleep(450);
+      await shot('320-' + (reduced ? 'still' : 'motion'));
+      check(await page.evaluate(() => {
+        const [primary, skip] = [...document.querySelectorAll('#round .rd-dock .btn')].map(b => b.getBoundingClientRect());
+        const first = document.activeElement.getBoundingClientRect();
+        return primary.top === skip.top && first.top >= document.querySelector('#round .rd-top').getBoundingClientRect().bottom + 5 &&
+          first.bottom + 5 <= document.querySelector('#round .rd-dock').getBoundingClientRect().top;
+      }), '320px case: one row of actions and the whole focus ring stays in view');
+    }
+    await page.keyboard.press('Enter');
+    check(!!await page.$('#round .gl-result'), '320px case: a separate Enter confirms the focused choice');
+  }
   check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
 }
-await Promise.all(Object.keys(VIEW).flatMap(v => ['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`)))));
+for (const v of Object.keys(VIEW)) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);
