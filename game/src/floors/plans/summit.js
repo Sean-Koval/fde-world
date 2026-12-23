@@ -56,7 +56,7 @@ export default {
     ['rug', 26.6, 19.8, { w: 7.8, h: 4, m: 'leaf', kind: 'round' }], ['table_long', 27.2, 20.6, { m: 'ash', kind: 'glass', on: 'files' }], ['whiteboard', 26.6, 16.4, { id: 'desk', seed: 3 }], ['shelf_low', 32, 16.2, { m: 'ash', on: 'trophy' }], ['plant', 34, 24.6, { m: 'white', seed: 8 }], ['planter', 28.4, 24.7, { m: 'ash' }], ['table', 32.8, 17.8, { on: 'coffee', m: 'ash' }], ['bin', 26, 24.6],
     ['health_fax', 36.2, 16.1, { id: 'inbox' }], ['health_scan', 36.1, 19.4, { id: 'scanner' }], ['health_cart', 38.7, 19.6, { cols: ['s4', 'white', 'y3'] }], ['server', 41.9, 19.6, { seed: 2 }], ['server', 42.9, 19.6, { seed: 6 }], ['server', 43.9, 19.6, { seed: 9 }], ['desk_up', 38.6, 22.4, { m: 'ash', dual: 1, art: 'code', art2: 'map', seed: 4 }], ['chair', 39.6, 23.4, { m: 'char' }], ['boxes', 42.6, 24.4], ['files', 36.1, 24], ['bin', 37.4, 24.4],
   ],
-  people: { paul: { x: 41.1, y: 4.8, face: 'down', sit: 1 }, carla: { x: 28.1, y: 4.8, face: 'down', sit: 1 }, nina: { x: 17.9, y: 18.4, face: 'down', sit: 1 }, ben: { x: 40.1, y: 24.3, face: 'up', sit: 1 } },
+  people: { paul: { x: 41.1, y: 4.8, face: 'down', sit: 1 }, carla: { x: 28.1, y: 4.8, face: 'down', sit: 1 }, nina: { x: 17.9, y: 18.4, face: 'down', sit: 1 }, ben: { x: 41.9, y: 24.6, face: 'down' } },
   exec: { x: 33.9, y: 23.6, face: 'left' }, teammate: { x: 27.4, y: 23.6, face: 'up' }, desk: { x: 28.3, y: 18.5, face: 'up' },
   meet: [[29.4, 20.3, 'down'], [31.8, 20.3, 'down'], [33.9, 21.6, 'left'], [30.4, 23.4, 'up']],
   staff: [
