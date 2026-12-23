@@ -256,7 +256,7 @@ export async function lockPlan(C) {
 // shows yours beside a 4's. It is never scored.
 export const flowList = (m, tap) => `<ol class="fmap">${m.steps.map((s, k) => {
   const who = WHO[s.who], text = `<span class="ft">${esc(s.t)}</span>`;
-  return `<li class="w-${s.who}">${tap ? `<button type="button" class="fw" data-fw="${k}" aria-label="Step ${k + 1}, ${esc(who)}. Tap to change who does it.">${esc(who)}</button>` : `<span class="fw">${esc(who)}</span>`}${text}</li>`;
+  return `<li class="w-${s.who}">${tap ? `<button type="button" class="fw" data-fw="${k}" aria-label="Step ${k + 1}, ${esc(who)}. Click to change who does it.">${esc(who)}</button>` : `<span class="fw">${esc(who)}</span>`}${text}</li>`;
 }).join('')}</ol>${m.more ? `<div class="help">And ${m.more} more line${m.more > 1 ? 's' : ''}.</div>` : ''}`;
 export { scrDesign } from './steps/design.js';
 export function maybeCurve2(C) { if (C.R && !C.R.curve2 && curve2On(C.sc, SET) && (designParts(C.R) >= 2 || (((C.R.work || {}).board || {}).nodes || []).filter(n => (n.t || '').trim()).length >= 4)) fireCurve2(C); } // enough on the board to have something to change

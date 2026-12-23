@@ -4,6 +4,7 @@
 // state forced on purpose (Esc menu > Back to HQ must always rescue it). Desktop and phone.
 //   node tests/world/stuck.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
@@ -22,7 +23,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 // Served over http, not file://: steps 5, 6 and 9 reload and need the saved round back (see tests/serve.mjs).
 const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);

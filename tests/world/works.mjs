@@ -4,6 +4,7 @@
 // World Map shows the zone; walking off the right edge brings you back to the same west road. Desktop and phone.
 //   node tests/world/works.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,7 +21,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 const SHOTS = process.argv.includes('--shots');
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);

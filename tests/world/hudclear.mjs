@@ -3,6 +3,7 @@
 // client must not sit on a panel, a button, the small map or the door bubble.
 //   node tests/world/hudclear.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -35,7 +36,7 @@ const look = (i) => page.evaluate(async (i) => {
     arrow: arrow.classList.contains('hidden') ? null : others.filter(([, b]) => hit(b, box(arrow))).map(([n]) => n) };
 }, i);
 
-for (const [w, h, touch] of [[1440, 900], [1280, 800], [1100, 620], [390, 844, true]]) {
+for (const [w, h, touch] of [[1440, 900], [1280, 800], [1100, 620], ...(PHONES ? [[390, 844, true]] : [])]) {
   await page.setViewport({ width: w, height: h, isMobile: !!touch, hasTouch: !!touch, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(path.join(ROOT, 'game/dist/index.html')).href, { waitUntil: 'load' }); await ready(); await sleep(1000);
   for (const place of ['city', 'park']) {

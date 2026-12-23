@@ -3,6 +3,7 @@
 // the city across a reload, and reset. Desktop and phone. Exits 1 on any failure or console error.
 //   node tests/world/gamemenu.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
@@ -22,7 +23,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 
 const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);
@@ -132,7 +133,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // reset: two taps, back at HQ, progress cleared
   await page.evaluate(() => localStorage.setItem('probe', '1'));
   await page.click('.gm-panel [data-a="reset"]'); await sleep(100);
-  check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && /Tap again/.test(document.querySelector('.gm-panel [data-a="reset"]').textContent)), 'reset asks for a second tap');
+  check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && /Click again/.test(document.querySelector('.gm-panel [data-a="reset"]').textContent)), 'reset asks for a second tap');
   await page.click('.gm-panel [data-a="reset"]'); await sleep(400);
   const r = await page.evaluate(() => ({ view: window.__world.hud.gameMenu.view, pos: localStorage.getItem('fdeg2.world.pos'), p: [window.__world.city.player.x, window.__world.city.player.y], toast: document.body.innerText.includes('Progress reset') }));
   check(r.view === null && (r.pos === null || r.pos === 'null') && Math.hypot(r.p[0] - hq[0], r.p[1] - hq[1]) < 6, 'reset clears your place and puts you at HQ');

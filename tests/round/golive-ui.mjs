@@ -2,6 +2,7 @@
 // and a phone. Every beat has to be readable, every choice pressable, and nothing may reach the score.
 //   node tests/round/golive-ui.mjs [--no-build]     screenshots: tests/out/golive-*.png
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { meet, put } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
@@ -145,6 +146,6 @@ async function play(page, view, kind) {
   check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
 }
 const ONLY = (process.argv.find(a => a.startsWith('--view=')) || '').slice(7); // --view=phone plays one screen size
-for (const v of Object.keys(VIEW).filter(v => !ONLY || v === ONLY)) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
+for (const v of Object.keys(VIEW).filter(v => ONLY ? v === ONLY : PHONES || v !== 'phone')) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);

@@ -1,6 +1,7 @@
 // Hints in the page: easy mode gives more and sharper hints, marks them found, hard mode stops at one, and both the
 // round and the game menu can switch modes. Needs a built page (npm run build). Usage: node tests/round/hints-ui.mjs
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,7 +12,7 @@ let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+for (const [label, vp] of sizes([['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]])) {
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
