@@ -30,6 +30,7 @@ function asButton(d, label) {
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); d.click(); } });
 }
 
+const IRIS_SHUT = 70, IRIS_OPEN = 130; // the wipe between places, in ms: long enough to see, too short to wait for
 export class Hud {
   constructor(root) {
     this.root = root;
@@ -212,7 +213,7 @@ export class Hud {
     clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl.classList.remove('show'), ms);
   }
   // iris: close to a point (screen px) or open from it. Returns a promise.
-  iris(mode, cx, cy, ms = 520) {
+  iris(mode, cx, cy, ms = mode === 'close' ? IRIS_SHUT : IRIS_OPEN) {
     const elx = this.irisEl;
     const W = window.innerWidth, H = window.innerHeight;
     cx = cx ?? W / 2; cy = cy ?? H / 2;
@@ -223,10 +224,10 @@ export class Hud {
     elx.classList.add('on');
     return new Promise((res) => {
       const t0 = performance.now();
-      const dur = fast ? 160 : ms;
+      const dur = fast ? Math.min(ms, 80) : ms;
       const frame = (t) => {
         const k = Math.min(1, (t - t0) / dur);
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const e = mode === 'close' ? k * k : 1 - (1 - k) * (1 - k); // most of the picture shows most of the time
         const r = mode === 'close' ? maxR * (1 - e) : maxR * e;
         if (fast) elx.style.background = `rgba(8,8,14,${mode === 'close' ? e : 1 - e})`;
         else elx.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${Math.max(0, r - 1)}px, #08080e ${r}px)`;

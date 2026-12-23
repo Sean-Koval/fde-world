@@ -175,5 +175,5 @@ function playRun(C, pane, st, B, done) {
   set(0);
   // records without a reason to stop at still count up: the first bad one often comes early
   let shown = 0, raf = 0; const to = n => { cancelAnimationFrame(raf); if (still()) { shown = n; set(n); return; } const from = shown, t0 = performance.now(); const tick = t => { if (!meter.isConnected) return; const k = Math.min(1, (t - t0) / 700); shown = Math.round(from + (n - from) * k); set(shown); if (k < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
-  runFeed(pane, ev, { ms: 1000, onStep: (k, e) => { to(e.at); if (e.to) $(`[data-cable="${CSS.escape(e.to)}"]`, pane)?.classList.add('cut'); }, onDone: () => { if (still()) done(); else setTimeout(() => { if (meter.isConnected) done(); }, 700); } });
+  runFeed(pane, ev, { ms: 420, onStep: (k, e) => { to(e.at); if (e.to) $(`[data-cable="${CSS.escape(e.to)}"]`, pane)?.classList.add('cut'); }, onDone: () => { if (still()) done(); else setTimeout(() => { if (meter.isConnected) done(); }, 700); } });
 }

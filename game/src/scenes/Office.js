@@ -24,6 +24,7 @@ import { listCompanies } from '../core/progress.js';
 import { world } from '../world/state.js';
 import { crispCamera } from '../world/density.js';
 import { held } from '../world/held.js';
+import { notes } from '../world/notes.js';
 import { hashStr, makeCanvas } from '../world/util.js';
 import { sfx } from '../audio/audio.js';
 import * as FX from '../world/fx.js';
@@ -74,13 +75,11 @@ export class OfficeScene extends Phaser.Scene {
     // what it is like outside decides the light in here and what the windows and the front step show
     const out = this.outside = new Outside(this.textures, this.payload.scenarioId), sky = out.sky, night = Math.round((world.darkness || 0) * 4) / 4, key = `floor_${this.plan.id}_${night}_${sky.key}_${Math.round(sky.hour / 2)}`;
     if (!this.textures.exists(key)) {
-      // one floor's picture is kept at a time: they are large
-      for (const k of this.textures.getTextureKeys()) if (k.startsWith('floor_')) this.textures.remove(k);
       const T2 = this.textures, W = this.f.W + 2 * MARGIN.x * U, env = { night, sky, view: true };
       try { env.lawn = lawnPatch(T2, sky, out.st); env.wear = (cv) => weathered(cv, sky); env.plant = (c, g, taken) => plantRound(T2, c, g, taken, sky, hashStr(this.plan.id)); if (out.st) env.street = frontStreet(T2, out.st, sky, W, MARGIN.bottom * U, this.f.door.x + MARGIN.x * U); } catch (e) { console.warn('[world] street view', e); }
-      const b = bakeFloor(this.plan, env); this.textures.addCanvas(key, b.canvas); FLOOR_INFO.set(key, { lamps: b.lamps, screens: b.screens, glass: b.glass });
+      const b = bakeFloor(this.plan, env); this.textures.addCanvas(key, b.canvas); FLOOR_INFO[key] = { lamps: b.lamps, screens: b.screens, glass: b.glass };
     }
-    this.floorKey = key; this.info = FLOOR_INFO.get(key) || { lamps: [], screens: [], glass: [] }; this.night = night;
+    only(this.textures, 'floor_', key); this.floorKey = key; this.info = FLOOR_INFO[key] || { lamps: [], screens: [], glass: [] }; this.night = night;
     this.add.image(-MARGIN.x * U, -MARGIN.top * U, key).setOrigin(0).setScale(0.5).setDepth(-20);
     this.fgrid = this.f.nav; this.buildViews();
   }
@@ -107,7 +106,6 @@ export class OfficeScene extends Phaser.Scene {
   buildPieces() {
     const list = (this.plan.items || []).filter(([n]) => PIECES[n] && !PIECES[n].flat), key = `pieces_${this.plan.id}_${this.outside.sky.key}`, g = this.f.g, wild = (n, x, y, o) => offPlan(g, n, x, y, o, this.plan.rooms), sigOf = (n, x, y, o) => n + JSON.stringify(o) + (wild(n, x, y, o) ? '~' : '');
     if (!this.textures.exists(key)) {
-      for (const k of this.textures.getTextureKeys()) if (k.startsWith('pieces_')) this.textures.remove(k);
       const seen = new Map(), art = [];
       for (const [n, x, y, o = {}] of list) { const { id, look, ...draw } = o, sig = sigOf(n, x, y, draw); if (!seen.has(sig)) { const p = pieceCanvas(n, draw); if (sig.endsWith('~')) weathered(p.canvas, this.outside.sky); seen.set(sig, p); art.push([sig, p]); } }
       doorHeads(this.f.g).forEach(h => { const sig = 'head' + h.w; if (!seen.has(sig)) { seen.set(sig, 1); art.push([sig, { canvas: doorHeadArt(h.w, this.plan.doors), w: h.w * 32 + 12, h: 76 }]); } });
@@ -116,9 +114,9 @@ export class OfficeScene extends Phaser.Scene {
       for (const [sig, p] of art) { if (x + p.w > W) { x = 0; y += rh + 2; rh = 0; } at.push([sig, p, x, y]); x += p.w + 2; rh = Math.max(rh, p.h); }
       const [cv, c] = makeCanvas(W, y + rh + 2); for (const [, p, px, py] of at) c.drawImage(p.canvas, px, py);
       const tex = this.textures.addCanvas(key, cv); for (const [sig, p, px, py] of at) { tex.add(sig, 0, px, py, p.w, p.h); }
-      PIECE_INFO.set(key, new Map(at.map(([sig, p]) => [sig, { dx: p.dx, dy: p.dy }])));
+      PIECE_INFO[key] = new Map(at.map(([sig, p]) => [sig, { dx: p.dx, dy: p.dy }]));
     }
-    const info = PIECE_INFO.get(key); this.sheet = key; this.blockers = [];
+    const info = PIECE_INFO[key]; this.sheet = key; this.blockers = []; only(this.textures, 'pieces_', key);
     for (const [n, x, y, o = {}] of list) {
       const { id, look, ...draw } = o, sig = sigOf(n, x, y, draw), q = info.get(sig), p = PIECES[n], s = p.solid && p.solid !== true ? p.solid : null;
       const img = this.add.image(x * U + q.dx / 2, y * U + q.dy / 2, key, sig).setOrigin(0).setScale(0.5).setDepth((y + (s ? s[1] + s[3] : p.fd - 0.05)) * U);
@@ -506,4 +504,6 @@ export class OfficeScene extends Phaser.Scene {
   probe() { const q = this.f.solids; return { blocked: (x, y) => blocked(q, x, y), slide: (x, y, dx, dy) => slide(q, x, y, dx, dy) }; }
   where() { return { x: Math.round(this.px), y: Math.round(this.py), facing: this.facing }; }
 }
-const FLOOR_INFO = new Map(), PIECE_INFO = new Map();
+const FLOOR_INFO = notes('floors'), PIECE_INFO = notes('pieces'); // by picture
+// one floor's picture and one sheet of furniture are kept at a time: they are large
+const only = (T, start, key) => { for (const k of T.getTextureKeys()) if (k.startsWith(start) && k !== key) T.remove(k); };

@@ -61,6 +61,32 @@ const paintWorker = () => ({
   resolveId: (src) => (src === 'virtual:fde-paintworker' ? '\0fde-paintworker' : null),
   load: (id) => (id !== '\0fde-paintworker' ? null : WEB ? `import W from '/src/world/paintworker.js?worker'; export default () => new W();` : 'export default null;'),
 });
+// The scenes run once more in a worker, on an empty stage, to paint a place before you walk in (game/src/world/ahead). In
+// there Phaser is a stub, and there is no scenario text: nothing painted needs it.
+const sceneWorker = () => ({
+  name: 'fde-scene-worker',
+  resolveId: (src) => (src === 'virtual:fde-sceneworker' ? '\0fde-sceneworker' : null),
+  load: (id) => (id !== '\0fde-sceneworker' ? null : WEB ? `import W from '/src/world/ahead/sceneworker.js?worker'; export default () => new W();` : 'export default null;'),
+});
+const EMPTY = { prebaked: 'export default {};', none: 'export default null;', nothing: '', floors: 'export default {};' };
+const inWorker = () => ({
+  name: 'fde-in-worker',
+  enforce: 'pre',
+  resolveId(src) {
+    if (src === 'phaser') return path.join(path.dirname(new URL(import.meta.url).pathname), 'src/world/ahead/phaser-stub.js');
+    if (src === 'virtual:fde-prebaked') return '\0w-prebaked';
+    if (/^virtual:fde-\w+worker$/.test(src)) return '\0w-none';
+    if (/\.css$/.test(src)) return '\0w-nothing';
+    if (/floors\.json$/.test(src)) return '\0w-floors';
+    if (/scenarios\.json$/.test(src)) return '\0w-scenarios';
+    return null;
+  },
+  load(id) {
+    if (/\.png\?url$/.test(id)) return 'export default "sent";'; // the page sends the pictures' addresses
+    if (id === '\0w-scenarios') { const d = JSON.parse(readFileSync(new URL('./src/data/scenarios.json', import.meta.url), 'utf8')); return `export default ${JSON.stringify({ version: d.version, public: true, scenarios: d.scenarios.map(listing) })};`; }
+    return id.startsWith('\0w-') ? EMPTY[id.slice(3)] : null;
+  },
+});
 // The published page asks for everything the first street needs at once, before the first script has run: the code by
 // preload, the pictures straight into bitmaps (game/src/world/pics.js picks them up).
 const FIRST_PICS = { bld_city: 'bld_city', bld_tram: 'bld_tram', src_props: 'props', src_tiles: 'tiles', art_ui: 'ui' };
@@ -83,7 +109,7 @@ export default defineConfig({
   root: new URL('.', import.meta.url).pathname,
   base: './',
   publicDir: false,
-  plugins: [publicData(), smallArt(), prebaked(), paintWorker(), ...(WEB ? [firstFiles()] : [viteSingleFile()])],
+  plugins: [publicData(), smallArt(), prebaked(), paintWorker(), sceneWorker(), ...(WEB ? [firstFiles()] : [viteSingleFile()])],
   define: { __FDE_PUBLIC__: JSON.stringify(PUBLIC) },
   build: {
     outDir: WEB ? 'dist-web' : PUBLIC ? 'dist-public' : 'dist',
@@ -96,6 +122,6 @@ export default defineConfig({
     reportCompressedSize: false,
     target: 'es2020',
   },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [inWorker()] },
   server: { host: true },
 });

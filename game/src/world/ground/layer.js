@@ -4,25 +4,27 @@ import { addArt, setDensity } from '../density.js';
 import { baked, bakedDepth } from '../prebaked.js';
 import { picTexture } from '../pics.js';
 import { currentSeason } from '../seasons.js';
+import { notes } from '../notes.js';
+import { makeCanvas } from '../util.js';
 import { bakeSteps, S } from './bake.js';
 import { groundSpec } from './index.js';
 import { SKIRT, skirtName, skirtRails, isGrass } from '../skirt.js';
 
-const TILE = 16, depths = new Map(), ahead = new Map();
+const TILE = 16, depths = notes('ground'), ahead = new Map();
 const nameOf = (place, season) => `ground_${place}_${season}`;
 // one place's ground is about 16 MB on the graphics card. The city (or the park) sleeps behind a side zone, so its
 // picture always stays; of the others the last two do.
 function makeRoom(T, key, keep = 1) {
   const home = /^ground_(city|park)_/, mine = home.test(key), old = T.getTextureKeys().filter((k) => k.startsWith('ground_') && home.test(k) === mine);
-  for (const k of old.slice(0, -keep)) { T.remove(k); depths.delete(k); }
+  for (const k of old.slice(0, -keep)) { T.remove(k); delete depths[k]; }
 }
 // The published page has the city's and the park's grounds as pictures (world/prebaked.js): fetch one before it is needed.
 // Settles at once where there is none, and cityGround() paints it.
 export async function loadGround(T, place, season = currentSeason()) {
   const key = nameOf(place, season), b = baked(key); if (!b || T.exists(key)) return;
   if (!await picTexture(T, key, b.url)) return;
-  if (depths.has(key)) return;
-  setDensity(T.get(key), S / TILE); const d = bakedDepth(b); if (d) depths.set(key, d);
+  if (depths[key]) return;
+  setDensity(T.get(key), S / TILE); const d = bakedDepth(b); if (d) depths[key] = d;
   makeRoom(T, key, 2);
 }
 // Is this place's ground still to be fetched? Then wait for loadGround() before drawing.
@@ -31,12 +33,12 @@ const finish = (g) => { for (;;) { const r = g.next(); if (r.done) return r.valu
 function put(z, key, spec, depth) {
   if (!z.textures.exists(key)) {
     makeRoom(z.textures, key);
-    const g = finish(ahead.get(key) || bakeSteps(spec())), c = document.createElement('canvas'); c.width = g.w; c.height = g.h;
+    const g = finish(ahead.get(key) || bakeSteps(spec())), [c] = makeCanvas(g.w, g.h);
     ahead.delete(key);
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(g.data.buffer), g.w, g.h), 0, 0);
-    addArt(z.textures, key, c, S / TILE); if (g.depth) depths.set(key, g.depth);
+    addArt(z.textures, key, c, S / TILE); if (g.depth) depths[key] = g.depth;
   }
-  const s = depths.get(key), img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth);
+  const s = depths[key], img = z.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth);
   return { img, key, depth: s };
 }
 // Paint the place at the other end of the tram line while you walk about, a few milliseconds a frame, so arriving there

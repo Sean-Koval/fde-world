@@ -91,7 +91,7 @@ export function flyPackets(pane, e) {
   for (let k = 0; k < 4; k++) {
     const dot = document.createElement('i'); dot.className = 'wk-pk'; fly.appendChild(dot);
     const an = dot.animate([{ transform: `translate(${x0}px, ${y0 + (k - 1.5) * 3}px)`, opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${x1}px, ${y1 + (k - 1.5) * 3}px)`, opacity: 1 }],
-      { duration: 800, delay: k * 90, easing: 'ease-in-out', fill: 'forwards' });
+      { duration: 340, delay: k * 35, easing: 'ease-in-out', fill: 'forwards' });
     an.onfinish = () => { dot.classList.add(e.held ? 'ok' : 'no'); };
   }
 }

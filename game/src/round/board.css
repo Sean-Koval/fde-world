@@ -47,7 +47,7 @@
 .wk-fly { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .wk-pk { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 1px; background: #8fdcc3; box-shadow: 0 0 6px #8fdcc3; }
 .wk-pk.ok { background: #a6cf62; box-shadow: 0 0 8px #a6cf62; }
-.wk-pk.no { background: var(--no); box-shadow: 0 0 8px var(--no); animation: wk-drop .5s ease-in forwards; }
+.wk-pk.no { background: var(--no); box-shadow: 0 0 8px var(--no); animation: wk-drop .18s ease-in forwards; }
 /* live traffic, and the dial that turns it up */
 .wk-traffic { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .wk-dial { position: relative; z-index: 4; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--info-d); border-radius: 5px; background: #1a2342; }

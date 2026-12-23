@@ -129,7 +129,7 @@ export class CityScene extends Phaser.Scene {
     const a = this.arriveBy || {};
     sfx(a.tram ? 'bell' : 'whoosh');
     bus.emit('world:place', { place: this.place, by: a.tram ? 'tram' : a.zone ? 'walk' : 'jump' });
-    if (a.tram || a.hq) world.hud?.iris('open', ...this.toScreen(this.player.x, this.player.y - 12), a.quick ? 160 : 320);
+    if (a.tram || a.hq) world.hud?.iris('open', ...this.toScreen(this.player.x, this.player.y - 12), a.quick ? 90 : 130);
     if (a.tram && !a.quick && !world.reducedMotion) this.tramIn();
     const here = this.place === 'park' ? 'Harbor Park' : 'the city';
     const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'This is Harbor Junction, where the Harbor Park line meets the city loop. Any city stop rides back to Harbor Park.'}`
@@ -944,7 +944,7 @@ export class CityScene extends Phaser.Scene {
     this.cancelPath();
     if (!hq) { // in Harbor Park: HQ is in the city
       this.state = 'transition'; world.mode = 'transition';
-      Promise.resolve(world.hud?.iris('close', null, null, 200)).then(() => this.switchPlace('city', { hq: true }));
+      Promise.resolve(world.hud?.iris('close')).then(() => this.switchPlace('city', { hq: true }));
       return;
     }
     p.body.reset(hq.stand.x, hq.stand.y + 6);
@@ -954,7 +954,7 @@ export class CityScene extends Phaser.Scene {
   // ------------------------------------------------------------------ the tram ride between the city and the park
   // At any stop that rides to the other place: the tram pulls in, you step aboard, it runs off the loop at the
   // junction and out along the Harbor Park line past the map's edge, and in the other place it comes in along that
-  // place's end of the line and you step off at its stop. Under two seconds to the other place; any key, click or
+  // place's end of the line and you step off at its stop. About half a second to the other place; any key, click or
   // tap skips the rest.
   async rideTram(from = null) {
     if (this.state !== 'city' || this.riding) return;
@@ -973,25 +973,25 @@ export class CityScene extends Phaser.Scene {
     try {
       bus.emit('world:ride', { from: this.place, to });
       sfx('bell');
-      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 420));
+      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 150));
       // step to the doors (the middle of the tram, on the rails) and fade in through them
       const rail = spot.stop.rail;
       const door = this.tram.pointAt(this.tram.s - 33);
       const dx = (door?.x ?? rail.x), dy = (door?.y ?? rail.y) + 4;
       const dir = Math.abs(dx - p.x) > Math.abs(dy - p.y) ? (dx < p.x ? 'left' : 'right') : (dy < p.y ? 'up' : 'down');
       this.facing = dir; p.play(`${this.pkey}_walk_${dir}`, true);
-      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 200, ease: 'Sine.easeIn' });
+      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 90, ease: 'Sine.easeIn' });
       p.setAlpha(0);
-      if (skipped || rm) { const [sx, sy] = this.toScreen(dx, dy - 10); await world.hud?.iris('close', sx, sy, 120); }
+      if (skipped || rm) { const [sx, sy] = this.toScreen(dx, dy - 10); await world.hud?.iris('close', sx, sy); }
       else {
         // off it goes: round to the junction and down the line, the camera riding along; the fade closes on it
         this.cameras.main.startFollow(this.tram.cars[0].s, true, 0.2, 0.2, 0, 8);
         // (the fade, not the run, says when to go: the run carries on behind it until the other place is built)
         this.tram.runLine(this.tram.lineOut(), { ms: 520, out: true });
         const slow = world.tramSlow || 1; // tests slow the ride down to take pictures of it
-        await new Promise(res => setTimeout(res, skipped ? 0 : 200 * slow));
+        await new Promise(res => setTimeout(res, skipped ? 0 : 90 * slow));
         const lead = this.tram.at(0), [sx, sy] = this.toScreen(lead.x, lead.y - 10);
-        await world.hud?.iris('close', sx, sy, skipped ? 120 : 320 * slow);
+        await world.hud?.iris('close', sx, sy, skipped ? 70 : 130 * slow);
       }
     } finally {
       window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
@@ -1009,11 +1009,11 @@ export class CityScene extends Phaser.Scene {
     const onKey = (e) => { if (!e.repeat) skip(); };
     window.addEventListener('keydown', onKey); this.input.on('pointerdown', skip);
     const tram = this.tram;
-    tram.runLine(line, { ms: 900, out: false, stop: id }).then(() => {
+    tram.runLine(line, { ms: 420 * (world.tramSlow || 1), out: false, stop: id }).then(() => {
       window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
       if (this.tram !== tram) return; // this place was built again meanwhile
-      this.tweens.add({ targets: p, alpha: 1, duration: 160 });
-      this.time.delayedCall(170, () => { p.setAlpha(1); if (this.state === 'transition') { this.state = 'city'; world.mode = 'city'; } });
+      this.tweens.add({ targets: p, alpha: 1, duration: 60 });
+      this.time.delayedCall(60, () => { p.setAlpha(1); if (this.state === 'transition') { this.state = 'city'; world.mode = 'city'; } });
     });
   }
   // Out of any half-way state (door walk, office with nothing to press): back on the street by the door.
@@ -1134,14 +1134,15 @@ export class CityScene extends Phaser.Scene {
     sfx('door');
     lot.doorFx.setVisible(true).setAlpha(0).setScale(lot.ds[0] * 0.3, lot.ds[1]);
     const rm = world.reducedMotion;
-    this.tweens.add({ targets: lot.doorFx, alpha: 1, scaleX: lot.ds[0], duration: rm ? 1 : 260, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: lot.doorFx, alpha: 1, scaleX: lot.ds[0], duration: rm ? 1 : 60, ease: 'Quad.easeOut' });
     p.play(`${this.pkey}_walk_up`, true);
     // walk up to the doorway as drawn (up the steps where there are some), staying in front of the building
     const op = lot.opening, ix = op.x + op.w / 2, iy = Math.max(op.y + op.h + 1, lot.depth + 1);
-    await new Promise(res => this.tweens.add({ targets: p, x: ix, y: iy, duration: rm ? 1 : 420, ease: 'Sine.easeInOut', onComplete: res }));
-    await new Promise(res => this.tweens.add({ targets: p, alpha: 0, duration: rm ? 1 : 160, onComplete: res }));
+    // the step through the door and the wipe closing on it are one move, so you are inside a moment after the key
+    this.tweens.add({ targets: p, x: ix, y: iy, duration: rm ? 1 : 90, ease: 'Sine.easeInOut' });
     const [sx, sy] = this.toScreen(ix, op.y + op.h / 2);
     await world.hud?.iris('close', sx, sy);
+    this.tweens.killTweensOf(p); p.setPosition(ix, iy).setAlpha(0);
     this.enteredLot = lot;
     bus.emit('world:enter', { scenarioId: lot.id });
     clearTimeout(this._enterTimer);
@@ -1170,8 +1171,8 @@ export class CityScene extends Phaser.Scene {
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
     this.cameras.main.centerOn(p.x, p.y);
     lot.doorFx.setVisible(true).setAlpha(1).setScale(lot.ds[0], lot.ds[1]);
-    this.tweens.add({ targets: lot.doorFx, alpha: 0, scaleX: lot.ds[0] * 0.3, delay: 250, duration: 280, onComplete: () => lot.doorFx.setVisible(false) });
-    this.time.delayedCall(420, () => sfx('door'));
+    this.tweens.add({ targets: lot.doorFx, alpha: 0, scaleX: lot.ds[0] * 0.3, delay: 60, duration: 140, onComplete: () => lot.doorFx.setVisible(false) });
+    this.time.delayedCall(80, () => sfx('door'));
     this.state = 'city'; world.mode = 'city';
     this.refreshProgress();
   }
@@ -1190,9 +1191,9 @@ export class CityScene extends Phaser.Scene {
     const cam = this.cameras.main;
     if (this.weeklyAway) world.hud?.toast(wayTo(this.weeklyCo, this.place), 4200);
     cam.stopFollow();
-    cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 700, 'Sine.easeInOut');
-    this.time.delayedCall(world.reducedMotion ? 1200 : 1700, () => {
-      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 600, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 30); });
+    cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 320, 'Sine.easeInOut');
+    this.time.delayedCall(world.reducedMotion ? 900 : 1100, () => {
+      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 260, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 30); });
     });
   }
   // Debug/test helper: waypoints (px) from the player to a point, using the walk grid.

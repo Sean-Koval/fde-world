@@ -69,6 +69,8 @@ export function loadArt(scene, place) {
 let rest = null;
 export const allArt = (T) => (rest ||= Promise.all(SHEETS.map(([k, url]) => picTexture(T, k, url))).then(() => { registerBuildings({ textures: T }); }));
 sheets.fetch = () => allArt(world.game.textures);
+// Every picture file: [[key, url]], for the worker that paints places ahead (world/ahead).
+export const artFiles = () => [...KINDS.filter((k) => art[k]).map((k) => [(SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url]), ...SHEETS];
 function canvasFromImage(T, k) {
   if (!T.exists('src_' + k) || T.exists('art_' + k)) return;
   const img = T.get('src_' + k).getSourceImage();

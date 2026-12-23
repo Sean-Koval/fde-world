@@ -47,7 +47,7 @@
 .rd .gl-past summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; }
 .rd .gl-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rd .gl-past li { display: flex; font-size: 14px; line-height: 1.45; }
-.rd .gl-beat.in, .rd .gl-end.in { animation: rd-rise .35s ease-out both; }
+.rd .gl-beat.in, .rd .gl-end.in { animation: rd-rise .13s ease-out both; }
 .rd.calm-motion .gl-beat.in, .rd.calm-motion .gl-end.in { animation: none; }
 @media (prefers-reduced-motion: reduce) { .rd .gl-beat.in, .rd .gl-end.in { animation: none; } }
 @media (min-width: 860px) { .rd .gl { grid-template-columns: minmax(340px, 400px) 1fr; } .rd .gl-board { position: sticky; top: 8px; } }

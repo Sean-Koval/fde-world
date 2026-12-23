@@ -1,6 +1,7 @@
 // World owner. Boots Phaser (pixelArt, whole-number zoom, canvas sized by fitView in world/state.js), the DOM HUD, audio, and the round UI.
 import { installUI } from './ui/ui.js'; // first, so every screen's own CSS comes after the shared style
 import Phaser from 'phaser';
+import './world/quicktex.js';
 import { bus } from './bus.js';
 import { world, applySettings, fitView, watchSpeed } from './world/state.js';
 import { loadPeopleModule, allArt } from './world/assets.js';
@@ -13,6 +14,7 @@ import { installHeldKeys } from './world/held.js';
 import { SET } from './core/settings.js';
 import { listCompanies } from './core/progress.js';
 import { readConfig } from './core/backend.js';
+import { aheadNow } from './world/ahead/index.js';
 import { needScene, whenIdle } from './world/parts.js';
 
 installUI();
@@ -52,7 +54,7 @@ async function start() {
     scene: [BootScene, CityScene], // the insides and the side areas join when they are needed (world/parts.js)
   });
   world.game = game; mark('game');
-  window.__world = world;
+  window.__world = world; world.aheadNow = aheadNow;
   const fit = () => { try { fitView(game); } catch (e) { /* not ready */ } };
   game.events.once('ready', () => { fit(); watchSpeed(game); });
   window.addEventListener('resize', fit); window.addEventListener('orientationchange', fit);
@@ -86,6 +88,8 @@ async function start() {
   await whenIdle(); allArt(game.textures);
   import('./world/mapview.js').then(async (m) => { await allArt(game.textures); await whenIdle(3000); m.paintAhead(listCompanies()); }).catch(() => { /* it is painted when it is opened */ });
   for (const k of ['Office', 'Zone']) { await whenIdle(); await needScene(game, k).catch(() => { /* asked for again at the door */ }); }
+  await allArt(game.textures); await whenIdle(3000);
+  import('./world/ahead/scout.js').then((m) => m.scout()).catch(() => { /* places are painted when you enter them */ });
 }
 // Cloud saves (team server only): load a newer save from the server before anything reads the browser's copy.
 async function cloud() {

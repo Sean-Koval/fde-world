@@ -10,7 +10,7 @@
 .ec section { display: grid; justify-items: center; gap: 6px; } .ec section + section { border-top: 1px solid var(--ui-line-2, #ffffff22); padding-top: 12px; }
 .ec section > b { color: var(--gold); } .ec section p { margin: 0; line-height: 1.45; font-size: 15px; } .ec .ec-why { color: var(--ui-dim); font-size: 13px; max-width: 46ch; }
 .ec .ec-med { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; } .ec .ec-med span { display: grid; justify-items: center; width: 74px; } .ec .ec-med small { font-size: 12px; line-height: 1.2; }
-.ec .ec-med canvas { width: 48px; height: 66px; image-rendering: pixelated; } .ec:not(.still) .ec-med canvas { animation: rd-promo-in .45s cubic-bezier(.2, 1.4, .4, 1) both; } .ec:not(.still) .ec-med span:nth-child(2) canvas { animation-delay: .12s; } .ec:not(.still) .ec-med span:nth-child(3) canvas { animation-delay: .24s; } .ec:not(.still) .ec-med span:nth-child(n+4) canvas { animation-delay: .36s; }
+.ec .ec-med canvas { width: 48px; height: 66px; image-rendering: pixelated; } .ec:not(.still) .ec-med canvas { animation: rd-promo-in .16s cubic-bezier(.2, 1.4, .4, 1) both; } .ec:not(.still) .ec-med span:nth-child(2) canvas { animation-delay: .12s; } .ec:not(.still) .ec-med span:nth-child(3) canvas { animation-delay: .24s; } .ec:not(.still) .ec-med span:nth-child(n+4) canvas { animation-delay: .36s; }
 .ec .ec-wear { align-items: center; } .ec .ec-more { font-size: 13px; color: var(--ui-dim); }
 .ec .ec-row { display: flex; justify-content: center; }
 body:has(#round .rd-promo.ec) #hud .toast, body:has(#round .rd-promo.ec) .rd-toast { visibility: hidden; }

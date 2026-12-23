@@ -17,7 +17,7 @@ export function placeMap(id, S, u = 0) {
 }
 const box0 = (id, S) => { const r = regionById(id); return { x0: r.x, y0: r.y, w: Math.round(r.w * S), h: Math.round(r.h * S), S, season: currentSeason() }; };
 // The same picture from the worker, on a canvas of its own; null where the page has to paint it itself.
-async function placeMapLater(id, S, u = 0) {
+export async function placeMapLater(id, S, u = 0) {
   const list = listCompanies(), bmp = await paintLater(list, { ...box0(id, S), u, only: id }); if (!bmp) return null;
   const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
   return { cv, sites: mapSites(list).filter(s => s.place === id), r: regionById(id) };

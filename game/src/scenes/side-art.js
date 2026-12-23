@@ -6,6 +6,7 @@ import { addArt } from '../world/density.js';
 import { currentSeason } from '../world/seasons.js';
 import { drawText } from '../world/pixelfont.js';
 import { world } from '../world/state.js';
+import { notes } from '../world/notes.js';
 
 export const NIGHT_DEPTH = 9000;
 const H3 = (x, y) => hash2(x + 31, y + 17);
@@ -81,7 +82,7 @@ export function tex(z, name, w, h, draw) {
   if (!z.textures.exists(key)) { const a = new Art(w, h); draw(a); META[key] = a.meta || {}; addArt(z.textures, key, a.c, 2); }
   return key;
 }
-const META = {};
+const META = notes('side');
 export const metaOf = (key) => META[key] || {};
 // Adds a texture at half scale with its bottom centre (or origin) at x, y.
 export function put(z, key, x, y, { depth = y, ox = 0.5, oy = 1, flip = false } = {}) { return z.add.image(x, y, key).setOrigin(ox, oy).setDepth(depth).setFlipX(flip); }

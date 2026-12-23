@@ -37,8 +37,8 @@ import { WALKS } from '../world/edges.js';
 import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
 import * as spireOut from './zone-spire-out.js';
-import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
-import { currentSeason } from '../world/seasons.js';
+import { zoneMiniBase, zoneMiniLater, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
+import { currentSeason, isHoliday } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
@@ -113,7 +113,9 @@ export class ZoneScene extends Phaser.Scene {
     this.zmapOn = false;
     if (this.room || this.floor || !this.ground) { hud.initZoneMap(null); return; }
     try {
-      hud.initZoneMap(zoneMiniBase(this.zoneId, this.ground, this.props, currentSeason()), { scale: ZS, exits: zoneMiniExits(this.zoneId), title: zoneMiniTitle(this.zoneId) });
+      const id = this.zoneId, show = (cv) => hud.initZoneMap(cv, { scale: ZS, exits: zoneMiniExits(id), title: zoneMiniTitle(id) }), m = zoneMiniLater(id);
+      if (m?.cv || !m) show(m ? m.cv : zoneMiniBase(id));
+      else { hud.initZoneMap(null); m.then((k) => { if (world.zone === this && this.sys.isActive()) show(k ? k.cv : zoneMiniBase(id)); }); }
       this.zmapOn = true;
     } catch (e) { console.warn('[zone] small map', e); hud.initZoneMap(null); }
   }
@@ -147,15 +149,17 @@ export class ZoneScene extends Phaser.Scene {
     // The forest: about 1,700 trees. Only the ones whose crowns can reach over the map's sides are objects of their own;
     // the rest are drawn once onto one picture under them, because that many live objects slow a phone down (and
     // sorted by their feet, those above the map sat under the ground, unseen).
-    const w = cw * T, h = ch * T, [c, ctx] = artCanvas(w, h), forest = `skirt_forest_${this.zoneId}`;
+    const w = cw * T, h = ch * T, season = currentSeason(), forest = `skirt_forest_${this.zoneId}_${season}${isHoliday(season) ? '_lights' : ''}`, done = this.textures.exists(forest);
+    const [c, ctx] = done ? [] : artCanvas(w, h);
     for (const t of skirtTrees(g, hash2)) {
       const f = frame('props', treeFrameName(t.name, t.x, t.y)) || frame('props', t.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta);
       if (skirtNear(t)) { this.add.image(t.x, t.y, f.key, f.frame).setOrigin(ox, oy).setDepth(t.y).bend = bendOf(t.name); continue; }
+      if (done) continue;
       const fr = this.textures.getFrame(f.key, f.frame);
       drawFrame(ctx, fr, t.x - ox * fr.width + SKIRT.cols * T, t.y - oy * fr.height + SKIRT.rows * T, c.density);
     }
-    addArt(this.textures, forest, c); // drawn again each visit: the season may have changed since the last one
+    if (!done) addArt(this.textures, forest, c);
     this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }

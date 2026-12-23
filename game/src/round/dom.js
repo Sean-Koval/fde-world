@@ -112,18 +112,26 @@ function nextToast() {
 export function whenToastsDone(fn) { if (!toastBusy && !toastQ.length) fn(); else toastIdle.push(fn); }
 
 // ---------- typewriter with per-character blips, tap to finish ----------
+// A pause for a small moment (a stamp landing, a reply being read). Any click or key ends it at once: nobody waits for it.
+export const beat = (ms) => new Promise(res => {
+  if (!(ms > 0) || calmMotion()) { res(); return; }
+  let t = 0; const done = () => { clearTimeout(t); for (const k of ['pointerdown', 'keydown']) removeEventListener(k, done, true); res(); };
+  t = setTimeout(done, ms); for (const k of ['pointerdown', 'keydown']) addEventListener(k, done, true);
+});
+// Words arrive in a quick sweep, a quarter of a second at most however long they are, so nobody reads at the game's pace.
+export const SWEEP = 240;
 export function typeOut(el, text, opts = {}) {
   return new Promise(res => {
     if (calmMotion() || opts.instant || SET.look === 'calm') { el.textContent = text; res(); return; }
-    let n = 0, lastBlip = 0, done = false; const t0 = performance.now(), cps = opts.cps || 45;
-    el.textContent = ''; el.classList.add('typing'); bus.emit('face:talk', { el, ms: text.length / cps * 1000 });
-    const finish = () => { if (done) return; done = true; clearInterval(iv); bus.emit('face:talk', { el, ms: 0 }); el.textContent = text; el.classList.remove('typing'); (opts.tapTarget || el).removeEventListener('click', finish); res(); };
+    let n = 0, lastBlip = 0, done = false; const t0 = performance.now(), cps = Math.max(opts.cps || 160, text.length / SWEEP * 1000);
+    el.textContent = ''; el.classList.add('typing'); bus.emit('face:talk', { el, ms: Math.min(2600, text.length * 22) }); // the face goes on talking while you read
+    const finish = () => { if (done) return; done = true; clearInterval(iv); if (!el.isConnected) bus.emit('face:talk', { el, ms: 0 }); el.textContent = text; el.classList.remove('typing'); (opts.tapTarget || el).removeEventListener('click', finish); res(); };
     const iv = setInterval(() => {
       if (!el.isConnected) { finish(); return; }
       const k = Math.floor((performance.now() - t0) / 1000 * cps);
       if (k >= text.length) { finish(); return; }
       if (k > n) { n = k; el.textContent = text.slice(0, n); const now = performance.now(); if (now - lastBlip > 110 && /\w/.test(text[n - 1] || '')) { lastBlip = now; sfx('type'); } }
-    }, 30);
+    }, 16);
     (opts.tapTarget || el).addEventListener('click', finish);
     el._finish = finish;
   });

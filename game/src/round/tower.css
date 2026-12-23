@@ -17,7 +17,7 @@
 .tw-notes p { margin: 6px 0 0; line-height: 1.35; }
 .tw-doubt { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .tw-doubt i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
-.tw-doubt b { display: block; height: 100%; background: #ad5528; transition: width .4s ease; }
+.tw-doubt b { display: block; height: 100%; background: #ad5528; transition: width .16s ease; }
 .tw-stars { color: var(--gold); font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
 .tw-starline { margin: 4px 0; }
 
@@ -84,7 +84,7 @@
 .rd .tc-shut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .rd .tc-card { min-width: 0; text-align: left; color: inherit; font: inherit; border: 2px solid var(--line); }
 .rd .tc-card.open { background: var(--ui-well); border-color: #ffffff2e; padding: 10px 12px; font-size: 13.5px; line-height: 1.45; outline: none; }
-.rd .tc-card.flip { animation: tc-flip .34s ease-out; } @keyframes tc-flip { from { transform: perspective(900px) rotateY(80deg); opacity: .4; } to { transform: none; opacity: 1; } }
+.rd .tc-card.flip { animation: tc-flip .12s ease-out; } @keyframes tc-flip { from { transform: perspective(900px) rotateY(80deg); opacity: .4; } to { transform: none; opacity: 1; } }
 .rd .tc-card h4 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
 .rd .tc-card.shut { appearance: none; display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: center; min-height: 62px; padding: 9px 11px; background: var(--ui-2); cursor: pointer; box-shadow: 2px 3px 0 #0005; }
 .rd .tc-card.shut b { display: block; font-size: 14.5px; } .rd .tc-card.shut small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--ui-dim); }

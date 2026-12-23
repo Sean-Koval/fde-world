@@ -14,6 +14,7 @@
 import { T, terrainColliders } from '../world/terrain.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { addArt } from '../world/density.js';
+import { notes } from '../world/notes.js';
 import { currentSeason } from '../world/seasons.js';
 import { soilOf } from '../world/ground/soil.js';
 import { drawRails } from '../world/ground/artwork.js';
@@ -111,7 +112,7 @@ export function hdGround(z, t, spec) {
   z.terrain = t;
   const pic = z.textures.get(key); return { key, img, canvas: pic.customData.big || pic.getSourceImage(), shore: SHORE[key] };
 }
-const SHORE = {};
+const SHORE = notes('shore');
 const LEAF = H('#c8702e', '#d79a3a', '#a8452a', '#f4c3d2', '#f8dbe4', '#eeb0c4');
 const KERB = rgb('#d8cdb9'), WET = rgb('#b39a6c');
 const RANK = { sea: 0, low: 1, mid: 2, hi: 3 };

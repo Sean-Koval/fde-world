@@ -36,7 +36,7 @@
 .dk-sailline { position: absolute; top: 0; bottom: 0; left: calc(var(--sail) * 100%); width: 3px; margin-left: -1px; background: var(--gold); }
 .dk-over::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--sail) * 100%); right: 0; background: repeating-linear-gradient(135deg, #e06e5a22 0 6px, transparent 6px 12px); }
 .dk-past { position: absolute; left: 0; top: 0; bottom: 0; background: #0b0c1466; border-right: 2px dashed #ffffff66; }
-.dk-cursor { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--doc); transition: left .4s linear; }
+.dk-cursor { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--doc); transition: left .16s linear; }
 .dk-cursor::before { content: ''; position: absolute; top: -5px; left: -4px; border: 5.5px solid transparent; border-top: 7px solid var(--doc); border-bottom: 0; }
 
 .rd .dk-box { appearance: none; position: absolute; top: 0; height: 36px; margin: 2px 0; padding: 0; display: flex; align-items: center; gap: 5px; overflow: hidden; text-align: left; container-type: inline-size; cursor: grab; touch-action: pan-y;

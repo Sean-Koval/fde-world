@@ -201,7 +201,7 @@ export async function ask(C, qText) {
       C.newNotes++; sfx('alert'); C.speaker(who, 'new_fact'); C.toast(`Something changed: ${firstName(person(sc, who).name)} has news`);
       if (R.scr === 'discovery' && R.with === who) { C.typeNext = { text: sh.text, news: true }; C.render(); } else C.updateTop();
       C.save();
-    }, calmMotion() ? 0 : 1400);
+    }, calmMotion() ? 0 : 450);
   } else if (newF.length && sc.tier <= 2) C.toast(house ? `You had looked first, so ${firstName(person(sc, who).name)} didn't count that one` : `New finding from ${firstName(person(sc, who).name)}`);
 }
 export function endDiscovery(C) { if (C.R.with) C.speaker(C.R.with, 'idle'); C.R.with = null; C.go('framing'); }

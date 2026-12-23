@@ -12,7 +12,7 @@ import { lessonsForRound, lessonOf } from '../core/lessons.js';
 import { judgeCard, judgeQuestion, judgeSamples, EVAL_PARTS } from '../core/evals.js';
 import { PRO, selfGradeDue } from '../core/progress.js';
 import { curveOn, curve2On, designParts, planParts, discoveryShift, fireShifts, shiftsFor, designText, noteOf, person, discoveries, cardEdits } from '../core/round-state.js';
-import { $, $$, sfx, fx, typeOut, UI, icon, glyph, discTags } from './dom.js';
+import { beat, $, $$, sfx, fx, typeOut, UI, icon, glyph, discTags } from './dom.js';
 import { speech, readMs } from '../hud/speech.js';
 import { world } from '../world/state.js';
 import { hintState, nextHint, hintsShown, hintsTaken, hintCost, hintedFinds } from '../core/hints.js';
@@ -53,7 +53,7 @@ export function stampOn(C, card, tone = true) {
     const s = document.createElement('div');
     if (st) { s.className = `stamp anim txt t-${t}`; s.textContent = st[0]; s.setAttribute('role', 'img'); s.setAttribute('aria-label', `Stamped ${st[0].toLowerCase()}`); }
     else { const ok = tone !== false; s.className = 'stamp anim' + (ok ? '' : ' no'); s.innerHTML = UI.urls[ok ? 'stamp_ok' : 'stamp_no'] ? `<img src="${UI.urls[ok ? 'stamp_ok' : 'stamp_no']}" alt="" style="width:96px;height:96px;image-rendering:pixelated">` : (ok ? 'LOCKED' : 'NO'); }
-    card.appendChild(s); setTimeout(res, 700);
+    card.appendChild(s); beat(260).then(res);
   });
 }
 export const shake = el => { if (!el || calmMotion()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
@@ -65,7 +65,7 @@ export function fieldErr(C, sel, msg) {
   try { perr.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ }
 }
 // A letter the player has to read (curveball, new requirement, news). Shown through C.interrupt, so never mid-typing.
-// Focus goes to the letter, not its button; the button wakes 600 ms after the letter is up; Space never presses it, so only a click,
+// Focus goes to the letter, not its button; the button wakes a quarter of a second after the letter is up; Space never presses it, so only a click,
 // a tap or Enter on the button closes it. Then the field you were in gets focus back (keyboard and mouse only).
 export function letter(C, html, onAck) {
   const back = C.typingField && C.typingField(), backId = back && back.id;
@@ -74,8 +74,8 @@ export function letter(C, html, onAck) {
     if (dlg) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     ov.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
     ov.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Spacebar') e.preventDefault(); });
-    // 600 ms after the letter has finished unfolding (the envelope takes about 1.4 s, a plain letter about 1 s).
-    const wake = (calmMotion() || SET.look === 'calm' ? 0 : $('.rd-mail', ov) ? 1430 : 1000) + 600;
+    // a moment after the letter has finished unfolding (the envelope takes about half a second, a plain letter less).
+    const wake = (calmMotion() || SET.look === 'calm' ? 0 : $('.rd-mail', ov) ? 480 : 200) + 250;
     b.disabled = true; setTimeout(() => { if (b.isConnected) b.disabled = false; }, wake);
     b.onclick = () => {
       if (b.disabled || Date.now() - t0 < wake) return;
@@ -152,7 +152,7 @@ export function bubble(C, r) {
   const close = () => {
     clearTimeout(bubbleT); if (!el.isConnected) return;
     idle();
-    if (calmMotion()) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 200); }
+    if (calmMotion()) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 90); }
   };
   el.onclick = close;
   bubbleT = setTimeout(close, readMs(r.line));
@@ -334,17 +334,17 @@ export async function finishExec(C) {
   R.locks.exec = R.act; sfx('paper');
   const r = storeReact(C, 'exec', said), next = goLiveOn(C.sc) ? 'golive' : selfGradeDue() ? 'selfgrade' : 'judging';
   C.speaker('exec', MOOD_STATE[r.mood], r.mood);
-  // The executive answers for about two seconds before the scoring (fast mode, reduced motion and the calm look skip
-  // the wait; their line then shows on the next screen).
+  // The executive answers before the scoring. Go on, any click or any key moves on, and it does so by itself after two
+  // seconds (fast mode, reduced motion and the calm look skip it; their line then shows on the next screen).
   if (SET.look === 'calm' || calmMotion()) { C.go(next); return; }
   const say = $('#say', C.main), img = $('#dlgbox .por', C.main), xa = $('#xa', C.main), push = $('.push', C.main);
   if (img) img.src = C.portrait('exec', r.mood);
   if (say) { say.textContent = r.line; say.className = 'say said ' + r.tone; }
   if (push) push.hidden = true;
   if (xa) xa.readOnly = true;
-  C.dockEnable(0, false); C.execBeat = true;
+  C.dock([{ label: 'Go on', fn: () => {} }]); C.execBeat = true;
   const box = $('#dlgbox', C.main); try { box && box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* jsdom */ }
-  setTimeout(() => { C.execBeat = false; if (C.R === R && R.scr === 'exec') C.go(next); }, 2000);
+  await beat(2000); C.execBeat = false; if (C.R === R && R.scr === 'exec') C.go(next);
 }
 // The executive's reply, as plain text, where the two-second beat was skipped.
 export const execSaid = C => (SET.look === 'calm' || calmMotion()) && C.R.reacts && C.R.reacts.exec ? reactHTML(C, C.R.reacts.exec) : '';
@@ -396,7 +396,7 @@ export function scrJudging(C) {
       // A server round holds no answer key until it's scored, so there the eight weeks play now, before the verdict.
       C.go(goLiveOn(C.sc) && !(R.live && R.live.done) ? 'golive' : 'debrief');
     } finally { if (C.R === R) C.judging = false; }
-  }, ai ? 60 : (calmMotion() ? 0 : 3200));
+  }, ai ? 30 : (calmMotion() ? 0 : 320));
 }
 
 /* ======================= debrief ======================= */
@@ -459,12 +459,12 @@ export function scrDebrief(C) {
     // The committee counts it up: each phase bar fills in turn with a note pitched to its score, auto-fails stamp in,
     // a short pause, then the lamps and the verdict. Every tick is a real score; the bigger moment goes to better work.
     fx('reveal');
-    const rows = $$('#tally .tl', C.main), afs = $$('.af.counting', C.main), STEP = 260;
+    const rows = $$('#tally .tl', C.main), afs = $$('.af.counting', C.main), STEP = 80;
     rows.forEach((row, k) => setTimeout(() => { if (!row.isConnected) return; row.classList.add('in'); const v = r.fin[row.dataset.k] || 1; sfx('blip', { pitch: 0.6 + (v - 1) / 3 * 0.9 }); const i = $('.bar4 i', row); if (i) i.style.width = i.dataset.w + '%'; }, STEP * (k + 1)));
     const t0 = STEP * (rows.length + 1);
-    afs.forEach((a, k) => setTimeout(() => { if (!a.isConnected) return; a.classList.add('in'); sfx('stamp', { pitch: 0.7 }); }, t0 + 300 * k));
-    const t1 = t0 + 300 * afs.length + 350; // the pause before the verdict
-    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 380 * k); });
+    afs.forEach((a, k) => setTimeout(() => { if (!a.isConnected) return; a.classList.add('in'); sfx('stamp', { pitch: 0.7 }); }, t0 + 110 * k));
+    const t1 = t0 + 110 * afs.length + 140; // the pause before the verdict
+    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 110 * k); });
   } else { lit(); $$('#tally .tl, .af.counting', C.main).forEach(x => x.classList.add('in')); }
   bindLessons(C); bindBoards(C);
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });

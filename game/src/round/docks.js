@@ -261,7 +261,7 @@ function play(C, pane) {
   const ev = S.log.slice(st.said).map(e => { const t = tell(v, e); return t && { ...t, at: e.day }; }).filter(Boolean);
   if (news) ev.push({ t: `Day ${S.day}`, text: `${v.change.who} has news for you.`, tone: 'warn', at: S.day, hold: 900 }); else ev.push({ ...lastWord(v, st.out), at: S.end });
   paint(st.from);
-  run = runFeed(pane, ev, { ms: 520, onStep: k => { paint(ev[k].at); $('[data-harbour]', pane).redraw?.(); }, onDone: () => {
+  run = runFeed(pane, ev, { ms: 240, onStep: k => { paint(ev[k].at); $('[data-harbour]', pane).redraw?.(); }, onDone: () => {
     paint(news ? S.day : S.end + 1); run = null;
     const next = news ? 'Hear the news' : st.why.qs.length ? 'Go to the captain' : 'See the result';
     $('.dk-side', pane).insertAdjacentHTML('beforeend', `<div class="dk-foot"><button class="btn" data-on>${next}</button></div>`);
@@ -276,7 +276,7 @@ function hearNews(C) {
 }
 function showResult(C) {
   const st = C.docks; st.stage = 'out'; bus.emit('docks:progress', {}); bus.emit('docks:sail', {});
-  sfx(st.rec.cleared ? 'success' : 'fail'); if (st.out.stars === 3) setTimeout(() => fx('confetti'), 700);
+  sfx(st.rec.cleared ? 'success' : 'fail'); if (st.out.stars === 3) setTimeout(() => fx('confetti'), 150);
   redraw(C, '.dk-foot .btn:not(.ghost)', true);
 }
 

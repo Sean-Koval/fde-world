@@ -102,7 +102,7 @@ async function runAll(C) {
     const c = v.cases.find(x => x.id === r.id) || {}; if (say && say.isConnected) { say.innerHTML = `<div class="stp-now"><b>${esc(c.name)}</b> ${esc(c.item)}</div>`; if (!calmMotion() && SET.look !== 'calm') say.appendChild(skip); }
     if (V && !fast) await V.play(r, { icon: c.in }); if (C.R !== R || R.scr !== 'design') { running = false; return; }
     w.last[r.id] = r; const card = $(`.stp-case[data-c="${r.id}"]`, C.main); if (card) card.classList.add(r.ok ? 'ok' : 'no');
-    if (say && say.isConnected && !fast) { say.innerHTML = `<div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${esc(c.name)}.</b> ${esc(r.line)}${r.why && r.why !== r.line ? ` <small>${esc(r.why)}</small>` : ''}</div>`; say.appendChild(skip); if (!calmMotion()) for (let t = 0; t < (r.ok ? 11 : 22) && !fast; t++) await new Promise(q => setTimeout(q, 90)); }
+    if (say && say.isConnected && !fast) { say.innerHTML = `<div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${esc(c.name)}.</b> ${esc(r.line)}${r.why && r.why !== r.line ? ` <small>${esc(r.why)}</small>` : ''}</div>`; say.appendChild(skip); if (!calmMotion()) for (let t = 0; t < (r.ok ? 5 : 11) && !fast; t++) await new Promise(q => setTimeout(q, 90)); }
   }
   running = false; meters(C); const held = v.results.filter(r => r.ok).length, who = C.sc.cast[w.runs.length % C.sc.cast.length].id; w.said = { who, t: after(held, v.results.length), mood: held === v.results.length ? 'happy' : 'worried' }; sfx(held === v.results.length ? 'success' : 'stamp'); C.save();
   speak(C); await cases(C); const no = v.results.find(r => !r.ok); if (V) { if (no) V.play({ path: [], ...no }, { fast: true }); else V.clear(); } S.maybeCurve2(C);

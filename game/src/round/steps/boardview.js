@@ -174,11 +174,11 @@ export function mountBoard(el, o) {
   function clear() { $$('.lit, .cracked, .passed, .pointed', el).forEach(x => x.classList.remove('lit', 'cracked', 'passed', 'pointed')); tok.hidden = true; if (badge) { badge.remove(); badge = null; } }
   // Walks one runCase result over the drawing: { path, ok, at, line }. Resolves when it has landed.
   async function play(r, { icon = 'text', fast = false } = {}) {
-    const me = ++playing; clear(); const still = calmMotion() || fast, step = still ? 0 : 230, go = r.path.length ? r.path : r.at ? [r.at] : [];
+    const me = ++playing; clear(); const still = calmMotion() || fast, step = still ? 0 : 110, go = r.path.length ? r.path : r.at ? [r.at] : [];
     tok.className = `bd-tok i-${icon}`; tok.hidden = !go.length || still;
-    for (const [k, id] of go.entries()) { const n = nodeOf(b, id); if (!n) continue; tok.style.transform = `translate(${n[X] + NW / 2 - 14}px, ${n[Y] - 20}px)`; if (step) { try { const q = $(`[data-id="${id}"]`, nodesEl); if (tall && q) q.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* jsdom */ } await wait(k ? step : 90); if (dead || me !== playing) return; sfx('blip', { pitch: 0.9 + k * 0.08 }); } mark(id, 'lit'); if (step) await wait(50); if (dead || me !== playing) return; }
+    for (const [k, id] of go.entries()) { const n = nodeOf(b, id); if (!n) continue; tok.style.transform = `translate(${n[X] + NW / 2 - 14}px, ${n[Y] - 20}px)`; if (step) { try { const q = $(`[data-id="${id}"]`, nodesEl); if (tall && q) q.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* jsdom */ } await wait(k ? step : 40); if (dead || me !== playing) return; sfx('blip', { pitch: 0.9 + k * 0.08 }); } mark(id, 'lit'); if (step) await wait(50); if (dead || me !== playing) return; }
     const end = r.ok ? r.at || go[go.length - 1] : r.at; if (end) mark(end, r.ok ? 'passed' : 'cracked'); tok.classList.add(r.ok ? 'ok' : 'no');
-    sfx(r.ok ? 'pop' : 'fail', r.ok ? { pitch: 1.3 } : undefined); if (!still) await wait(r.ok ? 180 : 320);
+    sfx(r.ok ? 'pop' : 'fail', r.ok ? { pitch: 1.3 } : undefined); if (!still) await wait(r.ok ? 90 : 170);
   }
   // Somebody points at a piece. Returns nothing; clear() or the next play removes it.
   function point(id) { clear(); const x = mark(id, 'pointed'); if (x) { try { x.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' }); } catch (e) { /* jsdom */ } } }

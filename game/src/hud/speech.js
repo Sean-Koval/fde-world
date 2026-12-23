@@ -11,9 +11,9 @@ const CSS = `
   background: #fbf6e9; color: #231f2c; border: 3px solid #0b0c14; border-radius: 6px;
   box-shadow: 0 4px 0 rgba(0,0,0,.38), inset 0 -3px 0 #e6dcc4;
   font-family: var(--body, system-ui, sans-serif); font-size: 16px; line-height: 1.45; text-align: left;
-  white-space: normal; overflow-wrap: anywhere; word-break: normal; opacity: 0; transition: opacity .16s; }
+  white-space: normal; overflow-wrap: anywhere; word-break: normal; opacity: 0; transition: opacity .06s; }
 .sp-bubble.on { opacity: 1; }
-.sp-bubble.pop { animation: sp-pop .22s steps(4) both; }
+.sp-bubble.pop { animation: sp-pop .1s steps(3) both; }
 .sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 12px; letter-spacing: .5px; margin-bottom: 3px;
   color: #a2552a; text-transform: none; }
 .sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, 40vh); overflow-y: auto; }
@@ -24,7 +24,7 @@ const CSS = `
 .sp-bubble.above .sp-tail::after { left: -6px; top: -14px; border-top: 8px solid #fbf6e9; border-bottom: 0; }
 .sp-bubble.below .sp-tail { bottom: 100%; border-bottom: 11px solid #0b0c14; border-top: 0; margin-left: -9px; }
 .sp-bubble.below .sp-tail::after { left: -6px; top: 4px; border-bottom: 8px solid #fbf6e9; border-top: 0; }
-.sp-bubble.out { opacity: 0; transition: opacity .2s; }
+.sp-bubble.out { opacity: 0; transition: opacity .1s; }
 @keyframes sp-pop { from { transform: scale(.86); } to { transform: none; } }
 @media (max-width: 520px) { .sp-bubble { font-size: 15px; padding: 8px 11px 10px; } }
 @media (prefers-reduced-motion: reduce) { .sp-bubble.pop { animation: none; } }
@@ -162,7 +162,7 @@ export class SpeechLayer {
     const it = this.items.get(key); if (!it) return;
     this.items.delete(key); clearTimeout(it.timer);
     const done = () => it.el.remove();
-    if (now || it.o.reduced) done(); else { it.el.classList.add('out'); setTimeout(done, 200); }
+    if (now || it.o.reduced) done(); else { it.el.classList.add('out'); setTimeout(done, 100); }
     try { it.o.onClose && it.o.onClose(); } catch (e) { /* ignore */ }
   }
   clear() { this.endScript(); for (const k of [...this.items.keys()]) this.close(k, true); }
