@@ -25,7 +25,7 @@ export function queueBuildings(scene) {
 }
 // Register every building's frames, and list it with the other art so frame('buildings', name) finds its numbers.
 export function registerBuildings(scene) {
-  A.frames.buildings = A.frames.buildings || {};
+  A.frames.buildings = A.frames.buildings || {}; let n = 0;
   for (const [name, m] of Object.entries(BLD)) {
     const key = texKey(m.atlas); if (!scene.textures.exists(key)) continue;
     const tex = scene.textures.get(key);
@@ -41,8 +41,9 @@ export function registerBuildings(scene) {
       add(id, f[0] + a - f[4], f[1], b - a, f[3]);
       return { id, x: a / ART, y: f[5] / ART, line: y };
     }).filter(Boolean);
-    A.frames.buildings[name] = { key, frame: `${name}|day:main`, meta: { ...m, windows_lit: null }, placeholder: false, vol: true };
+    A.frames.buildings[name] = { key, frame: `${name}|day:main`, meta: { ...m, windows_lit: null }, placeholder: false, vol: true }; n++;
   }
+  return n;
 }
 export const isVolume = (f) => !!f?.vol;
 
