@@ -90,6 +90,19 @@ const pastLine = (C, e) => `<li class="${e.beat.tone}"><span class="gl-mark" ari
 
 const leave = C => { const L = C.R.live; L.done = true; C.go(C.R.res ? 'debrief' : selfGradeDue() ? 'selfgrade' : 'judging'); };
 
+// The stage, header and dock leave very different amounts of space on
+// different phones. Centre the list when it fits, otherwise show its start.
+function showChoices(C) {
+  const list = $('.gl-opts', C.main), first = $('button:enabled', list);
+  first.focus({ preventScroll: true });
+  const top = $('.rd-top', C.shell).getBoundingClientRect().bottom + 8;
+  const bottom = $('.rd-dock', C.shell).getBoundingClientRect().top - 8;
+  const box = list.getBoundingClientRect();
+  if (box.top >= top && box.bottom <= bottom) return;
+  const space = Math.max(0, bottom - top - box.height);
+  C.root.scrollBy({ top: box.top - top - space / 2, behavior: calmMotion() ? 'instant' : 'smooth' });
+}
+
 export function scrGoLive(C, fresh = true) {
   const R = C.R, sc = C.sc;
   if (!goLiveOn(sc)) { C.go(R.res ? 'debrief' : 'judging'); return; }
@@ -122,7 +135,7 @@ export function scrGoLive(C, fresh = true) {
   const go = fn => () => { fn(); C.go('golive'); const b = $('#glBeat', C.main); if (b) b.focus({ preventScroll: true }); };
   const after = run.beats[L.at], skip = { label: 'Skip to the verdict', ghost: true, fn: () => leave(C) };
   if (L.end) C.dock([next]);
-  else if (waiting) C.dock([{ label: 'Pick what you do', off: true, fn: () => {} }, skip]);
+  else if (waiting) C.dock([{ label: 'Show choices', fn: () => showChoices(C) }, skip]);
   else if (after) C.dock([{ label: after.week !== (cur ? cur.week : 0) ? `Start week ${after.week}` : 'Later that week', fn: go(() => { L.at++; sfx(after.beat.tone === 'bad' ? 'alert' : after.beat.tone === 'good' ? 'success' : 'paper'); }) }, skip]);
   else C.dock([{ label: 'See how it ended', fn: go(() => { L.end = true; sfx(run.ending.tone === 'good' ? 'success' : run.ending.tone === 'bad' ? 'fail' : 'stamp'); }) }]);
   if (cur && !L.end && fresh) C.speaker(cur.beat.from, STATE[cur.beat.tone]);
